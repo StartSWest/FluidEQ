@@ -1,13 +1,17 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { useCallback, type ReactNode } from 'react';
 import SignalBrandMark from '../../components/SignalBrandMark';
+import Chevron from '../../icons/Chevron';
 import MenuIcon from '../../icons/MenuIcon';
+import VoicingIcon from '../../icons/VoicingIcon';
 import PetCanvas, { TITLEBAR_PET_ART } from '../../pet/PetCanvas';
 import WindowModeSwitch from '../../player/WindowModeSwitch';
 import {
   WorkspaceTabsLeft,
   WorkspaceTabsRight,
 } from '../../shell/WorkspaceTabStrips';
+import type { TTitlebarPlace } from '../../utils/titlebarPlaces';
 import { useTranslation } from '../../utils/I18nContext';
 import WaveformVisualizer from '../../WaveformVisualizer';
 import WordmarkStill from '../../shell/wordmark/WordmarkStill';
@@ -37,9 +41,38 @@ const nothing = () => undefined;
 /** The actions trigger's glyph, three lines, as `ActionsMenu` draws it. */
 const MENU_LINES = 'M4 7h16M4 12h16M4 17h16';
 
-/** The whole title bar, on the EQ page. */
-const WindowHeaderDrawing = () => {
+/** The preset playing, on its plate over the meter (`WavePresetMusic`). */
+const PresetPlate = ({ name }: { name: string }) => (
+  <div className="wave-preset">
+    <div className="wave-preset__holder">
+      <button type="button" className="wave-preset__plate">
+        <VoicingIcon className="wave-preset__glyph" />
+        <span className="wave-preset__title">
+          <span className="wave-preset__name">{name}</span>
+        </span>
+        <Chevron className="wave-preset__caret" />
+      </button>
+    </div>
+  </div>
+);
+
+/**
+ * The whole title bar, with `place`'s tab lit: What's New stands it over the
+ * window each of its slides walks.
+ */
+export const WindowTitlebar = ({
+  place,
+  preset,
+}: {
+  place: 'eq' | TTitlebarPlace;
+  /** A made-up preset's name, on the plate over the meter; none is drawn. */
+  preset?: string;
+}) => {
   const { t } = useTranslation();
+  const plate = useCallback(
+    (): ReactNode => preset !== undefined && <PresetPlate name={preset} />,
+    [preset],
+  );
   return (
     <header className="workspace-header window-titlebar">
       <div className="window-titlebar__left">
@@ -48,7 +81,7 @@ const WindowHeaderDrawing = () => {
           <WordmarkStill />
         </div>
         <WorkspaceTabsLeft
-          activeTab="eq"
+          activeTab={place}
           lastEqTab="eq"
           onSelect={nothing}
           onApproach={nothing}
@@ -58,12 +91,12 @@ const WindowHeaderDrawing = () => {
         {/* The meter itself, moving with made-up music: never the reader's
             capture, and never the preset plate, which reads their preset. */}
         <HelpMusic>
-          <WaveformVisualizer />
+          <WaveformVisualizer overlay={plate} />
         </HelpMusic>
       </div>
       <div className="window-titlebar__right">
         <WorkspaceTabsRight
-          activeTab="eq"
+          activeTab={place}
           onSelect={nothing}
           onApproach={nothing}
         />
@@ -141,5 +174,8 @@ const WindowHeaderDrawing = () => {
     </header>
   );
 };
+
+/** The whole title bar, on the EQ page. */
+const WindowHeaderDrawing = () => <WindowTitlebar place="eq" />;
 
 export default WindowHeaderDrawing;

@@ -5,7 +5,7 @@ import type { TranslationKey } from '../../../common/i18n';
 import { useTranslation } from '../../utils/I18nContext';
 
 /**
- * Every 2.6 slide but the first, and every 2.7 slide: look A, the one Ivan picked on 2026-11-25
+ * Every 2.6 slide but the first: look A, the one Ivan picked on 2026-11-25
  * ("A"): the words on one line over a large live picture of the real page,
  * and three numbered points under it whose numbers stand on the parts of
  * the picture they name (`TourLiveFigure`'s marks).
@@ -33,13 +33,14 @@ export type TLitPrefix =
   | 'tour.v27.mic'
   | 'tour.v27.library'
   | 'tour.v27.grid'
+  | 'tour.v27.editLook'
   | 'tour.v27.ideas'
   | 'tour.v27.favourites'
   | 'tour.v27.studio';
 
 const POINTS = [1, 2, 3] as const;
 
-type TSuffix =
+export type TLitKey =
   'kicker' | 'title' | 'lead' | 'open' | `point${(typeof POINTS)[number]}`;
 
 interface ILitSlideProps {
@@ -66,7 +67,7 @@ export default function LitSlide({
   also,
 }: ILitSlideProps) {
   const { t } = useTranslation();
-  const key = (suffix: TSuffix): TranslationKey => `${prefix}.${suffix}`;
+  const key = (suffix: TLitKey): TranslationKey => `${prefix}.${suffix}`;
 
   return (
     <div className={`tour-slide tour-lit${isTall ? ' tour-lit--tall' : ''}`}>

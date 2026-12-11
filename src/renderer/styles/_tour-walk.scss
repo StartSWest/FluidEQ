@@ -1,0 +1,516 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'glass' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// *** A slide that walks its feature (`walk/WalkSlide`) *********************
+//
+// The app's own window in the picture, a camera over it that comes close to
+// the part each step tells, and the three steps under it, the one being
+// told lit and filling as it goes. Nothing on the slide changes size while
+// it walks: a step's words and its number only change their colour, and the
+// picture's room is the slide's, whatever the camera frames.
+
+$walk-move: 900ms cubic-bezier(0.5, 0, 0.1, 1);
+
+.tour-walk {
+  grid-template-rows: auto minmax(220px, 1fr) auto;
+  gap: calc(var(--tour-unit) * 1.1);
+}
+
+.tour-walk__head {
+  display: grid;
+  align-items: end;
+  gap: calc(var(--tour-unit) * 1.8);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.tour-walk__words {
+  display: grid;
+  min-width: 0;
+  gap: calc(var(--tour-unit) * 0.45);
+
+  .tour-slide__title {
+    font-size: calc(var(--tour-unit) * 1.9);
+  }
+
+  .tour-slide__lead {
+    max-width: 76ch;
+    font-size: calc(var(--tour-unit) * 1.05);
+    line-height: 1.45;
+  }
+}
+
+// The kicker and the title may rise into the band the stage keeps clear for
+// the frame's close button, which stands over the far corner.
+.feature-tour__stage:has(> .tour-walk) {
+  padding-top: calc(var(--tour-unit) * 1.8);
+}
+
+// *** The picture ***********************************************************
+
+.tour-walk__room {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-l;
+  background: color-mix(in srgb, $surface-base 60%, $surface-panel);
+  visibility: hidden;
+
+  &.is-placed {
+    visibility: visible;
+  }
+}
+
+.tour-walk__camera {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  transition: transform $walk-move;
+}
+
+.tour-walk__drawing {
+  width: 100%;
+  height: 100%;
+}
+
+// The part being told: a line round it and its step's number on its corner.
+.tour-walk__spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border: 2px solid $secondary-default;
+  border-radius: $radius-m;
+  // A hairline of the slide's own face outside it: a white window's accent
+  // is a deep one, and over a dark scene it was lost.
+  outline: 1px solid color-mix(in srgb, $surface-panel 60%, transparent);
+  opacity: 0;
+  transition:
+    translate $walk-move,
+    width $walk-move,
+    height $walk-move,
+    opacity $motion-slow $ease-out;
+
+  &.is-on {
+    opacity: 1;
+  }
+}
+
+.tour-walk__mark {
+  position: absolute;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  color: $on-accent;
+  border-radius: 50%;
+  background: $secondary-default;
+  outline: 2px solid $surface-panel;
+  font-size: $text-small;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+  place-items: center;
+}
+
+// The listener's pointer, on the part they would press.
+.tour-walk__pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition:
+    translate $walk-move,
+    opacity $motion-slow $ease-out;
+
+  &.is-on {
+    opacity: 1;
+  }
+
+  svg {
+    position: absolute;
+    top: -5px;
+    left: -6px;
+    width: 30px;
+    height: 30px;
+    overflow: visible;
+    fill: $white;
+    stroke: $black;
+    stroke-linejoin: round;
+    stroke-width: 1.4;
+  }
+
+  // The press: a ring out of the pointer's tip as the moment ends.
+  i {
+    position: absolute;
+    top: -20px;
+    left: -20px;
+    width: 40px;
+    height: 40px;
+    box-sizing: border-box;
+    border: 3px solid $secondary-default;
+    border-radius: 50%;
+    opacity: 0;
+  }
+}
+
+.tour-window__filling {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tour-walk__pointer i {
+    animation: tour-walk-press 0.55s $ease-out both;
+  }
+
+  // How far a song's measuring has got, over its moment of the walk.
+  .tour-window__filling {
+    animation: tour-walk-fill 3.4s linear both;
+  }
+
+  .tour-walk__track i {
+    animation: tour-walk-track linear both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-walk__camera,
+  .tour-walk__spot,
+  .tour-walk__pointer {
+    transition: none;
+  }
+}
+
+@keyframes tour-walk-press {
+  0% {
+    opacity: 0;
+    scale: 0.35;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    scale: 1.15;
+  }
+}
+
+@keyframes tour-walk-fill {
+  from {
+    width: 4%;
+  }
+}
+
+@keyframes tour-walk-track {
+  from {
+    scale: 0 1;
+  }
+}
+
+// *** The steps *************************************************************
+
+.tour-walk__steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: calc(var(--tour-unit) * 1.2);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+}
+
+.tour-walk__step {
+  display: grid;
+
+  button {
+    position: relative;
+    display: grid;
+    align-content: start;
+    align-items: start;
+    margin: 0;
+    padding: calc(var(--tour-unit) * 0.8) 0 0;
+    color: $text-faint;
+    border: 0;
+    border-radius: $radius-s;
+    background: none;
+    font: inherit;
+    font-size: calc(var(--tour-unit) * 0.98);
+    gap: calc(var(--tour-unit) * 0.7);
+    grid-template-columns: auto minmax(0, 1fr);
+    line-height: 1.5;
+    text-align: start;
+    text-wrap: pretty;
+    cursor: pointer;
+    transition: $transition-control;
+
+    &:hover,
+    &.is-on {
+      color: $text-primary;
+    }
+
+    &.is-on .tour-lit__number {
+      color: $on-accent;
+      background: $secondary-default;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+.tour-walk__track {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  background: color-mix(in srgb, $edge-tint 14%, transparent);
+
+  i {
+    position: absolute;
+    border-radius: inherit;
+    background: $secondary-default;
+    inset: 0;
+    transform-origin: 0 0;
+  }
+}
+
+@media (max-width: $bp-md) {
+  .tour-walk__head,
+  .tour-walk__steps {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}
+
+// *** The window a walk goes through (`live27/window`) **********************
+
+.tour-window {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: $surface-base;
+}
+
+.tour-window__bar {
+  // The bar's own place is the window's top, over everything.
+  > .window-titlebar {
+    position: relative;
+    z-index: auto;
+    height: 100%;
+    inset: auto;
+  }
+
+  // The places as a window this wide has them: their glyphs alone, whatever
+  // the listener's own window has room for.
+  .workspace-tab__label,
+  .support-pet {
+    display: none;
+  }
+
+  .window-titlebar .workspace-tabs .workspace-tab {
+    padding: 9px 22px 10px;
+  }
+}
+
+.tour-window__body {
+  display: flex;
+  align-items: flex-start;
+}
+
+.tour-window__column {
+  position: relative;
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $card-radius;
+  background: $surface-section;
+
+  // Tune with AI's and Smart EQ's pane, beside the page and its graph.
+  > .sound-chat-column {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    background:
+      linear-gradient($surface-section, $surface-section), $surface-base;
+  }
+}
+
+.tour-window__page {
+  display: flex;
+  flex: none;
+  overflow: hidden;
+  flex-direction: column;
+  container: studio-page / inline-size;
+}
+
+.tour-window__graph {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-top: 1px solid $card-edge;
+}
+
+// What hangs over the window: a menu, a list.
+.tour-window__menu {
+  position: absolute;
+  z-index: 5;
+}
+
+// The transport at the window's foot, over the column's end.
+.now-playing-bar.tour-window__transport {
+  --workspace-axis-shift: 0px;
+
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.tour-window__column.has-transport {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+// The conversation from its top: the walk tells what it says, and a chat's
+// own rule keeps it on its newest line.
+.tour-window__thread {
+  overflow: hidden;
+}
+
+// Scrolled to its foot, as the pane stands once a draft has come.
+.tour-window__foot {
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.tour-window__library {
+  flex: none;
+}
+
+// A tab of the graph's card, in the room its page gives it.
+.graph-card-panel__scroll > .tour-window__preset {
+  box-sizing: border-box;
+  padding: 0 8px;
+}
+
+// A page that takes the whole column.
+.tour-window__whole {
+  display: flex;
+  flex: none;
+  overflow: hidden;
+  flex-direction: column;
+
+  > .workspace-tab-panel {
+    border: 0;
+  }
+}
+
+// A card's place in a page's grid, which a step of the walk looks for.
+.tour-window__cell {
+  display: grid;
+}
+
+// The panel at the right is there from the start: its entrance is the
+// window's own, and a menu hanging over a moving part would miss it.
+.tour-window .right-content {
+  flex: none;
+  animation: none;
+}
+
+.tour-window__whole .tour-live26-mic {
+  height: 100%;
+}
+
+// A menu the app hangs off a button by its own place, standing here by the
+// holder's (`TourMenuAt`).
+.tour-window__menu .graph-view-menu {
+  position: static;
+}
+
+.tour-window__menu .graph-view-menu__list {
+  position: static;
+}
+
+// The star of the tile a pointer is on, which the picker shows under a real
+// one alone.
+.tour-window .look-picker__star[aria-label*='Bloom'] {
+  opacity: 1;
+}
+
+// A scene's still where its picture would be drawn, and the plot over it
+// with no wave of its own.
+.help-graph-scene__still {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  transition: filter $walk-move;
+}
+
+.help-graph-scene .chart-live-canvas {
+  visibility: hidden;
+}
+
+// The Studio's Tune, a few of its sliders in two columns.
+.tour-window__knobs {
+  display: grid;
+  padding: 14px 16px;
+  gap: 16px 28px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+// A dialog over the window, its floor dimmed as the app dims it.
+.tour-window__dialog {
+  position: absolute;
+  z-index: 6;
+  display: grid;
+  background: color-mix(in srgb, $surface-base 72%, transparent);
+  inset: 0;
+  place-items: center;
+
+  .dialog-frame.studio-publish {
+    width: 1240px;
+    height: 730px;
+    max-height: none;
+  }
+
+  .studio-publish__viewfinder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// What stands on it in the ink the window reads off a scene this dark
+// (`useSceneInk.ts`), whatever the window's own.
+:root:root .help-graph-scene {
+  :is(.graph-gallery-reel, .graph-gallery-keys) {
+    @include crystal-face;
+  }
+
+  :is(.chart-axis--inside, .chart-axis--inside-bottom) text {
+    @include over-picture-shape;
+
+    fill: $picture-ink-light-muted;
+  }
+}

@@ -1,59 +1,60 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useLayoutEffect, useRef, useState } from 'react';
-import {
-  OutputCard,
-  SoundPanelFrame,
-} from '../../../help/live/soundPanelFigures';
-import useTourFrames from '../useTourFrames';
-
-/** How long the headset's own effects stay on, and then off. */
-const SWITCH_SECONDS = 3.2;
-/**
- * The spatial sound formats the headset is set to in turn, by Windows' own
- * identifiers: the card names each the way Windows does.
- */
-const FORMATS = ['WindowsSonic', 'DolbyAtmosForHeadphones', 'DTSHeadphoneX'];
+import { OutputCard } from '../../../help/live/soundPanelFigures';
+import type { IWalkDrawingProps } from '../walk/WalkFigure';
+import type { IWalkShot } from '../walk/walkShots';
+import TourEqPage from './window/TourEqPage';
 
 /**
- * The sound panel's Output card on a made-up headset (`OutputCard`, the
- * guide's own drawing of it): the headset's maker's effects switched off and
- * on again, their lights going out with the switch, and Windows' spatial
- * sound on it named format by format, as the card follows a change Windows
- * makes. Nothing in it asks Windows anything.
+ * An output's own effects, walked: the panel at the right opened, its Output
+ * card on a made-up headset, the maker's effects listed and switched off,
+ * and Windows' spatial sound named under them (`OutputOwnEffects`,
+ * `OutputSpatialSound`). Nothing in it asks Windows anything.
  */
-export default function OutputLive() {
-  const [phase, setPhase] = useState(0);
-  useTourFrames(
-    (seconds) => {
-      const next = Math.floor(seconds / SWITCH_SECONDS);
-      setPhase((before) => (before === next ? before : next));
-    },
-    // Off, with the format Windows names second: the switch's own word.
-    { fps: 4, still: SWITCH_SECONDS * 1.5 },
-  );
-  const format = FORMATS[Math.floor(phase / 2) % FORMATS.length];
-  // The panel scrolled to the card's foot, as a listener reading its own
-  // effects would have it: the whole card is taller than the slide's column
-  // holds at a size its words can be read at.
-  const panelRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const panel = panelRef.current;
-    const card = panel?.querySelector('.device-profiles');
-    if (!panel || !card) {
-      return;
-    }
-    // Read in the drawing's own pixels, whatever zoom the figure draws at.
-    const box = panel.getBoundingClientRect();
-    const scale = panel.offsetHeight > 0 ? box.height / panel.offsetHeight : 1;
-    const foot = (card.getBoundingClientRect().bottom - box.top) / scale;
-    panel.scrollTop = Math.max(0, panel.scrollTop + foot - panel.clientHeight);
-  });
+const OWN = '.output-own';
+const OWN_CLOSE = `${OWN}, .device-profiles__hint`;
+export const OUTPUT_SHOTS: readonly IWalkShot[] = [
+  { point: 1, seconds: 2.6, spot: '.right-content__fold', press: 'left' },
+  { point: 1, seconds: 2.8, spot: '.device-profiles' },
+  {
+    point: 2,
+    seconds: 2.6,
+    focus: OWN_CLOSE,
+    spot: '.output-own__fold',
+    press: 'left',
+  },
+  {
+    point: 2,
+    seconds: 3.6,
+    focus: OWN,
+    spot: `${OWN} .switch`,
+    press: 'left',
+  },
+  { point: 2, seconds: 3.4, focus: OWN, spot: '.output-own__list' },
+  {
+    point: 3,
+    seconds: 4,
+    focus: '.output-own, .output-spatial',
+    spot: '.output-spatial',
+  },
+];
+const OPEN = 1;
+const LISTED = 3;
+const OFF = 4;
+/** The effects listed, switched off. */
+export const OUTPUT_STILL = OFF;
+
+export default function OutputLive({ shot }: IWalkDrawingProps) {
   return (
-    <div ref={panelRef} className="tour-live27-output">
-      <SoundPanelFrame>
-        <OutputCard ownOn={phase % 2 === 0} spatial={format} />
-      </SoundPanelFrame>
-    </div>
+    <TourEqPage
+      side={
+        shot >= OPEN && (
+          <OutputCard
+            isOwnOpen={shot === LISTED || shot === OFF}
+            ownOn={shot < OFF}
+          />
+        )
+      }
+    />
   );
 }

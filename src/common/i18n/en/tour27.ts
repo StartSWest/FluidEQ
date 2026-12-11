@@ -9,17 +9,15 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · TUNE WITH AI',
   'tour.v27.tune.title': 'Name a sound, and hear a profile made for it',
   'tour.v27.tune.lead':
-    'On the DSP page, name a song, an artist, a genre or just how it should sound. Your songs are measured without playing them, and a draft goes on that you hear beside your sound from before. Free, on your own Claude Code. A pinned song stays the reference while the player moves on, and “The output, as it sounds now” tunes whatever plays.',
+    'Name a song, an album, an artist, or say how it should sound. The assistant sets the curve and the filters for it, free, on your own Claude Code.',
   'tour.v27.tune.point1':
-    'The draft playing, beside your sound from before: Keep saves it as a preset of your own, Bring back plays your sound again.',
+    'On the DSP page, press Tune with AI. Its chat opens beside the page.',
   'tour.v27.tune.point2':
-    'What the draft changed, band by band, and its check on the song itself: the peak and the loudness against before.',
+    'Pin a song with @, or just write what you want. It measures your music in silence.',
   'tour.v27.tune.point3':
-    'Every draft in the chat can be played again from its card, so you choose between them.',
+    'A draft starts playing. Press Before and Draft to compare, and Keep the one you like.',
   'tour.v27.tune.open': 'Open DSP',
   'tour.v27.tune.ask': 'Make it sound like {song}, but less harsh up top.',
-  'tour.v27.tune.reply':
-    'Your draft is on, checked on the song itself: warmer under 150 Hz, less bite at 3 kHz.',
   'tour.v27.tune.why1': 'The song is warmer down here',
   'tour.v27.tune.why2': 'Less bite where the song is soft',
 
@@ -28,41 +26,41 @@ const tour27 = {
   'tour.v27.record.kicker': 'LIBRARY · A RECORD’S OWN PRESET',
   'tour.v27.record.title': 'A preset made for one song stays with it',
   'tour.v27.record.lead':
-    'Once Tune with AI or Smart EQ has made a preset, keep it for that song or for its whole album. It plays whenever that record does, your own sound comes back after, and your preset lists stay as short as they were.',
+    'Keep it for the song or for its whole album. It is saved in a small file beside the music, so it goes wherever the music goes.',
   'tour.v27.record.point1':
-    'Keep it for this song, for this album, or as a preset of yours for any music.',
+    'On what Tune with AI or Smart EQ made, press Keep for this song, or for its album.',
   'tour.v27.record.point2':
-    'In the song’s or the album’s Choose a sound, its own preset comes first.',
+    'It goes on by itself when that song plays, and your own sound comes back with the next.',
   'tour.v27.record.point3':
-    'It is saved in a small file beside the music, so it goes wherever the music goes: another computer, or a reinstall.',
+    'To find it, right-click the song, then Sound and Choose a sound: it is the first one.',
   'tour.v27.record.open': 'Open the Library',
 
   'tour.v27.smart.name': 'Smart EQ',
   'tour.v27.smart.subtitle': 'A whole preset, with no AI',
-  'tour.v27.smart.kicker': 'DSP · SMART EQ',
+  'tour.v27.smart.kicker': 'LIBRARY · SMART EQ',
   'tour.v27.smart.title': 'A whole preset for your music, with no AI',
   'tour.v27.smart.lead':
-    'Right-click a song or an album in the Library and choose Smart EQ, or press Tune with Smart EQ in Auto EQ. FluidEQ measures the music, starts from its style and sets the curve and the filters by its own rules. An album’s preset is made from all its songs.',
+    'FluidEQ measures the song or the whole album, starts from its style, and sets the curve and the filters by its own rules.',
   'tour.v27.smart.point1':
-    'Watch it being made: points gather over the graph while it measures, and close into the preset’s curve.',
+    'In the Library, right-click a song or an album and press Smart EQ.',
   'tour.v27.smart.point2':
-    'Change the style, or retouch the tone, the bass or the strength with one press.',
+    'It measures the music: on the graph, points gather and close into the preset’s curve.',
   'tour.v27.smart.point3':
-    'Every change says why. Compare it with your sound from before, and keep it for the song, the album or as a preset.',
-  'tour.v27.smart.open': 'Open DSP',
+    'Retouch it with one press, read what changed and why, and keep it for the song or the album.',
+  'tour.v27.smart.open': 'Open the Library',
 
   'tour.v27.pages.name': 'Your EQ on every page',
   'tour.v27.pages.subtitle': 'Graph, Your EQ, Preset and Tone',
   'tour.v27.pages.kicker': 'EVERY PAGE · THE GRAPH',
   'tour.v27.pages.title': 'Your EQ, on every page',
   'tour.v27.pages.lead':
-    'The graph under a page is now a card with tabs. Move a band, pick a preset or turn the Tone without leaving the DSP page, the Library or any other, and each page remembers its tab.',
+    'The graph under a page is now a card with tabs: move a band, pick a preset or turn the Tone without leaving the page you are on.',
   'tour.v27.pages.point1':
-    'Graph, Your EQ, Preset and Tone, along the top of the card.',
+    'Under the DSP page, press Your EQ on the graph’s card, and move your bands right there.',
   'tour.v27.pages.point2':
-    'Every way to the presets opens this tab on the DSP page: a preset’s list and its filters on one screen.',
+    'Press Preset to play another one, or Tone for bass, mid and treble.',
   'tour.v27.pages.point3':
-    'The DSP switch turns off the whole preset, its Curve with its filters, and turns both back on.',
+    'Go to any other page: the card is there too, and each page remembers its own tab.',
   'tour.v27.pages.open': 'Open DSP',
 
   'tour.v27.gaming.name': 'Share Gaming profiles',
@@ -70,13 +68,13 @@ const tour27 = {
   'tour.v27.gaming.kicker': 'GAMING LAB · SHARING',
   'tour.v27.gaming.title': 'Gaming profiles, shared like presets',
   'tour.v27.gaming.lead':
-    'The Gaming Lab gathers the profiles FluidEQ picks and the ones members share. Try one on your game before you keep it, and share yours with a link, a forum post or a file.',
+    'The Gaming Lab gathers the profiles FluidEQ picks and the ones members share, and yours goes out with a link, a forum post or a file.',
   'tour.v27.gaming.point1':
-    'Trying a profile on the game you play: Use keeps it, Stop puts the game back as it was.',
+    'In the Gaming Lab, press Gaming profiles: yours, the featured ones and the Community’s.',
   'tour.v27.gaming.point2':
-    'Featured: profiles FluidEQ picks, each with its curve, its Game filter and the games it was made for.',
+    'While you play, press Try on your game and hear it there. Use keeps it, Stop trying puts your game back.',
   'tour.v27.gaming.point3':
-    'Share on each of yours: Show in Community, Post on the forum, Copy link or Export to a file.',
+    'On one of yours, press Share: Show in Community, Post on the forum, Copy link or Export to a file.',
   'tour.v27.gaming.open': 'Open the Gaming Lab',
 
   'tour.v27.output.name': 'An output’s own effects',
@@ -84,13 +82,13 @@ const tour27 = {
   'tour.v27.output.kicker': 'OUTPUT · OWN EFFECTS',
   'tour.v27.output.title': 'Only FluidEQ on your headset, if you like',
   'tour.v27.output.lead':
-    'Many headsets and sound cards run their maker’s effects beside FluidEQ. The Output card names them, turns them off with one switch, and names Windows’ spatial sound too.',
+    'Many headsets and sound cards run their maker’s effects beside FluidEQ. Now the Output card names them and turns them off.',
   'tour.v27.output.point1':
-    'One switch turns the maker’s effects off, with one Windows permission, and puts them back exactly as they were.',
+    'Open the panel at the right of the window: the Output card is there, under your output’s profiles.',
   'tour.v27.output.point2':
-    'What plays inside the device or its maker’s app is said too, because no switch in Windows reaches it.',
+    'Open This output’s own effects to see them by name, and turn them off with the switch. Windows asks once.',
   'tour.v27.output.point3':
-    'Windows’ spatial sound on this output, by its name, with the way to Windows’ Sound page.',
+    'Windows’ spatial sound is named under it. Turn the switch on again and all is as it was.',
   'tour.v27.output.open': 'Open the EQ',
 
   'tour.v27.mic.name': 'Mic: in Windows',
@@ -98,13 +96,13 @@ const tour27 = {
   'tour.v27.mic.kicker': 'MIC · IN WINDOWS',
   'tour.v27.mic.title': 'See what Windows does with your mic',
   'tour.v27.mic.lead':
-    'The Mic tab now reads what Windows itself does around your microphone, from a boost in the driver to the apps recording it, and says what to look at.',
+    'The Mic tab now reads what Windows does around your microphone, from a boost in the driver to the apps recording it, and says what to look at.',
   'tour.v27.mic.point1':
-    'The rail’s last row lights up when something in Windows spoils your voice.',
+    'On the Mic tab, the rail’s last row lights up when something in Windows spoils your voice. Press it.',
   'tour.v27.mic.point2':
-    'One row for each thing Windows does: the default mic for calls, a boost, the apps recording it, calls turning other sounds down.',
+    'One row for each thing Windows does with your mic, the ones to look at first.',
   'tour.v27.mic.point3':
-    'Read, never changed: Windows’ sound settings are one press away, and Look again reads them afresh.',
+    'Put it right in Windows’ sound settings, one press away, and Look again reads it afresh.',
   'tour.v27.mic.open': 'Open Mic',
 
   'tour.v27.library.name': 'Library menus',
@@ -114,11 +112,11 @@ const tour27 = {
   'tour.v27.library.lead':
     'Up next and every playlist have a right-click menu, in the full window and the Compact player, and every column of the list can be made wider or narrower.',
   'tour.v27.library.point1':
-    'A playlist’s menu: play it, add it to Up next, rename it or delete it.',
+    'Right-click a playlist: play it, add it to Up next, rename it or delete it.',
   'tour.v27.library.point2':
-    'Drag a heading’s edge and that column alone widens; the table scrolls sideways when it needs to.',
+    'Drag the edge of a column’s heading: that column alone gets wider or narrower.',
   'tour.v27.library.point3':
-    'The songs in Up next have a menu too: play, star, show in Explorer or take out.',
+    'Right-click a song in Up next for its whole menu: its sound, its tags, your playlists and more.',
   'tour.v27.library.open': 'Open the Library',
 
   'tour.v27.more.name': 'And much more',
@@ -156,28 +154,43 @@ const tour27 = {
   'tour.v27.grid.kicker': 'SCENES · ON THE GRID',
   'tour.v27.grid.title': 'Visualizers for your music, on the EQ grid',
   'tour.v27.grid.lead':
-    'Scenes now lean towards visualizers for your music: waves, spectrums, bars and lines, each frequency on its own grid line and each level on the dB scale. Publish checks it before a scene goes out.',
+    'Scenes now lean towards visualizers for your music: waves, spectrums, bars and lines, drawn where the EQ has each frequency and each dB.',
   'tour.v27.grid.point1':
-    'The scene on the graph, every frequency on the grid line the graph has for it.',
+    'Put a graph scene on the graph: each frequency stands on its own grid line, each level on the dB scale.',
   'tour.v27.grid.point2':
-    'Grid and scale: eight tones and three levels, each marked where the scene drew it.',
+    'Making one? Press Publish in the Studio and it checks eight tones and three levels by itself.',
   'tour.v27.grid.point3':
-    'What the check found, said in your language, before the scene can be published.',
+    'If something is off it says what, in your language, and the chat can fix it before the scene goes out.',
   'tour.v27.grid.open': 'Open Scenes',
+
+  'tour.v27.editLook.name': 'Edit look',
+  'tour.v27.editLook.subtitle': 'Change any scene or style as it plays',
+  'tour.v27.editLook.kicker': 'SCENES · EDIT LOOK',
+  'tour.v27.editLook.title': 'Edit look, beside the look’s name',
+  'tour.v27.editLook.lead':
+    'Every scene and every style now opens its own settings from its bar, and the graph changes while you move them.',
+  'tour.v27.editLook.point1':
+    'On the bar at the foot of the graph, press Edit look, beside the look’s name.',
+  'tour.v27.editLook.point2':
+    'On a scene it opens the scene’s own panel: its controls, its colours, how it answers the music and the window’s colours.',
+  'tour.v27.editLook.point3':
+    'On a style, Save changes that style itself, Save as copy makes one of your own, and Restore original puts it back.',
+  'tour.v27.editLook.open': 'Open the graph',
 
   'tour.v27.ideas.name': 'Ideas you can see',
   'tour.v27.ideas.subtitle': 'Four analyzers, moving in the chat',
   'tour.v27.ideas.kicker': 'STUDIO · IDEAS',
   'tour.v27.ideas.title': 'See an idea move before you choose it',
   'tour.v27.ideas.lead':
-    'Ask the Studio’s chat for ideas and it shows four analyzers, each in its own material and colours. Point at one and it moves with your music. Make it, ask for more like it, or mix two.',
+    'The Studio’s chat draws four analyzers for you, each in its own material and colours, none like the scenes you already have.',
   'tour.v27.ideas.point1':
-    'Four ideas drawn in the chat, none like the scenes you already have.',
+    'In the Studio’s chat, press + in the box: four ideas, a picture, or a skill such as LED meters or glass.',
   'tour.v27.ideas.point2':
-    'Ask for something open and it asks which way to go, with the answers to press.',
+    'Point at an idea and it moves with your music. Make it, ask for more like it, or mix two.',
   'tour.v27.ideas.point3':
-    'Behind the + in the box: a picture, ideas, or a skill for that message, such as LED meters, glass or every beat.',
+    'Ask for something open and it asks which way to go, with the answers to press.',
   'tour.v27.ideas.open': 'Open Scenes',
+  'tour.v27.ideas.ask': 'Make me something for my music.',
   'tour.v27.ideas.question': 'What should it look like?',
 
   'tour.v27.favourites.name': 'Favourites',
@@ -185,13 +198,13 @@ const tour27 = {
   'tour.v27.favourites.kicker': 'SCENES · LOOKS',
   'tour.v27.favourites.title': 'Keep the looks you love in Favourites',
   'tour.v27.favourites.lead':
-    'Every style and scene in the look picker, your own included, has a star. Starred, it waits in Favourites, kept on this computer.',
+    'Every style and scene in the look picker has a star, your own included. What you star is kept on this computer.',
   'tour.v27.favourites.point1':
-    'Favourites, under Everything, holds every look you starred.',
+    'On the bar at the foot of the graph, press the look’s name to open the picker.',
   'tour.v27.favourites.point2':
-    'A look’s star, which stays lit once the look is starred.',
+    'Point at a style or a scene and press its star. It stays lit.',
   'tour.v27.favourites.point3':
-    'New and updated now wears a sparkle, so the star means one thing only.',
+    'Everything you starred is in Favourites, under Everything.',
   'tour.v27.favourites.open': 'Open the graph',
 
   'tour.v27.studio.name': 'A simpler Studio',
@@ -199,13 +212,13 @@ const tour27 = {
   'tour.v27.studio.kicker': 'STUDIO',
   'tour.v27.studio.title': 'A simpler Studio, made for the graph',
   'tour.v27.studio.lead':
-    'Edit mode is gone: the AI, the Code tab and Tune do the work. The Studio’s AI specialises in visualizers for your music, and still builds whatever you ask.',
+    'Edit mode is gone. The Studio’s AI specialises in visualizers for your music, and still builds whatever you ask.',
   'tour.v27.studio.point1':
-    'Your projects, and where you are among them: “3 of 23”.',
+    'Walk your projects with the arrows: it says where you are, “3 of 23”.',
   'tour.v27.studio.point2':
-    'The stage’s plate, where the scale opens; Ctrl+G shows and hides the stage’s grid.',
+    'On the plate at the foot of the stage, open the scale: the frequency range and the slope, the same as the graph’s.',
   'tour.v27.studio.point3':
-    'The graph’s frequency range and slope, one setting with the graph’s View menu.',
+    'Ask the chat beside the stage, or work by hand in Tune and Code under it.',
   'tour.v27.studio.open': 'Open Scenes',
 
   'tour.v27.alsoScenes': 'Also in 2.7',

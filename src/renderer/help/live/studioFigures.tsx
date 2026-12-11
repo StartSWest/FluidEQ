@@ -1,34 +1,25 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
 import { SILENT_RHYTHM } from 'common/sceneRhythm';
 import { NEUTRAL_RESPONSE } from 'common/sceneResponse';
 import { SPECTRUM_TEXELS, WAVEFORM_TEXELS } from 'common/sceneUniformContract';
 import type { IStudioChat } from 'common/studioChat';
 import type { IStudioState } from 'main/ipc/memberScenes';
 import PlaceHead from '../../community/PlaceHead';
-import Glyph from '../../community/Glyph';
 import type { ISceneFrame } from '../../graph/sceneGl';
 import StudioChatThread from '../../studio/chat/StudioChatThread';
 import StudioListen from '../../studio/StudioListen';
 import StudioMeters from '../../studio/StudioMeters';
-import StudioProjects from '../../studio/StudioProjects';
-import StudioShipCard from '../../studio/StudioShipCard';
 import type { TStageHeard } from '../../studio/StudioStage';
-import StudioStageArea from '../../studio/StudioStageArea';
-import StudioStageControls from '../../studio/StudioStageControls';
-import StudioStageReading from '../../studio/StudioStageReading';
-import StudioVersionLine from '../../studio/StudioVersionLine';
 import { studioVersionLine } from '../../studio/versionLine';
-import StudioWorkTabs from '../../studio/StudioWorkTabs';
 import { useTranslation } from '../../utils/I18nContext';
 import aurora from '../../../../assets/tour/scene-aurora.jpg';
-import { EffortDots, ModelPick } from './chatBoxFigures';
 import { PlusTab } from './plusFigures';
-import '../../styles/Studio.scss';
-import '../../styles/StudioStage.scss';
-import '../../styles/StudioMaker.scss';
-import '../../styles/StudioWork.scss';
+import HelpStudioBench, {
+  HelpStudioChat,
+  HelpStudioStage,
+} from './studioBench';
 
 /**
  * The Studio chapter's bench, drawn by the bench's own parts
@@ -39,14 +30,8 @@ import '../../styles/StudioWork.scss';
  * with one exchange in it.
  *
  * The stage plays the scene on the graphics card and the meters follow
- * it; here the stage is the Aurora still the app ships, under the stage's
- * markup, class for class, as `StudioStage` draws it. The chat's head and
- * its message box are their markup as `StudioChat` and
- * `StudioChatComposer` draw them, around the chat's own thread: each of
- * those reads the reader's own Claude account, session and draft. So do
- * the model and effort picks in the box, which ask the app for the
- * reader's own models and keep the reader's own picks: here the model is
- * the app's dropdown on Default and the effort its dots on Medium.
+ * it; here the stage is the Aurora still the app ships, and the bench and
+ * the chat's head and box are `studioBench`'s, around the chat's own thread.
  */
 
 const nothing = () => undefined;
@@ -148,66 +133,12 @@ const MOMENT: ISceneFrame = {
 const StudioDrawing = () => {
   const { t } = useTranslation();
   const feed = useRef<TStageHeard | undefined>(undefined);
-  const reading = useRef<HTMLSpanElement>(null);
-  const tabs = useMemo(
-    () =>
-      (
-        [
-          ['tune', 'studio.work.tune'],
-          ['code', 'studio.code.title'],
-          ['drawing', 'studio.performance.title'],
-          ['hears', 'studio.meters.title'],
-        ] as const
-      ).map(([id, label]) => ({ id, label: t(label) })),
-    [t],
-  );
 
   // Told about the moment once the meters are listening (their effect runs
-  // before this one), and the reading written where the stage writes it.
+  // before this one).
   useEffect(() => {
     feed.current?.(MOMENT, MOMENT, 0.3);
-    if (reading.current) {
-      reading.current.textContent = t('studio.cost.reading', {
-        ms: '1.4',
-        fps: '60',
-        size: '100',
-      });
-    }
-  }, [t]);
-
-  const stage = (
-    <div className="studio-stage__well">
-      <div className="studio-stage studio-stage--graph">
-        <div className="studio-stage__screen">
-          <div
-            className="studio-stage__canvas"
-            style={{ width: '100%', height: '100%' } as CSSProperties}
-          >
-            <img
-              src={aurora}
-              alt=""
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          </div>
-        </div>
-        <div className="studio-stage__bar">
-          <StudioStageReading
-            cost="studio.cost.full"
-            percent={100}
-            readingRef={reading}
-          />
-          <StudioStageControls
-            isFullscreen={false}
-            onFullscreen={nothing}
-            preview="stage"
-            onPreview={nothing}
-            hasPlayerParts={false}
-            onPlayerParts={nothing}
-          />
-        </div>
-      </div>
-    </div>
-  );
+  }, []);
 
   return (
     <PlusTab shown="studio" height={834}>
@@ -217,128 +148,31 @@ const StudioDrawing = () => {
         title={t('studio.title')}
         description={t('studio.description')}
       />
-      <div className="studio">
-        <div className="studio-bench">
-          <div className="studio-bench__top">
-            <StudioProjects
-              state={STATE}
-              onNewProject={nothing}
-              onLinkFolder={nothing}
-              onOpenFile={nothing}
-            />
-            <StudioVersionLine
-              line={LINE}
-              standing={undefined}
-              look={STATE.look}
-              stage={undefined}
-            />
-            <div className="studio-bench__ship">
-              <StudioShipCard
-                unfit={false}
-                onAdd={nothing}
-                onPlay={nothing}
-                publishing={false}
-                onPublish={nothing}
-                exporting={false}
-                onExport={nothing}
-                unfitReason={undefined}
-                onShowProblems={nothing}
-                publishCall={LINE === 'asking' ? 'quiet' : LINE.publish}
-              />
-            </div>
+      <HelpStudioBench
+        state={STATE}
+        line={LINE}
+        stage={<HelpStudioStage still={aurora} />}
+        tab="hears"
+        work={
+          <div className="studio-work__hears">
+            <StudioListen signal="live" onSignal={nothing} idle={false} />
+            <StudioMeters feed={feed} response={NEUTRAL_RESPONSE} />
           </div>
-
-          <div className="studio-bench__grid studio-bench__grid--graph">
-            <div className="studio-bench__main">
-              <StudioStageArea stage={stage} resizable={false}>
-                {null}
-              </StudioStageArea>
-              <StudioWorkTabs
-                label={t('studio.work.label')}
-                tabs={tabs}
-                selected="hears"
-                onSelect={nothing}
-              >
-                <div className="studio-work__hears">
-                  <StudioListen signal="live" onSignal={nothing} idle={false} />
-                  <StudioMeters feed={feed} response={NEUTRAL_RESPONSE} />
-                </div>
-              </StudioWorkTabs>
-            </div>
-
-            <aside className="studio-bench__chat">
-              <section className="studio-chat">
-                <header className="studio-chat__head">
-                  <span
-                    className="studio-chat__lamp is-ready"
-                    aria-hidden="true"
-                  />
-                  <span className="studio-chat__who">
-                    <span className="studio-chat__name">
-                      {t('studioChat.title')}
-                    </span>
-                    <button type="button" className="studio-chat__where">
-                      {t('studioChat.wherePlan', { plan: 'Pro' })}
-                    </button>
-                  </span>
-                  <button
-                    type="button"
-                    className="studio-chat__icon"
-                    aria-label={t('studioChat.past.title')}
-                  >
-                    <Glyph name="history" />
-                  </button>
-                  <button
-                    type="button"
-                    className="studio-chat__icon"
-                    aria-label={t('studioChat.new')}
-                  >
-                    <Glyph name="plus" />
-                  </button>
-                </header>
-                <StudioChatThread
-                  chat={CHAT}
-                  sceneName={NAME}
-                  version={VERSION}
-                  onIdea={nothing}
-                  onCarryOn={nothing}
-                  onRetry={nothing}
-                  onRestore={NOTHING_RESTORED}
-                />
-                <form className="studio-chat__composer">
-                  <div className="studio-chat__box">
-                    <textarea
-                      aria-label={t('studioChat.label')}
-                      rows={2}
-                      readOnly
-                      placeholder={t('studioChat.placeholder')}
-                    />
-                    <div className="studio-chat__bar">
-                      <button
-                        type="button"
-                        className="studio-chat__attach studio-chat__add"
-                        aria-label={t('studioChat.add')}
-                      >
-                        <Glyph name="add" />
-                      </button>
-                      <ModelPick />
-                      <EffortDots />
-                      <button
-                        type="submit"
-                        className="button small studio-chat__send"
-                        aria-label={t('studioChat.send')}
-                        disabled
-                      >
-                        <Glyph name="arrow-up" />
-                      </button>
-                    </div>
-                  </div>
-                </form>
-              </section>
-            </aside>
-          </div>
-        </div>
-      </div>
+        }
+        chat={
+          <HelpStudioChat>
+            <StudioChatThread
+              chat={CHAT}
+              sceneName={NAME}
+              version={VERSION}
+              onIdea={nothing}
+              onCarryOn={nothing}
+              onRetry={nothing}
+              onRestore={NOTHING_RESTORED}
+            />
+          </HelpStudioChat>
+        }
+      />
     </PlusTab>
   );
 };

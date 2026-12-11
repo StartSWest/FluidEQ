@@ -118,15 +118,17 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       '*.*',
     ],
   ],
-  // 2.6's and 2.7's slides, look A: each a prefix and the suffixes
-  // `LitSlide` reads.
+  // 2.6's slides, look A: each a prefix and the suffixes `LitSlide` reads.
   'src/renderer/components/featureTour/LitSlide.tsx': [
     [
       'tour.v26.{autoEq,mic,eq,dynamics,library,karaoke,plus,looks,colours,publish}.{kicker,title,lead,open,point1,point2,point3}',
       '*.*',
     ],
+  ],
+  // 2.7's, which walk their features.
+  'src/renderer/components/featureTour/walk/WalkSlide.tsx': [
     [
-      'tour.v27.{tune,record,smart,pages,gaming,output,mic,library,grid,ideas,favourites,studio}.{kicker,title,lead,open,point1,point2,point3}',
+      'tour.v27.{tune,record,smart,pages,gaming,output,mic,library,grid,editLook,ideas,favourites,studio}.{kicker,title,lead,open,point1,point2,point3}',
       '*.*',
     ],
   ],

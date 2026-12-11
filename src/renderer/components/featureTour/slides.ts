@@ -95,6 +95,7 @@ import {
   TuneSlide,
 } from './release27';
 import {
+  EditLookSlide,
   FavouritesSlide,
   GridSlide,
   IdeasSlide,
@@ -656,6 +657,13 @@ const RELEASE_27: TSlideEntry[] = [
     titleKey: 'tour.v27.grid.name',
     subtitleKey: 'tour.v27.grid.subtitle',
     Body: GridSlide,
+  },
+  {
+    id: 'edit-look-27',
+    part: 'visuals',
+    titleKey: 'tour.v27.editLook.name',
+    subtitleKey: 'tour.v27.editLook.subtitle',
+    Body: EditLookSlide,
   },
   {
     id: 'ideas-27',

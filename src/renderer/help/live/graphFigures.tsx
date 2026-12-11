@@ -2,7 +2,6 @@
 
 import type { ReactNode } from 'react';
 import { format } from 'd3';
-import type { GraphStyle } from 'common/graphStyles';
 import { DEFAULT_GRAPH_TILT, GRAPH_TILTS } from 'common/graphAnalysis';
 import { OWN_GROUP_TITLE, SETTINGS_GROUP_TITLE } from 'common/settingsGroups';
 import {
@@ -12,15 +11,12 @@ import {
 } from '../../graph/graphFrequencyRanges';
 import { Group, Icon } from '../../graph/GraphViewMenuFrame';
 import ViewMenuSwitch from '../../graph/ViewMenuSwitch';
-import LookIcon from '../../icons/LookIcon';
-import PaletteIcon from '../../icons/PaletteIcon';
 import { FluidEqProviderWrapper } from '../../utils/FluidEqContext';
 import { useTranslation } from '../../utils/I18nContext';
+import { SceneReel, StyleReel } from './graphReels';
 import { HelpEqGraphCard } from './HelpEqGraph';
 import helpEqState from './helpEqState';
 import aurora from '../../../../assets/tour/scene-aurora.jpg';
-import bloom from '../../../../assets/tour/scene-bloom.jpg';
-import neonCity from '../../../../assets/tour/scene-neon-city.jpg';
 
 /**
  * The graph chapter's figures (`helpChapters/visuals.ts`): the EQ page's
@@ -40,241 +36,6 @@ const nothing = () => undefined;
 
 const GRAPH = { width: 1180, height: 400 };
 const VALUE = helpEqState();
-
-/** A standard look's picture in the reel, as `GalleryPicture` draws one. */
-const LookPicture = ({ look }: { look: GraphStyle }) => (
-  <span className="graph-gallery-picture graph-gallery-picture--look">
-    <LookIcon
-      className="graph-gallery-picture__glyph"
-      style={look}
-      palette="auto"
-    />
-  </span>
-);
-
-/** A scene's picture in the reel: its still. */
-const ScenePicture = ({ src }: { src: string }) => (
-  <span className="graph-gallery-picture">
-    <img src={src} alt="" draggable={false} />
-  </span>
-);
-
-const STEP_PATHS = {
-  previous: 'M10 3.5l-4 4.5 4 4.5',
-  next: 'M6 3.5l4 4.5-4 4.5',
-} as const;
-
-const Edge = ({
-  side,
-  picture,
-  name,
-}: {
-  side: 'previous' | 'next';
-  picture: ReactNode;
-  name: string;
-}) => {
-  const { t } = useTranslation();
-  return (
-    <button
-      type="button"
-      className={`graph-gallery-edge graph-gallery-edge--${side}`}
-      aria-label={`${t(
-        side === 'previous' ? 'graph.style.previous' : 'graph.style.next',
-      )}: ${name}`}
-    >
-      {picture}
-      <span className="graph-gallery-edge__step" aria-hidden>
-        <svg viewBox="0 0 16 16">
-          <path d={STEP_PATHS[side]} />
-        </svg>
-      </span>
-    </button>
-  );
-};
-
-const GridToggle = () => {
-  const { t } = useTranslation();
-  return (
-    <button
-      type="button"
-      className="graph-look-step graph-look-step--toggle"
-      aria-pressed
-      aria-label={t('graph.hide', { item: t('graph.item.grid') })}
-    >
-      <svg viewBox="0 0 16 16" aria-hidden>
-        <path d="M2.5 2.5h11v11h-11zM2.5 6.2h11M2.5 9.8h11M6.2 2.5v11M9.8 2.5v11" />
-      </svg>
-    </button>
-  );
-};
-
-const EditHint = () => {
-  const { t } = useTranslation();
-  return (
-    <span
-      className="graph-edit-hint-mark"
-      role="img"
-      aria-label={t('graph.editHint')}
-    >
-      ?
-    </span>
-  );
-};
-
-/** The credit: the look's picture, name and maker, its place in the walk. */
-const Credit = ({
-  picture,
-  name,
-  byline,
-  extra,
-  tools,
-}: {
-  picture: ReactNode;
-  name: string;
-  byline: string;
-  extra?: ReactNode;
-  tools: ReactNode;
-}) => {
-  const { t } = useTranslation();
-  return (
-    <div className="graph-gallery-credit" role="group">
-      <span className="graph-gallery-credit__head">
-        <div className="dropdown look-picker">
-          <button
-            type="button"
-            className="graph-gallery-credit__title"
-            aria-haspopup="dialog"
-            aria-label={t('graph.picker.label')}
-          >
-            {picture}
-            <span className="graph-gallery-credit__who">
-              <span className="graph-gallery-credit__name">
-                <span className="graph-gallery-credit__name-text">{name}</span>
-              </span>
-              <span className="graph-gallery-credit__byline">{byline}</span>
-            </span>
-          </button>
-        </div>
-        {extra}
-        <span className="graph-gallery-credit__place" role="img">
-          <i />
-          <i className="is-here" />
-          <i />
-          <i />
-          <i />
-        </span>
-      </span>
-      <span className="graph-gallery-credit__tools">
-        <span className="graph-gallery-credit__tools-row">{tools}</span>
-      </span>
-    </div>
-  );
-};
-
-/** The reel on a standard style: the Analyzer, between Horizon and Before & after. */
-const StyleReel = () => {
-  const { t } = useTranslation();
-  return (
-    <div className="graph-gallery-reel">
-      <Edge
-        side="previous"
-        picture={<LookPicture look="horizon" />}
-        name={t('graph.styleName.horizon')}
-      />
-      <Credit
-        picture={<LookPicture look="analyzer" />}
-        name={t('graph.styleName.analyzer')}
-        byline={t('graph.family.analysis')}
-        tools={
-          <>
-            <button
-              type="button"
-              className="graph-look-step graph-look-step--toggle"
-              aria-pressed
-              aria-label={`${t('look.palette.cycle')}: ${t('look.palette.auto')}`}
-            >
-              <PaletteIcon palette="auto" />
-            </button>
-            <button type="button" className="graph-solo" aria-pressed={false}>
-              {t('graph.design.edit')}
-            </button>
-            <GridToggle />
-            <EditHint />
-          </>
-        }
-      />
-      <Edge
-        side="next"
-        picture={<LookPicture look="compare" />}
-        name={t('graph.styleName.compare')}
-      />
-    </div>
-  );
-};
-
-/** The heart `SceneLikeButton` draws. */
-const Heart = () => (
-  <svg className="graph-like__heart" viewBox="0 0 16 16" aria-hidden="true">
-    <path d="M8 13.6S2.2 10 2.2 6.1A2.9 2.9 0 0 1 8 4.6a2.9 2.9 0 0 1 5.8 1.5C13.8 10 8 13.6 8 13.6z" />
-  </svg>
-);
-
-/** The reel on a scene: Aurora, between Bloom and Neon City. */
-const SceneReel = () => {
-  const { t } = useTranslation();
-  const name = t('help.graph.sampleScene');
-  return (
-    <div className="graph-gallery-reel">
-      <Edge
-        side="previous"
-        picture={<ScenePicture src={bloom} />}
-        name={t('help.graph.sampleScenePrevious')}
-      />
-      <Credit
-        picture={<ScenePicture src={aurora} />}
-        name={name}
-        byline={t('graph.member.by', { name: t('help.graph.sampleMaker') })}
-        extra={
-          <button
-            type="button"
-            className="graph-solo graph-like"
-            aria-pressed={false}
-            aria-label={t('graph.member.like', { name })}
-          >
-            <Heart />
-            128
-          </button>
-        }
-        tools={
-          <>
-            <button type="button" className="graph-solo">
-              {t('graph.design.edit')}
-            </button>
-            <button
-              type="button"
-              className="graph-look-step graph-look-step--toggle graph-lighting is-live"
-              aria-pressed
-              aria-label={t('lighting.graph.on')}
-            >
-              <svg viewBox="0 0 16 16" aria-hidden>
-                <rect x="2.5" y="8" width="11" height="6" rx="1.6" />
-                <path d="M6 11h4" />
-                <path d="M8 2v2.4M3.6 3.6l1.6 1.6M12.4 3.6l-1.6 1.6" />
-              </svg>
-            </button>
-            <GridToggle />
-            <EditHint />
-          </>
-        }
-      />
-      <Edge
-        side="next"
-        picture={<ScenePicture src={neonCity} />}
-        name={t('help.graph.sampleSceneNext')}
-      />
-    </div>
-  );
-};
 
 /** The graph with its options out, on a standard style. */
 export function GraphStyleDrawing() {

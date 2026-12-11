@@ -72,12 +72,11 @@ const MeterSection = () => {
 /** The rail's column, and the room a window of about 900px leaves it. */
 const COLUMN = { width: 132, height: 700 };
 
-export default function RailDrawing() {
+/** The rail's column, `height` pixels tall; What's New stands it in its window. */
+export const RailColumn = ({ height }: { height: number }) => {
   const { t } = useTranslation();
   return (
-    <div
-      style={{ width: COLUMN.width, height: COLUMN.height, display: 'flex' }}
-    >
+    <div style={{ width: COLUMN.width, height, display: 'flex' }}>
       <div className="col side-bar" style={{ flex: 1, overflow: 'hidden' }}>
         <div className="side-bar__power">
           <button
@@ -132,4 +131,8 @@ export default function RailDrawing() {
       </div>
     </div>
   );
+};
+
+export default function RailDrawing() {
+  return <RailColumn height={COLUMN.height} />;
 }

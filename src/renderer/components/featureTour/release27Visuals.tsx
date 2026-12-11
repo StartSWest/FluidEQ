@@ -1,19 +1,26 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import LitSlide from './LitSlide';
 import MoreSlide from './MoreSlide';
-import TourLiveFigure from './TourLiveFigure';
-import FavouritesLive from './live27/FavouritesLive';
-import GridLive from './live27/GridLive';
-import IdeasLive from './live27/IdeasLive';
-import StudioLive from './live27/StudioLive';
+import EditLookLive, {
+  EDIT_LOOK_SHOTS,
+  EDIT_LOOK_STILL,
+} from './live27/EditLookLive';
+import FavouritesLive, {
+  FAVOURITES_SHOTS,
+  FAVOURITES_STILL,
+} from './live27/FavouritesLive';
+import GridLive, { GRID_SHOTS, GRID_STILL } from './live27/GridLive';
+import IdeasLive, { IDEAS_SHOTS, IDEAS_STILL } from './live27/IdeasLive';
+import StudioLive, { STUDIO_SHOTS, STUDIO_STILL } from './live27/StudioLive';
+import { TOUR_WINDOW } from './live27/window/TourWindow';
 import type { ISlideActions } from './slides';
+import WalkSlide from './walk/WalkSlide';
 
 /**
  * 2.7 in the Scenes tab's own What's New, in look A: scenes as visualizers
  * for the music, standing on the EQ's grid, and Publish's check of it first,
- * the direction of the release (Ivan, 2026-12-09); then the Studio chat's
- * ideas, which are seen before they are made; then Favourites in the
+ * the direction of the release (Ivan, 2026-12-09); then Edit look on the
+ * look's own bar; then the Studio chat's ideas, which are seen before they are made; then Favourites in the
  * look picker, the simpler Studio, and the rest of the
  * release on a page of its own.
  * Desktop backgrounds, 3D wallpapers and scenes with words belong to
@@ -22,87 +29,70 @@ import type { ISlideActions } from './slides';
 
 export function GridSlide({ actions }: { actions: ISlideActions }) {
   return (
-    <LitSlide
+    <WalkSlide
       prefix="tour.v27.grid"
       onOpen={() => actions.openTab('community')}
-      figure={
-        <TourLiveFigure
-          Drawing={GridLive}
-          width={700}
-          height={480}
-          marks={[
-            { target: '.tour-live27-grid__graph', side: 'corner' },
-            { target: '.studio-publish-grid__ruler', side: 'left' },
-            { target: '.studio-publish-grid__status', side: 'left' },
-          ]}
-        />
-      }
+      Drawing={GridLive}
+      shots={GRID_SHOTS}
+      still={GRID_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
+    />
+  );
+}
+
+export function EditLookSlide({ actions }: { actions: ISlideActions }) {
+  return (
+    <WalkSlide
+      prefix="tour.v27.editLook"
+      onOpen={() => actions.openTab('eq')}
+      Drawing={EditLookLive}
+      shots={EDIT_LOOK_SHOTS}
+      still={EDIT_LOOK_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
     />
   );
 }
 
 export function IdeasSlide({ actions }: { actions: ISlideActions }) {
   return (
-    <LitSlide
+    <WalkSlide
       prefix="tour.v27.ideas"
       onOpen={() => actions.openTab('community')}
-      figure={
-        <TourLiveFigure
-          Drawing={IdeasLive}
-          width={950}
-          height={420}
-          marks={[
-            { target: '.studio-idea-card__picture', side: 'left' },
-            { target: '.studio-question', side: 'left' },
-            { target: '.tour-live27-ideas__skills', side: 'left' },
-          ]}
-        />
-      }
+      Drawing={IdeasLive}
+      shots={IDEAS_SHOTS}
+      still={IDEAS_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
     />
   );
 }
 
 export function FavouritesSlide({ actions }: { actions: ISlideActions }) {
   return (
-    <LitSlide
+    <WalkSlide
       prefix="tour.v27.favourites"
       onOpen={() => actions.openTab('eq')}
-      figure={
-        <TourLiveFigure
-          Drawing={FavouritesLive}
-          width={880}
-          height={600}
-          marks={[
-            { target: '.look-picker__place:nth-child(2)', side: 'right' },
-            { target: '.look-picker__star.is-on', side: 'right' },
-            { target: '.look-picker__place:nth-child(3)', side: 'left' },
-          ]}
-        />
-      }
+      Drawing={FavouritesLive}
+      shots={FAVOURITES_SHOTS}
+      still={FAVOURITES_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
     />
   );
 }
 
 export function StudioSlide27({ actions }: { actions: ISlideActions }) {
   return (
-    <LitSlide
+    <WalkSlide
       prefix="tour.v27.studio"
       onOpen={() => actions.openTab('community')}
-      figure={
-        <TourLiveFigure
-          Drawing={StudioLive}
-          width={1000}
-          height={350}
-          marks={[
-            { target: '.studio-projects-position', side: 'top' },
-            {
-              target: '.studio-stage-controls__button[aria-haspopup="menu"]',
-              side: 'top',
-            },
-            { target: '.tour-live27-studio__menu', side: 'left' },
-          ]}
-        />
-      }
+      Drawing={StudioLive}
+      shots={STUDIO_SHOTS}
+      still={STUDIO_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
     />
   );
 }

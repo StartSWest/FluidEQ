@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   GRID_CHECK_TONES,
   judgeGrid,
@@ -18,17 +18,65 @@ import {
   DEFAULT_GRAPH_FREQUENCY_RANGE,
   GRAPH_FREQUENCY_SPANS,
 } from '../../../graph/graphFrequencyRanges';
-import { HelpEqGraphCard } from '../../../help/live/HelpEqGraph';
-import helpEqState from '../../../help/live/helpEqState';
-import StudioPublishGrid from '../../../studio/StudioPublishGrid';
+import { SceneReel } from '../../../help/live/graphReels';
+import { HelpStudioChat } from '../../../help/live/studioBench';
 import type { TPublishGridState } from '../../../studio/usePublishGridCheck';
-import { FluidEqProviderWrapper } from '../../../utils/FluidEqContext';
 import useTourFrames from '../useTourFrames';
+import type { IWalkDrawingProps } from '../walk/WalkFigure';
+import type { IWalkShot } from '../walk/walkShots';
+import TourEqPage from './window/TourEqPage';
+import TourPublishDialog from './window/TourPublishDialog';
+import TourStudioKnobs from './window/TourStudioKnobs';
+import TourStudioPage, { TourStudioWelcome } from './window/TourStudioPage';
 import neonCity from '../../../../../assets/tour/scene-neon-city.jpg';
 
-const nothing = () => undefined;
-const VALUE = helpEqState();
-const GRAPH = { width: 650, height: 250 };
+/**
+ * Graph scenes on the grid, walked: a scene on the graph with every tower
+ * over its own frequency, Publish pressed on one in the Studio, and the
+ * check it runs - the scene found drawn 6 dB low, what it says and its fix
+ * checked again. The verdicts are the judge's own (`judgeGrid`), from
+ * made-up readings; nothing is drawn by a scene.
+ */
+const CHECK = '.studio-publish-grid';
+export const GRID_SHOTS: readonly IWalkShot[] = [
+  { point: 1, seconds: 2.6, spot: '.graph-plot' },
+  {
+    point: 1,
+    seconds: 3.4,
+    focus: '.graph-plot',
+    spot: '.chart-axis--inside-bottom',
+  },
+  {
+    point: 2,
+    seconds: 2.4,
+    spot: '.studio-ship__publish',
+    press: 'left',
+  },
+  { point: 2, seconds: 2, focus: '.dialog-frame', spot: '.dialog-frame' },
+  { point: 2, seconds: 3.4, focus: CHECK, spot: CHECK },
+  {
+    point: 3,
+    seconds: 3.4,
+    focus: CHECK,
+    spot: `${CHECK}__line`,
+  },
+  {
+    point: 3,
+    seconds: 2.4,
+    focus: CHECK,
+    spot: `${CHECK}__actions .button:first-child`,
+    press: 'left',
+  },
+  { point: 3, seconds: 3.4, focus: CHECK, spot: `${CHECK}__status` },
+];
+const STUDIO = 2;
+const CHECKING = 3;
+const FAILED = 5;
+const PASSED = 7;
+/** The scene on its grid, every place green. */
+export const GRID_STILL = PASSED;
+/** How long the check takes, over its two moments. */
+const CHECK_SECONDS = 5;
 
 /** The graph's own span, and where 20 Hz to 20 kHz fall across its plot. */
 const RANGE = GRAPH_FREQUENCY_SPANS[DEFAULT_GRAPH_FREQUENCY_RANGE];
@@ -62,68 +110,69 @@ const ON_THE_GRID = verdictOf(0);
 
 /** One build per tone and level, and the silent one before them. */
 const BUILDS = GRID_CHECK_TONES.length + GRID_CHECK_LEVELS.length + 1;
-const CHECK_SECONDS = 4.8;
-const SAID_SECONDS = 4.4;
-const CYCLE = 2 * (CHECK_SECONDS + SAID_SECONDS);
 
-/**
- * Where the check is at `seconds`: checking, finding the scene drawn low,
- * checking the chat's fix, and finding it on the grid, over and over.
- */
-const stateAt = (seconds: number): TPublishGridState => {
-  const at = seconds % CYCLE;
-  const half = CHECK_SECONDS + SAID_SECONDS;
-  const into = at % half;
-  if (into < CHECK_SECONDS) {
-    return {
-      phase: 'checking',
-      done: Math.min(BUILDS - 1, Math.floor((into / CHECK_SECONDS) * BUILDS)),
-      total: BUILDS,
-    };
-  }
-  return at < half
-    ? { phase: 'failed', verdict: DRAWN_LOW }
-    : { phase: 'passed', verdict: ON_THE_GRID };
-};
-
-const sameState = (one: TPublishGridState, other: TPublishGridState) =>
-  one.phase === other.phase &&
-  (one.phase !== 'checking' ||
-    (other.phase === 'checking' && one.done === other.done));
-
-/**
- * A graph scene on the EQ's grid, and the check Publish runs on it: the
- * graph's card as the guide draws it (`HelpEqGraphCard`) over Neon City's
- * still, and under it Publish's "Grid and scale" (`StudioPublishGrid`, the
- * dialog's own section) checking a made-up scene, finding it drawn 6 dB low,
- * checking its fix and finding it on the grid. The verdicts are the judge's
- * own, from made-up readings; nothing is drawn by a scene.
- */
-export default function GridLive() {
-  const [state, setState] = useState<TPublishGridState>(() => stateAt(0));
+/** How many of the check's builds are done, over its moments. */
+const useBuildsDone = (isChecking: boolean) => {
+  const [done, setDone] = useState(0);
+  const began = useRef<number | undefined>(undefined);
   useTourFrames(
     (seconds) => {
-      const next = stateAt(seconds);
-      setState((before) => (sameState(before, next) ? before : next));
+      if (!isChecking) {
+        began.current = undefined;
+        return;
+      }
+      began.current ??= seconds;
+      setDone(
+        Math.min(
+          BUILDS - 1,
+          Math.floor(((seconds - began.current) / CHECK_SECONDS) * BUILDS),
+        ),
+      );
     },
-    // The scene on the grid, every place green.
-    { fps: 8, still: CYCLE - 1 },
+    { fps: 8, still: 0 },
   );
+  return done;
+};
+
+export default function GridLive({ shot }: IWalkDrawingProps) {
+  const done = useBuildsDone(shot >= CHECKING && shot < FAILED);
+  if (shot < STUDIO) {
+    return (
+      <TourEqPage
+        editor={230}
+        graph={{
+          still: { src: neonCity, style: { objectPosition: '50% 72%' } },
+          children: <SceneReel scene="city" />,
+        }}
+      />
+    );
+  }
+  let state: TPublishGridState = { phase: 'checking', done, total: BUILDS };
+  if (shot >= PASSED) {
+    state = { phase: 'passed', verdict: ON_THE_GRID };
+  } else if (shot >= FAILED) {
+    state = { phase: 'failed', verdict: DRAWN_LOW };
+  }
   return (
-    <FluidEqProviderWrapper value={VALUE}>
-      <div className="tour-live27-grid">
-        <div className="tour-live27-grid__graph">
-          <img src={neonCity} alt="" className="tour-live27-grid__scene" />
-          <HelpEqGraphCard size={GRAPH} isIdle />
-        </div>
-        <div className="tour-live27-grid__publish dialog-frame__section">
-          <StudioPublishGrid
-            identity="tour-grid"
-            grid={{ state, holds: false, again: nothing, stop: nothing }}
-            locked={false}
+    <TourStudioPage
+      still={neonCity}
+      tab="tune"
+      work={<TourStudioKnobs />}
+      chat={
+        <HelpStudioChat>
+          <TourStudioWelcome />
+        </HelpStudioChat>
+      }
+      over={
+        shot >= CHECKING && (
+          <TourPublishDialog
+            name="Neon Skyline"
+            still={neonCity}
+            grid={state}
+            isAtFoot={shot > CHECKING}
           />
-        </div>
-      </div>
-    </FluidEqProviderWrapper>
+        )
+      }
+    />
   );
 }

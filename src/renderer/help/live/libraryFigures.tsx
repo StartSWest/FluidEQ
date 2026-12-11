@@ -17,6 +17,7 @@ import LibraryStatusLine from '../../library/LibraryStatusLine';
 import LibraryTopBar from '../../library/LibraryTopBar';
 import { LibraryUpNextChip } from '../../library/LibraryUpNext';
 import { countText, formatLength } from '../../library/libraryFormat';
+import SoundTuneMark from '../../soundChat/SoundTuneMark';
 import { useTranslation } from '../../utils/I18nContext';
 import libraryFilterHistory from '../../utils/libraryFilterHistory';
 import StudioRail from '../../widgets/StudioRail';
@@ -71,6 +72,32 @@ const RECORD_TOTALS = {
 /** The whole shelf's, as the status line counts what is on screen. */
 const SHELF_TOTALS = { count: HELP_COUNTS.song, durationMs: 312_000_000 };
 
+interface ITuneChipProps {
+  isOpen?: boolean;
+  isWorking?: boolean;
+}
+
+/**
+ * The key of tuning's pane, as `LibraryTuneChip` draws it, on Tune with AI
+ * until Smart EQ's pane is out: that one reads what the reader's is doing.
+ */
+const TuneChip = ({ isOpen = false, isWorking = false }: ITuneChipProps) => {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className={`library-toolbar__chip library-up-next__chip library-tune-chip${
+        isOpen ? ' is-active' : ''
+      }`}
+    >
+      <SoundTuneMark work={isWorking ? 'working' : undefined} />
+      <span className="library-tune-chip__name">
+        {t(isOpen ? 'smartPreset.title' : 'soundChat.title')}
+      </span>
+    </button>
+  );
+};
+
 interface ILibraryShellProps {
   browseMode: TLibraryBrowseMode;
   viewMode: TLibraryViewMode;
@@ -83,6 +110,8 @@ interface ILibraryShellProps {
   side?: { kind: 'upNext' | 'changes'; pane: ReactNode };
   /** The rail folded to its glyphs by its pin, for a page that needs room. */
   isRailFolded?: boolean;
+  /** Smart EQ's pane out beside the page, and whether it is at work. */
+  tune?: ITuneChipProps;
   height: number;
   children: ReactNode;
 }
@@ -97,6 +126,7 @@ export const LibraryShell = ({
   record,
   side,
   isRailFolded = false,
+  tune,
   height,
   children,
 }: ILibraryShellProps) => {
@@ -154,11 +184,14 @@ export const LibraryShell = ({
                 onGoForward: nothing,
               }}
               tail={
-                <LibraryUpNextChip
-                  isOpen={isOpen}
-                  count={UP_NEXT_COUNT}
-                  onToggle={nothing}
-                />
+                <>
+                  <LibraryUpNextChip
+                    isOpen={isOpen}
+                    count={UP_NEXT_COUNT}
+                    onToggle={nothing}
+                  />
+                  <TuneChip isOpen={tune?.isOpen} isWorking={tune?.isWorking} />
+                </>
               }
             />
             <LibraryPlaceBar
@@ -225,7 +258,7 @@ export const LibraryPageDrawing = () => (
 );
 
 /** The record's hero, as `LibraryDetailHeader` draws an album's. */
-const RecordHero = () => {
+export const RecordHero = () => {
   const { t } = useTranslation();
   return (
     <div className="library-hero">

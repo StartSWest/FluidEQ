@@ -3,20 +3,17 @@ const tour27 = {
   'tour.v27.tune.name': 'Mit KI abstimmen',
   'tour.v27.tune.subtitle': 'Einen Klang nennen, ein Profil dafür hören',
   'tour.v27.tune.kicker': 'DSP · MIT KI ABSTIMMEN',
-  'tour.v27.tune.title':
-    'Nennen Sie einen Klang, und hören Sie ein Profil dafür',
+  'tour.v27.tune.title': 'Klang nennen, Profil hören',
   'tour.v27.tune.lead':
-    'Nennen Sie auf der DSP-Seite einen Song, einen Künstler, ein Genre oder einfach, wie es klingen soll. Ihre Songs werden gemessen, ohne sie abzuspielen, und ein Entwurf läuft an, den Sie neben Ihrem bisherigen Klang hören. Kostenlos, mit Ihrem eigenen Claude Code. Ein angehefteter Song bleibt die Referenz, während der Player weitergeht, und „Die Ausgabe, wie sie jetzt klingt“ stimmt ab, was läuft.',
+    'Nennen Sie einen Titel, ein Album oder einen Künstler, oder sagen Sie, wie es klingen soll. Der Assistent stellt Kurve und Filter ein, kostenlos, mit Ihrem eigenen Claude Code.',
   'tour.v27.tune.point1':
-    'Der laufende Entwurf neben Ihrem bisherigen Klang: Behalten speichert ihn als eigenes Preset, Zurückholen spielt wieder Ihren Klang.',
+    'Drücken Sie auf der DSP-Seite „Mit KI abstimmen“. Der Chat öffnet sich neben der Seite.',
   'tour.v27.tune.point2':
-    'Was der Entwurf geändert hat, Band für Band, und seine Prüfung am Song selbst: Spitze und Lautheit gegenüber vorher.',
+    'Heften Sie mit @ einen Titel an oder schreiben Sie, was Sie möchten. Ihre Musik wird lautlos gemessen.',
   'tour.v27.tune.point3':
-    'Jeder Entwurf im Chat lässt sich von seiner Karte aus erneut abspielen, sodass Sie zwischen ihnen wählen.',
+    'Ein Entwurf beginnt zu spielen. Vergleichen Sie mit Vorher und Entwurf, und behalten Sie, was Ihnen gefällt.',
   'tour.v27.tune.open': 'DSP öffnen',
   'tour.v27.tune.ask': 'Lass es wie {song} klingen, aber oben weniger scharf.',
-  'tour.v27.tune.reply':
-    'Ihr Entwurf läuft, am Song selbst geprüft: wärmer unter 150 Hz, weniger Biss bei 3 kHz.',
   'tour.v27.tune.why1': 'Der Song ist hier unten wärmer',
   'tour.v27.tune.why2': 'Weniger Biss, wo der Song weich ist',
 
@@ -25,41 +22,41 @@ const tour27 = {
   'tour.v27.record.kicker': 'BIBLIOTHEK · EIN EIGENES PRESET',
   'tour.v27.record.title': 'Ein Preset für einen Titel bleibt bei ihm',
   'tour.v27.record.lead':
-    'Hat „Mit KI abstimmen“ oder Smart EQ ein Preset gemacht, behalten Sie es für diesen Titel oder sein ganzes Album. Es spielt immer mit dieser Musik, danach kehrt Ihr eigener Klang zurück, und Ihre Preset-Listen bleiben so kurz wie zuvor.',
+    'Behalten Sie es für den Titel oder sein ganzes Album. Es liegt in einer kleinen Datei neben der Musik und geht überall mit hin.',
   'tour.v27.record.point1':
-    'Behalten Sie es für diesen Titel, für dieses Album oder als eigenes Preset für jede Musik.',
+    'Drücken Sie bei dem, was „Mit KI abstimmen“ oder Smart EQ gemacht hat, „Für diesen Titel behalten“ oder für sein Album.',
   'tour.v27.record.point2':
-    'Unter „Klang wählen“ beim Titel oder Album steht sein eigenes Preset zuerst.',
+    'Es schaltet sich von selbst ein, wenn dieser Titel läuft, und Ihr eigener Klang kehrt mit dem nächsten zurück.',
   'tour.v27.record.point3':
-    'Es liegt in einer kleinen Datei neben der Musik und geht überall mit hin: auf einen anderen Computer oder nach einer Neuinstallation.',
+    'So finden Sie es: Rechtsklick auf den Titel, dann Klang und „Klang wählen“. Es steht an erster Stelle.',
   'tour.v27.record.open': 'Bibliothek öffnen',
 
   'tour.v27.smart.name': 'Smart EQ',
   'tour.v27.smart.subtitle': 'Ein ganzes Preset, ohne KI',
-  'tour.v27.smart.kicker': 'DSP · SMART EQ',
+  'tour.v27.smart.kicker': 'BIBLIOTHEK · SMART EQ',
   'tour.v27.smart.title': 'Ein ganzes Preset für Ihre Musik, ohne KI',
   'tour.v27.smart.lead':
-    'Klicken Sie in der Bibliothek mit rechts auf einen Titel oder ein Album und wählen Sie Smart EQ, oder drücken Sie „Mit Smart EQ abstimmen“ im Auto-EQ. FluidEQ misst die Musik, geht von ihrem Stil aus und stellt Kurve und Filter nach eigenen Regeln ein. Das Preset eines Albums entsteht aus allen Titeln.',
+    'FluidEQ misst den Titel oder das ganze Album, geht vom Stil aus und stellt Kurve und Filter nach eigenen Regeln ein.',
   'tour.v27.smart.point1':
-    'Sehen Sie zu, wie es entsteht: Punkte sammeln sich beim Messen über der Grafik und schließen sich zur Kurve.',
+    'Klicken Sie in der Bibliothek mit rechts auf einen Titel oder ein Album und drücken Sie Smart EQ.',
   'tour.v27.smart.point2':
-    'Ändern Sie den Stil oder Klang, Bass und Stärke mit einem Klick.',
+    'Die Musik wird gemessen: In der Grafik sammeln sich Punkte und schließen sich zur Kurve des Presets.',
   'tour.v27.smart.point3':
-    'Jede Änderung sagt, warum. Vergleichen Sie mit Ihrem Klang von vorher und behalten Sie es für Titel, Album oder als Preset.',
-  'tour.v27.smart.open': 'DSP öffnen',
+    'Mit einem Klick nachbessern, lesen, was sich warum geändert hat, und für Titel oder Album behalten.',
+  'tour.v27.smart.open': 'Bibliothek öffnen',
 
   'tour.v27.pages.name': 'Ihr EQ auf jeder Seite',
   'tour.v27.pages.subtitle': 'Grafik, Ihr EQ, Preset und Klang',
   'tour.v27.pages.kicker': 'JEDE SEITE · DIE GRAFIK',
   'tour.v27.pages.title': 'Ihr EQ, auf jeder Seite',
   'tour.v27.pages.lead':
-    'Die Grafik unter einer Seite ist jetzt eine Karte mit Reitern. Bewegen Sie ein Band, wählen Sie ein Preset oder ändern Sie den Klang, ohne DSP, Bibliothek oder eine andere Seite zu verlassen. Jede Seite merkt sich ihren Reiter.',
+    'Die Grafik unter einer Seite ist jetzt eine Karte mit Reitern: Band bewegen, Preset wählen oder Klang ändern, ohne die Seite zu verlassen.',
   'tour.v27.pages.point1':
-    'Grafik, Ihr EQ, Preset und Klang oben an der Karte.',
+    'Drücken Sie unter der DSP-Seite „Ihr EQ“ auf der Karte der Grafik und bewegen Sie Ihre Bänder gleich dort.',
   'tour.v27.pages.point2':
-    'Jeder Weg zu den Presets öffnet diesen Reiter auf der DSP-Seite: Liste und Filter eines Presets auf einem Bildschirm.',
+    'Drücken Sie Preset für ein anderes, oder Klang für Bässe, Mitten und Höhen.',
   'tour.v27.pages.point3':
-    'Der DSP-Schalter nimmt das ganze Preset heraus, Kurve und Filter, und bringt beides zurück.',
+    'Gehen Sie auf eine andere Seite: Die Karte ist auch dort, und jede Seite merkt sich ihren Reiter.',
   'tour.v27.pages.open': 'DSP öffnen',
 
   'tour.v27.gaming.name': 'Gaming-Profile teilen',
@@ -67,13 +64,13 @@ const tour27 = {
   'tour.v27.gaming.kicker': 'GAMING-LABOR · TEILEN',
   'tour.v27.gaming.title': 'Gaming-Profile, geteilt wie Presets',
   'tour.v27.gaming.lead':
-    'Das Gaming-Labor sammelt die Profile, die FluidEQ auswählt, und die, die andere Mitglieder teilen. Probieren Sie eines in Ihrem Spiel aus, bevor Sie es behalten, und teilen Sie Ihre eigenen per Link, Forenbeitrag oder Datei.',
+    'Das Gaming-Labor sammelt die Profile, die FluidEQ auswählt und die Mitglieder teilen. Ihres teilen Sie per Link, im Forum oder als Datei.',
   'tour.v27.gaming.point1':
-    'Ein Profil wird im laufenden Spiel ausprobiert: Nutzen behält es, Ausprobieren beenden stellt das Spiel wieder her, wie es war.',
+    'Drücken Sie im Gaming-Labor „Gaming-Profile“: Ihre eigenen, die empfohlenen und die der Community.',
   'tour.v27.gaming.point2':
-    'Empfohlen: Profile, die FluidEQ auswählt, jedes mit seiner Kurve, seinem Spielfilter und den Spielen, für die es gemacht ist.',
+    'Drücken Sie beim Spielen „Ausprobieren“ und hören Sie es dort. Nutzen behält es, „Ausprobieren beenden“ stellt das Spiel wieder her.',
   'tour.v27.gaming.point3':
-    'Teilen bei jedem Ihrer Profile: In der Community zeigen, Im Forum posten, Link kopieren oder In eine Datei exportieren.',
+    'Drücken Sie bei einem eigenen „Teilen“: in der Community zeigen, im Forum posten, Link kopieren oder als Datei exportieren.',
   'tour.v27.gaming.open': 'Gaming-Labor öffnen',
 
   'tour.v27.output.name': 'Die eigenen Effekte einer Ausgabe',
@@ -81,27 +78,27 @@ const tour27 = {
   'tour.v27.output.kicker': 'AUSGABE · EIGENE EFFEKTE',
   'tour.v27.output.title': 'Nur FluidEQ auf Ihrem Headset, wenn Sie möchten',
   'tour.v27.output.lead':
-    'Viele Headsets und Soundkarten lassen neben FluidEQ die Effekte ihres Herstellers laufen. Die Karte Ausgabe nennt sie, schaltet sie mit einem Schalter aus und nennt auch den Raumklang von Windows.',
+    'Viele Headsets und Soundkarten lassen neben FluidEQ die Effekte ihres Herstellers laufen. Die Karte Ausgabe nennt sie und schaltet sie aus.',
   'tour.v27.output.point1':
-    'Ein Schalter schaltet die Effekte des Herstellers aus, mit einer Windows-Berechtigung, und stellt sie genau so wieder her, wie sie waren.',
+    'Öffnen Sie rechts im Fenster das Seitenfeld: Dort ist die Karte Ausgabe, unter den Profilen Ihrer Ausgabe.',
   'tour.v27.output.point2':
-    'Was im Gerät selbst oder in der App seines Herstellers läuft, wird ebenfalls genannt, denn kein Schalter in Windows erreicht es.',
+    'Öffnen Sie „Eigene Effekte dieser Ausgabe“, um sie mit Namen zu sehen, und schalten Sie sie aus. Windows fragt einmal nach.',
   'tour.v27.output.point3':
-    'Der Raumklang von Windows auf dieser Ausgabe, mit Namen, und der Weg zur Sound-Seite von Windows.',
+    'Darunter steht der Raumklang von Windows. Schalten Sie wieder ein, und alles ist wie vorher.',
   'tour.v27.output.open': 'EQ öffnen',
 
   'tour.v27.mic.name': 'Mikrofon: in Windows',
   'tour.v27.mic.subtitle': 'Was Windows mit Ihrem Mikrofon macht',
   'tour.v27.mic.kicker': 'MIKROFON · IN WINDOWS',
-  'tour.v27.mic.title': 'Sehen Sie, was Windows mit Ihrem Mikrofon macht',
+  'tour.v27.mic.title': 'Was Windows mit Ihrem Mikrofon macht',
   'tour.v27.mic.lead':
-    'Der Tab Mikrofon liest jetzt, was Windows selbst rund um Ihr Mikrofon tut, von einer Verstärkung im Treiber bis zu den Apps, die es aufnehmen, und sagt, worauf Sie achten sollten.',
+    'Der Tab Mikrofon liest jetzt, was Windows rund um Ihr Mikrofon tut, von einer Verstärkung im Treiber bis zu den Apps, die es aufnehmen, und sagt, worauf Sie achten sollten.',
   'tour.v27.mic.point1':
-    'Die letzte Zeile der Leiste leuchtet auf, wenn etwas in Windows Ihre Stimme verdirbt.',
+    'Im Tab Mikrofon leuchtet die letzte Zeile der Leiste auf, wenn etwas in Windows Ihre Stimme verdirbt. Drücken Sie darauf.',
   'tour.v27.mic.point2':
-    'Eine Zeile für alles, was Windows tut: das Standardmikrofon für Anrufe, eine Verstärkung, die Apps, die aufnehmen, Anrufe, die andere Töne leiser stellen.',
+    'Eine Zeile für alles, was Windows mit Ihrem Mikrofon tut, das Wichtigste zuerst.',
   'tour.v27.mic.point3':
-    'Nur gelesen, nie geändert: Die Soundeinstellungen von Windows sind einen Klick entfernt, und Erneut nachsehen liest alles neu.',
+    'Beheben Sie es in den Soundeinstellungen von Windows, einen Klick entfernt. „Erneut nachsehen“ liest alles neu.',
   'tour.v27.mic.open': 'Mikrofon öffnen',
 
   'tour.v27.library.name': 'Menüs der Bibliothek',
@@ -111,11 +108,11 @@ const tour27 = {
   'tour.v27.library.lead':
     'Als Nächstes und jede Playlist haben ein Rechtsklickmenü, im ganzen Fenster wie im kompakten Player, und jede Spalte der Liste lässt sich breiter oder schmaler machen.',
   'tour.v27.library.point1':
-    'Das Menü einer Playlist: abspielen, zu Als Nächstes hinzufügen, umbenennen oder löschen.',
+    'Rechtsklick auf eine Playlist: abspielen, zu „Als Nächstes“ hinzufügen, umbenennen oder löschen.',
   'tour.v27.library.point2':
-    'Ziehen Sie den Rand einer Spaltenüberschrift, und nur diese Spalte wird breiter; die Tabelle scrollt seitlich, wenn nötig.',
+    'Ziehen Sie den Rand einer Spaltenüberschrift: Nur diese Spalte wird breiter oder schmaler.',
   'tour.v27.library.point3':
-    'Auch die Songs in Als Nächstes haben ein Menü: abspielen, mit Stern markieren, im Explorer zeigen oder herausnehmen.',
+    'Rechtsklick auf einen Titel in „Als Nächstes“ öffnet sein ganzes Menü: Klang, Tags, Ihre Playlists und mehr.',
   'tour.v27.library.open': 'Bibliothek öffnen',
 
   'tour.v27.more.name': 'Und vieles mehr',
@@ -151,31 +148,45 @@ const tour27 = {
   'tour.v27.grid.name': 'Diagrammszenen im Raster',
   'tour.v27.grid.subtitle': 'Jede Frequenz auf ihrer Linie',
   'tour.v27.grid.kicker': 'SZENEN · IM RASTER',
-  'tour.v27.grid.title':
-    'Visualisierungen für Ihre Musik, auf dem Raster des EQ',
+  'tour.v27.grid.title': 'Visualisierungen auf dem Raster des EQ',
   'tour.v27.grid.lead':
-    'Szenen gehen jetzt in Richtung Visualisierungen für Ihre Musik: Wellen, Spektren, Balken und Linien, jede Frequenz auf ihrer Rasterlinie und jeder Pegel auf der dB-Skala. Veröffentlichen prüft das, bevor die Szene hinausgeht.',
+    'Szenen gehen jetzt in Richtung Visualisierungen für Ihre Musik: Wellen, Spektren, Balken und Linien, gezeichnet dort, wo der EQ jede Frequenz und jedes dB hat.',
   'tour.v27.grid.point1':
-    'Die Szene im Diagramm, jede Frequenz auf der Linie, die das Diagramm für sie hat.',
+    'Legen Sie eine Szene auf die Grafik: Jede Frequenz steht auf ihrer Rasterlinie, jeder Pegel auf der dB-Skala.',
   'tour.v27.grid.point2':
-    'Raster und Skala: acht Töne und drei Pegel, jeder dort markiert, wo die Szene ihn gezeichnet hat.',
+    'Sie bauen eine? Drücken Sie im Studio „Veröffentlichen“, und acht Töne und drei Pegel werden von selbst geprüft.',
   'tour.v27.grid.point3':
-    'Was die Prüfung gefunden hat, in Ihrer Sprache, bevor die Szene veröffentlicht werden kann.',
+    'Stimmt etwas nicht, steht es in Ihrer Sprache da, und der Chat kann es beheben, bevor die Szene hinausgeht.',
   'tour.v27.grid.open': 'Szenen öffnen',
+
+  'tour.v27.editLook.name': 'Darstellung bearbeiten',
+  'tour.v27.editLook.subtitle': 'Jede Szene und jeden Stil im Spiel ändern',
+  'tour.v27.editLook.kicker': 'SZENEN · DARSTELLUNG BEARBEITEN',
+  'tour.v27.editLook.title': 'Darstellung bearbeiten, gleich neben dem Namen',
+  'tour.v27.editLook.lead':
+    'Jede Szene und jeder Stil öffnet jetzt auf der eigenen Leiste die eigenen Einstellungen, und die Grafik ändert sich, während Sie daran drehen.',
+  'tour.v27.editLook.point1':
+    'Drücken Sie auf der Leiste am Fuß der Grafik „Darstellung bearbeiten“, neben dem Namen.',
+  'tour.v27.editLook.point2':
+    'Bei einer Szene öffnet sich ihr eigenes Menü: Regler, Farben, wie sie auf die Musik reagiert und die Farben des Fensters.',
+  'tour.v27.editLook.point3':
+    'Bei einem Stil ändert „Speichern“ ihn selbst, „Als Kopie speichern“ macht einen eigenen, und „Original“ stellt ihn wieder her.',
+  'tour.v27.editLook.open': 'Diagramm öffnen',
 
   'tour.v27.ideas.name': 'Ideen zum Ansehen',
   'tour.v27.ideas.subtitle': 'Vier Analyzer, bewegt im Chat',
   'tour.v27.ideas.kicker': 'STUDIO · IDEEN',
   'tour.v27.ideas.title': 'Sehen Sie eine Idee in Bewegung, bevor Sie wählen',
   'tour.v27.ideas.lead':
-    'Fragen Sie den Studio-Chat nach Ideen, und er zeigt vier Analyzer, jeden in eigenem Material und eigenen Farben. Zeigen Sie auf einen, und er bewegt sich mit Ihrer Musik. Bauen lassen, mehr davon verlangen oder zwei mischen.',
+    'Der Studio-Chat zeichnet Ihnen vier Analyzer, jeden in eigenem Material und eigenen Farben, keiner wie die Szenen, die Sie schon haben.',
   'tour.v27.ideas.point1':
-    'Vier Ideen, im Chat gezeichnet, keine wie Ihre vorhandenen Szenen.',
+    'Drücken Sie im Studio-Chat das + im Feld: vier Ideen, ein Bild oder eine Fähigkeit wie LED-Anzeigen oder Glas.',
   'tour.v27.ideas.point2':
-    'Fragen Sie offen, und er fragt nach der Richtung, mit Antworten zum Drücken.',
+    'Zeigen Sie auf eine Idee, und sie bewegt sich mit Ihrer Musik. Bauen lassen, mehr davon verlangen oder zwei mischen.',
   'tour.v27.ideas.point3':
-    'Hinter dem + im Feld: ein Bild, Ideen oder eine Fähigkeit für diese Nachricht, etwa LED-Anzeigen, Glas oder jeder Schlag.',
+    'Fragen Sie offen, und er fragt nach der Richtung, mit Antworten zum Drücken.',
   'tour.v27.ideas.open': 'Szenen öffnen',
+  'tour.v27.ideas.ask': 'Mach mir etwas für meine Musik.',
   'tour.v27.ideas.question': 'Wie soll es aussehen?',
 
   'tour.v27.favourites.name': 'Favoriten',
@@ -184,13 +195,13 @@ const tour27 = {
   'tour.v27.favourites.title':
     'Behalten Sie Ihre liebsten Darstellungen in Favoriten',
   'tour.v27.favourites.lead':
-    'Jeder Stil und jede Szene in der Auswahl der Darstellungen, Ihre eigenen eingeschlossen, hat einen Stern. Mit Stern wartet sie in Favoriten, gespeichert auf diesem Computer.',
+    'Jeder Stil und jede Szene in der Auswahl hat einen Stern, auch Ihre eigenen. Was Sie markieren, bleibt auf diesem Computer.',
   'tour.v27.favourites.point1':
-    'Favoriten, unter Alles, sammelt jede Darstellung mit Stern.',
+    'Drücken Sie auf der Leiste am Fuß der Grafik den Namen der Darstellung, um die Auswahl zu öffnen.',
   'tour.v27.favourites.point2':
-    'Der Stern einer Darstellung, der leuchtet, solange sie markiert ist.',
+    'Zeigen Sie auf einen Stil oder eine Szene und drücken Sie den Stern. Er bleibt an.',
   'tour.v27.favourites.point3':
-    'Neu und aktualisiert trägt jetzt ein Funkeln, damit der Stern nur eines bedeutet.',
+    'Alles Markierte finden Sie in Favoriten, unter Alles.',
   'tour.v27.favourites.open': 'Diagramm öffnen',
 
   'tour.v27.studio.name': 'Ein einfacheres Studio',
@@ -198,13 +209,13 @@ const tour27 = {
   'tour.v27.studio.kicker': 'STUDIO',
   'tour.v27.studio.title': 'Ein einfacheres Studio, für das Diagramm gemacht',
   'tour.v27.studio.lead':
-    'Der Bearbeitungsmodus ist weg: Die KI, der Tab Code und Abstimmen erledigen die Arbeit. Die KI des Studios ist auf Visualisierungen für Ihre Musik spezialisiert und baut trotzdem, was Sie sich wünschen.',
+    'Der Bearbeitungsmodus ist weg. Die KI des Studios ist auf Visualisierungen für Ihre Musik spezialisiert und baut trotzdem, was Sie sich wünschen.',
   'tour.v27.studio.point1':
-    'Ihre Projekte und wo Sie unter ihnen stehen: „3 von 23“.',
+    'Gehen Sie mit den Pfeilen durch Ihre Projekte: Es steht da, wo Sie sind, „3 von 23“.',
   'tour.v27.studio.point2':
-    'Die Platte der Bühne, an der sich die Skala öffnet; Strg+G zeigt und verbirgt das Raster der Bühne.',
+    'Öffnen Sie auf der Platte der Bühne die Skala: Frequenzbereich und Neigung, dieselben wie in der Grafik.',
   'tour.v27.studio.point3':
-    'Frequenzbereich und Neigung des Diagramms, dieselbe Einstellung wie im Menü Ansicht des Diagramms.',
+    'Bitten Sie den Chat neben der Bühne, oder arbeiten Sie darunter von Hand in Abstimmen und Code.',
   'tour.v27.studio.open': 'Szenen öffnen',
 
   'tour.v27.alsoScenes': 'Außerdem in 2.7',

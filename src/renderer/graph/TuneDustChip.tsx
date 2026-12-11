@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { useTranslation } from '../utils/I18nContext';
-import { useTuneDustOnGraph } from '../soundChat/tuneDust';
+import { useTuneDust, type ITuneDustSource } from '../soundChat/tuneDust';
 
 /**
  * Whose points these are and how far the measuring has got, on the plot
@@ -11,9 +11,17 @@ import { useTuneDustOnGraph } from '../soundChat/tuneDust';
  * record's measurement waits while Smart correction measures
  * (`tuneDust.ts`). It leaves with the dust once the draft plays.
  */
-const TuneDustChip = ({ left, top }: { left: number; top: number }) => {
+const TuneDustChip = ({
+  source,
+  left,
+  top,
+}: {
+  source: ITuneDustSource;
+  left: number;
+  top: number;
+}) => {
   const { t } = useTranslation();
-  const dust = useTuneDustOnGraph();
+  const dust = useTuneDust(source);
   if (dust.phase === 'idle') {
     return null;
   }

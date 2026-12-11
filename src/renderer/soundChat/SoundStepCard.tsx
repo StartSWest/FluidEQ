@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import type { ReactNode } from 'react';
 import type { TranslationKey } from '../../common/i18n/en';
 import {
   SOUND_BAND_HZ,
@@ -200,9 +201,11 @@ const sameSound = (a: ISoundProfile, b: ISoundProfile): boolean => {
 function DraftCard({
   card,
   actions,
+  keys,
 }: {
   card: ISoundDraftCard;
   actions: boolean;
+  keys?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { kept } = useSoundChat();
@@ -271,6 +274,7 @@ function DraftCard({
       {actions && !playing && card.profile && (
         <SoundDraftAgain profile={card.profile} />
       )}
+      {keys}
     </div>
   );
 }
@@ -278,6 +282,7 @@ function DraftCard({
 export default function SoundStepCard({
   card,
   actions = true,
+  keys,
 }: {
   card: TSoundCard;
   /**
@@ -285,13 +290,15 @@ export default function SoundStepCard({
    * them at its foot, where a long card does not scroll them away.
    */
   actions?: boolean;
+  /** Keys drawn in their place, by What's New's picture of a draft. */
+  keys?: ReactNode;
 }) {
   const { t } = useTranslation();
   if (card.card === 'measure') {
     return <MeasureCard card={card} />;
   }
   if (card.card === 'draft') {
-    return <DraftCard card={card} actions={actions} />;
+    return <DraftCard card={card} actions={actions} keys={keys} />;
   }
   return (
     <p className="sound-card is-kept" role="status">

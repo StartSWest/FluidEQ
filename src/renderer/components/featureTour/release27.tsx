@@ -1,16 +1,25 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import LitSlide from './LitSlide';
 import MoreSlide from './MoreSlide';
-import TourLiveFigure from './TourLiveFigure';
-import EveryPageLive from './live27/EveryPageLive';
-import GamingShareLive from './live27/GamingShareLive';
-import LibraryMenusLive from './live27/LibraryMenusLive';
-import MicAroundLive from './live27/MicAroundLive';
-import OutputLive from './live27/OutputLive';
-import RecordLive from './live27/RecordLive';
-import SmartEqLive from './live27/SmartEqLive';
-import TuneLive from './live27/TuneLive';
+import EveryPageLive, {
+  PAGES_SHOTS,
+  PAGES_STILL,
+} from './live27/EveryPageLive';
+import GamingShareLive, {
+  GAMING_SHOTS,
+  GAMING_STILL,
+} from './live27/GamingShareLive';
+import LibraryMenusLive, {
+  LIBRARY_SHOTS,
+  LIBRARY_STILL,
+} from './live27/LibraryMenusLive';
+import MicAroundLive, { MIC_SHOTS, MIC_STILL } from './live27/MicAroundLive';
+import OutputLive, { OUTPUT_SHOTS, OUTPUT_STILL } from './live27/OutputLive';
+import RecordLive, { RECORD_SHOTS, RECORD_STILL } from './live27/RecordLive';
+import SmartEqLive, { SMART_SHOTS, SMART_STILL } from './live27/SmartEqLive';
+import TuneLive, { TUNE_SHOTS, TUNE_STILL } from './live27/TuneLive';
+import { TOUR_WINDOW } from './live27/window/TourWindow';
+import WalkSlide from './walk/WalkSlide';
 import type { ISlideActions } from './slides';
 
 /**
@@ -25,181 +34,112 @@ import type { ISlideActions } from './slides';
 
 export function TuneSlide({ actions }: { actions: ISlideActions }) {
   return (
-    <LitSlide
+    <WalkSlide
       prefix="tour.v27.tune"
-      isTall
       onOpen={() => actions.openTab('dsp')}
-      figure={
-        <TourLiveFigure
-          Drawing={TuneLive}
-          width={360}
-          height={580}
-          // On the draft once it is on: the three are there from then on.
-          marks={[
-            { target: '.sound-chat__draft', side: 'left' },
-            { target: '.sound-card.is-draft .sound-card__check', side: 'left' },
-            { target: '.studio-chat__version', side: 'left' },
-          ]}
-        />
-      }
+      Drawing={TuneLive}
+      shots={TUNE_SHOTS}
+      still={TUNE_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
     />
   );
 }
 
 export function RecordSlide({ actions }: { actions: ISlideActions }) {
   return (
-    <LitSlide
+    <WalkSlide
       prefix="tour.v27.record"
       onOpen={() => actions.openTab('library')}
-      figure={
-        <TourLiveFigure
-          Drawing={RecordLive}
-          width={860}
-          height={310}
-          marks={[
-            { target: '.tour-live27-record__keep', side: 'left' },
-            { target: '.tour-live27-record__own', side: 'left' },
-            { target: '.tour-live27-record__folder .is-own', side: 'left' },
-          ]}
-        />
-      }
+      Drawing={RecordLive}
+      shots={RECORD_SHOTS}
+      still={RECORD_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
     />
   );
 }
 
 export function SmartEqSlide({ actions }: { actions: ISlideActions }) {
   return (
-    <LitSlide
+    <WalkSlide
       prefix="tour.v27.smart"
-      onOpen={() => actions.openTab('dsp')}
-      figure={
-        <TourLiveFigure
-          Drawing={SmartEqLive}
-          width={912}
-          height={415}
-          marks={[
-            { target: '.tour-live27-smart__graph', side: 'left' },
-            { target: '.smart-eq__controls', side: 'left' },
-            { target: '.tour-live27-smart__draft .sound-card', side: 'left' },
-          ]}
-        />
-      }
+      onOpen={() => actions.openTab('library')}
+      Drawing={SmartEqLive}
+      shots={SMART_SHOTS}
+      still={SMART_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
     />
   );
 }
 
 export function EveryPageSlide({ actions }: { actions: ISlideActions }) {
   return (
-    <LitSlide
+    <WalkSlide
       prefix="tour.v27.pages"
       onOpen={() => actions.openTab('dsp')}
-      figure={
-        <TourLiveFigure
-          Drawing={EveryPageLive}
-          width={1080}
-          height={550}
-          marks={[
-            { target: '.tour-live27-pages__card [role="tab"]', side: 'top' },
-            {
-              target: '.tour-live27-pages__card [role="tab"]:nth-child(3)',
-              side: 'top',
-            },
-            { target: '.dsp-global-power', side: 'left' },
-          ]}
-        />
-      }
+      Drawing={EveryPageLive}
+      shots={PAGES_SHOTS}
+      still={PAGES_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
     />
   );
 }
 
 export function GamingShareSlide({ actions }: { actions: ISlideActions }) {
   return (
-    <LitSlide
+    <WalkSlide
       prefix="tour.v27.gaming"
       onOpen={() => actions.openTab('games')}
-      figure={
-        <TourLiveFigure
-          Drawing={GamingShareLive}
-          width={920}
-          height={330}
-          marks={[
-            { target: '.gaming-trying__mark', side: 'left' },
-            {
-              target:
-                '.gaming-profiles__section:first-child .gaming-profile:first-child .gaming-mark',
-              side: 'top',
-            },
-            { target: '.gaming-share__button', side: 'top' },
-          ]}
-        />
-      }
+      Drawing={GamingShareLive}
+      shots={GAMING_SHOTS}
+      still={GAMING_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
     />
   );
 }
 
 export function OutputSlide({ actions }: { actions: ISlideActions }) {
   return (
-    <LitSlide
+    <WalkSlide
       prefix="tour.v27.output"
-      isTall
       onOpen={() => actions.openTab('eq')}
-      figure={
-        <TourLiveFigure
-          Drawing={OutputLive}
-          width={330}
-          height={560}
-          marks={[
-            { target: '.output-own .switch', side: 'left' },
-            { target: '.output-own__inside', side: 'left' },
-            { target: '.output-spatial__light', side: 'left' },
-          ]}
-        />
-      }
+      Drawing={OutputLive}
+      shots={OUTPUT_SHOTS}
+      still={OUTPUT_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
     />
   );
 }
 
 export function MicAroundSlide({ actions }: { actions: ISlideActions }) {
   return (
-    <LitSlide
+    <WalkSlide
       prefix="tour.v27.mic"
       onOpen={() => actions.openTab('mic')}
-      figure={
-        <TourLiveFigure
-          Drawing={MicAroundLive}
-          width={1100}
-          height={640}
-          marks={[
-            { target: '.mic-rail__own', side: 'left' },
-            { target: '.mic-around .dsp-band-title', side: 'left' },
-            {
-              target: '.mic-around__actions .button:last-child',
-              side: 'right',
-            },
-          ]}
-        />
-      }
+      Drawing={MicAroundLive}
+      shots={MIC_SHOTS}
+      still={MIC_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
     />
   );
 }
 
 export function LibraryMenusSlide({ actions }: { actions: ISlideActions }) {
   return (
-    <LitSlide
+    <WalkSlide
       prefix="tour.v27.library"
       onOpen={() => actions.openTab('library')}
-      figure={
-        <TourLiveFigure
-          Drawing={LibraryMenusLive}
-          width={1100}
-          height={330}
-          marks={[
-            { target: '.tour-live27-library__menu', side: 'right' },
-            { target: '.library-list__resize.is-dragging', side: 'center' },
-            { target: '.library-up-next__chip', side: 'left' },
-          ]}
-        />
-      }
+      Drawing={LibraryMenusLive}
+      shots={LIBRARY_SHOTS}
+      still={LIBRARY_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
     />
   );
 }

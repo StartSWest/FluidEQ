@@ -1,103 +1,96 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useState, type CSSProperties } from 'react';
-import LayerTabRow, { type ILayerTab } from '../../../eq/LayerTabRow';
 import { HelpEqBands } from '../../../help/live/eqPageParts';
-import DspOverviewDrawing from '../../../help/live/dspOverviewFigure';
-import helpEqState, { HELP_EQ_FILTERS } from '../../../help/live/helpEqState';
-import { HelpEqGraphCard } from '../../../help/live/HelpEqGraph';
-import { FluidEqProviderWrapper } from '../../../utils/FluidEqContext';
 import { useTranslation } from '../../../utils/I18nContext';
-import useTourFrames from '../useTourFrames';
-import '../../../styles/GraphCard.scss';
-
-const nothing = () => undefined;
-const VALUE = helpEqState();
-const WIDTH = 1080;
-const CARD_HEIGHT = 240;
-const TAB_SECONDS = 4;
-
-type TTab = 'graph' | 'bands' | 'preset' | 'tone';
+import type { IWalkDrawingProps } from '../walk/WalkFigure';
+import type { IWalkShot } from '../walk/walkShots';
+import TourDspPage from './window/TourDspPage';
+import { TourPresetTab, TourToneTab } from './window/TourEqTabs';
+import type { TCardTab } from './window/TourGraphCard';
+import TourLibraryPage from './window/TourLibraryPage';
 
 /**
- * The DSP page with the graph's card under it, its tabs opening the graph
- * and the bands in turn: the guide's own drawings of both pages, on made-up
- * data, with the row of tabs the app draws there (`LayerTabRow`).
+ * Your EQ on every page, walked: on the DSP page the graph's card turns to
+ * the bands, the presets and the Tone by its tabs; on the Library the same
+ * card is there, on the tab that page was left on.
  */
-export default function EveryPageLive() {
+const CARD = '.tour-window__graph';
+const TABS = `${CARD} .eq-layer-tabs__list`;
+const GRID = `${TABS}, ${CARD} .eq-preset-tab__groups, ${CARD} .eq-preset-tab__cell:nth-child(-n + 4)`;
+const TONES = `${TABS}, ${CARD} .eq-flat-editor`;
+/** The tabs and the bands under them, near enough to read. */
+const NEAR = `${TABS}, ${CARD} .bandWrapper:nth-child(-n + 6)`;
+const tabAt = (at: number) => `${CARD} .eq-layer-tabs__tab:nth-child(${at})`;
+export const PAGES_SHOTS: readonly IWalkShot[] = [
+  { point: 1, seconds: 2.2, spot: TABS },
+  {
+    point: 1,
+    seconds: 2.2,
+    focus: `${TABS}, ${CARD} .graph-plot`,
+    spot: tabAt(2),
+    press: 'left',
+  },
+  {
+    point: 1,
+    seconds: 3,
+    focus: NEAR,
+    spot: `${CARD} .bandWrapper:nth-child(3)`,
+  },
+  { point: 2, seconds: 2, focus: NEAR, spot: tabAt(3), press: 'left' },
+  {
+    point: 2,
+    seconds: 2.8,
+    focus: GRID,
+    spot: `${CARD} [data-preset-id="jazz"]`,
+    press: 'left',
+  },
+  { point: 2, seconds: 2.4, focus: GRID, spot: tabAt(4), press: 'left' },
+  { point: 2, seconds: 2.6, focus: TONES, spot: `${CARD} .eq-flat-editor` },
+  {
+    point: 3,
+    seconds: 2.4,
+    spot: '.window-titlebar [data-place="library"]',
+    press: 'left',
+  },
+  { point: 3, seconds: 3.6, spot: CARD },
+];
+const BANDS = 2;
+const PRESET = 4;
+const JAZZ = 5;
+const TONE = 6;
+const ELSEWHERE = 8;
+/** A preset pressed on the DSP page's own card. */
+export const PAGES_STILL = JAZZ;
+
+const tabOf = (shot: number): TCardTab => {
+  if (shot < BANDS) {
+    return 'graph';
+  }
+  if (shot < PRESET) {
+    return 'bands';
+  }
+  return shot < TONE ? 'preset' : 'tone';
+};
+
+export default function EveryPageLive({ shot }: IWalkDrawingProps) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<TTab>('graph');
-  useTourFrames(
-    (seconds) => {
-      const next = Math.floor(seconds / TAB_SECONDS) % 2 ? 'bands' : 'graph';
-      setTab((before) => (before === next ? before : next));
-    },
-    { fps: 4, still: 0 },
-  );
-  const tabs: ILayerTab<TTab>[] = [
-    {
-      key: 'graph',
-      label: t('graph.card.graph'),
-      icon: 'graph',
-      tabId: 'tour-27-graph',
-    },
-    {
-      key: 'bands',
-      label: t('eq.tabs.bands'),
-      icon: 'eqBars',
-      meta: String(Object.keys(HELP_EQ_FILTERS).length),
-      tabId: 'tour-27-bands',
-    },
-    {
-      key: 'preset',
-      label: t('eq.tabs.preset'),
-      icon: 'genre',
-      meta: t('dsp.eqPreset.pop'),
-      tabId: 'tour-27-preset',
-    },
-    {
-      key: 'tone',
-      label: t('eq.tone'),
-      icon: 'waveform',
-      tabId: 'tour-27-tone',
-    },
-  ];
-  return (
-    <FluidEqProviderWrapper value={VALUE}>
-      <div className="tour-live27-pages" style={{ width: WIDTH }}>
-        <div className="tour-live27-pages__page">
-          <DspOverviewDrawing />
-        </div>
-        <div className="tour-live27-pages__card">
-          <div className="graph-card-tabs">
-            <LayerTabRow
-              tabs={tabs}
-              active={tab}
-              onSelect={nothing}
-              ariaLabel={t('graph.card.aria')}
-              tools={null}
-            />
-          </div>
-          <div
-            className="tour-live27-pages__body"
-            style={
-              {
-                height: CARD_HEIGHT,
-                '--editor-height': `${CARD_HEIGHT}px`,
-              } as CSSProperties
-            }
-          >
-            {tab === 'graph' ? (
-              <HelpEqGraphCard
-                size={{ width: WIDTH, height: CARD_HEIGHT }}
-                isIdle
-              />
-            ) : (
-              <HelpEqBands />
-            )}
-          </div>
-        </div>
-      </div>
-    </FluidEqProviderWrapper>
-  );
+  const tab = tabOf(shot);
+  const playing = shot >= JAZZ ? 'jazz' : 'pop';
+  const preset = t(`dsp.eqPreset.${playing}`);
+  if (shot >= ELSEWHERE) {
+    return (
+      <TourLibraryPage
+        plays={1}
+        preset={preset}
+        graph={{ tab: 'bands', body: <HelpEqBands /> }}
+      />
+    );
+  }
+  const body = {
+    graph: undefined,
+    bands: <HelpEqBands />,
+    preset: <TourPresetTab playing={playing} />,
+    tone: <TourToneTab />,
+  }[tab];
+  return <TourDspPage presetId={playing} card={{ tab, body }} graph={320} />;
 }

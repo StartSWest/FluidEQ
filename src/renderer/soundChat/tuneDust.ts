@@ -248,7 +248,12 @@ let watchers = 0;
 /** Who waits for the hold's arrival to have played (`whenTuneDustArrived`). */
 let waiting: (() => void) | undefined;
 
-export const tuneDustOnGraph: IDustSource = {
+/** A record's measurement: its points, and what the word over them says. */
+export interface ITuneDustSource extends IDustSource {
+  read(): ITuneDust;
+}
+
+export const tuneDustOnGraph: ITuneDustSource = {
   read: onGraph,
   subscribe: (listener) => {
     const offOwn = subscribe(listener);
@@ -286,5 +291,5 @@ export const whenTuneDustArrived = (then: () => void): void => {
 };
 
 /** The word on the graph: re-renders as the measurement moves on. */
-export const useTuneDustOnGraph = (): ITuneDust =>
-  useSyncExternalStore(tuneDustOnGraph.subscribe, onGraph, onGraph);
+export const useTuneDust = ({ subscribe: follow, read }: ITuneDustSource) =>
+  useSyncExternalStore(follow, read, read);

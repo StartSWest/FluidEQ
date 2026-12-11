@@ -1,8 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { useMemo, type ReactNode } from 'react';
-import { DSP_PRESETS } from 'common/dsp/presets';
-import type { TranslationKey } from 'common/i18n';
 import {
   SOUND_BAND_HZ,
   type ISoundDraftCard,
@@ -15,13 +13,12 @@ import songSoundPresetName from '../../components/songSoundPresetName';
 import AutoEqNowPlaying from '../../eq/autoEq/AutoEqNowPlaying';
 import { AutoEqPart } from '../../eq/autoEq/AutoEqPanel';
 import MenuIcon from '../../icons/MenuIcon';
-import VoicingIcon from '../../icons/VoicingIcon';
 import { countText } from '../../library/libraryFormat';
 import SoundStepCard from '../../soundChat/SoundStepCard';
 import StudioChatThread from '../../studio/chat/StudioChatThread';
 import { useTranslation } from '../../utils/I18nContext';
-import RichPick from '../../widgets/RichPick';
 import { EffortDots, ModelPick } from './chatBoxFigures';
+import SmartEqControls from './smartEqControls';
 import '../../styles/EqAutoPanel.scss';
 import '../../styles/SmartEq.scss';
 import '../../styles/SoundCard.scss';
@@ -294,54 +291,6 @@ export function TuneChatDrawing() {
   );
 }
 
-const RETOUCHES: readonly (readonly [
-  TranslationKey,
-  TranslationKey,
-  TranslationKey,
-])[] = [
-  [
-    'smartPreset.retouch.tone',
-    'smartPreset.retouch.warmer',
-    'smartPreset.retouch.brighter',
-  ],
-  [
-    'smartPreset.retouch.bass',
-    'smartPreset.retouch.lessBass',
-    'smartPreset.retouch.moreBass',
-  ],
-  [
-    'smartPreset.retouch.strength',
-    'smartPreset.retouch.gentler',
-    'smartPreset.retouch.stronger',
-  ],
-];
-
-/** The style Smart EQ starts from, on its picker. */
-const StylePick = () => {
-  const { t } = useTranslation();
-  return (
-    <RichPick
-      entries={DSP_PRESETS.filter(({ id }) => id === 'rock').map((preset) => ({
-        id: preset.id,
-        name: t(preset.labelKey as TranslationKey),
-        hint: '',
-        group: '',
-        icon: (
-          <VoicingIcon profileId={preset.id} className="rich-pick__glyph" />
-        ),
-      }))}
-      groupLabel={() => ''}
-      activeId="rock"
-      onPick={nothing}
-      placeholder={t('smartPreset.style.none')}
-      triggerAriaLabel={t('smartPreset.style.label')}
-      triggerTitle={t('smartPreset.style.hint')}
-      placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
-      className="smart-eq__style"
-    />
-  );
-};
-
 /** Smart EQ, the same album's preset made and playing. */
 export function SmartEqDrawing() {
   const { t } = useTranslation();
@@ -399,37 +348,7 @@ export function SmartEqDrawing() {
           <p className="smart-eq__subject">
             <RecordChip />
           </p>
-          <div className="sound-card smart-eq__controls">
-            <div className="smart-eq__row">
-              <span className="smart-eq__label">
-                {t('smartPreset.style.label')}
-              </span>
-              <StylePick />
-              <small>{t('smartPreset.style.fromTags')}</small>
-            </div>
-            {RETOUCHES.map(([label, ...options]) => (
-              <div
-                key={label}
-                className="smart-eq__row help-live-tune__retouch"
-              >
-                <span className="smart-eq__label">{t(label)}</span>
-                <div className="segmented">
-                  {options.map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      className="segmented__option"
-                    >
-                      {t(option)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-            <div className="smart-eq__status">
-              <small>{t('smartPreset.retouch.note')}</small>
-            </div>
-          </div>
+          <SmartEqControls />
           <SoundStepCard card={draft} actions={false} />
         </div>
         <div className="smart-eq__foot">

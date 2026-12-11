@@ -749,6 +749,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .gaming-profile__head {
   display: flex;
+  // A mark long in this language ("VON FLUIDEQ EMPFOHLEN") goes under the
+  // name: beside it, on one line, it left the name a letter's width.
+  flex-wrap: wrap;
   align-items: center;
   gap: 11px;
   min-width: 0;
@@ -781,7 +784,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .gaming-profile__names {
   display: grid;
-  flex: 1 1 auto;
+  flex: 1 1 72px;
   gap: 1px;
   min-width: 0;
 }

@@ -266,15 +266,15 @@ const OWN_EFFECTS: readonly IOwnEffect[] = [
 ];
 
 /**
- * `OutputOwnEffects` as it stands opened, on or switched off, its markup
+ * `OutputOwnEffects` as it stands opened or folded, on or switched off, its markup
  * class for class: the real one asks the setup helper about the output and
  * its switch asks Windows.
  */
-const OwnEffectsStill = ({ on }: { on: boolean }) => {
+const OwnEffectsStill = ({ on, isOpen }: { on: boolean; isOpen: boolean }) => {
   const { t } = useTranslation();
   return (
     <section
-      className={`output-own is-open${on ? '' : ' is-off'}`}
+      className={`output-own${isOpen ? ' is-open' : ''}${on ? '' : ' is-off'}`}
       aria-label={t('output.own.title')}
     >
       <div className="extra-outputs__row">
@@ -294,8 +294,10 @@ const OwnEffectsStill = ({ on }: { on: boolean }) => {
         <button
           type="button"
           className="output-own__fold"
-          aria-expanded
-          aria-label={t('output.own.hideEffects')}
+          aria-expanded={isOpen}
+          aria-label={t(
+            isOpen ? 'output.own.hideEffects' : 'output.own.showEffects',
+          )}
         >
           <Chevron />
         </button>
@@ -349,9 +351,12 @@ const headsetWith = (name: string, spatial: string): IAudioDevice => ({
  */
 export const OutputCard = ({
   ownOn = true,
+  isOwnOpen = true,
   spatial = 'WindowsSonic',
 }: {
   ownOn?: boolean;
+  /** Its own effects listed, or only their switch. */
+  isOwnOpen?: boolean;
   spatial?: string;
 }) => {
   const { t } = useTranslation();
@@ -428,7 +433,7 @@ export const OutputCard = ({
         </div>
       </div>
       <p className="device-profiles__hint">{t('output.hint')}</p>
-      <OwnEffectsStill on={ownOn} />
+      <OwnEffectsStill on={ownOn} isOpen={isOwnOpen} />
       <OutputSpatialSound device={headsetWith(headset, spatial)} />
     </SidebarSection>
   );

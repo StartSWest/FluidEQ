@@ -135,13 +135,25 @@ const PLUS_ROWS = SCENES.map(plusRowOf);
  * two styles, kept under their forms as `favoriteKeyOfStyle` keeps them.
  * Made up, never this computer's own stars.
  */
-const STARRED = ['help-aurora', 'help-reef-light', 'neonbars', 'ledbars'];
+export const STARRED = [
+  'help-aurora',
+  'help-reef-light',
+  'neonbars',
+  'ledbars',
+];
 
 /**
  * The picker open on `place`, on the first of the styles. What's New walks
  * it between Everything and Favourites.
  */
-export const LookPickerAt = ({ place }: { place: TPickerPlace }) => {
+export const LookPickerAt = ({
+  place,
+  starred = STARRED,
+}: {
+  place: TPickerPlace;
+  /** The looks starred, where What's New stars one more. */
+  starred?: readonly string[];
+}) => {
   const { t } = useTranslation();
   const palette = useGraphPalette();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -170,7 +182,7 @@ export const LookPickerAt = ({ place }: { place: TPickerPlace }) => {
         onView={nothing}
         onChoose={nothing}
         searchRef={searchRef}
-        starred={STARRED}
+        starred={starred}
       />
     </div>
   );

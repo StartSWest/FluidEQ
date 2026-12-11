@@ -3,6 +3,7 @@
 import { DSP_DEFAULTS } from 'common/dsp/chain';
 import { DSP_PRESETS } from 'common/dsp/presets';
 import type { TranslationKey } from 'common/i18n';
+import type { ReactNode } from 'react';
 import TitleRate from '../../components/TitleRate';
 import DspBarIcon from '../../dsp/DspBarIcon';
 import DspMaximizerCard from '../../dsp/DspMaximizerCard';
@@ -11,9 +12,9 @@ import DspSideTabs from '../../dsp/DspSideTabs';
 import useBarWords from '../../dsp/useBarWords';
 import { InfoMark } from '../../dsp/GenreNotesParts';
 import type { TDspSection } from '../../dsp/sections';
-import MenuIcon from '../../icons/MenuIcon';
 import VoicingIcon from '../../icons/VoicingIcon';
 import type { ILibraryRailWidth } from '../../library/LibraryRailSplitter';
+import SoundTuneMark from '../../soundChat/SoundTuneMark';
 import { useTranslation } from '../../utils/I18nContext';
 import RichPick from '../../widgets/RichPick';
 import { StudioRailPin, StudioRailUnderBar } from '../../widgets/StudioRail';
@@ -80,9 +81,26 @@ const TRANSFER: readonly {
   { icon: 'import', label: 'dsp.eqPreset.import' },
 ];
 
-function ChainBar() {
+interface IDspPageProps {
+  /**
+   * What the chain's picker names in place of Pop: a preset that is in no
+   * list, as Tune with AI's draft and a song's own preset are.
+   */
+  playing?: string;
+  /** The factory preset the chain's picker names: Pop where none is said. */
+  presetId?: 'pop' | 'jazz';
+  /** Tune with AI's key lit, its pane open beside the page. */
+  isTuning?: boolean;
+  /** That pane's room, at the page's right. */
+  pane?: ReactNode;
+}
+
+function ChainBar({
+  playing,
+  presetId = 'pop',
+  isTuning = false,
+}: Omit<IDspPageProps, 'pane'>) {
   const { t } = useTranslation();
-  const pop = DSP_PRESETS.find((preset) => preset.id === 'pop');
   return (
     <div className="dsp-presets dsp-eq-bar">
       <div className="dsp-eq-preset dsp-eq-preset-first">
@@ -98,9 +116,9 @@ function ChainBar() {
             icon: null,
           }))}
           groupLabel={() => ''}
-          activeId={pop ? 'pop' : ''}
+          activeId={playing === undefined ? presetId : ''}
           onPick={nothing}
-          placeholder={t('dsp.eqPreset.custom')}
+          placeholder={playing ?? t('dsp.eqPreset.custom')}
           placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
           triggerAriaLabel={t('dsp.presets')}
           triggerTitle={t('dsp.presets')}
@@ -123,12 +141,14 @@ function ChainBar() {
             <path d="m6 3 5 5-5 5" />
           </svg>
         </button>
-        <button type="button" className="button small subtle genre-about">
-          <InfoMark />
-          <span className="genre-about__label">
-            {t('genre.notes.aboutShort')}
-          </span>
-        </button>
+        {playing === undefined && (
+          <button type="button" className="button small subtle genre-about">
+            <InfoMark />
+            <span className="genre-about__label">
+              {t('genre.notes.aboutShort')}
+            </span>
+          </button>
+        )}
       </div>
       <div className="dsp-eq-transfer dsp-chain-transfer">
         {TRANSFER.map(({ icon, label }) => (
@@ -137,8 +157,11 @@ function ChainBar() {
             {t(label)}
           </button>
         ))}
-        <button type="button" className="button small subtle dsp-tune-key">
-          <MenuIcon name="sparkle" />
+        <button
+          type="button"
+          className={`button small subtle dsp-tune-key${isTuning ? ' is-on' : ''}`}
+        >
+          <SoundTuneMark work={undefined} />
           {t('soundChat.title')}
         </button>
       </div>
@@ -146,7 +169,13 @@ function ChainBar() {
   );
 }
 
-export default function DspOverviewDrawing() {
+/** The page, as What's New walks it with Tune with AI beside it. */
+export const DspPageDrawing = ({
+  playing,
+  presetId,
+  isTuning,
+  pane,
+}: IDspPageProps) => {
   const { t } = useTranslation();
   // The page's own rule: the chain's actions lose their words before the
   // bar would wrap, which a long language does at this width.
@@ -166,7 +195,7 @@ export default function DspOverviewDrawing() {
               <TitleRate rate={48000} />
             </h2>
           </div>
-          <ChainBar />
+          <ChainBar playing={playing} presetId={presetId} isTuning={isTuning} />
           <DspRackSwitches
             isSystemWide={false}
             engineVersion={undefined}
@@ -202,6 +231,11 @@ export default function DspOverviewDrawing() {
           />
         </div>
       </div>
+      {pane}
     </div>
   );
+};
+
+export default function DspOverviewDrawing() {
+  return <DspPageDrawing />;
 }

@@ -5,17 +5,15 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · AFINAR CON IA',
   'tour.v27.tune.title': 'Nombra un sonido y escucha un perfil hecho para él',
   'tour.v27.tune.lead':
-    'En la página DSP, nombra una canción, un artista, un género o simplemente cómo debe sonar. Tus canciones se miden sin reproducirlas y se pone un borrador que escuchas junto a tu sonido de antes. Gratis, con tu propio Claude Code. Una canción anclada sigue siendo la referencia aunque el reproductor avance, y «La salida, tal como suena ahora» afina lo que suene.',
+    'Nombra una canción, un álbum o un artista, o di cómo debe sonar. El asistente ajusta la curva y los filtros, gratis, con tu propio Claude Code.',
   'tour.v27.tune.point1':
-    'El borrador sonando junto a tu sonido de antes: Conservar lo guarda como un preset tuyo, Recuperar vuelve a poner tu sonido.',
+    'En la página DSP, pulsa Afinar con IA. Su chat se abre junto a la página.',
   'tour.v27.tune.point2':
-    'Lo que cambió el borrador, banda por banda, y su prueba con la propia canción: el pico y el volumen frente a antes.',
+    'Ancla una canción con @ o escribe lo que quieres. Mide tu música en silencio.',
   'tour.v27.tune.point3':
-    'Cada borrador del chat se puede volver a poner desde su tarjeta, para elegir entre ellos.',
+    'Empieza a sonar un borrador. Pulsa Antes y Borrador para comparar, y guarda el que te guste.',
   'tour.v27.tune.open': 'Abrir DSP',
   'tour.v27.tune.ask': 'Haz que suene como {song}, pero menos áspero arriba.',
-  'tour.v27.tune.reply':
-    'Tu borrador está puesto, probado con la propia canción: más cálido bajo 150 Hz, menos mordida en 3 kHz.',
   'tour.v27.tune.why1': 'La canción es más cálida aquí abajo',
   'tour.v27.tune.why2': 'Menos mordida donde la canción es suave',
 
@@ -24,55 +22,55 @@ const tour27 = {
   'tour.v27.record.kicker': 'BIBLIOTECA · UN PRESET PROPIO',
   'tour.v27.record.title': 'El preset hecho para una canción se queda con ella',
   'tour.v27.record.lead':
-    'Cuando Afinar con IA o Smart EQ te hacen un preset, guárdalo para esa canción o para todo su álbum. Suena siempre que suene esa música, después vuelve tu propio sonido, y tus listas de presets siguen igual de cortas.',
+    'Guárdalo para la canción o para todo su álbum. Queda en un archivo pequeño junto a la música, así que va adonde vaya ella.',
   'tour.v27.record.point1':
-    'Guárdalo para esta canción, para este álbum o como un preset tuyo para cualquier música.',
+    'En lo que hizo Afinar con IA o Smart EQ, pulsa Guardar para esta canción, o para su álbum.',
   'tour.v27.record.point2':
-    'En «Elegir un sonido» de esa canción o ese álbum, su propio preset sale primero.',
+    'Se pone solo cuando suena esa canción, y tu propio sonido vuelve con la siguiente.',
   'tour.v27.record.point3':
-    'Se guarda en un archivo pequeño junto a la música, así que va adonde vaya ella: a otro ordenador o tras reinstalar.',
+    'Para encontrarlo, haz clic derecho en la canción, luego Sonido y Elegir un sonido: es el primero.',
   'tour.v27.record.open': 'Abrir Biblioteca',
 
   'tour.v27.smart.name': 'Smart EQ',
   'tour.v27.smart.subtitle': 'Un preset completo, sin IA',
-  'tour.v27.smart.kicker': 'DSP · SMART EQ',
+  'tour.v27.smart.kicker': 'BIBLIOTECA · SMART EQ',
   'tour.v27.smart.title': 'Un preset completo para tu música, sin IA',
   'tour.v27.smart.lead':
-    'Haz clic derecho en una canción o un álbum de la Biblioteca y elige Smart EQ, o pulsa Afinar con Smart EQ en EQ automático. FluidEQ mide la música, parte de su estilo y ajusta la curva y los filtros con sus propias reglas. El preset de un álbum se hace con todas sus canciones.',
+    'FluidEQ mide la canción o el álbum entero, parte de su estilo y ajusta la curva y los filtros con sus propias reglas.',
   'tour.v27.smart.point1':
-    'Míralo formarse: los puntos se juntan sobre la gráfica mientras mide y se cierran en la curva del preset.',
+    'En la Biblioteca, haz clic derecho en una canción o un álbum y pulsa Smart EQ.',
   'tour.v27.smart.point2':
-    'Cambia el estilo o retoca el tono, los graves o la fuerza con un clic.',
+    'Mide la música: en la gráfica, los puntos se juntan y se cierran en la curva del preset.',
   'tour.v27.smart.point3':
-    'Cada cambio dice por qué. Compáralo con tu sonido de antes y guárdalo para la canción, el álbum o como preset.',
-  'tour.v27.smart.open': 'Abrir DSP',
+    'Retócalo con un clic, lee qué cambió y por qué, y guárdalo para la canción o el álbum.',
+  'tour.v27.smart.open': 'Abrir Biblioteca',
 
   'tour.v27.pages.name': 'Tu EQ en todas las páginas',
   'tour.v27.pages.subtitle': 'Gráfica, Tu EQ, Preset y Tono',
   'tour.v27.pages.kicker': 'TODAS LAS PÁGINAS · LA GRÁFICA',
   'tour.v27.pages.title': 'Tu EQ, en todas las páginas',
   'tour.v27.pages.lead':
-    'La gráfica bajo cada página es ahora una tarjeta con pestañas. Mueve una banda, elige un preset o ajusta el Tono sin salir del DSP, de la Biblioteca ni de ninguna otra, y cada página recuerda su pestaña.',
+    'La gráfica bajo cada página es ahora una tarjeta con pestañas: mueve una banda, elige un preset o ajusta el Tono sin salir de la página.',
   'tour.v27.pages.point1':
-    'Gráfica, Tu EQ, Preset y Tono, en lo alto de la tarjeta.',
+    'Bajo la página DSP, pulsa Tu EQ en la tarjeta de la gráfica y mueve tus bandas ahí mismo.',
   'tour.v27.pages.point2':
-    'Todos los caminos a los presets abren esta pestaña en el DSP: la lista de un preset y sus filtros en una sola pantalla.',
+    'Pulsa Preset para poner otro, o Tono para los graves, los medios y los agudos.',
   'tour.v27.pages.point3':
-    'El interruptor del DSP apaga el preset entero, su Curva y sus filtros, y los vuelve a encender juntos.',
+    'Ve a cualquier otra página: la tarjeta también está, y cada página recuerda su pestaña.',
   'tour.v27.pages.open': 'Abrir DSP',
 
   'tour.v27.gaming.name': 'Compartir perfiles gaming',
   'tour.v27.gaming.subtitle': 'Destacados, Comunidad y un menú Compartir',
   'tour.v27.gaming.kicker': 'LABORATORIO GAMING · COMPARTIR',
-  'tour.v27.gaming.title': 'Perfiles gaming, compartidos como los presets',
+  'tour.v27.gaming.title': 'Perfiles gaming para compartir',
   'tour.v27.gaming.lead':
-    'El Laboratorio gaming reúne los perfiles que FluidEQ elige y los que comparten otros miembros. Prueba uno en tu juego antes de quedártelo, y comparte los tuyos con un enlace, una publicación en el foro o un archivo.',
+    'El Laboratorio gaming reúne los perfiles que elige FluidEQ y los que comparten los miembros, y el tuyo sale con un enlace, en el foro o en un archivo.',
   'tour.v27.gaming.point1':
-    'Probando un perfil en el juego que tienes abierto: Usar lo conserva, Dejar de probar deja el juego como estaba.',
+    'En el Laboratorio gaming, pulsa Perfiles gaming: los tuyos, los destacados y los de la Comunidad.',
   'tour.v27.gaming.point2':
-    'Destacados: perfiles que elige FluidEQ, cada uno con su curva, su filtro de juego y los juegos para los que se hizo.',
+    'Mientras juegas, pulsa Probar en tu juego y escúchalo ahí. Usar lo conserva, Dejar de probar deja el juego como estaba.',
   'tour.v27.gaming.point3':
-    'Compartir en cada uno de los tuyos: Mostrar en Comunidad, Publicar en el foro, Copiar enlace o Exportar a un archivo.',
+    'En uno de los tuyos, pulsa Compartir: Mostrar en Comunidad, Publicar en el foro, Copiar enlace o Exportar a un archivo.',
   'tour.v27.gaming.open': 'Abrir el Laboratorio gaming',
 
   'tour.v27.output.name': 'Los efectos propios de una salida',
@@ -80,13 +78,13 @@ const tour27 = {
   'tour.v27.output.kicker': 'SALIDA · EFECTOS PROPIOS',
   'tour.v27.output.title': 'Solo FluidEQ en tu auricular, si quieres',
   'tour.v27.output.lead':
-    'Muchos auriculares y tarjetas de sonido llevan efectos de su fabricante junto a FluidEQ. La tarjeta Salida los nombra, los apaga con un interruptor y también nombra el sonido espacial de Windows.',
+    'Muchos auriculares y tarjetas de sonido llevan efectos de su fabricante junto a FluidEQ. Ahora la tarjeta Salida los nombra y los apaga.',
   'tour.v27.output.point1':
-    'Un interruptor apaga los efectos del fabricante, con un permiso de Windows, y los devuelve exactamente como estaban.',
+    'Abre el panel de la derecha de la ventana: ahí está la tarjeta Salida, bajo los perfiles de tu salida.',
   'tour.v27.output.point2':
-    'También dice lo que suena dentro del dispositivo o en la app de su fabricante, porque ningún interruptor de Windows llega ahí.',
+    'Abre Efectos propios de esta salida para verlos por su nombre, y apágalos con el interruptor. Windows pregunta una vez.',
   'tour.v27.output.point3':
-    'El sonido espacial de Windows en esta salida, por su nombre, con el camino a la página Sonido de Windows.',
+    'El sonido espacial de Windows aparece debajo. Enciende otra vez el interruptor y todo queda como estaba.',
   'tour.v27.output.open': 'Abrir EQ',
 
   'tour.v27.mic.name': 'Micrófono: en Windows',
@@ -96,11 +94,11 @@ const tour27 = {
   'tour.v27.mic.lead':
     'La pestaña Micrófono ahora lee lo que Windows hace alrededor de tu micrófono, desde una ganancia del driver hasta las apps que lo graban, y te dice qué revisar.',
   'tour.v27.mic.point1':
-    'La última fila del riel se ilumina cuando algo de Windows estropea tu voz.',
+    'En la pestaña Micrófono, la última fila del riel se ilumina cuando algo de Windows estropea tu voz. Púlsala.',
   'tour.v27.mic.point2':
-    'Una fila por cada cosa que hace Windows: el micro predeterminado para llamadas, una ganancia, las apps que lo graban, las llamadas que bajan los demás sonidos.',
+    'Una fila por cada cosa que Windows hace con tu micrófono, y primero las que hay que mirar.',
   'tour.v27.mic.point3':
-    'Solo se lee, nunca se cambia: la configuración de sonido de Windows está a un clic, y Mirar de nuevo vuelve a leerla.',
+    'Corrígelo en la configuración de sonido de Windows, a un clic, y Mirar de nuevo vuelve a leerlo.',
   'tour.v27.mic.open': 'Abrir Micrófono',
 
   'tour.v27.library.name': 'Menús de la Biblioteca',
@@ -110,11 +108,11 @@ const tour27 = {
   'tour.v27.library.lead':
     'A continuación y cada lista de reproducción tienen un menú con clic derecho, en la ventana completa y en el Reproductor compacto, y cada columna de la lista se puede ensanchar o estrechar.',
   'tour.v27.library.point1':
-    'El menú de una lista: reproducirla, añadirla a A continuación, cambiarle el nombre o eliminarla.',
+    'Haz clic derecho en una lista: reprodúcela, añádela a A continuación, cámbiale el nombre o elimínala.',
   'tour.v27.library.point2':
-    'Arrastra el borde de un encabezado y solo esa columna se ensancha; la tabla se desplaza de lado cuando hace falta.',
+    'Arrastra el borde del encabezado de una columna: solo esa se ensancha o se estrecha.',
   'tour.v27.library.point3':
-    'Las canciones de A continuación también tienen menú: reproducir, marcar con estrella, mostrar en el Explorador o quitar.',
+    'Haz clic derecho en una canción de A continuación y ahí está su menú entero: su sonido, sus etiquetas, tus listas y más.',
   'tour.v27.library.open': 'Abrir Biblioteca',
 
   'tour.v27.more.name': 'Y mucho más',
@@ -153,28 +151,44 @@ const tour27 = {
   'tour.v27.grid.title':
     'Visualizadores para tu música, sobre la cuadrícula del EQ',
   'tour.v27.grid.lead':
-    'Las escenas ahora se inclinan por visualizadores para tu música: ondas, espectros, barras y líneas, cada frecuencia en su propia línea de la cuadrícula y cada nivel en la escala de dB. Publicar lo comprueba antes de que la escena salga.',
+    'Las escenas ahora se inclinan por visualizadores para tu música: ondas, espectros, barras y líneas, dibujados donde el EQ tiene cada frecuencia y cada dB.',
   'tour.v27.grid.point1':
-    'La escena en la gráfica, cada frecuencia en la línea que la gráfica tiene para ella.',
+    'Pon una escena de gráfica: cada frecuencia está en su línea de la cuadrícula y cada nivel en la escala de dB.',
   'tour.v27.grid.point2':
-    'Cuadrícula y escala: ocho tonos y tres niveles, cada uno marcado donde la escena lo dibujó.',
+    '¿Haces una? Pulsa Publicar en el Estudio y comprueba solo ocho tonos y tres niveles.',
   'tour.v27.grid.point3':
-    'Lo que encontró la comprobación, dicho en tu idioma, antes de que la escena se pueda publicar.',
+    'Si algo no cuadra, dice qué es, en tu idioma, y el chat puede arreglarlo antes de que la escena salga.',
   'tour.v27.grid.open': 'Abrir Escenas',
+
+  'tour.v27.editLook.name': 'Editar estilo',
+  'tour.v27.editLook.subtitle':
+    'Cambia cualquier escena o estilo mientras suena',
+  'tour.v27.editLook.kicker': 'ESCENAS · EDITAR ESTILO',
+  'tour.v27.editLook.title': 'Editar estilo, junto al nombre del aspecto',
+  'tour.v27.editLook.lead':
+    'Cada escena y cada estilo abre ahora sus propios ajustes desde su barra, y la gráfica cambia mientras los mueves.',
+  'tour.v27.editLook.point1':
+    'En la barra al pie de la gráfica, pulsa Editar estilo, junto al nombre del aspecto.',
+  'tour.v27.editLook.point2':
+    'En una escena abre su propio panel: sus controles, sus colores, cómo responde a la música y los colores de la ventana.',
+  'tour.v27.editLook.point3':
+    'En un estilo, Guardar cambia ese mismo estilo, Guardar copia hace uno tuyo y Restaurar original lo deja como venía.',
+  'tour.v27.editLook.open': 'Abrir la gráfica',
 
   'tour.v27.ideas.name': 'Ideas que puedes ver',
   'tour.v27.ideas.subtitle': 'Cuatro analizadores, moviéndose en el chat',
   'tour.v27.ideas.kicker': 'ESTUDIO · IDEAS',
   'tour.v27.ideas.title': 'Mira cómo se mueve una idea antes de elegirla',
   'tour.v27.ideas.lead':
-    'Pide ideas en el chat del Estudio y te enseña cuatro analizadores, cada uno con su material y sus colores. Señala uno y se mueve con tu música. Hazlo, pide más como ese o mezcla dos.',
+    'El chat del Estudio te dibuja cuatro analizadores, cada uno con su material y sus colores, ninguno como las escenas que ya tienes.',
   'tour.v27.ideas.point1':
-    'Cuatro ideas dibujadas en el chat, ninguna como las escenas que ya tienes.',
+    'En el chat del Estudio, pulsa + en el cuadro: cuatro ideas, una imagen o una habilidad como medidores LED o vidrio.',
   'tour.v27.ideas.point2':
-    'Pide algo abierto y te pregunta por dónde ir, con las respuestas listas para pulsar.',
+    'Señala una idea y se mueve con tu música. Hazla, pide más como esa o mezcla dos.',
   'tour.v27.ideas.point3':
-    'Tras el + del cuadro: una imagen, ideas o una habilidad para ese mensaje, como medidores LED, vidrio o cada golpe.',
+    'Pide algo abierto y te pregunta por dónde ir, con las respuestas listas para pulsar.',
   'tour.v27.ideas.open': 'Abrir Escenas',
+  'tour.v27.ideas.ask': 'Hazme algo para mi música.',
   'tour.v27.ideas.question': '¿Cómo quieres que se vea?',
 
   'tour.v27.favourites.name': 'Favoritos',
@@ -183,13 +197,13 @@ const tour27 = {
   'tour.v27.favourites.title':
     'Guarda en Favoritos los aspectos que te encantan',
   'tour.v27.favourites.lead':
-    'Cada estilo y escena del selector de aspectos, también los tuyos, tiene una estrella. Con la estrella puesta, te espera en Favoritos, guardado en este equipo.',
+    'Cada estilo y cada escena del selector tiene una estrella, también los tuyos. Lo que marcas se guarda en este equipo.',
   'tour.v27.favourites.point1':
-    'Favoritos, bajo Todo, reúne todos los aspectos con estrella.',
+    'En la barra al pie de la gráfica, pulsa el nombre del aspecto para abrir el selector.',
   'tour.v27.favourites.point2':
-    'La estrella de un aspecto, que sigue encendida mientras está marcado.',
+    'Señala un estilo o una escena y pulsa su estrella. Se queda encendida.',
   'tour.v27.favourites.point3':
-    'Nuevas y actualizadas ahora lleva un destello, así la estrella significa una sola cosa.',
+    'Todo lo que marcaste está en Favoritos, bajo Todo.',
   'tour.v27.favourites.open': 'Abrir la gráfica',
 
   'tour.v27.studio.name': 'Un Estudio más sencillo',
@@ -197,13 +211,13 @@ const tour27 = {
   'tour.v27.studio.kicker': 'ESTUDIO',
   'tour.v27.studio.title': 'Un Estudio más sencillo, hecho para la gráfica',
   'tour.v27.studio.lead':
-    'El modo de edición ya no está: la IA, la pestaña Código y Ajustar hacen el trabajo. La IA del Estudio se especializa en visualizadores para tu música, y aun así crea lo que le pidas.',
+    'El modo de edición ya no está. La IA del Estudio se especializa en visualizadores para tu música, y aun así crea lo que le pidas.',
   'tour.v27.studio.point1':
-    'Tus proyectos, y dónde estás entre ellos: «3 de 23».',
+    'Recorre tus proyectos con las flechas: te dice dónde estás, «3 de 23».',
   'tour.v27.studio.point2':
-    'La placa del escenario, donde se abre la escala; Ctrl+G muestra y oculta la cuadrícula del escenario.',
+    'En la placa al pie del escenario, abre la escala: el rango de frecuencias y la pendiente, los mismos de la gráfica.',
   'tour.v27.studio.point3':
-    'El rango de frecuencias y la pendiente de la gráfica, el mismo ajuste que el menú Vista de la gráfica.',
+    'Pídeselo al chat junto al escenario, o trabaja a mano en Ajustar y Código, debajo.',
   'tour.v27.studio.open': 'Abrir Escenas',
 
   'tour.v27.alsoScenes': 'También en la 2.7',

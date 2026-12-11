@@ -1,6 +1,12 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type ComponentProps,
+  type CSSProperties,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   MAX_FREQUENCY,
   MAX_GAIN,
@@ -48,18 +54,30 @@ const EDITOR_HEIGHT = 470;
 const VALUE = helpEqState();
 const SELECTED_VALUE = helpEqState([HELP_EQ_SELECTED]);
 
-const EqPage = ({ selected }: { selected?: readonly string[] }) => (
-  <div
-    className="center-workspace is-graph-first"
-    style={{
-      width: PAGE_WIDTH,
-      height: 49 + GRAPH.height + 10 + EDITOR_HEIGHT,
-    }}
-  >
+/** The page at the size asked for; Help's own where none is. */
+export const HelpEqPage = ({
+  selected,
+  width = PAGE_WIDTH,
+  height = 49 + GRAPH.height + 10 + EDITOR_HEIGHT,
+  editor = EDITOR_HEIGHT,
+  graph,
+}: {
+  /** What its graph is in besides: a look, a scene, its bar. */
+  graph?: Pick<
+    ComponentProps<typeof HelpEqGraphCard>,
+    'look' | 'still' | 'panel' | 'children'
+  >;
+  selected?: readonly string[];
+  width?: number;
+  height?: number;
+  /** How much of it the bands take, under the graph. */
+  editor?: number;
+}) => (
+  <div className="center-workspace is-graph-first" style={{ width, height }}>
     <HelpEqHead />
     <div
       className="middle-content"
-      style={{ '--editor-height': `${EDITOR_HEIGHT}px` } as CSSProperties}
+      style={{ '--editor-height': `${editor}px` } as CSSProperties}
     >
       <div className="workspace-tab-panel workspace-tab-panel--eq">
         <div className="workspace-tab-panel__row">
@@ -70,7 +88,16 @@ const EqPage = ({ selected }: { selected?: readonly string[] }) => (
         </div>
       </div>
     </div>
-    <HelpEqGraphCard size={GRAPH} isIdle selected={selected} />
+    <HelpEqGraphCard
+      size={{ width, height: height - 59 - editor }}
+      isIdle={graph?.children === undefined}
+      selected={selected}
+      look={graph?.look}
+      still={graph?.still}
+      panel={graph?.panel}
+    >
+      {graph?.children}
+    </HelpEqGraphCard>
   </div>
 );
 
@@ -78,7 +105,7 @@ const EqPage = ({ selected }: { selected?: readonly string[] }) => (
 export function EqPageDrawing() {
   return (
     <FluidEqProviderWrapper value={VALUE}>
-      <EqPage />
+      <HelpEqPage />
     </FluidEqProviderWrapper>
   );
 }

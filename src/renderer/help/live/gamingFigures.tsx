@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import type { ReactNode } from 'react';
 import { DSP_DEFAULTS } from 'common/dsp/chain';
 import { gamingProfileOf, IGameProfile } from 'common/games';
 import type { IGameCopySound } from 'common/gaming';
@@ -13,7 +14,7 @@ import {
 } from '../../games/GamingGameHead';
 import GamingGameRow from '../../games/GamingGameRow';
 import GamingLabFrame, { drawnRailWidth } from '../../games/GamingLabFrame';
-import GamingLabHead from '../../games/GamingLabHead';
+import GamingLabHead, { type TGamingLabView } from '../../games/GamingLabHead';
 import GamingSaveMenu from '../../games/GamingSaveMenu';
 import GamingStageRail from '../../games/GamingStageRail';
 import GamingStageWaiting from '../../games/GamingStageWaiting';
@@ -59,6 +60,9 @@ const GAMES: readonly IGameProfile[] = [
   },
 ];
 
+/** The game in front, by name. */
+export const HELP_GAME = GAMES[0].name;
+
 const TUNED: readonly TGamingStage[] = ['footsteps', 'curve'];
 
 /**
@@ -80,10 +84,74 @@ const soundOfProfile = (profileId: string): IGameCopySound | undefined => {
     : undefined;
 };
 
-const GamingLabDrawing = () => {
+/** The first game's own page: its header, and what was tuned. */
+const GamePanel = () => {
   const { t } = useTranslation();
   const [shown] = GAMES;
   const profile = gamingProfileEntry(gamingProfileOf(shown), [], t);
+  return (
+    <section className="gaming-panel" aria-label={shown.name}>
+      <GamingGameHead
+        game={shown}
+        where={t('gaming.game.where', {
+          source: t('games.source.steam'),
+          output: 'Arctis Nova 7',
+        })}
+        isPlaying
+        pick={
+          <GamingProfilePick
+            profileId={gamingProfileOf(shown)}
+            yours={[]}
+            onPick={nothing}
+            disabled={false}
+          />
+        }
+        actions={
+          <>
+            <GamingSaveMenu
+              gameName={shown.name}
+              profileName={profile.name}
+              isYours={false}
+              isBusy={false}
+              onSaveNew={nothing}
+              onUpdate={nothing}
+              onReset={nothing}
+              rename={{
+                target: 'copy',
+                current: profile.name,
+                onRename: nothing,
+              }}
+              onDelete={nothing}
+            />
+            <button type="button" className="button small">
+              {t('gaming.action.try')}
+            </button>
+          </>
+        }
+      />
+      <GamingGameStatus
+        tuned={TUNED}
+        profileName={profile.name}
+        copyName={shown.copyName}
+      />
+    </section>
+  );
+};
+
+/**
+ * The Lab itself: the games down its rail and its top line, on one of its
+ * two views, with that view's page. What's New walks its Gaming profiles.
+ */
+export const HelpGamingPage = ({
+  view,
+  children,
+}: {
+  view: TGamingLabView;
+  /** What stands on the page; the first game's own where that is asked for. */
+  children?: ReactNode;
+}) => {
+  const { t } = useTranslation();
+  const [shown] = GAMES;
   return (
     <div className="workspace-tab-panel workspace-tab-panel--games">
       <div className="workspace-tab-panel__scroll">
@@ -102,70 +170,29 @@ const GamingLabDrawing = () => {
                 gamingProfileEntry(gamingProfileOf(game), [], t).name
               }
               isTuned={game.id === shown.id}
-              isSelected={game.id === shown.id}
+              isSelected={view === 'games' && game.id === shown.id}
               isPlaying={game.id === shown.id}
               onSelect={nothing}
             />
           ))}
           head={
             <GamingLabHead
-              view="games"
+              view={view}
               onView={nothing}
               isOn
               onToggle={nothing}
             />
           }
         >
-          <section className="gaming-panel" aria-label={shown.name}>
-            <GamingGameHead
-              game={shown}
-              where={t('gaming.game.where', {
-                source: t('games.source.steam'),
-                output: 'Arctis Nova 7',
-              })}
-              isPlaying
-              pick={
-                <GamingProfilePick
-                  profileId={gamingProfileOf(shown)}
-                  yours={[]}
-                  onPick={nothing}
-                  disabled={false}
-                />
-              }
-              actions={
-                <>
-                  <GamingSaveMenu
-                    gameName={shown.name}
-                    profileName={profile.name}
-                    isYours={false}
-                    isBusy={false}
-                    onSaveNew={nothing}
-                    onUpdate={nothing}
-                    onReset={nothing}
-                    rename={{
-                      target: 'copy',
-                      current: profile.name,
-                      onRename: nothing,
-                    }}
-                    onDelete={nothing}
-                  />
-                  <button type="button" className="button small">
-                    {t('gaming.action.try')}
-                  </button>
-                </>
-              }
-            />
-            <GamingGameStatus
-              tuned={TUNED}
-              profileName={profile.name}
-              copyName={shown.copyName}
-            />
-          </section>
+          {view === 'games' && <GamePanel />}
+          {children}
         </GamingLabFrame>
       </div>
     </div>
   );
 };
+
+const GamingLabDrawing = () => <HelpGamingPage view="games" />;
 
 /**
  * The same game's parts, in the panel's card: the rail of every part of its

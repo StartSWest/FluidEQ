@@ -54,7 +54,7 @@ import CoverageOverlay from './CoverageOverlay';
 import SmartEqDust from './SmartEqDust';
 import SmartEqChip from './SmartEqChip';
 import TuneDustChip from './TuneDustChip';
-import { tuneDustOnGraph } from '../soundChat/tuneDust';
+import { tuneDustOnGraph, type ITuneDustSource } from '../soundChat/tuneDust';
 import SlopeLine from './SlopeLine';
 import Curve from './Curve';
 import EditablePoint from './EditablePoint';
@@ -150,6 +150,11 @@ interface IChartProps {
    * window as it opens and must not start the reader's chosen scene.
    */
   livePicture?: IResolvedLook;
+  /**
+   * A made-up measurement forming over the picture. Without one a picture
+   * draws none: the listener's own, or their Smart correction's, is theirs.
+   */
+  dustPicture?: ITuneDustSource;
 }
 
 const Chart = ({
@@ -164,6 +169,7 @@ const Chart = ({
   topClearance = 0,
   onPlotDoubleClick,
   livePicture,
+  dustPicture,
 }: IChartProps) => {
   const { width, height, margins } = dimensions;
   // This chart's own ids for its clips and its spectrum (`chartIds.ts`).
@@ -449,6 +455,26 @@ const Chart = ({
     setSelectionBox(undefined);
   };
 
+  /** A measurement's points, over the curves' plot: Smart correction's where
+   * no other is given. */
+  const dustOf = (source?: ITuneDustSource) => (
+    <SmartEqDust
+      source={source}
+      xScale={xScaleFreq}
+      yScale={yScaleEq}
+      width={svgWidth}
+      height={svgHeight}
+      offsetLeft={margins.left}
+      offsetTop={margins.top}
+      plotLeft={padding.left}
+      plotRight={padding.left + plotWidth}
+      plotBottom={drawingFloor}
+    />
+  );
+  /** And its word: over the plot's middle, under what stands over its top. */
+  const wordLeft = margins.left + padding.left + plotWidth / 2;
+  const wordTop = margins.top + clearance;
+
   return (
     <ChartIdsContext.Provider value={idOf}>
       {/* The live trace, on its own canvas behind the drawing.
@@ -508,41 +534,24 @@ const Chart = ({
         ))}
       {/* Smart correction's curve forming, where the coverage bars are: over
           the curves' plot, and not while the response is off it. */}
-      {!isLiveOutputForeground && (
+      {!isLiveOutputForeground && dustPicture && (
         <>
-          <SmartEqDust
-            xScale={xScaleFreq}
-            yScale={yScaleEq}
-            width={svgWidth}
-            height={svgHeight}
-            offsetLeft={margins.left}
-            offsetTop={margins.top}
-            plotLeft={padding.left}
-            plotRight={padding.left + plotWidth}
-            plotBottom={drawingFloor}
-          />
-          <SmartEqChip
-            left={margins.left + padding.left + plotWidth / 2}
-            top={margins.top + clearance}
-          />
+          {dustOf(dustPicture)}
+          <TuneDustChip source={dustPicture} left={wordLeft} top={wordTop} />
+        </>
+      )}
+      {!isLiveOutputForeground && !livePicture && (
+        <>
+          {dustOf()}
+          <SmartEqChip left={wordLeft} top={wordTop} />
           {/* A record measured for a preset - Smart EQ, Tune with AI - on
               the same plot with the same points, while Smart correction is
               not measuring on it (`soundChat/tuneDust.ts`). */}
-          <SmartEqDust
-            source={tuneDustOnGraph}
-            xScale={xScaleFreq}
-            yScale={yScaleEq}
-            width={svgWidth}
-            height={svgHeight}
-            offsetLeft={margins.left}
-            offsetTop={margins.top}
-            plotLeft={padding.left}
-            plotRight={padding.left + plotWidth}
-            plotBottom={drawingFloor}
-          />
+          {dustOf(tuneDustOnGraph)}
           <TuneDustChip
-            left={margins.left + padding.left + plotWidth / 2}
-            top={margins.top + clearance}
+            source={tuneDustOnGraph}
+            left={wordLeft}
+            top={wordTop}
           />
         </>
       )}
