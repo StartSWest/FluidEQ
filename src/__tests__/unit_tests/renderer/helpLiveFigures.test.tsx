@@ -157,6 +157,13 @@ describe('a live figure in the guide', () => {
     act(() =>
       watched.forEach((callback) => callback([{ isIntersecting: true }])),
     );
+  /** A painted frame, in which the nearest figure waiting is drawn. */
+  const aFrame = () =>
+    act(async () => {
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      });
+    });
   const standIn = globalThis.IntersectionObserver;
   beforeEach(() => {
     watched.length = 0;
@@ -181,16 +188,20 @@ describe('a live figure in the guide', () => {
     return { container, onEnlarge };
   };
 
-  it('is drawn as the reader nears it, not before', () => {
+  it('is drawn as the reader nears it, in its turn, not before', async () => {
     const { container } = show();
     expect(container.querySelector('.help-live')).toBeNull();
     comeNear();
+    // Figures take turns, one a frame, so a jump moves the page first.
+    expect(container.querySelector('.help-live')).toBeNull();
+    await aFrame();
     expect(container.querySelector('.help-live')).not.toBeNull();
   });
 
-  it('is a picture: nothing in it can be pressed, focused or read out', () => {
+  it('is a picture: nothing in it can be pressed, focused or read out', async () => {
     const { container } = show();
     comeNear();
+    await aFrame();
     const drawing = container.querySelector('.help-live');
     expect(drawing).toHaveAttribute('inert');
     expect(drawing).toHaveAttribute('aria-hidden', 'true');
@@ -222,9 +233,10 @@ describe('a live figure in the guide', () => {
     });
   });
 
-  it('enlarges on its own button, over the drawing rather than round it', () => {
+  it('enlarges on its own button, over the drawing rather than round it', async () => {
     const { onEnlarge } = show();
     comeNear();
+    await aFrame();
     const enlarge = screen.getByRole('button', {
       name: translate('en', 'help.enlarge', { title: 'Folded to one line' }),
     });
@@ -388,10 +400,16 @@ describe('measuring a drawing', () => {
 
   // The mark's menu opens with a scale, which changes nothing's size: read
   // half-way, it lost its last row, and only the end of the motion says so.
-  it('measures again when something in it finishes moving', () => {
+  it('measures again when something in it finishes moving', async () => {
     const { onMeasure, container } = measured(figure, Panel);
     rects.second = [140, 75, 40, 20];
     fireEvent.animationEnd(container.querySelector('.second') as Element);
+    // Once a frame however many end together.
+    await act(async () => {
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      });
+    });
     expect(onMeasure.mock.lastCall?.[0].boxes[0]).toEqual([20, 20, 120, 50]);
   });
 

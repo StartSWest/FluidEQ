@@ -23,7 +23,15 @@ import { type TEqPageActions } from './useEqPageActions';
  * Tilt has no one place on the graph to name it by, so its dial carries the
  * two directions it turns the sound, at the ends of its travel.
  */
-const EqToneTab = ({ actions }: { actions: TEqPageActions }) => {
+const EqToneTab = ({
+  actions,
+}: {
+  /** What its dials read and turn: the page's, or Help's made-up Tone. */
+  actions: Pick<
+    TEqPageActions,
+    'tone' | 'isToneDisabled' | 'turnTone' | 'resetTone'
+  >;
+}) => {
   const { t } = useTranslation();
   const { tone, isToneDisabled, turnTone, resetTone } = actions;
   // The six dials, cuts included, are the Tone (`eqCutsHeard`): switched off

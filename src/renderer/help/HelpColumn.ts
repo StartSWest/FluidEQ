@@ -30,7 +30,15 @@ export const HelpScrollContext = createContext<Element | null>(null);
 
 /**
  * Whether the article draws its pictures at all: false while the guide shows
- * a figure enlarged over it, which covers the article whole and is the one
- * figure drawn (`live/useNearView`). True outside the guide.
+ * a figure enlarged over it, which covers the article whole. A capture is
+ * taken down then (`live/useNearView`) and a live figure stands still
+ * (`live/useDrawing`). True outside the guide.
  */
 export const HelpDrawsContext = createContext(true);
+
+/**
+ * Whether any of a live figure shows, for what moves in it: the made-up music
+ * a figure plays (`live/HelpMusic`) stops while nobody can see it. True
+ * outside the guide and in the lightbox.
+ */
+export const HelpShowsContext = createContext(true);

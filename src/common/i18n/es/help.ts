@@ -71,7 +71,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.steps':
     'Abre una página desde la cabecera: Escenas, Compartir audio, Micrófono, Laboratorio gaming, EQ, DSP, Biblioteca, Karaoke, Multimedia en línea.\nPulsa el botón de encendido arriba del panel izquierdo para activar FluidEQ, y deja Normalizar automáticamente activado, para que ningún realce sature.\nPulsa el medidor de nivel para pasar a su siguiente estilo; con Ctrl vuelves al anterior.\nEn el menú ≡, lleva Brillo a donde quieras, de oscuro del todo a blanco del todo, y dale a Tono un segundo color para dibujar las bandas, el título y los controles encendidos en un degradado entre los dos.\nPara conmutar el procesamiento desde otra app, abre ≡ → Tecla de encendido/apagado y elige una combinación. No hay ninguna asignada al principio; un aviso sobre las ventanas confirma si FluidEQ está encendido o apagado.\nHaz clic derecho en cualquier campo de texto para Cortar, Copiar, Pegar y Seleccionar todo. Las búsquedas ignoran mayúsculas, tildes, espacios y puntuación: escribir kpop encuentra K-pop.\nPulsa el nombre del preset sobre la señal de audio para elegir otro; Últimos usados también muestra el sonido que puso una canción o un álbum. Ctrl con +, − o 0 cambia el tamaño de todo; en una pantalla más estrecha que 2K FluidEQ ya dibuja sus controles más pequeños para que quepa lo mismo.',
   'help.window.tip':
-    'El menú Ayuda abre esta guía, Novedades, el solucionador de problemas de audio e Informar de un problema. El menú ≡ que hay a su lado tiene dos columnas. A la izquierda: la tarjeta del motor, Solucionar problemas de audio, Reiniciar el audio de Windows, la Tecla de encendido/apagado, la importación de ajustes de EQ o de una respuesta al impulso, Procesos, que muestra qué está usando cada parte de FluidEQ, Restablecer todos los ajustes, las animaciones, Iniciar con Windows (FluidEQ arranca entonces en la bandeja y da forma a tu sonido sin abrir ninguna ventana) y el idioma. A la derecha, el aspecto de la ventana: Brillo, Tono (sus dos muestras son el color de la ventana y un segundo color para un degradado), Teñir el icono (desactivado al principio; pone el icono de la barra de tareas, el de la bandeja y el de su menú con los colores de la ventana) y los deslizadores del EQ. Los avisos se apilan abajo a la derecha de la ventana. El interruptor que sigue a los menús convierte la ventana en el Reproductor compacto. Con el zoom más grande, las pestañas que ya no caben pasan a lo alto del menú ≡, las menos usadas primero.',
+    'El menú Ayuda abre esta guía, Novedades, el solucionador de problemas de audio e Informar de un problema. El menú ≡ que hay a su lado tiene dos columnas. A la izquierda: la tarjeta del motor, Solucionar problemas de audio, Reiniciar el audio de Windows, la Tecla de encendido/apagado, la importación de ajustes de EQ o de una respuesta al impulso, Procesos, que muestra qué está usando cada parte de FluidEQ, Restablecer todos los ajustes, las animaciones, Iniciar con Windows (FluidEQ arranca entonces en la bandeja y da forma a tu sonido sin abrir ninguna ventana) y el idioma. A la derecha, el aspecto de la ventana: Brillo, Tono (sus dos muestras son el color de la ventana y un segundo color para un degradado), Teñir el icono (desactivado al principio; pone el icono de la barra de tareas, el de la bandeja y el de su menú con los colores de la ventana) y Controles (los mandos de los deslizadores y las perillas). Los avisos se apilan abajo a la derecha de la ventana. El interruptor que sigue a los menús convierte la ventana en el Reproductor compacto. Con el zoom más grande, las pestañas que ya no caben pasan a lo alto del menú ≡, las menos usadas primero.',
   'help.window.keywords':
     'interfaz, pestañas, cabecera, secciones, navegación, barra superior, barra inferior, barra de reproducción, panel lateral, botones, vúmetro, tono, color, segundo color, degradado, tint, colour, second colour, gradient, tour, donar, donaciones, tema, modo oscuro, modo claro, tema oscuro, tema claro, modo nocturno, idioma, lenguaje, cambiar idioma, iniciar con windows, arrancar con windows, inicio automático, arranque automático, al iniciar windows, buscar, búsqueda, mayúsculas, minúsculas, tildes, espacios, puntuación, search, accents, spaces, punctuation, case insensitive, encendido, botón de encendido, brillo, ventana blanca, clic derecho, menú contextual, cortar, copiar, pegar, avisos, micrófono',
   'help.window.headerLeftCaption': 'El encabezado, hasta la señal',
@@ -103,7 +103,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.help':
     'Esta guía, Novedades, Notas de la versión completas, Foro, el diagnóstico de audio, Informar de un problema, Apoya el proyecto y Acerca de FluidEQ. Las notas completas se abren directamente. Acerca de incluye enlaces a sus secciones y, si el enlace de apoyo está disponible, una tarjeta de Buy Me a Coffee con código QR.',
   'help.window.actions':
-    'Dos columnas. Órdenes y comportamiento: el motor, Solucionar problemas de audio, Reiniciar el audio de Windows, la Tecla de encendido/apagado (un atajo que apaga y enciende todo el procesamiento de FluidEQ mientras otra app está delante; al principio no hay ninguno, y una tarjeta sobre tus otras ventanas confirma cada cambio), la importación de ajustes de EQ o de una respuesta al impulso, Procesos, Restablecer todos los ajustes, las animaciones, Iniciar con Windows y el idioma. Aspecto: Brillo, Tono y su segundo color, Teñir el icono y los deslizadores del EQ.',
+    'Dos columnas. Órdenes y comportamiento: el motor, Solucionar problemas de audio, Reiniciar el audio de Windows, la Tecla de encendido/apagado (un atajo que apaga y enciende todo el procesamiento de FluidEQ mientras otra app está delante; al principio no hay ninguno, y una tarjeta sobre tus otras ventanas confirma cada cambio), la importación de ajustes de EQ o de una respuesta al impulso, Procesos, Restablecer todos los ajustes, las animaciones, Iniciar con Windows y el idioma. Aspecto: Brillo, Tono y su segundo color, Teñir el icono y Controles (los mandos de los deslizadores y las perillas).',
   'help.window.systemEq':
     'El botón de encendido de FluidEQ: activa o desactiva su procesamiento para todo lo que suena en el PC. La línea de debajo nombra el motor; se pone en rojo cuando el motor no llega a la salida que estás escuchando, y entonces una pulsación pregunta por el motor.',
   'help.window.preamp':
@@ -130,7 +130,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.menuCaption': 'El menú del reproductor',
   'help.player.foldedCaption': 'Plegado en una línea',
   'help.player.menu':
-    'Volver a la app completa o a una de sus páginas; el Brillo propio del reproductor, la Transparencia o el Tono, la Luz del día de una escena, Teñir el icono y los deslizadores del EQ; Siempre visible, Plegar en una línea y Mostrar la mascota.',
+    'Volver a la app completa o a una de sus páginas; el Brillo propio del reproductor, la Transparencia o el Tono, la Luz del día de una escena, Teñir el icono y Controles (los mandos de los deslizadores y las perillas); Siempre visible, Plegar en una línea y Mostrar la mascota.',
   'help.player.pin':
     'Mantiene el reproductor por encima de las demás ventanas.',
   'help.player.switch': 'Volver a la app completa, en la página que dejaste.',
@@ -231,7 +231,7 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.tabPreset':
     'El preset bajo tus bandas, y los presets para elegir: por género, por uso y los tuyos.',
   'help.eq.tabTone':
-    'Corte graves, Corte agudos, Graves, Medios, Agudos e Inclinación: tono rápido que deja tus bandas como están. Dice Apagado mientras no se usa ninguno.',
+    'Corte graves, Corte agudos, Graves, Medios, Agudos e Inclinación: tono rápido que deja tus bandas como están.',
   'help.eq.bandsCaption': 'Tus bandas',
   'help.eq.bandCaption':
     'La ventana emergente de una banda, mientras mantienes Mayús',
@@ -286,6 +286,30 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.disable': 'Saca la banda del sonido y conserva sus ajustes.',
   'help.eq.addLeft': 'Añade una banda a medio camino de su vecina más grave.',
   'help.eq.addRight': 'Añade una banda a medio camino de su vecina más aguda.',
+  'help.eq.presetCaption': 'La pestaña Preset, en Género',
+  'help.eq.presetGroups':
+    'Tuyos, donde está Nuevo preset, tus Favoritos, los presets clásicos y todos los géneros, cada uno con cuántos tiene.',
+  'help.eq.presetPeople':
+    'Presets que comparten los miembros en el foro: Destacados, los que elige el creador de FluidEQ, y Comunidad, todos, por Más gustados, Nuevos o Esta semana. Prueba uno antes de quedártelo.',
+  'help.eq.presetTileName': 'Un preset',
+  'help.eq.presetTile':
+    'Púlsalo para que suene; el que suena está iluminado. Su curva corre por su pie, su estrella lo guarda en Favoritos y su menú tiene Editar una copia.',
+  'help.eq.presetNotesName': 'Qué hace',
+  'help.eq.presetNotes':
+    'El preset bajo el puntero, o el que suena: su curva, lo que hace su rack etapa por etapa y, en un género, sus notas y discos donde oírlo.',
+  'help.eq.presetSearch':
+    'Encuentra un preset por su nombre en todos los grupos a la vez, Destacados y Comunidad incluidos.',
+  'help.eq.presetNew':
+    'Crea un preset tuyo, a partir de uno de estos o desde plano.',
+  'help.eq.toneCaption': 'La pestaña Tono',
+  'help.eq.toneDialsName': 'Graves, Medios y Agudos',
+  'help.eq.toneDials':
+    'Abajo, en medio y arriba, como los mandos de un amplificador de alta fidelidad: estantes en 100 Hz y 10 kHz y una campana ancha en 1 kHz, hasta 16 dB en cada sentido. Ctrl+clic devuelve un mando a 0.',
+  'help.eq.toneLineName': 'La línea del Tono',
+  'help.eq.toneCurves':
+    'Donde se apaga y se enciende la línea del Tono, sin tocar los mandos.',
+  'help.eq.toneReset':
+    'Devuelve todos los mandos y los dos cortes a 0. Vaciar, en Tu EQ, deja el Tono como está.',
 
   'help.eqmode.title': 'Modo EQ y diseños de bandas',
   'help.eqmode.intro':

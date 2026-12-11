@@ -75,7 +75,7 @@ const help = {
   'help.window.steps':
     'Open a page from the header: Scenes, Share Audio, Mic, Gaming Lab, EQ, DSP, Library, Karaoke, Online Media.\nPress the power key at the top of the left rail to turn FluidEQ on, and leave Auto normalize on, so no boost can clip.\nPress the level meter for its next style; Ctrl+press goes back one.\nIn the ≡ menu, slide Brightness anywhere from fully dark to fully white, and give Tint a second colour to draw the bands, the title and the lit controls in a gradient between the two.\nTo switch processing from another app, open the ≡ menu → On/off key and choose your own key combination. No key is assigned at first; the confirmation above other windows says whether FluidEQ is on or off.\nRight-click any text field for Cut, Copy, Paste and Select all. Searches ignore case, accents, spaces and punctuation: typing kpop matches K-pop.\nPress the preset’s name over the audio signal to pick another; Last used also lists the sound a song or an album put on. Ctrl with +, − or 0 sizes everything; on a screen narrower than 2K FluidEQ already draws its controls smaller, so as much fits.',
   'help.window.tip':
-    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has two columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. On the right, the window’s looks: Brightness, Tint (its two swatches are the window’s colour and a second one for a gradient), Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours) and the EQ sliders. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.',
+    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has two columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. On the right, the window’s looks: Brightness, Tint (its two swatches are the window’s colour and a second one for a gradient), Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours) and Controls (the sliders’ handles and the knobs). Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.',
   'help.window.keywords':
     'header, tabs, pages, menu, navigation, interface, layout, toolbar, sidebar, top bar, bottom bar, player bar, meter, tint, colour, color, second colour, gradient, theme, dark mode, light mode, dark theme, light theme, language, start with windows, autostart, startup, search, find names, accents, spaces, punctuation, case insensitive, power, power key, on off, brightness, white window, right-click, context menu, cut, copy, paste, notices, mic',
   'help.window.headerLeftCaption': 'The header, up to the signal',
@@ -104,7 +104,7 @@ const help = {
   'help.window.help':
     'This guide, What’s new, Full release notes, Forum, the audio troubleshooter, Report a problem, Support the work and About FluidEQ. Full release notes opens all the notes directly. About has links to its sections and, where the support link is available, a Buy Me a Coffee card with a QR code.',
   'help.window.actions':
-    'Two columns. Commands and behaviour: the engine, Fix audio problems, Restart Windows audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start with Windows and the language. Looks: Brightness, Tint and its second colour, Tint app icon and the EQ sliders.',
+    'Two columns. Commands and behaviour: the engine, Fix audio problems, Restart Windows audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start with Windows and the language. Looks: Brightness, Tint and its second colour, Tint app icon and Controls (the sliders’ handles and the knobs).',
   'help.window.systemEq':
     'FluidEQ’s power key: turns its processing on or off for everything the PC plays. The line under it names the engine; it turns red when the engine is not reaching the output you are listening to, and a press then asks about the engine.',
   'help.window.preamp':
@@ -131,7 +131,7 @@ const help = {
   'help.player.menuCaption': 'The player’s menu',
   'help.player.foldedCaption': 'Folded to one line',
   'help.player.menu':
-    'Back to the full app or to one of its pages; the player’s own Brightness, Transparency or Tint, a scene’s Daylight, Tint app icon and the EQ sliders; Always on top, Fold to one line and Show the pet.',
+    'Back to the full app or to one of its pages; the player’s own Brightness, Transparency or Tint, a scene’s Daylight, Tint app icon and Controls (the sliders’ handles and the knobs); Always on top, Fold to one line and Show the pet.',
   'help.player.pin': 'Keeps the player above every other window.',
   'help.player.switch': 'Back to the full app, on the page you left.',
   'help.player.clock': 'Time played. Click it for the time left.',
@@ -228,7 +228,7 @@ const help = {
   'help.eq.tabPreset':
     'The preset under your bands, and the presets to pick from: by genre, by use, and your own.',
   'help.eq.tabTone':
-    'Low cut, High cut, Bass, Mid, Treble and Tilt: quick tone that leaves your bands as they are. It says Off while none is in use.',
+    'Low cut, High cut, Bass, Mid, Treble and Tilt: quick tone that leaves your bands as they are.',
   'help.eq.bandsCaption': 'Your bands',
   'help.eq.bandCaption': 'A band’s popover, while Shift is held',
   'help.eq.gameMode':
@@ -280,6 +280,30 @@ const help = {
   'help.eq.disable': 'Takes the band out of the sound and keeps its settings.',
   'help.eq.addLeft': 'Adds a band halfway to its lower neighbour.',
   'help.eq.addRight': 'Adds a band halfway to its higher neighbour.',
+  'help.eq.presetCaption': 'The Preset tab, on Genre',
+  'help.eq.presetGroups':
+    'Yours, where New preset is, your Favourites, the classic presets and every genre, each with how many it holds.',
+  'help.eq.presetPeople':
+    'Presets members share on the forum: Featured, the ones FluidEQ’s maker picks, and Community, all of them, by Top, New or This week. Try one before you keep it.',
+  'help.eq.presetTileName': 'A preset',
+  'help.eq.presetTile':
+    'Press it to play it; the one playing is lit. Its curve runs along its foot, its star keeps it in Favourites, and its menu has Edit a copy.',
+  'help.eq.presetNotesName': 'What it does',
+  'help.eq.presetNotes':
+    'The preset under the pointer, or the one playing: its curve, what its rack does stage by stage and, for a genre, its notes and records to hear it in.',
+  'help.eq.presetSearch':
+    'Finds a preset by its name in every group at once, Featured and Community included.',
+  'help.eq.presetNew':
+    'Makes a preset of your own, starting from one of these or from flat.',
+  'help.eq.toneCaption': 'The Tone tab',
+  'help.eq.toneDialsName': 'Bass, Mid and Treble',
+  'help.eq.toneDials':
+    'The bottom, the middle and the top, as a hi-fi amplifier’s dials: shelves at 100 Hz and 10 kHz and a broad bell at 1 kHz, up to 16 dB either way. Ctrl+click puts a dial back at 0.',
+  'help.eq.toneLineName': 'The Tone line',
+  'help.eq.toneCurves':
+    'Where the Tone’s own line is switched off and on, without touching the dials.',
+  'help.eq.toneReset':
+    'Puts every dial and both cuts back to 0. Clear, on Your EQ, leaves the Tone as it is.',
 
   'help.eqmode.title': 'EQ mode and band designs',
   'help.eqmode.intro':

@@ -15,11 +15,11 @@ import {
   HelpFigureCaption,
   useFigureLights,
 } from './HelpCalloutParts';
-import { HelpColumnContext } from './HelpColumn';
+import { HelpColumnContext, HelpShowsContext } from './HelpColumn';
 import HelpLiveSurface, { type IHelpLiveMeasure } from './live/HelpLiveSurface';
 import { helpLiveDrawing } from './live/helpLiveFigures';
 import { rememberMeasure, rememberedMeasure } from './live/liveMeasures';
-import useNearView from './live/useNearView';
+import useDrawing from './live/useDrawing';
 
 interface IHelpLiveFigureProps {
   figure: IHelpLiveFigure;
@@ -62,13 +62,13 @@ const layoutOf = (
  * A figure drawn by the app's own components (`IHelpLiveFigure`), with the
  * same numbered circles and list as a capture's (`HelpFigure`).
  *
- * Drawn while the reader is near it (`useNearView`), and taken down again
- * once they are well past it. Undrawn, it holds the room it expects — or the
- * room it measured last (`liveMeasures`), so leaving and coming back moves
- * nothing — and its list is already there, numbered as listed, so a
- * search can land on any of its controls before its picture exists. The
- * circles come with the drawing: they are placed from what it measured, in
- * its own pixels, and keep the numbers the list already showed.
+ * Drawn as the reader nears it, and kept (`useDrawing`). Undrawn, it holds
+ * the room it expects — or the room it measured last (`liveMeasures`), so
+ * leaving and coming back moves nothing — and its list is already there,
+ * numbered as listed, so a search can land on any of its controls before its
+ * picture exists. The circles come with the drawing: they are placed from
+ * what it measured, in its own pixels, and keep the numbers the list already
+ * showed.
  */
 export default function HelpLiveFigure({
   figure,
@@ -80,7 +80,7 @@ export default function HelpLiveFigure({
   const lights = useFigureLights(anchor);
   const column = useContext(HelpColumnContext);
   const host = useRef<HTMLDivElement>(null);
-  const isNear = useNearView(host);
+  const { isDrawn, isShowing } = useDrawing(host);
   const [measure, setMeasure] = useState(() =>
     rememberedMeasure(figure.live, locale),
   );
@@ -138,13 +138,15 @@ export default function HelpLiveFigure({
                 height: marks.image.height,
               }}
             >
-              {isNear && Drawing && (
-                <HelpLiveSurface
-                  figure={figure}
-                  Drawing={Drawing}
-                  zoom={marks.image.width / (measure?.width ?? figure.width)}
-                  onMeasure={onMeasure}
-                />
+              {isDrawn && Drawing && (
+                <HelpShowsContext.Provider value={isShowing}>
+                  <HelpLiveSurface
+                    figure={figure}
+                    Drawing={Drawing}
+                    zoom={marks.image.width / (measure?.width ?? figure.width)}
+                    onMeasure={onMeasure}
+                  />
+                </HelpShowsContext.Provider>
               )}
             </div>
             {/* Over the drawing, never round it: a button may not hold the

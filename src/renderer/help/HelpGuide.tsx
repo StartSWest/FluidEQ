@@ -35,6 +35,7 @@ import holdFocusReturn from '../utils/focusReturn';
 import ReadingSizeControl from '../reading/ReadingSizeControl';
 import { useReadingSize } from '../reading/readingSize';
 import useReadingKeys from '../reading/useReadingKeys';
+import useReadingPosition from './useReadingPosition';
 import '../styles/FeatureTour.scss';
 
 interface IHelpGuideProps {
@@ -42,17 +43,6 @@ interface IHelpGuideProps {
 }
 
 const NOTHING_FOUND: IHelpFound = { marks: new Map(), targets: new Set() };
-
-/**
- * What follows the reading position, set up once for as long as the guide is
- * open: the scroll listener and the observer, and the sections the observer
- * is watching.
- */
-interface IReadingWatch {
-  update: () => void;
-  resize: ResizeObserver;
-  watched: Set<Element>;
-}
 
 /** Where the article draws a passage. Anchors are ids, slashes and digits. */
 const drawnAt = (viewport: HTMLElement, anchor: string) =>
@@ -114,10 +104,8 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
   const searchBox = useRef<HTMLInputElement>(null);
   const article = useRef<HTMLDivElement>(null);
   const columnEdge = useRef<HTMLDivElement>(null);
-  const readingWatch = useRef<IReadingWatch | undefined>(undefined);
   const [column, setColumn] = useState<IHelpColumn>();
   const [query, setQuery] = useState('');
-  const [activeChapter, setActiveChapter] = useState<string>();
   const [capture, setCapture] = useState<THelpCapture>();
   // The article, for the live figures that are drawn as it nears them.
   const [scroller, setScroller] = useState<Element | null>(null);
@@ -147,9 +135,19 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
       })),
     [t],
   );
-  // The whole guide is read once per language and searched on every key.
-  const guide = useMemo(() => buildHelpIndex(HELP_CHAPTERS, locale), [locale]);
-  const found = useMemo(() => searchHelp(guide, searched), [guide, searched]);
+  // The whole guide is read once per language, at the first key of a search
+  // rather than as the guide opens, where it was a tenth of a second of the
+  // reader's wait for a search most readers never make; and searched on every
+  // key after that.
+  const isSearching = searched.trim() !== '';
+  const guide = useMemo(
+    () => (isSearching ? buildHelpIndex(HELP_CHAPTERS, locale) : undefined),
+    [isSearching, locale],
+  );
+  const found = useMemo(
+    () => guide && searchHelp(guide, searched),
+    [guide, searched],
+  );
   // Finding a passage never removes or reorders the guide. Only contents
   // entries receive their matching snippet; the article keeps stable chapters.
   const contents = useMemo<IHelpShownChapter[]>(() => {
@@ -159,6 +157,7 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
       return hit ? { ...chapter, hit } : chapter;
     });
   }, [chapters, found]);
+  const activeChapter = useReadingPosition(article, chapters);
   const noMatches = found !== undefined && found.hits.length === 0;
   const foundInGuide = useMemo<IHelpFound>(
     () =>
@@ -200,71 +199,6 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
     };
   }, []);
 
-  // Set up once. It used to be torn down and built again on every key typed
-  // in the search, which had nothing new to listen to; what a search changes
-  // is the highlighted text, while each language's sections stay in place.
-  useEffect(() => {
-    const viewport = article.current;
-    if (!viewport) {
-      return undefined;
-    }
-    const update = () => {
-      // Read afresh after a locale or capture changes the reading area.
-      const headings = Array.from(viewport.querySelectorAll('h2[id]'));
-      // Track the heading crossing the reading area, rather than the biggest
-      // visible section: long screenshots would otherwise select too early.
-      const readingLine =
-        viewport.getBoundingClientRect().top +
-        Math.min(120, viewport.clientHeight * 0.2);
-      let current = headings[0];
-      headings.forEach((heading) => {
-        if (heading.getBoundingClientRect().top <= readingLine) {
-          current = heading;
-        }
-      });
-      if (
-        viewport.scrollHeight > viewport.clientHeight &&
-        viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 1
-      ) {
-        current = headings[headings.length - 1];
-      }
-      setActiveChapter(current?.id);
-    };
-    viewport.addEventListener('scroll', update, { passive: true });
-    const resize = new ResizeObserver(update);
-    resize.observe(viewport);
-    readingWatch.current = { update, resize, watched: new Set() };
-    return () => {
-      readingWatch.current = undefined;
-      viewport.removeEventListener('scroll', update);
-      resize.disconnect();
-    };
-  }, []);
-
-  // Watch this language's sections for captures changing their height.
-  // Search only marks their text, so it never replaces the watched sections.
-  useEffect(() => {
-    const viewport = article.current;
-    const watch = readingWatch.current;
-    if (!viewport || !watch) {
-      return;
-    }
-    const drawn = new Set(Array.from(viewport.children));
-    watch.watched.forEach((section) => {
-      if (!drawn.has(section)) {
-        watch.resize.unobserve(section);
-        watch.watched.delete(section);
-      }
-    });
-    drawn.forEach((section) => {
-      if (!watch.watched.has(section)) {
-        watch.resize.observe(section);
-        watch.watched.add(section);
-      }
-    });
-    watch.update();
-  }, [chapters]);
-
   // The column every capture is drawn to, before the first paint so none
   // appears at one size and jumps to another. A resize of the window alone
   // can change the height a capture may take without changing the column's
@@ -303,9 +237,13 @@ export default function HelpGuide({ onClose }: IHelpGuideProps) {
 
   useEffect(() => {
     // Keep the current number visible in both the vertical desktop rail and
-    // the horizontal chapter strip, without moving keyboard focus.
+    // the horizontal chapter strip, without moving keyboard focus. Looked for
+    // in the contents alone: the Library's place bar, drawn in a figure, is a
+    // current location too, and with no entry current it was the one found —
+    // and brought into view, which threw a reader scrolling past the Library
+    // back up to it.
     dialog.current
-      ?.querySelector('[aria-current="location"]')
+      ?.querySelector('.help-guide__rail [aria-current="location"]')
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [activeChapter]);
 

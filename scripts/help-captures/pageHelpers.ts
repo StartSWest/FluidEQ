@@ -43,12 +43,21 @@ export const HELPERS = `
     element.dispatchEvent(new MouseEvent('mouseup', { ...at, buttons: 0 }));
     element.dispatchEvent(new MouseEvent('click', { ...at, buttons: 0 }));
   };
+  // Only what is drawn: the guide keeps a figure it has passed, laid out and
+  // not drawn (content-visibility), and an animation in it does not run
+  // until it is drawn again - waited for, it held a run of the stills for
+  // good once a dozen figures had been passed.
+  const isDrawn = (animation) => {
+    const target = animation.effect?.target;
+    return !target || !target.checkVisibility || target.checkVisibility({ contentVisibilityAuto: true });
+  };
   const settle = async () => {
     await document.fonts.ready;
     await Promise.all(
       document
         .getAnimations()
         .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+        .filter(isDrawn)
         .map((animation) => animation.finished.catch(() => undefined)),
     );
     await frame();

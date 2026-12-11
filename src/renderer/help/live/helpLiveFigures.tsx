@@ -13,6 +13,7 @@ import ConvolutionDrawing from './convolutionFigure';
 import {
   BandMenuDrawing,
   EqBandPopoverDrawing,
+  EqEditorDrawing,
   EqPageDrawing,
 } from './eqPageFigures';
 import { DynamicsDrawing, DeEsserDrawing } from './dspFigures';
@@ -22,6 +23,7 @@ import {
   NormalizerDrawing,
 } from './dspLevelFigures';
 import DspOverviewDrawing from './dspOverviewFigure';
+import { EqPresetDrawing, EqToneDrawing } from './eqLayerFigures';
 import EngineDialogDrawing from './engineFigure';
 import { DenoiseDrawing, RoomDrawing } from './dspStageFigures';
 import ForumDrawing from './forumFigures';
@@ -90,9 +92,11 @@ const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
   'engine-dialog': EngineDialogDrawing,
   'eq-band-menu': BandMenuDrawing,
   'eq-band-popover': EqBandPopoverDrawing,
-  'eq-bands': EqPageDrawing,
+  'eq-bands': EqEditorDrawing,
   'eq-page': EqPageDrawing,
-  'eq-tab-row': EqPageDrawing,
+  'eq-preset-tab': EqPresetDrawing,
+  'eq-tab-row': EqEditorDrawing,
+  'eq-tone-tab': EqToneDrawing,
   'eqmode-card': SoundPanelDrawing,
   'eqmode-designs': BandDesignsDrawing,
   'forum-page': ForumDrawing,

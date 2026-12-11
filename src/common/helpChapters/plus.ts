@@ -49,7 +49,7 @@ const PLUS_CHAPTERS = [
         // because every price is Stripe's own.
         live: 'plus-offer',
         width: 1400,
-        height: 300,
+        height: 390,
         frame: '.community__main',
         caption: 'help.plus.offerCaption',
         still: 'help/plus-offer.png',

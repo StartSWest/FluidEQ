@@ -270,6 +270,7 @@ describe('help call-outs on every shipped figure', () => {
           badge: { x: 465, y: 50 },
           start: { x: 454, y: 50 },
           anchor: { x: 97, y: 50 },
+          dot: { x: 100.5, y: 50 },
           box,
         },
       ],

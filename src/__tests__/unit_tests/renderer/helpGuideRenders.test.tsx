@@ -14,7 +14,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { HELP_CHAPTERS } from 'common/helpGuide';
 import HelpGuide from 'renderer/help/HelpGuide';
 import { I18nProvider } from 'renderer/utils/I18nContext';
@@ -118,7 +118,7 @@ it('re-renders no chapter for a key that changes no answer', () => {
   expect(mockFigureRenders).toBe(settled);
 });
 
-it('re-renders no chapter while reading down the guide', () => {
+it('re-renders no chapter while reading down the guide', async () => {
   const { viewport } = openGuide();
   Object.defineProperties(viewport, {
     clientHeight: { configurable: true, value: 600 },
@@ -139,6 +139,12 @@ it('re-renders no chapter while reading down the guide', () => {
   const settled = mockFigureRenders;
   viewport.scrollTop = 8100;
   fireEvent.scroll(viewport);
+  // Read once a frame: a wheel scrolls several times between two.
+  await act(async () => {
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => resolve());
+    });
+  });
   // The control: the contents followed the reading position.
   const contents = screen.getByRole('navigation', { name: 'In this guide' });
   expect(within(contents).getAllByRole('button')[8]).toHaveAttribute(

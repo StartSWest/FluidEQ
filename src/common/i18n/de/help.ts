@@ -71,7 +71,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.steps':
     'Öffnen Sie eine Seite über die Kopfleiste: Szenen, Audio teilen, Mikrofon, Gaming-Labor, EQ, DSP, Bibliothek, Karaoke, Online-Medien.\nDrücken Sie die Ein/Aus-Taste oben in der linken Leiste, um FluidEQ einzuschalten, und lassen Sie Automatisch normalisieren eingeschaltet, damit keine Anhebung übersteuern kann.\nDrücken Sie auf die Pegelanzeige für ihren nächsten Stil; mit Strg geht es einen zurück.\nSchieben Sie im Menü ≡ die Helligkeit beliebig zwischen ganz dunkel und ganz weiß, und geben Sie dem Farbton eine zweite Farbe, um Bänder, Titel und leuchtende Bedienelemente in einem Verlauf zwischen beiden zu zeichnen.\nÖffnen Sie für einen Schalter aus anderen Apps ≡ → Ein/Aus-Taste und wählen Sie eine Tastenkombination. Anfangs ist keine belegt; der Hinweis über anderen Fenstern bestätigt Ein oder Aus.\nEin Rechtsklick in ein Textfeld bietet Ausschneiden, Kopieren, Einfügen und Alles auswählen. Die Suche ignoriert Groß- und Kleinschreibung, Akzente, Leer- und Satzzeichen: kpop findet K-pop.\nDrücken Sie den Namen des Presets über dem Audiosignal, um ein anderes zu wählen; Zuletzt verwendet zeigt auch den Klang, den ein Song oder ein Album mitgebracht hat. Strg mit +, − oder 0 ändert die Größe von allem; auf einem Bildschirm schmaler als 2K zeichnet FluidEQ seine Regler ohnehin kleiner, damit ebenso viel hineinpasst.',
   'help.window.tip':
-    'Hilfe öffnet dieses Handbuch, Neuerungen, die Audioreparatur und Problem melden. Das Menü ≡ daneben hat zwei Spalten. Links: die Karte der Engine, Audioprobleme beheben, Windows-Audio neu starten, die Ein/Aus-Taste, der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, wo Sie sehen, was jeder Teil von FluidEQ gerade nutzt, Alle Einstellungen zurücksetzen, die Animationen, Mit Windows starten (FluidEQ startet dann im Infobereich und formt Ihren Klang, ohne ein Fenster zu öffnen) und die Sprache. Rechts das Aussehen des Fensters: Helligkeit, Farbton (seine zwei Farbfelder sind die Farbe des Fensters und eine zweite für einen Verlauf), App-Symbol einfärben (anfangs aus; färbt die Symbole in Taskleiste, Infobereich und dessen Menü in den Farben des Fensters) und die EQ-Schieberegler. Hinweise stapeln sich unten rechts im Fenster. Mit dem Schalter nach den Menüs wechselt das Fenster in die Ansicht Kompakter Player. Beim größten Zoom wandern Tabs, die nicht mehr passen, oben ins Menü ≡, die am wenigsten genutzten zuerst.',
+    'Hilfe öffnet dieses Handbuch, Neuerungen, die Audioreparatur und Problem melden. Das Menü ≡ daneben hat zwei Spalten. Links: die Karte der Engine, Audioprobleme beheben, Windows-Audio neu starten, die Ein/Aus-Taste, der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, wo Sie sehen, was jeder Teil von FluidEQ gerade nutzt, Alle Einstellungen zurücksetzen, die Animationen, Mit Windows starten (FluidEQ startet dann im Infobereich und formt Ihren Klang, ohne ein Fenster zu öffnen) und die Sprache. Rechts das Aussehen des Fensters: Helligkeit, Farbton (seine zwei Farbfelder sind die Farbe des Fensters und eine zweite für einen Verlauf), App-Symbol einfärben (anfangs aus; färbt die Symbole in Taskleiste, Infobereich und dessen Menü in den Farben des Fensters) und Bedienelemente (die Griffe der Schieberegler und die Drehregler). Hinweise stapeln sich unten rechts im Fenster. Mit dem Schalter nach den Menüs wechselt das Fenster in die Ansicht Kompakter Player. Beim größten Zoom wandern Tabs, die nicht mehr passen, oben ins Menü ≡, die am wenigsten genutzten zuerst.',
   'help.window.keywords':
     'oberfläche, benutzeroberfläche, übersicht, menüleiste, titelleiste, obere leiste, symbolleiste, seitenleiste, tabs, reiter, registerkarten, navigation, layout, untere leiste, pegelmesser, VU-meter, farbton, farbe, zweite farbe, farbverlauf, verlauf, tint, colour, color, second colour, gradient, preamp, headroom, einschalten, ausschalten, design, theme, dunkles design, helles design, dunkelmodus, dunkler modus, dark mode, nachtmodus, heller modus, light mode, sprache, sprache ändern, mit windows starten, autostart, automatisch starten, beim hochfahren, suche, suchen, großschreibung, kleinschreibung, akzente, leerzeichen, satzzeichen, search, accents, spaces, punctuation, case insensitive, ein/aus-taste, power, helligkeit, weißes fenster, rechtsklick, kontextmenü, ausschneiden, kopieren, einfügen, hinweise, mikrofon',
   'help.window.headerLeftCaption': 'Die Kopfzeile bis zum Signal',
@@ -102,7 +102,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.help':
     'Dieser Leitfaden, Neuigkeiten, Vollständige Versionshinweise, Forum, die Audio-Fehlerbehebung, Problem melden, Projekt unterstützen und Über FluidEQ. Die vollständigen Hinweise öffnen sich direkt. Über FluidEQ bietet Sprunglinks zu seinen Abschnitten und, wenn der Unterstützungslink verfügbar ist, eine Buy-Me-a-Coffee-Karte mit QR-Code.',
   'help.window.actions':
-    'Zwei Spalten. Befehle und Verhalten: die Engine, Audioprobleme beheben, Windows-Audio neu starten, die Ein/Aus-Taste (ein Kürzel, das die ganze Verarbeitung von FluidEQ aus- und einschaltet, während eine andere App vorne ist; anfangs keines, und eine Karte über Ihren anderen Fenstern bestätigt jeden Wechsel), der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, Alle Einstellungen zurücksetzen, die Animationen, Mit Windows starten und die Sprache. Aussehen: Helligkeit, Farbton und seine zweite Farbe, App-Symbol einfärben und die EQ-Schieberegler.',
+    'Zwei Spalten. Befehle und Verhalten: die Engine, Audioprobleme beheben, Windows-Audio neu starten, die Ein/Aus-Taste (ein Kürzel, das die ganze Verarbeitung von FluidEQ aus- und einschaltet, während eine andere App vorne ist; anfangs keines, und eine Karte über Ihren anderen Fenstern bestätigt jeden Wechsel), der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, Alle Einstellungen zurücksetzen, die Animationen, Mit Windows starten und die Sprache. Aussehen: Helligkeit, Farbton und seine zweite Farbe, App-Symbol einfärben und Bedienelemente (die Griffe der Schieberegler und die Drehregler).',
   'help.window.systemEq':
     'Die Ein/Aus-Taste von FluidEQ: schaltet die Verarbeitung für alles, was der PC abspielt, ein oder aus. Die Zeile darunter nennt die Engine; sie wird rot, wenn die Engine den Ausgang, den Sie hören, nicht erreicht, und ein Druck fragt dann nach der Engine.',
   'help.window.preamp':
@@ -129,7 +129,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.menuCaption': 'Das Player-Menü',
   'help.player.foldedCaption': 'Auf eine Zeile eingeklappt',
   'help.player.menu':
-    'Zurück zur vollständigen App oder zu einer ihrer Seiten; die eigene Helligkeit des Players, Transparenz oder Farbton, das Tageslicht einer Szene, App-Symbol einfärben und die EQ-Schieberegler; Immer im Vordergrund, Auf eine Zeile einklappen und Tier zeigen.',
+    'Zurück zur vollständigen App oder zu einer ihrer Seiten; die eigene Helligkeit des Players, Transparenz oder Farbton, das Tageslicht einer Szene, App-Symbol einfärben und Bedienelemente (die Griffe der Schieberegler und die Drehregler); Immer im Vordergrund, Auf eine Zeile einklappen und Tier zeigen.',
   'help.player.pin': 'Hält den Player über allen anderen Fenstern.',
   'help.player.switch':
     'Zurück zur vollständigen App, auf der Seite, die Sie verlassen haben.',
@@ -230,7 +230,7 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.tabPreset':
     'Das Preset unter Ihren Bändern, und die Presets zur Auswahl: nach Genre, nach Verwendung und Ihre eigenen.',
   'help.eq.tabTone':
-    'Tiefensperre, Höhensperre, Bass, Mitten, Höhen und Neigung: schneller Klang, der Ihre Bänder lässt, wie sie sind. Solange nichts davon genutzt wird, steht dort Aus.',
+    'Tiefensperre, Höhensperre, Bass, Mitten, Höhen und Neigung: schneller Klang, der Ihre Bänder lässt, wie sie sind.',
   'help.eq.bandsCaption': 'Ihre Bänder',
   'help.eq.bandCaption':
     'Das Popover eines Bands, solange Umschalt gehalten wird',
@@ -288,6 +288,30 @@ const help: Record<keyof typeof en, string> = {
     'Fügt ein Band auf halbem Weg zum tieferen Nachbarn hinzu.',
   'help.eq.addRight':
     'Fügt ein Band auf halbem Weg zum höheren Nachbarn hinzu.',
+  'help.eq.presetCaption': 'Der Preset-Tab, bei Genre',
+  'help.eq.presetGroups':
+    'Eigene, wo Neues Preset steht, Ihre Favoriten, die klassischen Presets und jedes Genre, jeweils mit der Anzahl.',
+  'help.eq.presetPeople':
+    'Presets, die Mitglieder im Forum teilen: Empfohlen, die der Macher von FluidEQ auswählt, und Community, alle, nach Beliebt, Neu oder Diese Woche. Probieren Sie eines aus, bevor Sie es behalten.',
+  'help.eq.presetTileName': 'Ein Preset',
+  'help.eq.presetTile':
+    'Drücken Sie es, um es abzuspielen; das laufende ist hervorgehoben. Unten verläuft seine Kurve, sein Stern legt es unter Favoriten ab, und sein Menü hat Kopie bearbeiten.',
+  'help.eq.presetNotesName': 'Was es tut',
+  'help.eq.presetNotes':
+    'Das Preset unter dem Zeiger oder das laufende: seine Kurve, was sein Rack Stufe für Stufe tut, und bei einem Genre dessen Notizen und Aufnahmen, in denen man es hört.',
+  'help.eq.presetSearch':
+    'Findet ein Preset nach seinem Namen in allen Gruppen zugleich, Empfohlen und Community eingeschlossen.',
+  'help.eq.presetNew':
+    'Erstellt ein eigenes Preset, ausgehend von einem dieser oder von einer flachen Kurve.',
+  'help.eq.toneCaption': 'Der Klang-Tab',
+  'help.eq.toneDialsName': 'Bass, Mitten und Höhen',
+  'help.eq.toneDials':
+    'Unten, Mitte und oben, wie die Regler eines HiFi-Verstärkers: Kuhschwanzfilter bei 100 Hz und 10 kHz und eine breite Glocke bei 1 kHz, bis zu 16 dB in jede Richtung. Strg+Klick setzt einen Regler auf 0 zurück.',
+  'help.eq.toneLineName': 'Die Klang-Linie',
+  'help.eq.toneCurves':
+    'Hier wird die Klang-Linie aus- und eingeschaltet, ohne die Regler zu verändern.',
+  'help.eq.toneReset':
+    'Setzt alle Regler und beide Sperren auf 0 zurück. Zurücksetzen bei Ihr EQ lässt den Klang, wie er ist.',
 
   'help.eqmode.title': 'EQ-Modus und Band-Designs',
   'help.eqmode.intro':

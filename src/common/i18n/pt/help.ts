@@ -71,7 +71,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.steps':
     'Abra uma página pelo cabeçalho: Cenas, Compartilhar áudio, Microfone, Laboratório gamer, EQ, DSP, Biblioteca, Karaokê, Mídia online.\nPressione o botão de ligar no alto do painel da esquerda para ligar o FluidEQ, e deixe Normalizar automaticamente ligado, para que nenhum reforço sature.\nPressione o medidor de nível para passar ao próximo estilo; com Ctrl você volta ao anterior.\nNo menu ≡, leve o Brilho aonde quiser, do totalmente escuro ao totalmente branco, e dê ao Tom uma segunda cor para desenhar as bandas, o título e os controles acesos num degradê entre as duas.\nPara ligar ou desligar a partir de outro app, abra ≡ → Tecla liga/desliga e escolha uma combinação. Nenhuma vem atribuída; o aviso sobre as janelas confirma o estado do FluidEQ.\nClique com o botão direito em qualquer campo de texto para Recortar, Copiar, Colar e Selecionar tudo. A busca ignora maiúsculas, acentos, espaços e pontuação: kpop encontra K-pop.\nPressione o nome do preset sobre o sinal de áudio para escolher outro; Usados recentemente também mostra o som que uma música ou um álbum colocou. Ctrl com +, − ou 0 muda o tamanho de tudo; em uma tela mais estreita que 2K o FluidEQ já desenha os controles menores, para caber o mesmo.',
   'help.window.tip':
-    'O menu Ajuda abre este guia, Novidades, a solução de problemas de áudio e Relatar um problema. O menu ≡ ao lado dele tem duas colunas. À esquerda: o cartão do motor, Corrigir problemas de áudio, Reiniciar o áudio do Windows, a Tecla liga/desliga, a importação de configurações de EQ ou de uma resposta ao impulso, Processos, que mostra o que cada parte do FluidEQ está usando, Redefinir todas as configurações, as animações, Iniciar com o Windows (o FluidEQ então inicia na bandeja e molda o seu som sem abrir nenhuma janela) e o idioma. À direita, a aparência da janela: Brilho, Tom (as duas amostras dele são a cor da janela e uma segunda cor para um degradê), Colorir o ícone (desligado no início; deixa os ícones da barra de tarefas, da bandeja e do menu dela nas cores da janela) e os deslizantes do EQ. Os avisos se empilham no canto inferior direito da janela. O botão depois dos menus transforma a janela no Player compacto. No maior zoom, as abas que não cabem mais vão para o topo do menu ≡, as menos usadas primeiro.',
+    'O menu Ajuda abre este guia, Novidades, a solução de problemas de áudio e Relatar um problema. O menu ≡ ao lado dele tem duas colunas. À esquerda: o cartão do motor, Corrigir problemas de áudio, Reiniciar o áudio do Windows, a Tecla liga/desliga, a importação de configurações de EQ ou de uma resposta ao impulso, Processos, que mostra o que cada parte do FluidEQ está usando, Redefinir todas as configurações, as animações, Iniciar com o Windows (o FluidEQ então inicia na bandeja e molda o seu som sem abrir nenhuma janela) e o idioma. À direita, a aparência da janela: Brilho, Tom (as duas amostras dele são a cor da janela e uma segunda cor para um degradê), Colorir o ícone (desligado no início; deixa os ícones da barra de tarefas, da bandeja e do menu dela nas cores da janela) e Controles (as alças dos deslizantes e os botões giratórios). Os avisos se empilham no canto inferior direito da janela. O botão depois dos menus transforma a janela no Player compacto. No maior zoom, as abas que não cabem mais vão para o topo do menu ≡, as menos usadas primeiro.',
   'help.window.keywords':
     'interface, abas, navegação, tela principal, visão geral, barra superior, barra inferior, painel lateral, VU meter, preamp, tom, cor, segunda cor, degradê, gradiente, tint, colour, color, second colour, gradient, tema, modo escuro, modo claro, tema escuro, tema claro, dark mode, idioma, língua, iniciar com o windows, iniciar automaticamente, inicialização automática, inicialização, busca, buscar, pesquisa, maiúsculas, minúsculas, acentos, espaços, pontuação, search, accents, spaces, punctuation, case insensitive, ligar, botão de ligar, brilho, janela branca, clique direito, menu de contexto, recortar, copiar, colar, avisos, microfone',
   'help.window.headerLeftCaption': 'O cabeçalho, até o sinal',
@@ -102,7 +102,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.help':
     'Este guia, Novidades, Notas de versão completas, Fórum, a solução de problemas de áudio, Relatar um problema, Apoie o projeto e Sobre o FluidEQ. As notas completas abrem diretamente. Sobre tem links para suas seções e, quando o link de apoio está disponível, um cartão do Buy Me a Coffee com código QR.',
   'help.window.actions':
-    'Duas colunas. Comandos e comportamento: o motor, Corrigir problemas de áudio, Reiniciar o áudio do Windows, a Tecla liga/desliga (um atalho que desliga e liga todo o processamento do FluidEQ enquanto outro app está na frente; nenhum no início, e um cartão sobre as outras janelas confirma cada troca), a importação de configurações de EQ ou de uma resposta ao impulso, Processos, Redefinir todas as configurações, as animações, Iniciar com o Windows e o idioma. Aparência: Brilho, Tom e a segunda cor dele, Colorir o ícone e os deslizantes do EQ.',
+    'Duas colunas. Comandos e comportamento: o motor, Corrigir problemas de áudio, Reiniciar o áudio do Windows, a Tecla liga/desliga (um atalho que desliga e liga todo o processamento do FluidEQ enquanto outro app está na frente; nenhum no início, e um cartão sobre as outras janelas confirma cada troca), a importação de configurações de EQ ou de uma resposta ao impulso, Processos, Redefinir todas as configurações, as animações, Iniciar com o Windows e o idioma. Aparência: Brilho, Tom e a segunda cor dele, Colorir o ícone e Controles (as alças dos deslizantes e os botões giratórios).',
   'help.window.systemEq':
     'O botão de ligar do FluidEQ: liga ou desliga o processamento para tudo o que o PC toca. A linha embaixo dele dá o nome do motor; ela fica vermelha quando o motor não chega à saída que você está ouvindo, e então um toque pergunta sobre o motor.',
   'help.window.preamp':
@@ -129,7 +129,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.menuCaption': 'O menu do player',
   'help.player.foldedCaption': 'Recolhido em uma linha',
   'help.player.menu':
-    'Voltar ao app completo ou a uma das páginas dele; o Brilho do próprio player, a Transparência ou o Tom, a Luz do dia de uma cena, Colorir o ícone e os deslizantes do EQ; Sempre visível, Recolher em uma linha e Mostrar o mascote.',
+    'Voltar ao app completo ou a uma das páginas dele; o Brilho do próprio player, a Transparência ou o Tom, a Luz do dia de uma cena, Colorir o ícone e Controles (as alças dos deslizantes e os botões giratórios); Sempre visível, Recolher em uma linha e Mostrar o mascote.',
   'help.player.pin': 'Mantém o player acima de todas as outras janelas.',
   'help.player.switch': 'Voltar ao app completo, na página em que você estava.',
   'help.player.clock': 'Tempo tocado. Clique nele para ver o tempo restante.',
@@ -225,7 +225,7 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.tabPreset':
     'O preset sob suas bandas, e os presets para escolher: por gênero, por uso e os seus.',
   'help.eq.tabTone':
-    'Corte graves, Corte agudos, Graves, Médios, Agudos e Inclinação: um tom rápido que deixa suas bandas como estão. Mostra Desligado enquanto nenhum está em uso.',
+    'Corte graves, Corte agudos, Graves, Médios, Agudos e Inclinação: um tom rápido que deixa suas bandas como estão.',
   'help.eq.bandsCaption': 'Suas bandas',
   'help.eq.bandCaption': 'O popover de uma banda, enquanto você segura Shift',
   'help.eq.gameMode':
@@ -280,6 +280,29 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.addLeft': 'Adiciona uma banda a meio caminho da vizinha mais grave.',
   'help.eq.addRight':
     'Adiciona uma banda a meio caminho da vizinha mais aguda.',
+  'help.eq.presetCaption': 'A aba Preset, em Gênero',
+  'help.eq.presetGroups':
+    'Seus, onde fica Novo preset, seus Favoritos, os presets clássicos e cada gênero, cada um com quantos tem.',
+  'help.eq.presetPeople':
+    'Presets que os membros compartilham no fórum: Destaques, os que o criador do FluidEQ escolhe, e Comunidade, todos, por Mais curtidos, Novos ou Esta semana. Experimente um antes de ficar com ele.',
+  'help.eq.presetTileName': 'Um preset',
+  'help.eq.presetTile':
+    'Toque nele para ouvir; o que está tocando fica aceso. A curva dele corre na base, a estrela guarda ele nos Favoritos e o menu tem Editar uma cópia.',
+  'help.eq.presetNotesName': 'O que ele faz',
+  'help.eq.presetNotes':
+    'O preset sob o ponteiro, ou o que está tocando: a curva dele, o que o rack faz etapa por etapa e, num gênero, as notas e discos para ouvi-lo.',
+  'help.eq.presetSearch':
+    'Encontra um preset pelo nome em todos os grupos ao mesmo tempo, Destaques e Comunidade incluídos.',
+  'help.eq.presetNew': 'Cria um preset seu, a partir de um destes ou do plano.',
+  'help.eq.toneCaption': 'A aba Tom',
+  'help.eq.toneDialsName': 'Graves, Médios e Agudos',
+  'help.eq.toneDials':
+    'Embaixo, no meio e em cima, como os botões de um amplificador hi-fi: shelves em 100 Hz e 10 kHz e um sino largo em 1 kHz, até 16 dB para cada lado. Ctrl+clique devolve um botão a 0.',
+  'help.eq.toneLineName': 'A linha do Tom',
+  'help.eq.toneCurves':
+    'Onde a linha do Tom é desligada e ligada, sem mexer nos botões.',
+  'help.eq.toneReset':
+    'Volta todos os botões e os dois cortes a 0. Limpar, em Seu EQ, deixa o Tom como está.',
 
   'help.eqmode.title': 'Modo EQ e designs de bandas',
   'help.eqmode.intro':

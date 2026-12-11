@@ -71,7 +71,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.steps':
     'Ouvrez une page depuis l’en-tête : Scènes, Partager l’audio, Micro, Labo gaming, Égaliseur, DSP, Bibliothèque, Karaoké, Médias en ligne.\nAppuyez sur le bouton marche/arrêt en haut de la colonne de gauche pour allumer FluidEQ, et laissez la Normalisation auto activée, pour qu’aucune amplification ne sature.\nAppuyez sur l’indicateur de niveau pour passer à son style suivant ; avec Ctrl, vous revenez au précédent.\nDans le menu ≡, réglez la Luminosité où vous voulez, du tout sombre au tout blanc, et donnez à la Teinte une deuxième couleur pour dessiner les bandes, le titre et les commandes allumées en dégradé entre les deux.\nPour commuter depuis une autre app, ouvrez ≡ → Touche marche/arrêt et choisissez une combinaison. Aucune n’est attribuée au départ ; la notification au-dessus des fenêtres confirme l’état de FluidEQ.\nUn clic droit dans un champ de texte propose Couper, Copier, Coller et Tout sélectionner. La recherche ignore la casse, les accents, les espaces et la ponctuation : kpop trouve K-pop.\nAppuyez sur le nom du préréglage au-dessus du signal audio pour en choisir un autre ; Derniers utilisés montre aussi le son apporté par un morceau ou un album. Ctrl avec +, − ou 0 change la taille de tout ; sur un écran plus étroit que 2K, FluidEQ dessine déjà ses commandes plus petites pour que tout tienne.',
   'help.window.tip':
-    'Le menu Aide mène à ce guide, à Nouveautés, au dépannage audio et à Signaler un problème. Le menu ≡, juste à côté, a deux colonnes. À gauche : la carte du moteur, Résoudre les problèmes audio, Redémarrer l’audio de Windows, la Touche marche/arrêt, l’importation de réglages d’égalisation ou d’une réponse impulsionnelle, Processus, qui montre ce que chaque partie de FluidEQ utilise, Réinitialiser tous les réglages, les animations, Démarrer avec Windows (FluidEQ démarre alors dans la zone de notification et façonne votre son sans ouvrir de fenêtre) et la langue. À droite, l’apparence de la fenêtre : Luminosité, Teinte (ses deux pastilles sont la couleur de la fenêtre et une deuxième couleur pour un dégradé), Teinter l’icône (désactivé au départ ; met les icônes de la barre des tâches, de la zone de notification et de son menu aux couleurs de la fenêtre) et les curseurs de l’EQ. Les notifications s’empilent en bas à droite de la fenêtre. Juste après les menus, un interrupteur transforme la fenêtre en Lecteur compact. Au plus grand zoom, les onglets qui ne tiennent plus passent en haut du menu ≡, les moins utilisés d’abord.',
+    'Le menu Aide mène à ce guide, à Nouveautés, au dépannage audio et à Signaler un problème. Le menu ≡, juste à côté, a deux colonnes. À gauche : la carte du moteur, Résoudre les problèmes audio, Redémarrer l’audio de Windows, la Touche marche/arrêt, l’importation de réglages d’égalisation ou d’une réponse impulsionnelle, Processus, qui montre ce que chaque partie de FluidEQ utilise, Réinitialiser tous les réglages, les animations, Démarrer avec Windows (FluidEQ démarre alors dans la zone de notification et façonne votre son sans ouvrir de fenêtre) et la langue. À droite, l’apparence de la fenêtre : Luminosité, Teinte (ses deux pastilles sont la couleur de la fenêtre et une deuxième couleur pour un dégradé), Teinter l’icône (désactivé au départ ; met les icônes de la barre des tâches, de la zone de notification et de son menu aux couleurs de la fenêtre) et Commandes (les poignées des curseurs et les boutons rotatifs). Les notifications s’empilent en bas à droite de la fenêtre. Juste après les menus, un interrupteur transforme la fenêtre en Lecteur compact. Au plus grand zoom, les onglets qui ne tiennent plus passent en haut du menu ≡, les moins utilisés d’abord.',
   'help.window.keywords':
     'onglets, navigation, naviguer, interface, entête, barre de titre, barre d’outils, barre latérale, panneau latéral, barre du bas, barre de lecture, vu-mètre, teinte, couleur, deuxième couleur, dégradé, tint, colour, color, second colour, gradient, icônes, faire un don, donation, thème, mode sombre, mode clair, thème sombre, thème clair, mode nuit, langue, changer de langue, démarrer avec windows, démarrage automatique, lancer au démarrage, démarrage, recherche, chercher, casse, accents, espaces, ponctuation, search, accents, spaces, punctuation, case insensitive, marche arrêt, bouton marche, luminosité, fenêtre blanche, clic droit, menu contextuel, couper, copier, coller, notifications, micro',
   'help.window.headerLeftCaption': 'L’en-tête, jusqu’au signal',
@@ -103,7 +103,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.help':
     'Ce guide, Nouveautés, Notes de version complètes, Forum, le dépannage audio, Signaler un problème, Soutenir le projet et À propos de FluidEQ. Les notes complètes s’ouvrent directement. À propos propose des liens vers ses sections et, si le lien de soutien est disponible, une carte Buy Me a Coffee avec code QR.',
   'help.window.actions':
-    'Deux colonnes. Commandes et comportement : le moteur, Résoudre les problèmes audio, Redémarrer l’audio de Windows, la Touche marche/arrêt (un raccourci qui coupe et rallume tout le traitement de FluidEQ pendant qu’une autre app est au premier plan ; aucun au départ, et une carte au-dessus de vos autres fenêtres confirme chaque bascule), l’importation de réglages d’égalisation ou d’une réponse impulsionnelle, Processus, Réinitialiser tous les réglages, les animations, Démarrer avec Windows et la langue. Apparence : Luminosité, Teinte et sa deuxième couleur, Teinter l’icône et les curseurs de l’EQ.',
+    'Deux colonnes. Commandes et comportement : le moteur, Résoudre les problèmes audio, Redémarrer l’audio de Windows, la Touche marche/arrêt (un raccourci qui coupe et rallume tout le traitement de FluidEQ pendant qu’une autre app est au premier plan ; aucun au départ, et une carte au-dessus de vos autres fenêtres confirme chaque bascule), l’importation de réglages d’égalisation ou d’une réponse impulsionnelle, Processus, Réinitialiser tous les réglages, les animations, Démarrer avec Windows et la langue. Apparence : Luminosité, Teinte et sa deuxième couleur, Teinter l’icône et Commandes (les poignées des curseurs et les boutons rotatifs).',
   'help.window.systemEq':
     'Le bouton marche/arrêt de FluidEQ : active ou coupe son traitement pour tout ce que le PC joue. La ligne en dessous nomme le moteur ; elle passe au rouge quand le moteur n’atteint pas la sortie que vous écoutez, et un appui pose alors la question du moteur.',
   'help.window.preamp':
@@ -130,7 +130,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.menuCaption': 'Le menu du lecteur',
   'help.player.foldedCaption': 'Replié sur une ligne',
   'help.player.menu':
-    'Revenir à l’application complète ou à l’une de ses pages ; la Luminosité propre au lecteur, la Transparence ou la Teinte, la Lumière du jour d’une scène, Teinter l’icône et les curseurs de l’EQ ; Toujours au premier plan, Replier sur une ligne et Afficher la mascotte.',
+    'Revenir à l’application complète ou à l’une de ses pages ; la Luminosité propre au lecteur, la Transparence ou la Teinte, la Lumière du jour d’une scène, Teinter l’icône et Commandes (les poignées des curseurs et les boutons rotatifs) ; Toujours au premier plan, Replier sur une ligne et Afficher la mascotte.',
   'help.player.pin':
     'Garde le lecteur au-dessus de toutes les autres fenêtres.',
   'help.player.switch':
@@ -230,7 +230,7 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.tabPreset':
     'Le préréglage sous vos bandes, et les préréglages au choix : par genre, par usage et les vôtres.',
   'help.eq.tabTone':
-    'Coupe-bas, Coupe-haut, Graves, Médiums, Aigus et Bascule : une tonalité rapide qui laisse vos bandes telles quelles. Il indique Désactivée tant qu’aucun n’est utilisé.',
+    'Coupe-bas, Coupe-haut, Graves, Médiums, Aigus et Bascule : une tonalité rapide qui laisse vos bandes telles quelles.',
   'help.eq.bandsCaption': 'Vos bandes',
   'help.eq.bandCaption': 'La fenêtre d’une bande, tant que Maj est maintenue',
   'help.eq.gameMode':
@@ -285,6 +285,30 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.disable': 'Retire la bande du son et garde ses réglages.',
   'help.eq.addLeft': 'Ajoute une bande à mi-chemin de sa voisine plus grave.',
   'help.eq.addRight': 'Ajoute une bande à mi-chemin de sa voisine plus aiguë.',
+  'help.eq.presetCaption': 'L’onglet Préréglage, sur Genre',
+  'help.eq.presetGroups':
+    'Les vôtres, où se trouve Nouveau préréglage, vos Favoris, les préréglages classiques et chaque genre, chacun avec son nombre.',
+  'help.eq.presetPeople':
+    'Les préréglages que les membres partagent sur le forum : À la une, ceux que choisit le créateur de FluidEQ, et Communauté, tous, par Les plus aimés, Nouveaux ou Cette semaine. Essayez-en un avant de le garder.',
+  'help.eq.presetTileName': 'Un préréglage',
+  'help.eq.presetTile':
+    'Appuyez dessus pour l’écouter ; celui qui joue est allumé. Sa courbe court à sa base, son étoile le range dans les Favoris et son menu propose Modifier une copie.',
+  'help.eq.presetNotesName': 'Ce qu’il fait',
+  'help.eq.presetNotes':
+    'Le préréglage sous le pointeur, ou celui qui joue : sa courbe, ce que fait son rack étage par étage et, pour un genre, ses notes et des disques où l’entendre.',
+  'help.eq.presetSearch':
+    'Trouve un préréglage par son nom dans tous les groupes à la fois, À la une et Communauté compris.',
+  'help.eq.presetNew':
+    'Crée votre propre préréglage, à partir de l’un de ceux-ci ou à plat.',
+  'help.eq.toneCaption': 'L’onglet Tonalité',
+  'help.eq.toneDialsName': 'Graves, Médiums et Aigus',
+  'help.eq.toneDials':
+    'Le bas, le milieu et le haut, comme les boutons d’un ampli hi-fi : des plateaux à 100 Hz et 10 kHz et une cloche large à 1 kHz, jusqu’à 16 dB dans chaque sens. Ctrl+clic remet un bouton à 0.',
+  'help.eq.toneLineName': 'La ligne de Tonalité',
+  'help.eq.toneCurves':
+    'Là où la ligne de Tonalité se coupe et se rallume, sans toucher aux boutons.',
+  'help.eq.toneReset':
+    'Remet tous les boutons et les deux coupures à 0. Vider, sur Votre égaliseur, laisse la Tonalité telle quelle.',
 
   'help.eqmode.title': 'Mode EQ et dispositions de bandes',
   'help.eqmode.intro':

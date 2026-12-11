@@ -71,7 +71,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.steps':
     'Apri una pagina dall’intestazione: Scene, Condividi audio, Microfono, Laboratorio gaming, EQ, DSP, Libreria, Karaoke, Media online.\nPremi il tasto di accensione in cima alla colonna di sinistra per accendere FluidEQ, e lascia attivo Normalizza automaticamente, così nessun rinforzo va in saturazione.\nPremi il misuratore di livello per passare allo stile successivo; con Ctrl torni al precedente.\nNel menu ≡, porta la Luminosità dove vuoi, dal tutto scuro al tutto bianco, e dai alla Tinta un secondo colore per disegnare le bande, il titolo e i controlli accesi in una sfumatura tra i due.\nPer attivare o disattivare da un’altra app, apri ≡ → Tasto acceso/spento e scegli una combinazione. All’inizio non ne è assegnata nessuna; l’avviso sopra le finestre conferma lo stato di FluidEQ.\nFai clic destro su un campo di testo per Taglia, Copia, Incolla e Seleziona tutto. La ricerca ignora maiuscole, accenti, spazi e punteggiatura: kpop trova K-pop.\nPremi il nome del preset sopra il segnale audio per sceglierne un altro; Usati di recente mostra anche il suono messo da un brano o da un album. Ctrl con +, − o 0 cambia la dimensione di tutto; su uno schermo più stretto di 2K FluidEQ disegna già i comandi più piccoli, così ci sta altrettanto.',
   'help.window.tip':
-    'Il menu Aiuto apre questa guida, Novità, la risoluzione dei problemi audio e Segnala un problema. Il menu ≡ accanto ha due colonne. A sinistra: la scheda del motore, Risolvi problemi audio, Riavvia l’audio di Windows, il Tasto acceso/spento, l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, che mostra cosa sta usando ogni parte di FluidEQ, Ripristina tutte le impostazioni, le animazioni, Avvia con Windows (FluidEQ parte allora nell’area di notifica e modella il tuo suono senza aprire finestre) e la lingua. A destra, l’aspetto della finestra: Luminosità, Tinta (i suoi due campioni sono il colore della finestra e un secondo colore per una sfumatura), Colora l’icona (spenta all’inizio; dà alle icone della barra delle applicazioni, dell’area di notifica e del suo menu i colori della finestra) e i cursori dell’EQ. Gli avvisi si impilano in basso a destra nella finestra. L’interruttore dopo i menu trasforma la finestra nel Lettore compatto. Con lo zoom più grande, le schede che non ci stanno più passano in cima al menu ≡, prima le meno usate.',
+    'Il menu Aiuto apre questa guida, Novità, la risoluzione dei problemi audio e Segnala un problema. Il menu ≡ accanto ha due colonne. A sinistra: la scheda del motore, Risolvi problemi audio, Riavvia l’audio di Windows, il Tasto acceso/spento, l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, che mostra cosa sta usando ogni parte di FluidEQ, Ripristina tutte le impostazioni, le animazioni, Avvia con Windows (FluidEQ parte allora nell’area di notifica e modella il tuo suono senza aprire finestre) e la lingua. A destra, l’aspetto della finestra: Luminosità, Tinta (i suoi due campioni sono il colore della finestra e un secondo colore per una sfumatura), Colora l’icona (spenta all’inizio; dà alle icone della barra delle applicazioni, dell’area di notifica e del suo menu i colori della finestra) e Controlli (le maniglie dei cursori e le manopole). Gli avvisi si impilano in basso a destra nella finestra. L’interruttore dopo i menu trasforma la finestra nel Lettore compatto. Con lo zoom più grande, le schede che non ci stanno più passano in cima al menu ≡, prima le meno usate.',
   'help.window.keywords':
     'interfaccia, navigazione, panoramica, schermata principale, barra superiore, barra di riproduzione, pannello laterale, layout, tab, header, toolbar, vumetro, VU meter, tinta, colore, secondo colore, sfumatura, gradiente, tint, colour, color, second colour, gradient, indicatore di livello, tema, tema scuro, tema chiaro, modalità scura, modalità chiara, dark mode, lingua, cambiare lingua, avvio con windows, avvio automatico, esecuzione automatica, all’avvio, ricerca, cercare, maiuscole, minuscole, accenti, spazi, punteggiatura, search, accents, spaces, punctuation, case insensitive, accensione, tasto di accensione, luminosità, finestra bianca, clic destro, menu contestuale, taglia, copia, incolla, avvisi, microfono',
   'help.window.headerLeftCaption': 'L’intestazione, fino al segnale',
@@ -103,7 +103,7 @@ const help: Record<keyof typeof en, string> = {
   'help.window.help':
     'Questa guida, Novità, Note di rilascio complete, Forum, la risoluzione dei problemi audio, Segnala un problema, Sostieni il progetto e Informazioni su FluidEQ. Le note complete si aprono direttamente. Informazioni include collegamenti alle sezioni e, se il link di supporto è disponibile, una scheda Buy Me a Coffee con codice QR.',
   'help.window.actions':
-    'Due colonne. Comandi e comportamento: il motore, Risolvi problemi audio, Riavvia l’audio di Windows, il Tasto acceso/spento (una scorciatoia che spegne e riaccende tutta l’elaborazione di FluidEQ mentre un’altra app è in primo piano; all’inizio nessuna, e una scheda sopra le altre finestre conferma ogni cambio), l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, Ripristina tutte le impostazioni, le animazioni, Avvia con Windows e la lingua. Aspetto: Luminosità, Tinta e il suo secondo colore, Colora l’icona e i cursori dell’EQ.',
+    'Due colonne. Comandi e comportamento: il motore, Risolvi problemi audio, Riavvia l’audio di Windows, il Tasto acceso/spento (una scorciatoia che spegne e riaccende tutta l’elaborazione di FluidEQ mentre un’altra app è in primo piano; all’inizio nessuna, e una scheda sopra le altre finestre conferma ogni cambio), l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, Ripristina tutte le impostazioni, le animazioni, Avvia con Windows e la lingua. Aspetto: Luminosità, Tinta e il suo secondo colore, Colora l’icona e Controlli (le maniglie dei cursori e le manopole).',
   'help.window.systemEq':
     'Il tasto di accensione di FluidEQ: accende o spegne l’elaborazione per tutto ciò che il PC riproduce. La riga sotto nomina il motore; diventa rossa quando il motore non raggiunge l’uscita che stai ascoltando, e allora una pressione chiede del motore.',
   'help.window.preamp':
@@ -130,7 +130,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.menuCaption': 'Il menu del lettore',
   'help.player.foldedCaption': 'Ridotto a una riga',
   'help.player.menu':
-    'Il ritorno all’app completa o a una delle sue pagine; la Luminosità del lettore, la Trasparenza o la Tinta, la Luce del giorno di una scena, Colora l’icona e i cursori dell’EQ; Sempre in primo piano, Riduci a una riga e Mostra la mascotte.',
+    'Il ritorno all’app completa o a una delle sue pagine; la Luminosità del lettore, la Trasparenza o la Tinta, la Luce del giorno di una scena, Colora l’icona e Controlli (le maniglie dei cursori e le manopole); Sempre in primo piano, Riduci a una riga e Mostra la mascotte.',
   'help.player.pin': 'Tiene il lettore sopra tutte le altre finestre.',
   'help.player.switch':
     'Torna all’app completa, sulla pagina che avevi lasciato.',
@@ -229,7 +229,7 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.tabPreset':
     'Il preset sotto le tue bande, e i preset tra cui scegliere: per genere, per uso e i tuoi.',
   'help.eq.tabTone':
-    'Taglio bassi, Taglio alti, Bassi, Medi, Alti e Inclinazione: un tono rapido che lascia le bande come sono. Indica Spento finché nessuno è in uso.',
+    'Taglio bassi, Taglio alti, Bassi, Medi, Alti e Inclinazione: un tono rapido che lascia le bande come sono.',
   'help.eq.bandsCaption': 'Le tue bande',
   'help.eq.bandCaption': 'Il popover di una banda, finché tieni Maiusc',
   'help.eq.gameMode':
@@ -285,6 +285,30 @@ const help: Record<keyof typeof en, string> = {
     'Aggiunge una banda a metà strada verso la banda vicina più bassa.',
   'help.eq.addRight':
     'Aggiunge una banda a metà strada verso la banda vicina più alta.',
+  'help.eq.presetCaption': 'La scheda Preset, su Genere',
+  'help.eq.presetGroups':
+    'I tuoi, dove c’è Nuovo preset, i tuoi Preferiti, i preset classici e ogni genere, ciascuno con quanti ne contiene.',
+  'help.eq.presetPeople':
+    'I preset che i membri condividono sul forum: In evidenza, quelli scelti dall’autore di FluidEQ, e Community, tutti, per Più apprezzati, Nuovi o Questa settimana. Provane uno prima di tenerlo.',
+  'help.eq.presetTileName': 'Un preset',
+  'help.eq.presetTile':
+    'Premilo per ascoltarlo; quello in riproduzione è acceso. La sua curva corre lungo la base, la stella lo mette nei Preferiti e il suo menu ha Modifica una copia.',
+  'help.eq.presetNotesName': 'Cosa fa',
+  'help.eq.presetNotes':
+    'Il preset sotto il puntatore, o quello in riproduzione: la sua curva, cosa fa il suo rack stadio per stadio e, per un genere, le sue note e i dischi in cui sentirlo.',
+  'help.eq.presetSearch':
+    'Trova un preset per nome in tutti i gruppi insieme, In evidenza e Community compresi.',
+  'help.eq.presetNew':
+    'Crea un preset tuo, partendo da uno di questi o da piatto.',
+  'help.eq.toneCaption': 'La scheda Tono',
+  'help.eq.toneDialsName': 'Bassi, Medi e Alti',
+  'help.eq.toneDials':
+    'Il basso, il centro e l’alto, come le manopole di un amplificatore hi-fi: shelf a 100 Hz e 10 kHz e una campana ampia a 1 kHz, fino a 16 dB in ogni verso. Ctrl+clic riporta una manopola a 0.',
+  'help.eq.toneLineName': 'La linea del Tono',
+  'help.eq.toneCurves':
+    'Dove la linea del Tono si spegne e si riaccende, senza toccare le manopole.',
+  'help.eq.toneReset':
+    'Riporta a 0 tutte le manopole e i due tagli. Azzera, su Il tuo EQ, lascia il Tono com’è.',
 
   'help.eqmode.title': 'Modalità EQ e disposizioni delle bande',
   'help.eqmode.intro':

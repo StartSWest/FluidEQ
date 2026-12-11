@@ -168,8 +168,8 @@ const calloutSvg = (
   const clip = `clip-${layout}-${figure.image.replace(/[^a-z0-9]/gi, '-')}`;
   const leads = plan.callouts
     .map(
-      ({ start, anchor }) =>
-        `<line x1="${px(start.x)}" y1="${px(start.y)}" x2="${px(anchor.x)}" y2="${px(anchor.y)}"/><circle class="dot" cx="${px(anchor.x)}" cy="${px(anchor.y)}" r="2.5"/>`,
+      ({ start, anchor, dot }) =>
+        `<line x1="${px(start.x)}" y1="${px(start.y)}" x2="${px(anchor.x)}" y2="${px(anchor.y)}"/><circle class="dot" cx="${px(dot.x)}" cy="${px(dot.y)}" r="2.5"/>`,
     )
     .join('');
   const numbers = plan.callouts

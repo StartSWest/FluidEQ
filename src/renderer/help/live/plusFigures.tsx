@@ -323,8 +323,16 @@ const NOT_A_MEMBER: ISubscriptionState = {
  * The head of the gallery's front page for an account without Plus, as
  * `PlusGalleryHead` puts it there: Plus first, a credit as the extra.
  */
+/**
+ * Tall enough for the whole offer under the gallery's toolbar. At 300 the
+ * categories' second row pushed the offer's last line, the credit, past the
+ * bottom: the figure's third circle came and went with the size it was drawn
+ * at (2026-12-11).
+ */
+const OFFER_HEIGHT = 390;
+
 export const PlusOfferDrawing = () => (
-  <PlusTab shown="visualizers" height={300}>
+  <PlusTab shown="visualizers" height={OFFER_HEIGHT}>
     <div className="gallery-visualizers">
       <div className="gallery-page gallery-gallery">
         <GalleryToolbar
