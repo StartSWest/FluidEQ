@@ -338,6 +338,8 @@ $dialog-arrival: pop-in $motion-base $ease-spring 0ms backwards;
 // (`GraphGallery.scss`).
 $look-bar-unfold: 340ms $ease-out;
 $look-bar-fold: 240ms $ease-out;
+// The bar's face back to its crystal once the menu is gone.
+$look-bar-face: 200ms ease;
 // A question growing to its size and shrinking back (`compact-grow`,
 // `compact-shrink`; the copy that plays the shrink is `leaveAsGhost`). From
 // two thirds, where pop-in's 0.88 read as a fade rather than as something

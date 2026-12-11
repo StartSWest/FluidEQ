@@ -68,7 +68,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
   inset-inline: 0;
   interpolate-size: allow-keywords;
   margin-inline: auto;
-  transition: width $look-bar-fold;
+  // Its face goes back to the crystal over a moment once the menu it held
+  // is gone, instead of at once: the solid face snapping to a see-through
+  // one over a scene read as a ghost of the bar flashing over it (Ivan,
+  // 2026-12-11: "a repaint up down of the bar itself very fast while the bar
+  // stays, there is a ghost that shows on top"). Opening keeps the snap: the
+  // menu unrolls out of it at that same instant.
+  transition:
+    width $look-bar-fold,
+    background-color $look-bar-face,
+    border-color $look-bar-face,
+    border-radius $look-bar-face,
+    backdrop-filter $look-bar-face;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
