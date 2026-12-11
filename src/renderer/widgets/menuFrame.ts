@@ -41,6 +41,8 @@ export interface IMenuPlaced {
   side: TMenuSide;
   left: number;
   width: number;
+  /** Shut, and still playing its way out where it was. */
+  closing?: boolean;
 }
 
 /** A framed menu's side and its height there. */

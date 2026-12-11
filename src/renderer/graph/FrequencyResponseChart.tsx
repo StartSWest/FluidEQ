@@ -141,7 +141,6 @@ import {
   useOverlayOpacity,
 } from '../utils/graphOverlay';
 import useMomentaryHold from '../utils/useMomentaryHold';
-import useExitAnimation from '../utils/useExitAnimation';
 import {
   clearListenerWave,
   setListenerWave,
@@ -149,7 +148,6 @@ import {
 } from '../utils/sceneWaveStore';
 import { useTranslation } from '../utils/I18nContext';
 import FILTER_TYPE_NAME_KEYS from '../utils/filterTypeNames';
-import LookDesigner from '../components/LookDesigner';
 import { ROW_ORDER } from '../components/activeLayerList';
 import {
   useGraphAutoCycle,
@@ -160,6 +158,7 @@ import GraphUpdateNotice from './GraphUpdateNotice';
 import LightingToggle from './LightingToggle';
 import GraphViewMenu from './GraphViewMenu';
 import SceneLookMenu from './SceneLookMenu';
+import StyleLookMenu from './StyleLookMenu';
 import useResponseCurves from './useResponseCurves';
 import shownCurves from './shownCurves';
 import isOwnAnimationEnd from '../utils/ownAnimationEnd';
@@ -190,12 +189,6 @@ type PendingPointEdit = Partial<
  * graph. At full strength five curves of similar weight read as a tangle with
  * no obvious answer in it.
  */
-
-/**
- * The keyframes the look designer leaves by (`.is-closing` in
- * LookDesigner.scss), whose end is what takes it out of the tree.
- */
-const DESIGNER_EXIT = 'pop-out';
 
 /**
  * What each palette is called, for the toggle that cycles them.
@@ -445,32 +438,11 @@ const FrequencyResponseChart = ({
   const graphPalette: GraphPalette = useGraphPalette();
   const isPaletteSelectable = useIsPaletteSelectable();
   const isColouringAvailable = useLookColouringAvailable();
-  // Whether somebody wants the designer; `isDesignerOpen` below is whether it
-  // is on screen, which lasts through its way out.
-  const [isDesignerWanted, setIsDesignerWanted] = useState(false);
-  /**
-   * Open, and closing but not yet gone.
-   *
-   * React unmounts the moment the condition turns false, which is why the panel
-   * arrived with an animation and left by vanishing. Nothing in CSS can hold an
-   * element that is no longer in the tree, so the wait has to live here: the
-   * class goes on, the panel plays its exit, and only then is it dropped.
-   *
-   * Dropped by the exit's own `animationend`. It was a 170 ms timer that had
-   * to be kept equal to the stylesheet's duration by hand, and ran on whether
-   * or not the panel had finished — or even started — leaving.
-   */
-  const designerHolderRef = useRef<HTMLDivElement>(null);
-  const {
-    present: isDesignerOpen,
-    closing: isDesignerClosing,
-    onAnimationEnd: onDesignerAnimationEnd,
-  } = useExitAnimation(isDesignerWanted, DESIGNER_EXIT, designerHolderRef);
-
+  // Whether the designer is open: on the graph's bar (`StyleLookMenu`),
+  // whose menu plays its own way out.
+  const [isDesignerOpen, setIsDesignerWanted] = useState(false);
   const closeDesigner = useCallback(() => setIsDesignerWanted(false), []);
 
-  // A reopen mid-exit is somebody changing their mind, and shows the panel
-  // again at once (`useExitAnimation`).
   const openDesigner = useCallback(() => setIsDesignerWanted(true), []);
 
   // The standard editor rebases a selection onto 2D geometry. Keeping it open
@@ -1544,9 +1516,7 @@ const FrequencyResponseChart = ({
         bypassed.includes('eq') ? ' is-eq-bypassed' : ''
       }${areHandlesHidden || isLiveOutputForeground ? ' is-handles-hidden' : ''}${
         isGridHidden ? ' is-gridless' : ''
-      }${isDisplayedGridHidden ? ' is-edge-to-edge' : ''}${
-        isDesignerOpen ? ' is-designing' : ''
-      }${isClean ? ' is-clean' : ''}${hasPlaybackBackdrop ? ' has-playback-backdrop' : ''}${
+      }${isDisplayedGridHidden ? ' is-edge-to-edge' : ''}${isClean ? ' is-clean' : ''}${hasPlaybackBackdrop ? ' has-playback-backdrop' : ''}${
         head ? ' has-card-head' : ''
       }`}
       // Read by the full-screen rules only. Handed down as variables rather
@@ -1682,6 +1652,12 @@ const FrequencyResponseChart = ({
                     isDesignerOpen ? 'graph.design.close' : 'graph.design.edit',
                   )}
                 </button>
+              )}
+              {!isPremiumSceneSelected && (
+                <StyleLookMenu
+                  isOpen={isDesignerOpen}
+                  onClose={closeDesigner}
+                />
               )}
               {/* And a scene's own settings in the same place, from the
                   moment it is chosen: waiting for it to be on the plot, the
@@ -1869,21 +1845,6 @@ const FrequencyResponseChart = ({
           />
         )}
       </div>
-      {/* Inside the graph card, alongside the plot rather than over in a
-          dialog of its own — what the panel is for is watching this chart
-          change while the sliders move. Unmounted when closed, so the draft it
-          holds is dropped with it. The holder is only where the panel's exit
-          is heard ending: `display: contents` gives it no box, so the panel is
-          laid out and positioned against the card exactly as before. */}
-      {isDesignerOpen && !isPremiumSceneSelected && (
-        <div
-          ref={designerHolderRef}
-          style={{ display: 'contents' }}
-          onAnimationEnd={onDesignerAnimationEnd}
-        >
-          <LookDesigner onClose={closeDesigner} isClosing={isDesignerClosing} />
-        </div>
-      )}
     </div>
   ) : null;
 };

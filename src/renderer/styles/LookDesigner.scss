@@ -64,17 +64,53 @@ it under the terms of the GNU General Public License version 3 or later.
   overflow: hidden;
 }
 
-// The legend keeps its row.
-//
-// The panel takes the right-hand strip of the same card the legend strip runs
-// across, so without this the two are stacked on top of each other and the one
-// thing that says which look is selected disappears behind the thing editing
-// it.
-.graph-wrapper.is-designing {
-  --graph-controls-right: 272px;
+// On the graph's bar (`StyleLookMenu`, Ivan, 2026-12-11: "show in the bar
+// instead of on that corner and wider too like the bar"): the menu is the
+// surface and moves it in and out; the designer inside is its content alone,
+// and its rows stand in two columns where the bar's width gives room.
+.look-designer-menu[data-anchored-menu] {
+  @include menu-surface;
 
-  .live-output-controls {
-    right: var(--graph-controls-right);
+  z-index: 1000;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 0;
+  overflow: clip;
+  overflow-clip-margin: 1px;
+
+  > .look-designer {
+    --surface-motion: none;
+
+    position: static;
+    width: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    animation: none;
+    container-type: inline-size;
+  }
+}
+
+@container (min-width: 620px) {
+  .look-designer-menu .look-designer__body {
+    display: grid;
+    align-content: start;
+    align-items: start;
+    gap: 14px 28px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    // The colours take the second column down its height, beside what
+    // reads them.
+    > .look-designer__row--colours {
+      grid-column: 2;
+      grid-row: 1 / span 6;
+    }
   }
 }
 
@@ -604,19 +640,4 @@ it under the terms of the GNU General Public License version 3 or later.
 // row after the quiet squares.
 .look-designer__save {
   flex: 1 1 0;
-}
-
-// A narrow window has no room for a panel and a readable plot side by side, so
-// below this the panel takes the whole card and the graph waits. Tuning against
-// a two-inch strip of trace is not tuning.
-@media (max-width: 900px) {
-  .look-designer {
-    left: 10px;
-    width: auto;
-  }
-
-  // Nothing to make room for once the panel spans the card.
-  .graph-wrapper.is-designing {
-    --graph-controls-right: 10px;
-  }
 }

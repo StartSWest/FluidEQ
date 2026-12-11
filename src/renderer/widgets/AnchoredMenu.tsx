@@ -293,7 +293,8 @@ const AnchoredMenu = ({
   anchor: HTMLElement | null;
   isOpen: boolean;
   className: string;
-  role?: 'menu' | 'dialog';
+  /** `none` for a frame round something that names itself. */
+  role?: 'menu' | 'dialog' | 'none';
   ariaLabel?: string;
   /** Optional caller cap, still constrained by the available window space. */
   maxHeight?: number;
@@ -337,6 +338,9 @@ const AnchoredMenu = ({
   const exit = useExitAnimation(isOpen, exitName, menu);
   // The side chosen when it opened, kept while it stays open.
   const decision = useRef<ISideDecision | undefined>(undefined);
+  // Where it was last drawn, for its way out.
+  const lastPlaced = useRef<IMenuPlaced | undefined>(undefined);
+  const isLeaving = exit.present;
   // Read apart, so a new object with the same numbers places nothing again.
   const frameWidth = frame?.width;
   const frameNudge = frame?.nudge;
@@ -348,7 +352,13 @@ const AnchoredMenu = ({
       // Closed, the choice goes with it: the next opening chooses afresh
       // from the room there is then.
       decision.current = undefined;
-      onPlace?.(undefined);
+      // Said as leaving while its way out plays, so what it is one panel
+      // with goes with it, and as gone once that ends.
+      const last = lastPlaced.current;
+      onPlace?.(isLeaving && last ? { ...last, closing: true } : undefined);
+      if (!isLeaving) {
+        lastPlaced.current = undefined;
+      }
       return undefined;
     }
     const sized =
@@ -375,6 +385,7 @@ const AnchoredMenu = ({
           fitFrame,
         );
         setPlacement({ style: placedStyle, side: placed.side });
+        lastPlaced.current = placed;
         onPlace?.(placed);
         return;
       }
@@ -438,6 +449,7 @@ const AnchoredMenu = ({
     minFrameHeight,
     fitFrame,
     onPlace,
+    isLeaving,
   ]);
 
   // Taken out of the page while open - its control gone with it - it stands

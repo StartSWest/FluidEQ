@@ -171,18 +171,9 @@ jest.mock('renderer/graph/GraphViewMenu', () => () => null);
 jest.mock(
   'renderer/components/LookDesigner',
   () =>
-    function MockLookDesigner({
-      isClosing,
-      onClose,
-    }: {
-      isClosing: boolean;
-      onClose: () => void;
-    }) {
+    function MockLookDesigner({ onClose }: { onClose: () => void }) {
       return (
-        <div
-          role="dialog"
-          className={`look-designer${isClosing ? ' is-closing' : ''}`}
-        >
+        <div role="dialog" className="look-designer">
           <button type="button" onClick={onClose}>
             close designer
           </button>
@@ -297,12 +288,16 @@ describe('solo through silence', () => {
 });
 
 describe('the look designer', () => {
+  // On the graph's bar since 2026-12-11 (`StyleLookMenu`): the bar's menu
+  // folds it back into the bar, and its fold's end takes it away.
   it('leaves when its exit animation ends, and not before', () => {
     let exitPlaying = false;
     Object.defineProperty(HTMLElement.prototype, 'getAnimations', {
       configurable: true,
       value: () =>
-        exitPlaying ? [{ animationName: 'pop-out', playState: 'running' }] : [],
+        exitPlaying
+          ? [{ animationName: 'look-bar-fold', playState: 'running' }]
+          : [],
     });
     render(chart());
     fireEvent.click(screen.getByRole('button', { name: 'Edit look' }));
@@ -311,17 +306,19 @@ describe('the look designer', () => {
     exitPlaying = true;
     fireEvent.click(screen.getByRole('button', { name: 'close designer' }));
     const panel = screen.getByRole('dialog');
-    expect(panel).toHaveClass('is-closing');
+    expect(panel.closest('[data-anchored-menu]')).toHaveAttribute(
+      'data-closing',
+    );
 
     // NULL: time alone does not take it away, nor does another animation.
     act(() => {
       jest.advanceTimersByTime(5_000);
     });
-    animationEnd(panel, 'pop-in');
+    animationEnd(panel, 'look-bar-unfold');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     // POSITIVE CONTROL: the exit's own end does.
-    animationEnd(panel, 'pop-out');
+    animationEnd(panel, 'look-bar-fold');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
   });

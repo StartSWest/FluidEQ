@@ -112,6 +112,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   &.is-settled {
     transition: none;
   }
+
+  // Folding shut, at the menus' own pace (`look-bar-fold`).
+  &.is-closing {
+    transition: width $look-bar-fold;
+  }
 }
 
 :root .live-output-controls > .graph-gallery-reel.is-open--down {

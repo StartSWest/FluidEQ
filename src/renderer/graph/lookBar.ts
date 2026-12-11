@@ -51,6 +51,8 @@ interface IJoined {
   width: number;
   /** The bar's width while it is open. */
   bar: number;
+  /** Shut, and still folding back into the bar. */
+  closing: boolean;
 }
 
 interface IBarState {
@@ -65,7 +67,8 @@ const isSame = (one: IJoined | undefined, other: IJoined) =>
   one !== undefined &&
   one.side === other.side &&
   one.width === other.width &&
-  one.bar === other.bar;
+  one.bar === other.bar &&
+  one.closing === other.closing;
 
 const menuOf = (
   slot: TSlot,
@@ -125,6 +128,7 @@ const useLookBarHost = () => {
         side: placed.side,
         width: placed.width,
         bar: Math.min(placed.width, room),
+        closing: placed.closing === true,
       };
       setState((current) => {
         if (isSame(current.joined[slot], next)) {
@@ -159,14 +163,23 @@ const useLookBarHost = () => {
   );
 
   const sides = [gallery?.side, editor?.side];
+  // Every menu it holds folding back into it: the bar contracts with them,
+  // at their pace, and keeps their face until they are gone - shutting, it
+  // turned back to its glass at the press while the menu under it was still
+  // folding (Ivan, 2026-12-11: "when it closes it glitches, make it contract
+  // properly with no blinking").
+  const staying = [gallery, editor].find((one) => one && !one.closing);
+  const isClosing = isOpen && staying === undefined;
   const barClass = isOpen
     ? ` is-open${sides.includes('down') ? ' is-open--down' : ''}${
         sides.includes('up') ? ' is-open--up' : ''
-      }${isSettled ? ' is-settled' : ''}`
+      }${isClosing ? ' is-closing' : ''}${
+        isSettled && !isClosing ? ' is-settled' : ''
+      }`
     : '';
   const barStyle = isOpen
     ? ({
-        '--look-bar-width': `${gallery?.width ?? editor?.width}px`,
+        '--look-bar-width': `${isClosing ? state.shut : staying?.width}px`,
       } as CSSProperties)
     : undefined;
 

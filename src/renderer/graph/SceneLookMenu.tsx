@@ -4,19 +4,13 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useMemo } from 'react';
 import useChatPopover from '../studio/chat/useChatPopover';
 import { useTranslation } from '../utils/I18nContext';
 import AnchoredMenu from '../widgets/AnchoredMenu';
-import type { IMenuFrame } from '../widgets/menuFrame';
 import { useFoldedGroups } from './GraphViewMenuFrame';
 import GraphViewSceneGroups from './GraphViewSceneGroups';
 import { LOOK_BAR_EXIT, LOOK_BAR_GAP, useLookBar } from './lookBar';
-import { LOOK_PICKER_SIZING } from './lookPickerResize';
-
-/** As tall as its rows, up to this; under the second, the bar's other side. */
-const MAX_HEIGHT = 640;
-const MIN_HEIGHT = 280;
+import useLookBarFrame, { LOOK_BAR_MIN_HEIGHT } from './lookBarFrame';
 
 /**
  * "Edit look" on the look's own bar, while a scene is the look: what that
@@ -51,23 +45,12 @@ export default function SceneLookMenu({
 }) {
   const { t } = useTranslation();
   const bar = useLookBar();
-  const gallery = bar?.gallery;
   const menu = useChatPopover(bar?.editor.anchor ?? null);
   const { groupProps } = useFoldedGroups();
   // Open through a step to another scene: gone while that one loads, the bar
   // shut and opened again at every step.
   const isOpen = menu.isOpen && !isHidden;
-  // Read as it opens: the width the gallery is kept at, which it would take.
-  const kept = useMemo(
-    () => (isOpen ? LOOK_PICKER_SIZING.read().width : 0),
-    [isOpen],
-  );
-  const frame: IMenuFrame = {
-    width: gallery?.width ?? kept,
-    nudge: 0,
-    side: gallery?.side === 'down' ? 'up' : 'down',
-    height: MAX_HEIGHT,
-  };
+  const frame = useLookBarFrame(isOpen);
   return (
     <>
       <button
@@ -92,7 +75,7 @@ export default function SceneLookMenu({
         align={bar ? 'center' : undefined}
         frame={bar ? frame : undefined}
         frameGap={bar ? LOOK_BAR_GAP : undefined}
-        minFrameHeight={MIN_HEIGHT}
+        minFrameHeight={LOOK_BAR_MIN_HEIGHT}
         fitFrame
         onPlace={bar?.editor.onPlace}
         exitName={bar ? LOOK_BAR_EXIT : undefined}
