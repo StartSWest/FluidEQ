@@ -10,7 +10,12 @@ import {
   type ISoundPin,
 } from '../../common/soundChat/soundPins';
 import type { IRecordOf } from '../../common/recordPresets';
-import { SOUND_DRAFT_ID } from '../../common/soundChat/soundChat';
+import pinsOfMessage from '../../common/soundChat/soundPinsRead';
+import {
+  SOUND_CHAT_KEY,
+  SOUND_DRAFT_ID,
+} from '../../common/soundChat/soundChat';
+import type { IStudioChat } from '../../common/studioChat';
 import { libraryTrackIdentity } from '../../common/songIdentity';
 import { pickCovers } from '../../common/songSoundChoices';
 import { readSongSoundParts, songSoundPicked } from '../audio/songSoundSession';
@@ -55,6 +60,26 @@ export const soundKeepTarget = (
   return pin.kind === 'album'
     ? { kind: 'album', key: albumKeyOfPinId(pin.id), name: pin.name }
     : { kind: 'song', trackId: pin.id, name: pin.name };
+};
+
+/**
+ * The record the chat is at work on: what the message it is answering was
+ * sent with. The box's pins are the NEXT message's, and may be another
+ * record's by the time Keep is pressed; a draft is kept for what it was
+ * measured and made for. Nothing where no reply is running, or where what
+ * it answers names no record: the box says then.
+ */
+export const soundChatRecord = (
+  chat: IStudioChat | undefined,
+): TSoundKeepFor | undefined => {
+  if (chat?.projectId !== SOUND_CHAT_KEY || !chat.busy) {
+    return undefined;
+  }
+  const mine = chat.entries.filter(({ kind }) => kind === 'me');
+  const asked = mine[mine.length - 1];
+  return asked?.kind === 'me'
+    ? soundKeepTarget(pinsOfMessage(asked.text))
+    : undefined;
 };
 
 /** "Title — Artist" as the pin wrote it, apart again. */

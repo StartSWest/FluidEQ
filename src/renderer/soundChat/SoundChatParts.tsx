@@ -194,9 +194,11 @@ export function SoundDraftLine() {
         <button
           type="button"
           className="button small sound-chat__draft-keep"
-          title={t(
-            target ? KEEP_HINT[target.kind] : 'soundChat.draft.keepHint',
-          )}
+          title={
+            target
+              ? `${target.name}: ${t(KEEP_HINT[target.kind])}`
+              : t('soundChat.draft.keepHint')
+          }
           disabled={working || hearing !== 'draft'}
           onClick={target ? keepForRecord : keep}
         >

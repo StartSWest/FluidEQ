@@ -345,6 +345,9 @@ export const watchStudioChat = () => {
 
 const snapshot = () => state;
 
+/** The chat in front, read at the moment it is asked. */
+export const readStudioChat = (): IStudioChat | undefined => state.chat;
+
 export const useStudioChat = (): IChatState =>
   useSyncExternalStore(subscribe, snapshot, snapshot);
 

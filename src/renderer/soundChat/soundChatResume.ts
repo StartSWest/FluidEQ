@@ -3,12 +3,15 @@
 import type { IStudioChat } from '../../common/studioChat';
 import {
   chatStartsWithPin,
+  withPins,
   type ISoundPin,
 } from '../../common/soundChat/soundPins';
 import {
   newStudioChat,
   openPastStudioChat,
+  sendToStudioChat,
 } from '../studio/chat/studioChatStore';
+import { setSoundPins } from './soundChatStore';
 
 /**
  * Tune with AI asked for from the Library with a song or an album: the
@@ -52,6 +55,30 @@ const resumeOrStartSoundChat = async (
     await newStudioChat();
   }
   return 'new';
+};
+
+/**
+ * The pane asked for `asked`: its conversation, and the assistant set to
+ * work on it. The message goes with `asked` and nothing else, said here
+ * and never read off the box: the pane coming up puts the pins of the
+ * conversation it finds back on the box, so one asked for an album after a
+ * chat about another started a new chat about the OTHER - measured it,
+ * tuned it, and Keep kept the preset for it, and the album it was asked for
+ * got nothing (Ivan, 2026-12-11: "still not adding the album song").
+ */
+export const startAskedSoundChat = async (
+  asked: ISoundPin,
+  open: IStudioChat,
+  words: { opening: string; again: string },
+): Promise<void> => {
+  const answer = await resumeOrStartSoundChat(asked, open);
+  if (answer === 'busy') {
+    return;
+  }
+  setSoundPins([asked]);
+  await sendToStudioChat(
+    withPins([asked], answer === 'new' ? words.opening : words.again),
+  );
 };
 
 export default resumeOrStartSoundChat;

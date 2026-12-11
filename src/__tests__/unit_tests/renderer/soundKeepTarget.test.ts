@@ -4,8 +4,10 @@
  * Keep is for the record a conversation tunes: the first Library song or
  * album among its pins, and for nothing where there is none.
  */
-import { albumPinId } from 'common/soundChat/soundPins';
-import { soundKeepTarget } from 'renderer/soundChat/soundKeep';
+import { SOUND_CHAT_KEY } from 'common/soundChat/soundChat';
+import { albumPinId, withPins } from 'common/soundChat/soundPins';
+import type { IStudioChat } from 'common/studioChat';
+import { soundChatRecord, soundKeepTarget } from 'renderer/soundChat/soundKeep';
 
 jest.mock('renderer/soundChat/soundSound', () => ({}));
 jest.mock('renderer/audio/songSoundSession', () => ({}));
@@ -38,5 +40,35 @@ describe('the record a draft is kept for', () => {
         { kind: 'output', name: 'The output' },
       ]),
     ).toBeUndefined();
+  });
+});
+
+describe('the record a draft is made for', () => {
+  const mine = { kind: 'album' as const, name: 'Aja', id: albumPinId('aja') };
+  const next = { kind: 'album' as const, name: 'Gaucho', id: albumPinId('g') };
+  const chat = (over: Partial<IStudioChat> = {}): IStudioChat => ({
+    projectId: SOUND_CHAT_KEY,
+    busy: true,
+    entries: [
+      { kind: 'me', id: 'a', text: withPins([mine], 'tune this album') },
+      { kind: 'claude', id: 'b', text: '', steps: [], state: 'done' },
+      { kind: 'me', id: 'c', text: withPins([next], 'now this one') },
+      { kind: 'claude', id: 'd', text: '', steps: [], state: 'working' },
+    ],
+    ...over,
+  });
+
+  it('is the one of the message being answered', () => {
+    expect(soundChatRecord(chat())).toEqual({
+      kind: 'album',
+      key: 'g',
+      name: 'Gaucho',
+    });
+  });
+
+  it('is left to the box with no reply running, or in another chat', () => {
+    expect(soundChatRecord(chat({ busy: false }))).toBeUndefined();
+    expect(soundChatRecord(chat({ projectId: 'a-scene' }))).toBeUndefined();
+    expect(soundChatRecord(undefined)).toBeUndefined();
   });
 });

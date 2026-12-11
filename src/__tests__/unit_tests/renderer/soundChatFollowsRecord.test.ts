@@ -15,15 +15,20 @@ import {
 import pinsOfMessage, {
   shownSoundMessage,
 } from 'common/soundChat/soundPinsRead';
-import resumeOrStartSoundChat from 'renderer/soundChat/soundChatResume';
+import resumeOrStartSoundChat, {
+  startAskedSoundChat,
+} from 'renderer/soundChat/soundChatResume';
+import { readSoundChat, setSoundPins } from 'renderer/soundChat/soundChatStore';
 import {
   newStudioChat,
   openPastStudioChat,
+  sendToStudioChat,
 } from 'renderer/studio/chat/studioChatStore';
 
 jest.mock('renderer/studio/chat/studioChatStore', () => ({
   newStudioChat: jest.fn(async () => undefined),
   openPastStudioChat: jest.fn(async () => undefined),
+  sendToStudioChat: jest.fn(async () => undefined),
 }));
 
 const album: ISoundPin = {
@@ -139,5 +144,46 @@ describe('the pane asked for a record', () => {
     );
     expect(newStudioChat).not.toHaveBeenCalled();
     expect(openPastStudioChat).not.toHaveBeenCalled();
+  });
+});
+
+describe('the assistant set to work on the record asked for', () => {
+  const words = { opening: 'tune it', again: 'tune it again' };
+
+  it('is told of that record, whatever the box was left with', async () => {
+    // What the pane does as it comes up on a chat about another album: that
+    // chat's pins go back on the box. Read off the box, the new chat was
+    // about the other album, and so was what Keep kept.
+    setSoundPins([other]);
+    await startAskedSoundChat(
+      album,
+      chatOf([withPins([other], 'tune this album')]),
+      words,
+    );
+    expect(sendToStudioChat).toHaveBeenCalledWith(withPins([album], 'tune it'));
+    expect(readSoundChat().pins).toEqual([album]);
+  });
+
+  it('is asked again in a conversation that record already had', async () => {
+    setSoundPins([other]);
+    await startAskedSoundChat(
+      album,
+      chatOf([withPins([album], 'tune this album')]),
+      words,
+    );
+    expect(sendToStudioChat).toHaveBeenCalledWith(
+      withPins([album], 'tune it again'),
+    );
+  });
+
+  it('is told nothing while a reply is running', async () => {
+    setSoundPins([other]);
+    await startAskedSoundChat(
+      album,
+      chatOf([withPins([other], 'tune this album')], true),
+      words,
+    );
+    expect(sendToStudioChat).not.toHaveBeenCalled();
+    expect(readSoundChat().pins).toEqual([other]);
   });
 });

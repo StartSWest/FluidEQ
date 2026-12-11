@@ -46,7 +46,7 @@ import {
 import pinsOfMessage, {
   shownSoundMessage,
 } from '../../common/soundChat/soundPinsRead';
-import resumeOrStartSoundChat from './soundChatResume';
+import { startAskedSoundChat } from './soundChatResume';
 import {
   askSoundChatFor,
   clearSoundPins,
@@ -178,20 +178,10 @@ export default function SoundChat() {
     // again ("agent needs to work auto if user wants to retune"), where
     // it used to come back and wait. Only a conversation a reply is running
     // in is left as it is.
-    const opening = t(START_WORDS[asked.kind] ?? 'soundChat.start.any');
-    resumeOrStartSoundChat(asked, mine)
-      .then((answer) => {
-        if (answer === 'busy') {
-          return undefined;
-        }
-        return sendToStudioChat(
-          withPins(
-            readSoundChat().pins,
-            answer === 'new' ? opening : t('soundChat.start.again'),
-          ),
-        );
-      })
-      .catch(() => undefined);
+    startAskedSoundChat(asked, mine, {
+      opening: t(START_WORDS[asked.kind] ?? 'soundChat.start.any'),
+      again: t('soundChat.start.again'),
+    }).catch(() => undefined);
   }, [asked, isFront, mine, ready, t]);
 
   // A reference picked from the opening screen starts the assistant, as

@@ -275,7 +275,7 @@ export default function SoundDraftActions() {
           <button
             type="button"
             className="button small"
-            title={t(KEEP_HINT[target.kind])}
+            title={`${target.name}: ${t(KEEP_HINT[target.kind])}`}
             disabled={working || !isDraft}
             onClick={keepForRecord}
           >
