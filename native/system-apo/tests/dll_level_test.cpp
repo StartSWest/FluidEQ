@@ -22,6 +22,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -178,12 +180,22 @@ std::string rack_file(bool on, int drive_db) {
   return text + "\r\n";
 }
 
+/** How many times the engine's log says `text`. */
+size_t times_in_log(const std::wstring& root, const char* text) {
+  const std::string log = read_text_file(root + L"\\engine.log");
+  size_t times = 0;
+  for (size_t at = log.find(text); at != std::string::npos; at = log.find(text, at + 1)) {
+    times += 1;
+  }
+  return times;
+}
+
 /**
- * Whether the engine's log says `text`, waited for on the folder's own
- * change notifications for ten seconds at most: the engine works a level out
- * on its own thread, and says so there when it has.
+ * Whether the engine's log says `text` `times` times, waited for on the
+ * folder's own change notifications for ten seconds at most: the engine
+ * works a level out on its own thread, and says so there when it has.
  */
-bool wait_for_log(const std::wstring& root, const char* text) {
+bool wait_for_log(const std::wstring& root, const char* text, size_t times = 1) {
   HANDLE changed = FindFirstChangeNotificationW(root.c_str(), FALSE,
       FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_LAST_WRITE |
           FILE_NOTIFY_CHANGE_SIZE);
@@ -191,7 +203,7 @@ bool wait_for_log(const std::wstring& root, const char* text) {
   const ScopeGuard close([&] { FindCloseChangeNotification(changed); });
   const ULONGLONG until = GetTickCount64() + 10000;
   for (;;) {
-    if (read_text_file(root + L"\\engine.log").find(text) != std::string::npos) return true;
+    if (times_in_log(root, text) >= times) return true;
     const ULONGLONG now = GetTickCount64();
     if (now >= until || WaitForSingleObject(changed,
         static_cast<DWORD>(until - now)) != WAIT_OBJECT_0) return false;
@@ -246,6 +258,76 @@ void a_preset_switch_lands_at_its_level(IClassFactory* factory,
   CHECK(moved < -2.0);
 }
 
+/** The output of the EQ edits below: its own, so nothing is remembered of it. */
+constexpr wchar_t kEdited[] = L"{56565656-7878-9090-1212-343434343434}";
+
+/**
+ * An EQ edited while music plays, and gone back and forth on, through the
+ * engine as Windows runs it: the watcher's own thread giving the edit a
+ * first look before the ten seconds settle it (`level_prediction.h`, "an EQ
+ * edit gets a first look too"), and taking a sound gone back to the distance
+ * it came (`level_returns.h`). Read from the engine's own log, because the
+ * limiter holds the tone at the ceiling whether the level has arrived or not.
+ */
+void an_eq_edit_is_looked_at_and_then_remembered(IClassFactory* factory,
+                                                 const std::wstring& root) {
+  const std::wstring config = root + L"\\config\\";
+  const char* const quieter =
+      "Filter: ON PK Fc 1000 Hz Gain 8 dB Q 1\nPreamp: -8.2 dB\n# FluidEQAutoPreamp: ON\n";
+  const char* const louder =
+      "Filter: ON PK Fc 1000 Hz Gain 12 dB Q 1\nPreamp: -12.2 dB\n# FluidEQAutoPreamp: ON\n";
+  const char* const kLevel = "s of music (first look";
+  const char* const kRemembered = "the way it came";
+  CHECK(write_text_file(config + L"config.txt", quieter));
+  Lock lock;
+  if (!lock.open(factory, kEdited)) return;
+  constexpr float kTone = 0.5f;
+  for (uint32_t block = 0; block < 12 * kRate / kFrames; ++block) lock.render_tone(kTone);
+  const size_t levels = times_in_log(root, kLevel);
+  const size_t remembered = times_in_log(root, kRemembered);
+
+  // The boost raised 4 dB: a first look, then the level, 4 dB down.
+  CHECK(write_text_file(config + L"config.txt", louder));
+  CHECK(wait_for_log(root, kLevel, levels + 1));
+  const std::string log = read_text_file(root + L"\\engine.log");
+  const size_t line = log.rfind("level ", log.rfind(kLevel));
+  // "level -4.00 dB from 9.5 s of music (first look -4.00 dB)"
+  const auto number_after = [&log, line](const char* word) {
+    const size_t at = line == std::string::npos ? line : log.find(word, line);
+    return at == std::string::npos
+        ? std::nan("")
+        : std::strtod(log.c_str() + at + std::strlen(word), nullptr);
+  };
+  const double level = number_after("level ");
+  const double seconds = number_after(" dB from ");
+  const double first = number_after("(first look ");
+  CHECK(std::isfinite(level) && std::isfinite(seconds));
+  std::printf("EQ edit: first look %+.2f dB, then %+.2f dB from %.1f s of music\n", first,
+              level, seconds);
+  // POSITIVE CONTROL: there was a level to find, on the ten seconds.
+  CHECK(level < -3.0 && seconds > 8.0);
+  CHECK(std::isfinite(first) && std::abs(first - level) < 0.5);
+  // A sound never heard on this output has no way back to take.
+  CHECK(times_in_log(root, kRemembered) == remembered);
+  for (uint32_t block = 0; block < 3 * kRate / kFrames; ++block) lock.render_tone(kTone);
+
+  // Back to the first sound, and to the second again: each goes the
+  // distance measured, the other way and then the same way, with nothing
+  // judged again (no new level line).
+  CHECK(write_text_file(config + L"config.txt", quieter));
+  CHECK(wait_for_log(root, kRemembered, remembered + 1));
+  for (uint32_t block = 0; block < 3 * kRate / kFrames; ++block) lock.render_tone(kTone);
+  CHECK(write_text_file(config + L"config.txt", louder));
+  CHECK(wait_for_log(root, kRemembered, remembered + 2));
+  // Said when the level is handed over, in place of a level judged: up the
+  // 4 dB on the way back first, then down them again.
+  const std::string after = read_text_file(root + L"\\engine.log");
+  const size_t up = after.find("level goes back +4.00 dB");
+  const size_t down = after.find("level goes back -4.00 dB");
+  CHECK(up != std::string::npos && down != std::string::npos && up < down);
+  CHECK(times_in_log(root, kLevel) == levels + 1);
+}
+
 void run(const wchar_t* dll_path, const std::wstring& root) {
   CHECK(CreateDirectoryW((root + L"\\config").c_str(), nullptr) != 0);
   // A curve whose own level is -12 dB, Auto normalize on.
@@ -290,6 +372,7 @@ void run(const wchar_t* dll_path, const std::wstring& root) {
     CHECK(std::abs(db(resumed) - db(settled)) < 0.05);
   }
   a_preset_switch_lands_at_its_level(factory, root);
+  an_eq_edit_is_looked_at_and_then_remembered(factory, root);
 }
 
 }  // namespace

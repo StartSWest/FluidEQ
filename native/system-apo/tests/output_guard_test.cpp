@@ -242,12 +242,12 @@ void only_music_at_the_guards_own_level_is_remembered() {
   std::vector<std::vector<float>> before(2, tone(1000, 0.05, kRate / 2, 0));
   run(editing, before);
   CHECK(std::abs(memory.start_for(-10) + 5) < 0.01);
-  // A band raised 6 dB: the guard waits 6 dB down for the edit's level.
+  // A band raised 6 dB: the guard waits where it was for the edit's level.
   editing.hold(-16, kRate / 20, true);
   std::vector<std::vector<float>> waiting(2, tone(1000, 0.05, kRate, kRate / 2));
   run(editing, waiting);
   CHECK(editing.holding());
-  CHECK(std::abs(editing.gain_db() + 11) < 0.05);
+  CHECK(std::abs(editing.gain_db() + 5) < 0.05);
   CHECK(std::abs(memory.start_for(-10) + 5) < 0.01);
   // The level arrives: from here the guard's level is its own again.
   editing.settle(-2, kRate / 20);
@@ -277,20 +277,31 @@ void switching_it_back_on_goes_on_where_it_settled() {
 }
 
 // An edit whose level is predicted on the music just heard while the edit
-// already plays: held on its curve's level until the prediction arrives,
-// then taken from the basis, up or down, with none of the old way's climb.
+// already plays: held where it was until the prediction arrives, then taken
+// from the basis, up or down, with none of the old way's climb.
 void a_predicted_level_is_taken_when_it_arrives() {
   OutputGuard guard(kRate, 2);
   guard.set_curve_level(-6);
   std::vector<std::vector<float>> audio(2, tone(1000, 0.05, kRate, 0));
   run(guard, audio);
   CHECK(std::abs(guard.gain_db() + 6) < 0.05);
-  // The new curve's worst case says 3 dB down, which is where it waits.
+  // The new curve's worst case says 3 dB down, and the level does not go
+  // by it: what the music needs is on its way.
   guard.hold(-9, kRate / 20, true);
   CHECK(guard.holding());
   std::vector<std::vector<float>> waiting(2, tone(1000, 0.05, kRate / 5, kRate));
   run(guard, waiting);
-  CHECK(std::abs(guard.gain_db() + 9) < 0.05);
+  CHECK(std::abs(guard.gain_db() + 6) < 0.05);
+  // POSITIVE CONTROL: with no level on its way (Auto normalize just switched
+  // on, no chain settled) the same curve takes those 3 dB at once.
+  OutputGuard unheld(kRate, 2);
+  unheld.set_curve_level(-6);
+  std::vector<std::vector<float>> same(2, tone(1000, 0.05, kRate, 0));
+  run(unheld, same);
+  unheld.set_curve_level(-9);
+  std::vector<std::vector<float>> dropped(2, tone(1000, 0.05, kRate / 5, kRate));
+  run(unheld, dropped);
+  CHECK(std::abs(unheld.gain_db() + 9) < 0.05);
   // The music says 2.5 dB up from where the level was before the edit.
   guard.settle(+2.5, kRate / 20);
   CHECK(!guard.holding());
@@ -354,7 +365,9 @@ void an_edits_level_glides_without_a_click() {
   std::vector<std::vector<float>> first(2, std::vector<float>(audio[0].begin(),
                                                               audio[0].begin() + kRate));
   run(guard, first);
+  // A level that comes with its edit: what is remembered of the chain.
   guard.hold(-11, kRate / 20, true);
+  guard.estimate(-10, OutputGuard::Arrival::kWithTheEdit);
   std::vector<std::vector<float>> second(2, std::vector<float>(audio[0].begin() + kRate,
                                                                audio[0].end()));
   run(guard, second);

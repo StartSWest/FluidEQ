@@ -201,8 +201,9 @@ class Graph {
   /**
    * Watcher thread, before publication, with `expect_level`: where the
    * level is likely to land, from what is remembered of this chain
-   * (`chain_level_memory.h`). The handover starts the held level there
-   * rather than at the curve's worst case; the level that arrives settles it.
+   * (`chain_level_memory.h`). The handover starts the held level there, in
+   * the same moment as the sound, rather than leaving it where it was for a
+   * look at the music; the level that arrives settles it.
    */
   void hint_level(float shift_db) noexcept {
     level_hint_db_ = shift_db;

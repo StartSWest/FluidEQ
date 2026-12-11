@@ -174,10 +174,13 @@ void Graph::hand_level_over(bool sound_changed, bool eq_changed,
     output_guard_->hold(curve_level_db_, settling, sound_changed);
     level_pending_ = output_guard_->holding();
     first_look_pending_ = level_pending_;
-    // What is remembered of this chain beats the curve's worst case, which
-    // knows nothing of what the rack does to the level.
+    // What is remembered of this chain is where its level starts, in the
+    // same moment as its sound; anything else waits where it is for a look
+    // at the music (`OutputGuard::hold`).
     if (level_pending_ && level_hinted_) {
-      output_guard_->estimate(level_hint_db_, unheard);
+      output_guard_->estimate(level_hint_db_,
+                              unheard ? OutputGuard::Arrival::kUnheard
+                                      : OutputGuard::Arrival::kWithTheEdit);
     }
     return;
   }

@@ -84,6 +84,37 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * spare. The shift is the difference of what each chain's peak allows
  * (`min(0, ceiling - peak)`), which is the same number wherever both peaks
  * are over the ceiling and nothing at all where neither is.
+ *
+ * AN EQ EDIT GETS A FIRST LOOK TOO, AND A DRAG ONE FOR EVERY FEW STEPS
+ * (Ivan, 2026-12-11: "more smooth volume changes while keeping level as same
+ * as possible while tuning EQ or changing preset or tune"). The ten seconds
+ * above take a tenth of a second to replay on a quiet machine and three
+ * inside audiodg, and give way to every newer write, so a dial turned at a
+ * write every 40 ms (engine.log) got no level at all until 0.3 s after it
+ * was let go — and then all of it at once: 1 to 4.4 dB on six songs through
+ * his headset's chain, 7 dB in his own log. `quick_look` judges a second
+ * and a half the same way, at a fifth of the cost, and its answer moves the
+ * held level while the drag goes on (`level_mailbox.h`'s first look); the
+ * ten seconds still settle it once the drag stops.
+ *
+ * WHICH SECOND AND A HALF: THE LOUDEST THE ACCEPTED CHAIN PLAYED, not the
+ * last. The level stands where the loudest peak of the last ten seconds put
+ * it, and what a new EQ does to THAT passage is what moves it. The last
+ * moments are usually another passage: on a rock master whose level was set
+ * by a snare six seconds back, the Bass dial raised the last moments' kick
+ * by a decibel and the looks took the level a decibel down, which the ten
+ * seconds then gave back (0.8 dB of level moved for an edit that needed
+ * none). The guard's own peaks say where that passage is
+ * (`InputHistory::loudest_over`), for as long as the accepted chain played
+ * it alone, and stand for the accepted chain there, so only the new EQ is
+ * replayed. Where they cannot — a second drag before the first's ten seconds
+ * have gone by, a chain in linear phase — the last moments are judged, both
+ * chains replayed, the accepted one in a replay kept for these looks alone
+ * (`quick_shadow_`) and fed only the frames new since the last.
+ *
+ * A SOUND GONE BACK TO IS NOT JUDGED AGAIN while the move is fresh: it goes
+ * back the distance it came (`level_returns.h`), which is the watcher's to
+ * keep and nothing this class works out.
  */
 #ifndef FLUIDEQ_ENGINE_LEVEL_PREDICTION_H
 #define FLUIDEQ_ENGINE_LEVEL_PREDICTION_H
@@ -115,6 +146,13 @@ constexpr double kLevelHistorySeconds = 10.0;
  * first look any more.
  */
 constexpr double kFirstLookSeconds = 1.5;
+
+/**
+ * The music an EQ edit's first look is judged on (`quick_look`), past the
+ * warm-up: as long as a rack's first look, and a fifth of the ten seconds'
+ * cost (`level_quick_look_test.cpp`).
+ */
+constexpr double kQuickLookSeconds = 1.5;
 
 /**
  * How far a first look has to stand from where the level is already waiting
@@ -159,16 +197,6 @@ class LevelPredictor {
     kChanged,
   };
   Judgement judge(const Chain& next) const;
-  /**
-   * Where `next`'s level waits before any look at the music: the accepted
-   * chain's, down by however much lower `next`'s curve level stands
-   * (`OutputGuard::hold`), as a shift from the accepted chain's level.
-   */
-  double held_estimate(const Chain& next) const noexcept {
-    return current_ ? (std::min)(0.0, next.auto_preamp_start_db -
-                                          current_->auto_preamp_start_db)
-                    : 0.0;
-  }
   /** The chain accepted, or null before the first. */
   const Chain* accepted() const noexcept { return current_ ? &*current_ : nullptr; }
   /** Whether `next` runs another rack than the chain accepted. */
@@ -236,6 +264,18 @@ class LevelPredictor {
                                     uint64_t others_from = UINT64_MAX);
 
   /**
+   * Watcher thread: the same judgement on `kQuickLookSeconds` alone — the
+   * loudest the accepted chain played by itself, or the last (the header) —
+   * for a level to move to while the ten seconds are worked out and while a
+   * drag goes on. Nothing on the same terms as `predict`; it leaves
+   * `predict`'s own replays alone.
+   */
+  std::optional<Prediction> quick_look(const Chain& next,
+                                       const InputHistory& history,
+                                       const std::function<bool()>& stop_requested,
+                                       uint64_t others_from = UINT64_MAX);
+
+  /**
    * The chain whose level was just settled, which the next prediction starts
    * from, published when the history had `heard_frames`: from a little after
    * that, the peaks the history measured are this chain's.
@@ -244,6 +284,27 @@ class LevelPredictor {
 
  private:
   struct Replay;
+
+  /**
+   * `predict` and `quick_look`: `next` against the accepted chain over
+   * the last `window` frames. `shadow` is the accepted chain's replay to
+   * use and keep; `candidate` receives `next`'s.
+   */
+  std::optional<Prediction> look(const Chain& next, const InputHistory& history,
+                                 const std::function<bool()>& stop_requested,
+                                 uint64_t others_from, uint64_t window,
+                                 std::unique_ptr<Replay>& shadow,
+                                 std::unique_ptr<Replay>& candidate);
+
+  /**
+   * `quick_look` on the passage that set the level: `next` replayed over
+   * the loudest `kQuickLookSeconds` the accepted chain played alone, against
+   * the peaks the guard measured on it there. Nothing where it did not play
+   * that long alone, or not as a replay would play it.
+   */
+  std::optional<Prediction> look_at_the_loudest(
+      const Chain& next, const InputHistory& history,
+      const std::function<bool()>& stop_requested, uint64_t others_from);
 
   std::unique_ptr<Replay> start(const Chain& probe, std::string signature,
                                 uint64_t from,
@@ -268,6 +329,9 @@ class LevelPredictor {
   // chain's replay, which becomes it when that chain is published.
   std::unique_ptr<Replay> shadow_;
   std::unique_ptr<Replay> candidate_;
+  // The chain playing over the last moments, for `quick_look`: its own, so
+  // a look at a second and a half never cuts short the ten seconds' replay.
+  std::unique_ptr<Replay> quick_shadow_;
   // One block of every channel, copied out of the history to be replayed.
   std::vector<std::vector<float>> scratch_;
   std::vector<float*> planes_;

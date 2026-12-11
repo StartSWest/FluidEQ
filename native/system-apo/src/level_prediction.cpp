@@ -15,31 +15,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "chain_signature.h"
 #include "fluideq/primitives.h"
 #include "fluideq_engine/graph.h"
+#include "level_prediction_internal.h"
 #include "room_head.h"
 #include "source_analysis.h"
 
 namespace fluideq_engine {
 
+using namespace level_prediction_internal;
+
 namespace {
 
 /** Frames per call into a replay's graph: more than audiodg ever hands one. */
 constexpr uint32_t kReplayBlock = 4096;
-
-/**
- * Nothing under this is music to judge a level on — the output guard's own
- * floor: it leaves the level alone below -65 dBFS (`output_guard.cpp`).
- */
-constexpr double kSilenceDb = -65.0;
-
-/**
- * A replay starts cold, every filter with no history, so its first moments
- * say what the EQ does to music starting out of nothing. Half a second past
- * the replay's own delay, the bass shelves have settled.
- */
-constexpr double kWarmUpSeconds = 0.5;
-
-/** The least music, after the warm-up, worth judging a level on. */
-constexpr double kLeastSeconds = 1.0;
 
 /**
  * The music a chain with a convolution in it is judged on. A graphic curve
@@ -53,32 +40,6 @@ constexpr double kConvolvedSeconds = 4.0;
 /** Whether replaying `chain` runs a convolution: see `kConvolvedSeconds`. */
 bool convolves(const Chain& chain) {
   return !chain.graphic_curves.empty() || !chain.convolution_path.empty();
-}
-
-/**
- * Whether the peaks the output guard measured on `chain` are the peaks its
- * replay would give: a guard to measure them, and every layer in minimum
- * phase, as the replay runs them (the header).
- */
-bool plays_as_replayed(const Chain& chain) {
-  return chain.output_guard && chain.minimum_eq_phase &&
-         chain.minimum_curve_phase;
-}
-
-double to_db(double linear) {
-  return 20.0 * std::log10(std::max(linear, 1e-12));
-}
-
-/** The output guard's ceiling, in dBTP (`output_guard.cpp`). */
-constexpr double kCeilingDb = -1.0;
-
-/**
- * The level the guard can hold a chain at whose loudest peak is `peak_db`:
- * as far under 0 dB as the peak is over the ceiling, and 0 dB for a peak
- * under it (the header: the level is what the peaks allow).
- */
-double allowed_db(double peak_db) {
-  return std::min(0.0, kCeilingDb - peak_db);
 }
 
 bool same_rack(const Chain& one, const Chain& other) {
@@ -113,21 +74,6 @@ Chain whole_replay_chain_of(const Chain& chain) {
 std::string LevelPredictor::whole_signature(const Chain& chain) {
   return signature_of(whole_replay_chain_of(chain));
 }
-
-struct LevelPredictor::Replay {
-  std::string signature;
-  std::unique_ptr<Graph> graph;
-  std::vector<FeqTruePeak> detectors;
-  /** The first frame of the history this replay has not been given. */
-  uint64_t rendered_to = 0;
-  /** The first frame whose peak counts, once the cold start has settled. */
-  uint64_t valid_from = 0;
-  /** The loudest true peak of each chunk, a ring indexed by chunk number. */
-  std::vector<float> peaks;
-  /** The chunk the newest frame fell in, and frames left before the next. */
-  uint64_t chunk = 0;
-  uint32_t chunk_left = 0;
-};
 
 LevelPredictor::LevelPredictor(uint32_t rate, uint32_t channels,
                                uint64_t window_frames)
@@ -249,6 +195,22 @@ std::optional<LevelPredictor::Prediction> LevelPredictor::predict(
     const Chain& next, const InputHistory& history,
     const std::function<bool()>& stop_requested, uint64_t others_from) {
   candidate_.reset();
+  if (!current_) {
+    return std::nullopt;
+  }
+  uint64_t window = history.window_frames();
+  if (convolves(next) || convolves(*current_)) {
+    window = std::min(window, static_cast<uint64_t>(rate_ * kConvolvedSeconds));
+  }
+  return look(next, history, stop_requested, others_from, window, shadow_,
+              candidate_);
+}
+
+std::optional<LevelPredictor::Prediction> LevelPredictor::look(
+    const Chain& next, const InputHistory& history,
+    const std::function<bool()>& stop_requested, uint64_t others_from,
+    uint64_t window, std::unique_ptr<Replay>& shadow,
+    std::unique_ptr<Replay>& candidate) {
   if (!current_ || !current_->auto_preamp || !next.auto_preamp ||
       !next.output_guard) {
     return std::nullopt;
@@ -259,16 +221,12 @@ std::optional<LevelPredictor::Prediction> LevelPredictor::predict(
     return std::nullopt;
   }
   const uint64_t now = history.written();
-  uint64_t window = history.window_frames();
-  if (convolves(next) || convolves(*current_)) {
-    window = std::min(window, static_cast<uint64_t>(rate_ * kConvolvedSeconds));
-  }
   const uint64_t from = now > window ? now - window : 0;
   if (now - from <
       static_cast<uint64_t>(rate_ * (kWarmUpSeconds + kLeastSeconds))) {
     return std::nullopt;
   }
-  candidate_ = start(replay, std::move(signature), from);
+  candidate = start(replay, std::move(signature), from);
   // The measured peaks are the accepted chain's from a tenth of a second
   // after it was published (the handover is at the next block, and its
   // crossfade 20 ms) until another chain was: before it is handed over, so
@@ -277,31 +235,31 @@ std::optional<LevelPredictor::Prediction> LevelPredictor::predict(
       std::min(others_from, now - std::min(now, 2 * uint64_t{chunk_frames_}));
   const bool heard =
       plays_as_replayed(*current_) &&
-      current_since_ + rate_ / 10 <= candidate_->valid_from &&
-      heard_until > candidate_->valid_from &&
-      heard_until - candidate_->valid_from >= static_cast<uint64_t>(rate_ * kLeastSeconds);
+      current_since_ + rate_ / 10 <= candidate->valid_from &&
+      heard_until > candidate->valid_from &&
+      heard_until - candidate->valid_from >= static_cast<uint64_t>(rate_ * kLeastSeconds);
   if (!heard) {
-    if (!shadow_ || shadow_->signature != current_signature_ ||
-        shadow_->rendered_to < from) {
-      shadow_ = start(replay_chain_of(*current_), current_signature_, from);
+    if (!shadow || shadow->signature != current_signature_ ||
+        shadow->rendered_to < from) {
+      shadow = start(replay_chain_of(*current_), current_signature_, from);
     }
-    if (!advance(*shadow_, history, now, stop_requested)) {
-      shadow_.reset();
-      candidate_.reset();
+    if (!advance(*shadow, history, now, stop_requested)) {
+      shadow.reset();
+      candidate.reset();
       return std::nullopt;
     }
   }
-  if (!advance(*candidate_, history, now, stop_requested)) {
-    candidate_.reset();
+  if (!advance(*candidate, history, now, stop_requested)) {
+    candidate.reset();
     return std::nullopt;
   }
   const uint64_t lo = std::max(
-      {from, candidate_->valid_from, heard ? from : shadow_->valid_from});
+      {from, candidate->valid_from, heard ? from : shadow->valid_from});
   // The history's own peaks stop two chunks short of the newest frame (see
   // `InputHistory::peak_over`), which `heard_until` already allows for: the
   // replay is read over the same chunks.
   const uint64_t hi =
-      heard ? heard_until : std::min(shadow_->rendered_to, candidate_->rendered_to);
+      heard ? heard_until : std::min(shadow->rendered_to, candidate->rendered_to);
   if (hi <= lo || hi - lo < static_cast<uint64_t>(rate_ * kLeastSeconds)) {
     return std::nullopt;
   }
@@ -313,9 +271,9 @@ std::optional<LevelPredictor::Prediction> LevelPredictor::predict(
     }
     before = to_db(*measured);
   } else {
-    before = to_db(peak_over(*shadow_, lo, hi));
+    before = to_db(peak_over(*shadow, lo, hi));
   }
-  const double after = to_db(peak_over(*candidate_, lo, hi));
+  const double after = to_db(peak_over(*candidate, lo, hi));
   if (before < kSilenceDb || after < kSilenceDb) {
     return std::nullopt;
   }
@@ -461,6 +419,9 @@ void LevelPredictor::accept(const Chain& published, uint64_t heard_frames) {
     shadow_ = std::move(candidate_);
   } else if (shadow_ && shadow_->signature != signature) {
     shadow_.reset();
+  }
+  if (quick_shadow_ && quick_shadow_->signature != signature) {
+    quick_shadow_.reset();
   }
   candidate_.reset();
   current_ = published;

@@ -127,7 +127,7 @@ add_test(NAME engine-output-guard COMMAND fluideq-engine-output-guard-test)
 # Auto normalize's level for an edit, worked out before the edit is heard: the
 # history the audio thread keeps, the two replays, and the handover taking it.
 add_executable(fluideq-engine-level-prediction-test
-  tests/level_prediction_test.cpp src/level_prediction.cpp
+  tests/level_prediction_test.cpp src/level_prediction.cpp src/level_quick_look.cpp
   src/chain_signature.cpp src/paths.cpp src/log.cpp)
 target_link_libraries(fluideq-engine-level-prediction-test
   PRIVATE fluideq-engine-dsp feq_strict)
@@ -138,7 +138,7 @@ add_test(NAME engine-level-prediction
 # as it arrives, the level judged through the whole chain, the first look and
 # what an output remembers of a chain it has played.
 add_executable(fluideq-engine-level-whole-chain-test
-  tests/level_whole_chain_test.cpp src/level_prediction.cpp
+  tests/level_whole_chain_test.cpp src/level_prediction.cpp src/level_quick_look.cpp
   src/chain_signature.cpp src/paths.cpp src/log.cpp)
 target_link_libraries(fluideq-engine-level-whole-chain-test
   PRIVATE fluideq-engine-dsp feq_strict)
@@ -148,12 +148,29 @@ add_test(NAME engine-level-whole-chain
 # And the switch itself taking that level at the handover: remembered, at a
 # first look, settled; crossing over or carried across; never a click.
 add_executable(fluideq-engine-level-handover-test
-  tests/level_handover_test.cpp src/level_prediction.cpp
+  tests/level_handover_test.cpp src/level_prediction.cpp src/level_quick_look.cpp
   src/chain_signature.cpp src/paths.cpp src/log.cpp)
 target_link_libraries(fluideq-engine-level-handover-test
   PRIVATE fluideq-engine-dsp feq_strict)
 add_test(NAME engine-level-handover
   COMMAND fluideq-engine-level-handover-test)
+
+# An EQ edit's first look, on the passage that set the level, and the way
+# back to a sound: the distance its level came, taken the other way.
+add_executable(fluideq-engine-level-quick-look-test
+  tests/level_quick_look_test.cpp src/level_prediction.cpp src/level_quick_look.cpp
+  src/chain_signature.cpp src/paths.cpp src/log.cpp)
+target_link_libraries(fluideq-engine-level-quick-look-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-level-quick-look
+  COMMAND fluideq-engine-level-quick-look-test)
+
+# How a level an edit waits for reaches the guard: eased in when it arrives
+# after the edit, a drag's looks joined into one ramp.
+add_executable(fluideq-engine-level-glide-test tests/level_glide_test.cpp)
+target_link_libraries(fluideq-engine-level-glide-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-level-glide COMMAND fluideq-engine-level-glide-test)
 
 add_executable(fluideq-engine-graph-slot-test tests/graph_slot_test.cpp)
 target_link_libraries(fluideq-engine-graph-slot-test
@@ -235,7 +252,7 @@ add_library(fluideq-engine SHARED
   src/apo_format.cpp src/apo_process.cpp
   src/watcher.cpp src/watcher_load.cpp src/watcher_log.cpp src/watcher_level.cpp
   src/watcher_source.cpp
-  src/level_prediction.cpp src/owner_link.cpp src/config_file.cpp
+  src/level_prediction.cpp src/level_quick_look.cpp src/owner_link.cpp src/config_file.cpp
   src/status_file.cpp src/status_json.cpp src/block_timing.cpp
   src/analysis_link.cpp src/analysis_snapshot.cpp
   src/chain_signature.cpp src/paths.cpp src/log.cpp src/dll.cpp

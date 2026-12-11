@@ -30,11 +30,32 @@ constexpr double kRecoverAfterSeconds = 5.0;
 constexpr double kRecoverDbPerSecond = 0.15;
 
 /**
- * How long an edit's level takes to arrive (`move_target`): the bands' own
- * crossfade (`IirCascade::kFadeSeconds`), so the level and the EQ it is for
- * move together.
+ * How long a level takes that changes with its edit (`move_target`): the
+ * bands' own crossfade (`IirCascade::kFadeSeconds`), so the level and the EQ
+ * it is for move together.
  */
 constexpr double kEditGlideSeconds = 0.02;
+
+/**
+ * How a level moves that arrives after its edit is already heard: a look at
+ * the music, landing a few blocks to a second and a half later
+ * (`move_target`). At 12 dB a second, and never in under a tenth of one.
+ *
+ * Why 12: 3 dB takes a quarter of a second and 6 dB half of one, which is
+ * heard as the volume easing to its place right behind the edit; the same
+ * 3 dB in 20 ms is a step. A level going up cannot be heard arriving any
+ * faster in any case — the limiter lets its gain back up at its own
+ * release, 6 dB in a third of a second — and going down, the limiter holds
+ * the ceiling for that quarter of a second as it did for the whole wait
+ * before the level came. Why a tenth of a second at least: a dial being
+ * turned gets a look every 40 to 160 ms, each a few tenths of a decibel
+ * from the one before, and gliding each over 20 ms drew a staircase where a
+ * tenth of a second joins them into one ramp. Ivan's ears settle both
+ * numbers; the measurements only say neither is a step
+ * (`level_glide_test.cpp`).
+ */
+constexpr double kLateGlideDbPerSecond = 12.0;
+constexpr double kLateGlideSeconds = 0.1;
 
 /** Under this a window carries no music: the level is neither judged on it
  * nor remembered from it. */
@@ -194,11 +215,23 @@ double OutputGuard::gain_db() const noexcept {
   return 20.0 * std::log10(std::max(1e-12, state_.limiter.gain));
 }
 
-void OutputGuard::move_target(double db) noexcept {
+void OutputGuard::move_target(double db, bool with_the_edit) noexcept {
+  // Already on its way there: left to arrive as it set out. A sound gone
+  // back to is told its level twice, at its start and as its settled level
+  // a moment later, and the second telling must not start the glide again
+  // at a later level's pace.
+  if (db == target_db_ && glide_left_ > 0) {
+    return;
+  }
   glide_from_db_ = applied_db();
   target_db_ = db;
-  glide_frames_ = std::max(
-      1u, static_cast<uint32_t>(std::lround(kEditGlideSeconds * rate_)));
+  const double seconds =
+      with_the_edit
+          ? kEditGlideSeconds
+          : std::max(kLateGlideSeconds,
+                     std::abs(target_db_ - glide_from_db_) / kLateGlideDbPerSecond);
+  glide_frames_ =
+      std::max(1u, static_cast<uint32_t>(std::lround(seconds * rate_)));
   glide_left_ = glide_from_db_ == target_db_ ? 0 : glide_frames_;
 }
 
@@ -236,8 +269,10 @@ void OutputGuard::hold(double curve_level_db, uint32_t settling_frames,
     held_db_ = target_db_;
     held_curve_db_ = curve_level_db_;
   }
+  // The level stays where it is until a look at the music says where it
+  // goes (the header): the curve's worst case is taken only by a level
+  // that had nothing to go on (`settle`).
   curve_level_db_ = level;
-  move_target(std::min(0.0, held_db_ + std::min(0.0, level - held_curve_db_)));
   // The window being measured holds the old EQ's peaks, and the next few
   // milliseconds still carry them through the stages' delay and the bands'
   // crossfade: judged against the new level, they would read as room or as
@@ -251,15 +286,16 @@ void OutputGuard::hold(double curve_level_db, uint32_t settling_frames,
   quiet_seconds_ = 0;
 }
 
-void OutputGuard::estimate(double shift_db, bool unheard) noexcept {
+void OutputGuard::estimate(double shift_db, Arrival arrival) noexcept {
   if (!holding_ || !std::isfinite(shift_db)) {
     return;
   }
   // The ceiling does not move with it: whatever this guess gets wrong on the
   // loud side the limiter holds, until the level that settles it arrives.
-  move_target(std::min(0.0, held_db_ + shift_db));
+  move_target(std::min(0.0, held_db_ + shift_db),
+              arrival != Arrival::kAfterTheEdit);
   quiet_seconds_ = 0;
-  if (unheard) {
+  if (arrival == Arrival::kUnheard) {
     // As `take_level` seeds a guard that is about to cross over: its line
     // is empty, so the gain it starts from is heard by nobody.
     glide_left_ = 0;
@@ -276,10 +312,19 @@ void OutputGuard::settle(double shift_db, uint32_t settling_frames) noexcept {
   }
   holding_ = false;
   if (!std::isfinite(shift_db)) {
+    // Nothing to judge it on: what an edit always did without a prediction,
+    // from here — down by however much the curve's worst case grew over the
+    // basis's, never up, and the climb back as the music shows its need.
+    // At the edit's own pace: a level with nothing to go on is known as
+    // soon as it is asked for, so this is still the edit.
+    move_target(std::min(target_db_,
+                         std::min(0.0, held_db_ + std::min(0.0, curve_level_db_ -
+                                                                    held_curve_db_))),
+                true);
     reassess(settling_frames);
     return;
   }
-  move_target(std::min(0.0, held_db_ + shift_db));
+  move_target(std::min(0.0, held_db_ + shift_db), false);
   // What the after-edit climb would have measured is known, so none of it
   // runs. The window being measured is the new EQ's already and is kept.
   reassess_frames_ = 0;
@@ -314,7 +359,7 @@ void OutputGuard::take_level(const OutputGuard& from) noexcept {
 void OutputGuard::set_curve_level(double db) noexcept {
   const double level = std::min(0.0, db);
   if (!armed_ && level < curve_level_db_) {
-    move_target(std::min(0.0, target_db_ + (level - curve_level_db_)));
+    move_target(std::min(0.0, target_db_ + (level - curve_level_db_)), true);
   }
   curve_level_db_ = level;
 }

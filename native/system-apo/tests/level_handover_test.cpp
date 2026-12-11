@@ -97,7 +97,7 @@ void a_better_guess_moves_a_held_level_and_keeps_the_hold() {
   std::vector<std::vector<float>> before(2, tone(1000, 0.05, kRate, 0));
   run(filling, before);
   filling.hold(-6, kRate / 20, true);
-  filling.estimate(+3, true);
+  filling.estimate(+3, OutputGuard::Arrival::kUnheard);
   std::vector<std::vector<float>> one_block(2, tone(1000, 0.05, 480, kRate));
   run(filling, one_block);
   CHECK(filling.holding() && std::abs(filling.gain_db() + 3) < 0.05);
@@ -206,9 +206,13 @@ void a_switch_takes_its_level(const std::vector<double>& from,
   // The level alone: waiting where it was, then there in one move, to stay.
   CHECK(std::abs(settled.soon - settled.before) < 0.5);
   CHECK(std::abs(settled.later - (settled.before + shift)) < 0.3);
-  // A first look: there before the level arrives, which then keeps it.
+  // A first look: all but there before the level arrives, which then keeps
+  // it. It eases in, as every level does that comes after its switch is
+  // heard (`OutputGuard::move_target`): 6 dB take half a second, and the
+  // limiter's release a little more.
   CHECK(std::abs(first.at_once - first.before) < 0.5);
-  CHECK(std::abs(first.soon - (first.before + shift)) < 0.5);
+  CHECK(std::abs(first.soon - (first.before + shift)) < 1.0);
+  CHECK(first.soon > first.before + 0.8 * shift);
   CHECK(std::abs(first.later - settled.later) < 0.1);
   // Remembered: there before a graph that crosses over is heard at all; on
   // its way up from the handover itself where the state is carried across,

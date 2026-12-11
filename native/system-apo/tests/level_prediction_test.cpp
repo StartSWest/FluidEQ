@@ -148,21 +148,6 @@ void under_the_ceiling_an_edit_moves_nothing() {
   CHECK(std::abs(level->shift_db) < 1e-9);
 }
 
-/** What a first look is weighed against before it is taken (`watcher_level.cpp`). */
-void where_a_level_waits_is_how_much_lower_its_curve_stands() {
-  std::printf("where a level waits is how much lower its curve stands\n");
-  LevelPredictor predictor(kRate, 2, kRate * 10);
-  const Chain flat = auto_chain("", -0.2);
-  const Chain bass = auto_chain(kBass6, -6.2);
-  CHECK(predictor.held_estimate(bass) == 0.0);
-  predictor.accept(flat, 0);
-  CHECK(std::abs(predictor.held_estimate(bass) + 6.0) < 1e-9);
-  CHECK(predictor.held_estimate(flat) == 0.0);
-  // A quieter curve never lifts a waiting level.
-  predictor.accept(bass, 0);
-  CHECK(predictor.held_estimate(flat) == 0.0);
-}
-
 void a_curve_is_judged_on_less_music_and_still_right() {
   std::printf("a graphic curve is judged on less music, and still right\n");
   const std::vector<float> heard = music(kRate * 12);
@@ -413,10 +398,12 @@ void the_edit_takes_its_predicted_level_when_it_arrives() {
   CHECK(std::abs(first.later - first.soon) < 0.3);
   // Arriving after the edit is heard, it ends where arriving first does.
   CHECK(std::abs(later.later - first.later) < 0.05);
-  // A level posted for another graph is not taken: the edit waits on its
-  // curve's worst case, without the old way's climb.
-  CHECK(std::abs(other.soon - (other.before - 6.0)) < 0.1);
-  CHECK(std::abs(other.later - other.soon) < 0.1);
+  // A level posted for another graph is not taken: the edit waits where it
+  // was, with neither the curve's 6 dB nor the old way's climb, and the
+  // guard finds for itself what the louder EQ needs, as it does for any
+  // music that turns out louder.
+  CHECK(std::abs(other.soon - other.before) < 0.5);
+  CHECK(std::abs(other.later - first.later) < 0.3);
   // Nothing to go on: found the old way, drop and climb, from the same place.
   CHECK(std::abs(nothing.soon - old_way.soon) < 0.1);
   CHECK(std::abs(nothing.later - old_way.later) < 0.2);
@@ -472,7 +459,6 @@ int main() {
   a_graph_records_the_music_as_it_reaches_the_eq();
   the_level_moves_by_what_the_new_eq_does_to_this_music();
   under_the_ceiling_an_edit_moves_nothing();
-  where_a_level_waits_is_how_much_lower_its_curve_stands();
   a_curve_is_judged_on_less_music_and_still_right();
   what_the_guard_measured_stands_in_for_a_replay();
   a_chain_in_linear_phase_is_replayed();

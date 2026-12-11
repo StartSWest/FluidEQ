@@ -26,9 +26,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *
  * A second word of the same shape carries a FIRST LOOK: a level judged on the
  * last moments of music alone, for a switch whose whole answer takes most of
- * a second to work out (a preset's rack replayed, `level_prediction.h`). The
- * graph moves to it and goes on waiting for the level in the first word,
- * which is the one that settles it.
+ * a second to work out (a preset's rack replayed, `level_prediction.h`) and
+ * for an EQ edit, whose ten seconds take a third of one and never finish
+ * while a dial is being turned (`LevelPredictor::quick_look`). The graph
+ * moves to it and goes on waiting for the level in the first word, which is
+ * the one that settles it.
  */
 #ifndef FLUIDEQ_ENGINE_LEVEL_MAILBOX_H
 #define FLUIDEQ_ENGINE_LEVEL_MAILBOX_H

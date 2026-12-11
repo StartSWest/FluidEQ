@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <cmath>
 #include <cstdio>
 #include <exception>
+#include <functional>
 #include <limits>
 #include <memory>
 #include <string>
@@ -31,6 +32,19 @@ namespace {
 /** A level with nothing to go on: the audio thread finds it the old way. */
 constexpr float kNoLevel = std::numeric_limits<float>::quiet_NaN();
 
+/**
+ * How many edits in a row may go without their first look before one is
+ * finished whatever else is waiting. A look gives way to a newer write, as
+ * every level does, so that an edit is never heard late (`level_mailbox.h`);
+ * but a dial is written every 40 ms and a look takes about 20 on a quiet
+ * machine and 60 inside audiodg with the window busy, so giving way every
+ * time would leave a whole drag without a level, which is the defect this
+ * look is here for. Every third step's look is therefore finished: one write
+ * in three is published up to a look late, and the level follows the dial a
+ * tenth of a second behind.
+ */
+constexpr unsigned kFirstLookPatience = 2;
+
 }  // namespace
 
 void Watcher::open_level_prediction() {
@@ -41,10 +55,12 @@ void Watcher::open_level_prediction() {
                                                   kLevelHistorySeconds);
     predictor_ = std::make_unique<LevelPredictor>(sample_rate_, channels_,
                                                   history_->window_frames());
+    returns_.emplace(static_cast<uint64_t>(sample_rate_ * kLevelReturnSeconds));
   } catch (...) {
     history_.reset();
     raw_history_.reset();
     predictor_.reset();
+    returns_.reset();
     log_.write("level prediction unavailable; each edit's level is found "
                "the old way");
   }
@@ -52,6 +68,7 @@ void Watcher::open_level_prediction() {
 
 bool Watcher::plan_level(const Chain& chain, Graph& graph) {
   hinted_ = false;
+  back_.reset();
   if (!predictor_ || !history_) {
     return false;
   }
@@ -67,8 +84,30 @@ bool Watcher::plan_level(const Chain& chain, Graph& graph) {
   }
   generation_ = generation_ == UINT32_MAX ? 1u : generation_ + 1u;
   graph.expect_level(&level_mailbox_, generation_);
-  // A chain this output has played before starts where it is remembered,
-  // not at its curve's worst case, which knows nothing of its rack.
+  // A sound gone back to goes back by the distance it came (`level_returns.h`):
+  // a draft and what was there before it, a preset and the one before, a
+  // song's own sound and the listener's.
+  try {
+    const Chain* const playing = predictor_->accepted();
+    if (returns_ && playing != nullptr) {
+      const std::optional<double> back = returns_->between(
+          LevelPredictor::whole_signature(*playing),
+          LevelPredictor::whole_signature(chain), history_->written());
+      if (back) {
+        back_ = static_cast<float>(*back);
+        graph.hint_level(*back_);
+        hinted_ = true;
+        return true;
+      }
+    }
+  } catch (...) {
+    // Without it the level is looked for, as for a sound never heard.
+    back_.reset();
+    hinted_ = false;
+  }
+  // A rack this output has played before, longer ago than that, starts
+  // where it is remembered: its level takes most of a second to work out,
+  // where an EQ's first look is there in a few blocks.
   if (raw_history_ && leveling_) {
     try {
       if (predictor_->rack_changed(chain)) {
@@ -77,6 +116,13 @@ bool Watcher::plan_level(const Chain& chain, Graph& graph) {
         if (hint) {
           graph.hint_level(static_cast<float>(*hint));
           hinted_ = true;
+          char note[80] = {};
+          const int written = std::snprintf(
+              note, sizeof(note),
+              "level starts %+.2f dB, where this preset is remembered", *hint);
+          if (written > 0) {
+            log_.write(std::string_view(note, static_cast<size_t>(written)));
+          }
         }
       }
     } catch (...) {
@@ -98,19 +144,20 @@ std::optional<float> Watcher::whole_level() {
   // as a first look gets; and taken only where it says more than it can be
   // wrong by (`kFirstLookWorthDb`).
   std::optional<LevelPredictor::Prediction> first;
-  if (!owed_level_->hinted) {
+  if (!owed_level_->looked) {
     first = predictor_->predict_whole(
         owed_level_->chain, *history_, *raw_history_, around,
         kFirstLookSeconds + 0.5, superseded, others_from_);
     if (superseded()) {
       return std::nullopt;
     }
-    if (first && std::abs(first->shift_db -
-                          predictor_->held_estimate(owed_level_->chain)) >=
-                     kFirstLookWorthDb) {
+    // The level is waiting where it was (`OutputGuard::hold`), so how far
+    // the look stands from it is the look's own size.
+    if (first && std::abs(first->shift_db) >= kFirstLookWorthDb) {
       level_mailbox_.post_first(owed_level_->generation,
                                 static_cast<float>(first->shift_db));
     }
+    owed_level_->looked = true;
   }
   const auto level = predictor_->predict_whole(
       owed_level_->chain, *history_, *raw_history_, around,
@@ -154,7 +201,9 @@ void Watcher::owe_level(const Chain& chain, bool owed) {
     others_from_ = heard;
   }
   try {
-    owed_level_ = OwedLevel{chain, generation_, heard, hinted_};
+    // A chain that started where it is remembered needs no first look.
+    owed_level_ = OwedLevel{chain, generation_, heard, hinted_, hinted_};
+    owed_level_->back = back_;
   } catch (...) {
     // The graph is playing and holding its level for one that would now
     // never come: tell it at once to find its own.
@@ -169,9 +218,21 @@ void Watcher::settle_level() {
     return;
   }
   float shift_db = kNoLevel;
-  if (predictor_ && history_) {
+  bool measured = false;
+  if (owed_level_->back) {
+    // The way it came: its start is its level, and nothing is judged.
+    shift_db = *owed_level_->back;
+    char note[80] = {};
+    const int written = std::snprintf(
+        note, sizeof(note), "level goes back %+.2f dB, the way it came",
+        static_cast<double>(shift_db));
+    if (written > 0) {
+      log_.write(std::string_view(note, static_cast<size_t>(written)));
+    }
+  } else if (predictor_ && history_) {
     const auto superseded = [this] { return stop_requested() || change_pending(); };
     try {
+      measured = true;
       switch (predictor_->judge(owed_level_->chain)) {
         case LevelPredictor::Judgement::kNone:
           break;
@@ -198,6 +259,29 @@ void Watcher::settle_level() {
               break;
             }
           }
+          // A first look, on a second and a half (`LevelPredictor::quick_look`):
+          // the level eases to it and the ten seconds below settle it. It
+          // gives way to a newer write like they do, except where that has
+          // already cost the edits before this one theirs
+          // (`kFirstLookPatience`).
+          if (!owed_level_->looked) {
+            const bool patient = looks_missed_ < kFirstLookPatience;
+            const auto first = predictor_->quick_look(
+                owed_level_->chain, *history_,
+                patient ? std::function<bool()>(superseded)
+                        : std::function<bool()>([this] { return stop_requested(); }),
+                others_from_);
+            if (first) {
+              owed_level_->first_db = static_cast<float>(first->shift_db);
+              level_mailbox_.post_first(owed_level_->generation,
+                                        owed_level_->first_db);
+              looks_missed_ = 0;
+            } else if (superseded()) {
+              looks_missed_ += 1;
+              return;
+            }
+            owed_level_->looked = true;
+          }
           const auto level = predictor_->predict(owed_level_->chain, *history_,
                                                  superseded, others_from_);
           if (!level) {
@@ -209,10 +293,14 @@ void Watcher::settle_level() {
             break;
           }
           shift_db = static_cast<float>(level->shift_db);
-          char note[64] = {};
-          const int written =
-              std::snprintf(note, sizeof(note), "level %+.2f dB from %.1f s of music",
-                            level->shift_db, level->seconds);
+          // One line an edit, the drag's last: its looks on the way are not
+          // logged, 25 a second while a dial turns.
+          char note[96] = {};
+          const int written = std::snprintf(
+              note, sizeof(note),
+              "level %+.2f dB from %.1f s of music (first look %+.2f dB)",
+              level->shift_db, level->seconds,
+              static_cast<double>(owed_level_->first_db));
           if (written > 0) {
             log_.write(std::string_view(note, static_cast<size_t>(written)));
           }
@@ -225,10 +313,24 @@ void Watcher::settle_level() {
       log_.write("level prediction failed");
     }
   }
+  // A level judged on the music is the distance to go back by; one that
+  // went back by a distance is no new measurement of it.
+  if (measured && returns_ && predictor_ && std::isfinite(shift_db)) {
+    try {
+      if (const Chain* playing = predictor_->accepted()) {
+        returns_->settled(LevelPredictor::whole_signature(*playing),
+                          LevelPredictor::whole_signature(owed_level_->chain),
+                          shift_db, owed_level_->published_at);
+      }
+    } catch (...) {
+      returns_->forget();
+    }
+  }
   level_mailbox_.post(owed_level_->generation, shift_db);
   accept_level(owed_level_->chain, owed_level_->published_at);
   owed_level_.reset();
   others_from_ = UINT64_MAX;
+  looks_missed_ = 0;
 }
 
 void Watcher::accept_level(const Chain& chain, uint64_t heard_frames) {

@@ -48,12 +48,24 @@ class OutputGuard {
    * An edit whose level is being worked out on the music just heard
    * (`level_prediction.h`) while the edit already plays: the level the chain
    * before it had is kept as the basis the prediction will be applied to,
-   * and until it arrives the level goes by the curve's own level against the
-   * basis's — down as far as a louder curve needs, back up as a drag returns
-   * towards where it started, never above the basis (`estimate` is the one
-   * way above it, from music heard rather than from the curve). A second edit before
-   * the first's level has arrived keeps the same basis: the prediction that
-   * settles it is made against the chain the basis was the level for.
+   * and until a look at the music arrives (`estimate`, `settle`) the level
+   * STAYS WHERE IT IS — the basis, or the last look's answer while a drag
+   * goes on. A second edit before the first's level has arrived keeps the
+   * same basis: every look is made against the chain the basis was the
+   * level for.
+   *
+   * It used to go by the curve's own level meanwhile, down by however much
+   * the curve's worst case grew. That number says how loud a full-scale
+   * sine at the curve's highest point would come out, and little about the
+   * music: on Ivan's headset the correction's +10.6 dB at 4.3 kHz is the
+   * highest point whatever the Tone's Bass does, so the Bass dial moved the
+   * level by nothing while it was turned and by all of it 0.3 s after it
+   * was let go (2.2 dB on a hip-hop record), and the Tilt, which does move
+   * the highest point, took the level 4.7 dB down for a drag that needed
+   * 3.7 (2026-12-11, "more smooth volume changes while keeping level as
+   * same as possible"). A look now lands within a few blocks of the edit
+   * (`LevelPredictor::quick_look`), and until it does the limiter holds
+   * the ceiling, as it always has.
    *
    * `sound_changed` false keeps a hold already running and otherwise does
    * what `set_curve_level` does. Before the guard's first enabled block
@@ -65,28 +77,34 @@ class OutputGuard {
   /** Whether a held edit is waiting for its level. */
   bool holding() const noexcept { return holding_; }
   /**
-   * A better guess than the curve's worst case for a held edit whose level
-   * is still being worked out: the basis moved by `shift_db`, up or down,
-   * and the hold kept, because the level that settles it is still to come.
-   * For a preset switch, where the rack changes how loud the music reaches
-   * this guard and the curve's level knows nothing of it: what is remembered
-   * of the new preset (`chain_level_memory.h`), then a first look on the
-   * last moments of music (`level_mailbox.h`). Nothing happens unless a hold
-   * is running, or for a NaN.
+   * Where a held edit's level is likely to land, while it is still being
+   * worked out: the basis moved by `shift_db`, up or down, and the hold
+   * kept, because the level that settles it is still to come. What is
+   * remembered of the chain (`chain_level_memory.h`), then a first look on
+   * the last moments of music (`level_mailbox.h`), one for every step of a
+   * drag. Nothing happens unless a hold is running, or for a NaN.
    *
-   * `unheard` says nothing this guard puts out is audible yet — a graph
-   * still filling before it crosses over (`graph.h`) — and the level is then
-   * simply there, limiter included. Heard, a level going up arrives at the
-   * limiter's own release, a third of a second for 6 dB, and a preset that
-   * crossed over was heard swelling up to its level instead of at it.
+   * `arrival` says when it comes, which decides how the level gets there
+   * (`move_target`): with the edit, inside the bands' own crossfade, as what
+   * is remembered does; after it, as a look at the music does; or before
+   * anything this guard puts out is audible — a graph still filling before
+   * it crosses over (`graph.h`) — when the level is simply there, limiter
+   * included. Heard, a level going up arrives at the limiter's own release
+   * at the fastest, a third of a second for 6 dB, and a preset that crossed
+   * over was heard swelling up to its level instead of at it.
    */
-  void estimate(double shift_db, bool unheard = false) noexcept;
+  enum class Arrival { kWithTheEdit, kAfterTheEdit, kUnheard };
+  void estimate(double shift_db,
+                Arrival arrival = Arrival::kAfterTheEdit) noexcept;
   /**
    * The held edit's level has arrived: the basis moved by `shift_db`, and
    * none of the after-edit catching up that `reassess` does, because what
    * it would have measured is already known. A NaN is a prediction that had
-   * nothing to go on, and the level is then found the old way from where it
-   * is. Nothing happens unless a hold is running.
+   * nothing to go on — silence, too little music — and the level is then
+   * found the old way: down by however much the curve's worst case grew,
+   * which a hold no longer takes at the edit, and back up as the music
+   * shows how much of that it needed. Nothing happens unless a hold is
+   * running.
    */
   void settle(double shift_db, uint32_t settling_frames) noexcept;
   /** A hold whose level will not come: the next edit finds it the old way. */
@@ -100,13 +118,21 @@ class OutputGuard {
   void take_level(const OutputGuard& from) noexcept;
  private:
   /**
-   * An edit's new level, reached over `kEditGlideSeconds` rather than at the
-   * limiter's look-ahead: a level stepped down in two milliseconds is heard
-   * as a click (measured on a preset switch under four low tones: -79 dBFS
-   * above 5 kHz for 3 dB, -69 for 10). Peaks are caught all the same: the
+   * An edit's new level, glided to rather than stepped: a level stepped
+   * down in the limiter's two milliseconds of look-ahead is heard as a
+   * click (measured on a preset switch under four low tones: -79 dBFS above
+   * 5 kHz for 3 dB, -69 for 10). Peaks are caught all the same: the
    * limiter's ceiling does not glide.
+   *
+   * `with_the_edit` is a level that changes in the same moment as the
+   * sound, which crosses over `kEditGlideSeconds` beside the bands'
+   * crossfade and is heard as part of the edit. Any other arrives after the
+   * sound has already changed — a look at the music, tens of milliseconds
+   * to a second and a half later — and goes at `kLateGlideDbPerSecond`: in
+   * 20 ms it is a second, separate jump in volume, 0.3 s after a dial was
+   * let go and up to 5 dB a second after a preset was picked.
    */
-  void move_target(double db) noexcept;
+  void move_target(double db, bool with_the_edit) noexcept;
   /** The level `process` hands the limiter now, gliding or not. */
   double applied_db() const noexcept;
 

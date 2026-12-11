@@ -134,6 +134,15 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   preset, its rack included: it moves once, to where it belongs, and a
   preset you have already heard starts there. An EQ boost on music that
   sits under the ceiling no longer turns it down either.
+- **The volume moves with the edit, not after it.** With Auto normalize on
+  under the FluidEQ Engine, the volume used to stay where it was while you
+  turned a Tone dial or dragged a band, and jump a third of a second after
+  you let go, by several decibels on a big change. It now follows the dial
+  as one glide, and a volume that arrives a moment after its change eases
+  into place instead of stepping. Going back to a sound you just had (Before
+  and Draft in Tune with AI, a preset and the one before it, a song's own
+  sound and yours) returns the volume by exactly the distance it came, in
+  the same moment as the sound.
 
 #### Gaming Lab
 

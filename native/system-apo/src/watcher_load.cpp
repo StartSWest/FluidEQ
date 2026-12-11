@@ -102,6 +102,11 @@ void Watcher::load_chain() {
     // routing first so a receiver uses the source scan only while it reads
     // that exact endpoint; all other outputs retain their own live leveling.
     const bool finished_song = owner && follow_programme();
+    // Another song: what the level moved by between two sounds on the last
+    // one says nothing of this one (`level_returns.h`).
+    if (finished_song && returns_) {
+      returns_->forget();
+    }
     const bool split_moved = follow_split(owner);
     const SourceAnalysis source = read_source(owner);
     if (source_invalid_) {

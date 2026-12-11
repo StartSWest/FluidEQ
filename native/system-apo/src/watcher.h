@@ -28,6 +28,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <atomic>
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <string>
@@ -44,6 +45,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "input_history.h"
 #include "level_mailbox.h"
 #include "level_prediction.h"
+#include "level_returns.h"
 #include "leveling_board.h"
 #include "room_head.h"
 #include "split_tap.h"
@@ -388,7 +390,21 @@ class Watcher {
     uint64_t published_at = 0;
     // Its graph started where the chain is remembered (`Graph::hint_level`).
     bool hinted = false;
+    // Its first look has been posted, or is not owed.
+    bool looked = false;
+    // The first look posted for it, for the log; NaN where none was.
+    float first_db = std::numeric_limits<float>::quiet_NaN();
+    // The level it goes back to, where the move was measured before
+    // (`level_returns.h`): nothing is left to work out.
+    std::optional<float> back;
   };
+  // How far the level moved between the sounds settled lately, and what
+  // `plan_level` found there for the graph it last planned for.
+  std::optional<LevelReturns> returns_;
+  std::optional<float> back_;
+  // Edits in a row whose first look gave way to the next write: after
+  // `kFirstLookPatience` of them one is finished whatever arrives.
+  unsigned looks_missed_ = 0;
   // Whether the graph `plan_level` last planned for was given a hint.
   bool hinted_ = false;
   std::optional<OwedLevel> owed_level_;
