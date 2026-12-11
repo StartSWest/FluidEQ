@@ -489,6 +489,8 @@ const help: Record<keyof typeof en, string> = {
     'Adiciona uma oitava real abaixo do baixo, ou os harmônicos dela, para alto-falantes pequenos.',
   'help.dsp.equaliser':
     'Quinze bandas paramétricas, com fase mínima ou linear.',
+  'help.dsp.knobEq':
+    'Graves, médios e agudos em botões, com Textura para dar cor analógica.',
   'help.dsp.bassPunch':
     'Molda o ataque, a sustentação e a floração dos graves.',
   'help.dsp.dimension': 'Amplia a imagem estéreo sem mudar a soma mono.',

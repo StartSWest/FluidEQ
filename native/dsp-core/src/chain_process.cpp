@@ -167,6 +167,10 @@ void feq_chain_process(FeqChain* chain, float* const* channels,
 
   chain_process_eq(chain, channels, frames);
   feq_meters_capture(chain->meters, FEQ_METER_STAGE_EQ, channels, frames);
+  // The knob EQ right after the Equaliser, and after its tap: the EQ's page
+  // draws what the EQ did, and this is the listener's other equaliser, with
+  // every stage that controls level still to come after what it adds.
+  feq_knob_eq_process(chain->knob_eq, channels, frames);
 
   /**
    * What each band did with this block, for the panel to draw.

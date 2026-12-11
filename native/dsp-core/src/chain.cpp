@@ -197,6 +197,7 @@ void feq_chain_settings_defaults(FeqChainSettings* settings) {
   feq_compander_settings_defaults(&settings->compander);
   feq_voice_settings_defaults(&settings->voice);
   feq_reverb_settings_defaults(&settings->reverb);
+  feq_knob_eq_settings_defaults(&settings->knob_eq);
   settings->eq.model_amount = 1.0;
   settings->eq.oversample = 1;
   // The cookbook, which is what every test and fixture was built against;
@@ -405,6 +406,8 @@ FeqChain* feq_chain_create(double sample_rate,
   feq_voice_set_max_frames(chain->voice, chain->max_frames);
   // And a rack missing the Reverb.
   chain->reverb = feq_reverb_create(sample_rate, chain->channels);
+  // And one missing the knob EQ.
+  chain->knob_eq = feq_knob_eq_create(sample_rate, chain->channels);
 
   // Both sets, so the first published one is complete and the spare is not a
   // half-built rack waiting to be swapped in.
@@ -464,6 +467,8 @@ void feq_chain_destroy(FeqChain* chain) {
   chain->voice = nullptr;
   feq_reverb_destroy(chain->reverb);
   chain->reverb = nullptr;
+  feq_knob_eq_destroy(chain->knob_eq);
+  chain->knob_eq = nullptr;
   delete chain;
 }
 
@@ -546,6 +551,7 @@ void feq_chain_configure(FeqChain* chain, const FeqChainSettings* settings) {
   feq_compander_configure(chain->compander, &chain->settings.compander);
   feq_voice_configure(chain->voice, &chain->settings.voice);
   feq_reverb_configure(chain->reverb, &chain->settings.reverb);
+  feq_knob_eq_configure(chain->knob_eq, &chain->settings.knob_eq);
   // A rack that becomes a mic's after its meters were set.
   if (chain->settings.voice.enabled != 0 && chain->meters != nullptr) {
     feq_meters_prepare_voice(chain->meters);
@@ -635,6 +641,7 @@ void feq_chain_set_lfe_channel(FeqChain* chain, int channel) {
   chain_apply_deesser_layout(chain);
   chain_apply_footsteps_layout(chain);
   feq_compander_set_lfe(chain->compander, chain->lfe_channel);
+  feq_knob_eq_set_lfe(chain->knob_eq, chain->lfe_channel);
 }
 
 void feq_chain_set_room_head(FeqChain* chain, const float* left,
@@ -778,6 +785,8 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
   feq_voice_reset(chain->voice);
   // A tail belongs to the passage it followed.
   feq_reverb_reset(chain->reverb);
+  // A fade belongs to the passage it crossed in.
+  feq_knob_eq_reset(chain->knob_eq);
 
   if (reason != FEQ_CHAIN_RESET_SEEK) {
     /**

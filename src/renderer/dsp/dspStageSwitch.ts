@@ -35,6 +35,7 @@ export const dspStagesOn = (
   deEsser: dspStageIsOn('deEsser', rack),
   crossfade: dspStageIsOn('crossfade', rack),
   eq: dspStageIsOn('eq', rack),
+  knobEq: dspStageIsOn('knobEq', rack),
   footsteps: dspStageIsOn('footsteps', rack),
   exciter: dspStageIsOn('exciter', rack),
   bassForge: dspStageIsOn('bassForge', rack),
@@ -117,6 +118,8 @@ export const dspStageSwitch = (
       return plain({ room: { ...rack.room, enabled: !on } });
     case 'dynamics':
       return plain({ dynamics: { ...rack.dynamics, enabled: !on } });
+    case 'knobEq':
+      return plain({ knobEq: { ...rack.knobEq, enabled: !on } });
     case 'maximizer':
       return plain({ maximizer: { ...rack.maximizer, enabled: !on } });
     // The listener's output level, beside the presets like the Normalizer

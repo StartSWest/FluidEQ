@@ -31,6 +31,7 @@ import {
 import type { IDeEsserSettings } from './deEsser';
 import type { IDynamicsSettings } from './dynamicsStage';
 import type { IFootstepsSettings } from './footsteps';
+import type { IKnobEqSettings } from './knobEqStage';
 import type { IReverbSettings } from './reverbStage';
 import type { IVoiceSettings } from './voiceStage';
 
@@ -418,6 +419,8 @@ export interface IDspSettings {
   voice?: IVoiceSettings;
   /** A microphone's Reverb (`reverbStage.ts`), after Dynamics. */
   reverb?: IReverbSettings;
+  /** The knob EQ, after the Equaliser (`knobEqStage.ts`). */
+  knobEq: IKnobEqSettings;
   exciter: IExciterSettings;
   bassForge: IBassForgeSettings;
   bassPunch: IBassPunchSettings;

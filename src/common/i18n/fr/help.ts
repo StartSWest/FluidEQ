@@ -497,6 +497,8 @@ const help: Record<keyof typeof en, string> = {
     'Ajoute une vraie octave sous la basse, ou ses harmoniques pour les petits haut-parleurs.',
   'help.dsp.equaliser':
     'Quinze bandes paramétriques, en phase minimale ou linéaire.',
+  'help.dsp.knobEq':
+    'Graves, médiums et aigus sur des boutons, avec Texture pour la couleur analogique.',
   'help.dsp.bassPunch':
     'Façonne l’attaque, le maintien et l’éclosion de la basse.',
   'help.dsp.dimension': 'Élargit l’image stéréo sans changer la somme mono.',

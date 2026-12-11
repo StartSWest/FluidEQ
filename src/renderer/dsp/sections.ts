@@ -20,6 +20,7 @@ export type TDspSection =
   | 'crossfade'
   | 'curve'
   | 'eq'
+  | 'knobEq'
   | 'footsteps'
   | 'exciter'
   | 'bassForge'
@@ -69,6 +70,9 @@ export const DSP_SECTIONS: { id: TDspSection; labelKey: TranslationKey }[] = [
   // (`presetCurve.ts`), and the rack's TONE trailer limits through it.
   { id: 'curve', labelKey: 'dsp.curve.title' },
   { id: 'eq', labelKey: 'dsp.eq.title' },
+  // Right after the Equaliser, where the audio runs (`chain_process_knob_eq`):
+  // the listener's other equaliser, played on knobs and by ear.
+  { id: 'knobEq', labelKey: 'dsp.knobEq.title' },
   // The Game filter (`footsteps`) runs after the EQ and before Bass Punch
   // (`chain_process_footsteps`) but has no page here: it is tuned per game,
   // on the Gaming tab, inside each game's own sound (Ivan, 2026-11-02). Its

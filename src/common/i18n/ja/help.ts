@@ -485,6 +485,8 @@ const help: Record<keyof typeof en, string> = {
     '低音の1オクターブ下を実際に加えるか、小型スピーカー向けにその倍音を加えます。',
   'help.dsp.equaliser':
     '15 バンドのパラメトリック EQ。最小位相と直線位相を選べます。',
+  'help.dsp.knobEq':
+    '低域・中域・高域をノブで調整し、質感でアナログの色づけを加えます。',
   'help.dsp.bassPunch': '低音のアタック、サステイン、膨らみを整えます。',
   'help.dsp.dimension': 'モノラル合成を変えずに、ステレオ感を広げます。',
   'help.dsp.room':

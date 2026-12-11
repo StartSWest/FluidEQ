@@ -116,6 +116,9 @@ void transfer_histories(FeqChain& prepared, FeqChain& previous) noexcept {
   feq_voice_transfer(prepared.voice, previous.voice);
   // The tail goes on ringing through a turned knob.
   feq_reverb_transfer(prepared.reverb, previous.reverb);
+  // Its filters go on from where they were, and where a knob was turned
+  // the sound before it plays out beside the new one (`knob_eq.h`).
+  feq_knob_eq_transfer(prepared.knob_eq, previous.knob_eq);
   swap(prepared.bass_punch_low, previous.bass_punch_low);
   swap(prepared.bass_punch_bloom, previous.bass_punch_bloom);
   swap(prepared.bass_punch_bloom_pointers, previous.bass_punch_bloom_pointers);

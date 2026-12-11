@@ -138,6 +138,7 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/voice.cpp
   dsp-core/src/voice_level.cpp
   dsp-core/src/reverb.cpp
+  dsp-core/src/knob_eq.cpp
   dsp-core/src/meters.cpp
   dsp-core/src/meters_deesser.cpp
   dsp-core/src/meters_footsteps.cpp
@@ -282,6 +283,15 @@ add_test(NAME voice-level COMMAND fluideq-voice-level-test)
 add_executable(fluideq-reverb-test dsp-core/tests/reverb_test.cpp)
 target_link_libraries(fluideq-reverb-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME reverb COMMAND fluideq-reverb-test)
+add_executable(fluideq-knob-eq-test dsp-core/tests/knob_eq_test.cpp)
+target_link_libraries(fluideq-knob-eq-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME knob-eq COMMAND fluideq-knob-eq-test)
+add_executable(fluideq-knob-eq-change-test dsp-core/tests/knob_eq_change_test.cpp)
+target_link_libraries(fluideq-knob-eq-change-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME knob-eq-change COMMAND fluideq-knob-eq-change-test)
+add_executable(fluideq-knob-eq-chain-test dsp-core/tests/knob_eq_chain_test.cpp)
+target_link_libraries(fluideq-knob-eq-chain-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME knob-eq-chain COMMAND fluideq-knob-eq-chain-test)
 
 
 # The Game filter's other two parts: a voice brought forward and the rest

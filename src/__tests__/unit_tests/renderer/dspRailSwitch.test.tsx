@@ -213,6 +213,7 @@ describe('dspStageSwitch', () => {
     'deEsser',
     'crossfade',
     'eq',
+    'knobEq',
     'footsteps',
     'exciter',
     'bassForge',

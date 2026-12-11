@@ -45,6 +45,11 @@ const DSP_CHAPTERS = [
             text: 'help.dsp.equaliser',
           },
           {
+            target: '[data-dsp-section="knobEq"]',
+            name: 'dsp.knobEq.title',
+            text: 'help.dsp.knobEq',
+          },
+          {
             target: '[data-dsp-section="bassPunch"]',
             name: 'dsp.bassPunch.title',
             text: 'help.dsp.bassPunch',

@@ -464,6 +464,8 @@ const help = {
   'help.dsp.bassForge':
     '저음 아래에 실제 옥타브를 추가하거나 소형 스피커의 경우 고조파를 추가합니다.',
   'help.dsp.equaliser': '최소 또는 선형 위상을 갖는 15개의 파라메트릭 밴드.',
+  'help.dsp.knobEq':
+    '저음, 중음, 고음을 노브로 다루고, 질감으로 아날로그 색채를 더합니다.',
   'help.dsp.bassPunch': '베이스의 어택, 서스테인, 블룸을 형성합니다.',
   'help.dsp.dimension': '모노 합계를 변경하지 않고 스테레오 영상을 넓힙니다.',
   'help.dsp.room': '헤드폰 서라운드: 각 채널이 주변 방의 스피커가 됩니다.',

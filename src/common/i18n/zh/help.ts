@@ -453,6 +453,7 @@ const help: Record<keyof typeof en, string> = {
   'help.dsp.exciter': '添加谐波，增加厚度和空气感。',
   'help.dsp.bassForge': '在低音之下加上真正的低八度，或为小音箱加上它的谐波。',
   'help.dsp.equaliser': '十五个参数频段，可选最小相位或线性相位。',
+  'help.dsp.knobEq': '低音、中音和高音各用旋钮，另有“质感”增添模拟音色。',
   'help.dsp.bassPunch': '塑造低音的起音、延音和绽放。',
   'help.dsp.dimension': '拓宽立体声声场，而不改变单声道总和。',
   'help.dsp.room': '耳机上的环绕声：每个声道都成为你周围房间里的一只音箱。',

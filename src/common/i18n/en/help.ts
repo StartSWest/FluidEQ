@@ -490,6 +490,8 @@ const help = {
     'Adds a real octave below the bass, or its harmonics for small speakers.',
   'help.dsp.equaliser':
     'Fifteen parametric bands, with minimum or linear phase.',
+  'help.dsp.knobEq':
+    'Bass, mid and treble on knobs, with Texture for analogue colour.',
   'help.dsp.bassPunch': 'Shapes the attack, sustain and bloom of the bass.',
   'help.dsp.dimension':
     'Widens the stereo picture without changing the mono sum.',

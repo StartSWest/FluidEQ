@@ -212,6 +212,11 @@ add_executable(fluideq-engine-dynamics-line-test tests/dynamics_line_test.cpp)
 target_link_libraries(fluideq-engine-dynamics-line-test
   PRIVATE fluideq-engine-dsp feq_strict)
 add_test(NAME engine-dynamics-line COMMAND fluideq-engine-dynamics-line-test)
+# The knob EQ's trailer, from lines the TypeScript encoder wrote, likewise.
+add_executable(fluideq-engine-knob-eq-line-test tests/knob_eq_line_test.cpp)
+target_link_libraries(fluideq-engine-knob-eq-line-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-knob-eq-line COMMAND fluideq-engine-knob-eq-line-test)
 # A microphone's Voice trailer, from lines the TypeScript encoder wrote.
 add_executable(fluideq-engine-voice-line-test tests/voice_line_test.cpp)
 target_link_libraries(fluideq-engine-voice-line-test

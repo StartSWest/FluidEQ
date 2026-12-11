@@ -444,6 +444,7 @@ const help = {
   'help.dsp.bassForge':
     '在低音下方新增一個真正的八度音階，或為小型喇叭新增諧波。',
   'help.dsp.equaliser': '十五個引數帶，具有最小或線性相位。',
+  'help.dsp.knobEq': '低音、中音和高音各用旋鈕，另有「紋理」增添類比音色。',
   'help.dsp.bassPunch': '塑造低音的起音、延音和綻放。',
   'help.dsp.dimension': '在不改變單聲道和的情況下拓寬立體聲影像。',
   'help.dsp.room': '耳機環繞聲：每個聲道都成為您周圍房間中的喇叭。',

@@ -8,6 +8,7 @@ import {
   engineRunsDynamics,
   engineRunsFootsteps,
   engineRunsGame,
+  engineRunsKnobEq,
   engineRunsVoice,
   engineRunsReverb,
   engineRunsVoiceLevel,
@@ -17,6 +18,7 @@ import {
   withoutDynamics,
   withoutFootsteps,
   voiceWithoutLevel,
+  withoutKnobEq,
   withoutReverb,
   withoutVoice,
 } from './chainWire';
@@ -38,6 +40,8 @@ export interface IEngineReads {
   voiceLevel: boolean;
   /** A microphone's Reverb (1.33). */
   reverb: boolean;
+  /** The knob EQ (1.34). */
+  knobEq: boolean;
 }
 
 /** An engine as new as the app: the line as written. */
@@ -47,6 +51,7 @@ export const ENGINE_READS_ALL: IEngineReads = {
   voice: true,
   voiceLevel: true,
   reverb: true,
+  knobEq: true,
 };
 
 /** Nothing known about the engine: the line every engine reads. */
@@ -56,6 +61,7 @@ export const ENGINE_READS_NONE: IEngineReads = {
   voice: false,
   voiceLevel: false,
   reverb: false,
+  knobEq: false,
 };
 
 export const engineReadsOf = (dllVersion: string | undefined): IEngineReads => {
@@ -71,6 +77,7 @@ export const engineReadsOf = (dllVersion: string | undefined): IEngineReads => {
     voice: engineRunsVoice(dllVersion),
     voiceLevel: engineRunsVoiceLevel(dllVersion),
     reverb: engineRunsReverb(dllVersion),
+    knobEq: engineRunsKnobEq(dllVersion),
   };
 };
 
@@ -79,9 +86,10 @@ export const lineForEngine = (
   values: number[],
   reads: IEngineReads,
 ): number[] => {
-  // The Reverb first, then Voice: each stands after the ones before it,
-  // and each strip finds its own trailer from those.
-  const reverbed = reads.reverb ? values : withoutReverb(values);
+  // The knob EQ first, then the Reverb, then Voice: each stands after the
+  // ones before it, and each strip finds its own trailer from those.
+  const knobbed = reads.knobEq ? values : withoutKnobEq(values);
+  const reverbed = reads.reverb ? knobbed : withoutReverb(knobbed);
   let voiced = withoutVoice(reverbed);
   if (reads.voice) {
     voiced = reads.voiceLevel ? reverbed : voiceWithoutLevel(reverbed);

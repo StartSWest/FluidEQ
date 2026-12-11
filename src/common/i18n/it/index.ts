@@ -34,6 +34,7 @@ import dspDeEsser from './dspDeEsser';
 import dspCurve from './dspCurve';
 import dspFootsteps from './dspFootsteps';
 import dspDynamics from './dspDynamics';
+import dspKnobEq from './dspKnobEq';
 import dspStageSave from './dspStageSave';
 import ownPresets from './ownPresets';
 import presetShare from './presetShare';
@@ -110,6 +111,7 @@ const it: Partial<Dictionary> = {
   ...dspCurve,
   ...dspFootsteps,
   ...dspDynamics,
+  ...dspKnobEq,
   ...dspStageSave,
   ...ownPresets,
   ...presetShare,

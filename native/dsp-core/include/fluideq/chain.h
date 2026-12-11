@@ -37,6 +37,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/exciter_oversample.h"
 #include "fluideq/footsteps.h"
 #include "fluideq/meters.h"
+#include "fluideq/knob_eq.h"
 #include "fluideq/reverb.h"
 #include "fluideq/voice.h"
 #include "fluideq/live_normalizer.h"
@@ -250,6 +251,12 @@ typedef struct FeqChainSettings {
    * (`FEQ_CHAIN_REVERB_TAG`), written only while the stage is on.
    */
   FeqReverbSettings reverb;
+  /**
+   * The knob EQ (`knob_eq.h`), right after the Equaliser. On the wire in a
+   * tagged trailer of its own (`FEQ_CHAIN_KNOB_EQ_TAG`), written only while
+   * the stage is on.
+   */
+  FeqKnobEqSettings knob_eq;
   /**
    * Stereo width per band. Touches the side signal only, so the mono sum is
    * unchanged at every setting — `dimension_test.cpp` asserts that as equality.
@@ -523,6 +530,18 @@ typedef struct FeqChainSettings {
 #define FEQ_CHAIN_REVERB_FIELDS 10
 #define FEQ_CHAIN_REVERB_TRAILER 13
 /**
+ * KNOB tag, schema version, field count, then the knob EQ's switch, each of
+ * its three ranges' gain, frequency and focus, the texture's amount and the
+ * number of its voice. After the Reverb's trailer when there is one, before
+ * the tone; written only while the stage is on (`knobEqTrailer` in
+ * `knobEqWire.ts`). An engine before 1.34 refuses the line, so the app
+ * takes the trailer off for one.
+ */
+#define FEQ_CHAIN_KNOB_EQ_TAG 1263423298
+#define FEQ_CHAIN_KNOB_EQ_SCHEMA 1
+#define FEQ_CHAIN_KNOB_EQ_FIELDS 12
+#define FEQ_CHAIN_KNOB_EQ_TRAILER 15
+/**
  * TONE tag, schema version, band count and design, then each band's type,
  * frequency, gain and Q. Last on the line, after the low-latency word, the
  * Room's trailer and Footsteps' when there are those: `appendPresetTone` in
@@ -534,12 +553,13 @@ typedef struct FeqChainSettings {
 #define FEQ_CHAIN_TONE_BAND_PARAMS 4
 /**
  * Normalizer (3), explicit low latency (1), tagged Room (11), tagged
- * Footsteps at its longest (11), Dynamics (23), and the tone at its longest.
+ * Footsteps at its longest (11), Dynamics (23), a mic's Voice and Reverb,
+ * the knob EQ (15), and the tone at its longest.
  */
 #define FEQ_CHAIN_MAX_TRAILER                                        \
   (15 + FEQ_CHAIN_GAME_TRAILER + FEQ_CHAIN_DYNAMICS_TRAILER +        \
    FEQ_CHAIN_VOICE_LEVEL_TRAILER + FEQ_CHAIN_REVERB_TRAILER +        \
-   FEQ_CHAIN_TONE_HEADER +                                           \
+   FEQ_CHAIN_KNOB_EQ_TRAILER + FEQ_CHAIN_TONE_HEADER +               \
    FEQ_CHAIN_MAX_TONE_BANDS * FEQ_CHAIN_TONE_BAND_PARAMS)
 #define FEQ_CHAIN_MAX_PARAMS (FEQ_CHAIN_PARAM_LEAD + FEQ_CHAIN_MAX_EQ_BANDS * FEQ_CHAIN_BAND_PARAMS + FEQ_CHAIN_MAX_TRAILER)
 

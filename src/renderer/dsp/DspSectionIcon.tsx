@@ -104,6 +104,12 @@ const GLYPHS: Record<TDspSection, { frame: string; accent: string }> = {
     accent:
       'M4.2 6.2 A6.4 6.4 0 0 0 4.2 13.8 M15.8 6.2 A6.4 6.4 0 0 1 15.8 13.8',
   },
+  // A knob from above: its body, the line it points with, and the two ends
+  // of its travel.
+  knobEq: {
+    frame: 'M10 10 m-5.2 0 a5.2 5.2 0 1 0 10.4 0 a5.2 5.2 0 1 0 -10.4 0',
+    accent: 'M10 10 L12.9 6.4 M3.4 15.6 L4.9 14.3 M16.6 15.6 L15.1 14.3',
+  },
   // A transfer curve: the diagonal it starts from, bent up at the quiet end
   // and down at the loud one.
   dynamics: {

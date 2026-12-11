@@ -334,6 +334,8 @@ struct FeqChain {
   FeqVoice* voice = nullptr;
   /** Reverb, for a microphone (`reverb.h`): after Dynamics, wet only. */
   FeqReverb* reverb = nullptr;
+  /** The knob EQ (`knob_eq.h`): right after the Equaliser. */
+  FeqKnobEq* knob_eq = nullptr;
 
   ChainEqSlot slots[FEQ_CHAIN_MAX_CHANNELS];
   ChainExciterPath paths[kExciterPaths];

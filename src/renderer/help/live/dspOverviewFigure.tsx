@@ -46,6 +46,7 @@ const ENABLED: Record<TDspSection, boolean> = {
   // Pop plays its tone as a curve in the main EQ.
   curve: true,
   eq: true,
+  knobEq: false,
   footsteps: false,
   bassPunch: true,
   dimension: true,

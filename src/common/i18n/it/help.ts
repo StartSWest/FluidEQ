@@ -494,6 +494,8 @@ const help: Record<keyof typeof en, string> = {
   'help.dsp.bassForge':
     'Aggiunge un’ottava reale sotto il basso, o le sue armoniche per gli altoparlanti piccoli.',
   'help.dsp.equaliser': 'Quindici bande parametriche, a fase minima o lineare.',
+  'help.dsp.knobEq':
+    'Bassi, medi e alti su manopole, con Trama per il colore analogico.',
   'help.dsp.bassPunch': 'Modella attacco, sostegno e fioritura dei bassi.',
   'help.dsp.dimension':
     'Allarga l’immagine stereo senza cambiare la somma mono.',

@@ -499,6 +499,8 @@ const help: Record<keyof typeof en, string> = {
     'Fügt eine echte Oktave unter dem Bass hinzu oder, für kleine Lautsprecher, ihre Obertöne.',
   'help.dsp.equaliser':
     'Fünfzehn parametrische Bänder, minimal- oder linearphasig.',
+  'help.dsp.knobEq':
+    'Bass, Mitten und Höhen auf Drehreglern, dazu Textur für analoge Färbung.',
   'help.dsp.bassPunch': 'Formt Attack, Sustain und Blüte des Basses.',
   'help.dsp.dimension':
     'Verbreitert das Stereobild, ohne die Monosumme zu verändern.',

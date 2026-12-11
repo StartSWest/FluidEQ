@@ -16,6 +16,7 @@ import DspDeEsserCard from './DspDeEsserCard';
 import DspDenoiseCard from './DspDenoiseCard';
 import DspDimensionCard from './DspDimensionCard';
 import DspDynamicsCard from './DspDynamicsCard';
+import DspKnobEqCard from './DspKnobEqCard';
 import DspEqBar from './DspEqBar';
 import DspEqCard from './DspEqCard';
 import DspExciterCard from './DspExciterCard';
@@ -254,6 +255,15 @@ const DspStageCards = ({
           room={room}
           live={roomLive}
           onPatch={(next) => onPatch({ room: next })}
+          onCommit={onCommit}
+          onToggle={toggle}
+        />
+      );
+    case 'knobEq':
+      return (
+        <DspKnobEqCard
+          knobEq={settings.knobEq}
+          onPatch={(next) => onPatch({ knobEq: next })}
           onCommit={onCommit}
           onToggle={toggle}
         />

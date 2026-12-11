@@ -1,0 +1,274 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'buttonFaces' as *;
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+@use 'dspTokens' as *;
+
+// THE KNOB EQ'S PLATE (`DspKnobEqFace`): two needles, then bass, mid and
+// treble and Texture, on one card of dials like any other on the rack
+// (`dsp-knob-card`), each section a card of its own with its dials in a row.
+
+.dsp-knob-eq {
+  --knob-eq-dial: 64px;
+  // The lamp's colour: the amber of a valve's glow, and deeper where the
+  // window's own ground is light, to read on it.
+  --knob-eq-warm: #{$amber};
+
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 14px;
+  padding: 14px 16px 12px;
+  @include dsp-knob-card;
+}
+
+:root[data-window-ink='dark'] .dsp-knob-eq {
+  --knob-eq-warm: #b86600;
+}
+
+// *** The needles **************************************************************
+//
+// Two meters side by side, each a window let into the plate. The ground is
+// the window's own floor a step darker, warmed by the lamp behind it as
+// Texture is turned up (`--knob-eq-glow`, 0 to 1).
+.dsp-knob-eq__meters {
+  display: flex;
+  min-width: 0;
+  justify-content: center;
+  gap: 16px;
+}
+
+.dsp-knob-eq__meter {
+  width: min(196px, 46%);
+  height: auto;
+  aspect-ratio: 200 / 112;
+  border: 1px solid $card-edge;
+  border-radius: $radius-s;
+  background: color-mix(
+    in srgb,
+    var(--knob-eq-warm) calc(7% + 30% * var(--knob-eq-glow, 0)),
+    oklch(from var(--surface-base) calc(l - 0.03) c h)
+  );
+}
+
+.dsp-knob-eq__scale {
+  fill: none;
+  stroke: $text-primary;
+  stroke-width: 1.5;
+  opacity: 0.85;
+
+  // Over 0 VU: the stretch a needle should only visit.
+  &.is-hot {
+    stroke: $red;
+    stroke-width: 4.5;
+    opacity: 1;
+  }
+}
+
+.dsp-knob-eq__tick {
+  stroke: $text-primary;
+  stroke-width: 1.2;
+  opacity: 0.85;
+
+  .is-hot > & {
+    stroke: $red;
+    opacity: 1;
+  }
+}
+
+.dsp-knob-eq__figure {
+  fill: $text-primary;
+  font-size: 9.5px;
+  font-weight: $weight-semibold;
+  text-anchor: middle;
+
+  .is-hot > & {
+    fill: $red;
+  }
+}
+
+// The scale's own ink, thinned: the window's faint ink is a cool grey, and
+// on the face's warm ground it read as a second colour.
+.dsp-knob-eq__vu,
+.dsp-knob-eq__side {
+  fill: $text-primary;
+  font-weight: $weight-bold;
+  opacity: 0.6;
+  text-anchor: middle;
+}
+
+.dsp-knob-eq__vu {
+  font-size: 12px;
+}
+
+.dsp-knob-eq__side {
+  font-size: 10px;
+}
+
+.dsp-knob-eq__needle {
+  stroke: $text-primary;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.dsp-knob-eq__hub {
+  fill: var(--surface-panel);
+  stroke: $card-edge;
+  stroke-width: 1;
+}
+
+.dsp-knob-eq__meters.is-off {
+  opacity: $disabled-opacity;
+}
+
+// *** The sections, a card each ***********************************************
+.dsp-knob-eq__deck {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.8fr);
+}
+
+.dsp-knob-eq__range {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid $card-edge;
+  border-radius: $radius-s;
+}
+
+.dsp-knob-eq__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+
+.dsp-knob-eq__name {
+  color: $text-faint;
+  font-size: $text-small;
+  text-transform: uppercase;
+  @include tracking(0.09em);
+}
+
+.dsp-knob-eq__span {
+  color: $text-faint;
+  font-size: $text-micro;
+  white-space: nowrap;
+}
+
+.dsp-knob-eq__dials {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+// A dial in its place: as wide as its column, the knob `--dsp-knob` across
+// in it.
+.dsp-knob-eq__dial {
+  --dsp-knob: var(--knob-eq-dial);
+
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  justify-items: center;
+}
+
+// Texture: how much on the dial, which on the lamps beside it.
+.dsp-knob-eq__texture {
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  grid-template-columns: auto auto;
+}
+
+.dsp-knob-eq__voices {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.dsp-knob-eq__voice {
+  display: flex;
+  height: 20px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: $radius-xs;
+  background: none;
+  color: $text-faint;
+  font-size: $text-micro;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: $fill-hover;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &.is-on {
+    color: $text-primary;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: $disabled-opacity;
+  }
+}
+
+// A lamp: dark glass until its texture is the one chosen, then lit, as
+// bright as Texture is turned up (its opacity, from the page).
+.dsp-knob-eq__lamp {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border: 1px solid color-mix(in srgb, $text-primary 32%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, $text-primary 10%, transparent);
+
+  .is-on > & {
+    border-color: var(--knob-eq-warm);
+    background: var(--knob-eq-warm);
+  }
+}
+
+// *** A narrower card *********************************************************
+//
+// Texture drops under the three ranges, across the plate, before any dial
+// is squeezed; narrower still, each range takes a row of its own.
+@container dsp-card (max-width: #{$bp-lg}) {
+  .dsp-knob-eq__deck {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+
+  .dsp-knob-eq__range--texture {
+    grid-column: 1 / -1;
+  }
+}
+
+@container dsp-card (max-width: #{$bp-sm}) {
+  .dsp-knob-eq {
+    --knob-eq-dial: 58px;
+  }
+
+  .dsp-knob-eq__deck {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

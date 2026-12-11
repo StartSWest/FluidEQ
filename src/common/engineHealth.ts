@@ -410,6 +410,15 @@ export const ENGINE_REVERB_SINCE: readonly [number, number] = [1, 33];
 export const engineRunsReverb = (dllVersion: string | undefined): boolean =>
   engineAtLeast(dllVersion, ENGINE_REVERB_SINCE);
 
+/**
+ * The knob EQ, from its own KNOB trailer. An older engine refuses a line
+ * carrying it and bypasses the whole rack, so the app takes the trailer off
+ * for one (`withoutKnobEq`).
+ */
+export const ENGINE_KNOB_EQ_SINCE: readonly [number, number] = [1, 34];
+export const engineRunsKnobEq = (dllVersion: string | undefined): boolean =>
+  engineAtLeast(dllVersion, ENGINE_KNOB_EQ_SINCE);
+
 /** Versioned Room commands and truthful comparison telemetry. */
 export const ENGINE_ROOM_SINCE: readonly [number, number] = [1, 11];
 export const engineSupportsRoomUpgrade = (

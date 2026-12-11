@@ -471,6 +471,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     width: 100%;
   }
 
+  // A dial is as wide as its track, whatever its reading says. The reading
+  // does not wrap, and a dial sized by its own contents took the reading's
+  // width once the track was narrower than "7700 Hz": one dial larger than
+  // its row, and its name a line lower. The reading overhangs its track
+  // evenly instead.
+  .knob-readout {
+    width: 100%;
+  }
+
   .knob {
     width: 100%;
     height: auto;
