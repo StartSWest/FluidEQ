@@ -108,18 +108,17 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   moment it is built (about 10 ms) and the level follows through a
   one-word mailbox (`level_mailbox.h`: the graph's generation and the shift,
   NaN for nothing to go on). The handover holds the level it replaces as the
-  basis (`OutputGuard::hold`) and waits on the curve's level against the
-  basis's — down as a louder curve needs, back as a drag returns, never
-  above the basis — until the prediction settles it from that basis
-  (`settle`). The prediction runs after the publish and gives way to any
-  newer write (`change_pending`, which is why the watch is re-armed before
-  the reload, not after), so the level lands once a drag pauses; the
-  predictor's basis moves only when a level is settled. Every level an edit
-  sets glides over 20 ms, handed to the limiter a sample at a time: stepped
-  in its 2 ms look-ahead, a 3-10 dB drop at a preset switch clicked at -79 to
-  -69 dBFS above 5 kHz (switch probe, four low tones), now at the floor.
-  Auto normalize off on either side, or no chain settled yet: the old drop by
-  the worst case and climb.
+  basis (`OutputGuard::hold`) and the level waits where it is until a look
+  at the music moves it from that basis (`estimate`, `settle`; the next
+  rule says why not by the curve's worst case, as it first did). The
+  prediction runs after the publish and gives way to any newer write
+  (`change_pending`, which is why the watch is re-armed before the reload,
+  not after); the predictor's basis moves only when a level is settled.
+  Every level an edit sets glides, handed to the limiter a sample at a time:
+  stepped in its 2 ms look-ahead, a 3-10 dB drop at a preset switch clicked
+  at -79 to -69 dBFS above 5 kHz (switch probe, four low tones), now at the
+  floor. Auto normalize off on either side, or no chain settled yet: the old
+  drop by the worst case and climb.
 
 - **A preset switch's level is judged through the whole chain, its rack
   included** (Ivan, 2026-12-10: "when we switch presets or from none to a
@@ -179,3 +178,59 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   against a step's -45) and by the real DLL switching a rack under a tone
   (`dll_level_test.cpp`), which is the only test that runs the watcher's own
   reload.
+
+- **The volume moves with the edit, not after it, and a sound gone back to
+  comes back where it was** (Ivan, 2026-12-11: "more smooth volume changes
+  while keeping level as same as possible while tuning EQ or changing preset
+  or tune"). His own engine.log from that night: a dial written every 40 ms,
+  no level until 0.3 s after it was let go (the ten seconds' replay takes
+  that long inside audiodg and gives way to every write), then all of it in
+  one 20 ms move, 7 dB at worst; a preset's level 1 to 1.7 s after the pick.
+  Measured through the engine's own graphs on his headset's chain, six songs,
+  210 edits: after 33 of them the level
+  moved 2 dB or more inside a tenth of a second, 0.15 s or more after the
+  edit was heard (4.7 dB at worst for a Tone dial, 5.1 for a preset); none
+  does now, and what is left is the glide's own pace. Keep these:
+  - **A held level waits where it is, never on the curve's worst case.**
+    The worst case is a full-scale sine at the curve's highest point. On his
+    headset that point is the correction's +10.6 dB at 4.3 kHz whatever the
+    Tone's Bass does, so the Bass dial moved the level by nothing while it
+    turned; and the Tilt, which does move it, took the level 4.7 dB down
+    for a drag that needed 3.7. The limiter holds the ceiling until a look
+    arrives, as it always did. Only a level with nothing to go on (silence,
+    under a second and a half of music) takes the worst case, at `settle`.
+  - **An EQ edit gets a first look in a few blocks, and every third step of
+    a drag at least** (`LevelPredictor::quick_look`, `kFirstLookPatience`):
+    a second and a half replayed, a fifth of the ten seconds' cost. A look
+    gives way to a newer write like every level, except after two in a row
+    have, or a whole drag goes without one.
+  - **The look is at the passage that set the level, not the last moments**
+    (`look_at_the_loudest`, `InputHistory::loudest_over`): the loudest
+    second and a half the accepted chain played alone, judged against the
+    guard's own peaks there, so only the new EQ is replayed. On the last
+    moments a rock master's Bass dial moved the level 0.8 dB for an edit
+    that needed none (its level was a snare's, six seconds back). It is an
+    upper bound when the edit lowers the peaks (the loudest passage may
+    become another): 1.1 dB over at worst in 66 drags (the Mid dial turned
+    back on an EDM record), taken back by the ten seconds.
+  - **A level that arrives after its edit eases in: 12 dB a second, a tenth
+    of a second at least** (`OutputGuard::move_target`,
+    `kLateGlideDbPerSecond`). Only a level that changes in the same moment
+    as the sound takes the bands' own 20 ms: what is remembered, a way
+    back, the old way's drop. Both numbers are his ears' to change.
+  - **A sound gone back to within a minute of music goes the distance it
+    came** (`level_returns.h`): judged afresh on the ten seconds it happened
+    to be left on, a Tone toggled on and off left a hip-hop record 2 dB
+    quieter than it had been (3.9 dB at worst), and between two presets each
+    pick overshot by 1 to 3 dB and was corrected a second later. The
+    distance is the watcher's to keep, a new song forgets it, and a level
+    that goes back is not judged again (it is told to the graph twice, as
+    its start and as its level, and the second telling leaves the first's
+    glide alone).
+
+  Held by `level_glide_test.cpp`, `level_quick_look_test.cpp` and the real
+  DLL edited under a tone (`dll_level_test.cpp`, read from the engine's own
+  log, which now says an edit's first look and a level that went back). The
+  app needs nothing new from the engine. Not covered by any test: the two
+  looks in a row that may be lost (`kFirstLookPatience`), which needs a
+  watcher under a timed drag.
