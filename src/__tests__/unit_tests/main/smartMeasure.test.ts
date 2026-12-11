@@ -145,7 +145,7 @@ describe("Smart EQ's measuring", () => {
     expect(run.told[run.told.length - 1]).toMatchObject({ total: 0 });
   });
 
-  it('measures five songs of an album at most, and checks on its quietest and loudest', async () => {
+  it('measures every song of an album, and checks on its quietest and loudest', async () => {
     const run = made((ask) => ({
       ok: true,
       figures: figures(loudnessOf(ask)),
@@ -154,7 +154,9 @@ describe("Smart EQ's measuring", () => {
     if (!measured.ok) {
       throw new Error('not measured');
     }
-    expect(measured.songs).toHaveLength(5);
+    // All seven: an album is made of all its songs, the first twenty of a
+    // longer one (`soundChatAlbum.test.ts` holds the limit).
+    expect(measured.songs).toHaveLength(7);
     expect(measured.total).toBe(7);
     expect(measured.title).toBe('The Album');
     // The commonest tag first.

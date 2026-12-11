@@ -159,6 +159,10 @@ const soundChat = {
   'soundChat.draft.keptAlbum': '{name} now plays with this album',
   'soundChat.draft.yours':
     'With your own changes. Keep saves it as you hear it; the chat’s version plays again from its card.',
+  'soundChat.start.any':
+    'Tune my sound for this. Measure or read what you need, put a draft on for me to hear and tell me what you changed.',
+  'soundChat.start.again':
+    'Tune this again. Read the sound as it is now, measure what you need, put a new draft on and tell me what you changed.',
 } as const;
 
 export default soundChat;

@@ -153,6 +153,10 @@ const soundChat = {
   'soundChat.draft.keptAlbum': '{name} 現在隨這張專輯播放',
   'soundChat.draft.yours':
     '包含你自己的改動。保留會按你聽到的樣子保存；對話的版本可從它的卡片再次播放。',
+  'soundChat.start.any':
+    '按這個來調我的聲音。測量或讀取你需要的內容，放上一個草稿讓我聽，並告訴我你改了什麼。',
+  'soundChat.start.again':
+    '把這個再調一次。讀取現在的聲音，測量你需要的內容，放上一個新草稿，並告訴我你改了什麼。',
 } as const;
 
 export default soundChat;

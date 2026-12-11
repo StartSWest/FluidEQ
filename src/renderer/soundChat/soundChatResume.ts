@@ -25,17 +25,18 @@ import {
  * main would leave it.
  */
 /**
- * How the pane answered: on a conversation this record already had, which
- * goes on from where it was, or on a new one, which has nothing in it yet.
+ * How the pane answered: on a conversation this record already had, on a
+ * new one, which has nothing in it yet, or on one a reply is running in,
+ * which nothing may be added to behind the member's back.
  */
-export type TSoundChatAnswer = 'kept' | 'new';
+export type TSoundChatAnswer = 'kept' | 'new' | 'busy';
 
 const resumeOrStartSoundChat = async (
   pin: ISoundPin,
   open: IStudioChat,
 ): Promise<TSoundChatAnswer> => {
   if (open.busy) {
-    return 'kept';
+    return 'busy';
   }
   const first = open.entries.find((entry) => entry.kind === 'me');
   if (first && chatStartsWithPin(first.text, pin)) {

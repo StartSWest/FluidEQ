@@ -129,8 +129,13 @@ describe('the pane asked for a record', () => {
 
   it('uses an empty chat as it is, and leaves one that is replying', async () => {
     expect(await resumeOrStartSoundChat(album, chatOf([]))).toBe('new');
+    // Said apart from a conversation come back to, which is asked to tune
+    // again: nothing is sent into a reply that is running.
     expect(await resumeOrStartSoundChat(album, chatOf([theirs], true))).toBe(
-      'kept',
+      'busy',
+    );
+    expect(await resumeOrStartSoundChat(album, chatOf([mine], true))).toBe(
+      'busy',
     );
     expect(newStudioChat).not.toHaveBeenCalled();
     expect(openPastStudioChat).not.toHaveBeenCalled();

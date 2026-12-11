@@ -5,6 +5,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useState } from 'react';
+import { openTuneWithAi } from '../soundChat/soundChatOpen';
+import { useSmartEq } from '../soundChat/smartEqStore';
+import { isRecordPresetId } from '../../common/recordPresets';
 import { IDspSettings } from '../../common/dsp/chain';
 import {
   fromDspChainPresetFile,
@@ -31,6 +34,7 @@ import { toggleFavouriteDspPreset } from './favouriteDspPresets';
 import { useDspPresetScope } from './presetScope';
 import { useDspPresetSelection } from './useDspPresetSelection';
 import useDspChainEntries from './useDspChainEntries';
+import { useRecordPresetsVersion } from './recordPresets';
 import {
   DEFAULT_CHAIN_ID,
   NONE_CHAIN_ID,
@@ -51,11 +55,7 @@ import {
 } from '../../common/soundChat/soundChat';
 import MenuIcon from '../icons/MenuIcon';
 import useDocumentShown from '../utils/useDocumentShown';
-import {
-  closeSoundChat,
-  openSoundChat,
-  useSoundChat,
-} from '../soundChat/soundChatStore';
+import { closeSoundChat, useSoundChat } from '../soundChat/soundChatStore';
 
 interface IDspChainPresetBarProps {
   settings: IDspSettings;
@@ -81,7 +81,11 @@ const DspChainPresetBar = ({
   const heardCurve = bypassed.includes('voicing')
     ? undefined
     : dspVoicingCurve(voicing);
-  const { open: isTuning } = useSoundChat();
+  // The pane has two sides: this key is Tune with AI's, lit while that side
+  // is out, and it brings that side out over Smart EQ's.
+  const { open: isPaneOut } = useSoundChat();
+  const { mode: paneSide } = useSmartEq();
+  const isTuning = isPaneOut && paneSide === 'ai';
   const isShown = useDocumentShown();
   // The sound chat's draft plays as a chain of its own, in no list.
   const isDraft = isSoundDraftId(settings.presetId);
@@ -104,6 +108,8 @@ const DspChainPresetBar = ({
     favourites,
     setFavourites,
   } = useDspChainEntries(scope, true);
+  // Drawn again when a record's own preset is kept or read.
+  useRecordPresetsVersion();
 
   const { apply: selectPreset, selecting } = useDspPresetSelection(
     settings,
@@ -254,8 +260,11 @@ const DspChainPresetBar = ({
           activeId={settings.presetId}
           onPick={applyPreset}
           // A preset being made is in no list yet: its own name, not Custom.
+          // Nor is a song's or an album's own preset, in any list: Smart EQ
+          // made an album's sound and the picker over it read "Custom"
+          // (Ivan, 2026-12-10).
           placeholder={
-            (isDraft
+            (isDraft || isRecordPresetId(settings.presetId)
               ? findUserDspPreset(settings.presetId)?.name
               : undefined) ??
             editedPresetName(settings.presetId) ??
@@ -391,10 +400,10 @@ const DspChainPresetBar = ({
           type="button"
           // The light round its edge (`button.is-beckoning`) while the chat
           // is shut and the window can be seen: the page's one invitation.
-          className={`button small subtle dsp-tune-key${isTuning ? ' is-on' : ''}${!isTuning && isShown && !disabled ? ' is-beckoning' : ''}`}
+          className={`button small subtle dsp-tune-key${isTuning ? ' is-on' : ''}${!isPaneOut && isShown && !disabled ? ' is-beckoning' : ''}`}
           title={t('soundChat.key.hint')}
           aria-pressed={isTuning}
-          onClick={isTuning ? closeSoundChat : openSoundChat}
+          onClick={isTuning ? closeSoundChat : openTuneWithAi}
         >
           <MenuIcon name="sparkle" />
           {t('soundChat.title')}

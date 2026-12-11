@@ -155,6 +155,10 @@ const soundChat = {
   'soundChat.draft.keptAlbum': '{name}이(가) 이제 이 앨범과 함께 재생됩니다',
   'soundChat.draft.yours':
     '직접 바꾼 내용이 들어 있습니다. 보관하면 지금 들리는 그대로 저장되고, 채팅의 버전은 해당 카드에서 다시 재생할 수 있습니다.',
+  'soundChat.start.any':
+    '이것에 맞춰 내 사운드를 조정해 주세요. 필요한 것을 측정하거나 읽고, 들어 볼 수 있게 초안을 적용한 뒤 무엇을 바꿨는지 알려 주세요.',
+  'soundChat.start.again':
+    '이것을 다시 조정해 주세요. 지금의 사운드를 읽고, 필요한 것을 측정하고, 새 초안을 적용한 뒤 무엇을 바꿨는지 알려 주세요.',
 } as const;
 
 export default soundChat;

@@ -5,6 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { type ReactNode } from 'react';
+import {
+  findRecordPreset,
+  useRecordPresetsVersion,
+} from '../dsp/recordPresets';
 import type { TranslationKey } from '../../common/i18n/en';
 import {
   NONE_CHAIN_ID,
@@ -47,11 +51,15 @@ export const useEqLayerTabList = (
   const settings = useDspSettings();
   const { voicing } = useFluidEqLayers();
   const { catalog } = useDspPresetCatalog(t);
+  useRecordPresetsVersion();
   const chosen = activeDspPresetId(settings, voicing);
   const presetName =
     chosen === undefined || chosen === NONE_CHAIN_ID
       ? t('voicing.none')
       : (catalog.find((preset) => preset.id === chosen)?.name ??
+        // A song's or an album's own preset is in no catalogue and has a
+        // name all the same (`recordPresets.ts`).
+        findRecordPreset(chosen)?.name ??
         t('dsp.eqPreset.custom'));
   // The Tone tab says nothing: an On there could not follow its curve being
   // switched off in the curves menu, and stayed On over a Tone nobody heard

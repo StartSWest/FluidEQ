@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useLayoutEffect, useRef, useState } from 'react';
+import { findRecordPreset } from '../dsp/recordPresets';
 import type { TranslationKey } from '../../common/i18n/en';
 import { searchMatcher } from '../../common/searchText';
 import {
@@ -461,7 +462,10 @@ const EqPresetTab = () => {
           {!showsEmptyYours && !focused && !focusedPeople && (
             <div className="eq-preset-tab__about">
               <strong>
-                {isCustom ? t('dsp.eqPreset.custom') : t('voicing.none')}
+                {isCustom
+                  ? (findRecordPreset(activeId)?.name ??
+                    t('dsp.eqPreset.custom'))
+                  : t('voicing.none')}
               </strong>
               {!isCustom && <span>{t('voicing.none.hint')}</span>}
             </div>

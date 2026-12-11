@@ -18,8 +18,9 @@ import type { TSoundRendered } from './soundRender';
 import type { ISoundTrack } from './soundTools';
 
 /**
- * `measure_album`: a whole album as one reference. FluidEQ chooses the songs
- * that stand for it (`pickAlbumSongs`), measures a stretch of each, and
+ * `measure_album`: a whole album as one reference. FluidEQ takes its songs
+ * in its own order, all of them or the first twenty (`pickAlbumSongs`),
+ * measures a stretch of each, and
  * answers with what they have in common and how far apart they are. The
  * limit is FluidEQ's and not the assistant's to raise: a hundred-song box
  * set costs what a ten-song record does.
@@ -150,7 +151,7 @@ const createMeasureAlbum =
         ...(missed.length > 0 ? { couldNotMeasure: missed } : {}),
         ...(stopped ? { cancelled: true } : {}),
       },
-      note: `figures is the album as one sound: the mean of ${songs.length} of its ${found.tracks.length} songs, ${SOUND_ALBUM_SECONDS} s of each at most, and the true peak is the highest of them. FluidEQ chose the songs, from the album's quietest to its loudest, and measures ${SOUND_ALBUM_SONGS} at most for any album: tell the member which songs stood for it, and do not measure the rest one by one to get around the limit. spread says how far apart the songs are; past about 8 dB in a band, one preset is a compromise, and say so. genres and years are the album's own tags, where it has them: the style the record was made in. spectrumDb holds 31 third-octave bands from 20 Hz to 20 kHz.`,
+      note: `figures is the album as one sound: the mean of ${songs.length} of its ${found.tracks.length} songs, ${SOUND_ALBUM_SECONDS} s of each at most, and the true peak is the highest of them. FluidEQ measured the album's songs in its own order, all of them or its first ${SOUND_ALBUM_SONGS} where it has more: say how many of how many it was made from, name the songs only when some were left out or could not be measured, and do not measure the rest one by one to get around the limit. spread says how far apart the songs are; past about 8 dB in a band, one preset is a compromise, and say so. genres and years are the album's own tags, where it has them: the style the record was made in. spectrumDb holds 31 third-octave bands from 20 Hz to 20 kHz.`,
     });
   };
 

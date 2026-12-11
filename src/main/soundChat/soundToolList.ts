@@ -101,7 +101,7 @@ const SPECS: Record<TSoundTool, TSpec> = {
   measure_album: {
     name: 'measure_album',
     title: 'Measure an album',
-    description: `Measures an album of the member's Library as one sound, without playing it, from the id of its @album pin. FluidEQ chooses up to ${SOUND_ALBUM_SONGS} songs that stand for it, from its quietest to its loudest, measures ${SOUND_ALBUM_SECONDS} seconds of each, and answers with their mean, each song's own figures and how far apart they are. The limit is the same for any album. Takes a few seconds a song; the member sees its progress and can cancel.`,
+    description: `Measures an album of the member's Library as one sound, without playing it, from the id of its @album pin. FluidEQ measures every song of it in its own order - the first ${SOUND_ALBUM_SONGS} of a longer one - ${SOUND_ALBUM_SECONDS} seconds of each, and answers with their mean, each song's own figures and how far apart they are. The limit is the same for any album. Takes a few seconds a song, so a long album takes a minute or two; the member sees its progress and can cancel.`,
     inputSchema: {
       ...OBJECT,
       properties: {

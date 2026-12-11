@@ -9,19 +9,20 @@ import type { ISoundFigures } from './soundChat';
  * sounds and it will smartly analyze and picks some songs from the album to
  * get a mid on the preset").
  *
- * An album is never measured whole: a box set is a hundred songs and an hour
- * of the member's player. A few songs are chosen to stand for it - its
- * quietest and its loudest, and what lies between - a stretch of each is
- * measured, and the album's sound is what they have in common.
+ * It was five songs chosen to stand for the album, its quietest to its
+ * loudest. He then asked for the album itself (2026-12-10: "make sure both
+ * smart EQ and AI tune on album works with all songs in the album and no
+ * more than 20 so it only tune the first max 20"): a preset for an album is
+ * made of every song of it, and the limit is there for the box set - a
+ * hundred songs and an hour of the member's player - which gives its first
+ * twenty. A stretch of each is measured, and the album's sound is what they
+ * have in common.
  */
 
-/** Most songs measured for one album, however long it is. */
-export const SOUND_ALBUM_SONGS = 5;
+/** Most songs measured for one album: its first ones, in its own order. */
+export const SOUND_ALBUM_SONGS = 20;
 /** Seconds of each chosen song that are measured. */
 export const SOUND_ALBUM_SECONDS = 120;
-/** Shorter than this is an intro, a skit or an interlude, not a song. */
-const SHORTEST_SONG_SECONDS = 90;
-
 /** What choosing needs to know of a song. */
 export interface IAlbumSong {
   id: string;
@@ -30,45 +31,15 @@ export interface IAlbumSong {
   integratedLufs?: number;
 }
 
-/** `count` places spread from the first to the last of `length`. */
-const spread = (length: number, count: number): number[] =>
-  Array.from({ length: count }, (_, index) =>
-    count === 1
-      ? Math.floor((length - 1) / 2)
-      : Math.round((index * (length - 1)) / (count - 1)),
-  );
-
 /**
- * The songs that stand for an album, in the album's own order.
- *
- * Interludes are left out while enough real songs remain. Where the Library
- * knows how loud most of them are, the choice runs from the quietest to the
- * loudest with the ones between: an album's ballad and its single are the
- * two ends a preset has to sit between. Where it does not, they are taken
- * evenly through the running order. The same album gives the same songs.
+ * The songs an album is measured by: all of them, in the album's own order,
+ * and the first `most` of a longer one. The same album gives the same
+ * songs.
  */
 export const pickAlbumSongs = <T extends IAlbumSong>(
   songs: readonly T[],
   most = SOUND_ALBUM_SONGS,
-): T[] => {
-  const whole = songs.filter(
-    (song) =>
-      song.seconds === undefined || song.seconds >= SHORTEST_SONG_SECONDS,
-  );
-  const from = whole.length >= Math.min(most, 3) ? whole : [...songs];
-  if (from.length <= most) {
-    return from;
-  }
-  const known = from.filter((song) => song.integratedLufs !== undefined);
-  const ranked =
-    known.length * 2 >= from.length
-      ? [...known].sort(
-          (a, b) => (a.integratedLufs ?? 0) - (b.integratedLufs ?? 0),
-        )
-      : from;
-  const chosen = new Set(spread(ranked.length, most).map((at) => ranked[at]));
-  return from.filter((song) => chosen.has(song));
-};
+): T[] => songs.slice(0, most);
 
 /** The stretch of a song that is measured: past its intro, never past its end. */
 export const albumStretch = (

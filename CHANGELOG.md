@@ -18,8 +18,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   them, listens to what is playing, reads FluidEQ's genre notes and presets,
   and puts a draft on. Type @ to pin a Library song, an album, what is
   playing, a preset, a genre, an artist or any name to a message. Pin an
-  album and it tunes one preset for the whole album from a few of its
-  songs. A pinned song stays the reference even when the player moves on to
+  album and it tunes one preset for the whole album from all its songs,
+  the first twenty of a longer one. A pinned song stays the reference even when the player moves on to
   the next one, and the pin "The output, as it sounds now" tunes whatever
   is playing; a listening that needs music pauses and asks for it. The
   album, artist and genre of the song playing are offered first when you

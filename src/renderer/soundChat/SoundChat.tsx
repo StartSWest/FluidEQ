@@ -7,6 +7,8 @@ import {
   useState,
   useMemo,
 } from 'react';
+import type { TranslationKey } from '../../common/i18n/en';
+import type { TSoundPinKind } from '../../common/soundChat/soundPins';
 import { SOUND_CHAT_KEY } from '../../common/soundChat/soundChat';
 import { withPins } from '../../common/soundChat/soundPins';
 import Glyph from '../community/Glyph';
@@ -63,6 +65,12 @@ import '../styles/StudioChat.scss';
 import '../styles/SoundCard.scss';
 import '../styles/SoundChat.scss';
 
+/** What the assistant is asked first, by the kind of reference pinned. */
+const START_WORDS: Partial<Record<TSoundPinKind, TranslationKey>> = {
+  album: 'soundChat.start.album',
+  library: 'soundChat.start.song',
+};
+
 /**
  * Tune with AI (Ivan, 2026-12-09): the Studio's chat, in the sound panel of
  * the DSP page, on another brief and other tools. The member names a
@@ -87,7 +95,10 @@ export default function SoundChat() {
   // Main has been told this chat is the one in front, and answered with
   // it: only then is "a new chat" this chat's and not a scene's.
   const [isFront, setIsFront] = useState(false);
-  const { asked } = useSoundChat();
+  const { asked, pins } = useSoundChat();
+  // The opening screen's list was pressed with this many pins on the box:
+  // one more, and the reference it was pressed for is there.
+  const [startsAt, setStartsAt] = useState<number>();
 
   useEffect(() => {
     checkStudioChat().catch(() => undefined);
@@ -159,21 +170,46 @@ export default function SoundChat() {
       return;
     }
     askSoundChatFor(undefined);
-    // A new conversation starts by itself (Ivan, 2026-12-10: "shall not
-    // the agent start working with a nice prompt?"): pressing Tune with AI
-    // on a record already says what is wanted. One come back to goes on
-    // from where it was, with nothing sent.
-    const opening = t(
-      asked.kind === 'album' ? 'soundChat.start.album' : 'soundChat.start.song',
-    );
+    // The assistant starts by itself (Ivan, 2026-12-10: "shall not the
+    // agent start working with a nice prompt?"): pressing Tune with AI on a
+    // record already says what is wanted. So does pressing it on a record
+    // tuned before: its conversation comes back and is asked to tune it
+    // again ("agent needs to work auto if user wants to retune"), where
+    // it used to come back and wait. Only a conversation a reply is running
+    // in is left as it is.
+    const opening = t(START_WORDS[asked.kind] ?? 'soundChat.start.any');
     resumeOrStartSoundChat(asked, mine)
-      .then((answer) =>
-        answer === 'new'
-          ? sendToStudioChat(withPins(readSoundChat().pins, opening))
-          : undefined,
-      )
+      .then((answer) => {
+        if (answer === 'busy') {
+          return undefined;
+        }
+        return sendToStudioChat(
+          withPins(
+            readSoundChat().pins,
+            answer === 'new' ? opening : t('soundChat.start.again'),
+          ),
+        );
+      })
       .catch(() => undefined);
   }, [asked, isFront, mine, ready, t]);
+
+  // A reference picked from the opening screen starts the assistant, as
+  // one sent from the Library does (Ivan, 2026-12-10: "also if user
+  // selects any of these options"). Only on an empty conversation, with
+  // Claude Code there, and once: a pin added later is the member's own.
+  useEffect(() => {
+    if (startsAt === undefined || pins.length <= startsAt) {
+      return;
+    }
+    setStartsAt(undefined);
+    if (!ready || !mine || mine.busy || mine.entries.length > 0) {
+      return;
+    }
+    const [first] = pins;
+    sendToStudioChat(
+      withPins(pins, t(START_WORDS[first.kind] ?? 'soundChat.start.any')),
+    ).catch(() => undefined);
+  }, [mine, pins, ready, startsAt, t]);
 
   let body;
   if (!ready) {
@@ -231,7 +267,14 @@ export default function SoundChat() {
             onRestore={restoreStudioChatVersion}
           />
         ) : (
-          <SoundChatEmpty onKind={(kind) => picker.current?.pick(kind)} />
+          <SoundChatEmpty
+            onKind={(kind) => {
+              // A reference chosen from here is the whole ask: once it is
+              // pinned the assistant starts (the effect above).
+              setStartsAt(readSoundChat().pins.length);
+              picker.current?.pick(kind);
+            }}
+          />
         )}
         <SoundProgressLine />
         {ask && ask.projectId === SOUND_CHAT_KEY && (
@@ -248,11 +291,15 @@ export default function SoundChat() {
           ref={picker}
           draft={draft.text}
           onDraft={setDraft}
-          onDone={() =>
+          onDone={() => {
+            // Shut with nothing pinned: nothing is waited for any more.
+            if (readSoundChat().pins.length === startsAt) {
+              setStartsAt(undefined);
+            }
             pane.current
               ?.querySelector<HTMLTextAreaElement>('textarea')
-              ?.focus()
-          }
+              ?.focus();
+          }}
         />
         <SoundPinRow onPin={() => picker.current?.open()} />
         <StudioChatComposer

@@ -161,6 +161,10 @@ const soundChat = {
   'soundChat.draft.keptAlbum': '{name} joue maintenant avec cet album',
   'soundChat.draft.yours':
     'Avec vos propres modifications. Garder l’enregistre tel que vous l’entendez ; la version du chat rejoue depuis sa carte.',
+  'soundChat.start.any':
+    'Règle mon son pour ceci. Mesure ou lis ce qu’il te faut, mets un brouillon pour que je l’écoute et dis-moi ce que tu as changé.',
+  'soundChat.start.again':
+    'Règle ceci de nouveau. Lis le son tel qu’il est maintenant, mesure ce qu’il te faut, mets un nouveau brouillon et dis-moi ce que tu as changé.',
 } as const;
 
 export default soundChat;

@@ -21,57 +21,29 @@ const song = (id: string, seconds: number, integratedLufs?: number) => ({
   ...(integratedLufs !== undefined ? { integratedLufs } : {}),
 });
 
-describe('the songs that stand for an album', () => {
-  it('are never more than the limit, whatever the album holds', () => {
+describe('the songs an album is measured by', () => {
+  it('are all of them, in the album order', () => {
+    const album = [
+      song('intro', 40, -25),
+      ...Array.from({ length: 11 }, (_, index) => song(`s${index}`, 220, -12)),
+      song('skit', 30, -30),
+    ];
+    // Every song, its short ones too: the album is what is tuned.
+    expect(pickAlbumSongs(album).map((one) => one.id)).toEqual(
+      album.map((one) => one.id),
+    );
+  });
+
+  it('are the first twenty of a longer one, and no more', () => {
     const box = Array.from({ length: 120 }, (_, index) =>
       song(`s${index}`, 200, -20 + (index % 13)),
     );
-    expect(pickAlbumSongs(box)).toHaveLength(SOUND_ALBUM_SONGS);
-    // The control: a short record is taken whole.
-    expect(pickAlbumSongs(box.slice(0, 4))).toHaveLength(4);
-  });
-
-  it('run from the quietest to the loudest, in the album order', () => {
-    const album = [
-      song('a', 200, -9),
-      song('b', 200, -14),
-      song('c', 200, -11),
-      song('d', 200, -18),
-      song('e', 200, -10),
-      song('f', 200, -12),
-      song('g', 200, -13),
-      song('h', 200, -8),
-    ];
-    const picked = pickAlbumSongs(album).map((one) => one.id);
-    expect(picked).toContain('d');
-    expect(picked).toContain('h');
-    expect(picked).toEqual([...picked].sort());
-    // The same album gives the same songs.
-    expect(pickAlbumSongs(album).map((one) => one.id)).toEqual(picked);
-  });
-
-  it('leave the interludes out while real songs remain', () => {
-    const album = [
-      song('intro', 40, -25),
-      ...Array.from({ length: 8 }, (_, index) => song(`s${index}`, 220, -12)),
-      song('skit', 30, -30),
-    ];
-    const picked = pickAlbumSongs(album).map((one) => one.id);
-    expect(picked).not.toContain('intro');
-    expect(picked).not.toContain('skit');
-  });
-
-  it('are spread through the running order where loudness is unknown', () => {
-    const album = Array.from({ length: 11 }, (_, index) =>
-      song(`s${String(index).padStart(2, '0')}`, 200),
+    expect(SOUND_ALBUM_SONGS).toBe(20);
+    expect(pickAlbumSongs(box).map((one) => one.id)).toEqual(
+      box.slice(0, 20).map((one) => one.id),
     );
-    expect(pickAlbumSongs(album).map((one) => one.id)).toEqual([
-      's00',
-      's03',
-      's05',
-      's08',
-      's10',
-    ]);
+    // The control: one under the limit is taken whole.
+    expect(pickAlbumSongs(box.slice(0, 19))).toHaveLength(19);
   });
 
   it('are measured past the intro and never past the end', () => {
