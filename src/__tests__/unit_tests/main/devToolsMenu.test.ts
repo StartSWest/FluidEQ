@@ -33,6 +33,8 @@ jest.mock('electron', () => ({
 
 // eslint-disable-next-line import/first -- the mock above must be in place first
 import MenuBuilder from 'main/menu';
+// eslint-disable-next-line import/first -- after the mock, like the menu
+import { createWindowZoom } from '../../../main/windowZoom';
 
 const DETACHED = { mode: 'detach', activate: false };
 
@@ -62,7 +64,11 @@ const buildFor = (platform: NodeJS.Platform) => {
     setFullScreen: jest.fn(),
     isFullScreen: () => false,
   };
-  new MenuBuilder(window as unknown as BrowserWindow, jest.fn()).buildMenu();
+  new MenuBuilder(
+    window as unknown as BrowserWindow,
+    createWindowZoom(() => 'app'),
+    jest.fn(),
+  ).buildMenu();
   return webContents;
 };
 

@@ -77,6 +77,10 @@ export const createWindowModes = (
   const fullScreen = createFullScreenOwner();
   // Set once by main, beside the function that tells the page (`listen`).
   let onChange: () => void = () => undefined;
+  // And what brings the page to the new mode's zoom (`windowZoom.ts`): the
+  // app is scaled to its screen and the player is not, and the player's size
+  // is its layout's at the zoom it is drawn at.
+  let onModeSet: (win: BrowserWindow) => void = () => undefined;
   /**
    * The height the player is held to, in the page's CSS pixels, while nothing
    * in it can grow — the page says so (`limitPlayerHeight`). Its decks keep
@@ -334,9 +338,10 @@ export const createWindowModes = (
     memory.app = appPlacementFromWindow(win, memory.app);
     // Persist the full app before any amp resize can reach the window.
     onChange();
-    const target = playerTarget(win, onScreen);
     memory.mode = 'player';
     isSwitching = true;
+    onModeSet(win);
+    const target = playerTarget(win, onScreen);
     const settle = () => {
       // Switched back while Windows was still restoring the window: the
       // app's bounds are already in place, and these would undo them.
@@ -402,6 +407,8 @@ export const createWindowModes = (
     // the edge of the screen when it stands near one.
     win.setBounds(target);
     applyLimits(win);
+    // For the screen the app is back on, which may not be the player's.
+    onModeSet(win);
     if (!saved.isMaximized) {
       isSwitching = false;
       onChange();
@@ -426,8 +433,9 @@ export const createWindowModes = (
 
   return {
     /** What to do after every switch: write it down and tell the page. */
-    listen: (next: () => void) => {
+    listen: (next: () => void, modeSet?: (win: BrowserWindow) => void) => {
       onChange = next;
+      onModeSet = modeSet ?? onModeSet;
     },
 
     /** A copy of what there is to remember, for the window-state file. */

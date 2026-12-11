@@ -707,11 +707,16 @@ $text-dim: color-mix(in srgb, $edge-tint var(--text-dim-share), transparent);
 // $text-body is a name, an option, a value: the thing a row is about.
 // $text-small is what explains it underneath. $text-micro is a chip, a badge
 // or an axis label, and $text-eyebrow is the uppercase kicker over a title.
-$text-eyebrow: 0.58rem;
+//
+// The three smallest have a floor, `--type-floor`, which is unset and so
+// nothing on a screen with room. On a small one, where the window is drawn
+// smaller, the page sets it (`screenText.ts`), so nothing there is too small
+// to read.
+$text-eyebrow: max(0.58rem, var(--type-floor, 0px));
 
-$text-micro: 0.6rem;
+$text-micro: max(0.6rem, var(--type-floor, 0px));
 
-$text-small: 0.66rem;
+$text-small: max(0.66rem, var(--type-floor, 0px));
 
 $text-body: 0.72rem;
 

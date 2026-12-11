@@ -26,33 +26,12 @@ import {
 import { PRODUCT_NAME, REPOSITORY_URL } from '../common/branding';
 import { zoomKeyOf } from '../common/readingZoom';
 import { toggleDetachedDevTools } from './devTools';
+import type { TWindowZoom } from './windowZoom';
 
 interface DarwinMenuItemConstructorOptions extends MenuItemConstructorOptions {
   selector?: string;
   submenu?: DarwinMenuItemConstructorOptions[] | Menu;
 }
-
-/*
- * How far one press moves, and it is half a browser step.
- *
- * Chromium's own ramp is a factor of 1.2 per level, which is right for a page:
- * a browser zoom is usually reached for once, to make text readable, and the
- * next stop wants to be visibly different. This is an instrument panel, and the
- * thing people do with it is settle — find the size at which the graph and the
- * band row both fit the screen they have. A 20% jump steps straight over that
- * size, and the way back is another 20% jump to somewhere else.
- *
- * A half level puts a stop between each pair of browser sizes: about 9.5% a
- * press instead of 20%, twice as many stops across the same range. The range
- * itself is unchanged, so the smallest and largest the interface can get are
- * exactly what they were — this only adds places to stop on the way.
- *
- * Chromium takes a fractional level perfectly well; the integers are a
- * convention of the zoom menu, not a constraint of the API.
- */
-const ZOOM_STEP = 0.5;
-const ZOOM_MIN_LEVEL = -3;
-const ZOOM_MAX_LEVEL = 4;
 
 /**
  * The builds `buildMenu` gives a menu of their own: reload, DevTools. The
@@ -88,6 +67,9 @@ export default class MenuBuilder {
    */
   onZoom: () => void;
 
+  /** What a zoom key does, and what the screen already does (`windowZoom.ts`). */
+  zoom: TWindowZoom;
+
   /**
    * A reading page has the keyboard (the Forum, `common/readingZoom.ts`):
    * Ctrl and +, − and 0 size its text, so they pass through to it instead
@@ -97,8 +79,13 @@ export default class MenuBuilder {
    */
   private readingHasKeys = false;
 
-  constructor(mainWindow: BrowserWindow, onZoom: () => void) {
+  constructor(
+    mainWindow: BrowserWindow,
+    zoom: TWindowZoom,
+    onZoom: () => void,
+  ) {
     this.mainWindow = mainWindow;
+    this.zoom = zoom;
     this.onZoom = onZoom;
   }
 
@@ -162,21 +149,12 @@ export default class MenuBuilder {
         return;
       }
 
-      const current = webContents.getZoomLevel();
-      let next = 0;
-      if (key === 'in') {
-        next = Math.min(ZOOM_MAX_LEVEL, current + ZOOM_STEP);
-      } else if (key === 'out') {
-        next = Math.max(ZOOM_MIN_LEVEL, current - ZOOM_STEP);
-      }
-
       // Swallowed either way. Letting it through means the keystroke also
       // reaches whatever is focused, and at the limits it would type a bare
       // `+` into a preset name the user was only trying to zoom past.
       event.preventDefault();
 
-      if (next !== current) {
-        webContents.setZoomLevel(next);
+      if (this.zoom.press(this.mainWindow, key)) {
         this.onZoom();
       }
     });

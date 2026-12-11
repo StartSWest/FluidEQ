@@ -38,6 +38,7 @@ import {
 } from '../common/windowMode';
 import { peekScheduled, scheduleWrite } from './asyncWriter';
 import type { TWindowModes } from './windowMode';
+import type { TWindowZoom } from './windowZoom';
 
 const WINDOW_STATE_FILENAME = 'window-state.json';
 
@@ -60,6 +61,8 @@ interface IWindowState {
   playerRule?: number;
   /** The player's Always on top. */
   isPinned?: boolean;
+  /** The listener's own zoom, in levels, over what the screen calls for. */
+  zoom?: number;
 }
 
 /**
@@ -132,6 +135,8 @@ export interface IWindowPlacementDeps {
   getMainWindow: () => BrowserWindow | null;
   /** The app and the player, and the floor each keeps. */
   windowModes: TWindowModes;
+  /** What the window is drawn at: its screen's scale and the listener's zoom. */
+  windowZoom: TWindowZoom;
 }
 
 /**
@@ -142,6 +147,7 @@ export const createWindowPlacement = ({
   userDataDir,
   getMainWindow,
   windowModes,
+  windowZoom,
 }: IWindowPlacementDeps) => {
   /**
    * Where and how big the window was last time.
@@ -172,6 +178,9 @@ export const createWindowPlacement = ({
         mode: parsed.mode === 'player' ? 'player' : 'app',
         isPinned: parsed.isPinned === true,
       };
+      if (isCoordinate(parsed.zoom)) {
+        state.zoom = parsed.zoom;
+      }
       // The amp's place and height. A file from when there were two amps
       // kept one of each, and the one the window was last is the one it
       // opens where.
@@ -263,6 +272,7 @@ export const createWindowPlacement = ({
           ? { player, playerRule: PLAYER_BOUNDS_RULE }
           : {}),
         isPinned: modes.isPinned,
+        zoom: windowZoom.own(),
       };
       scheduleWrite(windowStatePath(), JSON.stringify(state, null, 2)).catch(
         (error: unknown) =>

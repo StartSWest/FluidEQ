@@ -85,6 +85,7 @@ import { registerReferencesIpc } from './ipc/references';
 import { registerKaraokeIpc } from './ipc/karaoke';
 import { registerWindowIpc } from './ipc/window';
 import { createWindowModes } from './windowMode';
+import { createWindowZoom } from './windowZoom';
 import { registerFiltersIpc } from './ipc/filters';
 import registerBandDesignsIpc from './ipc/bandDesigns';
 import { registerLayersIpc } from './ipc/layers';
@@ -219,6 +220,7 @@ const memoryTrace = registerDevMemoryTrace(getMainWindow);
  * happens after a switch is attached below, at `windowModes.listen`.
  */
 const windowModes = createWindowModes();
+const windowZoom = createWindowZoom(windowModes.mode);
 
 // A sandbox for running from a checkout on macOS or Linux, where neither engine
 // can be installed. Only there: a packaged build took it too and kept every
@@ -280,6 +282,7 @@ const placement = createWindowPlacement({
   userDataDir,
   getMainWindow,
   windowModes,
+  windowZoom,
 });
 
 const state: IState = fetchSettings(userDataDir);
@@ -682,7 +685,7 @@ registerSystemMediaIpc({ onMedia: songProgramme.onMedia });
 windowModes.listen(() => {
   placement.saveWindowState();
   placement.sendWindowState();
-});
+}, windowZoom.apply);
 
 // Handlers that own a subject rather than a slice of this file's scope.
 //
@@ -1007,6 +1010,7 @@ const createMainWindow = createMainWindowFactory({
   sendWindowState: placement.sendWindowState,
   sendFullScreenState: placement.sendFullScreenState,
   windowModes,
+  windowZoom,
   setActiveAutoUpdater: updates.setActiveAutoUpdater,
   setMainWindow: (next) => {
     mainWindow = next;
