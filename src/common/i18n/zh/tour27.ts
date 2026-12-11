@@ -111,6 +111,7 @@ const tour27 = {
     '右键点“接下来播放”里的歌曲，打开完整菜单：声音、标签、你的播放列表等等。',
   'tour.v27.library.open': '打开媒体库',
 
+
   'tour.v27.more.name': '还有更多',
   'tour.v27.more.subtitle': '2.7 的其他一切',
   'tour.v27.more.title': '其他所有新功能',

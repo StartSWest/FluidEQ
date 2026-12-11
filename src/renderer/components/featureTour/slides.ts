@@ -591,8 +591,9 @@ const RELEASE_26: TSlideEntry[] = [
 /**
  * 2.7's sound (look A, as 2.6's): Gaming profiles shared from the Lab, an
  * output's own effects and Windows' spatial sound, what Windows does around
- * a mic, and the Library's right-click menus and columns (a song shared
- * over Share Audio bringing its sound is in their "Also"); and in the Scenes
+ * a mic, the Library's right-click menus and columns, and the sliders and
+ * knobs to choose from (a song shared over Share Audio bringing its sound is
+ * in their "Also"); and in the Scenes
  * tab's own, graph scenes on the EQ's grid with Publish's check, Favourites
  * in the look picker, and the simpler Studio.
  */

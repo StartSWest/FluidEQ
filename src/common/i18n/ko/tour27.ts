@@ -115,6 +115,7 @@ const tour27 = {
     '‘다음’의 곡을 오른쪽 클릭하면 사운드, 태그, 재생목록 등 전체 메뉴가 열립니다.',
   'tour.v27.library.open': '라이브러리 열기',
 
+
   'tour.v27.more.name': '그리고 더 많이',
   'tour.v27.more.subtitle': '2.7의 나머지 모두',
   'tour.v27.more.title': '그 밖의 모든 새 기능',

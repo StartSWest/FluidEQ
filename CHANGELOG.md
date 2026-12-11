@@ -42,17 +42,21 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   it has gained, still plays, and its menu says so.
 - **Heard beside your sound from before.** Compare the draft with the sound
   you had, then keep it as a preset of your own or go back. Each draft lists
-  what it changed, and one checked on a song never peaks over -1 dBTP or
-  moves the loudness by more than 1 LU. Every reply that changed the sound
+  what it changed, and is checked on a song before you hear it: under -1 dBTP at
+  about the loudness you had, or quieter where the record itself is mastered
+  over that. Every reply that changed the sound
   can be brought back, and every draft in the chat plays again from its
   card ("Play this one"). The draft is listed on the DSP page's preset
   picker under Tune with AI while it plays.
 - **A pane of its own, and a tuned preset that holds.** The chat opens in a
   pane beside the DSP page that you can drag wider or narrower, and the
   sound panel folds away while it is open. Asked for in the Library, it
-  opens there, to the right of Up next, beside the songs. Its menu holds
+  opens there, to the right of Up next, beside the songs; a key beside Up
+  next opens and closes it, and that key and the DSP page's turn a ring
+  while the chat or Smart EQ is at work. Its menu holds
   the size of its text, your Claude accounts, to switch between them or
-  sign in, and Use your own AI. Before the first message it
+  sign in, and Use your own AI. The ring beside Send says how full Claude's
+  context is, and pressed, what fills it. Before the first message it
   lists every kind of reference to pick from. A draft that changes a preset
   plays as that preset, "(modified)", and stays on when the next song asks
   for the same preset. Update, beside Save on the DSP bar, puts a changed

@@ -119,6 +119,7 @@ const tour27 = {
     'Right-click a song in Up next for its whole menu: its sound, its tags, your playlists and more.',
   'tour.v27.library.open': 'Open the Library',
 
+
   'tour.v27.more.name': 'And much more',
   'tour.v27.more.subtitle': 'Everything else in 2.7',
   'tour.v27.more.title': 'Everything else that is new',

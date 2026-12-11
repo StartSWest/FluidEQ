@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../../utils/bandReveal';
-import useTourFrames from '../useTourFrames';
+import useTourFrames, { type ITourClock } from '../useTourFrames';
 import {
   pointRange,
   walkClock,
@@ -28,6 +28,8 @@ export interface IWalk {
 export default function useWalk(
   shots: readonly IWalkShot[],
   still: number,
+  /** Whether it stands, and its pace. */
+  tourClock: ITourClock,
 ): IWalk {
   const { starts, total } = useMemo(() => walkClock(shots), [shots]);
   const [at, setAt] = useState(() => ({
@@ -49,7 +51,7 @@ export default function useWalk(
         return { shot, run: before.run + (isNewPoint ? 1 : 0) };
       });
     },
-    { fps: 12, still: starts[still] },
+    { fps: 12, still: starts[still], clock: tourClock },
   );
 
   const go = useCallback(

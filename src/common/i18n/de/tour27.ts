@@ -115,6 +115,7 @@ const tour27 = {
     'Rechtsklick auf einen Titel in „Als Nächstes“ öffnet sein ganzes Menü: Klang, Tags, Ihre Playlists und mehr.',
   'tour.v27.library.open': 'Bibliothek öffnen',
 
+
   'tour.v27.more.name': 'Und vieles mehr',
   'tour.v27.more.subtitle': 'Alles Weitere in 2.7',
   'tour.v27.more.title': 'Alles, was sonst noch neu ist',

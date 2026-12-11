@@ -113,6 +113,7 @@ const tour27 = {
     '對「接下來播放」裡的歌曲按右鍵，開啟完整選單：聲音、標籤、你的播放清單等等。',
   'tour.v27.library.open': '開啟媒體庫',
 
+
   'tour.v27.more.name': '還有更多',
   'tour.v27.more.subtitle': '2.7 的其他一切',
   'tour.v27.more.title': '其他所有新功能',

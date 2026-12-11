@@ -1,11 +1,24 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { ComponentType } from 'react';
+import {
+  useMemo,
+  useState,
+  type ComponentType,
+  type CSSProperties,
+} from 'react';
+import MenuIcon from '../../../icons/MenuIcon';
+import { prefersReducedMotion } from '../../../utils/bandReveal';
 import { useTranslation } from '../../../utils/I18nContext';
 import type { TLitKey, TLitPrefix } from '../LitSlide';
+import { TourClock } from '../useTourFrames';
 import useWalk from './useWalk';
 import WalkFigure, { type IWalkDrawingProps } from './WalkFigure';
-import { pointSeconds, type IWalkShot, type TWalkPoint } from './walkShots';
+import {
+  WALK_PACE,
+  pointSeconds,
+  type IWalkShot,
+  type TWalkPoint,
+} from './walkShots';
 
 const POINTS: readonly TWalkPoint[] = [1, 2, 3];
 
@@ -26,7 +39,8 @@ interface IWalkSlideProps {
  * on each case and be more clear on how the feature work"): the app's own
  * window in the picture, and three steps under it, the one being told lit
  * and filling as it goes. A step can be pressed, and the walk goes on from
- * there.
+ * there; the picture can be pressed, and it stands as it is until it is
+ * pressed again ("or user can pause them").
  */
 export default function WalkSlide({
   prefix,
@@ -39,11 +53,15 @@ export default function WalkSlide({
 }: IWalkSlideProps) {
   const { t } = useTranslation();
   const key = (suffix: TLitKey) => `${prefix}.${suffix}` as const;
-  const { shot, run, go } = useWalk(shots, still);
+  const [isPaused, setPaused] = useState(false);
+  const clock = useMemo(() => ({ isPaused, pace: WALK_PACE }), [isPaused]);
+  const { shot, run, go } = useWalk(shots, still, clock);
   const { point: current } = shots[shot];
 
   return (
-    <div className="tour-slide tour-lit tour-walk">
+    <div
+      className={`tour-slide tour-lit tour-walk${isPaused ? ' is-paused' : ''}`}
+    >
       <header className="tour-walk__head">
         <div className="tour-walk__words">
           <span className="tour-slide__kicker">{t(key('kicker'))}</span>
@@ -55,14 +73,34 @@ export default function WalkSlide({
         </button>
       </header>
 
-      <figure className="tour-lit__figure">
-        <WalkFigure
-          Drawing={Drawing}
-          shots={shots}
-          shot={shot}
-          width={width}
-          height={height}
-        />
+      <figure
+        className="tour-lit__figure tour-walk__figure"
+        style={{ '--walk-pace': WALK_PACE } as CSSProperties}
+      >
+        <TourClock.Provider value={clock}>
+          <WalkFigure
+            Drawing={Drawing}
+            shots={shots}
+            shot={shot}
+            width={width}
+            height={height}
+          />
+        </TourClock.Provider>
+        {/* The whole picture, as a film is pressed; its mark in the corner
+            says what the press does. Nothing to pause with Animations off. */}
+        {!prefersReducedMotion() && (
+          <button
+            type="button"
+            className="tour-walk__pause"
+            aria-label={t(isPaused ? 'library.play' : 'library.pause')}
+            title={t(isPaused ? 'library.play' : 'library.pause')}
+            onClick={() => setPaused((paused) => !paused)}
+          >
+            <span>
+              <MenuIcon name={isPaused ? 'play' : 'pause'} />
+            </span>
+          </button>
+        )}
       </figure>
 
       <ol className="tour-walk__steps">
@@ -74,14 +112,17 @@ export default function WalkSlide({
                 type="button"
                 className={isOn ? 'is-on' : undefined}
                 aria-current={isOn ? 'step' : undefined}
-                onClick={() => go(point)}
+                onClick={() => {
+                  setPaused(false);
+                  go(point);
+                }}
               >
                 <span className="tour-walk__track" aria-hidden="true">
                   {isOn && (
                     <i
                       key={run}
                       style={{
-                        animationDuration: `${pointSeconds(shots, point)}s`,
+                        animationDuration: `${pointSeconds(shots, point) * WALK_PACE}s`,
                       }}
                     />
                   )}

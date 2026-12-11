@@ -116,6 +116,7 @@ const tour27 = {
     'Clique com o botão direito em uma música de A seguir e veja o menu inteiro: o som, as tags, suas playlists e mais.',
   'tour.v27.library.open': 'Abrir Biblioteca',
 
+
   'tour.v27.more.name': 'E muito mais',
   'tour.v27.more.subtitle': 'Todo o resto da 2.7',
   'tour.v27.more.title': 'Tudo o mais que é novo',

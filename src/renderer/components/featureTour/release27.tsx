@@ -27,8 +27,9 @@ import type { ISlideActions } from './slides';
  * first, the release's headline, with what it leads to - a preset kept with
  * its own song or album - and Smart EQ, which makes one with no AI; then the
  * EQ on every page, Gaming profiles shared from the Lab, what else shapes an
- * output and a mic beside FluidEQ, the Library's menus and columns, and the
- * rest of the release on a page of its own. Each on a live picture of the page it is
+ * output and a mic beside FluidEQ, the Library's menus and columns, the
+ * sliders and knobs to choose from, and the rest of the release on a page of
+ * its own. Each on a live picture of the page it is
  * on, drawn on made-up data, never the listener's.
  */
 

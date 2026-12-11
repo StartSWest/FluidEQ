@@ -115,6 +115,7 @@ const tour27 = {
     '「次に再生」の曲を右クリックすると、サウンド、タグ、プレイリストなど、すべてのメニューが開きます。',
   'tour.v27.library.open': 'ライブラリを開く',
 
+
   'tour.v27.more.name': 'ほかにもたくさん',
   'tour.v27.more.subtitle': '2.7 のその他すべて',
   'tour.v27.more.title': 'そのほかの新機能',

@@ -1,7 +1,20 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useEffect, useRef } from 'react';
+import { createContext, useContext, useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '../../utils/bandReveal';
+
+/** How a slide's clock runs: whether it stands, and how much slower. */
+export interface ITourClock {
+  isPaused: boolean;
+  /** Seconds of the reader's to one of the drawing's. */
+  pace: number;
+}
+
+/** The clock of everything drawn inside it, so a slide paused stands whole. */
+export const TourClock = createContext<ITourClock>({
+  isPaused: false,
+  pace: 1,
+});
 
 /**
  * A live slide's drawing moved by the clock it is painted on: `onFrame` gets
@@ -22,31 +35,43 @@ import { prefersReducedMotion } from '../../utils/bandReveal';
  */
 export default function useTourFrames(
   onFrame: (seconds: number) => void,
-  { fps = 30, still = 6 }: { fps?: number; still?: number } = {},
+  {
+    fps = 30,
+    still = 6,
+    clock,
+  }: { fps?: number; still?: number; clock?: ITourClock } = {},
 ): void {
   const latest = useRef(onFrame);
   latest.current = onFrame;
+  const around = useContext(TourClock);
+  const { isPaused, pace } = clock ?? around;
+  /** The drawing's own milliseconds, which a pause adds nothing to. */
+  const ran = useRef(0);
 
   useEffect(() => {
     if (prefersReducedMotion()) {
       latest.current(still);
       return undefined;
     }
+    if (isPaused) {
+      return undefined;
+    }
     const spacing = 1000 / fps;
     let frame = 0;
-    let start: number | undefined;
+    let last: number | undefined;
     let shownAt = Number.NEGATIVE_INFINITY;
     const step = (now: number) => {
-      start ??= now;
+      ran.current += last === undefined ? 0 : (now - last) / pace;
+      last = now;
       // Half a frame's leeway, so 30 a second on a 60 Hz screen is every
       // other frame rather than every third when the clock jitters.
       if (now - shownAt >= spacing - 4) {
         shownAt = now;
-        latest.current((now - start) / 1000);
+        latest.current(ran.current / 1000);
       }
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [fps, still]);
+  }, [fps, still, isPaused, pace]);
 }

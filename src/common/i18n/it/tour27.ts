@@ -115,6 +115,7 @@ const tour27 = {
     'Fai clic destro su un brano In coda per il suo menu completo: il suono, i tag, le tue playlist e altro.',
   'tour.v27.library.open': 'Apri la Libreria',
 
+
   'tour.v27.more.name': 'E molto altro',
   'tour.v27.more.subtitle': 'Tutto il resto della 2.7',
   'tour.v27.more.title': 'Tutte le altre novità',

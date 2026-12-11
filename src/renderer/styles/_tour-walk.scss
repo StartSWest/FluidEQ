@@ -14,7 +14,7 @@
 // it walks: a step's words and its number only change their colour, and the
 // picture's room is the slide's, whatever the camera frames.
 
-$walk-move: 900ms cubic-bezier(0.5, 0, 0.1, 1);
+$walk-move: 1300ms cubic-bezier(0.5, 0, 0.1, 1);
 
 .tour-walk {
   grid-template-rows: auto minmax(220px, 1fr) auto;
@@ -65,6 +65,62 @@ $walk-move: 900ms cubic-bezier(0.5, 0, 0.1, 1);
 
   &.is-placed {
     visibility: visible;
+  }
+}
+
+// The picture pressed pauses the walk and goes on again, as a film's does:
+// the press is the whole picture, the mark in its corner what it will do.
+.tour-walk__figure {
+  position: relative;
+}
+
+.tour-walk__pause {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-l;
+  background: none;
+  cursor: pointer;
+  inset: 0;
+
+  > span {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    color: $text-primary;
+    border: 1px solid color-mix(in srgb, $edge-tint 38%, transparent);
+    border-radius: 50%;
+    background: $surface-panel;
+    transition: $transition-control;
+    place-items: center;
+  }
+
+  .menu-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover > span,
+  .is-paused & > span {
+    color: $on-accent;
+    border-color: transparent;
+    background: $secondary-default;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.tour-walk.is-paused :is(.tour-walk__room, .tour-walk__track) {
+  *,
+  *::before,
+  *::after {
+    animation-play-state: paused;
   }
 }
 
@@ -173,7 +229,7 @@ $walk-move: 900ms cubic-bezier(0.5, 0, 0.1, 1);
 
   // How far a song's measuring has got, over its moment of the walk.
   .tour-window__filling {
-    animation: tour-walk-fill 3.4s linear both;
+    animation: tour-walk-fill calc(3.4s * var(--walk-pace, 1)) linear both;
   }
 
   .tour-walk__track i {
@@ -448,6 +504,14 @@ $walk-move: 900ms cubic-bezier(0.5, 0, 0.1, 1);
 
 .tour-window__menu .graph-view-menu__list {
   position: static;
+}
+
+// The window's own menu, which hangs from its button and arrives by itself.
+.tour-window__menu .workspace-header__menu {
+  position: static;
+  max-width: none;
+  max-height: none;
+  animation: none;
 }
 
 // The star of the tile a pointer is on, which the picker shows under a real

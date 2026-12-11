@@ -7,7 +7,7 @@ import {
   useState,
   type ComponentType,
 } from 'react';
-import type { IWalkShot } from './walkShots';
+import { WALK_PACE, type IWalkShot } from './walkShots';
 
 /** What a walk's picture is told: the moment it is at. */
 export interface IWalkDrawingProps {
@@ -305,7 +305,9 @@ export default function WalkFigure({
             <i
               key={shot}
               className={press === 'right' ? 'is-right' : undefined}
-              style={{ animationDelay: `${Math.max(0, seconds - 0.7)}s` }}
+              style={{
+                animationDelay: `${Math.max(0, seconds * WALK_PACE - 0.7)}s`,
+              }}
             />
           )}
           <svg viewBox="0 0 24 24">

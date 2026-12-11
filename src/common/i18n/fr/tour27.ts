@@ -116,6 +116,7 @@ const tour27 = {
     'Clic droit sur un morceau d’À suivre pour son menu entier : son son, ses tags, vos playlists et plus.',
   'tour.v27.library.open': 'Ouvrir la Bibliothèque',
 
+
   'tour.v27.more.name': 'Et bien plus',
   'tour.v27.more.subtitle': 'Tout le reste de la 2.7',
   'tour.v27.more.title': 'Tout ce qui est nouveau aussi',

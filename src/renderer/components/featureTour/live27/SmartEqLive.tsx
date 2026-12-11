@@ -115,7 +115,7 @@ const Progress = ({ isChecking }: { isChecking: boolean }) => {
             key={String(isChecking)}
             className="tour-window__filling"
             style={{
-              animationDuration: `${isChecking ? 1.2 : MEASURE_SECONDS}s`,
+              animationDuration: `calc(${isChecking ? 1.2 : MEASURE_SECONDS}s * var(--walk-pace, 1))`,
             }}
           />
         </span>

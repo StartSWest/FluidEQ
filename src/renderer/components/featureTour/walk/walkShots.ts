@@ -22,6 +22,13 @@ export interface IWalkShot {
   readonly press?: 'left' | 'right';
 }
 
+/**
+ * How much longer than its written seconds a moment stands on stage (Ivan,
+ * 2026-12-11: "can videos be slower"): the moments were timed to what moves
+ * in them, and the words under them take longer to read.
+ */
+export const WALK_PACE = 1.7;
+
 /** When each moment starts, in seconds, and how long the whole walk takes. */
 export const walkClock = (shots: readonly IWalkShot[]) => {
   let total = 0;
