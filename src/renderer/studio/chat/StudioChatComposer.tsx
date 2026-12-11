@@ -13,13 +13,44 @@ import {
   type ReactNode,
 } from 'react';
 import { STUDIO_CHAT_MAX_TEXT } from 'common/studioChat';
+import {
+  MAX_SKILL_PICKS,
+  readSkillPicks,
+  withSkillPicks,
+  type TStudioSkillPick,
+} from 'common/studioSkillPicks';
 import Glyph from '../../community/Glyph';
 import { useTranslation } from '../../utils/I18nContext';
 import { chatPictureIn, firstPicture } from './chatPictureIn';
 import StudioChatEffortDots from './StudioChatEffortDots';
 import StudioChatAttachment from './StudioChatAttachment';
 import StudioChatModelPick from './StudioChatModelPick';
+import StudioChatPictureButtons from './StudioChatPictureButtons';
+import StudioSkillTags from './StudioSkillTags';
 import '../../styles/StudioChatComposer.scss';
+
+/** What a message can be given besides its words, for the box's own buttons. */
+export interface IComposerKit {
+  /** The box takes nothing now: its message is on its way. */
+  blocked: boolean;
+  /** A picture is on the message. */
+  attached: boolean;
+  /** A picture of the stage is being taken. */
+  capturing: boolean;
+  /** There is a stage to take a picture of. */
+  canCapture: boolean;
+  capture: () => void;
+  detach: () => void;
+  /** Opens this computer's own picker for a picture. */
+  choosePicture: () => void;
+  /** The skills the message asks for. */
+  picks: readonly TStudioSkillPick[];
+  togglePick: (id: TStudioSkillPick) => void;
+}
+
+const pictureButtons = (kit: IComposerKit) => (
+  <StudioChatPictureButtons kit={kit} />
+);
 
 interface IStudioChatComposerProps {
   /**
@@ -40,6 +71,8 @@ interface IStudioChatComposerProps {
   onSend: (text: string, stage?: Uint8Array) => Promise<void>;
   /** Stops the reply being written. */
   onStop: () => Promise<void>;
+  /** The buttons at the bar's start: a message's two pictures, unless given. */
+  renderTools?: (kit: IComposerKit) => ReactNode;
   /** How full the chat is, beside the picks; the scene's chat shows it. */
   meter?: ReactNode;
   /** A picture of the stage as it is now; absent while nothing plays. */
@@ -75,6 +108,7 @@ export default function StudioChatComposer({
   placeholder,
   onSend,
   onStop,
+  renderTools = pictureButtons,
   meter,
   captureStage,
   onKey,
@@ -84,8 +118,11 @@ export default function StudioChatComposer({
   // A picture being dragged over the box, which lights to take it.
   const [dropping, setDropping] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
   // Between the press and main's first word back: no second send.
   const [sending, setSending] = useState(false);
+  // The skills picked stand over the words as tags; the draft holds both.
+  const { picks, words } = readSkillPicks(draft);
   const text = draft.trim();
   // While Claude answers, a message still goes: main queues it behind the
   // reply (Ivan, 2026-10-14: "we need to be able to queue messages").
@@ -128,6 +165,40 @@ export default function StudioChatComposer({
       event.preventDefault();
       takePicture(picture);
     }
+  };
+
+  const kit: IComposerKit = {
+    blocked,
+    attached: stage !== undefined,
+    capturing,
+    canCapture: captureStage !== undefined,
+    capture: () => {
+      if (!captureStage) {
+        return;
+      }
+      setCapturing(true);
+      captureStage()
+        .then((picture) => {
+          setStage(picture);
+          return undefined;
+        })
+        .catch(() => undefined)
+        .finally(() => setCapturing(false));
+    },
+    detach: () => setStage(undefined),
+    choosePicture: () => fileInput.current?.click(),
+    picks,
+    togglePick: (id) => {
+      onDraft(
+        withSkillPicks(
+          picks.includes(id)
+            ? picks.filter((pick) => pick !== id)
+            : [...picks, id].slice(-MAX_SKILL_PICKS),
+          words,
+        ),
+      );
+      box.current?.focus();
+    },
   };
 
   const hasFiles = (event: DragEvent) =>
@@ -185,66 +256,24 @@ export default function StudioChatComposer({
             onRemove={() => setStage(undefined)}
           />
         )}
+        <StudioSkillTags picks={picks} onRemove={kit.togglePick} />
         <textarea
+          ref={box}
           aria-label={t('studioChat.label')}
           rows={2}
-          maxLength={STUDIO_CHAT_MAX_TEXT}
-          value={draft}
+          maxLength={STUDIO_CHAT_MAX_TEXT - (draft.length - words.length)}
+          value={words}
           placeholder={placeholder}
-          onChange={(event) => onDraft(event.target.value)}
+          onChange={(event) =>
+            onDraft(withSkillPicks(picks, event.target.value))
+          }
           onKeyDown={onKeyDown}
           onPaste={onPaste}
         />
         {/* Stop and Send side by side take the effort's name's room: it
             gives way to the dots alone until one of them goes. */}
         <div className={`studio-chat__bar${busy && text ? ' is-crowded' : ''}`}>
-          {/* The camera alone; its words go to its name and hint. It takes
-              the picture at once, which then stands in the box to be drawn
-              on, and lights while one will go with the message; pressed
-              again, it takes the picture off. */}
-          <button
-            type="button"
-            className={`studio-chat__attach${capturing ? ' is-running' : ''}`}
-            aria-pressed={stage !== undefined}
-            // Pressed with a picture on the message, it takes it off - the
-            // stage's or one from outside alike. Its name says a picture is
-            // on, never "remove", which is the picture's own ×: two buttons
-            // of one name cannot be told apart by a screen reader.
-            aria-label={t(stage ? 'studioChat.attached' : 'studioChat.attach')}
-            title={t('studioChat.attachHint')}
-            disabled={!captureStage || blocked || capturing}
-            onClick={() => {
-              if (stage) {
-                setStage(undefined);
-                return;
-              }
-              if (!captureStage) {
-                return;
-              }
-              setCapturing(true);
-              captureStage()
-                .then((picture) => {
-                  setStage(picture);
-                  return undefined;
-                })
-                .catch(() => undefined)
-                .finally(() => setCapturing(false));
-            }}
-          >
-            <Glyph name="camera" />
-          </button>
-          {/* A picture from the computer, the camera's neighbour: chosen
-              here, pasted with Ctrl+V or dropped on the box. */}
-          <button
-            type="button"
-            className="studio-chat__attach"
-            aria-label={t('studioChat.attachPicture')}
-            title={t('studioChat.attachPictureHint')}
-            disabled={blocked}
-            onClick={() => fileInput.current?.click()}
-          >
-            <Glyph name="image" />
-          </button>
+          {renderTools(kit)}
           <input
             ref={fileInput}
             type="file"

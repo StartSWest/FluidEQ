@@ -129,9 +129,10 @@ a sixth for a lively line, a third for a calm one - with five reads weighted
   tips it up: draw it as it comes. A tilt, a gain or a curve of the scene's own lifts the reading off
   its line on the scale, and check_grid's heights fail it.
 
-- Colour belongs to the frequency, never to the pixel: take a bar's or the
-  line's hue from its u, so the bass keeps its colour on every panel and
-  span. Brightness and warmth may follow the level.
+- Colour belongs to the frequency or to the height on the scale, whichever
+  the member picks (fluideq-colours has the control), and never to the
+  panel: from its u the bass keeps its colour on every panel and span, and
+  from t it keeps it at every wave height. Brightness may follow the level.
 
 ## Bars that split as the panel grows
 

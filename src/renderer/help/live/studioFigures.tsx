@@ -316,10 +316,10 @@ const StudioDrawing = () => {
                     <div className="studio-chat__bar">
                       <button
                         type="button"
-                        className="studio-chat__attach"
-                        aria-label={t('studioChat.attach')}
+                        className="studio-chat__attach studio-chat__add"
+                        aria-label={t('studioChat.add')}
                       >
-                        <Glyph name="camera" />
+                        <Glyph name="add" />
                       </button>
                       <ModelPick />
                       <EffortDots />

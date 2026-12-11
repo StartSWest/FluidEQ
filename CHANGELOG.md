@@ -155,6 +155,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Tags.** The song playing is written at once; an MP3 with an APE tag takes
   a new cover again; the album artist fills empty artists; any cover the
   album shows can be given to every song.
+- **Fixed: a list that stopped at the end of a song.** A song played to its
+  end and gone back to could end in silence the next time, with no next song
+  and no repeat; so could a list of one song on Repeat All.
 
 #### Supporting FluidEQ
 
@@ -241,6 +244,21 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   begin with (a glowing line, a mirrored wave, peak bars, an LED meter, a
   scope trace, a soft spectrum) and one scenery idea, a neon skyline; on an
   open scene, it suggests changes to try.
+- **Four ideas you can see.** Ask the Studio's chat for ideas and it shows
+  four analyzers drawn in the chat, each a different thing in its own
+  material and colours - LED racks, glass tubes, meters, a scope. Point at
+  one and it moves with your music. Make it, ask for more like it, mix two,
+  or turn them down for four others. It looks at the scenes you already
+  have first, so a new one looks like none of them.
+- **It asks which way to go.** Ask for something open and the chat asks one
+  question with its answers to press; say what you want and it builds.
+- **A + in the chat's box.** A picture of the stage, a picture from your
+  computer, ideas to look at, or a skill for that message: bars, waves, LED
+  meters, needles, an oscilloscope, glass, metal, glowing light, every
+  beat, peaks that hold, colours, the grid, or a lighter scene.
+- **Colours that run your way.** The Studio's AI no longer paints rainbows
+  by itself, and a wave or bar scene it makes lets you choose how its
+  colours run: bass to treble, bottom to top, or quiet to loud.
 - **A simpler Studio.** Edit mode is gone; the AI, the Code tab and Tune do
   the work.
 - **The stage's plate holds the graph's frequency range and slope,** the
@@ -249,7 +267,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   figures inside the plot.
 - **Tune's Reset becomes Undo** right after you press it, and puts back what
   the group had, the AI's work included.
-- **Find your way:** "3 of 23" between the project arrows, and a count on
+- **Find your way:** the projects you worked on last lead the list, each
+  with its picture; "3 of 23" between the project arrows, and a count on
   each picker.
 
 ---

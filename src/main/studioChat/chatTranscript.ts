@@ -20,6 +20,7 @@ import {
   STUDIO_CHAT_SAID_MAX,
 } from '../../common/studioChatStop';
 import { isSoundTool, readSoundCard } from '../../common/soundChat/soundChat';
+import { readIdeaCards, readStudioQuestion } from '../../common/studioIdeas';
 import writeFileAtomically from '../atomicWrite';
 import {
   readChatHistoryMark,
@@ -88,6 +89,9 @@ const STEP_KINDS = new Set<IStudioChatStep['kind']>([
   'animation',
   'sheet',
   'compact',
+  'scenes',
+  'ideas',
+  'question',
   'sound',
   'other',
 ]);
@@ -191,6 +195,19 @@ const madeOf = (raw: unknown) => {
   return { made: settledMade(made) };
 };
 
+/**
+ * The ideas or the question a step put in front of the member, read back as
+ * they were first read: a chat's file is somebody's to edit.
+ */
+const cardsOf = (raw: Record<string, unknown>) => {
+  const ideas = readIdeaCards(raw.ideas);
+  const question = readStudioQuestion(raw.question);
+  return {
+    ...(ideas ? { ideas } : {}),
+    ...(question ? { question } : {}),
+  };
+};
+
 const readStep = (raw: unknown): IStudioChatStep | undefined => {
   const kind = isRecord(raw) ? kindOf(raw.kind) : undefined;
   if (
@@ -210,6 +227,7 @@ const readStep = (raw: unknown): IStudioChatStep | undefined => {
     ...tokensOf(raw.tokens),
     ...madeOf(raw.made),
     ...soundOf(raw.sound),
+    ...cardsOf(raw),
     // A picture already shown above keeps its hash and no picture, read
     // back as saved: the chat opens with each picture once, as it was.
     ...(typeof raw.pictureHash === 'string' &&

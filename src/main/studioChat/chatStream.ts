@@ -11,6 +11,13 @@ import type {
 } from '../../common/studioChat';
 import { ANIMATION_NAME } from '../../common/studioAnimation';
 import type { TSoundCard } from '../../common/soundChat/soundChat';
+import {
+  ASK_MEMBER,
+  readIdeaCards,
+  readStudioQuestion,
+  SEE_SCENES,
+  SHOW_IDEAS,
+} from '../../common/studioIdeas';
 import { soundCardOf, soundStepOf } from '../soundChat/soundSteps';
 import { higgsfieldJobsOf, type IHiggsfieldJob } from './higgsfieldJobs';
 import { pictureHashOfDataUrl } from './picturesOnce';
@@ -134,6 +141,10 @@ const SHEET_TOOLS = new Set([
   `mcp__${DOOR_SERVER}__video_frames`,
 ]);
 
+const IDEAS_TOOL = `mcp__${DOOR_SERVER}__${SHOW_IDEAS}`;
+const QUESTION_TOOL = `mcp__${DOOR_SERVER}__${ASK_MEMBER}`;
+const SCENES_TOOL = `mcp__${DOOR_SERVER}__${SEE_SCENES}`;
+
 const READ_TOOLS = new Set(['Read']);
 const WRITE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 const SEARCH_TOOLS = new Set(['Glob', 'Grep', 'LS']);
@@ -171,6 +182,23 @@ export const stepOf = (
   }
   if (name === HEAR_TOOL) {
     return { id, kind: 'hear', state: 'running' };
+  }
+  if (name === SCENES_TOOL) {
+    return { id, kind: 'scenes', state: 'running' };
+  }
+  // What the member is shown is in the call itself, whole.
+  if (name === IDEAS_TOOL) {
+    const ideas = readIdeaCards(isRecord(input) ? input.ideas : undefined);
+    return { id, kind: 'ideas', ...(ideas ? { ideas } : {}), state: 'running' };
+  }
+  if (name === QUESTION_TOOL) {
+    const question = readStudioQuestion(input);
+    return {
+      id,
+      kind: 'question',
+      ...(question ? { question } : {}),
+      state: 'running',
+    };
   }
   if (HIGGSFIELD_TOOL.test(name)) {
     return { id, kind: 'make', state: 'running' };

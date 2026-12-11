@@ -108,6 +108,8 @@ export interface IStudioChatDeps {
   getMainWindow: () => BrowserWindow | null | undefined;
   /** The open project, as the door finds it: the member's own and usable. */
   agentProject(folder?: string): TAgentProject;
+  /** The folders of the member's own projects, never one only opened. */
+  ownFolders?: () => readonly string[];
   /** The agent door's look and hear, carried on the chat's own door. */
   door: IStudioLook;
   version: string;
@@ -135,6 +137,7 @@ export const createStudioChat = ({
   folderOf = () => undefined,
   getMainWindow,
   agentProject,
+  ownFolders = () => [],
   door,
   version,
   launcher,
@@ -240,6 +243,7 @@ export const createStudioChat = ({
     pageOf,
     fromWindow,
     projectAt: (folder) => agentProject(folder),
+    ownFolders,
     signalOf: (projectId) =>
       sessions.get(projectId)?.controller?.signal ?? nothingRunning.signal,
     door,

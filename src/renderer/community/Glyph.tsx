@@ -30,6 +30,7 @@ export type TCommunityGlyph =
   | 'studio'
   | 'heart'
   | 'plus'
+  | 'add'
   | 'credit'
   | 'payout'
   | 'folder'
@@ -248,6 +249,10 @@ export default function Glyph({ name, className }: IGlyphProps) {
         return (
           <path d="M10 16.8S3.2 12.6 3.2 7.6a3.5 3.5 0 0 1 6.8-1.2 3.5 3.5 0 0 1 6.8 1.2c0 5-6.8 9.2-6.8 9.2Z" />
         );
+      case 'add':
+        // One more of something: the plain plus, where Plus's own mark would
+        // read as the subscription.
+        return <path d="M10 4v12M4 10h12" />;
       case 'plus':
         // A spark with a small plus beside it: Plus, and what is in it.
         return (

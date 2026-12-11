@@ -33,6 +33,12 @@ export const STEP_WORDS: Record<
     done: 'studioChat.step.compact',
     now: 'studioChat.step.compactNow',
   },
+  scenes: { done: 'studioChat.step.scenes', now: 'studioChat.step.scenesNow' },
+  ideas: { done: 'studioChat.step.ideas', now: 'studioChat.step.ideasNow' },
+  question: {
+    done: 'studioChat.step.question',
+    now: 'studioChat.step.questionNow',
+  },
   // One of the sound chat's tools none of its own lines names (`stepLabel`).
   sound: { done: 'soundChat.step.other', now: 'soundChat.step.otherNow' },
   other: { done: 'studioChat.step.other', now: 'studioChat.step.otherNow' },

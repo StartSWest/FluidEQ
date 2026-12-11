@@ -5,8 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { IStudioChatQueued } from 'common/studioChat';
+import { readSkillPicks } from 'common/studioSkillPicks';
 import Glyph from '../../community/Glyph';
 import { useTranslation } from '../../utils/I18nContext';
+import StudioSkillTags from './StudioSkillTags';
 
 /**
  * Messages sent while Claude was still answering, over the message box
@@ -67,7 +69,10 @@ export default function StudioChatQueue({
                 <Glyph name="camera" />
               </span>
             )}
-            <span className="studio-chat__queue-text">{item.text}</span>
+            <StudioSkillTags picks={readSkillPicks(item.text).picks} />
+            <span className="studio-chat__queue-text">
+              {readSkillPicks(item.text).words}
+            </span>
             {item.sent && (
               <span
                 className="studio-chat__queue-sent"

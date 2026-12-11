@@ -54,6 +54,10 @@ fits before you build a graph.
   under every line of the grid.
 - FluidEQ draws the grid, its names and my EQ curve over the scene: never
   draw your own, and keep my curve the first line the eye finds.
+- Its colours are a mood, never a rainbow nobody asked for, and I choose
+  which way they run - across, bottom to top, or with the level: the
+  fluideq-colours skill has the control every wave and bar scene carries.
+  fluideq-analyzers and fluideq-materials make it look like a real thing.
 - A graph is still a scene: give it a place - a polished floor, a hall, a
   horizon, a sky breathing with the bass - and a night and a day.
 

@@ -1,9 +1,13 @@
+import analyzersSkill from '../../../assets/studio/fluideq/skills/fluideq-analyzers/SKILL.md';
 import animationSkill from '../../../assets/studio/fluideq/skills/fluideq-animation/SKILL.md';
+import coloursSkill from '../../../assets/studio/fluideq/skills/fluideq-colours/SKILL.md';
 import finishSkill from '../../../assets/studio/fluideq/skills/fluideq-finish/SKILL.md';
 import graphSkill from '../../../assets/studio/fluideq/skills/fluideq-graph/SKILL.md';
 import graphCheckSkill from '../../../assets/studio/fluideq/skills/fluideq-graph-check/SKILL.md';
 import graphWorldSkill from '../../../assets/studio/fluideq/skills/fluideq-graph-3d/SKILL.md';
 import higgsfieldSkill from '../../../assets/studio/fluideq/skills/fluideq-higgsfield/SKILL.md';
+import lighterSkill from '../../../assets/studio/fluideq/skills/fluideq-lighter/SKILL.md';
+import materialsSkill from '../../../assets/studio/fluideq/skills/fluideq-materials/SKILL.md';
 import motionSkill from '../../../assets/studio/fluideq/skills/fluideq-motion/SKILL.md';
 import nightSkill from '../../../assets/studio/fluideq/skills/fluideq-night-and-day/SKILL.md';
 import patternsSkill from '../../../assets/studio/fluideq/skills/fluideq-patterns/SKILL.md';
@@ -39,6 +43,9 @@ const CRAFT_SKILL_TEXTS: readonly string[] = [
   graphSkill,
   graphWorldSkill,
   graphCheckSkill,
+  analyzersSkill,
+  materialsSkill,
+  coloursSkill,
   worldSkill,
   photoSkill,
   animationSkill,
@@ -48,6 +55,7 @@ const CRAFT_SKILL_TEXTS: readonly string[] = [
   finishSkill,
   higgsfieldSkill,
   patternsSkill,
+  lighterSkill,
 ];
 
 /** Every SKILL.md FluidEQ ships, as it is on disk: the chat can load each. */

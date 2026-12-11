@@ -1,0 +1,232 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// What the chat puts in front of the member before it builds: ideas drawn
+// and moving (`studio/ideas/StudioIdeaBoard.tsx`), and one question with its
+// answers (`StudioQuestionCard.tsx`). Both stand in a reply's steps, the
+// conversation's whole width.
+
+.studio-chat__card {
+  flex: 1 0 100%;
+  min-width: 0;
+  margin: 4px 0 8px;
+}
+
+.studio-ideas {
+  container: studio-ideas / inline-size;
+  display: grid;
+  gap: 10px;
+
+  p,
+  h4 {
+    margin: 0;
+  }
+}
+
+.studio-ideas__hint {
+  color: $text-dim;
+  font-size: $text-small;
+}
+
+.studio-ideas__cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  // Two by two as soon as each is wide enough to be read as a picture.
+  @container studio-ideas (width >= 520px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.studio-idea-card {
+  display: grid;
+  // In a row of two, the names and the presses stand level whatever the
+  // length of the line between them.
+  grid-template-rows: auto auto 1fr auto;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+
+  h4 {
+    margin-top: 4px;
+    color: $text-primary;
+    font-size: calc(#{$text-body} * var(--chat-zoom, 1));
+    font-weight: $weight-semibold;
+  }
+
+  p {
+    color: $text-muted;
+    font-size: calc(#{$text-small} * var(--chat-zoom, 1));
+    line-height: 1.45;
+  }
+}
+
+.studio-idea-card__picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 20 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-s;
+  background: $surface-well;
+  cursor: pointer;
+  transition: border-color $motion-fast $ease-out;
+
+  .studio-idea-card.is-playing & {
+    border-color: color-mix(in srgb, $text-accent 60%, transparent);
+  }
+
+  .studio-idea-card.is-picked & {
+    border-color: $text-accent;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.studio-idea-card__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+// Over any picture, dark or light: its own dark plate, never the theme's.
+.studio-idea-card__letter {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: $white;
+  border-radius: $radius-xs;
+  background: rgba($black, 0.62);
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .studio-idea-card.is-picked & {
+    color: $black;
+    background: $text-accent;
+  }
+}
+
+.studio-idea-card__acts,
+.studio-ideas__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.studio-idea-card__acts {
+  margin-top: 4px;
+}
+
+.studio-ideas__foot {
+  padding-top: 10px;
+  border-top: 1px solid $menu-rule;
+}
+
+// ---------------------------------------------------------------- question
+
+.studio-question {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, $text-accent 45%, transparent);
+  border-radius: $radius-s;
+  background: color-mix(in srgb, $text-accent 5%, $surface-well);
+
+  // Answered, it is part of the conversation: no longer what waits.
+  &.is-answered {
+    border-color: $card-edge;
+    background: none;
+  }
+}
+
+.studio-question__title {
+  margin: 0;
+  color: $text-primary;
+  font-size: calc(#{$text-body} * var(--chat-zoom, 1));
+  font-weight: $weight-semibold;
+}
+
+.studio-question__answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 124px), 1fr));
+  gap: 6px;
+}
+
+.studio-question__answer {
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  min-height: 46px;
+  padding: 7px 11px;
+  color: $text-primary;
+  border: 1px solid $card-edge;
+  border-radius: $radius-xs;
+  background: $surface-well;
+  font: inherit;
+  font-size: calc(#{$text-small} * var(--chat-zoom, 1));
+  line-height: 1.35;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color $motion-fast $ease-out,
+    background $motion-fast $ease-out;
+
+  small {
+    color: $text-faint;
+    font-size: $text-micro;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: color-mix(in srgb, $text-accent 50%, transparent);
+    background: color-mix(in srgb, $text-accent 8%, $surface-well);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  // Look first: across the whole row, and the one in the accent.
+  &.is-wide {
+    grid-column: 1 / -1;
+    min-height: 36px;
+    color: $text-accent;
+    border-color: color-mix(in srgb, $text-accent 45%, transparent);
+    background: color-mix(in srgb, $text-accent 9%, transparent);
+    text-align: center;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  &.is-chosen:disabled {
+    border-color: $text-accent;
+    opacity: 1;
+  }
+}

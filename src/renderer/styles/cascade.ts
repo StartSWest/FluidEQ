@@ -156,6 +156,8 @@ import './StudioChat.scss';
 import './StudioChatReply.scss';
 import './StudioChatComposer.scss';
 import './StudioChatPop.scss';
+import './StudioChatAdd.scss';
+import './StudioIdeaBoard.scss';
 import './StudioChatAsk.scss';
 import './StudioChatPast.scss';
 import './StudioChatSketch.scss';

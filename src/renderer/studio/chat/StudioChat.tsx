@@ -21,6 +21,7 @@ import StudioStartHere from '../StudioStartHere';
 import { useStarterGuide } from '../studioStarterGuide';
 import { takeAskFocus, useSceneChatAsked } from './askSceneChat';
 import StudioChatAccounts from './StudioChatAccounts';
+import StudioChatAdd from './StudioChatAdd';
 import StudioChatAsk from './StudioChatAsk';
 import StudioChatComposer from './StudioChatComposer';
 import StudioChatContext from './StudioChatContext';
@@ -152,6 +153,23 @@ export default function StudioChat({
     }
   };
 
+  /** Says something as the member's own message: a card's press in the chat. */
+  const say = (text: string, stage?: Uint8Array) => {
+    sendToStudioChat(text, stage).catch(() => undefined);
+  };
+  /** Asks for ideas, with whatever is already in the box going with it. */
+  const askForIdeas = () => {
+    if (!projectId) {
+      return;
+    }
+    const words = draft.text.trim();
+    const ask = t('studioChat.ideas.say.first');
+    const { stage } = draft;
+    setDraft('');
+    setChatDraftStage(projectId, undefined);
+    say(words ? `${words}\n\n${ask}` : ask, stage);
+  };
+
   useEffect(() => {
     checkStudioChat().catch(() => undefined);
     // Higgsfield checked as the Studio opens, not first when Accounts does:
@@ -217,6 +235,8 @@ export default function StudioChat({
           changes={guideOffersChanges ? [] : AI_CHANGES}
           version={version}
           onIdea={setDraft}
+          onIdeas={askForIdeas}
+          onSay={say}
           onCarryOn={() => {
             sendToStudioChat(t('studioChat.carryOnMessage')).catch(
               () => undefined,
@@ -254,6 +274,9 @@ export default function StudioChat({
           )}
           onSend={sendToStudioChat}
           onStop={stopStudioChat}
+          renderTools={(kit) => (
+            <StudioChatAdd kit={kit} onIdeas={askForIdeas} />
+          )}
           meter={<StudioChatContext />}
           captureStage={captureStage}
         />

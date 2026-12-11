@@ -13,6 +13,8 @@ import type {
 } from 'common/studioChat';
 import Glyph from '../../community/Glyph';
 import SoundStepCard from '../../soundChat/SoundStepCard';
+import StudioIdeaBoard from '../ideas/StudioIdeaBoard';
+import StudioQuestionCard from '../ideas/StudioQuestionCard';
 import { useTranslation } from '../../utils/I18nContext';
 import ChatText from './ChatText';
 import StudioChatCopy from './StudioChatCopy';
@@ -45,6 +47,9 @@ const shownSteps = (steps: readonly IStudioChatStep[]) =>
       !last.step.picture &&
       !step.made &&
       !last.step.made &&
+      // Nor a card of its own: ideas, a question.
+      !step.ideas &&
+      !step.question &&
       // Nor one of the sound chat's: each measurement and draft is its own.
       !step.sound &&
       last.step.kind === step.kind &&
@@ -138,6 +143,8 @@ function Step({
   step,
   count,
   replyWorking,
+  answer,
+  onSay,
   onOpen,
 }: {
   step: IStudioChatStep;
@@ -145,6 +152,9 @@ function Step({
   count: number;
   /** The reply is still being written: a job may still come back in it. */
   replyWorking: boolean;
+  /** What the member said after this reply, once they have. */
+  answer?: string;
+  onSay?: (text: string) => void;
   onOpen: () => void;
 }) {
   const { t, locale } = useTranslation();
@@ -217,6 +227,21 @@ function Step({
           <SoundStepCard card={step.sound.card} />
         </div>
       )}
+      {/* Ideas and the question before a new scene, once they are whole. */}
+      {step.ideas && state === 'done' && onSay && (
+        <div className="studio-chat__card">
+          <StudioIdeaBoard ideas={step.ideas} onSay={onSay} />
+        </div>
+      )}
+      {step.question && state === 'done' && onSay && (
+        <div className="studio-chat__card">
+          <StudioQuestionCard
+            question={step.question}
+            answer={answer}
+            onSay={onSay}
+          />
+        </div>
+      )}
     </li>
   );
 }
@@ -233,6 +258,10 @@ interface IStudioChatReplyProps {
    * signed in with claude it needs to auto refresh").
    */
   onRetry?: () => void;
+  /** What the member said after this reply, once they have. */
+  answer?: string;
+  /** Says something as the member's own message, from a card's press. */
+  onSay?: (text: string) => void;
   /** Opens the viewer on one of the chat's pictures, by its key. */
   onOpenPicture: (key: string) => void;
   /** Brings the project back to how this reply left it, in this reply's chat. */
@@ -244,6 +273,8 @@ export default function StudioChatReply({
   playing,
   onCarryOn,
   onRetry,
+  answer,
+  onSay,
   onOpenPicture,
   onRestore,
 }: IStudioChatReplyProps) {
@@ -279,6 +310,8 @@ export default function StudioChatReply({
               step={step}
               count={count}
               replyWorking={working}
+              answer={answer}
+              onSay={onSay}
               onOpen={() => onOpenPicture(pictureKey(reply.id, step.id))}
             />
           ))}

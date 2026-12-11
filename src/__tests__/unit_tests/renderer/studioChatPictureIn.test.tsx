@@ -138,15 +138,20 @@ it('takes a picture dropped on the box, and nothing else that is dropped', async
 it('takes a picture chosen with the picture button', async () => {
   render(<StudioChat project={A} />);
   await box();
-  expect(
-    screen.getByRole('button', { name: 'studioChat.attachPicture' }),
-  ).toBeEnabled();
   const input = document.querySelector<HTMLInputElement>(
     '.studio-chat__composer input[type="file"]',
   );
   if (!input) {
     throw new Error('no file input');
   }
+  // Behind the +, and it opens this computer's own picker.
+  const opened = jest.fn();
+  input.addEventListener('click', opened);
+  fireEvent.click(screen.getByRole('button', { name: 'studioChat.add' }));
+  fireEvent.click(
+    screen.getByRole('button', { name: 'studioChat.attachPicture' }),
+  );
+  expect(opened).toHaveBeenCalledTimes(1);
   expect(input).toHaveAttribute('accept', 'image/*');
   const image = picture();
   await act(async () => {

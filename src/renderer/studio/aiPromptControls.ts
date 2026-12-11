@@ -31,7 +31,7 @@ import {
 export const CONTROLS_SECTION = `- A PALETTE is a control of its own kind in params: a gradient of colours I
   edit in FluidEQ - add a colour, drag it, recolour it, pick from twenty
   stock palettes, reverse it.
-  { "id": "colours", "type": "palette", "names": { "en": "Colours" }, "stops": ["#ff3030", "#ffd21f", "#2fd66b", "#6b4cff"] }
+  { "id": "colours", "type": "palette", "names": { "en": "Colours" }, "stops": ["#0e3b43", "#2a9d8f", "#f4d58d"] }
   ${MIN_PALETTE_STOPS} to ${MAX_PALETTE_STOPS} stops, #rrggbb, bass to treble, spaced evenly from 0 to 1;
   "positions": [0, 0.3, 1] (one per stop, 0 to 1, in order) only to place
   them unevenly. At most ${MAX_SCENE_PALETTES} palettes, and they do NOT count toward the 8.
@@ -43,7 +43,9 @@ export const CONTROLS_SECTION = `- A PALETTE is a control of its own kind in par
   A 3D world's material GLSL sees the same uniform, and a world colour can be
   read from one: "colour": { "palette": "colours", "at": "<formula, 0 to 1>" }.
   Whenever the scene's colours are a set I might want to change, give them as
-  a palette: never a rainbow written into the code that I cannot edit. My
+  a palette, never written into the code where I cannot edit them - two or
+  three related colours that fit the idea, and never a rainbow I did not ask
+  for. My
   edits are written back as "stops": keep them when you rewrite pack.json.
   In Colourful mode FluidEQ's own wave, meters and bands wear the FIRST
   palette the scene is showing, in its order, bass to treble (or the single
@@ -67,7 +69,7 @@ export const CONTROLS_SECTION = `- A PALETTE is a control of its own kind in par
   An option may wear a picture beside its name: "icon", one of
   ${CHOICE_ICONS.join(', ')};
   and/or "swatch", 1 to ${MAX_CHOICE_SWATCH} #rrggbb colours drawn as a chip - give a colour mode's
-  options their colours: { "names": { "en": "Rainbow" }, "swatch": ["#ff3030", "#ffd21f", "#2fd66b", "#6b4cff"] }.
+  options their colours: { "names": { "en": "Ember" }, "swatch": ["#3a0d12", "#b3261e", "#ff9b54"] }.
 - A COLOUR is one colour I pick, apart from the 8 sliders, at most ${MAX_SCENE_COLOURS}:
   { "id": "tint", "type": "colour", "names": { "en": "Colour" }, "value": "#00b3a4" }
   It becomes "uniform vec3 uColour_<id>;" automatically, in LINEAR light

@@ -19,6 +19,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { IStudioChatLimitHit, TStudioChatFailure } from './studioChatStop';
 import { isStudioChatModel, type TStudioChatModel } from './studioChatModel';
 import type { TSoundCard, TSoundTool } from './soundChat/soundChat';
+import type { IStudioIdeaCard, IStudioQuestion } from './studioIdeas';
 
 // The chat's models live beside it, and are reached through it as before.
 export * from './studioChatModel';
@@ -59,6 +60,12 @@ export interface IStudioChatStep {
     /** `pose_sheet` or `build_sheet` made an animation's frames. */
     | 'sheet'
     | 'compact'
+    /** `see_my_scenes`: the member's other scenes, in one picture. */
+    | 'scenes'
+    /** `show_ideas`: ideas to pick from, drawn by FluidEQ. */
+    | 'ideas'
+    /** `ask_member`: one question with its answers to press. */
+    | 'question'
     /** One of the sound chat's tools: reading, measuring, a draft. */
     | 'sound'
     | 'other';
@@ -70,6 +77,10 @@ export interface IStudioChatStep {
    * a measurement's figures, a draft's changes (`soundChat/soundChat.ts`).
    */
   sound?: { tool: TSoundTool; card?: TSoundCard };
+  /** What `show_ideas` put in front of the member (`studioIdeas.ts`). */
+  ideas?: IStudioIdeaCard[];
+  /** What `ask_member` asked. */
+  question?: IStudioQuestion;
   /**
    * What a look saw, a JPEG data URL small enough to keep with the chat
    * (Ivan, 2026-10-09: "so I can see all the time what is looking at").

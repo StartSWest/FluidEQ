@@ -519,6 +519,7 @@ const registerMemberServices = ({
     folderOf: (id) => memberScenesIpc.folderOf(id),
     getMainWindow,
     agentProject: (folder) => memberScenesIpc.agentProject(folder),
+    ownFolders: () => memberScenesIpc.ownProjectFolders(),
     door: {
       look: studioAgentDoor.look,
       hear: studioAgentDoor.hear,

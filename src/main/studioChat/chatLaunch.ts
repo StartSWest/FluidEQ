@@ -27,6 +27,7 @@ import { withStopClues, type IStopClues } from './chatStop';
 import { readUsageLine, type TChatUsage } from './chatUsage';
 import type { INoteMark } from './noteDue';
 import { CAREFUL_SETTINGS } from './chatForeign';
+import { ASK_MEMBER, SEE_SCENES, SHOW_IDEAS } from '../../common/studioIdeas';
 import { readServersSeen, type TServersSeen } from './studioMakers';
 
 /*
@@ -114,6 +115,9 @@ const ALLOWED = [
   `mcp__${DOOR_SERVER}__pose_sheet`,
   `mcp__${DOOR_SERVER}__build_sheet`,
   `mcp__${DOOR_SERVER}__video_frames`,
+  `mcp__${DOOR_SERVER}__${SEE_SCENES}`,
+  `mcp__${DOOR_SERVER}__${SHOW_IDEAS}`,
+  `mcp__${DOOR_SERVER}__${ASK_MEMBER}`,
 ];
 
 /** A brief as a running chat remembers it: short, and the same for the same text. */

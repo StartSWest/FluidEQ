@@ -47,6 +47,8 @@ import sheetCodec from './sheetCodec';
 import { createSheetTools } from './sheetTools';
 import createVideoFramesTool from './videoFramesTool';
 import createCategoriesTool from './categoriesTool';
+import { createIdeaTools } from './ideaTools';
+import createScenesTool from './scenesTool';
 import createWhatsNewTool from './whatsNewTool';
 import createWindowAsks from './windowAsks';
 
@@ -141,6 +143,8 @@ export interface IChatPicturesDeps {
   fromWindow(event: IpcMainInvokeEvent): boolean;
   /** The Studio's project in `folder`, if the member may use it now. */
   projectAt(folder: string): TAgentProject;
+  /** The folders of the member's own projects. */
+  ownFolders: () => readonly string[];
   /** The member's Stop for the reply in progress on a project. */
   signalOf(projectId: string): AbortSignal;
   door: IStudioLook;
@@ -233,6 +237,7 @@ export const createChatPictures = ({
   pageOf,
   fromWindow,
   projectAt,
+  ownFolders,
   signalOf,
   door,
   version,
@@ -345,6 +350,9 @@ export const createChatPictures = ({
         createCategoriesTool({
           project: () => boundProject(projectId, folder),
         }),
+        // Asking before building: ideas to pick from, or one question.
+        createScenesTool({ folder, folders: ownFolders, codec: sheetCodec }),
+        ...createIdeaTools(),
       ],
       version,
       ...(logger ? { logger } : {}),
