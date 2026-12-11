@@ -18,9 +18,14 @@ export const FLUIDWALLPAPERS_DOWNLOAD = 'https://fluidwallpapers.com/#download';
 
 /**
  * FluidWallpapers' own link, registered by its installer: it opens the app on
- * its wallpapers. A fixed link, never one the window composes.
+ * its gallery. A fixed link, never one the window composes.
+ *
+ * It was `//desktop`, which is the app's Settings, on how every wallpaper
+ * plays (Ivan, 2026-12-11: "the links are opening the app in settings instead
+ * of in the gallery"). A FluidWallpapers from before it knew this one brings
+ * its window forward and no more, as it does for any link it does not know.
  */
-export const FLUIDWALLPAPERS_APP_LINK = 'fluidwallpapers://desktop';
+export const FLUIDWALLPAPERS_GALLERY_LINK = 'fluidwallpapers://gallery';
 
 export const FLUIDWALLPAPERS_CHANNELS = {
   installed: 'fluidwallpapers-installed',
