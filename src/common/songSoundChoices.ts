@@ -57,6 +57,7 @@ export const saveNow = (state: ISongSoundState): TStep => {
   if (
     !session ||
     session.isLoaded ||
+    session.awaitsOutput ||
     !state.parts.songs ||
     state.pending ||
     !live

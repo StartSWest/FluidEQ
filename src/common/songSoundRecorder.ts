@@ -19,7 +19,7 @@ import {
   TStep,
 } from './songSoundSteps';
 import matched from './songSoundMatched';
-import deviceChanged from './songSoundOutputs';
+import deviceChanged, { outputLanded } from './songSoundOutputs';
 import { withWorking, withoutWorking } from './songSoundWorking';
 import {
   picked,
@@ -327,6 +327,9 @@ export const reduceSongSound = (
 
     case 'deviceChanged':
       return withTimed(deviceChanged(state, event.deviceId));
+
+    case 'outputLanded':
+      return withTimed(outputLanded(state, event.deviceId, event.isPlayback));
 
     case 'switched':
       return withTimed(switched(state, event.parts));

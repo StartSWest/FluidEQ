@@ -138,7 +138,8 @@ export const lookupOpen = (state: ISongSoundState): TSongSoundEffect[] => {
   return state.isOn &&
     state.deviceId !== '' &&
     session?.phase === 'playing' &&
-    !session.isLoaded
+    !session.isLoaded &&
+    !session.awaitsOutput
     ? [{ kind: 'lookup', identity: session.identity }]
     : [];
 };

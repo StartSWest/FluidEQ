@@ -77,6 +77,7 @@ export const songSoundNowOf = (
   const canSave =
     !!session &&
     !session.isLoaded &&
+    !session.awaitsOutput &&
     state.parts.songs &&
     !isHeld &&
     !pending &&

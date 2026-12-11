@@ -99,10 +99,15 @@ export interface ISongSoundSession {
   linkedNoted?: string;
   /**
    * Something other than the listener's hand reached it — a profile loaded or
-   * saved, a game's sound, an output switch: nothing is saved for it and
-   * nothing lent to it for the rest of this play.
+   * saved, a game's sound: nothing is saved for it and nothing lent to it for
+   * the rest of this play.
    */
   isLoaded: boolean;
+  /**
+   * Reached by a switch of output the window has not read yet
+   * (`outputLanded`): what it hears is still the output left.
+   */
+  awaitsOutput?: true;
 }
 
 /**
@@ -244,6 +249,8 @@ export type TSongSoundEvent =
   /** The sound playing is being saved as a profile: it stays as it is. */
   | { kind: 'keep' }
   | { kind: 'deviceChanged'; deviceId: string }
+  /** The window's sound is this output's now; whether it is the one playing. */
+  | { kind: 'outputLanded'; deviceId: string; isPlayback: boolean }
   | { kind: 'switched'; parts: ISongSoundParts }
   | { kind: 'closing' };
 

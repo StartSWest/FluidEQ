@@ -12,6 +12,7 @@ import { useSoundingGame } from '../games/useGameSound';
 import { useFluidEqContext } from '../utils/FluidEqContext';
 import { useOutputEditor } from '../utils/outputEditor';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
+import { useIsMainEdited } from '../utils/useMainEditorWhile';
 import { useNowPlayingIdentity } from './nowPlayingIdentity';
 import {
   feedSongSound,
@@ -38,9 +39,17 @@ import { useTransportSources } from './transportSource';
  * be filed with the sound heard on the output it was played on.
  */
 const SongSoundHost = () => {
-  const { isLoading, filters, tone, voicing, eqFormat, refreshState } =
-    useFluidEqContext();
+  const {
+    isLoading,
+    filters,
+    tone,
+    voicing,
+    eqFormat,
+    activeDeviceId,
+    refreshState,
+  } = useFluidEqContext();
   const { editor } = useOutputEditor();
+  const isMainEdited = useIsMainEdited();
   const rack = useDspSettings();
   const status = useKnownAudioEngineStatus();
   const { identity: playingIdentity, isPlaying } = useNowPlayingIdentity();
@@ -113,6 +122,21 @@ const SongSoundHost = () => {
   useEffect(() => {
     feedSongSound({ kind: 'soundChanged', sound });
   }, [sound]);
+
+  // The window's own copy of the output's id lands with its bands and Tone,
+  // a render after the editor's does: from here what is heard is this
+  // output's, and the song playing may be given its sound on it. After the
+  // sound above, which it is about.
+  const editorId = editor?.device.id;
+  useEffect(() => {
+    if (editorId !== undefined && activeDeviceId === editorId) {
+      feedSongSound({
+        kind: 'outputLanded',
+        deviceId: editorId,
+        isPlayback: isMainEdited,
+      });
+    }
+  }, [activeDeviceId, editorId, isMainEdited]);
 
   // The clock: every position a player reports is time passing while it
   // plays, which is all the settle and the pause grace need — the same clock

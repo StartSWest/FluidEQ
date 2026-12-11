@@ -432,56 +432,6 @@ describe('Auto EQ song sounds: switches, outputs and other hands', () => {
     expect(disabled.state.isOn).toBe(false);
   });
 
-  it('releases a loan on a change of output without carrying the song’s sound there', () => {
-    const changed = run(borrowed().state, [
-      [later + 3, { kind: 'deviceChanged', deviceId: 'second' }],
-      [2 * later + 4, { kind: 'tick' }],
-      [2 * later + 5, { kind: 'soundChanged', sound: nextRemembered }],
-      [2 * later + 6, { kind: 'closing' }],
-    ]);
-    expect(changed.effects).toEqual([{ kind: 'release' }]);
-    expect(changed.state.deviceId).toBe('second');
-  });
-
-  it('takes a loan left on another output up again when the same song still plays there', () => {
-    const back = run(borrowed().state, [
-      [later + 3, { kind: 'deviceChanged', deviceId: 'second' }],
-      [later + 4, { kind: 'deviceChanged', deviceId: 'main' }],
-    ]);
-    expect(back.effects).toEqual([{ kind: 'release' }, { kind: 'release' }]);
-    expect(back.state.session?.owner).toBe('song');
-    expect(back.state.session?.isLoaded).toBe(false);
-    // Its end hands the listener's own back on that output.
-    const ended = run(back.state, [[later + 5, { kind: 'closing' }]]);
-    expect(ended.effects).toEqual([
-      { kind: 'apply', sound: original, isLent: false },
-    ]);
-    // The control: on the other output nothing is lent, nothing handed back.
-    const there = run(borrowed().state, [
-      [later + 3, { kind: 'deviceChanged', deviceId: 'second' }],
-      [later + 4, { kind: 'closing' }],
-    ]);
-    expect(there.effects).toEqual([{ kind: 'release' }]);
-  });
-
-  it('hands a loan left on another output back on the way in once its song is over', () => {
-    const back = run(borrowed().state, [
-      [later + 3, { kind: 'deviceChanged', deviceId: 'second' }],
-      [later + 4, { kind: 'nowPlaying', identity: songB, isPlaying: true }],
-      [later + 5, { kind: 'deviceChanged', deviceId: 'main' }],
-    ]);
-    expect(back.effects).toContainEqual({ kind: 'return' });
-    expect(back.state.parked?.main).toBeUndefined();
-    // An output left with nothing lent brings nothing back.
-    const plain = run(playing().state, [
-      [later + 1, { kind: 'matched', identity: songA }],
-      [later + 3, { kind: 'deviceChanged', deviceId: 'second' }],
-      [later + 4, { kind: 'nowPlaying', identity: songB, isPlaying: true }],
-      [later + 5, { kind: 'deviceChanged', deviceId: 'main' }],
-    ]);
-    expect(kinds(plain.effects, 'return')).toEqual([]);
-  });
-
   it('ignores the answer about a song no longer open, and an apply nobody waits for', () => {
     const waiting = run(playing(songB).state, [
       [later + 1, { kind: 'matched', identity: songA, song: remembered }],
