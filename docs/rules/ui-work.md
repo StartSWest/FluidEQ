@@ -47,3 +47,22 @@ placement or taste. Therefore:
   nothing is a bug regardless of what runs underneath.
 - **Emphasis follows recommendation**: the suggested action wears the loud
   style, the decline wears the quiet one.
+- **Ink is chosen from the ground the words really stand on, never from the
+  setting that usually decides it.** The Compact player took its ink from the
+  Brightness alone: a white window with see-through panes over a night scene
+  wrote dark words on dark grey glass, 2.5:1, and its lit keys and chips sank
+  with them. Wherever a surface can let something else through (glass over a
+  scene, a scrim over a picture), work the ground out from its layers - the
+  pane's colour, its share, what is behind it, any shade - for each place
+  words stand, and decide by the worst of them, not their mean: a sky over a
+  dark ground, averaged, chose white for keys standing on the sky
+  (`player/ampGround.ts`). Keep the setting's own ink while it reads; turn
+  across a band and on a smoothed reading, so a beat or one bright frame
+  never flips it; and have it right in the commit that changes the ground,
+  not a frame later.
+- **A turn of ink changes colours and nothing else.** The two sides of the
+  window must lay out identically wherever one window can wear both: the
+  white window's raised tab keys were a few pixels off the dark window's
+  underlined tabs, so the Compact player's sound row would have jumped
+  whenever the scene behind it changed. Read every element's box on each
+  side of a turn, both ways, and accept only none moved.
