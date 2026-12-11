@@ -51,13 +51,13 @@ describe('the pins of a message', () => {
     expect(
       withPins(
         [
-          { kind: 'library', name: 'Peg — Steely Dan' },
+          { kind: 'library', name: 'Peg - Steely Dan' },
           { kind: 'preset', name: 'Classic Rock' },
         ],
         'warmer than this',
       ),
     ).toBe(
-      '@song "Peg — Steely Dan"  @preset "Classic Rock"\n\nwarmer than this',
+      '@song "Peg - Steely Dan"  @preset "Classic Rock"\n\nwarmer than this',
     );
     expect(withPins([], 'just words')).toBe('just words');
   });
@@ -86,10 +86,10 @@ describe('a reference stays the thing that was pinned', () => {
   it('names a Library song by its own id, and the output by no name', () => {
     expect(
       pinsLine([
-        { kind: 'library', name: 'Peg — Steely Dan', id: 'a1b2-c3' },
+        { kind: 'library', name: 'Peg - Steely Dan', id: 'a1b2-c3' },
         { kind: 'output', name: 'The output, as it sounds now' },
       ]),
-    ).toBe('@song "Peg — Steely Dan" id:a1b2-c3  @output');
+    ).toBe('@song "Peg - Steely Dan" id:a1b2-c3  @output');
     // An id is one word of the line, whatever it was given as.
     expect(pinsLine([{ kind: 'library', name: 'Peg', id: 'a b"c' }])).toBe(
       '@song "Peg" id:abc',
@@ -100,7 +100,7 @@ describe('a reference stays the thing that was pinned', () => {
   });
 
   it('knows the pinned song from the one that started after it', () => {
-    const pinned = 'Storm the Sorrow — Epica';
+    const pinned = 'Storm the Sorrow - Epica';
     expect(
       isPinnedSong(pinned, { title: 'Storm the Sorrow', artist: 'Epica' }),
     ).toBe(true);

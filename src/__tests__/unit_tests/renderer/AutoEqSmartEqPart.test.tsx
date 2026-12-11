@@ -97,7 +97,7 @@ it('makes the preset in the pane at once where no graph is out to watch it on', 
     what: 'new',
     subject: {
       reference: { kind: 'song', id: 't7' },
-      name: 'Boogie Wonderland — Earth, Wind & Fire',
+      name: 'Boogie Wonderland - Earth, Wind & Fire',
     },
   });
   expect(readSoundChat().open).toBe(true);

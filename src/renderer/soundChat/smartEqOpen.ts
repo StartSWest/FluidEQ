@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { recordName } from '../../common/recordName';
 import { OPEN_SOUND_CHAT_EVENT } from './soundChatOpen';
 import { openSoundChat } from './soundChatStore';
 import {
@@ -44,16 +45,13 @@ export const smartEqFromGraph = (subject: ISmartSubject): void => {
   }
 };
 
-const named = (title: string, artist: string | undefined): string =>
-  artist ? `${title} — ${artist}` : title;
-
 export const smartSubjectOfSong = (track: {
   id: string;
   title: string;
   artist?: string;
 }): ISmartSubject => ({
   reference: { kind: 'song', id: track.id },
-  name: named(track.title, track.artist),
+  name: recordName(track.title, track.artist),
 });
 
 export const smartSubjectOfAlbum = (album: {
@@ -62,7 +60,7 @@ export const smartSubjectOfAlbum = (album: {
   artist: string;
 }): ISmartSubject => ({
   reference: { kind: 'album', key: album.key },
-  name: named(album.title, album.artist || undefined),
+  name: recordName(album.title, album.artist),
 });
 
 /** A Library identity's key is the word and the song's own id. */

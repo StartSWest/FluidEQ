@@ -15,6 +15,7 @@ import { presetStageRows } from '../../dsp/presetStageRows';
 import { useTranslation } from '../../utils/I18nContext';
 import PresetCurveSpark from '../ownPresets/PresetCurveSpark';
 import '../../styles/GenreNotes.scss';
+import { asRecordName } from '../../../common/recordName';
 
 interface IPresetNotesProps {
   preset: Pick<IDspCatalogEntry, 'id' | 'name' | 'settings' | 'curve'>;
@@ -102,7 +103,7 @@ export const PresetNotesBody = ({ preset }: IPresetNotesProps) => {
                   rel="noopener noreferrer"
                   title={`${t('video.openInBrowser')} · YouTube`}
                 >
-                  {record}
+                  {asRecordName(record)}
                 </a>
               </li>
             ))}

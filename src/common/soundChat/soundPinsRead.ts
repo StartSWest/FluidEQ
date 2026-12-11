@@ -1,8 +1,10 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { asRecordName } from '../recordName';
 import {
   SOUND_PIN_WORDS,
   SOUND_PINS_MAX,
+  cleanPinName,
   type ISoundPin,
   type TSoundPinKind,
 } from './soundPins';
@@ -38,7 +40,9 @@ const pinsOfMessage = (text: string): ISoundPin[] => {
       if (kind === 'output') {
         return [{ kind, name: '' }];
       }
-      return kind && name ? [{ kind, name, ...(id ? { id } : {}) }] : [];
+      return kind && name
+        ? [{ kind, name: cleanPinName(name), ...(id ? { id } : {}) }]
+        : [];
     })
     .slice(0, SOUND_PINS_MAX);
 };
@@ -63,7 +67,7 @@ export const shownSoundMessage = (
   const repeats = before !== undefined && before.split(/\r?\n/)[0] === line;
   return repeats && body
     ? body
-    : `${line.replace(/\s+id:[\w.:-]+/g, '')}\n\n${body}`.trim();
+    : `${asRecordName(line.replace(/\s+id:[\w.:-]+/g, ''))}\n\n${body}`.trim();
 };
 
 export default pinsOfMessage;

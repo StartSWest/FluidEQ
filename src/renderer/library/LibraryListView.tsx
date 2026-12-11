@@ -488,15 +488,22 @@ const LibraryListView = ({
 
   // Stable, like the row's other callbacks: a fresh identity here would make
   // every memoised row re-render on any state change this view has.
-  const openTrackMenu = useCallback((anchor: HTMLElement, trackId: string) => {
-    setTrackMenu({ trackId, anchor });
-    // A menu on a row OUTSIDE the selection is the reader changing their mind:
-    // the row under the pointer wins and the lit rows are dropped. Inside it,
-    // the menu acts on all of it — the rule every file manager uses.
-    setSelectedIds((current) =>
-      current.has(trackId) ? current : new Set<string>(),
-    );
-  }, []);
+  const openTrackMenu = useCallback(
+    (anchor: HTMLElement, trackId: string) => {
+      setTrackMenu({ trackId, anchor });
+      // The row the menu is about is the one marked (Ivan, 2026-12-11: "the
+      // one I am actually right clicking is not being preselected").
+      rememberActive(trackId);
+      // A menu on a row OUTSIDE the selection is the reader changing their
+      // mind: the row under the pointer wins and the lit rows are dropped.
+      // Inside it, the menu acts on all of it — the rule every file manager
+      // uses.
+      setSelectedIds((current) =>
+        current.has(trackId) ? current : new Set<string>(),
+      );
+    },
+    [rememberActive],
+  );
 
   /**
    * What the open menu is about: the lit rows in the order the table has
@@ -563,10 +570,10 @@ const LibraryListView = ({
         (event.shiftKey && event.key === 'F10')
       ) {
         event.preventDefault();
-        setTrackMenu({ trackId: track.id, anchor: event.currentTarget });
+        openTrackMenu(event.currentTarget, track.id);
       }
     },
-    [onPlayTrack, editTags, fixTags, selectedIds],
+    [onPlayTrack, editTags, fixTags, openTrackMenu, selectedIds],
   );
 
   const columnHeader = (column: TListColumn) => t(COLUMN_LABEL_KEYS[column]);
@@ -796,7 +803,13 @@ const LibraryListView = ({
           isEven={row % 2 === 1}
           isOffline={offlineRootIds.has(track.rootId)}
           isSearchMatch={item.matched === true}
-          isSelected={activeId === track.id || selectedIds.has(track.id)}
+          // Rows chosen together are the ones marked; with none, the row
+          // the reader is on.
+          isSelected={
+            selectedIds.size > 0
+              ? selectedIds.has(track.id)
+              : activeId === track.id
+          }
           isPlaying={playingTrackId === track.id}
           isFavorite={isFavorite(track.id)}
           soundKind={soundTag?.kind}
@@ -825,14 +838,15 @@ const LibraryListView = ({
           isPending={item.isPending}
           isSelected={activeId === item.id}
           onOpen={openGroup(onOpenAlbum)}
-          onContextMenu={(anchor) =>
+          onContextMenu={(anchor) => {
+            rememberActive(item.id);
             albumMenu.open(anchor, {
               id: item.id,
               title,
               artist: item.artist,
               trackCount: item.trackCount,
-            })
-          }
+            });
+          }}
           cells={
             <>
               <span role="cell" className="library-list__col">

@@ -8,6 +8,7 @@ import type { ISongSound } from '../../common/songSound';
 import { resolveDspPresetCurve } from '../dsp/dspPresetCatalog';
 import { putRecordPreset } from '../dsp/recordPresets';
 import { readDspSettings } from '../dsp/store';
+import { recordName } from '../../common/recordName';
 
 /**
  * A song saved while the rack playing has no name carries that rack.
@@ -69,9 +70,7 @@ const withOwnRack = <T extends ISongSound | IEqLink>(
         {
           kind: 'song',
           key: identity.key.slice(LIBRARY_KEY.length),
-          name: identity.artist
-            ? `${identity.title} — ${identity.artist}`
-            : identity.title,
+          name: recordName(identity.title, identity.artist),
         },
         sound,
       )

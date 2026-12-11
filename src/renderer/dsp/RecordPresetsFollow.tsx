@@ -12,18 +12,10 @@ import {
   setAlbumSound,
 } from '../utils/songSoundApi';
 import { takeRecordPresetsBeside } from './recordPresets';
+import { recordNameParts } from '../../common/recordName';
 
 /** A Library identity's key is the word and the song's own id. */
 const LIBRARY_KEY = 'library:';
-
-/** "Title — Artist" as a record's name was written, apart again. */
-const SEPARATOR = ' — ';
-const albumNameParts = (name: string): { title: string; artist: string } => {
-  const at = name.lastIndexOf(SEPARATOR);
-  return at < 0
-    ? { title: name, artist: '' }
-    : { title: name.slice(0, at), artist: name.slice(at + SEPARATOR.length) };
-};
 
 /**
  * Music that arrives with its sound. A song's own preset, and its album's,
@@ -57,7 +49,7 @@ const RecordPresetsFollow = () => {
             if (index.albums.some((album) => album.key === key)) {
               return undefined;
             }
-            const { title, artist } = albumNameParts(name);
+            const { title, artist } = recordNameParts(name);
             return setAlbumSound(key, title, artist, pick);
           }
           return index.songs.some((song) => song.trackId === preset.record.key)

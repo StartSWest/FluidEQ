@@ -5,6 +5,7 @@ import { albumKey } from '../../common/library/grouping';
 import type { ILibraryTrack } from '../../common/library/types';
 import { albumPinId, type ISoundPin } from '../../common/soundChat/soundPins';
 import { useNowPlayingIdentity } from '../audio/nowPlayingIdentity';
+import { recordName } from '../../common/recordName';
 
 /**
  * What is playing, offered first in each of the pin picker's lists (Ivan,
@@ -68,10 +69,10 @@ const useSoundPinSuggestions = (): TSoundPinSuggestions => {
     ...(playing?.album
       ? {
           album: {
-            title: by ? `${playing.album} — ${by}` : playing.album,
+            title: recordName(playing.album, by),
             pin: {
               kind: 'album',
-              name: by ? `${playing.album} — ${by}` : playing.album,
+              name: recordName(playing.album, by),
               id: albumPinId(albumKey(playing)),
             },
           },

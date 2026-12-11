@@ -75,14 +75,14 @@ describe('the presets beside a song', () => {
     const first = computer(root, song, 'old-7');
     first.call(
       RECORD_PRESETS_PUT,
-      presetFor({ kind: 'song', key: 'old-7', name: 'Rolling star — YUI' }),
+      presetFor({ kind: 'song', key: 'old-7', name: 'Rolling star - YUI' }),
     );
     first.call(
       RECORD_PRESETS_PUT,
       presetFor({
         kind: 'album',
         key: album,
-        name: "CAN'T BUY MY LOVE — YUI",
+        name: "CAN'T BUY MY LOVE - YUI",
         trackId: 'old-7',
       }),
     );
@@ -102,7 +102,7 @@ describe('the presets beside a song', () => {
       ['song', 'new-3', recordPresetId('song', 'new-3')],
       ['album', album, recordPresetId('album', album)],
     ]);
-    expect(taken[0].name).toBe('Rolling star — YUI');
+    expect(taken[0].name).toBe('Rolling star - YUI');
     expect(second.call(RECORD_PRESETS_LOAD)).toHaveLength(2);
     // Asked again, as every later play asks: taken already.
     expect(await second.call(RECORD_PRESETS_BESIDE, 'new-3')).toEqual([]);
@@ -116,7 +116,7 @@ describe('the presets beside a song', () => {
     const first = computer(root, song, 'old-7');
     first.call(
       RECORD_PRESETS_PUT,
-      presetFor({ kind: 'song', key: 'old-7', name: 'Rolling star — YUI' }),
+      presetFor({ kind: 'song', key: 'old-7', name: 'Rolling star - YUI' }),
     );
     first.ipc.dispose();
     const second = computer(root, song, 'new-3');
@@ -136,7 +136,7 @@ describe('the presets beside a song', () => {
     expect(
       here.call(
         RECORD_PRESETS_PUT,
-        presetFor({ kind: 'song', key: 't7', name: 'Rolling star — YUI' }),
+        presetFor({ kind: 'song', key: 't7', name: 'Rolling star - YUI' }),
       ),
     ).toMatchObject({ beside: false });
     expect(fs.existsSync(gone)).toBe(false);

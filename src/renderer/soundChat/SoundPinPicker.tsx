@@ -31,6 +31,7 @@ import {
 } from './soundPinKinds';
 import { readPresets } from './soundReads';
 import useSoundPinSuggestions from './useSoundPinSuggestions';
+import { recordName } from '../../common/recordName';
 
 /**
  * The picker of pinned references, over the sound chat's box: open on an
@@ -60,7 +61,7 @@ export interface ISoundPinPickerHandle {
 }
 
 const songName = (track: Pick<ILibraryTrack, 'title' | 'artist'>): string =>
-  track.artist ? `${track.title} — ${track.artist}` : track.title;
+  recordName(track.title, track.artist);
 
 /** A Library identity's key is the word and the song's own id. */
 const LIBRARY_KEY = 'library:';
@@ -298,7 +299,7 @@ export default function SoundPinPicker({
         .join(' · '),
       pin: {
         kind: 'album' as const,
-        name: album.artist ? `${album.title} — ${album.artist}` : album.title,
+        name: recordName(album.title, album.artist),
         id: albumPinId(album.id),
       },
     }));

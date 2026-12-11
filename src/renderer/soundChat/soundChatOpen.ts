@@ -8,6 +8,7 @@ import {
   openSoundChat,
   pinSoundReference,
 } from './soundChatStore';
+import { recordName } from '../../common/recordName';
 
 /**
  * Tune with AI asked for from another page, with its reference already
@@ -51,7 +52,7 @@ export const songPinOf = (track: {
   artist?: string;
 }): ISoundPin => ({
   kind: 'library',
-  name: track.artist ? `${track.title} — ${track.artist}` : track.title,
+  name: recordName(track.title, track.artist),
   id: track.id,
 });
 
@@ -62,6 +63,6 @@ export const albumPinOf = (album: {
   artist: string;
 }): ISoundPin => ({
   kind: 'album',
-  name: album.artist ? `${album.title} — ${album.artist}` : album.title,
+  name: recordName(album.title, album.artist),
   id: albumPinId(album.key),
 });

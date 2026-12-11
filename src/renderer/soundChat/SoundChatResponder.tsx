@@ -66,6 +66,7 @@ import {
   playSoundDraft,
   soundBefore,
 } from './soundSound';
+import { recordName } from '../../common/recordName';
 
 const no = (reason: string): TSoundAnswer => ({ ok: false, reason });
 const yes = (value: unknown): TSoundAnswer => ({ ok: true, value });
@@ -77,7 +78,7 @@ const yes = (value: unknown): TSoundAnswer => ({ ok: true, value });
 let playingNow: { title: string; artist?: string } | undefined;
 
 const namedAs = (song: { title: string; artist?: string }): string =>
-  song.artist ? `${song.title} — ${song.artist}` : song.title;
+  recordName(song.title, song.artist);
 
 /** Set while the output is being listened to; its Cancel flips it. */
 let listening: { cancelled: boolean } | undefined;

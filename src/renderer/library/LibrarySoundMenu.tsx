@@ -42,6 +42,7 @@ import {
 } from '../dsp/recordPresets';
 import LibrarySmartRow from './LibrarySmartRow';
 import LibraryTuneRow from './LibraryTuneRow';
+import { recordName } from '../../common/recordName';
 
 /** Which playing songs a kept pick reaches (`pickCovers`). */
 type TPickReach = (playing: ISongIdentity) => boolean;
@@ -204,7 +205,7 @@ const LibrarySoundMenu = ({
       record = {
         kind: 'album',
         key,
-        name: artist ? `${title} — ${artist}` : title,
+        name: recordName(title, artist),
         ...(trackIds[0] ? { trackId: trackIds[0] } : {}),
       };
     } else if (isOne) {
@@ -212,9 +213,7 @@ const LibrarySoundMenu = ({
       record = identity && {
         kind: 'song',
         key: trackIds[0],
-        name: identity.artist
-          ? `${identity.title} — ${identity.artist}`
-          : identity.title,
+        name: recordName(identity.title, identity.artist),
       };
     }
     keep(record ? (await keepRackFor(record, heard)).sound : heard);

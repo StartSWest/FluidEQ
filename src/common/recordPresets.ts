@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { asRecordName } from './recordName';
 import { textFingerprint } from './remoteSongSound';
 import {
   USER_DSP_PRESET_PREFIX,
@@ -52,7 +53,7 @@ export interface IRecordOf {
   kind: TRecordKind;
   /** The Library's own key: a song's track id, an album's album key. */
   key: string;
-  /** What the member calls it: "Title — Artist". */
+  /** What the member calls it: "Title - Artist" (`recordName.ts`). */
   name: string;
   /** A song of the album, for an album: its folder is the album's. */
   trackId?: string;
@@ -100,7 +101,12 @@ const readRecordOf = (value: unknown): IRecordOf | undefined => {
   if ((value.kind !== 'song' && value.kind !== 'album') || !key || !name) {
     return undefined;
   }
-  return { kind: value.kind, key, name, ...(trackId ? { trackId } : {}) };
+  return {
+    kind: value.kind,
+    key,
+    name: asRecordName(name),
+    ...(trackId ? { trackId } : {}),
+  };
 };
 
 /**
@@ -127,7 +133,7 @@ export const readRecordPreset = (value: unknown): IRecordPreset | undefined => {
     .filter((stage): stage is string => typeof stage === 'string')
     .slice(0, 200);
   const { sharedId: _shared, forumPost: _post, ...own } = preset;
-  return { ...own, record, stages };
+  return { ...own, name: asRecordName(own.name), record, stages };
 };
 
 export const readRecordPresetList = (value: unknown): IRecordPreset[] => {

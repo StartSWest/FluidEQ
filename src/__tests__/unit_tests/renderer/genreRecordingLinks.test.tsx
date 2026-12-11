@@ -9,6 +9,7 @@ import {
   type TranslationKey,
 } from '../../../common/i18n';
 import { GENRE_NOTES } from '../../../common/dsp/genreNotes';
+import { asRecordName } from '../../../common/recordName';
 import genreRecordingUrl from '../../../common/dsp/genreRecordings';
 import { GENRE_RACKS, genreChainId } from '../../../common/dsp/genres';
 import GenreNotesDialog from '../../../renderer/dsp/GenreNotesDialog';
@@ -31,7 +32,7 @@ it.each(GENRE_RACKS)(
 
     expect(screen.getAllByRole('link')).toHaveLength(notes.listen.length);
     notes.listen.forEach((record) => {
-      const link = screen.getByRole('link', { name: record });
+      const link = screen.getByRole('link', { name: asRecordName(record) });
       expect(link).toHaveAttribute(
         'href',
         expect.stringMatching(
@@ -57,10 +58,10 @@ it('opens the original artists in the pictured Pop pills and includes both in ke
   const user = userEvent.setup();
   render(<GenreNotesDialog chainId="pop" onClose={jest.fn()} />);
   const blindingLights = screen.getByRole('link', {
-    name: 'Blinding Lights — The Weeknd',
+    name: 'Blinding Lights - The Weeknd',
   });
   const levitating = screen.getByRole('link', {
-    name: 'Levitating — Dua Lipa',
+    name: 'Levitating - Dua Lipa',
   });
   expect(blindingLights).toHaveAttribute(
     'href',

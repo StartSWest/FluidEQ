@@ -28,6 +28,7 @@ import {
   playSoundBefore,
   type ISoundLayers,
 } from './soundSound';
+import { recordNameParts } from '../../common/recordName';
 
 /**
  * A draft kept for the record it was tuned on (Ivan, 2026-12-10: "if a song
@@ -82,15 +83,6 @@ export const soundChatRecord = (
     : undefined;
 };
 
-/** "Title — Artist" as the pin wrote it, apart again. */
-const SEPARATOR = ' — ';
-const albumNameParts = (name: string): { title: string; artist: string } => {
-  const at = name.lastIndexOf(SEPARATOR);
-  return at < 0
-    ? { title: name, artist: '' }
-    : { title: name.slice(0, at), artist: name.slice(at + SEPARATOR.length) };
-};
-
 /** What a draft was saved as, and the record it plays for, if it does. */
 interface ISoundKept {
   name: string;
@@ -110,7 +102,7 @@ export const keepSoundDraftFor = async (
   let give: (presetId: string) => Promise<void>;
   let record: IRecordOf;
   if (target.kind === 'album') {
-    const { title, artist } = albumNameParts(target.name);
+    const { title, artist } = recordNameParts(target.name);
     // A song of the album: its folder is where the album's copy goes.
     const [trackId] = await library.queryLibrary({
       type: 'ids',

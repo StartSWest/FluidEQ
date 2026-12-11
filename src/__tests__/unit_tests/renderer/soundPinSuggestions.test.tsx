@@ -45,7 +45,7 @@ describe('what is playing, suggested when pinning', () => {
     expect(queryLibrary).toHaveBeenCalledWith({ type: 'tracks', ids: ['t9'] });
     expect(result.current.album?.pin).toEqual({
       kind: 'album',
-      name: 'I LOVED YESTERDAY — YUI',
+      name: 'I LOVED YESTERDAY - YUI',
       id: albumPinId(albumKey(track)),
     });
     expect(result.current.artist?.pin).toEqual({ kind: 'artist', name: 'YUI' });

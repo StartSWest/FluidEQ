@@ -195,7 +195,7 @@ const SmartPane = ({ shot }: { shot: number }) => {
             <span className="sound-pins__chip">
               <MenuIcon name="song" />
               <span className="sound-pins__name">
-                {`${TUNE_SONG} — ${TUNE_ARTIST}`}
+                {`${TUNE_SONG} - ${TUNE_ARTIST}`}
               </span>
             </span>
           </p>

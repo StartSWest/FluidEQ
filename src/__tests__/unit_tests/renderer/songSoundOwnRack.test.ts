@@ -58,7 +58,7 @@ describe('a song saved over a rack with no name', () => {
     expect(record).toEqual({
       kind: 'song',
       key: 't7',
-      name: 'Rolling star — YUI',
+      name: 'Rolling star - YUI',
     });
     // The rack as it plays, without the note of what it was changed from,
     // and the curve of the preset it was changed from.

@@ -92,7 +92,7 @@ export const groupsOf = (
       ]
         .filter(Boolean)
         // A folder of untagged songs is named by its own folder, not its path.
-        .join(' — ') ||
+        .join(' - ') ||
       named.folder.split(/[\\/]/).pop() ||
       named.folder;
     return { ...group, label };

@@ -33,11 +33,11 @@ jest.mock('renderer/studio/chat/studioChatStore', () => ({
 
 const album: ISoundPin = {
   kind: 'album',
-  name: 'I LOVED YESTERDAY — YUI',
+  name: 'I LOVED YESTERDAY - YUI',
   id: albumPinId('i loved yesterday\u001fyui'),
 };
-const other: ISoundPin = { kind: 'album', name: 'Aja — Steely Dan', id: 'x61' };
-const song: ISoundPin = { kind: 'library', name: 'Peg — Steely Dan', id: 't1' };
+const other: ISoundPin = { kind: 'album', name: 'Aja - Steely Dan', id: 'x61' };
+const song: ISoundPin = { kind: 'library', name: 'Peg - Steely Dan', id: 't1' };
 const output: ISoundPin = { kind: 'output', name: 'The output' };
 
 const chatOf = (texts: string[], busy = false): IStudioChat =>
@@ -79,7 +79,7 @@ describe('a message as the thread shows it', () => {
 
   it('shows the pins where they are set, without their ids', () => {
     expect(shownSoundMessage(first, undefined)).toBe(
-      '@album "I LOVED YESTERDAY — YUI"\n\ntune this album',
+      '@album "I LOVED YESTERDAY - YUI"\n\ntune this album',
     );
   });
 
@@ -87,7 +87,7 @@ describe('a message as the thread shows it', () => {
     expect(shownSoundMessage(second, first)).toBe('a little less bass');
     const changed = withPins([other], 'now this one');
     expect(shownSoundMessage(changed, second)).toBe(
-      '@album "Aja — Steely Dan"\n\nnow this one',
+      '@album "Aja - Steely Dan"\n\nnow this one',
     );
   });
 });
@@ -116,9 +116,9 @@ describe('the pane asked for a record', () => {
 
   it("comes back to that record's earlier chat, the newest of them", async () => {
     past.mockResolvedValue([
-      { id: 'p-other', title: '@album "Aja — Steely Dan" id:x61' },
-      { id: 'p-new', title: '@album "I LOVED YESTERDAY — YUI" id:x69…' },
-      { id: 'p-old', title: '@album "I LOVED YESTERDAY — YUI" id:x69…' },
+      { id: 'p-other', title: '@album "Aja - Steely Dan" id:x61' },
+      { id: 'p-new', title: '@album "I LOVED YESTERDAY - YUI" id:x69…' },
+      { id: 'p-old', title: '@album "I LOVED YESTERDAY - YUI" id:x69…' },
     ]);
     // Come back to, so nothing is sent by itself: it goes on as it was.
     expect(await resumeOrStartSoundChat(album, chatOf([theirs]))).toBe('kept');

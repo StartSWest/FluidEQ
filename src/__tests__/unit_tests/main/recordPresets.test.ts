@@ -80,12 +80,12 @@ const set = (inLibrary = true) => {
 const songRecord: IRecordOf = {
   kind: 'song',
   key: 't2',
-  name: 'Rolling star — YUI',
+  name: 'Rolling star - YUI',
 };
 const albumRecord: IRecordOf = {
   kind: 'album',
   key: 'cant buy my love\u001fyui',
-  name: "CAN'T BUY MY LOVE — YUI",
+  name: "CAN'T BUY MY LOVE - YUI",
   trackId: 't2',
 };
 

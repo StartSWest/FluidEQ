@@ -56,7 +56,7 @@ jest.mock('renderer/utils/useAudioEngineStatus', () => ({
 
 const SUBJECT = {
   reference: { kind: 'song' as const, id: 't1' },
-  name: 'A Song — A Band',
+  name: 'A Song - A Band',
 };
 
 const press = async (land = false) => {

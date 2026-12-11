@@ -13,6 +13,8 @@
  * the chat reads as what was sent and the assistant needs no second channel.
  */
 
+import { asRecordName } from '../recordName';
+
 export const SOUND_PIN_KINDS = [
   'library',
   'album',
@@ -66,7 +68,11 @@ const ALIASES: Record<TSoundPinKind, readonly string[]> = {
 
 /** A pin's name, on one line and with nothing that ends its quotes. */
 export const cleanPinName = (name: string): string =>
-  name.replace(/["“”]/g, "'").replace(/\s+/g, ' ').trim().slice(0, 120);
+  asRecordName(name)
+    .replace(/["“”]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120);
 
 export const samePin = (a: ISoundPin, b: ISoundPin): boolean =>
   a.kind === b.kind && a.name.toLowerCase() === b.name.toLowerCase();
@@ -114,7 +120,7 @@ const pinWord = (pin: ISoundPin): string => {
  */
 export const chatStartsWithPin = (text: string, pin: ISoundPin): boolean => {
   const named = pinWord({ kind: pin.kind, name: pin.name });
-  const line = text.split(/\r?\n/)[0].trim();
+  const line = asRecordName(text.split(/\r?\n/)[0].trim());
   if (line.startsWith(named)) {
     return true;
   }

@@ -569,9 +569,9 @@ const LibraryGridView = ({
           openItem(tile.id, event.detail, tile.isFolder === true)
         }
         onContextMenu={(event) => {
+          // The tile the menu is about is the selected one, so a right click
+          // on another never leaves the first lit beside it.
           if (isPlaylists) {
-            // The tile the menu is about is the selected one, so a right
-            // click on another never leaves the first lit beside it.
             event.preventDefault();
             rememberActive(tile.id);
             playlistMenu.open(event.currentTarget, tile.id);
@@ -579,6 +579,7 @@ const LibraryGridView = ({
           }
           if (item?.kind === 'album') {
             event.preventDefault();
+            rememberActive(tile.id);
             albumMenu.open(event.currentTarget, {
               id: item.id,
               title: item.title,

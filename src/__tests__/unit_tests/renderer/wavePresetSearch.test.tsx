@@ -339,9 +339,9 @@ describe('the presets used last', () => {
 it("offers a record's own preset among the last used, with no star", async () => {
   const own = {
     id: recordPresetId('album', 'aja'),
-    name: 'Aja — Steely Dan',
+    name: 'Aja - Steely Dan',
     settings: { ...DSP_DEFAULTS, enabled: true },
-    record: { kind: 'album' as const, key: 'aja', name: 'Aja — Steely Dan' },
+    record: { kind: 'album' as const, key: 'aja', name: 'Aja - Steely Dan' },
     stages: [],
   };
   mockRecordPresets.push(own);

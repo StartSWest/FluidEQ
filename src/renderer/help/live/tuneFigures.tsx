@@ -112,7 +112,7 @@ const Pane = ({
 const RecordChip = ({ children }: { children?: ReactNode }) => (
   <span className="sound-pins__chip">
     <MenuIcon name="album" />
-    <span className="sound-pins__name">{`${ALBUM} — ${ARTIST}`}</span>
+    <span className="sound-pins__name">{`${ALBUM} - ${ARTIST}`}</span>
     {children}
   </span>
 );

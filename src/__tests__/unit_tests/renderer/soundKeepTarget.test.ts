@@ -18,24 +18,24 @@ describe('the record a draft is kept for', () => {
     expect(
       soundKeepTarget([
         { kind: 'genre', name: 'J-pop' },
-        { kind: 'library', name: 'Rolling star — YUI', id: 't7' },
+        { kind: 'library', name: 'Rolling star - YUI', id: 't7' },
       ]),
-    ).toEqual({ kind: 'song', trackId: 't7', name: 'Rolling star — YUI' });
+    ).toEqual({ kind: 'song', trackId: 't7', name: 'Rolling star - YUI' });
   });
 
   it("is the pinned album, by the Library's own key", () => {
     const key = 'cant buy my love\u001fyui';
     expect(
       soundKeepTarget([
-        { kind: 'album', name: "CAN'T BUY MY LOVE — YUI", id: albumPinId(key) },
+        { kind: 'album', name: "CAN'T BUY MY LOVE - YUI", id: albumPinId(key) },
       ]),
-    ).toEqual({ kind: 'album', key, name: "CAN'T BUY MY LOVE — YUI" });
+    ).toEqual({ kind: 'album', key, name: "CAN'T BUY MY LOVE - YUI" });
   });
 
   it('is nothing for a song with no file, a genre or the output', () => {
     expect(
       soundKeepTarget([
-        { kind: 'playing', name: 'Peg — Steely Dan' },
+        { kind: 'playing', name: 'Peg - Steely Dan' },
         { kind: 'genre', name: 'J-pop' },
         { kind: 'output', name: 'The output' },
       ]),
