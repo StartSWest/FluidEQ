@@ -40,6 +40,7 @@ import {
 import { openGamingLab } from 'renderer/games/gamingLabEvents';
 import { setGraphCardTab, useGraphCardTab } from 'renderer/graph/graphCardTab';
 import useShellPageRequests from 'renderer/shell/useShellPageRequests';
+import { openSmartEq } from 'renderer/soundChat/smartEqOpen';
 import { getGraphView, setGraphView } from 'renderer/utils/graphStyle';
 import type { TWorkspaceTab } from 'renderer/workspaceTabs';
 
@@ -208,6 +209,20 @@ describe('every page asked for from the amp', () => {
     act(() => requestAutoEqOpen());
     await finishLoading();
     expect(mockSteps).toEqual([]);
+  });
+
+  it('brings Tune with AI out beside the Library asked for there', async () => {
+    mountShell('app', 'eq', 'library');
+    act(openSmartEq);
+    await finishLoading();
+    expect(mockSteps).toEqual(['select library']);
+  });
+
+  it('brings it out beside the DSP page from any other', async () => {
+    mountShell('app', 'eq', 'karaoke');
+    act(openSmartEq);
+    await finishLoading();
+    expect(mockSteps).toEqual(['select dsp']);
   });
 
   it('opens Auto EQ on the page in front, in its own card', async () => {

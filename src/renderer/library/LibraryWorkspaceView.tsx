@@ -53,6 +53,8 @@ import LibraryTagFoldersPage from './tags/LibraryTagFoldersPage';
 import LibraryTagProblemsPanel from './tags/LibraryTagProblemsPanel';
 import LibraryTagWriteCard from './tags/LibraryTagWriteCard';
 import LibraryTagSetEditor from './tags/LibraryTagSetEditor';
+import SoundChatColumn from '../soundChat/SoundChatColumn';
+import { useSoundChat } from '../soundChat/soundChatStore';
 
 type TLibraryWorkspaceViewProps = Pick<
   ILibraryWorkspaceProps,
@@ -184,6 +186,7 @@ const LibraryWorkspaceView = ({
   const rail = useLibraryRailWidth();
   const [isRailPinned, setRailPinned] = useRailPinned(RAIL_PINNED_KEY);
   const tagEditor = useTagEditor();
+  const { open: isTuning } = useSoundChat();
   /** The side column shows a tag panel in place of the queue while one is
    * open: the files that need an answer first, then the song being edited. */
   const isTagPanelOpen =
@@ -292,13 +295,11 @@ const LibraryWorkspaceView = ({
   /** The picture owns the screen: no bar, no rail, no status line. */
   const isVideoFull = Boolean(videoTrackId) && isFullScreen;
 
-  return (
+  const studio = (
     <section
-      className={`library-workspace workspace-tab-panel workspace-tab-panel--library${
-        isHidden ? ' is-hidden' : ''
-      }${isGraphBackdrop ? ' is-playback-backdrop' : ''}${
-        isDragOver ? ' is-drag-over' : ''
-      }${hasLibrary ? ' has-library' : ''}${
+      className={`library-workspace${isDragOver ? ' is-drag-over' : ''}${
+        hasLibrary ? ' has-library' : ''
+      }${
         // Only while the panel is drawn: folded, its column gives the width
         // back. Over a video too — the queue stands BESIDE the picture, as
         // karaoke's playlist does, never over a strip of it.
@@ -638,6 +639,22 @@ const LibraryWorkspaceView = ({
         />
       )}
     </section>
+  );
+
+  return (
+    <div
+      className={`library-page workspace-tab-panel workspace-tab-panel--library${
+        isHidden ? ' is-hidden' : ''
+      }${isGraphBackdrop ? ' is-playback-backdrop' : ''}${
+        isDragOver ? ' is-drag-over' : ''
+      }${isVideoFull ? ' is-video-full' : ''}`}
+    >
+      {studio}
+      {/* Tune with AI, beside the songs and to the right of Up next. Not
+          while the film plays under another page's expanded graph: that
+          page has the pane, and it is one pane. */}
+      {isTuning && !isHidden && !isGraphBackdrop && <SoundChatColumn />}
+    </div>
   );
 };
 

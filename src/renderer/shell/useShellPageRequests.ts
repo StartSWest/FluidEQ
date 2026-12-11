@@ -96,13 +96,17 @@ const useShellPageRequests = ({
     return () => window.removeEventListener(OPEN_GAMING_LAB_EVENT, open);
   }, [showTab]);
 
-  // Asked for Tune with AI from another page (an album's sound menu in the
-  // Library): its pane stands beside the DSP page (`soundChatOpen.ts`).
+  // Asked for Tune with AI, or Smart EQ beside it: its pane stands beside the
+  // DSP page and the Library (`soundChatOpen.ts`). From the Library it comes
+  // out there, beside the songs it was asked for (Ivan, 2026-12-11: "if I
+  // click tune from lib it shows there instead of jumping to dsp"); from
+  // anywhere else, on the DSP page.
+  const soundChatTab = activeWorkspaceTab === 'library' ? 'library' : 'dsp';
   useEffect(() => {
-    const open = () => showTab('dsp');
+    const open = () => showTab(soundChatTab);
     window.addEventListener(OPEN_SOUND_CHAT_EVENT, open);
     return () => window.removeEventListener(OPEN_SOUND_CHAT_EVENT, open);
-  }, [showTab]);
+  }, [showTab, soundChatTab]);
 
   // Asked for Auto EQ (the Output panel's note about the old switch, the
   // sound on a song's card): the EQ page, where its button opens its panel

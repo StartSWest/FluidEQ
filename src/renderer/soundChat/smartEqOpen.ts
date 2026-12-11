@@ -12,11 +12,12 @@ import { isTuneDustDrawn } from './tuneDust';
 /**
  * Smart EQ asked for from anywhere - a song's or an album's menu in the
  * Library, the Auto EQ panel on the EQ page, the DSP page's own key: its
- * pane is Tune with AI's, beside the DSP page, on its Smart EQ side, and
- * the shell is asked for that page the same way (`soundChatOpen.ts`).
+ * pane is Tune with AI's, beside the DSP page or the Library, on its Smart
+ * EQ side, and the shell is asked for the page the same way
+ * (`soundChatOpen.ts`).
  */
 
-/** The pane out beside the DSP page, on Smart EQ. */
+/** The pane out beside its page, on Smart EQ. */
 export const openSmartEq = (): void => {
   setSmartMode('smart');
   openSoundChat();

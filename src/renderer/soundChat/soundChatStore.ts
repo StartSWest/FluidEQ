@@ -23,7 +23,8 @@ import {
  */
 
 interface ISoundChatState {
-  /** The chat's pane is out beside the DSP page (`SoundChatColumn.tsx`). */
+  /** The chat's pane is out: beside the DSP page, and beside the Library
+   * (`SoundChatColumn.tsx`). */
   open: boolean;
   /** What a draft or a Bring back left playing; none before the first draft. */
   kept?: TSoundKept;

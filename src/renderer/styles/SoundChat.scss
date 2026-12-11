@@ -26,9 +26,10 @@ $sound-draft-ink: var(--dsp-applied);
 
 // *** The pane ***************************************************************
 
-// Tune with AI's pane (`SoundChatColumn.tsx`). The DSP page keeps a room for
-// it: a third column of its grid, under the chain's bar, which is what
-// narrows the page and takes the divider's drag. The pane itself hangs from
+// Tune with AI's pane (`SoundChatColumn.tsx`). Its page keeps a room for it,
+// which is what narrows the page and takes the divider's drag: a third
+// column of the DSP page's grid, under the chain's bar, and on the Library a
+// column at its card's right edge, past Up next. The pane itself hangs from
 // the centre column at that room's place and runs to the column's foot,
 // beside the graph under the page too, which gives it the same width.
 //
@@ -39,28 +40,36 @@ $sound-chat-min: 320px;
 $sound-chat-max: 460px;
 $sound-chat-page-min: 560px;
 
-.dsp-studio:has(> .dsp-studio__chat) {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-}
-
-.dsp-studio__chat {
+.sound-chat-room {
   position: relative;
   display: flex;
   width: clamp(
     #{$sound-chat-min},
     var(
       --sound-chat-width,
-      clamp(#{$sound-chat-min}, 30cqw, #{$sound-chat-max})
+      clamp(
+        #{$sound-chat-min},
+        var(--sound-chat-share, 30cqw),
+        #{$sound-chat-max}
+      )
     ),
     calc(100cqw - #{$sound-chat-page-min})
   );
+  flex: 0 0 auto;
   flex-direction: column;
-  grid-column: 3;
-  // Under the chain's bar, which keeps the card's whole width and its one
-  // row: beside it, the bar broke onto a second line.
-  grid-row: 2;
   min-width: 0;
   min-height: 0;
+}
+
+.dsp-studio:has(> .sound-chat-room) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+
+  // Under the chain's bar, which keeps the card's whole width and its one
+  // row: beside it, the bar broke onto a second line.
+  > .sound-chat-room {
+    grid-column: 3;
+    grid-row: 2;
+  }
 }
 
 // The pane, in its room where there is no centre column to hang from, and
@@ -179,18 +188,38 @@ $sound-chat-page-min: 560px;
   }
 }
 
+// Beside the Library it is born a little narrower: Up next stands between it
+// and the songs, and three tenths of a 1600px window's card took the queue's
+// column too (it folds into a sheet under `UP_NEXT_FLOAT_WIDTH_TUNING`).
+.library-page {
+  --sound-chat-share: 26cqw;
+}
+
+// On the Library the pane starts at the card's own top, which the DSP page's
+// bar keeps from it: its corner there is the card's.
+.center-workspace:has(> .middle-content > .library-page) > .sound-chat-column {
+  border-top-right-radius: calc(#{$card-radius} - 1px);
+}
+
 // A card too narrow for the page and the chat side by side: the chat takes
-// the page's place under the bar, whole, and the key or its own close gives
-// the page back. Nothing to drag there, and the graph keeps its width.
-// `studio-page` is the workspace page's own container, the DSP card's width.
+// the page's place, whole, and the key or its own close gives the page back.
+// Nothing to drag there, and the graph keeps its width. `studio-page` is the
+// page's own container, its card's width.
 @container studio-page (max-width: 880px) {
-  .dsp-studio__chat {
+  .sound-chat-room {
     --sound-chat-over: 1;
 
     z-index: 3;
     width: auto;
+  }
+
+  .dsp-studio:has(> .sound-chat-room) > .sound-chat-room {
     grid-column: 1 / -1;
-    grid-row: 2;
+  }
+
+  .library-page > .sound-chat-room {
+    position: absolute;
+    inset: 0;
   }
 }
 

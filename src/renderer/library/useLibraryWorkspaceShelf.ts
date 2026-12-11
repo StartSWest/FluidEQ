@@ -41,6 +41,7 @@ import {
   SORTS,
   UP_NEXT_DEFAULT_WIDTH,
   UP_NEXT_FLOAT_WIDTH,
+  UP_NEXT_FLOAT_WIDTH_TUNING,
   UP_NEXT_MAX,
   UP_NEXT_MIN,
   UP_NEXT_COLLAPSED_KEY,
@@ -66,6 +67,7 @@ import {
 } from '../../common/library/grouping';
 import { shelfQueryFor } from './libraryShelfQuery';
 import { useLibraryList } from './useLibraryList';
+import { useSoundChat } from '../soundChat/soundChatStore';
 import { type ILibraryWorkspaceProps } from './LibraryWorkspace';
 import shelfItemOf from './shelfItem';
 
@@ -259,7 +261,10 @@ const useLibraryWorkspaceShelf = ({
    * whatever the last live card had been, so the same width docked the queue
    * one time and floated it the next (Ivan, 2026-11-15).
    */
-  const [isCardNarrow, setIsCardNarrow] = useState(false);
+  const [cardFit, setCardFit] = useState<'wide' | 'snug' | 'narrow'>('wide');
+  const { open: isTuning } = useSoundChat();
+  const isCardNarrow =
+    cardFit === 'narrow' || (cardFit === 'snug' && !isTuning);
   const cardObserverRef = useRef<ResizeObserver | undefined>(undefined);
   const cardRef = useCallback((node: HTMLElement | null) => {
     cardObserverRef.current?.disconnect();
@@ -277,7 +282,11 @@ const useLibraryWorkspaceShelf = ({
       // the app, on any other tab, then folded the queue away for no reason
       // the reader could see. Nothing measurable means nothing to reconsider.
       if (width !== undefined && width > 0) {
-        setIsCardNarrow(width < UP_NEXT_FLOAT_WIDTH);
+        if (width < UP_NEXT_FLOAT_WIDTH_TUNING) {
+          setCardFit('narrow');
+        } else {
+          setCardFit(width < UP_NEXT_FLOAT_WIDTH ? 'snug' : 'wide');
+        }
       }
     });
     // Observing reports the current size at once, so a new card is judged on

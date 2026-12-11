@@ -31,6 +31,53 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // nothing has to clear anything — the queue used to be placed absolutely over
 // the card while every other child took a margin the width of it, and a
 // splitter, a drawer and a video each needed a rule to agree with that margin.
+
+// The page's card: the studio, and Tune with AI's pane at its right when it
+// is out (`SoundChatColumn.tsx`). Two boxes rather than a column more in the
+// studio's grid, so that the studio is measured without the pane: its rail,
+// its bar and Up next fold by the width the pane leaves them.
+//
+// `studio-page` for the pane's own room; the studio inside is a container of
+// that name too, the nearer one to everything in it.
+.library-page {
+  container: studio-page / inline-size;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: row;
+  padding: 0;
+  overflow: hidden;
+  // Nothing scrolls on this box: every list here has its own scrolling body.
+  // `.workspace-tab-panel`'s reserved gutter would stand as an empty strip.
+  scrollbar-gutter: auto;
+
+  &.is-hidden {
+    display: none;
+  }
+
+  // NO FRAME. With a film filling the screen the card's border, corners and
+  // floor are a frame drawn around the only thing on it. Nor the
+  // containment, as the studio's own below.
+  &.is-video-full {
+    container-type: normal;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+
+    > .sound-chat-room {
+      display: none;
+    }
+  }
+
+  // The empty state advertises the drop; the whole page is the target, so
+  // the whole panel answers back - in its edge, with no glow round it.
+  &.is-drag-over {
+    border-color: color-mix(in srgb, $secondary-default 70%, transparent);
+  }
+}
+
 .library-workspace {
   // And the box the rail and the bar measure themselves against: what crowds
   // them is this card, not the window.
@@ -49,11 +96,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   flex: 1 1 auto;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: minmax(0, 1fr) auto;
-  padding: 0;
   overflow: hidden;
-  // Nothing scrolls on this box: every list here has its own scrolling body.
-  // `.workspace-tab-panel`'s reserved gutter would stand as an empty strip.
-  scrollbar-gutter: auto;
   // ONE PANEL, NO CARD INSIDE IT (Ivan, 2026-11-15, the mockups' "Library
   // C": "no card in the centre or colour, so all three panes are the same
   // background"). The page's section card (`$section-card-pages`) is the one
@@ -61,22 +104,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // it in its one tone, parted by hairlines alone. Two separate panels were
   // tried first the same day and replaced by this.
 
-  &.is-hidden {
-    display: none;
-  }
-
   // What the containment above costs, given back while a video is full
   // screen: `inset: 0` on the picture would otherwise resolve against this
   // card and fill the middle column instead of the window. Nothing queries
   // the container meanwhile; the rail and the bar are not on screen.
   &.is-video-full {
     container-type: normal;
-    // NO FRAME. With the picture filling the screen the card's border,
-    // corners and floor are a frame drawn around the only thing on it.
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
 
     // The rail, its slot and its edge (`StudioRail`), with the bar and
     // the status line.
@@ -90,12 +123,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     .library-main {
       padding: 0;
     }
-  }
-
-  // The empty state advertises the drop; the whole page is the target, so
-  // the whole panel answers back - in its edge, with no glow round it.
-  &.is-drag-over {
-    border-color: color-mix(in srgb, $secondary-default 70%, transparent);
   }
 }
 

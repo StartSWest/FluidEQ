@@ -61,7 +61,8 @@ export const setSoundPaneFolded = (next: boolean) => {
 
 /**
  * Who holds the panel folded: the Studio's bench, and Tune with AI's pane
- * on the DSP page, each of which stands where the panel would. Each by its
+ * on the DSP page or the Library, each of which stands where the panel
+ * would. Each by its
  * own name, so one letting go does not unfold the panel under the other:
  * the Studio's bench reports itself gone whenever it leaves the screen, and
  * that used to be the only holder there was.
@@ -92,7 +93,7 @@ export const holdSoundPaneForStudio = () => hold('studio');
 /** The Studio's bench went away: put back what the member had. */
 export const releaseSoundPaneFromStudio = () => release('studio');
 
-/** Tune with AI's pane opened beside the DSP page: the panel folds for it. */
+/** Tune with AI's pane opened beside its page: the panel folds for it. */
 export const holdSoundPaneForSoundChat = () => hold('sound-chat');
 
 /** Tune with AI's pane closed, or its page was left: the panel is back. */

@@ -18,7 +18,7 @@ import { setSmartMode, useSmartEq } from './smartEqStore';
 
 /** The least the chat is dragged to: the Studio chat's own. */
 const CHAT_MIN = 320;
-/** The least the DSP page keeps beside it, with the hairline between. */
+/** The least the page keeps beside it, with the hairline between. */
 const PAGE_MIN = 560;
 
 /** What the centre column is told of the pane: where it stands, how wide. */
@@ -32,8 +32,9 @@ const PLACE = [
 
 /**
  * Where the pane stands in the centre column, written onto that column from
- * the room the DSP page keeps for it: under the chain's bar and down to the
- * graph's foot, beside the page AND the graph under it. Followed through a
+ * the room its page keeps for it: on the DSP page under the chain's bar and
+ * down to the graph's foot, beside the page AND the graph under it; on the
+ * Library from its card's top, past Up next. Followed through a
  * resize observer on both, so a window resize, a drag of the divider, the
  * bar growing a row or the page going out of view all land in the same
  * frame, and nothing here renders.
@@ -86,18 +87,22 @@ const followRoom = (room: HTMLElement, column: HTMLElement) => {
 };
 
 /**
- * Tune with AI's pane, beside the DSP page: a column of its own with a
- * divider to drag, as the Studio's chat stands beside its stage (Ivan,
+ * Tune with AI's pane, beside the DSP page and the Library: a column of its
+ * own with a divider to drag, as the Studio's chat stands beside its stage (Ivan,
  * 2026-12-09: "put the side chat in a separate pane like we do on studio
  * and when user opens it it auto hides the right pane ... and the chat pane
  * will have splitter to resize it same as studio").
  *
- * The page keeps a room for it in its own grid, which is what narrows the
+ * The page keeps a room for it in its own layout, which is what narrows the
  * page and takes the drag; the pane itself hangs from the centre column, so
  * it runs the column's whole height under the bar, past the graph that
  * stands under the page (the next day: "the chat needs to go full height").
  * Inside the page's grid it stopped where the page did, with the graph
  * running under it to the window's edge.
+ *
+ * On the Library since the day after ("I want the chat to show on lib too
+ * while is tunning ... to the right of up next"): one pane, on whichever of
+ * the two is in front, so its conversation goes with the listener.
  *
  * While it is up the sound panel is folded to its rail, and comes back as
  * the member left it when the pane closes or the page is left. Its width is
@@ -199,7 +204,7 @@ export default function SoundChatColumn() {
     </aside>
   );
   return (
-    <div ref={keepRoom} className="dsp-studio__chat" style={style}>
+    <div ref={keepRoom} className="sound-chat-room" style={style}>
       {column ? createPortal(pane, column) : column === null && pane}
     </div>
   );

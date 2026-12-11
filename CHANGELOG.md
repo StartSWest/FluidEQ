@@ -49,7 +49,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   picker under Tune with AI while it plays.
 - **A pane of its own, and a tuned preset that holds.** The chat opens in a
   pane beside the DSP page that you can drag wider or narrower, and the
-  sound panel folds away while it is open. Before the first message it
+  sound panel folds away while it is open. Asked for in the Library, it
+  opens there, to the right of Up next, beside the songs. Its menu holds
+  the size of its text, your Claude accounts, to switch between them or
+  sign in, and Use your own AI. Before the first message it
   lists every kind of reference to pick from. A draft that changes a preset
   plays as that preset, "(modified)", and stays on when the next song asks
   for the same preset. Update, beside Save on the DSP bar, puts a changed
@@ -114,6 +117,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   page, and tabs along its top open Your EQ, Preset and Tone in the graph's
   place: move a band, pick a preset or turn the Tone without leaving the DSP
   page, the Library or any other. Each page remembers its tab.
+- **Last used knows what your music brought.** In the title bar's preset
+  list, Last used now lists a song's or an album's own sound when it takes
+  over, and the preset a song lent, so you can put either on again.
 - **Every way to the presets leads to one place.** A preset's name in Auto
   EQ's card, the title bar's preset list and a preset being edited all end
   on the DSP page with its graph on and the Preset tab open, so a preset's
@@ -160,6 +166,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   the list you were playing, on the same song at the same second.
 - **Right-click menus on Up next and on playlists,** in the Compact player
   and the full app.
+- **The Compact player's picture has clean edges.** Its top and its keys
+  stand on sharp panes, as see-through and as blurred as you set them, and
+  a new key there (or Ctrl+G) shows the graph's grid over the picture.
 - **Resize the list's columns.** A dragged column widens alone, and the table
   scrolls sideways.
 - **The Library comes back exactly where you left it,** across a tab switch
@@ -228,10 +237,12 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 #### Scenes and the graph
 
-- **Edit look, beside the scene's name.** While a scene is on the graph, its
-  own controls, its colours, how it answers the music, its elements and the
-  window's colours open from its own button on the bar under the graph,
-  where New look stands for a style. The View menu is the graph's again.
+- **Edit look, for scenes and styles.** One button on the bar under the
+  graph. On a scene it opens the scene's own controls, its colours, how it
+  answers the music, its elements and the window's colours. On a style it
+  changes the style itself: Save keeps it, Save as copy makes another of
+  your own, and Restore original brings back FluidEQ's. The View menu is
+  the graph's again, and the app's main menu keeps only the app's colours.
 - **Graph scenes stand on the EQ grid.** Each frequency on its own grid line,
   at every span the View menu offers and on every panel.
 - **Graph scenes follow the dB scale.** The music reaches 0 dB at full wave

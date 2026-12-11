@@ -104,83 +104,88 @@ export const LibraryShell = ({
   const [isPinned, setPinned] = useState(!isRailFolded);
   const isOpen = side?.kind === 'upNext';
   return (
-    <section
-      className={`library-workspace workspace-tab-panel workspace-tab-panel--library has-library${
-        isOpen ? ' has-up-next' : ''
-      }${side?.kind === 'changes' ? ' has-changes-panel' : ''}`}
-      aria-label={t('tabs.library')}
-      style={{ height, '--up-next-width': '300px' } as CSSProperties}
+    <div
+      className="library-page workspace-tab-panel workspace-tab-panel--library"
+      style={{ height }}
     >
-      <StudioRail
-        rail={HELP_RAIL}
-        isPinned={isPinned}
-        onPinnedChange={setPinned}
-        heading={t('library.rail.library')}
+      <section
+        className={`library-workspace has-library${
+          isOpen ? ' has-up-next' : ''
+        }${side?.kind === 'changes' ? ' has-changes-panel' : ''}`}
+        aria-label={t('tabs.library')}
+        style={{ '--up-next-width': '300px' } as CSSProperties}
       >
-        <LibraryShelfRail
-          browseMode={browseMode}
-          counts={HELP_COUNTS}
-          roots={HELP_ROOTS}
-          playlists={HELP_PLAYLISTS}
-          openFolderPath={undefined}
-          openPlaylistId={undefined}
-          onBrowseMode={nothing}
-          onOpenFolder={nothing}
-          onShowPlaylist={nothing}
-          onAddFolder={nothing}
-          onRemoveRoot={nothing}
-        />
-      </StudioRail>
-      <div className="library-main">
-        <div className="library-head">
-          <LibraryTopBar
+        <StudioRail
+          rail={HELP_RAIL}
+          isPinned={isPinned}
+          onPinnedChange={setPinned}
+          heading={t('library.rail.library')}
+        >
+          <LibraryShelfRail
             browseMode={browseMode}
-            viewMode={viewMode}
-            sort="added"
-            sortDirection="desc"
-            onViewMode={nothing}
-            onSort={record === undefined ? nothing : undefined}
-            onSortDirection={record === undefined ? nothing : undefined}
-            query=""
-            onQuery={nothing}
-            history={{
-              canGoBack: record !== undefined,
-              canGoForward: false,
-              onGoBack: nothing,
-              onGoForward: nothing,
-            }}
-            tail={
-              <LibraryUpNextChip
-                isOpen={isOpen}
-                count={UP_NEXT_COUNT}
-                onToggle={nothing}
-              />
-            }
-          />
-          <LibraryPlaceBar
-            shelf={t(SHELF_LABEL_KEYS[browseMode])}
-            folderPath={undefined}
+            counts={HELP_COUNTS}
             roots={HELP_ROOTS}
-            record={record}
-            onAllMusic={nothing}
+            playlists={HELP_PLAYLISTS}
+            openFolderPath={undefined}
+            openPlaylistId={undefined}
+            onBrowseMode={nothing}
             onOpenFolder={nothing}
+            onShowPlaylist={nothing}
+            onAddFolder={nothing}
+            onRemoveRoot={nothing}
           />
+        </StudioRail>
+        <div className="library-main">
+          <div className="library-head">
+            <LibraryTopBar
+              browseMode={browseMode}
+              viewMode={viewMode}
+              sort="added"
+              sortDirection="desc"
+              onViewMode={nothing}
+              onSort={record === undefined ? nothing : undefined}
+              onSortDirection={record === undefined ? nothing : undefined}
+              query=""
+              onQuery={nothing}
+              history={{
+                canGoBack: record !== undefined,
+                canGoForward: false,
+                onGoBack: nothing,
+                onGoForward: nothing,
+              }}
+              tail={
+                <LibraryUpNextChip
+                  isOpen={isOpen}
+                  count={UP_NEXT_COUNT}
+                  onToggle={nothing}
+                />
+              }
+            />
+            <LibraryPlaceBar
+              shelf={t(SHELF_LABEL_KEYS[browseMode])}
+              folderPath={undefined}
+              roots={HELP_ROOTS}
+              record={record}
+              onAllMusic={nothing}
+              onOpenFolder={nothing}
+            />
+          </div>
+          {children}
         </div>
-        {children}
-      </div>
-      <div className="library-side">{side?.pane}</div>
-      <LibraryStatusLine
-        shown={record === undefined ? SHELF_TOTALS : RECORD_TOTALS}
-        shownKind="song"
-        counts={HELP_COUNTS}
-        isScanning={false}
-        progress={undefined}
-        isScanNoticeHidden={false}
-        onShowScan={nothing}
-        onRescan={nothing}
-        onForceRescan={nothing}
-      />
-    </section>
+        <div className="library-side">{side?.pane}</div>
+        <LibraryStatusLine
+          shown={record === undefined ? SHELF_TOTALS : RECORD_TOTALS}
+          shownKind="song"
+          counts={HELP_COUNTS}
+          isScanning={false}
+          progress={undefined}
+          isScanNoticeHidden={false}
+          onShowScan={nothing}
+          onRescan={nothing}
+          onForceRescan={nothing}
+        />
+      </section>
+    </div>
   );
 };
 
