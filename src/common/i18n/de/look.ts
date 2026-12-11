@@ -53,8 +53,6 @@ const look: Partial<Dictionary> = {
   'look.channels.joined': 'Zusammen',
   'look.channels.split': 'Links & rechts',
   'look.edit': 'Darstellung bearbeiten',
-  'look.create': 'Darstellung erstellen',
-  'look.new': 'Neue Darstellung',
   'look.close': 'Darstellungseditor schließen',
   'look.closeHint': 'Ohne Speichern schließen (Esc)',
   'look.pickForm': 'Oben eine Form wählen oder die Leertaste drücken.',
@@ -118,7 +116,13 @@ const look: Partial<Dictionary> = {
   'look.import': 'Darstellung aus einer Datei importieren',
   'look.delete': 'Diese Darstellung löschen',
   'look.save': 'Speichern',
-  'look.saveHint': 'Diese Darstellung speichern und auswählen',
+  'look.saveHint': 'Diese Änderungen an dieser Darstellung behalten',
+  'look.saveCopy': 'Als Kopie speichern',
+  'look.saveCopyHint': 'Diese Änderungen als eigene Darstellung behalten',
+  'look.copyName': 'Name für eine Kopie',
+  'look.restore': 'Original',
+  'look.restoreHint':
+    'Diesen Stil genau so zurückholen, wie FluidEQ ihn mitbringt',
   'look.full':
     'Die Liste ist voll — eine Darstellung löschen, um Platz zu schaffen',
   'look.error.emptyFile':

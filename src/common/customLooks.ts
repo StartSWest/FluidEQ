@@ -316,6 +316,8 @@ export interface IResolvedLook {
   /** Gradient stops. Empty means the window's colours (`windowInk.ts`). */
   colours: string[];
   isCustom: boolean;
+  /** One FluidEQ ships, with the listener's own changes on it. */
+  isEdited?: boolean;
 }
 
 /**
@@ -765,7 +767,7 @@ const gradientStopsOf = (colours: readonly string[]): ILookStop[] =>
   colours.length >= MIN_LOOK_STOPS ? lookStopsFromColours(colours) : [];
 
 /**
- * The draft's colours as they stand under another form or palette.
+ * The draft's colours as they stand under another palette.
  *
  * - Between two gradients (Frequency, Level, Heat, Auto on a form it paints
  *   as one), nothing moves: the same points, the same `colours`.
@@ -817,29 +819,6 @@ export const lookToKeep = (look: ICustomLook): ICustomLook =>
     : look;
 
 /**
- * The same look, retuned for a different base form.
- *
- * Changing the form mid-edit is a change of geometry, so the settings that
- * described the old one no longer mean anything — sixty-four columns of stems
- * is not twenty-six of skyline, and a fill on a form that is drawn as strokes
- * is a different picture. Everything moves to the new form's own defaults, and
- * only the name, the palette and the colours carry over, because those are
- * choices about the look rather than about the shape. Under Auto a new form
- * can turn a gradient into one colour or back, the same move as a change of
- * palette (`carryLookColours`).
- */
-export const rebaseDraftLook = (
-  draft: ICustomLook,
-  style: GraphStyle,
-): ICustomLook =>
-  draft.style === style
-    ? draft
-    : {
-        ...carryLookColours(draft, style, draft.palette),
-        tuning: getDefaultTuning(style),
-      };
-
-/**
  * The same look, recoloured for a different palette.
  *
  * Only how the colours are applied changes; the member's colours stay theirs
@@ -857,6 +836,41 @@ export const recolourDraftLook = (
   draft.palette === palette
     ? draft
     : carryLookColours(draft, draft.style, palette);
+
+/** Whether `look` draws its form exactly as FluidEQ ships it. */
+export const isOriginalLook = (look: ICustomLook): boolean => {
+  const original = getDefaultTuning(look.style);
+  return (
+    look.colours.length === 0 &&
+    !look.stops?.length &&
+    look.tuning.textureImage === undefined &&
+    (Object.keys(original) as (keyof ILookTuning)[]).every(
+      (setting) => look.tuning[setting] === original[setting],
+    )
+  );
+};
+
+/**
+ * A name for a copy that tells it from the rest: `name`, or with the first
+ * number after it that none of `taken` has, inside the length a name has.
+ */
+export const lookCopyName = (
+  name: string,
+  taken: readonly string[],
+): string => {
+  const used = new Set(taken.map((one) => one.toLowerCase()));
+  if (!used.has(name.toLowerCase())) {
+    return name;
+  }
+  const numbered = (number: number): string => {
+    const end = ` ${number}`;
+    const next = `${name
+      .slice(0, MAX_LOOK_NAME_LENGTH - end.length)
+      .trimEnd()}${end}`;
+    return used.has(next.toLowerCase()) ? numbered(number + 1) : next;
+  };
+  return numbered(2);
+};
 
 /**
  * The version of the look file format.

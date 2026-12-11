@@ -7,7 +7,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { GraphStyle } from 'common/graphStyles';
 import {
   frequencyAxisSuitsLook,
-  isAnalysisStyle,
   levelAxisSuitsLook,
 } from 'common/graphAnalysis';
 
@@ -25,10 +24,11 @@ export interface IPlayerPaper {
  * graph lines but subtle and no paddings", "no numbers"). The song is read
  * over the picture; the picture is not an instrument to read figures off.
  *
- * The main graph's rules about the grid still hold: shown while the graph's
- * grid switch is on, and each set of rules only where it names what is drawn
- * (`frequencyAxisSuitsLook`, `levelAxisSuitsLook`). Only on the measuring
- * views: a scene is a picture, and the panel gives it the whole surface.
+ * Each set of rules only where it names what is drawn
+ * (`frequencyAxisSuitsLook`, `levelAxisSuitsLook`); a scene is ruled both
+ * ways, its spectrum standing on the graph's own lines. Whether they show is
+ * the graph's switch for a measuring view and the amp's for a picture
+ * (`playerGrid.ts`).
  */
 // Module constants, so a panel that re-renders keeps the same object.
 const BARE: IPlayerPaper = { frequency: false, level: false };
@@ -39,16 +39,19 @@ const BOTH: IPlayerPaper = { frequency: true, level: true };
 export const playerPaperFor = (
   style: GraphStyle,
   {
-    isTrace,
-    isGridHidden,
+    drawn,
+    isShown,
   }: {
-    /** The live trace draws the look here, rather than a Plus scene. */
-    isTrace: boolean;
-    isGridHidden: boolean;
+    /** The live trace draws the look here, or a scene does, or neither. */
+    drawn: 'trace' | 'scene' | 'none';
+    isShown: boolean;
   },
 ): IPlayerPaper => {
-  if (!isTrace || isGridHidden || !isAnalysisStyle(style)) {
+  if (!isShown || drawn === 'none') {
     return BARE;
+  }
+  if (drawn === 'scene') {
+    return BOTH;
   }
   const frequency = frequencyAxisSuitsLook(style);
   const level = levelAxisSuitsLook(style);

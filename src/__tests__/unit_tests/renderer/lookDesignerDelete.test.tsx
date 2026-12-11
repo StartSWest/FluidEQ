@@ -122,20 +122,17 @@ describe('the look editor’s Delete', () => {
     expect(getCustomLook(mine.id)).toBeUndefined();
   });
 
-  it('leaves the look on the graph alone when it deletes another', () => {
+  it('is on the look picked, whichever it was opened on', () => {
     setGraphLook(BARS.id);
     const mine = openOn(formAt(3).style);
-    // The picker walked on while the look was being edited: the panel
-    // follows it (`rebaseDraftLook`) and the graph draws the draft there.
+    // The picker walked on with the panel open: the panel is on that look
+    // now, a style of FluidEQ's, with nothing of the first one's on it.
     act(() => setGraphLook(CIRCLE.id));
-    expect(getResolvedLook().id).toBe(mine.id);
     expect(getResolvedLook().style).toBe(CIRCLE.style);
-
-    pressDelete();
-
-    expect(getGraphLookId()).toBe(CIRCLE.id);
-    expect(committed.length).toBeGreaterThan(0);
-    committed.forEach((look) => expect(look.id).toBe(CIRCLE.id));
-    expect(getCustomLook(mine.id)).toBeUndefined();
+    expect(getResolvedLook().colours).toEqual([]);
+    expect(
+      screen.queryByRole('button', { name: en['look.delete'] }),
+    ).toBeNull();
+    expect(getCustomLook(mine.id)).toEqual(mine);
   });
 });

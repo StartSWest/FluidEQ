@@ -53,8 +53,6 @@ const look: Partial<Dictionary> = {
   'look.channels.joined': 'Uniti',
   'look.channels.split': 'Sinistro e destro',
   'look.edit': 'Modifica aspetto',
-  'look.create': 'Crea aspetto',
-  'look.new': 'Nuovo aspetto',
   'look.close': 'Chiudi l’editor dell’aspetto',
   'look.closeHint': 'Chiudi senza salvare (Esc)',
   'look.pickForm': 'Scegli la forma dal selettore sopra o premi Spazio.',
@@ -118,7 +116,13 @@ const look: Partial<Dictionary> = {
   'look.import': 'Importa un aspetto da un file',
   'look.delete': 'Elimina questo aspetto',
   'look.save': 'Salva',
-  'look.saveHint': 'Salva e seleziona questo aspetto',
+  'look.saveHint': 'Tieni queste modifiche su questo aspetto',
+  'look.saveCopy': 'Salva copia',
+  'look.saveCopyHint': 'Tieni queste modifiche come un aspetto tuo',
+  'look.copyName': 'Nome per una copia',
+  'look.restore': 'Ripristina originale',
+  'look.restoreHint':
+    'Riporta questo stile esattamente a come lo fornisce FluidEQ',
   'look.full': 'L’elenco è pieno — elimina un aspetto per fare spazio',
   'look.error.emptyFile': 'Nessun aspetto trovato in questo file.',
   'look.error.readFile':

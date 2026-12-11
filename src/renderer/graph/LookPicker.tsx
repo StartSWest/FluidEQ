@@ -25,6 +25,7 @@ import { getSelectableLooks, useGraphPalette } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import { useLookFavorites } from '../utils/lookFavorites';
 import { setLookSort, useLookSorts } from '../utils/lookOrder';
+import { useStyleEdits } from '../utils/styleEdits';
 import {
   isUnseenSceneVersion,
   useSeenSceneVersions,
@@ -130,6 +131,7 @@ const LookPicker = ({
 }: ILookPickerProps) => {
   const { t, locale } = useTranslation();
   const customLooks = useCustomLooks();
+  const edits = useStyleEdits();
   const palette = useGraphPalette();
   const usable = useUsableScenes();
   const locked = useLockedScenes();
@@ -166,10 +168,10 @@ const LookPicker = ({
   const styleRows = useMemo(
     () =>
       buildStyleRows(
-        getSelectableLooks(customLooks, palette, usable, members, away),
+        getSelectableLooks(customLooks, palette, usable, members, away, edits),
         t,
       ),
-    [customLooks, palette, usable, members, away, t],
+    [customLooks, palette, usable, members, away, edits, t],
   );
   // The standard looks' stills fetched while the picker is still shut, in
   // the colours the window wears, so its first frame finds every one in

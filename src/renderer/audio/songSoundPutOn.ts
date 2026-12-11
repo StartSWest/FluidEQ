@@ -30,6 +30,7 @@ import {
   resolveDspPresetCurve,
 } from '../dsp/dspPresetCatalog';
 import { type ISongSoundLending, applySongSound } from '../utils/songSoundApi';
+import { noteUsedPresets } from '../dsp/lastUsedPresets';
 import songSoundOf from './songSoundOf';
 import { rackModifiedFrom } from '../../common/dsp/rackEdited';
 import { isSoundDraftId } from '../../common/soundChat/soundChat';
@@ -207,6 +208,8 @@ export const putSongSoundOn = async (
         : rack;
     if (isLent) {
       lendDspSettings(next);
+      // Among the last used, to be put back on by hand later.
+      noteUsedPresets([sound.presetId]);
     } else {
       applyDspSettings(next);
       persistDspSettings();

@@ -78,7 +78,6 @@ import {
   normalizeTuning,
   parseCustomLooks,
   lookToKeep,
-  rebaseDraftLook,
   recolourDraftLook,
   resolveCustomLook,
   withLookStops,
@@ -447,33 +446,6 @@ describe('ids', () => {
   });
 });
 
-describe('rebaseDraftLook', () => {
-  it('brings the new form’s own settings with it', () => {
-    // Sixty-four columns of stems is not twenty-six of skyline, and a fill on
-    // a form drawn as strokes is a different picture. Changing the form is a
-    // change of geometry, so the numbers describing the old one go with it.
-    const draft = draftOf('bars');
-    const rebased = rebaseDraftLook(draft, 'skyline');
-    expect(rebased.style).toBe('skyline');
-    expect(rebased.tuning).toEqual(getDefaultTuning('skyline'));
-  });
-
-  it('keeps the name and the palette, which are not about the shape', () => {
-    const draft = { ...draftOf('bars'), palette: 'rainbow' as const };
-    const rebased = rebaseDraftLook(draft, 'ridge');
-    expect(rebased.name).toBe(draft.name);
-    expect(rebased.palette).toBe('rainbow');
-    expect(rebased.id).toBe(draft.id);
-  });
-
-  it('does nothing at all when the form has not changed', () => {
-    // Identity, not just equality: this runs on every dropdown change and a
-    // fresh object would throw away an edit in progress.
-    const draft = draftOf('bars');
-    expect(rebaseDraftLook(draft, 'bars')).toBe(draft);
-  });
-});
-
 describe('resolveCustomLook', () => {
   it('presents a saved look the same way the chart reads a built-in one', () => {
     const look = draftOf('bars');
@@ -611,23 +583,24 @@ describe('recolourDraftLook', () => {
     expect(recolourDraftLook(flat, 'level').stops).toEqual(PICKED);
   });
 
-  it('keeps it under Auto, on a form Auto paints flat and back', () => {
-    // Bars under Auto are a frequency gradient, an oscilloscope one colour.
+  it('keeps it under Auto, on a form Auto paints as a gradient', () => {
+    // Bars under Auto are a frequency gradient.
     const auto = recolourDraftLook(picked('rainbow'), 'auto');
     expect(auto.stops).toEqual(PICKED);
     expect(resolveCustomLook(auto).colours).toEqual(
       resolveCustomLook(picked('rainbow')).colours,
     );
-    const onScope = rebaseDraftLook(auto, 'scope');
-    expect(onScope.stops).toEqual(PICKED);
-    expect(resolveCustomLook(onScope).colours).toEqual(['#1a2b3c']);
-    const backOnBars = rebaseDraftLook(onScope, 'bars');
-    expect(backOnBars.stops).toEqual(PICKED);
-    expect(backOnBars.colours).toEqual(auto.colours);
-    // Saved there with a colour of its own, it reads back as that colour:
-    // the points would otherwise rewrite `colours` from themselves.
+  });
+
+  it('is one colour on a form Auto paints flat, and reads back as it', () => {
+    // An oscilloscope under Auto is one colour: the points kept beside it
+    // would otherwise rewrite `colours` from themselves.
+    const onScope = { ...picked('rainbow'), style: 'scope' as const };
+    const auto = recolourDraftLook(onScope, 'auto');
+    expect(auto.stops).toEqual(PICKED);
+    expect(resolveCustomLook(auto).colours).toEqual(['#1a2b3c']);
     const stored = normalizeCustomLook(
-      JSON.parse(JSON.stringify({ ...onScope, colours: ['#00ff00'] })),
+      JSON.parse(JSON.stringify({ ...auto, colours: ['#00ff00'] })),
     );
     expect(stored?.colours).toEqual(['#00ff00']);
     expect(stored?.stops).toBeUndefined();

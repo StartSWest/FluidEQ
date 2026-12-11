@@ -49,7 +49,7 @@ const VISUAL_CHAPTERS = [
           },
           {
             target: '.graph-gallery-credit__tools-row > .graph-solo',
-            name: 'graph.design.new',
+            name: 'graph.design.edit',
             text: 'help.graph.newLook',
           },
           {

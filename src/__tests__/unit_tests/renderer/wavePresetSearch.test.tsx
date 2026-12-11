@@ -7,6 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { DSP_DEFAULTS } from 'common/dsp/chain';
+import { recordPresetId, type IRecordPreset } from 'common/recordPresets';
+import type { ISongSoundBack } from 'renderer/audio/useSongSoundBack';
 import { dspPresetSettings } from 'common/dsp/presets';
 import defaultContext from '__tests__/utils/mockFluidEqProvider';
 import { applyDspSettings, readDspSettings } from 'renderer/dsp/store';
@@ -46,6 +48,23 @@ jest.mock('renderer/utils/equalizerApi', () => ({
   setVoicing: jest.fn(),
   readUserPresets: jest.fn(async () => []),
   writeUserPresets: jest.fn(async () => true),
+}));
+
+const mockRecordPresets: IRecordPreset[] = [];
+jest.mock('renderer/dsp/recordPresets', () => ({
+  ...jest.requireActual('renderer/dsp/recordPresets'),
+  findRecordPreset: (id: string) =>
+    mockRecordPresets.find((preset) => preset.id === id),
+}));
+const mockBack: { value?: ISongSoundBack } = {};
+jest.mock('renderer/audio/useSongSoundBack', () => ({
+  __esModule: true,
+  default: () => mockBack.value,
+}));
+const mockGoBack = jest.fn();
+jest.mock('renderer/audio/songCardSound', () => ({
+  ...jest.requireActual('renderer/audio/songCardSound'),
+  goBackToSaved: (back: unknown) => mockGoBack(back),
 }));
 
 const show = () =>
@@ -315,4 +334,37 @@ describe('the presets used last', () => {
     });
     expect(readDspSettings().presetId).toBe('car');
   });
+});
+
+it("offers a record's own preset among the last used, with no star", async () => {
+  const own = {
+    id: recordPresetId('album', 'aja'),
+    name: 'Aja — Steely Dan',
+    settings: { ...DSP_DEFAULTS, enabled: true },
+    record: { kind: 'album' as const, key: 'aja', name: 'Aja — Steely Dan' },
+    stages: [],
+  };
+  mockRecordPresets.push(own);
+  // As a song of it starting puts it on (`songSoundPutOn.ts`).
+  noteUsedPresets([own.id]);
+  show();
+  const menu = open();
+  expect(within(menu).getByText('Last used')).toBeInTheDocument();
+  const row = rowNamed(/^Aja/);
+  expect(row).toHaveTextContent('Album');
+  expect(
+    screen.queryByRole('button', { name: /Aja.*favourites/i }),
+  ).not.toBeInTheDocument();
+  mockRecordPresets.length = 0;
+});
+
+it("offers the playing song's own sound back, whatever it is", () => {
+  mockBack.value = { back: { owner: 'song', name: 'My EQ 2' } };
+  show();
+  open();
+  const row = rowNamed(/^My EQ 2/);
+  expect(row).toHaveTextContent('Song');
+  fireEvent.click(row);
+  expect(mockGoBack).toHaveBeenCalledWith(mockBack.value.back);
+  mockBack.value = undefined;
 });

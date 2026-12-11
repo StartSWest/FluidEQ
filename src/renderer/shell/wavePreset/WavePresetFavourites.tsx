@@ -4,11 +4,13 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { presetGlyph } from '../../components/useVoicingPick';
+import { findRecordPreset } from '../../dsp/recordPresets';
 import VoicingIcon from '../../icons/VoicingIcon';
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
 import runsOnMac from '../../utils/platform';
-import type { TPresetBrowse } from './usePresetBrowse';
+import { SONG_SOUND_ROW, type TPresetBrowse } from './usePresetBrowse';
 import WavePresetPeople from './WavePresetPeople';
 import WavePresetPick from './WavePresetPick';
 import WavePresetRow from './WavePresetRow';
@@ -31,10 +33,20 @@ const TIP_UNTIL_ROWS = 6;
  */
 const WavePresetFavourites = ({ browse }: { browse: TPresetBrowse }) => {
   const { t } = useTranslation();
-  const { lastUsed, shownFavourites, playingElsewhere, activeId, edits } =
-    browse;
+  const {
+    songBack,
+    lastUsed,
+    shownFavourites,
+    playingElsewhere,
+    activeId,
+    edits,
+  } = browse;
   const leadRows = playingElsewhere ? 2 : 1;
-  const favouritesFrom = leadRows + lastUsed.length;
+  const usedFrom = leadRows + (songBack ? 1 : 0);
+  const favouritesFrom = usedFrom + lastUsed.length;
+  /** What a record's own preset or sound is, at its row's end. */
+  const kindOf = (kind: string) =>
+    t(kind === 'album' ? 'autoEq.state.album' : 'autoEq.state.song');
   const showsTip =
     edits.note === undefined &&
     favouritesFrom + shownFavourites.length <= TIP_UNTIL_ROWS;
@@ -65,19 +77,55 @@ const WavePresetFavourites = ({ browse }: { browse: TPresetBrowse }) => {
           />
         )}
       </div>
-      {lastUsed.length > 0 && (
+      {favouritesFrom > leadRows && (
         <span className="wave-preset-menu__group">
           {t('wavePreset.lastUsed')}
         </span>
       )}
-      {lastUsed.map((preset, place) => (
-        <WavePresetPick
-          key={`used-${preset.id}`}
-          browse={browse}
-          preset={preset}
-          index={leadRows + place}
+      {songBack && (
+        <WavePresetRow
+          id={browse.rowId(leadRows)}
+          glyph={
+            <MenuIcon
+              name={songBack.back.owner === 'album' ? 'album' : 'song'}
+              className="wave-preset-menu__glyph"
+            />
+          }
+          name={songBack.back.name}
+          hint={kindOf(songBack.back.owner)}
+          checked={false}
+          disabled={browse.isDisabled}
+          isActive={browse.activeIndex === leadRows}
+          onFocus={() => browse.setActiveIndex(leadRows)}
+          onPress={() => browse.play(SONG_SOUND_ROW)}
         />
-      ))}
+      )}
+      {lastUsed.map((preset, place) => {
+        const index = usedFrom + place;
+        // A record's own takes no star: it is in no list to be starred in.
+        const own = findRecordPreset(preset.id);
+        return own ? (
+          <WavePresetRow
+            key={`used-${preset.id}`}
+            id={browse.rowId(index)}
+            glyph={presetGlyph(preset, 'wave-preset-menu__glyph')}
+            name={preset.name}
+            hint={kindOf(own.record.kind)}
+            checked={false}
+            disabled={browse.isDisabled}
+            isActive={browse.activeIndex === index}
+            onFocus={() => browse.setActiveIndex(index)}
+            onPress={() => browse.play(preset.id)}
+          />
+        ) : (
+          <WavePresetPick
+            key={`used-${preset.id}`}
+            browse={browse}
+            preset={preset}
+            index={index}
+          />
+        );
+      })}
       <span className="wave-preset-menu__group">
         {t('dsp.favorites.title')}
         <span className="wave-preset-menu__count">{browse.starred.size}</span>

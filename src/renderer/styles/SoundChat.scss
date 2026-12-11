@@ -227,7 +227,9 @@ $sound-chat-page-min: 560px;
   border-bottom: 1px solid $menu-rule;
 }
 
-.sound-chat__plan {
+// A press opens the accounts, as the Studio chat's line does.
+.sound-chat__head .sound-chat__plan {
+  display: block;
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;

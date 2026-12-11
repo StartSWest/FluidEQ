@@ -108,14 +108,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // frosted bar (2026-10-25: "add some blur to the top bar"), a shade easing
   // out past it and the shadows were each read as a strip laid over the
   // picture. The keys keep their own glass ("the icons need to merge more").
-  // THE FOOT'S GLASS ON THE HEADER, WITH NO EDGE (Ivan, 2026-10-25: "add
-  // some bg like the footer to the header but with no visible division,
-  // something smooth"): the panes' frost and the foot's touch of dark, on a
-  // layer under the header that eases out in its last few pixels, so the
-  // picture comes up out of it rather than starting on a line. It stays
-  // inside the header (Ivan, 2026-11-29: "the blur on the top part not good,
-  // only add on header"): it ran 26px past it and fogged the top of the
-  // picture and its keys.
+  // THE FOOT'S GLASS ON THE HEADER, CUT CLEAN AT ITS EDGE (Ivan,
+  // 2026-12-11: "remove the smooth transition, header needs to be sharp with
+  // some sort of transparency depending on the setting"): the panes' frost
+  // and the foot's touch of dark, as strong as Transparency and Blur say,
+  // and no further than the header. It eased out in its last pixels.
   .player-title {
     position: absolute;
     z-index: 3;
@@ -133,12 +130,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
         var(--player-pane);
       backdrop-filter: var(--player-frost);
       content: '';
-      mask-image: linear-gradient(
-        180deg,
-        #{$black} 0,
-        #{$black} 26px,
-        eased-ramp($black, 26px, 38px, 1, 0)
-      );
       pointer-events: none;
     }
   }
@@ -185,12 +176,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// THE BACKDROP'S GLASS IS ONE PANE OF FROST (Ivan, 2026-10-25: "this control
-// section needs to be a soft blurred gradient so it meets the next section").
-// It rises through the transport, clear at its top and whole at the panel's
-// foot (`--player-frost-top`, `--player-frost-ramp`, measured by
-// `PlayerStage`), and goes on whole under the sound and the queue, whose own
-// panes are clear there (`_miniPlayerShell.scss`). One layer and not one per
+// THE BACKDROP'S GLASS IS ONE PANE OF FROST, whole from the transport's top
+// (`--player-frost-top`, measured by `PlayerStage`) down: under the keys, the
+// sound and the queue, whose own panes are clear there
+// (`_miniPlayerShell.scss`). It rose through the transport in a gradient
+// (Ivan, 2026-10-25), clear at its top, so Transparency and Blur hardly
+// reached the keys whatever they were set to (Ivan, 2026-12-11: "blur not
+// working, not blurring this zone", "neither if transparency is 0 or all").
+// Cut clean at that edge ("no smooth transition"). One layer and not one per
 // pane, because a blur only reads the picture behind its own box: the
 // transport's frost and the sound's each stopped at their shared edge and
 // disagreed there, a step a sixth of their brightness on a lake.
@@ -204,11 +197,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   background: var(--player-pane);
   backdrop-filter: var(--player-frost);
   content: '';
-  mask-image: linear-gradient(
-    180deg,
-    eased-ramp($black, 0px, var(--player-frost-ramp, 120px), 0, 1),
-    #{$black} 100%
-  );
 }
 
 // THE WINDOW UNDER THE PICTURE'S PANEL HELD DARK (Ivan, 2026-10-25: "during
@@ -238,20 +226,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // buttons, so the reflection of the wave is not shown"). The scene's wave
 // stands on the transport's top edge, and what the window showed below it was
 // the wave's own reflection; so the one pane is the amp's floor from there
-// down, whole, with no frost to pay for. Its last pixels over that edge ease
-// in, so the picture ends on a horizon and not on a cut.
+// down, whole, with no frost to pay for.
 .mini-player.is-solid:not(.is-folded) > .player-stage {
   &::before {
-    inset: calc(var(--player-frost-top, 50%) - 14px) 0 0;
     background:
       linear-gradient(var(--player-pane), var(--player-pane)),
       var(--player-floor);
     backdrop-filter: none;
-    mask-image: linear-gradient(
-      180deg,
-      eased-ramp($black, 0px, 14px, 0, 1),
-      #{$black} 100%
-    );
   }
 
   &::after {

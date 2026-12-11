@@ -167,13 +167,13 @@ export const useStillKind = (
 /**
  * A standard look's shipped still for a window on `painted`'s side, in one
  * colour or many, or undefined for a look the generator never drew: one the
- * member made or coloured, or a palette nobody ships.
+ * member made, changed or coloured, or a palette nobody ships.
  */
 export const shippedStillOf = (
   look: IResolvedLook,
   painted: Pick<IStillWindow, 'side' | 'colours'>,
 ): IShippedStillFile | undefined =>
-  look.isCustom || look.colours.length > 0
+  look.isCustom || look.isEdited || look.colours.length > 0
     ? undefined
     : SHIPPED_STILL_FILES[
         shippedStillKey(look.style, look.palette, painted.side, painted.colours)

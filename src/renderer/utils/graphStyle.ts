@@ -46,6 +46,12 @@ import {
   subscribeCustomLooks,
 } from './customLooks';
 import {
+  getStyleEdits,
+  resolveStandardLook,
+  subscribeStyleEdits,
+  type TStyleEdits,
+} from './styleEdits';
+import {
   getLockedMemberScenes,
   getUsableMemberScene,
   getUsableMemberScenes,
@@ -205,10 +211,8 @@ try {
  */
 let draft: ICustomLook | null = null;
 
-const computeResolved = (): IResolvedLook => {
-  if (draft) {
-    return resolveCustomLook(draft);
-  }
+/** What the selection draws, whatever the designer is showing over it. */
+const computeSelected = (): IResolvedLook => {
   const custom = getCustomLook(selectedId);
   if (custom) {
     return resolveCustomLook(custom);
@@ -223,8 +227,11 @@ const computeResolved = (): IResolvedLook => {
   // `getGraphLook` answers with the first look for anything it does not know,
   // which is what a stale id from an older version or a deleted custom look
   // lands on.
-  return resolveBuiltInLook(getGraphLook(selectedId));
+  return resolveStandardLook(getGraphLook(selectedId));
 };
+
+const computeResolved = (): IResolvedLook =>
+  draft ? resolveCustomLook(draft) : computeSelected();
 
 /**
  * The resolved look, built once per change rather than per read.
@@ -335,6 +342,8 @@ export const getSelectableLooks = (
    * with them (`withoutOfficialCopies`).
    */
   away: readonly IAwayScene[] = getAwayScenes(),
+  /** The listener's changes to the standard looks, for the same reason. */
+  edits: TStyleEdits = getStyleEdits(),
 ): IResolvedLook[] => {
   const selected = getGraphLook(selectedId).style;
   return [
@@ -346,13 +355,14 @@ export const getSelectableLooks = (
     // than repainting the same form five times before reaching the next.
     ...nestCustomLooks(
       GRAPH_FORM_LOOKS.map((form) =>
-        resolveBuiltInLook(
+        resolveStandardLook(
           getGraphLook(
             graphLookId(
               form.style,
               form.style === selected ? palette : getFormPalette(form.style),
             ),
           ),
+          edits,
         ),
       ),
       customLooks.map(resolveCustomLook),
@@ -442,6 +452,8 @@ export interface ILookWalkSources {
   memberScenes: readonly IUsableMemberScene[];
   /** FluidEQ's scenes off this computer; none where left out (tests). */
   away?: readonly IAwayScene[];
+  /** The listener's changes to the standard looks; the store's if left out. */
+  edits?: TStyleEdits;
   /** The catalogue's order, from the picker's Sort menu (`lookOrder.ts`). */
   sort: TLookSort;
   /** The window's language: scenes go by their names in it. */
@@ -480,6 +492,7 @@ export const getLookWalk = (
     sources.scenes,
     sources.memberScenes,
     sources.away ?? [],
+    sources.edits,
   );
   const sceneOf = new Map<string, IUsableScene | IUsableMemberScene>(
     [...sources.scenes, ...sources.memberScenes].map((scene) => [
@@ -643,6 +656,9 @@ subscribeCustomLooks(() => {
   }
   refresh();
 });
+
+// A standard look changed or put back is drawn as it now is, at once.
+subscribeStyleEdits(refresh);
 
 /**
  * Whether the selection names a scene no list on this computer has any more:

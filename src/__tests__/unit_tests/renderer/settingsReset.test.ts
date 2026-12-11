@@ -52,6 +52,9 @@ const KEPT = [
   // kept per song, like a song's own sound.
   'fluideq.karaoke.songLanguage.v1',
   'fluideq-custom-looks',
+  // The shipped styles as the listener changed them (`styleEdits.ts`): work,
+  // like a look of their own, with Restore original on each.
+  'fluideq-style-edits',
   'fluideq.lookDraft',
   // A Forum reply or topic left half-written (`forumDrafts.ts`), one name
   // per place it was written, as the look's and the Studio's drafts.
@@ -160,6 +163,13 @@ const NOT_STORED = [
   // Tune with AI's conversation, named as the Studio's chats are by their
   // project (`SOUND_CHAT_KEY`): kept in main, with the Studio's.
   'fluideq:sound',
+  // The Studio's skills, by the names its chat knows them (`studioSkillPicks.ts`).
+  'fluideq-analyzers',
+  'fluideq-materials',
+  'fluideq-patterns',
+  'fluideq-colours',
+  'fluideq-graph-check',
+  'fluideq-lighter',
   // What an assistant of the member's own knows its door as.
   'fluideq-sound',
   'fluideq:open-forum-topic',

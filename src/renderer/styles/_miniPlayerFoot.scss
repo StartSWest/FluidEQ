@@ -33,9 +33,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // app pane, same blur and transparent") — and no rule over it, a touch darker
 // than the panes instead ("no divider on the bottom" in the Backdrop, "some
 // colour there always a bit darker than the pane, but just a bit", "the
-// bottom part nicer"). The darker tint eases in over the queue's last few
-// pixels rather than starting on a line, as the header's shade eases out at
-// the top. The rule stays in every other mode ("divider is fine for all
+// bottom part nicer"), cut clean at its edge as the header is. The rule stays in every other mode ("divider is fine for all
 // other modes").
 .mini-player.is-backdrop .player-foot {
   position: relative;
@@ -46,12 +44,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   &::before {
     position: absolute;
     z-index: -1;
-    inset: -18px 0 0;
-    background: linear-gradient(
-      180deg,
-      eased-ramp($black, 0, 18px, 0, 0.14),
-      rgba($black, 0.14) 100%
-    );
+    inset: 0;
+    background: rgba($black, 0.14);
     content: '';
     pointer-events: none;
   }

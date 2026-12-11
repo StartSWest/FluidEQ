@@ -2,6 +2,7 @@
 
 import {
   type CSSProperties,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -12,9 +13,11 @@ import type { TSoundPinKind } from '../../common/soundChat/soundPins';
 import { SOUND_CHAT_KEY } from '../../common/soundChat/soundChat';
 import { withPins } from '../../common/soundChat/soundPins';
 import Glyph from '../community/Glyph';
+import StudioChatAccounts from '../studio/chat/StudioChatAccounts';
 import StudioChatAsk from '../studio/chat/StudioChatAsk';
 import StudioChatComposer from '../studio/chat/StudioChatComposer';
 import StudioChatContext from '../studio/chat/StudioChatContext';
+import StudioChatMenu from '../studio/chat/StudioChatMenu';
 import StudioChatPast from '../studio/chat/StudioChatPast';
 import StudioChatQueue from '../studio/chat/StudioChatQueue';
 import StudioChatSetup from '../studio/chat/StudioChatSetup';
@@ -36,6 +39,9 @@ import {
   unqueueStudioChat,
   useStudioChat,
 } from '../studio/chat/studioChatStore';
+import { useStudioChatModels } from '../studio/chat/studioChatModels';
+import { planShown } from '../studio/chat/studioChatPlan';
+import useChatAccounts from '../studio/chat/useChatAccounts';
 import useChatZoomWheel from '../studio/chat/useChatZoomWheel';
 import { useTranslation } from '../utils/I18nContext';
 import {
@@ -58,7 +64,6 @@ import {
 } from './soundChatStore';
 import SoundPinPicker, { type ISoundPinPickerHandle } from './SoundPinPicker';
 import SoundAgentLink from './SoundAgentLink';
-import SoundChatSize from './SoundChatSize';
 import SoundPinRow from './SoundPinRow';
 import { setSmartMode } from './smartEqStore';
 import '../styles/SoundPins.scss';
@@ -86,10 +91,18 @@ const START_WORDS: Partial<Record<TSoundPinKind, TranslationKey>> = {
  */
 export default function SoundChat() {
   const { t } = useTranslation();
-  const { availability, chat, ask, zoom } = useStudioChat();
+  const { availability, chat, ask, zoom, limits } = useStudioChat();
+  const plan = planShown(availability, useStudioChatModels(), limits);
   const pane = useRef<HTMLElement>(null);
   useChatZoomWheel(pane);
-  const [view, setView] = useState<'chat' | 'past' | 'own'>('chat');
+  const [view, setView] = useState<'chat' | 'past' | 'own' | 'accounts'>(
+    'chat',
+  );
+  const showAccounts = useCallback(
+    (isOpen: boolean) => setView(isOpen ? 'accounts' : 'chat'),
+    [],
+  );
+  const accounts = useChatAccounts(pane, view === 'accounts', showAccounts);
   const draft = useChatDraft(SOUND_CHAT_KEY);
   const setDraft = (text: string) => setChatDraftText(SOUND_CHAT_KEY, text);
   const picker = useRef<ISoundPinPickerHandle>(null);
@@ -203,7 +216,15 @@ export default function SoundChat() {
   }, [mine, pins, ready, startsAt, t]);
 
   let body;
-  if (!ready) {
+  if (view === 'accounts') {
+    // Claude's alone: Higgsfield makes a scene's pictures, and nothing here.
+    body = (
+      <StudioChatAccounts
+        closeRef={accounts.closeRef}
+        onClose={accounts.close}
+      />
+    );
+  } else if (!ready) {
     body = (
       <>
         <StudioChatSetup
@@ -325,17 +346,31 @@ export default function SoundChat() {
       aria-label={t('soundChat.label')}
       style={{ '--chat-zoom': zoom } as CSSProperties}
     >
-      {ready && (
+      {(ready || view === 'accounts') && (
         <header className="sound-chat__head">
           <span
             className={`studio-chat__lamp is-${availability.state}`}
             aria-hidden="true"
           />
-          <span className="sound-chat__plan">
-            {availability.state === 'ready' && availability.plan
-              ? t('studioChat.wherePlan', { plan: availability.plan })
-              : t('studioChat.where')}
-          </span>
+          {/* Whose plan this runs on is a press away, as in the Studio
+              (Ivan, 2026-12-11: "same options as in Studio to change Claude
+              account and all that"). */}
+          <button
+            ref={accounts.where}
+            type="button"
+            className="studio-chat__where sound-chat__plan"
+            aria-pressed={view === 'accounts'}
+            title={t('studioChat.accounts.open')}
+            onClick={(event) => {
+              if (view === 'accounts') {
+                accounts.close();
+              } else {
+                accounts.open(event.currentTarget);
+              }
+            }}
+          >
+            {plan ? t('studioChat.wherePlan', { plan }) : t('studioChat.where')}
+          </button>
           <button
             type="button"
             className="studio-chat__icon"
@@ -347,20 +382,6 @@ export default function SoundChat() {
             }
           >
             <Glyph name="history" />
-          </button>
-          <SoundChatSize />
-          {/* The same tools for an assistant of the member's own. */}
-          <button
-            type="button"
-            className="studio-chat__icon"
-            title={t('soundChat.own.title')}
-            aria-label={t('soundChat.own.title')}
-            aria-pressed={view === 'own'}
-            onClick={() =>
-              setView((shown) => (shown === 'own' ? 'chat' : 'own'))
-            }
-          >
-            <Glyph name="link" />
           </button>
           {view === 'chat' && started && (
             <button
@@ -377,6 +398,17 @@ export default function SoundChat() {
               <Glyph name="plus" />
             </button>
           )}
+          {/* The text size, the accounts, and the same tools for an
+              assistant of the member's own. */}
+          <StudioChatMenu
+            onAccounts={accounts.open}
+            otherAi={view === 'own'}
+            onOtherAi={() =>
+              setView((shown) => (shown === 'own' ? 'chat' : 'own'))
+            }
+            otherAiWord={t('soundChat.own.title')}
+            fine={t('soundChat.fine')}
+          />
           {/* The pane's own way out, beside the key on the DSP bar. */}
           <button
             type="button"

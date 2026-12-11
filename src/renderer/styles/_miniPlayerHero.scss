@@ -122,15 +122,21 @@ SPDX-License-Identifier: GPL-3.0-or-later
   pointer-events: none;
 }
 
-// In the Backdrop the header stands on the picture with nothing under it, so
-// a shade starting at the panel's top started on a line just under the
-// header: only the shade under the song stays.
-.mini-player.is-backdrop .player-top::after {
-  background: linear-gradient(
-    180deg,
-    eased-ramp(var(--player-scrim), 28%, 54%, 0, 0.24),
-    eased-ramp(var(--player-scrim), 54%, 100%, 0.24, 0)
-  );
+// In the Backdrop the shade is the song's alone, over the picture and no
+// further: the transport stands on its own pane, cut clean at its edge, and a
+// shade running on behind it was one more gradient in there.
+.mini-player.is-backdrop {
+  .player-top::after {
+    content: none;
+  }
+
+  .player-hero__shade {
+    display: block;
+    background: linear-gradient(
+      180deg,
+      eased-ramp(var(--player-scrim), 44%, 100%, 0, 0.3)
+    );
+  }
 }
 
 // Smart correction's curve forming (`PlayerSmartEqDust`): over the picture

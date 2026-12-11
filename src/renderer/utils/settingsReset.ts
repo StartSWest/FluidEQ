@@ -91,6 +91,8 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.theme',
   'fluideq.backdropVeil',
   'fluideq.playerBlur',
+  // The grid over a picture in the amp (`playerGrid.ts`).
+  'fluideq.player.pictureGrid',
   'fluideq.windowTint',
   // The colours picked for the Tint beside its slider, the first and the
   // second its gradient runs to (`windowTint.ts`).

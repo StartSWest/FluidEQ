@@ -196,7 +196,7 @@ const StyleReel = () => {
               <PaletteIcon palette="auto" />
             </button>
             <button type="button" className="graph-solo" aria-pressed={false}>
-              {t('graph.design.new')}
+              {t('graph.design.edit')}
             </button>
             <GridToggle />
             <EditHint />

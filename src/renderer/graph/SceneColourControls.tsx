@@ -119,7 +119,7 @@ function Colour({
  * What the scene on the graph is drawn in, for whoever is watching it: the
  * strips and wells its author has in the Studio, each kept for that scene on
  * this computer and each with its own way back (`sceneColourChoiceStore.ts`).
- * In the graph's View menu and in the app's own menu (Ivan, 2026-12-10).
+ * In Edit look, on the scene's bar.
  * Nothing for a scene that has no colours to give.
  */
 export default function SceneColourControls({ lookId }: { lookId: string }) {
@@ -144,22 +144,5 @@ export default function SceneColourControls({ lookId }: { lookId: string }) {
         />
       ))}
     </>
-  );
-}
-
-/** The same in the app's menu, under a heading of its own. */
-export function ScenePictureColours({ lookId }: { lookId: string }) {
-  const { t } = useTranslation();
-  if (!useShownSceneColours(lookId)) {
-    return null;
-  }
-  const title = t('graph.sceneColours.picture');
-  return (
-    <section className="scene-window-colours" aria-label={title}>
-      <div className="scene-window-colours__head">
-        <span className="scene-window-colours__title">{title}</span>
-      </div>
-      <SceneColourControls lookId={lookId} />
-    </section>
   );
 }

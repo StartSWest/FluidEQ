@@ -19,6 +19,7 @@ import { useCustomLooks } from '../utils/customLooks';
 import { getLookWalk, useGraphPalette } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import { stepAlong, useLookSorts } from '../utils/lookOrder';
+import { useStyleEdits } from '../utils/styleEdits';
 import {
   listedLookOf,
   useLockedMemberScenes,
@@ -79,6 +80,7 @@ export interface ILookGallery {
 export const useLookGallery = (selectedLookId: string): ILookGallery => {
   const { t, locale } = useTranslation();
   const customLooks = useCustomLooks();
+  const edits = useStyleEdits();
   const palette = useGraphPalette();
   const usable = useUsableScenes();
   const away = useAwayScenes();
@@ -97,11 +99,22 @@ export const useLookGallery = (selectedLookId: string): ILookGallery => {
         scenes: usable,
         memberScenes: members,
         away,
+        edits,
         sort,
         locale,
         findInGallery,
       }),
-    [customLooks, palette, usable, members, away, sort, locale, findInGallery],
+    [
+      customLooks,
+      palette,
+      usable,
+      members,
+      away,
+      edits,
+      sort,
+      locale,
+      findInGallery,
+    ],
   );
 
   return useMemo(() => {

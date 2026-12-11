@@ -305,7 +305,7 @@ describe('the look designer', () => {
         exitPlaying ? [{ animationName: 'pop-out', playState: 'running' }] : [],
     });
     render(chart());
-    fireEvent.click(screen.getByRole('button', { name: 'New look' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit look' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     exitPlaying = true;
@@ -378,7 +378,7 @@ describe('Auto, run by the graph and set in the look picker alone', () => {
     render(chart());
     // POSITIVE CONTROL: the bar is drawn, with its other tools.
     expect(
-      screen.getByRole('button', { name: 'New look' }),
+      screen.getByRole('button', { name: 'Edit look' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('menu', { name })).toBeNull();
     expect(
@@ -387,7 +387,7 @@ describe('Auto, run by the graph and set in the look picker alone', () => {
     expect(screen.queryByText(/^Auto:/)).toBeNull();
 
     expect(isGraphAutoCycleRunning()).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'New look' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit look' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(isGraphAutoCycleRunning()).toBe(false);
   });

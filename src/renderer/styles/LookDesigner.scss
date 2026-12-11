@@ -579,11 +579,25 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
+// What becomes of the look: put back, or kept beside it. Two to a row, and
+// one to each where a language's words do not fit.
+.look-designer__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 12px 0;
+  border-top: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
+
+  > button {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}
+
 .look-designer__actions {
   display: flex;
   gap: 6px;
-  padding: 9px 12px 11px;
-  border-top: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
+  padding: 6px 12px 11px;
 }
 
 // Save is the app's own loud button (`button small`), taking the rest of the

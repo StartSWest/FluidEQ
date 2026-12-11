@@ -52,8 +52,6 @@ const look: Partial<Dictionary> = {
   'look.channels.joined': 'Joints',
   'look.channels.split': 'Gauche & droite',
   'look.edit': 'Modifier le style',
-  'look.create': 'Créer un style',
-  'look.new': 'Nouveau style',
   'look.close': 'Fermer l’éditeur de style',
   'look.closeHint': 'Fermer sans enregistrer (Échap)',
   'look.pickForm':
@@ -118,7 +116,12 @@ const look: Partial<Dictionary> = {
   'look.import': 'Importer un style depuis un fichier',
   'look.delete': 'Supprimer ce style',
   'look.save': 'Enregistrer',
-  'look.saveHint': 'Enregistrer et sélectionner ce style',
+  'look.saveHint': 'Garder ces changements sur ce style',
+  'look.saveCopy': 'Enregistrer une copie',
+  'look.saveCopyHint': 'Garder ces changements comme un style à vous',
+  'look.copyName': 'Nom de la copie',
+  'look.restore': 'Rétablir l’original',
+  'look.restoreHint': 'Remettre ce style exactement comme FluidEQ le propose',
   'look.full':
     'La liste est pleine — supprimez un style pour libérer une place',
   'look.error.emptyFile': 'Aucun style n’a été trouvé dans ce fichier.',

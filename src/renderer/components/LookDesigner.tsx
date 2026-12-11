@@ -48,14 +48,16 @@ import {
   MIN_GLOW,
   MIN_RELEASE_MS,
   MIN_STROKE_WIDTH,
+  createCustomLookId,
   createDraftLook,
   getDefaultTuning,
+  isOriginalLook,
+  lookCopyName,
   lookToKeep,
   normalizeLookName,
   parseLookFile,
   serializeLookFile,
   toLookFileName,
-  rebaseDraftLook,
   recolourDraftLook,
   withLookStops,
 } from 'common/customLooks';
@@ -69,18 +71,24 @@ import {
   clearLookDraft,
   deleteCustomLook,
   getCustomLook,
+  getCustomLooks,
   isCustomLookListFull,
   readLookDraft,
   saveCustomLook,
   writeLookDraft,
 } from '../utils/customLooks';
 import {
-  getGraphLookId,
-  getResolvedLook,
   setGraphLook,
+  setGraphPalette,
   setLookDraft,
   useSelectedLookId,
 } from '../utils/graphStyle';
+import {
+  clearStyleEdit,
+  saveStyleEdit,
+  standardLookDraft,
+  useStyleEdits,
+} from '../utils/styleEdits';
 import '../styles/LookDesigner.scss';
 import {
   PALETTE_CHOICES,
@@ -108,7 +116,10 @@ interface ILookDesignerProps {
 }
 
 /**
- * Build a look of your own.
+ * Change the look on the graph: one the member made, or a style FluidEQ
+ * ships (Ivan, 2026-12-11: "instead of new look let's have edit look, and
+ * then save will override it instead of creating a copy, but let's have a
+ * button to restore it to the very original", "also add save as copy").
  *
  * The looks that ship are all answers to the same question, and the settings
  * behind them — how many pieces, how fast it chases the music, painted or
@@ -122,115 +133,56 @@ interface ILookDesignerProps {
  * edge. A thumbnail would be a second analyser, a second animation loop and a
  * smaller, less honest picture.
  */
-const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
+const LookEditor = ({
+  lookId,
+  onClose,
+  isClosing = false,
+}: ILookDesignerProps & { lookId: string }) => {
   const { t } = useTranslation();
-  // Where this panel started, worked out once.
-  //
-  // Opening it on a look the user made edits that look; opening it on one of
-  // the built-ins starts a new one from that form's own settings. Both are the
-  // obvious reading of "customise this", and which one applies is fixed at
-  // mount — recomputing it would turn the first edit into a different mode.
   const [origin] = useState(() => {
-    const id = getGraphLookId();
-    const existing = getCustomLook(id);
-    const isEditing = Boolean(existing);
-    const current = getResolvedLook();
-    /**
-     * Anything left half-built comes back — but only if it is half-built OF
-     * THIS LOOK.
-     *
-     * A reload or a crash in the middle of mixing a ramp should not cost the
-     * ramp, which is what this is for. Unconditionally, though, it hijacked
-     * every new look after it: a draft abandoned on Staircase months ago came
-     * back over whatever was on the graph, so the panel opened on the wrong
-     * form, under the wrong name, with the wrong settings — and "New look"
-     * quietly meant "that old look again".
-     *
-     * Matching the form and the palette is the difference between coming back
-     * to something and being dragged back to it.
-     */
-    const stored = existing ? null : readLookDraft();
-    const resumed =
-      stored &&
-      stored.style === current.style &&
-      stored.palette === current.palette
-        ? stored
-        : null;
-    // A new look starts from what is on the graph, not from the form's own
-    // defaults. Those differ the moment anything has been tuned — the border,
-    // the glow, a colour ramp — and starting from the defaults meant opening
-    // the panel changed the drawing before a single control had been touched.
-    // Every one of these settings belongs to the look, so the look is what the
-    // draft is taken from.
-    const look = existing ??
-      resumed ?? {
-        ...createDraftLook(current.style, current.palette),
-        tuning: { ...current.tuning },
-        colours: [...current.colours],
-      };
+    const existing = getCustomLook(lookId);
+    if (existing) {
+      return { look: existing, isOwn: true };
+    }
+    const shown = standardLookDraft(getGraphLook(lookId));
+    // Left half-done by a reload or a crash, and of this look in this
+    // palette: it comes back. Closing the panel lets it go (below).
+    const stored = readLookDraft();
     return {
-      /**
-       * Left exactly as it is, EMPTY COLOURS INCLUDED.
-       *
-       * Empty means "the ones already on screen" — the trace's own colour, or
-       * the app's spectrum at its own offsets. The panel used to fill them in
-       * on open so the swatches had something to show, on the reasoning that
-       * seeing them is not a change to them. It is: the seeded stops are
-       * evenly spaced and the spectrum's are not, and the flat seed is a
-       * fixed colour where the drawing was using the curve's. So opening the
-       * panel repainted the graph before anything had been touched, which is
-       * the one thing this whole origin block exists to prevent.
-       *
-       * The colours row shows the window's set instead — see `windowStops` —
-       * and it is only written into the draft when somebody edits a point.
-       */
-      look,
-      isEditing,
+      look:
+        stored &&
+        stored.style === shown.style &&
+        stored.palette === shown.palette
+          ? stored
+          : shown,
+      isOwn: false,
     };
   });
+  const { isOwn } = origin;
   const [draft, setDraft] = useState<ICustomLook>(origin.look);
   const [importError, setImportError] = useState('');
 
-  // Follow the picker.
-  //
-  // Changing the look in the header while this is open re-forms the draft on
-  // whatever was chosen, so the arrows, the search and Space are how you walk
-  // the forms while building one. Only the form moves: the palette and the
-  // colours are this panel's business, and losing a ramp somebody had just
-  // mixed because they stepped to the next shape would be the opposite of
-  // helpful. The tuning does go, because it belongs to the geometry — see
-  // `rebaseDraftLook`.
-  //
-  // Not on the panel's way out. A Delete, a Save or an Import moves the
-  // selection as it closes the panel, and followed, the draft re-formed on
-  // the look the selection went to and was drawn there for the length of the
-  // exit: a deleted look's colours flashed on the Analyzer's form (where a
-  // delete used to land) before the Analyzer itself came in, and the leaving
-  // panel changed its rows as it went. Reopened mid-exit, it follows again.
-  const selectedLookId = useSelectedLookId();
-  useEffect(() => {
-    if (isClosing) {
-      return;
-    }
-    const custom = getCustomLook(selectedLookId);
-    const style = custom ? custom.style : getGraphLook(selectedLookId).style;
-    setDraft((current) => rebaseDraftLook(current, style));
-  }, [selectedLookId, isClosing]);
-
   // Straight onto the real chart, every keystroke of it — and into storage with
-  // it, so the work survives a reload. Only for a look that is not saved yet:
-  // editing one that is already in the list has somewhere better to be kept.
+  // it, so the work survives a reload. Only for a style FluidEQ ships: a look
+  // of the member's own is in the list already.
   useEffect(() => {
     setLookDraft(draft);
-    if (!origin.isEditing) {
+    if (!isOwn) {
       writeLookDraft(draft);
     }
-  }, [draft, origin.isEditing]);
+  }, [draft, isOwn]);
 
-  // Closing without saving puts the selection back. Registered separately from
-  // the push above so it runs once, at unmount, rather than between every pair
-  // of drafts.
-  useEffect(() => () => setLookDraft(null), []);
+  // Closed without saving, or another look picked: the selection is drawn
+  // again, as it is, and what was not saved is gone. Registered separately
+  // from the push above so it runs once, at unmount, rather than between
+  // every pair of drafts. A reload runs no unmount, so a draft outlives one.
+  useEffect(
+    () => () => {
+      setLookDraft(null);
+      clearLookDraft();
+    },
+    [],
+  );
 
   const tune = useCallback((patch: Partial<ILookTuning>) => {
     setDraft((current) => ({
@@ -276,7 +228,11 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
   const showsWeight = settings.drawnAs ? !isFilled : settings.weight;
   const showsTexture = printsLookTexture(style, tuning.filled);
   const fallbackName = t(`graph.styleName.${style}` as TranslationKey);
-  const isFull = !origin.isEditing && isCustomLookListFull();
+  const isFull = isCustomLookListFull();
+  // A style of FluidEQ's that is not as it ships, saved so or only here.
+  const hasEdit = useStyleEdits()[style] !== undefined;
+  const canRestore =
+    !isOwn && (hasEdit || draft.palette !== 'auto' || !isOriginalLook(draft));
   /**
    * What the colours show: the draft's own, or the window's standing in for
    * "the ones already on screen". Only the first is ever saved.
@@ -312,18 +268,46 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
     : (draft.stops ?? lookStopsFromColours(draft.colours));
 
   const handleSave = () => {
-    // A blank name is not an error — the placeholder has been showing what it
-    // will be called all along, so saving simply takes that.
-    const look = lookToKeep({
-      ...draft,
-      name: normalizeLookName(draft.name) || fallbackName,
-    });
-    saveCustomLook(look);
-    setGraphLook(look.id);
-    // It is in the list now, and the list is the truth. Left behind, the
-    // half-built copy would come back over the top of it on the next new look.
-    clearLookDraft();
+    if (isOwn) {
+      // A blank name is not an error — the placeholder has been showing what
+      // it will be called all along, so saving simply takes that.
+      saveCustomLook(
+        lookToKeep({
+          ...draft,
+          name: normalizeLookName(draft.name) || fallbackName,
+        }),
+      );
+    } else {
+      saveStyleEdit(draft);
+      setGraphPalette(draft.palette);
+    }
     onClose();
+  };
+
+  /** A look of the member's own from what is on the graph, in the list. */
+  const handleSaveCopy = () => {
+    const typed = normalizeLookName(draft.name);
+    const copy = lookToKeep({
+      ...draft,
+      id: createCustomLookId(),
+      name: lookCopyName(typed || fallbackName, [
+        fallbackName,
+        ...getCustomLooks().map(({ name }) => name),
+      ]),
+    });
+    saveCustomLook(copy);
+    setGraphLook(copy.id);
+    onClose();
+  };
+
+  /** The style as FluidEQ ships it, at once: on the graph and in the list. */
+  const handleRestore = () => {
+    clearStyleEdit(style);
+    setDraft((current) => ({
+      ...createDraftLook(style, 'auto', current.name),
+      id: current.id,
+    }));
+    setGraphPalette('auto');
   };
 
   const handleDelete = () => {
@@ -332,7 +316,6 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
     // to (`graphStyle.ts`) is the next thing drawn.
     setLookDraft(null);
     deleteCustomLook(draft.id);
-    clearLookDraft();
     onClose();
   };
 
@@ -381,7 +364,6 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
         // it rather than leaving two entries nobody can tell apart.
         looks.forEach(saveCustomLook);
         setGraphLook(looks[0].id);
-        clearLookDraft();
         onClose();
         return true;
       })
@@ -392,10 +374,10 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
     <div
       className={`look-designer${isClosing ? ' is-closing' : ''}`}
       role="dialog"
-      aria-label={t(origin.isEditing ? 'look.edit' : 'look.create')}
+      aria-label={t('look.edit')}
     >
       <div className="look-designer__header">
-        <h2>{t(origin.isEditing ? 'look.edit' : 'look.new')}</h2>
+        <h2>{t('look.edit')}</h2>
         <DialogClose
           className="look-designer__close"
           label={t('look.close')}
@@ -765,7 +747,9 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
         {/* The label is the row, so the field it names is inside it. */}
         <label className="look-designer__row" htmlFor="look-designer-name">
           <span className="look-designer__caption">
-            <span>{t('look.name')}</span>
+            {/* A style keeps FluidEQ's own name; what is typed names a
+                copy of it. */}
+            <span>{t(isOwn ? 'look.name' : 'look.copyName')}</span>
           </span>
           <input
             id="look-designer-name"
@@ -787,25 +771,45 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
         </p>
       )}
 
-      {/* One row.
-
-          These were two rows of wide buttons, which in a 252px panel is a
-          block of furniture at the bottom of a pane that exists to show a
-          drawing. Only Save is worth a word — it is the one with a consequence
-          — so the rest become squares, each with a title and a label for
-          anything that is not reading the picture. */}
-      <div className="look-designer__actions">
+      {/* Two rows. The worded keys say what happens to the look; the rest
+          are squares, each with a title and a label for anything that is not
+          reading the picture. */}
+      <div className="look-designer__keys">
+        {!isOwn && (
+          <button
+            type="button"
+            className="button small subtle"
+            onClick={handleRestore}
+            disabled={!canRestore}
+            title={t('look.restoreHint')}
+          >
+            {t('look.restore')}
+          </button>
+        )}
         <button
           type="button"
-          className="look-designer__icon"
-          onClick={() => tune(getDefaultTuning(style))}
-          aria-label={t('look.resetAll')}
-          title={t('look.resetAllHint')}
+          className="button small subtle"
+          onClick={handleSaveCopy}
+          disabled={isFull}
+          title={t(isFull ? 'look.full' : 'look.saveCopyHint')}
         >
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3" />
-          </svg>
+          {t('look.saveCopy')}
         </button>
+      </div>
+      <div className="look-designer__actions">
+        {isOwn && (
+          <button
+            type="button"
+            className="look-designer__icon"
+            onClick={() => tune(getDefaultTuning(style))}
+            aria-label={t('look.resetAll')}
+            title={t('look.resetAllHint')}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden>
+              <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3" />
+            </svg>
+          </button>
+        )}
         <button
           type="button"
           className="look-designer__icon"
@@ -840,7 +844,7 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
             }}
           />
         </label>
-        {origin.isEditing && (
+        {isOwn && (
           <button
             type="button"
             className="look-designer__icon look-designer__icon--danger"
@@ -857,13 +861,40 @@ const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
           type="button"
           className="button small look-designer__save"
           onClick={handleSave}
-          disabled={isFull}
-          title={isFull ? t('look.full') : t('look.saveHint')}
+          title={t('look.saveHint')}
         >
           {t('look.save')}
         </button>
       </div>
     </div>
+  );
+};
+
+/**
+ * The editor on the look selected, whichever that is: the picker, the arrows
+ * and Space go on walking the looks while it is open, and each is edited as
+ * itself. It used to carry one draft from form to form, colours and all,
+ * which a Save that changes the style would have written over every style
+ * somebody only walked past.
+ *
+ * Not on the panel's way out. A Delete, a copy or an Import moves the
+ * selection as it closes the panel, and followed, the leaving panel opened
+ * on the look the selection went to and drew it as a draft for the length of
+ * the exit. Reopened mid-exit, it follows again.
+ */
+const LookDesigner = ({ onClose, isClosing = false }: ILookDesignerProps) => {
+  const selectedLookId = useSelectedLookId();
+  const [lookId, setLookId] = useState(selectedLookId);
+  if (!isClosing && lookId !== selectedLookId) {
+    setLookId(selectedLookId);
+  }
+  return (
+    <LookEditor
+      key={lookId}
+      lookId={lookId}
+      onClose={onClose}
+      isClosing={isClosing}
+    />
   );
 };
 

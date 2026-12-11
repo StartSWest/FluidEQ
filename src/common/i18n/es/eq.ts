@@ -237,7 +237,6 @@ const eq: Partial<Dictionary> = {
   'graph.sceneColours.surface': 'Superficie',
   'graph.sceneColours.yours': 'Tuyos',
   'graph.sceneColours.own': 'Los de la escena',
-  'graph.sceneColours.picture': 'Colores de la imagen',
   'graph.sceneColours.thisScene': 'Colores de esta escena',
   'graph.sceneColours.title': 'Colores de {name}',
   'graph.sceneColours.field': 'Color y brillo',
@@ -456,10 +455,10 @@ const eq: Partial<Dictionary> = {
   'graph.design.showWave':
     'Muestra primero la onda; no hay nada sobre lo que diseñar',
   'graph.design.closeHint': 'Cerrar el diseñador de estilos (Esc)',
-  'graph.design.createHint': 'Crear un estilo propio a partir de este',
+  'graph.design.editHint':
+    'Cambiar este estilo: sus colores, su movimiento y cómo se dibuja',
   'graph.design.close': 'Cerrar',
   'graph.design.edit': 'Editar estilo',
-  'graph.design.new': 'Nuevo estilo',
   'graph.styleName.analyzer': 'Analizador',
   'graph.styleName.compare': 'Antes y después',
   'graph.styleName.spectrogram': 'Espectrograma',

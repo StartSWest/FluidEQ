@@ -188,7 +188,6 @@ export const PICTURE_PANEL_FOOT = 346;
 export const PICTURE_STAGE_LAYER = {
   '--player-panel-foot': `${PICTURE_PANEL_FOOT}px`,
   '--player-frost-top': '218px',
-  '--player-frost-ramp': '128px',
 } as const;
 
 /** The player's own width, and the height the pictures stand at. */

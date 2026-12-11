@@ -248,7 +248,6 @@ const eq = {
   'graph.sceneColours.surface': 'Surface',
   'graph.sceneColours.yours': 'Yours',
   'graph.sceneColours.own': "The scene's own",
-  'graph.sceneColours.picture': 'Colours of the picture',
   'graph.sceneColours.thisScene': "This scene's colours",
   'graph.sceneColours.title': "{name}'s colours",
   'graph.sceneColours.field': 'Colour and brightness',
@@ -462,10 +461,10 @@ const eq = {
   'graph.design.showWave':
     'Show the wave first — there is nothing to design against',
   'graph.design.closeHint': 'Close the look designer (Esc)',
-  'graph.design.createHint': 'Build a look of your own from this one',
+  'graph.design.editHint':
+    'Change this look: its colours, its motion and how it is drawn',
   'graph.design.close': 'Close',
   'graph.design.edit': 'Edit look',
-  'graph.design.new': 'New look',
   'graph.styleName.analyzer': 'Analyzer',
   'graph.styleName.compare': 'Before & after',
   'graph.styleName.spectrogram': 'Spectrogram',

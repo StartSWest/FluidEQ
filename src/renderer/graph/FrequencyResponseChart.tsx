@@ -140,7 +140,6 @@ import {
   setGraphSceneBlur,
   useOverlayOpacity,
 } from '../utils/graphOverlay';
-import { useCustomLooks } from '../utils/customLooks';
 import useMomentaryHold from '../utils/useMomentaryHold';
 import useExitAnimation from '../utils/useExitAnimation';
 import {
@@ -446,7 +445,6 @@ const FrequencyResponseChart = ({
   const graphPalette: GraphPalette = useGraphPalette();
   const isPaletteSelectable = useIsPaletteSelectable();
   const isColouringAvailable = useLookColouringAvailable();
-  const customLooks = useCustomLooks();
   // Whether somebody wants the designer; `isDesignerOpen` below is whether it
   // is on screen, which lasts through its way out.
   const [isDesignerWanted, setIsDesignerWanted] = useState(false);
@@ -1659,11 +1657,8 @@ const FrequencyResponseChart = ({
                   <PaletteIcon palette={graphPalette} />
                 </button>
               )}
-              {/* Make one of your own: the list answers "which of these",
-                  and this answers "none of these, quite". The label says
-                  which of the two things it will do, since opening it on a
-                  look somebody made edits that look rather than starting
-                  another. */}
+              {/* The look on the graph, changed: a style FluidEQ ships or
+                  one the member made, saved where it is or as a copy. */}
               {!isPremiumSceneSelected && (
                 <button
                   type="button"
@@ -1680,19 +1675,12 @@ const FrequencyResponseChart = ({
                     }
                     return isDesignerOpen
                       ? t('graph.design.closeHint')
-                      : t('graph.design.createHint');
+                      : t('graph.design.editHint');
                   })()}
                 >
-                  {(() => {
-                    if (isDesignerOpen) {
-                      return t('graph.design.close');
-                    }
-                    return customLooks.some(
-                      (look) => look.id === selectedLookId,
-                    )
-                      ? t('graph.design.edit')
-                      : t('graph.design.new');
-                  })()}
+                  {t(
+                    isDesignerOpen ? 'graph.design.close' : 'graph.design.edit',
+                  )}
                 </button>
               )}
               {/* And a scene's own settings in the same place, from the

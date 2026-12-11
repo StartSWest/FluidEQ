@@ -127,9 +127,9 @@ const PlayerStage = ({
       viewRef.current = sceneViewOf(panelBox, layerBox);
       const panelBottom = panelBox.top + panelBox.height;
       // Where the panel's foot stands on the stage, and where its transport
-      // starts: the frost under the amp's panes rises through the transport
-      // and is whole from the foot down, and the shade that holds the window
-      // dark starts at the foot (`_miniPlayerStage.scss`).
+      // starts: the frost under the amp's panes starts at the transport, and
+      // the shade that holds the window dark at the foot
+      // (`_miniPlayerStage.scss`).
       const transport = panel.querySelector('.player-dock');
       const transportBox =
         transport instanceof HTMLElement && root instanceof HTMLElement
@@ -143,10 +143,6 @@ const PlayerStage = ({
       layer.style.setProperty(
         '--player-frost-top',
         `${Math.round(frostTop - layerBox.top)}px`,
-      );
-      layer.style.setProperty(
-        '--player-frost-ramp',
-        `${Math.round(panelBottom - frostTop)}px`,
       );
     };
     measure();

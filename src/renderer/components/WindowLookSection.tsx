@@ -8,13 +8,11 @@ import AppIconTintSwitch from '../graph/AppIconTintSwitch';
 import DaylightSourceChoice from '../graph/DaylightSourceChoice';
 import PointerSparksSwitch from '../graph/PointerSparksSwitch';
 import SceneDaylightSlider from '../graph/SceneDaylightSlider';
-import { ScenePictureColours } from '../graph/SceneColourControls';
 import SceneWindowColours from '../graph/SceneWindowColours';
 import WindowBrightnessSlider from '../graph/WindowBrightnessSlider';
 import WindowColourChoice from '../graph/WindowColourChoice';
 import WindowTintSlider from '../graph/WindowTintSlider';
 import { useTranslation } from '../utils/I18nContext';
-import { useSelectedLookId } from '../utils/graphStyle';
 import { useSceneTintMode, useStudioTintSource } from '../utils/sceneTintStore';
 import useIsSceneLook from '../utils/useIsSceneLook';
 
@@ -29,7 +27,9 @@ import useIsSceneLook from '../utils/useIsSceneLook';
  * Ambient), Brightness, the app's own colour while the window is Original,
  * the scene's time of day and what it follows, and the switches;
  * under them, while the window wears the scene's colours, those three
- * colours themselves. With a standard look, which has no colours or picture
+ * colours themselves. What the scene itself is drawn in is Edit look's, on
+ * the graph, and no longer here too (Ivan, 2026-12-11: "only keep color for
+ * the app since we have wave colors in edit look"). With a standard look, which has no colours or picture
  * of its own: Brightness, the colour and its second one, and the icon.
  *
  * While the Studio colours the window with the scene on its bench (Colours
@@ -43,7 +43,6 @@ import useIsSceneLook from '../utils/useIsSceneLook';
 const WindowLookSection = () => {
   const { t } = useTranslation();
   const isSceneLook = useIsSceneLook();
-  const lookId = useSelectedLookId();
   const mode = useSceneTintMode();
   const isHeldByStudio = useStudioTintSource() !== undefined;
   const heldClass = `window-look__held${isHeldByStudio ? ' is-held' : ''}`;
@@ -71,8 +70,6 @@ const WindowLookSection = () => {
         {isSceneLook && <PointerSparksSwitch />}
         <AppIconTintSwitch />
       </div>
-      {/* What the scene itself is drawn in, whatever the window wears. */}
-      {isSceneLook && <ScenePictureColours lookId={lookId} />}
       {isSceneLook && mode !== 'off' && (
         <div className={heldClass} inert={isHeldByStudio}>
           <SceneWindowColours />

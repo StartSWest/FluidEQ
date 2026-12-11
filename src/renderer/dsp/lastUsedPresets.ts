@@ -7,7 +7,9 @@
  *
  * Ids only, as the starred ones are kept (`favouriteDspPresets.ts`), and one
  * that names nothing any more is simply never shown. What the listener
- * picks, never what a song or a game lends: those come back by themselves.
+ * picks, and what a song or an album plays with (Ivan, 2026-12-11: "album
+ * sound needs to show here as last used"); never what a game lends, which is
+ * the Gaming Lab's.
  */
 const STORAGE_KEY = 'fluideq.dsp.lastUsedPresets.v1';
 
