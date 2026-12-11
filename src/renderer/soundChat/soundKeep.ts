@@ -13,14 +13,11 @@ import type { IRecordOf } from '../../common/recordPresets';
 import { SOUND_DRAFT_ID } from '../../common/soundChat/soundChat';
 import { libraryTrackIdentity } from '../../common/songIdentity';
 import { pickCovers } from '../../common/songSoundChoices';
-import {
-  readSongSoundParts,
-  setSongSoundParts,
-  songSoundPicked,
-} from '../audio/songSoundSession';
+import { readSongSoundParts, songSoundPicked } from '../audio/songSoundSession';
 import { putRecordPreset } from '../dsp/recordPresets';
 import { removeUserDspPreset } from '../dsp/userDspPresets';
 import { pickLibrarySongSounds, setAlbumSound } from '../utils/songSoundApi';
+import type { TSoundKeepFor } from './soundKeepFor';
 import {
   keepSoundDraft,
   playSoundBefore,
@@ -44,10 +41,7 @@ import {
  * everything's.
  */
 
-/** The record a conversation tunes: the first Library song or album pinned. */
-export type TSoundKeepFor =
-  | { kind: 'song'; trackId: string; name: string }
-  | { kind: 'album'; key: string; name: string };
+export type { TSoundKeepFor } from './soundKeepFor';
 
 export const soundKeepTarget = (
   pins: readonly ISoundPin[],
@@ -76,6 +70,8 @@ const albumNameParts = (name: string): { title: string; artist: string } => {
 interface ISoundKept {
   name: string;
   keptFor?: TSoundKeepFor['kind'];
+  /** Its part of Auto EQ is off: kept, and not playing yet. */
+  partOff?: 'songs' | 'albums';
 }
 
 export const keepSoundDraftFor = async (
@@ -131,17 +127,20 @@ export const keepSoundDraftFor = async (
   const { modifiedFrom: _from, ...settings } = profile.settings;
   const { preset } = await putRecordPreset(record, settings, profile.curve);
   await give(preset.id);
-  // A sound kept for a part that is switched off would never play: choosing
-  // "for this song" is choosing that songs play their own.
+  // A sound kept for a part that is switched off does not play. The switch
+  // is the member's: it is said and offered, as the Library offers it, and
+  // not thrown for them (Ivan, 2026-12-10: "if song sound is off it needs
+  // to offer to turn it on like we do in lib").
   const part = target.kind === 'album' ? 'albums' : 'songs';
-  const parts = readSongSoundParts();
-  if (!parts[part]) {
-    setSongSoundParts({ ...parts, [part]: true });
-  }
+  const partOff = readSongSoundParts()[part] ? undefined : part;
   await playSoundBefore(before, layers);
   // The draft's own entry among the presets is done with, now that
   // nothing plays it.
   await removeUserDspPreset(SOUND_DRAFT_ID);
   songSoundPicked(reach);
-  return { name: preset.name, keptFor: target.kind };
+  return {
+    name: preset.name,
+    keptFor: target.kind,
+    ...(partOff ? { partOff } : {}),
+  };
 };

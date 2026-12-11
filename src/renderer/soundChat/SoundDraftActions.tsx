@@ -15,6 +15,7 @@ import { useTranslation } from '../utils/I18nContext';
 import {
   keepSoundPlaying,
   noteSoundSaved,
+  setSoundKeepFor,
   setSoundHearing,
   useSoundChat,
 } from './soundChatStore';
@@ -26,6 +27,7 @@ import {
   soundBefore,
 } from './soundSound';
 import { keepSoundDraftFor, soundKeepTarget } from './soundKeep';
+import type { TSoundKeepFor } from './soundKeepFor';
 
 /** The record's own Keep, by its kind. */
 export const KEEP_WORD = {
@@ -44,10 +46,23 @@ export const KEEP_HINT = {
  */
 export const useSoundDraftActions = () => {
   const layers = useFluidEqLayers();
-  const { kept, hearing, savedAs: saved, savedFor, pins } = useSoundChat();
+  const {
+    kept,
+    hearing,
+    savedAs: saved,
+    savedFor,
+    savedPartOff,
+    keepFor,
+    pins,
+  } = useSoundChat();
   // The record this conversation tunes, where it tunes one: Keep is then
   // for that record first, and as a preset beside it (`soundKeep.ts`).
-  const target = soundKeepTarget(pins);
+  // What made the draft says which record it is for (Smart EQ's run); the
+  // chat's own draft is for what the chat has pinned. Read from the pins
+  // alone, Smart EQ's Keep kept a song's preset for whatever song the chat
+  // happened to have pinned, and the song it was made for had nothing saved
+  // (Ivan, 2026-12-10: "needs to really save it").
+  const target = keepFor ?? soundKeepTarget(pins);
   const [working, setWorking] = useState(false);
   // The draft with the member's own changes on it: Keep keeps it as it is
   // heard, and the chat's own version plays again from its card.
@@ -77,6 +92,7 @@ export const useSoundDraftActions = () => {
     hearing,
     working,
     saved,
+    savedPartOff,
     isYours,
     savedFor,
     target,
@@ -86,14 +102,14 @@ export const useSoundDraftActions = () => {
         return;
       }
       run(async () => {
-        const { name, keptFor } = await keepSoundDraftFor(
+        const { name, keptFor, partOff } = await keepSoundDraftFor(
           target,
           heardProfile(kept.profile),
           kept.before,
           layers,
         );
         keepSoundPlaying(undefined);
-        noteSoundSaved(name, keptFor);
+        noteSoundSaved(name, keptFor, partOff);
       });
     },
     /** Before or Draft, heard at once; the draft stays the chat's draft. */
@@ -130,11 +146,14 @@ export const useSoundDraftActions = () => {
     },
     /** An earlier draft, the chat's again: the sound from before stays the
      * one from before the chat's first draft. */
-    playAgain: (profile: ISoundProfile) => {
+    playAgain: (profile: ISoundProfile, madeFor?: TSoundKeepFor) => {
       const before = kept?.before ?? soundBefore(layers);
       run(async () => {
         await playSoundDraft(profile, layers);
         keepSoundPlaying({ kind: 'draft', profile, before });
+        // Whose it is comes with the card it was played from: a draft of
+        // the chat's is for the chat's pins, even after one of Smart EQ's.
+        setSoundKeepFor(madeFor);
       });
     },
     keep: () => {
@@ -177,7 +196,14 @@ export const useSoundDraftActions = () => {
  * with Before, Draft and Keep on its card, so the member goes from one
  * modification to another and keeps the one they like.
  */
-export function SoundDraftAgain({ profile }: { profile: ISoundProfile }) {
+export function SoundDraftAgain({
+  profile,
+  madeFor,
+}: {
+  profile: ISoundProfile;
+  /** The record it was made for; the chat's own are for its pins. */
+  madeFor?: TSoundKeepFor;
+}) {
   const { t } = useTranslation();
   const { working, playAgain } = useSoundDraftActions();
   return (
@@ -188,7 +214,7 @@ export function SoundDraftAgain({ profile }: { profile: ISoundProfile }) {
         className="button small subtle"
         title={t('soundChat.draft.playThisHint')}
         disabled={working}
-        onClick={() => playAgain(profile)}
+        onClick={() => playAgain(profile, madeFor)}
       >
         <MenuIcon name="play" />
         {t('soundChat.draft.playThis')}

@@ -8,7 +8,15 @@ import {
 } from '../../common/soundChat/soundPins';
 import { SOUND_PIN_KIND_ROWS } from './soundPinKinds';
 import { cancelSoundListening } from './SoundChatResponder';
-import { cancelSoundMeasure, useSoundChat } from './soundChatStore';
+import {
+  cancelSoundMeasure,
+  dismissSoundPartOff,
+  useSoundChat,
+} from './soundChatStore';
+import {
+  readSongSoundParts,
+  setSongSoundParts,
+} from '../audio/songSoundSession';
 import {
   KEEP_HINT,
   KEEP_WORD,
@@ -34,6 +42,7 @@ export function SoundDraftLine() {
     hearing,
     working,
     saved,
+    savedPartOff,
     isYours,
     savedFor,
     target,
@@ -42,11 +51,57 @@ export function SoundDraftLine() {
     keepForRecord,
   } = useSoundDraftActions();
   if (kept?.kind !== 'draft') {
-    return saved ? (
+    if (!saved) {
+      return null;
+    }
+    const keptLine = (
       <p className="sound-chat__draft is-kept" role="status">
         {t(KEPT_WORD[savedFor ?? 'preset'], { name: saved })}
       </p>
-    ) : null;
+    );
+    if (!savedPartOff) {
+      return keptLine;
+    }
+    // Kept, and its part of Auto EQ is off: said and offered, as the
+    // Library's sound menu offers it, never switched for the member.
+    const isAlbums = savedPartOff === 'albums';
+    return (
+      <>
+        {keptLine}
+        <div className="sound-chat__draft is-off" role="group">
+          <small>
+            {t(isAlbums ? 'library.sound.albumsOff' : 'library.sound.songsOff')}
+          </small>
+          <div className="sound-chat__draft-keys">
+            <button
+              type="button"
+              className="button small subtle"
+              onClick={dismissSoundPartOff}
+            >
+              {t('output.notNow')}
+            </button>
+            <button
+              type="button"
+              className="button small sound-chat__draft-keep"
+              onClick={() => {
+                setSongSoundParts({
+                  ...readSongSoundParts(),
+                  [savedPartOff]: true,
+                });
+                dismissSoundPartOff();
+              }}
+            >
+              <MenuIcon name="power" />
+              {t(
+                isAlbums
+                  ? 'library.sound.turnOnAlbums'
+                  : 'library.sound.turnOnSongs',
+              )}
+            </button>
+          </div>
+        </div>
+      </>
+    );
   }
   return (
     <div className="sound-chat__draft">

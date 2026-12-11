@@ -41,6 +41,7 @@ import {
   keepSoundPlaying,
   loadSoundKept,
   noteSoundSaved,
+  setSoundKeepFor,
   onSoundAsk,
   onSoundProgress,
   readSoundChat,
@@ -216,6 +217,8 @@ const SoundChatResponder = () => {
     const next: TSoundKept = { kind: 'draft', profile: made.profile, before };
     await playSoundDraft(made.profile, layers);
     keepSoundPlaying(next, false);
+    // The chat's own draft is for what the chat has pinned.
+    setSoundKeepFor(undefined);
     // The card of a draft that played carries the sound itself, so this
     // very draft can be put on again later, from its card.
     return yes({ card: { ...card, profile: made.profile }, kept: next });

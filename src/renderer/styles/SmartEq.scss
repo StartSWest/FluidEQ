@@ -216,15 +216,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   .sound-card__actions {
     padding: 8px 12px;
   }
-}
 
-.smart-eq__kept {
-  margin: 0;
-  padding: 10px 12px;
-  color: $ink-added;
-  border-top: 1px solid $menu-rule;
-  font-size: $text-body;
-  font-weight: $weight-semibold;
+  // Kept: the chat's line, at the pane's foot instead of its head.
+  .sound-chat__draft {
+    border-top: 1px solid $menu-rule;
+    border-bottom: 0;
+  }
 }
 
 // What a retouch does, or how far one has got: one slot of one height, so

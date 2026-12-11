@@ -20,7 +20,9 @@ import {
 } from './smartEqStore';
 import { smartSubjectOfPlaying } from './smartEqOpen';
 import { useSoundChat } from './soundChatStore';
+import { SoundDraftLine } from './SoundChatParts';
 import SoundDraftActions, { SoundDraftAgain } from './SoundDraftActions';
+import { keepForOf } from './soundKeepFor';
 import SoundStepCard from './SoundStepCard';
 import '../styles/SoundPins.scss';
 import '../styles/SoundCard.scss';
@@ -265,22 +267,21 @@ function Controls({ run }: { run: ISmartRun }) {
  * card has, on the very draft.
  */
 function Foot({ run }: { run: ISmartRun }) {
-  const { t } = useTranslation();
   const { kept, savedAs } = useSoundChat();
   const card = run.draftCard;
   if (!card?.profile) {
     return null;
   }
   const isPlaying = kept?.kind === 'draft' && kept.profile.name === card.name;
-  let body = <SoundDraftAgain profile={card.profile} />;
+  let body = (
+    <SoundDraftAgain profile={card.profile} madeFor={keepForOf(run.subject)} />
+  );
   if (isPlaying) {
     body = <SoundDraftActions />;
-  } else if (savedAs) {
-    body = (
-      <p className="smart-eq__kept" role="status">
-        {t('soundChat.draft.kept', { name: savedAs })}
-      </p>
-    );
+  } else if (savedAs && kept?.kind !== 'draft') {
+    // What it was kept as, and the switch it waits on where that is off:
+    // the chat's own line for it.
+    body = <SoundDraftLine />;
   }
   return <div className="smart-eq__foot">{body}</div>;
 }

@@ -39,7 +39,12 @@ import { ensureUserDspPresetsLoaded } from '../dsp/userDspPresets';
 import { useFluidEqLayers } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
-import { keepSoundPlaying, readSoundChat } from './soundChatStore';
+import {
+  keepSoundPlaying,
+  readSoundChat,
+  setSoundKeepFor,
+} from './soundChatStore';
+import { keepForOf } from './soundKeepFor';
 import soundDraftWords from './soundDraftWords';
 import { heardCurve, playSoundDraft, soundBefore } from './soundSound';
 import {
@@ -356,6 +361,9 @@ const SmartEqRunner = () => {
       return;
     }
     keepSoundPlaying(next);
+    // Keep is for the record this run was made for, whatever the chat's box
+    // has pinned (`soundChatStore`, `keepFor`).
+    setSoundKeepFor(keepForOf(run.subject));
     holdTuneDust('smart', dustCurveOf(profile.curve));
     if (run.land) {
       // Watched on the graph: the pane comes out once the points have

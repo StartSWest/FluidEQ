@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { useSyncExternalStore } from 'react';
+import type { TSoundKeepFor } from './soundKeepFor';
 import type { TSoundWaiting } from './soundLive';
 import type {
   ISoundProgress,
@@ -32,6 +33,17 @@ interface ISoundChatState {
   savedAs?: string;
   /** The record it was kept for, where it was kept for one (`soundKeep.ts`). */
   savedFor?: 'song' | 'album';
+  /**
+   * Kept for a record whose part of Auto EQ is switched off: it does not
+   * play until that part is on, and the line offers the switch.
+   */
+  savedPartOff?: 'songs' | 'albums';
+  /**
+   * The record the draft playing was made for, where its maker knows it:
+   * Smart EQ's run is for one song or one album, whatever the chat's box
+   * has pinned. Without it the chat's own pins say (`soundKeepTarget`).
+   */
+  keepFor?: TSoundKeepFor;
   /**
    * Asked for from another page with this reference: the chat follows the
    * record (`soundChatResume.ts`).
@@ -93,10 +105,19 @@ export const keepSoundPlaying = (
   kept: TSoundKept | undefined,
   tellMain = true,
 ) => {
-  const { kept: _was, savedAs: _saved, savedFor: _for, ...rest } = state;
+  const {
+    kept: _was,
+    savedAs: _saved,
+    savedFor: _for,
+    savedPartOff: _off,
+    keepFor,
+    ...rest
+  } = state;
   state = {
     ...rest,
     ...(kept ? { kept } : {}),
+    // The draft's record goes with the draft, and with it when it goes.
+    ...(kept && keepFor ? { keepFor } : {}),
     hearing: kept?.kind === 'before' ? 'before' : 'draft',
   };
   listeners.forEach((listener) => listener());
@@ -111,9 +132,29 @@ export const keepSoundPlaying = (
 export const noteSoundSaved = (
   savedAs: string,
   savedFor?: 'song' | 'album',
+  savedPartOff?: 'songs' | 'albums',
 ) => {
-  const { savedFor: _was, ...rest } = state;
-  state = { ...rest, savedAs, ...(savedFor ? { savedFor } : {}) };
+  const { savedFor: _was, savedPartOff: _off, ...rest } = state;
+  state = {
+    ...rest,
+    savedAs,
+    ...(savedFor ? { savedFor } : {}),
+    ...(savedPartOff ? { savedPartOff } : {}),
+  };
+  listeners.forEach((listener) => listener());
+};
+
+/** The part was switched on, or the offer waved away. */
+export const dismissSoundPartOff = () => {
+  const { savedPartOff: _off, ...rest } = state;
+  state = rest;
+  listeners.forEach((listener) => listener());
+};
+
+/** The record the draft playing is for, said by what made it. */
+export const setSoundKeepFor = (keepFor: TSoundKeepFor | undefined) => {
+  const { keepFor: _was, ...rest } = state;
+  state = keepFor ? { ...rest, keepFor } : rest;
   listeners.forEach((listener) => listener());
 };
 
