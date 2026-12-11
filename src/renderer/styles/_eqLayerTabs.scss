@@ -136,6 +136,14 @@ $eq-row-ink-quiet: color-mix(in srgb, $text-primary 62%, transparent);
 // the card's face over a 1px card edge and a 1px shadow: on white a face
 // alone is invisible, and anything softer than a crisp step is the kind of
 // shadow taken off the faders ("que no son estándares", 2026-09-27).
+//
+// The page's selector alone. The amp's two tabs stand in no track (its list
+// lays them straight into the sound row, `_miniPlayerSound.scss`) and keep
+// the underline on every window (Ivan, 2026-12-11: "these needs to be
+// underline toggles not bg"): a raised white key beside the amp's flat
+// preset menu read as a button of another kind, and its box was a few
+// pixels off the underlined tab's, so the row moved when the amp's ink
+// turned. Inside `:where` so the page's own rules weigh what they did.
 :root[data-window-ink='dark'] {
   .eq-layer-tabs__list {
     height: 30px;
@@ -147,7 +155,7 @@ $eq-row-ink-quiet: color-mix(in srgb, $text-primary 62%, transparent);
     box-shadow: inset 0 1px 2px color-mix(in srgb, $black 9%, transparent);
   }
 
-  .eq-layer-tabs__tab {
+  :where(.eq-layer-tabs__list:not(.player-sound__tabs)) > .eq-layer-tabs__tab {
     padding: 0 10px;
     border-radius: $radius-2xs;
 

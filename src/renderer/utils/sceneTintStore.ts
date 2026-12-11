@@ -36,10 +36,12 @@ import { filledFace, labOf } from './windowFill';
 import { darkInkSet, inkForSurface } from './windowLight';
 import { WINDOW_LABELS } from './windowTokens';
 import {
+  DARK_END_SHADE,
   darkStepOf,
   isLightShade,
   shadeOfDarkStep,
   themeActiveOf,
+  themeInkTokens,
   themeShadeTokens,
 } from './themeShade';
 
@@ -639,6 +641,7 @@ let painted: {
   tone: TSkyTone;
   shade: number;
   brightness: number;
+  heldDark: boolean;
 } = {
   sky: undefined,
   picked: undefined,
@@ -647,6 +650,7 @@ let painted: {
   tone: 'follow',
   shade: getThemeShade(),
   brightness: getThemeShade(),
+  heldDark: false,
 };
 
 const wantedListeners = new Set<() => void>();
@@ -745,8 +749,9 @@ const PAINTED_TOKENS = [
  * on a light window, nothing on a dark one. Written here and nowhere else
  * after the first frame (`theme.ts`), in the same paint as the colours it
  * belongs to, so the two can never disagree - not even for the length of a
- * fade. The Brightness alone decides it, for the theme, a sky and named
- * colours alike (`pickedWindow.ts`).
+ * fade. The Brightness decides it, for the theme, a sky and named colours
+ * alike (`pickedWindow.ts`) - but for the amp held dark by the ground its
+ * words stand on (`holdWindowDark`).
  */
 const showInk = (ink: 'light' | 'dark') => {
   const root = document.documentElement;
@@ -920,6 +925,39 @@ export const windowTokensFor = (
 };
 
 /**
+ * THE AMP'S GLASS OVER A DARK PICTURE IS A DARK WINDOW, WHATEVER THE
+ * BRIGHTNESS (Ivan, 2026-12-11: "fix amp ui text smart detection it needs to
+ * be able to detect scenes and transparent to choose white instead").
+ *
+ * The cause: the side of the window - dark ink on light surfaces, or light
+ * ink on dark ones - was chosen from the Brightness alone, and never asked
+ * what the amp's words really stand on. Over a scene its panes are the
+ * window's white at the share Transparency leaves it; at Transparency 80 over
+ * a night sky that is a dark grey, and every word on it was the white
+ * window's dark ink at 2:1.
+ *
+ * So while the amp says its ground is dark (`ampGround.ts`), a light window
+ * wears its dark side: every token and the ink's own mark as the top of the
+ * dark walk paints them (`DARK_END_SHADE`, the dark window nearest the one
+ * chosen), in whatever colours the window is lent. The panes alone keep the
+ * colour of the Brightness itself (`OWN_PANE`), so the glass the listener
+ * set does not change under the words that turned. The Brightness is still
+ * the listener's: the slider, the scene's own daylight and what is stored
+ * read it as it is.
+ */
+let heldDark = false;
+
+/** The panes' colour at the Brightness itself, while the window is held dark. */
+const OWN_PANE = '--own-surface-panel';
+
+/** The theme's accent under its own name (`themeShadeRule`). */
+const THEME_ACCENT = '--theme-accent';
+
+/** The Brightness the window is painted at: the top of the dark walk, held. */
+const wornBrightnessOf = (brightness: number) =>
+  heldDark && isLightShade(brightness) ? DARK_END_SHADE : brightness;
+
+/**
  * The root, repainted to whatever is wanted at the moment it runs — never to
  * what was wanted when a fade was asked for. A fade's update waits for the
  * old frame to be captured, and a change that lands at once in between would
@@ -928,26 +966,50 @@ export const windowTokensFor = (
 const paint = () => {
   const { style } = document.documentElement;
   const brightness = getThemeShade();
+  const worn = wornBrightnessOf(brightness);
   const shade = toneShadeOf(wantedTone, brightness);
-  const shown = wornTokens(
-    {
-      sky: wanted,
-      tone: wantedTone,
-      picked: wantedPicked,
-      walk: wantedWalk,
-      on: wantedOn,
-    },
-    brightness,
-  );
+  const request: IWindowRequest = {
+    sky: wanted,
+    tone: wantedTone,
+    picked: wantedPicked,
+    walk: wantedWalk,
+    on: wantedOn,
+  };
+  const shown = wornTokens(request, worn);
+  // Held dark, the theme's own rule on the root is still the light window's
+  // (`theme.ts`): every token is written over it, the theme's own at the
+  // worn Brightness wherever nothing is lent.
+  const under: Readonly<Record<string, string>> | undefined =
+    worn === brightness
+      ? undefined
+      : { ...baseOf(worn), ...themeInkTokens(worn) };
   PAINTED_TOKENS.forEach((token) => {
-    const value = shown?.[token];
+    const value = shown?.[token] ?? under?.[token];
     if (value) {
       style.setProperty(token, value);
     } else {
       style.removeProperty(token);
     }
   });
-  showInk(isLightShade(brightness) ? 'dark' : 'light');
+  if (under) {
+    // The light window's code inks are in the theme's rule, and a dark
+    // window declares none: unset, as on any dark window.
+    CODE_INK_TOKENS.forEach((token) => {
+      if (!shown?.[token]) {
+        style.setProperty(token, 'initial');
+      }
+    });
+    const own = wornTokens(request, brightness)?.['--surface-panel'];
+    style.setProperty(
+      OWN_PANE,
+      own ?? themeShadeTokens(brightness)['--surface-panel'],
+    );
+    style.setProperty(THEME_ACCENT, under['--accent']);
+  } else {
+    style.removeProperty(OWN_PANE);
+    style.removeProperty(THEME_ACCENT);
+  }
+  showInk(isLightShade(worn) ? 'dark' : 'light');
   // For what keeps a resting look of its own and takes the scene's only while
   // it is lent — the knobs, the titlebar wave, the level meter — without each
   // of them guessing from the tokens.
@@ -963,6 +1025,7 @@ const paint = () => {
     tone: wantedTone,
     shade,
     brightness,
+    heldDark,
   };
 };
 
@@ -972,6 +1035,7 @@ const needsPaint = () =>
   painted.walk !== wantedWalk ||
   !sameOn(painted.on, wantedOn) ||
   painted.tone !== wantedTone ||
+  painted.heldDark !== heldDark ||
   // The side of the line, with nothing painted too: this paint is the one
   // writer of which way the words run (`showInk`).
   isLightShade(painted.brightness) !== isLightShade(getThemeShade()) ||
@@ -1073,6 +1137,21 @@ const showSky = (
   } else {
     paint();
   }
+};
+
+/**
+ * Hold the window on its dark side, or let it go back to its Brightness
+ * (`heldDark`). Painted at once and never faded: the amp calls it in the
+ * very commit its panes turn to glass or its ground changes side, and words
+ * in the old ink on the new ground for the length of a fade is the fault
+ * this exists to end.
+ */
+export const holdWindowDark = (next: boolean) => {
+  if (next === heldDark) {
+    return;
+  }
+  heldDark = next;
+  paint();
 };
 
 /**

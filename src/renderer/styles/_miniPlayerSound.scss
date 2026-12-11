@@ -83,8 +83,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // The tabs at the head's full height, where the open one is underlined at
 // the row's foot, which is the head's own, and the three stand about as far
-// apart as the page's tabs do. The white window's pills are set outside the
-// amp's scope (`MiniPlayer.scss`), where `:root` can be named.
+// apart as the page's tabs do. On every window, the white one too: the
+// page's raised keys there are its sunken selector's, which the amp has not
+// (`_eqLayerTabs.scss`), and one box on both sides of the window is what
+// keeps the row still when the amp's ink turns (`ampGround.ts`).
 .mini-player .player-sound__head {
   gap: 14px;
 
@@ -509,7 +511,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // While the app sets the level, the reading's AUTO is lit: the small accent
-// tag that stood beside the name, now where the level is read.
+// tag that stood beside the name, now where the level is read. Its letters
+// are Play's (`--player-play-ink`), the one other thing written on the
+// accent: mixed here from the floor, they were a mid grey on a white window,
+// "nearly its own green" (Ivan, 2026-12-11).
 .player-sound
   .player-tone
   .tone-knob:has(.player-tone__auto.is-on)
@@ -518,7 +523,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   padding: 1px 4px;
   border-radius: 4px;
   background: var(--accent);
-  color: color-mix(in srgb, var(--surface-base), #{$black} 40%);
+  color: var(--player-play-ink);
   font-size: 8.5px;
   font-weight: $weight-bold;
   line-height: 1.2;

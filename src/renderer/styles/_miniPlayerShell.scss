@@ -181,10 +181,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // Transparency leaves them (`backdropVeil.ts`): the picture is the
   // window's, and it is meant to be seen through all of it (Ivan,
   // 2026-10-25: "the app is too opaque").
+  //
+  // THE GLASS IS THE BRIGHTNESS'S OWN COLOUR even while the window is held
+  // on its dark side for the words on it (`--own-surface-panel`,
+  // `holdWindowDark` in `sceneTintStore.ts`): a white window's glass over
+  // a night sky reads dark and its words turn light, and the glass itself
+  // stays the white the listener set, at the share they set.
   &.is-backdrop {
     --player-pane: color-mix(
       in srgb,
-      var(--surface-panel) var(--backdrop-veil),
+      var(--own-surface-panel, var(--surface-panel)) var(--backdrop-veil),
       transparent
     );
   }

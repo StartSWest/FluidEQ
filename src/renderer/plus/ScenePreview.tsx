@@ -5,7 +5,10 @@ import { DEFAULT_SCENE_WAVE, type ISceneWave } from 'common/sceneWave';
 import type { TSceneSurface } from 'common/sceneFailureLog';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
 import type { ISceneFrame } from '../graph/sceneGl';
-import type { ISceneDrawReport } from '../graph/sceneRunnerTypes';
+import type {
+  ISceneDrawReport,
+  ISceneRunnerProbe,
+} from '../graph/sceneRunnerTypes';
 import { createSceneInteraction } from '../graph/sceneInteraction';
 import { readSceneCameraControl } from '../utils/sceneCameraControlStore';
 
@@ -89,6 +92,12 @@ interface IScenePreviewProps {
    * play the graph's look say `player`; every other preview is `preview`.
    */
   surface?: TSceneSurface;
+  /**
+   * Places of the picture whose brightness is read as it plays, and who
+   * hears each reading (`ISceneRunnerOptions`): the amp, for the ground its
+   * words stand on (`ampGround.ts`). Absent, nothing is read.
+   */
+  probe?: ISceneRunnerProbe;
 }
 
 /**
@@ -121,6 +130,7 @@ export default function ScenePreview({
   blurPx,
   look,
   surface = 'preview',
+  probe,
 }: IScenePreviewProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -250,6 +260,7 @@ export default function ScenePreview({
     ...(tuning ? { tuning } : {}),
     ...(daylight ? { daylight } : {}),
     ...(blurPx ? { blurPx } : {}),
+    ...(probe ? { probe } : {}),
     onDrawn: drawn,
     interaction,
   });

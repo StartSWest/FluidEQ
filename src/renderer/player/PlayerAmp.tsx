@@ -37,6 +37,7 @@ import {
   usePlayerShelfOpen,
   usePlayerSound,
 } from './playerLayout';
+import useAmpGround from './useAmpGround';
 import useGraphScenePack from './useGraphScenePack';
 import usePlayerHeightFloor from './usePlayerHeightFloor';
 import { BACKDROP_VEIL_OFF, useBackdropVeil } from '../utils/backdropVeil';
@@ -148,6 +149,14 @@ const PlayerAmp = ({
   // Transparency 0: the picture is the top part's alone, and everything from
   // the transport down is solid.
   const isSolid = useBackdropVeil() >= BACKDROP_VEIL_OFF;
+  // THE INK IS THE GROUND'S (`ampGround.ts`): the glass over a dark scene
+  // holds the whole window on its dark side whatever the Brightness, and a
+  // dark picture behind the song's words alone turns those words light.
+  const { ground, onPicture } = useAmpGround({
+    identity: isBackdrop ? drawn?.identity : undefined,
+    lookId: isBackdrop ? drawn?.lookId : undefined,
+    isFolded,
+  });
   const frost = playerFrost(usePlayerBlur());
 
   // Focus inside the player, so the keys typed there are the player's: a
@@ -165,6 +174,7 @@ const PlayerAmp = ({
         isBackdrop && isSolid ? ' is-solid' : ''
       }${isShelfOpen ? '' : ' is-shelf-folded'}`}
       style={{ '--player-frost': frost } as CSSProperties}
+      data-words-ground={ground?.words === 'dark' ? 'dark' : undefined}
       tabIndex={-1}
       role="region"
       aria-label={t('player.aria')}
@@ -178,6 +188,7 @@ const PlayerAmp = ({
             scene={drawn}
             onTrouble={onTrouble}
             onVersionFailed={onVersionFailed}
+            onPicture={onPicture}
           />
           {/* A standard look behind the line, as a scene is behind it; none
               while a scene is on its way, as the top panel draws none, and
@@ -195,6 +206,7 @@ const PlayerAmp = ({
               onTrouble={onTrouble}
               onVersionFailed={onVersionFailed}
               panel={topPanel}
+              onPicture={onPicture}
             />
           )}
           <PlayerTitleStrip onFold={fold} onOpenPage={onOpenPage} />

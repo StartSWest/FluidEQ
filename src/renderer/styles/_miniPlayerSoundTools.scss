@@ -117,5 +117,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
       gap: 4px;
       padding-inline: 10px 9px;
     }
+
+    // LIT, ITS GLYPH IS STILL THE ROW'S INK (Ivan, 2026-12-11: "fix auto
+    // toggle button not following the text color of the other icons
+    // buttons"). The app's lit button writes its label in the accent, which
+    // suits a word; here the key is a thin glyph and a caret with no word,
+    // and in the accent on the accent's own tint they were a faint ring in a
+    // green box beside tools drawn in the amp's ink. The tint and its edge
+    // still say it is on.
+    .button.small.eq-mode__main:not(.subtle) {
+      color: var(--player-text);
+    }
   }
 }
