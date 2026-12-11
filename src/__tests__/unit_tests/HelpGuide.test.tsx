@@ -156,6 +156,17 @@ const changeSearch = async (search: HTMLElement, value: string) => {
   });
 };
 
+/**
+ * A painted frame: the reading position is read once a frame, however many
+ * times the article scrolls between two (`useReadingPosition`).
+ */
+const aFrame = () =>
+  act(async () => {
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => resolve());
+    });
+  });
+
 const clickInGuide = async (element: HTMLElement) => {
   await act(async () => {
     fireEvent.click(element);
@@ -385,6 +396,7 @@ it('clears the search input without moving the chapter or reading position', asy
   await act(async () => {
     moveTo(gameFilter, 487);
   });
+  await aFrame();
   const readingAt = viewport.scrollTop;
   const current = within(contents).getAllByRole('button')[gameFilter];
   expect(current).toHaveAttribute('aria-current', 'location');
@@ -526,7 +538,7 @@ it('closes an enlarged capture without closing the guide underneath', () => {
   );
 });
 
-it('follows the reading position down and up, including the final short chapter', () => {
+it('follows the reading position down and up, including the final short chapter', async () => {
   openGuide();
   const first = screen.getByRole('heading', {
     name: 'Your first five minutes',
@@ -562,15 +574,22 @@ it('follows the reading position down and up, including the final short chapter'
     expect(items[index]).toHaveClass('is-active');
   };
   fireEvent.scroll(viewport);
+  await aFrame();
   expectCurrent(0);
   viewport.scrollTop = 8100;
   fireEvent.scroll(viewport);
+  await aFrame();
   expectCurrent(8);
   viewport.scrollTop = 15400;
   fireEvent.scroll(viewport);
+  await aFrame();
   expectCurrent(CHAPTERS - 1);
+  // Two scrolls before a frame are read once, where the second left it.
+  viewport.scrollTop = 4100;
+  fireEvent.scroll(viewport);
   viewport.scrollTop = 1100;
   fireEvent.scroll(viewport);
+  await aFrame();
   expectCurrent(1);
 });
 
