@@ -65,6 +65,22 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   the assistant, never the audio. Under Equalizer APO only the curve part
   plays across the system.
 
+#### Smart EQ
+
+- **A whole preset for a record, with no AI.** Right-click a song or an
+  album in the Library and choose Smart EQ, or press Tune with Smart EQ in
+  Auto EQ. FluidEQ measures it, starts from the style in its tags, and sets
+  the curve and the filters by its own rules, saying why for each. Change
+  the style, or retouch the tone, the bass or the strength with one press;
+  compare it with your sound from before, and keep it for the song, for the
+  album or as a preset of your own.
+- **You can watch it being made.** With the graph open, points gather over
+  it while the music is measured and close into the preset's curve when it
+  plays.
+- **An album is all its songs.** Tuned by Smart EQ or by the assistant, an
+  album's preset is made from every song of it, the first twenty of a
+  longer one.
+
 #### Sound
 
 - **Your headset's own effects, switched off from FluidEQ.** A headset's or

@@ -310,11 +310,11 @@ const studioChat = {
   'studioChat.skill.remove': '{name} entfernen',
   'studioChat.ideas.board': 'Ideen',
   'studioChat.ideas.hint':
-    'Zeige auf eine, um sie mit deiner Musik in Bewegung zu sehen.',
+    'Zeigen Sie auf eine, um sie mit Ihrer Musik in Bewegung zu sehen.',
   'studioChat.ideas.make': 'Diese bauen',
   'studioChat.ideas.more': 'Mehr davon',
   'studioChat.ideas.mix': 'Zwei mischen',
-  'studioChat.ideas.mixPick': 'Wähle die zwei zum Mischen.',
+  'studioChat.ideas.mixPick': 'Wählen Sie die zwei zum Mischen.',
   'studioChat.ideas.mixGo': '{a} und {b} mischen',
   'studioChat.ideas.four': 'Vier weitere',
   'studioChat.ideas.start': 'Zeig mir vier Ideen',
@@ -328,8 +328,8 @@ const studioChat = {
   'studioChat.step.ideasNow': 'Vier Ideen werden gezeichnet…',
   'studioChat.step.question': 'Nach der Richtung gefragt',
   'studioChat.step.questionNow': 'Fragt nach der Richtung…',
-  'studioChat.step.scenes': 'Deine anderen Szenen angesehen',
-  'studioChat.step.scenesNow': 'Sieht sich deine anderen Szenen an…',
+  'studioChat.step.scenes': 'Ihre anderen Szenen angesehen',
+  'studioChat.step.scenesNow': 'Sieht sich Ihre anderen Szenen an…',
 } as const;
 
 export default studioChat;

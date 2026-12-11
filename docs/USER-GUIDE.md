@@ -606,7 +606,8 @@ Tune with AI builds a sound profile from a reference you name, in a chat beside 
 4. A draft changes the Curve and the rack’s stages, never the Normalizer, the Room or Crossfade. Before it goes on it can be checked on one of your songs: a draft that would peak over −1 dBTP or change the loudness by more than 1 LU is refused.
 5. While a draft plays, Before and Draft on its card let you compare. Keep saves it as a preset of your own; Bring back plays your sound from before the chat. Every earlier draft keeps a Play this one on its card, so you can go from one to another, and the draft is listed in the DSP page’s picker under Tune with AI until you keep it.
 6. A draft that changes a preset plays as that preset, named “Disco (modified)”, and stays on when the next song asks for the same preset. When it changes one of your own, Update, beside Save, puts the sound into the preset itself; FluidEQ’s own presets are never changed.
-7. Under Equalizer APO only the Curve is heard across the system; the rest of the draft plays in the Library player.
+7. No AI? Smart EQ, the other side of the same pane, makes the whole preset by FluidEQ’s own rules. Choose Smart EQ on a song or an album in the Library’s right-click menu, or press Tune with Smart EQ in Auto EQ. It measures the record, starts from the style in its tags, which you can change, sets the Curve and the filters and says why for each, and one press retouches the tone, the bass or the strength. The graph shows it forming.
+8. Under Equalizer APO only the Curve is heard across the system; the rest of the draft plays in the Library player.
 
 > **Good to know:** After a draft, say what to change in your own words, “less bass” or “brighter voices”, or name another reference. A draft left playing when FluidEQ closes is still playing at the next start.
 
@@ -932,7 +933,7 @@ The Studio turns a description into a scene. Your own AI assistant writes the sc
 
 1. Open Scenes → Studio and press New project…. Give it a name; FluidEQ makes its folder with a scene that already moves.
 2. Describe your idea, open the folder in your AI assistant, and paste the prompt from Copy AI prompt.
-3. Or type what should change in the chat beside the stage: Claude Code on this computer, signed in with your own plan, edits the scene and plays each version. Every reply keeps its version, with Bring back. An empty chat offers ideas to start from, mostly audio displays, and on an open scene, changes to try.
+3. Or type what should change in the chat beside the stage: Claude Code on this computer, signed in with your own plan, edits the scene and plays each version. Every reply keeps its version, with Bring back. An empty chat offers ideas to start from, mostly audio displays, and on an open scene, changes to try. The + in its message box adds a picture, shows four ideas that move with your music so you can pick or mix them, or picks a skill for that message, such as LED meters or glass. Ask for something open and it asks which way to go first.
 4. Watch the stage as files are saved and try the test signals. Then Add to my looks, Publish… or Export….
 5. In Publish…, write a line about the scene or press Write with AI, then Send for review: FluidEQ records the silent ten-second preview for the Gallery on the demo song as it sends.
 6. The arrows beside the project’s name step through your projects, with where you are between them, such as 3 of 23. The stage’s plate opens the graph’s frequency range and slope, the same setting as the graph’s View menu, and Ctrl+G shows or hides the stage’s grid.
