@@ -20,6 +20,10 @@ import type {
   TStudioChatVideoAnswer,
 } from '../common/studioChat';
 import type { IStudioChatContext } from '../common/studioChatContext';
+import type {
+  IStudioIdeaTrialAsk,
+  TStudioIdeaTrialAnswer,
+} from '../common/studioIdeaTrial';
 import type { THiggsfieldAccount } from '../common/studioMakers';
 import type {
   IStudioChatDraft,
@@ -213,6 +217,19 @@ const studioChatBridge = {
     ipcRenderer.on('studio-chat-video', wrapped);
     return () => {
       ipcRenderer.removeListener('studio-chat-video', wrapped);
+    };
+  },
+  /** How the chat's ideas fared, built and measured as scenes are. */
+  studioChatIdeasTried: (
+    id: number,
+    answer: TStudioIdeaTrialAnswer,
+  ): Promise<void> => ipcRenderer.invoke('studio-chat-ideas-tried', id, answer),
+  onStudioChatIdeas: (listener: (ask: IStudioIdeaTrialAsk) => void) => {
+    const wrapped = (_event: IpcRendererEvent, ask: IStudioIdeaTrialAsk) =>
+      listener(ask);
+    ipcRenderer.on('studio-chat-ideas', wrapped);
+    return () => {
+      ipcRenderer.removeListener('studio-chat-ideas', wrapped);
     };
   },
   onStudioChatPack: (listener: (ask: IStudioChatPackAsk) => void) => {
