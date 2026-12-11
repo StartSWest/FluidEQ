@@ -247,6 +247,9 @@ const SceneReel = () => {
         }
         tools={
           <>
+            <button type="button" className="graph-solo">
+              {t('graph.design.edit')}
+            </button>
             <button
               type="button"
               className="graph-look-step graph-look-step--toggle graph-lighting is-live"

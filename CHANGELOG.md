@@ -190,6 +190,13 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 #### Window and small things
 
+- **More room on a small screen.** On a laptop or any screen narrower than a
+  2K monitor, FluidEQ now draws its controls smaller, so as much fits as on a
+  big one, and keeps its words at their own size. Ctrl and +, − or 0 still
+  size it to your taste; on a 2K screen nothing changes.
+- **The DSP page's bar stays put.** Dragging the edge of the list of filters
+  no longer moves or wraps the preset and its keys over it, and dragging any
+  page's list closed folds it to its icons.
 - **Share a picture of FluidEQ on the forum.** The camera beside the menu,
   at the top of the window, takes a picture of FluidEQ's own window, shows
   it and puts it on your clipboard; Open a new topic opens the forum in
@@ -216,10 +223,15 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   the credits you have work in FluidEQ and FluidWallpapers alike, with the
   same account. Nothing to buy twice.
 - **Want a scene on your desktop?** The graph's menu opens the scene you are
-  watching in FluidWallpapers.
+  watching in FluidWallpapers, and the Scenes rail has the way there at its
+  foot.
 
 #### Scenes and the graph
 
+- **Edit look, beside the scene's name.** While a scene is on the graph, its
+  own controls, its colours, how it answers the music, its elements and the
+  window's colours open from its own button on the bar under the graph,
+  where New look stands for a style. The View menu is the graph's again.
 - **Graph scenes stand on the EQ grid.** Each frequency on its own grid line,
   at every span the View menu offers and on every panel.
 - **Graph scenes follow the dB scale.** The music reaches 0 dB at full wave

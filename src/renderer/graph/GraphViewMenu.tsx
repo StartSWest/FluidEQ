@@ -47,7 +47,6 @@ import {
   useFoldedGroups,
   useViewMenuPlacement,
 } from './GraphViewMenuFrame';
-import GraphViewSceneGroups from './GraphViewSceneGroups';
 import ScenePerformanceMenu from './ScenePerformanceMenu';
 import SceneCameraMenu from './SceneCameraMenu';
 import BackdropAppearanceControls from './BackdropAppearanceControls';
@@ -595,16 +594,6 @@ const GraphViewMenu = ({
               while the one on the graph can be turned. */}
             {sceneLookId && <SceneCameraMenu />}
           </Group>
-
-          {/* And everything the scene itself lets be changed, whatever this
-              one declares: the Studio side of the glass for whoever is
-              watching, kept for that scene. */}
-          {sceneLookId && (
-            <GraphViewSceneGroups
-              lookId={sceneLookId}
-              groupProps={groupProps}
-            />
-          )}
 
           {/* Standard looks use the same GPU engine, with their own saved
               drawing choices. Gating this on a Plus id hid their controls. */}

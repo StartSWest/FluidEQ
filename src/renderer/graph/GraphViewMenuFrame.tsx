@@ -208,15 +208,18 @@ const FOLD_KEY = 'fluideq.graphMenuFold';
 
 const isString = (value: unknown): value is string => typeof value === 'string';
 
-const readFolded = (): readonly string[] => {
+/** What is kept, or nothing where the storage refuses. */
+const keptFolded = (): readonly string[] | undefined => {
   try {
     const raw = window.localStorage.getItem(FOLD_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed.filter(isString) : [];
   } catch {
-    return [];
+    return undefined;
   }
 };
+
+const readFolded = (): readonly string[] => keptFolded() ?? [];
 
 const writeFolded = (folded: readonly string[]): void => {
   try {
@@ -240,9 +243,12 @@ export const useFoldedGroups = () => {
   const [folded, setFolded] = useState<readonly string[]>(readFolded);
   const toggleGroup = (group: string) =>
     setFolded((current) => {
-      const next = current.includes(group)
-        ? current.filter((entry) => entry !== group)
-        : [...current, group];
+      // From what is kept now, not from when this menu opened: View's groups
+      // and Edit look's are kept together, and each would undo the other's.
+      const others = (keptFolded() ?? current).filter(
+        (entry) => entry !== group,
+      );
+      const next = current.includes(group) ? others : [...others, group];
       writeFolded(next);
       return next;
     });

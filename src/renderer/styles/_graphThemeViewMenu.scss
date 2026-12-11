@@ -608,3 +608,12 @@ it under the terms of the GNU General Public License version 3 or later.
     display: none;
   }
 }
+
+// Edit look's list (`SceneLookMenu`): View's, hung on the window itself
+// (`AnchoredMenu`), which says where it stands and how tall it may be.
+.graph-view-menu__list.scene-look-menu {
+  z-index: 1000;
+  top: auto;
+  right: auto;
+  overflow-y: auto;
+}

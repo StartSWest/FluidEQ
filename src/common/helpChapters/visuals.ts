@@ -103,6 +103,11 @@ const VISUAL_CHAPTERS = [
             text: 'help.graph.like',
           },
           {
+            target: '.graph-gallery-credit__tools-row > .graph-solo',
+            name: 'graph.design.edit',
+            text: 'help.graph.editLook',
+          },
+          {
             target: '.graph-lighting',
             name: 'lighting.title',
             text: 'help.graph.lighting',

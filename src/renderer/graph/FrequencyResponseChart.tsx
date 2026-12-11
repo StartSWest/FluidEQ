@@ -160,6 +160,7 @@ import { isGraphWaveDrawn } from './graphScenePlace';
 import GraphUpdateNotice from './GraphUpdateNotice';
 import LightingToggle from './LightingToggle';
 import GraphViewMenu from './GraphViewMenu';
+import SceneLookMenu from './SceneLookMenu';
 import useResponseCurves from './useResponseCurves';
 import shownCurves from './shownCurves';
 import isOwnAnimationEnd from '../utils/ownAnimationEnd';
@@ -1693,6 +1694,15 @@ const FrequencyResponseChart = ({
                       : t('graph.design.new');
                   })()}
                 </button>
+              )}
+              {/* And a scene's own settings in the same place, from the
+                  moment it is chosen: waiting for it to be on the plot, the
+                  button arrived late and widened the bar. */}
+              {isPremiumSceneSelected && (
+                <SceneLookMenu
+                  lookId={selectedLookId}
+                  isDisabled={isDisplayedWaveHidden || !drawnScene}
+                />
               )}
               {/* The desk lights follow a Plus scene, so their switch is
                   here only while one is on the graph. */}

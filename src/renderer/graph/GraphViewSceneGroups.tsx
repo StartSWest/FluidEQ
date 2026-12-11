@@ -18,10 +18,9 @@ import SceneWindowColours from './SceneWindowColours';
 import WindowColourChoice from './WindowColourChoice';
 
 /**
- * Everything the scene on the graph lets its listener change, in the View
- * menu: the Studio's own blocks, under the Studio's own names and in its
- * order, each folding on its own (Ivan, 2026-12-10: "make sure all options
- * that come with the viz are displayed in the view menu with proper
+ * Everything the scene on the graph lets its listener change, in Edit look
+ * (`SceneLookMenu`): the Studio's own blocks, under the Studio's own names
+ * and in its order, each folding on its own (Ivan, 2026-12-10: "with proper
  * collapsibles"). A block the scene has nothing for is not drawn.
  */
 export default function GraphViewSceneGroups({
@@ -45,7 +44,7 @@ export default function GraphViewSceneGroups({
         <Group
           title={t('studio.settings.controls')}
           // eslint-disable-next-line react/jsx-props-no-spreading -- three props of one group, named together
-          {...groupProps('sceneControls')}
+          {...groupProps('sceneControls', true)}
         >
           <SceneParamMenu lookId={lookId} />
         </Group>
@@ -54,7 +53,7 @@ export default function GraphViewSceneGroups({
         <Group
           title={t('studioPalette.group')}
           // eslint-disable-next-line react/jsx-props-no-spreading -- three props of one group, named together
-          {...groupProps('sceneColours')}
+          {...groupProps('sceneColours', !hasControls)}
         >
           <div className="graph-view-menu__own">
             <SceneColourControls lookId={lookId} />
@@ -64,7 +63,7 @@ export default function GraphViewSceneGroups({
       <Group
         title={t('studio.settings.response')}
         // eslint-disable-next-line react/jsx-props-no-spreading -- three props of one group, named together
-        {...groupProps('sceneResponse')}
+        {...groupProps('sceneResponse', !hasControls && !hasColours)}
       >
         <SceneResponseMenu lookId={lookId} />
       </Group>
