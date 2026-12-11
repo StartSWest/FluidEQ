@@ -156,7 +156,7 @@ describe('the assistant set to work on the record asked for', () => {
     // about the other album, and so was what Keep kept.
     setSoundPins([other]);
     await startAskedSoundChat(
-      album,
+      { pin: album, again: true },
       chatOf([withPins([other], 'tune this album')]),
       words,
     );
@@ -167,7 +167,7 @@ describe('the assistant set to work on the record asked for', () => {
   it('is asked again in a conversation that record already had', async () => {
     setSoundPins([other]);
     await startAskedSoundChat(
-      album,
+      { pin: album, again: true },
       chatOf([withPins([album], 'tune this album')]),
       words,
     );
@@ -179,7 +179,7 @@ describe('the assistant set to work on the record asked for', () => {
   it('is told nothing while a reply is running', async () => {
     setSoundPins([other]);
     await startAskedSoundChat(
-      album,
+      { pin: album, again: true },
       chatOf([withPins([other], 'tune this album')], true),
       words,
     );

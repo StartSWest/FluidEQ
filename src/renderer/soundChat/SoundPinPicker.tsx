@@ -10,15 +10,15 @@ import {
 } from 'react';
 import type { ILibraryAlbumItem } from '../../common/library/query';
 import type { ILibraryTrack } from '../../common/library/types';
-import type { ISongIdentity } from '../../common/songIdentity';
 import {
   albumPinId,
   mentionAtEnd,
   pinKindsFor,
   withoutMention,
   type ISoundPin,
-  type TSoundPinKind,
+  type TPickedPinKind,
 } from '../../common/soundChat/soundPins';
+import { playingPinOf } from '../../common/soundChat/soundPlaying';
 import { useNowPlayingIdentity } from '../audio/nowPlayingIdentity';
 import MenuIcon, { type MenuIconName } from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
@@ -57,28 +57,11 @@ export interface ISoundPinPickerHandle {
   /** The Pin key: the kinds, with nothing typed. */
   open(): void;
   /** One kind, asked for by name: its list, or its pin where it has none. */
-  pick(kind: TSoundPinKind): void;
+  pick(kind: TPickedPinKind): void;
 }
 
 const songName = (track: Pick<ILibraryTrack, 'title' | 'artist'>): string =>
   recordName(track.title, track.artist);
-
-/** A Library identity's key is the word and the song's own id. */
-const LIBRARY_KEY = 'library:';
-
-/**
- * The pin of what is playing. A song playing from the Library is a file:
- * pinned as that file, it is measured whole and stays the reference when the
- * next song starts (Ivan, 2026-12-09: "I reference song A ... then the lib
- * started to play next song B"). What another program plays has no file
- * here, and is pinned by its name.
- */
-const pinOfPlaying = (identity: ISongIdentity): ISoundPin => {
-  const name = songName(identity);
-  return identity.source === 'library' && identity.key.startsWith(LIBRARY_KEY)
-    ? { kind: 'library', name, id: identity.key.slice(LIBRARY_KEY.length) }
-    : { kind: 'playing', name };
-};
 
 interface ISoundPinPickerProps {
   ref: Ref<ISoundPinPickerHandle>;
@@ -97,7 +80,11 @@ export default function SoundPinPicker({
   const { t } = useTranslation();
   const { identity } = useNowPlayingIdentity();
   const playing = identity ? songName(identity) : undefined;
-  const playingPin = identity ? pinOfPlaying(identity) : undefined;
+  // A song playing from the Library is a file: pinned as that file, it is
+  // measured whole and stays the reference when the next song starts (Ivan,
+  // 2026-12-09: "I reference song A ... then the lib started to play next
+  // song B"). So is a Karaoke song; another program's is pinned by name.
+  const playingPin = identity ? playingPinOf(identity) : undefined;
   const suggestions = useSoundPinSuggestions();
   /** The kind chosen, whose list is open; none while kinds are listed. */
   const [kind, setKind] = useState<TListedKind>();
@@ -184,7 +171,7 @@ export default function SoundPinPicker({
     onDone();
   };
 
-  const choose = (chosen: TSoundPinKind) => {
+  const choose = (chosen: TPickedPinKind) => {
     if (chosen === 'playing') {
       if (playingPin) {
         pin(playingPin);

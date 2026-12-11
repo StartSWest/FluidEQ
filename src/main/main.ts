@@ -119,6 +119,7 @@ import { registerMotionPreferenceIpc } from './ipc/motionPreference';
 import registerClipboardTextIpc from './ipc/clipboardText';
 import registerWindowCaptureIpc from './ipc/windowCapture';
 import registerRecordPresetsIpc from './recordPresets';
+import findKaraokeSongFile from './karaokeSongFile';
 import { registerGamesIpc } from './ipc/games';
 import { registerGameSoundIpc } from './ipc/gameSound';
 import registerGamingShareIpc from './ipc/gamingShare';
@@ -788,6 +789,7 @@ const recordPresetsIpc = registerRecordPresetsIpc({
   getMainWindow,
   userDataDir,
   getLibrary: () => soundLibrary.ipc,
+  karaokeFile: (songId) => findKaraokeSongFile(userDataDir, songId),
   logger: log,
 });
 

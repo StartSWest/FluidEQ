@@ -17,11 +17,17 @@ import {
 } from '../../common/soundChat/soundChat';
 import type { IStudioChat } from '../../common/studioChat';
 import { libraryTrackIdentity } from '../../common/songIdentity';
+import { canKeepSongSound } from '../../common/songSoundMemory';
+import { songOfPin } from '../../common/soundChat/soundPlaying';
 import { pickCovers } from '../../common/songSoundChoices';
 import { readSongSoundParts, songSoundPicked } from '../audio/songSoundSession';
 import { putRecordPreset } from '../dsp/recordPresets';
 import { removeUserDspPreset } from '../dsp/userDspPresets';
-import { pickLibrarySongSounds, setAlbumSound } from '../utils/songSoundApi';
+import {
+  pickLibrarySongSounds,
+  saveSongSound,
+  setAlbumSound,
+} from '../utils/songSoundApi';
 import type { TSoundKeepFor } from './soundKeepFor';
 import {
   keepSoundDraft,
@@ -49,39 +55,50 @@ import { recordNameParts } from '../../common/recordName';
 
 export type { TSoundKeepFor } from './soundKeepFor';
 
-export const soundKeepTarget = (
-  pins: readonly ISoundPin[],
-): TSoundKeepFor | undefined => {
-  const pin = pins.find(
-    (one) => (one.kind === 'library' || one.kind === 'album') && one.id,
-  );
-  if (!pin?.id) {
-    return undefined;
+/** A pin as the record Keep keeps a draft for, where it is one. */
+const keepForPin = (pin: ISoundPin): TSoundKeepFor | undefined => {
+  if ((pin.kind === 'library' || pin.kind === 'album') && pin.id) {
+    return pin.kind === 'album'
+      ? { kind: 'album', key: albumKeyOfPinId(pin.id), name: pin.name }
+      : { kind: 'song', trackId: pin.id, name: pin.name };
   }
-  return pin.kind === 'album'
-    ? { kind: 'album', key: albumKeyOfPinId(pin.id), name: pin.name }
-    : { kind: 'song', trackId: pin.id, name: pin.name };
+  // A song the Karaoke or another program played: Auto EQ keeps a sound
+  // for it as it does for a Library song (Ivan, 2026-12-11: "we can do
+  // something similar to lib, but for any system sound"), and not for a
+  // page that is not a song (`canKeepSongSound`).
+  const song = songOfPin(pin);
+  return song && canKeepSongSound(song)
+    ? { kind: 'played', identity: song, name: pin.name }
+    : undefined;
 };
 
+export const soundKeepTarget = (
+  pins: readonly ISoundPin[],
+): TSoundKeepFor | undefined =>
+  pins.reduce<TSoundKeepFor | undefined>(
+    (found, pin) => found ?? keepForPin(pin),
+    undefined,
+  );
+
 /**
- * The record the chat is at work on: what the message it is answering was
- * sent with. The box's pins are the NEXT message's, and may be another
- * record's by the time Keep is pressed; a draft is kept for what it was
- * measured and made for. Nothing where no reply is running, or where what
- * it answers names no record: the box says then.
+ * The pins of the message the chat is answering. The box's pins are the
+ * NEXT message's, and may be another record's by the time Keep is pressed;
+ * a draft is kept for, and named after, what it was measured and made for.
+ * None where no reply is running: the box says then.
  */
-export const soundChatRecord = (
-  chat: IStudioChat | undefined,
-): TSoundKeepFor | undefined => {
+export const answeredPins = (chat: IStudioChat | undefined): ISoundPin[] => {
   if (chat?.projectId !== SOUND_CHAT_KEY || !chat.busy) {
-    return undefined;
+    return [];
   }
   const mine = chat.entries.filter(({ kind }) => kind === 'me');
   const asked = mine[mine.length - 1];
-  return asked?.kind === 'me'
-    ? soundKeepTarget(pinsOfMessage(asked.text))
-    : undefined;
+  return asked?.kind === 'me' ? pinsOfMessage(asked.text) : [];
 };
+
+/** The record the chat is at work on, where what it answers names one. */
+export const soundChatRecord = (
+  chat: IStudioChat | undefined,
+): TSoundKeepFor | undefined => soundKeepTarget(answeredPins(chat));
 
 /** What a draft was saved as, and the record it plays for, if it does. */
 interface ISoundKept {
@@ -101,7 +118,20 @@ export const keepSoundDraftFor = async (
   let reach: Parameters<typeof songSoundPicked>[0];
   let give: (presetId: string) => Promise<void>;
   let record: IRecordOf;
-  if (target.kind === 'album') {
+  if (target.kind === 'played') {
+    // Kept as a Library song's is, keyed by the song its player gave: the
+    // Karaoke's has a file beside its music, another program's lives in
+    // FluidEQ's own folder alone (`main/recordPresets.ts`).
+    const { identity } = target;
+    record = {
+      kind: 'song',
+      key: identity.key,
+      name: target.name,
+      player: identity.source === 'karaoke' ? 'karaoke' : 'other',
+    };
+    give = (presetId) => saveSongSound(identity, { presetId });
+    reach = (playing) => pickCovers(playing, { keys: [identity.key] });
+  } else if (target.kind === 'album') {
     const { title, artist } = recordNameParts(target.name);
     // A song of the album: its folder is where the album's copy goes.
     const [trackId] = await library.queryLibrary({

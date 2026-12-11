@@ -15,6 +15,7 @@
 
 import { asRecordName } from '../recordName';
 
+/** The kinds the member picks from, in the picker's own order. */
 export const SOUND_PIN_KINDS = [
   'library',
   'album',
@@ -25,7 +26,15 @@ export const SOUND_PIN_KINDS = [
   'artist',
   'sound',
 ] as const;
-export type TSoundPinKind = (typeof SOUND_PIN_KINDS)[number];
+export type TPickedPinKind = (typeof SOUND_PIN_KINDS)[number];
+
+/**
+ * A song of the Karaoke, which plays files of its own: pinned only as what
+ * is playing (`playingPinOf`), never picked from a list, so it is not one of
+ * the picker's kinds. The Karaoke has the file, so it is measured as a file,
+ * and saying so in its own word is what tells the assistant it can be.
+ */
+export type TSoundPinKind = TPickedPinKind | 'karaoke';
 
 export interface ISoundPin {
   kind: TSoundPinKind;
@@ -34,6 +43,8 @@ export interface ISoundPin {
   /**
    * A Library song's own id, or a Library album's: the file it is, or the
    * album it is, whatever is playing by the time the assistant gets to it.
+   * A song playing in the Karaoke or another program carries the song as
+   * FluidEQ knows it (`soundPlaying.ts`), so its sound can be kept for it.
    * Nothing else has one.
    */
   id?: string;
@@ -44,6 +55,7 @@ export const SOUND_PIN_WORDS: Record<TSoundPinKind, string> = {
   library: 'song',
   album: 'album',
   playing: 'playing',
+  karaoke: 'karaoke',
   output: 'output',
   preset: 'preset',
   genre: 'genre',
@@ -55,7 +67,7 @@ export const SOUND_PIN_WORDS: Record<TSoundPinKind, string> = {
  * What the member may type after `@` for each kind, besides its own name:
  * `@library-sound` and `@song` are the Library, `@presets` a preset.
  */
-const ALIASES: Record<TSoundPinKind, readonly string[]> = {
+const ALIASES: Record<TPickedPinKind, readonly string[]> = {
   library: ['library', 'library-sound', 'song', 'track'],
   album: ['album', 'albums', 'record'],
   playing: ['playing', 'now', 'current'],
@@ -186,7 +198,7 @@ export const withoutMention = (text: string): string =>
   text.replace(/(^|\s)@[\p{L}-]{0,24}$/u, '$1');
 
 /** The kinds a typed word may mean, in their own order; all of them for none. */
-export const pinKindsFor = (word: string): TSoundPinKind[] =>
+export const pinKindsFor = (word: string): TPickedPinKind[] =>
   SOUND_PIN_KINDS.filter(
     (kind) =>
       word === '' || ALIASES[kind].some((alias) => alias.startsWith(word)),
@@ -199,15 +211,19 @@ export const pinKindsFor = (word: string): TSoundPinKind[] =>
  * to its letters by `idWord`, and measure_album was handed a key no album
  * has (Ivan's first album, 2026-12-09: the assistant "didn't recognise the
  * album's ID" and measured seven songs one by one). It travels as the hex of
- * its UTF-8 bytes behind an `x`, which is a word in any line.
+ * its UTF-8 bytes behind an `x`, which is a word in any line. So does a song
+ * of another player (`soundPlaying.ts`), whose key holds an app's name or a
+ * page's address.
  */
-export const albumPinId = (key: string): string =>
-  `x${Array.from(new TextEncoder().encode(key), (byte) =>
+export const hexPinId = (text: string): string =>
+  `x${Array.from(new TextEncoder().encode(text), (byte) =>
     byte.toString(16).padStart(2, '0'),
   ).join('')}`;
 
-/** The Library's key back from `albumPinId`; anything else as it came. */
-export const albumKeyOfPinId = (id: string): string => {
+export const albumPinId = hexPinId;
+
+/** The text back from `hexPinId`; anything else as it came. */
+export const textOfPinId = (id: string): string => {
   if (!/^x(?:[0-9a-f]{2})+$/.test(id)) {
     return id;
   }
@@ -216,3 +232,6 @@ export const albumKeyOfPinId = (id: string): string => {
   );
   return new TextDecoder().decode(bytes);
 };
+
+/** The Library's album key back from `albumPinId`. */
+export const albumKeyOfPinId = textOfPinId;

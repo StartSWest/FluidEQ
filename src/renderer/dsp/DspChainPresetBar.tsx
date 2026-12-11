@@ -5,7 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useState } from 'react';
-import { openTuneWithAi } from '../soundChat/soundChatOpen';
+import { tunePlaying } from '../soundChat/soundChatOpen';
+import { useNowPlayingIdentity } from '../audio/nowPlayingIdentity';
 import SoundTuneMark, {
   TUNE_WORK_WORDS,
   useTuneWork,
@@ -89,6 +90,8 @@ const DspChainPresetBar = ({
   const { open: isPaneOut } = useSoundChat();
   const { mode: paneSide } = useSmartEq();
   const isTuning = isPaneOut && paneSide === 'ai';
+  // What plays is what the key tunes: its own conversation (`tunePlaying`).
+  const { identity: playing, isPlaying } = useNowPlayingIdentity();
   const tuneWork = useTuneWork();
   const isShown = useDocumentShown();
   // The sound chat's draft plays as a chain of its own, in no list.
@@ -409,7 +412,11 @@ const DspChainPresetBar = ({
             tuneWork ? t(TUNE_WORK_WORDS[tuneWork]) : t('soundChat.key.hint')
           }
           aria-pressed={isTuning}
-          onClick={isTuning ? closeSoundChat : openTuneWithAi}
+          onClick={() =>
+            isTuning
+              ? closeSoundChat()
+              : tunePlaying(isPlaying ? playing : undefined)
+          }
         >
           <SoundTuneMark work={tuneWork} />
           {t('soundChat.title')}

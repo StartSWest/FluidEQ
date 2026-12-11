@@ -28,7 +28,7 @@ import {
  * the assistant was told.
  *
  * Nothing here takes a path, and nothing hands one back: a song is named by
- * the Library's id for it.
+ * the Library's id for it, or a Karaoke song by its pin's.
  */
 
 export interface ISoundTrack {
@@ -51,6 +51,7 @@ export interface ISoundToolsDeps {
   library: {
     find(query: string): ISoundTrack[];
     track(id: string): ISoundTrack | undefined;
+    karaoke(id: string): Promise<ISoundTrack | undefined>;
     album(id: string): ISoundAlbum | undefined;
   };
   render: TSoundRender;
@@ -178,14 +179,19 @@ const createSoundTools = ({
     }
   };
 
-  const trackOf = (args: Record<string, unknown>): ISoundTrack | string => {
-    const track =
-      typeof args.track === 'string' ? library.track(args.track) : undefined;
-    return (
-      track ??
-      'No song has that id. Call find_tracks and use an id exactly as it gives it.'
-    );
+  /** A Library song by its id, or a Karaoke song by its pin's. */
+  const songOf = async (id: unknown): Promise<ISoundTrack | undefined> => {
+    if (typeof id !== 'string') {
+      return undefined;
+    }
+    return library.track(id) ?? library.karaoke(id);
   };
+
+  const trackOf = async (
+    args: Record<string, unknown>,
+  ): Promise<ISoundTrack | string> =>
+    (await songOf(args.track)) ??
+    'No song has that id: not in the Library, nor a Karaoke song FluidEQ still has the file of. Call find_tracks and use an id exactly as it gives it; for a @karaoke pin it cannot find, listen_live with song set to its name.';
 
   const named = (track: ISoundTrack) => ({
     title: track.title,
@@ -196,7 +202,7 @@ const createSoundTools = ({
   const measureTrack = async (
     args: Record<string, unknown>,
   ): Promise<IMcpToolResult> => {
-    const track = trackOf(args);
+    const track = await trackOf(args);
     if (typeof track === 'string') {
       return failed(track);
     }
@@ -232,7 +238,7 @@ const createSoundTools = ({
   const checkDraft = async (
     args: Record<string, unknown>,
   ): Promise<IMcpToolResult> => {
-    const track = trackOf(args);
+    const track = await trackOf(args);
     if (typeof track === 'string') {
       return failed(track);
     }
@@ -322,8 +328,7 @@ const createSoundTools = ({
     args: Record<string, unknown>,
   ): Promise<IMcpToolResult> => {
     const { check_on: checkId, ...draft } = args;
-    const track =
-      typeof checkId === 'string' ? library.track(checkId) : undefined;
+    const track = await songOf(checkId);
     if (checkId !== undefined && !track) {
       return failed(
         'check_on names no song. Use an id exactly as find_tracks gives it, or leave check_on out.',

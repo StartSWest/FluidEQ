@@ -51,7 +51,8 @@ import {
 } from './soundChatStore';
 import { readStudioChat } from '../studio/chat/studioChatStore';
 import soundDraftWords from './soundDraftWords';
-import { soundChatRecord } from './soundKeep';
+import { answeredPins, soundChatRecord } from './soundKeep';
+import { recordNameOfPins, soundDraftNaming } from './soundDraftName';
 import { listenToOutput } from './soundLive';
 import {
   readGenreNotes,
@@ -164,12 +165,8 @@ const SoundChatResponder = () => {
     if (!made.ok) {
       return no(made.reason);
     }
-    // A draft that changes a preset is that preset, changed, and is called
-    // so wherever it is named (Ivan, 2026-12-09: "if we are tuning something
-    // we need to set Preset original name (Custom) for example Disco
-    // (Custom)"): the words the DSP page already gives a chain changed by
-    // hand. Only a new preset takes the name the assistant gave it; a draft
-    // changed again keeps the name it has.
+    // What it is called: after the record it is for, or the preset it
+    // changes, or the name the assistant gave a new one (`soundDraftName.ts`).
     const playingNowSettings = readDspSettings();
     const playingId = playingNowSettings.presetId;
     // The preset this draft is a version of: the one named, the one playing,
@@ -191,10 +188,16 @@ const SoundChatResponder = () => {
         ? undefined
         : (findUserDspPreset(origin)?.name ??
           (originFactory ? dspPresetName(originFactory, t) : undefined));
-    if (origin !== undefined && base !== undefined) {
-      made.profile.name = t('dsp.chainModified', { name: base });
-      made.profile.tunedFrom = origin;
-    }
+    Object.assign(
+      made.profile,
+      soundDraftNaming({
+        given: made.profile.name,
+        record: recordNameOfPins(answeredPins(readStudioChat())),
+        origin,
+        base,
+        modified: (name) => t('dsp.chainModified', { name }),
+      }),
+    );
     // The sound to come back to: the one from before this chat's first
     // draft, kept for as long as a draft of it is playing.
     const before =

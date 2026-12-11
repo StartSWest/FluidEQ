@@ -2,14 +2,26 @@
 
 import type { ILibraryTrack } from '../../common/library/types';
 import type { TLibraryRequest } from '../../common/library/query';
+import {
+  karaokeSongIdOf,
+  songOfPin,
+} from '../../common/soundChat/soundPlaying';
+import type { IKaraokeSongFile } from '../karaokeSongFile';
 import type { ISoundAlbum } from './soundAlbumTool';
 import type { ISoundTrack } from './soundTools';
 
 /**
  * The Library as the sound chat's tools and Smart EQ read it: songs found
- * by words, one song by its id, an album's songs in its running order. Each
- * carries its file for the measuring player and never hands it on.
+ * by words, one song by its id, an album's songs in its running order - and
+ * a Karaoke song by its pin's id, the Karaoke's files being the member's
+ * music too. Each carries its file for the measuring player and never hands
+ * it on.
  */
+
+/** A Karaoke song's file, from the Karaoke's own list (`karaokeSongFile.ts`). */
+export type TKaraokeSongFiles = (
+  songId: string,
+) => Promise<IKaraokeSongFile | undefined>;
 
 /** What the Library offers: its questions, answered. */
 export interface ISoundLibrary {
@@ -52,7 +64,10 @@ const songsOf = (page: unknown): ILibraryTrack[] => {
     );
 };
 
-const createSoundLibrary = (library: () => ISoundLibrary | undefined) => ({
+const createSoundLibrary = (
+  library: () => ISoundLibrary | undefined,
+  karaokeFiles: TKaraokeSongFiles,
+) => ({
   find: (query: string): ISoundTrack[] =>
     songsOf(
       library()?.answer({
@@ -100,6 +115,21 @@ const createSoundLibrary = (library: () => ISoundLibrary | undefined) => ({
       ? (found[0] as ILibraryTrack | undefined)
       : undefined;
     return track && isSong(track) ? trackOf(track) : undefined;
+  },
+  /** A `@karaoke` pin's song, by the pin's id, named as the pin names it. */
+  karaoke: async (id: string): Promise<ISoundTrack | undefined> => {
+    const song = songOfPin({ kind: 'karaoke', name: '', id });
+    const songId = song ? karaokeSongIdOf(song.key) : undefined;
+    const found =
+      song && songId !== undefined ? await karaokeFiles(songId) : undefined;
+    return song && found
+      ? {
+          id,
+          file: found.file,
+          title: song.title,
+          ...(song.artist ? { artist: song.artist } : {}),
+        }
+      : undefined;
   },
 });
 

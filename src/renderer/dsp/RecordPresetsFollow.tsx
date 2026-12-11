@@ -8,7 +8,9 @@ import { useNowPlayingIdentity } from '../audio/nowPlayingIdentity';
 import { reconsiderSongSound } from '../audio/songSoundSession';
 import {
   getSongSoundIndex,
+  lookupSongSound,
   pickLibrarySongSounds,
+  saveSongSound,
   setAlbumSound,
 } from '../utils/songSoundApi';
 import { takeRecordPresetsBeside } from './recordPresets';
@@ -21,7 +23,9 @@ const LIBRARY_KEY = 'library:';
  * Music that arrives with its sound. A song's own preset, and its album's,
  * are written beside the music (`common/recordPresets.ts`); on another
  * computer, or after a reinstall, FluidEQ's own folder knows nothing of
- * them. So when a Library song starts, main is asked once for what stands
+ * them. A Karaoke song's is written beside its file too, the Karaoke
+ * playing files of its own (Tune with AI keeps one, `soundKeep.ts`). So
+ * when a Library or Karaoke song starts, main is asked once for what stands
  * beside it and is new here, and each preset found is given to its song or
  * album as Keep gave it where it was tuned - unless that song or album has
  * a sound here already, which is the member's later word and stays. Then
@@ -37,9 +41,23 @@ const RecordPresetsFollow = () => {
     identity?.source === 'library' && identity.key.startsWith(LIBRARY_KEY)
       ? identity.key.slice(LIBRARY_KEY.length)
       : undefined;
+  const karaokeKey = identity?.source === 'karaoke' ? identity.key : undefined;
+  /** Which song main is asked about, once per song. */
+  const asked = trackId ?? karaokeKey;
 
   const give = useEffectEvent(
     async (taken: readonly IRecordPreset[], playing: ISongIdentity) => {
+      if (playing.source === 'karaoke') {
+        // The Karaoke's song alone stands beside it: given unless the song
+        // has a sound of its own here already.
+        const [preset] = taken;
+        const { song } = await lookupSongSound(playing);
+        if (preset && !song) {
+          await saveSongSound(playing, { presetId: preset.id });
+        }
+        reconsiderSongSound();
+        return;
+      }
       const index = await getSongSoundIndex();
       await Promise.all(
         taken.map((preset) => {
@@ -62,19 +80,19 @@ const RecordPresetsFollow = () => {
   );
 
   useEffect(() => {
-    if (trackId === undefined || !identity) {
+    if (asked === undefined || !identity) {
       return;
     }
     // Given whatever plays by then: main answers a preset once, so one
     // taken for a song skipped past would otherwise never reach it.
-    takeRecordPresetsBeside(trackId)
+    takeRecordPresetsBeside(trackId ?? { karaoke: asked })
       .then((taken) => (taken.length > 0 ? give(taken, identity) : undefined))
       .catch((error: unknown) =>
         log.error("A song's own preset could not be taken up", error),
       );
     // Once per song: the identity object is new on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the song's id
-  }, [trackId]);
+  }, [asked]);
 
   return null;
 };

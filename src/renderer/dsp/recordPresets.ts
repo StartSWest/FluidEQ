@@ -110,13 +110,14 @@ export const putRecordPreset = async (
 
 /**
  * The presets that came with a song's files and are new to this FluidEQ,
- * now among the records' own (`main/recordPresets.ts`).
+ * now among the records' own (`main/recordPresets.ts`): a Library song's,
+ * by its track id, or a Karaoke song's, by its key.
  */
 export const takeRecordPresetsBeside = async (
-  trackId: string,
+  song: string | { karaoke: string },
 ): Promise<IRecordPreset[]> => {
   const taken = readRecordPresetList(
-    (await bridge()?.takeRecordPresetsBeside?.(trackId)) ?? [],
+    (await bridge()?.takeRecordPresetsBeside?.(song)) ?? [],
   );
   if (taken.length > 0) {
     taken.forEach((preset) => kept.set(preset.id, preset));

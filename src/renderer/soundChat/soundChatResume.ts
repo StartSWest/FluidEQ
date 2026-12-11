@@ -11,7 +11,7 @@ import {
   openPastStudioChat,
   sendToStudioChat,
 } from '../studio/chat/studioChatStore';
-import { setSoundPins } from './soundChatStore';
+import { setSoundPins, type ISoundAsked } from './soundChatStore';
 
 /**
  * Tune with AI asked for from the Library with a song or an album: the
@@ -59,7 +59,9 @@ const resumeOrStartSoundChat = async (
 
 /**
  * The pane asked for `asked`: its conversation, and the assistant set to
- * work on it. The message goes with `asked` and nothing else, said here
+ * work on it where the conversation is new or `again` asks it to. One come
+ * back to without `again` waits as it was left: that is the DSP bar's key,
+ * which also just opens the pane. The message goes with `asked` and nothing else, said here
  * and never read off the box: the pane coming up puts the pins of the
  * conversation it finds back on the box, so one asked for an album after a
  * chat about another started a new chat about the OTHER - measured it,
@@ -67,17 +69,20 @@ const resumeOrStartSoundChat = async (
  * got nothing (Ivan, 2026-12-11: "still not adding the album song").
  */
 export const startAskedSoundChat = async (
-  asked: ISoundPin,
+  { pin, again }: ISoundAsked,
   open: IStudioChat,
   words: { opening: string; again: string },
 ): Promise<void> => {
-  const answer = await resumeOrStartSoundChat(asked, open);
+  const answer = await resumeOrStartSoundChat(pin, open);
   if (answer === 'busy') {
     return;
   }
-  setSoundPins([asked]);
+  setSoundPins([pin]);
+  if (answer === 'kept' && !again) {
+    return;
+  }
   await sendToStudioChat(
-    withPins([asked], answer === 'new' ? words.opening : words.again),
+    withPins([pin], answer === 'new' ? words.opening : words.again),
   );
 };
 

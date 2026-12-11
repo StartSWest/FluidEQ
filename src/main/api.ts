@@ -376,10 +376,9 @@ const putRecordPreset = (preset: IRecordPreset) =>
     IRecordPresetPut | false
   >;
 
-const takeRecordPresetsBeside = (trackId: string) =>
-  ipcRenderer.invoke(RECORD_PRESETS_BESIDE, trackId) as Promise<
-    IRecordPreset[]
-  >;
+/** By a Library song's track id, or a Karaoke song's key. */
+const takeRecordPresetsBeside = (song: string | { karaoke: string }) =>
+  ipcRenderer.invoke(RECORD_PRESETS_BESIDE, song) as Promise<IRecordPreset[]>;
 
 const removeRecordPreset = (id: string) =>
   ipcRenderer.invoke(RECORD_PRESETS_REMOVE, id) as Promise<boolean>;

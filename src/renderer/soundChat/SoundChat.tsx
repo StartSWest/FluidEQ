@@ -76,6 +76,9 @@ import '../styles/SoundChat.scss';
 const START_WORDS: Partial<Record<TSoundPinKind, TranslationKey>> = {
   album: 'soundChat.start.album',
   library: 'soundChat.start.song',
+  // A song playing in the Karaoke or another program is a song all the same.
+  karaoke: 'soundChat.start.song',
+  playing: 'soundChat.start.song',
 };
 
 /**
@@ -177,8 +180,9 @@ export default function SoundChat() {
     }
   }, [firstText, outputName]);
 
-  // Opened from the Library with a record: its own chat comes back, or a
-  // new one starts, once (`soundChatResume.ts`).
+  // Asked for a record - from the Library, or the DSP bar's key while a song
+  // plays: its own chat comes back, or a new one starts, once
+  // (`soundChatResume.ts`).
   useEffect(() => {
     // Not before Claude Code is known to be there: a first message sent to
     // nobody is a conversation that seems to have ignored the press.
@@ -194,7 +198,7 @@ export default function SoundChat() {
     // it used to come back and wait. Only a conversation a reply is running
     // in is left as it is.
     startAskedSoundChat(asked, mine, {
-      opening: t(START_WORDS[asked.kind] ?? 'soundChat.start.any'),
+      opening: t(START_WORDS[asked.pin.kind] ?? 'soundChat.start.any'),
       again: t('soundChat.start.again'),
     }).catch(() => undefined);
   }, [asked, isFront, mine, ready, t]);

@@ -36,10 +36,11 @@ export const lookupSongSound = (
   );
 
 /** File what plays as the song's own ("Save for this song", Save changes),
- * or a saved EQ the song follows from here ("Use a saved EQ"). */
+ * a saved EQ the song follows from here ("Use a saved EQ"), or a preset
+ * alone (a song Tune with AI tuned, `soundKeep.ts`). */
 export const saveSongSound = (
   identity: ISongIdentity,
-  sound: ISongSound | IEqLink,
+  sound: TSavedSound | IEqLink,
 ): Promise<void> =>
   sendRequest(
     ChannelEnum.SAVE_SONG_SOUND,

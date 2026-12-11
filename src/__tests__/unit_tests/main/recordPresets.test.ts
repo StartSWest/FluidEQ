@@ -63,6 +63,7 @@ const set = (inLibrary = true) => {
   const ipc = registerRecordPresetsIpc({
     getMainWindow: () => window as never,
     userDataDir: data,
+    karaokeFile: async () => undefined,
     getLibrary: () =>
       inLibrary
         ? {

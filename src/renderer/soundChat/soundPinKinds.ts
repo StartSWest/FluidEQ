@@ -1,7 +1,10 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { TranslationKey } from '../../common/i18n/en';
-import type { TSoundPinKind } from '../../common/soundChat/soundPins';
+import type {
+  TPickedPinKind,
+  TSoundPinKind,
+} from '../../common/soundChat/soundPins';
 import type { MenuIconName } from '../icons/MenuIcon';
 
 /**
@@ -10,7 +13,7 @@ import type { MenuIconName } from '../icons/MenuIcon';
  */
 
 export const SOUND_PIN_KIND_ROWS: Record<
-  TSoundPinKind,
+  TPickedPinKind,
   { icon: MenuIconName; label: TranslationKey; hint: TranslationKey }
 > = {
   library: {
@@ -59,6 +62,8 @@ export const SOUND_PIN_ICONS: Record<TSoundPinKind, MenuIconName> = {
   library: SOUND_PIN_KIND_ROWS.library.icon,
   album: SOUND_PIN_KIND_ROWS.album.icon,
   playing: SOUND_PIN_KIND_ROWS.playing.icon,
+  // Never in the picker: what is playing, when the Karaoke plays it.
+  karaoke: 'microphone',
   output: SOUND_PIN_KIND_ROWS.output.icon,
   preset: SOUND_PIN_KIND_ROWS.preset.icon,
   genre: SOUND_PIN_KIND_ROWS.genre.icon,
@@ -67,7 +72,7 @@ export const SOUND_PIN_ICONS: Record<TSoundPinKind, MenuIconName> = {
 };
 
 /** The kinds with a list or a name to give; the other two are pinned as they are. */
-export type TListedKind = Exclude<TSoundPinKind, 'playing' | 'output'>;
+export type TListedKind = Exclude<TPickedPinKind, 'playing' | 'output'>;
 
 export const SOUND_PIN_SEARCH: Record<TListedKind, TranslationKey> = {
   library: 'soundChat.pin.searchLibrary',

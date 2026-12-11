@@ -10,13 +10,7 @@ import {
   smartSubjectOfAlbum,
   smartSubjectOfPlaying,
 } from '../../soundChat/smartEqOpen';
-import {
-  OPEN_SOUND_CHAT_EVENT,
-  songPinOf,
-  tuneWithPin,
-} from '../../soundChat/soundChatOpen';
-import { openSoundChat } from '../../soundChat/soundChatStore';
-import { setSmartMode } from '../../soundChat/smartEqStore';
+import { tunePlaying } from '../../soundChat/soundChatOpen';
 
 /** A Library identity's key is the word and the song's own id. */
 const LIBRARY_KEY = 'library:';
@@ -67,20 +61,9 @@ const AutoEqSmartEqPart = ({ onLeave }: { onLeave: () => void }) => {
 
   const withAi = () => {
     onLeave();
-    // The pane opens on the side last used: this key asks for the chat.
-    setSmartMode('ai');
-    if (song && songId !== undefined && identity) {
-      tuneWithPin(
-        songPinOf({
-          id: songId,
-          title: identity.title,
-          ...(identity.artist ? { artist: identity.artist } : {}),
-        }),
-      );
-      return;
-    }
-    openSoundChat();
-    window.dispatchEvent(new Event(OPEN_SOUND_CHAT_EVENT));
+    // The song's own conversation, whatever plays it, as the DSP bar's key
+    // gives it; the pane as it was with nothing playing.
+    tunePlaying(isPlaying ? identity : undefined);
   };
 
   return (

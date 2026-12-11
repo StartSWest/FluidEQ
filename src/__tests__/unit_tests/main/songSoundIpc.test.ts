@@ -435,6 +435,26 @@ describe('SongSound IPC ownership and profile persistence', () => {
     });
   });
 
+  it('gives another program’s song a preset of its own, as Tune with AI keeps it', async () => {
+    // The song's own preset (`soundKeep.ts`): a preset alone, as a Library
+    // song is given one. It was refused, and Keep for this song on a song
+    // Spotify played kept nothing.
+    const pick = { presetId: 'user-chain:rec-s-1' };
+    const saved = await fire(ChannelEnum.SAVE_SONG_SOUND, [onSpotify, pick]);
+    expect(saved).toHaveBeenCalledWith(ChannelEnum.SAVE_SONG_SOUND, {
+      result: undefined,
+    });
+    expect(await lookup(onSpotify)).toEqual({ result: { song: pick } });
+    // Still nothing that is not a sound.
+    const refused = await fire(ChannelEnum.SAVE_SONG_SOUND, [
+      onSpotify,
+      { presetId: 7 },
+    ]);
+    expect(refused).toHaveBeenCalledWith(ChannelEnum.SAVE_SONG_SOUND, {
+      errorCode: expect.anything(),
+    });
+  });
+
   it('forgets a song in its own world and leaves the other world’s copy', async () => {
     await fire(ChannelEnum.SAVE_SONG_SOUND, [blueInGreen, song]);
     await fire(ChannelEnum.SAVE_SONG_SOUND, [onSpotify, song]);

@@ -71,6 +71,12 @@ export interface ISoundProfile {
    * kept copy take the preset's name.
    */
   tunedFrom?: string;
+  /**
+   * The record a draft was tuned for, "Title - Artist": it is named after
+   * it, and kept as a preset under that name too, not its preset's (Ivan,
+   * 2026-12-11: "it needs to name the media title and artist").
+   */
+  madeFor?: string;
 }
 
 /** The member's sound as it was before the chat's first draft. */
@@ -305,6 +311,10 @@ export const readSoundCard = (raw: unknown): TSoundCard | undefined => {
             ...(typeof raw.profile.tunedFrom === 'string' &&
             raw.profile.tunedFrom.length <= 200
               ? { tunedFrom: raw.profile.tunedFrom }
+              : {}),
+            ...(typeof raw.profile.madeFor === 'string' &&
+            raw.profile.madeFor.length <= 300
+              ? { madeFor: raw.profile.madeFor }
               : {}),
           }
         : undefined;

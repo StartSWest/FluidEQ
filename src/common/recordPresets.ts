@@ -49,14 +49,28 @@ export const RECORD_PRESETS_MAX = 20000;
 
 export type TRecordKind = 'song' | 'album';
 
+/**
+ * Where a song that is not the Library's plays: the Karaoke, which plays
+ * files of its own, so its song's preset has a file beside it as a Library
+ * song's has; or another program, whose song has no file here and whose
+ * preset is kept in FluidEQ's own folder alone.
+ */
+export type TRecordPlayer = 'karaoke' | 'other';
+
 export interface IRecordOf {
   kind: TRecordKind;
-  /** The Library's own key: a song's track id, an album's album key. */
+  /**
+   * The Library's own key - a song's track id, an album's album key - or,
+   * for a song of another player, the key Auto EQ knows the song by
+   * (`ISongIdentity.key`).
+   */
   key: string;
   /** What the member calls it: "Title - Artist" (`recordName.ts`). */
   name: string;
   /** A song of the album, for an album: its folder is the album's. */
   trackId?: string;
+  /** A song another player plays; none for the Library's. */
+  player?: TRecordPlayer;
 }
 
 export interface IRecordPreset extends IUserDspPreset {
@@ -95,10 +109,22 @@ const readRecordOf = (value: unknown): IRecordOf | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }
-  const key = text(value.key, 600);
+  // Another player's song is keyed by its player's key, which holds a
+  // page's whole address where a browser plays it.
+  const player =
+    value.player === 'karaoke' || value.player === 'other'
+      ? value.player
+      : undefined;
+  const key = text(value.key, player ? 2400 : 600);
   const name = text(value.name, 300);
   const trackId = text(value.trackId, 600);
-  if ((value.kind !== 'song' && value.kind !== 'album') || !key || !name) {
+  if (
+    (value.kind !== 'song' && value.kind !== 'album') ||
+    !key ||
+    !name ||
+    (player !== undefined && value.kind !== 'song') ||
+    (value.player !== undefined && player === undefined)
+  ) {
     return undefined;
   }
   return {
@@ -106,6 +132,7 @@ const readRecordOf = (value: unknown): IRecordOf | undefined => {
     key,
     name: asRecordName(name),
     ...(trackId ? { trackId } : {}),
+    ...(player ? { player } : {}),
   };
 };
 

@@ -45,7 +45,12 @@ const presetFor = (record: IRecordOf): IRecordPreset => ({
 });
 
 /** One FluidEQ: its own data folder, and its own id for the same file. */
-const computer = (root: string, song: string, trackId: string) => {
+const computer = (
+  root: string,
+  song: string,
+  trackId: string,
+  karaoke: Record<string, string> = {},
+) => {
   const data = fs.mkdtempSync(path.join(root, 'data-'));
   const frame = {};
   const sender = { mainFrame: frame };
@@ -53,6 +58,8 @@ const computer = (root: string, song: string, trackId: string) => {
     getMainWindow: () =>
       ({ isDestroyed: () => false, webContents: sender }) as never,
     userDataDir: data,
+    karaokeFile: async (songId) =>
+      karaoke[songId] ? { file: karaoke[songId], title: songId } : undefined,
     getLibrary: () => ({
       answer: ({ ids }) =>
         ids.includes(trackId) ? [{ id: trackId, path: song, ...tags }] : [],
@@ -154,6 +161,61 @@ describe('the presets beside a song', () => {
     const here = computer(root, song, 'new-3');
     expect(await here.call(RECORD_PRESETS_BESIDE, 'new-3')).toEqual([]);
     expect(here.call(RECORD_PRESETS_LOAD)).toEqual([]);
+    here.ipc.dispose();
+  });
+
+  it('stand beside a Karaoke song too, and come back with it', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'feq-beside-'));
+    const song = path.join(root, 'Furry Old Lobster.mp3');
+    fs.writeFileSync(song, 'x');
+    const songId = 'furry old lobster-1-2';
+    const key = `karaoke:${songId}`;
+    const record: IRecordOf = {
+      kind: 'song',
+      key,
+      name: 'Furry Old Lobster - Jonathan Coulton',
+      player: 'karaoke',
+    };
+    const first = computer(root, song, 'none', { [songId]: song });
+    expect(await first.call(RECORD_PRESETS_PUT, presetFor(record))).toEqual(
+      expect.objectContaining({ beside: true }),
+    );
+    expect(fs.existsSync(`${song}.fluideq.json`)).toBe(true);
+    first.ipc.dispose();
+
+    // A FluidEQ that has never seen it: the Karaoke song brings it along.
+    const second = computer(root, song, 'none', { [songId]: song });
+    const taken = (await second.call(RECORD_PRESETS_BESIDE, {
+      karaoke: key,
+    })) as IRecordPreset[];
+    expect(taken.map((one) => [one.id, one.record])).toEqual([
+      [recordPresetId('song', key), record],
+    ]);
+    expect(await second.call(RECORD_PRESETS_BESIDE, { karaoke: key })).toEqual(
+      [],
+    );
+    second.ipc.dispose();
+  });
+
+  it('are never written for a song another program plays', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'feq-beside-'));
+    const song = path.join(root, 'Still Alive.mp3');
+    fs.writeFileSync(song, 'x');
+    const here = computer(root, song, 'system:Spotify.exe:still alive:jc');
+    const record: IRecordOf = {
+      kind: 'song',
+      key: 'system:Spotify.exe:still alive:jc',
+      name: 'Still Alive - Jonathan Coulton',
+      player: 'other',
+    };
+    expect(await here.call(RECORD_PRESETS_PUT, presetFor(record))).toEqual(
+      expect.objectContaining({ beside: false }),
+    );
+    // Kept all the same, in FluidEQ's own folder.
+    expect(here.call(RECORD_PRESETS_LOAD)).toHaveLength(1);
+    expect(fs.readdirSync(root).filter((one) => one.endsWith('.json'))).toEqual(
+      [],
+    );
     here.ipc.dispose();
   });
 });

@@ -1,7 +1,9 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { setSmartMode } from './smartEqStore';
+import type { ISongIdentity } from '../../common/songIdentity';
 import { albumPinId, type ISoundPin } from '../../common/soundChat/soundPins';
+import { playingPinOf } from '../../common/soundChat/soundPlaying';
 import {
   askSoundChatFor,
   clearSoundPins,
@@ -30,19 +32,44 @@ export const openTuneWithAi = (): void => {
   openSoundChat();
 };
 
-/** The chat out beside its page, `pin` on the message being written. */
-export const tuneWithPin = (pin: ISoundPin): void => {
+/**
+ * The chat out beside its page, `pin` on the message being written. With
+ * `again`, a conversation this record already had is set to work again
+ * too, as a press on a record in the Library asks; without it, it comes back
+ * as it was left.
+ */
+export const tuneWithPin = (pin: ISoundPin, { again = true } = {}): void => {
   // One conversation to a record (Ivan, 2026-12-10): a chat under way about
   // another one would carry its measurements into this - slower, dearer,
   // and "the draft" meaning two things - so the pane goes back to this
   // record's own chat or starts one (`soundChatResume.ts`). The chat it
   // leaves goes to Past chats, of which FluidEQ keeps thirty. Unsent pins
   // were the other record's too.
-  askSoundChatFor(pin);
+  askSoundChatFor({ pin, again });
   clearSoundPins();
   pinSoundReference(pin);
   openTuneWithAi();
   window.dispatchEvent(new Event(OPEN_SOUND_CHAT_EVENT));
+};
+
+/**
+ * The DSP bar's Tune with AI key, and Auto EQ's: the conversation of the
+ * song that is playing, whatever plays it (Ivan, 2026-12-11: "when I want to
+ * tune the current playing song with AI make sure to start a new chat if the
+ * song is not the same"). Its earlier conversation comes back as it was
+ * left - the key also just opens the pane, and pressed again it must not
+ * set the assistant to work again - or a new one pins the song and starts by
+ * itself. It used to open whatever chat was open last, so a Karaoke song got
+ * the previous song's conversation and its draft. With nothing playing, the
+ * pane as it was.
+ */
+export const tunePlaying = (playing: ISongIdentity | undefined): void => {
+  if (!playing) {
+    openTuneWithAi();
+    window.dispatchEvent(new Event(OPEN_SOUND_CHAT_EVENT));
+    return;
+  }
+  tuneWithPin(playingPinOf(playing), { again: false });
 };
 
 /** A Library song as the pin picker's own list would pin it. */

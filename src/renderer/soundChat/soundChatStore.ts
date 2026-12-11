@@ -22,6 +22,13 @@ import {
  * measurement has got.
  */
 
+/** A record the pane was asked for, and whether its chat is to work again. */
+export interface ISoundAsked {
+  pin: ISoundPin;
+  /** A conversation the record already had is set to work again too. */
+  again: boolean;
+}
+
 interface ISoundChatState {
   /** The chat's pane is out: beside the DSP page, and beside the Library
    * (`SoundChatColumn.tsx`). */
@@ -46,10 +53,11 @@ interface ISoundChatState {
    */
   keepFor?: TSoundKeepFor;
   /**
-   * Asked for from another page with this reference: the chat follows the
-   * record (`soundChatResume.ts`).
+   * Asked for with this reference - from another page, or the DSP bar's key
+   * while something plays: the chat follows the record
+   * (`soundChatResume.ts`).
    */
-  asked?: ISoundPin;
+  asked?: ISoundAsked;
   /** The references pinned to the message being written. */
   pins: readonly ISoundPin[];
   /** A song being measured, or the output being listened to. */
@@ -200,7 +208,7 @@ export const unpinSoundReference = (pin: ISoundPin) =>
   set({ pins: state.pins.filter((one) => !samePin(one, pin)) });
 
 /** The record the pane was asked for, until the pane has acted on it. */
-export const askSoundChatFor = (asked: ISoundPin | undefined) => {
+export const askSoundChatFor = (asked: ISoundAsked | undefined) => {
   const { asked: _was, ...rest } = state;
   state = asked ? { ...rest, asked } : rest;
   listeners.forEach((listener) => listener());

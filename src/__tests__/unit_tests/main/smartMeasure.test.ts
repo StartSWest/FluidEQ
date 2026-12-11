@@ -59,6 +59,7 @@ const made = (
   const library: TSoundLibrary = {
     find: () => [],
     track: (id) => ALBUM.find((one) => one.id === id),
+    karaoke: async () => undefined,
     album: (key) =>
       key === 'the-album'
         ? { title: 'The Album', artist: 'The Band', tracks: ALBUM }

@@ -7,7 +7,7 @@ import { useLibraryPlayerSessionIfAny } from '../library/player/LibraryPlayerCon
 import { useTranslation } from '../utils/I18nContext';
 import {
   SOUND_PIN_KINDS,
-  type TSoundPinKind,
+  type TPickedPinKind,
 } from '../../common/soundChat/soundPins';
 import { SOUND_PIN_KIND_ROWS } from './soundPinKinds';
 import { cancelSoundListening } from './SoundChatResponder';
@@ -31,6 +31,7 @@ import {
 const KEPT_WORD = {
   preset: 'soundChat.draft.kept',
   song: 'soundChat.draft.keptSong',
+  played: 'soundChat.draft.keptSong',
   album: 'soundChat.draft.keptAlbum',
 } as const;
 
@@ -44,6 +45,10 @@ function SoundKeptPlay({ record }: { record: TSoundKeepFor }) {
   const { t } = useTranslation();
   const session = useLibraryPlayerSessionIfAny();
   const { identity } = useNowPlayingIdentity();
+  // Another player's song is played there, not from here.
+  if (record.kind === 'played') {
+    return null;
+  }
   const isOn =
     record.kind === 'album'
       ? identity?.albumKey === record.key
@@ -265,7 +270,7 @@ export function SoundProgressLine() {
 export function SoundChatEmpty({
   onKind,
 }: {
-  onKind: (kind: TSoundPinKind) => void;
+  onKind: (kind: TPickedPinKind) => void;
 }) {
   const { t } = useTranslation();
   return (

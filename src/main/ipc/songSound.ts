@@ -35,7 +35,7 @@ import {
   isIdentity,
   replyInvalidParameter,
   replySuccess,
-  toKeptLink,
+  toPickedSound,
 } from './songSoundCheck';
 import onWindowMessage from './windowMessages';
 
@@ -179,8 +179,10 @@ const registerSongSoundIpc = ({
   onWindowMessage(ChannelEnum.SAVE_SONG_SOUND, (event, arg) => {
     const channel = ChannelEnum.SAVE_SONG_SOUND;
     const identity = arg?.[0];
-    // What plays, or a saved EQ the song follows from here.
-    const sound = toSongSound(arg?.[1]) ?? toKeptLink(holder.read(), arg?.[1]);
+    // What plays, a saved EQ the song follows from here, or a preset alone:
+    // a song Tune with AI tuned in the Karaoke or another program plays its
+    // own preset, as a Library song given one does (`soundKeep.ts`).
+    const sound = toPickedSound(holder.read(), arg?.[1]);
     if (!isIdentity(identity) || !sound || !canKeepSongSound(identity)) {
       replyInvalidParameter(event, channel);
       return;

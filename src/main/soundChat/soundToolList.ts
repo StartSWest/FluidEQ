@@ -22,7 +22,8 @@ const OBJECT = { type: 'object', additionalProperties: false } as const;
 
 const TRACK = {
   type: 'string',
-  description: "A song's id, exactly as find_tracks gave it.",
+  description:
+    "A song's id, exactly as find_tracks gave it or as a @song or @karaoke pin carries it.",
 };
 
 const READS = { readOnlyHint: true };
@@ -86,7 +87,7 @@ const SPECS: Record<TSoundTool, TSpec> = {
   measure_track: {
     name: 'measure_track',
     title: 'Measure a song',
-    description: `Measures a song of the member's Library without playing it: its long-term spectrum in 31 third-octave bands, integrated and loudest short-term loudness, true peak, crest, loudness range and stereo width. The whole song unless from_seconds and seconds name a stretch; ${SOUND_MEASURE_MOST_SECONDS / 60} minutes at most. Takes a few seconds; the member sees its progress and can cancel.`,
+    description: `Measures a song of the member's Library, or a song of the Karaoke from its @karaoke pin's id, without playing it: its long-term spectrum in 31 third-octave bands, integrated and loudest short-term loudness, true peak, crest, loudness range and stereo width. The whole song unless from_seconds and seconds name a stretch; ${SOUND_MEASURE_MOST_SECONDS / 60} minutes at most. Takes a few seconds; the member sees its progress and can cancel.`,
     inputSchema: {
       ...OBJECT,
       properties: {
@@ -151,7 +152,7 @@ const SPECS: Record<TSoundTool, TSpec> = {
   try_draft: {
     name: 'try_draft',
     title: 'Put a draft on',
-    description: `Puts a draft on for the member to hear; it saves nothing. Over the profile playing, over a preset named in start_from, or as a new preset built from nothing with start_from "new" (an empty rack and no curve: everything the sound needs is in this draft). curve replaces the Curve whole: a list of bands {type: peak | low_shelf | high_shelf, hz, db, q, why}. filters changes only the values named, filter by filter (${SOUND_FILTERS.join(', ')}), with the names read_sound uses; why gives one line a filter. With check_on (a Library song's id) the draft is first played through that song unheard, and is refused, with the figures, if it peaks over -1.0 dBTP or moves the loudness by more than 1 LU - quieter by more than that is right where the sound from before peaks over -1.0 dBTP itself, by as much as it is over.`,
+    description: `Puts a draft on for the member to hear; it saves nothing. Over the profile playing, over a preset named in start_from, or as a new preset built from nothing with start_from "new" (an empty rack and no curve: everything the sound needs is in this draft). curve replaces the Curve whole: a list of bands {type: peak | low_shelf | high_shelf, hz, db, q, why}. filters changes only the values named, filter by filter (${SOUND_FILTERS.join(', ')}), with the names read_sound uses; why gives one line a filter. With check_on (a Library song's id, or a @karaoke pin's) the draft is first played through that song unheard, and is refused, with the figures, if it peaks over -1.0 dBTP or moves the loudness by more than 1 LU - quieter by more than that is right where the sound from before peaks over -1.0 dBTP itself, by as much as it is over.`,
     inputSchema: {
       type: 'object',
       properties: {

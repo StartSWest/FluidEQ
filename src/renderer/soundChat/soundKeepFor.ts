@@ -1,11 +1,17 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import type { ISongIdentity } from '../../common/songIdentity';
 import type { ISmartSubject } from './smartEqStore';
 
-/** The record a conversation tunes: the first Library song or album pinned. */
+/**
+ * The record a conversation tunes: the first song or album pinned - a
+ * Library song or album, or a song the Karaoke or another program played,
+ * known by the song Auto EQ keys its sound under (`songOfPin`).
+ */
 export type TSoundKeepFor =
   | { kind: 'song'; trackId: string; name: string }
-  | { kind: 'album'; key: string; name: string };
+  | { kind: 'album'; key: string; name: string }
+  | { kind: 'played'; identity: ISongIdentity; name: string };
 
 /** The record a Smart EQ run is for, as Keep takes it. */
 export const keepForOf = ({ reference, name }: ISmartSubject): TSoundKeepFor =>
@@ -16,11 +22,17 @@ export const keepForOf = ({ reference, name }: ISmartSubject): TSoundKeepFor =>
 /** The most of an album's songs a press here queues. */
 const ALBUM_SONGS = 500;
 
-/** The Library songs of the record a draft was kept for, in its order. */
+/**
+ * The Library songs of the record a draft was kept for, in its order; none
+ * for a song another player played, which only that player can play.
+ */
 export const songsOfKept = async (
   record: TSoundKeepFor,
-): Promise<readonly string[]> =>
-  record.kind === 'song'
+): Promise<readonly string[]> => {
+  if (record.kind === 'played') {
+    return [];
+  }
+  return record.kind === 'song'
     ? [record.trackId]
     : window.electron.ipcRenderer.queryLibrary({
         type: 'ids',
@@ -32,3 +44,4 @@ export const songsOfKept = async (
         offset: 0,
         limit: ALBUM_SONGS,
       });
+};

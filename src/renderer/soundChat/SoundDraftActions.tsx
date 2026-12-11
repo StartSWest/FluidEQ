@@ -29,13 +29,15 @@ import {
 import { keepSoundDraftFor, soundKeepTarget } from './soundKeep';
 import type { TSoundKeepFor } from './soundKeepFor';
 
-/** The record's own Keep, by its kind. */
+/** The record's own Keep, by its kind: another player's song is a song. */
 export const KEEP_WORD = {
   song: 'soundChat.draft.keepSong',
+  played: 'soundChat.draft.keepSong',
   album: 'soundChat.draft.keepAlbum',
 } as const;
 export const KEEP_HINT = {
   song: 'soundChat.draft.keepSongHint',
+  played: 'soundChat.draft.keepSongHint',
   album: 'soundChat.draft.keepAlbumHint',
 } as const;
 
@@ -164,10 +166,12 @@ export const useSoundDraftActions = () => {
         // A changed version of one of the member's own is kept under that
         // preset's name, numbered like any copy: "Boogie Disco (2)". Under
         // its draft's name it was "Boogie Disco (modified) (2)" the second
-        // time (Ivan, 2026-12-09: "which is confusing").
-        const own = kept.profile.tunedFrom
-          ? findUserDspPreset(kept.profile.tunedFrom)
-          : undefined;
+        // time (Ivan, 2026-12-09: "which is confusing"). One made for a
+        // record is that record's, and is kept under its name.
+        const own =
+          kept.profile.tunedFrom && !kept.profile.madeFor
+            ? findUserDspPreset(kept.profile.tunedFrom)
+            : undefined;
         // The draft's entry is what Keep copies: with the member's hand
         // on it, their version goes into it first.
         const profile = heardProfile(kept.profile);
