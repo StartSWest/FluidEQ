@@ -120,3 +120,62 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   -69 dBFS above 5 kHz (switch probe, four low tones), now at the floor.
   Auto normalize off on either side, or no chain settled yet: the old drop by
   the worst case and climb.
+
+- **A preset switch's level is judged through the whole chain, its rack
+  included** (Ivan, 2026-12-10: "when we switch presets or from none to a
+  preset the preamp immediately lowers the volume ... the user needs to wait
+  for the preamp to raise the volume again"). An edit's level was replayed
+  through the new EQ alone, on the music as the OLD rack handed it on, so
+  what a new rack does to the level was invisible — and a preset is a curve
+  and a rack. Measured through the engine's own graphs on his headset's
+  configuration (eight songs, 50 switches, each beside the preset playing
+  from the song's start): None to a preset came out 3.4 dB quiet (4.3 at
+  worst) and took 27 s of the 0.15 dB/s climb to come back; a preset to None
+  arrived up to 4 dB over, squashed under the guard for one to three seconds.
+  The controls: a plain EQ edit landed within 0.03 dB, the preset's curve
+  alone within 0.2, its rack alone was the whole 4.8. Now a second history
+  keeps the music as it ARRIVES (`Graph::own_history`'s `raw`,
+  `keep_arriving`), and where the rack is another the watcher replays it
+  through the whole new chain (`LevelPredictor::predict_whole`,
+  `Watcher::whole_level`): None to a preset is within 0.3 dB a second after
+  (2.4 at worst), at once when the preset has been heard before; a preset to
+  None is over by 1.8 dB at most, for a third of a second; the true peak
+  never passes the ceiling. Keep these:
+  - **The level is what the peaks allow, never their plain difference**
+    (`allowed_db`): the guard holds 0 dB at most, so two chains whose peaks
+    are both under the ceiling both play at 0 dB. The plain difference moved
+    a quiet classical record 2.4 dB going from a preset to None, for nothing.
+    `predict` uses it too: an EQ boost on music under the ceiling no longer
+    turns it down.
+  - **Two looks, and the first only where it is worth it.** A rack replays
+    at about a tenth of real time (an EQ at a hundredth), so ten seconds
+    take about a second. A first look on the last second and a half lands in
+    about 0.3 s (`LevelMailbox::post_first`, `OutputGuard::estimate`, which
+    moves the held level and keeps the hold); it is within half a decibel of
+    the level that follows as a rule and 1.3 dB off at worst (29 trials), so
+    it is taken only where it stands 2 dB or more from where the level is
+    waiting (`kFirstLookWorthDb`). Taken always, it put a preset-to-preset
+    switch up to 2.7 dB under for a second, where the level waits within a
+    decibel anyway. A five-second first look was accurate and too late: a
+    preset to None stood 3.6 dB over for 0.65 s.
+  - **A chain already heard starts where it is remembered**
+    (`chain_level_memory.h`, per output, beside the leveling memory): how
+    much louder the loudest peak leaves the whole chain than it arrived,
+    kept as a difference — it moved 0.7 dB either way over one song and
+    1.5 dB across eight — and applied to the music arriving now
+    (`LevelPredictor::hint`, `Graph::hint_level`). No first look is made for
+    it; the ten seconds still settle it. A graph that crosses over takes it
+    before it is heard (`estimate`'s `unheard`): heard, a level going up
+    arrives at the limiter's release, a third of a second for 6 dB.
+  - **A rack that changes at the same delay is held for its level too**
+    (`adopt_state`'s `rack_changed`). With nothing to judge it on — silence,
+    under a second and a half of music — a rack that changed alone keeps its
+    level, as it always did, and never takes the old way's drop and climb.
+
+  A voice cleaner's rack is not replayed (its worker cannot be run in a
+  replay). The app needs nothing new from the engine. Held by
+  `level_whole_chain_test.cpp` and `level_handover_test.cpp` (each beside the
+  switch as it was; no level a switch takes is a click, -96 dBFS above 5 kHz
+  against a step's -45) and by the real DLL switching a rack under a tone
+  (`dll_level_test.cpp`), which is the only test that runs the watcher's own
+  reload.
