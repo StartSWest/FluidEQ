@@ -64,6 +64,7 @@ import {
   type IStyleRow,
 } from './lookPickerRows';
 import { followPlaying } from './lookPickerFollow';
+import type { ILookPickerHost } from './lookPickerHost';
 import { walkPicker } from './lookPickerParts';
 import '../styles/LookPicker.scss';
 
@@ -118,6 +119,8 @@ interface ILookPickerProps {
    * the deliberate act (Ivan, 2026-09-22).
    */
   onTriggerPress?: (event: ReactMouseEvent) => void;
+  /** The bar this picker is one panel with (`useLookPickerHost`). */
+  host?: ILookPickerHost;
 }
 
 const LookPicker = ({
@@ -128,6 +131,7 @@ const LookPicker = ({
   triggerClassName,
   triggerTitle,
   onTriggerPress,
+  host,
 }: ILookPickerProps) => {
   const { t, locale } = useTranslation();
   const customLooks = useCustomLooks();
@@ -217,6 +221,7 @@ const LookPicker = ({
     ],
   );
 
+  const bar = host?.anchor ?? null;
   const close = useCallback((refocus: boolean) => {
     if (refocus) {
       triggerRef.current?.focus();
@@ -229,8 +234,12 @@ const LookPicker = ({
       return undefined;
     }
     const onPointer = (event: Event) => {
+      // The bar it is one panel with is not outside it: shut by a press on
+      // one of the bar's own arrows, the bar would shrink from under the
+      // pointer before the press was let go.
       if (
         !rootRef.current?.contains(event.target as Node) &&
+        !bar?.contains(event.target as Node) &&
         !isInsideAnchoredMenu(event.target)
       ) {
         setIsOpen(false);
@@ -266,7 +275,7 @@ const LookPicker = ({
       document.removeEventListener('pointerdown', onPointer);
       document.removeEventListener('keydown', onKey);
     };
-  }, [isOpen, close]);
+  }, [isOpen, close, bar]);
 
   // On arrival, and through every change to the list while the window is
   // open, the playing look's tile is kept centred and focused until the
@@ -431,6 +440,7 @@ const LookPicker = ({
         anchor={rootRef.current}
         isOpen={isOpen}
         ariaLabel={t('graph.picker.label')}
+        host={host}
       >
         <LookPickerBody
           value={shown}

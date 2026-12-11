@@ -333,6 +333,11 @@ $smart-eq-status-hold: 6s;
 $menu-arrival: menu-in $motion-base $ease-out 0ms backwards;
 $menu-leaving: menu-out 120ms ease-in 0ms forwards;
 $dialog-arrival: pop-in $motion-base $ease-spring 0ms backwards;
+// The graph's bar widening into the look picker, and the picker unrolling out
+// of it: one time and one curve, so the two travel as one panel
+// (`GraphGallery.scss`, `LookPicker.scss`).
+$look-picker-unfold: 340ms $ease-out;
+$look-picker-fold: 240ms $ease-out;
 // A question growing to its size and shrinking back (`compact-grow`,
 // `compact-shrink`; the copy that plays the shrink is `leaveAsGhost`). From
 // two thirds, where pop-in's 0.88 read as a fade rather than as something

@@ -33,6 +33,16 @@ export const MENU_MARGIN = 8;
 /** Which side of its trigger a menu stands on. */
 export type TMenuSide = 'up' | 'down';
 
+/** Which of its trigger's edges a menu lines up with, or its middle. */
+export type TMenuAlign = 'left' | 'right' | 'center';
+
+/** Where a framed menu has been drawn, for what it is joined to. */
+export interface IMenuPlaced {
+  side: TMenuSide;
+  left: number;
+  width: number;
+}
+
 /** A framed menu's side and its height there. */
 export interface IMenuPlace {
   side: TMenuSide;
@@ -67,12 +77,12 @@ export interface IHeightLimits {
   max: number;
 }
 
-export const bandOf = (trigger: {
-  top: number;
-  bottom: number;
-}): IMenuBand => ({
-  top: trigger.top - MENU_GAP,
-  bottom: trigger.bottom + MENU_GAP,
+export const bandOf = (
+  trigger: { top: number; bottom: number },
+  gap = MENU_GAP,
+): IMenuBand => ({
+  top: trigger.top - gap,
+  bottom: trigger.bottom + gap,
 });
 
 /**

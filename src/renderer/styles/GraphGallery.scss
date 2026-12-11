@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @use 'color' as *;
 @use 'constant' as *;
+@use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
 @use 'glass' as *;
@@ -39,7 +40,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 :root.is-scene-column
-  :is(.graph-gallery-reel, .graph-gallery-keys)[data-scene-ink='dark'] {
+  :is(.graph-gallery-reel, .graph-gallery-keys)[data-scene-ink='dark']:not(
+    .is-open
+  ) {
   @include crystal-dark-ink;
 }
 
@@ -52,17 +55,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // are the scales', and the foot is the one place along the plot a band
 // reaches only at a deep cut. Its own width, as wide as the strip at most:
 // shrink-to-fit from the middle would stop at the half of the strip right of
-// `left`.
+// `left`. Centred by its margins and not by a transform, so its sides fall
+// on the same pixels as the picker's it opens into.
 .graph-gallery-reel {
   position: absolute;
   bottom: 0;
-  left: 50%;
   display: flex;
   width: max-content;
   max-width: 100%;
   box-sizing: border-box;
   align-items: stretch;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  interpolate-size: allow-keywords;
+  margin-inline: auto;
+  transition: width $look-picker-fold;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   // The seams between the neighbours and the credit.
   // The neighbours light to the bar's own corners under the pointer.
@@ -74,6 +84,53 @@ SPDX-License-Identifier: GPL-3.0-or-later
   > .graph-gallery-edge--next {
     border-radius: 0 calc(#{$card-radius} - 1px) calc(#{$card-radius} - 1px) 0;
     border-left: 1px solid color-mix(in srgb, currentcolor 18%, transparent);
+  }
+}
+
+// Open, the bar is the head of the picker under it (`lookPickerHost.ts`): as
+// wide, of the menu's face and ink rather than the crystal's, and square where
+// the two meet. The neighbours go to its ends and the credit stays in the
+// middle. It outweighs the crystal's own rules over a scene.
+:root .live-output-controls > .graph-gallery-reel.is-open {
+  --crystal-ink: #{$ink};
+  --crystal-ink-muted: #{$text-muted};
+  --crystal-accent: #{$secondary-light};
+
+  @include menu-face;
+
+  width: var(--look-picker-width);
+  transition: width $look-picker-unfold;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  > .graph-gallery-credit {
+    flex: 1 1 auto;
+  }
+
+  &.is-settled {
+    transition: none;
+  }
+}
+
+:root .live-output-controls > .graph-gallery-reel.is-open--down {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+
+  > .graph-gallery-edge {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
+:root .live-output-controls > .graph-gallery-reel.is-open--up {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+
+  > .graph-gallery-edge {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
   }
 }
 

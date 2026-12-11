@@ -4,14 +4,16 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import SceneLookIcon from '../icons/SceneLookIcon';
 import { useTranslation } from '../utils/I18nContext';
+import { setChromeHeld } from '../utils/idleChrome';
 import { isUnseenSceneVersion } from '../utils/seenSceneVersions';
 import GalleryLookStill from './GalleryLookStill';
 import LookPicker from './LookPicker';
 import SceneLikeButton from './SceneLikeButton';
 import { useLookGallery, type IGalleryEntry } from './lookGallery';
+import { useLookPickerHost } from './lookPickerHost';
 import { useLookThumbnail, type ILookThumbnailRef } from './lookThumbnails';
 import '../styles/GraphGallery.scss';
 
@@ -167,13 +169,37 @@ const GraphGallery = ({
   const dots = Math.min(PLACE_DOTS, count);
   const here = dotForPlace(index, count, dots);
   const place = t('graph.gallery.place', { index: index + 1, count });
+  const { setBar, host, barClass, barStyle, isOpen, setSettled } =
+    useLookPickerHost();
+
+  // One panel with its picker, so it never fades from above an open one.
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+    setChromeHeld(true, 'look-picker');
+    return () => setChromeHeld(false, 'look-picker');
+  }, [isOpen]);
 
   return (
     // One reel along the plot's foot: the look before, this look's credit,
     // the look after. The neighbours stood at the plot's sides first, and
     // there they lay over the dB scales, which have the margins to
     // themselves (session 0's review, 2026-11-19).
-    <div className="graph-gallery-reel">
+    <div
+      ref={setBar}
+      className={`graph-gallery-reel${barClass}`}
+      style={barStyle}
+      onTransitionEnd={(event) => {
+        if (
+          isOpen &&
+          event.target === event.currentTarget &&
+          event.propertyName === 'width'
+        ) {
+          setSettled(true);
+        }
+      }}
+    >
       {previous && !isDisabled && (
         <GalleryEdge
           side="previous"
@@ -194,6 +220,7 @@ const GraphGallery = ({
             value={selectedLookId}
             disabled={isDisabled}
             onChoose={onChoose}
+            host={host}
             trigger={
               current ? (
                 <>

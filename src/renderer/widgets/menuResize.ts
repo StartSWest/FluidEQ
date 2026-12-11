@@ -157,6 +157,8 @@ export interface IResizeStart {
   room: IMenuRoom;
   /** The app window's width. */
   viewWidth: number;
+  /** Centred on its trigger: both sides move, the middle never does. */
+  isCentred?: boolean;
 }
 
 /** The far edge's grip on each side: the edge away from the trigger. */
@@ -176,6 +178,20 @@ const sideways = (
 ): { width: number; nudge: number } | undefined => {
   const { rect } = start;
   let { left, right } = rect;
+  if (start.isCentred) {
+    if (!grip.includes('left') && !grip.includes('right')) {
+      return undefined;
+    }
+    const grown = grip.includes('left') ? -dx : dx;
+    return {
+      width: clampEdge(
+        right - left + 2 * grown,
+        limits.minWidth,
+        Math.min(limits.maxWidth, start.viewWidth - 2 * MENU_MARGIN),
+      ),
+      nudge: 0,
+    };
+  }
   if (grip.includes('left')) {
     left = clampEdge(
       rect.left + dx,

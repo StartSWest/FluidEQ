@@ -108,10 +108,13 @@ let idleFrame: number | undefined;
  * A hold rather than a dismissal in reverse: those two are decisions about what
  * the user wants, and this is a statement that the question does not apply
  * right now.
+ *
+ * By name, so that two things holding it at once (the designer, and the look
+ * picker opened beside it) each let go of their own hold and no other's.
  */
-let isHeld = false;
+const holders = new Set<string>();
 
-const isKeptUp = () => isHeld;
+const isKeptUp = () => holders.size > 0;
 
 const listeners = new Set<() => void>();
 
@@ -466,11 +469,16 @@ const handleActivity = (event?: Event) => {
  * toolbar does not vanish the instant a panel is closed — the thing that was
  * holding it open going away is not the same as somebody walking off.
  */
-export const setChromeHeld = (next: boolean) => {
-  if (next === isHeld) {
+export const setChromeHeld = (next: boolean, holder = 'panel') => {
+  const wasHeld = isKeptUp();
+  if (next) {
+    holders.add(holder);
+  } else {
+    holders.delete(holder);
+  }
+  if (isKeptUp() === wasHeld) {
     return;
   }
-  isHeld = next;
   if (next) {
     // A hold outranks the clock: whatever faded out is needed on screen now.
     clearTimer();
@@ -548,7 +556,7 @@ export const watchChromeIdle = (next: boolean) => {
   // the next time this mode opened, the toolbar was already hidden and no
   // amount of moving the mouse would explain why. A hold is dropped for the
   // same reason: whatever was asking for it is gone with the mode.
-  isHeld = false;
+  holders.clear();
   isKeyboardInput = false;
   topPointerTarget = null;
   sidePointerTarget = null;
