@@ -6,6 +6,7 @@ import { useEntitlementKnown } from '../account/entitlementStore';
 import { useTranslation } from '../utils/I18nContext';
 import Avatar from './Avatar';
 import Glyph, { type TCommunityGlyph } from './Glyph';
+import { FluidWallpapersRailRow } from '../fluidWallpapers/FluidWallpapersPointers';
 import { setGalleryNotice } from '../plus/galleryActions';
 import {
   openPlusPlace,
@@ -209,6 +210,7 @@ export default function CommunityPanel({
           </div>
 
           <div className="community__foot">
+            <FluidWallpapersRailRow />
             {/* The member, calm (Ivan, 2026-11-28, of the card before:
                 "tjhis mega sucks"): their colour on the picture alone, the
                 name, and one quiet line under it. The whole card is the way

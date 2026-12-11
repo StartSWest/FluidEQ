@@ -6,7 +6,6 @@ const fluidWallpapers = {
   'fluidWallpapers.open': 'FluidWallpapers 열기',
   'fluidWallpapers.get': 'FluidWallpapers 받기',
   'fluidWallpapers.menu.ask': '바탕 화면에 장면을 두고 싶으신가요?',
-  'fluidWallpapers.card.title': '배경화면은 FluidWallpapers에서',
   'fluidWallpapers.card.line':
     '모든 모니터의 바탕 화면에 장면을 두세요. 같은 Plus, 같은 계정입니다.',
   'fluidWallpapers.moved.title':

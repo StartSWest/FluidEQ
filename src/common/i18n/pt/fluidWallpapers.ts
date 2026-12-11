@@ -6,7 +6,6 @@ const fluidWallpapers = {
   'fluidWallpapers.open': 'Abrir o FluidWallpapers',
   'fluidWallpapers.get': 'Baixar o FluidWallpapers',
   'fluidWallpapers.menu.ask': 'Quer uma cena na sua área de trabalho?',
-  'fluidWallpapers.card.title': 'Os papéis de parede vivem no FluidWallpapers',
   'fluidWallpapers.card.line':
     'Coloque cenas na sua área de trabalho, em cada monitor. O mesmo Plus, a mesma conta.',
   'fluidWallpapers.moved.title':

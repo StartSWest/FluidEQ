@@ -6,7 +6,6 @@ const fluidWallpapers = {
   'fluidWallpapers.open': 'Ouvrir FluidWallpapers',
   'fluidWallpapers.get': 'Obtenir FluidWallpapers',
   'fluidWallpapers.menu.ask': 'Une scène sur votre Bureau ?',
-  'fluidWallpapers.card.title': 'Les fonds d’écran vivent dans FluidWallpapers',
   'fluidWallpapers.card.line':
     'Des scènes sur votre Bureau, sur chaque écran. Le même Plus, le même compte.',
   'fluidWallpapers.moved.title':
