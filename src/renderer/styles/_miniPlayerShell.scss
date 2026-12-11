@@ -65,13 +65,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --player-shade-mid: 88%;
   --player-shade-reach: 86%;
   // Play's glyph on its accent face: the floor, a step darker; under the
-  // pointer the face steps lighter, away from it.
+  // pointer the face steps lighter, away from it. A colour, never a gradient
+  // (`.player-dock__play`, `_miniPlayerDock.scss`).
   --player-play-ink: color-mix(in srgb, var(--surface-base), #{$black} 40%);
-  --player-play-hover-fill: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--accent-light), #{$white} 22%),
-    color-mix(in oklab, var(--accent), #{$white} 22%)
-  );
+  --player-play-hover-fill: color-mix(in oklab, var(--accent), #{$white} 22%);
   // A pill on the glass: the page's own pickers and buttons, Smart EQ's key,
   // the chips — a wash of light and the glass's own hairline round it.
   --player-key-wash: color-mix(in srgb, #{$edge-tint} 8%, transparent);

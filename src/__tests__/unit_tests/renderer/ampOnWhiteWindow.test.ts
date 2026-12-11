@@ -165,7 +165,7 @@ describe('the amp’s glows, drops and words', () => {
       declared(
         (rule) =>
           rule.selectors.includes('.player-dock__play:hover:not(:disabled)'),
-        'background',
+        'background-color',
       ),
     ).toEqual(['var(--player-play-hover-fill)']);
     // Lighter under the dark window's dark glyph, toward white.
@@ -175,6 +175,42 @@ describe('the amp’s glows, drops and words', () => {
     // On white the glyph is the accent's own label, and the face deepens.
     expect(onLight('--player-play-ink')).toEqual(['var(--on-accent)']);
     expect(onLight('--player-play-hover-fill')[0]).toContain('var(--accent)');
+  });
+
+  // Ivan, 2026-12-11: "make play button kind more more clean flat", and
+  // "when I hover on it it kind of glich dispaer and apear". The face was a
+  // gradient that a white window swapped for a plain colour under the
+  // pointer: a gradient cannot fade into a colour, so the disc went at once
+  // and its colour came up from clear.
+  it('draws play and Surprise me in one flat colour that can fade to the next', () => {
+    const DISCS = ['.player-dock__play', '.player-dock__surprise'];
+    DISCS.forEach((disc) => {
+      const faces = rules.filter((rule) =>
+        rule.selectors.some(
+          (selector) => selector === disc || selector.startsWith(`${disc}:`),
+        ),
+      );
+      // CONTROL: the disc and its hover are both in the sheet.
+      expect(faces.length).toBeGreaterThanOrEqual(2);
+      faces.forEach((rule) => {
+        expect(rule.declarations.has('background')).toBe(false);
+        expect(rule.declarations.has('background-image')).toBe(false);
+      });
+      expect(
+        declared((rule) => rule.selectors.includes(disc), 'background-color'),
+      ).toEqual(['var(--accent)']);
+      expect(
+        declared((rule) => rule.selectors.includes(disc), 'transition')[0],
+      ).toContain('background-color');
+    });
+    // The step under the pointer is a colour on both sides of the window.
+    [
+      ...onScope('--player-play-hover-fill'),
+      ...onLight('--player-play-hover-fill'),
+    ].forEach((fill) => {
+      expect(fill).toMatch(/^color-mix\(/);
+      expect(fill).not.toContain('gradient');
+    });
   });
 
   it('reaches a picture of the player drawn in a page too', () => {
