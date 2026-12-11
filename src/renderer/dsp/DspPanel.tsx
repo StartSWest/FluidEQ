@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IDspSettings, clampDspSettings } from '../../common/dsp/chain';
 import DspStageCards from './DspStageCards';
 import { useDspPageRoomLive } from './useRoomLive';
@@ -374,12 +374,7 @@ const DspPanel = ({
       <header
         className={`dsp-header dsp-studio__bar${
           bar.showWords ? ' has-words' : ''
-        }${rail.isResizing ? ' is-resizing' : ''}`}
-        style={
-          {
-            '--dsp-bar-lead': `${isRailPinned ? rail.width : 0}px`,
-          } as CSSProperties
-        }
+        }`}
       >
         <div className="dsp-header-line" ref={bar.lineRef}>
           <div className="dsp-studio__bar-lead">
@@ -419,7 +414,11 @@ const DspPanel = ({
           />
         </div>
       </header>
-      <StudioRailUnderBar rail={rail} isPinned={isRailPinned}>
+      <StudioRailUnderBar
+        rail={rail}
+        isPinned={isRailPinned}
+        onPinnedChange={setRailPinned}
+      >
         <DspSideTabs
           active={section}
           onSelect={selectSection}

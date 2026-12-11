@@ -55,8 +55,20 @@ export const useRailWidth = (
 export const useLibraryRailWidth = (): ILibraryRailWidth =>
   useRailWidth(RAIL_WIDTH_KEY);
 
+/**
+ * How far past its narrowest the edge is pulled before the rail folds: far
+ * enough that a drag which only meant "as narrow as it goes" stays open.
+ */
+const FOLD_PULL = 56;
+
 interface ILibraryRailSplitterProps {
   rail: ILibraryRailWidth;
+  /**
+   * The rail pulled in past its narrowest, on a page whose rail folds: it
+   * closes there, at the width it was before the pull, so its pin brings
+   * back the rail that was left.
+   */
+  onFold?: () => void;
 }
 
 /**
@@ -69,6 +81,7 @@ interface ILibraryRailSplitterProps {
  */
 export default function LibraryRailSplitter({
   rail,
+  onFold,
 }: ILibraryRailSplitterProps) {
   const { t } = useTranslation();
   /** The width the drag started from: the splitter reports a delta. */
@@ -91,6 +104,13 @@ export default function LibraryRailSplitter({
           rail.setIsResizing(true);
         }}
         onDrag={(delta) => {
+          if (onFold && startRef.current + delta < RAIL_MIN - FOLD_PULL) {
+            // The fold takes this splitter away, so no end will be told.
+            rail.setWidth(startRef.current);
+            rail.setIsResizing(false);
+            onFold();
+            return;
+          }
           const next = clampRail(startRef.current + delta);
           draggedToRef.current = next;
           rail.setWidth(next);

@@ -126,27 +126,22 @@ $dsp-bar-pin-inset: 14px;
   }
 }
 
-// The pin and the page's name, holding the rail's width while it is pinned
-// (`--dsp-bar-lead`, from `DspPanel`), so the chain's caption starts on the
-// stage's own left edge, over the stage's name.
+// The pin and the page's name, at their own width, and the chain's preset
+// straight after them. They held the rail's width once, so the caption stood
+// over the stage's left edge - and then dragging the rail's edge pushed every
+// control on the bar along with it, off the line when the rail was wide
+// (Ivan, 2026-12-10: "those options on top cannot move with the splitter").
+// Nothing on this bar answers to the rail.
 .dsp-studio__bar-lead {
   display: flex;
-  min-width: max(0px, calc(var(--dsp-bar-lead) - #{$dsp-bar-pin-inset}));
   flex: 0 0 auto;
   align-items: center;
   gap: 4px;
-  transition: min-width $motion-slow $ease-out;
 
   > .dsp-title {
     margin: 0;
     @include studio-rail-title;
   }
-}
-
-// Under the hand dragging the rail's edge, the caption follows at once, as
-// the rail does (`is-resizing` on the slot).
-.dsp-studio__bar.is-resizing .dsp-studio__bar-lead {
-  transition: none;
 }
 
 // No rail to pin on a card this narrow: it folds whatever the pin says
@@ -156,12 +151,8 @@ $dsp-bar-pin-inset: 14px;
     padding-left: 16px;
   }
 
-  .dsp-studio__bar-lead {
-    min-width: 0;
-
-    > .studio-rail__pin {
-      display: none;
-    }
+  .dsp-studio__bar-lead > .studio-rail__pin {
+    display: none;
   }
 }
 

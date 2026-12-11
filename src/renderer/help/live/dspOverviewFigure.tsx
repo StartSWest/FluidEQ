@@ -1,6 +1,5 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { CSSProperties } from 'react';
 import { DSP_DEFAULTS } from 'common/dsp/chain';
 import { DSP_PRESETS } from 'common/dsp/presets';
 import type { TranslationKey } from 'common/i18n';
@@ -156,7 +155,6 @@ export default function DspOverviewDrawing() {
     <div className="dsp-studio">
       <header
         className={`dsp-header dsp-studio__bar${bar.showWords ? ' has-words' : ''}`}
-        style={{ '--dsp-bar-lead': `${RAIL.width}px` } as CSSProperties}
       >
         <div className="dsp-header-line" ref={bar.lineRef}>
           <div className="dsp-studio__bar-lead">
@@ -181,7 +179,7 @@ export default function DspOverviewDrawing() {
           />
         </div>
       </header>
-      <StudioRailUnderBar rail={RAIL} isPinned>
+      <StudioRailUnderBar rail={RAIL} isPinned onPinnedChange={nothing}>
         <DspSideTabs
           active="maximizer"
           onSelect={nothing}
