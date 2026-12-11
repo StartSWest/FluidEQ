@@ -26,6 +26,16 @@ import '../../styles/StudioChatReply.scss';
 type TReply = Extract<TStudioChatEntry, { kind: 'claude' }>;
 
 /**
+ * A draft of Tune with AI's that FluidEQ measured on the song and sent back
+ * to be adjusted: too loud, or over the peak it may reach. Nothing failed -
+ * it is the check at work, and the assistant tries again - so it is not
+ * marked as a failure (Ivan, 2026-12-11: "is this a failure? what does this
+ * icon mean?").
+ */
+const isSentBack = ({ sound, state }: IStudioChatStep) =>
+  sound?.tool === 'try_draft' && state === 'failed';
+
+/**
  * Steps that would read the same twice in a row - the scene file changed in
  * six edits - shown once, with how many there were (Ivan, 2026-10-18: "WTF
  * is that same file"), running while any of them runs. Reads and searches
@@ -50,8 +60,9 @@ const shownSteps = (steps: readonly IStudioChatStep[]) =>
       // Nor a card of its own: ideas, a question.
       !step.ideas &&
       !step.question &&
-      // Nor one of the sound chat's: each measurement and draft is its own.
-      !step.sound &&
+      // Nor one of the sound chat's: each measurement and draft is its own,
+      // but for the drafts sent back one after another (`isSentBack`).
+      (!step.sound || (isSentBack(step) && isSentBack(last.step))) &&
       last.step.kind === step.kind &&
       (quiet || last.step.file === step.file)
     ) {
@@ -171,6 +182,7 @@ function Step({
     state = 'failed';
   }
   const running = state === 'running';
+  const sentBack = isSentBack(step);
   // Nothing came of a job Higgsfield refused, or one the reply ended
   // before: its line says it was asked for, never that it was made.
   const asked =
@@ -179,10 +191,14 @@ function Step({
     ? t('studioChat.step.makeAsked')
     : stepLabel(t, { ...step, state });
   return (
-    <li className={`studio-chat__step is-${state}`}>
+    <li
+      className={`studio-chat__step is-${sentBack ? 'again' : state}`}
+      title={sentBack ? t('soundChat.step.try_draftAgainHint') : undefined}
+    >
       <span className="studio-chat__step-mark" aria-hidden="true">
         {state === 'done' && <Glyph name="check" />}
-        {state === 'failed' && <Glyph name="alert" />}
+        {sentBack && <Glyph name="refresh" />}
+        {state === 'failed' && !sentBack && <Glyph name="alert" />}
       </span>
       <span>{label}</span>
       {count > 1 && (

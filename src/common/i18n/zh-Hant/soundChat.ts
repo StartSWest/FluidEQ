@@ -52,7 +52,7 @@ const soundChat = {
   'soundChat.playingNow': '正在播放的設定檔',
   'soundChat.progress.measuring': '正在測量 {title}',
   'soundChat.progress.listening': '正在聆聽播放的聲音',
-  'soundChat.progress.note': '測量歌曲時不會發出聲音。',
+  'soundChat.progress.note': '靜音測量。你的音樂照常播放，不會影響結果。',
   'soundChat.progress.cancel': '取消',
   'soundChat.row.on': '開啟',
   'soundChat.row.off': '關閉',
@@ -79,6 +79,9 @@ const soundChat = {
   'soundChat.step.check_draftNow': '正在用一首歌檢查設定檔',
   'soundChat.step.try_draft': '套用了草稿',
   'soundChat.step.try_draftNow': '正在套用草稿',
+  'soundChat.step.try_draftAgain': '草稿需要調整：正在重試',
+  'soundChat.step.try_draftAgainHint':
+    '每個草稿在你聽到之前，FluidEQ 都會先用你的音樂檢查。峰值過高或音量改變的會退回調整。這不是出錯。',
   'soundChat.step.keep_as_preset': '儲存了草稿',
   'soundChat.step.keep_as_presetNow': '正在儲存草稿',
   'soundChat.step.bring_back': '恢復了你的聲音',

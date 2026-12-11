@@ -54,7 +54,8 @@ const soundChat = {
   'soundChat.playingNow': '再生中のプロファイル',
   'soundChat.progress.measuring': '{title} を測定中',
   'soundChat.progress.listening': '再生中の音を聴いています',
-  'soundChat.progress.note': '曲の測定中は音は出ません。',
+  'soundChat.progress.note':
+    '無音で測定中です。音楽はそのまま再生でき、結果には影響しません。',
   'soundChat.progress.cancel': 'キャンセル',
   'soundChat.row.on': 'オン',
   'soundChat.row.off': 'オフ',
@@ -81,6 +82,9 @@ const soundChat = {
   'soundChat.step.check_draftNow': '曲でプロファイルを確認中',
   'soundChat.step.try_draft': '下書きを適用しました',
   'soundChat.step.try_draftNow': '下書きを適用中',
+  'soundChat.step.try_draftAgain': '下書きの調整が必要：もう一度試しています',
+  'soundChat.step.try_draftAgainHint':
+    'FluidEQ は下書きを聴く前に、あなたの音楽で毎回確認します。ピークが高すぎたり音量が変わったりするものは調整に戻ります。失敗ではありません。',
   'soundChat.step.keep_as_preset': '下書きを保存しました',
   'soundChat.step.keep_as_presetNow': '下書きを保存中',
   'soundChat.step.bring_back': '元の音に戻しました',

@@ -107,6 +107,11 @@ type TTranslate = (
 export const stepLabel = (t: TTranslate, step: IStudioChatStep) => {
   // Each of the sound chat's tools says what it is doing in its own words.
   if (step.sound) {
+    // A draft FluidEQ checked on the song and sent back to be adjusted: it
+    // was never put on, and the assistant tries again by itself.
+    if (step.sound.tool === 'try_draft' && step.state === 'failed') {
+      return t('soundChat.step.try_draftAgain');
+    }
     const own = SOUND_STEP_WORDS[step.sound.tool];
     return t(step.state === 'running' ? own.now : own.done);
   }

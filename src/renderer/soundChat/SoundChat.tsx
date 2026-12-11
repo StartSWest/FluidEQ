@@ -58,6 +58,7 @@ import {
 } from './soundChatStore';
 import SoundPinPicker, { type ISoundPinPickerHandle } from './SoundPinPicker';
 import SoundAgentLink from './SoundAgentLink';
+import SoundChatSize from './SoundChatSize';
 import SoundPinRow from './SoundPinRow';
 import { setSmartMode } from './smartEqStore';
 import '../styles/SoundPins.scss';
@@ -357,6 +358,7 @@ export default function SoundChat() {
           >
             <Glyph name="history" />
           </button>
+          <SoundChatSize />
           {/* The same tools for an assistant of the member's own. */}
           <button
             type="button"

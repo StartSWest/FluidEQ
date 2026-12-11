@@ -57,7 +57,8 @@ const soundChat = {
   'soundChat.playingNow': 'le profil en lecture',
   'soundChat.progress.measuring': 'Mesure de {title}',
   'soundChat.progress.listening': 'Écoute de ce qui joue',
-  'soundChat.progress.note': 'Rien ne joue pendant la mesure d’un morceau.',
+  'soundChat.progress.note':
+    'Mesuré en silence. Votre musique continue et ne change rien.',
   'soundChat.progress.cancel': 'Annuler',
   'soundChat.row.on': 'Activé',
   'soundChat.row.off': 'Désactivé',
@@ -84,6 +85,9 @@ const soundChat = {
   'soundChat.step.check_draftNow': 'Vérifie le profil sur un morceau',
   'soundChat.step.try_draft': 'A mis un brouillon',
   'soundChat.step.try_draftNow': 'Met un brouillon',
+  'soundChat.step.try_draftAgain': 'Un brouillon à ajuster : nouvel essai',
+  'soundChat.step.try_draftAgainHint':
+    'FluidEQ vérifie chaque brouillon sur votre musique avant que vous l’entendiez. Celui qui monte trop haut ou change le volume repart pour être ajusté. Rien n’a échoué.',
   'soundChat.step.keep_as_preset': 'A enregistré le brouillon',
   'soundChat.step.keep_as_presetNow': 'Enregistre le brouillon',
   'soundChat.step.bring_back': 'A rétabli votre son',

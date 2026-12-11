@@ -53,7 +53,8 @@ const soundChat = {
   'soundChat.playingNow': 'играющий профиль',
   'soundChat.progress.measuring': 'Измеряется {title}',
   'soundChat.progress.listening': 'Слушает то, что играет',
-  'soundChat.progress.note': 'Пока песня измеряется, ничего не звучит.',
+  'soundChat.progress.note':
+    'Измеряется беззвучно. Ваша музыка играет дальше и ни на что не влияет.',
   'soundChat.progress.cancel': 'Отмена',
   'soundChat.row.on': 'Включено',
   'soundChat.row.off': 'Выключен',
@@ -80,6 +81,9 @@ const soundChat = {
   'soundChat.step.check_draftNow': 'Проверяет профиль на песне',
   'soundChat.step.try_draft': 'Поставил черновик',
   'soundChat.step.try_draftNow': 'Ставит черновик',
+  'soundChat.step.try_draftAgain': 'Черновик нужно поправить: новая попытка',
+  'soundChat.step.try_draftAgainHint':
+    'FluidEQ проверяет каждый черновик на вашей музыке до того, как вы его услышите. Тот, что даёт слишком высокие пики или меняет громкость, возвращается на доработку. Ничего не сломалось.',
   'soundChat.step.keep_as_preset': 'Сохранил черновик',
   'soundChat.step.keep_as_presetNow': 'Сохраняет черновик',
   'soundChat.step.bring_back': 'Вернул ваш звук',

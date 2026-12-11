@@ -32,7 +32,7 @@ interface ISoundChatState {
   /** The name the last draft was saved under, until the next draft. */
   savedAs?: string;
   /** The record it was kept for, where it was kept for one (`soundKeep.ts`). */
-  savedFor?: 'song' | 'album';
+  savedFor?: TSoundKeepFor;
   /**
    * Kept for a record whose part of Auto EQ is switched off: it does not
    * play until that part is on, and the line offers the switch.
@@ -131,7 +131,7 @@ export const keepSoundPlaying = (
 /** The draft was saved as a preset: said until another draft is put on. */
 export const noteSoundSaved = (
   savedAs: string,
-  savedFor?: 'song' | 'album',
+  savedFor?: TSoundKeepFor,
   savedPartOff?: 'songs' | 'albums',
 ) => {
   const { savedFor: _was, savedPartOff: _off, ...rest } = state;

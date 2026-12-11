@@ -69,7 +69,7 @@ const albumNameParts = (name: string): { title: string; artist: string } => {
 /** What a draft was saved as, and the record it plays for, if it does. */
 interface ISoundKept {
   name: string;
-  keptFor?: TSoundKeepFor['kind'];
+  keptFor?: TSoundKeepFor;
   /** Its part of Auto EQ is off: kept, and not playing yet. */
   partOff?: 'songs' | 'albums';
 }
@@ -126,6 +126,14 @@ export const keepSoundDraftFor = async (
   // member's presets, and in no list but that record's own.
   const { modifiedFrom: _from, ...settings } = profile.settings;
   const { preset } = await putRecordPreset(record, settings, profile.curve);
+  // The member's own sound back BEFORE the record has its preset: giving it
+  // one is told to the window at once, and a song of that record playing
+  // borrows what it finds playing to hand back at its end. Given first, what
+  // it found was the draft - which is about to go - and the member's sound,
+  // put back a moment later, landed over the preset the song had just taken,
+  // as a change made by hand (Ivan, 2026-12-11: "I am trying to set as album
+  // song and nothing happens").
+  await playSoundBefore(before, layers);
   await give(preset.id);
   // A sound kept for a part that is switched off does not play. The switch
   // is the member's: it is said and offered, as the Library offers it, and
@@ -133,14 +141,13 @@ export const keepSoundDraftFor = async (
   // to offer to turn it on like we do in lib").
   const part = target.kind === 'album' ? 'albums' : 'songs';
   const partOff = readSongSoundParts()[part] ? undefined : part;
-  await playSoundBefore(before, layers);
   // The draft's own entry among the presets is done with, now that
   // nothing plays it.
   await removeUserDspPreset(SOUND_DRAFT_ID);
   songSoundPicked(reach);
   return {
     name: preset.name,
-    keptFor: target.kind,
+    keptFor: target,
     ...(partOff ? { partOff } : {}),
   };
 };

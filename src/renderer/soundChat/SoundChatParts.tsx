@@ -1,6 +1,9 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import log from 'electron-log/renderer';
+import { useNowPlayingIdentity } from '../audio/nowPlayingIdentity';
 import MenuIcon from '../icons/MenuIcon';
+import { useLibraryPlayerSessionIfAny } from '../library/player/LibraryPlayerContext';
 import { useTranslation } from '../utils/I18nContext';
 import {
   SOUND_PIN_KINDS,
@@ -8,6 +11,7 @@ import {
 } from '../../common/soundChat/soundPins';
 import { SOUND_PIN_KIND_ROWS } from './soundPinKinds';
 import { cancelSoundListening } from './SoundChatResponder';
+import { songsOfKept, type TSoundKeepFor } from './soundKeepFor';
 import {
   cancelSoundMeasure,
   dismissSoundPartOff,
@@ -29,6 +33,46 @@ const KEPT_WORD = {
   song: 'soundChat.draft.keptSong',
   album: 'soundChat.draft.keptAlbum',
 } as const;
+
+/**
+ * The record a draft was kept for, played from here while something else
+ * plays: kept for an album nothing of which is playing, the member's own
+ * sound came back and nothing on screen or in the air said it had worked
+ * (Ivan, 2026-12-11: "nothing happens").
+ */
+function SoundKeptPlay({ record }: { record: TSoundKeepFor }) {
+  const { t } = useTranslation();
+  const session = useLibraryPlayerSessionIfAny();
+  const { identity } = useNowPlayingIdentity();
+  const isOn =
+    record.kind === 'album'
+      ? identity?.albumKey === record.key
+      : identity?.key === `library:${record.trackId}`;
+  if (!session || isOn) {
+    return null;
+  }
+  return (
+    <button
+      type="button"
+      className="button small"
+      onClick={() => {
+        songsOfKept(record)
+          .then((ids) => {
+            if (ids.length > 0) {
+              session.playTracks(ids, ids[0]);
+            }
+            return undefined;
+          })
+          .catch((error: unknown) =>
+            log.error('What a draft was kept for could not be played', error),
+          );
+      }}
+    >
+      <MenuIcon name="play" />
+      {t('library.play')}
+    </button>
+  );
+}
 
 /**
  * The line under the chat's head while a draft is kept: which of the two
@@ -56,7 +100,8 @@ export function SoundDraftLine() {
     }
     const keptLine = (
       <p className="sound-chat__draft is-kept" role="status">
-        {t(KEPT_WORD[savedFor ?? 'preset'], { name: saved })}
+        {t(KEPT_WORD[savedFor?.kind ?? 'preset'], { name: saved })}
+        {savedFor && !savedPartOff && <SoundKeptPlay record={savedFor} />}
       </p>
     );
     if (!savedPartOff) {

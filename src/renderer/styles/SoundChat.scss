@@ -101,9 +101,14 @@ $sound-chat-page-min: 560px;
   left: var(--sound-chat-left, 0);
   display: none;
   width: var(--sound-chat-width-now, 0);
-  // The page's card behind its upper part, the open floor behind the rest:
-  // one surface of its own, so it reads as one pane top to bottom.
-  background: $surface-card;
+  // The page's card stands behind its upper part and the window's floor
+  // behind the rest, so it covers both: the cards' own face laid over the
+  // floor, which is the colour the page beside it is seen as. See-through,
+  // it was two tones, the upper one ending in the page card's edge across
+  // the conversation (Ivan, 2026-12-11: "that shade that overflows to the
+  // chat, not good").
+  background:
+    linear-gradient($surface-section, $surface-section), $surface-base;
 }
 
 .center-workspace[data-sound-chat]:not(.is-graph-full) > .sound-chat-column {
@@ -146,12 +151,17 @@ $sound-chat-page-min: 560px;
     .is-graph-first
   ) {
   > .graph-wrapper {
+    border-right: 0;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
   }
 
+  // Out over the card's own edge, which it carries on down to the foot.
   > .sound-chat-column {
-    border-bottom-right-radius: $radius-m;
+    width: calc(var(--sound-chat-width-now, 0px) + 1px);
+    border-right: 1px solid $card-edge;
+    border-bottom: 1px solid $card-edge;
+    border-bottom-right-radius: $card-radius;
   }
 }
 
@@ -255,10 +265,26 @@ $sound-chat-page-min: 560px;
   }
 
   &.is-kept {
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
     color: $ink-added;
     background: none;
     font-weight: $weight-semibold;
+
+    .button {
+      display: inline-flex;
+      flex: none;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .menu-icon {
+      width: 14px;
+      height: 14px;
+    }
   }
 }
 

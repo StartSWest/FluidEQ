@@ -53,7 +53,8 @@ const soundChat = {
   'soundChat.playingNow': 'o perfil que está tocando',
   'soundChat.progress.measuring': 'Medindo {title}',
   'soundChat.progress.listening': 'Escutando o que está tocando',
-  'soundChat.progress.note': 'Nada toca enquanto uma música é medida.',
+  'soundChat.progress.note':
+    'Medido em silêncio. Sua música continua e não muda nada.',
   'soundChat.progress.cancel': 'Cancelar',
   'soundChat.row.on': 'Ligado',
   'soundChat.row.off': 'Desligado',
@@ -80,6 +81,10 @@ const soundChat = {
   'soundChat.step.check_draftNow': 'Verificando o perfil em uma música',
   'soundChat.step.try_draft': 'Colocou um rascunho',
   'soundChat.step.try_draftNow': 'Colocando um rascunho',
+  'soundChat.step.try_draftAgain':
+    'Um rascunho precisou de ajuste: tentando de novo',
+  'soundChat.step.try_draftAgainHint':
+    'O FluidEQ confere cada rascunho com a sua música antes de você ouvir. O que tem picos altos ou muda o volume volta para ser ajustado. Nada deu errado.',
   'soundChat.step.keep_as_preset': 'Salvou o rascunho',
   'soundChat.step.keep_as_presetNow': 'Salvando o rascunho',
   'soundChat.step.bring_back': 'Trouxe o seu som de volta',

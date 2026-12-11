@@ -33,7 +33,7 @@ const PLACE = [
 /**
  * Where the pane stands in the centre column, written onto that column from
  * the room the DSP page keeps for it: under the chain's bar and down to the
- * column's foot, beside the page AND the graph under it. Followed through a
+ * graph's foot, beside the page AND the graph under it. Followed through a
  * resize observer on both, so a window resize, a drag of the divider, the
  * bar growing a row or the page going out of view all land in the same
  * frame, and nothing here renders.
@@ -55,12 +55,18 @@ const followRoom = (room: HTMLElement, column: HTMLElement) => {
       getComputedStyle(room).getPropertyValue('--sound-chat-over').trim() ===
       '1';
     const px = (value: number) => `${Math.max(0, Math.round(value))}px`;
+    // The card's foot: the graph's, which stands under the page and off the
+    // column's own foot, or the page's where there is no graph.
+    const graph = column
+      .querySelector(':scope > .graph-wrapper')
+      ?.getBoundingClientRect();
+    const foot = graph && graph.height > 0 && !isOver ? graph : at;
     column.style.setProperty('--sound-chat-left', px(at.left - within.left));
     column.style.setProperty('--sound-chat-top', px(at.top - within.top));
     column.style.setProperty('--sound-chat-width-now', px(at.width));
     column.style.setProperty(
       '--sound-chat-bottom',
-      isOver ? px(within.bottom - at.bottom) : '0px',
+      px(within.bottom - foot.bottom),
     );
     column.style.setProperty(
       '--sound-chat-room',

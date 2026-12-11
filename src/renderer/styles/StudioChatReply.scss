@@ -306,8 +306,26 @@ it under the terms of the GNU General Public License version 3 or later.
     color: $active-ink;
   }
 
+  // Drawn at the mark's own size: at the check's it was a dash of amber
+  // that said nothing.
   .is-failed > & {
     color: $ink-caution;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  // Sent back to be adjusted, and tried again: the app's own working, in
+  // the quiet ink, never the caution's.
+  .is-again > & {
+    color: $text-muted;
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
   }
 
   .is-running > & {

@@ -58,7 +58,8 @@ const soundChat = {
   'soundChat.playingNow': 'the profile playing',
   'soundChat.progress.measuring': 'Measuring {title}',
   'soundChat.progress.listening': 'Listening to what is playing',
-  'soundChat.progress.note': 'Nothing plays while a song is measured.',
+  'soundChat.progress.note':
+    'Measured in silence. Your music goes on, and changes nothing.',
   'soundChat.progress.cancel': 'Cancel',
   'soundChat.row.on': 'On',
   'soundChat.row.off': 'Off',
@@ -85,6 +86,9 @@ const soundChat = {
   'soundChat.step.check_draftNow': 'Checking the profile on a song',
   'soundChat.step.try_draft': 'Put a draft on',
   'soundChat.step.try_draftNow': 'Putting a draft on',
+  'soundChat.step.try_draftAgain': 'A draft needed adjusting: trying again',
+  'soundChat.step.try_draftAgainHint':
+    'FluidEQ checks every draft on your music before you hear it. One that peaks too high or changes the volume goes back to be adjusted. Nothing went wrong.',
   'soundChat.step.keep_as_preset': 'Saved the draft',
   'soundChat.step.keep_as_presetNow': 'Saving the draft',
   'soundChat.step.bring_back': 'Brought your sound back',

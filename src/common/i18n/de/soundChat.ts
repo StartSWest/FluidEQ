@@ -56,7 +56,7 @@ const soundChat = {
   'soundChat.progress.measuring': '{title} wird gemessen',
   'soundChat.progress.listening': 'Hört zu, was gerade läuft',
   'soundChat.progress.note':
-    'Während ein Song gemessen wird, ist nichts zu hören.',
+    'Lautlos gemessen. Ihre Musik läuft weiter und ändert nichts daran.',
   'soundChat.progress.cancel': 'Abbrechen',
   'soundChat.row.on': 'Ein',
   'soundChat.row.off': 'Aus',
@@ -83,6 +83,10 @@ const soundChat = {
   'soundChat.step.check_draftNow': 'Prüft das Profil mit einem Song',
   'soundChat.step.try_draft': 'Entwurf aufgelegt',
   'soundChat.step.try_draftNow': 'Legt einen Entwurf auf',
+  'soundChat.step.try_draftAgain':
+    'Ein Entwurf musste angepasst werden: neuer Versuch',
+  'soundChat.step.try_draftAgainHint':
+    'FluidEQ prüft jeden Entwurf an Ihrer Musik, bevor Sie ihn hören. Einer mit zu hohen Spitzen oder anderer Lautstärke geht zum Anpassen zurück. Es ist nichts schiefgegangen.',
   'soundChat.step.keep_as_preset': 'Entwurf gespeichert',
   'soundChat.step.keep_as_presetNow': 'Speichert den Entwurf',
   'soundChat.step.bring_back': 'Ihren Klang zurückgeholt',

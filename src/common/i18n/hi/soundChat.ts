@@ -54,7 +54,8 @@ const soundChat = {
   'soundChat.playingNow': 'बज रही प्रोफ़ाइल',
   'soundChat.progress.measuring': '{title} मापा जा रहा है',
   'soundChat.progress.listening': 'जो बज रहा है उसे सुन रहा है',
-  'soundChat.progress.note': 'गाना मापते समय कुछ नहीं बजता।',
+  'soundChat.progress.note':
+    'बिना आवाज़ के नापा जाता है। आपका संगीत चलता रहता है और नतीजे पर असर नहीं डालता।',
   'soundChat.progress.cancel': 'रद्द करें',
   'soundChat.row.on': 'चालू',
   'soundChat.row.off': 'बंद',
@@ -81,6 +82,9 @@ const soundChat = {
   'soundChat.step.check_draftNow': 'एक गाने पर प्रोफ़ाइल जाँच रहा है',
   'soundChat.step.try_draft': 'ड्राफ़्ट लगाया',
   'soundChat.step.try_draftNow': 'ड्राफ़्ट लगा रहा है',
+  'soundChat.step.try_draftAgain': 'ड्राफ़्ट में सुधार चाहिए था: फिर से कोशिश',
+  'soundChat.step.try_draftAgainHint':
+    'FluidEQ हर ड्राफ़्ट को आपके सुनने से पहले आपके संगीत पर जाँचता है। जिसका पीक बहुत ऊँचा हो या आवाज़ बदले, वह सुधार के लिए लौटता है। कुछ ग़लत नहीं हुआ।',
   'soundChat.step.keep_as_preset': 'ड्राफ़्ट सहेजा',
   'soundChat.step.keep_as_presetNow': 'ड्राफ़्ट सहेज रहा है',
   'soundChat.step.bring_back': 'आपकी ध्वनि वापस लाई',

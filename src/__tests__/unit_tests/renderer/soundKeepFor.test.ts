@@ -45,9 +45,10 @@ it('stays while its draft is the draft, and goes when it goes', () => {
 });
 
 it('offers the switch it waits on until the offer is answered', () => {
-  noteSoundSaved('Rolling star', 'song', 'songs');
+  const song = { kind: 'song', trackId: 't7', name: 'Rolling star' } as const;
+  noteSoundSaved('Rolling star', song, 'songs');
   expect(readSoundChat()).toMatchObject({
-    savedFor: 'song',
+    savedFor: song,
     savedPartOff: 'songs',
   });
   dismissSoundPartOff();
