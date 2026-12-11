@@ -369,40 +369,14 @@ describe('Visualizers', () => {
     });
   });
 
-  // Desktop backgrounds are FluidWallpapers' (Ivan, 2026-12-04): somebody
-  // looking for one ends up past the last scene, and is told where they are.
-  it('says where desktop wallpapers are, after the last scene', async () => {
+  // It loads more the nearer its end comes, so nothing can stand after its
+  // last scene: the way to FluidWallpapers is at the rail's foot instead
+  // (plusRailFold.test.tsx).
+  it('keeps nothing after its last scene', async () => {
     renderGallery();
     await screen.findByRole('button', { name: 'Neon City' });
-    const card = screen.getByRole('region', {
-      name: 'fluidWallpapers.card.title',
-    });
-    // After the list, never among the cards, nor inside the last of them.
-    const lastCard = screen.getByRole('button', { name: 'Deep Sea' });
-    expect(lastCard.compareDocumentPosition(card)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(card.closest('.gallery-grid')).toBeNull();
     expect(
-      within(card).getByRole('button', { name: 'fluidWallpapers.get' }),
-    ).toHaveClass('button', 'small');
-  });
-
-  it('says nothing of them over a list that has not answered or is empty', async () => {
-    let answer: (outcome: unknown) => void = () => undefined;
-    bridge.listGallery.mockReturnValueOnce(
-      new Promise((resolve) => {
-        answer = resolve;
-      }),
-    );
-    renderGallery();
-    await waitFor(() => expect(bridge.listGallery).toHaveBeenCalled());
-    expect(
-      screen.queryByRole('region', { name: 'fluidWallpapers.card.title' }),
-    ).toBeNull();
-    await act(async () => answer({ ok: true, scenes: [], more: false }));
-    expect(
-      screen.queryByRole('region', { name: 'fluidWallpapers.card.title' }),
+      screen.queryByRole('button', { name: /^fluidWallpapers\./ }),
     ).toBeNull();
   });
 

@@ -181,6 +181,25 @@ describe('the Scenes rail', () => {
     // Visualizers' own What's New.
     expect(container.querySelectorAll('.community__channel')).toHaveLength(4);
   });
+
+  // Desktop backgrounds are FluidWallpapers'. It is pointed to where every
+  // place on the tab can see it, over the member's own card, and folding the
+  // rail keeps it.
+  it.each([['pinned'], ['folded']])(
+    'points to FluidWallpapers at its foot while %s',
+    async (state) => {
+      window.localStorage.setItem(PINNED_KEY, String(state === 'pinned'));
+      const { container } = await renderFreshPanel();
+      const foot = container.querySelector('.community__foot');
+      const pointer = screen.getByRole('button', {
+        name: 'fluidWallpapers.get',
+      });
+      expect(foot?.firstElementChild).toBe(pointer);
+      expect(
+        pointer.compareDocumentPosition(screen.getByTitle('account.menu')),
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    },
+  );
 });
 
 describe('how the rail folds', () => {
