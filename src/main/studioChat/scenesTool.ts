@@ -14,6 +14,7 @@ import type { IMcpTool, IMcpToolResult } from '../studioAgent/mcpProtocol';
 import { sameFolder } from '../studioAgent/agentProject';
 import { failure, text } from './artFolder';
 import { shownLines, type IIdeasShown } from './ideasShown';
+import { drawSparks, sparksLine } from './sceneSparks';
 import type { ISheetCodec } from './sheetFiles';
 import type { IPixels } from './sheetRig';
 
@@ -43,6 +44,8 @@ interface IScenesToolDeps {
   codec: ISheetCodec;
   /** The ideas already shown to this member. */
   shown: IIdeasShown;
+  /** Three starting points, drawn anew for each call (`sceneSparks.ts`). */
+  sparks?: () => readonly string[];
 }
 
 const readPicture = async (folder: string): Promise<Buffer | undefined> => {
@@ -103,6 +106,7 @@ const createScenesTool = ({
   folders,
   codec,
   shown,
+  sparks = () => drawSparks(3),
 }: IScenesToolDeps): IMcpTool => {
   /** The ideas already shown, as a line to answer with; none, nothing. */
   const ideasSaid = () => {
@@ -140,6 +144,7 @@ const createScenesTool = ({
         content: [
           text('The member has no other scene with a picture yet.'),
           ...ideasSaid(),
+          text(sparksLine(sparks())),
         ],
       };
     }
@@ -158,6 +163,7 @@ const createScenesTool = ({
             `The member's ${pictures.length === 1 ? 'one other scene' : `${pictures.length} latest scenes`}, newest first. What you propose or make next is none of these: a spectrum or wave made of something else, another structure and motion, other materials, other colours.`,
           ),
           ...ideasSaid(),
+          text(sparksLine(sparks())),
         ],
       };
     } catch {
@@ -171,7 +177,7 @@ const createScenesTool = ({
     name: SEE_SCENES,
     title: "See the member's other scenes",
     description:
-      "One picture holding the member's latest scenes, and every idea already shown to them in any chat, so that what you propose or make is none of them. Call it once before a new scene and before every show_ideas.",
+      "One picture holding the member's latest scenes, every idea already shown to them in any chat, and three real things that make sound visible drawn at random to start from, so that what you propose or make is none of the first and is not the scene a model always makes. Call it once before a new scene and before every show_ideas.",
     inputSchema: {
       type: 'object',
       properties: {},

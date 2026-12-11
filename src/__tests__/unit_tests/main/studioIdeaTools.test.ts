@@ -21,6 +21,7 @@ import createIdeasShown, {
   type IShownIdea,
 } from '../../../main/studioChat/ideasShown';
 import createScenesTool, { sheetOf } from '../../../main/studioChat/scenesTool';
+import { drawSparks, SCENE_SPARKS } from '../../../main/studioChat/sceneSparks';
 import { stepOf } from '../../../main/studioChat/chatStream';
 import { readEntry } from '../../../main/studioChat/chatTranscript';
 import type { ISheetCodec } from '../../../main/studioChat/sheetFiles';
@@ -228,6 +229,20 @@ describe('show_ideas', () => {
   });
 });
 
+describe('the starting points drawn for a scene', () => {
+  it('are different things, chosen by chance', () => {
+    const turns = [5, 5, 0];
+    const drawn = drawSparks(3, () => turns.shift() ?? 0);
+    expect(drawn).toEqual([SCENE_SPARKS[5], SCENE_SPARKS[6], SCENE_SPARKS[0]]);
+    expect(new Set(drawSparks(3)).size).toBe(3);
+  });
+
+  it('are enough that two scenes seldom start from one', () => {
+    expect(new Set(SCENE_SPARKS).size).toBe(SCENE_SPARKS.length);
+    expect(SCENE_SPARKS.length).toBeGreaterThanOrEqual(60);
+  });
+});
+
 describe('the ideas shown', () => {
   let root: string;
   beforeEach(() => {
@@ -373,7 +388,14 @@ describe('see_my_scenes', () => {
       folders: () => folders,
       codec,
       shown,
+      sparks: () => ['a plucked string', 'smoke', 'a lava lamp'],
     }).call({});
+  };
+  const SPARKS = {
+    type: 'text',
+    text: expect.stringContaining(
+      'drawn at random for this scene or these ideas, so that they are not what a model always makes: a plucked string; smoke; a lava lamp.',
+    ),
   };
 
   it('are the others, latest worked on first, without the one being made', async () => {
@@ -382,7 +404,8 @@ describe('see_my_scenes', () => {
     const recent = project('recent', 5, 'recent');
     const { content } = await see(mine, [mine, old, recent]);
     expect(decoded).toEqual(['recent', 'old']);
-    expect(content.map(({ type }) => type)).toEqual(['image', 'text']);
+    expect(content.map(({ type }) => type)).toEqual(['image', 'text', 'text']);
+    expect(content[2]).toEqual(SPARKS);
   });
 
   it('are nine at the most, and no more are opened', async () => {
@@ -405,6 +428,7 @@ describe('see_my_scenes', () => {
     ]);
     expect(content).toEqual([
       { type: 'text', text: expect.stringMatching(/no other scene/) },
+      SPARKS,
     ]);
   });
 
@@ -427,6 +451,7 @@ describe('see_my_scenes', () => {
           '- "Rain" (The beat is rain): Rings on a pond.',
         ),
       },
+      SPARKS,
     ]);
   });
 

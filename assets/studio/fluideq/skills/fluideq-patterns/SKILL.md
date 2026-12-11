@@ -100,7 +100,10 @@ vec3 buildAndDrop(vec3 col, vec2 p, vec2 subject) {
 ## 4. Night, dusk and day
 
 Three times of day that each look designed, with every value between a real
-moment between. The three weights always add up to 1.
+moment between. The three weights always add up to 1. The weights are the
+piece; the sky under them is only there to show them working. A scene with
+no sky has none, and one with a sky gives it its own world's colours: the
+same dusk in every scene is the same scene.
 
 ```glsl
 // x night, y dusk, z day.

@@ -305,6 +305,11 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   scene's first version; ask for more like it, mix two, or turn them down
   for four others. It never shows you an idea it showed you before, in this
   chat or any other, nor one like the scenes you already have.
+- **Every scene starts from its own idea.** The Studio's AI decides first
+  what your music is in the picture, and chooses its shape, motion,
+  material and colours for that, instead of the same horizon, moon and
+  palette each time; when it was about to make something close to one of
+  your scenes, it changes the idea, not only the colours.
 - **It asks which way to go.** Ask for something open and the chat asks one
   question with its answers to press; say what you want and it builds.
 - **A + in the chat's box.** A picture of the stage, a picture from your

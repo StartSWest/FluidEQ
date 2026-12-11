@@ -16,7 +16,6 @@ import path from 'path';
 import { checkMemberSceneSource } from '../../../common/memberSceneRules';
 import type { IScenePack } from '../../../common/scenePacks';
 import { assembleFragmentSource } from '../../../common/sceneUniformContract';
-import { isRainbow } from '../../../common/studioIdeas';
 import {
   STUDIO_SKILL_PICKS,
   withSkillPicks,
@@ -115,31 +114,27 @@ describe('the analyzers’ GLSL', () => {
   });
 });
 
-describe('the colours it offers', () => {
-  it('are moods, and never a rainbow', () => {
-    const sets = skill('fluideq-colours')
-      .split('\n')
-      .filter((line) => line.startsWith('- ') || line.includes('"stops"'))
-      .map((line) => line.match(/#[0-9a-f]{6}/g) ?? [])
-      .filter((colours) => colours.length >= 3);
-    expect(sets.length).toBeGreaterThan(5);
-    expect(sets.filter(isRainbow)).toEqual([]);
+describe('the colours it hands the assistant', () => {
+  // A named set of colours in a skill or in the brief's examples is a set the
+  // assistant copies: Harbour's teal and sand came back in scene after scene
+  // (2026-12-11). Colours come from each scene's own idea.
+  const coloursIn = (text: string) =>
+    text.split('\n').flatMap((line) => line.match(/#[0-9a-f]{6}/gi) ?? []);
+
+  it('are none to copy in the colours skill', () => {
+    expect(coloursIn(skill('fluideq-colours'))).toEqual([]);
+    expect(skill('fluideq-colours')).toMatch(/#rrggbb/);
   });
 
-  it('are not a rainbow in the brief’s own examples either', () => {
-    const examples = fs
-      .readFileSync(
-        path.join(__dirname, '../../../renderer/studio/aiPromptControls.ts'),
-        'utf8',
-      )
-      .split('\n')
-      .map((line) => line.match(/#[0-9a-f]{6}/g) ?? [])
-      .filter((colours) => colours.length >= 3);
-    expect(examples.length).toBeGreaterThan(1);
-    expect(examples.filter(isRainbow)).toEqual([]);
+  it('are none to copy in the brief’s control examples either', () => {
+    const controls = fs.readFileSync(
+      path.join(__dirname, '../../../renderer/studio/aiPromptControls.ts'),
+      'utf8',
+    );
+    expect(coloursIn(controls)).toEqual([]);
+    expect(controls).toMatch(/"stops": \["#rrggbb"/);
   });
 });
-
 describe('the picks behind the +', () => {
   it('each lead to a skill FluidEQ ships, and to the part it names', () => {
     const missing = STUDIO_SKILL_PICKS.filter((pick) => {

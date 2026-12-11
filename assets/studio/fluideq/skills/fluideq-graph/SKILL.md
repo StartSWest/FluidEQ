@@ -5,6 +5,14 @@ description: Bars, a line, a filled curve, a glowing ridge, held peaks - a graph
 
 # A graph scene that is worth showing
 
+What follows is how a graph scene stands on the grid and stays sharp: the
+axis, the readings, the heights, the cost. It is not a look. What the
+spectrum is made of - a string, a curtain of light, lamps behind glass, a
+liquid, smoke, a machine - and the world it stands in come from the scene's
+own concept, chosen fresh each time (fluideq-colours for its colours). The
+bars and the line below are the two shapes whose arithmetic every graph
+shares; a scene may be either, or something else that reads the same axis.
+
 FluidEQ is an equalizer, and its scenes play inside the EQ graph: the
 listener's own EQ curve, its band handles and the grid's lines and names are
 drawn on top of the scene. A graph scene is the spectrum itself, drawn so
@@ -198,13 +206,12 @@ dFdx:
   whiter at the core. Keep the glow narrow (8 to 20 pixels) and the core
   thin (1.5 to 3): the EQ curve is drawn over it and must stay the
   brightest line on the graph.
-- Under the line, a fill: transparent at the floor, rising to a third of
-  the line's colour just under it, following uSpectrumSlow so it breathes
-  rather than blinks. A second line from uSpectrumSlow, dimmer, behind the
-  first gives the graph depth and a sense of the recent past.
-- A reflection under the floor (the fill mirrored, a fifth as bright,
-  fading over 20% of the band's height) grounds a graph that would
-  otherwise float.
+- What surrounds the line belongs to the concept, not to a kit. A fill
+  under it, a dimmer trail of the slow spectrum behind it, a reflection
+  under the floor are each one possible choice, and a scene that brings all
+  three every time looks like every other scene. Whatever you choose, an
+  area under or round the line follows uSpectrumSlow so it breathes rather
+  than blinks, and stays well under the line's own brightness.
 
 ## Under the curve and the grid
 
@@ -228,10 +235,10 @@ dFdx:
   is under half the top's own brightness: check_grid reads the top where
   the light falls to half (Alpine's aurora, its curtain brightest just over
   its hem, had to stand its hem 2 dB under the level).
-- A background that is the place the graph stands in - a dark studio glass,
-  a horizon, a field of soft light that follows the bass - makes a graph a
-  scene. Keep it at least five times dimmer than the bars, and let it run on
-  past the panel like any scene's. It answers the music as a whole - uBands,
+- A background that is the world the graph's concept lives in makes a
+  graph a scene - whatever that world is for this idea, never a horizon
+  and a sky by habit. Keep it at least five times dimmer than the bars, and
+  let it run on past the panel like any scene's. It answers the music as a whole - uBands,
   uLevel, the beat, which check_grid holds still - never the spectrum: a
   light that follows one frequency is read as the graph lit in the wrong
   place, and one that follows the spectrum's average over a

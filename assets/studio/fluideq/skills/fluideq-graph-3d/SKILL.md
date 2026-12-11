@@ -142,7 +142,10 @@ axis end to axis end. On an axis from x = A to x = B, the 36 centres run
 from A + (B - A) x -0.1026322 to A + (B - A) x 1.0680400, and copy u (0..1
 along the set) is the frequency -0.1026322 + 1.170672 x u along the
 spectrum - and the frequency -0.0019009 + 0.9722222 x u on the whole
-spectrum's axis, which is what each copy reads. For the axis above:
+spectrum's axis, which is what each copy reads. For the axis above - the
+fields and the layout are what a row needs; the colours, the glassy finish
+and the mirror floor are only this example's look, never the scene's: choose
+those from its own concept (fluideq-colours):
 
     "materials": {
       "column": { "kind": "physical", "colour": "#0e1626", "roughness": 0.18,

@@ -49,6 +49,15 @@ const KEPT_TRIALS = 16;
 
 const SOURCE_HELP = `Its picture, written for this idea alone - the spectrum across the width, bass at uv.x = 0, or the waveform - as GLSL ES 3.00 defining vec4 sceneColour(vec2 uv), exactly as a scene's shader (scene.frag), on the same inputs - uTime, uResolution, uSpectrum, uSpectrumSlow, uSpectrumFull, uSpectrumFullSlow, uSpectrumFullData, uWaveform, uLevel, uBeat, uBands, uDrums, uRhythm, uSong, uMusicRun, uMusicAccent, uStereo, uVoice, uAccent - and under the same rules: no # line, no main(), loops only for (int i = 0; i < N; i++) with N a constant of at most 128, ASCII only. No artwork, sliders, palettes or colour controls: what those would set is written in. It plays about 600 by 270 pixels, so big shapes and clear motion read and hairlines do not. At most ${MAX_IDEA_SOURCE / 1024} KB: a sketch of the scene, not the scene. If it is picked, it becomes the scene's first version.`;
 
+/**
+ * What an idea is, told where it is written rather than in the brief every
+ * chat reads (`chatBrief.ts` keeps one line of it): the brief is held to a
+ * size, and only a chat asked for ideas needs the rest.
+ */
+const IDEAS_HELP = `Puts four ideas in the chat for the member to pick from, mix or turn down, each a small scene you write for it, drawn by FluidEQ and moving with their music. Costs nothing. Use it when the member asks for ideas, options or a surprise; call see_my_scenes first, for their scenes and every idea already shown to them, none of which comes back. FluidEQ builds, draws and flash-checks each picture as it does a scene, and shows nothing until all four pass: a refusal says what to fix.
+
+EVERY IDEA IS A SPECTRUM OR A WAVE - the music across its frequencies, bass at the left, or its waveform - and what is new is what it is MADE of and how it moves. Start from the three real things see_my_scenes drew at random, and go past them to what nobody would think of for this member and this music: the ideas a model reaches for first are the ones every chat shows. Make the four differ in every way: what it is made of, one line or a surface or many pieces, how it moves, material and light, colours, and one of them on a light ground. A bar chart in new colours is not an idea. "Four more" and "four different" are four new ideas; "more like this" keeps that idea's soul and changes everything else. Its line says only what its picture shows; the picture plays about 600 by 270 pixels, so bold shapes and clear motion, no hairlines, no text. A scene hears this moment only (the spectrum now and eased, the waveform's short window, the drums, the beat and the bar), so an idea that needs the past draws what one moment can carry.`;
+
 const IDEAS_SCHEMA = {
   type: 'object',
   properties: {
@@ -278,8 +287,7 @@ const createIdeaTools = ({
     {
       name: SHOW_IDEAS,
       title: 'Show four ideas',
-      description:
-        'Puts four ideas in the chat for the member to pick from, mix or turn down, each a small scene you write for it, drawn by FluidEQ and moving with their music. Costs nothing. Use it when the member asks for ideas, options or a surprise; call see_my_scenes first, for their scenes and every idea already shown to them, none of which comes back. FluidEQ builds, draws and flash-checks each picture as it does a scene, and shows nothing until all four pass: a refusal says what to fix.',
+      description: IDEAS_HELP,
       inputSchema: IDEAS_SCHEMA,
       annotations: { readOnlyHint: true, destructiveHint: false },
       call: showIdeas,

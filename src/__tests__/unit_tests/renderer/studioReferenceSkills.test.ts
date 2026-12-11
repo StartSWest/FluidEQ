@@ -154,7 +154,13 @@ it('halves nothing by accident: the chat reads a third less at its start', () =>
   // 2026-12-10, when the chat was told how a new scene starts (Ivan: "I want
   // the agent to be awesome and think out of the box", "ask user about which
   // direction"), about 1,600, and four skills were listed, about 1,700.
-  expect(CHAT.length).toBeLessThan(96000);
+  // 96,000 until 2026-12-11, when every scene was told to start from its
+  // concept and to change course when it is close to the member's other
+  // scenes or the ideas shown them (Ivan: "I am talking about the scenes",
+  // of the assistant making the same scene again), and the chat how its
+  // ideas are kept from repeating: about 2,700, for every scene, so never a
+  // skill. What an idea is in detail went to show_ideas' own description.
+  expect(CHAT.length).toBeLessThan(99000);
   // The control: everything else the chat is told is still there.
   [
     'WHAT THE SCENE RECEIVES',

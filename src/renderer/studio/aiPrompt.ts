@@ -111,10 +111,13 @@ one animation, as working examples of both: the orb's face is the picture
 place "orb" (pack.json "pictures", a moon until I choose a photo of my own in
 the Studio's Pictures tab), and the swallow flying over it is an animation
 (animations/swallow-flight.json with its sheet in art/, the same eight
-frames in artwork.webp as "swallow" in "artworkRegions"). Reuse either where
-my idea has a place for it. If I have chosen a photo for the orb, keep that
-place and my photo in the new scene; if not, take out what the new scene
-does not use - its entries in pack.json and the files only it needs.
+frames in artwork.webp as "swallow" in "artworkRegions"). Both are examples
+of how a picture and an animation are wired, not parts of a scene: a new
+scene that keeps a moon, an orb or a bird because the starter had them
+looks like the starter. Keep one only where my idea itself asks for it, or
+where I have chosen a photo for the orb (then keep that place and my photo);
+take out everything else of them - their entries in pack.json and the files
+only they need.
 When scene.frag starts any other way, the scene is mine: change what
 my idea asks for and keep everything else as it is - its look, its sliders
 and their values, its response and its photos. Keep the file names.
@@ -359,14 +362,16 @@ FluidEQ will not play a scene without it.
   the same Brightness beside the scene, under "FluidEQ with this scene", for
   me to walk it from night to day while you work.
 - Design BOTH, and make both good: the scene by night and the same scene by
-  day - the same place, subject and motion in each. By day the sky brightens
-  to its day colour, a sun stands where the moon was, light is warm and
-  shadows short, and the scene's own glows and neon soften into the daylight
-  rather than vanish; by night it is dark, lit by its own lights, the moon
-  and the stars. A scene with no sky or place of its own - bars, waves,
-  shapes - still keeps the hours: its background goes from black to light
-  and airy, its colours from glowing to bright and clean, and the music
-  stays as easy to see on the light one as on the dark.
+  day - the same place, subject and motion in each. By day the light is
+  daylight - a sky, if the scene has one, at its day colour, light warm and
+  shadows short - and the scene's own glows soften into it rather than
+  vanish; by night it is dark, lit by its own lights. A moon, stars or a sun
+  belong only to a scene whose idea has a sky they would be in: never add
+  one to a scene because scenes have one. A scene with no sky or place of
+  its own - bars, waves, shapes - still keeps the hours: its background
+  goes from black to light and airy, its colours from glowing to bright
+  and clean, and the music stays as easy to see on the light one as on the
+  dark.
 - NIGHT IS BLACK. At ${SCENE_DAYLIGHT_MIN} the scene is as dark as a real night: the sky, the
   ground and the water are near black, and the only bright things are the
   ones that give off light - the moon, stars, lamps, windows, an aurora,
