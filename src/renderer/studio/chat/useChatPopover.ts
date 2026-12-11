@@ -12,8 +12,11 @@ import { isInsideAnchoredMenu } from '../../widgets/AnchoredMenu';
  * on the control's press, shut by a press anywhere else, by Escape, or by
  * the control again. The anchor is state rather than a ref, because the menu
  * places itself from it in an effect that a ref's arrival would not re-run.
+ *
+ * `host` is the bar its control stands on, where the panel is one with it
+ * (`lookBar.ts`): a press on the bar is not outside the panel.
  */
-const useChatPopover = () => {
+const useChatPopover = (host: HTMLElement | null = null) => {
   const [isOpen, setIsOpen] = useState(false);
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
 
@@ -25,7 +28,11 @@ const useChatPopover = () => {
       const target = event.target as Node | null;
       // The control's own press toggles it; counting it as outside would
       // shut the panel on mousedown and open it again on click.
-      if (!isInsideAnchoredMenu(event.target) && !anchor?.contains(target)) {
+      if (
+        !isInsideAnchoredMenu(event.target) &&
+        !anchor?.contains(target) &&
+        !host?.contains(target)
+      ) {
         setIsOpen(false);
       }
     };
@@ -44,7 +51,7 @@ const useChatPopover = () => {
       window.removeEventListener('mousedown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown, true);
     };
-  }, [isOpen, anchor]);
+  }, [isOpen, anchor, host]);
 
   return {
     isOpen,

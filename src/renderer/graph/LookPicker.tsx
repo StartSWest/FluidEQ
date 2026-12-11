@@ -64,7 +64,7 @@ import {
   type IStyleRow,
 } from './lookPickerRows';
 import { followPlaying } from './lookPickerFollow';
-import type { ILookPickerHost } from './lookPickerHost';
+import type { ILookBarMenu } from './lookBar';
 import { walkPicker } from './lookPickerParts';
 import '../styles/LookPicker.scss';
 
@@ -119,8 +119,8 @@ interface ILookPickerProps {
    * the deliberate act (Ivan, 2026-09-22).
    */
   onTriggerPress?: (event: ReactMouseEvent) => void;
-  /** The bar this picker is one panel with (`useLookPickerHost`). */
-  host?: ILookPickerHost;
+  /** The bar this picker is one panel with (`lookBar.ts`). */
+  host?: ILookBarMenu;
 }
 
 const LookPicker = ({

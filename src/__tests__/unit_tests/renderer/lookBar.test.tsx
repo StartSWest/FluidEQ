@@ -13,7 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { act, render, renderHook } from '@testing-library/react';
 import LookPickerWindow from 'renderer/graph/LookPickerWindow';
-import { useLookPickerHost } from 'renderer/graph/lookPickerHost';
+import useLookBarHost from 'renderer/graph/lookBar';
 import { dragFrame, type IResizeStart } from 'renderer/widgets/menuResize';
 
 jest.mock('renderer/utils/I18nContext', () => ({
@@ -45,7 +45,7 @@ beforeEach(() => {
 });
 
 const openOn = (stripWidth: number) => {
-  const { result } = renderHook(() => useLookPickerHost());
+  const { result } = renderHook(() => useLookBarHost());
   const bar = makeBar(stripWidth);
   act(() => result.current.setBar(bar));
   const picker = (isOpen: boolean) => (
@@ -53,7 +53,7 @@ const openOn = (stripWidth: number) => {
       anchor={null}
       isOpen={isOpen}
       ariaLabel="Looks"
-      host={result.current.host}
+      host={result.current.galleryMenu}
     >
       <div />
     </LookPickerWindow>
@@ -76,14 +76,14 @@ it('stands centred under the bar, over its edge, and unrolls from its width', ()
     '441px',
   ]);
   expect(style.getPropertyValue('--look-bar-shut')).toBe('600px');
-  expect(className).toContain('look-picker__menu--flush');
+  expect(className).toContain('look-bar-menu--flush');
 });
 
 it('widens the bar to the picker, and lets it go as the picker shuts', () => {
   const { result, shut } = openOn(1200);
   expect(result.current.isOpen).toBe(true);
   expect(result.current.barClass).toBe(' is-open is-open--down');
-  expect(result.current.barStyle).toEqual({ '--look-picker-width': '880px' });
+  expect(result.current.barStyle).toEqual({ '--look-bar-width': '880px' });
   shut();
   expect(result.current.isOpen).toBe(false);
   expect(result.current.barClass).toBe('');
@@ -91,7 +91,28 @@ it('widens the bar to the picker, and lets it go as the picker shuts', () => {
 
 it('keeps the picker’s own corners where the bar cannot grow as wide', () => {
   openOn(700);
-  expect(menu().className).not.toContain('look-picker__menu--flush');
+  expect(menu().className).not.toContain('look-bar-menu--flush');
+});
+
+it('holds the bar wide for Edit look beside the gallery, on its other side', () => {
+  const { result, shut } = openOn(1200);
+  act(() =>
+    result.current.lookBar.editor.onPlace({
+      side: 'up',
+      left: 260,
+      width: 880,
+    }),
+  );
+  expect(result.current.barClass).toBe(' is-open is-open--down is-open--up');
+  // Out of a bar already wide, it only unrolls upwards.
+  expect(result.current.lookBar.editor.style).toMatchObject({
+    '--look-bar-shut': '100%',
+  });
+  shut();
+  expect(result.current.barClass).toBe(' is-open is-open--up');
+  expect(result.current.barStyle).toEqual({ '--look-bar-width': '880px' });
+  act(() => result.current.lookBar.editor.onPlace(undefined));
+  expect(result.current.isOpen).toBe(false);
 });
 
 describe('a grip of a centred picker', () => {

@@ -8,7 +8,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'spacing' as *;
 @use 'theme' as *;
 @use 'libraryTokens' as *;
-@use 'motion' as *;
 @use 'lookPickerDiscover';
 @use 'lookPickerStar';
 @use 'lookPickerTiles';
@@ -55,67 +54,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   box-sizing: border-box;
   flex-direction: column;
   overflow: hidden;
-}
-
-// Opened from the graph's bar, it unrolls out of it: from the bar's own width
-// and no height to the whole window, downwards under the bar and upwards over
-// it, while the bar widens at the same pace (`lookPickerHost.ts`). Shutting,
-// both go back.
-@keyframes look-picker-unfold {
-  from {
-    clip-path: inset(
-      var(--unfold-top) var(--unfold-side) var(--unfold-bottom)
-        var(--unfold-side) round $card-radius
-    );
-  }
-
-  to {
-    clip-path: inset(0 0 0 0 round $card-radius);
-  }
-}
-
-@keyframes look-picker-fold {
-  from {
-    clip-path: inset(0 0 0 0 round $card-radius);
-  }
-
-  to {
-    clip-path: inset(
-      var(--unfold-top) var(--unfold-side) var(--unfold-bottom)
-        var(--unfold-side) round $card-radius
-    );
-  }
-}
-
-.look-picker__menu--joined[data-anchored-menu] {
-  --unfold-top: 0%;
-  --unfold-bottom: 100%;
-  --unfold-side: max(0px, (100% - var(--look-bar-shut, 100%)) / 2);
-  --surface-motion: look-picker-unfold #{$look-picker-unfold} 0ms backwards;
-
-  &[data-side='up'] {
-    --unfold-top: 100%;
-    --unfold-bottom: 0%;
-  }
-
-  &[data-closing] {
-    --surface-motion: look-picker-fold #{$look-picker-fold} 0ms forwards;
-  }
-
-  // What is in it comes up out of the dark as it opens, a moment behind.
-  > * {
-    @include animate(fade-to-rest, $motion-slow, $ease-out, 60ms);
-  }
-}
-
-// The bar's sides run on into the window's, with no corner between them.
-.look-picker__menu--flush[data-anchored-menu] {
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
-
-  &[data-side='up'] {
-    border-radius: $card-radius $card-radius 0 0;
-  }
 }
 
 // *** The bar: search, view, order ********************************************

@@ -617,3 +617,61 @@ it under the terms of the GNU General Public License version 3 or later.
   right: auto;
   overflow-y: auto;
 }
+
+// One panel with the graph's bar (`lookBar.ts`): its rows scroll inside it, so
+// its edge, where the bar meets it, stays where it is.
+.graph-view-menu__list.scene-look-menu.look-bar-menu {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 0;
+  overflow: clip;
+  overflow-clip-margin: 1px;
+}
+
+.scene-look-menu__scroll {
+  container-type: inline-size;
+
+  .look-bar-menu > & {
+    @include slim-scrollbar;
+
+    min-height: 0;
+    flex: 0 1 auto;
+    padding: 8px 9px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+// Two columns where there is room for two: what the scene looks like and how
+// it moves, then what it puts round itself and lends the window.
+@container (min-width: 660px) {
+  .scene-look-menu__columns {
+    display: grid;
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scene-look-menu__column {
+    padding-inline: 4px;
+
+    + .scene-look-menu__column {
+      border-inline-start: 1px solid
+        color-mix(in srgb, $edge-tint 10%, transparent);
+
+      > .graph-view-menu__divider:first-child {
+        display: none;
+
+        // Its heading tops the column, level with the other one's.
+        + button.graph-view-menu__group {
+          padding-top: 2px;
+        }
+      }
+    }
+
+    // The column's width goes to the tracks, which are what is moved.
+    .graph-view-menu__slider {
+      grid-template-columns: auto minmax(0, 1fr) minmax(96px, 46%) 6ch;
+    }
+  }
+}

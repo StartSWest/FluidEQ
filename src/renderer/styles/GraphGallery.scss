@@ -68,7 +68,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   inset-inline: 0;
   interpolate-size: allow-keywords;
   margin-inline: auto;
-  transition: width $look-picker-fold;
+  transition: width $look-bar-fold;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -87,9 +87,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// Open, the bar is the head of the picker under it (`lookPickerHost.ts`): as
-// wide, of the menu's face and ink rather than the crystal's, and square where
-// the two meet. The neighbours go to its ends and the credit stays in the
+// Open, the bar is one panel with the menu under or over it (`lookBar.ts`): as
+// wide, of the menu's face and ink rather than the crystal's, and square and
+// with no line where the two meet. The neighbours go to its ends and the credit stays in the
 // middle. It outweighs the crystal's own rules over a scene.
 :root .live-output-controls > .graph-gallery-reel.is-open {
   --crystal-ink: #{$ink};
@@ -98,8 +98,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   @include menu-face;
 
-  width: var(--look-picker-width);
-  transition: width $look-picker-unfold;
+  width: var(--look-bar-width);
+  transition: width $look-bar-unfold;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -115,6 +115,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 :root .live-output-controls > .graph-gallery-reel.is-open--down {
+  border-block-end-color: transparent;
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 
@@ -125,12 +126,104 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 :root .live-output-controls > .graph-gallery-reel.is-open--up {
+  border-block-start-color: transparent;
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 
   > .graph-gallery-edge {
     border-start-start-radius: 0;
     border-start-end-radius: 0;
+  }
+}
+
+// *** The menus it opens into *************************************************
+
+// The looks' gallery and Edit look unroll out of the bar: from the bar's own
+// width and no height to the whole menu, downwards under it and upwards over
+// it, while the bar widens at the same pace. Shutting, both go back.
+@keyframes look-bar-unfold {
+  from {
+    clip-path: inset(
+      var(--unfold-top) var(--unfold-side) var(--unfold-bottom)
+        var(--unfold-side) round var(--unfold-corners)
+    );
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round var(--unfold-corners));
+  }
+}
+
+@keyframes look-bar-fold {
+  from {
+    clip-path: inset(0 0 0 0 round var(--unfold-corners));
+  }
+
+  to {
+    clip-path: inset(
+      var(--unfold-top) var(--unfold-side) var(--unfold-bottom)
+        var(--unfold-side) round var(--unfold-corners)
+    );
+  }
+}
+
+.look-bar-menu[data-anchored-menu] {
+  --unfold-top: 0%;
+  --unfold-bottom: 100%;
+  --unfold-side: max(0px, (100% - var(--look-bar-shut, 100%)) / 2);
+  --unfold-corners: #{$card-radius};
+  --surface-motion: look-bar-unfold #{$look-bar-unfold} 0ms backwards;
+
+  box-sizing: border-box;
+
+  &[data-side='up'] {
+    --unfold-top: 100%;
+    --unfold-bottom: 0%;
+  }
+
+  &[data-closing] {
+    --surface-motion: look-bar-fold #{$look-bar-fold} 0ms forwards;
+  }
+
+  // What is in it comes up as it opens, a moment behind.
+  > * {
+    @include animate(fade-to-rest, $motion-slow, $ease-out, 60ms);
+  }
+
+  // No line where it meets the bar: its own edge is painted over, as far as
+  // the bar reaches.
+  &::before {
+    position: absolute;
+    z-index: 3;
+    top: -1px;
+    left: 50%;
+    width: calc(var(--look-bar-open, 100%) - 2px);
+    height: 1px;
+    background: $surface-menu-floor;
+    content: '';
+    pointer-events: none;
+    translate: -50%;
+  }
+
+  &[data-side='up']::before {
+    top: auto;
+    bottom: -1px;
+  }
+}
+
+// As wide as the bar, its sides run on into the bar's with no corner between
+// them. It outweighs the one corner every menu has (`Rainbow.scss`).
+html:root
+  body
+  .look-bar-menu.look-bar-menu--flush[data-anchored-menu]:not(.karaoke-maker) {
+  --unfold-corners: 0 0 #{$card-radius} #{$card-radius};
+
+  border-radius: 0 0 $card-radius $card-radius;
+
+  &[data-side='up'] {
+    --unfold-corners: #{$card-radius} #{$card-radius} 0 0;
+
+    border-radius: $card-radius $card-radius 0 0;
   }
 }
 

@@ -1690,6 +1690,7 @@ const FrequencyResponseChart = ({
                 <SceneLookMenu
                   lookId={selectedLookId}
                   isDisabled={isDisplayedWaveHidden || !drawnScene}
+                  isHidden={isDisplayedWaveHidden}
                 />
               )}
               {/* The desk lights follow a Plus scene, so their switch is

@@ -19,6 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import {
   CSSProperties,
   ReactNode,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -438,6 +439,10 @@ const AnchoredMenu = ({
     fitFrame,
     onPlace,
   ]);
+
+  // Taken out of the page while open - its control gone with it - it stands
+  // nowhere any more, which nothing above says.
+  useEffect(() => () => onPlace?.(undefined), [onPlace]);
 
   if (!exit.present || !placement || typeof document === 'undefined') {
     return null;

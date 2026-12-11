@@ -13,7 +13,7 @@ import GalleryLookStill from './GalleryLookStill';
 import LookPicker from './LookPicker';
 import SceneLikeButton from './SceneLikeButton';
 import { useLookGallery, type IGalleryEntry } from './lookGallery';
-import { useLookPickerHost } from './lookPickerHost';
+import useLookBarHost, { LookBarProvider } from './lookBar';
 import { useLookThumbnail, type ILookThumbnailRef } from './lookThumbnails';
 import '../styles/GraphGallery.scss';
 
@@ -169,16 +169,23 @@ const GraphGallery = ({
   const dots = Math.min(PLACE_DOTS, count);
   const here = dotForPlace(index, count, dots);
   const place = t('graph.gallery.place', { index: index + 1, count });
-  const { setBar, host, barClass, barStyle, isOpen, setSettled } =
-    useLookPickerHost();
+  const {
+    setBar,
+    galleryMenu,
+    lookBar,
+    barClass,
+    barStyle,
+    isOpen,
+    setSettled,
+  } = useLookBarHost();
 
-  // One panel with its picker, so it never fades from above an open one.
+  // One panel with its menus, so it never fades from beside an open one.
   useEffect(() => {
     if (!isOpen) {
       return undefined;
     }
-    setChromeHeld(true, 'look-picker');
-    return () => setChromeHeld(false, 'look-picker');
+    setChromeHeld(true, 'look-bar');
+    return () => setChromeHeld(false, 'look-bar');
   }, [isOpen]);
 
   return (
@@ -220,7 +227,7 @@ const GraphGallery = ({
             value={selectedLookId}
             disabled={isDisabled}
             onChoose={onChoose}
-            host={host}
+            host={galleryMenu}
             trigger={
               current ? (
                 <>
@@ -295,7 +302,9 @@ const GraphGallery = ({
           )}
         </span>
         <span className="graph-gallery-credit__tools">
-          <span className="graph-gallery-credit__tools-row">{tools}</span>
+          <span className="graph-gallery-credit__tools-row">
+            <LookBarProvider value={lookBar}>{tools}</LookBarProvider>
+          </span>
         </span>
       </div>
       {next && !isDisabled && (

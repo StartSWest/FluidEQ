@@ -4,11 +4,19 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { useMemo } from 'react';
 import useChatPopover from '../studio/chat/useChatPopover';
 import { useTranslation } from '../utils/I18nContext';
 import AnchoredMenu from '../widgets/AnchoredMenu';
+import type { IMenuFrame } from '../widgets/menuFrame';
 import { useFoldedGroups } from './GraphViewMenuFrame';
 import GraphViewSceneGroups from './GraphViewSceneGroups';
+import { LOOK_BAR_EXIT, LOOK_BAR_GAP, useLookBar } from './lookBar';
+import { LOOK_PICKER_SIZING } from './lookPickerResize';
+
+/** As tall as its rows, up to this; under the second, the bar's other side. */
+const MAX_HEIGHT = 640;
+const MIN_HEIGHT = 280;
 
 /**
  * "Edit look" on the look's own bar, while a scene is the look: what that
@@ -24,19 +32,42 @@ import GraphViewSceneGroups from './GraphViewSceneGroups';
  * strip at the window's own foot, which left the list a third of its height
  * and its first rows under the card's tabs. It stays open while its sliders
  * move, the picture being where they are judged.
+ *
+ * On the graph it is one panel with the bar, as wide as the gallery the bar
+ * opens into (Ivan, 2026-12-11: "needs to be wide as the option bar";
+ * `lookBar.ts`): under the bar, off the picture, or over it while the gallery
+ * is under it.
  */
 export default function SceneLookMenu({
   lookId,
   isDisabled,
+  isHidden = false,
 }: {
   lookId: string;
   /** No scene on the plot to change: the wave off, or it is still coming. */
   isDisabled: boolean;
+  /** The wave is off: there will be none. */
+  isHidden?: boolean;
 }) {
   const { t } = useTranslation();
-  const menu = useChatPopover();
+  const bar = useLookBar();
+  const gallery = bar?.gallery;
+  const menu = useChatPopover(bar?.editor.anchor ?? null);
   const { groupProps } = useFoldedGroups();
-  const isOpen = menu.isOpen && !isDisabled;
+  // Open through a step to another scene: gone while that one loads, the bar
+  // shut and opened again at every step.
+  const isOpen = menu.isOpen && !isHidden;
+  // Read as it opens: the width the gallery is kept at, which it would take.
+  const kept = useMemo(
+    () => (isOpen ? LOOK_PICKER_SIZING.read().width : 0),
+    [isOpen],
+  );
+  const frame: IMenuFrame = {
+    width: gallery?.width ?? kept,
+    nudge: 0,
+    side: gallery?.side === 'down' ? 'up' : 'down',
+    height: MAX_HEIGHT,
+  };
   return (
     <>
       <button
@@ -52,12 +83,24 @@ export default function SceneLookMenu({
         {t('graph.design.edit')}
       </button>
       <AnchoredMenu
-        anchor={menu.anchor}
+        anchor={bar ? bar.editor.anchor : menu.anchor}
         isOpen={isOpen}
-        className="graph-view-menu__list scene-look-menu"
+        className={`graph-view-menu__list scene-look-menu${
+          bar ? ` ${bar.editor.className}` : ''
+        }`}
         ariaLabel={t('graph.design.edit')}
+        align={bar ? 'center' : undefined}
+        frame={bar ? frame : undefined}
+        frameGap={bar ? LOOK_BAR_GAP : undefined}
+        minFrameHeight={MIN_HEIGHT}
+        fitFrame
+        onPlace={bar?.editor.onPlace}
+        exitName={bar ? LOOK_BAR_EXIT : undefined}
+        style={bar?.editor.style}
       >
-        <GraphViewSceneGroups lookId={lookId} groupProps={groupProps} />
+        <div className="scene-look-menu__scroll">
+          <GraphViewSceneGroups lookId={lookId} groupProps={groupProps} />
+        </div>
       </AnchoredMenu>
     </>
   );
