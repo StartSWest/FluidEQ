@@ -2,7 +2,6 @@ import { ipcRenderer, type IpcRendererEvent } from 'electron';
 import type {
   IStudioChat,
   IStudioChatCompact,
-  IStudioChatContext,
   IStudioChatLimitsAsk,
   IStudioChatLimitsNews,
   IStudioChatModels,
@@ -20,6 +19,7 @@ import type {
   TStudioChatRestore,
   TStudioChatVideoAnswer,
 } from '../common/studioChat';
+import type { IStudioChatContext } from '../common/studioChatContext';
 import type { THiggsfieldAccount } from '../common/studioMakers';
 import type {
   IStudioChatDraft,
@@ -100,6 +100,13 @@ const studioChatBridge = {
       ipcRenderer.removeListener('studio-chat-queue', wrapped);
     };
   },
+  /**
+   * What fills the open chat's context window, asked of its Claude Code on
+   * the member's picks; the answer comes as `onStudioChatContext`, and this
+   * settles once it has, or when there is none to come.
+   */
+  studioChatContext: (picks: IStudioChatCompact): Promise<void> =>
+    ipcRenderer.invoke('studio-chat-context-read', picks),
   /** How full a project's context window is, after each message Claude writes. */
   onStudioChatContext: (
     listener: (change: {

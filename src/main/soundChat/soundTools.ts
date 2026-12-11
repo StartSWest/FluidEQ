@@ -4,7 +4,6 @@ import type { IDspSettings, IEqSettings } from '../../common/dsp/chain';
 import type {
   ISoundDraftCard,
   ISoundDraftCheck,
-  ISoundFigures,
   ISoundMeasureCard,
   ISoundProfile,
   ISoundProgress,
@@ -94,6 +93,23 @@ const WHY_NOT: Record<Exclude<TSoundRendered, { ok: true }>['reason'], string> =
     failed:
       'The measurement did not finish. Try once more; if it fails again, say the song was not measured.',
   };
+
+/** What a draft checked on a song may do to it, either way. */
+const PEAK_MOST_DBTP = -1;
+const LEVEL_MOST_LU = 1;
+/** Refused this many times running, the next that can be heard goes on. */
+const REFUSALS_MOST = 3;
+
+/**
+ * How much quieter than the sound from before a draft may be. A song that
+ * sound lets peak over the ceiling is louder by what a draft has to take
+ * off: a record mastered to +3.2 dBTP was refused twelve drafts running, no
+ * limiter holding it at -1 without the 2 LU that takes, and the member was
+ * left with nothing to hear or keep (Ivan, 2026-12-11: "is not offering to
+ * keep preset").
+ */
+const quieterMost = (beforeDbtp: number) =>
+  LEVEL_MOST_LU + Math.max(0, beforeDbtp - PEAK_MOST_DBTP);
 
 /** A minute from a third of the way in: past the intro, into the song. */
 const excerptOf = (track: ISoundTrack, args: Record<string, unknown>) => {
@@ -260,7 +276,7 @@ const createSoundTools = ({
     before: { settings: IDspSettings; curve?: IEqSettings },
     draft: ISoundProfile,
   ): Promise<
-    | { ok: true; check: ISoundDraftCheck; figures: ISoundFigures }
+    | { ok: true; check: ISoundDraftCheck; beforeDbtp: number }
     | { ok: false; reason: string }
   > => {
     const { from, seconds } = excerptOf(track, {});
@@ -288,7 +304,7 @@ const createSoundTools = ({
     }
     return {
       ok: true,
-      figures: now.figures,
+      beforeDbtp: was.figures.truePeakDbtp ?? PEAK_MOST_DBTP,
       check: {
         title: track.title,
         truePeakDbtp,
@@ -298,6 +314,9 @@ const createSoundTools = ({
       },
     };
   };
+
+  /** Drafts refused since the last that was put on. */
+  let refused = 0;
 
   const tryDraft = async (
     args: Record<string, unknown>,
@@ -321,6 +340,7 @@ const createSoundTools = ({
       return failed(made.reason);
     }
     let check: ISoundDraftCheck | undefined;
+    let unmet = '';
     if (track && isRecord(made.value)) {
       const checked = await checkOn(
         track,
@@ -331,10 +351,27 @@ const createSoundTools = ({
         return failed(`The draft was not put on. ${checked.reason}`);
       }
       check = checked.check;
-      if (check.truePeakDbtp > -0.95 || Math.abs(check.againstBeforeLu) > 1) {
-        return failed(
-          `The draft was not put on: on "${track.title}" it peaks at ${check.truePeakDbtp} dBTP and plays ${check.againstBeforeLu} LU against the profile from before. Keep the peak at or under -1.0 dBTP and the loudness within 1 LU, then call try_draft again.`,
-        );
+      const { beforeDbtp } = checked;
+      const least = -quieterMost(beforeDbtp);
+      const { truePeakDbtp, againstBeforeLu } = check;
+      // Half a tenth over reads as the ceiling itself.
+      const peaks = truePeakDbtp > PEAK_MOST_DBTP + 0.05;
+      const isLouder = againstBeforeLu > LEVEL_MOST_LU;
+      if (peaks || isLouder || againstBeforeLu < least) {
+        const is = `on "${track.title}" it peaks at ${truePeakDbtp} dBTP and plays ${againstBeforeLu} LU against the profile from before`;
+        // One that only falls short, and is no hotter than what they hear
+        // now, is heard rather than refused for ever.
+        if (
+          refused < REFUSALS_MOST ||
+          isLouder ||
+          (peaks && truePeakDbtp > beforeDbtp)
+        ) {
+          refused += 1;
+          return failed(
+            `The draft was not put on: ${is}, which peaks at ${beforeDbtp} dBTP itself. Keep the peak at or under -1.0 dBTP and the loudness between ${least.toFixed(1)} and +${LEVEL_MOST_LU.toFixed(1)} LU, then call try_draft again.`,
+          );
+        }
+        unmet = ` Not all of the check was met: ${is}. Tell the member in one sentence, and leave it on.`;
       }
     }
     const put = await ask({
@@ -345,6 +382,7 @@ const createSoundTools = ({
     if (!put.ok) {
       return failed(put.reason);
     }
+    refused = 0;
     const value = isRecord(put.value) ? put.value : {};
     kept.write(value.kept as TSoundKept | undefined);
     const card = value.card as ISoundDraftCard | undefined;
@@ -352,7 +390,7 @@ const createSoundTools = ({
       ...card,
       note: `${
         check
-          ? 'It is playing now, checked.'
+          ? `It is playing now, checked.${unmet}`
           : 'It is playing now, NOT checked on any song: say so, or check it with check_on or check_draft.'
       }${
         card?.curveOnly

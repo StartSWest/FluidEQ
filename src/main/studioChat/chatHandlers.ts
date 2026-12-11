@@ -29,6 +29,8 @@ interface IChatHandlersDeps {
   setPicks(raw: unknown): void;
   send(raw: unknown): Promise<void>;
   compact(raw: unknown): Promise<void>;
+  /** What fills the open chat's context window, asked of its Claude Code. */
+  readContext(raw: unknown): Promise<void>;
   /** The update note asked of the chat, for the publish dialog. */
   askForNote(raw: unknown): Promise<boolean>;
   /** The failed reply at the end of the chat, answered again in its place. */
@@ -62,6 +64,7 @@ const registerChatHandlers = ({
   setPicks,
   send,
   compact,
+  readContext,
   askForNote,
   retry,
   unqueue,
@@ -88,6 +91,7 @@ const registerChatHandlers = ({
   handle('studio-chat-models', Promise.resolve(NO_STUDIO_CHAT_MODELS), models);
   handle('studio-chat-send', undefined, send);
   handle('studio-chat-compact', undefined, compact);
+  handle('studio-chat-context-read', undefined, readContext);
   handle('studio-chat-ask-note', Promise.resolve(false), askForNote);
   handle('studio-chat-retry', undefined, retry);
   handle<IStudioChatLimitsNews>(

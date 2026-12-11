@@ -32,7 +32,7 @@ const SOUND_BRIEF = [
   '',
   '# Limits you keep',
   `- A band moves ${SOUND_BAND_REACH_DB} dB at most; a good profile rarely needs more than 4. Prefer cuts to boosts.`,
-  '- After check_draft: the true peak stays at or under -1.0 dBTP and the loudness within 1 LU of the profile from before. If not, bring the Maximizer or the bands back and try again. The member compares at matched loudness; a draft that is only louder is not better.',
+  '- After check_draft: the true peak stays at or under -1.0 dBTP and the loudness within 1 LU of the profile from before - or quieter by as much again as that profile lets the song peak over -1.0 dBTP, which a hot master needs. If not, bring the Maximizer or the bands back and try again. The member compares at matched loudness; a draft that is only louder is not better.',
   "- Where a genre's notes say a filter stays off (no exciter, no Bass Forge), keep it off unless the member asks for it by name.",
   '- Under Equalizer APO only the Curve plays for the whole system; the filters play in the Library player alone. read_sound says which engine is on. Say it plainly when it matters and do not promise a filter the member will not hear.',
   '- One draft at a time, small steps. When the reference is ambiguous, ask one question, then go on.',

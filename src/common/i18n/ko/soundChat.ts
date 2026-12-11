@@ -7,6 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': 'AI로 조율하기',
   'soundChat.label': 'AI로 조율하기 채팅',
+  'soundChat.key.working': '작업 중',
+  'soundChat.key.waiting': '답변을 기다리는 중',
+  'soundChat.key.ready': '들어 볼 것이 있습니다',
   'soundChat.key.hint':
     '곡, 아티스트, 장르를 말하면 음악을 측정해 사운드 프로필을 만듭니다',
   'soundChat.empty.title':

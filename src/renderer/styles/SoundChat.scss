@@ -231,14 +231,64 @@ $sound-chat-page-min: 560px;
   }
 }
 
-// The DSP page's key: its mark at the size of the bar's other marks (it is
-// the menus' drawing, which has no size of its own here and drew at nothing
-// beside the word), and lit while the chat is open.
-.dsp-tune-key .menu-icon {
+// The mark on the keys that open the pane, the DSP page's and the Library's:
+// at the size of their bars' other marks (it is the menus' drawing, which has
+// no size of its own here and drew at nothing beside the word), and inside a
+// turning ring while tuning is at work.
+.tune-mark {
+  position: relative;
+  display: inline-grid;
   flex: none;
-  width: 14px;
-  height: 14px;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+
+  .menu-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  &.is-working .menu-icon {
+    width: 9px;
+    height: 9px;
+  }
+
+  &.is-working::before {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid color-mix(in srgb, currentcolor 22%, transparent);
+    border-top-color: $text-accent;
+    border-radius: 50%;
+    animation: studio-chat-spin 0.9s linear infinite;
+    content: '';
+  }
+
+  // Something to see in the pane, shut: a draft to keep, a reply, or a
+  // question it waits on.
+  &.is-ready::after,
+  &.is-waiting::after {
+    position: absolute;
+    top: -1px;
+    right: -2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $text-accent;
+    content: '';
+  }
+
+  &.is-waiting::after {
+    background: $amber;
+  }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .tune-mark.is-working::before {
+    animation: none;
+  }
+}
+
+// Lit while the chat is open.
 
 .dsp-tune-key.is-on {
   color: $text-accent;

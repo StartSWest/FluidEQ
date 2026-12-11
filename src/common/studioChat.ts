@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * (code.claude.com/docs/en/legal-and-compliance, 2026-10-09).
  */
 
+import type { IStudioChatContext } from './studioChatContext';
 import type { IStudioChatLimitHit, TStudioChatFailure } from './studioChatStop';
 import { isStudioChatModel, type TStudioChatModel } from './studioChatModel';
 import type { TSoundCard, TSoundTool } from './soundChat/soundChat';
@@ -174,7 +175,7 @@ export interface IStudioChat {
   ask?: TStudioChatAsk;
   /** Messages waiting for the reply being written to end, oldest first. */
   queued?: IStudioChatQueued[];
-  /** How full Claude's context window is, as of the last reply. */
+  /** How full Claude's context window is, and of what. */
   context?: IStudioChatContext;
   /** This chat's own model and effort; none until it has been given any. */
   picks?: IStudioChatPicks;
@@ -184,17 +185,6 @@ export interface IStudioChat {
    * that reply ends.
    */
   elsewhere?: TStudioChatApp;
-}
-
-/**
- * How much of Claude's context window the conversation takes (Ivan,
- * 2026-10-14: "show the context windows in the chat"), in tokens, as Claude
- * Code reported it on the last message: everything the next one carries.
- */
-export interface IStudioChatContext {
-  used: number;
-  /** The model's whole window; unknown until a reply has finished. */
-  window?: number;
 }
 
 /** One of the plan's usage windows: how much is used, 0 to 1, and when it starts over. */

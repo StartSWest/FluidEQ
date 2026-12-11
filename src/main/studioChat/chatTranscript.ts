@@ -8,12 +8,12 @@ import fs from 'fs';
 import path from 'path';
 import {
   readStudioChatPicks,
-  type IStudioChatContext,
   type IStudioChatMade,
   type IStudioChatPicks,
   type IStudioChatStep,
   type TStudioChatEntry,
 } from '../../common/studioChat';
+import type { IStudioChatContext } from '../../common/studioChatContext';
 import {
   isStudioChatFailure,
   readStudioChatLimitHit,

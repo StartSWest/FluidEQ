@@ -11,6 +11,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': 'Tune with AI',
   'soundChat.label': 'Tune with AI chat',
+  'soundChat.key.working': 'At work',
+  'soundChat.key.waiting': 'Waiting for your answer',
+  'soundChat.key.ready': 'Something to hear',
   'soundChat.key.hint':
     'Name a song, an artist or a genre: your music is measured and a sound profile is built for it',
   'soundChat.empty.title':

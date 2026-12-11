@@ -7,6 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': 'Настроить с ИИ',
   'soundChat.label': 'Чат «Настроить с ИИ»',
+  'soundChat.key.working': 'Работает',
+  'soundChat.key.waiting': 'Ждёт вашего ответа',
+  'soundChat.key.ready': 'Есть что послушать',
   'soundChat.key.hint':
     'Назовите песню, исполнителя или жанр: ваша музыка будет измерена, и для неё будет создан звуковой профиль',
   'soundChat.empty.title':

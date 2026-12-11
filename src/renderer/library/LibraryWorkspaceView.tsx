@@ -27,6 +27,7 @@ import {
 } from './libraryWorkspacePrefs';
 import LibraryVideoStage from './player/LibraryVideoStage';
 import LibraryTopBar from './LibraryTopBar';
+import LibraryTuneChip from './LibraryTuneChip';
 import LibraryShelfRail from './LibraryShelfRail';
 import { useLibraryRailWidth } from './LibraryRailSplitter';
 import StudioRail, { useRailPinned } from '../widgets/StudioRail';
@@ -468,11 +469,14 @@ const LibraryWorkspaceView = ({
                   }
                   tail={
                     !isVideoFull && (
-                      <LibraryUpNextChip
-                        isOpen={!isUpNextCollapsed}
-                        count={upNextCount}
-                        onToggle={() => setIsUpNextCollapsed((open) => !open)}
-                      />
+                      <>
+                        <LibraryUpNextChip
+                          isOpen={!isUpNextCollapsed}
+                          count={upNextCount}
+                          onToggle={() => setIsUpNextCollapsed((open) => !open)}
+                        />
+                        <LibraryTuneChip />
+                      </>
                     )
                   }
                 />

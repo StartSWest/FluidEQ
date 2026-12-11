@@ -6,6 +6,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useState } from 'react';
 import { openTuneWithAi } from '../soundChat/soundChatOpen';
+import SoundTuneMark, {
+  TUNE_WORK_WORDS,
+  useTuneWork,
+} from '../soundChat/SoundTuneMark';
 import { useSmartEq } from '../soundChat/smartEqStore';
 import { isRecordPresetId } from '../../common/recordPresets';
 import { IDspSettings } from '../../common/dsp/chain';
@@ -53,7 +57,6 @@ import {
   SOUND_DRAFT_ID,
   isSoundDraftId,
 } from '../../common/soundChat/soundChat';
-import MenuIcon from '../icons/MenuIcon';
 import useDocumentShown from '../utils/useDocumentShown';
 import { closeSoundChat, useSoundChat } from '../soundChat/soundChatStore';
 
@@ -86,6 +89,7 @@ const DspChainPresetBar = ({
   const { open: isPaneOut } = useSoundChat();
   const { mode: paneSide } = useSmartEq();
   const isTuning = isPaneOut && paneSide === 'ai';
+  const tuneWork = useTuneWork();
   const isShown = useDocumentShown();
   // The sound chat's draft plays as a chain of its own, in no list.
   const isDraft = isSoundDraftId(settings.presetId);
@@ -400,12 +404,14 @@ const DspChainPresetBar = ({
           type="button"
           // The light round its edge (`button.is-beckoning`) while the chat
           // is shut and the window can be seen: the page's one invitation.
-          className={`button small subtle dsp-tune-key${isTuning ? ' is-on' : ''}${!isPaneOut && isShown && !disabled ? ' is-beckoning' : ''}`}
-          title={t('soundChat.key.hint')}
+          className={`button small subtle dsp-tune-key${isTuning ? ' is-on' : ''}${!isPaneOut && !tuneWork && isShown && !disabled ? ' is-beckoning' : ''}`}
+          title={
+            tuneWork ? t(TUNE_WORK_WORDS[tuneWork]) : t('soundChat.key.hint')
+          }
           aria-pressed={isTuning}
           onClick={isTuning ? closeSoundChat : openTuneWithAi}
         >
-          <MenuIcon name="sparkle" />
+          <SoundTuneMark work={tuneWork} />
           {t('soundChat.title')}
         </button>
         {/* Kept ones only: a preset still being made has nothing to delete,

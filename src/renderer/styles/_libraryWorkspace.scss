@@ -343,6 +343,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   margin-left: auto;
 }
 
+// Tuning's key stands by it, as its pane stands by the queue.
+.library-top__controls > .library-tune-chip {
+  margin-left: -4px;
+}
+
 // The views as underlined words, as the right pane's tabs are: no tray, the
 // chosen one underlined in the accent.
 .library-top__views {
@@ -416,6 +421,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   .library-top__view-icon {
     display: block;
+  }
+
+  .library-tune-chip__name {
+    display: none;
   }
 
   .library-top__search {

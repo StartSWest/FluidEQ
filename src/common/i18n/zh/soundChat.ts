@@ -7,6 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': '用 AI 调音',
   'soundChat.label': '“用 AI 调音”聊天',
+  'soundChat.key.working': '正在处理',
+  'soundChat.key.waiting': '等待你的回答',
+  'soundChat.key.ready': '有内容可以试听',
   'soundChat.key.hint':
     '说出一首歌、一位艺人或一种流派：会测量你的音乐并为它创建声音配置',
   'soundChat.empty.title': '说出你想要的声音。Claude 会测量并创建你的配置。',

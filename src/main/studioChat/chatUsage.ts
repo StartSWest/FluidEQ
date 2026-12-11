@@ -7,10 +7,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { randomUUID } from 'crypto';
 import {
   STUDIO_CHAT_LIMIT_WINDOWS,
-  type IStudioChatContext,
   type IStudioChatLimit,
   type TStudioChatLimitWindow,
 } from '../../common/studioChat';
+import type { IStudioChatContext } from '../../common/studioChatContext';
+import {
+  readContextLine,
+  readContextParts,
+  type IChatFilling,
+} from './chatContext';
 
 /**
  * What the chat shows of the member's use (Ivan, 2026-10-14: "show the
@@ -19,7 +24,8 @@ import {
  * - each message Claude writes carries the tokens it was sent, which is the
  *   conversation's size at that moment, and the turn's result names each
  *   model's whole window; a compaction says the size it left. These are read
- *   from the chat's own stream (`readUsageLine`).
+ *   from the chat's own stream (`readUsageLine`), as is what fills it, once
+ *   asked (`chatContext.ts`).
  * - the plan's usage windows, five hours and seven days, are asked of a
  *   Claude Code started for that question alone (`chatUsageRead.ts`), which
  *   is asked in the same run which account it is signed in to, and read from
@@ -39,7 +45,8 @@ import {
 /** What a chat's own stream says of its conversation's size. */
 export type TChatUsage =
   | { type: 'context'; used: number; model?: string }
-  | { type: 'windows'; sizes: Record<string, number> };
+  | { type: 'windows'; sizes: Record<string, number> }
+  | { type: 'filling'; filling: IChatFilling };
 
 /** The plan's windows one answer carried, without the ones it did not. */
 export type TPlanWindows = Partial<
@@ -220,6 +227,10 @@ const usageOfMessage = (message: Record<string, unknown>): TChatUsage[] => {
 
 /** What one line of a chat's stream says of its conversation; nothing for most. */
 export const readUsageLine = (line: string): TChatUsage[] => {
+  const filling = readContextLine(line);
+  if (filling) {
+    return [{ type: 'filling', filling }];
+  }
   // Most lines are words as they are written: they are passed over unread.
   if (
     !line.includes('"usage"') &&
@@ -239,18 +250,28 @@ export const readUsageLine = (line: string): TChatUsage[] => {
 /** A context as kept in a project's chat file, or nothing if it is not one. */
 export const readChatContext = (
   raw: unknown,
-): IStudioChatContext | undefined =>
-  isRecord(raw) && count(raw.used) > 0
-    ? {
-        used: count(raw.used),
-        ...(count(raw.window) > 0 ? { window: count(raw.window) } : {}),
-      }
-    : undefined;
+): IStudioChatContext | undefined => {
+  if (!isRecord(raw) || count(raw.used) === 0) {
+    return undefined;
+  }
+  const parts = readContextParts(raw.parts);
+  return {
+    used: count(raw.used),
+    ...(count(raw.window) > 0 ? { window: count(raw.window) } : {}),
+    ...(parts ? { parts } : {}),
+    ...(parts && raw.behind === true ? { behind: true } : {}),
+  };
+};
 
 interface IChatUsageDeps {
   /** A project's context, kept with its chat. */
   contextOf(projectId: string): IStudioChatContext | undefined;
   setContext(projectId: string, context: IStudioChatContext): void;
+  /**
+   * What fills it has been read, with no reply's end after it to keep it
+   * with the chat.
+   */
+  saveContext?(projectId: string): void;
   /** The window is told of a change. */
   send(channel: string, payload: unknown): void;
 }
@@ -259,6 +280,7 @@ interface IChatUsageDeps {
 const createChatUsage = ({
   contextOf: keptContextOf,
   setContext,
+  saveContext = () => undefined,
   send,
 }: IChatUsageDeps) => {
   /** The model each project's last message was written by. */
@@ -277,10 +299,28 @@ const createChatUsage = ({
         if (usage.model) {
           models.set(projectId, usage.model);
         }
+        // A compaction names no model: what filled the window before it is
+        // not what fills it now. A message only adds to it.
+        const parts = usage.model ? kept?.parts : undefined;
         changeContext(projectId, {
           used: usage.used,
           ...(kept?.window ? { window: kept.window } : {}),
+          ...(parts ? { parts } : {}),
+          ...(parts && parts.length > 0 ? { behind: true } : {}),
         });
+        return;
+      }
+      if (usage.type === 'filling') {
+        const { used, window = kept?.window, parts } = usage.filling;
+        const size = used || kept?.used;
+        if (size) {
+          changeContext(projectId, {
+            used: size,
+            ...(window ? { window } : {}),
+            parts,
+          });
+          saveContext(projectId);
+        }
         return;
       }
       const model = models.get(projectId);

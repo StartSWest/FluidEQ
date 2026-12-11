@@ -36,6 +36,7 @@ import {
   readNotePressed,
   readNoteTranslation,
 } from './noteDue';
+import { createContextAsks } from './chatContext';
 import createChatUsage from './chatUsage';
 import createUsageRead from './chatUsageRead';
 import createChatWindow from './chatWindow';
@@ -332,8 +333,24 @@ export const createStudioChat = ({
     setContext: (projectId, context) => {
       transcriptOf(projectId).context = context;
     },
+    // A reply running keeps it as it goes; a chat FluidWallpapers has
+    // written since is never written over for it.
+    saveContext: (projectId) => {
+      if (!isBusy(projectId) && !changedOnDisk(projectId)) {
+        save(projectId);
+      }
+    },
     send: (channel, payload) => pageOf()?.send(channel, payload),
   });
+
+  const contextAsks = createContextAsks();
+  /** What fills a chat's window, asked of the Claude Code it is running on. */
+  const askContext = (projectId: string): Promise<void> => {
+    const session = sessions.get(projectId);
+    return session && !session.retiring
+      ? contextAsks.ask(projectId, session.process)
+      : Promise.resolve();
+  };
 
   // The plan's usage, always asked of a Claude Code started for the question,
   // which names the account it read it for (`planUsage.ts`).
@@ -472,8 +489,24 @@ export const createStudioChat = ({
     turns,
     queue,
     pictures,
-    noteUsage: (projectId, use) => usage.note(projectId, use),
-    answered: () => planUsage.answered(),
+    noteUsage: (projectId, use) => {
+      usage.note(projectId, use);
+      if (use.type === 'filling') {
+        contextAsks.settled(projectId);
+      } else if (
+        use.type === 'context' &&
+        transcriptOf(projectId).context?.parts === undefined
+      ) {
+        // A conversation's first message, or the one after it was compacted:
+        // its window and what fills it, without waiting for the reply's end.
+        askContext(projectId).catch(() => undefined);
+      }
+    },
+    answered: (projectId) => {
+      planUsage.answered();
+      askContext(projectId).catch(() => undefined);
+    },
+    gone: contextAsks.settled,
     skills: () => {
       const dir = shippedPluginDir();
       try {
@@ -559,6 +592,35 @@ export const createStudioChat = ({
     } else {
       letGoOfChat(chat.key);
     }
+  };
+
+  /**
+   * What fills the open chat's window, for its ring pressed: asked of the
+   * Claude Code it runs on. A chat none runs on says what was last read of
+   * it, and where nothing ever was, its Claude Code is started as its next
+   * message would start it.
+   */
+  const readContext = async (
+    chat: IChatTarget | undefined,
+    raw: unknown,
+  ): Promise<void> => {
+    await chatSessions.ready;
+    const picks = readChatPicks(raw);
+    if (!chat || !picks) {
+      return;
+    }
+    const { context, entries } = transcriptOf(chat.key);
+    if (
+      !sessions.has(chat.key) &&
+      (context?.parts !== undefined ||
+        entries.length === 0 ||
+        elsewhere(chat.key) !== undefined ||
+        !findClaudeCode(systemEnv()) ||
+        !(await sessionFor(chat.key, chat.folder, picks)))
+    ) {
+      return;
+    }
+    await askContext(chat.key);
   };
 
   /**
@@ -831,6 +893,7 @@ export const createStudioChat = ({
     setPicks: (raw) => setPicks(sceneChat(), raw),
     send: (raw) => send(sceneChat(), raw),
     compact: (raw) => compact(sceneChat(), raw),
+    readContext: (raw) => readContext(sceneChat(), raw),
     askForNote: (raw) => askForNote(sceneChat(), raw),
     retry: (raw) => retry(sceneChat(), raw),
     unqueue: (projectId, id) =>

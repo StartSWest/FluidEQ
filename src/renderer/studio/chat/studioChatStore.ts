@@ -352,6 +352,17 @@ export const useStudioChat = (): IChatState =>
   useSyncExternalStore(subscribe, snapshot, snapshot);
 
 /**
+ * What one chat is doing, for something that draws nothing else of it: the
+ * chat itself changes with every word Claude writes.
+ */
+export const useStudioChatWork = (
+  projectId: string,
+): TStudioChatWork | undefined => {
+  const read = () => state.work[projectId];
+  return useSyncExternalStore(subscribe, read, read);
+};
+
+/**
  * Whether a project's chat is answering now, or waits on a card of its,
  * read at the moment it is asked: an ask it refused then waits for that
  * answer's end (`usePublishNote`).
@@ -473,6 +484,17 @@ export const sendToStudioChat = (text: string, stage?: Uint8Array) =>
  */
 export const compactStudioChat = () =>
   bridge()?.studioChatCompact?.({
+    brief: briefNow(),
+    ...scenePicks(),
+  }) ?? Promise.resolve();
+
+/**
+ * What fills the open chat's context window, asked of its Claude Code: it
+ * comes back as the chat's own context. Settles once it has, or when there
+ * is nothing to come.
+ */
+export const readStudioChatContext = (): Promise<void> =>
+  bridge()?.studioChatContext?.({
     brief: briefNow(),
     ...scenePicks(),
   }) ?? Promise.resolve();

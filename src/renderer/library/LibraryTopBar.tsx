@@ -108,7 +108,7 @@ interface ILibraryTopBarProps {
    * has the tab: there is no shelf on screen for them to walk, and a second
    * Back beside the picture's own would not say which one leaves it. */
   history?: ILibraryTopBarHistory;
-  /** What stands at the bar's right end: the Up Next toggle. */
+  /** What stands at the bar's right end: the Up Next toggle, and tuning's. */
   tail?: ReactNode;
 }
 

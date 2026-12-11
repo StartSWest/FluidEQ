@@ -49,6 +49,24 @@ it under the terms of the GNU General Public License version 3 or later.
   font-variant-numeric: tabular-nums;
 }
 
+// The ring's panel: wide enough for what fills the window to be read on one
+// line in every language's words.
+.studio-chat-pop--context {
+  width: 300px;
+}
+
+.studio-chat-pop__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
+
+  .studio-chat-pop__figures {
+    margin: 0;
+  }
+}
+
 .studio-chat-pop__meter {
   height: 6px;
   overflow: hidden;
@@ -77,6 +95,93 @@ it under the terms of the GNU General Public License version 3 or later.
   margin-top: -4px;
   color: $text-faint;
   font-variant-numeric: tabular-nums;
+}
+
+// What fills the context window (`StudioChatContextParts.tsx`): each part
+// with its size and a hairline bar for its share of what is used.
+.studio-chat-fill,
+.studio-chat-fill__inside {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Scrolls by itself in a short window, so Compact never leaves it.
+.studio-chat-fill {
+  gap: 7px;
+  max-height: 46vh;
+  padding-block: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.studio-chat-fill__part {
+  display: grid;
+  gap: 3px;
+}
+
+.studio-chat-fill__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-small;
+  line-height: 1.35;
+
+  > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &.is-free {
+    padding-top: 6px;
+    color: $text-faint;
+    border-top: 1px solid $menu-rule;
+  }
+}
+
+.studio-chat-fill__count {
+  flex: none;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-chat-fill__bar {
+  display: block;
+  height: 3px;
+  border-radius: $radius-pill;
+  background: color-mix(in srgb, $edge-tint 8%, transparent);
+
+  i {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: inherit;
+    background: var(--pop-level);
+  }
+}
+
+// Who put what in the conversation, under its bar.
+.studio-chat-fill__inside {
+  gap: 1px;
+  margin: 2px 0 1px;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid $menu-rule;
+
+  .studio-chat-fill__row,
+  .studio-chat-fill__count {
+    color: $text-faint;
+  }
+}
+
+// Being asked: the rows' own height, still.
+.studio-chat-fill.is-shaped .studio-chat-fill__part {
+  height: calc(#{$text-small} * 1.35 + 6px);
+  border-radius: $radius-xs;
+  background: color-mix(in srgb, $edge-tint 6%, transparent);
 }
 
 .studio-chat-pop__fine {

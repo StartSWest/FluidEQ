@@ -7,6 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': 'Regola con l’IA',
   'soundChat.label': 'Chat di Regola con l’IA',
+  'soundChat.key.working': 'Al lavoro',
+  'soundChat.key.waiting': 'In attesa della tua risposta',
+  'soundChat.key.ready': 'C’è qualcosa da ascoltare',
   'soundChat.key.hint':
     'Nomina un brano, un artista o un genere: la tua musica viene misurata e ne nasce un profilo sonoro',
   'soundChat.empty.title':

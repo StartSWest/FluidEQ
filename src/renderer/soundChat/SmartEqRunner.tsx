@@ -40,6 +40,7 @@ import { useFluidEqLayers } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
 import {
+  forgetSoundSaved,
   keepSoundPlaying,
   readSoundChat,
   setSoundKeepFor,
@@ -180,6 +181,7 @@ const SmartEqRunner = () => {
         ...(ask.land ? { land: true } : {}),
       };
       setSmartRun(run);
+      forgetSoundSaved();
       beginTuneDust('smart');
       await ensureUserDspPresetsLoaded();
       if (!isMine()) {

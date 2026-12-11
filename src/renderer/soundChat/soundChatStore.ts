@@ -145,6 +145,27 @@ export const noteSoundSaved = (
   listeners.forEach((listener) => listener());
 };
 
+/**
+ * What was kept has been said, and the work is on something else now: the
+ * member's next message, another conversation, another Smart EQ run. It was
+ * said until the next draft was put on, so a new album's tuning went on for
+ * minutes under "now plays with this album" and the album before's Play
+ * (Ivan, 2026-12-11: "still on top referencing prev tune").
+ */
+export const forgetSoundSaved = () => {
+  if (state.savedAs === undefined) {
+    return;
+  }
+  const {
+    savedAs: _saved,
+    savedFor: _for,
+    savedPartOff: _off,
+    ...rest
+  } = state;
+  state = rest;
+  listeners.forEach((listener) => listener());
+};
+
 /** The part was switched on, or the offer waved away. */
 export const dismissSoundPartOff = () => {
   const { savedPartOff: _off, ...rest } = state;

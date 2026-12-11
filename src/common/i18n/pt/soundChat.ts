@@ -7,6 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': 'Ajustar com IA',
   'soundChat.label': 'Chat de Ajustar com IA',
+  'soundChat.key.working': 'Trabalhando',
+  'soundChat.key.waiting': 'Aguardando sua resposta',
+  'soundChat.key.ready': 'Há algo para ouvir',
   'soundChat.key.hint':
     'Diga uma música, um artista ou um gênero: sua música é medida e um perfil de som é criado para ela',
   'soundChat.empty.title': 'Diga um som. O Claude mede e cria o seu perfil.',

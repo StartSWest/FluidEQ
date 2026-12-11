@@ -263,6 +263,25 @@ const studioChat = {
   'studioChat.context.tokensOf': '{used} von {window} Tokens',
   'studioChat.context.explain':
     'Jede Nachricht trägt die ganze Unterhaltung mit. Verdichten fasst sie bis hierher zusammen, sodass die folgenden Nachrichten weniger tragen.',
+  'studioChat.context.filledBy': 'Was ihn füllt',
+  'studioChat.context.free': 'Frei',
+  'studioChat.context.unsaid':
+    'Claude Code hat noch nicht gesagt, was ihn füllt.',
+  'studioChat.context.part.messages': 'Diese Unterhaltung',
+  'studioChat.context.part.instructions': 'Claudes Anweisungen',
+  'studioChat.context.part.tools': 'Werkzeuge von Claude Code',
+  'studioChat.context.part.connected': 'Verbundene Werkzeuge',
+  'studioChat.context.part.connectedNotes':
+    'Hinweise der verbundenen Werkzeuge',
+  'studioChat.context.part.agents': 'Agenten',
+  'studioChat.context.part.memory': 'CLAUDE.md-Dateien',
+  'studioChat.context.part.skills': 'Skills',
+  'studioChat.context.piece.mine': 'Ihre Nachrichten',
+  'studioChat.context.piece.answers': 'Claudes Antworten',
+  'studioChat.context.piece.calls': 'Claudes Anfragen an die Werkzeuge',
+  'studioChat.context.piece.results': 'Antworten der Werkzeuge',
+  'studioChat.context.piece.added': 'Von Claude Code hinzugefügt',
+  'studioChat.context.piece.rest': 'Alles Übrige',
   'studioChat.queue.sendNow': 'Jetzt senden',
   'studioChat.queue.sendNowHint':
     'Beendet Claudes aktuellen Schritt und liest diese jetzt, als eine Nachricht',

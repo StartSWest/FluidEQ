@@ -7,6 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': 'Mit KI abstimmen',
   'soundChat.label': 'Chat „Mit KI abstimmen“',
+  'soundChat.key.working': 'Arbeitet',
+  'soundChat.key.waiting': 'Wartet auf Ihre Antwort',
+  'soundChat.key.ready': 'Es gibt etwas zu hören',
   'soundChat.key.hint':
     'Nennen Sie einen Song, einen Künstler oder ein Genre: Ihre Musik wird gemessen und ein Klangprofil dafür erstellt',
   'soundChat.empty.title':

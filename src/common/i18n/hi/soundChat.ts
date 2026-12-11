@@ -7,6 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 const soundChat = {
   'soundChat.title': 'AI से ट्यून कीजिए',
   'soundChat.label': 'AI से ट्यून कीजिए चैट',
+  'soundChat.key.working': 'काम चल रहा है',
+  'soundChat.key.waiting': 'आपके जवाब का इंतज़ार',
+  'soundChat.key.ready': 'सुनने के लिए कुछ है',
   'soundChat.key.hint':
     'कोई गाना, कलाकार या शैली बताइए: आपका संगीत मापा जाता है और उसके लिए साउंड प्रोफ़ाइल बनाई जाती है',
   'soundChat.empty.title':

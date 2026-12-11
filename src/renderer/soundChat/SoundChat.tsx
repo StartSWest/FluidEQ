@@ -53,6 +53,7 @@ import pinsOfMessage, {
   shownSoundMessage,
 } from '../../common/soundChat/soundPinsRead';
 import { startAskedSoundChat } from './soundChatResume';
+import useKeptSaid from './useKeptSaid';
 import {
   askSoundChatFor,
   clearSoundPins,
@@ -136,6 +137,7 @@ export default function SoundChat() {
   // The store holds the open project's chat until main has answered.
   const mine = chat?.projectId === SOUND_CHAT_KEY ? chat : undefined;
   const started = (mine?.entries.length ?? 0) > 0;
+  useKeptSaid(mine);
 
   // The thread as a person reads it: the pins once where they are set, not
   // over every message, and without their ids (`shownSoundMessage`).
