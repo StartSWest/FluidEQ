@@ -25,11 +25,15 @@ export type TLitPrefix =
   | 'tour.v26.plus'
   | 'tour.v26.publish'
   | 'tour.v27.tune'
+  | 'tour.v27.record'
+  | 'tour.v27.smart'
+  | 'tour.v27.pages'
   | 'tour.v27.gaming'
   | 'tour.v27.output'
   | 'tour.v27.mic'
   | 'tour.v27.library'
   | 'tour.v27.grid'
+  | 'tour.v27.ideas'
   | 'tour.v27.favourites'
   | 'tour.v27.studio';
 

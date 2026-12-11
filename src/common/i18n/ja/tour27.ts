@@ -19,6 +19,48 @@ const tour27 = {
   'tour.v27.tune.why1': 'この曲は低域が温かい',
   'tour.v27.tune.why2': '曲が柔らかい帯域の刺さりを抑える',
 
+  'tour.v27.record.name': '曲ごとのプリセット',
+  'tour.v27.record.subtitle': '曲やアルバムと一緒に保存',
+  'tour.v27.record.kicker': 'ライブラリ · 専用プリセット',
+  'tour.v27.record.title': '1 曲のためのプリセットは、その曲と一緒に',
+  'tour.v27.record.lead':
+    '「AI で調整」や Smart EQ がプリセットを作ったら、その曲用、またはアルバム全体用に保存できます。その音楽を再生するたびに使われ、終わればいつもの音に戻り、プリセットの一覧は長くなりません。',
+  'tour.v27.record.point1':
+    'この曲用、このアルバム用、またはどの音楽にも使える自分のプリセットとして保存。',
+  'tour.v27.record.point2':
+    'その曲やアルバムの「サウンドを選ぶ」では、専用プリセットがいちばん上に出ます。',
+  'tour.v27.record.point3':
+    '音楽の隣の小さなファイルに保存されるので、別のパソコンでも再インストール後でも一緒です。',
+  'tour.v27.record.open': 'ライブラリを開く',
+
+  'tour.v27.smart.name': 'Smart EQ',
+  'tour.v27.smart.subtitle': 'AI なしでプリセットを丸ごと',
+  'tour.v27.smart.kicker': 'DSP · SMART EQ',
+  'tour.v27.smart.title': 'あなたの音楽のプリセットを丸ごと、AI なしで',
+  'tour.v27.smart.lead':
+    'ライブラリで曲やアルバムを右クリックして Smart EQ を選ぶか、オート EQ の「Smart EQ で調整」を押します。FluidEQ が音楽を測り、そのスタイルを出発点に、独自のルールでカーブとフィルターを決めます。アルバムのプリセットは全曲から作られます。',
+  'tour.v27.smart.point1':
+    'できていく様子が見えます。測定中は点がグラフに集まり、プリセットのカーブになります。',
+  'tour.v27.smart.point2':
+    'スタイルを変えたり、トーン、低音、強さをワンタッチで調整できます。',
+  'tour.v27.smart.point3':
+    '変更にはすべて理由が付きます。前の音と聴き比べて、曲用、アルバム用、プリセットとして保存できます。',
+  'tour.v27.smart.open': 'DSP を開く',
+
+  'tour.v27.pages.name': 'どのページでもあなたの EQ',
+  'tour.v27.pages.subtitle': 'グラフ、あなたの EQ、プリセット、トーン',
+  'tour.v27.pages.kicker': '全ページ · グラフ',
+  'tour.v27.pages.title': 'あなたの EQ を、どのページでも',
+  'tour.v27.pages.lead':
+    'ページの下のグラフが、タブ付きのカードになりました。DSP やライブラリなど、どのページからも離れずにバンドを動かし、プリセットを選び、トーンを変えられます。タブはページごとに記憶されます。',
+  'tour.v27.pages.point1':
+    'カードの上に、グラフ、あなたの EQ、プリセット、トーン。',
+  'tour.v27.pages.point2':
+    'プリセットへはどこからでも DSP ページのこのタブが開き、一覧とフィルターが 1 画面に並びます。',
+  'tour.v27.pages.point3':
+    'DSP のスイッチはプリセット全体、カーブもフィルターもまとめてオフにし、まとめて戻します。',
+  'tour.v27.pages.open': 'DSP を開く',
+
   'tour.v27.gaming.name': 'ゲーミングプロファイルを共有',
   'tour.v27.gaming.subtitle': 'おすすめ、コミュニティ、共有メニュー',
   'tour.v27.gaming.kicker': 'ゲーミングラボ · 共有',
@@ -75,7 +117,23 @@ const tour27 = {
     '「次に再生」の曲にもメニュー：再生、スター、エクスプローラーで表示、外す。',
   'tour.v27.library.open': 'ライブラリを開く',
 
+  'tour.v27.more.name': 'ほかにもたくさん',
+  'tour.v27.more.subtitle': '2.7 のその他すべて',
+  'tour.v27.more.title': 'そのほかの新機能',
+
   'tour.v27.also': '2.7 のその他の新機能',
+  'tour.v27.also.presetVolume':
+    'プリセットの切り替えはその音量に一度で届きます。自動ノーマライズがオンなら、音量は一度だけ、あるべき位置へ動きます。',
+  'tour.v27.also.ownAi':
+    '「AI で調整」の「自分の AI を使う」で、MCP に対応したお手持ちのアシスタントが同じツールを使えます。',
+  'tour.v27.also.screen':
+    'ノートパソコンや小さな画面でも、より多くが収まり、文字の大きさはそのままです。',
+  'tour.v27.also.songEnd':
+    '曲が終わると必ず次へ進み、クロスフェードがアルバムを 1 曲おきに飛ばすこともなくなりました。',
+  'tour.v27.also.surprise':
+    '「おまかせ再生」の横の矢印で、さっきのリストの同じ曲、同じ秒に戻れます。',
+  'tour.v27.also.camera':
+    'ウィンドウ上部のカメラで FluidEQ を撮影し、フォーラムにそのまま貼れます。',
   'tour.v27.also.curve':
     'ひとつにまとまった「カーブ」フィルター：プリセットやゲームの音色に、DSP ページとゲーミングラボで専用のカードができ、すぐに形を変えられます。',
   'tour.v27.also.denoise':
@@ -88,8 +146,6 @@ const tour27 = {
     '「音声を共有」で再生された曲はそのサウンドを連れてきます。自分のサウンドがあればそれが鳴り、Auto EQ がどちらが鳴っているかを伝えます。',
   'tour.v27.also.presetKept':
     '曲のサウンドが貸しているプリセットを編集すると、次の曲が同じプリセットを求めても編集したまま鳴り続けます。',
-  'tour.v27.also.graphTabs':
-    'どのページの下のグラフにも「あなたの EQ」「プリセット」「トーン」のタブが付きました。',
 
   'tour.v27.grid.name': 'グリッドに乗るグラフのシーン',
   'tour.v27.grid.subtitle': 'どの周波数も自分の線の上に',
@@ -105,6 +161,21 @@ const tour27 = {
   'tour.v27.grid.point3':
     '確認で見つかったことを、公開できる前にあなたの言語で伝えます。',
   'tour.v27.grid.open': 'シーンを開く',
+
+  'tour.v27.ideas.name': '目で見るアイデア',
+  'tour.v27.ideas.subtitle': '4 つのアナライザーがチャットで動く',
+  'tour.v27.ideas.kicker': 'スタジオ · アイデア',
+  'tour.v27.ideas.title': '動くところを見てから選べます',
+  'tour.v27.ideas.lead':
+    'スタジオのチャットにアイデアを頼むと、素材も色も違うアナライザーを 4 つ見せてくれます。指すと音楽に合わせて動きます。作る、似たものを頼む、2 つを混ぜる、どれもできます。',
+  'tour.v27.ideas.point1':
+    'チャットに描かれる 4 つのアイデア。手持ちのシーンとは似ていません。',
+  'tour.v27.ideas.point2':
+    'ざっくり頼むと、どちらへ進むかを押すだけの答え付きで尋ねます。',
+  'tour.v27.ideas.point3':
+    '入力欄の + から、画像、アイデア、またはそのメッセージ用のスキル（LEDメーター、ガラス、ビートごとなど）。',
+  'tour.v27.ideas.open': 'シーンを開く',
+  'tour.v27.ideas.question': 'どんな見た目にしますか？',
 
   'tour.v27.favourites.name': 'お気に入り',
   'tour.v27.favourites.subtitle': 'すべてのスタイルとシーンにスター',
@@ -134,6 +205,12 @@ const tour27 = {
   'tour.v27.studio.open': 'シーンを開く',
 
   'tour.v27.alsoScenes': '2.7 のその他の新機能',
+  'tour.v27.alsoScenes.city':
+    'Neon City が端から端まで続く街に戻り、どのビルも自分の帯域に合わせて dB 目盛りの上を動きます。',
+  'tour.v27.alsoScenes.colours':
+    'スタジオで作る波やバーのシーンは、色の流れを選べます。低音から高音、下から上、または静かから大音量。',
+  'tour.v27.alsoScenes.projects':
+    '最近使ったプロジェクトが画像付きでスタジオの一覧の先頭に並び、新規は白紙からも始められます。',
   'tour.v27.alsoScenes.slope':
     'シーンは、グラフが描くスペクトル全体を 10 Hz から出力の上限まで聞き、その傾きも聞きます。「表示」メニューの「アナライザーの傾き」が、各シーンの聞くスペクトルを傾けます。',
   'tour.v27.alsoScenes.edges':

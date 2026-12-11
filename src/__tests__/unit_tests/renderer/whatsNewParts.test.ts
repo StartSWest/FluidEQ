@@ -44,7 +44,9 @@ const VISUALS = [
   'colours-26',
   'grid-27',
   'favourites-27',
+  'ideas-27',
   'studio-27',
+  'more-scenes-27',
   // The maker's note at the end of the Visualizers' own; the sound's has a
   // copy of its own, 'support-the-work' (Ivan, 2026-12-08).
   'support-the-work-visuals',

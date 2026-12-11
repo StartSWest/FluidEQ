@@ -19,6 +19,46 @@ const tour27 = {
   'tour.v27.tune.why1': '這首歌這裡更溫暖',
   'tour.v27.tune.why2': '歌曲柔和處少些尖銳',
 
+  'tour.v27.record.name': '每首歌自己的預設組',
+  'tour.v27.record.subtitle': '跟著歌曲或專輯保存',
+  'tour.v27.record.kicker': '媒體庫 · 專屬預設組',
+  'tour.v27.record.title': '為一首歌做的預設組，就留在這首歌上',
+  'tour.v27.record.lead':
+    '「用人工智慧調音」或 Smart EQ 做好預設組後，可以為這首歌或整張專輯保留。播放這些音樂時它就會生效，播完恢復你自己的聲音，預設組清單也不會變長。',
+  'tour.v27.record.point1':
+    '為這首歌、這張專輯保留，或存成可用於任何音樂的預設組。',
+  'tour.v27.record.point2':
+    '在這首歌或這張專輯的「選擇聲音」裡，它自己的預設組排在最前。',
+  'tour.v27.record.point3':
+    '它存成音樂旁邊的一個小檔案，音樂到哪裡它就到哪裡：換電腦或重新安裝都在。',
+  'tour.v27.record.open': '開啟媒體庫',
+
+  'tour.v27.smart.name': 'Smart EQ',
+  'tour.v27.smart.subtitle': '一整套預設組，不用人工智慧',
+  'tour.v27.smart.kicker': 'DSP · SMART EQ',
+  'tour.v27.smart.title': '為你的音樂做一整套預設組，不用人工智慧',
+  'tour.v27.smart.lead':
+    '在媒體庫裡對一首歌或一張專輯按右鍵，選擇 Smart EQ，或在 Auto EQ 裡按「用 Smart EQ 調音」。FluidEQ 會測量音樂，從它的風格出發，按自己的規則設好曲線和濾波器。專輯的預設組由它的所有歌曲得出。',
+  'tour.v27.smart.point1':
+    '看著它成形：測量時，光點聚到圖表上，最後合成預設組的曲線。',
+  'tour.v27.smart.point2': '換風格，或一鍵微調音色、低音和力度。',
+  'tour.v27.smart.point3':
+    '每處改動都說明原因。和之前的聲音對比，再為歌曲、專輯保留，或存成預設組。',
+  'tour.v27.smart.open': '開啟 DSP',
+
+  'tour.v27.pages.name': '每個頁面都有你的 EQ',
+  'tour.v27.pages.subtitle': '圖表、你的 EQ、預設組和音色',
+  'tour.v27.pages.kicker': '每個頁面 · 圖表',
+  'tour.v27.pages.title': '你的 EQ，在每個頁面',
+  'tour.v27.pages.lead':
+    '頁面下方的圖表現在是一張帶分頁的卡片。移動頻段、挑選預設組或調音色，都不用離開 DSP、媒體庫或其他頁面，每個頁面都記得自己的分頁。',
+  'tour.v27.pages.point1': '圖表、你的 EQ、預設組和音色，就在卡片頂部。',
+  'tour.v27.pages.point2':
+    '所有通往預設組的入口都會在 DSP 頁開啟這個分頁：預設組清單和濾波器同在一個畫面。',
+  'tour.v27.pages.point3':
+    'DSP 開關會關掉整套預設組，曲線和濾波器一起，再按一下全部恢復。',
+  'tour.v27.pages.open': '開啟 DSP',
+
   'tour.v27.gaming.name': '分享遊戲設定檔',
   'tour.v27.gaming.subtitle': '精選、社群和「分享」選單',
   'tour.v27.gaming.kicker': '遊戲實驗室 · 分享',
@@ -75,7 +115,22 @@ const tour27 = {
     '「接下來播放」裡的歌曲也有選單：播放、加星號、在檔案總管中顯示或移出。',
   'tour.v27.library.open': '開啟媒體庫',
 
+  'tour.v27.more.name': '還有更多',
+  'tour.v27.more.subtitle': '2.7 的其他一切',
+  'tour.v27.more.title': '其他所有新功能',
+
   'tour.v27.also': '2.7 的其他新功能',
+  'tour.v27.also.presetVolume':
+    '切換預設組會直接落在它自己的音量上：開啟自動正規化時，音量只動一次，就到該在的位置。',
+  'tour.v27.also.ownAi':
+    '「用人工智慧調音」裡的「使用你自己的 AI」，讓任何支援 MCP 的助理都能用上它的工具。',
+  'tour.v27.also.screen':
+    '在筆電或較小的螢幕上，FluidEQ 能顯示更多內容，文字依然一樣大。',
+  'tour.v27.also.songEnd':
+    '一首歌結束後總會接著播下一首，交叉淡入淡出也不再跳過專輯裡的每第二首。',
+  'tour.v27.also.surprise':
+    '「給我驚喜」旁的箭頭會帶你回到剛才的清單，同一首歌、同一秒。',
+  'tour.v27.also.camera': '視窗頂部的相機會為 FluidEQ 拍張照，可直接貼到論壇。',
   'tour.v27.also.curve':
     '統一的「曲線」濾鏡：預設或遊戲的音色在 DSP 頁面和遊戲實驗室裡都有自己的卡片，隨時可以重新塑形。',
   'tour.v27.also.denoise':
@@ -88,8 +143,6 @@ const tour27 = {
     '透過「分享音訊」播放的歌曲會帶上它的聲音；如果你有自己的，就播放你的，Auto EQ 會說明播放的是誰的。',
   'tour.v27.also.presetKept':
     '在歌曲的聲音借用某個預設組時編輯它，下一首歌要求同一預設組時會繼續播放你編輯後的版本。',
-  'tour.v27.also.graphTabs':
-    '每個頁面下方的圖表都有你的 EQ、預設組和音色分頁。',
 
   'tour.v27.grid.name': '貼合網格的圖表場景',
   'tour.v27.grid.subtitle': '每個頻率都在它的線上',
@@ -102,6 +155,20 @@ const tour27 = {
     '網格與刻度：八個音和三個電平，各自標在場景畫出它的位置。',
   'tour.v27.grid.point3': '檢查發現的問題，用你的語言說明，之後場景才能發布。',
   'tour.v27.grid.open': '開啟場景',
+
+  'tour.v27.ideas.name': '看得見的點子',
+  'tour.v27.ideas.subtitle': '四種頻譜，在聊天裡動起來',
+  'tour.v27.ideas.kicker': '工作室 · 點子',
+  'tour.v27.ideas.title': '先看它動起來，再決定',
+  'tour.v27.ideas.lead':
+    '向工作室的聊天要點子，它會給出四種頻譜，各有各的材質和顏色。指向其中一個，它就隨你的音樂動起來。做出來、再來幾個類似的，或把兩個混在一起。',
+  'tour.v27.ideas.point1': '聊天裡畫出四個點子，沒有一個和你已有的場景雷同。',
+  'tour.v27.ideas.point2':
+    '問得籠統時，它會先問你想往哪個方向走，答案按一下就好。',
+  'tour.v27.ideas.point3':
+    '輸入框的 + 裡：圖片、點子，或給這則訊息用的技能，例如 LED 電平表、玻璃或每個節拍。',
+  'tour.v27.ideas.open': '開啟場景',
+  'tour.v27.ideas.question': '它應該是什麼樣子？',
 
   'tour.v27.favourites.name': '收藏夾',
   'tour.v27.favourites.subtitle': '每個樣式和場景都有星號',
@@ -130,6 +197,12 @@ const tour27 = {
   'tour.v27.studio.open': '開啟場景',
 
   'tour.v27.alsoScenes': '2.7 的其他新功能',
+  'tour.v27.alsoScenes.city':
+    'Neon City 又是一座完整的城市，從一邊到另一邊，每棟樓都隨自己的頻段在 dB 刻度上起落。',
+  'tour.v27.alsoScenes.colours':
+    '在工作室做的波形或長條場景，可以選擇顏色的走向：從低音到高音、從下到上，或從輕到響。',
+  'tour.v27.alsoScenes.projects':
+    '最近編輯的專案排在工作室清單最前，各帶圖片；新專案也可以從空白開始。',
   'tour.v27.alsoScenes.slope':
     '場景能聽到圖表繪製的完整頻譜，從 10 Hz 直到輸出的上限，還有它的坡度：「檢視」選單中的「分析器坡度」會傾斜每個場景聽到的頻譜。',
   'tour.v27.alsoScenes.edges':

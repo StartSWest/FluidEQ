@@ -1,17 +1,21 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import LitSlide from './LitSlide';
+import MoreSlide from './MoreSlide';
 import TourLiveFigure from './TourLiveFigure';
 import FavouritesLive from './live27/FavouritesLive';
 import GridLive from './live27/GridLive';
+import IdeasLive from './live27/IdeasLive';
 import StudioLive from './live27/StudioLive';
 import type { ISlideActions } from './slides';
 
 /**
  * 2.7 in the Scenes tab's own What's New, in look A: scenes as visualizers
  * for the music, standing on the EQ's grid, and Publish's check of it first,
- * the direction of the release (Ivan, 2026-12-09); then Favourites in the
- * look picker, and the simpler Studio with the rest of the release under it.
+ * the direction of the release (Ivan, 2026-12-09); then the Studio chat's
+ * ideas, which are seen before they are made; then Favourites in the
+ * look picker, the simpler Studio, and the rest of the
+ * release on a page of its own.
  * Desktop backgrounds, 3D wallpapers and scenes with words belong to
  * FluidWallpapers now, so words in 3D worlds are not news here.
  */
@@ -30,6 +34,27 @@ export function GridSlide({ actions }: { actions: ISlideActions }) {
             { target: '.tour-live27-grid__graph', side: 'corner' },
             { target: '.studio-publish-grid__ruler', side: 'left' },
             { target: '.studio-publish-grid__status', side: 'left' },
+          ]}
+        />
+      }
+    />
+  );
+}
+
+export function IdeasSlide({ actions }: { actions: ISlideActions }) {
+  return (
+    <LitSlide
+      prefix="tour.v27.ideas"
+      onOpen={() => actions.openTab('community')}
+      figure={
+        <TourLiveFigure
+          Drawing={IdeasLive}
+          width={950}
+          height={420}
+          marks={[
+            { target: '.studio-idea-card__picture', side: 'left' },
+            { target: '.studio-question', side: 'left' },
+            { target: '.tour-live27-ideas__skills', side: 'left' },
           ]}
         />
       }
@@ -78,17 +103,25 @@ export function StudioSlide27({ actions }: { actions: ISlideActions }) {
           ]}
         />
       }
-      also={{
-        heading: 'tour.v27.alsoScenes',
-        lines: [
-          'tour.v27.alsoScenes.slope',
-          'tour.v27.alsoScenes.edges',
-          'tour.v27.alsoScenes.editor',
-          'tour.v27.alsoScenes.undo',
-          'tour.v27.alsoScenes.wallpapers',
-          'tour.v27.alsoScenes.plus',
-        ],
-      }}
+    />
+  );
+}
+
+export function MoreScenesSlide() {
+  return (
+    <MoreSlide
+      kicker="tour.v27.alsoScenes"
+      lines={[
+        ['graph', 'tour.v27.alsoScenes.slope'],
+        ['layout', 'tour.v27.alsoScenes.edges'],
+        ['eqBars', 'tour.v27.alsoScenes.city'],
+        ['theme', 'tour.v27.alsoScenes.colours'],
+        ['image', 'tour.v27.alsoScenes.editor'],
+        ['reset', 'tour.v27.alsoScenes.undo'],
+        ['folder', 'tour.v27.alsoScenes.projects'],
+        ['monitor', 'tour.v27.alsoScenes.wallpapers'],
+        ['plus', 'tour.v27.alsoScenes.plus'],
+      ]}
     />
   );
 }

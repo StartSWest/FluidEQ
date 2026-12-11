@@ -19,6 +19,46 @@ const tour27 = {
   'tour.v27.tune.why1': '这首歌这里更温暖',
   'tour.v27.tune.why2': '歌曲柔和处少些尖锐',
 
+  'tour.v27.record.name': '每首歌自己的预设',
+  'tour.v27.record.subtitle': '跟着歌曲或专辑保存',
+  'tour.v27.record.kicker': '媒体库 · 专属预设',
+  'tour.v27.record.title': '为一首歌做的预设，就留在这首歌上',
+  'tour.v27.record.lead':
+    '“用 AI 调音”或 Smart EQ 做好预设后，可以为这首歌或整张专辑保留。播放这些音乐时它就会生效，播完恢复你自己的声音，预设列表也不会变长。',
+  'tour.v27.record.point1':
+    '为这首歌、这张专辑保留，或存成可用于任何音乐的预设。',
+  'tour.v27.record.point2':
+    '在这首歌或这张专辑的“选择声音”里，它自己的预设排在最前。',
+  'tour.v27.record.point3':
+    '它存成音乐旁边的一个小文件，音乐到哪儿它就到哪儿：换电脑或重装都在。',
+  'tour.v27.record.open': '打开媒体库',
+
+  'tour.v27.smart.name': 'Smart EQ',
+  'tour.v27.smart.subtitle': '一整套预设，不用 AI',
+  'tour.v27.smart.kicker': 'DSP · SMART EQ',
+  'tour.v27.smart.title': '为你的音乐做一整套预设，不用 AI',
+  'tour.v27.smart.lead':
+    '在媒体库里右键点一首歌或一张专辑，选择 Smart EQ，或在自动均衡里按“用 Smart EQ 调音”。FluidEQ 会测量音乐，从它的风格出发，按自己的规则设好曲线和滤波器。专辑的预设由它的所有歌曲得出。',
+  'tour.v27.smart.point1':
+    '看着它成形：测量时，光点聚到图表上，最后合成预设的曲线。',
+  'tour.v27.smart.point2': '换风格，或一键微调音色、低音和力度。',
+  'tour.v27.smart.point3':
+    '每处改动都说明原因。和之前的声音对比，再为歌曲、专辑保留，或存成预设。',
+  'tour.v27.smart.open': '打开 DSP',
+
+  'tour.v27.pages.name': '每个页面都有你的均衡',
+  'tour.v27.pages.subtitle': '图表、你的均衡、预设和音色',
+  'tour.v27.pages.kicker': '每个页面 · 图表',
+  'tour.v27.pages.title': '你的均衡，在每个页面',
+  'tour.v27.pages.lead':
+    '页面下方的图表现在是一张带标签的卡片。移动频段、挑选预设或调音色，都不用离开 DSP、媒体库或其他页面，每个页面都记得自己的标签。',
+  'tour.v27.pages.point1': '图表、你的均衡、预设和音色，就在卡片顶部。',
+  'tour.v27.pages.point2':
+    '所有通往预设的入口都会在 DSP 页打开这个标签：预设列表和滤波器同在一屏。',
+  'tour.v27.pages.point3':
+    'DSP 开关会关掉整套预设，曲线和滤波器一起，再按一下全部恢复。',
+  'tour.v27.pages.open': '打开 DSP',
+
   'tour.v27.gaming.name': '分享游戏配置',
   'tour.v27.gaming.subtitle': '精选、社区和“分享”菜单',
   'tour.v27.gaming.kicker': '游戏实验室 · 分享',
@@ -75,7 +115,23 @@ const tour27 = {
     '“接下来播放”里的歌曲也有菜单：播放、加星标、在资源管理器中显示或移出。',
   'tour.v27.library.open': '打开媒体库',
 
+  'tour.v27.more.name': '还有更多',
+  'tour.v27.more.subtitle': '2.7 的其他一切',
+  'tour.v27.more.title': '其他所有新功能',
+
   'tour.v27.also': '2.7 的其他新功能',
+  'tour.v27.also.presetVolume':
+    '切换预设会直接落在它自己的音量上：开启自动归一化时，音量只动一次，就到该在的位置。',
+  'tour.v27.also.ownAi':
+    '“用 AI 调音”里的“使用你自己的 AI”，让任何支持 MCP 的助手都能用上它的工具。',
+  'tour.v27.also.screen':
+    '在笔记本或较小的屏幕上，FluidEQ 能显示更多内容，文字依然一样大。',
+  'tour.v27.also.songEnd':
+    '一首歌结束后总会接着播下一首，交叉淡化也不再跳过专辑里的每第二首。',
+  'tour.v27.also.surprise':
+    '“给我惊喜”旁的箭头会带你回到刚才的列表，同一首歌、同一秒。',
+  'tour.v27.also.camera':
+    '窗口顶部的相机会给 FluidEQ 拍张照，可直接粘贴到论坛。',
   'tour.v27.also.curve':
     '统一的“曲线”滤镜：预设或游戏的音色在 DSP 页面和游戏实验室里都有自己的卡片，随时可以重新塑形。',
   'tour.v27.also.denoise':
@@ -88,8 +144,6 @@ const tour27 = {
     '通过“共享音频”播放的歌曲会带上它的声音；如果你有自己的，就播放你的，Auto EQ 会说明播放的是谁的。',
   'tour.v27.also.presetKept':
     '在歌曲的声音借用某个预设时编辑它，下一首歌要求同一预设时会继续播放你编辑后的版本。',
-  'tour.v27.also.graphTabs':
-    '每个页面下方的图表都有你的均衡、预设和音色标签页。',
 
   'tour.v27.grid.name': '贴合网格的图表场景',
   'tour.v27.grid.subtitle': '每个频率都在它的线上',
@@ -102,6 +156,20 @@ const tour27 = {
     '网格与刻度：八个音和三个电平，各自标在场景画出它的位置。',
   'tour.v27.grid.point3': '检查发现的问题，用你的语言说明，之后场景才能发布。',
   'tour.v27.grid.open': '打开“场景”',
+
+  'tour.v27.ideas.name': '看得见的点子',
+  'tour.v27.ideas.subtitle': '四种频谱，在聊天里动起来',
+  'tour.v27.ideas.kicker': '工作室 · 点子',
+  'tour.v27.ideas.title': '先看它动起来，再决定',
+  'tour.v27.ideas.lead':
+    '向工作室的聊天要点子，它会给出四种频谱，各有各的材质和颜色。指向其中一个，它就随你的音乐动起来。做出来、再来几个类似的，或把两个混在一起。',
+  'tour.v27.ideas.point1': '聊天里画出四个点子，没有一个和你已有的场景雷同。',
+  'tour.v27.ideas.point2':
+    '问得宽泛时，它会先问你想往哪个方向走，答案点一下就好。',
+  'tour.v27.ideas.point3':
+    '输入框的 + 里：图片、点子，或给这条消息用的技能，比如 LED 电平表、玻璃或每个节拍。',
+  'tour.v27.ideas.open': '打开“场景”',
+  'tour.v27.ideas.question': '它应该是什么样子？',
 
   'tour.v27.favourites.name': '收藏',
   'tour.v27.favourites.subtitle': '每个样式和场景都有星标',
@@ -129,6 +197,12 @@ const tour27 = {
   'tour.v27.studio.open': '打开“场景”',
 
   'tour.v27.alsoScenes': '2.7 的其他新功能',
+  'tour.v27.alsoScenes.city':
+    'Neon City 又是一座完整的城市，从一边到另一边，每座楼都随自己的频段在 dB 刻度上起落。',
+  'tour.v27.alsoScenes.colours':
+    '在工作室做的波形或柱状场景，可以选择颜色的走向：从低音到高音、从下到上，或从轻到响。',
+  'tour.v27.alsoScenes.projects':
+    '最近编辑的项目排在工作室列表最前，各带图片；新项目也可以从空白开始。',
   'tour.v27.alsoScenes.slope':
     '场景能听到图表绘制的完整频谱，从 10 Hz 直到输出的上限，还有它的斜率：“视图”菜单中的“分析器斜率”会倾斜每个场景听到的频谱。',
   'tour.v27.alsoScenes.edges':

@@ -84,13 +84,23 @@ import {
   PublishSlide,
 } from './release26Visuals';
 import {
+  EveryPageSlide,
+  RecordSlide,
+  SmartEqSlide,
   GamingShareSlide,
   LibraryMenusSlide,
   MicAroundSlide,
+  MoreSoundSlide,
   OutputSlide,
   TuneSlide,
 } from './release27';
-import { FavouritesSlide, GridSlide, StudioSlide27 } from './release27Visuals';
+import {
+  FavouritesSlide,
+  GridSlide,
+  IdeasSlide,
+  MoreScenesSlide,
+  StudioSlide27,
+} from './release27Visuals';
 
 /**
  * The workspace tabs a slide can send the user to. `community` is Plus;
@@ -593,6 +603,24 @@ const RELEASE_27: TSlideEntry[] = [
     Body: TuneSlide,
   },
   {
+    id: 'record-27',
+    titleKey: 'tour.v27.record.name',
+    subtitleKey: 'tour.v27.record.subtitle',
+    Body: RecordSlide,
+  },
+  {
+    id: 'smart-eq-27',
+    titleKey: 'tour.v27.smart.name',
+    subtitleKey: 'tour.v27.smart.subtitle',
+    Body: SmartEqSlide,
+  },
+  {
+    id: 'pages-27',
+    titleKey: 'tour.v27.pages.name',
+    subtitleKey: 'tour.v27.pages.subtitle',
+    Body: EveryPageSlide,
+  },
+  {
     id: 'gaming-share-27',
     titleKey: 'tour.v27.gaming.name',
     subtitleKey: 'tour.v27.gaming.subtitle',
@@ -617,11 +645,24 @@ const RELEASE_27: TSlideEntry[] = [
     Body: LibraryMenusSlide,
   },
   {
+    id: 'more-27',
+    titleKey: 'tour.v27.more.name',
+    subtitleKey: 'tour.v27.more.subtitle',
+    Body: MoreSoundSlide,
+  },
+  {
     id: 'grid-27',
     part: 'visuals',
     titleKey: 'tour.v27.grid.name',
     subtitleKey: 'tour.v27.grid.subtitle',
     Body: GridSlide,
+  },
+  {
+    id: 'ideas-27',
+    part: 'visuals',
+    titleKey: 'tour.v27.ideas.name',
+    subtitleKey: 'tour.v27.ideas.subtitle',
+    Body: IdeasSlide,
   },
   {
     id: 'favourites-27',
@@ -636,6 +677,13 @@ const RELEASE_27: TSlideEntry[] = [
     titleKey: 'tour.v27.studio.name',
     subtitleKey: 'tour.v27.studio.subtitle',
     Body: StudioSlide27,
+  },
+  {
+    id: 'more-scenes-27',
+    part: 'visuals',
+    titleKey: 'tour.v27.more.name',
+    subtitleKey: 'tour.v27.more.subtitle',
+    Body: MoreScenesSlide,
   },
 ];
 

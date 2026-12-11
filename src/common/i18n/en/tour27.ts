@@ -23,6 +23,48 @@ const tour27 = {
   'tour.v27.tune.why1': 'The song is warmer down here',
   'tour.v27.tune.why2': 'Less bite where the song is soft',
 
+  'tour.v27.record.name': 'A song’s own preset',
+  'tour.v27.record.subtitle': 'Kept with the song or the album',
+  'tour.v27.record.kicker': 'LIBRARY · A RECORD’S OWN PRESET',
+  'tour.v27.record.title': 'A preset made for one song stays with it',
+  'tour.v27.record.lead':
+    'Once Tune with AI or Smart EQ has made a preset, keep it for that song or for its whole album. It plays whenever that record does, your own sound comes back after, and your preset lists stay as short as they were.',
+  'tour.v27.record.point1':
+    'Keep it for this song, for this album, or as a preset of yours for any music.',
+  'tour.v27.record.point2':
+    'In the song’s or the album’s Choose a sound, its own preset comes first.',
+  'tour.v27.record.point3':
+    'It is saved in a small file beside the music, so it goes wherever the music goes: another computer, or a reinstall.',
+  'tour.v27.record.open': 'Open the Library',
+
+  'tour.v27.smart.name': 'Smart EQ',
+  'tour.v27.smart.subtitle': 'A whole preset, with no AI',
+  'tour.v27.smart.kicker': 'DSP · SMART EQ',
+  'tour.v27.smart.title': 'A whole preset for your music, with no AI',
+  'tour.v27.smart.lead':
+    'Right-click a song or an album in the Library and choose Smart EQ, or press Tune with Smart EQ in Auto EQ. FluidEQ measures the music, starts from its style and sets the curve and the filters by its own rules. An album’s preset is made from all its songs.',
+  'tour.v27.smart.point1':
+    'Watch it being made: points gather over the graph while it measures, and close into the preset’s curve.',
+  'tour.v27.smart.point2':
+    'Change the style, or retouch the tone, the bass or the strength with one press.',
+  'tour.v27.smart.point3':
+    'Every change says why. Compare it with your sound from before, and keep it for the song, the album or as a preset.',
+  'tour.v27.smart.open': 'Open DSP',
+
+  'tour.v27.pages.name': 'Your EQ on every page',
+  'tour.v27.pages.subtitle': 'Graph, Your EQ, Preset and Tone',
+  'tour.v27.pages.kicker': 'EVERY PAGE · THE GRAPH',
+  'tour.v27.pages.title': 'Your EQ, on every page',
+  'tour.v27.pages.lead':
+    'The graph under a page is now a card with tabs. Move a band, pick a preset or turn the Tone without leaving the DSP page, the Library or any other, and each page remembers its tab.',
+  'tour.v27.pages.point1':
+    'Graph, Your EQ, Preset and Tone, along the top of the card.',
+  'tour.v27.pages.point2':
+    'Every way to the presets opens this tab on the DSP page: a preset’s list and its filters on one screen.',
+  'tour.v27.pages.point3':
+    'The DSP switch turns off the whole preset, its Curve with its filters, and turns both back on.',
+  'tour.v27.pages.open': 'Open DSP',
+
   'tour.v27.gaming.name': 'Share Gaming profiles',
   'tour.v27.gaming.subtitle': 'Featured, Community and a Share menu',
   'tour.v27.gaming.kicker': 'GAMING LAB · SHARING',
@@ -79,7 +121,23 @@ const tour27 = {
     'The songs in Up next have a menu too: play, star, show in Explorer or take out.',
   'tour.v27.library.open': 'Open the Library',
 
+  'tour.v27.more.name': 'And much more',
+  'tour.v27.more.subtitle': 'Everything else in 2.7',
+  'tour.v27.more.title': 'Everything else that is new',
+
   'tour.v27.also': 'Also in 2.7',
+  'tour.v27.also.presetVolume':
+    'A preset switch lands at its own volume: with Auto normalize on, the level moves once, to where it belongs.',
+  'tour.v27.also.ownAi':
+    '“Use your own AI” in Tune with AI opens its tools to an assistant of your own, any that speaks MCP.',
+  'tour.v27.also.screen':
+    'On a laptop or any smaller screen FluidEQ fits more, and its words stay as large.',
+  'tour.v27.also.songEnd':
+    'A song that ends always moves the list on, and Crossfade no longer skips every second song of an album.',
+  'tour.v27.also.surprise':
+    'The arrow beside Surprise me takes you back to the list you were playing, on the same song at the same second.',
+  'tour.v27.also.camera':
+    'The camera at the top of the window takes a picture of FluidEQ, ready to paste on the forum.',
   'tour.v27.also.curve':
     'One Curve filter: a preset’s or a game’s tone has a card of its own on the DSP page and in the Gaming Lab, ready to reshape.',
   'tour.v27.also.denoise':
@@ -92,8 +150,6 @@ const tour27 = {
     'A song played over Share Audio brings its sound; yours plays if you keep one, and Auto EQ says whose plays.',
   'tour.v27.also.presetKept':
     'A preset you edit while a song’s sound lends it keeps playing as edited when the next song asks for the same preset.',
-  'tour.v27.also.graphTabs':
-    'The graph under every page has tabs for Your EQ, Preset and Tone.',
 
   'tour.v27.grid.name': 'Graph scenes on the grid',
   'tour.v27.grid.subtitle': 'Every frequency on its line',
@@ -108,6 +164,21 @@ const tour27 = {
   'tour.v27.grid.point3':
     'What the check found, said in your language, before the scene can be published.',
   'tour.v27.grid.open': 'Open Scenes',
+
+  'tour.v27.ideas.name': 'Ideas you can see',
+  'tour.v27.ideas.subtitle': 'Four analyzers, moving in the chat',
+  'tour.v27.ideas.kicker': 'STUDIO · IDEAS',
+  'tour.v27.ideas.title': 'See an idea move before you choose it',
+  'tour.v27.ideas.lead':
+    'Ask the Studio’s chat for ideas and it shows four analyzers, each in its own material and colours. Point at one and it moves with your music. Make it, ask for more like it, or mix two.',
+  'tour.v27.ideas.point1':
+    'Four ideas drawn in the chat, none like the scenes you already have.',
+  'tour.v27.ideas.point2':
+    'Ask for something open and it asks which way to go, with the answers to press.',
+  'tour.v27.ideas.point3':
+    'Behind the + in the box: a picture, ideas, or a skill for that message, such as LED meters, glass or every beat.',
+  'tour.v27.ideas.open': 'Open Scenes',
+  'tour.v27.ideas.question': 'What should it look like?',
 
   'tour.v27.favourites.name': 'Favourites',
   'tour.v27.favourites.subtitle': 'A star on every style and scene',
@@ -138,6 +209,12 @@ const tour27 = {
   'tour.v27.studio.open': 'Open Scenes',
 
   'tour.v27.alsoScenes': 'Also in 2.7',
+  'tour.v27.alsoScenes.city':
+    'Neon City is a whole city again, edge to edge, each tower moving with its band on the dB scale.',
+  'tour.v27.alsoScenes.colours':
+    'A wave or bar scene made in the Studio lets you choose how its colours run: bass to treble, bottom to top, or quiet to loud.',
+  'tour.v27.alsoScenes.projects':
+    'The projects you worked on last lead the Studio’s list, each with its picture, and a new one can start blank.',
   'tour.v27.alsoScenes.slope':
     'Scenes hear the whole spectrum the graph draws, from 10 Hz up to the output’s limit, and its slope: the Analyzer slope in the View menu tips what every scene hears.',
   'tour.v27.alsoScenes.edges':

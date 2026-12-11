@@ -19,6 +19,47 @@ const tour27 = {
   'tour.v27.tune.why1': 'Il brano è più caldo qui sotto',
   'tour.v27.tune.why2': 'Meno mordente dove il brano è morbido',
 
+  'tour.v27.record.name': 'Il preset di un brano',
+  'tour.v27.record.subtitle': 'Resta con il brano o l’album',
+  'tour.v27.record.kicker': 'LIBRERIA · UN PRESET TUTTO SUO',
+  'tour.v27.record.title': 'Il preset fatto per un brano resta con lui',
+  'tour.v27.record.lead':
+    'Quando Regola con l’IA o Smart EQ ha fatto un preset, tienilo per quel brano o per tutto l’album. Suona ogni volta che suona quella musica, poi torna il tuo suono, e i tuoi elenchi di preset restano corti come prima.',
+  'tour.v27.record.point1':
+    'Tienilo per questo brano, per questo album o come preset tuo per qualsiasi musica.',
+  'tour.v27.record.point2':
+    'In «Scegli un suono» del brano o dell’album, il suo preset viene per primo.',
+  'tour.v27.record.point3':
+    'È salvato in un piccolo file accanto alla musica e va dove va lei: su un altro computer o dopo una reinstallazione.',
+  'tour.v27.record.open': 'Apri la Libreria',
+
+  'tour.v27.smart.name': 'Smart EQ',
+  'tour.v27.smart.subtitle': 'Un preset completo, senza IA',
+  'tour.v27.smart.kicker': 'DSP · SMART EQ',
+  'tour.v27.smart.title': 'Un preset completo per la tua musica, senza IA',
+  'tour.v27.smart.lead':
+    'Fai clic destro su un brano o un album della Libreria e scegli Smart EQ, oppure premi Regola con Smart EQ in EQ automatico. FluidEQ misura la musica, parte dal suo stile e regola la curva e i filtri con regole sue. Il preset di un album nasce da tutti i suoi brani.',
+  'tour.v27.smart.point1':
+    'Guardalo nascere: i punti si raccolgono sul grafico mentre misura e si chiudono nella curva del preset.',
+  'tour.v27.smart.point2':
+    'Cambia lo stile o ritocca il tono, i bassi o la forza con un clic.',
+  'tour.v27.smart.point3':
+    'Ogni modifica dice perché. Confrontalo con il tuo suono di prima e tienilo per il brano, l’album o come preset.',
+  'tour.v27.smart.open': 'Apri il DSP',
+
+  'tour.v27.pages.name': 'Il tuo EQ in ogni pagina',
+  'tour.v27.pages.subtitle': 'Grafico, Il tuo EQ, Preset e Tono',
+  'tour.v27.pages.kicker': 'OGNI PAGINA · IL GRAFICO',
+  'tour.v27.pages.title': 'Il tuo EQ, in ogni pagina',
+  'tour.v27.pages.lead':
+    'Il grafico sotto una pagina ora è una scheda con più sezioni. Sposta una banda, scegli un preset o regola il Tono senza lasciare il DSP, la Libreria o qualsiasi altra, e ogni pagina ricorda la sua.',
+  'tour.v27.pages.point1': 'Grafico, Il tuo EQ, Preset e Tono, in alto.',
+  'tour.v27.pages.point2':
+    'Ogni strada verso i preset apre questa sezione nella pagina DSP: l’elenco e i filtri in una sola schermata.',
+  'tour.v27.pages.point3':
+    'L’interruttore del DSP spegne tutto il preset, la Curva e i filtri, e riaccende entrambi.',
+  'tour.v27.pages.open': 'Apri il DSP',
+
   'tour.v27.gaming.name': 'Condividere i profili gaming',
   'tour.v27.gaming.subtitle': 'In evidenza, Community e un menu Condividi',
   'tour.v27.gaming.kicker': 'LABORATORIO GAMING · CONDIVISIONE',
@@ -75,7 +116,23 @@ const tour27 = {
     'Anche i brani In coda hanno un menu: riprodurre, aggiungere una stella, mostrare in Esplora file o togliere.',
   'tour.v27.library.open': 'Apri la Libreria',
 
+  'tour.v27.more.name': 'E molto altro',
+  'tour.v27.more.subtitle': 'Tutto il resto della 2.7',
+  'tour.v27.more.title': 'Tutte le altre novità',
+
   'tour.v27.also': 'Anche nella 2.7',
+  'tour.v27.also.presetVolume':
+    'Un cambio di preset arriva al suo volume: con Normalizza automaticamente il livello si sposta una volta sola, dove deve stare.',
+  'tour.v27.also.ownAi':
+    '«Usa la tua IA», in Regola con l’IA, apre i suoi strumenti a un tuo assistente, qualsiasi che parli MCP.',
+  'tour.v27.also.screen':
+    'Su un portatile o uno schermo piccolo FluidEQ mostra di più e le scritte restano grandi uguali.',
+  'tour.v27.also.songEnd':
+    'Un brano che finisce fa sempre avanzare l’elenco, e la Dissolvenza incrociata non salta più un brano ogni due di un album.',
+  'tour.v27.also.surprise':
+    'La freccia accanto a Sorprendimi ti riporta all’elenco che ascoltavi, allo stesso brano e allo stesso secondo.',
+  'tour.v27.also.camera':
+    'La fotocamera in cima alla finestra scatta un’immagine di FluidEQ, pronta da incollare sul forum.',
   'tour.v27.also.curve':
     'Un solo filtro Curva: il suono di un preset o di un gioco ha una scheda tutta sua nella pagina DSP e nel Laboratorio gaming, pronta da rimodellare.',
   'tour.v27.also.denoise':
@@ -88,8 +145,6 @@ const tour27 = {
     'Un brano suonato tramite Condividi audio porta il suo suono; se ne hai uno tuo suona il tuo, e Auto EQ dice quale suona.',
   'tour.v27.also.presetKept':
     'Un preset che modifichi mentre il suono di un brano lo presta continua a suonare modificato quando il brano successivo chiede lo stesso preset.',
-  'tour.v27.also.graphTabs':
-    'Il grafico sotto ogni pagina ha le schede Il tuo EQ, Preset e Tono.',
 
   'tour.v27.grid.name': 'Scene del grafico sulla griglia',
   'tour.v27.grid.subtitle': 'Ogni frequenza sulla sua linea',
@@ -105,6 +160,21 @@ const tour27 = {
   'tour.v27.grid.point3':
     'Cosa ha trovato il controllo, detto nella tua lingua, prima che la scena si possa pubblicare.',
   'tour.v27.grid.open': 'Apri Scene',
+
+  'tour.v27.ideas.name': 'Idee da vedere',
+  'tour.v27.ideas.subtitle': 'Quattro analizzatori, animati nella chat',
+  'tour.v27.ideas.kicker': 'STUDIO · IDEE',
+  'tour.v27.ideas.title': 'Guarda un’idea muoversi prima di sceglierla',
+  'tour.v27.ideas.lead':
+    'Chiedi idee alla chat dello Studio e ti mostra quattro analizzatori, ognuno nel suo materiale e nei suoi colori. Indicane uno e si muove con la tua musica. Crealo, chiedine altri simili o mescolane due.',
+  'tour.v27.ideas.point1':
+    'Quattro idee disegnate nella chat, nessuna come le scene che hai già.',
+  'tour.v27.ideas.point2':
+    'Chiedi qualcosa di aperto e ti domanda che strada prendere, con le risposte da premere.',
+  'tour.v27.ideas.point3':
+    'Dietro il + del riquadro: un’immagine, idee o un’abilità per quel messaggio, come indicatori LED, vetro o ogni battito.',
+  'tour.v27.ideas.open': 'Apri Scene',
+  'tour.v27.ideas.question': 'Che aspetto deve avere?',
 
   'tour.v27.favourites.name': 'Preferiti',
   'tour.v27.favourites.subtitle': 'Una stella su ogni stile e scena',
@@ -134,6 +204,12 @@ const tour27 = {
   'tour.v27.studio.open': 'Apri Scene',
 
   'tour.v27.alsoScenes': 'Anche nella 2.7',
+  'tour.v27.alsoScenes.city':
+    'Neon City è di nuovo una città intera, da un bordo all’altro, e ogni torre si muove con la sua banda sulla scala in dB.',
+  'tour.v27.alsoScenes.colours':
+    'Una scena di onde o barre fatta nello Studio ti lascia scegliere come corrono i colori: dai bassi agli acuti, dal basso in alto o dal piano al forte.',
+  'tour.v27.alsoScenes.projects':
+    'Gli ultimi progetti su cui hai lavorato aprono l’elenco dello Studio, ognuno con la sua immagine, e uno nuovo può partire vuoto.',
   'tour.v27.alsoScenes.slope':
     'Le scene sentono tutto lo spettro che il grafico disegna, da 10 Hz fino al limite dell’uscita, e la sua pendenza: la Pendenza dell’analizzatore nel menu Vista inclina ciò che sente ogni scena.',
   'tour.v27.alsoScenes.edges':
