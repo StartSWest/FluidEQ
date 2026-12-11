@@ -111,6 +111,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     transform: scale(0.96);
   }
 
+  // Rainbow mode's span over it (`--control-fill`), as on every filled key.
+  // Only there: elsewhere the fill is a picture of the accent, and a picture
+  // over the face would hide the face's own step under the pointer.
+  :root.is-euphoric & {
+    background-image: var(--control-fill);
+    background-origin: border-box;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }

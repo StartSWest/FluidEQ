@@ -142,13 +142,21 @@ describe('the filled controls', () => {
     expect(rainbow).toContain('--control-end: var(--accent-end)');
     // Positive control: the span itself is still there for Rainbow to use.
     expect(root).toMatch(/--accent-fill: linear-gradient\(\s*100deg/);
-    // A solid key is the filled face: the Karaoke's Play.
+    // A solid key wears the span in Rainbow mode: the Karaoke's Play, a
+    // play disc as the Compact player's is (`play-disc`, 2026-12-11), one
+    // flat colour elsewhere.
+    expect(
+      ruleBody(
+        css('Karaoke.scss'),
+        ':root.is-euphoric .karaoke-transport__buttons .button.karaoke-transport__play',
+      ),
+    ).toContain('var(--control-fill)');
     expect(
       ruleBody(
         css('Karaoke.scss'),
         '.karaoke-transport__buttons .button.karaoke-transport__play',
       ),
-    ).toContain('var(--control-fill)');
+    ).toContain('background-image: none');
     // The suggested action is the EQ mode panel's lit segment (Ivan,
     // 2026-11-17: "for buttons I'm more inclined to this type of buttons"),
     // a tint of the accent that Colourful mode leaves alone, as it leaves
