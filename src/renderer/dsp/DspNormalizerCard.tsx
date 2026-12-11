@@ -63,17 +63,22 @@ const LIVE_MODES = {
 const signedDb = (value: number) =>
   `${value > 0 ? '+' : ''}${value.toFixed(1)} dB`;
 
-const DspNormalizerCard = ({
+/**
+ * The card for one source: a live one, whose level the engine learns as it
+ * plays, or a Library file measured whole. Which of the two plays is the
+ * caller's to say, so the guide draws a Library file's whatever this
+ * computer is playing (`help/live/dspLevelFigures.tsx`).
+ */
+export const DspNormalizerView = ({
+  isLive,
   normalizer,
   analysisState,
   onPatch,
   onCommit,
   onToggle,
-}: IDspNormalizerCardProps) => {
+}: IDspNormalizerCardProps & { isLive: boolean }) => {
   const { t } = useTranslation();
   const { analysis } = analysisState;
-  const gate = useRackGate();
-  const isLive = gate.engine === 'fluid' && !gate.libraryAudible;
   // The live meter is not read here: see `DspNormalizerReadouts`.
   const gain = normalizerGainBreakdown(normalizer, analysis);
   const enabled = normalizer.mode !== 'off';
@@ -208,6 +213,26 @@ const DspNormalizerCard = ({
         {t(isLive ? 'dsp.normalizer.liveGuidance' : 'dsp.normalizer.honesty')}
       </p>
     </ProcessorCard>
+  );
+};
+
+const DspNormalizerCard = ({
+  normalizer,
+  analysisState,
+  onPatch,
+  onCommit,
+  onToggle,
+}: IDspNormalizerCardProps) => {
+  const gate = useRackGate();
+  return (
+    <DspNormalizerView
+      isLive={gate.engine === 'fluid' && !gate.libraryAudible}
+      normalizer={normalizer}
+      analysisState={analysisState}
+      onPatch={onPatch}
+      onCommit={onCommit}
+      onToggle={onToggle}
+    />
   );
 };
 

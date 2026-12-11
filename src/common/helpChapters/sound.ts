@@ -379,7 +379,45 @@ const SOUND_CHAPTERS = [
       },
     ],
   },
-  { id: 'gamefilter', group: 'sound', figures: [] },
+  {
+    id: 'gamefilter',
+    group: 'sound',
+    figures: [
+      {
+        live: 'dsp-gamefilter',
+        width: 1100,
+        height: 760,
+        still: 'help/dsp-gamefilter.png',
+        controls: [
+          {
+            target: '.dsp-monitor-isolate',
+            name: 'dsp.footsteps.isolate',
+            text: 'help.gamefilter.isolate',
+          },
+          {
+            target: '.dsp-footsteps-display',
+            name: 'help.gamefilter.graphName',
+            text: 'help.gamefilter.graph',
+          },
+          {
+            target: '.dsp-game-part.is-footsteps',
+            name: 'dsp.game.footsteps',
+            text: 'help.gamefilter.footsteps',
+          },
+          {
+            target: '.dsp-game-part.is-dialogue',
+            name: 'dsp.game.dialogue',
+            text: 'help.gamefilter.dialogue',
+          },
+          {
+            target: '.dsp-game-part.is-environment',
+            name: 'dsp.game.environment',
+            text: 'help.gamefilter.environment',
+          },
+        ],
+      },
+    ],
+  },
   ...CORRECTION_CHAPTERS,
   {
     // The sound panel drawn by its own sections (help/live/soundPanelFigures),
@@ -448,7 +486,50 @@ const SOUND_CHAPTERS = [
       },
     ],
   },
-  { id: 'songs', group: 'sound', figures: [] },
+  {
+    id: 'songs',
+    group: 'sound',
+    figures: [
+      {
+        live: 'auto-eq',
+        width: 520,
+        height: 760,
+        still: 'help/auto-eq.png',
+        controls: [
+          {
+            target: '.eq-auto-now',
+            name: 'help.songs.nowName',
+            text: 'help.songs.now',
+          },
+          {
+            target: '[aria-labelledby="help-auto-songs-title"]',
+            name: 'autoEq.songs.title',
+            text: 'help.songs.songs',
+          },
+          {
+            target: '[aria-labelledby="help-auto-albums-title"]',
+            name: 'autoEq.albums.title',
+            text: 'help.songs.albums',
+          },
+          {
+            target: '[aria-labelledby="help-auto-smart-title"]',
+            name: 'autoEq.smart.title',
+            text: 'help.songs.smart',
+          },
+          {
+            target: '.eq-auto-tune',
+            name: 'smartPreset.auto.make',
+            text: 'help.songs.make',
+          },
+          {
+            target: '.eq-auto-panel__foot',
+            name: 'autoEq.manage',
+            text: 'help.songs.manage',
+          },
+        ],
+      },
+    ],
+  },
   {
     id: 'config',
     group: 'sound',

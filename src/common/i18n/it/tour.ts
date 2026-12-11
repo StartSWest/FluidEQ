@@ -709,7 +709,7 @@ const tour: Partial<Dictionary> = {
   'tour.looks.point4':
     'Il bagliore funziona in ogni modalità, e gli aspetti si esportano in un file e si importano da un file.',
   'tour.looks.how':
-    'Nella scheda EQ premi «Nuovo aspetto» nella barra del grafico. Scegli una forma con il selettore o premi Spazio per scorrerle, regola colori e movimento mentre la musica suona, poi Salva.',
+    'Nella scheda EQ premi «Modifica aspetto» nella barra del grafico. Scegli una forma con il selettore o premi Spazio per scorrerle, regola colori e movimento mentre la musica suona, poi Salva.',
   'tour.looks.open': 'Apri l’EQ',
 
   'tour.karaoke.kicker': 'UN PALCO A CASA',

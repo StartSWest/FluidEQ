@@ -22,9 +22,9 @@ const helpDetails = {
     'de-esser, deesser, de essing, sibilance, sharp voice, harsh voice, spectral, centre only, center only, cymbals, isolate',
   'help.tune.title': 'Ajustar com IA',
   'help.tune.intro':
-    'Ajustar com IA cria um perfil de som a partir de uma referência que você diz, num chat ao lado da página DSP. É grátis e funciona com o seu próprio Claude Code, conectado neste computador, como o chat do Estúdio. Só números sobre a sua música chegam ao assistente, nunca o áudio.',
+    'Ajustar com IA cria um perfil de som a partir de uma referência que você diz, num chat ao lado da página DSP ou da Biblioteca. É grátis e funciona com o seu próprio Claude Code, conectado neste computador, como o chat do Estúdio. Só números sobre a sua música chegam ao assistente, nunca o áudio.',
   'help.tune.steps':
-    'Abra DSP e pressione Ajustar com IA na barra do topo: o chat abre em um painel próprio ao lado da página, e o painel de som se recolhe enquanto ele está aberto. Arraste a borda do painel para deixá-lo mais largo ou mais estreito; pressione Ajustar com IA de novo, ou o × do painel, para fechá-lo. Para usar um assistente seu, pressione o botão de link no topo do painel e ligue Use a sua própria IA: a sua IA recebe as mesmas ferramentas por uma conexão que você copia uma vez, só neste computador e com a sua chave.\nDiga uma referência: uma música da sua Biblioteca, um artista, um gênero, o que está tocando agora ou só palavras, como “metal, mas menos áspero”. Digite @ na caixa, ou clique em Fixar acima dela, para fixar na mensagem uma música da Biblioteca, o que está tocando, um preset, um gênero, um artista ou um som que você nomeia. Uma música fixada continua sendo a referência mesmo quando o player passa para a próxima, e “A saída, como soa agora” ajusta o que estiver tocando. Fixe um álbum e o FluidEQ mede todas as suas músicas, as vinte primeiras se tiver mais, para o assistente ajustar um só preset para o álbum inteiro. Pelas suas palavras ele sabe se deve criar um preset novo ou mudar o que está tocando. Antes da primeira mensagem o painel lista cada tipo de referência: pressione um para abrir a sua lista.\nO assistente mede as músicas que escolhe sem tocá-las, escuta alguns segundos do que está tocando quando precisa e lê as notas de gênero e os presets do FluidEQ. Os cartões dele mostram o que ele mediu, e cada rascunho diz em que se baseia: medido, ouvido, as notas do FluidEQ ou só conhecimento. Se a música parar, ou outra música começar, a escuta entra em pausa, pede que você a toque de novo e continua.\nUm rascunho muda a Curva e as etapas do rack, nunca o Normalizador, a Sala ou a Transição cruzada. Antes de entrar, ele pode ser testado numa das suas músicas: um rascunho que passaria de −1 dBTP de pico ou mudaria o volume em mais de 1 LU é recusado.\nEnquanto um rascunho toca, Antes e Rascunho no cartão dele permitem comparar. Manter salva como um preset seu; Trazer de volta toca o seu som de antes do chat. Cada rascunho anterior mantém Tocar esta no cartão, para ir de um a outro, e o rascunho aparece no seletor da página DSP em Ajustar com IA até você guardá-lo.\nUm rascunho que muda um preset toca como esse preset, com o nome “Disco (modificado)”, e continua quando a música seguinte pede o mesmo preset. Quando muda um dos seus, Atualizar, ao lado de Salvar, coloca o som no próprio preset; os presets do FluidEQ nunca são alterados.\nSem IA? O Smart EQ, o outro lado do mesmo painel, faz o preset inteiro com as regras do FluidEQ. Escolha Smart EQ em uma música ou em um álbum, no menu do botão direito da Biblioteca, ou clique em Ajustar com Smart EQ no Auto EQ. Ele mede o disco, parte do estilo das etiquetas, que você pode mudar, ajusta a Curva e os filtros dizendo por quê, e um clique retoca o tom, os graves ou a força. O gráfico mostra tudo se formando.\nCom o Equalizer APO só a Curva é ouvida em todo o sistema; o resto do rascunho toca no player da Biblioteca.',
+    'Abra DSP e pressione Ajustar com IA no topo, ou clique com o botão direito em uma música ou um álbum da Biblioteca e escolha Ajustar com IA: o chat abre ao lado da página, na Biblioteca à direita de A seguir, e começa sozinho com esse disco. O painel de som se recolhe enquanto ele está aberto. Arraste a borda para mudar a largura; o × fecha.\nDiga uma referência: uma música da sua Biblioteca, um artista, um gênero, o que está tocando agora ou só palavras, como “metal, mas menos áspero”. Digite @ na caixa, ou clique em Fixar acima dela, para fixar na mensagem uma música da Biblioteca, o que está tocando, um preset, um gênero, um artista ou um som que você nomeia. Uma música fixada continua sendo a referência mesmo quando o player passa para a próxima, e “A saída, como soa agora” ajusta o que estiver tocando. Fixe um álbum e o FluidEQ mede todas as suas músicas, as vinte primeiras se tiver mais, para o assistente ajustar um só preset para o álbum inteiro. Pelas suas palavras ele sabe se deve criar um preset novo ou mudar o que está tocando. Antes da primeira mensagem o painel lista cada tipo de referência: pressione um para abrir a sua lista.\nO assistente mede as músicas que escolhe sem tocá-las, escuta alguns segundos do que está tocando quando precisa e lê as notas de gênero e os presets do FluidEQ. Os cartões dele mostram o que ele mediu, e cada rascunho diz em que se baseia: medido, ouvido, as notas do FluidEQ ou só conhecimento. Se a música parar, ou outra música começar, a escuta entra em pausa, pede que você a toque de novo e continua.\nUm rascunho muda a Curva e as etapas do rack, nunca o Normalizador, a Sala ou a Transição cruzada. Antes de entrar, ele pode ser testado numa das suas músicas: um rascunho que passaria de −1 dBTP de pico ou mudaria o volume em mais de 1 LU é recusado.\nEnquanto um rascunho toca, Antes e Rascunho no cartão dele permitem comparar. Manter para esta música ou Manter para este álbum faz dele o som desse disco: toca sempre que ele tocar, depois o seu som volta, e um pequeno arquivo ao lado da música o leva para outro computador. Como preset o guarda entre os seus. Trazer de volta toca o seu som de antes do chat, e cada rascunho anterior mantém Tocar esta.\nUm rascunho que muda um preset toca como esse preset, com o nome “Disco (modificado)”, e continua quando a música seguinte pede o mesmo preset. Quando muda um dos seus, Atualizar, ao lado de Salvar, coloca o som no próprio preset; os presets do FluidEQ nunca são alterados.\nCada conversa segue o seu disco: ajuste de novo a mesma música ou álbum e ela volta. O menu ⋯ no topo tem o tamanho do texto, as suas contas do Claude e Use a sua própria IA, que dá a um assistente seu as mesmas ferramentas por uma conexão copiada uma vez, só neste computador e com a sua chave.\nCom o Equalizer APO só a Curva é ouvida em todo o sistema; o resto do rascunho toca no player da Biblioteca.',
   'help.tune.tip':
     'Depois de um rascunho, diga com as suas palavras o que mudar, “menos grave” ou “vozes mais brilhantes”, ou diga outra referência. Um rascunho que tocava quando o FluidEQ fechou continua tocando na próxima abertura.',
   'help.tune.keywords':
@@ -60,7 +60,7 @@ const helpDetails = {
   'help.songs.intro':
     'O EQ automático, na página EQ, decide o som de cada música: o som salvo para a música, o som do álbum dela vindo da Biblioteca ou o seu. A Correção inteligente adiciona por cima uma correção medida. O som de uma música a acompanha em todas as saídas; a correção de fones continua sendo da saída.',
   'help.songs.steps':
-    'Abra o EQ automático no fim das ferramentas de Seu EQ (o botão fica preenchido enquanto alguma das partes dele está ligada) e ative Sons das músicas, Sons dos álbuns e Correção inteligente como preferir; cada um desliga separadamente.\nEnquanto uma música toca, pressione Salvar para esta música para guardar o som que você está ouvindo. Quando ela tocar de novo, o som volta; e quando vier uma música sem nada salvo, o seu próprio som volta.\nMude a predefinição, o tom ou uma banda enquanto toca uma música salva e você ouve na hora. Salvar alterações guarda para a música, assim como o botão Salvar ao lado do EQ automático, sem abri-lo; Restaurar, seguido do nome do som salvo, coloca o som salvo de novo. Uma alteração que você não salva não fica: na próxima vez a música toca com o som salvo. Uma alteração numa música sem nada salvo vira o seu som.\nNa Biblioteca, clique com o botão direito numa música, numa seleção ou num álbum, ou use o Som do álbum de um álbum, para escolher um preset ou manter o que está tocando agora. O som próprio de uma música vale mais que o do álbum; os álbuns só mudam na Biblioteca.\nUm preset que você edita enquanto o som de uma música ou de um álbum o toca, de modo que aparece “Disco (modificado)”, continua tocando editado quando a próxima música pede o mesmo preset, desse álbum ou de qualquer outro. Outro preset, ou Nenhum, ainda troca; quando o empréstimo termina, o seu próprio som volta como estava, e nada é salvo sozinho.\nGerenciar lista todas as músicas e álbuns salvos, com Esquecer. Redefinir todas as configurações desliga o EQ automático e os mantém.\nSeus EQs salvos ficam no menu Salvar EQ, nas ferramentas de Seu EQ: guarde o que está tocando como um EQ com nome, atualize o que está ativo, coloque outro ou abra o gerenciamento dos EQs salvos. Uma música salva enquanto um EQ salvo está ativo o segue: atualize esse EQ e a música toca a nova versão.\nUma música que chega pelo Compartilhar áudio pode trazer o som dela: o Auto EQ o toca como Compartilhado, com o nome daquele computador, só onde você não tem um seu, e Salvar para esta música o guarda.',
+    'Abra o EQ automático no fim das ferramentas de Seu EQ (o botão fica preenchido enquanto alguma das partes dele está ligada) e ative Sons das músicas, Sons dos álbuns e Correção inteligente como preferir; cada um desliga separadamente.\nEnquanto uma música toca, pressione Salvar para esta música para guardar o som que você está ouvindo. Quando ela tocar de novo, o som volta; e quando vier uma música sem nada salvo, o seu próprio som volta.\nMude a predefinição, o tom ou uma banda enquanto toca uma música salva e você ouve na hora. Salvar alterações guarda para a música, assim como o botão Salvar ao lado do EQ automático, sem abri-lo; Restaurar, seguido do nome do som salvo, coloca o som salvo de novo. Uma alteração que você não salva não fica: na próxima vez a música toca com o som salvo. Uma alteração numa música sem nada salvo vira o seu som.\nNa Biblioteca, clique com o botão direito numa música, numa seleção ou num álbum, ou use o Som do álbum de um álbum, para escolher um preset ou manter o que está tocando agora. O som próprio de uma música vale mais que o do álbum; os álbuns só mudam na Biblioteca.\nUm preset que você edita enquanto o som de uma música ou de um álbum o toca, de modo que aparece “Disco (modificado)”, continua tocando editado quando a próxima música pede o mesmo preset, desse álbum ou de qualquer outro. Outro preset, ou Nenhum, ainda troca; quando o empréstimo termina, o seu próprio som volta como estava, e nada é salvo sozinho.\nGerenciar lista todas as músicas e álbuns salvos, com Esquecer. Redefinir todas as configurações desliga o EQ automático e os mantém.\nSeus EQs salvos ficam no menu Salvar EQ, nas ferramentas de Seu EQ: guarde o que está tocando como um EQ com nome, atualize o que está ativo, coloque outro ou abra o gerenciamento dos EQs salvos. Uma música salva enquanto um EQ salvo está ativo o segue: atualize esse EQ e a música toca a nova versão.\nUma música que chega pelo Compartilhar áudio pode trazer o som dela: o Auto EQ o toca como Compartilhado, com o nome daquele computador, só onde você não tem um seu, e Salvar para esta música o guarda.\nUma música ou um álbum pode ter um preset próprio, feito com Smart EQ ou Ajustar com IA e guardado em um pequeno arquivo ao lado da música. Ele vem primeiro em Escolher um som desse disco e não está em nenhuma outra lista. Toca enquanto Sons das músicas ou Sons dos álbuns estiver ligado.',
   'help.songs.tip':
     'Músicas do Spotify, do YouTube ou do navegador são reconhecidas pelo título e pelo artista que o player informa, e guardam os sons separados dos da Biblioteca. Filmes e vídeos nunca recebem o som de uma música. O EQ automático fica de lado enquanto o DSP está desligado, uma cadeia de Jogos está ativa ou um jogo toca o próprio som.',
   'help.songs.keywords':
@@ -74,6 +74,71 @@ const helpDetails = {
     'Uma curva descreve uma resposta de frequência; um perfil de saída também guarda o restante do som desse dispositivo. Confira o modelo e a fonte antes de corrigir.',
   'help.mycurves.keywords':
     'my curves, custom curve, squiglink, import list, export list, apply as curve, apply as eq, left ear, right ear, curve editor, measurements',
+  'help.smarteq.title': 'Smart EQ: um preset sem IA',
+  'help.smarteq.intro':
+    'O Smart EQ mede uma música ou um álbum seu e cria um preset inteiro para ele, a Curva e os filtros, pelas regras do próprio FluidEQ. Sem IA, sem conta e sem digitar nada.',
+  'help.smarteq.steps':
+    'Clique com o botão direito em uma música ou um álbum da Biblioteca e escolha Smart EQ, ou pressione Ajustar com Smart EQ no EQ automático para a música que toca; O álbum dela, ao lado, ajusta o disco inteiro. O painel abre ao lado da Biblioteca ou da página DSP. Com o gráfico à vista, pontos se juntam sobre ele enquanto a música é medida e se fecham na curva do preset.\nEle parte do estilo escrito nas tags. Escolha outro em Estilo, ou Sem estilo para seguir só a medição.\nLeia o cartão do rascunho: cada mudança diz por quê. Antes e Rascunho alternam entre o som que você tinha e o novo.\nRetoque com um toque: Mais quente ou Mais brilhante, Menos ou Mais graves, Mais suave ou Mais forte. Cada um refaz o preset e o verifica; pressione de novo para tirar.\nMantenha-o para esta música ou este álbum e ele toca sempre que ela tocar; depois o seu som volta. O botão pequeno ao lado o guarda como um preset seu.',
+  'help.smarteq.tip':
+    'O preset de um álbum vem de todas as músicas dele, as vinte primeiras se houver mais; se forem muito diferentes, o painel avisa que é um meio-termo. Para palavras como “menos áspero”, use Ajustar com IA, o outro lado do mesmo painel.',
+  'help.smarteq.keywords':
+    'smart eq, sem ia, preset automático, criar preset, medir, preset de álbum, preset de música, gênero, estilo, mais quente, mais brilhante, mais graves, menos graves, suave, forte',
+  'help.smarteq.recordName': 'O disco',
+  'help.smarteq.record':
+    'A música ou o álbum a ajustar. A medição é silenciosa e a sua música continua.',
+  'help.smarteq.style':
+    'O preset de gênero de onde parte, lido das tags. Escolha outro, ou nenhum.',
+  'help.smarteq.retouchName': 'Retoques',
+  'help.smarteq.retouch':
+    'Mais quente ou mais brilhante, menos ou mais graves, mais suave ou mais forte. Pressione de novo para tirar.',
+  'help.smarteq.draft': 'O que o preset muda, e por quê.',
+  'help.smarteq.keep':
+    'Compare com o seu som de antes e guarde-o para o disco ou como um preset seu.',
+  'help.tune.sides':
+    'Os dois lados do painel: o Smart EQ ajusta pelas regras do FluidEQ, sem IA; Ajustar com IA é o chat.',
+  'help.tune.menu':
+    'O tamanho do texto, as suas contas do Claude e Use a sua própria IA.',
+  'help.tune.draft':
+    'Mantenha para a música ou o álbum, ou como preset. Trazer de volta toca o seu som de antes do chat.',
+  'help.tune.card':
+    'O que mudou e por quê, com Antes e Rascunho para comparar. Um rascunho anterior tem Tocar esta.',
+  'help.tune.pin':
+    'Sobre o que é a mensagem: uma música, um álbum, um artista, um gênero, um preset ou o que toca.',
+  'help.tune.box':
+    'Diga o que quer com as suas palavras, ou digite @ para fixar uma referência.',
+  'help.normalizer.mode':
+    'Desligado, Pico real, que só abaixa, ou Sonoridade, que abaixa ou aumenta.',
+  'help.normalizer.ceiling': 'O pico mais alto que ele deixa passar.',
+  'help.normalizer.target': 'Quão altos ficam os trechos mais fortes.',
+  'help.normalizer.analysis': 'O que ele mediu na música e o ganho que aplica.',
+  'help.normalizer.meter': 'O nível antes e depois, esquerda e direita.',
+  'help.crossfade.picture':
+    'A música que termina e a que começa, ao se cruzarem.',
+  'help.crossfade.duration': 'Por quanto tempo as duas se sobrepõem.',
+  'help.crossfade.curve':
+    'Potência igual, Suave ou Linear, ou Personalizada para desenhar a sua.',
+  'help.gamefilter.isolate': 'Toca só o que o filtro muda.',
+  'help.gamefilter.graphName': 'O que ele fez',
+  'help.gamefilter.graph':
+    'Os últimos oito segundos: os sons baixos que realçou e as explosões que conteve.',
+  'help.gamefilter.footsteps':
+    'Realçar destaca passos, recargas e portas; Acalmar contém as explosões.',
+  'help.gamefilter.dialogue':
+    'Traz uma voz central para a frente e abaixa um pouco o resto enquanto ela fala.',
+  'help.gamefilter.environment': 'Abaixa ou aumenta o fundo do jogo.',
+  'help.songs.nowName': 'A música que toca',
+  'help.songs.now':
+    'A música e o que decide o som dela. Pressione o nome do preset para vê-lo.',
+  'help.songs.songs':
+    'Salvar para esta música guarda o som que você ouve; ele volta quando ela tocar de novo.',
+  'help.songs.albums':
+    'O som que a Biblioteca guarda para o álbum. O da própria música vem primeiro.',
+  'help.songs.smart':
+    'Uma correção medida, por cima do som que estiver tocando.',
+  'help.songs.make':
+    'Cria um preset inteiro para a música ou o álbum dela, sem IA. Ajustar com IA abre o chat.',
+  'help.songs.manage':
+    'Todas as músicas e álbuns com som salvo, cada um com Esquecer.',
 } as const;
 
 export default helpDetails;

@@ -75,8 +75,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   min-width: 0;
   margin: 0;
 
+  // The same inset both sides: the box's chips end in their ×, this one in
+  // the record's name.
   .sound-pins__chip {
     max-width: 100%;
+    padding-right: 8px;
   }
 }
 

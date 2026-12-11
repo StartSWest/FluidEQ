@@ -718,7 +718,7 @@ const tour: Partial<Dictionary> = {
   'tour.looks.point4':
     'Leuchten funktioniert in jedem Modus, und Darstellungen lassen sich als Datei exportieren und importieren.',
   'tour.looks.how':
-    'Drücken Sie im Tab EQ „Neue Darstellung“ in der Leiste des Diagramms. Wählen Sie eine Form mit dem Wähler oder blättern Sie mit der Leertaste, stellen Sie Farben und Bewegung bei laufender Musik ein und dann Speichern.',
+    'Drücken Sie im Tab EQ „Darstellung bearbeiten“ in der Leiste des Diagramms. Wählen Sie eine Form mit dem Wähler oder blättern Sie mit der Leertaste, stellen Sie Farben und Bewegung bei laufender Musik ein und dann Speichern.',
   'tour.looks.open': 'EQ öffnen',
 
   'tour.karaoke.kicker': 'EINE BÜHNE ZU HAUSE',

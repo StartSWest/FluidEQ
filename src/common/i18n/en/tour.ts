@@ -720,7 +720,7 @@ const tour = {
   'tour.looks.point4':
     'Glow works in every mode, and looks export to a file and import from one.',
   'tour.looks.how':
-    'On the EQ tab, press "New look" in the graph\'s toolbar. Pick a form with the picker or press Space to cycle them, adjust the colours and motion while the music plays, then Save.',
+    'On the EQ tab, press "Edit look" in the graph\'s toolbar. Pick a form with the picker or press Space to cycle them, adjust the colours and motion while the music plays, then Save.',
   'tour.looks.open': 'Open EQ',
 
   'tour.karaoke.kicker': 'A STAGE AT HOME',

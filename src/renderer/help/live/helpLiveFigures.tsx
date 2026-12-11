@@ -16,6 +16,11 @@ import {
   EqPageDrawing,
 } from './eqPageFigures';
 import { DynamicsDrawing, DeEsserDrawing } from './dspFigures';
+import {
+  CrossfadeDrawing,
+  GameFilterDrawing,
+  NormalizerDrawing,
+} from './dspLevelFigures';
 import DspOverviewDrawing from './dspOverviewFigure';
 import EngineDialogDrawing from './engineFigure';
 import { DenoiseDrawing, RoomDrawing } from './dspStageFigures';
@@ -53,6 +58,7 @@ import SoundPanelDrawing from './soundPanelFigures';
 import StudioDrawing from './studioFigures';
 import TroubleDrawing from './troubleFigure';
 import HeadphonesDrawing from './headphonesFigure';
+import { AutoEqDrawing, SmartEqDrawing, TuneChatDrawing } from './tuneFigures';
 import WindowHeaderDrawing from './windowFigures';
 
 /**
@@ -70,11 +76,15 @@ import WindowHeaderDrawing from './windowFigures';
  * language and fails on a drawing that throws or a control it cannot find.
  */
 const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
+  'auto-eq': AutoEqDrawing,
   'config-page': ConfigDrawing,
   'convolution-page': ConvolutionDrawing,
+  'dsp-crossfade': CrossfadeDrawing,
   'dsp-deesser': DeEsserDrawing,
   'dsp-denoise': DenoiseDrawing,
   'dsp-dynamics': DynamicsDrawing,
+  'dsp-gamefilter': GameFilterDrawing,
+  'dsp-normalizer': NormalizerDrawing,
   'dsp-overview': DspOverviewDrawing,
   'dsp-room': RoomDrawing,
   'engine-dialog': EngineDialogDrawing,
@@ -124,8 +134,10 @@ const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
   'plus-offer': PlusOfferDrawing,
   'rail-left': RailDrawing,
   'share-page': ShareDrawing,
+  'smart-eq': SmartEqDrawing,
   'sound-panel': SoundPanelDrawing,
   'studio-bench': StudioDrawing,
+  'tune-chat': TuneChatDrawing,
   'trouble-notice': TroubleDrawing,
   'visualizers-gallery': VisualizersDrawing,
   'visualizers-rail': VisualizersDrawing,

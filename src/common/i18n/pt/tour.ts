@@ -712,7 +712,7 @@ const tour: Partial<Dictionary> = {
   'tour.looks.point4':
     'O Brilho funciona em todos os modos, e os visuais exportam para um arquivo e importam de um.',
   'tour.looks.how':
-    'Na aba EQ, pressione “Novo visual” na barra do gráfico. Escolha uma forma no seletor ou pressione Espaço para percorrê-las, ajuste cores e movimento com a música tocando e depois Salvar.',
+    'Na aba EQ, pressione “Editar visual” na barra do gráfico. Escolha uma forma no seletor ou pressione Espaço para percorrê-las, ajuste cores e movimento com a música tocando e depois Salvar.',
   'tour.looks.open': 'Abrir EQ',
 
   'tour.karaoke.kicker': 'UM PALCO EM CASA',

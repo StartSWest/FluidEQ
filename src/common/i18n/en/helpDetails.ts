@@ -22,9 +22,9 @@ const helpDetails = {
     'de-esser, deesser, de essing, sibilance, sharp voice, harsh voice, spectral, centre only, center only, cymbals, isolate',
   'help.tune.title': 'Tune with AI',
   'help.tune.intro':
-    'Tune with AI builds a sound profile from a reference you name, in a chat beside the DSP page. It is free, and runs on your own Claude Code, signed in on this computer, as the Studio’s chat does. Only numbers about your music reach the assistant, never the audio.',
+    'Tune with AI builds a sound profile from a reference you name, in a chat beside the DSP page or the Library. It is free, and runs on your own Claude Code, signed in on this computer, as the Studio’s chat does. Only numbers about your music reach the assistant, never the audio.',
   'help.tune.steps':
-    'Open DSP and press Tune with AI in the bar at the top: the chat opens in a pane of its own beside the page, and the sound panel folds away while it is open. Drag the pane’s edge to make it wider or narrower; press Tune with AI again, or the pane’s ×, to close it. To use an assistant of your own, press the link key at the top of the pane and switch on Use your own AI: it gives your AI the same tools over a connection you copy once, on this computer only and behind your key.\nName a reference: a song from your Library, an artist, a genre, what is playing now, or just words, like “metal, but less harsh”. Type @ in the box, or press Pin over it, to pin a Library song, what is playing, a preset, a genre, an artist or a sound you name to the message. A pinned song stays the reference even when the player moves on to the next one, and “The output, as it sounds now” tunes whatever is playing. Pin an album and FluidEQ measures every song of it, the first twenty of a longer one, so the assistant tunes one preset for all of it. From your words it tells whether to build a new preset or to change the one playing. Before the first message the pane lists every kind of reference: press one to open its list.\nThe assistant measures the songs it picks without playing them, listens for a few seconds to what is playing when it needs to, and reads FluidEQ’s genre notes and presets. Its cards show what it measured, and each draft says what it rests on: measured, heard, FluidEQ’s notes, or knowledge alone. If the music stops, or another song takes over, the listening pauses and asks you to play it again, then goes on.\nA draft changes the Curve and the rack’s stages, never the Normalizer, the Room or Crossfade. Before it goes on it can be checked on one of your songs: a draft that would peak over −1 dBTP or change the loudness by more than 1 LU is refused.\nWhile a draft plays, Before and Draft on its card let you compare. Keep saves it as a preset of your own; Bring back plays your sound from before the chat. Every earlier draft keeps a Play this one on its card, so you can go from one to another, and the draft is listed in the DSP page’s picker under Tune with AI until you keep it.\nA draft that changes a preset plays as that preset, named “Disco (modified)”, and stays on when the next song asks for the same preset. When it changes one of your own, Update, beside Save, puts the sound into the preset itself; FluidEQ’s own presets are never changed.\nNo AI? Smart EQ, the other side of the same pane, makes the whole preset by FluidEQ’s own rules. Choose Smart EQ on a song or an album in the Library’s right-click menu, or press Tune with Smart EQ in Auto EQ. It measures the record, starts from the style in its tags, which you can change, sets the Curve and the filters and says why for each, and one press retouches the tone, the bass or the strength. The graph shows it forming.\nUnder Equalizer APO only the Curve is heard across the system; the rest of the draft plays in the Library player.',
+    'Open DSP and press Tune with AI at the top, or right-click a song or an album in the Library and choose Tune with AI: the chat opens beside the page, in the Library to the right of Up next, and starts on that record by itself. The sound panel folds away while it is open. Drag its edge to resize it; its × closes it.\nName a reference: a song from your Library, an artist, a genre, what is playing now, or just words, like “metal, but less harsh”. Type @ in the box, or press Pin over it, to pin a Library song, what is playing, a preset, a genre, an artist or a sound you name to the message. A pinned song stays the reference even when the player moves on to the next one, and “The output, as it sounds now” tunes whatever is playing. Pin an album and FluidEQ measures every song of it, the first twenty of a longer one, so the assistant tunes one preset for all of it. From your words it tells whether to build a new preset or to change the one playing. Before the first message the pane lists every kind of reference: press one to open its list.\nThe assistant measures the songs it picks without playing them, listens for a few seconds to what is playing when it needs to, and reads FluidEQ’s genre notes and presets. Its cards show what it measured, and each draft says what it rests on: measured, heard, FluidEQ’s notes, or knowledge alone. If the music stops, or another song takes over, the listening pauses and asks you to play it again, then goes on.\nA draft changes the Curve and the rack’s stages, never the Normalizer, the Room or Crossfade. Before it goes on it can be checked on one of your songs: a draft that would peak over −1 dBTP or change the loudness by more than 1 LU is refused.\nWhile a draft plays, Before and Draft on its card let you compare. Keep for this song or Keep for this album makes it that record’s own sound: it plays whenever the record does, your own sound comes back after, and a small file beside the music takes it to another computer. As a preset keeps it among your own. Bring back plays your sound from before the chat, and every earlier draft keeps a Play this one.\nA draft that changes a preset plays as that preset, named “Disco (modified)”, and stays on when the next song asks for the same preset. When it changes one of your own, Update, beside Save, puts the sound into the preset itself; FluidEQ’s own presets are never changed.\nA conversation follows its record: tune the same song or album again and it comes back. The ⋯ menu at the top holds the size of the text, your Claude accounts, and Use your own AI, which gives an assistant of yours the same tools over a connection you copy once, on this computer only and behind your key.\nUnder Equalizer APO only the Curve is heard across the system; the rest of the draft plays in the Library player.',
   'help.tune.tip':
     'After a draft, say what to change in your own words, “less bass” or “brighter voices”, or name another reference. A draft left playing when FluidEQ closes is still playing at the next start.',
   'help.tune.keywords':
@@ -60,7 +60,7 @@ const helpDetails = {
   'help.songs.intro':
     'Auto EQ, on the EQ page, decides each song’s sound: the sound saved for the song, its album’s sound from the Library, or yours. Smart correction adds a measured correction on top. A song’s sound follows it to every output; the headphone correction stays the output’s.',
   'help.songs.steps':
-    'Open Auto EQ at the end of Your EQ’s tools (it fills while any of its parts is on) and switch on Song sounds, Album sounds and Smart correction as you like; each one turns off on its own.\nWhile a song plays, press Save for this song to keep the sound you hear. When it plays again its sound comes back, and when a song with nothing saved follows, your own sound comes back.\nChange the preset, the Tone or a band while a saved song plays and you hear it at once. Save changes keeps it for the song, and so does the Save beside Auto EQ without opening it; Restore, followed by the saved sound’s name, puts the saved sound on again. A change you leave unsaved is not kept: next time the song plays its saved sound. A change on a song with nothing saved becomes your sound instead.\nIn the Library, right-click a song, a selection or an album, or use an album’s Album sound, to choose a preset or keep what is playing now. A song’s own sound beats its album’s; albums change only in the Library.\nA preset you edit while a song’s or album’s sound plays it, so that it reads “Disco (modified)”, keeps playing as edited when the next song asks for the same preset, from that album or any other. Another preset, or None, still switches; when the loan ends your own sound comes back as it was, and nothing is saved by itself.\nManage lists every saved song and album, with Forget. Reset all settings turns Auto EQ off and keeps them.\nYour saved EQs are in the Save EQ menu in Your EQ’s tools: keep what plays as a named EQ, update the one that is on, put another on, or open Manage saved EQs…. A song saved while a saved EQ is on follows it: update that EQ and the song plays the new version.\nA song that arrives over Share Audio can bring its sound: Auto EQ plays it as Shared, with that computer’s name, only where you keep none of your own, and Save for this song keeps it.',
+    'Open Auto EQ at the end of Your EQ’s tools (it fills while any of its parts is on) and switch on Song sounds, Album sounds and Smart correction as you like; each one turns off on its own.\nWhile a song plays, press Save for this song to keep the sound you hear. When it plays again its sound comes back, and when a song with nothing saved follows, your own sound comes back.\nChange the preset, the Tone or a band while a saved song plays and you hear it at once. Save changes keeps it for the song, and so does the Save beside Auto EQ without opening it; Restore, followed by the saved sound’s name, puts the saved sound on again. A change you leave unsaved is not kept: next time the song plays its saved sound. A change on a song with nothing saved becomes your sound instead.\nIn the Library, right-click a song, a selection or an album, or use an album’s Album sound, to choose a preset or keep what is playing now. A song’s own sound beats its album’s; albums change only in the Library.\nA preset you edit while a song’s or album’s sound plays it, so that it reads “Disco (modified)”, keeps playing as edited when the next song asks for the same preset, from that album or any other. Another preset, or None, still switches; when the loan ends your own sound comes back as it was, and nothing is saved by itself.\nManage lists every saved song and album, with Forget. Reset all settings turns Auto EQ off and keeps them.\nYour saved EQs are in the Save EQ menu in Your EQ’s tools: keep what plays as a named EQ, update the one that is on, put another on, or open Manage saved EQs…. A song saved while a saved EQ is on follows it: update that EQ and the song plays the new version.\nA song that arrives over Share Audio can bring its sound: Auto EQ plays it as Shared, with that computer’s name, only where you keep none of your own, and Save for this song keeps it.\nA song or an album can have a preset of its own, made with Smart EQ or Tune with AI and kept in a small file beside the music. It comes first in that record’s Choose a sound and is in no other list. It plays while Song sounds or Album sounds is on.',
   'help.songs.tip':
     'Songs from Spotify, YouTube or the browser are known by the title and artist the player reports, and keep their sounds apart from the Library’s. Films and videos never get a song’s sound. Auto EQ steps aside while DSP is off, a Gaming chain is on or a game plays its own sound.',
   'help.songs.keywords':
@@ -74,6 +74,71 @@ const helpDetails = {
     'A curve and a full sound profile are different: a curve describes a frequency response; an output profile also keeps the rest of that output’s sound. Check the model and source before applying a correction.',
   'help.mycurves.keywords':
     'my curves, custom curve, squiglink, import list, export list, apply as curve, apply as eq, left ear, right ear, curve editor, measurements',
+  'help.smarteq.title': 'Smart EQ: a preset with no AI',
+  'help.smarteq.intro':
+    'Smart EQ measures a song or an album of yours and makes a whole preset for it, the Curve and the filters, by FluidEQ’s own rules. No AI, no account and nothing to type.',
+  'help.smarteq.steps':
+    'Right-click a song or an album in the Library and choose Smart EQ, or press Tune with Smart EQ in Auto EQ for the song playing; Its album, beside it, tunes the whole record. The pane opens beside the Library or the DSP page. With the graph on screen, points gather over it while the music is measured and close into the preset’s curve.\nIt starts from the style in the record’s tags. Pick another under Style, or No style to go by the measurement alone.\nRead the draft’s card: every change says why. Before and Draft switch between the sound you had and the new one.\nRetouch it with one press: Warmer or Brighter, Less bass or More bass, Gentler or Stronger. Each one makes the preset again and checks it; press it again to take it off.\nKeep it for this song or this album, and it plays whenever the record does; your own sound comes back after. The small key beside it keeps it as a preset of your own.',
+  'help.smarteq.tip':
+    'An album’s preset is made from every song of it, the first twenty of a longer one; when its songs are far apart, the pane says it is a compromise. For words such as “less harsh”, use Tune with AI, the other side of the same pane.',
+  'help.smarteq.keywords':
+    'smart eq, no ai, automatic preset, auto preset, make a preset, measure, album preset, song preset, genre, style, warmer, brighter, more bass, less bass, gentler, stronger',
+  'help.smarteq.recordName': 'The record',
+  'help.smarteq.record':
+    'The song or album being tuned. Measuring is silent, and your music plays on.',
+  'help.smarteq.style':
+    'The genre preset it starts from, read from the record’s tags. Pick another, or none.',
+  'help.smarteq.retouchName': 'Retouches',
+  'help.smarteq.retouch':
+    'Warmer or brighter, less or more bass, gentler or stronger. Press one again to take it off.',
+  'help.smarteq.draft': 'What the preset changes, and why.',
+  'help.smarteq.keep':
+    'Compare with your sound from before, then keep it for the record or as a preset of your own.',
+  'help.tune.sides':
+    'The pane’s two sides: Smart EQ tunes by FluidEQ’s own rules, with no AI; Tune with AI is the chat.',
+  'help.tune.menu':
+    'The size of the text, your Claude accounts, and Use your own AI.',
+  'help.tune.draft':
+    'Keep it for the song or the album, or as a preset. Bring back plays your sound from before the chat.',
+  'help.tune.card':
+    'What it changed and why, with Before and Draft to compare. An earlier draft’s card has Play this one.',
+  'help.tune.pin':
+    'What the message is about: a song, an album, an artist, a genre, a preset or what is playing.',
+  'help.tune.box':
+    'Say what you want in your own words, or type @ to pin a reference.',
+  'help.normalizer.mode':
+    'Off, True Peak, which only lowers, or Loudness, which lowers or raises.',
+  'help.normalizer.ceiling': 'The highest peak it lets through.',
+  'help.normalizer.target': 'How loud the strongest passages are made.',
+  'help.normalizer.analysis':
+    'What it measured in the song, and the gain it applies.',
+  'help.normalizer.meter': 'The level before and after, left and right.',
+  'help.crossfade.picture':
+    'The song ending and the one starting, as they cross.',
+  'help.crossfade.duration': 'How long the two songs overlap.',
+  'help.crossfade.curve':
+    'Equal power, Smooth or Linear, or Custom to draw your own.',
+  'help.gamefilter.isolate': 'Plays only what the filter changes.',
+  'help.gamefilter.graphName': 'What it did',
+  'help.gamefilter.graph':
+    'The last eight seconds: the quiet sounds it lifted and the blasts it held.',
+  'help.gamefilter.footsteps':
+    'Lift brings up quiet steps, reloads and doors; Calm holds loud blasts.',
+  'help.gamefilter.dialogue':
+    'Brings a centred voice forward; Make room lowers the rest while it speaks.',
+  'help.gamefilter.environment': 'Turns the game’s background down or up.',
+  'help.songs.nowName': 'The song playing',
+  'help.songs.now':
+    'The song, and what decides its sound. Press the preset’s name to see it.',
+  'help.songs.songs':
+    'Save for this song keeps the sound you hear; it comes back when the song plays again.',
+  'help.songs.albums':
+    'The sound the Library keeps for the song’s album. A song’s own sound comes first.',
+  'help.songs.smart': 'A measured correction on top of whichever sound plays.',
+  'help.songs.make':
+    'Makes a whole preset for the song or its album, with no AI. Tune with AI opens the chat instead.',
+  'help.songs.manage':
+    'Every song and album with a saved sound, each with Forget.',
 } as const;
 
 export default helpDetails;

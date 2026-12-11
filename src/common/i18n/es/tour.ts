@@ -711,7 +711,7 @@ const tour: Partial<Dictionary> = {
   'tour.looks.point4':
     'El resplandor funciona en todos los modos, y los estilos se exportan a un archivo y se importan desde uno.',
   'tour.looks.how':
-    'En la pestaña EQ, pulsa «Nuevo estilo» en la barra de la gráfica. Elige una forma con el selector o pulsa Espacio para recorrerlas, ajusta colores y movimiento mientras suena la música y luego Guardar.',
+    'En la pestaña EQ, pulsa «Editar estilo» en la barra de la gráfica. Elige una forma con el selector o pulsa Espacio para recorrerlas, ajusta colores y movimiento mientras suena la música y luego Guardar.',
   'tour.looks.open': 'Abrir EQ',
 
   'tour.karaoke.kicker': 'UN ESCENARIO EN CASA',

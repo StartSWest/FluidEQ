@@ -156,6 +156,11 @@ const START_CHAPTERS = [
             text: 'help.window.actions',
           },
           {
+            target: '.capture-key',
+            name: 'forum.capture.key',
+            text: 'help.window.camera',
+          },
+          {
             target: '.help-menu__trigger',
             name: 'help.menu',
             text: 'help.window.help',

@@ -718,7 +718,7 @@ const tour: Partial<Dictionary> = {
   'tour.looks.point4':
     'La lueur fonctionne dans tous les modes, et les styles s’exportent en fichier et s’importent depuis un fichier.',
   'tour.looks.how':
-    'Dans l’onglet Égaliseur, appuyez sur « Nouveau style » dans la barre du graphique. Choisissez une forme avec le sélecteur ou appuyez sur Espace pour les faire défiler, réglez couleurs et mouvement pendant que la musique joue, puis Enregistrer.',
+    'Dans l’onglet Égaliseur, appuyez sur « Modifier le style » dans la barre du graphique. Choisissez une forme avec le sélecteur ou appuyez sur Espace pour les faire défiler, réglez couleurs et mouvement pendant que la musique joue, puis Enregistrer.',
   'tour.looks.open': 'Ouvrir l’Égaliseur',
 
   'tour.karaoke.kicker': 'UNE SCÈNE À LA MAISON',

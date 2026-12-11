@@ -53,7 +53,7 @@ const PANEL_WIDTH = 330;
  * Tall enough for every card open, so none is clipped by the panel's scroll:
  * the Output card grew by its own effects and spatial sound in 2.7.
  */
-const PANEL_HEIGHT = 1400;
+const PANEL_HEIGHT = 1700;
 
 const VALUE = helpEqState();
 

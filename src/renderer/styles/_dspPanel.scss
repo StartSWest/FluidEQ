@@ -644,7 +644,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .dsp-normalizer-dials {
   display: flex;
-  align-items: center;
+  // By their tops: a name on two lines lifted its dial over the other's.
+  align-items: flex-start;
   justify-content: center;
   gap: 8px;
   width: 100%;

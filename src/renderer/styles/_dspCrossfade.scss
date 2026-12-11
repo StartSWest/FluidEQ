@@ -412,7 +412,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .dsp-normalizer-meter-pair {
   display: grid;
-  grid-template-columns: 48px minmax(120px, 1fr) 72px;
+  grid-template-columns: 48px minmax(120px, 1fr) 80px;
   align-items: center;
   gap: 8px;
 }
@@ -424,7 +424,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
 .dsp-normalizer-meter-value {
-  min-width: 72px;
+  // "-120.0 dBFS", a silent channel's figure, whole: at 72 it ran out over
+  // the card's own inset.
+  min-width: 80px;
   font-family: $font-mono;
   font-variant-numeric: tabular-nums;
   text-align: right;

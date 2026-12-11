@@ -22,9 +22,9 @@ const helpDetails = {
     'de-esser, deesser, de essing, sibilance, sharp voice, harsh voice, spectral, centre only, center only, cymbals, isolate',
   'help.tune.title': 'Regola con l’IA',
   'help.tune.intro':
-    'Regola con l’IA crea un profilo sonoro da un riferimento che nomini, in una chat accanto alla pagina DSP. È gratis e funziona con il tuo Claude Code, con l’accesso fatto su questo computer, come la chat dello Studio. All’assistente arrivano solo numeri sulla tua musica, mai l’audio.',
+    'Regola con l’IA crea un profilo sonoro da un riferimento che nomini, in una chat accanto alla pagina DSP o alla Libreria. È gratis e funziona con il tuo Claude Code, con l’accesso fatto su questo computer, come la chat dello Studio. All’assistente arrivano solo numeri sulla tua musica, mai l’audio.',
   'help.tune.steps':
-    'Apri DSP e premi Regola con l’IA nella barra in alto: la chat si apre in un riquadro tutto suo accanto alla pagina, e il pannello del suono si ripiega finché è aperta. Trascina il bordo del riquadro per allargarlo o restringerlo; premi di nuovo Regola con l’IA, o la × del riquadro, per chiuderlo. Per usare un tuo assistente, premi il tasto del collegamento in cima al riquadro e attiva Usa la tua IA: la tua IA riceve gli stessi strumenti attraverso una connessione che copi una volta, solo su questo computer e con la tua chiave.\nNomina un riferimento: un brano della tua Libreria, un artista, un genere, quello che suona ora o solo parole, come «metal, ma meno aspro». Scrivi @ nella casella, o premi Fissa sopra di essa, per fissare al messaggio un brano della Libreria, quello che suona, un preset, un genere, un artista o un suono che nomini. Un brano fissato resta il riferimento anche quando il lettore passa al successivo, e «L’uscita, così come suona ora» regola quello che suona. Fissa un album e FluidEQ misura tutti i suoi brani, i primi venti se ne ha di più, così l’assistente regola un solo preset per tutto l’album. Dalle tue parole capisce se creare un nuovo preset o modificare quello che suona. Prima del primo messaggio il riquadro elenca ogni tipo di riferimento: premine uno per aprire la sua lista.\nL’assistente misura i brani che sceglie senza riprodurli, ascolta per qualche secondo quello che suona quando gli serve e legge le note di genere e i preset di FluidEQ. Le sue schede mostrano cosa ha misurato, e ogni bozza dice su cosa si basa: misurato, ascoltato, le note di FluidEQ o la sola conoscenza. Se la musica si ferma, o parte un altro brano, l’ascolto va in pausa, ti chiede di farla ripartire e poi continua.\nUna bozza cambia la Curva e gli stadi del rack, mai il Normalizzatore, la Stanza o la Dissolvenza incrociata. Prima di partire può essere verificata su uno dei tuoi brani: una bozza che supererebbe −1 dBTP di picco o cambierebbe la loudness di più di 1 LU viene rifiutata.\nMentre una bozza suona, Prima e Bozza sulla sua scheda ti fanno confrontare. Tieni la salva come un tuo preset; Ripristina rimette il tuo suono di prima della chat. Ogni bozza precedente conserva Ascolta questa sulla sua scheda, per passare dall’una all’altra, e la bozza compare nel selettore della pagina DSP sotto Regola con l’IA finché non la conservi.\nUna bozza che modifica un preset suona come quel preset, con il nome «Disco (modificato)», e resta attiva quando il brano successivo chiede lo stesso preset. Se modifica uno dei tuoi, Aggiorna, accanto a Salva, mette il suono nel preset stesso; i preset di FluidEQ non vengono mai cambiati.\nSenza IA? Smart EQ, l’altro lato dello stesso pannello, crea l’intero preset con le regole di FluidEQ. Scegli Smart EQ su un brano o un album nel menu del tasto destro della Libreria, oppure premi Regola con Smart EQ in Auto EQ. Misura il disco, parte dallo stile dei suoi tag, che puoi cambiare, imposta la Curva e i filtri dicendo perché, e con un clic ritocchi il tono, i bassi o la forza. Il grafico lo mostra mentre prende forma.\nCon Equalizer APO in tutto il sistema si sente solo la Curva; il resto della bozza suona nel lettore della Libreria.',
+    'Apri DSP e premi Regola con l’IA in alto, oppure fai clic destro su un brano o un album della Libreria e scegli Regola con l’IA: la chat si apre accanto alla pagina, nella Libreria a destra di In coda, e comincia da sola con quel disco. Il pannello del suono si ripiega finché è aperta. Trascina il bordo per cambiarne la larghezza; la × la chiude.\nNomina un riferimento: un brano della tua Libreria, un artista, un genere, quello che suona ora o solo parole, come «metal, ma meno aspro». Scrivi @ nella casella, o premi Fissa sopra di essa, per fissare al messaggio un brano della Libreria, quello che suona, un preset, un genere, un artista o un suono che nomini. Un brano fissato resta il riferimento anche quando il lettore passa al successivo, e «L’uscita, così come suona ora» regola quello che suona. Fissa un album e FluidEQ misura tutti i suoi brani, i primi venti se ne ha di più, così l’assistente regola un solo preset per tutto l’album. Dalle tue parole capisce se creare un nuovo preset o modificare quello che suona. Prima del primo messaggio il riquadro elenca ogni tipo di riferimento: premine uno per aprire la sua lista.\nL’assistente misura i brani che sceglie senza riprodurli, ascolta per qualche secondo quello che suona quando gli serve e legge le note di genere e i preset di FluidEQ. Le sue schede mostrano cosa ha misurato, e ogni bozza dice su cosa si basa: misurato, ascoltato, le note di FluidEQ o la sola conoscenza. Se la musica si ferma, o parte un altro brano, l’ascolto va in pausa, ti chiede di farla ripartire e poi continua.\nUna bozza cambia la Curva e gli stadi del rack, mai il Normalizzatore, la Stanza o la Dissolvenza incrociata. Prima di partire può essere verificata su uno dei tuoi brani: una bozza che supererebbe −1 dBTP di picco o cambierebbe la loudness di più di 1 LU viene rifiutata.\nMentre una bozza suona, Prima e Bozza sulla sua scheda ti fanno confrontare. Tieni per questo brano o Tieni per questo album ne fa il suono di quel disco: suona ogni volta che suona, dopo torna il tuo, e un piccolo file accanto alla musica lo porta su un altro computer. Come preset lo tiene tra i tuoi. Ripristina rimette il suono di prima della chat, e ogni bozza precedente conserva Ascolta questa.\nUna bozza che modifica un preset suona come quel preset, con il nome «Disco (modificato)», e resta attiva quando il brano successivo chiede lo stesso preset. Se modifica uno dei tuoi, Aggiorna, accanto a Salva, mette il suono nel preset stesso; i preset di FluidEQ non vengono mai cambiati.\nUna conversazione segue il suo disco: regola di nuovo lo stesso brano o album e torna la sua. Il menu ⋯ in alto contiene la dimensione del testo, i tuoi account Claude e Usa la tua IA, che dà a un tuo assistente gli stessi strumenti con una connessione copiata una volta, solo su questo computer e con la tua chiave.\nCon Equalizer APO in tutto il sistema si sente solo la Curva; il resto della bozza suona nel lettore della Libreria.',
   'help.tune.tip':
     'Dopo una bozza, di’ con parole tue cosa cambiare, «meno bassi» o «voci più brillanti», o nomina un altro riferimento. Una bozza che suonava alla chiusura di FluidEQ suona ancora al prossimo avvio.',
   'help.tune.keywords':
@@ -61,7 +61,7 @@ const helpDetails = {
   'help.songs.intro':
     'EQ automatico, nella pagina EQ, decide il suono di ogni brano: il suono salvato per il brano, il suono del suo album dalla Libreria o il tuo. La Correzione intelligente aggiunge sopra una correzione misurata. Il suono di un brano lo segue su ogni uscita; la correzione delle cuffie resta quella dell’uscita.',
   'help.songs.steps':
-    'Apri EQ automatico in fondo agli strumenti di Il tuo EQ (il pulsante è pieno finché una delle sue parti è attiva) e attiva Suoni dei brani, Suoni degli album e Correzione intelligente come preferisci; ognuno si spegne da solo.\nMentre suona un brano, premi Salva per questo brano per conservare il suono che senti. Quando suona di nuovo, il suo suono torna; e quando segue un brano senza niente di salvato, torna il tuo suono.\nCambia il preset, il tono o una banda mentre suona un brano salvato e lo senti subito. Salva modifiche lo tiene per il brano, e così il pulsante Salva accanto a EQ automatico, senza aprirlo; Ripristina, seguito dal nome del suono salvato, rimette il suono salvato. Una modifica che non salvi non viene tenuta: la prossima volta il brano suona con il suo suono salvato. Una modifica su un brano senza niente di salvato diventa il tuo suono.\nNella Libreria, fai clic destro su un brano, una selezione o un album, oppure usa il Suono dell’album di un album, per scegliere un preset o tenere ciò che suona ora. Il suono proprio di un brano vince su quello del suo album; gli album cambiano solo nella Libreria.\nUn preset che modifichi mentre il suono di un brano o di un album lo suona, così che si legge «Disco (modificato)», continua a suonare modificato quando il brano successivo chiede lo stesso preset, da quell’album o da un altro. Un altro preset, o Nessuno, cambia comunque; quando il prestito finisce il tuo suono torna com’era, e niente viene salvato da solo.\nGestisci elenca ogni brano e album salvato, con Dimentica. Ripristina tutte le impostazioni spegne EQ automatico e li conserva.\nI tuoi EQ salvati sono nel menu Salva EQ, tra gli strumenti di Il tuo EQ: conserva ciò che suona come un EQ con nome, aggiorna quello attivo, mettine un altro o apri la gestione degli EQ salvati. Un brano salvato mentre è attivo un EQ salvato lo segue: aggiorna quell’EQ e il brano suona la nuova versione.\nUn brano che arriva tramite Condividi audio può portare il suo suono: Auto EQ lo suona come Condiviso, con il nome di quel computer, solo se non ne hai uno tuo, e Salva per questo brano lo tiene.',
+    'Apri EQ automatico in fondo agli strumenti di Il tuo EQ (il pulsante è pieno finché una delle sue parti è attiva) e attiva Suoni dei brani, Suoni degli album e Correzione intelligente come preferisci; ognuno si spegne da solo.\nMentre suona un brano, premi Salva per questo brano per conservare il suono che senti. Quando suona di nuovo, il suo suono torna; e quando segue un brano senza niente di salvato, torna il tuo suono.\nCambia il preset, il tono o una banda mentre suona un brano salvato e lo senti subito. Salva modifiche lo tiene per il brano, e così il pulsante Salva accanto a EQ automatico, senza aprirlo; Ripristina, seguito dal nome del suono salvato, rimette il suono salvato. Una modifica che non salvi non viene tenuta: la prossima volta il brano suona con il suo suono salvato. Una modifica su un brano senza niente di salvato diventa il tuo suono.\nNella Libreria, fai clic destro su un brano, una selezione o un album, oppure usa il Suono dell’album di un album, per scegliere un preset o tenere ciò che suona ora. Il suono proprio di un brano vince su quello del suo album; gli album cambiano solo nella Libreria.\nUn preset che modifichi mentre il suono di un brano o di un album lo suona, così che si legge «Disco (modificato)», continua a suonare modificato quando il brano successivo chiede lo stesso preset, da quell’album o da un altro. Un altro preset, o Nessuno, cambia comunque; quando il prestito finisce il tuo suono torna com’era, e niente viene salvato da solo.\nGestisci elenca ogni brano e album salvato, con Dimentica. Ripristina tutte le impostazioni spegne EQ automatico e li conserva.\nI tuoi EQ salvati sono nel menu Salva EQ, tra gli strumenti di Il tuo EQ: conserva ciò che suona come un EQ con nome, aggiorna quello attivo, mettine un altro o apri la gestione degli EQ salvati. Un brano salvato mentre è attivo un EQ salvato lo segue: aggiorna quell’EQ e il brano suona la nuova versione.\nUn brano che arriva tramite Condividi audio può portare il suo suono: Auto EQ lo suona come Condiviso, con il nome di quel computer, solo se non ne hai uno tuo, e Salva per questo brano lo tiene.\nUn brano o un album può avere un preset tutto suo, fatto con Smart EQ o Regola con l’IA e tenuto in un piccolo file accanto alla musica. È il primo in Scegli un suono di quel disco e non sta in nessun altro elenco. Suona finché Suoni dei brani o Suoni degli album è acceso.',
   'help.songs.tip':
     'I brani da Spotify, YouTube o dal browser si riconoscono dal titolo e dall’artista che il lettore comunica, e tengono i loro suoni separati da quelli della Libreria. Film e video non ricevono mai il suono di un brano. EQ automatico si fa da parte mentre il DSP è spento, è attiva una catena Gaming o un gioco riproduce il proprio suono.',
   'help.songs.keywords':
@@ -75,6 +75,71 @@ const helpDetails = {
     'Una curva descrive una risposta in frequenza; un profilo di uscita conserva anche il resto del suono del dispositivo. Verifica modello e fonte prima di applicare la correzione.',
   'help.mycurves.keywords':
     'my curves, custom curve, squiglink, import list, export list, apply as curve, apply as eq, left ear, right ear, curve editor, measurements',
+  'help.smarteq.title': 'Smart EQ: un preset senza IA',
+  'help.smarteq.intro':
+    'Smart EQ misura un brano o un album tuo e gli crea un preset completo, la Curva e i filtri, con le regole di FluidEQ. Senza IA, senza account e senza scrivere nulla.',
+  'help.smarteq.steps':
+    'Fai clic destro su un brano o un album della Libreria e scegli Smart EQ, oppure premi Regola con Smart EQ nell’EQ automatico per il brano in ascolto; Il suo album, accanto, regola tutto il disco. Il riquadro si apre accanto alla Libreria o alla pagina DSP. Con il grafico in vista, durante la misura vi si raccolgono dei punti che si chiudono nella curva del preset.\nParte dallo stile scritto nei tag. Scegline un altro in Stile, o Nessuno stile per basarsi solo sulla misura.\nLeggi la scheda della bozza: ogni modifica dice perché. Prima e Bozza passano dal suono che avevi a quello nuovo.\nRitoccalo con un tocco: Più caldo o Più brillante, Meno o Più bassi, Più delicato o Più deciso. Ogni tocco rifà il preset e lo controlla; un altro lo toglie.\nTienilo per questo brano o questo album e suonerà ogni volta che suona; dopo torna il tuo suono. Il tasto piccolo accanto lo tiene come preset tuo.',
+  'help.smarteq.tip':
+    'Il preset di un album nasce da tutti i suoi brani, i primi venti se sono di più; se sono molto diversi, il riquadro dice che è un compromesso. Per parole come «meno aspro» usa Regola con l’IA, l’altro lato dello stesso riquadro.',
+  'help.smarteq.keywords':
+    'smart eq, senza ia, preset automatico, creare preset, misurare, preset album, preset brano, genere, stile, più caldo, più brillante, più bassi, meno bassi, delicato, forte',
+  'help.smarteq.recordName': 'Il disco',
+  'help.smarteq.record':
+    'Il brano o l’album da regolare. La misura è silenziosa e la tua musica continua.',
+  'help.smarteq.style':
+    'Il preset di genere da cui parte, letto dai tag. Scegline un altro, o nessuno.',
+  'help.smarteq.retouchName': 'Ritocchi',
+  'help.smarteq.retouch':
+    'Più caldo o più brillante, meno o più bassi, più delicato o più deciso. Premi di nuovo per toglierlo.',
+  'help.smarteq.draft': 'Che cosa cambia il preset, e perché.',
+  'help.smarteq.keep':
+    'Confronta con il suono di prima, poi tienilo per il disco o come preset tuo.',
+  'help.tune.sides':
+    'I due lati del riquadro: Smart EQ regola con le regole di FluidEQ, senza IA; Regola con l’IA è la chat.',
+  'help.tune.menu':
+    'La dimensione del testo, i tuoi account Claude e Usa la tua IA.',
+  'help.tune.draft':
+    'Tienila per il brano o l’album, o come preset. Ripristina rimette il suono di prima della chat.',
+  'help.tune.card':
+    'Che cosa è cambiato e perché, con Prima e Bozza per confrontare. Una bozza precedente ha Ascolta questa.',
+  'help.tune.pin':
+    'Di che cosa parla il messaggio: un brano, un album, un artista, un genere, un preset o ciò che suona.',
+  'help.tune.box':
+    'Di’ che cosa vuoi con parole tue, o scrivi @ per fissare un riferimento.',
+  'help.normalizer.mode':
+    'Spento, Picco reale, che abbassa soltanto, o Sonorità, che abbassa o alza.',
+  'help.normalizer.ceiling': 'Il picco più alto che lascia passare.',
+  'help.normalizer.target': 'Quanto forti diventano i passaggi più intensi.',
+  'help.normalizer.analysis':
+    'Che cosa ha misurato nel brano e il guadagno che applica.',
+  'help.normalizer.meter': 'Il livello prima e dopo, a sinistra e a destra.',
+  'help.crossfade.picture':
+    'Il brano che finisce e quello che inizia, mentre si incrociano.',
+  'help.crossfade.duration': 'Per quanto i due si sovrappongono.',
+  'help.crossfade.curve':
+    'Potenza costante, Morbida o Lineare, oppure Personalizzata per disegnare la tua.',
+  'help.gamefilter.isolate': 'Fa sentire solo ciò che il filtro cambia.',
+  'help.gamefilter.graphName': 'Che cosa ha fatto',
+  'help.gamefilter.graph':
+    'Gli ultimi otto secondi: i suoni deboli alzati e le esplosioni trattenute.',
+  'help.gamefilter.footsteps':
+    'Alza passi, ricariche e porte; Calma trattiene le esplosioni.',
+  'help.gamefilter.dialogue':
+    'Porta avanti una voce al centro e abbassa un po’ il resto mentre parla.',
+  'help.gamefilter.environment': 'Abbassa o alza lo sfondo del gioco.',
+  'help.songs.nowName': 'Il brano in ascolto',
+  'help.songs.now':
+    'Il brano e che cosa decide il suo suono. Premi il nome del preset per vederlo.',
+  'help.songs.songs':
+    'Salva per questo brano conserva ciò che senti; torna quando il brano suona di nuovo.',
+  'help.songs.albums':
+    'Il suono che la Libreria tiene per l’album. Quello del brano viene prima.',
+  'help.songs.smart': 'Una correzione misurata, sopra il suono in uso.',
+  'help.songs.make':
+    'Crea un preset completo per il brano o il suo album, senza IA. Regola con l’IA apre la chat.',
+  'help.songs.manage':
+    'Tutti i brani e gli album con un suono salvato, ciascuno con Dimentica.',
 } as const;
 
 export default helpDetails;

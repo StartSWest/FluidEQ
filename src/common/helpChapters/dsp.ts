@@ -113,8 +113,128 @@ const DSP_CHAPTERS = [
       },
     ],
   },
-  { id: 'tune', group: 'sound', figures: [] },
-  { id: 'normalizer', group: 'sound', figures: [] },
+  {
+    id: 'smarteq',
+    group: 'sound',
+    figures: [
+      {
+        live: 'smart-eq',
+        width: 420,
+        height: 860,
+        still: 'help/smart-eq.png',
+        controls: [
+          {
+            target: '.smart-eq__subject .sound-pins__chip',
+            name: 'help.smarteq.recordName',
+            text: 'help.smarteq.record',
+          },
+          {
+            target: '.smart-eq__style',
+            name: 'smartPreset.style.label',
+            text: 'help.smarteq.style',
+          },
+          {
+            target: '.help-live-tune__retouch',
+            name: 'help.smarteq.retouchName',
+            text: 'help.smarteq.retouch',
+          },
+          {
+            target: '.sound-card.is-draft',
+            name: 'soundChat.draft.hearDraft',
+            text: 'help.smarteq.draft',
+          },
+          {
+            target: '.smart-eq__foot .sound-card__actions > :last-child',
+            name: 'soundChat.draft.keep',
+            text: 'help.smarteq.keep',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'tune',
+    group: 'sound',
+    figures: [
+      {
+        live: 'tune-chat',
+        width: 420,
+        height: 1010,
+        still: 'help/tune-chat.png',
+        controls: [
+          {
+            target: '.sound-chat__sides .segmented',
+            name: 'smartPreset.sides',
+            text: 'help.tune.sides',
+          },
+          {
+            target: '.sound-chat__head',
+            name: 'studioChat.menu',
+            text: 'help.tune.menu',
+          },
+          {
+            target: '.sound-chat__draft',
+            name: 'soundChat.draft.playing',
+            text: 'help.tune.draft',
+          },
+          {
+            target: '.sound-card.is-draft',
+            name: 'soundChat.draft.hearDraft',
+            text: 'help.tune.card',
+          },
+          {
+            target: '.sound-pins__add, .sound-pins__chip',
+            name: 'soundChat.pin.add',
+            text: 'help.tune.pin',
+          },
+          {
+            target: '.studio-chat__box',
+            name: 'soundChat.label',
+            text: 'help.tune.box',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'normalizer',
+    group: 'sound',
+    figures: [
+      {
+        live: 'dsp-normalizer',
+        width: 560,
+        height: 820,
+        still: 'help/dsp-normalizer.png',
+        controls: [
+          {
+            target: '.dsp-normalizer-control-surface .segmented',
+            name: 'dsp.normalizer.mode',
+            text: 'help.normalizer.mode',
+          },
+          {
+            target: '.dsp-normalizer-dials > :nth-child(1)',
+            name: 'dsp.normalizer.ceiling',
+            text: 'help.normalizer.ceiling',
+          },
+          {
+            target: '.dsp-normalizer-dials > :nth-child(2)',
+            name: 'dsp.normalizer.target',
+            text: 'help.normalizer.target',
+          },
+          {
+            target: '.dsp-normalizer-stats',
+            name: 'dsp.normalizer.analysis',
+            text: 'help.normalizer.analysis',
+          },
+          {
+            target: '.dsp-normalizer-live',
+            name: 'dsp.normalizer.liveMeter',
+            text: 'help.normalizer.meter',
+          },
+        ],
+      },
+    ],
+  },
   {
     id: 'denoise',
     group: 'sound',
@@ -308,7 +428,35 @@ const DSP_CHAPTERS = [
       },
     ],
   },
-  { id: 'crossfade', group: 'sound', figures: [] },
+  {
+    id: 'crossfade',
+    group: 'sound',
+    figures: [
+      {
+        live: 'dsp-crossfade',
+        width: 1000,
+        height: 420,
+        still: 'help/dsp-crossfade.png',
+        controls: [
+          {
+            target: '.dsp-crossfade-preview',
+            name: 'dsp.crossfade.title',
+            text: 'help.crossfade.picture',
+          },
+          {
+            target: '.dsp-crossfade-controls > :first-child',
+            name: 'dsp.crossfade.duration',
+            text: 'help.crossfade.duration',
+          },
+          {
+            target: '.dsp-crossfade-curve-control .segmented',
+            name: 'dsp.crossfade.curve',
+            text: 'help.crossfade.curve',
+          },
+        ],
+      },
+    ],
+  },
   {
     // The Mic tab, drawn by its own parts (`help/live/micFigures`).
     id: 'mic',

@@ -152,7 +152,9 @@ export default function DspOverviewDrawing() {
   // bar would wrap, which a long language does at this width.
   const bar = useBarWords(t);
   return (
-    <div className="dsp-studio">
+    // Tall enough for the rail's last row: the page is the window's height in
+    // the app, and here as tall as the stage beside the rail asks.
+    <div className="dsp-studio" style={{ minHeight: 750 }}>
       <header
         className={`dsp-header dsp-studio__bar${bar.showWords ? ' has-words' : ''}`}
       >
