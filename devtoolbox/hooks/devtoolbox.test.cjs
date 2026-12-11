@@ -17,7 +17,7 @@ const answer = (call, memory) => box.answer(SETUP, call, memory);
 const forFile = (file, editing) => box.forFile(routes, file, editing);
 const forCommand = (command, cwd) => box.forCommand(routes, command, cwd);
 const forPrompt = (prompt) => box.forPrompt(routes, prompt);
-const forTool = (name) => box.forTool(routes, name);
+const forTool = (name, input) => box.forTool(routes, name, input);
 
 const MAIN = 'C:\\dev\\FluidEQ';
 const WT = `${MAIN}\\.claude\\worktrees\\task`;
@@ -134,8 +134,8 @@ const PROMPTS_SILENT = [
   'sure go',
 ];
 const TOOLS = [
-  ['look-at-ui', 'mcp__Claude_Browser__preview_start'],
-  ['app-map', 'Grep'],
+  ['look-at-ui', 'mcp__Claude_Browser__preview_start', {}],
+  ['app-map', 'Grep', { pattern: 'x' }],
 ];
 
 test('every skill has a moment, and every moment a skill that exists', () => {
@@ -194,8 +194,12 @@ test('what the user types names at most two skills, and small talk none', () => 
   for (const prompt of PROMPTS_SILENT)
     assert.deepStrictEqual(names(forPrompt(prompt)), [], prompt);
   assert.ok(forPrompt(PROMPTS.map(([, p]) => p).join('. ')).length <= 2);
-  for (const [skill, tool] of TOOLS)
-    assert.ok(names(forTool(tool)).includes(skill), tool);
+  for (const [skill, tool, input] of TOOLS)
+    assert.ok(names(forTool(tool, input)).includes(skill), tool);
+  assert.deepStrictEqual(
+    names(forTool('mcp__x__read_console', { pattern: 'x' })),
+    [],
+  );
 });
 
 // A memory that lives only here, the shape memoryOf gives.
@@ -290,6 +294,65 @@ test('new app code with a timer is turned back once; a test file or a comment wo
         memory(),
       ) || {}
     ).deny,
+  );
+});
+test('it goes by what a call carries: a tool renamed tomorrow changes nothing', () => {
+  const command = { command: 'pnpm test' };
+  assert.match(
+    answer(use('NewShell', command, MAIN), memory()).deny,
+    /run-jest/,
+  );
+  assert.match(
+    answer(use('NewShell', { command: 'git worktree remove x' }), memory())
+      .deny,
+    /guard/,
+  );
+  const n = memory();
+  answer(use('NewLoader', { skill: 'fluideq-devtoolbox:run-jest' }), n);
+  assert.strictEqual(answer(use('NewShell', command, MAIN), n), null);
+
+  const file = `${WT}\\src\\renderer\\a.ts`;
+  const timer = { new_string: 'setTimeout(go, 50)', old_string: 'go()' };
+  for (const input of [
+    { file_path: file, ...timer },
+    { file_path: file, changes: [timer] },
+    { file_path: file, text: timer.new_string },
+  ])
+    assert.match(answer(use('NewEditor', input), memory()).deny, /wait-on/);
+  // Taking a timer out, and only looking at the file, are not writing one.
+  for (const input of [
+    { file_path: file, old_string: 'setTimeout(go, 50)', new_string: 'go()' },
+    { file_path: file, offset: 1, limit: 50, pages: '1-5' },
+  ])
+    assert.ok(!(answer(use('NewEditor', input), memory()) || {}).deny);
+  const prove = `${WT}\\src\\__tests__\\a.test.ts`;
+  assert.strictEqual(
+    answer(use('NewViewer', { file_path: prove, limit: 5 }), memory()),
+    null,
+  );
+  assert.match(
+    answer(use('NewEditor', { file_path: prove, text: 'x' }), memory()).say,
+    /prove-tests/,
+  );
+});
+test('a session that has the skills is told so, so it never offers them', () => {
+  for (const source of ['startup', 'resume', 'clear', 'compact']) {
+    const hook = spawnSync(
+      process.execPath,
+      [path.join(__dirname, 'devtoolbox.cjs')],
+      {
+        input: JSON.stringify({ hook_event_name: 'SessionStart', source }),
+        encoding: 'utf8',
+      },
+    );
+    assert.match(
+      JSON.parse(hook.stdout).hookSpecificOutput.additionalContext,
+      /fluideq-devtoolbox is installed/,
+    );
+  }
+  assert.strictEqual(
+    answer({ hook_event_name: 'SessionStart', source: 'startup' }, memory()),
+    null,
   );
 });
 test('a cleared session forgets', () => {

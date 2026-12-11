@@ -36,8 +36,8 @@ scratch Jest config, and runs the UNCHANGED copy first: if that control fails,
 the redirect is wrong and it stops. Then one break at a time: CAUGHT (with the
 failing test's name), SURVIVED, or NO-RUN. The real file is never written, so
 nothing reloads in a running app. `repo` in the spec names another checkout.
-Write the spec with the Write tool (a Bash heredoc can collapse backslashes, and
-the break silently matches nothing).
+Keep the spec out of the shell (a heredoc can collapse its backslashes, and the
+break silently matches nothing).
 
 Reading it:
 

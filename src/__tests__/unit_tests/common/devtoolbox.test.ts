@@ -75,6 +75,29 @@ describe('the skills', () => {
     expect(missing).toEqual([]);
   });
 
+  it('leave the choice of tool to the assistant, whose tools change', () => {
+    // A tool of Claude's by its name, and never a word of plain English: they
+    // are told apart by the capital and by "tool" or the backticks beside it.
+    const tool =
+      /\b(?:Edit|Write|Read|Bash|Grep|Glob|Skill|Agent|Task|MultiEdit|NotebookEdit|WebFetch|WebSearch)(?: (?:and|or) [A-Z]\w+)? tools?\b|`(?:Edit|Write|Read|Bash|Grep|Glob|Skill|Agent|Task)`|\bmcp__\w+/g;
+    const guides = [
+      path.join(ROOT, 'CLAUDE.md'),
+      ...filesUnder(path.join(ROOT, 'docs', 'rules')),
+      ...files.filter((file) => /\.md$/.test(file)),
+    ];
+    const named = guides.flatMap((file) =>
+      (read(file).replace(/\s+/g, ' ').match(tool) ?? []).map(
+        (found) => `${path.relative(ROOT, file)}: ${found}`,
+      ),
+    );
+    expect(named).toEqual([]);
+    [
+      'the Write and Edit tools',
+      'with the Edit tool',
+      'never `Read` it',
+    ].forEach((example) => expect(example.match(tool)).not.toBeNull());
+  });
+
   it('hold nothing of one person: no path, conversation or address', () => {
     const personal: [string, RegExp][] = [
       ['a folder of one computer', /[a-z]:[\\/]+(?:users|dev|home)[\\/]+_?\w/i],

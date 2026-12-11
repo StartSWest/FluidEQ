@@ -41,7 +41,7 @@ in `release\build\FluidEQ-Setup-<version>.exe`.
   `extraResources` entry filters it (`docs/rules/build-and-package.md`).
 - A private `GIT_INDEX_FILE` set in one command must not leak into a later
   `git reset` in the same shell line.
-- Never `Read` anything in `release/build/` or any `.exe`, `.dll`, `.asar`:
+- Never open anything in `release/build/` or any `.exe`, `.dll`, `.asar`:
   `ls -la` for size and time, `(Get-Item <path>).VersionInfo` for the version.
 
 ## What it must and must not sign

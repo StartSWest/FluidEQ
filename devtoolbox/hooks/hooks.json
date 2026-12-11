@@ -23,7 +23,6 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob|Skill|mcp__Claude_Browser__preview_start",
         "hooks": [
           {
             "type": "command",

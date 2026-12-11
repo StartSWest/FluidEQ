@@ -1,6 +1,6 @@
 // The guard: refuses, before they run, shell commands that have already broken
 // things in this project. devtoolbox.cjs, the plugin's one hook, asks it about
-// every Bash and PowerShell command.
+// every shell command.
 //
 // What it refuses, and nothing else:
 //   1. git worktree remove                        (followed links, emptied a checkout)

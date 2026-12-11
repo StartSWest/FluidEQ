@@ -20,7 +20,7 @@ The app's renderer runs in a browser with a fake Electron and made-up data:
   with `node node_modules/webpack-cli/bin/cli.js --config scripts/help-captures/webpack.config.ts`
   and `serve.ts` serves it.
 - A checkout may hold more in its git-ignored `.claude/` (`harness-*`, started
-  by name from `.claude/launch.json` with the browser pane's preview tool).
+  by its name in `.claude/launch.json`).
 
 Start one, stop it when you are done, and open a new tab rather than taking one
 the user left open. The harness is also where look ideas are tried: never edit

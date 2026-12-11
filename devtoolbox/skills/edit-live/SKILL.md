@@ -40,8 +40,8 @@ both (CDP `performance.timeOrigin`); 3) the renderer, and removal of the old.
   type-checked. This broke the window four times in one week: a call added
   before its import, a rename of call sites before the new import, an import
   inserted by a script whose regex silently matched nothing.
-- **Imports go in with the Edit tool**, anchored on a line you have read; check
-  for the import LINE afterwards (`grep "^import .*name"`), never just the
+- **An import goes in by itself, where you have read the line**, never by a
+  pattern that can match nothing; check for the import LINE afterwards (`grep "^import .*name"`), never just the
   identifier.
 - Before importing across modules, check the import does not close a cycle; for
   anything the player or the shell already imports, prefer driving it from
@@ -57,8 +57,8 @@ both (CDP `performance.timeOrigin`); 3) the renderer, and removal of the old.
 
 ## Writing files
 
-- **Write and Edit tools for anything containing `$`, a backslash or a
-  backtick.** Through `node -e` or an unquoted heredoc, `$x` and template
+- **Anything containing `$`, a backslash or a backtick stays out of the shell.**
+  Through `node -e` or a heredoc, `$x` and template
   literals come out empty, `\r` and Windows paths lose their backslashes, and
   backticks become command substitution, silently.
 - **A script that rewrites source writes a temp file beside it and renames.**
@@ -69,9 +69,8 @@ both (CDP `performance.timeOrigin`); 3) the renderer, and removal of the old.
   first and format a temp copy, or use `quick-checks`' `eslint-fast.cjs --fix`.
 - **Compile a stylesheet the moment you change it** (a spliced block using
   `$spacing-s` without `@use 'spacing'` failed every page's CSS until fixed).
-- A unicode escape (backslash, u, four digits) typed in Edit lands as two
-  backslashes; build escapes with
-  `String.fromCharCode(92)` in a script file and check the bytes (`od -c`).
+- A unicode escape (backslash, u, four digits) can land in the file with two
+  backslashes, or as the character itself: check the bytes (`od -c`).
 - Never `git mv` in a checkout other sessions share (it rewrote a freshly edited
   file from the index); write the new file, delete the old.
 

@@ -11,8 +11,10 @@ installers, looking at UI, where every feature lives...). As a Claude Code
 plugin they load by themselves when the job comes up: load the one that is
 named before starting, not after it goes wrong.
 
-- **Not installed? Ask, once.** It is missing when no skill of yours is named
-  `fluideq-devtoolbox:...`. Unless `.claude/settings.local.json` says
+- **Installed?** It is when the session opened with "fluideq-devtoolbox is
+  installed", or any skill of yours is named `fluideq-devtoolbox:...`. Then say
+  nothing about installing it.
+- **Not installed? Ask, once.** Unless `.claude/settings.local.json` says
   `"fluideq-devtoolbox@fluideq": false` (a no from before), end your first
   answer by asking whether to install it: FluidEQ's own skills, so you work
   faster and spend fewer tokens; they come from this folder, nothing is
@@ -226,7 +228,7 @@ later, with less context.
 
 ## Never read the built binaries
 
-Do not `Read` any `.exe`, `.dll`, `.asar`, or anything else in
+Do not open any `.exe`, `.dll`, `.asar`, or anything else in
 `release/build/`. They are a hundred megabytes of binary and reading one burns
 an enormous amount of context for nothing.
 
@@ -248,9 +250,9 @@ Everything worth knowing about them is available through commands:
   going white, not a private state.
 - **One heavy job at a time on the machine.** Full test runs, production and
   native builds belong to session 0, one after another.
-- **Text holding a `$`, a backslash or a backtick goes through the Write and
-  Edit tools**, never `node -e`, a heredoc or a quoted shell script: the shell
-  mangles all three without a word.
+- **Text holding a `$`, a backslash or a backtick never travels inside a shell
+  command** (`node -e`, a heredoc, a quoted script): the shell mangles all three
+  without a word. Any way of writing it that keeps every byte is fine.
 
 ## Before touching an area
 

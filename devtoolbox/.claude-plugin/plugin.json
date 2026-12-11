@@ -1,6 +1,6 @@
 {
   "name": "fluideq-devtoolbox",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "How every recurring job on FluidEQ is done, one skill per job, loaded by itself when the job comes up, plus a guard that refuses the few commands that already broke things.",
   "author": { "name": "FluidEQ" },
   "homepage": "https://github.com/StartSWest/FluidEQ/tree/main/devtoolbox",

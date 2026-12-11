@@ -5,8 +5,8 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
 - **Scripted edits through `node -e` inside Bash mangle `$` too** — template
   literals in generated code (`` `${x}` ``) come out as empty holes and the
   file is silently corrupted mid-expression. Same rule as below: anything
-  containing `$`, a backslash or a template literal goes through the Write and
-  Edit tools, never through a shell-quoted script.
+  containing `$`, a backslash or a template literal never travels inside a
+  shell-quoted script.
 
 - **Shell mangles `$` _and_ `\` in scripted edits.** Writing Sass through
   `node -e` with `$primary-lighter` in the string silently corrupts it, and so

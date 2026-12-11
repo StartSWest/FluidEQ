@@ -1,6 +1,7 @@
 // In-page probe: reports anything that spills out of the box it is drawn in.
 // Paste it whole as the expression of the look-at-ui skill's shot.mjs `js`
-// field, cdp-probe.mjs `eval`, or the browser pane's javascript tool, on a
+// field, cdp-probe.mjs `eval`, or any way of running
+// JavaScript in the page, on a
 // page of the Help harness (or any harness page), once per language.
 //
 // Containers default to Help's live drawings (.help-live); set

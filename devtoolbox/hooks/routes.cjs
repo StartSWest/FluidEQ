@@ -9,7 +9,9 @@
 //            two is just a search).
 // prompts  - words in what the user types (English and Spanish, typos and all),
 //            kept narrow: a wrong suggestion costs tokens too.
-// tools    - other tools by name.
+// tools    - anything else a session does, as [skill, test(name, input), options]:
+//            by what the call carries rather than by its exact name, because
+//            tools get renamed.
 // noTimers - the skill named when new app code holds a timer.
 // `what` is the half-line that tells Claude what the skill saves it from.
 'use strict';
@@ -177,8 +179,13 @@ module.exports = {
   ],
 
   tools: [
-    ['look-at-ui', /^mcp__Claude_Browser__preview_start$/],
-    ['app-map', /^(Grep|Glob)$/, { after: 3 }],
+    ['look-at-ui', (name) => /preview_?start/i.test(name)],
+    [
+      'app-map',
+      (name, input) =>
+        typeof input.pattern === 'string' && !/^mcp__/.test(name),
+      { after: 3 },
+    ],
   ],
 
   prompts: [

@@ -73,5 +73,5 @@ say so. Never touch a pnpm store: other projects on the machine share it.
 Tracked files: `git checkout-index --prefix=<new temp folder>/` then rename into
 place. The ignored `.claude` folder has no git copy: a harness dev server still
 running serves its originals in inline source maps, and session transcripts
-under `~/.claude/projects/` hold every Write, Edit and full Read. An untracked
+under `~/.claude/projects/` hold every file that was written, edited or read whole. An untracked
 `.env` has no source at all. Tell the user at once.

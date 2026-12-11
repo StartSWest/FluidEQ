@@ -19,6 +19,10 @@
 // create so that parallel tool calls never say the same thing twice.
 // Anything that goes wrong here lets the call through untouched.
 //
+// A call is told apart by what it carries (a command, a file and the text going
+// into it, a skill), never by the name of the tool: those are Claude's to
+// rename. For the same reason no message says which tool to use.
+//
 // It only reads its own input: nothing is sent anywhere, and no file of the
 // project is opened or changed. Another plugin may reuse it with a table and
 // rules of its own: `run({ plugin, routes, rules })`.
@@ -88,10 +92,21 @@ const forPrompt = (routes, prompt) =>
     .filter(([, when]) => when.test(prompt))
     .map(([skill]) => ({ skill }))
     .slice(0, 2);
-const forTool = (routes, name) =>
+const forTool = (routes, name, input = {}) =>
   routes.tools
-    .filter(([, when]) => when.test(name))
+    .filter(([, when]) => when(name, input))
     .map(([skill, , o]) => ({ skill, ...o }));
+
+// Every piece of text a call would write: what is not the file's own name, the
+// text being replaced, or words about the call.
+const textIn = (value, key = '') => {
+  if (/path|^old_|^pages$|^description$/.test(key)) return [];
+  if (typeof value === 'string') return [value];
+  if (value === null || typeof value !== 'object') return [];
+  return Object.entries(value).flatMap(([k, v]) =>
+    textIn(v, Array.isArray(value) ? key : k),
+  );
+};
 
 const memoryOf = (plugin, call) => {
   const key =
@@ -132,7 +147,7 @@ const memoryOf = (plugin, call) => {
 };
 
 // What to answer: null (nothing), { deny } or { say }.
-const answer = ({ plugin, routes, rules }, call, memory) => {
+const answer = ({ plugin, routes, rules, hello }, call, memory) => {
   const named = (skills) =>
     skills.map((s) => `${plugin}:${s} (${routes.what[s]})`).join(', ');
   const loaded = (s) => memory.has(`loaded-${s}`);
@@ -157,7 +172,7 @@ const answer = ({ plugin, routes, rules }, call, memory) => {
   if (call.hook_event_name === 'SessionStart') {
     if (call.source === 'clear') memory.forget();
     memory.prune();
-    return null;
+    return hello ? { say: hello } : null;
   }
   if (call.hook_event_name === 'UserPromptSubmit') {
     const prompt = String(call.prompt || '');
@@ -169,19 +184,19 @@ const answer = ({ plugin, routes, rules }, call, memory) => {
     const skills = fresh(forPrompt(routes, prompt));
     return skills.length
       ? {
-          say: `If this is about doing that work, load with the Skill tool before starting: ${named(skills)}.`,
+          say: `If this is about doing that work, first load the skill ${named(skills)}.`,
         }
       : null;
   }
   if (call.hook_event_name !== 'PreToolUse') return null;
 
   const input = call.tool_input || {};
-  if (call.tool_name === 'Skill') {
-    const skill = String(input.skill || '').replace(`${plugin}:`, '');
+  if (typeof input.skill === 'string') {
+    const skill = input.skill.replace(`${plugin}:`, '');
     if (routes.what[skill]) memory.claim(`loaded-${skill}`);
     return null;
   }
-  if (call.tool_name === 'Bash' || call.tool_name === 'PowerShell') {
+  if (typeof input.command === 'string') {
     const refused = guard.decide(rules, input.command, call.cwd);
     if (refused)
       return { deny: `FluidEQ guard (${refused.id}): ${refused.why}` };
@@ -192,30 +207,30 @@ const answer = ({ plugin, routes, rules }, call, memory) => {
     if (held) {
       memory.claim(`said-${held.skill}`);
       return {
-        deny: `Load ${named([held.skill])} with the Skill tool first, then run this again.`,
+        deny: `Load the skill ${named([held.skill])} first, then run this again.`,
       };
     }
     const skills = fresh(wanted.filter((w) => !w.hold));
     return skills.length
-      ? { say: `For this, load with the Skill tool: ${named(skills)}.` }
+      ? { say: `For this, load the skill ${named(skills)}.` }
       : null;
   }
   const file = input.file_path || input.notebook_path;
   if (file) {
-    const editing = call.tool_name !== 'Read';
+    const written = textIn(input);
+    const editing = written.length > 0;
     if (editing && routes.noTimers) {
-      const text = `${input.new_string || ''}\n${input.content || ''}`;
       const appCode = /\/src\/(main|renderer|common)\//.test(slashes(file));
       const skill = routes.noTimers;
       if (
         appCode &&
-        TIMER.test(text) &&
+        TIMER.test(written.join('\n')) &&
         !loaded(skill) &&
         memory.claim(`held-${skill}`)
       ) {
         memory.claim(`said-${skill}`);
         return {
-          deny: `No timers in FluidEQ's own code (a test fails on them). Load ${named([skill])} with the Skill tool, then write it without one.`,
+          deny: `No timers in FluidEQ's own code (a test fails on them). Load the skill ${named([skill])}, then write it without one.`,
         };
       }
     }
@@ -223,14 +238,14 @@ const answer = ({ plugin, routes, rules }, call, memory) => {
     if (!skills.length) return null;
     return {
       say: editing
-        ? `Before going on changing this, load with the Skill tool: ${named(skills)}.`
-        : `If you are going to change this, load first with the Skill tool: ${named(skills)}. To only read or answer, carry on.`,
+        ? `Before going on changing this, load the skill ${named(skills)}.`
+        : `If you are going to change this, first load the skill ${named(skills)}. To only read or answer, carry on.`,
     };
   }
-  const skills = fresh(forTool(routes, call.tool_name || ''));
+  const skills = fresh(forTool(routes, call.tool_name || '', input));
   return skills.length
     ? {
-        say: `This may save you work; load with the Skill tool if it fits: ${named(skills)}.`,
+        say: `This may save you work, if it fits: the skill ${named(skills)}.`,
       }
     : null;
 };
@@ -282,5 +297,9 @@ if (require.main === module) {
     plugin: 'fluideq-devtoolbox',
     routes: require('./routes.cjs'),
     rules: guard.rules,
+    // CLAUDE.md has a session offer these skills when they are missing, and the
+    // model cannot always tell from its skill list that they are not.
+    hello:
+      'fluideq-devtoolbox is installed: never offer or mention installing it.',
   });
 }

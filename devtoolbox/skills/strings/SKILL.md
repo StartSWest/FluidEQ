@@ -50,13 +50,13 @@ English text is not hard-coded in a component (that is a missing wire-up).
 
 ## Editing many locale files
 
-- One file at a time with the Edit tool is safe. A script that rewrites locale
+- One edit in one file at a time is safe. A script that rewrites locale
   files writes each to a temp file beside it and renames: a locale caught
   half-written as NUL bytes killed the app with an error naming nothing.
 - Write other locales before `en`, so no instant has `en` missing a key the
   others still hold.
-- A unicode escape (backslash, u, four digits) typed in Edit lands as two
-  backslashes; build escapes with `String.fromCharCode(92)` in a script file.
+- A unicode escape (backslash, u, four digits) can land in the file with two
+  backslashes: check the bytes.
 - `src/common/i18n` is under `src/common`: each save restarts a running app's
   main. Do it in a worktree and land once.
 - Translation by agents per locale: read every report and recheck with scripts

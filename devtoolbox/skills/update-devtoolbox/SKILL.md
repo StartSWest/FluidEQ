@@ -54,6 +54,10 @@ It goes in the same commit as the code that taught it.
 
 - Say the rule, then the failure that earned it, in a line each. A rule without
   its reason gets "simplified" away.
+- Say what must be true and what goes wrong, never which of the assistant's own
+  tools to use: those get renamed and replaced, and it knows best which one fits
+  (`devtoolbox.test.ts` looks for their names). The project's own scripts and
+  commands are what to name.
 - Replace what it corrects; never leave the old line beside the new one. Delete
   what stopped being true.
 - A skill's text stays near 1,000 tokens: steps and commands that can be pasted,
