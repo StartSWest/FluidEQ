@@ -7,6 +7,7 @@ import {
   type IEqSettings,
 } from '../dsp/chain';
 import { portableDspCurve } from '../dsp/dspChainPresetFile';
+import { KNOB_EQ_VOICES } from '../dsp/knobEqStage';
 import { FilterTypeEnum } from '../constants';
 import {
   SOUND_BASES,
@@ -37,6 +38,7 @@ export const SOUND_FILTERS = [
   'exciter',
   'bassForge',
   'eq',
+  'knobEq',
   'bassPunch',
   'dimension',
   'dynamics',
@@ -55,6 +57,35 @@ const bandWordOf = (type: FilterTypeEnum): TBandWord | undefined =>
   (Object.keys(BAND_TYPES) as TBandWord[]).find(
     (word) => BAND_TYPES[word] === type,
   );
+
+/**
+ * A setting that is one of a list of words. The rack's clamp would read an
+ * unknown word as the list's first, and the card would then say nothing
+ * changed where the assistant believes it chose a voice: it is refused by
+ * name instead, with the words there are.
+ */
+const WORDS_OF: Partial<
+  Record<TSoundFilter, Record<string, readonly string[]>>
+> = {
+  knobEq: { voice: KNOB_EQ_VOICES },
+};
+
+/** The first setting of `filter` given a word it does not have, if any. */
+const unknownWord = (
+  filter: TSoundFilter,
+  value: unknown,
+): string | undefined => {
+  const lists = WORDS_OF[filter];
+  if (!lists || !isRecord(value)) {
+    return undefined;
+  }
+  const key = Object.keys(lists).find(
+    (one) => !lists[one].includes(String(value[one])),
+  );
+  return key === undefined
+    ? undefined
+    : `${filter}.${key} is one of: ${lists[key].join(', ')}. It was given ${JSON.stringify(value[key])}.`;
+};
 
 /** The Curve takes fifteen bands on its page; a draft brings no more. */
 export const SOUND_CURVE_BANDS_MAX = 15;
@@ -423,6 +454,10 @@ export const makeSoundDraft = (
       );
       if (!laid.ok) {
         return laid;
+      }
+      const wrong = unknownWord(filter as TSoundFilter, laid.value);
+      if (wrong !== undefined) {
+        return { ok: false, reason: wrong };
       }
       settings = { ...settings, [filter]: laid.value };
     }

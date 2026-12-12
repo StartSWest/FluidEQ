@@ -83,6 +83,104 @@ describe('what a draft may change', () => {
     expect(made.ok ? '' : made.reason).toContain('driveDb');
   });
 
+  it('sets the Knob EQ: a range, the texture and its voice, and says each', () => {
+    const made = draft({
+      name: 'Tape',
+      basis: 'knowledge',
+      filters: {
+        knobEq: {
+          enabled: true,
+          voice: 'tape',
+          texture: 0.4,
+          bass: { gainDb: 2 },
+        },
+      },
+      why: { knobEq: 'the record was cut to tape' },
+    });
+    if (!made.ok) {
+      throw new Error(made.reason);
+    }
+    expect(made.profile.settings.knobEq).toEqual({
+      ...DSP_DEFAULTS.knobEq,
+      enabled: true,
+      voice: 'tape',
+      texture: 0.4,
+      bass: { ...DSP_DEFAULTS.knobEq.bass, gainDb: 2 },
+    });
+    expect(made.rows).toEqual([
+      {
+        what: 'knobEq',
+        from: 'Off',
+        to: 'On',
+        down: false,
+        why: 'the record was cut to tape',
+      },
+      {
+        what: 'knobEq',
+        detail: 'Bass · Gain',
+        from: '0.0',
+        to: '2.0',
+        down: false,
+      },
+      {
+        what: 'knobEq',
+        detail: 'Texture',
+        from: '0.0',
+        to: '0.4',
+        down: false,
+      },
+      {
+        what: 'knobEq',
+        detail: 'Voice',
+        from: 'valve',
+        to: 'tape',
+        down: false,
+      },
+    ]);
+  });
+
+  it('refuses a Knob EQ voice there is not, by name, and its Isolate', () => {
+    const voice = draft({
+      name: 'X',
+      basis: 'notes',
+      filters: { knobEq: { enabled: true, voice: 'plasma' } },
+    });
+    expect(voice).toEqual({
+      ok: false,
+      reason:
+        'knobEq.voice is one of: valve, tape, iron, transistor, silk. It was given "plasma".',
+    });
+    // Control: one of the five is taken.
+    expect(
+      draft({
+        name: 'X',
+        basis: 'notes',
+        filters: { knobEq: { enabled: true, voice: 'silk' } },
+      }).ok,
+    ).toBe(true);
+    const isolate = draft({
+      name: 'X',
+      basis: 'notes',
+      filters: { knobEq: { isolate: true } },
+    });
+    expect(isolate.ok).toBe(false);
+  });
+
+  it('holds a Knob EQ value to the knob it is on', () => {
+    const made = draft({
+      name: 'X',
+      basis: 'notes',
+      filters: {
+        knobEq: { enabled: true, texture: 4, treble: { frequencyHz: 90 } },
+      },
+    });
+    if (!made.ok) {
+      throw new Error(made.reason);
+    }
+    expect(made.profile.settings.knobEq.texture).toBe(1);
+    expect(made.profile.settings.knobEq.treble.frequencyHz).toBe(2000);
+  });
+
   it.each(['room', 'normalizer', 'crossfade', 'surround', 'footsteps'])(
     "refuses %s, which is the listener's",
     (filter) => {

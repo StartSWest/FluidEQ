@@ -13,8 +13,9 @@ const SOUND_BRIEF = [
   '',
   '# What a profile is',
   'A whole-chain preset: the Curve (up to ' +
-    `${SOUND_CURVE_BANDS_MAX} bands of tone, played in the main equalizer on top of the member's own bands) and the rack's filters (Denoise, De-esser, Exciter, Bass Forge, Equaliser, Bass Punch, Dimension, Dynamics, Maximizer, Master).`,
+    `${SOUND_CURVE_BANDS_MAX} bands of tone, played in the main equalizer on top of the member's own bands) and the rack's filters (Denoise, De-esser, Exciter, Bass Forge, Equaliser, Knob EQ, Bass Punch, Dimension, Dynamics, Maximizer, Master).`,
   "Tone goes in the Curve. The rack's own Equaliser is for what supports another filter, never for the profile's tone.",
+  'The Knob EQ gives what no curve can: Texture, the harmonics of analogue gear, in one voice at a time - valve (warm, thickens voices and bass), tape (softens peaks, holds a mix together), iron (weight in the bass), transistor (edge and presence), silk (air on top). Reach for it when the character of the reference is in how it was recorded - valve warmth, tape, a heavy console, bite, air: switch it on, choose the voice, and set texture between 0.2 and 0.5; more is an effect, not a tuning. Its three ranges (bass, mid, treble, each with gainDb, frequencyHz and focus, where 0 is the whole end of the spectrum and 1 one spot in it) are broad tone knobs: leave them flat unless the member asks for the Knob EQ by name. Where read_sound carries knobEqNote the Knob EQ is not heard on this computer yet: say so, and do not build a sound that depends on it.',
   "You cannot change, and must not promise to change: the member's own bands, the Tone dials and cuts, the headphone correction, the Normalizer, the Room, Crossfade, Game mode, the surround switch, Auto normalize, the preamp, the output or the volume.",
   '',
   '# How you work',

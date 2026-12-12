@@ -51,6 +51,8 @@ export const readSound = (
   layers: ISoundLayers,
   engine: TAudioEngine | null | undefined,
   t: TTranslate,
+  /** The FluidEQ Engine in use is older than the knob EQ and plays without it. */
+  isKnobEqUnheard = false,
 ) => {
   const settings = readDspSettings();
   const { editor, main } = readOutputEditor();
@@ -91,6 +93,12 @@ export const readSound = (
         }
       : {}),
     filters: filtersInWords(settings),
+    ...(isKnobEqUnheard
+      ? {
+          knobEqNote:
+            'The FluidEQ Engine installed here is older than the Knob EQ: it is not heard until the engine is updated. Say so before using it.',
+        }
+      : {}),
   };
 };
 

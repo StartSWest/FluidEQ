@@ -18,6 +18,7 @@ const FILTER_TITLES: Record<TSoundFilter, TranslationKey> = {
   exciter: 'dsp.exciter.title',
   bassForge: 'dsp.bassForge.title',
   eq: 'dsp.eq.title',
+  knobEq: 'dsp.knobEq.title',
   bassPunch: 'dsp.bassPunch.title',
   dimension: 'dsp.dimension.title',
   dynamics: 'dsp.dynamics.title',

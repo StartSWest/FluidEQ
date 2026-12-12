@@ -87,6 +87,12 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **An album is all its songs.** Tuned by Smart EQ or by the assistant, an
   album's preset is made from every song of it, the first twenty of a
   longer one.
+- **Both can use the Knob EQ.** Tune with AI may switch it on and choose a
+  Texture when the character you named is in how a record was made: valve
+  warmth, tape, weight, bite or air. In Smart EQ, the retouches Warmer,
+  Brighter and More bass add a little of the Texture that goes with them
+  (Valve, Silk, Iron) on top of the curve they always moved, unless the
+  record measures bright or deep enough already.
 
 #### Sound
 

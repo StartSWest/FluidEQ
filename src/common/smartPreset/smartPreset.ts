@@ -23,6 +23,7 @@ import {
   type ISmartBalance,
 } from './smartBalance';
 import { fitSmartCurve, type TCurveGain } from './smartCurve';
+import { smartTexture } from './smartTexture';
 import {
   smartRack,
   smartStartRack,
@@ -275,6 +276,17 @@ export const buildSmartPreset = ({
   });
   let { settings } = rack;
   const filterWhys = { ...rack.whys };
+  // A retouch's character, on the knob EQ's Texture (`smartTexture.ts`).
+  const textured = smartTexture({
+    settings,
+    tone: retouch.tone,
+    bass: retouch.bass,
+    balance,
+  });
+  settings = textured.settings;
+  if (textured.why) {
+    filterWhys.knobEq = textured.why;
+  }
   const from = smartStartRack(current, start.settings);
 
   if (trim && (trim.driveDb !== 0 || trim.ceilingDb !== 0)) {

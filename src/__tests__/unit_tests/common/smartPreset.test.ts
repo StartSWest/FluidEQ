@@ -332,6 +332,97 @@ describe('the retouches', () => {
   });
 });
 
+/**
+ * The knob EQ in a Smart EQ preset (`smartTexture.ts`): a retouch's
+ * character on its Texture, and the measured rules still taking away.
+ */
+describe('the knob EQ of a Smart EQ preset', () => {
+  const texture = (ask: Parameters<typeof made>[0]) =>
+    made(ask).settings.knobEq;
+
+  it('stays off without a retouch, however the record measures', () => {
+    [figures(), figures(DULL), figures(BASSY), figures(HARSH)].forEach(
+      (record) => {
+        const preset = made({ figures: record });
+        expect(preset.settings.knobEq.enabled).toBe(false);
+        expect(preset.filterWhys.knobEq).toBeUndefined();
+      },
+    );
+  });
+
+  it.each([
+    ['warmer', { tone: 'warmer' }, 'valve', 0.3],
+    ['brighter', { tone: 'brighter' }, 'silk', 0.3],
+    ['moreBass', { bass: 'moreBass' }, 'iron', 0.4],
+  ] as const)(
+    'gives %s its texture, and says it was asked for',
+    (which, retouch, voice, amount) => {
+      const preset = made({ figures: figures(), retouch });
+      expect(preset.settings.knobEq).toEqual({
+        ...smartNeutralStart(DSP_DEFAULTS).knobEq,
+        enabled: true,
+        presetId: '',
+        isolate: false,
+        voice,
+        texture: amount,
+      });
+      expect(preset.filterWhys.knobEq).toEqual({ code: 'retouch', which });
+    },
+  );
+
+  it('leaves the ranges flat: tone goes in the Curve', () => {
+    const knobEq = texture({ figures: figures(), retouch: { tone: 'warmer' } });
+    [knobEq.bass, knobEq.mid, knobEq.treble].forEach((range) =>
+      expect(range.gainDb).toBe(0),
+    );
+  });
+
+  it('adds no Silk to a top that is bright already', () => {
+    expect(
+      texture({ figures: figures(HARSH), retouch: { tone: 'brighter' } })
+        .enabled,
+    ).toBe(false);
+    // Control: the same press on a record that is not bright.
+    expect(
+      texture({ figures: figures(DULL), retouch: { tone: 'brighter' } }).voice,
+    ).toBe('silk');
+  });
+
+  it('adds no Iron under a bottom that is deep already', () => {
+    expect(
+      texture({ figures: figures(BASSY), retouch: { bass: 'moreBass' } })
+        .enabled,
+    ).toBe(false);
+  });
+
+  it('plays one voice: the tone’s before the bass’s, which takes its place when the tone’s is held', () => {
+    const both = { tone: 'brighter', bass: 'moreBass' } as const;
+    expect(texture({ figures: figures(), retouch: both }).voice).toBe('silk');
+    const held = made({ figures: figures(HARSH), retouch: both });
+    expect(held.settings.knobEq.voice).toBe('iron');
+    expect(held.filterWhys.knobEq).toEqual({
+      code: 'retouch',
+      which: 'moreBass',
+    });
+    expect(
+      texture({
+        figures: figures(),
+        retouch: { tone: 'warmer', bass: 'moreBass' },
+      }).voice,
+    ).toBe('valve');
+  });
+
+  it('asks nothing of it for Less bass, Gentler or Stronger', () => {
+    expect(
+      texture({ figures: figures(), retouch: { bass: 'lessBass' } }).enabled,
+    ).toBe(false);
+    expect(
+      texture({ figures: figures(), retouch: { strength: 'stronger' } })
+        .enabled,
+    ).toBe(false);
+  });
+});
+
 describe('the rack of a Smart EQ preset', () => {
   const withFilter = (
     filter: 'exciter' | 'bassForge' | 'deEsser',

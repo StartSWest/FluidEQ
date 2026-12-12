@@ -12,6 +12,7 @@ import {
   type TSoundAsk,
   type TSoundKept,
 } from '../../common/soundChat/soundChat';
+import { engineRunsKnobEq } from '../../common/engineHealth';
 import { makeSoundDraft } from '../../common/soundChat/soundDraft';
 import {
   useLiveAudioControl,
@@ -306,7 +307,15 @@ const SoundChatResponder = () => {
   const answer = async (ask: TSoundAsk): Promise<TSoundAnswer> => {
     switch (ask.what) {
       case 'read':
-        return yes(readSound(layers, status?.engine, t));
+        return yes(
+          readSound(
+            layers,
+            status?.engine,
+            t,
+            status?.engine === 'fluid' &&
+              !engineRunsKnobEq(status.fluid?.dllVersion),
+          ),
+        );
       case 'presets':
         await ensureUserDspPresetsLoaded();
         return yes(readPresets(t));
