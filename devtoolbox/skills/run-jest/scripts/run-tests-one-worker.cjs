@@ -22,7 +22,9 @@ const args = process.argv.slice(2);
 const resumeAt = args.indexOf('--resume');
 const previous = resumeAt >= 0 ? args[resumeAt + 1] : null;
 const [listFile, outFile] = args.filter(
-  (a, i) => !a.startsWith('--') && i !== resumeAt + 1,
+  // Not the value after --resume. Without --resume, resumeAt is -1 and
+  // `i !== resumeAt + 1` threw away the list file itself (index 0).
+  (a, i) => !a.startsWith('--') && !(resumeAt >= 0 && i === resumeAt + 1),
 );
 if (!listFile || !outFile) {
   console.error(

@@ -273,6 +273,10 @@ const KEPT_FILES = [
   // And which folders were compared with what came back and found edited
   // since: bookkeeping that spares reading a whole scene at every launch.
   'studio-published-checked.json',
+  // Every idea the Studio's chat has shown this member (`ideasShown.ts`): a
+  // record of what was seen, so the chat never proposes the same one twice;
+  // reset away, the old ideas would come back.
+  'studio-ideas-shown.json',
   'catalogue.json',
   'rejected.json',
   'removed.json',
