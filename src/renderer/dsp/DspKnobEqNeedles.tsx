@@ -9,8 +9,8 @@ import {
   useLiveAudioCapture,
   useLiveAudioFrameListener,
 } from '../audio/LiveAudioContext';
-import { LEVEL_FLOOR_DB } from '../graph/outputLevel';
 import { useTranslation } from '../utils/I18nContext';
+import { needleShareOf, shareOfVu } from './knobEqNeedle';
 
 /**
  * Where a needle rests and where it ends, in degrees either side of
@@ -20,14 +20,6 @@ const REST_DEG = -47;
 const FULL_DEG = 47;
 const PIVOT_X = 100;
 const PIVOT_Y = 126;
-/**
- * What the output's level reads as 0 VU, dBFS. Music the rack has levelled
- * plays about here, so a needle spends a song round the top of its scale's
- * black, the way a meter on a console does, and reaches the red on peaks.
- */
-const ZERO_VU_DBFS = -14;
-/** The top of the scale, VU. */
-const TOP_VU = 3;
 /**
  * How fast a needle follows, as a share of what is left to go each
  * millisecond: about the third of a second a meter's needle takes to arrive
@@ -40,10 +32,6 @@ const FALL_PER_MS = 0.007;
 const MAX_STEP_MS = 64;
 /** Nearer than this to where it is going, a needle has arrived. */
 const SETTLED = 0.0005;
-
-/** A level on the scale: 0 at rest, 1 at its top, as a meter's law spreads it. */
-const shareOfVu = (vu: number) =>
-  Math.min(1, Math.max(0, 10 ** (vu / 20) / 10 ** (TOP_VU / 20)));
 
 const turnOf = (share: number) =>
   `rotate(${REST_DEG + share * (FULL_DEG - REST_DEG)} ${PIVOT_X} ${PIVOT_Y})`;
@@ -82,7 +70,8 @@ interface IDspKnobEqNeedlesProps {
  *
  * They read what the window already measures of the output (the capture the
  * graph's own level meter reads, `OutputLevelMeter`), so they show the
- * sound as it is heard, the whole rack through. A meter is a reading, not
+ * sound as it is heard, the whole rack through: its average, which is what a
+ * VU meter is a meter of (`knobEqNeedle.ts`), not its peak. A meter is a reading, not
  * an ornament, so it moves with animations off as the app's other meters do.
  *
  * Each needle is turned straight on its element, a frame at a time while it
@@ -138,12 +127,11 @@ const DspKnobEqNeedles = ({ isOn, glow }: IDspKnobEqNeedlesProps) => {
     if (!isOn) {
       return;
     }
-    const shareAt = (index: number) =>
-      shareOfVu(
-        (outputLevels[index]?.levelDb ?? LEVEL_FLOOR_DB) - ZERO_VU_DBFS,
-      );
     // One channel is both: a mono output reads the same on the two meters.
-    aim(shareAt(0), shareAt(outputLevels.length > 1 ? 1 : 0));
+    aim(
+      needleShareOf(outputLevels[0]),
+      needleShareOf(outputLevels[outputLevels.length > 1 ? 1 : 0]),
+    );
   });
 
   // Switched off, the needles fall back to rest by the same weight.

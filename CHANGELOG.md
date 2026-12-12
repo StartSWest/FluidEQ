@@ -90,6 +90,15 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 #### Sound
 
+- **Knob EQ: an equaliser played by ear.** A new filter on the DSP page,
+  right after the Equaliser: bass, mid and treble, each with Gain, Freq and
+  Focus on knobs, and no curve to watch - two needles show how loud the
+  output is instead. Focus goes from the whole of the bass or the treble to
+  one spot in it, and in the middle from wide to narrow. Texture adds
+  analogue colour in five characters - Valve, Tape, Iron, Transistor and
+  Silk - and at zero the filter adds nothing of its own. It adds no delay,
+  has seven profiles to start from, and needs the FluidEQ Engine update
+  that comes with this version.
 - **Your headset's own effects, switched off from FluidEQ.** A headset's or
   a sound card's own effects (THX, Nahimic and the like) can be turned off
   on the Output card, and put back exactly as they were. The card names

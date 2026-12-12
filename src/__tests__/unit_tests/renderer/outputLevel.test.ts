@@ -41,6 +41,7 @@ import {
   createLevelFollower,
   levelFraction,
   levelZone,
+  readAverageAmplitude,
   readPeakAmplitude,
 } from '../../../renderer/graph/outputLevel';
 
@@ -86,6 +87,20 @@ describe('output level conversion', () => {
     );
     expect(readPeakAmplitude(new Float32Array(64))).toBe(0);
     expect(readPeakAmplitude([])).toBe(0);
+  });
+
+  it('takes a block’s average as the root of its mean square', () => {
+    // A square wave is as loud as it is high; a sine three decibels under.
+    expect(readAverageAmplitude([1, -1, 1, -1])).toBe(1);
+    const sine = Float32Array.from({ length: 480 }, (_, index) =>
+      Math.sin((2 * Math.PI * index) / 48),
+    );
+    expect(amplitudeToDb(readAverageAmplitude(sine))).toBeCloseTo(-3.01, 2);
+    // One crest in a quiet block reaches full scale and is not loud.
+    expect(readPeakAmplitude([1, 0, 0, 0])).toBe(1);
+    expect(readAverageAmplitude([1, 0, 0, 0])).toBe(0.5);
+    expect(readAverageAmplitude(new Float32Array(64))).toBe(0);
+    expect(readAverageAmplitude([])).toBe(0);
   });
 });
 
