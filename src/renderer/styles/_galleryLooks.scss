@@ -174,7 +174,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .look-hero__picture {
   position: relative;
-  min-height: 220px;
+  // The Store's pictures are a DSP card (about 1.85 : 1) or a window
+  // (5 : 3): a strip any thinner cut the card's meters off.
+  aspect-ratio: 16 / 9;
   padding: 0;
   border: 0;
   background: none;
