@@ -85,6 +85,12 @@ typedef struct FeqKnobEqBand {
 
 typedef struct FeqKnobEqSettings {
   int enabled;
+  /**
+   * Hear only what the stage changes: its output less its input, so a boost
+   * and the texture are what they add and a cut is what it takes away. Flat
+   * and clean, that is silence. Nothing while the stage is off.
+   */
+  int isolate;
   /** Bass, mid, treble. */
   FeqKnobEqBand bands[FEQ_KNOB_EQ_RANGES];
   /** 0 to 1: how much of the sound texture is added; 0 adds none. */

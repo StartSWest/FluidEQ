@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
  * The knob EQ, the rack's three-range equaliser with a sound texture (engine
- * 1.34): its stored settings, its trailer on the rack's line, the line an
+ * 1.35): its stored settings, its trailer on the rack's line, the line an
  * older engine is given, and its profiles.
  */
 import { readFileSync } from 'fs';
@@ -28,6 +28,10 @@ import {
   legacyChainWithoutInactiveRoom,
   withoutKnobEq,
 } from '../../../common/dsp/chainWire';
+import {
+  fromDspChainPresetFile,
+  toDspChainPresetFile,
+} from '../../../common/dsp/dspChainPresetFile';
 import { DYNAMICS_DEFAULTS } from '../../../common/dsp/dynamicsStage';
 import { engineReadsOf, lineForEngine } from '../../../common/dsp/engineLine';
 import {
@@ -56,6 +60,8 @@ import {
 const TUNED: IKnobEqSettings = {
   enabled: true,
   presetId: '',
+  // On, so its place on the line is a 1 no other flag there could be.
+  isolate: true,
   bass: { gainDb: 4.5, frequencyHz: 90, focus: 0.3 },
   mid: { gainDb: -2.5, frequencyHz: 1800, focus: 0.65 },
   treble: { gainDb: 3.5, frequencyHz: 9500, focus: 0.15 },
@@ -98,6 +104,7 @@ describe('a stored knob EQ read back', () => {
     expect(read).toEqual({
       enabled: true,
       presetId: 'warmVinyl',
+      isolate: false,
       bass: { gainDb: 12, frequencyHz: 30, focus: 1 },
       mid: { gainDb: -12, frequencyHz: 6000, focus: 0 },
       treble: KNOB_EQ_DEFAULTS.treble,
@@ -130,8 +137,9 @@ describe('the knob EQ on the rack’s line', () => {
     expect(line[gameWord]).toBe(0);
     expect(line.slice(gameWord + 1)).toEqual([
       CHAIN_KNOB_EQ_TAG,
+      2,
+      13,
       1,
-      12,
       1,
       ...[4.5, 90, 0.3],
       ...[-2.5, 1800, 0.65],
@@ -175,36 +183,40 @@ describe('the knob EQ on the rack’s line', () => {
       copy[index] = value;
       return copy;
     };
-    expect(isChainWirePayload(broken(at + 1, 2))).toBe(false);
-    expect(isChainWirePayload(broken(at + 2, 13))).toBe(false);
+    // Schema 1 was engine 1.34's, which no release carried.
+    expect(isChainWirePayload(broken(at + 1, 1))).toBe(false);
+    expect(isChainWirePayload(broken(at + 2, 12))).toBe(false);
     expect(isChainWirePayload(broken(at + 3, 0.5))).toBe(false);
+    expect(isChainWirePayload(broken(at + 4, 2))).toBe(false);
     // The bass gain, each range's frequency outside its own sweep, the
     // last focus, the texture, and a voice the engine does not have.
-    expect(isChainWirePayload(broken(at + 4, 12.5))).toBe(false);
-    expect(isChainWirePayload(broken(at + 5, 301))).toBe(false);
-    expect(isChainWirePayload(broken(at + 8, 199))).toBe(false);
-    expect(isChainWirePayload(broken(at + 11, 1999))).toBe(false);
-    expect(isChainWirePayload(broken(at + 12, 1.1))).toBe(false);
-    expect(isChainWirePayload(broken(at + 13, -0.1))).toBe(false);
-    expect(isChainWirePayload(broken(at + 14, KNOB_EQ_VOICES.length))).toBe(
+    expect(isChainWirePayload(broken(at + 5, 12.5))).toBe(false);
+    expect(isChainWirePayload(broken(at + 6, 301))).toBe(false);
+    expect(isChainWirePayload(broken(at + 9, 199))).toBe(false);
+    expect(isChainWirePayload(broken(at + 12, 1999))).toBe(false);
+    expect(isChainWirePayload(broken(at + 13, 1.1))).toBe(false);
+    expect(isChainWirePayload(broken(at + 14, -0.1))).toBe(false);
+    expect(isChainWirePayload(broken(at + 15, KNOB_EQ_VOICES.length))).toBe(
       false,
     );
-    expect(isChainWirePayload(broken(at + 14, 1.5))).toBe(false);
+    expect(isChainWirePayload(broken(at + 15, 1.5))).toBe(false);
     expect(isChainWirePayload(line.slice(0, -1))).toBe(false);
   });
 
-  it('is taken off for an engine before 1.34, the curve after it kept', () => {
+  it('is taken off for an engine before 1.35, the curve after it kept', () => {
     const before = encodeChainSettings(rack());
     const line = encodeChainSettings(rack({ knobEq: TUNED }));
     // The game word was written only for the trailer to stand after.
     expect(withoutKnobEq(line)).toEqual(before);
     const withCurve = appendPresetTone(line, tone);
-    const older = lineForEngine(withCurve, engineReadsOf('1.33.0.0'));
+    // 1.34 read the trailer without Isolate and was in no release: it is
+    // given the rack without the stage, like any engine before it.
+    const older = lineForEngine(withCurve, engineReadsOf('1.34.0.0'));
     expect(hasKnobEq(older)).toBe(false);
     expect(hasPresetTone(older)).toBe(true);
     // Exactly the line that rack would be with the knob EQ switched off.
     expect(older).toEqual(appendPresetTone(before, tone));
-    expect(lineForEngine(withCurve, engineReadsOf('1.34.0.0'))).toEqual(
+    expect(lineForEngine(withCurve, engineReadsOf('1.35.0.0'))).toEqual(
       withCurve,
     );
     expect(hasKnobEq(legacyChainWithoutInactiveRoom(withCurve) ?? [])).toBe(
@@ -215,14 +227,14 @@ describe('the knob EQ on the rack’s line', () => {
   it('keeps Dynamics for an engine that runs it and not the knob EQ', () => {
     const dynamics = { ...DYNAMICS_DEFAULTS, enabled: true };
     const withBoth = encodeChainSettings(rack({ dynamics, knobEq: TUNED }));
-    const older = lineForEngine(withBoth, engineReadsOf('1.33.0.0'));
+    const older = lineForEngine(withBoth, engineReadsOf('1.34.0.0'));
     expect(older).toEqual(encodeChainSettings(rack({ dynamics })));
   });
 
-  it('is run by engine 1.34 and later', () => {
-    expect(ENGINE_KNOB_EQ_SINCE).toEqual([1, 34]);
-    expect(engineRunsKnobEq('1.33.9.0')).toBe(false);
-    expect(engineRunsKnobEq('1.34.0.0')).toBe(true);
+  it('is run by engine 1.35 and later', () => {
+    expect(ENGINE_KNOB_EQ_SINCE).toEqual([1, 35]);
+    expect(engineRunsKnobEq('1.34.9.0')).toBe(false);
+    expect(engineRunsKnobEq('1.35.0.0')).toBe(true);
     expect(engineRunsKnobEq(undefined)).toBe(false);
   });
 
@@ -281,6 +293,44 @@ describe('the lines the engine is tested with', () => {
         tone,
       ),
     ).toEqual(fixture('kKnobEqAfterDynamicsLine'));
+  });
+});
+
+/**
+ * Isolate is a way of listening, not a sound: it is kept while the page is
+ * open and dropped wherever a sound is stored, shared or named.
+ */
+describe('the knob EQ’s Isolate', () => {
+  it('is off unless stored on, and read back as stored', () => {
+    expect(KNOB_EQ_DEFAULTS.isolate).toBe(false);
+    expect(clampKnobEqSettings({ isolate: 'yes' }).isolate).toBe(false);
+    expect(clampKnobEqSettings({ isolate: true }).isolate).toBe(true);
+  });
+
+  it('is written after the switch, on or off', () => {
+    const at = (settings: IKnobEqSettings) => {
+      const line = encodeChainSettings(rack({ knobEq: settings }));
+      return line[line.indexOf(CHAIN_KNOB_EQ_TAG) + 4];
+    };
+    expect(at(TUNED)).toBe(1);
+    expect(at({ ...TUNED, isolate: false })).toBe(0);
+  });
+
+  it('is no part of a profile', () => {
+    KNOB_EQ_PRESETS.forEach((preset) => {
+      expect(preset.settings).not.toHaveProperty('isolate');
+      expect(knobEqSettingsOf(preset, true).isolate).toBe(false);
+    });
+  });
+
+  it('is dropped from a chain saved to a file', () => {
+    const read = fromDspChainPresetFile(
+      toDspChainPresetFile('Mine', rack({ knobEq: TUNED })),
+    );
+    expect(read?.settings.knobEq.isolate).toBe(false);
+    // Control: the sound itself is kept.
+    expect(read?.settings.knobEq.texture).toBe(TUNED.texture);
+    expect(read?.settings.knobEq.enabled).toBe(true);
   });
 });
 

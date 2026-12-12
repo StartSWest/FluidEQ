@@ -58,6 +58,7 @@ export const restoreOutputSound = (value: unknown): IOutputSound => {
     sound.dsp.denoise.isolate = false;
     sound.dsp.deEsser.isolate = false;
     sound.dsp.footsteps.isolate = false;
+    sound.dsp.knobEq.isolate = false;
   }
   return sound;
 };

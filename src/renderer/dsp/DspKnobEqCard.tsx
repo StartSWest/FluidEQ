@@ -9,6 +9,7 @@ import { engineRunsKnobEq } from '../../common/engineHealth';
 import { requestEngineUpdate } from '../utils/engineUpdateRequest';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
+import Switch from '../widgets/Switch';
 import { ProcessorCard } from './DspControls';
 import DspKnobEqBar from './DspKnobEqBar';
 import DspKnobEqFace from './DspKnobEqFace';
@@ -49,6 +50,37 @@ const DspKnobEqCard = ({
       onToggle={onToggle}
       toolbar={
         <DspKnobEqBar knobEq={knobEq} onChange={onPatch} onCommit={onCommit} />
+      }
+      beforePower={
+        /* The labelled switch the EQ, the Exciter and Bass Forge have, in the
+           same place, in the EQ's own words: it is the same question, what
+           this equaliser changes. Through `onPatch` as it stands, so the
+           profile keeps its name: listening to a stage is not editing it. */
+        <div
+          className="dsp-monitor-isolate"
+          title={
+            knobEq.isolate ? t('dsp.eq.isolateOn') : t('dsp.eq.isolateHint')
+          }
+        >
+          <span
+            className={`dsp-monitor-isolate-label${
+              knobEq.isolate ? ' is-on' : ''
+            }`}
+            aria-hidden="true"
+          >
+            {t('dsp.eq.isolate')}
+          </span>
+          <Switch
+            id="dsp-knob-eq-isolate"
+            isOn={knobEq.isolate}
+            isDisabled={!knobEq.enabled}
+            handleToggle={() => {
+              onPatch({ ...knobEq, isolate: !knobEq.isolate });
+              onCommit();
+            }}
+            ariaLabel={t('dsp.eq.isolate')}
+          />
+        </div>
       }
     >
       {isHeard ? null : (

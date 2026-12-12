@@ -180,9 +180,11 @@ describe('the system-wide DSP chain file', () => {
     [
       'the knob EQ',
       { knobEq: { ...DSP_DEFAULTS.knobEq, enabled: true } },
+      // 1.34 read the trailer without Isolate and was in no release: it is
+      // an engine too old for the stage, like any before it.
       CHAIN_KNOB_EQ_TAG,
-      '1.33',
       '1.34',
+      '1.35',
     ],
     [
       'the Reverb',

@@ -18,7 +18,7 @@ export type TKnobEqPresetGroup = (typeof KNOB_EQ_PRESET_GROUPS)[number];
 /** A profile owns the sound, never whether the stage runs. */
 export type IKnobEqPresetSettings = Omit<
   IKnobEqSettings,
-  'enabled' | 'presetId'
+  'enabled' | 'presetId' | 'isolate'
 >;
 
 export interface IKnobEqPreset {
@@ -163,4 +163,6 @@ export const knobEqSettingsOf = (
   treble: { ...preset.settings.treble },
   enabled,
   presetId: preset.id,
+  // A profile is a sound. Isolate is a way of listening to one.
+  isolate: false,
 });

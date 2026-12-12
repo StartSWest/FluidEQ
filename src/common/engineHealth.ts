@@ -413,9 +413,10 @@ export const engineRunsReverb = (dllVersion: string | undefined): boolean =>
 /**
  * The knob EQ, from its own KNOB trailer. An older engine refuses a line
  * carrying it and bypasses the whole rack, so the app takes the trailer off
- * for one (`withoutKnobEq`).
+ * for one (`withoutKnobEq`). 1.35, where the trailer gained Isolate: 1.34
+ * read the trailer without it and was in no release.
  */
-export const ENGINE_KNOB_EQ_SINCE: readonly [number, number] = [1, 34];
+export const ENGINE_KNOB_EQ_SINCE: readonly [number, number] = [1, 35];
 export const engineRunsKnobEq = (dllVersion: string | undefined): boolean =>
   engineAtLeast(dllVersion, ENGINE_KNOB_EQ_SINCE);
 

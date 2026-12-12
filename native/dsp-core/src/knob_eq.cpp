@@ -11,11 +11,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <new>
 
 #include "fluideq/biquad.h"
+#include "knob_eq_bend.h"
 
 namespace {
 
+using feq_knob_eq::area_under;
+using feq_knob_eq::bent;
+using feq_knob_eq::Curve;
+using feq_knob_eq::curve_of;
+using feq_knob_eq::kVoices;
+using feq_knob_eq::Voice;
+
 constexpr double kPi = 3.14159265358979323846;
-constexpr double kLn2 = 0.69314718055994530942;
 /** A shelf's Q: the one the matched design is built for (`biquad.h`). */
 constexpr double kShelfQ = 0.70710678118654752440;
 /**
@@ -52,68 +59,19 @@ double clamp(double value, double low, double high) {
   return std::min(value, high);
 }
 
-/** How a sound texture bends what it is given. */
-enum class Bend {
-  /** tanh off its centre: not the same both ways, so even harmonics. */
-  kTriode,
-  /** tanh about its centre: odd harmonics, arriving gently. */
-  kTape,
-  /** Straight, then a cubic knee into a ceiling: odd harmonics with edge. */
-  kKnee
-};
-
-struct Voice {
-  /** The band that is bent: above this, */
-  double foot_hz;
-  /** and under this. */
-  double top_hz;
-  /** How hard the band is pushed into the curve; 1 is full scale at 1. */
-  double drive;
-  /** How far off its centre a triode stands. */
-  double bias;
-  Bend bend;
-};
-
-/**
- * The five, in the order of `FeqKnobEqVoice`. Chosen for what each is meant
- * to be heard as, not measured against any unit: at Texture's full turn a
- * -12 dBFS tone carries its strongest harmonic some 30 dB under it. They are
- * the maintainer's to listen to and change.
- */
-constexpr Voice kVoices[FEQ_KNOB_EQ_VOICES] = {
-    {40.0, 9000.0, 1.4, 0.35, Bend::kTriode},
-    {30.0, 12000.0, 1.8, 0.0, Bend::kTape},
-    {20.0, 250.0, 2.5, 0.15, Bend::kTriode},
-    {150.0, 8000.0, 1.6, 0.0, Bend::kKnee},
-    {2500.0, 7000.0, 2.0, 0.5, Bend::kTriode},
-};
-
-/** ln(cosh(x)), which cosh itself overflows on long before the result does. */
-double ln_cosh(double x) {
-  const double size = std::fabs(x);
-  return size - kLn2 + std::log1p(std::exp(-2.0 * size));
-}
-
 /** Everything a set of settings comes to, worked out once on the control thread. */
 struct Set {
-  /** Whether it changes the sound at all: on, and not neutral. */
+  /** Whether it changes the sound at all: on, and not neutral or isolated. */
   bool runs = false;
+  /** Only what it changes is heard: its output less its input. */
+  bool isolate = false;
   bool on[kFilters] = {};
   FeqBiquadCoefficients filter[kFilters] = {};
   /** How much of the bend's difference is added; 0 leaves Texture out. */
   double mix = 0.0;
-  Bend bend = Bend::kTape;
+  /** The voice's curve (`knob_eq_bend.h`), and how hard its band is pushed. */
+  Curve curve{};
   double drive = 1.0;
-  double bias = 0.0;
-  double tanh_bias = 0.0;
-  /** The triode's integral at rest, taken off so that it starts from none. */
-  double ln_cosh_bias = 0.0;
-  /**
-   * One over the curve's slope at rest, so that every curve passes a small
-   * sound unchanged: what is added is then the bend's harmonics and none of
-   * the band itself.
-   */
-  double unslope = 1.0;
   /** One-pole steps for the band's top and foot, and the DC blocker's pole. */
   double top_step = 1.0;
   double foot_step = 0.0;
@@ -133,49 +91,6 @@ struct Path {
   double dc_out = 0.0;
 };
 
-double bent(const Set& set, double pushed) {
-  switch (set.bend) {
-    case Bend::kTriode:
-      return (std::tanh(pushed + set.bias) - set.tanh_bias) * set.unslope;
-    case Bend::kTape:
-      return std::tanh(pushed);
-    case Bend::kKnee: {
-      const double size = std::fabs(pushed);
-      if (size >= 1.0) {
-        return pushed > 0.0 ? 2.0 / 3.0 : -2.0 / 3.0;
-      }
-      return pushed - pushed * pushed * pushed / 3.0;
-    }
-  }
-  return pushed;
-}
-
-/**
- * The integral of `bent`, from rest: none at rest for every curve, so a
- * channel's memory that was never played, or was reset, is already where
- * each of them starts. A triode's that began anywhere else was a click on
- * the first sample of every song.
- */
-double area_under(const Set& set, double pushed) {
-  switch (set.bend) {
-    case Bend::kTriode:
-      return (ln_cosh(pushed + set.bias) - set.ln_cosh_bias -
-              pushed * set.tanh_bias) *
-             set.unslope;
-    case Bend::kTape:
-      return ln_cosh(pushed);
-    case Bend::kKnee: {
-      const double size = std::fabs(pushed);
-      if (size >= 1.0) {
-        return 2.0 / 3.0 * size - 0.25;
-      }
-      const double square = pushed * pushed;
-      return square / 2.0 - square * square / 12.0;
-    }
-  }
-  return 0.0;
-}
-
 double one_pole_step(double hz, double sample_rate) {
   return 1.0 - std::exp(-2.0 * kPi * std::min(hz, 0.45 * sample_rate) /
                         sample_rate);
@@ -194,6 +109,7 @@ void add_filter(Set& set, int slot, FeqFilterType type, double hz,
 FeqKnobEqSettings clamped(const FeqKnobEqSettings& settings) {
   FeqKnobEqSettings next = settings;
   next.enabled = settings.enabled != 0 ? 1 : 0;
+  next.isolate = settings.isolate != 0 ? 1 : 0;
   for (int range = 0; range < FEQ_KNOB_EQ_RANGES; ++range) {
     FeqKnobEqBand& band = next.bands[range];
     band.gain_db =
@@ -233,12 +149,8 @@ Set set_of(const FeqKnobEqSettings& settings, double sample_rate) {
 
   const Voice& voice = kVoices[settings.voice];
   set.mix = settings.texture;
-  set.bend = voice.bend;
+  set.curve = curve_of(voice);
   set.drive = voice.drive;
-  set.bias = voice.bias;
-  set.tanh_bias = std::tanh(voice.bias);
-  set.ln_cosh_bias = ln_cosh(voice.bias);
-  set.unslope = 1.0 / (1.0 - set.tanh_bias * set.tanh_bias);
   set.top_step = one_pole_step(voice.top_hz, sample_rate);
   set.foot_step = one_pole_step(voice.foot_hz, sample_rate);
   set.dc_pole = 1.0 - one_pole_step(kDcHz, sample_rate);
@@ -247,12 +159,16 @@ Set set_of(const FeqKnobEqSettings& settings, double sample_rate) {
   for (bool on : set.on) {
     filters = filters || on;
   }
-  set.runs = filters || set.mix > 0.0;
+  set.isolate = settings.isolate != 0;
+  // Isolated and neutral it still runs: what it changes is nothing, and
+  // nothing is what is heard.
+  set.runs = filters || set.mix > 0.0 || set.isolate;
   return set;
 }
 
 bool same(const FeqKnobEqSettings& a, const FeqKnobEqSettings& b) {
-  if (a.enabled != b.enabled || a.texture != b.texture || a.voice != b.voice) {
+  if (a.enabled != b.enabled || a.isolate != b.isolate ||
+      a.texture != b.texture || a.voice != b.voice) {
     return false;
   }
   for (int range = 0; range < FEQ_KNOB_EQ_RANGES; ++range) {
@@ -277,7 +193,7 @@ bool same(const FeqKnobEqSettings& a, const FeqKnobEqSettings& b) {
  */
 void seat(const Set& set, Path& path) {
   path.pushed = path.band * set.drive;
-  path.area = area_under(set, path.pushed);
+  path.area = area_under(set.curve, path.pushed);
 }
 
 /** One sample through a set, on a channel's own memory. */
@@ -301,20 +217,20 @@ double run(const Set& set, Path& path, double input, bool textured) {
     sound = out;
   }
   if (set.mix <= 0.0 || !textured) {
-    return sound;
+    return set.isolate ? sound - input : sound;
   }
   path.top += set.top_step * (sound - path.top);
   path.foot += set.foot_step * (path.top - path.foot);
   const double band = path.top - path.foot;
   const double pushed = band * set.drive;
-  const double area = area_under(set, pushed);
+  const double area = area_under(set.curve, pushed);
   const double step = pushed - path.pushed;
   // The curve's mean between the last sample and this one, which is what a
   // sampled curve should have been all along: the corners a plain curve
   // puts between two samples are what fold back as aliasing.
   const double mean = std::fabs(step) > kSameStep
                           ? (area - path.area) / step
-                          : bent(set, 0.5 * (pushed + path.pushed));
+                          : bent(set.curve, 0.5 * (pushed + path.pushed));
   // Against the band's own mean over the same stretch, so what is left is
   // only what the bend made: the harmonics, and nothing of the band.
   const double added = mean / set.drive - 0.5 * (band + path.band);
@@ -325,7 +241,8 @@ double run(const Set& set, Path& path, double input, bool textured) {
   const double level = added - path.dc_in + set.dc_pole * path.dc_out;
   path.dc_in = added;
   path.dc_out = level;
-  return sound + set.mix * level;
+  const double out = sound + set.mix * level;
+  return set.isolate ? out - input : out;
 }
 
 }  // namespace

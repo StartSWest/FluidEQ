@@ -29,6 +29,7 @@ const withoutIsolate = (rack: IDspSettings): IDspSettings => ({
   denoise: { ...rack.denoise, isolate: false },
   deEsser: { ...rack.deEsser, isolate: false },
   eq: { ...rack.eq, isolate: false },
+  knobEq: { ...rack.knobEq, isolate: false },
   footsteps: { ...rack.footsteps, isolate: false },
   exciter: { ...rack.exciter, isolate: false },
   bassForge: { ...rack.bassForge, isolate: false },
@@ -39,6 +40,7 @@ const isSoloing = (rack: IDspSettings): boolean =>
   rack.denoise.isolate ||
   rack.deEsser.isolate ||
   rack.eq.isolate ||
+  rack.knobEq.isolate ||
   rack.footsteps.isolate ||
   rack.exciter.isolate ||
   rack.bassForge.isolate ||

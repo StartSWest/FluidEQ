@@ -119,7 +119,9 @@ export const dspStageSwitch = (
     case 'dynamics':
       return plain({ dynamics: { ...rack.dynamics, enabled: !on } });
     case 'knobEq':
-      return plain({ knobEq: { ...rack.knobEq, enabled: !on } });
+      return plain({
+        knobEq: { ...rack.knobEq, enabled: !on, isolate: false },
+      });
     case 'maximizer':
       return plain({ maximizer: { ...rack.maximizer, enabled: !on } });
     // The listener's output level, beside the presets like the Normalizer

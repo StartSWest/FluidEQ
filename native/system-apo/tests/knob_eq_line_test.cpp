@@ -51,7 +51,8 @@ bool band_is(const FeqKnobEqBand& band, double gain, double hz, double focus) {
 }
 
 bool is_the_tuned_one(const FeqKnobEqSettings& knob_eq) {
-  return knob_eq.enabled == 1 && band_is(knob_eq.bands[0], 4.5, 90, 0.3) &&
+  return knob_eq.enabled == 1 && knob_eq.isolate == 1 &&
+         band_is(knob_eq.bands[0], 4.5, 90, 0.3) &&
          band_is(knob_eq.bands[1], -2.5, 1800, 0.65) &&
          band_is(knob_eq.bands[2], 3.5, 9500, 0.15) && knob_eq.texture == 0.4 &&
          knob_eq.voice == FEQ_KNOB_EQ_TAPE;
@@ -92,6 +93,7 @@ void a_line_from_before_has_it_off() {
   FeqChainSettings settings = {};
   CHECK(decode_dsp_chain(reference_values(), &settings));
   CHECK(settings.knob_eq.enabled == 0);
+  CHECK(settings.knob_eq.isolate == 0);
   CHECK(settings.knob_eq.bands[1].gain_db == 0);
   CHECK(settings.knob_eq.texture == 0);
 }
@@ -112,37 +114,43 @@ void a_knob_eq_it_does_not_know_is_refused() {
     CHECK(!read && untouched.knob_eq.texture == 0.123);
   };
   std::vector<double> line = good;
-  line[at + 1] = 2;
+  line[at + 1] = 3;
   refused(line, "a schema it does not know");
   line = good;
-  line[at + 2] = 13;
+  line[at + 1] = 1;
+  refused(line, "schema 1, which had no Isolate and was in no release");
+  line = good;
+  line[at + 2] = 12;
   refused(line, "a field count it does not know");
   line = good;
   line[at + 3] = 2;
   refused(line, "a switch that is not a flag");
   line = good;
-  line[at + 4] = 12.5;
+  line[at + 4] = 0.5;
+  refused(line, "an Isolate that is not a flag");
+  line = good;
+  line[at + 5] = 12.5;
   refused(line, "a bass gain past twelve");
   line = good;
-  line[at + 5] = 301;
+  line[at + 6] = 301;
   refused(line, "a bass frequency past its sweep");
   line = good;
-  line[at + 8] = 199;
+  line[at + 9] = 199;
   refused(line, "a mid frequency under its sweep");
   line = good;
-  line[at + 11] = 1999;
+  line[at + 12] = 1999;
   refused(line, "a treble frequency under its sweep");
   line = good;
-  line[at + 12] = 1.1;
+  line[at + 13] = 1.1;
   refused(line, "a focus past one");
   line = good;
-  line[at + 13] = -0.1;
+  line[at + 14] = -0.1;
   refused(line, "a texture under none");
   line = good;
-  line[at + 14] = FEQ_KNOB_EQ_VOICES;
+  line[at + 15] = FEQ_KNOB_EQ_VOICES;
   refused(line, "a voice it does not have");
   line = good;
-  line[at + 14] = 1.5;
+  line[at + 15] = 1.5;
   refused(line, "a voice that is not a whole number");
   line = good;
   line.erase(line.begin() + at, line.begin() + at + FEQ_CHAIN_KNOB_EQ_TRAILER);

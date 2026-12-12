@@ -54,6 +54,12 @@ export interface IKnobEqSettings {
   enabled: boolean;
   /** The profile it came from, or empty once edited. */
   presetId: string;
+  /**
+   * Hear only what the stage changes: what a boost and the texture add, what
+   * a cut takes away. A way of listening, never part of a sound: no profile
+   * carries it, and it is dropped wherever a sound is stored or shared.
+   */
+  isolate: boolean;
   bass: IKnobEqBand;
   mid: IKnobEqBand;
   treble: IKnobEqBand;
@@ -87,6 +93,7 @@ const FLAT: Readonly<Record<TKnobEqRange, IKnobEqBand>> = {
 export const KNOB_EQ_DEFAULTS: IKnobEqSettings = {
   enabled: false,
   presetId: '',
+  isolate: false,
   bass: { ...FLAT.bass },
   mid: { ...FLAT.mid },
   treble: { ...FLAT.treble },
@@ -135,6 +142,7 @@ export const clampKnobEqSettings = (value: unknown): IKnobEqSettings => {
   return {
     enabled: stored.enabled === true,
     presetId: typeof stored.presetId === 'string' ? stored.presetId : '',
+    isolate: stored.isolate === true,
     bass: clampBand(stored.bass, 'bass'),
     mid: clampBand(stored.mid, 'mid'),
     treble: clampBand(stored.treble, 'treble'),

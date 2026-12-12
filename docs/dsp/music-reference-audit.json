@@ -1,14 +1,14 @@
 {
   "schema": 3,
-  "measuredAt": "2026-12-12T00:54:44.944Z",
+  "measuredAt": "2026-12-11T09:29:33.093Z",
   "sampleRateHz": 48000,
   "method": "Original-level offline renders of the factory rack and curve, with no source gain supplied.",
   "headphoneCorrection": false,
   "liveApplicationSettings": false,
   "outputDevicesOpened": false,
   "manifestSha256": "9307239f0bb2ee52a1b3dd4a0c08de2913c29dcd1f429f25fc94a428088f5431",
-  "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-  "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
+  "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+  "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
   "processingSources": {
     "files": [
       ".erb/scripts/build-native-dsp.ts",
@@ -43,7 +43,6 @@
       "native/dsp-core/include/fluideq/exciter_oversample.h",
       "native/dsp-core/include/fluideq/footsteps.h",
       "native/dsp-core/include/fluideq/harmonics.h",
-      "native/dsp-core/include/fluideq/knob_eq.h",
       "native/dsp-core/include/fluideq/leveling_memory.h",
       "native/dsp-core/include/fluideq/limiter.h",
       "native/dsp-core/include/fluideq/linear_phase.h",
@@ -136,7 +135,6 @@
       "native/dsp-core/src/game_parts.h",
       "native/dsp-core/src/game_shared.cpp",
       "native/dsp-core/src/harmonics.cpp",
-      "native/dsp-core/src/knob_eq.cpp",
       "native/dsp-core/src/leveling_memory.cpp",
       "native/dsp-core/src/leveling_memory_internal.h",
       "native/dsp-core/src/limiter.cpp",
@@ -376,9 +374,6 @@
       "src/common/dsp/genres/rock.ts",
       "src/common/dsp/genres/urban.ts",
       "src/common/dsp/genres/world.ts",
-      "src/common/dsp/knobEqPresets.ts",
-      "src/common/dsp/knobEqStage.ts",
-      "src/common/dsp/knobEqWire.ts",
       "src/common/dsp/masterPresets.ts",
       "src/common/dsp/maximizerPresets.ts",
       "src/common/dsp/nativeParameters.ts",
@@ -430,7 +425,7 @@
       "src/renderer/dsp/oversample.ts",
       "src/renderer/dsp/truePeak.ts"
     ],
-    "sha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371"
+    "sha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d"
   },
   "fixtureSha256": "23ac02a1220a02d80515384f282ae8c171364609ae68b6b12aea54bb5ca13f82",
   "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
@@ -1114,9 +1109,9 @@
       "id": "pop",
       "chainId": "pop",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -1617,27 +1612,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -1977,9 +1951,9 @@
       "id": "dancePop",
       "chainId": "dancePop",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -2480,27 +2454,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -2840,9 +2793,9 @@
       "id": "indiePop",
       "chainId": "indiePop",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -3344,27 +3297,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -3702,9 +3634,9 @@
       "id": "synthPop",
       "chainId": "synthPop",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -4206,27 +4138,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -4564,9 +4475,9 @@
       "id": "newWave",
       "chainId": "newWave",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -5068,27 +4979,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -5426,9 +5316,9 @@
       "id": "kPop",
       "chainId": "kPop",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -5929,27 +5819,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -6281,9 +6150,9 @@
       "id": "jPop",
       "chainId": "jPop",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -6785,27 +6654,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -7143,9 +6991,9 @@
       "id": "cPop",
       "chainId": "cPop",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -7647,27 +7495,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -8005,9 +7832,9 @@
       "id": "ballad",
       "chainId": "ballad",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -8509,27 +8336,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -8859,9 +8665,9 @@
       "id": "rock",
       "chainId": "rock",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -9363,27 +9169,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -9721,9 +9506,9 @@
       "id": "popRock",
       "chainId": "popRock",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -10225,27 +10010,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -10583,9 +10347,9 @@
       "id": "classicRock",
       "chainId": "classicRock",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -11087,27 +10851,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -11445,9 +11188,9 @@
       "id": "alternativeRock",
       "chainId": "alternativeRock",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -11949,27 +11692,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -12307,9 +12029,9 @@
       "id": "indieRock",
       "chainId": "indieRock",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -12811,27 +12533,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -13161,9 +12862,9 @@
       "id": "progressiveRock",
       "chainId": "progressiveRock",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -13665,27 +13366,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -14015,9 +13695,9 @@
       "id": "hardRock",
       "chainId": "hardRock",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -14519,27 +14199,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -14877,9 +14536,9 @@
       "id": "metal",
       "chainId": "metal",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -15381,27 +15040,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -15739,9 +15377,9 @@
       "id": "punk",
       "chainId": "punk",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -16243,27 +15881,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -16601,9 +16218,9 @@
       "id": "popPunk",
       "chainId": "popPunk",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -17105,27 +16722,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -17463,9 +17059,9 @@
       "id": "grunge",
       "chainId": "grunge",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -17967,27 +17563,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -18317,9 +17892,9 @@
       "id": "country",
       "chainId": "country",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -18821,27 +18396,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -19179,9 +18733,9 @@
       "id": "modernCountry",
       "chainId": "modernCountry",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -19683,27 +19237,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -20033,9 +19566,9 @@
       "id": "americana",
       "chainId": "americana",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -20537,27 +20070,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -20895,9 +20407,9 @@
       "id": "bluegrass",
       "chainId": "bluegrass",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -21399,27 +20911,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -21749,9 +21240,9 @@
       "id": "folk",
       "chainId": "folk",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -22253,27 +21744,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -22611,9 +22081,9 @@
       "id": "acoustic",
       "chainId": "acoustic",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -23115,27 +22585,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -23475,9 +22924,9 @@
       "id": "singerSongwriter",
       "chainId": "singerSongwriter",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -23979,27 +23428,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -24337,9 +23765,9 @@
       "id": "hiphop",
       "chainId": "hiphop",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -24841,27 +24269,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -25191,9 +24598,9 @@
       "id": "rap",
       "chainId": "rap",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -25695,27 +25102,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -26045,9 +25431,9 @@
       "id": "trap",
       "chainId": "trap",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -26549,27 +25935,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -26907,9 +26272,9 @@
       "id": "rnb",
       "chainId": "rnb",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -27411,27 +26776,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -27761,9 +27105,9 @@
       "id": "soul",
       "chainId": "soul",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -28265,27 +27609,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -28615,9 +27938,9 @@
       "id": "neoSoul",
       "chainId": "neoSoul",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -29119,27 +28442,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -29469,9 +28771,9 @@
       "id": "funk",
       "chainId": "funk",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -29973,27 +29275,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -30331,9 +29612,9 @@
       "id": "disco",
       "chainId": "disco",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -30835,27 +30116,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -31193,9 +30453,9 @@
       "id": "jazz",
       "chainId": "jazz",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -31697,27 +30957,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -32047,9 +31286,9 @@
       "id": "smoothJazz",
       "chainId": "smoothJazz",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -32551,27 +31790,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -32901,9 +32119,9 @@
       "id": "fusion",
       "chainId": "fusion",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -33405,27 +32623,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -33747,9 +32944,9 @@
       "id": "blues",
       "chainId": "blues",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -34251,27 +33448,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -34601,9 +33777,9 @@
       "id": "classical",
       "chainId": "classical",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -35105,27 +34281,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -35441,9 +34596,9 @@
       "id": "orchestra",
       "chainId": "orchestra",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -35945,27 +35100,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -36279,9 +35413,9 @@
       "id": "opera",
       "chainId": "opera",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -36783,27 +35917,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -37127,9 +36240,9 @@
       "id": "piano",
       "chainId": "piano",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -37631,27 +36744,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -37967,9 +37059,9 @@
       "id": "strings",
       "chainId": "strings",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -38471,27 +37563,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -38807,9 +37878,9 @@
       "id": "electronic",
       "chainId": "electronic",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -39311,27 +38382,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -39661,9 +38711,9 @@
       "id": "edm",
       "chainId": "edm",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -40165,27 +39215,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -40515,9 +39544,9 @@
       "id": "house",
       "chainId": "house",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -41019,27 +40048,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -41369,9 +40377,9 @@
       "id": "techno",
       "chainId": "techno",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -41873,27 +40881,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -42223,9 +41210,9 @@
       "id": "trance",
       "chainId": "trance",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -42727,27 +41714,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -43069,9 +42035,9 @@
       "id": "drumBass",
       "chainId": "drum-bass",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -43573,27 +42539,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -43923,9 +42868,9 @@
       "id": "dubstep",
       "chainId": "dubstep",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -44427,27 +43372,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -44769,9 +43693,9 @@
       "id": "downtempo",
       "chainId": "downtempo",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -45273,27 +44197,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -45623,9 +44526,9 @@
       "id": "chillout",
       "chainId": "chillout",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -46127,27 +45030,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -46479,9 +45361,9 @@
       "id": "lofi",
       "chainId": "lofi",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -46983,27 +45865,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -47333,9 +46194,9 @@
       "id": "ambient",
       "chainId": "ambient",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -47837,27 +46698,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -48179,9 +47019,9 @@
       "id": "newAge",
       "chainId": "newAge",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -48683,27 +47523,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -49033,9 +47852,9 @@
       "id": "reggae",
       "chainId": "reggae",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -49537,27 +48356,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -49887,9 +48685,9 @@
       "id": "dub",
       "chainId": "dub",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -50391,27 +49189,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -50741,9 +49518,9 @@
       "id": "dancehall",
       "chainId": "dancehall",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -51245,27 +50022,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -51595,9 +50351,9 @@
       "id": "ska",
       "chainId": "ska",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -52099,27 +50855,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -52449,9 +51184,9 @@
       "id": "latin",
       "chainId": "latin",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -52953,27 +51688,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -53303,9 +52017,9 @@
       "id": "latinPop",
       "chainId": "latinPop",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -53807,27 +52521,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -54173,9 +52866,9 @@
       "id": "reggaeton",
       "chainId": "reggaeton",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -54677,27 +53370,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -55027,9 +53699,9 @@
       "id": "salsa",
       "chainId": "salsa",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -55531,27 +54203,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -55889,9 +54540,9 @@
       "id": "bachata",
       "chainId": "bachata",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -56393,27 +55044,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -56743,9 +55373,9 @@
       "id": "merengue",
       "chainId": "merengue",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -57247,27 +55877,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -57605,9 +56214,9 @@
       "id": "cumbia",
       "chainId": "cumbia",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -58109,27 +56718,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -58467,9 +57055,9 @@
       "id": "bossaNova",
       "chainId": "bossaNova",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -58971,27 +57559,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -59329,9 +57896,9 @@
       "id": "samba",
       "chainId": "samba",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -59833,27 +58400,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -60191,9 +58737,9 @@
       "id": "flamenco",
       "chainId": "flamenco",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -60695,27 +59241,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -61053,9 +59578,9 @@
       "id": "regionalMexican",
       "chainId": "regionalMexican",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -61557,27 +60082,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -61915,9 +60419,9 @@
       "id": "corridos",
       "chainId": "corridos",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -62419,27 +60923,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -62771,9 +61254,9 @@
       "id": "afrobeat",
       "chainId": "afrobeat",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -63275,27 +61758,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -63641,9 +62103,9 @@
       "id": "afrobeats",
       "chainId": "afrobeats",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -64145,27 +62607,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -64495,9 +62936,9 @@
       "id": "amapiano",
       "chainId": "amapiano",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -64998,27 +63439,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -65348,9 +63768,9 @@
       "id": "highlife",
       "chainId": "highlife",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -65852,27 +64272,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -66212,9 +64611,9 @@
       "id": "world",
       "chainId": "world",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -66716,27 +65115,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -67058,9 +65436,9 @@
       "id": "bollywood",
       "chainId": "bollywood",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -67562,27 +65940,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -67920,9 +66277,9 @@
       "id": "bhangra",
       "chainId": "bhangra",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -68424,27 +66781,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -68782,9 +67118,9 @@
       "id": "indianClassical",
       "chainId": "indianClassical",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -69286,27 +67622,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -69622,9 +67937,9 @@
       "id": "arabicPop",
       "chainId": "arabicPop",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -70126,27 +68441,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -70492,9 +68786,9 @@
       "id": "turkishPop",
       "chainId": "turkishPop",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -70996,27 +69290,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": true,
           "isolate": false,
@@ -71362,9 +69635,9 @@
       "id": "gospel",
       "chainId": "gospel",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -71866,27 +70139,6 @@
           "mix": 1,
           "makeupDb": 0
         },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
-        },
         "bassPunch": {
           "enabled": false,
           "isolate": false,
@@ -72216,9 +70468,9 @@
       "id": "christian",
       "chainId": "christian",
       "provenance": {
-        "nativeEngineSha256": "d07ab3678f15b4ae5cd400c9dcb095fd2cbbb70a9c5ab87feaed6f4182d6c67f",
-        "nativeMeterSha256": "61bdb54a3b449b0628aa73c003f5f49782154671bd83d9d0b8170d2315209362",
-        "processingSha256": "4e52a625a30e7975f5ede2bb6d7e82994b90fc163bd6d0d0b54b356fbab2f371",
+        "nativeEngineSha256": "c446cc31fb534cfe1c805d5bc363618a7e619eb76417e54b2a143211916e3a46",
+        "nativeMeterSha256": "8e056cb1c9d7f508f3e0bbf1ee7b6f9a61e79e95b334015579d19906a6a33783",
+        "processingSha256": "4e8679752b27d41cb45bc28f9a2584909cf3d945f8ce76e85c5c1c2af895fd9d",
         "policySha256": "894c38e18e647ad024501dfe609598b6e655fc8b2d9da9b4e6c83425650e0792",
         "media": [
           {
@@ -72719,27 +70971,6 @@
           "releaseMs": 200,
           "mix": 1,
           "makeupDb": 0
-        },
-        "knobEq": {
-          "enabled": false,
-          "presetId": "",
-          "bass": {
-            "gainDb": 0,
-            "frequencyHz": 80,
-            "focus": 0.2
-          },
-          "mid": {
-            "gainDb": 0,
-            "frequencyHz": 1000,
-            "focus": 0.5
-          },
-          "treble": {
-            "gainDb": 0,
-            "frequencyHz": 9000,
-            "focus": 0.2
-          },
-          "texture": 0,
-          "voice": "valve"
         },
         "bassPunch": {
           "enabled": false,

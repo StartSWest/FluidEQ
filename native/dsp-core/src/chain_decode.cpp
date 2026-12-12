@@ -222,27 +222,28 @@ int feq_chain_settings_decode(const double* values,
       has_low_latency && count > trailer_at &&
       values[trailer_at] == FEQ_CHAIN_KNOB_EQ_TAG;
   if (has_knob_eq) {
-    // The length first: nothing past the line is read. Then a switch, each
-    // range's gain, frequency inside its own sweep and focus, the texture's
-    // amount and a voice the engine knows: anything else is a knob EQ this
-    // engine does not know.
+    // The length first: nothing past the line is read. Then two flags, the
+    // switch and Isolate, each range's gain, frequency inside its own sweep
+    // and focus, the texture's amount and a voice the engine knows: anything
+    // else is a knob EQ this engine does not know.
     const double* k = values + trailer_at;
     if (count < trailer_at + FEQ_CHAIN_KNOB_EQ_TRAILER ||
         k[1] != FEQ_CHAIN_KNOB_EQ_SCHEMA ||
-        k[2] != FEQ_CHAIN_KNOB_EQ_FIELDS || (k[3] != 0 && k[3] != 1)) {
+        k[2] != FEQ_CHAIN_KNOB_EQ_FIELDS || (k[3] != 0 && k[3] != 1) ||
+        (k[4] != 0 && k[4] != 1)) {
       return 0;
     }
     static const double kSweeps[FEQ_KNOB_EQ_RANGES][2] = {
         {30.0, 300.0}, {200.0, 6000.0}, {2000.0, 20000.0}};
     for (int range = 0; range < FEQ_KNOB_EQ_RANGES; ++range) {
-      const double* read = k + 4 + range * 3;
+      const double* read = k + 5 + range * 3;
       if (read[0] < -FEQ_KNOB_EQ_MAX_GAIN_DB ||
           read[0] > FEQ_KNOB_EQ_MAX_GAIN_DB || read[1] < kSweeps[range][0] ||
           read[1] > kSweeps[range][1] || read[2] < 0 || read[2] > 1) {
         return 0;
       }
     }
-    const double* tail_values = k + 4 + FEQ_KNOB_EQ_RANGES * 3;
+    const double* tail_values = k + 5 + FEQ_KNOB_EQ_RANGES * 3;
     if (tail_values[0] < 0 || tail_values[0] > 1 || tail_values[1] < 0 ||
         tail_values[1] >= FEQ_KNOB_EQ_VOICES ||
         std::floor(tail_values[1]) != tail_values[1]) {
@@ -605,6 +606,7 @@ int feq_chain_settings_decode(const double* values,
   if (has_knob_eq) {
     at += 3;  // validated tag, schema and field count
     out->knob_eq.enabled = flag();
+    out->knob_eq.isolate = flag();
     for (FeqKnobEqBand& band : out->knob_eq.bands) {
       band.gain_db = next();
       band.frequency_hz = next();

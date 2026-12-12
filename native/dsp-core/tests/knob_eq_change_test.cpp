@@ -228,6 +228,73 @@ void a_change_never_steps(double rate) {
     feq_knob_eq_destroy(stage);
   }
 }
+/**
+ * Isolate switched on is an edit like any other: handed over, it crosses in
+ * and does not step, though the sound it crosses to is another sound.
+ */
+void isolate_crosses_over(double rate) {
+  const double hz = 97.0;
+  const size_t total = static_cast<size_t>(rate * 0.8);
+  const std::vector<float> dry = tone(rate, hz, -12.0, 0.8);
+  const size_t middle = (total / 2 / kBlock) * kBlock;
+  size_t boundary = middle;
+  double best = 0.0;
+  for (size_t at = middle; at < middle + 24 * kBlock; at += kBlock) {
+    if (std::fabs(dry[at]) > best) {
+      best = std::fabs(dry[at]);
+      boundary = at;
+    }
+  }
+  const FeqKnobEqSettings whole = with_band(0, 12.0, 200.0, 0.0);
+  FeqKnobEqSettings isolated = whole;
+  isolated.isolate = 1;
+
+  FeqKnobEq* first = feq_knob_eq_create(rate, 1);
+  feq_knob_eq_configure(first, &whole);
+  Channels handed{dry};
+  play(first, handed, 0, boundary);
+  FeqKnobEq* second = feq_knob_eq_create(rate, 1);
+  feq_knob_eq_configure(second, &isolated);
+  feq_knob_eq_transfer(second, first);
+  play(second, handed, boundary, total);
+
+  // The control: the same switch with nothing carried and nothing crossed.
+  Channels spliced{dry};
+  FeqKnobEq* before = feq_knob_eq_create(rate, 1);
+  feq_knob_eq_configure(before, &whole);
+  play(before, spliced, 0, boundary);
+  FeqKnobEq* after = feq_knob_eq_create(rate, 1);
+  feq_knob_eq_configure(after, &isolated);
+  play(after, spliced, boundary, total);
+
+  const size_t window = static_cast<size_t>(rate * 0.04);
+  const double steady = max_step(handed[0], boundary / 2, boundary);
+  const double crossing = max_step(handed[0], boundary, boundary + window);
+  const double cut = max_step(spliced[0], boundary, boundary + window);
+  std::printf("  Isolate switched on: steps of %.5f steady, %.5f handed over, "
+              "%.5f spliced\n",
+              steady, crossing, cut);
+  check(crossing <= steady * 1.25, "switching Isolate on never steps");
+  check(cut > steady * 3.0, "control: the same switch spliced does");
+  // And it has arrived: the end is the isolated sound, not the whole one.
+  const Channels alone = render(rate, isolated, {dry});
+  const Channels full = render(rate, whole, {dry});
+  double apart = 0.0;
+  double from_whole = 0.0;
+  for (size_t i = total - kBlock; i < total; ++i) {
+    apart = std::max(
+        apart, std::fabs(static_cast<double>(handed[0][i]) - alone[0][i]));
+    from_whole = std::max(
+        from_whole, std::fabs(static_cast<double>(handed[0][i]) - full[0][i]));
+  }
+  check(apart < 1e-4, "and ends as the isolated sound");
+  check(from_whole > 0.05, "control: which is not the whole sound");
+
+  for (FeqKnobEq* stage : {first, second, before, after}) {
+    feq_knob_eq_destroy(stage);
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -237,6 +304,7 @@ int main() {
     std::printf("rate %.1f kHz\n", rate / 1000.0);
     starts_and_changes_clean(rate);
     a_change_never_steps(rate);
+    isolate_crosses_over(rate);
   }
   return feq_test::finish();
 }

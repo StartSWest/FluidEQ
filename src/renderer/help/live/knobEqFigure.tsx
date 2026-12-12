@@ -20,6 +20,7 @@ const WARM_VINYL: IKnobEqSettings = {
   ...KNOB_EQ_PRESET_BY_ID.warmVinyl.settings,
   enabled: true,
   presetId: KNOB_EQ_PRESET_BY_ID.warmVinyl.id,
+  isolate: false,
 };
 
 /**
@@ -28,7 +29,7 @@ const WARM_VINYL: IKnobEqSettings = {
  * made-up music (`HelpMusic`), never the reader's output.
  *
  * Not `DspKnobEqCard`: that one asks the reader's engine whether it plays
- * the stage, and on an engine older than 1.34 the figure would carry the
+ * the stage, and on an engine older than 1.35 the figure would carry the
  * page's "needs the newest engine" notice instead of showing the knobs. The
  * bar lists saved profiles in its menu, which a figure never opens.
  */

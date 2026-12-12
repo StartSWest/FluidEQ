@@ -530,17 +530,18 @@ typedef struct FeqChainSettings {
 #define FEQ_CHAIN_REVERB_FIELDS 10
 #define FEQ_CHAIN_REVERB_TRAILER 13
 /**
- * KNOB tag, schema version, field count, then the knob EQ's switch, each of
- * its three ranges' gain, frequency and focus, the texture's amount and the
- * number of its voice. After the Reverb's trailer when there is one, before
- * the tone; written only while the stage is on (`knobEqTrailer` in
- * `knobEqWire.ts`). An engine before 1.34 refuses the line, so the app
- * takes the trailer off for one.
+ * KNOB tag, schema version, field count, then the knob EQ's switch, its
+ * Isolate, each of its three ranges' gain, frequency and focus, the
+ * texture's amount and the number of its voice. After the Reverb's trailer
+ * when there is one, before the tone; written only while the stage is on
+ * (`knobEqTrailer` in `knobEqWire.ts`). An engine before 1.35 refuses the
+ * line, so the app takes the trailer off for one. Schema 1, without Isolate,
+ * was 1.34's and in no release: it is refused like any other unknown one.
  */
 #define FEQ_CHAIN_KNOB_EQ_TAG 1263423298
-#define FEQ_CHAIN_KNOB_EQ_SCHEMA 1
-#define FEQ_CHAIN_KNOB_EQ_FIELDS 12
-#define FEQ_CHAIN_KNOB_EQ_TRAILER 15
+#define FEQ_CHAIN_KNOB_EQ_SCHEMA 2
+#define FEQ_CHAIN_KNOB_EQ_FIELDS 13
+#define FEQ_CHAIN_KNOB_EQ_TRAILER 16
 /**
  * TONE tag, schema version, band count and design, then each band's type,
  * frequency, gain and Q. Last on the line, after the low-latency word, the
@@ -554,7 +555,7 @@ typedef struct FeqChainSettings {
 /**
  * Normalizer (3), explicit low latency (1), tagged Room (11), tagged
  * Footsteps at its longest (11), Dynamics (23), a mic's Voice and Reverb,
- * the knob EQ (15), and the tone at its longest.
+ * the knob EQ (16), and the tone at its longest.
  */
 #define FEQ_CHAIN_MAX_TRAILER                                        \
   (15 + FEQ_CHAIN_GAME_TRAILER + FEQ_CHAIN_DYNAMICS_TRAILER +        \

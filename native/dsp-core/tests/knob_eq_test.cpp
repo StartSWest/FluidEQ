@@ -189,6 +189,63 @@ void spares_the_lfe(double rate) {
   check(max_difference(wet[0], eq_only[0]) > 1e-4,
         "control: the channel beside it is textured");
 }
+/**
+ * Isolated, it is what it changes and nothing else: put back on the sound
+ * it was given, that is the stage's own output.
+ */
+void isolate_is_what_it_changes(double rate) {
+  const std::vector<float> dry = tone(rate, 1000.0, -12.0, 0.5);
+  FeqKnobEqSettings shaped = with_band(1, 6.0, 1000.0, 0.5);
+  shaped.voice = FEQ_KNOB_EQ_TAPE;
+  shaped.texture = 0.8;
+  FeqKnobEqSettings isolated = shaped;
+  isolated.isolate = 1;
+  const Channels whole = render(rate, shaped, {dry});
+  const Channels part = render(rate, isolated, {dry});
+  double worst = 0.0;
+  for (size_t i = 0; i < dry.size(); ++i) {
+    worst = std::max(
+        worst, std::fabs(static_cast<double>(part[0][i]) + dry[i] - whole[0][i]));
+  }
+  std::printf("  isolated plus the input against the whole: %.2e apart\n",
+              worst);
+  check(worst < 1e-6, "Isolate is the stage's output less its input");
+  check(max_difference(part[0], whole[0]) > 0.1,
+        "control: isolated is not the whole sound");
+  // Twice the tone is the tone again on top of itself: a clean bell that
+  // doubles it, isolated, is the tone it added, at the tone's own level.
+  FeqKnobEqSettings doubled = with_band(1, 20.0 * std::log10(2.0), 1000.0, 0.5);
+  doubled.isolate = 1;
+  const Channels added = render(rate, doubled, {dry});
+  check(std::fabs(part_db(added[0], rate, 1000.0) -
+                  part_db(dry, rate, 1000.0)) < 0.1,
+        "a boost that doubles a tone, isolated, is that tone");
+  // And a cut, isolated, is what it took away: the tone the other way up.
+  FeqKnobEqSettings halved = with_band(1, -20.0 * std::log10(2.0), 1000.0, 0.5);
+  halved.isolate = 1;
+  const Channels taken = render(rate, halved, {dry});
+  check(std::fabs(part_db(taken[0], rate, 1000.0) -
+                  (part_db(dry, rate, 1000.0) - 6.02)) < 0.1,
+        "a cut that halves a tone, isolated, is the half it took");
+
+  // Flat and clean it changes nothing, so nothing is heard.
+  FeqKnobEqSettings nothing = neutral();
+  nothing.isolate = 1;
+  const Channels silent = render(rate, nothing, {dry});
+  bool is_silent = true;
+  for (const float sample : silent[0]) {
+    is_silent = is_silent && sample == 0.0f;
+  }
+  check(is_silent, "isolated, a flat and clean stage is silence");
+
+  // And off, Isolate is nothing: the input, bit for bit.
+  FeqKnobEqSettings off = isolated;
+  off.enabled = 0;
+  const Channels bypassed = render(rate, off, {dry});
+  check(max_difference(bypassed[0], dry) == 0.0,
+        "switched off, Isolate does nothing");
+}
+
 }  // namespace
 
 int main() {
@@ -202,6 +259,7 @@ int main() {
     leaves_no_offset(rate);
     keeps_its_level(rate);
     spares_the_lfe(rate);
+    isolate_is_what_it_changes(rate);
   }
   return feq_test::finish();
 }

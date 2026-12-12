@@ -76,6 +76,7 @@ export const portableDspChainSettings = (
     exciter: { ...settings.exciter, isolate: false },
     bassForge: { ...settings.bassForge, isolate: false },
     bassPunch: { ...settings.bassPunch, isolate: false },
+    knobEq: { ...settings.knobEq, isolate: false },
     room: {
       ...settings.room,
       compareOriginal: false,

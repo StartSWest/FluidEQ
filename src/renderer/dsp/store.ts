@@ -105,6 +105,7 @@ const readStored = (): IDspSettings => {
       denoise: { ...settings.denoise, isolate: false },
       deEsser: { ...settings.deEsser, isolate: false },
       footsteps: { ...settings.footsteps, isolate: false },
+      knobEq: { ...settings.knobEq, isolate: false },
     };
   } catch {
     // Unreadable or unparseable storage is the same answer as no storage;

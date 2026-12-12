@@ -81,7 +81,7 @@ interface IDspPanelProps {
 }
 
 /**
- * The six sections that own an isolate switch. Each id IS its settings key.
+ * The sections that own an isolate switch. Each id IS its settings key.
  *
  * One list rather than a branch per stage, because a branch per stage is what
  * shipped broken: the two clearing paths below named denoise, EQ and the
@@ -97,6 +97,7 @@ const ISOLATING_SECTIONS = [
   'denoise',
   'deEsser',
   'eq',
+  'knobEq',
   'footsteps',
   'exciter',
   'bassForge',
@@ -116,6 +117,7 @@ const withoutIsolate = (from: IDspSettings): IDspSettings => ({
   denoise: { ...from.denoise, isolate: false },
   deEsser: { ...from.deEsser, isolate: false },
   eq: { ...from.eq, isolate: false },
+  knobEq: { ...from.knobEq, isolate: false },
   footsteps: { ...from.footsteps, isolate: false },
   exciter: { ...from.exciter, isolate: false },
   bassForge: { ...from.bassForge, isolate: false },

@@ -40,7 +40,7 @@ export interface IEngineReads {
   voiceLevel: boolean;
   /** A microphone's Reverb (1.33). */
   reverb: boolean;
-  /** The knob EQ (1.34). */
+  /** The knob EQ (1.35). */
   knobEq: boolean;
 }
 
