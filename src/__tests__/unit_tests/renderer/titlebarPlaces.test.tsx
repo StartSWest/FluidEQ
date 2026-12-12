@@ -48,7 +48,7 @@ describe('which place leaves the bar next', () => {
   });
 
   it('skips a place the bar does not have', () => {
-    // Scenes is drawn only where an account service is configured.
+    // The Store is drawn only where an account service is configured.
     const withoutScenes = all.filter((place) => place !== 'community');
     expect(
       nextPlaceToShed(
@@ -371,7 +371,7 @@ describe('the actions menu listing the places that left the bar', () => {
     render(<ActionsMenuPlaces onPlace={onPlace} />);
     const rows = screen.getAllByRole('menuitem');
     expect(rows.map((row) => row.textContent)).toEqual([
-      'Scenes',
+      'Store',
       'Share Audio',
       'Mic',
       'Gaming Lab',

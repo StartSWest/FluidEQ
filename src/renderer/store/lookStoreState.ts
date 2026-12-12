@@ -1,0 +1,97 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import { useSyncExternalStore } from 'react';
+import type { ILookPack } from '../../common/lookPack';
+import type {
+  ILookListing,
+  ILookStore,
+  TLookStoreFailure,
+} from '../../common/lookStore';
+
+/**
+ * The Store's looks as the window knows them (`main/plus/lookStore.ts`): the
+ * listing, the packs this account has, ready to draw, and whether the
+ * server has answered yet. Asked once, and kept current by main's word on
+ * every change (a buy, another account, a new version).
+ */
+
+export interface ILookStoreState {
+  /** False until main has said what it knows, so nothing is drawn as missing. */
+  known: boolean;
+  listing: ILookListing[];
+  packs: ILookPack[];
+  failure?: TLookStoreFailure;
+}
+
+const EMPTY: ILookStoreState = { known: false, listing: [], packs: [] };
+let state: ILookStoreState = EMPTY;
+let started = false;
+const listeners = new Set<() => void>();
+
+const set = (next: ILookStoreState) => {
+  state = next;
+  listeners.forEach((listener) => listener());
+};
+
+const adopt = (store: ILookStore | null) => {
+  set(
+    store
+      ? { known: true, listing: store.listing, packs: store.packs }
+      : { known: true, listing: [], packs: [] },
+  );
+};
+
+const bridge = () => window.electron?.ipcRenderer;
+
+/** Asks main again: on opening the Store, and after a buy. */
+export const refreshLookStore = async (): Promise<void> => {
+  const api = bridge();
+  if (!api?.getLookStore) {
+    set({ known: true, listing: [], packs: [], failure: 'unavailable' });
+    return;
+  }
+  const outcome = await api.getLookStore();
+  if (outcome.ok) {
+    adopt(outcome.store);
+  } else {
+    set({ ...state, known: true, failure: outcome.reason });
+  }
+};
+
+const start = () => {
+  if (started) {
+    return;
+  }
+  started = true;
+  bridge()?.onLookStoreChanged?.(adopt);
+  refreshLookStore().catch(() =>
+    set({ ...state, known: true, failure: 'server' }),
+  );
+};
+
+const subscribe = (listener: () => void) => {
+  start();
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+
+export const useLookStore = (): ILookStoreState =>
+  useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => EMPTY,
+  );
+
+/** The packs this account has, by id, for the drawers. */
+export const ownedLookPack = (id: string | undefined): ILookPack | undefined =>
+  id === undefined ? undefined : state.packs.find((pack) => pack.id === id);
+
+/** Starts listening without a component, for the drawers that wear a pack from the first frame. */
+export const watchLookStore = (listener: () => void): (() => void) =>
+  subscribe(listener);

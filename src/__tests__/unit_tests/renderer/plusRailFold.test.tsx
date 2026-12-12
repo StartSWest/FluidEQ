@@ -177,9 +177,9 @@ describe('the Scenes rail', () => {
     // Folded is still the whole rail: every place and the account are there
     // to open it over the place.
     expect(screen.getByTitle('account.menu')).toBeInTheDocument();
-    // Visualizers, the Studio and Dynamic lighting, and under them the
-    // Visualizers' own What's New.
-    expect(container.querySelectorAll('.community__channel')).toHaveLength(4);
+    // The Store's four places (Featured, Scenes, DSP skins, Window themes),
+    // then Yours and Dynamic lighting, and under them What's New.
+    expect(container.querySelectorAll('.community__channel')).toHaveLength(7);
   });
 
   // Desktop backgrounds are FluidWallpapers'. It is pointed to where every

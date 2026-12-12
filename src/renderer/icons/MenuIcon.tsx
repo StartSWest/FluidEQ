@@ -69,6 +69,9 @@ const PATHS: Record<string, string> = {
   notes: 'M6 3.5h8l4 4V20H6V3.5zM14 3.5v4h4M9 11.5h6M9 15h6M9 8h2.5',
   // A wrapped present: what is new in this version.
   gift: 'M4.5 9.5h15V13h-15zM6 13h12v7H6zM12 9.5V20M12 9.5C11 7 7.5 6 7.5 8c0 1.5 3 1.5 4.5 1.5zM12 9.5c1-2.5 4.5-3.5 4.5-1.5 0 1.5-3 1.5-4.5 1.5z',
+  // The Store, where Scenes stood: a shopping bag.
+  store:
+    'M4.5 8h15l-1.1 11a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8zM8.8 8V6.6a3.2 3.2 0 0 1 6.4 0V8',
   // A flag on its pole: raise a problem with us.
   flag: 'M6 20.5V4M6 4.5h10.5l-2.2 3.75L16.5 12H6',
   // Speaker with one wave: an impulse response is still just sound.

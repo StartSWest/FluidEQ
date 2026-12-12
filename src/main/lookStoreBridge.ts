@@ -1,0 +1,32 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import { ipcRenderer, type IpcRendererEvent } from 'electron';
+import type {
+  ILookStore,
+  TLookBuyOutcome,
+  TLookStoreOutcome,
+} from '../common/lookStore';
+
+// The Store's looks (premium 0156): what is listed and owned, a buy, a picture.
+export const lookStoreBridge = {
+  getLookStore: (): Promise<TLookStoreOutcome> =>
+    ipcRenderer.invoke('look-store-get'),
+  buyLookPack: (packId: string, price: number): Promise<TLookBuyOutcome> =>
+    ipcRenderer.invoke('look-store-buy', packId, price),
+  lookStorePreview: (packId: string, sha12: string): Promise<string | null> =>
+    ipcRenderer.invoke('look-store-preview', packId, sha12),
+  onLookStoreChanged: (
+    listener: (store: ILookStore | null) => void,
+  ): (() => void) => {
+    const handler = (_event: IpcRendererEvent, store: ILookStore | null) =>
+      listener(store);
+    ipcRenderer.on('look-store-changed', handler);
+    return () => {
+      ipcRenderer.removeListener('look-store-changed', handler);
+    };
+  },
+};

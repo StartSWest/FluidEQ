@@ -1,0 +1,331 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+@use 'galleryTokens' as *;
+
+// THE STORE'S LOOKS (`store/StoreLooks.tsx`): its places, a look's page and
+// its card. The gallery's own grid, card and page bar wherever they fit, so
+// Scenes and the looks read as one Store; only what a look has and a scene
+// has not is drawn here. Flat: no shadow, edges and the card surface alone.
+
+.look-store__head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.look-store__title {
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-title;
+  font-weight: $weight-bold;
+}
+
+.look-store__lead {
+  margin: 0;
+  color: $text-faint;
+  font-size: $text-small;
+}
+
+.look-store__status,
+.look-store__none {
+  margin: $spacing-l 4px;
+  color: $text-faint;
+  font-size: $text-body;
+}
+
+.look-store__grid {
+  margin-top: $spacing-m;
+}
+
+// The gallery's scroller is a column that shrinks what does not fit: a hero
+// whose own box hides its overflow was pressed to two pixels in a short
+// window. Each part of a place keeps its own height and the column scrolls.
+.look-store > * {
+  flex-shrink: 0;
+}
+
+// A picture at its own shape from the first frame: a waiting face the same
+// size as the picture, so nothing moves when it arrives.
+.look-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: color-mix(in srgb, $text-primary 6%, transparent);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.look-picture--fill {
+  position: absolute;
+  inset: 0;
+}
+
+.look-picture__wait {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, $text-primary 6%, transparent) 50%,
+    transparent 70%
+  );
+}
+
+// The receipt's small picture: the frame the covering picture fills.
+.look-receipt__picture {
+  position: relative;
+  flex: none;
+}
+
+.look-card__thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+
+.look-card__name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.look-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.look-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: $text-primary;
+  font-size: $text-small;
+  font-weight: $weight-bold;
+  white-space: nowrap;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// Credits and Plus always say which they are: a look is yours for good, and
+// never Plus.
+.look-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 22px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  white-space: nowrap;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.look-chip--forever {
+  background: color-mix(in srgb, $amber 16%, transparent);
+  color: color-mix(in srgb, $amber 70%, $text-primary);
+}
+
+.look-chip--owned {
+  background: color-mix(in srgb, $secondary-default 16%, transparent);
+  color: $text-primary;
+}
+
+// The newest look, large, over the rest.
+.look-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-m;
+  background: $surface-card;
+
+  @container plus (max-width: #{$bp-md}) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.look-hero__picture {
+  position: relative;
+  min-height: 220px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.look-hero__body {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  padding: $spacing-l;
+}
+
+.look-hero__name {
+  margin: 0;
+  color: $text-primary;
+  font-size: 1.35rem;
+  font-weight: $weight-bold;
+  line-height: 1.15;
+}
+
+// Before the Store sells a look: what is coming, and the way to the scenes.
+.look-coming {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 460px;
+  margin: 8vh auto 0;
+  padding: $spacing-l;
+  color: $text-faint;
+  text-align: center;
+
+  h3 {
+    margin: 0;
+    color: $text-primary;
+    font-size: $text-title;
+    font-weight: $weight-bold;
+  }
+
+  p {
+    margin: 0;
+    font-size: $text-body;
+    line-height: 1.5;
+  }
+}
+
+.look-coming__mark {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid $card-edge;
+  border-radius: $radius-m;
+  color: $secondary-light;
+
+  svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+// A look's page: its pictures and what it is, side by side, one over the
+// other on a narrow card.
+.look-page__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: $spacing-l;
+  margin-top: $spacing-m;
+
+  @container plus (max-width: #{$bp-md}) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.look-page__pictures {
+  display: grid;
+  gap: $spacing-s;
+}
+
+.look-page__picture {
+  border: 1px solid $card-edge;
+  border-radius: $radius-m;
+}
+
+.look-page__thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 110px), 1fr));
+  gap: $spacing-s;
+}
+
+.look-page__thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-s;
+  background: none;
+  cursor: pointer;
+
+  &.is-on {
+    border-color: $secondary-default;
+  }
+}
+
+.look-page__side {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.look-page__name {
+  margin: 0;
+  color: $text-primary;
+  font-size: 1.25rem;
+  font-weight: $weight-bold;
+  line-height: 1.15;
+}
+
+.look-page__about,
+.look-page__note {
+  margin: 0;
+  color: $text-faint;
+  font-size: $text-small;
+  line-height: 1.5;
+}
+
+.look-page__note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.look-page__price,
+.look-page__keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+// Scenes' Create scene, beside the gallery's own bar: the way to the Studio.
+.gallery-create {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}

@@ -25,7 +25,19 @@ import { getAccountSnapshot, subscribeAccount } from '../account/accountStore';
  * sent away from it every time the window reloaded.
  */
 
-export const PLUS_PLACES = ['visualizers', 'studio', 'lighting'] as const;
+// The Store (Ivan, 2026-12-11/12) keeps the tab's three places and adds its
+// own: what is featured, the DSP skins and window themes it sells, and the
+// looks the account has. The Studio stays a place, opened from Scenes'
+// Create scene rather than from the rail.
+export const PLUS_PLACES = [
+  'visualizers',
+  'studio',
+  'lighting',
+  'featured',
+  'rack',
+  'theme',
+  'yours',
+] as const;
 export type TPlusPlace = (typeof PLUS_PLACES)[number];
 
 const PLACE_KEY = 'fluideq.plusPlace';

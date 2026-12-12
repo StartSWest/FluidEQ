@@ -91,6 +91,7 @@ import dspOff from './dspOff';
 import lyricsHandoff from './lyricsHandoff';
 import engineUpdate from './engineUpdate';
 import lighting from './lighting';
+import lookStore from './lookStore';
 import fluidWallpapers from './fluidWallpapers';
 import bugReport from './bugReport';
 import review from './review';
@@ -168,6 +169,7 @@ const en = {
   ...lyricsHandoff,
   ...engineUpdate,
   ...lighting,
+  ...lookStore,
   ...fluidWallpapers,
   ...bugReport,
   ...review,

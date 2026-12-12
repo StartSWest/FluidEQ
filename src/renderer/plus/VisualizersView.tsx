@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { resolveSceneName } from 'common/scenePacks';
 import { useAccount } from '../account/accountStore';
+import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import { useGalleryNotice, type IGalleryNotice } from './galleryActions';
 import { refreshGalleryOnShow } from './galleryStore';
@@ -14,6 +15,7 @@ import {
   galleryScrollOf,
   goBackInGallery,
   openGalleryPage,
+  openPlusPlace,
   rememberGalleryScroll,
   setBrowseFilters,
   usePlusNavigation,
@@ -131,13 +133,26 @@ export default function VisualizersView({
       <div className="gallery-pinned">
         <h2 className="gallery-place-name">{t('plus.visualizers.title')}</h2>
         {page.kind === 'browse' ? (
-          <GalleryToolbar
-            filters={filters}
-            onFilters={setBrowseFilters}
-            onMine={() => openGalleryPage({ kind: 'mine' })}
-            mineCount={me === undefined ? undefined : (mineCount ?? null)}
-            signedIn={me !== undefined}
-          />
+          <>
+            <GalleryToolbar
+              filters={filters}
+              onFilters={setBrowseFilters}
+              onMine={() => openGalleryPage({ kind: 'mine' })}
+              mineCount={me === undefined ? undefined : (mineCount ?? null)}
+              signedIn={me !== undefined}
+            />
+            {/* The Studio, from the scenes it makes: the Store's rail has
+                no row of its own for it. */}
+            <button
+              type="button"
+              className="button small subtle gallery-create"
+              title={t('lookStore.scenes.createHint')}
+              onClick={() => openPlusPlace('studio')}
+            >
+              <Glyph name="studio" />
+              {t('lookStore.scenes.create')}
+            </button>
+          </>
         ) : (
           <PageBar page={page} />
         )}

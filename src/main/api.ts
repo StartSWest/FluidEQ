@@ -72,6 +72,7 @@ import { plusTermsNoticeBridge } from './plusTermsNoticeBridge';
 import { recoveredProfilesBridge } from './recoveredProfilesBridge';
 import { sceneInsightsBridge } from './sceneInsightsBridge';
 import { sceneStoreBridge } from './sceneStoreBridge';
+import { lookStoreBridge } from './lookStoreBridge';
 import { presetLinkBridge } from './presetLinkBridge';
 import { creatorBridge } from './creatorBridge';
 import { plusReviewBridge } from './plusReviewBridge';
@@ -469,6 +470,7 @@ export default {
     ...recoveredProfilesBridge,
     ...sceneInsightsBridge,
     ...sceneStoreBridge,
+    ...lookStoreBridge,
     ...presetLinkBridge,
     ...creatorBridge,
     ...plusReviewBridge,

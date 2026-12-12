@@ -42,6 +42,10 @@ import { registerPlusReviewIpc } from './ipc/plusReview';
 import { registerPlusTermsNoticeIpc } from './ipc/plusTermsNotice';
 import { registerSceneAnnouncementsIpc } from './ipc/sceneAnnouncements';
 import { registerSceneStoreIpc } from './ipc/sceneStore';
+import { registerLookStoreIpc } from './ipc/lookStore';
+import { createLookStore, isLookStoreRecord } from './plus/lookStore';
+import { fetchSceneMedia } from './plus/sceneMediaApi';
+import { verifyScenePackEnvelope } from './scenePackVerify';
 import forgetListening from './usage/forgetListening';
 import { VERSION_PINS_FILE } from './keptVersions';
 import { registerScenePacksIpc } from './ipc/scenePacks';
@@ -193,6 +197,30 @@ const registerMemberServices = ({
     config: ACCOUNT_CONFIG,
     ownership: sceneOwnership,
     openExternal: openExternalIfSafe,
+  });
+  // The Store's looks (premium 0156): listed by the server, a pack's file
+  // fetched only once it is the account's, checked against FluidEQ's own key
+  // and kept encrypted, so it draws without a connection.
+  const lookStore = createLookStore({
+    config: ACCOUNT_CONFIG,
+    session: accountIpc.session,
+    store: createEncryptedJsonStore(
+      userDataDir,
+      'look-store.json',
+      isLookStoreRecord,
+    ),
+    verify: verifyScenePackEnvelope,
+    media: (auth, item, maxBytes) => fetchSceneMedia(auth, item, maxBytes),
+    // A look bought moves the credits' balance the scene store shows.
+    onSpent: () => {
+      sceneOwnership.refreshNow().catch(() => undefined);
+    },
+  });
+  const lookStoreIpc = registerLookStoreIpc({
+    getMainWindow,
+    config: ACCOUNT_CONFIG,
+    looks: lookStore,
+    onIdentityChange: accountIpc.onIdentityChange,
   });
   // Creators paid for their scenes: their figures, and signing up on Stripe's
   // own pages (premium 0064).
@@ -623,6 +651,7 @@ const registerMemberServices = ({
     accountIpc.dispose();
     plusTermsNoticeIpc.dispose();
     sceneStoreIpc.dispose();
+    lookStoreIpc.dispose();
     creatorIpc.dispose();
     plusSubscription.dispose();
     sceneOwnership.dispose();

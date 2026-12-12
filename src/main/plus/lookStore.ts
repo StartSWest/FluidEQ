@@ -1,0 +1,335 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import type { IAccountConfig } from '../../common/accountConfig';
+import type { IAccountSession } from '../account/session';
+import { readLookPack, type ILookPack } from '../../common/lookPack';
+import {
+  lookBuyFailureOf,
+  lookPreviewItem,
+  parseLookListing,
+  type ILookListing,
+  type ILookStore,
+  type TLookBuyOutcome,
+  type TLookStoreOutcome,
+} from '../../common/lookStore';
+import {
+  isScenePackEnvelope,
+  type IScenePackEnvelope,
+} from '../../common/scenePacks';
+import type { IEncryptedJsonStore } from '../encryptedJsonStore';
+import type { IGalleryAuth } from './galleryAccess';
+import { rpc } from './galleryApi';
+import type { TSceneMediaItem, TSceneMediaOutcome } from './sceneMediaApi';
+
+/**
+ * THE STORE'S LOOKS, FOR ONE ACCOUNT (premium 0156). The listing is the
+ * server's; a pack's file is asked for only once it is the account's, its
+ * signature checked with FluidEQ's own key before it is read, and kept
+ * encrypted with the account's id so it draws without a connection
+ * (Ivan, 2026-12-11: "those will be stored in the server never the
+ * sources").
+ */
+
+/** What is kept on the computer: one account's listing and its packs' files, as signed. */
+export interface ILookStoreRecord {
+  userId: string;
+  listing: ILookListing[];
+  /** The signed payload of each pack the account has, by id. */
+  files: Record<string, { version: number; text: string }>;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+export const isLookStoreRecord = (value: unknown): value is ILookStoreRecord =>
+  isRecord(value) &&
+  typeof value.userId === 'string' &&
+  Array.isArray(value.listing) &&
+  isRecord(value.files) &&
+  Object.values(value.files).every(
+    (file) =>
+      isRecord(file) &&
+      typeof file.version === 'number' &&
+      typeof file.text === 'string',
+  );
+
+/** A pack's file and a picture are each a few hundred kilobytes at most. */
+const MAX_FILE_BYTES = 1_100_000;
+const MAX_PREVIEW_BYTES = 700_000;
+/** Pictures kept in memory for the Store, newest last. */
+const MAX_PREVIEWS = 48;
+
+export interface ILookStoreService {
+  /** What is known now, for the account signed in; undefined before the first answer. */
+  known(): ILookStore | undefined;
+  refreshNow(): Promise<TLookStoreOutcome>;
+  buy(packId: string, price: number): Promise<TLookBuyOutcome>;
+  /** One Store picture, as a data URL, or undefined while it cannot be had. */
+  preview(packId: string, sha12: string): Promise<string | undefined>;
+  subscribe(listener: () => void): () => void;
+}
+
+export interface ILookStoreDeps {
+  config: IAccountConfig;
+  session: Pick<IAccountSession, 'state' | 'accessToken'>;
+  store: IEncryptedJsonStore<ILookStoreRecord>;
+  verify: (envelope: IScenePackEnvelope) => string | undefined;
+  media: (
+    auth: IGalleryAuth,
+    item: TSceneMediaItem,
+    maxBytes: number,
+  ) => Promise<TSceneMediaOutcome>;
+  /** After a buy, the credits' balance has moved: the scene store asks again. */
+  onSpent?: () => void;
+  fetchImpl?: typeof fetch;
+}
+
+const refusalWord = async (response: Response): Promise<unknown> => {
+  try {
+    const body: unknown = await response.json();
+    return isRecord(body) ? body.message : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+export const createLookStore = ({
+  config,
+  session,
+  store,
+  verify,
+  media,
+  onSpent,
+  fetchImpl = fetch,
+}: ILookStoreDeps): ILookStoreService => {
+  let record: ILookStoreRecord | undefined;
+  let loaded = false;
+  let inFlight: Promise<TLookStoreOutcome> | undefined;
+  const listeners = new Set<() => void>();
+  const previews = new Map<string, string>();
+
+  const accountId = () => session.state().identity?.id;
+
+  const stored = () => {
+    if (!loaded && store.available()) {
+      record = store.read();
+      loaded = true;
+    }
+    return record;
+  };
+
+  /** A kept file, read again: a pack this app can no longer draw is simply left out. */
+  const packsOf = (files: ILookStoreRecord['files']): ILookPack[] =>
+    Object.values(files).flatMap(({ text }) => {
+      const read = readLookPack(text);
+      return read.ok ? [read.pack] : [];
+    });
+
+  const known = (): ILookStore | undefined => {
+    const current = stored();
+    const id = accountId();
+    return current && id && current.userId === id
+      ? { listing: current.listing, packs: packsOf(current.files) }
+      : undefined;
+  };
+
+  const authFor = async (userId: string): Promise<IGalleryAuth | undefined> => {
+    try {
+      const accessToken = await session.accessToken();
+      return accessToken && accountId() === userId
+        ? { config, accessToken, fetchImpl }
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
+  /** One owned pack's signed payload: from R2, or the database where R2 has not got it. */
+  const download = async (
+    auth: IGalleryAuth,
+    packId: string,
+  ): Promise<string | undefined> => {
+    const outcome = await media(auth, { lookPack: packId }, MAX_FILE_BYTES);
+    let envelope: unknown;
+    if (outcome.kind === 'bytes') {
+      try {
+        envelope = JSON.parse(Buffer.from(outcome.bytes).toString('utf8'));
+      } catch {
+        return undefined;
+      }
+    } else if (outcome.kind === 'fallback') {
+      const response = await rpc(auth, 'look_pack_file', { p_pack: packId });
+      if (!response.ok) {
+        return undefined;
+      }
+      envelope = await response.json();
+    } else {
+      return undefined;
+    }
+    if (!isScenePackEnvelope(envelope)) {
+      return undefined;
+    }
+    const text = verify(envelope);
+    // Signed by FluidEQ, and the pack it says it is: anything else is never kept.
+    if (text === undefined) {
+      return undefined;
+    }
+    const read = readLookPack(text);
+    return read.ok && read.pack.id === packId ? text : undefined;
+  };
+
+  const adopt = (next: ILookStoreRecord) => {
+    const before = record ? JSON.stringify(record) : undefined;
+    record = next;
+    loaded = true;
+    if (before !== JSON.stringify(next)) {
+      if (store.available()) {
+        store.write(next);
+      }
+      listeners.forEach((listener) => listener());
+    }
+  };
+
+  const ask = async (userId: string): Promise<TLookStoreOutcome> => {
+    const auth = await authFor(userId);
+    if (!auth) {
+      return { ok: false, reason: 'signed-out' };
+    }
+    let response: Response;
+    try {
+      response = await rpc(auth, 'look_packs', {});
+    } catch {
+      return { ok: false, reason: 'offline' };
+    }
+    if (response.status === 401) {
+      return { ok: false, reason: 'signed-out' };
+    }
+    // A server from before 0156 has no such function: there are no looks to show.
+    if (response.status === 404) {
+      return { ok: false, reason: 'unavailable' };
+    }
+    if (!response.ok) {
+      return { ok: false, reason: 'server' };
+    }
+    const listing = parseLookListing(await response.json());
+    const kept = stored()?.userId === userId ? (stored()?.files ?? {}) : {};
+    // One pack after another, never all at once: a new computer fetches its
+    // handful inside the server's daily fence, and a failure keeps the copy
+    // already here.
+    const files = await listing
+      .filter(({ owned }) => owned)
+      .reduce<Promise<ILookStoreRecord['files']>>(async (prior, pack) => {
+        const done = await prior;
+        const have = kept[pack.id];
+        if (have && have.version >= pack.version) {
+          return { ...done, [pack.id]: have };
+        }
+        const text = await download(auth, pack.id);
+        if (text !== undefined) {
+          return { ...done, [pack.id]: { version: pack.version, text } };
+        }
+        return have ? { ...done, [pack.id]: have } : done;
+      }, Promise.resolve({}));
+    if (accountId() !== userId) {
+      return { ok: false, reason: 'signed-out' };
+    }
+    adopt({ userId, listing, files });
+    return { ok: true, store: { listing, packs: packsOf(files) } };
+  };
+
+  const refreshNow = (): Promise<TLookStoreOutcome> => {
+    const userId = accountId();
+    if (!userId) {
+      return Promise.resolve({ ok: false, reason: 'signed-out' });
+    }
+    inFlight ??= ask(userId).finally(() => {
+      inFlight = undefined;
+    });
+    return inFlight;
+  };
+
+  const buy = async (
+    packId: string,
+    price: number,
+  ): Promise<TLookBuyOutcome> => {
+    const userId = accountId();
+    const auth = userId ? await authFor(userId) : undefined;
+    if (!userId || !auth) {
+      return { ok: false, reason: 'signed-out' };
+    }
+    let response: Response;
+    try {
+      response = await rpc(auth, 'buy_look_pack', {
+        p_pack: packId,
+        p_price: price,
+      });
+    } catch {
+      return { ok: false, reason: 'offline' };
+    }
+    if (!response.ok) {
+      if (response.status === 404) {
+        return { ok: false, reason: 'unavailable' };
+      }
+      return {
+        ok: false,
+        reason: lookBuyFailureOf(await refusalWord(response)),
+      };
+    }
+    const answer: unknown = await response.json();
+    onSpent?.();
+    await refreshNow();
+    return {
+      ok: true,
+      balance:
+        isRecord(answer) && typeof answer.balance === 'number'
+          ? answer.balance
+          : 0,
+    };
+  };
+
+  const preview = async (
+    packId: string,
+    sha12: string,
+  ): Promise<string | undefined> => {
+    const key = lookPreviewItem(packId, sha12);
+    const cached = previews.get(key);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const userId = accountId();
+    const auth = userId ? await authFor(userId) : undefined;
+    if (!auth) {
+      return undefined;
+    }
+    const outcome = await media(auth, { lookPreview: key }, MAX_PREVIEW_BYTES);
+    if (outcome.kind !== 'bytes') {
+      return undefined;
+    }
+    const url = `data:image/webp;base64,${Buffer.from(outcome.bytes).toString('base64')}`;
+    previews.set(key, url);
+    if (previews.size > MAX_PREVIEWS) {
+      const oldest = previews.keys().next().value;
+      if (oldest !== undefined) {
+        previews.delete(oldest);
+      }
+    }
+    return url;
+  };
+
+  return {
+    known,
+    refreshNow,
+    buy,
+    preview,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+};

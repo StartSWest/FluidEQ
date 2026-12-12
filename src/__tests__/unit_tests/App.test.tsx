@@ -487,7 +487,7 @@ describe('App', () => {
     setGraphContents('curves');
     const { container } = render(<App />);
     await act(async () => Promise.resolve());
-    await pressTab('Scenes', 'community');
+    await pressTab('Store', 'community');
     expect(container.querySelector('.graph-wrapper')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Play gallery scene' }));
     expect(screen.getByRole('tab', { name: 'EQ' })).toHaveAttribute(
@@ -516,7 +516,7 @@ describe('App', () => {
   it.each([
     ['karaoke', 'Karaoke'],
     ['library', 'Library'],
-    ['community', 'Scenes'],
+    ['community', 'Store'],
   ] as const)(
     'keeps the hidden %s graph closed on Ctrl+S and Ctrl+F',
     async (page, label) => {
@@ -618,7 +618,7 @@ describe('App', () => {
     );
     const { container } = render(<App />);
     await act(async () => Promise.resolve());
-    await pressTab('Scenes', 'community');
+    await pressTab('Store', 'community');
     expect(container.querySelector('.graph-wrapper')).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'f', ctrlKey: true });
     await waitFor(() =>

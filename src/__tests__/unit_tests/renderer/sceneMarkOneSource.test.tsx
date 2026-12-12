@@ -8,6 +8,10 @@
  * strokes the rail's gallery entry draws, and so do the compact player's
  * page menu and the "New in Scenes" announcement, beside a control that a
  * different mark would be told apart.
+ *
+ * The Store took the Scenes tab's place (Ivan, 2026-12-11/12): the tab and
+ * the compact player's page menu wear the Store's bag, one drawing for both,
+ * while Scenes, now a row of the Store's rail, keeps the scene mark.
  */
 
 import '@testing-library/jest-dom';
@@ -59,8 +63,11 @@ const galleryEntryDrawing = () => {
   return drawingOf(container.querySelector('svg'));
 };
 
-it('draws the Scenes tab with the rail gallery entry’s own mark', () => {
+it('draws the Store tab with the Store’s own mark, apart from the scenes’', () => {
   const gallery = galleryEntryDrawing();
+  const store = drawingOf(
+    render(<MenuIcon name="store" />).container.querySelector('svg'),
+  );
   render(
     <WorkspaceTabsLeft
       activeTab="community"
@@ -69,13 +76,12 @@ it('draws the Scenes tab with the rail gallery entry’s own mark', () => {
       onApproach={jest.fn()}
     />,
   );
-  const tab = screen.getByRole('tab', { name: 'Scenes' });
+  const tab = screen.getByRole('tab', { name: 'Store' });
   const drawn = drawingOf(tab.querySelector('svg'));
-  expect(drawn.paths).toEqual(gallery.paths);
-  expect(drawn.viewBox).toBe(gallery.viewBox);
-  expect(drawn.strokeWidth).toBe(gallery.strokeWidth);
-  // And that is the mark, from its one source.
-  expect(drawn.paths.map(([d]) => d)).toEqual(
+  expect(drawn).toEqual(store);
+  expect(drawn.paths).not.toEqual(gallery.paths);
+  // And the Scenes row keeps the scene mark, from its one source.
+  expect(gallery.paths.map(([d]) => d)).toEqual(
     SCENE_MARK_PATHS.map(({ d }) => d),
   );
 });

@@ -89,6 +89,10 @@ export const SETTING_STEMS: readonly string[] = [
   // (`sceneWindowColourStore.ts`): a reset wears each scene's colours again.
   'fluideq.sceneWindowColours',
   'fluideq.theme',
+  // The Store's rack skin and window theme worn: a reset takes them off;
+  // the packs stay the account's, on the server and on the computer.
+  'fluideq.rackSkin',
+  'fluideq.windowTheme',
   'fluideq.backdropVeil',
   'fluideq.playerBlur',
   // The grid over a picture in the amp (`playerGrid.ts`).

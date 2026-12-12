@@ -171,7 +171,7 @@ const app = {
   'tabs.media': '線上媒體',
   'tabs.mediaShort': '媒體',
   'tabs.karaoke': '卡拉 OK',
-  'tabs.plus': '場景',
+  'tabs.plus': '商店',
   'tabs.scrollBack': '向後捲動分頁',
   'tabs.scrollForward': '向前捲動分頁',
   'notice.apoReconfigured':

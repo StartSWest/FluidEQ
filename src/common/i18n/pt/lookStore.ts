@@ -1,0 +1,62 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+/** The Store's looks; see `../en/lookStore.ts`. */
+const lookStore = {
+  'lookStore.place.featured': 'Destaques',
+  'lookStore.place.featured.blurb': 'Novidades na Loja',
+  'lookStore.place.scenes': 'Cenas',
+  'lookStore.place.rack': 'Skins do DSP',
+  'lookStore.place.rack.blurb': 'A moldura e o material de cada cartão do DSP',
+  'lookStore.place.theme': 'Temas de janela',
+  'lookStore.place.theme.blurb': 'A janela inteira de uma vez',
+  'lookStore.place.yours': 'Seus',
+  'lookStore.place.yours.blurb': 'Seus looks, em cada computador',
+  'lookStore.kind.rack': 'Skin do DSP',
+  'lookStore.kind.theme': 'Tema de janela',
+  'lookStore.featured.title': 'Destaques',
+  'lookStore.featured.lead': 'Looks novos para o FluidEQ',
+  'lookStore.rack.lead':
+    'A moldura e o material de cada cartão de botões da página DSP',
+  'lookStore.theme.lead': 'Cores, skin do DSP e controles, usados juntos',
+  'lookStore.owned': 'Seu para sempre',
+  'lookStore.open': 'Ver {name}',
+  'lookStore.coming.title': 'Os looks estão a caminho',
+  'lookStore.coming.body':
+    'Skins do DSP e temas de janela chegam aqui assim que a Loja os abrir. As cenas já estão prontas.',
+  'lookStore.coming.scenes': 'Ver cenas',
+  'lookStore.failed':
+    'Não foi possível chegar à Loja. Verifique a conexão e tente de novo.',
+  'lookStore.retry': 'Tentar de novo',
+  'lookStore.page.back': 'Voltar',
+  'lookStore.page.photos':
+    'Imagens da própria janela do FluidEQ usando este look. O look chega ao seu computador quando for seu.',
+  'lookStore.page.photo': 'Imagem {number} de {count}',
+  'lookStore.page.buy': 'Comprar · {credits}',
+  'lookStore.page.wear': 'Usar',
+  'lookStore.page.worn': 'Em uso agora',
+  'lookStore.page.takeOff': 'Tirar',
+  'lookStore.page.downloading': 'Chegando a este computador…',
+  'lookStore.page.offSale': 'Não é mais vendido. O seu continua seu.',
+  'lookStore.buy.title': 'Comprar {name}',
+  'lookStore.buy.lead':
+    'Um look para o FluidEQ, seu para sempre em cada computador em que você entrar.',
+  'lookStore.buy.keep': 'Seu para sempre, em cada computador',
+  'lookStore.buy.notPlus': 'Isto não é Plus: você compra uma vez, e é seu.',
+  'lookStore.buy.use': 'Comprar · {credits}',
+  'lookStore.buy.buying': 'Comprando…',
+  'lookStore.buy.priceChanged':
+    'O preço acabou de mudar. Veja de novo antes de comprar.',
+  'lookStore.buy.gone': 'Este look não é mais vendido.',
+  'lookStore.yours.title': 'Seus',
+  'lookStore.yours.lead':
+    'Cada look que você tem, pronto em cada computador em que você entrar',
+  'lookStore.yours.none': 'Os looks que você conseguir aparecem aqui.',
+  'lookStore.scenes.create': 'Criar cena',
+  'lookStore.scenes.createHint': 'Crie uma cena sua no Studio',
+};
+
+export default lookStore;

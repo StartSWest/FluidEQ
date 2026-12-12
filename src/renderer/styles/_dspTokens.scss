@@ -21,6 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'dialog' as dialog;
 @use 'motion' as *;
 @use 'theme' as *;
+@use 'rackSkin' as *;
 
 // A BLOCK ON A STAGE IS ITS HEADING AND WHAT IS UNDER IT, on the card's own
 // floor (Ivan, 2026-11-19, of the Denoise stage: "too many bg colors on cards
@@ -54,6 +55,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   border: 1px solid $card-edge;
   border-radius: $radius-s;
   background: none;
+
+  // A rack skin from the Store, while one is worn (`_rackSkin.scss`).
+  @include rack-skin-card;
 }
 
 // The one line a block keeps: under its heading, across the block, at the

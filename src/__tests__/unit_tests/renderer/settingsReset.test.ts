@@ -210,6 +210,7 @@ const NOT_STORED = [
   'fluideq-curves',
   'fluideq-dsp-chain',
   'fluideq-preset',
+  'fluideq-look-pack',
   'fluideq-maker',
   'fluideq-maker-editor',
   'fluideq-media',

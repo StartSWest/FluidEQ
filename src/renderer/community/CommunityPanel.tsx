@@ -28,6 +28,7 @@ import PlusMark from '../plus/PlusMark';
 import { usePlusSubscription } from '../plus/plusSubscriptionStore';
 import LightingPanel from '../plus/lighting/LightingPanel';
 import StudioPanel from '../studio/StudioPanel';
+import StoreLooks from '../store/StoreLooks';
 import VisualsNewsNotice, { VisualsNewsEntry } from './VisualsNews';
 import '../styles/CommunityRail.scss';
 import '../styles/Community.scss';
@@ -51,21 +52,47 @@ interface IPlace {
 }
 
 /**
- * The rail, top to bottom: visualizers, Studio, then dynamic lighting — the places that make scenes before the one that takes them off
- * the screen.
+ * The Store's rail, top to bottom (Ivan, 2026-12-11/12: "instead of Scenes
+ * we have Store on the top"): what is featured, the scenes, the looks it
+ * sells; then, under a rule, what the account has and the lighting the
+ * scenes drive. The Studio is a place still, opened from Scenes' Create
+ * scene rather than from the rail ("inside scenes perhaps we can put create
+ * new or something that will open studio").
  */
 export const PLACES: readonly IPlace[] = [
   {
+    place: 'featured',
+    glyph: 'star',
+    name: 'lookStore.place.featured',
+    blurb: 'lookStore.place.featured.blurb',
+  },
+  {
     place: 'visualizers',
     glyph: 'looks',
-    name: 'plus.visualizers.title',
+    name: 'lookStore.place.scenes',
     blurb: 'plus.visualizers.blurb',
   },
   {
-    place: 'studio',
-    glyph: 'studio',
-    name: 'studio.title',
-    blurb: 'studio.rail.blurb',
+    place: 'rack',
+    glyph: 'rack',
+    name: 'lookStore.place.rack',
+    blurb: 'lookStore.place.rack.blurb',
+  },
+  {
+    place: 'theme',
+    glyph: 'theme',
+    name: 'lookStore.place.theme',
+    blurb: 'lookStore.place.theme.blurb',
+  },
+];
+
+/** Under the rule: what is the account's, and the lights the scenes drive. */
+export const OWN_PLACES: readonly IPlace[] = [
+  {
+    place: 'yours',
+    glyph: 'check',
+    name: 'lookStore.place.yours',
+    blurb: 'lookStore.place.yours.blurb',
   },
   {
     place: 'lighting',
@@ -74,6 +101,42 @@ export const PLACES: readonly IPlace[] = [
     blurb: 'lighting.rail.blurb',
   },
 ];
+
+/** One place in the rail: its picture, its name, what it is for on hover. */
+function PlaceRow({
+  entry,
+  shown,
+  onOpen,
+}: {
+  entry: IPlace;
+  shown: TPlusPlace;
+  onOpen: (place: TPlusPlace) => void;
+}) {
+  const { t } = useTranslation();
+  // The Studio is opened from Scenes, so Scenes stays lit while it is open.
+  const isActive =
+    shown === entry.place ||
+    (shown === 'studio' && entry.place === 'visualizers');
+  return (
+    <button
+      type="button"
+      className={`community__channel${isActive ? ' is-active' : ''}`}
+      aria-current={isActive ? 'true' : undefined}
+      // What the place is for: the row is one line now, as the Library's
+      // shelves are, and this was its second.
+      title={t(entry.blurb)}
+      onClick={() => onOpen(entry.place)}
+    >
+      <span className="community__channel-mark">
+        <Glyph name={entry.glyph} />
+      </span>
+      <span className="community__channel-text studio-rail__word">
+        <span className="community__channel-name">{t(entry.name)}</span>
+        <span className="community__channel-blurb">{t(entry.blurb)}</span>
+      </span>
+    </button>
+  );
+}
 
 /**
  * The Plus tab: the Visualizers gallery of scenes members publish, the
@@ -177,33 +240,23 @@ export default function CommunityPanel({
       >
         <nav className="community__rail" aria-label={t('tabs.plus')}>
           <div className="community__channels">
-            {PLACES.map((entry) => {
-              const isActive = shown === entry.place;
-              return (
-                <button
-                  key={entry.place}
-                  type="button"
-                  className={`community__channel${isActive ? ' is-active' : ''}`}
-                  aria-current={isActive ? 'true' : undefined}
-                  // What the place is for: the row is one line now, as the
-                  // Library's shelves are, and this was its second.
-                  title={t(entry.blurb)}
-                  onClick={() => openPlace(entry.place)}
-                >
-                  <span className="community__channel-mark">
-                    <Glyph name={entry.glyph} />
-                  </span>
-                  <span className="community__channel-text studio-rail__word">
-                    <span className="community__channel-name">
-                      {t(entry.name)}
-                    </span>
-                    <span className="community__channel-blurb">
-                      {t(entry.blurb)}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
+            {PLACES.map((entry) => (
+              <PlaceRow
+                key={entry.place}
+                entry={entry}
+                shown={shown}
+                onOpen={openPlace}
+              />
+            ))}
+            <span className="community__rail-rule" aria-hidden="true" />
+            {OWN_PLACES.map((entry) => (
+              <PlaceRow
+                key={entry.place}
+                entry={entry}
+                shown={shown}
+                onOpen={openPlace}
+              />
+            ))}
             {/* The visualizers' own What's New, apart from the sound's. */}
             <span className="community__rail-rule" aria-hidden="true" />
             <VisualsNewsEntry />
@@ -280,6 +333,10 @@ export default function CommunityPanel({
         )}
         {shown === 'studio' && <StudioPanel onShowGraph={onShowGraph} />}
         {shown === 'lighting' && <LightingPanel onShowGraph={onShowGraph} />}
+        {(shown === 'featured' ||
+          shown === 'rack' ||
+          shown === 'theme' ||
+          shown === 'yours') && <StoreLooks place={shown} />}
       </section>
     </div>
   );

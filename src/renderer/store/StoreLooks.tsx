@@ -1,0 +1,198 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import { useState } from 'react';
+import type { TranslationKey } from 'common/i18n/en';
+import { lookPackName } from '../../common/lookPack';
+import type { ILookListing } from '../../common/lookStore';
+import Glyph from '../community/Glyph';
+import { openPlusPlace } from '../plus/plusNavigation';
+import { useTranslation } from '../utils/I18nContext';
+import LookPage from './LookPage';
+import { LookCard, LookPicture, LookPrice, kindKeyOf } from './LookParts';
+import { refreshLookStore, useLookStore } from './lookStoreState';
+import '../styles/Gallery.scss';
+
+export type TStoreLookPlace = 'featured' | 'rack' | 'theme' | 'yours';
+
+const HEAD: Record<
+  TStoreLookPlace,
+  { title: TranslationKey; lead: TranslationKey }
+> = {
+  featured: {
+    title: 'lookStore.featured.title',
+    lead: 'lookStore.featured.lead',
+  },
+  rack: { title: 'lookStore.place.rack', lead: 'lookStore.rack.lead' },
+  theme: { title: 'lookStore.place.theme', lead: 'lookStore.theme.lead' },
+  yours: { title: 'lookStore.yours.title', lead: 'lookStore.yours.lead' },
+};
+
+/** The looks a place lists: what is sold, and what the account has. */
+const shownIn = (
+  place: TStoreLookPlace,
+  listing: ILookListing[],
+): ILookListing[] => {
+  if (place === 'yours') {
+    return listing.filter(({ owned }) => owned);
+  }
+  const drawn = listing.filter(
+    ({ kind }) => kind === 'rack' || kind === 'theme',
+  );
+  if (place === 'featured') {
+    return drawn.filter(({ onSale }) => onSale);
+  }
+  return drawn.filter(
+    ({ kind, onSale, owned }) => kind === place && (onSale || owned),
+  );
+};
+
+/** Before the Store sells a look: said plainly, with the way to the scenes it has now. */
+function Coming() {
+  const { t } = useTranslation();
+  return (
+    <div className="look-coming">
+      <span className="look-coming__mark" aria-hidden="true">
+        <Glyph name="store" />
+      </span>
+      <h3>{t('lookStore.coming.title')}</h3>
+      <p>{t('lookStore.coming.body')}</p>
+      <button
+        type="button"
+        className="button small"
+        onClick={() => openPlusPlace('visualizers')}
+      >
+        {t('lookStore.coming.scenes')}
+      </button>
+    </div>
+  );
+}
+
+/** The newest look, large, over the rest. */
+function Hero({
+  look,
+  onOpen,
+}: {
+  look: ILookListing;
+  onOpen: (id: string) => void;
+}) {
+  const { t, locale } = useTranslation();
+  const name = lookPackName(look.names, locale);
+  const kindKey = kindKeyOf(look.kind);
+  return (
+    <section className="look-hero">
+      <button
+        type="button"
+        className="look-hero__picture"
+        aria-label={t('lookStore.open', { name })}
+        onClick={() => onOpen(look.id)}
+      >
+        <LookPicture pack={look.id} preview={look.previews[0]} fill />
+      </button>
+      <div className="look-hero__body">
+        {kindKey && (
+          <span className="eyebrow look-hero__kind">{t(kindKey)}</span>
+        )}
+        <h3 className="look-hero__name">{name}</h3>
+        <div className="look-page__price">
+          <LookPrice look={look} />
+          {!look.owned && (
+            <span className="look-chip look-chip--forever">
+              {t('lookStore.buy.keep')}
+            </span>
+          )}
+        </div>
+        <div className="look-page__keys">
+          <button
+            type="button"
+            className="button small"
+            onClick={() => onOpen(look.id)}
+          >
+            {t('lookStore.open', { name })}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The Store's own places (Ivan, 2026-12-11/12): Featured, DSP skins, window
+ * themes, and the looks the account has. Every look is the server's; until
+ * it sells one, each place says so and points at the scenes.
+ */
+export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
+  const { t } = useTranslation();
+  const { known, listing, failure } = useLookStore();
+  const [open, setOpen] = useState<string>();
+  const looks = shownIn(place, listing);
+  const opened =
+    open === undefined ? undefined : listing.find(({ id }) => id === open);
+
+  if (opened) {
+    return (
+      <div className="gallery-visualizers look-store">
+        <LookPage look={opened} onBack={() => setOpen(undefined)} />
+      </div>
+    );
+  }
+
+  let content;
+  if (!known) {
+    content = (
+      <p className="store-status look-store__status" role="status">
+        <span className="store-status__spinner" aria-hidden="true" />
+        {t('store.loading')}
+      </p>
+    );
+  } else if (
+    failure !== undefined &&
+    failure !== 'unavailable' &&
+    listing.length === 0
+  ) {
+    content = (
+      <div className="look-coming">
+        <p role="alert">{t('lookStore.failed')}</p>
+        <button
+          type="button"
+          className="button small subtle"
+          onClick={() => refreshLookStore().catch(() => undefined)}
+        >
+          {t('lookStore.retry')}
+        </button>
+      </div>
+    );
+  } else if (looks.length === 0) {
+    content =
+      place === 'yours' ? (
+        <p className="look-store__none">{t('lookStore.yours.none')}</p>
+      ) : (
+        <Coming />
+      );
+  } else {
+    const [first, ...rest] = looks;
+    content = (
+      <>
+        {place === 'featured' && <Hero look={first} onOpen={setOpen} />}
+        <div className="gallery-grid look-store__grid">
+          {(place === 'featured' ? rest : looks).map((look) => (
+            <LookCard key={look.id} look={look} onOpen={setOpen} />
+          ))}
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div className="gallery-pinned look-store__head">
+        <h2 className="look-store__title">{t(HEAD[place].title)}</h2>
+        <p className="look-store__lead">{t(HEAD[place].lead)}</p>
+      </div>
+      <div className="gallery-visualizers look-store">{content}</div>
+    </>
+  );
+}

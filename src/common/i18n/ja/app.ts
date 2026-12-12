@@ -204,7 +204,7 @@ const app: Partial<Dictionary> = {
   'tabs.media': 'オンラインメディア',
   'tabs.mediaShort': 'メディア',
   'tabs.karaoke': 'カラオケ',
-  'tabs.plus': 'シーン',
+  'tabs.plus': 'ストア',
   'tabs.scrollBack': 'タブを前へスクロール',
   'tabs.scrollForward': 'タブを後へスクロール',
   'notice.apoReconfigured':

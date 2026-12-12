@@ -40,6 +40,8 @@ import GameSound from './games/GameSound';
 import EngineKeySwitch from './components/EngineKeySwitch';
 import SceneDownloadsPausedNotice from './plus/SceneDownloadsPausedNotice';
 import RackFollowsEngine from './dsp/RackFollowsEngine';
+// The Store's rack skin worn from the first frame, for an account that has it.
+import './store/wornLooks';
 import SoundChatResponder from './soundChat/SoundChatResponder';
 import RecordPresetsFollow from './dsp/RecordPresetsFollow';
 import SmartEqRunner from './soundChat/SmartEqRunner';

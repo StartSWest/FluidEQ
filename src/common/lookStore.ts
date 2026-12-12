@@ -1,0 +1,155 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import {
+  LOOK_PACK_ID,
+  LOOK_PACK_KINDS,
+  parseLookNames,
+  type ILookPack,
+  type TLookPackKind,
+} from './lookPack';
+
+/**
+ * The Store's looks as the server lists them (premium 0156, `look_packs()`):
+ * every pack on sale, and every pack this account has whether on sale or
+ * not, with its Store pictures. What a pack draws is never here: its file
+ * reaches the computer only once it is the account's (`lookPack.ts`).
+ */
+
+export interface ILookPreviewRef {
+  sha12: string;
+  width: number;
+  height: number;
+}
+
+export interface ILookListing {
+  id: string;
+  kind: TLookPackKind;
+  version: number;
+  price: number;
+  names: Record<string, string>;
+  previews: ILookPreviewRef[];
+  owned: boolean;
+  onSale: boolean;
+}
+
+/** What the window is told: the listing, and the packs it has, ready to draw. */
+export interface ILookStore {
+  listing: ILookListing[];
+  packs: ILookPack[];
+}
+
+export type TLookStoreFailure =
+  'signed-out' | 'offline' | 'unavailable' | 'server';
+export type TLookStoreOutcome =
+  { ok: true; store: ILookStore } | { ok: false; reason: TLookStoreFailure };
+
+export type TLookBuyFailure =
+  | TLookStoreFailure
+  | 'already-owned'
+  | 'price-changed'
+  | 'no-credits'
+  | 'unknown-pack'
+  | 'banned';
+export type TLookBuyOutcome =
+  { ok: true; balance: number } | { ok: false; reason: TLookBuyFailure };
+
+const SHA12 = /^[0-9a-f]{12}$/;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const previewOf = (value: unknown): ILookPreviewRef | undefined => {
+  if (
+    !isRecord(value) ||
+    typeof value.sha12 !== 'string' ||
+    !SHA12.test(value.sha12)
+  ) {
+    return undefined;
+  }
+  const { width, height } = value;
+  return typeof width === 'number' &&
+    typeof height === 'number' &&
+    width > 0 &&
+    height > 0
+    ? { sha12: value.sha12, width, height }
+    : undefined;
+};
+
+/** The server's list, keeping only what is whole; a kind this app does not know is left out. */
+export const parseLookListing = (value: unknown): ILookListing[] => {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.flatMap((item): ILookListing[] => {
+    if (
+      !isRecord(item) ||
+      typeof item.id !== 'string' ||
+      !LOOK_PACK_ID.test(item.id)
+    ) {
+      return [];
+    }
+    const kind = LOOK_PACK_KINDS.find((candidate) => candidate === item.kind);
+    const names = parseLookNames(item.names);
+    const { version, price } = item;
+    if (
+      kind === undefined ||
+      names === undefined ||
+      typeof version !== 'number' ||
+      typeof price !== 'number' ||
+      !Number.isInteger(version) ||
+      !Number.isInteger(price) ||
+      version < 1 ||
+      price < 1
+    ) {
+      return [];
+    }
+    const previews = Array.isArray(item.previews)
+      ? item.previews
+          .map(previewOf)
+          .filter(
+            (preview): preview is ILookPreviewRef => preview !== undefined,
+          )
+      : [];
+    return [
+      {
+        id: item.id,
+        kind,
+        version,
+        price,
+        names,
+        previews,
+        owned: item.owned === true,
+        onSale: item.onSale === true,
+      },
+    ];
+  });
+};
+
+/** The server's refusal of a buy, by its word. */
+export const lookBuyFailureOf = (word: unknown): TLookBuyFailure => {
+  switch (word) {
+    case 'already_owned':
+      return 'already-owned';
+    case 'price_changed':
+      return 'price-changed';
+    case 'no_credits':
+    case 'negative_balance':
+      return 'no-credits';
+    case 'unknown_pack':
+      return 'unknown-pack';
+    case 'banned':
+      return 'banned';
+    case 'signed_out':
+      return 'signed-out';
+    default:
+      return 'server';
+  }
+};
+
+/** A Store picture's address in R2's item for `scene-media`. */
+export const lookPreviewItem = (pack: string, sha12: string) =>
+  `${pack}/${sha12}`;

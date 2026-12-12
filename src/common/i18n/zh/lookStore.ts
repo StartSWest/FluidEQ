@@ -1,0 +1,57 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+/** The Store's looks; see `../en/lookStore.ts`. */
+const lookStore = {
+  'lookStore.place.featured': '精选',
+  'lookStore.place.featured.blurb': '商店新品',
+  'lookStore.place.scenes': '场景',
+  'lookStore.place.rack': 'DSP 皮肤',
+  'lookStore.place.rack.blurb': '每张 DSP 卡片的边框和材质',
+  'lookStore.place.theme': '窗口主题',
+  'lookStore.place.theme.blurb': '一次换掉整个窗口',
+  'lookStore.place.yours': '你的',
+  'lookStore.place.yours.blurb': '你的外观，在每台电脑上',
+  'lookStore.kind.rack': 'DSP 皮肤',
+  'lookStore.kind.theme': '窗口主题',
+  'lookStore.featured.title': '精选',
+  'lookStore.featured.lead': 'FluidEQ 的新外观',
+  'lookStore.rack.lead': 'DSP 页面上每张旋钮卡片的边框和材质',
+  'lookStore.theme.lead': '颜色、DSP 皮肤和控件，一起穿上',
+  'lookStore.owned': '永久归你',
+  'lookStore.open': '查看 {name}',
+  'lookStore.coming.title': '外观即将到来',
+  'lookStore.coming.body':
+    'DSP 皮肤和窗口主题会在商店开放后出现在这里。场景现在就能用。',
+  'lookStore.coming.scenes': '查看场景',
+  'lookStore.failed': '无法连接商店。请检查网络后重试。',
+  'lookStore.retry': '重试',
+  'lookStore.page.back': '返回',
+  'lookStore.page.photos':
+    'FluidEQ 自己的窗口穿上它的图片。外观在归你之后才会来到你的电脑。',
+  'lookStore.page.photo': '图片 {number}/{count}',
+  'lookStore.page.buy': '购买 · {credits}',
+  'lookStore.page.wear': '穿上',
+  'lookStore.page.worn': '正在使用',
+  'lookStore.page.takeOff': '取下',
+  'lookStore.page.downloading': '正在下载到这台电脑…',
+  'lookStore.page.offSale': '已停售。你的仍然是你的。',
+  'lookStore.buy.title': '购买 {name}',
+  'lookStore.buy.lead': 'FluidEQ 的外观，在你登录的每台电脑上永久归你。',
+  'lookStore.buy.keep': '永久归你，在每台电脑上',
+  'lookStore.buy.notPlus': '这不是 Plus：买一次，就是你的。',
+  'lookStore.buy.use': '购买 · {credits}',
+  'lookStore.buy.buying': '正在购买…',
+  'lookStore.buy.priceChanged': '价格刚刚变了。购买前请再看一眼。',
+  'lookStore.buy.gone': '这个外观已停售。',
+  'lookStore.yours.title': '你的',
+  'lookStore.yours.lead': '你拥有的每个外观，在你登录的每台电脑上都可用',
+  'lookStore.yours.none': '你获得的外观会显示在这里。',
+  'lookStore.scenes.create': '创建场景',
+  'lookStore.scenes.createHint': '在 Studio 中创建你自己的场景',
+};
+
+export default lookStore;

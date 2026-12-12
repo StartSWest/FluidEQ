@@ -1,0 +1,62 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+/** The Store's looks; see `../en/lookStore.ts`. */
+const lookStore = {
+  'lookStore.place.featured': 'おすすめ',
+  'lookStore.place.featured.blurb': 'ストアの新着',
+  'lookStore.place.scenes': 'シーン',
+  'lookStore.place.rack': 'DSP スキン',
+  'lookStore.place.rack.blurb': 'DSP の各カードの枠と素材',
+  'lookStore.place.theme': 'ウィンドウテーマ',
+  'lookStore.place.theme.blurb': 'ウィンドウ全体をまとめて',
+  'lookStore.place.yours': 'あなたの',
+  'lookStore.place.yours.blurb': 'あなたのルック、どのコンピューターでも',
+  'lookStore.kind.rack': 'DSP スキン',
+  'lookStore.kind.theme': 'ウィンドウテーマ',
+  'lookStore.featured.title': 'おすすめ',
+  'lookStore.featured.lead': 'FluidEQ の新しいルック',
+  'lookStore.rack.lead': 'DSP ページのノブカードすべての枠と素材',
+  'lookStore.theme.lead': '色、DSP スキン、コントロールをまとめて',
+  'lookStore.owned': 'ずっとあなたのもの',
+  'lookStore.open': '{name} を見る',
+  'lookStore.coming.title': 'ルックは準備中です',
+  'lookStore.coming.body':
+    'DSP スキンとウィンドウテーマは、ストアで公開されしだいここに届きます。シーンはもう使えます。',
+  'lookStore.coming.scenes': 'シーンを見る',
+  'lookStore.failed':
+    'ストアに接続できませんでした。接続を確認して、もう一度お試しください。',
+  'lookStore.retry': '再試行',
+  'lookStore.page.back': '戻る',
+  'lookStore.page.photos':
+    'このルックを付けた FluidEQ 自身のウィンドウの画像です。ルックはあなたのものになってからコンピューターに届きます。',
+  'lookStore.page.photo': '画像 {number} / {count}',
+  'lookStore.page.buy': '購入 · {credits}',
+  'lookStore.page.wear': '付ける',
+  'lookStore.page.worn': '付けています',
+  'lookStore.page.takeOff': '外す',
+  'lookStore.page.downloading': 'このコンピューターに届いています…',
+  'lookStore.page.offSale': '販売は終了しました。お持ちのものはそのままです。',
+  'lookStore.buy.title': '{name} を購入',
+  'lookStore.buy.lead':
+    'FluidEQ のルック。サインインするどのコンピューターでも、ずっとあなたのものです。',
+  'lookStore.buy.keep': 'ずっとあなたのもの、どのコンピューターでも',
+  'lookStore.buy.notPlus':
+    'これは Plus ではありません。一度購入すれば、あなたのものです。',
+  'lookStore.buy.use': '購入 · {credits}',
+  'lookStore.buy.buying': '購入しています…',
+  'lookStore.buy.priceChanged':
+    '価格が変わったところです。購入する前にもう一度ご確認ください。',
+  'lookStore.buy.gone': 'このルックは販売終了しました。',
+  'lookStore.yours.title': 'あなたの',
+  'lookStore.yours.lead':
+    'お持ちのルックすべて。サインインするどのコンピューターでも使えます',
+  'lookStore.yours.none': '手に入れたルックはここに表示されます。',
+  'lookStore.scenes.create': 'シーンを作る',
+  'lookStore.scenes.createHint': 'Studio で自分のシーンを作る',
+};
+
+export default lookStore;

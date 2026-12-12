@@ -1,0 +1,150 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import { useSyncExternalStore } from 'react';
+import type { ILookPack } from '../../common/lookPack';
+import { readStored, removeStored, writeStored } from '../utils/graphStorage';
+import { SLIDER_HANDLES, setSliderHandle } from '../utils/sliderHandle';
+import { setThemeShade } from '../utils/theme';
+import { labOf } from '../utils/windowFill';
+import { hueOf } from '../utils/windowLight';
+import { setWindowTintColour } from '../utils/windowTint';
+import { rackSkinCss } from './lookPackCss';
+import { ownedLookPack, watchLookStore } from './lookStoreState';
+
+/**
+ * WHICH OF THE STORE'S LOOKS THE WINDOW WEARS. A rack skin is its pack's id,
+ * kept in the window's own storage; it is drawn only while the account has
+ * the pack and its signed file is on the computer (`lookStoreState.ts`), and
+ * the rack goes back to its bare cards the moment it is not, as it does for
+ * somebody signed out. A theme is worn once, when it is chosen: it sets the
+ * window's Brightness, its Tint and the controls it names through the same
+ * setters the menus use, and wears its own rack skin.
+ */
+
+const RACK_KEY = 'fluideq.rackSkin';
+const THEME_KEY = 'fluideq.windowTheme';
+const STYLE_ID = 'look-pack-rack-skin';
+
+let rack = readStored(RACK_KEY) ?? undefined;
+let theme = readStored(THEME_KEY) ?? undefined;
+let drawn: string | undefined;
+const listeners = new Set<() => void>();
+
+const announce = () => listeners.forEach((listener) => listener());
+
+/** The worn skin's sheet on the document, or none: what the root says is what is drawn. */
+const draw = () => {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const pack = ownedLookPack(rack);
+  const recipe = pack?.rack;
+  const next = pack && recipe ? `${pack.id}@${pack.version}` : undefined;
+  if (next === drawn) {
+    return;
+  }
+  drawn = next;
+  const root = document.documentElement;
+  let sheet = document.getElementById(STYLE_ID);
+  if (!pack || !recipe) {
+    sheet?.remove();
+    delete root.dataset.rackSkin;
+    delete root.dataset.rackFrame;
+    return;
+  }
+  if (!sheet) {
+    sheet = document.createElement('style');
+    sheet.id = STYLE_ID;
+    document.head.append(sheet);
+  }
+  // Before the root names it, so a card is never seen with half a skin.
+  sheet.textContent = rackSkinCss(recipe, pack.pictures);
+  root.dataset.rackSkin = pack.id;
+  // Its fittings take the card's side margins only when it has a frame.
+  if (recipe.frame) {
+    root.dataset.rackFrame = '';
+  } else {
+    delete root.dataset.rackFrame;
+  }
+};
+
+watchLookStore(draw);
+draw();
+
+/** Wears a rack skin the account has, or the bare cards. */
+export const wearRackSkin = (id: string | undefined) => {
+  if (id === rack) {
+    return;
+  }
+  rack = id;
+  if (id === undefined) {
+    removeStored(RACK_KEY);
+  } else {
+    writeStored(RACK_KEY, id);
+  }
+  draw();
+  announce();
+};
+
+const applyTheme = (pack: ILookPack) => {
+  const recipe = pack.theme;
+  if (!recipe) {
+    return;
+  }
+  setThemeShade(recipe.shade);
+  if (recipe.tint) {
+    const lab = labOf(recipe.tint);
+    if (lab) {
+      setWindowTintColour(recipe.tint, hueOf(lab));
+    }
+  }
+  const handle = SLIDER_HANDLES.find((name) => name === recipe.handle);
+  if (handle) {
+    setSliderHandle(handle);
+  }
+};
+
+/** Wears a window theme the account has: its colours and controls now, its rack skin with them. */
+export const wearWindowTheme = (id: string) => {
+  const pack = ownedLookPack(id);
+  if (!pack?.theme) {
+    return;
+  }
+  applyTheme(pack);
+  theme = id;
+  writeStored(THEME_KEY, id);
+  wearRackSkin(pack.rack ? id : undefined);
+  announce();
+};
+
+/** Takes the theme's name off: its colours and controls stay as they are, as any choice would. */
+export const forgetWindowTheme = () => {
+  if (theme === undefined) {
+    return;
+  }
+  theme = undefined;
+  removeStored(THEME_KEY);
+  announce();
+};
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+
+let snapshot = { rack, theme };
+const read = () => {
+  if (snapshot.rack !== rack || snapshot.theme !== theme) {
+    snapshot = { rack, theme };
+  }
+  return snapshot;
+};
+
+/** The rack skin and the window theme worn now, by pack id. */
+export const useWornLooks = () => useSyncExternalStore(subscribe, read, read);

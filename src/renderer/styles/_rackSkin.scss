@@ -1,0 +1,47 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'constant' as *;
+@use 'theme' as *;
+
+// A RACK SKIN FROM THE STORE, ON A CARD OF DIALS. The skins themselves are
+// never here: they are the server's, sent to an account that has one (Ivan,
+// 2026-12-11: "those will be stored in the server never the sources"). This
+// only says where a card takes them from: the variables the app writes from
+// the worn pack's recipe (`store/lookPackCss.ts`) onto the root while it
+// carries `data-rack-skin`. Every card of dials is drawn through
+// `dsp-knob-card` (`_dspTokens.scss`), which includes this, so one worn skin
+// reaches all of them from one place; a window wearing none is styled by
+// nothing here.
+//
+// A card that keeps a tint of its own names it as `--rack-tint`, and it lies
+// over whatever skin the card wears.
+
+@mixin rack-skin-card {
+  :root[data-rack-skin] & {
+    border-color: var(--rack-edge);
+    border-radius: var(--rack-radius, #{$radius-s});
+    background:
+      var(--rack-frame, none), var(--rack-tint, none), var(--rack-skin, none),
+      var(--rack-base);
+
+    --surface-panel: var(--rack-panel);
+    --text-muted: var(--rack-ink-muted);
+    --text-faint: var(--rack-ink-faint);
+  }
+
+  // A frame's fittings stand in the card's side margins, so a framed skin
+  // sets those margins whatever the card's own are (some are given under a
+  // stage's id, and a card that kept its own had a fitting printed over its
+  // name). Only where the stage has the width: under the small breakpoint
+  // the cards stand three abreast with no margin to give.
+  @container dsp-card (min-width: #{$bp-sm}) {
+    :root[data-rack-skin][data-rack-frame] & {
+      padding-right: var(--rack-side) !important;
+      padding-left: var(--rack-side) !important;
+    }
+  }
+}

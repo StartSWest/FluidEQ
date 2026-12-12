@@ -60,7 +60,11 @@ export type TCommunityGlyph =
   | 'link'
   | 'sign-out'
   | 'eye'
-  | 'eye-off';
+  | 'eye-off'
+  | 'store'
+  | 'rack'
+  | 'theme'
+  | 'star';
 
 interface IGlyphProps {
   name: TCommunityGlyph;
@@ -88,6 +92,41 @@ export default function Glyph({ name, className }: IGlyphProps) {
             <path d="M3 4.5h9a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8l-3 2.5V12.5H3a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Z" />
             <path d="M14 8h3a2 2 0 0 1 2 2v3.5a2 2 0 0 1-2 2h-1v2.2L13.3 15.5H11" />
           </>
+        );
+      case 'store':
+        // A shopping bag: the Store.
+        return (
+          <>
+            <path d="M4 7.5h12l-.9 9a1.6 1.6 0 0 1-1.6 1.5H6.5a1.6 1.6 0 0 1-1.6-1.5Z" />
+            <path d="M7.4 7.5V6a2.6 2.6 0 0 1 5.2 0v1.5" />
+          </>
+        );
+      case 'rack':
+        // A rack unit: its plate, a screw at two corners, a row of controls.
+        return (
+          <>
+            <rect x="2.5" y="5" width="15" height="10" rx="1.5" />
+            <circle cx="5" cy="7.5" r="0.6" />
+            <circle cx="15" cy="7.5" r="0.6" />
+            <path d="M6.5 12h7" />
+          </>
+        );
+      case 'theme':
+        // A window half dark, half light.
+        return (
+          <>
+            <circle cx="10" cy="10" r="7" />
+            <path
+              d="M10 3a7 7 0 0 0 0 14Z"
+              fill="currentColor"
+              opacity="0.45"
+            />
+          </>
+        );
+      case 'star':
+        // What is new and chosen most.
+        return (
+          <path d="m10 3 2.1 4.3 4.7.7-3.4 3.3.8 4.7L10 13.8 5.8 16l.8-4.7L3.2 8l4.7-.7Z" />
         );
       case 'studio':
         // A brush at work, and the spark of the thing it is making.

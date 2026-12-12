@@ -1,0 +1,62 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+/** The Store's looks; see `../en/lookStore.ts`. */
+const lookStore = {
+  'lookStore.place.featured': 'चुनिंदा',
+  'lookStore.place.featured.blurb': 'स्टोर में नया',
+  'lookStore.place.scenes': 'सीन',
+  'lookStore.place.rack': 'DSP स्किन',
+  'lookStore.place.rack.blurb': 'हर DSP कार्ड का फ़्रेम और मटीरियल',
+  'lookStore.place.theme': 'विंडो थीम',
+  'lookStore.place.theme.blurb': 'पूरी विंडो एक साथ',
+  'lookStore.place.yours': 'आपके',
+  'lookStore.place.yours.blurb': 'आपके लुक, हर कंप्यूटर पर',
+  'lookStore.kind.rack': 'DSP स्किन',
+  'lookStore.kind.theme': 'विंडो थीम',
+  'lookStore.featured.title': 'चुनिंदा',
+  'lookStore.featured.lead': 'FluidEQ के लिए नए लुक',
+  'lookStore.rack.lead': 'DSP पेज पर नॉब वाले हर कार्ड का फ़्रेम और मटीरियल',
+  'lookStore.theme.lead': 'रंग, DSP स्किन और कंट्रोल, एक साथ',
+  'lookStore.owned': 'हमेशा के लिए आपका',
+  'lookStore.open': '{name} देखें',
+  'lookStore.coming.title': 'लुक आ रहे हैं',
+  'lookStore.coming.body':
+    'स्टोर में खुलते ही DSP स्किन और विंडो थीम यहाँ आ जाएँगी। सीन अभी तैयार हैं।',
+  'lookStore.coming.scenes': 'सीन देखें',
+  'lookStore.failed':
+    'स्टोर तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर से कोशिश करें।',
+  'lookStore.retry': 'फिर से कोशिश करें',
+  'lookStore.page.back': 'वापस',
+  'lookStore.page.photos':
+    'FluidEQ की अपनी विंडो की तस्वीरें, यह लुक पहने हुए। लुक आपका होते ही आपके कंप्यूटर पर आ जाता है।',
+  'lookStore.page.photo': 'तस्वीर {number} / {count}',
+  'lookStore.page.buy': 'खरीदें · {credits}',
+  'lookStore.page.wear': 'लगाएँ',
+  'lookStore.page.worn': 'अभी लगा है',
+  'lookStore.page.takeOff': 'हटाएँ',
+  'lookStore.page.downloading': 'इस कंप्यूटर पर आ रहा है…',
+  'lookStore.page.offSale': 'अब बिकता नहीं। आपका, आपका ही रहेगा।',
+  'lookStore.buy.title': '{name} खरीदें',
+  'lookStore.buy.lead':
+    'FluidEQ के लिए एक लुक, हर उस कंप्यूटर पर हमेशा के लिए आपका जिस पर आप साइन इन करते हैं।',
+  'lookStore.buy.keep': 'हमेशा के लिए आपका, हर कंप्यूटर पर',
+  'lookStore.buy.notPlus':
+    'यह Plus नहीं है: आप इसे एक बार खरीदते हैं, और यह आपका है।',
+  'lookStore.buy.use': 'खरीदें · {credits}',
+  'lookStore.buy.buying': 'खरीदा जा रहा है…',
+  'lookStore.buy.priceChanged':
+    'इसकी कीमत अभी बदली है। खरीदने से पहले इसे फिर से देखें।',
+  'lookStore.buy.gone': 'यह लुक अब बिकता नहीं।',
+  'lookStore.yours.title': 'आपके',
+  'lookStore.yours.lead':
+    'आपका हर लुक, हर उस कंप्यूटर पर तैयार जिस पर आप साइन इन करते हैं',
+  'lookStore.yours.none': 'आप जो लुक लेंगे, वे यहाँ दिखेंगे।',
+  'lookStore.scenes.create': 'सीन बनाएँ',
+  'lookStore.scenes.createHint': 'Studio में अपना सीन बनाएँ',
+};
+
+export default lookStore;

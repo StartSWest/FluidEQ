@@ -20,7 +20,7 @@ export interface IWorkspacePlace {
  * can never show the same place two ways.
  */
 export const WORKSPACE_PLACES: Record<TTitlebarPlace, IWorkspacePlace> = {
-  community: { icon: 'scene', label: 'tabs.plus' },
+  community: { icon: 'store', label: 'tabs.plus' },
   share: { icon: 'waveform', label: 'tabs.share' },
   // Its own glyph, since Karaoke already wears the microphone.
   mic: { icon: 'microphoneSettings', label: 'mic.tab' },

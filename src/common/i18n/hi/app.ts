@@ -199,7 +199,7 @@ const app: Partial<Dictionary> = {
   'tabs.media': 'ऑनलाइन मीडिया',
   'tabs.mediaShort': 'मीडिया',
   'tabs.karaoke': 'कराओके',
-  'tabs.plus': 'सीन',
+  'tabs.plus': 'स्टोर',
   'tabs.scrollBack': 'टैब पीछे स्क्रॉल करें',
   'tabs.scrollForward': 'टैब आगे स्क्रॉल करें',
   'notice.apoReconfigured':

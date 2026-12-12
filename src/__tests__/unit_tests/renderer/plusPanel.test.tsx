@@ -97,10 +97,12 @@ describe('the Plus tab', () => {
   });
 
   /**
-   * The channels went to the Forum tab; three places stayed, and Dynamic
-   * lighting came in under the Studio.
+   * The Store (Ivan, 2026-12-11/12): what is featured, Scenes, DSP skins and
+   * window themes, then the looks the account has and Dynamic lighting. The
+   * Studio left the rail: Scenes' Create scene opens it. The tab still opens
+   * on Scenes, the place that has something in it before any look is sold.
    */
-  it('holds Visualizers, the Studio and Dynamic lighting, and opens on Visualizers', async () => {
+  it('holds the Store places, Yours and Dynamic lighting, and opens on Scenes', async () => {
     await renderPanel();
     const rail = screen.getByRole('navigation', { name: 'tabs.plus' });
     const places = within(rail)
@@ -109,8 +111,11 @@ describe('the Plus tab', () => {
     // Top to bottom as the rail lists them; the leaderboard that stood first
     // is gone (2026-10-21).
     expect(places.map((button) => button.textContent)).toEqual([
-      'plus.visualizers.titleplus.visualizers.blurb',
-      'studio.titlestudio.rail.blurb',
+      'lookStore.place.featuredlookStore.place.featured.blurb',
+      'lookStore.place.scenesplus.visualizers.blurb',
+      'lookStore.place.racklookStore.place.rack.blurb',
+      'lookStore.place.themelookStore.place.theme.blurb',
+      'lookStore.place.yourslookStore.place.yours.blurb',
       'lighting.titlelighting.rail.blurb',
       // Under the places, the Visualizers' own What's New (2026-11-11).
       'visuals.news.openvisuals.news.blurb',

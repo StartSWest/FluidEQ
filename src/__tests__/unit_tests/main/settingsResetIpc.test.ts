@@ -266,6 +266,9 @@ const KEPT_FILES = [
   // ending were put away. Reset away, both would come back.
   'plus-trial.json',
   'scene-store.json',
+  // The Store's looks this account bought, and their signed files: what it
+  // owns, which a reset must never take away.
+  'look-store.json',
   'publications.json',
   // Which version went out from each project folder here, and what the
   // folder held then: a record of what was published, not a choice.
