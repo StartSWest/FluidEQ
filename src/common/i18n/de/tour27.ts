@@ -59,6 +59,20 @@ const tour27 = {
     'Gehen Sie auf eine andere Seite: Die Karte ist auch dort, und jede Seite merkt sich ihren Reiter.',
   'tour.v27.pages.open': 'DSP öffnen',
 
+  'tour.v27.knobEq.name': 'Drehregler-EQ',
+  'tour.v27.knobEq.subtitle': 'Ein Equalizer nach Gehör',
+  'tour.v27.knobEq.kicker': 'DSP · DREHREGLER-EQ',
+  'tour.v27.knobEq.title': 'Ein Equalizer mit Drehreglern',
+  'tour.v27.knobEq.lead':
+    'Bass, Mitten und Höhen auf Drehreglern, ohne Kurve: zwei Zeiger und Textur für analoge Färbung.',
+  'tour.v27.knobEq.point1':
+    'Öffnen Sie auf der DSP-Seite den Drehregler-EQ. Jeder Bereich hat Pegel, Freq. und Fokus.',
+  'tour.v27.knobEq.point2':
+    'Drehen Sie Textur auf und wählen Sie ihren Charakter: Röhre, Band, Eisen, Transistor oder Seide.',
+  'tour.v27.knobEq.point3':
+    'Schalten Sie Isolieren ein, um nur zu hören, was der Drehregler-EQ verändert: was eine Anhebung oder Textur hinzufügt und was eine Absenkung wegnimmt.',
+  'tour.v27.knobEq.open': 'DSP öffnen',
+
   'tour.v27.gaming.name': 'Gaming-Profile teilen',
   'tour.v27.gaming.subtitle': 'Empfohlen, Community und ein Teilen-Menü',
   'tour.v27.gaming.kicker': 'GAMING-LABOR · TEILEN',

@@ -59,6 +59,20 @@ const tour27 = {
     '다른 페이지로 가도 카드가 있고, 페이지마다 탭을 기억합니다.',
   'tour.v27.pages.open': 'DSP 열기',
 
+  'tour.v27.knobEq.name': '노브 EQ',
+  'tour.v27.knobEq.subtitle': '귀로 맞추는 이퀄라이저',
+  'tour.v27.knobEq.kicker': 'DSP · 노브 EQ',
+  'tour.v27.knobEq.title': '노브로 다루는 이퀄라이저',
+  'tour.v27.knobEq.lead':
+    '저음, 중음, 고음을 노브로 다룹니다. 곡선 없이 바늘 두 개와, 아날로그 색채를 더하는 질감이 있습니다.',
+  'tour.v27.knobEq.point1':
+    'DSP 페이지에서 노브 EQ를 여세요. 대역마다 게인, 주파수, 포커스가 있습니다.',
+  'tour.v27.knobEq.point2':
+    '질감을 올리고 성격을 고르세요: 진공관, 테이프, 아이언, 트랜지스터, 실크.',
+  'tour.v27.knobEq.point3':
+    '격리하다 스위치를 켜면 노브 EQ가 바꾸는 소리만 들립니다. 부스트나 질감이 더한 것과 컷이 덜어낸 것입니다.',
+  'tour.v27.knobEq.open': 'DSP 열기',
+
   'tour.v27.gaming.name': '게이밍 프로필 공유',
   'tour.v27.gaming.subtitle': '추천, 커뮤니티, 공유 메뉴',
   'tour.v27.gaming.kicker': '게이밍 랩 · 공유',

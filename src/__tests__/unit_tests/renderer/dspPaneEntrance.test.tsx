@@ -22,6 +22,8 @@ import defaultFluidEqContext from '__tests__/utils/mockFluidEqProvider';
 import type { IAudioEngineStatus } from '../../../common/audioEngine';
 import { DSP_DEFAULTS } from '../../../common/dsp/chain';
 import en from '../../../common/i18n/en';
+import { LiveAudioPicture } from '../../../renderer/audio/LiveAudioContext';
+import { createLiveFrameStore } from '../../../renderer/audio/liveFrameStore';
 import {
   claimPlayback,
   stopAllPlayback,
@@ -166,17 +168,34 @@ const pastTheLastBeat = (card: Element) => [
   ),
 ];
 
+/**
+ * The output's level as the app hands it to the page, silent here. The page
+ * always stands under the window's live audio, and the knob EQ's needles
+ * read it: rendered without one, that stage threw and took every case of
+ * this file down with it, which is how the file stood red from the day the
+ * stage landed.
+ */
+const SILENCE = createLiveFrameStore({
+  graphPoints: [],
+  isClipping: false,
+  outputLevels: [],
+  points: [],
+  waveform: [],
+});
+
 const renderPanel = () => {
   return render(
     <FluidEqProviderWrapper
       value={{ ...defaultFluidEqContext, isEnabled: true }}
     >
-      <DspPanel
-        settings={DSP_DEFAULTS}
-        onChange={() => undefined}
-        onCommit={() => undefined}
-        engineState="running"
-      />
+      <LiveAudioPicture frames={SILENCE}>
+        <DspPanel
+          settings={DSP_DEFAULTS}
+          onChange={() => undefined}
+          onCommit={() => undefined}
+          engineState="running"
+        />
+      </LiveAudioPicture>
     </FluidEqProviderWrapper>,
   );
 };

@@ -60,6 +60,20 @@ const tour27 = {
     'Vá a qualquer outra página: o cartão também está lá, e cada página lembra a sua aba.',
   'tour.v27.pages.open': 'Abrir DSP',
 
+  'tour.v27.knobEq.name': 'EQ de botões',
+  'tour.v27.knobEq.subtitle': 'Um equalizador que se ajusta de ouvido',
+  'tour.v27.knobEq.kicker': 'DSP · EQ DE BOTÕES',
+  'tour.v27.knobEq.title': 'Um equalizador de botões',
+  'tour.v27.knobEq.lead':
+    'Graves, médios e agudos em botões, sem curva para olhar: dois ponteiros, e Textura para dar cor analógica.',
+  'tour.v27.knobEq.point1':
+    'Na página DSP, abra EQ de botões. Cada faixa tem Ganho, Freq. e Foco.',
+  'tour.v27.knobEq.point2':
+    'Aumente a Textura e escolha o caráter dela: Válvula, Fita, Ferro, Transistor ou Seda.',
+  'tour.v27.knobEq.point3':
+    'Ligue Isolar para ouvir apenas o que o EQ de botões altera: o que um reforço ou a Textura acrescenta, e o que um corte retira.',
+  'tour.v27.knobEq.open': 'Abrir DSP',
+
   'tour.v27.gaming.name': 'Compartilhar perfis gamer',
   'tour.v27.gaming.subtitle': 'Destaques, Comunidade e um menu Compartilhar',
   'tour.v27.gaming.kicker': 'LABORATÓRIO GAMER · COMPARTILHAR',

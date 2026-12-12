@@ -14,6 +14,7 @@ describe("What's new in 2.7", () => {
       'record-27',
       'smart-eq-27',
       'pages-27',
+      'knob-eq-27',
       'gaming-share-27',
       'output-27',
       'mic-27',

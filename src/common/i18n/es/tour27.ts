@@ -59,6 +59,20 @@ const tour27 = {
     'Ve a cualquier otra página: la tarjeta también está, y cada página recuerda su pestaña.',
   'tour.v27.pages.open': 'Abrir DSP',
 
+  'tour.v27.knobEq.name': 'EQ de perillas',
+  'tour.v27.knobEq.subtitle': 'Un ecualizador que se toca de oído',
+  'tour.v27.knobEq.kicker': 'DSP · EQ DE PERILLAS',
+  'tour.v27.knobEq.title': 'Un ecualizador de perillas',
+  'tour.v27.knobEq.lead':
+    'Graves, medios y agudos en perillas, sin curva que mirar: dos agujas, y Textura para dar color analógico.',
+  'tour.v27.knobEq.point1':
+    'En la página DSP, abre EQ de perillas. Cada zona tiene Ganancia, Frec. y Foco.',
+  'tour.v27.knobEq.point2':
+    'Sube Textura y elige su carácter: Válvula, Cinta, Hierro, Transistor o Seda.',
+  'tour.v27.knobEq.point3':
+    'Activa Aislar para oír solo lo que cambia el EQ de perillas: lo que añade un realce o Textura, y lo que quita un corte.',
+  'tour.v27.knobEq.open': 'Abrir DSP',
+
   'tour.v27.gaming.name': 'Compartir perfiles gaming',
   'tour.v27.gaming.subtitle': 'Destacados, Comunidad y un menú Compartir',
   'tour.v27.gaming.kicker': 'LABORATORIO GAMING · COMPARTIR',

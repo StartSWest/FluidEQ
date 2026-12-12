@@ -56,6 +56,20 @@ const tour27 = {
     '到任何其他页面，卡片都在，每个页面都记得自己的标签。',
   'tour.v27.pages.open': '打开 DSP',
 
+  'tour.v27.knobEq.name': '旋钮均衡器',
+  'tour.v27.knobEq.subtitle': '凭耳朵调节的均衡器',
+  'tour.v27.knobEq.kicker': 'DSP · 旋钮均衡器',
+  'tour.v27.knobEq.title': '用旋钮调的均衡器',
+  'tour.v27.knobEq.lead':
+    '低音、中音和高音各用旋钮，没有曲线可看：两根指针，另有“质感”增添模拟音色。',
+  'tour.v27.knobEq.point1':
+    '在 DSP 页面上打开“旋钮均衡器”。每个频段都有增益、频率和聚焦。',
+  'tour.v27.knobEq.point2':
+    '调高“质感”，再选它的性格：电子管、磁带、铁芯、晶体管或丝绸。',
+  'tour.v27.knobEq.point3':
+    '打开“独听”，只听旋钮均衡器改变的部分：提升或“质感”加上的，和衰减拿掉的。',
+  'tour.v27.knobEq.open': '打开 DSP',
+
   'tour.v27.gaming.name': '分享游戏配置',
   'tour.v27.gaming.subtitle': '精选、社区和“分享”菜单',
   'tour.v27.gaming.kicker': '游戏实验室 · 分享',

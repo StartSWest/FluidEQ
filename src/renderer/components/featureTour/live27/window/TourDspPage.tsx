@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { DspPageDrawing } from '../../../../help/live/dspOverviewFigure';
 import helpEqState from '../../../../help/live/helpEqState';
 import { FluidEqProviderWrapper } from '../../../../utils/FluidEqContext';
@@ -26,6 +26,7 @@ export default function TourDspPage({
   card,
   graph = GRAPH,
   pane,
+  open,
 }: {
   /** What the chain's picker names where its preset is in no list. */
   playing?: string;
@@ -37,6 +38,8 @@ export default function TourDspPage({
   graph?: number;
   /** What stands beside the page (`TourPane`). */
   pane?: ReactNode;
+  /** A stage open in place of the Maximizer, lit in the rail. */
+  open?: ComponentProps<typeof DspPageDrawing>['open'];
 }) {
   const { t } = useTranslation();
   const isOpen = pane !== undefined;
@@ -51,6 +54,7 @@ export default function TourDspPage({
             playing={playing}
             presetId={presetId}
             isTuning={isOpen}
+            open={open}
             pane={
               isOpen && (
                 <div className="sound-chat-room" style={{ width: TOUR_PANE }} />

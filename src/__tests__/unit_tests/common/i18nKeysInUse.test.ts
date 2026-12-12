@@ -128,7 +128,7 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
   // 2.7's, which walk their features.
   'src/renderer/components/featureTour/walk/WalkSlide.tsx': [
     [
-      'tour.v27.{tune,record,smart,pages,gaming,output,mic,library,grid,editLook,ideas,favourites,studio}.{kicker,title,lead,open,point1,point2,point3}',
+      'tour.v27.{tune,record,smart,pages,knobEq,gaming,output,mic,library,grid,editLook,ideas,favourites,studio}.{kicker,title,lead,open,point1,point2,point3}',
       '*.*',
     ],
   ],

@@ -58,6 +58,20 @@ const tour27 = {
     '到任何其他頁面，卡片都在，每個頁面都記得自己的分頁。',
   'tour.v27.pages.open': '開啟 DSP',
 
+  'tour.v27.knobEq.name': '旋鈕等化器',
+  'tour.v27.knobEq.subtitle': '憑耳朵調整的等化器',
+  'tour.v27.knobEq.kicker': 'DSP · 旋鈕等化器',
+  'tour.v27.knobEq.title': '用旋鈕調的等化器',
+  'tour.v27.knobEq.lead':
+    '低音、中音和高音各用旋鈕，沒有曲線可看：兩根指針，另有「紋理」增添類比音色。',
+  'tour.v27.knobEq.point1':
+    '在 DSP 頁面上開啟「旋鈕等化器」。每個頻段都有增益、頻率和聚焦。',
+  'tour.v27.knobEq.point2':
+    '調高「紋理」，再選它的性格：真空管、磁帶、鐵芯、電晶體或絲綢。',
+  'tour.v27.knobEq.point3':
+    '開啟「隔離」，只聽旋鈕等化器改變的部分：提升或「紋理」加上的，和衰減拿掉的。',
+  'tour.v27.knobEq.open': '開啟 DSP',
+
   'tour.v27.gaming.name': '分享遊戲設定檔',
   'tour.v27.gaming.subtitle': '精選、社群和「分享」選單',
   'tour.v27.gaming.kicker': '遊戲實驗室 · 分享',

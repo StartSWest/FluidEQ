@@ -94,13 +94,18 @@ interface IDspPageProps {
   isTuning?: boolean;
   /** That pane's room, at the page's right. */
   pane?: ReactNode;
+  /**
+   * A stage open in place of the Maximizer, for a walk of that stage: its
+   * row lit in the rail, switched on or not, and its card beside it.
+   */
+  open?: { section: TDspSection; isOn: boolean; card: ReactNode };
 }
 
 function ChainBar({
   playing,
   presetId = 'pop',
   isTuning = false,
-}: Omit<IDspPageProps, 'pane'>) {
+}: Omit<IDspPageProps, 'pane' | 'open'>) {
   const { t } = useTranslation();
   return (
     <div className="dsp-presets dsp-eq-bar">
@@ -176,6 +181,7 @@ export const DspPageDrawing = ({
   presetId,
   isTuning,
   pane,
+  open,
 }: IDspPageProps) => {
   const { t } = useTranslation();
   // The page's own rule: the chain's actions lose their words before the
@@ -213,9 +219,9 @@ export const DspPageDrawing = ({
       </header>
       <StudioRailUnderBar rail={RAIL} isPinned onPinnedChange={nothing}>
         <DspSideTabs
-          active="maximizer"
+          active={open?.section ?? 'maximizer'}
           onSelect={nothing}
-          enabled={ENABLED}
+          enabled={open ? { ...ENABLED, [open.section]: open.isOn } : ENABLED}
           changed={[]}
           onToggle={nothing}
           filtersDisabled={false}
@@ -224,12 +230,14 @@ export const DspPageDrawing = ({
       </StudioRailUnderBar>
       <div className="dsp-panel dsp-studio__main">
         <div className="dsp-stage">
-          <DspMaximizerCard
-            maximizer={MAXIMIZER}
-            onPatch={nothing}
-            onCommit={nothing}
-            onToggle={nothing}
-          />
+          {open?.card ?? (
+            <DspMaximizerCard
+              maximizer={MAXIMIZER}
+              onPatch={nothing}
+              onCommit={nothing}
+              onToggle={nothing}
+            />
+          )}
         </div>
       </div>
       {pane}

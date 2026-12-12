@@ -63,6 +63,20 @@ const tour27 = {
     'Go to any other page: the card is there too, and each page remembers its own tab.',
   'tour.v27.pages.open': 'Open DSP',
 
+  'tour.v27.knobEq.name': 'Knob EQ',
+  'tour.v27.knobEq.subtitle': 'An equaliser played by ear',
+  'tour.v27.knobEq.kicker': 'DSP · KNOB EQ',
+  'tour.v27.knobEq.title': 'An equaliser on knobs',
+  'tour.v27.knobEq.lead':
+    'Bass, mid and treble on knobs, with no curve to watch: two needles, and Texture for analogue colour.',
+  'tour.v27.knobEq.point1':
+    'On the DSP page, open Knob EQ. Each range has Gain, Freq and Focus.',
+  'tour.v27.knobEq.point2':
+    'Turn Texture up and pick its character: Valve, Tape, Iron, Transistor or Silk.',
+  'tour.v27.knobEq.point3':
+    'Switch Isolate on to hear only what the Knob EQ changes: what a boost or Texture adds, and what a cut takes away.',
+  'tour.v27.knobEq.open': 'Open DSP',
+
   'tour.v27.gaming.name': 'Share Gaming profiles',
   'tour.v27.gaming.subtitle': 'Featured, Community and a Share menu',
   'tour.v27.gaming.kicker': 'GAMING LAB · SHARING',

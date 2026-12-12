@@ -59,6 +59,20 @@ const tour27 = {
     'Vai in qualsiasi altra pagina: la scheda c’è anche lì, e ogni pagina ricorda la sua sezione.',
   'tour.v27.pages.open': 'Apri il DSP',
 
+  'tour.v27.knobEq.name': 'EQ a manopole',
+  'tour.v27.knobEq.subtitle': 'Un equalizzatore che si regola a orecchio',
+  'tour.v27.knobEq.kicker': 'DSP · EQ A MANOPOLE',
+  'tour.v27.knobEq.title': 'Un equalizzatore a manopole',
+  'tour.v27.knobEq.lead':
+    'Bassi, medi e alti su manopole, senza curva da guardare: due lancette, e Trama per il colore analogico.',
+  'tour.v27.knobEq.point1':
+    'Nella pagina DSP, apri EQ a manopole. Ogni banda ha Guadagno, Freq. e Fuoco.',
+  'tour.v27.knobEq.point2':
+    'Alza Trama e scegli il suo carattere: Valvola, Nastro, Ferro, Transistor o Seta.',
+  'tour.v27.knobEq.point3':
+    'Attiva Isola per ascoltare solo ciò che l’EQ a manopole cambia: quello che aggiunge un’enfasi o Trama, e quello che toglie un taglio.',
+  'tour.v27.knobEq.open': 'Apri il DSP',
+
   'tour.v27.gaming.name': 'Condividere i profili gaming',
   'tour.v27.gaming.subtitle': 'In evidenza, Community e un menu Condividi',
   'tour.v27.gaming.kicker': 'LABORATORIO GAMING · CONDIVISIONE',

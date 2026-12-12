@@ -60,6 +60,20 @@ const tour27 = {
     'Allez sur n’importe quelle autre page : la carte y est aussi, et chaque page se souvient de son onglet.',
   'tour.v27.pages.open': 'Ouvrir le DSP',
 
+  'tour.v27.knobEq.name': 'EQ à boutons',
+  'tour.v27.knobEq.subtitle': 'Un égaliseur qui se règle à l’oreille',
+  'tour.v27.knobEq.kicker': 'DSP · EQ À BOUTONS',
+  'tour.v27.knobEq.title': 'Un égaliseur à boutons',
+  'tour.v27.knobEq.lead':
+    'Graves, médiums et aigus sur des boutons, sans courbe à regarder : deux aiguilles, et Texture pour la couleur analogique.',
+  'tour.v27.knobEq.point1':
+    'Sur la page DSP, ouvrez EQ à boutons. Chaque plage a Gain, Fréq. et Focus.',
+  'tour.v27.knobEq.point2':
+    'Montez Texture et choisissez son caractère : Lampe, Bande, Fer, Transistor ou Soie.',
+  'tour.v27.knobEq.point3':
+    'Activez Isoler pour n’entendre que ce que l’EQ à boutons modifie : ce qu’ajoute une amplification ou Texture, et ce qu’enlève une atténuation.',
+  'tour.v27.knobEq.open': 'Ouvrir le DSP',
+
   'tour.v27.gaming.name': 'Partager des profils gaming',
   'tour.v27.gaming.subtitle': 'À la une, Communauté et un menu Partager',
   'tour.v27.gaming.kicker': 'LABO GAMING · PARTAGE',

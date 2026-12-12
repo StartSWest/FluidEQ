@@ -88,6 +88,7 @@ import {
   RecordSlide,
   SmartEqSlide,
   GamingShareSlide,
+  KnobEqSlide,
   LibraryMenusSlide,
   MicAroundSlide,
   MoreSoundSlide,
@@ -621,6 +622,12 @@ const RELEASE_27: TSlideEntry[] = [
     titleKey: 'tour.v27.pages.name',
     subtitleKey: 'tour.v27.pages.subtitle',
     Body: EveryPageSlide,
+  },
+  {
+    id: 'knob-eq-27',
+    titleKey: 'tour.v27.knobEq.name',
+    subtitleKey: 'tour.v27.knobEq.subtitle',
+    Body: KnobEqSlide,
   },
   {
     id: 'gaming-share-27',

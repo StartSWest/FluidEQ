@@ -28,6 +28,7 @@ export type TLitPrefix =
   | 'tour.v27.record'
   | 'tour.v27.smart'
   | 'tour.v27.pages'
+  | 'tour.v27.knobEq'
   | 'tour.v27.gaming'
   | 'tour.v27.output'
   | 'tour.v27.mic'

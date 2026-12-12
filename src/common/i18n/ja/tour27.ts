@@ -59,6 +59,20 @@ const tour27 = {
     'ほかのページへ行ってもカードはあり、タブはページごとに記憶されます。',
   'tour.v27.pages.open': 'DSP を開く',
 
+  'tour.v27.knobEq.name': 'ノブEQ',
+  'tour.v27.knobEq.subtitle': '耳で合わせるイコライザー',
+  'tour.v27.knobEq.kicker': 'DSP · ノブEQ',
+  'tour.v27.knobEq.title': 'ノブで操作するイコライザー',
+  'tour.v27.knobEq.lead':
+    '低域・中域・高域をノブで操作します。カーブはなく、2 本の針と、アナログの色づけを加える質感があります。',
+  'tour.v27.knobEq.point1':
+    'DSP ページで「ノブEQ」を開きます。各帯域にゲイン、周波数、フォーカスがあります。',
+  'tour.v27.knobEq.point2':
+    '質感を上げて、キャラクターを選びます。真空管、テープ、アイアン、トランジスタ、シルク。',
+  'tour.v27.knobEq.point3':
+    '「アイソレート」をオンにすると、ノブEQ が変えた分だけが聞こえます。ブーストや質感が加えた音と、カットが取り除いた音です。',
+  'tour.v27.knobEq.open': 'DSP を開く',
+
   'tour.v27.gaming.name': 'ゲーミングプロファイルを共有',
   'tour.v27.gaming.subtitle': 'おすすめ、コミュニティ、共有メニュー',
   'tour.v27.gaming.kicker': 'ゲーミングラボ · 共有',

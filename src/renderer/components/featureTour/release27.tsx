@@ -5,6 +5,7 @@ import EveryPageLive, {
   PAGES_SHOTS,
   PAGES_STILL,
 } from './live27/EveryPageLive';
+import KnobEqLive, { KNOB_EQ_SHOTS, KNOB_EQ_STILL } from './live27/KnobEqLive';
 import GamingShareLive, {
   GAMING_SHOTS,
   GAMING_STILL,
@@ -26,7 +27,8 @@ import type { ISlideActions } from './slides';
  * 2.7's sound, in the sound's What's New, in 2.6's look A: Tune with AI
  * first, the release's headline, with what it leads to - a preset kept with
  * its own song or album - and Smart EQ, which makes one with no AI; then the
- * EQ on every page, Gaming profiles shared from the Lab, what else shapes an
+ * EQ on every page, the knob EQ, Gaming
+ * profiles shared from the Lab, what else shapes an
  * output and a mic beside FluidEQ, the Library's menus and columns, the
  * sliders and knobs to choose from, and the rest of the release on a page of
  * its own. Each on a live picture of the page it is
@@ -83,6 +85,20 @@ export function EveryPageSlide({ actions }: { actions: ISlideActions }) {
       Drawing={EveryPageLive}
       shots={PAGES_SHOTS}
       still={PAGES_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
+    />
+  );
+}
+
+export function KnobEqSlide({ actions }: { actions: ISlideActions }) {
+  return (
+    <WalkSlide
+      prefix="tour.v27.knobEq"
+      onOpen={() => actions.openTab('dsp')}
+      Drawing={KnobEqLive}
+      shots={KNOB_EQ_SHOTS}
+      still={KNOB_EQ_STILL}
       width={TOUR_WINDOW.width}
       height={TOUR_WINDOW.height}
     />

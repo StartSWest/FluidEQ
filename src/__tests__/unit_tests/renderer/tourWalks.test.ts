@@ -6,6 +6,7 @@ import * as favourites from '../../../renderer/components/featureTour/live27/Fav
 import * as gaming from '../../../renderer/components/featureTour/live27/GamingShareLive';
 import * as grid from '../../../renderer/components/featureTour/live27/GridLive';
 import * as ideas from '../../../renderer/components/featureTour/live27/IdeasLive';
+import * as knobEq from '../../../renderer/components/featureTour/live27/KnobEqLive';
 import * as library from '../../../renderer/components/featureTour/live27/LibraryMenusLive';
 import * as mic from '../../../renderer/components/featureTour/live27/MicAroundLive';
 import * as output from '../../../renderer/components/featureTour/live27/OutputLive';
@@ -25,6 +26,7 @@ const WALKS: readonly (readonly [string, readonly IWalkShot[], number])[] = [
   ['record', record.RECORD_SHOTS, record.RECORD_STILL],
   ['smart', smart.SMART_SHOTS, smart.SMART_STILL],
   ['pages', pages.PAGES_SHOTS, pages.PAGES_STILL],
+  ['knobEq', knobEq.KNOB_EQ_SHOTS, knobEq.KNOB_EQ_STILL],
   ['gaming', gaming.GAMING_SHOTS, gaming.GAMING_STILL],
   ['output', output.OUTPUT_SHOTS, output.OUTPUT_STILL],
   ['mic', mic.MIC_SHOTS, mic.MIC_STILL],
