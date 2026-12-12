@@ -26,6 +26,11 @@ import {
   legacyChainWithoutInactiveRoom,
 } from '../../../common/dsp/chainWire';
 import { DSP_DEFAULTS } from '../../../common/dsp/chain';
+import type { IDspSettings } from '../../../common/dsp/chainSettings';
+import { engineReadsOf, lineForEngine } from '../../../common/dsp/engineLine';
+import { CHAIN_KNOB_EQ_TAG } from '../../../common/dsp/knobEqWire';
+import { CHAIN_REVERB_TAG } from '../../../common/dsp/reverbWire';
+import { REVERB_DEFAULTS } from '../../../common/dsp/reverbStage';
 import { readEngineHealth } from '../../../main/engineHealth';
 import { flushPendingWrites, forgetPath } from '../../../main/asyncWriter';
 import {
@@ -157,6 +162,80 @@ describe('the system-wide DSP chain file', () => {
     expect(formatSystemDspChain(bare)).not.toContain(
       bare.map((value) => String(value)).join(' '),
     );
+  });
+
+  const writtenNumbers = (): number[] =>
+    fs
+      .readFileSync(path.join(configDir, DSP_FILENAME), 'utf8')
+      .split('\r\n')
+      .filter((line) => line && !line.startsWith('#'))
+      .join(' ')
+      .split(' ')
+      .map(Number);
+
+  // 2026-12-11: a rack with the knob EQ on and no Footsteps, Dynamics or
+  // Voice never asked the installed engine what it reads; a 1.33 engine was
+  // handed the knob EQ's trailer, refused the line and bypassed the rack.
+  it.each<[string, Partial<IDspSettings>, number, string, string]>([
+    [
+      'the knob EQ',
+      { knobEq: { ...DSP_DEFAULTS.knobEq, enabled: true } },
+      CHAIN_KNOB_EQ_TAG,
+      '1.33',
+      '1.34',
+    ],
+    [
+      'the Reverb',
+      { reverb: { ...REVERB_DEFAULTS, enabled: true } },
+      CHAIN_REVERB_TAG,
+      '1.32',
+      '1.33',
+    ],
+  ])(
+    'asks the installed engine before writing %s, and leaves it off for one too old to read it',
+    async (_name, stage, tag, older, newer) => {
+      const values = encodeChainSettings({ ...DSP_DEFAULTS, ...stage });
+      expect(values).toContain(tag);
+
+      await writeSystemDspChain(
+        configDir,
+        values,
+        ENDPOINT,
+        undefined,
+        async () => engineReadsOf(older),
+      );
+      await flushPendingWrites();
+      expect(writtenNumbers()).not.toContain(tag);
+      expect(writtenNumbers()).toEqual(
+        lineForEngine([...values], engineReadsOf(older)),
+      );
+
+      // Control: an engine that reads it is given the line whole.
+      await writeSystemDspChain(
+        configDir,
+        values,
+        ENDPOINT,
+        undefined,
+        async () => engineReadsOf(newer),
+      );
+      await flushPendingWrites();
+      expect(writtenNumbers()).toEqual(values);
+    },
+  );
+
+  it("keeps the knob EQ's whole trailer behind a Game word an idle output cannot vouch for", () => {
+    const values = encodeChainSettings({
+      ...DSP_DEFAULTS,
+      gameMode: true,
+      knobEq: { ...DSP_DEFAULTS.knobEq, enabled: true },
+    });
+    const numbers = formatSystemDspChain(values)
+      .split('\r\n')
+      .filter((line) => line && !line.startsWith('#'))
+      .join(' ')
+      .split(' ')
+      .map(Number);
+    expect(numbers).toEqual(values);
   });
 
   it.each(['active', 'rack-off', 'room-off', 'source-bypass'])(
