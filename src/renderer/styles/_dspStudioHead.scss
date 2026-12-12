@@ -79,6 +79,16 @@ $dsp-bar-pin-inset: 14px;
   }
 }
 
+// With the room for them, the squares say their words, as the chain's bar
+// over them does (`useBarWords`, asked by `ProcessorCard`).
+.dsp-studio__main .dsp-card-header.has-words .dsp-eq-transfer > .button.small {
+  width: auto;
+  gap: 6px;
+  padding: 0 9px;
+  // A small button's own size (`Button.scss`).
+  font-size: $text-body;
+}
+
 // The group of squares stands a step apart from the field and arrows it acts
 // on, where a rule used to be drawn.
 .dsp-studio .dsp-eq-bar {

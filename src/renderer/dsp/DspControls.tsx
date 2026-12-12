@@ -9,6 +9,7 @@ import { TranslationKey } from '../../common/i18n/en';
 import LabelledKnob from '../components/LabelledKnob';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
+import useBarWords from './useBarWords';
 
 /**
  * The two pieces every processor page in the rack is built from.
@@ -95,6 +96,32 @@ interface IProcessorCardProps {
   children: ReactNode;
 }
 
+/**
+ * Whether a stage's head has broken its first line: the name, the stage's
+ * bar and its switches no longer share one row, or the bar has wrapped inside
+ * itself. The head also holds lines that always stand on their own (the
+ * stage's sentence, its notices), so its height says nothing; only the first
+ * line's three pieces are compared.
+ */
+const FIRST_LINE =
+  ':scope > h3, :scope > .dsp-eq-bar, :scope > .dsp-card-power';
+
+const stageHeadWraps = (header: HTMLElement): boolean => {
+  const firstLine = Array.from(
+    header.querySelectorAll<HTMLElement>(FIRST_LINE),
+  );
+  const title = firstLine.find((child) => child.tagName === 'H3');
+  const row = title?.offsetHeight ?? 0;
+  if (!firstLine.length || row === 0) {
+    return false;
+  }
+  const tops = firstLine.map((child) => child.offsetTop);
+  return (
+    Math.max(...tops) - Math.min(...tops) > row / 2 ||
+    firstLine.some((child) => child.offsetHeight > row * 1.5)
+  );
+};
+
 export const ProcessorCard = ({
   titleKey,
   descriptionKey,
@@ -105,7 +132,12 @@ export const ProcessorCard = ({
   onToggle,
   children,
 }: IProcessorCardProps) => {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  // The stage's actions say their words while its first line has the room,
+  // as the whole chain's bar does (Ivan, 2026-12-12: "why these are only
+  // icons where there is plenty room"); the glyphs stand alone once it
+  // breaks. Asked of the head itself, in each language.
+  const head = useBarWords(locale, stageHeadWraps);
   return (
     <section
       id={id}
@@ -124,9 +156,10 @@ export const ProcessorCard = ({
           The name itself lives on the rail, which is where it is chosen; the
           heading stays for `aria-labelledby` and is visually hidden. */}
       <header
+        ref={head.lineRef}
         className={`dsp-card-header${toolbar ? ' has-toolbar' : ''}${
           descriptionKey || toolbar ? '' : ' is-bare'
-        }`}
+        }${head.showWords ? ' has-words' : ''}`}
       >
         {/* Out of the titles block and straight into the header: it is
             visually hidden and exists for `aria-labelledby`, so a wrapper
