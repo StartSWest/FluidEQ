@@ -1064,7 +1064,7 @@ const help: Record<keyof typeof en, string> = {
     'mudo, erro, bug, picotando, falhando, engasgando, pipocando, cortando, distorcido, estourado, clipping, som baixo, consertar, resolver, suporte, atalhos de teclado, teclas de atalho, resetar zoom, travou, crash, reportar',
   'help.trouble.noticeName': 'O aviso do motor',
   'help.trouble.notice':
-    'Diz qual saída o motor não alcança e por quê, no canto inferior direito da janela, assim que se ouve som nela.',
+    'Diz qual saída o motor não alcança e por quê, no alto da janela sobre a página escurecida, assim que se ouve som nela. A janela espera sua resposta; Esc deixa o aviso para depois.',
   'help.trouble.useApo': 'Troca para o Equalizer APO, pela janela do motor.',
   'help.trouble.restart':
     'Reinicia o áudio do Windows, o que costuma trazer o motor de volta. O Windows pede permissão.',

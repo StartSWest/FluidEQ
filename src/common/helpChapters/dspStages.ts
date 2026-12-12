@@ -65,6 +65,11 @@ const DSP_STAGE_CHAPTERS = [
             text: 'help.knobeq.reset',
           },
           {
+            target: '.dsp-monitor-isolate',
+            name: 'dsp.eq.isolate',
+            text: 'help.knobeq.isolate',
+          },
+          {
             target: '.dsp-knob-eq__meter:last-child',
             name: 'dsp.knobEq.meters',
             text: 'help.knobeq.needles',

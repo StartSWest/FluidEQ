@@ -21,18 +21,32 @@ const helpDetails = {
   'help.deesser.keywords':
     'de-esser, deesser, de essing, sibilance, sharp voice, harsh voice, spectral, centre only, center only, cymbals, isolate',
   'help.knobeq.title': 'EQ a manopole: modella il suono a orecchio',
-  'help.knobeq.intro': 'L’EQ a manopole è un equalizzatore che si suona come una console analogica: bassi, medi e alti su manopole, nessuna curva da guardare, e Trama per il colore delle valvole, del nastro o dei trasformatori. Suona subito dopo l’Equalizzatore nel rack e non aggiunge ritardo.',
-  'help.knobeq.steps': 'Apri DSP → EQ a manopole e accendilo. Parti da un preset come Vinile caldo o Aria aperta; le frecce accanto li scorrono.\nOgni gamma ha tre manopole. Guadagno la alza o la abbassa fino a 12 dB. Freq. fissa dove agisce: da 30 a 300 Hz per i bassi, da 200 Hz a 6 kHz per i medi, da 2 a 20 kHz per gli alti.\nFuoco fissa la forma. Per bassi e alti va da uno shelving, che sposta tutto oltre Freq., a una campana intorno a essa; per i medi, da una campana larga a una stretta. Qualunque sia il Fuoco, a Freq. senti esattamente il Guadagno.\nAlza Trama per aggiungere colore analogico e scegline il tipo con le spie accanto: Valvola, Nastro, Ferro, Transistor o Seta. Punta un nome per leggere cosa fa; la spia accesa brilla di più quanto più alta è Trama.\nLe due lancette mostrano il livello di uscita, sinistra e destra, come lo senti.\nRipristina mette ogni gamma piatta e Trama a zero; Salva tiene le manopole come un preset tuo. Ctrl+clic su una manopola la riporta al suo valore.\nCon un FluidEQ Engine più vecchio, la pagina dice che l’EQ a manopole richiede il più recente e propone l’aggiornamento quando è pronto; intanto il resto del rack continua a suonare.',
-  'help.knobeq.tip': 'Confronta a un volume simile: un’enfasi spesso suona meglio solo perché è più forte. Un po’ di Trama basta; i preset ne usano tra il 15 e il 50 %.',
-  'help.knobeq.keywords': 'eq a manopole, knob eq, manopole, controlli di tono, bassi, medi, alti, guadagno, frequenza, fuoco, shelving, shelf, campana, bell, q, analogico, console, vintage, caldo, calore, trama, texture, colore, saturazione, armoniche, valvola, nastro, ferro, trasformatore, transistor, seta, lancette, vu meter, preset',
-  'help.knobeq.presets': 'Sette preset da cui partire, con i tuoi salvati per primi. Le frecce li scorrono; gira una manopola e compare Personalizzato.',
-  'help.knobeq.reset': 'Ripristina mette ogni gamma piatta e Trama a zero, lasciando l’interruttore com’è. Salva tiene le manopole come un preset tuo.',
-  'help.knobeq.needles': 'Il livello di uscita, sinistra e destra, come lo senti. La luce dietro le scale si scalda quando Trama sale.',
-  'help.knobeq.bass': 'Guadagno alza o abbassa i bassi fino a 12 dB, Freq. fissa dove, da 30 a 300 Hz, e Fuoco va da uno shelving a una campana.',
-  'help.knobeq.mid': 'Le stesse tre manopole per i medi, da 200 Hz a 6 kHz. Qui Fuoco va da una campana larga a una stretta.',
-  'help.knobeq.treble': 'Gli alti, da 2 a 20 kHz. Fuoco va da uno shelving, che sposta tutti gli alti sopra Freq., a una campana.',
-  'help.knobeq.texture': 'Quanto colore analogico si aggiunge, da niente al 100 %. A zero il suono passa intatto.',
-  'help.knobeq.voices': 'Il tipo di colore: Valvola è calda e rotonda, Nastro ammorbidisce i picchi, Ferro dà peso ai bassi, Transistor aggiunge mordente e Seta aria. La spia accesa è quella che suona.',
+  'help.knobeq.intro':
+    'L’EQ a manopole è un equalizzatore che si suona come una console analogica: bassi, medi e alti su manopole, nessuna curva da guardare, e Trama per il colore delle valvole, del nastro o dei trasformatori. Suona subito dopo l’Equalizzatore nel rack e non aggiunge ritardo.',
+  'help.knobeq.steps':
+    'Apri DSP → EQ a manopole e accendilo. Parti da un preset come Vinile caldo o Aria aperta; le frecce accanto li scorrono.\nOgni gamma ha tre manopole. Guadagno la alza o la abbassa fino a 12 dB. Freq. fissa dove agisce: da 30 a 300 Hz per i bassi, da 200 Hz a 6 kHz per i medi, da 2 a 20 kHz per gli alti.\nFuoco fissa la forma. Per bassi e alti va da uno shelving, che sposta tutto oltre Freq., a una campana intorno a essa; per i medi, da una campana larga a una stretta. Qualunque sia il Fuoco, a Freq. senti esattamente il Guadagno.\nAlza Trama per aggiungere colore analogico e scegline il tipo con le spie accanto: Valvola, Nastro, Ferro, Transistor o Seta. Punta un nome per leggere cosa fa; la spia accesa brilla di più quanto più alta è Trama.\nLe due lancette mostrano il livello di uscita, sinistra e destra, come lo senti.\nRipristina mette ogni gamma piatta e Trama a zero; Salva tiene le manopole come un preset tuo. Ctrl+clic su una manopola la riporta al suo valore.\nCon un FluidEQ Engine più vecchio, la pagina dice che l’EQ a manopole richiede il più recente e propone l’aggiornamento quando è pronto; intanto il resto del rack continua a suonare.',
+  'help.knobeq.tip':
+    'Confronta a un volume simile: un’enfasi spesso suona meglio solo perché è più forte. Un po’ di Trama basta; i preset ne usano tra il 15 e il 50 %.',
+  'help.knobeq.keywords':
+    'eq a manopole, knob eq, manopole, controlli di tono, bassi, medi, alti, guadagno, frequenza, fuoco, shelving, shelf, campana, bell, q, analogico, console, vintage, caldo, calore, trama, texture, colore, saturazione, armoniche, valvola, nastro, ferro, trasformatore, transistor, seta, lancette, vu meter, preset',
+  'help.knobeq.presets':
+    'Sette preset da cui partire, con i tuoi salvati per primi. Le frecce li scorrono; gira una manopola e compare Personalizzato.',
+  'help.knobeq.reset':
+    'Ripristina mette ogni gamma piatta e Trama a zero, lasciando l’interruttore com’è. Salva tiene le manopole come un preset tuo.',
+  'help.knobeq.isolate':
+    'Suona solo ciò che l’EQ a manopole cambia: ciò che aggiungono un’enfasi e Trama, e ciò che un taglio toglie. Un modo di ascoltare, mai salvato in un preset.',
+  'help.knobeq.needles':
+    'Il livello di uscita, sinistra e destra, come lo senti. La luce dietro le scale si scalda quando Trama sale.',
+  'help.knobeq.bass':
+    'Guadagno alza o abbassa i bassi fino a 12 dB, Freq. fissa dove, da 30 a 300 Hz, e Fuoco va da uno shelving a una campana.',
+  'help.knobeq.mid':
+    'Le stesse tre manopole per i medi, da 200 Hz a 6 kHz. Qui Fuoco va da una campana larga a una stretta.',
+  'help.knobeq.treble':
+    'Gli alti, da 2 a 20 kHz. Fuoco va da uno shelving, che sposta tutti gli alti sopra Freq., a una campana.',
+  'help.knobeq.texture':
+    'Quanto colore analogico si aggiunge, da niente al 100 %. A zero il suono passa intatto.',
+  'help.knobeq.voices':
+    'Il tipo di colore: Valvola è calda e rotonda, Nastro ammorbidisce i picchi, Ferro dà peso ai bassi, Transistor aggiunge mordente e Seta aria. La spia accesa è quella che suona.',
   'help.tune.title': 'Regola con l’IA',
   'help.tune.intro':
     'Regola con l’IA crea un profilo sonoro da un riferimento che nomini, in una chat accanto alla pagina DSP o alla Libreria. È gratis e funziona con il tuo Claude Code, con l’accesso fatto su questo computer, come la chat dello Studio. All’assistente arrivano solo numeri sulla tua musica, mai l’audio.',

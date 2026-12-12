@@ -1063,7 +1063,7 @@ const help = {
     "no sound, not working, doesn't work, silent, silence, problem, issue, bug, broken, crackling, crackle, popping, distortion, distorted, clipping, too loud, too quiet, quiet, fix, troubleshoot, troubleshooting, report a problem, support, shortcuts, keyboard shortcuts, hotkeys, f1, zoom, reset zoom",
   'help.trouble.noticeName': 'The engine’s notice',
   'help.trouble.notice':
-    'Says which output the engine is not reaching and why, at the bottom right of the window, once sound is heard there.',
+    'Says which output the engine is not reaching and why, at the top of the window over a dimmed page, once sound is heard there. The window waits for your answer; Esc puts the notice off.',
   'help.trouble.useApo':
     'Switches to Equalizer APO instead, through the engine dialog.',
   'help.trouble.restart':

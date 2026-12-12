@@ -1076,7 +1076,7 @@ const help: Record<keyof typeof en, string> = {
     'non funziona, non si sente niente, audio distorto, audio a scatti, bug, errore, crash, gracchiare, crepitio, scoppiettii, clipping, saturazione, volume basso, troppo forte, rimbombo, riavviare audio, reset zoom, troppo piccolo, segnalare problema, assistenza, supporto tecnico, scorciatoie da tastiera, tasti rapidi, hotkey',
   'help.trouble.noticeName': 'L’avviso del motore',
   'help.trouble.notice':
-    'Dice quale uscita il motore non raggiunge e perché, in basso a destra nella finestra, appena vi si sente suono.',
+    'Dice quale uscita il motore non raggiunge e perché, in alto nella finestra sopra la pagina oscurata, appena vi si sente suono. La finestra aspetta la tua risposta; Esc rimanda l’avviso.',
   'help.trouble.useApo':
     'Passa invece a Equalizer APO, dalla finestra del motore.',
   'help.trouble.restart':

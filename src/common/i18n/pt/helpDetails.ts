@@ -21,18 +21,32 @@ const helpDetails = {
   'help.deesser.keywords':
     'de-esser, deesser, de essing, sibilance, sharp voice, harsh voice, spectral, centre only, center only, cymbals, isolate',
   'help.knobeq.title': 'EQ de botões: molde o som de ouvido',
-  'help.knobeq.intro': 'O EQ de botões é um equalizador que se toca como uma mesa analógica: graves, médios e agudos em botões, nenhuma curva para olhar, e Textura para a cor de válvulas, fita ou transformadores. Ele toca logo depois do Equalizador no rack e não acrescenta atraso.',
-  'help.knobeq.steps': 'Abra DSP → EQ de botões e ligue-o. Comece por um preset como Vinil quente ou Ar aberto; as setas ao lado passam por eles.\nCada faixa tem três botões. Ganho a sobe ou desce até 12 dB. Freq. define onde ela age: de 30 a 300 Hz nos graves, de 200 Hz a 6 kHz nos médios, de 2 a 20 kHz nos agudos.\nFoco define a forma. Nos graves e agudos ele vai de um shelf, que move tudo além de Freq., a um sino em torno dela; nos médios, de um sino largo a um estreito. Seja qual for o Foco, em Freq. você ouve exatamente o Ganho.\nAumente Textura para acrescentar cor analógica e escolha o tipo dela nas lâmpadas ao lado: Válvula, Fita, Ferro, Transistor ou Seda. Aponte para um nome para ler o que ele faz; a lâmpada acesa brilha mais quanto mais alta estiver a Textura.\nOs dois ponteiros mostram o nível de saída, esquerda e direita, como você ouve.\nRedefinir deixa cada faixa plana e Textura em zero; Salvar guarda os botões como um preset seu. Ctrl+clique em um botão o devolve ao padrão.\nCom um FluidEQ Engine mais antigo, a página avisa que o EQ de botões precisa do mais recente e oferece a atualização quando ela estiver pronta; enquanto isso, o resto do rack continua tocando.',
-  'help.knobeq.tip': 'Compare em um volume parecido: um reforço muitas vezes soa melhor só porque está mais alto. Um pouco de Textura já faz muito; os presets usam entre 15 e 50 %.',
-  'help.knobeq.keywords': 'eq de botões, knob eq, botões, controles de tom, graves, médios, agudos, ganho, frequência, foco, shelf, sino, bell, q, analógico, mesa, console, vintage, quente, calor, textura, cor, saturação, harmônicos, válvula, fita, ferro, transformador, transistor, seda, ponteiros, vu, presets',
-  'help.knobeq.presets': 'Sete presets para começar, com os que você salvou primeiro. As setas passam por eles; gire qualquer botão e aparece Personalizado.',
-  'help.knobeq.reset': 'Redefinir deixa cada faixa plana e Textura em zero, sem mexer no interruptor. Salvar guarda os botões como um preset seu.',
-  'help.knobeq.needles': 'O nível de saída, esquerda e direita, como você ouve. A luz atrás das escalas esquenta conforme a Textura sobe.',
-  'help.knobeq.bass': 'Ganho sobe ou desce os graves até 12 dB, Freq. define onde, de 30 a 300 Hz, e Foco vai de um shelf a um sino.',
-  'help.knobeq.mid': 'Os mesmos três botões para os médios, de 200 Hz a 6 kHz. Aqui Foco vai de um sino largo a um estreito.',
-  'help.knobeq.treble': 'Os agudos, de 2 a 20 kHz. Foco vai de um shelf, que move todos os agudos acima de Freq., a um sino.',
-  'help.knobeq.texture': 'Quanta cor analógica é acrescentada, de nada a 100 %. Em zero, o som passa intacto.',
-  'help.knobeq.voices': 'O tipo de cor: Válvula é quente e redonda, Fita suaviza os picos, Ferro dá peso aos graves, Transistor acrescenta mordida e Seda, ar. A lâmpada acesa é a que está tocando.',
+  'help.knobeq.intro':
+    'O EQ de botões é um equalizador que se toca como uma mesa analógica: graves, médios e agudos em botões, nenhuma curva para olhar, e Textura para a cor de válvulas, fita ou transformadores. Ele toca logo depois do Equalizador no rack e não acrescenta atraso.',
+  'help.knobeq.steps':
+    'Abra DSP → EQ de botões e ligue-o. Comece por um preset como Vinil quente ou Ar aberto; as setas ao lado passam por eles.\nCada faixa tem três botões. Ganho a sobe ou desce até 12 dB. Freq. define onde ela age: de 30 a 300 Hz nos graves, de 200 Hz a 6 kHz nos médios, de 2 a 20 kHz nos agudos.\nFoco define a forma. Nos graves e agudos ele vai de um shelf, que move tudo além de Freq., a um sino em torno dela; nos médios, de um sino largo a um estreito. Seja qual for o Foco, em Freq. você ouve exatamente o Ganho.\nAumente Textura para acrescentar cor analógica e escolha o tipo dela nas lâmpadas ao lado: Válvula, Fita, Ferro, Transistor ou Seda. Aponte para um nome para ler o que ele faz; a lâmpada acesa brilha mais quanto mais alta estiver a Textura.\nOs dois ponteiros mostram o nível de saída, esquerda e direita, como você ouve.\nRedefinir deixa cada faixa plana e Textura em zero; Salvar guarda os botões como um preset seu. Ctrl+clique em um botão o devolve ao padrão.\nCom um FluidEQ Engine mais antigo, a página avisa que o EQ de botões precisa do mais recente e oferece a atualização quando ela estiver pronta; enquanto isso, o resto do rack continua tocando.',
+  'help.knobeq.tip':
+    'Compare em um volume parecido: um reforço muitas vezes soa melhor só porque está mais alto. Um pouco de Textura já faz muito; os presets usam entre 15 e 50 %.',
+  'help.knobeq.keywords':
+    'eq de botões, knob eq, botões, controles de tom, graves, médios, agudos, ganho, frequência, foco, shelf, sino, bell, q, analógico, mesa, console, vintage, quente, calor, textura, cor, saturação, harmônicos, válvula, fita, ferro, transformador, transistor, seda, ponteiros, vu, presets',
+  'help.knobeq.presets':
+    'Sete presets para começar, com os que você salvou primeiro. As setas passam por eles; gire qualquer botão e aparece Personalizado.',
+  'help.knobeq.reset':
+    'Redefinir deixa cada faixa plana e Textura em zero, sem mexer no interruptor. Salvar guarda os botões como um preset seu.',
+  'help.knobeq.isolate':
+    'Toca só o que o EQ de botões muda: o que um reforço e a Textura acrescentam e o que um corte tira. Um jeito de ouvir, nunca guardado em um preset.',
+  'help.knobeq.needles':
+    'O nível de saída, esquerda e direita, como você ouve. A luz atrás das escalas esquenta conforme a Textura sobe.',
+  'help.knobeq.bass':
+    'Ganho sobe ou desce os graves até 12 dB, Freq. define onde, de 30 a 300 Hz, e Foco vai de um shelf a um sino.',
+  'help.knobeq.mid':
+    'Os mesmos três botões para os médios, de 200 Hz a 6 kHz. Aqui Foco vai de um sino largo a um estreito.',
+  'help.knobeq.treble':
+    'Os agudos, de 2 a 20 kHz. Foco vai de um shelf, que move todos os agudos acima de Freq., a um sino.',
+  'help.knobeq.texture':
+    'Quanta cor analógica é acrescentada, de nada a 100 %. Em zero, o som passa intacto.',
+  'help.knobeq.voices':
+    'O tipo de cor: Válvula é quente e redonda, Fita suaviza os picos, Ferro dá peso aos graves, Transistor acrescenta mordida e Seda, ar. A lâmpada acesa é a que está tocando.',
   'help.tune.title': 'Ajustar com IA',
   'help.tune.intro':
     'Ajustar com IA cria um perfil de som a partir de uma referência que você diz, num chat ao lado da página DSP ou da Biblioteca. É grátis e funciona com o seu próprio Claude Code, conectado neste computador, como o chat do Estúdio. Só números sobre a sua música chegam ao assistente, nunca o áudio.',

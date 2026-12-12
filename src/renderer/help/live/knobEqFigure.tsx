@@ -6,6 +6,7 @@ import type { IKnobEqSettings } from 'common/dsp/knobEqStage';
 import { ProcessorCard } from '../../dsp/DspControls';
 import DspKnobEqBar from '../../dsp/DspKnobEqBar';
 import DspKnobEqFace from '../../dsp/DspKnobEqFace';
+import DspKnobEqIsolate from '../../dsp/DspKnobEqIsolate';
 import HelpMusic from './HelpMusic';
 import '../../styles/Dsp.scss';
 
@@ -31,7 +32,8 @@ const WARM_VINYL: IKnobEqSettings = {
  * Not `DspKnobEqCard`: that one asks the reader's engine whether it plays
  * the stage, and on an engine older than 1.35 the figure would carry the
  * page's "needs the newest engine" notice instead of showing the knobs. The
- * bar lists saved profiles in its menu, which a figure never opens.
+ * bar lists saved profiles in its menu, which a figure never opens. The
+ * card's Isolate is its own component, drawn here off.
  */
 export default function KnobEqDrawing() {
   const id = useId();
@@ -48,6 +50,13 @@ export default function KnobEqDrawing() {
               <DspKnobEqBar
                 knobEq={WARM_VINYL}
                 onChange={nothing}
+                onCommit={nothing}
+              />
+            }
+            beforePower={
+              <DspKnobEqIsolate
+                knobEq={WARM_VINYL}
+                onPatch={nothing}
                 onCommit={nothing}
               />
             }

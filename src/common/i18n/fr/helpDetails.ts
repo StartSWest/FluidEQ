@@ -21,18 +21,32 @@ const helpDetails = {
   'help.deesser.keywords':
     'de-esser, deesser, de essing, sibilance, sharp voice, harsh voice, spectral, centre only, center only, cymbals, isolate',
   'help.knobeq.title': 'EQ à boutons : façonner le son à l’oreille',
-  'help.knobeq.intro': 'L’EQ à boutons est un égaliseur qui se joue comme une console analogique : graves, médiums et aigus sur des boutons, aucune courbe à regarder, et Texture pour la couleur des lampes, de la bande ou des transformateurs. Il joue juste après l’Égaliseur dans le rack et n’ajoute aucun retard.',
-  'help.knobeq.steps': 'Ouvrez DSP → EQ à boutons et activez-le. Partez d’un préréglage comme Vinyle chaleureux ou Grand air ; les flèches à côté les font défiler.\nChaque plage a trois boutons. Gain la monte ou la baisse jusqu’à 12 dB. Fréq. règle où elle agit : de 30 à 300 Hz pour les graves, de 200 Hz à 6 kHz pour les médiums, de 2 à 20 kHz pour les aigus.\nFocus règle la forme. Pour les graves et les aigus, il va d’un plateau, qui déplace tout ce qui est au-delà de Fréq., à une cloche autour d’elle ; pour les médiums, d’une cloche large à une cloche étroite. Quel que soit le Focus, vous entendez exactement le Gain à Fréq.\nMontez Texture pour ajouter de la couleur analogique, et choisissez son genre avec les voyants à côté : Lampe, Bande, Fer, Transistor ou Soie. Pointez un nom pour lire ce qu’il fait ; le voyant allumé brille davantage à mesure que Texture monte.\nLes deux aiguilles montrent le niveau de sortie, gauche et droite, tel que vous l’entendez.\nRéinitialiser met chaque plage à plat et Texture à zéro ; Enregistrer garde les boutons comme un préréglage à vous. Ctrl+clic sur un bouton le remet à sa valeur.\nAvec un FluidEQ Engine plus ancien, la page indique que l’EQ à boutons demande le plus récent et propose la mise à jour quand elle est prête ; le reste du rack continue de jouer en attendant.',
-  'help.knobeq.tip': 'Comparez à un volume semblable : une accentuation sonne souvent mieux seulement parce qu’elle est plus forte. Un peu de Texture suffit ; les préréglages en utilisent entre 15 et 50 %.',
-  'help.knobeq.keywords': 'eq à boutons, knob eq, boutons, réglages de tonalité, graves, médiums, aigus, gain, fréquence, focus, plateau, shelf, cloche, bell, q, analogique, console, vintage, chaleureux, chaleur, texture, couleur, saturation, harmoniques, lampe, tube, bande, fer, transformateur, transistor, soie, aiguilles, vu-mètre, préréglages',
-  'help.knobeq.presets': 'Sept préréglages pour démarrer, les vôtres d’abord. Les flèches les font défiler ; tournez un bouton et il affiche Personnalisé.',
-  'help.knobeq.reset': 'Réinitialiser met chaque plage à plat et Texture à zéro, sans toucher à l’interrupteur. Enregistrer garde les boutons comme un préréglage à vous.',
-  'help.knobeq.needles': 'Le niveau de sortie, gauche et droite, tel que vous l’entendez. La lumière derrière les échelles se réchauffe quand Texture monte.',
-  'help.knobeq.bass': 'Gain monte ou baisse les graves jusqu’à 12 dB, Fréq. règle où, de 30 à 300 Hz, et Focus va d’un plateau à une cloche.',
-  'help.knobeq.mid': 'Les trois mêmes boutons pour les médiums, de 200 Hz à 6 kHz. Ici Focus va d’une cloche large à une cloche étroite.',
-  'help.knobeq.treble': 'Les aigus, de 2 à 20 kHz. Focus va d’un plateau, qui déplace tous les aigus au-dessus de Fréq., à une cloche.',
-  'help.knobeq.texture': 'La quantité de couleur analogique ajoutée, de rien à 100 %. À zéro, le son passe intact.',
-  'help.knobeq.voices': 'Le genre de couleur : Lampe est chaude et ronde, Bande adoucit les crêtes, Fer donne du poids aux graves, Transistor ajoute du mordant et Soie de l’air. Le voyant allumé est celui qui joue.',
+  'help.knobeq.intro':
+    'L’EQ à boutons est un égaliseur qui se joue comme une console analogique : graves, médiums et aigus sur des boutons, aucune courbe à regarder, et Texture pour la couleur des lampes, de la bande ou des transformateurs. Il joue juste après l’Égaliseur dans le rack et n’ajoute aucun retard.',
+  'help.knobeq.steps':
+    'Ouvrez DSP → EQ à boutons et activez-le. Partez d’un préréglage comme Vinyle chaleureux ou Grand air ; les flèches à côté les font défiler.\nChaque plage a trois boutons. Gain la monte ou la baisse jusqu’à 12 dB. Fréq. règle où elle agit : de 30 à 300 Hz pour les graves, de 200 Hz à 6 kHz pour les médiums, de 2 à 20 kHz pour les aigus.\nFocus règle la forme. Pour les graves et les aigus, il va d’un plateau, qui déplace tout ce qui est au-delà de Fréq., à une cloche autour d’elle ; pour les médiums, d’une cloche large à une cloche étroite. Quel que soit le Focus, vous entendez exactement le Gain à Fréq.\nMontez Texture pour ajouter de la couleur analogique, et choisissez son genre avec les voyants à côté : Lampe, Bande, Fer, Transistor ou Soie. Pointez un nom pour lire ce qu’il fait ; le voyant allumé brille davantage à mesure que Texture monte.\nLes deux aiguilles montrent le niveau de sortie, gauche et droite, tel que vous l’entendez.\nRéinitialiser met chaque plage à plat et Texture à zéro ; Enregistrer garde les boutons comme un préréglage à vous. Ctrl+clic sur un bouton le remet à sa valeur.\nAvec un FluidEQ Engine plus ancien, la page indique que l’EQ à boutons demande le plus récent et propose la mise à jour quand elle est prête ; le reste du rack continue de jouer en attendant.',
+  'help.knobeq.tip':
+    'Comparez à un volume semblable : une accentuation sonne souvent mieux seulement parce qu’elle est plus forte. Un peu de Texture suffit ; les préréglages en utilisent entre 15 et 50 %.',
+  'help.knobeq.keywords':
+    'eq à boutons, knob eq, boutons, réglages de tonalité, graves, médiums, aigus, gain, fréquence, focus, plateau, shelf, cloche, bell, q, analogique, console, vintage, chaleureux, chaleur, texture, couleur, saturation, harmoniques, lampe, tube, bande, fer, transformateur, transistor, soie, aiguilles, vu-mètre, préréglages',
+  'help.knobeq.presets':
+    'Sept préréglages pour démarrer, les vôtres d’abord. Les flèches les font défiler ; tournez un bouton et il affiche Personnalisé.',
+  'help.knobeq.reset':
+    'Réinitialiser met chaque plage à plat et Texture à zéro, sans toucher à l’interrupteur. Enregistrer garde les boutons comme un préréglage à vous.',
+  'help.knobeq.isolate':
+    'Ne joue que ce que l’EQ à boutons change : ce qu’ajoutent une accentuation et Texture, et ce qu’une atténuation retire. Une façon d’écouter, jamais gardée dans un préréglage.',
+  'help.knobeq.needles':
+    'Le niveau de sortie, gauche et droite, tel que vous l’entendez. La lumière derrière les échelles se réchauffe quand Texture monte.',
+  'help.knobeq.bass':
+    'Gain monte ou baisse les graves jusqu’à 12 dB, Fréq. règle où, de 30 à 300 Hz, et Focus va d’un plateau à une cloche.',
+  'help.knobeq.mid':
+    'Les trois mêmes boutons pour les médiums, de 200 Hz à 6 kHz. Ici Focus va d’une cloche large à une cloche étroite.',
+  'help.knobeq.treble':
+    'Les aigus, de 2 à 20 kHz. Focus va d’un plateau, qui déplace tous les aigus au-dessus de Fréq., à une cloche.',
+  'help.knobeq.texture':
+    'La quantité de couleur analogique ajoutée, de rien à 100 %. À zéro, le son passe intact.',
+  'help.knobeq.voices':
+    'Le genre de couleur : Lampe est chaude et ronde, Bande adoucit les crêtes, Fer donne du poids aux graves, Transistor ajoute du mordant et Soie de l’air. Le voyant allumé est celui qui joue.',
   'help.tune.title': 'Régler avec l’IA',
   'help.tune.intro':
     'Régler avec l’IA crée un profil sonore à partir d’une référence que vous nommez, dans un chat à côté de la page DSP ou de la Bibliothèque. C’est gratuit et cela fonctionne avec votre propre Claude Code, connecté sur cet ordinateur, comme le chat du Studio. Seuls des chiffres sur votre musique parviennent à l’assistant, jamais l’audio.',

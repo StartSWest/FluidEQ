@@ -1086,7 +1086,7 @@ const help: Record<keyof typeof en, string> = {
     'funktioniert nicht, geht nicht, kein sound, höre nichts, stumm, fehlerbehebung, problembehandlung, fehlerbericht, bug, beheben, reparieren, aussetzer, knacken, knackt, stottern, verzerrt, übersteuert, clipping, zu leise, support, tastenkürzel, tastaturkürzel, tastenkombinationen, shortcuts, zoom zurücksetzen',
   'help.trouble.noticeName': 'Der Hinweis der Engine',
   'help.trouble.notice':
-    'Sagt unten rechts im Fenster, welchen Ausgang die Engine nicht erreicht und warum, sobald dort Klang zu hören ist.',
+    'Sagt oben im Fenster über der abgedunkelten Seite, welchen Ausgang die Engine nicht erreicht und warum, sobald dort Klang zu hören ist. Das Fenster wartet auf Ihre Antwort; Esc verschiebt den Hinweis.',
   'help.trouble.useApo':
     'Wechselt stattdessen über den Engine-Dialog zu Equalizer APO.',
   'help.trouble.restart':

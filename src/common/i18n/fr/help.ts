@@ -1082,7 +1082,7 @@ const help: Record<keyof typeof en, string> = {
     'ne marche pas, ne fonctionne pas, panne, souci, silencieux, crépitements, grésillements, coupures, distordu, saturation, écrêtage, trop fort, trop faible, résoudre, solution, dépanner, assistance, support technique, raccourcis clavier, texte trop petit, plantage, bug, clipping, crash, pas de son, aucun son, plus de son',
   'help.trouble.noticeName': 'La notification du moteur',
   'help.trouble.notice':
-    'Indique quelle sortie le moteur n’atteint pas et pourquoi, en bas à droite de la fenêtre, dès que du son y passe.',
+    'Indique quelle sortie le moteur n’atteint pas et pourquoi, en haut de la fenêtre sur la page assombrie, dès que du son y passe. La fenêtre attend votre réponse ; Échap remet l’avis à plus tard.',
   'help.trouble.useApo':
     'Passe plutôt à Equalizer APO, par la fenêtre du moteur.',
   'help.trouble.restart':

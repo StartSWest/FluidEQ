@@ -1049,7 +1049,7 @@ const help: Record<keyof typeof en, string> = {
     'no sound, sound nahi aa raha, awaz nahi aa rahi, साउंड नहीं आ रहा, not working, प्रॉब्लम, problem, दिक्कत, बग, bug report, आवाज़ कट रही, आवाज़ कम, low volume, तेज़ आवाज़, too loud, डिस्टॉर्शन, distortion, क्लिपिंग, clipping, crackling, समस्या निवारण, troubleshooting, fix, शॉर्टकट, keyboard shortcuts',
   'help.trouble.noticeName': 'इंजन की सूचना',
   'help.trouble.notice':
-    'विंडो के नीचे दाईं ओर बताता है कि इंजन किस आउटपुट तक नहीं पहुँच रहा और क्यों, जैसे ही वहाँ आवाज़ सुनाई देती है।',
+    'जैसे ही वहाँ आवाज़ सुनाई देती है, विंडो के ऊपर, धुंधले पेज पर बताता है कि इंजन किस आउटपुट तक नहीं पहुँच रहा और क्यों। विंडो आपके जवाब का इंतज़ार करती है; Esc सूचना को बाद के लिए टाल देता है।',
   'help.trouble.useApo':
     'इसके बजाय इंजन डायलॉग से Equalizer APO पर चला जाता है।',
   'help.trouble.restart':

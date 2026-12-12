@@ -956,7 +956,7 @@ const help = {
     '沒有聲音, 沒聲音, 聽不到, 無聲, 音訊問題, 音效引擎, 靜音, 故障, 修復, 錯誤, 重新啟動',
   'help.trouble.noticeName': '引擎通知',
   'help.trouble.notice':
-    '一旦某個輸出有聲音，視窗右下角就會說明引擎沒有作用到哪個輸出以及原因。',
+    '一旦某個輸出有聲音，視窗頂端就會在變暗的頁面上說明引擎沒有作用到哪個輸出以及原因。視窗會等您回應；按 Esc 可稍後再處理。',
   'help.trouble.useApo': '改為透過引擎對話框切換到 Equalizer APO。',
   'help.trouble.restart':
     '重新啟動 Windows 音訊，通常能讓引擎恢復。Windows 會要求權限。',

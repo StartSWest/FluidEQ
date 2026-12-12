@@ -1082,7 +1082,7 @@ const help: Record<keyof typeof en, string> = {
     'no se oye, no se escucha, no hay sonido, ecualizador no funciona, suena raro, error, fallo, bug, cortes, se corta, entrecortado, crujidos, chasquidos, distorsionado, saturación, clipping, volumen bajo, demasiado fuerte, arreglar, solucionar, soporte técnico, reportar, diagnóstico, atajos de teclado, ruidos raros',
   'help.trouble.noticeName': 'El aviso del motor',
   'help.trouble.notice':
-    'Dice qué salida no alcanza el motor y por qué, abajo a la derecha de la ventana, en cuanto se oye sonido en ella.',
+    'Dice qué salida no alcanza el motor y por qué, arriba en la ventana sobre la página oscurecida, en cuanto se oye sonido en ella. La ventana espera tu respuesta; Esc lo deja para luego.',
   'help.trouble.useApo': 'Cambia a Equalizer APO, desde el diálogo del motor.',
   'help.trouble.restart':
     'Reinicia el audio de Windows, lo que suele devolver el motor. Windows pide permiso.',

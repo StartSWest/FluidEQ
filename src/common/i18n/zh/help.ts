@@ -981,7 +981,7 @@ const help: Record<keyof typeof en, string> = {
     '没声音, 无声, 没效果, 没有效果, 不起作用, 无效, 异常, 故障, 爆音, 破音, 杂音, 声音卡顿, 断断续续, 削波, 声音小, 声音太小, 声音太大, 重启音频, 快捷键, bug, 报错, 闪退, 崩溃, 没反应, 问题反馈',
   'help.trouble.noticeName': '引擎通知',
   'help.trouble.notice':
-    '一旦某个输出有声音，窗口右下角就会说明引擎没有作用到哪个输出以及原因。',
+    '一旦某个输出有声音，窗口顶部就会在变暗的页面上说明引擎没有作用到哪个输出以及原因。窗口会等你回应；按 Esc 可稍后再处理。',
   'help.trouble.useApo': '改为通过引擎对话框切换到 Equalizer APO。',
   'help.trouble.restart':
     '重启 Windows 音频，通常能让引擎恢复。Windows 会请求权限。',

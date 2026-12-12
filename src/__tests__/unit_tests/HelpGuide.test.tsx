@@ -150,12 +150,6 @@ const openSettledGuide = async () => {
   return screen.getByRole('dialog', { name: 'User guide' });
 };
 
-const changeSearch = async (search: HTMLElement, value: string) => {
-  await act(async () => {
-    fireEvent.change(search, { target: { value } });
-  });
-};
-
 /**
  * A painted frame: the reading position is read once a frame, however many
  * times the article scrolls between two (`useReadingPosition`).
@@ -167,10 +161,27 @@ const aFrame = () =>
     });
   });
 
+/**
+ * A search, and the frame after it. A search moves the article to its best
+ * match, and the contents mark where that is on the next frame. Read at
+ * once, the mark was there only when jsdom's frame happened to come due
+ * inside the search's own rendering, which a busy machine did not give it:
+ * "keeps the complete guide..." failed once in a batch of eight files and
+ * passed alone.
+ */
+const changeSearch = async (search: HTMLElement, value: string) => {
+  await act(async () => {
+    fireEvent.change(search, { target: { value } });
+  });
+  await aFrame();
+};
+
+/** A press in the guide, and the frame after it, as for a search. */
 const clickInGuide = async (element: HTMLElement) => {
   await act(async () => {
     fireEvent.click(element);
   });
+  await aFrame();
 };
 
 /** Give jsdom a reading position and model only article scroll destinations. */
