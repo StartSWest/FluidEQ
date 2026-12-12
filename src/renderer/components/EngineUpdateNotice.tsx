@@ -4,14 +4,13 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect } from 'react';
 import MenuIcon from '../icons/MenuIcon';
 import type { IAudioRestart } from '../utils/useAudioRestart';
 import { useTranslation } from '../utils/I18nContext';
 import { useNoticeTurn } from '../utils/noticeTurn';
 import Button from '../widgets/Button';
 import CompactFrame from './CompactFrame';
-import { DockedNotice } from './NoticeDock';
+import EngineNoticeLayer from './EngineNoticeLayer';
 // The output notice's spot, which this shares.
 import '../styles/DeviceProfiles.scss';
 import '../styles/EngineUpdateNotice.scss';
@@ -48,28 +47,6 @@ const EngineUpdateNotice = ({ update, isHidden }: IEngineUpdateNoticeProps) => {
   // engine trouble notice.
   const isShown = useNoticeTurn('engineUpdate', isOpen && !isHidden);
 
-  useEffect(() => {
-    if (!isShown) {
-      return undefined;
-    }
-    // Put away, as the other notices here are. Mid-update that only hides
-    // the card; the update is not the card's to stop.
-    //
-    // Only when it is what the Escape was for. On the window, so it hears the
-    // key after every dialog's own listener on the document, and a dialog
-    // that has answered it (they all preventDefault) closes alone; and only
-    // while it is on screen, since an Escape meant for a notice in front of
-    // it would put this away unseen until the next launch.
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) {
-        return;
-      }
-      close();
-    };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [close, isShown]);
-
   if (!isShown) {
     return null;
   }
@@ -81,15 +58,15 @@ const EngineUpdateNotice = ({ update, isHidden }: IEngineUpdateNoticeProps) => {
   const quietLabel = isRunning ? t('restart.close') : t('output.notNow');
 
   return (
-    <DockedNotice>
+    // Put off with Escape too, as with its Not now. Mid-update that only
+    // hides it; the update is not the notice's to stop.
+    <EngineNoticeLayer onEscape={close}>
       <CompactFrame
         className="device-apo-notice engine-update-notice"
         icon={<MenuIcon name={isDone ? 'check' : 'download'} />}
         title={isDone ? t('engineUpdate.doneTitle') : t('engineUpdate.title')}
         titleId="engine-update-notice-title"
-        // An offer over the page, not a dialog in front of it.
         role="dialog"
-        aria-modal="false"
         aria-describedby="engine-update-notice-body"
         aria-busy={isRunning}
         onClose={close}
@@ -155,7 +132,7 @@ const EngineUpdateNotice = ({ update, isHidden }: IEngineUpdateNoticeProps) => {
           </p>
         )}
       </CompactFrame>
-    </DockedNotice>
+    </EngineNoticeLayer>
   );
 };
 

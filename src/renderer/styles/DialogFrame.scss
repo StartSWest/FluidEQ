@@ -12,6 +12,10 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+// The engine's notices, top centre over a scrim (`EngineNoticeLayer`):
+// written against this sheet's classes, so kept beside it, and in the
+// cascade through it.
+@use 'engineNoticeLayer';
 
 // Every dialog's frame (`DialogFrame`), its small form for one question or
 // one notice (`CompactFrame`), and the one close button all three share.

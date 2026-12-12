@@ -26,7 +26,7 @@ import Dropdown from './widgets/Dropdown';
 import Button from './widgets/Button';
 import SidebarSection from './components/SidebarSection';
 import CompactFrame from './components/CompactFrame';
-import { DockedNotice } from './components/NoticeDock';
+import EngineNoticeLayer from './components/EngineNoticeLayer';
 import RoomOutputNotice from './components/RoomOutputNotice';
 import OutputOwnEffects from './components/OutputOwnEffects';
 import OutputSpatialSound from './components/OutputSpatialSound';
@@ -230,18 +230,6 @@ const DeviceProfiles = ({
     setAttachFailure(undefined);
   }, [selectedDeviceId]);
 
-  useEffect(() => {
-    if (!showEngineNotice) {
-      return undefined;
-    }
-    const dismissOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && selectedDevice) {
-        setDismissedApoDeviceId(selectedDevice.id);
-      }
-    };
-    document.addEventListener('keydown', dismissOnEscape);
-    return () => document.removeEventListener('keydown', dismissOnEscape);
-  }, [selectedDevice, showEngineNotice]);
   // First in the engine's spot, and in front of the corner's notices
   // (`noticeTurn.ts`).
   useNoticeClaim('output', showEngineNotice && selectedDevice !== undefined);
@@ -469,7 +457,9 @@ const DeviceProfiles = ({
       />
       <OutputSpatialSound device={selectedDevice} />
       {showEngineNotice && selectedDevice && (
-        <DockedNotice>
+        <EngineNoticeLayer
+          onEscape={() => setDismissedApoDeviceId(selectedDevice.id)}
+        >
           <CompactFrame
             className="device-apo-notice"
             tone="warn"
@@ -482,10 +472,7 @@ const DeviceProfiles = ({
             }
             title={noticeCopy(selectedDevice).title}
             titleId="device-apo-notice-title"
-            // Over the page, not in front of it: the output panel and every
-            // other control stay usable while this waits for an answer.
             role="dialog"
-            aria-modal="false"
             aria-describedby="device-apo-notice-body"
             onClose={() => setDismissedApoDeviceId(selectedDevice.id)}
             closeLabel={t('app.dismiss')}
@@ -573,7 +560,7 @@ const DeviceProfiles = ({
               </p>
             )}
           </CompactFrame>
-        </DockedNotice>
+        </EngineNoticeLayer>
       )}
       {/* The Room's one press to 7.1, on the output being played through,
           when the engine reports the room folding a stereo stream there. It

@@ -1,0 +1,41 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'constant' as *;
+@use 'dialog';
+@use 'spacing' as *;
+
+// The engine's notices (`EngineNoticeLayer`, through `DialogFrame.scss`): the scrim every question dims
+// the window with, the notice at the top centre, under the titlebar. Under
+// the engine's own dialog (2600), which "Use Equalizer APO..." opens over
+// it, and the restart dialog (4100), which "Restart Windows audio" does;
+// over every page, menu and the notices' stack (1300).
+.engine-notice-layer {
+  @include dialog.backdrop(2500);
+  place-items: start center;
+  padding-top: calc(#{$title-bar-height} + #{$spacing-xl});
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  // As wide as its answers in one row, so every button sits on one line
+  // (Ivan, 2026-12-11: "same line all buttons"), and no wider than the
+  // window; past that the row wraps, the last answer kept on the right.
+  // The words keep a reading measure whatever the row's width.
+  > .compact-frame {
+    width: fit-content;
+    min-width: min(520px, 100%);
+    max-width: min(820px, 100%);
+  }
+
+  .compact-frame__title,
+  .compact-frame__message {
+    max-width: 62ch;
+  }
+
+  .compact-frame__actions {
+    margin-top: $spacing-s;
+  }
+}

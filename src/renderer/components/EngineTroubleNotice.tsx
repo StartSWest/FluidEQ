@@ -13,7 +13,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { useNoticeTurn } from '../utils/noticeTurn';
 import Button from '../widgets/Button';
 import CompactFrame from './CompactFrame';
-import { DockedNotice } from './NoticeDock';
+import EngineNoticeLayer from './EngineNoticeLayer';
 // The output notice's spot, which this shares: it is the same message — this
 // output is not being processed — for a different reason.
 import '../styles/DeviceProfiles.scss';
@@ -119,22 +119,6 @@ const EngineTroubleNotice = ({
       setDismissed([]);
     }
   }, [reopenCount]);
-
-  // Only while it is on screen: an Escape meant for the notice in front of it
-  // must not put this one away unseen.
-  useEffect(() => {
-    if (!isShown || key === undefined) {
-      return undefined;
-    }
-    const dismissOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) {
-        return;
-      }
-      putAway(key);
-    };
-    window.addEventListener('keydown', dismissOnEscape);
-    return () => window.removeEventListener('keydown', dismissOnEscape);
-  }, [isShown, key]);
 
   if (!isShown || !trouble) {
     return null;
@@ -287,17 +271,14 @@ const EngineTroubleNotice = ({
   }
 
   return (
-    <DockedNotice>
+    <EngineNoticeLayer onEscape={dismiss}>
       <CompactFrame
         className="device-apo-notice engine-trouble-notice"
         tone="warn"
         icon={<MenuIcon name="alert" />}
         title={t(titleKey, { device: trouble.device.name })}
         titleId="engine-trouble-notice-title"
-        // A notice over the page, not a dialog in front of it: nothing here has
-        // to be answered before the window is usable again.
         role="dialog"
-        aria-modal="false"
         aria-describedby={
           newEngineHelps
             ? 'engine-trouble-notice-body engine-trouble-notice-repair'
@@ -334,7 +315,7 @@ const EngineTroubleNotice = ({
           </p>
         )}
       </CompactFrame>
-    </DockedNotice>
+    </EngineNoticeLayer>
   );
 };
 
