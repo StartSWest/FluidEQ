@@ -94,6 +94,12 @@ const DspChainPresetBar = ({
   const { identity: playing, isPlaying } = useNowPlayingIdentity();
   const tuneWork = useTuneWork();
   const isShown = useDocumentShown();
+  // The key's light goes round once each time the page opens and is then
+  // put out, on its own animation's end (`is-beckoning-once`): lit for as
+  // long as the chat was shut, it was asking all the time.
+  const [hasBeckoned, setHasBeckoned] = useState(false);
+  const isBeckoning =
+    !hasBeckoned && !isPaneOut && !tuneWork && isShown && !disabled;
   // The sound chat's draft plays as a chain of its own, in no list.
   const isDraft = isSoundDraftId(settings.presetId);
   const [notice, setNotice] = useState('');
@@ -405,9 +411,17 @@ const DspChainPresetBar = ({
             (`soundChat/SoundChat.tsx`). Lit while it is open. */}
         <button
           type="button"
-          // The light round its edge (`button.is-beckoning`) while the chat
-          // is shut and the window can be seen: the page's one invitation.
-          className={`button small subtle dsp-tune-key${isTuning ? ' is-on' : ''}${!isPaneOut && !tuneWork && isShown && !disabled ? ' is-beckoning' : ''}`}
+          // The light round its edge (`button.is-beckoning`), once, while the
+          // chat is shut and the window can be seen: the page's one invitation.
+          className={`button small subtle dsp-tune-key${isTuning ? ' is-on' : ''}${isBeckoning ? ' is-beckoning is-beckoning-once' : ''}`}
+          onAnimationEnd={(event) => {
+            if (
+              event.animationName === 'button-beckon-once' ||
+              event.animationName === 'button-beckon-fade'
+            ) {
+              setHasBeckoned(true);
+            }
+          }}
           title={
             tuneWork ? t(TUNE_WORK_WORDS[tuneWork]) : t('soundChat.key.hint')
           }

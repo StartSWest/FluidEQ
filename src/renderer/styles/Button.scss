@@ -231,6 +231,51 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// The light once, then gone: one turn round the edge, fading out over its
+// last quarter, for an invitation that stops asking (Ivan, 2026-12-11, of
+// Tune with AI: "only show it once when the DSP page opens and stop, it is
+// annoying all the time"). The component takes the class off on the
+// animation's end, so nothing is left lit. Under reduced motion it does not
+// turn: the edge stands lit and fades, and still ends.
+@keyframes button-beckon-once {
+  0% {
+    --beckon-angle: 0turn;
+    opacity: 1;
+  }
+
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    --beckon-angle: 1.25turn;
+    opacity: 0;
+  }
+}
+
+@keyframes button-beckon-fade {
+  0%,
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.button.is-beckoning.is-beckoning-once::after {
+  animation: button-beckon-once 4s linear both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: button-beckon-fade 4s linear both;
+  }
+
+  :root[data-motion='reduced'] & {
+    animation: button-beckon-fade 4s linear both;
+  }
+}
+
 // Moved here from `DeviceProfiles.scss`, which is where this class first
 // appeared. It stayed byte-identical in the move: only its address changed.
 //
