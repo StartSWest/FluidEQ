@@ -35,6 +35,8 @@ const termsNotice = {
     'A un account che non ha mai avuto Plus può essere offerta una prova gratuita, una sola volta: sette giorni, senza carta, che finisce e basta a meno che tu non passi a Plus. Non viene mai addebitato nulla.',
   'termsNotice.change.17':
     'FluidEQ non imposta più sfondi del desktop, quindi non ne ricorda nessuno sul tuo computer. Gli sfondi vivono in FluidWallpapers, con lo stesso account.',
+  'termsNotice.change.18':
+    'Il Negozio vende look per FluidEQ, come skin DSP e temi della finestra, in cambio di crediti. Un look non cambia mai ciò che senti, e tutto ciò che FluidEQ aveva prima resta gratuito.',
 } as const;
 
 export default termsNotice;

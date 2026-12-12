@@ -3,9 +3,9 @@ const terms = {
   'terms.title': 'Bedingungen und Datenschutz',
   'terms.meta': 'Version {version} · Gültig seit {date}',
   'terms.intro':
-    'Diese Bedingungen gelten für Ihr FluidEQ-Konto: Credits und die Szenen, die Sie damit holen, das Plus-Abonnement, „Szenen“, die Presets, die Sie als Link teilen, das Studio sowie die Szenen, die Sie teilen. Sie führen alles auf, was die App an den Dienst von FluidEQ sendet, wann es gesendet wird und wer es sehen kann, und gegen Ende jeden anderen Ort, mit dem FluidEQ sich verbindet.',
+    'Diese Bedingungen gelten für Ihr FluidEQ-Konto: Credits und die Szenen und Looks, die Sie damit holen, das Plus-Abonnement, den „Shop“, die Presets, die Sie als Link teilen, das Studio sowie die Szenen, die Sie teilen. Sie führen alles auf, was die App an den Dienst von FluidEQ sendet, wann es gesendet wird und wer es sehen kann, und gegen Ende jeden anderen Ort, mit dem FluidEQ sich verbindet.',
   'terms.introPayouts':
-    'Diese Bedingungen gelten für Ihr FluidEQ-Konto: Credits und die Szenen, die Sie damit holen, das Plus-Abonnement, „Szenen“, die Presets, die Sie als Link teilen, das Studio sowie die Szenen, die Sie teilen, und die Bezahlung dafür. Sie führen alles auf, was die App an den Dienst von FluidEQ sendet, wann es gesendet wird und wer es sehen kann, und gegen Ende jeden anderen Ort, mit dem FluidEQ sich verbindet.',
+    'Diese Bedingungen gelten für Ihr FluidEQ-Konto: Credits und die Szenen und Looks, die Sie damit holen, das Plus-Abonnement, den „Shop“, die Presets, die Sie als Link teilen, das Studio sowie die Szenen, die Sie teilen, und die Bezahlung dafür. Sie führen alles auf, was die App an den Dienst von FluidEQ sendet, wann es gesendet wird und wer es sehen kann, und gegen Ende jeden anderen Ort, mit dem FluidEQ sich verbindet.',
   'terms.link': 'Bedingungen und Datenschutz',
 
   'terms.short.title': 'Die Kurzfassung',
@@ -22,15 +22,15 @@ const terms = {
 
   'terms.subscription.title': 'Plus',
   'terms.subscription.p1':
-    'Plus ist das Abonnement, das jede Szene abspielt, monatlich oder jährlich. Es spielt jede Szene aus „Szenen“ ab — FluidEQs eigene und die, die Mitglieder veröffentlichen — in FluidEQ und in FluidWallpapers, auf jedem Computer, an dem Sie sich mit diesem Konto anmelden, solange es läuft: im Diagramm, auf Ihrem Desktop, an Ihren Lichtern und als Live-Hintergründe, jede in ihrer aktuellen Version. Frühere Versionen und Szenen, die nicht mehr unter „Szenen“ stehen, gehören nicht dazu.',
+    'Plus ist das Abonnement, das jede Szene abspielt, monatlich oder jährlich. Es spielt jede Szene aus „Szenen“ ab — FluidEQs eigene und die, die Mitglieder veröffentlichen — in FluidEQ und in FluidWallpapers, auf jedem Computer, an dem Sie sich mit diesem Konto anmelden, solange es läuft: im Diagramm, auf Ihrem Desktop, an Ihren Lichtern und als Live-Hintergründe, jede in ihrer aktuellen Version, und jeden Diagrammstil im „Shop“. Frühere Versionen und Szenen, die nicht mehr im „Shop“ stehen, gehören nicht dazu.',
   'terms.subscription.p2':
     'Es wird monatlich oder jährlich verkauft, zu dem Preis und in der Währung, die vor dem Bezahlen und noch einmal auf der Seite von Stripe angezeigt werden, und über Stripe bezahlt, unter dessen eigenen Bedingungen; FluidEQ sieht weder Ihre Karte noch Ihre Bankdaten. Es verlängert sich am Ende jedes bezahlten Zeitraums, bis Sie es kündigen. Ein Konto hat jeweils nur ein Plus-Abonnement: Ein zweites wird abgelehnt. Einem Konto, das noch nie Plus hatte, kann einmal ein kostenloser Test von Plus angeboten werden: sieben Tage, ohne Karte. Ihn zu starten kostet nichts, und er wird nie von selbst zu einem bezahlten Abonnement: Nach den sieben Tagen endet er einfach, wenn Sie Plus nicht holen. Während des Tests funktioniert Plus wie hier beschrieben, nur bringt es Mitgliedern für ihre Szenen nichts ein; wenn er endet, stoppen die Szenen, die er abgespielt hat, und ihre Downloads werden gelöscht, wie wenn Plus endet, und die Szenen, die Sie mit Credits bekommen haben, bleiben Ihre. Wenn Sie während des Tests Plus holen, können die restlichen Tage vor Ihrer ersten Zahlung erhalten bleiben, wie die Seite von Stripe vor dem Bezahlen zeigt. Der Test kann jederzeit nicht mehr angeboten werden; ein bereits gestarteter behält seine Tage.',
   'terms.subscription.p3':
     'Sie können jederzeit kündigen, Ihre Karte ändern oder zwischen monatlich und jährlich wechseln, auf der Seite von Stripe für Plus, die „Plus verwalten“ öffnet. Gekündigt läuft Plus bis zum Ende des bezahlten Zeitraums weiter, und es wird nichts mehr abgebucht. Kann eine Verlängerung nicht bezahlt werden, versucht Stripe es bis zu etwa zwei Wochen lang erneut, während Plus weiterläuft; kann sie dann immer noch nicht bezahlt werden, endet Plus.',
   'terms.subscription.p4':
-    'Szenen, die Sie mit Plus abspielen, werden Ihnen nur lizenziert, solange Sie Plus haben. Endet es — gekündigt, unbezahlt oder durch eine vollständig erstattete oder angefochtene Zahlung, die es sofort beendet —, hört jede Szene, die Sie nur über Plus hatten, in FluidEQ und in FluidWallpapers sofort auf zu laufen, und ihre auf Ihre Computer heruntergeladenen Kopien werden dort gelöscht. Die Szenen, die Sie mit Credits geholt haben, Ihre eigenen Szenen und alles, was Sie erstellt haben, bleiben unberührt: Eine mit einem Credit geholte Szene gehört Ihnen für immer. Holen Sie Plus wieder, laufen die Szenen wieder und werden beim nächsten Auswählen erneut heruntergeladen.',
+    'Szenen, die Sie mit Plus abspielen, werden Ihnen nur lizenziert, solange Sie Plus haben. Endet es — gekündigt, unbezahlt oder durch eine vollständig erstattete oder angefochtene Zahlung, die es sofort beendet —, hört jede Szene und jeder Diagrammstil, die Sie nur über Plus hatten, in FluidEQ und in FluidWallpapers sofort auf zu laufen, und ihre auf Ihre Computer heruntergeladenen Kopien werden dort gelöscht. Die Szenen, die Sie mit Credits geholt haben, Ihre eigenen Szenen und alles, was Sie erstellt haben, bleiben unberührt: Eine mit einem Credit geholte Szene gehört Ihnen für immer. Holen Sie Plus wieder, laufen die Szenen wieder und werden beim nächsten Auswählen erneut heruntergeladen.',
   'terms.subscription.p5':
-    'Jede Szene lässt sich weiterhin mit einem Credit holen, um sie für immer zu behalten, ob Sie Plus haben oder nicht, und was Sie mit Credits geholt haben, hängt nie von Plus ab.',
+    'Jede Szene und jeder Look lässt sich weiterhin mit Credits holen, um sie für immer zu behalten, ob Sie Plus haben oder nicht, und was Sie mit Credits geholt haben, hängt nie von Plus ab.',
   'terms.subscription.p6':
     'Ohne Verbindung läuft Plus bis zum Ende des zuletzt bestätigten Zeitraums weiter, und bis zu {graceDays} Tage, nachdem die App es zuletzt bestätigt hat, wenn eine Verlängerung nicht geprüft werden konnte. Ein zum Ende seines Zeitraums gekündigtes Plus endet dann, ohne Kulanzzeit danach.',
 
@@ -301,7 +301,7 @@ const terms = {
   'terms.credits.p1':
     'Ein Credit bringt Ihnen eine Szene aus „Szenen“ — eine von FluidEQ oder eine, die ein Mitglied veröffentlicht hat —, und die Szene gehört Ihnen dann für immer: im Diagramm, auf Ihrem Desktop und an Ihren Lichtern, auf jedem Computer, an dem Sie sich anmelden, mit jeder neuen Version, die ihr Ersteller veröffentlicht. Bevor Sie sie holen, läuft jede Szene auf ihrer Seite {tasteSeconds} Sekunden lang. FluidEQ fragt nach, bevor es einen Credit ausgibt, und ein ausgegebener Credit lässt sich nicht zurücknehmen.',
   'terms.credits.p2':
-    'Credits gibt es in Paketen, einmal bei Stripe bezahlt, unter dessen eigenen Bedingungen. FluidEQ sieht weder Ihre Karte noch Ihre Bankdaten, und ein Paket verlängert sich nie. Ein bestätigtes Konto erhält einmalig {starterCredits} Credit gratis. Credits haben keinen Geldwert, können weder verkauft noch auf ein anderes Konto übertragen werden und dienen dem Holen von Szenen und nichts anderem.',
+    'Credits gibt es in Paketen, einmal bei Stripe bezahlt, unter dessen eigenen Bedingungen. FluidEQ sieht weder Ihre Karte noch Ihre Bankdaten, und ein Paket verlängert sich nie. Ein bestätigtes Konto erhält einmalig {starterCredits} Credit gratis. Credits haben keinen Geldwert, können weder verkauft noch auf ein anderes Konto übertragen werden und dienen dem Holen von Szenen und Looks in FluidEQ und in FluidWallpapers dessen, was dessen eigene Bedingungen nennen, und nichts anderem.',
   'terms.credits.p3':
     'Wird die Zahlung für ein Paket vollständig erstattet oder angefochten, werden die Credits dieses Pakets zurückgenommen, auch bereits ausgegebene: Ihr Guthaben kann unter null fallen, und bis ein neues Paket es ausgleicht, lässt sich keine Szene holen. Szenen, die Sie bereits haben, bleiben Ihre.',
   'terms.credits.p4':
@@ -311,7 +311,7 @@ const terms = {
   'terms.credits.p6':
     'Eine Szene, die ihr Ersteller zurückzieht, kann niemand mehr neu holen; wenn Sie sie schon hatten, bleibt sie Ihre, als zurückgezogen gekennzeichnet, auf jedem Computer, an dem Sie sich anmelden. Eine Szene, die der Ersteller von FluidEQ wegen eines Verstoßes gegen diese Bedingungen entfernt oder löscht, oder deren Ersteller sein Konto löschen lässt, läuft für niemanden mehr, und alle, die sie mit einem Credit geholt haben, erhalten diesen Credit zurück, als dieselbe Art Credit, die er war. Die App sagt es einmal, an dem Tag, an dem es geschieht, und nie vorher.',
   'terms.sent.store.what':
-    'Ihr Anmelde-Token, um Ihre Credits zu lesen, die Szenen, die Ihnen gehören, welche Ihrer eigenen Szenen veröffentlicht sind, welche Szenen von FluidEQ kostenlos sind, die Preise von Plus und den Stand Ihres Plus',
+    'Ihr Anmelde-Token, um Ihre Credits zu lesen, die Szenen und Looks, die Ihnen gehören, welche Ihrer eigenen Szenen veröffentlicht sind, welche Szenen von FluidEQ kostenlos sind, die Preise von Plus und den Stand Ihres Plus',
   'terms.sent.store.when':
     'Beim Start der App, wenn Sie sich anmelden, wenn Sie an den Computer zurückkehren (höchstens alle paar Stunden, und jedes Mal, solange eine von Ihnen begonnene Zahlung noch nicht eingegangen ist) und wenn Sie Ihre Credits öffnen oder eine Szene holen',
   'terms.sent.store.who':
@@ -331,7 +331,7 @@ const terms = {
   'terms.sent.sceneGet.whoPayouts':
     'Mit Ihrem Konto gespeichert, damit die Szene Ihre bleibt. Wurde sie mit einem bezahlten Credit geholt, verdient der Ersteller einer Mitgliederszene daran — Geld, sobald Stripe ihn bezahlen kann, bis dahin einen halben Credit — und erfährt nie, wer sie geholt hat. Bis der Marktplatz öffnet, bringt jede Szene ihrem Macher höchstens 3 Credits ein.',
   'terms.keep.p7':
-    'Credits: Jedes bezahlte Paket, jeder ausgegebene Credit und jede Szene, die Ihnen gehört, wird mit Ihrem Konto gespeichert, damit Ihre Szenen auf jedem Computer Ihre bleiben; die IDs von Stripe zu jeder Zahlung werden gespeichert, um ihre Credits gutzuschreiben und nach einer Erstattung zurückzunehmen. Alles wird mit Ihrem Konto gelöscht.',
+    'Credits: Jedes bezahlte Paket, jeder ausgegebene Credit und jede Szene und jeder Look, die Ihnen gehören, werden mit Ihrem Konto gespeichert, damit Ihre Szenen und Looks auf jedem Computer Ihre bleiben; die IDs von Stripe zu jeder Zahlung werden gespeichert, um ihre Credits gutzuschreiben und nach einer Erstattung zurückzunehmen. Alles wird mit Ihrem Konto gelöscht.',
   'terms.scenes.p11':
     'Bis eine Ihrer Szenen veröffentlicht ist, läuft sie nur auf der Bühne des Studios, als Entwurf markiert. Sobald sie unter „Szenen“ steht, läuft sie für Sie überall, kostenlos.',
   'terms.credits.p7':
@@ -355,6 +355,34 @@ const terms = {
     'Auszahlungen: Die ID Ihres Stripe-Kontos, Ihr Land, die Version der Bedingungen für Ersteller, die Sie angenommen haben, jeder Verkauf, den Ihre Szenen eingebracht haben, und jede Auszahlung werden gespeichert, um Sie zu bezahlen und über die Zahlungen Rechenschaft abzulegen, und mit Ihrem Konto gelöscht. Wird das Konto eines Käufers gelöscht, bleiben seine Käufe in den Einnahmen des Erstellers, ohne den Käufer. Was Stripe speichert, richtet sich nach den Bedingungen von Stripe.',
   'terms.keep.p9':
     'Hinweise: Was die App Ihnen über Ihre Szenen oder Ihr Konto mitzuteilen hat, wird aufbewahrt, bis Sie es gesehen haben, danach 30 Tage, und mit Ihrem Konto gelöscht. Eine Sperre, der Zeitpunkt, zu dem ihre Erstattung beantragt wurde, und jede Veröffentlichungssperre werden mit dem Konto aufbewahrt und mit ihm gelöscht; jede Erstattung, die eine Sperre gezahlt hat, behält die ID der Zahlung bei Stripe und den Betrag, ohne sonst etwas über das Konto, um die Zahlung zu belegen.',
+  'terms.store.title':
+    'Looks aus dem Shop',
+  'terms.store.p1':
+    'Der Shop verkauft auch Looks: Regler- und Schieberpakete, Skins für das DSP-Rack, Fensterthemen und Diagrammstile. Ein Look ändert, wie FluidEQ gezeichnet wird, und nie, was Sie hören: Kein Klang, kein Preset, keine Kette, kein EQ und kein Raum wird je verkauft oder gesperrt.',
+  'terms.store.p2':
+    'Ein Look kostet die Zahl an Credits, die darauf steht. Holen Sie ihn, gehört er Ihnen für immer, auf jedem Computer, an dem Sie sich anmelden, mit jeder neuen Version. FluidEQ fragt, bevor es Ihre Credits ausgibt, und für einen Look ausgegebene Credits lassen sich nicht zurücknehmen. Ihre Credits sind in FluidEQ und in FluidWallpapers dieselben, ein für einen Look ausgegebener Credit ist also in beiden ausgegeben.',
+  'terms.store.p3':
+    'Bevor Sie einen Look holen, zeigt der Shop ihn auf Bildern von FluidEQs eigenem Fenster, das ihn trägt. Der Look selbst wird erst an Ihren Computer gesendet, wenn er Ihnen gehört.',
+  'terms.store.p4':
+    'Plus enthält jeden Diagrammstil, solange es läuft, so wie jede Szene. Regler- und Schieberpakete, Rack-Skins und Fensterthemen gehören nicht zu Plus: Sie werden mit Credits geholt. (In FluidWallpapers enthält Plus außerdem dessen Elementpakete, wie dessen Bedingungen sagen.)',
+  'terms.store.p5':
+    'Ein Look ist für Ihre Nutzung in FluidEQ. Sie dürfen ihn nicht aus FluidEQ kopieren, um ihn anderswo zu nutzen, und ihn weder teilen noch verkaufen, ob verändert oder nicht.',
+  'terms.store.p6':
+    'Ein Look, der nicht mehr verkauft wird, bleibt Ihrer. Wird die Zahlung für Ihre Credits vollständig erstattet oder angefochten, werden die Credits zurückgenommen wie bei Szenen, und die Looks bleiben Ihre.',
+  'terms.store.p7':
+    'Alles, was FluidEQ vor dem Shop schon hatte — seine Schieber, Regler und Einschalttasten, sein Rack und seine Fensterfarben —, bleibt kostenlos.',
+  'terms.sent.lookStore.what':
+    'Ihr Anmelde-Token, um die angebotenen Looks und Ihre eigenen aufzulisten, um die Bilder eines Looks zu laden, wenn Sie ihn ansehen, und um die Looks herunterzuladen, die Ihnen gehören',
+  'terms.sent.lookStore.when':
+    'Wenn Sie den Shop öffnen, wenn die App startet und nachdem Sie einen Look geholt haben',
+  'terms.sent.lookStore.who':
+    'Nur Sie und der Macher. Welche Looks Sie ansehen, wird nicht gespeichert: nur die Tageszahl an Bildern und Dateien. Jeder Look ist signiert, und Ihr Computer prüft die Signatur, bevor er ihn zeichnet.',
+  'terms.sent.lookGet.what':
+    'Welchen Look Sie holen und wie viele Credits er gekostet hat',
+  'terms.sent.lookGet.when':
+    'Wenn Sie das Holen bestätigen',
+  'terms.sent.lookGet.who':
+    'Mit Ihrem Konto gespeichert, damit der Look Ihrer bleibt',
 } as const;
 
 export default terms;

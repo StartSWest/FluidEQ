@@ -35,6 +35,8 @@ const termsNotice = {
     'Un compte qui n’a jamais eu Plus peut se voir proposer un essai gratuit, une seule fois : sept jours, sans carte, qui s’arrête tout seul sauf si vous passez à Plus. Il n’est jamais facturé.',
   'termsNotice.change.17':
     'FluidEQ ne pose plus d’arrière-plans du Bureau et n’en mémorise donc aucun sur votre ordinateur. Les fonds d’écran vivent dans FluidWallpapers, avec le même compte.',
+  'termsNotice.change.18':
+    'La Boutique vend des looks pour FluidEQ, comme des habillages DSP et des thèmes de fenêtre, contre des crédits. Un look ne change jamais ce que vous entendez, et tout ce que FluidEQ avait avant reste gratuit.',
 } as const;
 
 export default termsNotice;

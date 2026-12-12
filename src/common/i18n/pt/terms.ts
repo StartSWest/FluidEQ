@@ -3,9 +3,9 @@ const terms = {
   'terms.title': 'Termos e privacidade',
   'terms.meta': 'Versão {version} · Em vigor desde {date}',
   'terms.intro':
-    'Estes termos cobrem a sua conta FluidEQ: os créditos e as cenas que você obtém com eles, a assinatura Plus, Cenas, os presets que você compartilha por link, o Estúdio e as cenas que você compartilha. Eles listam tudo o que o app envia ao serviço do FluidEQ, quando envia e quem pode ver, e, perto do fim, todos os outros lugares a que o FluidEQ se conecta.',
+    'Estes termos cobrem a sua conta FluidEQ: os créditos e as cenas e os looks que você obtém com eles, a assinatura Plus, a Loja, os presets que você compartilha por link, o Estúdio e as cenas que você compartilha. Eles listam tudo o que o app envia ao serviço do FluidEQ, quando envia e quem pode ver, e, perto do fim, todos os outros lugares a que o FluidEQ se conecta.',
   'terms.introPayouts':
-    'Estes termos cobrem a sua conta FluidEQ: os créditos e as cenas que você obtém com eles, a assinatura Plus, Cenas, os presets que você compartilha por link, o Estúdio, e as cenas que você compartilha e o pagamento por elas. Eles listam tudo o que o app envia ao serviço do FluidEQ, quando envia e quem pode ver, e, perto do fim, todos os outros lugares a que o FluidEQ se conecta.',
+    'Estes termos cobrem a sua conta FluidEQ: os créditos e as cenas e os looks que você obtém com eles, a assinatura Plus, a Loja, os presets que você compartilha por link, o Estúdio, e as cenas que você compartilha e o pagamento por elas. Eles listam tudo o que o app envia ao serviço do FluidEQ, quando envia e quem pode ver, e, perto do fim, todos os outros lugares a que o FluidEQ se conecta.',
   'terms.link': 'Termos e privacidade',
 
   'terms.short.title': 'A versão curta',
@@ -22,15 +22,15 @@ const terms = {
 
   'terms.subscription.title': 'Plus',
   'terms.subscription.p1':
-    'O Plus é a assinatura que reproduz todas as cenas, por mês ou por ano. Ele reproduz todas as cenas de Cenas — as do próprio FluidEQ e as que os membros publicam — no FluidEQ e no FluidWallpapers, em todo computador em que você entrar com esta conta, enquanto durar: no gráfico, na sua área de trabalho, nas suas luzes e como papéis de parede animados, cada uma na sua versão atual. As versões anteriores, e as cenas que já não estão em Cenas, não fazem parte dele.',
+    'O Plus é a assinatura que reproduz todas as cenas, por mês ou por ano. Ele reproduz todas as cenas de Cenas — as do próprio FluidEQ e as que os membros publicam — no FluidEQ e no FluidWallpapers, em todo computador em que você entrar com esta conta, enquanto durar: no gráfico, na sua área de trabalho, nas suas luzes e como papéis de parede animados, cada uma na sua versão atual, e todos os estilos de gráfico da Loja. As versões anteriores, e as cenas que já não estão na Loja, não fazem parte dele.',
   'terms.subscription.p2':
     'É vendido por mês ou por ano, pelo preço e na moeda mostrados antes de você pagar e de novo na página da Stripe, e pago pela Stripe, sob os termos dela; o FluidEQ nunca vê seu cartão nem seus dados bancários. Ele se renova no fim de cada período pago até você cancelá-lo. Uma conta tem uma única assinatura Plus por vez: uma segunda é recusada. Uma conta que nunca teve o Plus pode receber a oferta de um teste gratuito do Plus, uma única vez: sete dias, sem cartão. Começá-lo não cobra nada, e ele nunca vira sozinho uma assinatura paga: ao fim dos sete dias, ele simplesmente termina, a menos que você assine o Plus. Durante o teste, o Plus funciona como descrito aqui, só que não faz os membros ganharem nada por suas cenas; quando termina, as cenas que ele reproduzia param e seus downloads são excluídos, como quando o Plus termina, e as cenas que você conseguiu com créditos continuam suas. Se você assinar o Plus durante o teste, os dias restantes podem ser mantidos antes do seu primeiro pagamento, como a página da Stripe mostra antes de você pagar. O teste pode deixar de ser oferecido a qualquer momento; um já começado mantém seus dias.',
   'terms.subscription.p3':
     'Você pode cancelar a qualquer momento, trocar de cartão ou passar do mensal para o anual, ou o contrário, na página da Stripe para o Plus, que Gerenciar Plus abre. O Plus, depois de cancelado, continua funcionando até o fim do período pago, e nada mais é cobrado. Se uma renovação não puder ser paga, a Stripe tenta de novo por até cerca de duas semanas enquanto o Plus continua funcionando; se ainda assim não puder ser paga, o Plus termina.',
   'terms.subscription.p4':
-    'As cenas que você reproduz com o Plus são licenciadas para você só enquanto você tiver o Plus. Quando ele termina — cancelado, não pago, ou com um pagamento reembolsado por inteiro ou contestado, o que o encerra na hora —, cada cena que você tinha só pelo Plus deixa de tocar na hora no FluidEQ e no FluidWallpapers, e as cópias dela baixadas nos seus computadores são apagadas deles. As cenas que você obteve com créditos, as suas próprias cenas e tudo o que você criou nunca são afetados: uma cena obtida com um crédito continua sendo sua para sempre. Se você assinar o Plus de novo, as cenas voltam a tocar e são baixadas outra vez na próxima vez que você as escolher.',
+    'As cenas que você reproduz com o Plus são licenciadas para você só enquanto você tiver o Plus. Quando ele termina — cancelado, não pago, ou com um pagamento reembolsado por inteiro ou contestado, o que o encerra na hora —, cada cena e cada estilo de gráfico que você tinha só pelo Plus deixa de tocar na hora no FluidEQ e no FluidWallpapers, e as cópias dela baixadas nos seus computadores são apagadas deles. As cenas que você obteve com créditos, as suas próprias cenas e tudo o que você criou nunca são afetados: uma cena obtida com um crédito continua sendo sua para sempre. Se você assinar o Plus de novo, as cenas voltam a tocar e são baixadas outra vez na próxima vez que você as escolher.',
   'terms.subscription.p5':
-    'Qualquer cena ainda pode ser obtida com um crédito, para ficar com ela para sempre, tenha você o Plus ou não, e o que você obteve com créditos nunca depende do Plus.',
+    'Qualquer cena ou look ainda pode ser obtido com créditos, para ficar com ele para sempre, tenha você o Plus ou não, e o que você obteve com créditos nunca depende do Plus.',
   'terms.subscription.p6':
     'Sem conexão, o Plus continua funcionando até o fim do último período confirmado, e por até {graceDays} dias depois da última vez que o app o confirmou, se não conseguir verificar uma renovação. O Plus cancelado para terminar com o seu período termina então, sem dias de tolerância depois.',
 
@@ -301,7 +301,7 @@ const terms = {
   'terms.credits.p1':
     'Um crédito lhe dá uma cena de Cenas — uma do FluidEQ ou uma que um membro publicou —, e a cena passa a ser sua para sempre: no gráfico, na sua área de trabalho e nas suas luzes, em todo computador em que você entrar, com cada nova versão que quem a criou publicar. Antes de obtê-la, qualquer cena toca na página dela durante {tasteSeconds} segundos. O FluidEQ pergunta antes de gastar um crédito, e um crédito gasto não pode ser devolvido.',
   'terms.credits.p2':
-    'Os créditos vêm em pacotes, pagos uma única vez na Stripe, sob os termos dela. O FluidEQ nunca vê seu cartão nem seus dados bancários, e um pacote nunca se renova. Uma conta confirmada recebe {starterCredits} crédito uma vez, grátis. Os créditos não têm valor em dinheiro, não podem ser vendidos nem passados para outra conta, e servem para obter cenas e nada mais.',
+    'Os créditos vêm em pacotes, pagos uma única vez na Stripe, sob os termos dela. O FluidEQ nunca vê seu cartão nem seus dados bancários, e um pacote nunca se renova. Uma conta confirmada recebe {starterCredits} crédito uma vez, grátis. Os créditos não têm valor em dinheiro, não podem ser vendidos nem passados para outra conta, e servem para obter cenas e looks no FluidEQ, e no FluidWallpapers o que os termos dele listam, e nada mais.',
   'terms.credits.p3':
     'Se o pagamento de um pacote for reembolsado por inteiro ou contestado, os créditos desse pacote são retirados, até os que você já gastou: seu saldo pode ficar abaixo de zero, e nenhuma cena pode ser obtida até um novo pacote recuperá-lo. As cenas que você já tem continuam sendo suas.',
   'terms.credits.p4':
@@ -311,7 +311,7 @@ const terms = {
   'terms.credits.p6':
     'Uma cena que quem a criou despublica não pode ser obtida por mais ninguém; se você já a tinha, ela continua sendo sua, marcada como despublicada, em todo computador em que você entrar. Uma cena que o criador do FluidEQ retira ou apaga por violar estes termos, ou cuja conta de quem a criou é apagada, deixa de tocar para todos, e quem a obteve com um crédito recebe esse crédito de volta, do mesmo tipo que era. O app avisa uma única vez, no dia em que acontece, e nunca antes.',
   'terms.sent.store.what':
-    'Seu token de sessão, para ler seus créditos, as cenas que você tem, quais das suas cenas estão publicadas, quais cenas do FluidEQ são grátis, os preços do Plus e a situação do seu Plus',
+    'Seu token de sessão, para ler seus créditos, as cenas e os looks que você tem, quais das suas cenas estão publicadas, quais cenas do FluidEQ são grátis, os preços do Plus e a situação do seu Plus',
   'terms.sent.store.when':
     'Quando o app inicia, quando você entra, quando volta ao computador (no máximo a cada poucas horas, e sempre enquanto um pagamento que você começou não tiver chegado) e quando abre seus créditos ou obtém uma cena',
   'terms.sent.store.who':
@@ -331,7 +331,7 @@ const terms = {
   'terms.sent.sceneGet.whoPayouts':
     'Guardado com sua conta, para que a cena continue sendo sua. Quando foi obtida com um crédito pago, quem criou a cena de um membro ganha com ela (dinheiro quando a Stripe pode pagá-lo, meio crédito até lá) e nunca sabe quem a obteve. Até o marketplace abrir, cada cena rende ao seu criador no máximo 3 créditos.',
   'terms.keep.p7':
-    'Créditos: cada pacote que você pagou, cada crédito que gastou e cada cena que tem ficam guardados com sua conta, para que suas cenas continuem sendo suas em todo computador; os ids da Stripe de cada pagamento são guardados para dar os créditos dele e retirá-los depois de um reembolso. Tudo é apagado com sua conta.',
+    'Créditos: cada pacote que você pagou, cada crédito que gastou e cada cena e cada look que tem ficam guardados com sua conta, para que suas cenas e seus looks continuem sendo seus em todo computador; os ids da Stripe de cada pagamento são guardados para dar os créditos dele e retirá-los depois de um reembolso. Tudo é apagado com sua conta.',
   'terms.scenes.p11':
     'Até uma cena sua ser publicada, ela só toca no palco do Estúdio, marcada como rascunho. Quando está em Cenas, ela toca para você em todos os lugares, de graça.',
   'terms.credits.p7':
@@ -355,6 +355,34 @@ const terms = {
     'Pagamentos: o id da sua conta Stripe, seu país, a versão dos termos para criadores que você aceitou, cada venda que suas cenas renderam e cada pagamento ficam guardados para pagar você e prestar contas dos pagamentos, e são apagados com sua conta. Quando a conta de um comprador é apagada, as vendas que ele fez continuam nos ganhos do criador, sem o comprador. O que a Stripe guarda segue os termos dela.',
   'terms.keep.p9':
     'Avisos: o que o app tem a dizer sobre suas cenas ou sua conta fica guardado até você ver, depois por 30 dias, e é apagado com sua conta. Uma suspensão, o momento em que seu reembolso foi pedido e cada bloqueio de publicação ficam guardados com a conta e são apagados com ela; cada reembolso pago por uma suspensão guarda o identificador do pagamento na Stripe e o valor, sem mais nada da conta, para justificar o pagamento.',
+  'terms.store.title':
+    'Looks da Loja',
+  'terms.store.p1':
+    'A Loja também vende looks: pacotes de botões e controles deslizantes, skins para o rack do DSP, temas de janela e estilos de gráfico. Um look muda como o FluidEQ é desenhado e nunca o que você ouve: nenhum som, preset, cadeia, equalizador ou sala é vendido ou bloqueado, nunca.',
+  'terms.store.p2':
+    'Um look custa o número de créditos mostrado nele. Ao obtê-lo, ele é seu para sempre, em todo computador em que você entrar, com cada nova versão dele. O FluidEQ pergunta antes de gastar seus créditos, e créditos gastos num look não podem ser recuperados. Seus créditos são os mesmos no FluidEQ e no FluidWallpapers, então um crédito gasto num look é gasto nos dois.',
+  'terms.store.p3':
+    'Antes de você obter um look, a Loja o mostra em imagens da própria janela do FluidEQ usando-o. O look em si só é enviado ao seu computador quando já é seu.',
+  'terms.store.p4':
+    'O Plus inclui todos os estilos de gráfico enquanto durar, como inclui todas as cenas. Pacotes de botões e controles deslizantes, skins do rack e temas de janela não fazem parte do Plus: são obtidos com créditos. (No FluidWallpapers, o Plus também inclui os pacotes de elementos dele, como dizem os termos dele.)',
+  'terms.store.p5':
+    'Um look é para você usar no FluidEQ. Você não pode copiá-lo para fora do FluidEQ para usá-lo em outro lugar, nem compartilhá-lo ou vendê-lo, alterado ou não.',
+  'terms.store.p6':
+    'Um look que deixa de ser vendido continua sendo seu. Se o pagamento dos seus créditos for reembolsado por inteiro ou contestado, os créditos são retirados como acontece com as cenas, e os looks continuam sendo seus.',
+  'terms.store.p7':
+    'Tudo o que o FluidEQ já tinha antes da Loja — seus controles deslizantes, botões e teclas de ligar, seu rack e as cores da janela — continua grátis.',
+  'terms.sent.lookStore.what':
+    'Seu token de sessão, para listar os looks à venda e quais são seus, para buscar as imagens de um look quando você o vê, e para baixar os looks que são seus',
+  'terms.sent.lookStore.when':
+    'Quando você abre a Loja, quando o app inicia e depois que você obtém um look',
+  'terms.sent.lookStore.who':
+    'Só você e o criador. Quais looks você vê não fica guardado: só a contagem do dia de imagens e arquivos. Todo look é assinado, e seu computador confere a assinatura antes de desenhá-lo.',
+  'terms.sent.lookGet.what':
+    'Qual look você obtém e quantos créditos ele custou',
+  'terms.sent.lookGet.when':
+    'Quando você confirma que quer obtê-lo',
+  'terms.sent.lookGet.who':
+    'Guardado com sua conta, para que o look continue sendo seu',
 } as const;
 
 export default terms;

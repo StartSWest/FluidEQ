@@ -35,6 +35,8 @@ const termsNotice = {
     'Uma conta que nunca teve o Plus pode receber a oferta de um teste gratuito, uma única vez: sete dias, sem cartão, que simplesmente termina a menos que você assine o Plus. Nada é cobrado por ele.',
   'termsNotice.change.17':
     'O FluidEQ não define mais fundos da área de trabalho, então não guarda nenhum no seu computador. Os papéis de parede vivem no FluidWallpapers, com a mesma conta.',
+  'termsNotice.change.18':
+    'A Loja vende looks para o FluidEQ, como skins do DSP e temas de janela, por créditos. Um look nunca muda o que você ouve, e tudo o que o FluidEQ tinha antes continua grátis.',
 } as const;
 
 export default termsNotice;

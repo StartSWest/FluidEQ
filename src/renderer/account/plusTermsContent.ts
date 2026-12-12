@@ -129,6 +129,23 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
       : 'terms.sent.sceneGet.who',
   },
   {
+    // The Store's looks (revision 18, premium 0156): the list, each look's
+    // pictures as it is seen and the owned looks' signed files, read with
+    // the same token; then each look got with credits.
+    id: 'look-store',
+    glyph: 'credit',
+    what: 'terms.sent.lookStore.what',
+    when: 'terms.sent.lookStore.when',
+    who: 'terms.sent.lookStore.who',
+  },
+  {
+    id: 'look-get',
+    glyph: 'check',
+    what: 'terms.sent.lookGet.what',
+    when: 'terms.sent.lookGet.when',
+    who: 'terms.sent.lookGet.who',
+  },
+  {
     // A Plus member's first deliberate set, install or add of a member's
     // scene, which earns its maker half a credit once (premium 0122).
     id: 'subscription-claim',
@@ -301,6 +318,23 @@ const sections = (payoutsOpen: boolean): readonly ITermsSection[] => [
       'terms.credits.p5',
       'terms.credits.p6',
       'terms.credits.p7',
+    ],
+  },
+  {
+    // Looks sold in the Store (revision 18): beside the credits that buy
+    // them, before Plus, which opens graph styles alone among them.
+    id: 'store',
+    glyph: 'looks',
+    title: 'terms.store.title',
+    body: 'paragraphs',
+    lines: [
+      'terms.store.p1',
+      'terms.store.p2',
+      'terms.store.p3',
+      'terms.store.p4',
+      'terms.store.p5',
+      'terms.store.p6',
+      'terms.store.p7',
     ],
   },
   {

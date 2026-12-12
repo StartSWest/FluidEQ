@@ -35,6 +35,8 @@ const termsNotice = {
     'Plus を一度も持ったことのないアカウントには、無料体験が 1 回だけ提供されることがあります。7 日間、カード不要で、Plus に登録しなければそのまま終了します。料金は一切かかりません。',
   'termsNotice.change.17':
     'FluidEQ はデスクトップの背景を設定しなくなったため、パソコンに背景を記憶することもありません。壁紙は FluidWallpapers で、同じアカウントのまま使えます。',
+  'termsNotice.change.18':
+    'ストアで、DSP スキンやウィンドウテーマなど FluidEQ のルックをクレジットで販売します。ルックが聞こえる音を変えることはなく、これまで FluidEQ にあったものはすべて無料のままです。',
 } as const;
 
 export default termsNotice;

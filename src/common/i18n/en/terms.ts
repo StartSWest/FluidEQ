@@ -28,9 +28,9 @@ const terms = {
   'terms.title': 'Terms and privacy',
   'terms.meta': 'Version {version} · In effect since {date}',
   'terms.intro':
-    'These terms cover your FluidEQ account: credits and the scenes you get with them, the Plus subscription, Scenes, the presets you share as links, the Studio, and the scenes you share. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
+    'These terms cover your FluidEQ account: credits and the scenes and looks you get with them, the Plus subscription, the Store, the presets you share as links, the Studio, and the scenes you share. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
   'terms.introPayouts':
-    'These terms cover your FluidEQ account: credits and the scenes you get with them, the Plus subscription, Scenes, the presets you share as links, the Studio, and the scenes you share and getting paid for them. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
+    'These terms cover your FluidEQ account: credits and the scenes and looks you get with them, the Plus subscription, the Store, the presets you share as links, the Studio, and the scenes you share and getting paid for them. They list everything the app sends to FluidEQ’s service, when it goes and who can see it, and, near the end, every other place FluidEQ connects to.',
   'terms.link': 'Terms and privacy',
 
   'terms.short.title': 'The short version',
@@ -46,15 +46,15 @@ const terms = {
 
   'terms.subscription.title': 'Plus',
   'terms.subscription.p1':
-    'Plus is the subscription that plays every scene, by the month or by the year. It plays every scene in Scenes — FluidEQ’s own and the ones members publish — in FluidEQ and in FluidWallpapers, on every computer you sign in to with this account, for as long as it lasts: on the graph, your desktop, your lights and as live wallpapers, each in its current version. Earlier versions, and scenes no longer in Scenes, are not part of it.',
+    'Plus is the subscription that plays every scene, by the month or by the year. It plays every scene in Scenes — FluidEQ’s own and the ones members publish — in FluidEQ and in FluidWallpapers, on every computer you sign in to with this account, for as long as it lasts: on the graph, your desktop, your lights and as live wallpapers, each in its current version, and every graph style in the Store. Earlier versions, and scenes no longer in the Store, are not part of it.',
   'terms.subscription.p2':
     'It is sold by the month or by the year, at the price and in the currency shown before you pay and again on Stripe’s page, and paid through Stripe under its own terms; FluidEQ never sees your card or bank details. It renews at the end of each period you paid for until you cancel it. An account has one Plus subscription at a time: a second one is refused. An account that has never had Plus may be offered one free trial of Plus, once: seven days, with no card. Starting it charges nothing, and it never turns into a paid Plus subscription by itself: when the seven days end, it simply ends, unless you get Plus. During the trial Plus works as described here, except that it earns members nothing for their scenes; when it ends, the scenes it played stop and their downloads are deleted, as when Plus ends, and the scenes you got with credits stay yours. If you get Plus during the trial, the days left may be kept before your first payment, as Stripe’s page shows before you pay. The trial may stop being offered at any time; one already started keeps its days.',
   'terms.subscription.p3':
     'You can cancel at any time, change your card, or switch between monthly and yearly on Stripe’s page for Plus, which Manage Plus opens. Plus, once cancelled, keeps working until the end of the period you paid for, and nothing more is charged. If a renewal cannot be paid, Stripe tries again for up to about two weeks while Plus keeps working; if it still cannot be paid, Plus ends.',
   'terms.subscription.p4':
-    'Scenes you play with Plus are licensed to you only while you have Plus. When it ends — cancelled, unpaid, or a payment refunded in full or disputed, which ends it at once — every scene you had only through Plus stops playing at once in FluidEQ and in FluidWallpapers, and its copies downloaded to your computers are deleted from them. The scenes you got with credits, your own scenes and everything you made are never touched: a scene you got with a credit stays yours for good. Get Plus again and the scenes play again, downloading once more the next time you choose them.',
+    'Scenes you play with Plus are licensed to you only while you have Plus. When it ends — cancelled, unpaid, or a payment refunded in full or disputed, which ends it at once — every scene and graph style you had only through Plus stops playing at once in FluidEQ and in FluidWallpapers, and its copies downloaded to your computers are deleted from them. The scenes you got with credits, your own scenes and everything you made are never touched: a scene you got with a credit stays yours for good. Get Plus again and the scenes play again, downloading once more the next time you choose them.',
   'terms.subscription.p5':
-    'Any scene can still be got with a credit to keep for good, whether you have Plus or not, and what you got with credits never depends on Plus.',
+    'Any scene or look can still be got with credits to keep for good, whether you have Plus or not, and what you got with credits never depends on Plus.',
   'terms.subscription.p6':
     'Without a connection, Plus keeps working until the end of the period last confirmed, and for up to {graceDays} days after the app last confirmed it if a renewal could not be checked. Plus, cancelled to end with its period, ends then, with no days after it.',
 
@@ -325,7 +325,7 @@ const terms = {
   'terms.credits.p1':
     'A credit gets you one scene from Scenes — one of FluidEQ’s or one a member published — and the scene is then yours for good: on the graph, your desktop and your lights, on every computer you sign in to, with every new version its maker publishes. Before you get one, any scene plays on its page for {tasteSeconds} seconds. FluidEQ asks before it spends a credit, and a credit spent cannot be taken back.',
   'terms.credits.p2':
-    'Credits come in packs, paid once on Stripe, under its own terms. FluidEQ never sees your card or bank details, and a pack never renews. A confirmed account gets {starterCredits} credit once, free. Credits have no cash value, cannot be sold or moved to another account, and buy scenes and nothing else.',
+    'Credits come in packs, paid once on Stripe, under its own terms. FluidEQ never sees your card or bank details, and a pack never renews. A confirmed account gets {starterCredits} credit once, free. Credits have no cash value, cannot be sold or moved to another account, and get scenes and looks in FluidEQ, and in FluidWallpapers what its own terms list, and nothing else.',
   'terms.credits.p3':
     'If a payment for a pack is refunded in full or disputed, the pack’s credits are taken back, even ones you already spent: your balance can go below zero, and no scene can be got until a new pack brings it back up. Scenes you already have stay yours.',
   'terms.credits.p4':
@@ -335,7 +335,7 @@ const terms = {
   'terms.credits.p6':
     'A scene its maker unpublishes cannot be got by anyone new; if you already had it, it stays yours, marked unpublished, on every computer you sign in to. A scene FluidEQ’s maker takes down or deletes for breaking these terms, or one whose maker’s account is deleted, stops playing for everyone, and everyone who got it with a credit gets that credit back, as the same kind of credit it was. The app says so once, on the day it happens, and never before.',
   'terms.sent.store.what':
-    'Your sign-in token, to read your credits, the scenes you own, which of your own scenes are published, which of FluidEQ’s scenes are free, the prices of Plus and how your Plus stands',
+    'Your sign-in token, to read your credits, the scenes and looks you own, which of your own scenes are published, which of FluidEQ’s scenes are free, the prices of Plus and how your Plus stands',
   'terms.sent.store.when':
     'When the app starts, when you sign in, when you come back to the computer (at most every few hours, and every time while a payment you started is not in yet), and when you open your credits or get a scene',
   'terms.sent.store.who':
@@ -355,7 +355,7 @@ const terms = {
   'terms.sent.sceneGet.whoPayouts':
     'Kept with your account, so the scene stays yours. When it was got with a paid credit, the maker of a member’s scene earns from it — money once Stripe can pay them, half a credit until then — and never learns who got it. Until the marketplace opens, each scene earns its maker at most 3 credits.',
   'terms.keep.p7':
-    'Credits: each pack you paid for, each credit you spent and each scene you own are kept with your account, so your scenes stay yours on every computer; Stripe’s ids for each payment are kept to give its credits and to take them back after a refund. All of it is deleted with your account.',
+    'Credits: each pack you paid for, each credit you spent and each scene and look you own are kept with your account, so your scenes and looks stay yours on every computer; Stripe’s ids for each payment are kept to give its credits and to take them back after a refund. All of it is deleted with your account.',
   'terms.scenes.p11':
     'Until a scene of yours is published, it plays only on the Studio’s stage, marked as a draft. Once it is in Scenes, it plays for you everywhere, for free.',
   'terms.credits.p7':
@@ -379,6 +379,34 @@ const terms = {
     'Payouts: your Stripe account’s id, your country, the version of the creator terms you accepted, each sale your scenes earned and each payout are kept to pay you and to account for the payments, and are deleted with your account. When a buyer’s account is deleted, the sales it made stay in the creator’s earnings, without the buyer. What Stripe keeps is under its own terms.',
   'terms.keep.p9':
     'Notices: what the app has to tell you about your scenes or your account is kept until you have seen it, then for 30 days, and is deleted with your account. A suspension, when its refund was asked for and each block on publishing are kept with the account and deleted with it; each refund a suspension paid keeps Stripe’s id for the payment and the amount, without anything else about the account, to account for the payment.',
+  'terms.store.title':
+    'Looks from the Store',
+  'terms.store.p1':
+    'The Store also sells looks: knob and slider packs, skins for the DSP rack, window themes and graph styles. A look changes how FluidEQ is drawn and never what you hear: no sound, preset, chain, EQ or room is ever sold or locked.',
+  'terms.store.p2':
+    'A look costs the number of credits shown on it. Getting it makes it yours for good, on every computer you sign in to, with every new version of it. FluidEQ asks before it spends your credits, and credits spent on a look cannot be taken back. Your credits are the same ones in FluidEQ and in FluidWallpapers, so a credit spent on a look is spent in both.',
+  'terms.store.p3':
+    'Before you get a look, the Store shows it in pictures of FluidEQ’s own window wearing it. The look itself is sent to your computer only once it is yours.',
+  'terms.store.p4':
+    'Plus includes every graph style for as long as it lasts, as it does every scene. Knob and slider packs, rack skins and window themes are not part of Plus: they are got with credits. (In FluidWallpapers, Plus also includes its element packs, as its terms say.)',
+  'terms.store.p5':
+    'A look is for you to use in FluidEQ. You may not copy one out of FluidEQ to use it elsewhere, or share or sell it, changed or not.',
+  'terms.store.p6':
+    'A look that is no longer sold stays yours. If the payment for your credits is refunded in full or disputed, the credits are taken back as they are for scenes, and the looks stay yours.',
+  'terms.store.p7':
+    'Everything FluidEQ already had before the Store — its sliders, knobs and power keys, its rack and its window colours — stays free.',
+  'terms.sent.lookStore.what':
+    'Your sign-in token, to list the looks on sale and which are yours, to fetch a look’s pictures when you see it, and to download the looks that are yours',
+  'terms.sent.lookStore.when':
+    'When you open the Store, when the app starts, and after you get a look',
+  'terms.sent.lookStore.who':
+    'Only you and the maker. Which looks you look at is not kept: only the day’s count of pictures and files. Every look is signed, and your computer checks the signature before drawing it.',
+  'terms.sent.lookGet.what':
+    'Which look you get, and how many credits it cost',
+  'terms.sent.lookGet.when':
+    'When you confirm getting it',
+  'terms.sent.lookGet.who':
+    'Kept with your account, so the look stays yours',
 } as const;
 
 export default terms;

@@ -35,6 +35,8 @@ const termsNotice = {
     'Einem Konto, das noch nie Plus hatte, kann einmal ein kostenloser Test angeboten werden: sieben Tage, ohne Karte, der einfach endet, wenn Sie Plus nicht holen. Dafür wird nie etwas berechnet.',
   'termsNotice.change.17':
     'FluidEQ legt keine Desktophintergründe mehr an und merkt sich daher keine auf Ihrem Computer. Hintergrundbilder gibt es in FluidWallpapers, mit demselben Konto.',
+  'termsNotice.change.18':
+    'Der Shop verkauft Looks für FluidEQ, etwa DSP-Skins und Fensterthemen, für Credits. Ein Look ändert nie, was Sie hören, und alles, was FluidEQ vorher hatte, bleibt kostenlos.',
 } as const;
 
 export default termsNotice;

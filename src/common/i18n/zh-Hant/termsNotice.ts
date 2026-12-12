@@ -37,6 +37,8 @@ const termsNotice = {
     '從未擁有過 Plus 的帳戶可能獲得一次免費試用：七天，不需要信用卡，除非您開通 Plus，否則到期直接結束。它絕不收費。',
   'termsNotice.change.17':
     'FluidEQ 不再設定桌面背景，因此不會在您的電腦上記住任何桌面背景。桌布在 FluidWallpapers 裡，使用同一個帳戶。',
+  'termsNotice.change.18':
+    '商店以點數販售 FluidEQ 的外觀，例如 DSP 外觀和視窗主題。外觀絕不會改變您聽到的聲音，FluidEQ 以前已有的一切仍然免費。',
 } satisfies Partial<Dictionary>;
 
 export default termsNotice;

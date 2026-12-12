@@ -218,8 +218,8 @@ describe('the terms in every language', () => {
 });
 
 describe('terms revision 17: FluidEQ keeps no desktop backgrounds', () => {
-  it('is the revision this build carries', () => {
-    expect(PLUS_TERMS_VERSION).toBe(17);
+  it('is in this build, or under the revision it carries', () => {
+    expect(PLUS_TERMS_VERSION).toBeGreaterThanOrEqual(17);
   });
 
   it('name no desktop backgrounds in what FluidEQ remembers, or beside the lighting, in any language', () => {
@@ -350,11 +350,15 @@ describe('terms revision 15: Plus is the scene subscription', () => {
   it('cover scenes only, never sound', () => {
     // "the presets you share(d) as links" is a free feature of every account
     // that the intro and the deletion list name beside Plus (2.6, terms 15
-    // amended 2026-11-29); naming it there sells nothing with Plus.
+    // amended 2026-11-29); naming it there sells nothing with Plus. "Rack
+    // skins" are looks the Store sells for credits, which the sentence that
+    // names them says are not part of Plus (revision 18): a look, not sound.
     const sellsSound = (text: string) =>
       /\bPlus\b/.test(text) &&
       /\b(?:presets?|dials?|Room|EQ|equali[sz]er|rack|sound)\b/.test(
-        text.replace(/\bthe presets you shared? as links\b/g, ''),
+        text
+          .replace(/\bthe presets you shared? as links\b/g, '')
+          .replace(/\brack skins\b/g, ''),
       );
     const sound = Object.entries(enTerms).filter(([, text]) =>
       sellsSound(text),
@@ -389,5 +393,72 @@ describe('terms revision 15: Plus is the scene subscription', () => {
     expect(esTerms['terms.subscription.p3']).toContain(
       'Plus, una vez cancelado',
     );
+  });
+});
+
+/**
+ * Revision 18: the Store (Ivan, 2026-12-11/12, "Approved"). Every language
+ * has the section, says a look never changes what is heard, names the Store
+ * by its tab's own word where the terms named the Scenes tab, and has the
+ * notice's sentence.
+ */
+describe('terms revision 18: looks from the Store', () => {
+  // The Store tab's word in each language, as the terms quote it.
+  const STORE: Readonly<Record<TCode, string>> = {
+    en: 'the Store',
+    es: 'la Tienda',
+    pt: 'a Loja',
+    fr: 'la Boutique',
+    de: '„Shop“',
+    it: 'il Negozio',
+    ru: '«Магазину»',
+    ja: '「ストア」',
+    ko: '‘스토어’',
+    zh: '“商店”',
+    'zh-Hant': '「商店」',
+    hi: '“स्टोर”',
+  };
+  const CODES = Object.keys(TERMS) as TCode[];
+
+  it('is the revision this build carries', () => {
+    expect(PLUS_TERMS_VERSION).toBe(18);
+  });
+
+  it('has the section, in every language, each its own words', () => {
+    const KEYS = [1, 2, 3, 4, 5, 6, 7].map((n) => `terms.store.p${n}`);
+    const missing = CODES.flatMap((code) =>
+      ['terms.store.title', ...KEYS]
+        .filter((key) => !TERMS[code][key])
+        .map((key) => `${code} ${key}`),
+    );
+    expect(missing).toEqual([]);
+    // Translated, not copied: no other language repeats the English.
+    const copied = CODES.filter(
+      (code) =>
+        code !== 'en' &&
+        TERMS[code]['terms.store.p1'] === enTerms['terms.store.p1'],
+    );
+    expect(copied).toEqual([]);
+    expect(enTerms['terms.store.p1']).toMatch(
+      /never what you hear: no sound, preset, chain, EQ or room is ever sold or locked/,
+    );
+  });
+
+  it('names the Store where the intro named the Scenes tab', () => {
+    const unnamed = CODES.flatMap((code) =>
+      (['terms.intro', 'terms.introPayouts'] as const)
+        .filter((key) => !TERMS[code][key].includes(STORE[code]))
+        .map((key) => `${code} ${key}`),
+    );
+    expect(unnamed).toEqual([]);
+    // The control: the old tab's word is gone from the English intro.
+    expect(enTerms['terms.intro']).not.toMatch(/Plus subscription, Scenes,/);
+  });
+
+  it('says what changed, in every language', () => {
+    const silent = CODES.filter(
+      (code) => !NOTICE[code]['termsNotice.change.18'],
+    );
+    expect(silent).toEqual([]);
   });
 });
