@@ -5,13 +5,26 @@
 @use 'spacing' as *;
 @use 'theme' as *;
 
+// Wider than the small frame's 460px (Ivan, 2026-12-11: "make this modal
+// bigger"): the picture is the whole window, and at 460 it was a thumbnail
+// nobody could check before posting. Against the frame's own class as well,
+// so this wins over the frame's sheet whichever the cascade reads last.
+.compact-frame.capture-share {
+  width: min(880px, 100%);
+}
+
 // The picture as it will be posted, whole and at its own shape: never
-// cropped, because what is in it is what the member is checking.
+// cropped, because what is in it is what the member is checking. Its height
+// leaves the title, the two lines and the buttons room in a short window,
+// where it shrinks whole and stands centred rather than in black side bars
+// (its width and height attributes keep its shape under both limits).
 .capture-share__picture {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
-  max-height: 46vh;
+  margin-inline: auto;
+  max-height: min(62vh, calc(100vh - 260px));
   object-fit: contain;
   border: 1px solid $edge-rest;
   border-radius: $radius-xs;

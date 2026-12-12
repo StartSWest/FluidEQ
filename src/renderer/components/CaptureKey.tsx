@@ -66,6 +66,7 @@ const CaptureShareDialog = ({
     >
       <CompactFrame
         ref={surface}
+        className="capture-share"
         icon={<MenuIcon name="camera" />}
         title={t('forum.capture.title')}
         titleId="capture-share-title"
