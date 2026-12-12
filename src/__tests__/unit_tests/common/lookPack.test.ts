@@ -1,0 +1,260 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+/**
+ * The look-pack format as a contract (Ivan, 2026-12-12: "prepare the app so
+ * I can publish more sliders and it will work with installed apps", "same
+ * for DSP skins and themes"). A look published after this app was built
+ * draws in it, or is kept and named as needing a newer FluidEQ; it is never
+ * drawn wrong and never thrown away. Each rule has a case that passes and
+ * one that is refused, so a reader that accepts or refuses everything fails.
+ */
+
+import { readLookPack, type ILookPack } from 'common/lookPack';
+import { parseLookListing } from 'common/lookStore';
+import { rackSkinCss } from 'renderer/store/lookPackCss';
+
+const TILE = `data:image/png;base64,${'iVBORw0KGgo'.padEnd(64, 'A')}`;
+
+const plate = (base: string) => ({
+  base,
+  panel: '#202020',
+  inkMuted: '#d0d0d0',
+  inkFaint: '#e0e0e0',
+  edge: { mix: '#e0e0e0', share: 0.3, over: 'transparent' },
+  skin: [{ picture: 'grain', width: 64, height: 64 }],
+});
+
+const rackFile = (
+  change: (file: Record<string, unknown>) => void = () => {},
+) => {
+  const file: Record<string, unknown> = {
+    format: 'fluideq-look-pack',
+    schema: 1,
+    id: 'test-skin',
+    kind: 'rack',
+    version: 1,
+    names: { en: 'Test skin', es: 'Piel de prueba' },
+    pictures: { grain: TILE, screw: TILE },
+    rack: {
+      dark: plate('#101010'),
+      light: plate('#f0f0f0'),
+      frame: {
+        radius: 6,
+        side: 14,
+        fittings: [
+          {
+            picture: 'screw',
+            x: 'left',
+            dx: 3,
+            y: 'top',
+            dy: 3,
+            width: 8,
+            height: 8,
+          },
+        ],
+      },
+    },
+  };
+  change(file);
+  return JSON.stringify(file);
+};
+
+const packOf = (text: string): ILookPack => {
+  const read = readLookPack(text);
+  if (!read.ok) {
+    throw new Error(`refused: ${read.reason}`);
+  }
+  return read.pack;
+};
+
+describe('a look pack, read', () => {
+  it('reads a whole rack skin, and refuses what is not a pack', () => {
+    const pack = packOf(rackFile());
+    expect(pack.id).toBe('test-skin');
+    expect(pack.rack?.dark.skin).toHaveLength(1);
+    expect(pack.rack?.frame?.fittings).toHaveLength(1);
+    expect(readLookPack('{ not json')).toEqual({ ok: false, reason: 'json' });
+    expect(
+      readLookPack(
+        rackFile((file) => {
+          file.format = 'something-else';
+        }),
+      ),
+    ).toEqual({ ok: false, reason: 'format' });
+    expect(
+      readLookPack(
+        rackFile((file) => {
+          delete file.rack;
+        }),
+      ),
+    ).toEqual({ ok: false, reason: 'rack' });
+  });
+
+  it('ignores a field it does not know, at the top and in a layer', () => {
+    const plain = packOf(rackFile());
+    const grown = packOf(
+      rackFile((file) => {
+        file.sparkle = { strength: 3 };
+        const rack = file.rack as { dark: { skin: Record<string, unknown>[] } };
+        rack.dark.skin[0].shimmer = true;
+      }),
+    );
+    expect(grown).toEqual(plain);
+  });
+
+  it('drops a layer it cannot use and keeps the rest', () => {
+    const pack = packOf(
+      rackFile((file) => {
+        const rack = file.rack as { dark: { skin: unknown[] } };
+        rack.dark.skin = [
+          { picture: 'nowhere', width: 64, height: 64 },
+          { hologram: { depth: 2 } },
+          { veil: 0.2 },
+        ];
+      }),
+    );
+    expect(pack.rack?.dark.skin).toEqual([{ veil: 0.2 }]);
+  });
+
+  it('keeps a pack made for a newer FluidEQ, by its id, and refuses a broken schema', () => {
+    expect(
+      readLookPack(
+        rackFile((file) => {
+          file.schema = 2;
+        }),
+      ),
+    ).toEqual({
+      ok: false,
+      reason: 'too-new',
+      id: 'test-skin',
+    });
+    expect(
+      readLookPack(
+        rackFile((file) => {
+          file.kind = 'app-sounds';
+        }),
+      ),
+    ).toEqual({ ok: false, reason: 'too-new', id: 'test-skin' });
+    // Controls: what is not a newer pack is refused outright.
+    expect(
+      readLookPack(
+        rackFile((file) => {
+          file.schema = 0;
+        }),
+      ),
+    ).toEqual({
+      ok: false,
+      reason: 'schema',
+    });
+    expect(
+      readLookPack(
+        rackFile((file) => {
+          file.schema = '1';
+        }),
+      ),
+    ).toEqual({
+      ok: false,
+      reason: 'schema',
+    });
+    expect(
+      readLookPack(
+        rackFile((file) => {
+          file.kind = 'Not A Kind!';
+        }),
+      ),
+    ).toEqual({ ok: false, reason: 'kind' });
+  });
+
+  it('puts a picture anywhere a pack says, and keeps it to the card', () => {
+    const pack = packOf(
+      rackFile((file) => {
+        const rack = file.rack as {
+          dark: { skin: Record<string, unknown>[] };
+          frame: { fittings: Record<string, unknown>[] };
+        };
+        rack.dark.skin = [
+          {
+            picture: 'grain',
+            width: 120,
+            height: 40,
+            repeat: 'no-repeat',
+            at: [50, 100],
+          },
+          {
+            picture: 'grain',
+            width: 64,
+            height: 64,
+            repeat: 'sideways',
+            at: [150, 0],
+          },
+        ];
+        rack.frame.fittings = [
+          {
+            picture: 'screw',
+            x: 'center',
+            dx: 0,
+            y: 'center',
+            dy: 0,
+            width: 20,
+            height: 10,
+          },
+          {
+            picture: 'screw',
+            x: 'middle',
+            dx: 0,
+            y: 'top',
+            dy: 0,
+            width: 8,
+            height: 8,
+          },
+        ];
+      }),
+    );
+    expect(pack.rack?.dark.skin).toEqual([
+      {
+        picture: 'grain',
+        width: 120,
+        height: 40,
+        repeat: 'no-repeat',
+        at: [50, 100],
+      },
+      // An unknown repeat and a place off the card are left out, the layer kept.
+      { picture: 'grain', width: 64, height: 64 },
+    ]);
+    expect(pack.rack?.frame?.fittings.map(({ x, y }) => [x, y])).toEqual([
+      ['center', 'center'],
+    ]);
+    if (!pack.rack) {
+      throw new Error('no rack');
+    }
+    const css = rackSkinCss(pack.rack, pack.pictures);
+    expect(css).toContain('50% 100% / 120px 40px no-repeat');
+    expect(css).toContain('0% 0% / 64px 64px repeat');
+    expect(css).toContain('center center / 20px 10px no-repeat');
+  });
+});
+
+describe("the Store's list", () => {
+  const item = (kind: string, owned: boolean) => ({
+    id: `look-${kind}`,
+    kind,
+    version: 1,
+    price: 3,
+    names: { en: 'A look' },
+    previews: [],
+    owned,
+    onSale: true,
+  });
+
+  it('keeps a look of a newer kind only when it is the account’s', () => {
+    const listing = parseLookListing([
+      item('rack', false),
+      item('app-sounds', true),
+      item('app-sounds', false),
+    ]);
+    expect(listing.map(({ id, kind }) => [id, kind])).toEqual([
+      ['look-rack', 'rack'],
+      ['look-app-sounds', 'newer'],
+    ]);
+  });
+});

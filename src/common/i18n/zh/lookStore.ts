@@ -17,6 +17,12 @@ const lookStore = {
   'lookStore.place.yours.blurb': '你的外观，在每台电脑上',
   'lookStore.kind.rack': 'DSP 皮肤',
   'lookStore.kind.theme': '窗口主题',
+  'lookStore.kind.newer':
+    '更新的外观',
+  'lookStore.newer.chip':
+    '需要更新的 FluidEQ',
+  'lookStore.newer.note':
+    '这个外观要用更新的 FluidEQ 才能显示。更新应用后即可换上；它仍然归你。',
   'lookStore.featured.title': '精选',
   'lookStore.featured.lead': 'FluidEQ 的新外观',
   'lookStore.rack.lead': 'DSP 页面上每张旋钮卡片的边框和材质',

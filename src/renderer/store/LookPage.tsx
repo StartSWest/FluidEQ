@@ -32,8 +32,16 @@ const buyLook = async (
 /** What the account can do with a look it has: wear it, or take it off. */
 function WearKeys({ look }: { look: ILookListing }) {
   const { t } = useTranslation();
-  const { packs } = useLookStore();
+  const { packs, newer } = useLookStore();
   const worn = useWornLooks();
+  // Drawn by a newer FluidEQ: said, and never worn here, where it would draw wrong.
+  if (look.kind === 'newer' || newer.includes(look.id)) {
+    return (
+      <p className="look-page__note" role="status">
+        {t('lookStore.newer.note')}
+      </p>
+    );
+  }
   const here = packs.some((pack) => pack.id === look.id);
   if (!here) {
     return (

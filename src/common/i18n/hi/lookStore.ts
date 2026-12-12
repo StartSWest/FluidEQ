@@ -17,6 +17,12 @@ const lookStore = {
   'lookStore.place.yours.blurb': 'आपके लुक, हर कंप्यूटर पर',
   'lookStore.kind.rack': 'DSP स्किन',
   'lookStore.kind.theme': 'विंडो थीम',
+  'lookStore.kind.newer':
+    'नया लुक',
+  'lookStore.newer.chip':
+    'नए FluidEQ की ज़रूरत है',
+  'lookStore.newer.note':
+    'यह लुक नया FluidEQ दिखाता है। इसे लगाने के लिए ऐप अपडेट करें; यह आपका ही रहता है।',
   'lookStore.featured.title': 'चुनिंदा',
   'lookStore.featured.lead': 'FluidEQ के लिए नए लुक',
   'lookStore.rack.lead': 'DSP पेज पर नॉब वाले हर कार्ड का फ़्रेम और मटीरियल',

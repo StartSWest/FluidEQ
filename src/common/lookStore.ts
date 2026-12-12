@@ -25,9 +25,12 @@ export interface ILookPreviewRef {
   height: number;
 }
 
+/** A kind this app draws, or `newer`: one of the account's looks of a kind added after it. */
+export type TLookListingKind = TLookPackKind | 'newer';
+
 export interface ILookListing {
   id: string;
-  kind: TLookPackKind;
+  kind: TLookListingKind;
   version: number;
   price: number;
   names: Record<string, string>;
@@ -40,6 +43,12 @@ export interface ILookListing {
 export interface ILookStore {
   listing: ILookListing[];
   packs: ILookPack[];
+  /**
+   * The account's looks whose signed file this app is too old to draw
+   * (`readLookPack`'s `too-new`): kept, shown in Yours as needing a newer
+   * FluidEQ, never worn.
+   */
+  newer: string[];
 }
 
 export type TLookStoreFailure =
@@ -79,7 +88,11 @@ const previewOf = (value: unknown): ILookPreviewRef | undefined => {
     : undefined;
 };
 
-/** The server's list, keeping only what is whole; a kind this app does not know is left out. */
+/**
+ * The server's list, keeping only what is whole. A kind this app does not know
+ * is left out, unless the account has it: then it is `newer`, so Yours can say
+ * a newer FluidEQ draws it.
+ */
 export const parseLookListing = (value: unknown): ILookListing[] => {
   if (!Array.isArray(value)) {
     return [];
@@ -92,7 +105,12 @@ export const parseLookListing = (value: unknown): ILookListing[] => {
     ) {
       return [];
     }
-    const kind = LOOK_PACK_KINDS.find((candidate) => candidate === item.kind);
+    const known = LOOK_PACK_KINDS.find((candidate) => candidate === item.kind);
+    const kind: TLookListingKind | undefined =
+      known ??
+      (item.owned === true && typeof item.kind === 'string'
+        ? 'newer'
+        : undefined);
     const names = parseLookNames(item.names);
     const { version, price } = item;
     if (

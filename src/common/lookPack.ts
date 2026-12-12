@@ -20,6 +20,12 @@ import { parseLookColour, type TLookColour } from './lookPackColour';
  * what it knows of a newer pack (`schema` alone may refuse a file, raised
  * only when an older reader would draw it wrong).
  *
+ * A pack this app is too old for (a higher `schema`, or a kind it does not
+ * know) is answered `too-new` with its id: the signed file is kept, the
+ * window wears the plain look in its place, and Yours says a newer FluidEQ
+ * draws it. Every look Ivan publishes after 2.7 draws in 2.7 unless it needs
+ * a part 2.7 cannot draw; then it says so, and never draws wrong.
+ *
  * The server checks the same rules before it signs a pack
  * (`supabase/functions/_shared/lookpack.ts`, premium 0156).
  */
@@ -42,9 +48,26 @@ const MAX_FITTINGS = 8;
 const LANGUAGE = /^[a-z]{2}(-[A-Za-z]{2,4})?$/;
 const MAX_NAME = 40;
 
+/** How a picture layer repeats over the card. */
+export const LAYER_REPEATS = [
+  'repeat',
+  'no-repeat',
+  'repeat-x',
+  'repeat-y',
+] as const;
+export type TLayerRepeat = (typeof LAYER_REPEATS)[number];
+
 /** One layer of a plate's skin, top first. */
 export type TSkinLayer =
-  | { picture: string; width: number; height: number }
+  | {
+      picture: string;
+      width: number;
+      height: number;
+      /** Tiled from the card's corner unless the pack says otherwise. */
+      repeat?: TLayerRepeat;
+      /** Where its first tile sits, in percent of the card: [x, y]. */
+      at?: [number, number];
+    }
   | { gradient: { angle: number; stops: [TLookColour, number][] } }
   | { veil: number };
 
@@ -58,13 +81,14 @@ export interface IPlate {
   skin: TSkinLayer[];
 }
 
-/** A picture in a card's margin: a screw at a corner, an ear down a side. */
+/** A picture on a card's edge: a screw at a corner, an ear down a side, a badge. */
 export interface IFitting {
   picture: string;
-  x: 'left' | 'right';
+  /** `center` sits it across the middle, where `dx` is not used. */
+  x: 'left' | 'right' | 'center';
   dx: number;
-  /** `stretch` runs the picture the card's whole height. */
-  y: 'top' | 'bottom' | 'stretch';
+  /** `stretch` runs the picture the card's whole height; `center` sits it halfway down. */
+  y: 'top' | 'bottom' | 'center' | 'stretch';
   dy: number;
   width: number;
   height: number;
@@ -107,7 +131,10 @@ export interface ILookPack {
 }
 
 export type TLookPackRead =
-  { ok: true; pack: ILookPack } | { ok: false; reason: string };
+  | { ok: true; pack: ILookPack }
+  /** `too-new` carries the pack's id: its file is kept for a newer FluidEQ. */
+  | { ok: false; reason: 'too-new'; id: string }
+  | { ok: false; reason: string };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -175,11 +202,26 @@ const parseLayer = (
   if (typeof value.picture === 'string') {
     const width = numberIn(value.width, 4, 1024);
     const height = numberIn(value.height, 4, 1024);
-    return pictures[value.picture] !== undefined &&
-      width !== undefined &&
-      height !== undefined
-      ? { picture: value.picture, width, height }
-      : undefined;
+    if (
+      pictures[value.picture] === undefined ||
+      width === undefined ||
+      height === undefined
+    ) {
+      return undefined;
+    }
+    const layer: TSkinLayer = { picture: value.picture, width, height };
+    const repeat = LAYER_REPEATS.find((option) => option === value.repeat);
+    if (repeat !== undefined) {
+      layer.repeat = repeat;
+    }
+    if (Array.isArray(value.at) && value.at.length === 2) {
+      const x = numberIn(value.at[0], 0, 100);
+      const y = numberIn(value.at[1], 0, 100);
+      if (x !== undefined && y !== undefined) {
+        layer.at = [x, y];
+      }
+    }
+    return layer;
   }
   if (isRecord(value.gradient)) {
     const angle = numberIn(value.gradient.angle, 0, 360);
@@ -250,9 +292,15 @@ const parseFitting = (
   ) {
     return undefined;
   }
-  const x = value.x === 'left' || value.x === 'right' ? value.x : undefined;
+  const x =
+    value.x === 'left' || value.x === 'right' || value.x === 'center'
+      ? value.x
+      : undefined;
   const y =
-    value.y === 'top' || value.y === 'bottom' || value.y === 'stretch'
+    value.y === 'top' ||
+    value.y === 'bottom' ||
+    value.y === 'center' ||
+    value.y === 'stretch'
       ? value.y
       : undefined;
   const dx = numberIn(value.dx, 0, 40);
@@ -336,8 +384,8 @@ const parseTheme = (value: unknown): IThemeRecipe | undefined => {
 /**
  * A pack's file, as the app reads it once its signature has been checked:
  * the pack, or why it cannot be drawn at all. A rack skin needs its rack, a
- * theme its colours; a kind this app does not know is refused, since it
- * would have nothing to draw.
+ * theme its colours. A higher schema or a kind this app does not know is
+ * `too-new`, with the pack's id, so the file is kept for a newer FluidEQ.
  */
 export const readLookPack = (text: string): TLookPackRead => {
   let value: unknown;
@@ -349,15 +397,27 @@ export const readLookPack = (text: string): TLookPackRead => {
   if (!isRecord(value) || value.format !== LOOK_PACK_FORMAT) {
     return { ok: false, reason: 'format' };
   }
-  if (value.schema !== LOOK_PACK_SCHEMA) {
-    return { ok: false, reason: 'schema' };
-  }
   if (typeof value.id !== 'string' || !LOOK_PACK_ID.test(value.id)) {
     return { ok: false, reason: 'id' };
   }
+  const { id } = value;
+  const { schema } = value;
+  if (
+    typeof schema === 'number' &&
+    Number.isInteger(schema) &&
+    schema > LOOK_PACK_SCHEMA
+  ) {
+    return { ok: false, reason: 'too-new', id };
+  }
+  if (schema !== LOOK_PACK_SCHEMA) {
+    return { ok: false, reason: 'schema' };
+  }
   const kind = LOOK_PACK_KINDS.find((candidate) => candidate === value.kind);
   if (kind === undefined) {
-    return { ok: false, reason: 'kind' };
+    // A kind of look added after this app: a newer FluidEQ draws it.
+    return typeof value.kind === 'string' && LOOK_PACK_ID.test(value.kind)
+      ? { ok: false, reason: 'too-new', id }
+      : { ok: false, reason: 'kind' };
   }
   const version =
     typeof value.version === 'number' &&
@@ -373,7 +433,7 @@ export const readLookPack = (text: string): TLookPackRead => {
     return { ok: false, reason: 'names' };
   }
   const pictures = parsePictures(value.pictures);
-  const pack: ILookPack = { id: value.id, kind, version, names, pictures };
+  const pack: ILookPack = { id, kind, version, names, pictures };
   const rack = parseRack(value.rack, pictures);
   if (rack !== undefined) {
     pack.rack = rack;

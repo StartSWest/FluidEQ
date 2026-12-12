@@ -17,6 +17,12 @@ const lookStore = {
   'lookStore.place.yours.blurb': '내 룩, 모든 컴퓨터에서',
   'lookStore.kind.rack': 'DSP 스킨',
   'lookStore.kind.theme': '창 테마',
+  'lookStore.kind.newer':
+    '새 룩',
+  'lookStore.newer.chip':
+    '새 FluidEQ가 필요합니다',
+  'lookStore.newer.note':
+    '이 룩은 새 FluidEQ에서 그려집니다. 앱을 업데이트하면 입힐 수 있으며, 룩은 계속 귀하의 것입니다.',
   'lookStore.featured.title': '추천',
   'lookStore.featured.lead': 'FluidEQ의 새 룩',
   'lookStore.rack.lead': 'DSP 페이지의 모든 노브 카드의 프레임과 소재',

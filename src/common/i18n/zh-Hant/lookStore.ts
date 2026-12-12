@@ -17,6 +17,12 @@ const lookStore = {
   'lookStore.place.yours.blurb': '你的外觀，在每台電腦上',
   'lookStore.kind.rack': 'DSP 外觀',
   'lookStore.kind.theme': '視窗主題',
+  'lookStore.kind.newer':
+    '較新的外觀',
+  'lookStore.newer.chip':
+    '需要較新的 FluidEQ',
+  'lookStore.newer.note':
+    '這個外觀要用較新的 FluidEQ 才能顯示。更新應用程式後即可套用；它仍然屬於你。',
   'lookStore.featured.title': '精選',
   'lookStore.featured.lead': 'FluidEQ 的新外觀',
   'lookStore.rack.lead': 'DSP 頁面上每張旋鈕卡片的邊框與材質',

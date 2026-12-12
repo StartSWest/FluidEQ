@@ -6,23 +6,31 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { CSSProperties } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
-import { lookPackName, type TLookPackKind } from '../../common/lookPack';
-import type { ILookListing, ILookPreviewRef } from '../../common/lookStore';
+import { lookPackName } from '../../common/lookPack';
+import type {
+  ILookListing,
+  ILookPreviewRef,
+  TLookListingKind,
+} from '../../common/lookStore';
 import Glyph from '../community/Glyph';
 import { creditsText } from '../plus/credits';
 import { useTranslation } from '../utils/I18nContext';
+import { useLookStore } from './lookStoreState';
 import { useLookPreview } from './useLookPreview';
 
 /** What each kind of look is called on its card and its page. */
 export const LOOK_KIND_KEY: Record<
-  Exclude<TLookPackKind, 'controls'>,
+  Exclude<TLookListingKind, 'controls'>,
   TranslationKey
 > = {
   rack: 'lookStore.kind.rack',
   theme: 'lookStore.kind.theme',
+  newer: 'lookStore.kind.newer',
 };
 
-export const kindKeyOf = (kind: TLookPackKind): TranslationKey | undefined =>
+export const kindKeyOf = (
+  kind: TLookListingKind,
+): TranslationKey | undefined =>
   kind === 'controls' ? undefined : LOOK_KIND_KEY[kind];
 
 /**
@@ -64,6 +72,14 @@ export function LookPicture({
 /** A look's price, or the word that it is the account's. */
 export function LookPrice({ look }: { look: ILookListing }) {
   const { t, locale } = useTranslation();
+  const { newer } = useLookStore();
+  if (look.owned && (look.kind === 'newer' || newer.includes(look.id))) {
+    return (
+      <span className="look-chip look-chip--newer">
+        {t('lookStore.newer.chip')}
+      </span>
+    );
+  }
   if (look.owned) {
     return (
       <span className="look-chip look-chip--owned">{t('lookStore.owned')}</span>

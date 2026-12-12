@@ -37,9 +37,11 @@ const layerCss = (
 ): string | undefined => {
   if ('picture' in layer) {
     const data = pictures[layer.picture];
-    return data === undefined
-      ? undefined
-      : `${url(data)} 0 0 / ${px(layer.width)} ${px(layer.height)} repeat`;
+    if (data === undefined) {
+      return undefined;
+    }
+    const [x, y] = layer.at ?? [0, 0];
+    return `${url(data)} ${x}% ${y}% / ${px(layer.width)} ${px(layer.height)} ${layer.repeat ?? 'repeat'}`;
   }
   if ('gradient' in layer) {
     const stops = layer.gradient.stops
@@ -78,15 +80,20 @@ const fittingCss = (
   if (data === undefined) {
     return undefined;
   }
-  const y =
-    fitting.y === 'stretch'
-      ? `top ${px(fitting.dy)}`
-      : `${fitting.y} ${px(fitting.dy)}`;
+  // `center` takes no offset in a background position: it is the middle.
+  const x =
+    fitting.x === 'center' ? 'center' : `${fitting.x} ${px(fitting.dx)}`;
+  let y = `${fitting.y} ${px(fitting.dy)}`;
+  if (fitting.y === 'stretch') {
+    y = `top ${px(fitting.dy)}`;
+  } else if (fitting.y === 'center') {
+    y = 'center';
+  }
   const height =
     fitting.y === 'stretch'
       ? `calc(100% - ${px(fitting.dy * 2)})`
       : px(fitting.height);
-  return `${url(data)} ${fitting.x} ${px(fitting.dx)} ${y} / ${px(fitting.width)} ${height} no-repeat`;
+  return `${url(data)} ${x} ${y} / ${px(fitting.width)} ${height} no-repeat`;
 };
 
 /** The whole sheet for one worn rack skin. */

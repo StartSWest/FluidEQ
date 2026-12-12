@@ -158,6 +158,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   color: $text-primary;
 }
 
+// One of the account's looks that a newer FluidEQ draws: kept, and said plainly.
+.look-chip--newer {
+  background: color-mix(in srgb, $text-muted 16%, transparent);
+  color: $text-muted;
+}
+
 // The newest look, large, over the rest.
 .look-hero {
   display: grid;

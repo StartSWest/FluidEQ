@@ -17,6 +17,12 @@ const lookStore = {
   'lookStore.place.yours.blurb': 'Ваши стили, на любом компьютере',
   'lookStore.kind.rack': 'Скин DSP',
   'lookStore.kind.theme': 'Тема окна',
+  'lookStore.kind.newer':
+    'Новый стиль',
+  'lookStore.newer.chip':
+    'Нужен более новый FluidEQ',
+  'lookStore.newer.note':
+    'Этот стиль рисует более новый FluidEQ. Обновите приложение, чтобы надеть его; он остаётся вашим.',
   'lookStore.featured.title': 'Избранное',
   'lookStore.featured.lead': 'Новые стили для FluidEQ',
   'lookStore.rack.lead':

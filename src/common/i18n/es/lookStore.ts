@@ -18,6 +18,12 @@ const lookStore = {
   'lookStore.place.yours.blurb': 'Tus looks, en cada ordenador',
   'lookStore.kind.rack': 'Piel del DSP',
   'lookStore.kind.theme': 'Tema de ventana',
+  'lookStore.kind.newer':
+    'Look más nuevo',
+  'lookStore.newer.chip':
+    'Necesita un FluidEQ más nuevo',
+  'lookStore.newer.note':
+    'Este look lo dibuja un FluidEQ más nuevo. Actualiza la app para ponértelo; sigue siendo tuyo.',
   'lookStore.featured.title': 'Destacados',
   'lookStore.featured.lead': 'Looks nuevos para FluidEQ',
   'lookStore.rack.lead':

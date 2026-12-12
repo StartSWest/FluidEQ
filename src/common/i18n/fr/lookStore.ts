@@ -17,6 +17,12 @@ const lookStore = {
   'lookStore.place.yours.blurb': 'Vos looks, sur chaque ordinateur',
   'lookStore.kind.rack': 'Habillage DSP',
   'lookStore.kind.theme': 'Thème de fenêtre',
+  'lookStore.kind.newer':
+    'Look plus récent',
+  'lookStore.newer.chip':
+    'Demande un FluidEQ plus récent',
+  'lookStore.newer.note':
+    'Un FluidEQ plus récent dessine ce look. Mettez l’app à jour pour le porter ; il reste à vous.',
   'lookStore.featured.title': 'À la une',
   'lookStore.featured.lead': 'De nouveaux looks pour FluidEQ',
   'lookStore.rack.lead':

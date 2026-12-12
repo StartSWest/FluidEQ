@@ -24,10 +24,17 @@ export interface ILookStoreState {
   known: boolean;
   listing: ILookListing[];
   packs: ILookPack[];
+  /** The account's looks a newer FluidEQ draws (`ILookStore.newer`). */
+  newer: string[];
   failure?: TLookStoreFailure;
 }
 
-const EMPTY: ILookStoreState = { known: false, listing: [], packs: [] };
+const EMPTY: ILookStoreState = {
+  known: false,
+  listing: [],
+  packs: [],
+  newer: [],
+};
 let state: ILookStoreState = EMPTY;
 let started = false;
 const listeners = new Set<() => void>();
@@ -40,8 +47,13 @@ const set = (next: ILookStoreState) => {
 const adopt = (store: ILookStore | null) => {
   set(
     store
-      ? { known: true, listing: store.listing, packs: store.packs }
-      : { known: true, listing: [], packs: [] },
+      ? {
+          known: true,
+          listing: store.listing,
+          packs: store.packs,
+          newer: store.newer,
+        }
+      : { known: true, listing: [], packs: [], newer: [] },
   );
 };
 
@@ -51,7 +63,13 @@ const bridge = () => window.electron?.ipcRenderer;
 export const refreshLookStore = async (): Promise<void> => {
   const api = bridge();
   if (!api?.getLookStore) {
-    set({ known: true, listing: [], packs: [], failure: 'unavailable' });
+    set({
+      known: true,
+      listing: [],
+      packs: [],
+      newer: [],
+      failure: 'unavailable',
+    });
     return;
   }
   const outcome = await api.getLookStore();

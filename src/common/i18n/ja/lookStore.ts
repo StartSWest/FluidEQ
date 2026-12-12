@@ -17,6 +17,12 @@ const lookStore = {
   'lookStore.place.yours.blurb': 'あなたのルック、どのコンピューターでも',
   'lookStore.kind.rack': 'DSP スキン',
   'lookStore.kind.theme': 'ウィンドウテーマ',
+  'lookStore.kind.newer':
+    '新しいルック',
+  'lookStore.newer.chip':
+    '新しい FluidEQ が必要です',
+  'lookStore.newer.note':
+    'このルックは新しい FluidEQ で表示されます。アプリを更新すると付けられます。ルックはあなたのものです。',
   'lookStore.featured.title': 'おすすめ',
   'lookStore.featured.lead': 'FluidEQ の新しいルック',
   'lookStore.rack.lead': 'DSP ページのノブカードすべての枠と素材',

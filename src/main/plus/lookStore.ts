@@ -129,11 +129,23 @@ export const createLookStore = ({
       return read.ok ? [read.pack] : [];
     });
 
+  /** The kept files a newer FluidEQ draws: this one names them and wears the plain look. */
+  const newerOf = (files: ILookStoreRecord['files']): string[] =>
+    Object.entries(files).flatMap(([id, { text }]) => {
+      const read = readLookPack(text);
+      return !read.ok && read.reason === 'too-new' ? [id] : [];
+    });
+
+  const storeOf = (
+    listing: ILookStore['listing'],
+    files: ILookStoreRecord['files'],
+  ): ILookStore => ({ listing, packs: packsOf(files), newer: newerOf(files) });
+
   const known = (): ILookStore | undefined => {
     const current = stored();
     const id = accountId();
     return current && id && current.userId === id
-      ? { listing: current.listing, packs: packsOf(current.files) }
+      ? storeOf(current.listing, current.files)
       : undefined;
   };
 
@@ -178,8 +190,15 @@ export const createLookStore = ({
     if (text === undefined) {
       return undefined;
     }
+    // A pack too new for this app is kept all the same, so a newer FluidEQ
+    // draws it without fetching it again; it must still say it is this one.
     const read = readLookPack(text);
-    return read.ok && read.pack.id === packId ? text : undefined;
+    if (read.ok) {
+      return read.pack.id === packId ? text : undefined;
+    }
+    return read.reason === 'too-new' && 'id' in read && read.id === packId
+      ? text
+      : undefined;
   };
 
   const adopt = (next: ILookStoreRecord) => {
@@ -238,7 +257,7 @@ export const createLookStore = ({
       return { ok: false, reason: 'signed-out' };
     }
     adopt({ userId, listing, files });
-    return { ok: true, store: { listing, packs: packsOf(files) } };
+    return { ok: true, store: storeOf(listing, files) };
   };
 
   const refreshNow = (): Promise<TLookStoreOutcome> => {
