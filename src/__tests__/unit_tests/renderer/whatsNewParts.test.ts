@@ -42,6 +42,7 @@ const VISUALS = [
   'looks-26',
   'publish-26',
   'colours-26',
+  'store-27',
   'grid-27',
   'edit-look-27',
   'favourites-27',

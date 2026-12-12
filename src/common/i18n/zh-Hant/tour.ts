@@ -176,8 +176,8 @@ const tour = {
     '場景可以是真實的 3D 世界，可以踩著踢腿並在下降時跳躍。',
   'tour.studio.point3':
     '複製 AI 提示，您的 AI 助理可以看到您的場景並聽到歌曲的動態。',
-  'tour.studio.how': '開啟「場景」並在其軌道中選擇 Studio。',
-  'tour.studio.open': '開啟場景',
+  'tour.studio.how': '開啟「商店」，選擇「場景」，然後按下「建立場景」。',
+  'tour.studio.open': '開啟商店',
   'tour.studio.imageAlt':
     '工作室在舞臺上扮演阿爾卑斯山、雪峰下的湖泊和極光，用三個步驟製作一個帶有人工智慧的場景，還有兩個注意事項：每個帳戶免費，發布的場景對其製作者免費播放。',
   'tour.studio.earned': '已發布：免費為您播放',
@@ -240,13 +240,13 @@ const tour = {
   'tour.plus.subtitle': '場景、工作室、燈光等',
   'tour.plus.lead':
     '讓 FluidEQ 不斷發展的一整套附加功能：在顯示卡上繪製的場景、自己製作的工作室、桌面背景和動態照明。一個場景需要花費一個點數，並且仍然屬於您，並且等化器、架子和球員保持免費，一如既往。',
-  'tour.plus.point1': '在「場景」標籤登入：確認的帳戶可免費獲得起步點數。',
+  'tour.plus.point1': '在「商店」登入：確認的帳戶可免費獲得起步點數。',
   'tour.plus.point2':
     '點數包只需支付一次，付款前會以簡單明瞭的方式提供條款。沒有任何更新，應用程式永遠不會看到您的卡。',
   'tour.plus.point3':
     '每個場景都可以首先觀看，並且您登入的每臺電腦上都可以播放這些場景。',
-  'tour.plus.how': '開啟「場景」標籤：畫廊、工作室和動態照明位於其左側。',
-  'tour.plus.open': '開啟場景',
+  'tour.plus.how': '開啟「商店」：「場景」、外觀和「動態照明」位於其左側，「場景」裡的「建立場景」會開啟工作室。',
+  'tour.plus.open': '開啟商店',
   'tour.plus.imageAlt':
     '「場景」標籤：側面的相簿、工作室和動態照明，以及帶有 Chrome、Bloom、Aurora、Alpine 和 Neon City 的相簿。',
   'tour.scene.alpine': '阿爾卑斯山',
@@ -266,7 +266,7 @@ const tour = {
   'tour.visualizers.point3':
     '自動切換外觀、全螢幕顯示並在檢視中設定場景的啟動和釋放。',
   'tour.visualizers.how':
-    '按一下圖表上的外觀名稱，然後在「場景」下方選擇外觀，或在「場景」→「相簿」中瀏覽所有外觀。',
+    '按一下圖表上的外觀名稱，然後在「場景」下方選擇外觀，或在「商店」→「場景」中瀏覽所有外觀。',
   'tour.visualizers.open': '開啟等化器',
   'tour.visualizers.imageAlt':
     'Alpine，夜間湖邊山脈的場景，在 EQ 曲線下的圖表上播放，下面還有四個場景。',
@@ -280,8 +280,8 @@ const tour = {
   'tour.lighting.point2': '單獨調整每個裝置，並選擇音樂停止時發生的情況。',
   'tour.lighting.point3':
     '即時預覽會在燈光亮起時繪製您自己的辦公桌。它處於測試階段：請告訴我們您的裝置的行為。',
-  'tour.lighting.how': '開啟場景 → 動態照明並將其開啟，然後將場景放在圖表上。',
-  'tour.lighting.open': '開啟場景',
+  'tour.lighting.how': '開啟商店 → 動態照明並將其開啟，然後將場景放在圖表上。',
+  'tour.lighting.open': '開啟商店',
   'tour.lighting.imageAlt':
     '鍵盤、滑鼠和滑鼠墊被霓虹城的粉紅色、紫色和青色點亮。',
   'tour.share.kicker': '每臺電腦，雙向',
@@ -546,7 +546,7 @@ const tour = {
     '它按照您自己的計劃在安裝在這臺電腦上的 Claude Code 上執行，並顯示您還剩下多少限制。',
   'tour.chat.how':
     '開啟 {plus}，在其軌道中選擇 {studio}，選擇一個場景或啟動一個場景，然後在舞臺旁的方塊中鍵入。',
-  'tour.chat.open': '開啟場景',
+  'tour.chat.open': '開啟商店',
   'tour.chat.imageAlt':
     '工作室聊天旁邊的舞臺：請求讓舞檯燈光在軍鼓上閃爍，回覆的步驟滴答作響，版本 2 與「Bring back」保持一致，隨著版本 2 的播放，舞檯燈光開始閃爍。',
   'tour.chat.ask': '讓舞台燈光隨小鼓閃爍。',

@@ -161,6 +161,24 @@ const tour27 = {
   'tour.v27.also.presetKept':
     'Um preset que você edita enquanto o som de uma música o empresta continua tocando editado quando a próxima música pede o mesmo preset.',
 
+  'tour.v27.store.name':
+    'A Loja',
+  'tour.v27.store.subtitle':
+    'Cenas e looks, numa aba',
+  'tour.v27.store.kicker':
+    'LOJA',
+  'tour.v27.store.title':
+    'A Loja, onde ficava Cenas',
+  'tour.v27.store.lead':
+    'Cenas agora fica na Loja, ao lado de looks para o próprio FluidEQ: skins para o rack do DSP e temas de janela. Um look muda como o FluidEQ é desenhado, nunca o que você ouve.',
+  'tour.v27.store.point1':
+    'Cenas está na Loja: a mesma galeria, com Plus e créditos como antes.',
+  'tour.v27.store.point2':
+    'Skins do DSP e temas de janela são obtidos uma vez com créditos e continuam seus em todo computador. Antes você vê cada um em imagens.',
+  'tour.v27.store.point3':
+    'Criar cena, ao lado da barra da galeria, abre o Estúdio.',
+  'tour.v27.store.open':
+    'Abrir a Loja',
   'tour.v27.grid.name': 'Cenas de gráfico na grade',
   'tour.v27.grid.subtitle': 'Cada frequência na sua linha',
   'tour.v27.grid.kicker': 'CENAS · NA GRADE',
@@ -174,7 +192,7 @@ const tour27 = {
     'Está criando uma? Pressione Publicar no Estúdio e ele confere sozinho oito tons e três níveis.',
   'tour.v27.grid.point3':
     'Se algo estiver fora, ele diz o quê, no seu idioma, e o chat pode corrigir antes de a cena sair.',
-  'tour.v27.grid.open': 'Abrir Cenas',
+  'tour.v27.grid.open': 'Abrir a Loja',
 
   'tour.v27.editLook.name': 'Editar visual',
   'tour.v27.editLook.subtitle': 'Mude qualquer cena ou estilo enquanto toca',
@@ -202,7 +220,7 @@ const tour27 = {
     'Aponte para uma ideia e ela se move com a sua música. Faça-a, peça mais parecidas ou misture duas.',
   'tour.v27.ideas.point3':
     'Peça algo aberto e ele pergunta por onde ir, com as respostas para pressionar.',
-  'tour.v27.ideas.open': 'Abrir Cenas',
+  'tour.v27.ideas.open': 'Abrir a Loja',
   'tour.v27.ideas.ask': 'Faça algo para a minha música.',
   'tour.v27.ideas.question': 'Como você quer que fique?',
   'tour.v27.ideas.string': 'Corda dedilhada',
@@ -236,7 +254,7 @@ const tour27 = {
     'Na placa ao pé do palco, abra a escala: a faixa de frequências e a inclinação, as mesmas do gráfico.',
   'tour.v27.studio.point3':
     'Peça ao chat ao lado do palco, ou trabalhe à mão em Ajustar e Código, embaixo dele.',
-  'tour.v27.studio.open': 'Abrir Cenas',
+  'tour.v27.studio.open': 'Abrir a Loja',
 
   'tour.v27.alsoScenes': 'Também na 2.7',
   'tour.v27.alsoScenes.city':

@@ -323,6 +323,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .gallery-create {
   display: inline-flex;
   flex: none;
+  // Its own width in any column it stands in: the Help's drawing puts it
+  // in the gallery's grid, where a stretched button ran the page wide.
+  align-self: start;
+  justify-self: start;
   align-items: center;
   gap: 6px;
 

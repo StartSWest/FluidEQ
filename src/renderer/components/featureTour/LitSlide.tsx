@@ -33,6 +33,7 @@ export type TLitPrefix =
   | 'tour.v27.output'
   | 'tour.v27.mic'
   | 'tour.v27.library'
+  | 'tour.v27.store'
   | 'tour.v27.grid'
   | 'tour.v27.editLook'
   | 'tour.v27.ideas'

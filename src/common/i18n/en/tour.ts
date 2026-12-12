@@ -236,8 +236,8 @@ const tour = {
     'Scenes can be real 3D worlds that step on the kick and leap at the drop.',
   'tour.studio.point3':
     'Copy the AI prompt and your AI assistant can see your scene and hear how the song moves.',
-  'tour.studio.how': 'Open Scenes and choose Studio in its rail.',
-  'tour.studio.open': 'Open Scenes',
+  'tour.studio.how': 'Open the Store, choose Scenes and press Create scene.',
+  'tour.studio.open': 'Open the Store',
   'tour.studio.imageAlt':
     'The Studio playing Alpine on its stage, a lake under snowy peaks and an aurora, with the three steps to make a scene with your AI under it, and two notes: free for every account, and a published scene plays free for its maker.',
   'tour.studio.earned': 'Published: plays free for you',
@@ -309,14 +309,14 @@ const tour = {
   'tour.plus.lead':
     'A whole tab of extras that keeps FluidEQ growing: scenes drawn on your graphics card, a Studio to make your own, desktop backgrounds and Dynamic lighting. A scene costs one credit and stays yours, and the equaliser, the rack and the players stay free, as they always have been.',
   'tour.plus.point1':
-    'Sign in on the Scenes tab: a confirmed account gets a free credit to start.',
+    'Sign in in the Store: a confirmed account gets a free credit to start.',
   'tour.plus.point2':
     'Packs of credits are paid once, with terms in plain words before you pay. Nothing renews, and the app never sees your card.',
   'tour.plus.point3':
     'Every scene can be watched first, and the ones you get play on every computer you sign in to.',
   'tour.plus.how':
-    'Open the Scenes tab: the Gallery, the Studio and Dynamic lighting are down its left side.',
-  'tour.plus.open': 'Open Scenes',
+    'Open the Store: Scenes, the looks and Dynamic lighting are down its left side, and Create scene, in Scenes, opens the Studio.',
+  'tour.plus.open': 'Open the Store',
   'tour.plus.imageAlt':
     'The Scenes tab: Gallery, Studio and Dynamic lighting down the side, and the Gallery with Chrome, Bloom, Aurora, Alpine and Neon City.',
   // The scenes the tour's pictures show, by the names they are published
@@ -339,7 +339,7 @@ const tour = {
   'tour.visualizers.point3':
     'Switch looks automatically, go full screen, and set a scene’s attack and release in View.',
   'tour.visualizers.how':
-    'Click the look’s name on the graph and choose one under Scenes, or browse them all in Scenes → Gallery.',
+    'Click the look’s name on the graph and choose one under Scenes, or browse them all in the Store → Scenes.',
   'tour.visualizers.open': 'Open EQ',
   'tour.visualizers.imageAlt':
     'Alpine, a scene of mountains over a lake at night, playing on the graph under the EQ curves, with four more scenes below it.',
@@ -356,8 +356,8 @@ const tour = {
   'tour.lighting.point3':
     'A live preview draws your own desk as it lights. It is in beta: tell us how your devices behave.',
   'tour.lighting.how':
-    'Open Scenes → Dynamic lighting and switch it on, then put a scene on the graph.',
-  'tour.lighting.open': 'Open Scenes',
+    'Open the Store → Dynamic lighting and switch it on, then put a scene on the graph.',
+  'tour.lighting.open': 'Open the Store',
   'tour.lighting.imageAlt':
     'A keyboard, mouse and mousepad lit in the pink, violet and cyan of Neon City.',
 
@@ -665,7 +665,7 @@ const tour = {
     'It runs on Claude Code installed on this computer, on your own plan, and shows how much of your limits is left.',
   'tour.chat.how':
     'Open {plus}, choose {studio} in its rail, pick a scene or start one, and type in the box beside the stage.',
-  'tour.chat.open': 'Open Scenes',
+  'tour.chat.open': 'Open the Store',
   'tour.chat.imageAlt':
     'The Studio’s stage beside its chat: a request to make the stage lights flash on the snare, the steps of the reply ticking in, version 2 kept with Bring back, and the stage’s lights starting to flash as version 2 plays.',
   'tour.chat.ask': 'Make the stage lights flash on the snare.',

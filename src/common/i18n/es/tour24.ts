@@ -14,8 +14,8 @@ const tour24 = {
   'tour.animations.point3':
     'Cada proyecto nuevo empieza con una luna en su orbe y una golondrina volando por encima, para aprender desde el primer día cómo funcionan las imágenes y las animaciones.',
   'tour.animations.how':
-    'Abre Escenas, luego el Estudio, y elige Animaciones bajo el escenario. Pide al chat que anime una imagen de tu escena.',
-  'tour.animations.open': 'Abrir Escenas',
+    'Abre la Tienda, luego Escenas → Crear escena, y elige Animaciones bajo el escenario. Pide al chat que anime una imagen de tu escena.',
+  'tour.animations.open': 'Abrir la Tienda',
   'tour.animations.imageAlt':
     'La pestaña Animaciones del Estudio con una golondrina batiendo las alas sobre el fondo Cielo y sus ocho fotogramas en una tira, sobre el chat de la escena, que encuentra el fotograma que salta.',
   'tour.animations.task':
@@ -42,7 +42,7 @@ const tour24 = {
     'Tus marcas viajan con la imagen, así que la IA ve exactamente lo que quieres decir.',
   'tour.pictures.how':
     'En el chat del Estudio, haz clic en una imagen para abrirla. Pulsa Dibujar para marcarla y luego Adjuntar al chat.',
-  'tour.pictures.open': 'Abrir Escenas',
+  'tour.pictures.open': 'Abrir la Tienda',
   'tour.pictures.imageAlt':
     'Una imagen de la luna abierta en grande y ampliada, con un círculo dibujado alrededor de un cráter, una flecha y una palabra, el recorte cerrándose y los botones Copiar imagen y Adjuntar al chat, junto al chat del que llegó.',
   'tour.pictures.ask': 'Pon esta luna en el orbe, que brille en el borde.',
@@ -65,7 +65,7 @@ const tour24 = {
     'Si no suena nada, la escena se mueve con la canción de la demo, así que nunca se queda quieta mientras trabajas.',
   'tour.stage.how':
     'En el Estudio, elige una forma en el menú de tamaño del escenario. El botón de música y Tranquilo está en el propio escenario.',
-  'tour.stage.open': 'Abrir Escenas',
+  'tour.stage.open': 'Abrir la Tienda',
   'tour.stage.imageAlt':
     'La escena Alpine en el escenario del Estudio, ampliándose con un marco que señala lo que ve la IA y el botón de música y Tranquilo, junto a la misma escena como gráfica ultrapanorámica y en el Reproductor compacto con sus controles encima.',
   'tour.stage.agentSees': 'Lo que ve la IA',
@@ -84,7 +84,7 @@ const tour24 = {
     'Elige el modelo y el esfuerzo de cada chat. La lista sigue a Claude Code, así que los modelos nuevos aparecen en cuanto llegan.',
   'tour.ai.how':
     'Abre una escena en el Estudio y escribe en su chat. El modelo y el esfuerzo están debajo del cuadro donde escribes.',
-  'tour.ai.open': 'Abrir Escenas',
+  'tour.ai.open': 'Abrir la Tienda',
   'tour.ai.imageAlt':
     'Tres escenas en las que se trabaja a la vez, dos todavía en marcha y una guardada como versión 7, sobre las habilidades de FluidEQ, junto a aquello con lo que trabaja la IA y el menú de modelo y esfuerzo.',
   'tour.ai.skills': 'Habilidades de FluidEQ',
@@ -108,7 +108,7 @@ const tour24 = {
     'La página de una escena en la Galería muestra en qué versión está y qué trae de nuevo.',
   'tour.controls.how':
     'Abre la pestaña Ajustar de una escena en el Estudio. La versión de una escena está en su página de la Galería.',
-  'tour.controls.open': 'Abrir Escenas',
+  'tour.controls.open': 'Abrir la Tienda',
   'tour.controls.imageAlt':
     'La pestaña Ajustar con dos paletas de colores y una opción de tiempo que pasa por Despejado, Lluvia y Nieve, con un control de nevada que aparece con Nieve, junto a la página de una escena con su tamaño y su versión.',
   'tour.controls.weather': 'Tiempo',
@@ -170,7 +170,7 @@ const tour24 = {
     'Seis momentos de la canción de prueba, del silencio al drop, para comprobar que el drop se nota, y lo oscura que es la noche con Luz de día en 0.',
   'tour.watch.how':
     'Pide un cambio en el chat de la escena. Siempre revisa su trabajo así.',
-  'tour.watch.open': 'Abrir Escenas',
+  'tour.watch.open': 'Abrir la Tienda',
   'tour.watch.imageAlt':
     'Cinco fotogramas de una escena con la música y cómo se mueve, la escena en las vistas normal, ultrapanorámica y del reproductor compacto, y seis momentos de la canción de prueba del silencio al drop.',
   'tour.watch.frames': 'Fotogramas con la música',
@@ -196,7 +196,7 @@ const tour24 = {
     'Un video que crea se convierte en una animación de tu escena.',
   'tour.makers.how':
     'Abre el chat de una escena en el Estudio y pulsa Cuentas.',
-  'tour.makers.open': 'Abrir Escenas',
+  'tour.makers.open': 'Abrir la Tienda',
   'tour.makers.imageAlt':
     'El chat de una escena pidiéndote permitir Higgsfield antes de crear una animación, junto a la lista de Cuentas con Claude y Higgsfield.',
   'tour.makers.request': 'Haz que el koi nade en una animación',
@@ -215,7 +215,7 @@ const tour24 = {
     'Sigue los archivos a medida que tu IA los guarda, y una hoja de fotogramas que tu IA empaquetó como imagen normal se convierte en una animación de verdad.',
   'tour.code.how':
     'Abre una escena en el Estudio y elige Código bajo el escenario.',
-  'tour.code.open': 'Abrir Escenas',
+  'tour.code.open': 'Abrir la Tienda',
   'tour.code.imageAlt':
     'La pestaña Código con los archivos de la escena plegados en sus nombres y un material de su mundo 3D abierto y editado, con la línea cambiada marcada y Listo para guardar y Guardar encima.',
   'tour.fullscreen.kicker': 'ESTUDIO · PANTALLA COMPLETA',
@@ -232,7 +232,7 @@ const tour24 = {
     'Arrastra el borde del chat para hacerlo más ancho o más estrecho, y la siguiente pantalla completa se abre como la dejaste.',
   'tour.fullscreen.how':
     'Abre una escena en el Estudio y pulsa Pantalla completa en su escenario.',
-  'tour.fullscreen.open': 'Abrir Escenas',
+  'tour.fullscreen.open': 'Abrir la Tienda',
   'tour.fullscreen.imageAlt':
     'Pantalla completa con la escena en la parte libre de la pantalla, el panel de trabajo abierto debajo en la pestaña Ajustar y el chat de la escena acoplado a la derecha.',
   'tour.fullscreen.request': 'Haz la aurora más brillante en el drop',

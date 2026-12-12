@@ -12,8 +12,8 @@ const tour24 = {
   'tour.animations.point3':
     '每个新项目都从球体里的月亮和飞过上方的燕子开始，第一天就能学会图片和动画的用法。',
   'tour.animations.how':
-    '打开“场景”，进入工作室，在舞台下方选择动画。在聊天里让它把场景中的一张图片动起来。',
-  'tour.animations.open': '打开“场景”',
+    '打开“商店”，在“场景”中按“创建场景”进入工作室，在舞台下方选择动画。在聊天里让它把场景中的一张图片动起来。',
+  'tour.animations.open': '打开“商店”',
   'tour.animations.imageAlt':
     '工作室的动画标签页：燕子在天空背景上扇动翅膀，它的八帧排成一条；下方是场景的聊天，正在找出跳动的那一帧。',
   'tour.animations.task': '逐帧检查燕子的飞行。',
@@ -33,7 +33,7 @@ const tour24 = {
   'tour.pictures.point3': '你的标记会随图片一起发送，AI 能准确看懂你的意思。',
   'tour.pictures.how':
     '在工作室的聊天里点击图片打开它。按“画”来标记，再按“附加到聊天”。',
-  'tour.pictures.open': '打开“场景”',
+  'tour.pictures.open': '打开“商店”',
   'tour.pictures.imageAlt':
     '一张放大打开的月亮图片：环形山周围画了一个圈，还有箭头和文字，裁剪框正在收拢，旁边是“复制图片”和“附加到聊天”按钮；下方是图片所在的聊天。',
   'tour.pictures.ask': '把这个月亮放进球体，边缘发光。',
@@ -54,7 +54,7 @@ const tour24 = {
     '没有播放任何内容时，场景会随演示歌曲动起来，工作时它从不会停住。',
   'tour.stage.how':
     '在工作室里，从舞台的尺寸菜单选一个形状。音乐和平静按钮就在舞台上。',
-  'tour.stage.open': '打开“场景”',
+  'tour.stage.open': '打开“商店”',
   'tour.stage.imageAlt':
     '工作室舞台上的 Alpine 场景，正在放大，一个框标出 AI 看到的范围，还有音乐和平静按钮；旁边是同一场景的超宽图表，以及叠着控制按钮的迷你播放器。',
   'tour.stage.agentSees': 'AI 看到的范围',
@@ -72,7 +72,7 @@ const tour24 = {
     '为每个聊天选择模型和投入程度。列表跟随 Claude Code，新模型一发布就会出现。',
   'tour.ai.how':
     '在工作室打开一个场景，在它的聊天里输入。模型和投入程度就在输入框下方。',
-  'tour.ai.open': '打开“场景”',
+  'tour.ai.open': '打开“商店”',
   'tour.ai.imageAlt':
     '同时进行的三个场景，两个仍在处理，一个已保存为版本 7，下方是 FluidEQ 的技能；旁边是 AI 使用的东西，以及模型和投入程度菜单。',
   'tour.ai.skills': 'FluidEQ 的技能',
@@ -96,7 +96,7 @@ const tour24 = {
     '图库中的场景页面会显示场景当前的版本以及这一版的新内容。',
   'tour.controls.how':
     '在工作室打开场景的“调整”标签页。场景的版本在图库中它的页面上。',
-  'tour.controls.open': '打开“场景”',
+  'tour.controls.open': '打开“商店”',
   'tour.controls.imageAlt':
     '“调整”标签页：两个调色板，以及在晴、雨、雪之间切换的天气选项，选雪时才出现降雪滑块；旁边是场景页面，显示大小和版本。',
   'tour.controls.weather': '天气',
@@ -152,7 +152,7 @@ const tour24 = {
   'tour.watch.point3':
     '测试歌曲的六个时刻，从静音到高潮，检查高潮是否看得出来，以及日光为 0 时夜晚有多暗。',
   'tour.watch.how': '在场景的聊天里提出修改。它每次都这样检查自己的成果。',
-  'tour.watch.open': '打开“场景”',
+  'tour.watch.open': '打开“商店”',
   'tour.watch.imageAlt':
     '一个场景随音乐的五帧画面及其运动方式，场景在普通、超宽和紧凑播放器视图中的样子，以及测试歌曲从静音到高潮的六个时刻。',
   'tour.watch.frames': '随音乐的画面',
@@ -174,7 +174,7 @@ const tour24 = {
   'tour.makers.point2': '生成任何内容之前，它会告诉你费用，并先征求你的同意。',
   'tour.makers.point3': '它生成的视频会成为场景中的动画。',
   'tour.makers.how': '在工作室打开一个场景的聊天，按“账号”。',
-  'tour.makers.open': '打开“场景”',
+  'tour.makers.open': '打开“商店”',
   'tour.makers.imageAlt':
     '场景聊天在生成动画之前请你允许 Higgsfield，旁边是列有 Claude 和 Higgsfield 的账号列表。',
   'tour.makers.request': '把锦鲤做成游动的动画',
@@ -190,7 +190,7 @@ const tour24 = {
   'tour.code.point3':
     '它会跟着 AI 保存的文件更新，AI 当作普通图片打包的帧图表会变成真正的动画。',
   'tour.code.how': '在工作室打开一个场景，在舞台下方选择“代码”。',
-  'tour.code.open': '打开“场景”',
+  'tour.code.open': '打开“商店”',
   'tour.code.imageAlt':
     '“代码”标签页：场景的文件折叠为名称，3D 世界的一个材质已打开并被编辑，修改的行已标出，上方是“可以保存”和“保存”。',
   'tour.fullscreen.kicker': '工作室 · 全屏',
@@ -205,7 +205,7 @@ const tour24 = {
   'tour.fullscreen.point3':
     '拖动聊天的边缘可以把它调宽或调窄，下次全屏会按你离开时的样子打开。',
   'tour.fullscreen.how': '在工作室中打开一个场景，在舞台上按“全屏”。',
-  'tour.fullscreen.open': '打开“场景”',
+  'tour.fullscreen.open': '打开“商店”',
   'tour.fullscreen.imageAlt':
     '全屏：场景在屏幕空出的区域播放，下方打开着“调整”标签页的工作面板，右侧停靠着场景的聊天。',
   'tour.fullscreen.request': '让极光在 drop 时更亮',

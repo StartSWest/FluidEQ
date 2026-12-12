@@ -160,6 +160,24 @@ const tour27 = {
   'tour.v27.also.presetKept':
     'Ein Preset, das Sie bearbeiten, während der Klang eines Songs es leiht, spielt bearbeitet weiter, wenn der nächste Song dasselbe Preset verlangt.',
 
+  'tour.v27.store.name':
+    'Der Shop',
+  'tour.v27.store.subtitle':
+    'Szenen und Looks in einem Tab',
+  'tour.v27.store.kicker':
+    'SHOP',
+  'tour.v27.store.title':
+    'Der Shop, wo Szenen war',
+  'tour.v27.store.lead':
+    'Szenen steht jetzt im Shop, neben Looks für FluidEQ selbst: Skins für das DSP-Rack und Fensterthemen. Ein Look ändert, wie FluidEQ gezeichnet wird, nie, was Sie hören.',
+  'tour.v27.store.point1':
+    'Szenen ist im Shop: dieselbe Galerie, mit Plus und Credits wie bisher.',
+  'tour.v27.store.point2':
+    'DSP-Skins und Fensterthemen holen Sie einmal mit Credits, und sie gehören Ihnen auf jedem Computer. Vorher sehen Sie jeden auf Bildern.',
+  'tour.v27.store.point3':
+    '„Szene erstellen“ neben der Leiste der Galerie öffnet das Studio.',
+  'tour.v27.store.open':
+    'Shop öffnen',
   'tour.v27.grid.name': 'Diagrammszenen im Raster',
   'tour.v27.grid.subtitle': 'Jede Frequenz auf ihrer Linie',
   'tour.v27.grid.kicker': 'SZENEN · IM RASTER',
@@ -172,7 +190,7 @@ const tour27 = {
     'Sie bauen eine? Drücken Sie im Studio „Veröffentlichen“, und acht Töne und drei Pegel werden von selbst geprüft.',
   'tour.v27.grid.point3':
     'Stimmt etwas nicht, steht es in Ihrer Sprache da, und der Chat kann es beheben, bevor die Szene hinausgeht.',
-  'tour.v27.grid.open': 'Szenen öffnen',
+  'tour.v27.grid.open': 'Shop öffnen',
 
   'tour.v27.editLook.name': 'Darstellung bearbeiten',
   'tour.v27.editLook.subtitle': 'Jede Szene und jeden Stil im Spiel ändern',
@@ -200,7 +218,7 @@ const tour27 = {
     'Zeigen Sie auf eine Idee, und sie bewegt sich mit Ihrer Musik. Bauen lassen, mehr davon verlangen oder zwei mischen.',
   'tour.v27.ideas.point3':
     'Fragen Sie offen, und er fragt nach der Richtung, mit Antworten zum Drücken.',
-  'tour.v27.ideas.open': 'Szenen öffnen',
+  'tour.v27.ideas.open': 'Shop öffnen',
   'tour.v27.ideas.ask': 'Mach mir etwas für meine Musik.',
   'tour.v27.ideas.question': 'Wie soll es aussehen?',
   'tour.v27.ideas.string': 'Gezupfte Saite',
@@ -235,7 +253,7 @@ const tour27 = {
     'Öffnen Sie auf der Platte der Bühne die Skala: Frequenzbereich und Neigung, dieselben wie in der Grafik.',
   'tour.v27.studio.point3':
     'Bitten Sie den Chat neben der Bühne, oder arbeiten Sie darunter von Hand in Abstimmen und Code.',
-  'tour.v27.studio.open': 'Szenen öffnen',
+  'tour.v27.studio.open': 'Shop öffnen',
 
   'tour.v27.alsoScenes': 'Außerdem in 2.7',
   'tour.v27.alsoScenes.city':

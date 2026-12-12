@@ -221,8 +221,8 @@ const tour: Partial<Dictionary> = {
     'Le scene possono essere veri mondi 3D che pestano sulla cassa e scattano sul drop.',
   'tour.studio.point3':
     'Copia il prompt per l’IA e il tuo assistente IA potrà vedere la tua scena e sentire come si muove il brano.',
-  'tour.studio.how': 'Apri Scene e scegli Studio nella barra laterale.',
-  'tour.studio.open': 'Apri Scene',
+  'tour.studio.how': 'Apri il Negozio, scegli Scene e premi Crea scena.',
+  'tour.studio.open': 'Apri il Negozio',
   'tour.studio.imageAlt':
     'Lo Studio con Alpine sul palco, un lago sotto vette innevate e un’aurora, con sotto i tre passaggi per creare una scena con la tua IA, e due note: gratis per ogni account, e una scena pubblicata suona gratis per chi l’ha creata.',
   'tour.studio.earned': 'Pubblicata: suona gratis per te',
@@ -293,14 +293,14 @@ const tour: Partial<Dictionary> = {
   'tour.plus.lead':
     'Un’intera scheda di extra che fa crescere FluidEQ: scene disegnate sulla tua scheda grafica, uno Studio per creare le tue, sfondi del desktop e l’Illuminazione dinamica. Una scena costa un credito e resta tua, e l’equalizzatore, il rack e i player restano gratuiti, come sempre.',
   'tour.plus.point1':
-    'Accedi dalla scheda Scene: un account confermato riceve un credito gratis per iniziare.',
+    'Accedi dal Negozio: un account confermato riceve un credito gratis per iniziare.',
   'tour.plus.point2':
     'I pacchetti di crediti si pagano una sola volta, con condizioni in parole semplici prima di pagare. Nulla si rinnova, e l’app non vede mai la tua carta.',
   'tour.plus.point3':
     'Ogni scena si può guardare prima, e quelle che ottieni suonano su ogni computer in cui accedi.',
   'tour.plus.how':
-    'Apri la scheda Scene: Galleria, Studio e Illuminazione dinamica sono sul lato sinistro.',
-  'tour.plus.open': 'Apri Scene',
+    'Apri il Negozio: Scene, i look e Illuminazione dinamica sono sul lato sinistro, e Crea scena, in Scene, apre lo Studio.',
+  'tour.plus.open': 'Apri il Negozio',
   'tour.plus.imageAlt':
     'La scheda Scene: Galleria, Studio e Illuminazione dinamica sul lato, e la Galleria con Cromo, Fioritura, Aurora, Alpino e Città al neon.',
   'tour.scene.alpine': 'Alpino',
@@ -321,7 +321,7 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.point3':
     'Cambia aspetto in automatico, passa a schermo intero e regola attacco e rilascio di una scena in Vista.',
   'tour.visualizers.how':
-    'Fai clic sul nome dell’aspetto sul grafico e scegline una in Scene, oppure sfogliale tutte in Scene → Galleria.',
+    'Fai clic sul nome dell’aspetto sul grafico e scegline una in Scene, oppure sfogliale tutte in Negozio → Scene.',
   'tour.visualizers.open': 'Apri l’EQ',
   'tour.visualizers.imageAlt':
     'Alpino, una scena con montagne su un lago di notte, in riproduzione sul grafico sotto le curve dell’EQ, con altre quattro scene più in basso.',
@@ -338,8 +338,8 @@ const tour: Partial<Dictionary> = {
   'tour.lighting.point3':
     'Un’anteprima dal vivo disegna proprio la tua scrivania mentre si illumina. È in beta: facci sapere come si comportano i tuoi dispositivi.',
   'tour.lighting.how':
-    'Apri Scene → Illuminazione dinamica e attivala, poi metti una scena sul grafico.',
-  'tour.lighting.open': 'Apri Scene',
+    'Apri Negozio → Illuminazione dinamica e attivala, poi metti una scena sul grafico.',
+  'tour.lighting.open': 'Apri il Negozio',
   'tour.lighting.imageAlt':
     'Una tastiera, un mouse e un tappetino illuminati con il rosa, il viola e il ciano di Città al neon.',
 
@@ -688,7 +688,7 @@ const tour: Partial<Dictionary> = {
     'Funziona con Claude Code installato su questo computer, con il tuo piano, e mostra quanto resta dei tuoi limiti.',
   'tour.chat.how':
     'Apri {plus}, scegli {studio} nella sua barra, scegli una scena o iniziane una e scrivi nella casella accanto al palco.',
-  'tour.chat.open': 'Apri Scene',
+  'tour.chat.open': 'Apri il Negozio',
   'tour.chat.imageAlt':
     'Il palco dello Studio accanto alla sua chat: la richiesta di far lampeggiare le luci del palco sul rullante, i passi della risposta spuntati uno a uno, la versione 2 tenuta con Ripristina, e le luci del palco che iniziano a lampeggiare quando suona la versione 2.',
   'tour.chat.ask': 'Fai lampeggiare le luci del palco sul rullante.',

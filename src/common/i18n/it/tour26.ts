@@ -137,7 +137,7 @@ const tour26 = {
     'La finestra stessa, come apparirà in quei colori.',
   'tour.v26.colours.point3':
     'Automatico ritrova i colori della scena, e Ripristina li rimette.',
-  'tour.v26.colours.open': 'Apri Scene',
+  'tour.v26.colours.open': 'Apri il Negozio',
   'tour.v26.plus.name': 'Plus',
   'tour.v26.plus.subtitle': 'Ogni scena della galleria',
   'tour.v26.plus.kicker': 'SCENE · PLUS',
@@ -150,7 +150,7 @@ const tour26 = {
     'Passa a Plus, mensile o annuale, pagato sulla pagina di Stripe nel tuo browser.',
   'tour.v26.plus.point3':
     'Un credito tiene una scena per sempre, con o senza Plus.',
-  'tour.v26.plus.open': 'Apri Scene',
+  'tour.v26.plus.open': 'Apri il Negozio',
 
   'tour.v26.publish.name': 'Pubblica con un tocco',
   'tour.v26.publish.subtitle': 'L’anteprima si registra da sola',
@@ -164,7 +164,7 @@ const tour26 = {
     'Una riga che scrivi viene tradotta in ogni lingua prima di partire.',
   'tour.v26.publish.point3':
     'Invia registra la clip di anteprima, così non ti aspetta mai.',
-  'tour.v26.publish.open': 'Apri Scene',
+  'tour.v26.publish.open': 'Apri il Negozio',
 
   'tour.v26.alsoScenes': 'Anche nella 2.6',
   'tour.v26.alsoScenes.auto':

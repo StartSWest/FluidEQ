@@ -160,6 +160,24 @@ const tour27 = {
   'tour.v27.also.presetKept':
     '곡의 사운드가 빌려준 프리셋을 편집하면, 다음 곡이 같은 프리셋을 요청해도 편집한 그대로 계속 재생됩니다.',
 
+  'tour.v27.store.name':
+    '스토어',
+  'tour.v27.store.subtitle':
+    '장면과 룩을 한 탭에',
+  'tour.v27.store.kicker':
+    '스토어',
+  'tour.v27.store.title':
+    '장면이 있던 자리에 스토어',
+  'tour.v27.store.lead':
+    '장면은 이제 스토어 안에서 FluidEQ 자체의 룩(DSP 랙 스킨과 창 테마)과 나란히 있습니다. 룩은 FluidEQ가 그려지는 모습만 바꾸며 들리는 소리는 절대 바꾸지 않습니다.',
+  'tour.v27.store.point1':
+    '장면은 스토어 안에 있습니다. 같은 갤러리에 Plus와 크레딧도 그대로입니다.',
+  'tour.v27.store.point2':
+    'DSP 스킨과 창 테마는 크레딧으로 한 번 얻으면 모든 컴퓨터에서 귀하의 것입니다. 먼저 이미지로 확인할 수 있습니다.',
+  'tour.v27.store.point3':
+    '갤러리 막대 옆의 장면 만들기가 스튜디오를 엽니다.',
+  'tour.v27.store.open':
+    '스토어 열기',
   'tour.v27.grid.name': '격자에 맞는 그래프 장면',
   'tour.v27.grid.subtitle': '모든 주파수가 제 선 위에',
   'tour.v27.grid.kicker': '장면 · 격자',
@@ -172,7 +190,7 @@ const tour27 = {
     '직접 만드시나요? 스튜디오에서 ‘게시’를 누르면 여덟 음과 세 레벨을 스스로 확인합니다.',
   'tour.v27.grid.point3':
     '어긋난 것이 있으면 내 언어로 알려 주고, 장면이 나가기 전에 채팅이 고칠 수 있습니다.',
-  'tour.v27.grid.open': '장면 열기',
+  'tour.v27.grid.open': '스토어 열기',
 
   'tour.v27.editLook.name': '스타일 수정',
   'tour.v27.editLook.subtitle': '재생 중에 장면과 스타일을 바꾸세요',
@@ -200,7 +218,7 @@ const tour27 = {
     '아이디어를 가리키면 음악에 맞춰 움직입니다. 만들거나, 비슷한 것을 더 부탁하거나, 둘을 섞으세요.',
   'tour.v27.ideas.point3':
     '막연하게 부탁하면 어느 쪽으로 갈지 누르면 되는 답과 함께 묻습니다.',
-  'tour.v27.ideas.open': '장면 열기',
+  'tour.v27.ideas.open': '스토어 열기',
   'tour.v27.ideas.ask': '내 음악에 어울리는 걸 만들어 줘.',
   'tour.v27.ideas.question': '어떤 모습이면 좋을까요?',
   'tour.v27.ideas.string': '튕긴 현',
@@ -234,7 +252,7 @@ const tour27 = {
     '무대의 플레이트에서 눈금을 여세요: 주파수 범위와 경사, 그래프와 같은 설정입니다.',
   'tour.v27.studio.point3':
     '무대 옆 채팅에 부탁하거나, 그 아래 ‘튜닝’과 ‘코드’에서 직접 작업하세요.',
-  'tour.v27.studio.open': '장면 열기',
+  'tour.v27.studio.open': '스토어 열기',
 
   'tour.v27.alsoScenes': '2.7의 다른 새 기능',
   'tour.v27.alsoScenes.city':

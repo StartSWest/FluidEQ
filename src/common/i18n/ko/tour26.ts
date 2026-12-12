@@ -134,7 +134,7 @@ const tour26 = {
   'tour.v26.colours.point2': '그 색으로 보일 창 자체.',
   'tour.v26.colours.point3':
     '자동은 장면 고유의 색을 다시 찾고, 장면의 색 사용은 원래대로 되돌립니다.',
-  'tour.v26.colours.open': '장면 열기',
+  'tour.v26.colours.open': '스토어 열기',
   'tour.v26.plus.name': 'Plus',
   'tour.v26.plus.subtitle': '갤러리의 모든 장면',
   'tour.v26.plus.kicker': '장면 · PLUS',
@@ -147,7 +147,7 @@ const tour26 = {
     'Plus 가입. 월간 또는 연간으로, 브라우저의 Stripe 페이지에서 결제합니다.',
   'tour.v26.plus.point3':
     '크레딧으로 장면 하나를 영원히 간직합니다. Plus가 있든 없든.',
-  'tour.v26.plus.open': '장면 열기',
+  'tour.v26.plus.open': '스토어 열기',
 
   'tour.v26.publish.name': '누르면 게시',
   'tour.v26.publish.subtitle': '미리 보기가 저절로 녹화됩니다',
@@ -160,7 +160,7 @@ const tour26 = {
     '직접 쓴 한 줄은 보내기 전에 모든 언어로 번역됩니다.',
   'tour.v26.publish.point3':
     '검토를 위해 보내기가 미리 보기 클립을 녹화하므로, 따로 준비할 필요가 없습니다.',
-  'tour.v26.publish.open': '장면 열기',
+  'tour.v26.publish.open': '스토어 열기',
 
   'tour.v26.alsoScenes': '2.6의 다른 새 기능',
   'tour.v26.alsoScenes.auto':

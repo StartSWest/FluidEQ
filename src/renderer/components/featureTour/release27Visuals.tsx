@@ -1,6 +1,9 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { VisualizersDrawing } from '../../help/live/plusFigures';
+import LitSlide from './LitSlide';
 import MoreSlide from './MoreSlide';
+import TourLiveFigure from './TourLiveFigure';
 import EditLookLive, {
   EDIT_LOOK_SHOTS,
   EDIT_LOOK_STILL,
@@ -26,6 +29,34 @@ import WalkSlide from './walk/WalkSlide';
  * Desktop backgrounds, 3D wallpapers and scenes with words belong to
  * FluidWallpapers now, so words in 3D worlds are not news here.
  */
+
+/**
+ * The Store, where the Scenes tab stood (Ivan, 2026-12-11/12): the tab drawn
+ * by the Help's drawing of it, from the Store's own rows and Create scene,
+ * with no look of the server's in it.
+ */
+export function StoreSlide({ actions }: { actions: ISlideActions }) {
+  return (
+    <LitSlide
+      prefix="tour.v27.store"
+      onOpen={() => actions.openTab('community')}
+      figure={
+        <TourLiveFigure
+          Drawing={VisualizersDrawing}
+          // The Help's own width: narrower, the rail folds to its icons and
+          // the rows the points name lose their names.
+          width={1400}
+          height={440}
+          marks={[
+            { target: '.community__channel:nth-of-type(2)' },
+            { target: '.community__channel:nth-of-type(3)' },
+            { target: '.gallery-create' },
+          ]}
+        />
+      }
+    />
+  );
+}
 
 export function GridSlide({ actions }: { actions: ISlideActions }) {
   return (

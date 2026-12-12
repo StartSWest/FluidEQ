@@ -34,7 +34,7 @@ const lookStore = {
     'FluidEQ 自己的窗口穿上它的图片。外观在归你之后才会来到你的电脑。',
   'lookStore.page.photo': '图片 {number}/{count}',
   'lookStore.page.buy': '购买 · {credits}',
-  'lookStore.page.wear': '穿上',
+  'lookStore.page.wear': '换上',
   'lookStore.page.worn': '正在使用',
   'lookStore.page.takeOff': '取下',
   'lookStore.page.downloading': '正在下载到这台电脑…',

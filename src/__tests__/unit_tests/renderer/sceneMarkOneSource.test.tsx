@@ -19,7 +19,7 @@ import type { ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
 import { translate, type Translate } from '../../../common/i18n';
 import Glyph from '../../../renderer/community/Glyph';
-import { PLACES } from '../../../renderer/community/CommunityPanel';
+import { PLACES } from '../../../renderer/community/storePlaces';
 import MenuIcon from '../../../renderer/icons/MenuIcon';
 import { SCENE_MARK_PATHS } from '../../../renderer/icons/SceneMark';
 import { WorkspaceTabsLeft } from '../../../renderer/shell/WorkspaceTabStrips';

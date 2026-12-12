@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { resolveSceneName } from 'common/scenePacks';
 import { useAccount } from '../account/accountStore';
-import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import { useGalleryNotice, type IGalleryNotice } from './galleryActions';
+import CreateSceneButton from './CreateSceneButton';
 import { refreshGalleryOnShow } from './galleryStore';
 import GalleryToolbar from './GalleryToolbar';
 import GalleryView from './GalleryView';
@@ -141,17 +141,7 @@ export default function VisualizersView({
               mineCount={me === undefined ? undefined : (mineCount ?? null)}
               signedIn={me !== undefined}
             />
-            {/* The Studio, from the scenes it makes: the Store's rail has
-                no row of its own for it. */}
-            <button
-              type="button"
-              className="button small subtle gallery-create"
-              title={t('lookStore.scenes.createHint')}
-              onClick={() => openPlusPlace('studio')}
-            >
-              <Glyph name="studio" />
-              {t('lookStore.scenes.create')}
-            </button>
+            <CreateSceneButton onCreate={() => openPlusPlace('studio')} />
           </>
         ) : (
           <PageBar page={page} />

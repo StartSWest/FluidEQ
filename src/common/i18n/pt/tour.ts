@@ -223,8 +223,8 @@ const tour: Partial<Dictionary> = {
     'As cenas podem ser mundos 3D de verdade que pisam no bumbo e saltam no drop.',
   'tour.studio.point3':
     'Copie o prompt para a IA e o seu assistente de IA pode ver a sua cena e ouvir como a música se move.',
-  'tour.studio.how': 'Abra Cenas e escolha Estúdio na barra lateral.',
-  'tour.studio.open': 'Abrir Cenas',
+  'tour.studio.how': 'Abra a Loja, escolha Cenas e pressione Criar cena.',
+  'tour.studio.open': 'Abrir a Loja',
   'tour.studio.imageAlt':
     'O Estúdio com Alpine no palco, um lago sob picos nevados e uma aurora, com os três passos para criar uma cena com a sua IA abaixo, e duas notas: grátis para todas as contas, e uma cena publicada toca de graça para quem a criou.',
   'tour.studio.earned': 'Publicada: toca de graça para você',
@@ -295,14 +295,14 @@ const tour: Partial<Dictionary> = {
   'tour.plus.lead':
     'Uma aba inteira de extras que faz o FluidEQ crescer: cenas desenhadas na sua placa de vídeo, um Estúdio para criar as suas, fundos de área de trabalho e a Iluminação dinâmica. Uma cena custa um crédito e fica com você, e o equalizador, o rack e os players continuam gratuitos, como sempre.',
   'tour.plus.point1':
-    'Entre na aba Cenas: uma conta confirmada recebe um crédito grátis para começar.',
+    'Entre na Loja: uma conta confirmada recebe um crédito grátis para começar.',
   'tour.plus.point2':
     'Os pacotes de créditos são pagos uma única vez, com termos em palavras simples antes de pagar. Nada é renovado, e o app nunca vê seu cartão.',
   'tour.plus.point3':
     'Cada cena pode ser assistida antes, e as que você obtém tocam em todo computador em que você entra.',
   'tour.plus.how':
-    'Abra a aba Cenas: a Galeria, o Estúdio e a Iluminação dinâmica ficam do lado esquerdo.',
-  'tour.plus.open': 'Abrir Cenas',
+    'Abra a Loja: Cenas, os looks e a Iluminação dinâmica ficam do lado esquerdo, e Criar cena, em Cenas, abre o Estúdio.',
+  'tour.plus.open': 'Abrir a Loja',
   'tour.plus.imageAlt':
     'A aba Cenas: Galeria, Estúdio e Iluminação dinâmica na lateral, e a Galeria com Cromo, Floração, Aurora, Alpino e Cidade de neon.',
   'tour.scene.alpine': 'Alpino',
@@ -323,7 +323,7 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.point3':
     'Troque de visual automaticamente, use a tela cheia e ajuste o ataque e a liberação de uma cena em Visualização.',
   'tour.visualizers.how':
-    'Clique no nome do visual no gráfico e escolha uma em Cenas, ou veja todas em Cenas → Galeria.',
+    'Clique no nome do visual no gráfico e escolha uma em Cenas, ou veja todas em Loja → Cenas.',
   'tour.visualizers.open': 'Abrir EQ',
   'tour.visualizers.imageAlt':
     'Alpino, uma cena de montanhas sobre um lago à noite, tocando no gráfico por baixo das curvas do EQ, com mais quatro cenas abaixo.',
@@ -340,8 +340,8 @@ const tour: Partial<Dictionary> = {
   'tour.lighting.point3':
     'Uma prévia ao vivo desenha sua própria mesa enquanto ela acende. Está em beta: conte para nós como seus dispositivos se comportam.',
   'tour.lighting.how':
-    'Abra Cenas → Iluminação dinâmica e ative-a; depois coloque uma cena no gráfico.',
-  'tour.lighting.open': 'Abrir Cenas',
+    'Abra Loja → Iluminação dinâmica e ative-a; depois coloque uma cena no gráfico.',
+  'tour.lighting.open': 'Abrir a Loja',
   'tour.lighting.imageAlt':
     'Um teclado, um mouse e um mousepad iluminados no rosa, violeta e ciano da cena Cidade de neon.',
 
@@ -691,7 +691,7 @@ const tour: Partial<Dictionary> = {
     'Ele roda no Claude Code instalado neste computador, com o seu próprio plano, e mostra quanto resta dos seus limites.',
   'tour.chat.how':
     'Abra o {plus}, escolha {studio} na barra lateral, escolha uma cena ou comece uma e escreva na caixa ao lado do palco.',
-  'tour.chat.open': 'Abrir Cenas',
+  'tour.chat.open': 'Abrir a Loja',
   'tour.chat.imageAlt':
     'O palco do Estúdio ao lado do chat: um pedido para as luzes do palco piscarem na caixa, os passos da resposta marcados um a um, a versão 2 guardada com Trazer de volta, e as luzes do palco começando a piscar quando a versão 2 toca.',
   'tour.chat.ask': 'Faça as luzes do palco piscarem na caixa.',

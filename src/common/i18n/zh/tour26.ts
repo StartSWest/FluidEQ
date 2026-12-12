@@ -127,7 +127,7 @@ const tour26 = {
   'tour.v26.colours.point2': '窗口本身，以这些颜色呈现的样子。',
   'tour.v26.colours.point3':
     '“自动”重新找回场景自己的颜色，“使用场景的颜色”把它们还原。',
-  'tour.v26.colours.open': '打开“场景”',
+  'tour.v26.colours.open': '打开“商店”',
   'tour.v26.plus.name': 'Plus',
   'tour.v26.plus.subtitle': '图库中的每个场景',
   'tour.v26.plus.kicker': '场景 · PLUS',
@@ -138,7 +138,7 @@ const tour26 = {
     '每个场景，在你的图表和灯光上，并在 FluidWallpapers 中于桌面。',
   'tour.v26.plus.point2': '开通 Plus，按月或按年，在浏览器的 Stripe 页面付款。',
   'tour.v26.plus.point3': '点数可以永久保留一个场景，有没有 Plus 都行。',
-  'tour.v26.plus.open': '打开“场景”',
+  'tour.v26.plus.open': '打开“商店”',
 
   'tour.v26.publish.name': '一按即发布',
   'tour.v26.publish.subtitle': '预览自动录制',
@@ -149,7 +149,7 @@ const tour26 = {
   'tour.v26.publish.point1': '说明可以由“用 AI 撰写”填写，也可以自己写。',
   'tour.v26.publish.point2': '你写的一句话会在发出前翻译成每种语言。',
   'tour.v26.publish.point3': '“提交审核”会录下预览片段，无需你另外准备。',
-  'tour.v26.publish.open': '打开“场景”',
+  'tour.v26.publish.open': '打开“商店”',
 
   'tour.v26.alsoScenes': '2.6 的其他新功能',
   'tour.v26.alsoScenes.auto':

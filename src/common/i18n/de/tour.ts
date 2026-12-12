@@ -226,8 +226,8 @@ const tour: Partial<Dictionary> = {
   'tour.studio.point3':
     'Kopieren Sie den KI-Prompt, und Ihr KI-Assistent kann Ihre Szene sehen und hören, wie sich der Song bewegt.',
   'tour.studio.how':
-    'Öffnen Sie Szenen und wählen Sie Studio in der Seitenleiste.',
-  'tour.studio.open': 'Szenen öffnen',
+    'Öffnen Sie den Shop, wählen Sie Szenen und drücken Sie Szene erstellen.',
+  'tour.studio.open': 'Shop öffnen',
   'tour.studio.imageAlt':
     'Das Studio mit Alpine auf der Bühne, ein See unter verschneiten Gipfeln und ein Polarlicht, darunter die drei Schritte, mit Ihrer KI eine Szene zu erstellen, und zwei Hinweise: kostenlos für jedes Konto, und eine veröffentlichte Szene läuft für ihren Macher kostenlos.',
   'tour.studio.earned': 'Veröffentlicht: läuft für Sie kostenlos',
@@ -298,14 +298,14 @@ const tour: Partial<Dictionary> = {
   'tour.plus.lead':
     'Ein ganzer Tab mit Extras, der FluidEQ wachsen lässt: Szenen, die auf Ihrer Grafikkarte gezeichnet werden, ein Studio für eigene Szenen, Desktop-Hintergründe und dynamische Beleuchtung. Eine Szene kostet einen Credit und bleibt Ihre, und der Equalizer, das Rack und die Player bleiben kostenlos, wie sie es immer waren.',
   'tour.plus.point1':
-    'Melden Sie sich im Tab Szenen an: Ein bestätigtes Konto erhält zum Start einen Credit gratis.',
+    'Melden Sie sich im Shop an: Ein bestätigtes Konto erhält zum Start einen Credit gratis.',
   'tour.plus.point2':
     'Credit-Pakete werden einmalig bezahlt, mit Bedingungen in klaren Worten vor der Zahlung. Nichts verlängert sich, und die App sieht Ihre Karte nie.',
   'tour.plus.point3':
     'Jede Szene lässt sich zuerst ansehen, und die geholten laufen auf jedem Computer, auf dem Sie sich anmelden.',
   'tour.plus.how':
-    'Öffnen Sie den Tab Szenen: Links untereinander stehen Galerie, Studio und Dynamische Beleuchtung.',
-  'tour.plus.open': 'Szenen öffnen',
+    'Öffnen Sie den Shop: Links untereinander stehen Szenen, die Looks und Dynamische Beleuchtung, und „Szene erstellen“ in Szenen öffnet das Studio.',
+  'tour.plus.open': 'Shop öffnen',
   'tour.plus.imageAlt':
     'Der Tab Szenen: Galerie, Studio und Dynamische Beleuchtung seitlich untereinander und die Galerie mit Chrom, Blüte, Aurora, Alpin und Neonstadt.',
   'tour.scene.alpine': 'Alpin',
@@ -326,7 +326,7 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.point3':
     'Lassen Sie Darstellungen automatisch wechseln, schalten Sie auf Vollbild und stellen Sie unter Ansicht Attack und Release einer Szene ein.',
   'tour.visualizers.how':
-    'Klicken Sie im Diagramm auf den Namen der Darstellung und wählen Sie unter Szenen eine aus – alle finden Sie unter Szenen → Galerie.',
+    'Klicken Sie im Diagramm auf den Namen der Darstellung und wählen Sie unter Szenen eine aus – alle finden Sie unter Shop → Szenen.',
   'tour.visualizers.open': 'EQ öffnen',
   'tour.visualizers.imageAlt':
     'Alpin, eine Szene mit Bergen über einem See bei Nacht, läuft im Diagramm unter den EQ-Kurven, darunter vier weitere Szenen.',
@@ -343,8 +343,8 @@ const tour: Partial<Dictionary> = {
   'tour.lighting.point3':
     'Eine Live-Vorschau zeichnet Ihren eigenen Schreibtisch, während er leuchtet. Die Funktion ist in der Betaphase: Sagen Sie uns, wie sich Ihre Geräte verhalten.',
   'tour.lighting.how':
-    'Öffnen Sie Szenen → Dynamische Beleuchtung und schalten Sie sie ein; lassen Sie dann eine Szene im Diagramm laufen.',
-  'tour.lighting.open': 'Szenen öffnen',
+    'Öffnen Sie Shop → Dynamische Beleuchtung und schalten Sie sie ein; lassen Sie dann eine Szene im Diagramm laufen.',
+  'tour.lighting.open': 'Shop öffnen',
   'tour.lighting.imageAlt':
     'Eine Tastatur, eine Maus und ein Mauspad, beleuchtet im Pink, Violett und Cyan von Neonstadt.',
 
@@ -697,7 +697,7 @@ const tour: Partial<Dictionary> = {
     'Er läuft mit Claude Code auf diesem Computer, mit Ihrem eigenen Abo, und zeigt Ihre restlichen Limits.',
   'tour.chat.how':
     'Öffnen Sie {plus}, wählen Sie in der Leiste {studio}, wählen oder beginnen Sie eine Szene und schreiben Sie in das Feld neben der Bühne.',
-  'tour.chat.open': 'Szenen öffnen',
+  'tour.chat.open': 'Shop öffnen',
   'tour.chat.imageAlt':
     'Die Bühne des Studios neben seinem Chat: die Bitte, das Bühnenlicht auf der Snare blitzen zu lassen, die Schritte der Antwort nacheinander abgehakt, Version 2 mit Zurückholen behalten, und das Licht der Bühne, das zu blitzen beginnt, sobald Version 2 spielt.',
   'tour.chat.ask': 'Lass das Bühnenlicht auf der Snare blitzen.',

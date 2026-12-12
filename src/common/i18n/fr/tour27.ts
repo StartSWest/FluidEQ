@@ -161,6 +161,24 @@ const tour27 = {
   'tour.v27.also.presetKept':
     'Un préréglage que vous modifiez pendant que le son d’un morceau le prête continue de jouer modifié quand le morceau suivant demande le même.',
 
+  'tour.v27.store.name':
+    'La Boutique',
+  'tour.v27.store.subtitle':
+    'Scènes et looks, dans un onglet',
+  'tour.v27.store.kicker':
+    'BOUTIQUE',
+  'tour.v27.store.title':
+    'La Boutique, à la place de Scènes',
+  'tour.v27.store.lead':
+    'Scènes vit maintenant dans la Boutique, à côté de looks pour FluidEQ lui-même : des habillages pour le rack DSP et des thèmes de fenêtre. Un look change la façon dont FluidEQ est dessiné, jamais ce que vous entendez.',
+  'tour.v27.store.point1':
+    'Scènes est dans la Boutique : la même galerie, avec Plus et les crédits comme avant.',
+  'tour.v27.store.point2':
+    'Les habillages DSP et les thèmes de fenêtre s’obtiennent une fois avec des crédits et restent à vous sur chaque ordinateur. Vous voyez d’abord chacun en images.',
+  'tour.v27.store.point3':
+    'Créer une scène, à côté de la barre de la galerie, ouvre le Studio.',
+  'tour.v27.store.open':
+    'Ouvrir la Boutique',
   'tour.v27.grid.name': 'Les scènes de graphique sur la grille',
   'tour.v27.grid.subtitle': 'Chaque fréquence sur sa ligne',
   'tour.v27.grid.kicker': 'SCÈNES · SUR LA GRILLE',
@@ -173,7 +191,7 @@ const tour27 = {
     'Vous en créez une ? Appuyez sur Publier dans le Studio : il vérifie seul huit tons et trois niveaux.',
   'tour.v27.grid.point3':
     'Si quelque chose ne va pas, il dit quoi, dans votre langue, et le chat peut le corriger avant que la scène ne parte.',
-  'tour.v27.grid.open': 'Ouvrir Scènes',
+  'tour.v27.grid.open': 'Ouvrir la Boutique',
 
   'tour.v27.editLook.name': 'Modifier le style',
   'tour.v27.editLook.subtitle':
@@ -202,7 +220,7 @@ const tour27 = {
     'Survolez une idée et elle bouge avec votre musique. Créez-la, demandez-en d’autres du même genre ou mélangez-en deux.',
   'tour.v27.ideas.point3':
     'Demandez quelque chose d’ouvert et il vous demande quelle voie prendre, avec les réponses à presser.',
-  'tour.v27.ideas.open': 'Ouvrir Scènes',
+  'tour.v27.ideas.open': 'Ouvrir la Boutique',
   'tour.v27.ideas.ask': 'Fais-moi quelque chose pour ma musique.',
   'tour.v27.ideas.question': 'À quoi doit-elle ressembler ?',
   'tour.v27.ideas.string': 'Corde pincée',
@@ -236,7 +254,7 @@ const tour27 = {
     'Sur la plaque au pied de la scène, ouvrez l’échelle : la plage de fréquences et la pente, les mêmes que celles du graphique.',
   'tour.v27.studio.point3':
     'Demandez au chat à côté de la scène, ou travaillez à la main dans Réglages et Code, dessous.',
-  'tour.v27.studio.open': 'Ouvrir Scènes',
+  'tour.v27.studio.open': 'Ouvrir la Boutique',
 
   'tour.v27.alsoScenes': 'Aussi dans la 2.7',
   'tour.v27.alsoScenes.city':

@@ -135,7 +135,7 @@ const tour26 = {
   'tour.v26.colours.point2': 'その色で見えるウィンドウそのもの。',
   'tour.v26.colours.point3':
     '「自動」でシーン本来の色を探し直し、「シーンの色に戻す」で元に戻します。',
-  'tour.v26.colours.open': 'シーンを開く',
+  'tour.v26.colours.open': 'ストアを開く',
   'tour.v26.plus.name': 'Plus',
   'tour.v26.plus.subtitle': 'ギャラリーのすべてのシーン',
   'tour.v26.plus.kicker': 'シーン · PLUS',
@@ -148,7 +148,7 @@ const tour26 = {
     'Plus に登録。月払いか年払いで、ブラウザーの Stripe のページで支払います。',
   'tour.v26.plus.point3':
     'クレジットでシーンを 1 つずっと残せます。Plus があってもなくても。',
-  'tour.v26.plus.open': 'シーンを開く',
+  'tour.v26.plus.open': 'ストアを開く',
 
   'tour.v26.publish.name': '押すだけで公開',
   'tour.v26.publish.subtitle': 'プレビューは自動で録画',
@@ -161,7 +161,7 @@ const tour26 = {
     '書いた一行は、送る前にすべての言語に翻訳されます。',
   'tour.v26.publish.point3':
     '「審査に送る」でプレビューのクリップが録画されるので、待たされることはありません。',
-  'tour.v26.publish.open': 'シーンを開く',
+  'tour.v26.publish.open': 'ストアを開く',
 
   'tour.v26.alsoScenes': '2.6 のその他の新機能',
   'tour.v26.alsoScenes.auto':

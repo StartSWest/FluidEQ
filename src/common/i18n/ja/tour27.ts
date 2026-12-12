@@ -160,6 +160,24 @@ const tour27 = {
   'tour.v27.also.presetKept':
     '曲のサウンドが貸しているプリセットを編集すると、次の曲が同じプリセットを求めても編集したまま鳴り続けます。',
 
+  'tour.v27.store.name':
+    'ストア',
+  'tour.v27.store.subtitle':
+    'シーンとルックを 1 つのタブに',
+  'tour.v27.store.kicker':
+    'ストア',
+  'tour.v27.store.title':
+    '「シーン」の場所に、ストア',
+  'tour.v27.store.lead':
+    '「シーン」はストアの中に入り、FluidEQ 自体のルック（DSP ラックのスキンとウィンドウテーマ）と並びました。ルックが変えるのは FluidEQ の見た目だけで、聞こえる音は変えません。',
+  'tour.v27.store.point1':
+    '「シーン」はストアの中に。ギャラリーも Plus もクレジットもこれまでどおりです。',
+  'tour.v27.store.point2':
+    'DSP スキンとウィンドウテーマはクレジットで一度手に入れれば、どのパソコンでもあなたのものです。先に画像で確認できます。',
+  'tour.v27.store.point3':
+    'ギャラリーのバーの横にある「シーンを作る」でスタジオが開きます。',
+  'tour.v27.store.open':
+    'ストアを開く',
   'tour.v27.grid.name': 'グリッドに乗るグラフのシーン',
   'tour.v27.grid.subtitle': 'どの周波数も自分の線の上に',
   'tour.v27.grid.kicker': 'シーン · グリッド',
@@ -173,7 +191,7 @@ const tour27 = {
     '自分で作るなら、スタジオで「公開」を押すだけ。8 つの音と 3 つのレベルを自動で確認します。',
   'tour.v27.grid.point3':
     'ずれていれば、何が違うかをあなたの言語で伝え、公開前にチャットが直せます。',
-  'tour.v27.grid.open': 'シーンを開く',
+  'tour.v27.grid.open': 'ストアを開く',
 
   'tour.v27.editLook.name': '表示を編集',
   'tour.v27.editLook.subtitle': 'シーンもスタイルも、再生しながら変更',
@@ -201,7 +219,7 @@ const tour27 = {
     'アイデアを指すと音楽に合わせて動きます。作る、似たものを頼む、2 つを混ぜる、どれもできます。',
   'tour.v27.ideas.point3':
     'ざっくり頼むと、どちらへ進むかを押すだけの答え付きで尋ねます。',
-  'tour.v27.ideas.open': 'シーンを開く',
+  'tour.v27.ideas.open': 'ストアを開く',
   'tour.v27.ideas.ask': '私の音楽に合うものを作って。',
   'tour.v27.ideas.question': 'どんな見た目にしますか？',
   'tour.v27.ideas.string': 'はじいた弦',
@@ -235,7 +253,7 @@ const tour27 = {
     'ステージのプレートで目盛りを開きます。周波数範囲と傾きは、グラフと同じ設定です。',
   'tour.v27.studio.point3':
     'ステージの隣のチャットに頼むか、その下の「調整」と「コード」で手を動かします。',
-  'tour.v27.studio.open': 'シーンを開く',
+  'tour.v27.studio.open': 'ストアを開く',
 
   'tour.v27.alsoScenes': '2.7 のその他の新機能',
   'tour.v27.alsoScenes.city':

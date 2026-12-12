@@ -99,6 +99,7 @@ import {
   EditLookSlide,
   FavouritesSlide,
   GridSlide,
+  StoreSlide,
   IdeasSlide,
   MoreScenesSlide,
   StudioSlide27,
@@ -658,6 +659,13 @@ const RELEASE_27: TSlideEntry[] = [
     titleKey: 'tour.v27.more.name',
     subtitleKey: 'tour.v27.more.subtitle',
     Body: MoreSoundSlide,
+  },
+  {
+    id: 'store-27',
+    part: 'visuals',
+    titleKey: 'tour.v27.store.name',
+    subtitleKey: 'tour.v27.store.subtitle',
+    Body: StoreSlide,
   },
   {
     id: 'grid-27',

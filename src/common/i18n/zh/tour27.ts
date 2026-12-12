@@ -156,6 +156,24 @@ const tour27 = {
   'tour.v27.also.presetKept':
     '在歌曲的声音借用某个预设时编辑它，下一首歌要求同一预设时会继续播放你编辑后的版本。',
 
+  'tour.v27.store.name':
+    '商店',
+  'tour.v27.store.subtitle':
+    '场景和外观，同在一个标签页',
+  'tour.v27.store.kicker':
+    '商店',
+  'tour.v27.store.title':
+    '商店，取代了“场景”标签页',
+  'tour.v27.store.lead':
+    '“场景”现在在商店里，旁边是 FluidEQ 本身的外观：DSP 机架皮肤和窗口主题。外观只改变 FluidEQ 的样子，绝不改变你听到的声音。',
+  'tour.v27.store.point1':
+    '“场景”在商店里：同样的图库，Plus 和点数一如既往。',
+  'tour.v27.store.point2':
+    'DSP 皮肤和窗口主题用点数获取一次，在每台电脑上都归你。获取前先在图片里看到每一个。',
+  'tour.v27.store.point3':
+    '图库栏旁边的“创建场景”会打开工作室。',
+  'tour.v27.store.open':
+    '打开“商店”',
   'tour.v27.grid.name': '贴合网格的图表场景',
   'tour.v27.grid.subtitle': '每个频率都在它的线上',
   'tour.v27.grid.kicker': '场景 · 网格',
@@ -168,7 +186,7 @@ const tour27 = {
     '自己做一个？在工作室按“发布”，它会自动检查八个音和三个电平。',
   'tour.v27.grid.point3':
     '如果有偏差，它会用你的语言说明，聊天可以在场景发布前修好。',
-  'tour.v27.grid.open': '打开“场景”',
+  'tour.v27.grid.open': '打开“商店”',
 
   'tour.v27.editLook.name': '编辑外观',
   'tour.v27.editLook.subtitle': '边播放边改任何场景或样式',
@@ -196,7 +214,7 @@ const tour27 = {
     '指向一个点子，它就随你的音乐动起来。做出来、再来几个类似的，或把两个混在一起。',
   'tour.v27.ideas.point3':
     '问得宽泛时，它会先问你想往哪个方向走，答案点一下就好。',
-  'tour.v27.ideas.open': '打开“场景”',
+  'tour.v27.ideas.open': '打开“商店”',
   'tour.v27.ideas.ask': '给我的音乐做点什么。',
   'tour.v27.ideas.question': '它应该是什么样子？',
   'tour.v27.ideas.string': '拨动的弦',
@@ -227,7 +245,7 @@ const tour27 = {
     '在舞台的操作条上打开刻度：频率范围和斜率，与图表的设置相同。',
   'tour.v27.studio.point3':
     '让舞台旁的聊天来做，或在下方的“调整”和“代码”里自己动手。',
-  'tour.v27.studio.open': '打开“场景”',
+  'tour.v27.studio.open': '打开“商店”',
 
   'tour.v27.alsoScenes': '2.7 的其他新功能',
   'tour.v27.alsoScenes.city':

@@ -12,8 +12,8 @@ const tour24 = {
   'tour.animations.point3':
     'Chaque nouveau projet commence avec une lune dans son orbe et une hirondelle qui vole au-dessus, pour découvrir images et animations dès le premier jour.',
   'tour.animations.how':
-    'Ouvrez Scènes, puis le Studio, et choisissez Animations sous la scène. Demandez au chat d’animer une image de votre scène.',
-  'tour.animations.open': 'Ouvrir Scènes',
+    'Ouvrez la Boutique, puis Scènes → Créer une scène, et choisissez Animations sous la scène. Demandez au chat d’animer une image de votre scène.',
+  'tour.animations.open': 'Ouvrir la Boutique',
   'tour.animations.imageAlt':
     'L’onglet Animations du Studio avec une hirondelle qui bat des ailes sur le fond Ciel et ses huit images dans une bande, au-dessus du chat de la scène qui trouve l’image qui saute.',
   'tour.animations.task': 'Vérifie le vol de l’hirondelle image par image.',
@@ -35,7 +35,7 @@ const tour24 = {
     'Vos annotations voyagent avec l’image : l’IA voit exactement ce que vous voulez dire.',
   'tour.pictures.how':
     'Dans le chat du Studio, cliquez sur une image pour l’ouvrir. Appuyez sur Dessiner pour l’annoter, puis sur Joindre au chat.',
-  'tour.pictures.open': 'Ouvrir Scènes',
+  'tour.pictures.open': 'Ouvrir la Boutique',
   'tour.pictures.imageAlt':
     'Une image de lune ouverte en grand et zoomée, avec un cercle tracé autour d’un cratère, une flèche et un mot, le cadre de recadrage qui se resserre et les boutons Copier l’image et Joindre au chat, à côté du chat d’où elle vient.',
   'tour.pictures.ask': 'Mets cette lune dans l’orbe, lumineuse sur le bord.',
@@ -58,7 +58,7 @@ const tour24 = {
     'Quand rien ne joue, la scène bouge sur la chanson de la démo : elle n’est jamais immobile pendant que vous travaillez.',
   'tour.stage.how':
     'Dans le Studio, choisissez une forme dans le menu de taille de la scène. Le bouton musique et Calme est sur la scène elle-même.',
-  'tour.stage.open': 'Ouvrir Scènes',
+  'tour.stage.open': 'Ouvrir la Boutique',
   'tour.stage.imageAlt':
     'La scène Alpine sur la scène du Studio, qui zoome avec un cadre marquant ce que voit l’IA et le bouton musique et Calme, à côté de la même scène en graphique ultra-large et dans le Lecteur compact avec ses commandes par-dessus.',
   'tour.stage.agentSees': 'Ce que voit l’IA',
@@ -77,7 +77,7 @@ const tour24 = {
     'Choisissez le modèle et l’effort de chaque chat. La liste suit Claude Code : les nouveaux modèles apparaissent dès leur sortie.',
   'tour.ai.how':
     'Ouvrez une scène dans le Studio et écrivez dans son chat. Le modèle et l’effort sont sous la zone de saisie.',
-  'tour.ai.open': 'Ouvrir Scènes',
+  'tour.ai.open': 'Ouvrir la Boutique',
   'tour.ai.imageAlt':
     'Trois scènes travaillées en même temps, deux encore en cours et une gardée comme version 7, au-dessus des compétences de FluidEQ, à côté de ce avec quoi l’IA travaille et du menu du modèle et de l’effort.',
   'tour.ai.skills': 'Compétences de FluidEQ',
@@ -101,7 +101,7 @@ const tour24 = {
     'La page d’une scène dans la Galerie indique sa version et ce qu’elle apporte de nouveau.',
   'tour.controls.how':
     'Ouvrez l’onglet Réglages d’une scène dans le Studio. La version d’une scène est sur sa page dans la Galerie.',
-  'tour.controls.open': 'Ouvrir Scènes',
+  'tour.controls.open': 'Ouvrir la Boutique',
   'tour.controls.imageAlt':
     'L’onglet Réglages avec deux palettes de couleurs et un choix de météo qui passe par Dégagé, Pluie et Neige, avec un réglage de chute de neige qui apparaît avec Neige, à côté de la page d’une scène avec sa taille et sa version.',
   'tour.controls.weather': 'Météo',
@@ -165,7 +165,7 @@ const tour24 = {
     'Six moments de la chanson de test, du silence au drop, pour vérifier que le drop se voit, et à quel point la nuit est sombre avec la Lumière du jour à 0.',
   'tour.watch.how':
     'Demandez un changement au chat de la scène. Il vérifie son travail ainsi à chaque fois.',
-  'tour.watch.open': 'Ouvrir Scènes',
+  'tour.watch.open': 'Ouvrir la Boutique',
   'tour.watch.imageAlt':
     'Cinq images d’une scène au fil de la musique et sa façon de bouger, la scène dans les vues normale, ultra-large et du lecteur compact, et six moments de la chanson de test du silence au drop.',
   'tour.watch.frames': 'Images au fil de la musique',
@@ -191,7 +191,7 @@ const tour24 = {
     'Une vidéo qu’elle crée devient une animation dans votre scène.',
   'tour.makers.how':
     'Ouvrez le chat d’une scène dans le Studio et appuyez sur Comptes.',
-  'tour.makers.open': 'Ouvrir Scènes',
+  'tour.makers.open': 'Ouvrir la Boutique',
   'tour.makers.imageAlt':
     'Le chat d’une scène vous demande d’autoriser Higgsfield avant de créer une animation, à côté de la liste Comptes avec Claude et Higgsfield.',
   'tour.makers.request': 'Fais nager le koï dans une animation',
@@ -210,7 +210,7 @@ const tour24 = {
     'Il suit les fichiers à mesure que votre IA les enregistre, et une planche d’images que votre IA a emballée comme une simple image devient une vraie animation.',
   'tour.code.how':
     'Ouvrez une scène dans le Studio et choisissez Code sous la scène.',
-  'tour.code.open': 'Ouvrir Scènes',
+  'tour.code.open': 'Ouvrir la Boutique',
   'tour.code.imageAlt':
     'L’onglet Code avec les fichiers de la scène repliés sur leur nom et un matériau de son monde 3D ouvert et modifié, sa ligne changée marquée, Prêt à enregistrer et Enregistrer au-dessus.',
   'tour.fullscreen.kicker': 'STUDIO · PLEIN ÉCRAN',
@@ -227,7 +227,7 @@ const tour24 = {
     'Faites glisser le bord du chat pour l’élargir ou le rétrécir, et le plein écran suivant s’ouvre comme vous l’avez laissé.',
   'tour.fullscreen.how':
     'Ouvrez une scène dans le Studio et appuyez sur Plein écran sur sa scène.',
-  'tour.fullscreen.open': 'Ouvrir Scènes',
+  'tour.fullscreen.open': 'Ouvrir la Boutique',
   'tour.fullscreen.imageAlt':
     'Plein écran avec la scène dans la partie libre de l’écran, le panneau de travail ouvert en dessous sur l’onglet Réglages et le chat de la scène ancré à droite.',
   'tour.fullscreen.request': 'Rends l’aurore plus lumineuse sur le drop',

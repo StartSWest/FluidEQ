@@ -225,8 +225,8 @@ const tour: Partial<Dictionary> = {
   'tour.studio.point3':
     'Copiez le prompt pour l’IA, et votre assistant IA peut voir votre scène et entendre comment le morceau évolue.',
   'tour.studio.how':
-    'Ouvrez Scènes et choisissez Studio dans sa barre latérale.',
-  'tour.studio.open': 'Ouvrir Scènes',
+    'Ouvrez la Boutique, choisissez Scènes et appuyez sur Créer une scène.',
+  'tour.studio.open': 'Ouvrir la Boutique',
   'tour.studio.imageAlt':
     'Le Studio avec Alpine sur sa scène, un lac sous des sommets enneigés et une aurore, les trois étapes pour créer une scène avec votre IA en dessous, et deux notes : gratuit pour tous les comptes, et une scène publiée joue gratuitement pour son créateur.',
   'tour.studio.earned': 'Publiée : joue gratuitement pour vous',
@@ -297,14 +297,14 @@ const tour: Partial<Dictionary> = {
   'tour.plus.lead':
     'Un onglet entier d’extras qui fait grandir FluidEQ : des scènes dessinées sur votre carte graphique, un Studio pour créer les vôtres, des fonds de Bureau et l’Éclairage dynamique. Une scène coûte un crédit et vous reste, et l’égaliseur, le rack et les lecteurs restent gratuits, comme toujours.',
   'tour.plus.point1':
-    'Connectez-vous dans l’onglet Scènes : un compte confirmé reçoit un crédit gratuit pour commencer.',
+    'Connectez-vous dans la Boutique : un compte confirmé reçoit un crédit gratuit pour commencer.',
   'tour.plus.point2':
     'Les packs de crédits se paient une seule fois, avec des conditions en mots simples avant de payer. Rien ne se renouvelle, et l’application ne voit jamais votre carte.',
   'tour.plus.point3':
     'Chaque scène peut être regardée d’abord, et celles que vous obtenez jouent sur chaque ordinateur où vous vous connectez.',
   'tour.plus.how':
-    'Ouvrez l’onglet Scènes : la Galerie, le Studio et l’Éclairage dynamique se trouvent sur sa gauche.',
-  'tour.plus.open': 'Ouvrir Scènes',
+    'Ouvrez la Boutique : Scènes, les looks et l’Éclairage dynamique se trouvent sur sa gauche, et Créer une scène, dans Scènes, ouvre le Studio.',
+  'tour.plus.open': 'Ouvrir la Boutique',
   'tour.plus.imageAlt':
     'L’onglet Scènes : Galerie, Studio et Éclairage dynamique sur le côté, et la Galerie avec Chrome, Floraison, Aurore, Alpin et Ville néon.',
   'tour.scene.alpine': 'Alpin',
@@ -325,7 +325,7 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.point3':
     'Changez de style automatiquement, passez en plein écran, et réglez l’attaque et le relâchement d’une scène dans Affichage.',
   'tour.visualizers.how':
-    'Sur le graphique, cliquez sur le nom du style et choisissez-en une sous Scènes, ou parcourez-les toutes dans Scènes → Galerie.',
+    'Sur le graphique, cliquez sur le nom du style et choisissez-en une sous Scènes, ou parcourez-les toutes dans Boutique → Scènes.',
   'tour.visualizers.open': 'Ouvrir l’Égaliseur',
   'tour.visualizers.imageAlt':
     'Alpin, une scène montrant des montagnes au-dessus d’un lac de nuit, en lecture sur le graphique sous les courbes d’EQ, avec quatre autres scènes en dessous.',
@@ -342,8 +342,8 @@ const tour: Partial<Dictionary> = {
   'tour.lighting.point3':
     'Un aperçu en direct dessine votre propre bureau pendant qu’il s’illumine. C’est une bêta : dites-nous comment se comportent vos appareils.',
   'tour.lighting.how':
-    'Ouvrez Scènes → Éclairage dynamique et activez-le, puis mettez une scène sur le graphique.',
-  'tour.lighting.open': 'Ouvrir Scènes',
+    'Ouvrez Boutique → Éclairage dynamique et activez-le, puis mettez une scène sur le graphique.',
+  'tour.lighting.open': 'Ouvrir la Boutique',
   'tour.lighting.imageAlt':
     'Un clavier, une souris et un tapis de souris éclairés aux tons rose, violet et cyan de Ville néon.',
 
@@ -696,7 +696,7 @@ const tour: Partial<Dictionary> = {
     'Elle fonctionne avec Claude Code sur cet ordinateur, avec votre propre abonnement, et montre ce qu’il reste de vos limites.',
   'tour.chat.how':
     'Ouvrez {plus}, choisissez {studio} dans son rail, choisissez une scène ou commencez-en une, et écrivez dans la zone à côté de la scène.',
-  'tour.chat.open': 'Ouvrir Scènes',
+  'tour.chat.open': 'Ouvrir la Boutique',
   'tour.chat.imageAlt':
     'La scène du Studio à côté de sa discussion : une demande pour que les lumières de la scène flashent sur la caisse claire, les étapes de la réponse cochées une à une, la version 2 gardée avec Rétablir, et les lumières de la scène qui se mettent à flasher quand la version 2 joue.',
   'tour.chat.ask':

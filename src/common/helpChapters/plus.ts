@@ -20,18 +20,22 @@ const PLUS_CHAPTERS = [
         height: 440,
         still: 'help/visualizers-rail.png',
         controls: [
+          // The Store's rows (2.7): Featured, Scenes, DSP skins, Window
+          // themes, then Yours and Dynamic lighting under a rule. The Studio,
+          // Scenes' Create scene, is named in the chapter's intro: its line
+          // from the margin ran through the gallery's categories.
           {
-            target: '.community__channel:nth-of-type(1)',
-            name: 'plus.visualizers.title',
+            target: '.community__channel:nth-of-type(2)',
+            name: 'lookStore.place.scenes',
             text: 'help.plus.visualizers',
           },
           {
-            target: '.community__channel:nth-of-type(2)',
-            name: 'studio.title',
-            text: 'help.plus.studio',
+            target: '.community__channel:nth-of-type(3)',
+            name: 'lookStore.place.rack',
+            text: 'help.plus.looks',
           },
           {
-            target: '.community__channel:nth-of-type(3)',
+            target: '.community__channel:nth-of-type(6)',
             name: 'lighting.title',
             text: 'help.plus.lighting',
           },

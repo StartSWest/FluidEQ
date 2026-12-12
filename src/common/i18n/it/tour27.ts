@@ -160,6 +160,24 @@ const tour27 = {
   'tour.v27.also.presetKept':
     'Un preset che modifichi mentre il suono di un brano lo presta continua a suonare modificato quando il brano successivo chiede lo stesso preset.',
 
+  'tour.v27.store.name':
+    'Il Negozio',
+  'tour.v27.store.subtitle':
+    'Scene e look, in una scheda',
+  'tour.v27.store.kicker':
+    'NEGOZIO',
+  'tour.v27.store.title':
+    'Il Negozio, dove c’era Scene',
+  'tour.v27.store.lead':
+    'Scene ora sta nel Negozio, accanto ai look per FluidEQ stesso: skin per il rack DSP e temi della finestra. Un look cambia come viene disegnato FluidEQ, mai ciò che senti.',
+  'tour.v27.store.point1':
+    'Scene è nel Negozio: la stessa galleria, con Plus e crediti come prima.',
+  'tour.v27.store.point2':
+    'Skin DSP e temi della finestra si ottengono una volta con i crediti e restano tuoi su ogni computer. Prima li vedi in immagini.',
+  'tour.v27.store.point3':
+    'Crea scena, accanto alla barra della galleria, apre lo Studio.',
+  'tour.v27.store.open':
+    'Apri il Negozio',
   'tour.v27.grid.name': 'Scene del grafico sulla griglia',
   'tour.v27.grid.subtitle': 'Ogni frequenza sulla sua linea',
   'tour.v27.grid.kicker': 'SCENE · SULLA GRIGLIA',
@@ -173,7 +191,7 @@ const tour27 = {
     'Ne stai creando una? Premi Pubblica nello Studio e controlla da solo otto toni e tre livelli.',
   'tour.v27.grid.point3':
     'Se qualcosa non torna dice cosa, nella tua lingua, e la chat può correggerlo prima che la scena esca.',
-  'tour.v27.grid.open': 'Apri Scene',
+  'tour.v27.grid.open': 'Apri il Negozio',
 
   'tour.v27.editLook.name': 'Modifica aspetto',
   'tour.v27.editLook.subtitle': 'Cambia qualsiasi scena o stile mentre suona',
@@ -201,7 +219,7 @@ const tour27 = {
     'Indica un’idea e si muove con la tua musica. Creala, chiedine altre simili o mescolane due.',
   'tour.v27.ideas.point3':
     'Chiedi qualcosa di aperto e ti domanda che strada prendere, con le risposte da premere.',
-  'tour.v27.ideas.open': 'Apri Scene',
+  'tour.v27.ideas.open': 'Apri il Negozio',
   'tour.v27.ideas.ask': 'Fammi qualcosa per la mia musica.',
   'tour.v27.ideas.question': 'Che aspetto deve avere?',
   'tour.v27.ideas.string': 'Corda pizzicata',
@@ -235,7 +253,7 @@ const tour27 = {
     'Sulla placca ai piedi del palco, apri la scala: l’intervallo di frequenze e la pendenza, gli stessi del grafico.',
   'tour.v27.studio.point3':
     'Chiedi alla chat accanto al palco, o lavora a mano in Regola e Codice, sotto di esso.',
-  'tour.v27.studio.open': 'Apri Scene',
+  'tour.v27.studio.open': 'Apri il Negozio',
 
   'tour.v27.alsoScenes': 'Anche nella 2.7',
   'tour.v27.alsoScenes.city':

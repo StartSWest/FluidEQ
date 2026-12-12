@@ -164,6 +164,24 @@ const tour27 = {
   'tour.v27.also.presetKept':
     'A preset you edit while a song’s sound lends it keeps playing as edited when the next song asks for the same preset.',
 
+  'tour.v27.store.name':
+    'The Store',
+  'tour.v27.store.subtitle':
+    'Scenes and looks, in one tab',
+  'tour.v27.store.kicker':
+    'STORE',
+  'tour.v27.store.title':
+    'The Store, where Scenes was',
+  'tour.v27.store.lead':
+    'Scenes now lives in the Store, beside looks for FluidEQ itself: skins for the DSP rack and window themes. A look changes how FluidEQ is drawn, never what you hear.',
+  'tour.v27.store.point1':
+    'Scenes is in the Store: the same gallery, with Plus and credits as before.',
+  'tour.v27.store.point2':
+    'DSP skins and Window themes are got once with credits and stay yours on every computer. You see each one in pictures first.',
+  'tour.v27.store.point3':
+    'Create scene, beside the gallery’s bar, opens the Studio.',
+  'tour.v27.store.open':
+    'Open the Store',
   'tour.v27.grid.name': 'Graph scenes on the grid',
   'tour.v27.grid.subtitle': 'Every frequency on its line',
   'tour.v27.grid.kicker': 'SCENES · ON THE GRID',
@@ -176,7 +194,7 @@ const tour27 = {
     'Making one? Press Publish in the Studio and it checks eight tones and three levels by itself.',
   'tour.v27.grid.point3':
     'If something is off it says what, in your language, and the chat can fix it before the scene goes out.',
-  'tour.v27.grid.open': 'Open Scenes',
+  'tour.v27.grid.open': 'Open the Store',
 
   'tour.v27.editLook.name': 'Edit look',
   'tour.v27.editLook.subtitle': 'Change any scene or style as it plays',
@@ -204,7 +222,7 @@ const tour27 = {
     'Point at an idea and it moves with your music. Make it, ask for more like it, or mix two.',
   'tour.v27.ideas.point3':
     'Ask for something open and it asks which way to go, with the answers to press.',
-  'tour.v27.ideas.open': 'Open Scenes',
+  'tour.v27.ideas.open': 'Open the Store',
   'tour.v27.ideas.ask': 'Make me something for my music.',
   'tour.v27.ideas.question': 'What should it look like?',
   'tour.v27.ideas.string': 'Plucked string',
@@ -238,7 +256,7 @@ const tour27 = {
     'On the plate at the foot of the stage, open the scale: the frequency range and the slope, the same as the graph’s.',
   'tour.v27.studio.point3':
     'Ask the chat beside the stage, or work by hand in Tune and Code under it.',
-  'tour.v27.studio.open': 'Open Scenes',
+  'tour.v27.studio.open': 'Open the Store',
 
   'tour.v27.alsoScenes': 'Also in 2.7',
   'tour.v27.alsoScenes.city':

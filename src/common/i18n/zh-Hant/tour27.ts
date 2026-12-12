@@ -157,6 +157,24 @@ const tour27 = {
   'tour.v27.also.presetKept':
     '在歌曲的聲音借用某個預設組時編輯它，下一首歌要求同一預設組時會繼續播放你編輯後的版本。',
 
+  'tour.v27.store.name':
+    '商店',
+  'tour.v27.store.subtitle':
+    '場景和外觀，同在一個分頁',
+  'tour.v27.store.kicker':
+    '商店',
+  'tour.v27.store.title':
+    '商店，取代了「場景」分頁',
+  'tour.v27.store.lead':
+    '「場景」現在在商店裡，旁邊是 FluidEQ 本身的外觀：DSP 機架外觀和視窗主題。外觀只改變 FluidEQ 的樣子，絕不改變您聽到的聲音。',
+  'tour.v27.store.point1':
+    '「場景」在商店裡：同樣的相簿，Plus 和點數一如既往。',
+  'tour.v27.store.point2':
+    'DSP 外觀和視窗主題用點數取得一次，在每臺電腦上都屬於您。取得前先在圖片裡看到每一個。',
+  'tour.v27.store.point3':
+    '相簿列旁邊的「建立場景」會開啟工作室。',
+  'tour.v27.store.open':
+    '開啟商店',
   'tour.v27.grid.name': '貼合網格的圖表場景',
   'tour.v27.grid.subtitle': '每個頻率都在它的線上',
   'tour.v27.grid.kicker': '場景 · 網格',
@@ -169,7 +187,7 @@ const tour27 = {
     '自己做一個？在工作室按「發布」，它會自動檢查八個音和三個電平。',
   'tour.v27.grid.point3':
     '如果有偏差，它會用你的語言說明，聊天可以在場景發布前修好。',
-  'tour.v27.grid.open': '開啟場景',
+  'tour.v27.grid.open': '開啟商店',
 
   'tour.v27.editLook.name': '編輯外觀',
   'tour.v27.editLook.subtitle': '邊播放邊改任何場景或樣式',
@@ -197,7 +215,7 @@ const tour27 = {
     '指向一個點子，它就隨你的音樂動起來。做出來、再來幾個類似的，或把兩個混在一起。',
   'tour.v27.ideas.point3':
     '問得籠統時，它會先問你想往哪個方向走，答案按一下就好。',
-  'tour.v27.ideas.open': '開啟場景',
+  'tour.v27.ideas.open': '開啟商店',
   'tour.v27.ideas.ask': '給我的音樂做點什麼。',
   'tour.v27.ideas.question': '它應該是什麼樣子？',
   'tour.v27.ideas.string': '撥動的弦',
@@ -228,7 +246,7 @@ const tour27 = {
     '在舞台的操作列上開啟刻度：頻率範圍和坡度，與圖表的設定相同。',
   'tour.v27.studio.point3':
     '讓舞台旁的聊天來做，或在下方的「調音」和「程式碼」裡自己動手。',
-  'tour.v27.studio.open': '開啟場景',
+  'tour.v27.studio.open': '開啟商店',
 
   'tour.v27.alsoScenes': '2.7 的其他新功能',
   'tour.v27.alsoScenes.city':

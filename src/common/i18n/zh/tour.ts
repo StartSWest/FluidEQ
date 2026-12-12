@@ -210,8 +210,8 @@ const tour: Partial<Dictionary> = {
     '场景可以是真正的 3D 世界，踩着底鼓的节拍，在 drop 时一跃而起。',
   'tour.studio.point3':
     '复制 AI 提示词，你的 AI 助手就能看到你的场景，并听出歌曲如何起伏。',
-  'tour.studio.how': '打开“场景”，在侧栏中选择“工作室”。',
-  'tour.studio.open': '打开“场景”',
+  'tour.studio.how': '打开“商店”，选择“场景”，然后按“创建场景”。',
+  'tour.studio.open': '打开“商店”',
   'tour.studio.imageAlt':
     '工作室的舞台上正播放 Alpine：雪峰下的湖泊和极光，下方是用你的 AI 创作场景的三个步骤，以及两条说明：所有账户免费，发布的场景对其作者免费播放。',
   'tour.studio.earned': '已发布：为你免费播放',
@@ -279,13 +279,13 @@ const tour: Partial<Dictionary> = {
   'tour.plus.subtitle': '场景、工作室、灯效，还有更多',
   'tour.plus.lead':
     '一整个让 FluidEQ 不断成长的扩展标签页：在显卡上绘制的场景、创作自己场景的工作室、桌面背景和动态灯光。每个场景一点并永久归你，而均衡器、效果架和播放器一如既往保持免费。',
-  'tour.plus.point1': '在“场景”标签页登录：已确认的账户可免费获得起步点数。',
+  'tour.plus.point1': '在“商店”登录：已确认的账户可免费获得起步点数。',
   'tour.plus.point2':
     '点数包只需付款一次，付款前有用平实语言写成的条款。不会自动续费，应用也从不接触你的银行卡。',
   'tour.plus.point3':
     '每个场景都可以先观看，你获取的场景会在你登录的每台电脑上播放。',
-  'tour.plus.how': '打开“场景”标签页：“图库”“工作室”和“动态灯效”都在它的左侧。',
-  'tour.plus.open': '打开“场景”',
+  'tour.plus.how': '打开“商店”：“场景”、外观和“动态灯效”都在它的左侧，“场景”里的“创建场景”会打开工作室。',
+  'tour.plus.open': '打开“商店”',
   'tour.plus.imageAlt':
     '“场景”标签页：侧边是图库、工作室和动态灯效，另有展示铬光、绽放、极光、阿尔卑斯和霓虹之城的图库。',
   'tour.scene.alpine': '阿尔卑斯',
@@ -306,7 +306,7 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.point3':
     '自动切换外观、全屏显示，还能在“视图”中设置场景的起音和释放。',
   'tour.visualizers.how':
-    '点击图表上的外观名称，在“场景”下选择一个场景，或在“场景 → 图库”中浏览全部场景。',
+    '点击图表上的外观名称，在“场景”下选择一个场景，或在“商店 → 场景”中浏览全部场景。',
   'tour.visualizers.open': '打开均衡器',
   'tour.visualizers.imageAlt':
     '阿尔卑斯：一个描绘夜晚湖上群山的场景，正在图表上的 EQ 曲线下方播放，下面还有另外四个场景。',
@@ -322,8 +322,8 @@ const tour: Partial<Dictionary> = {
   'tour.lighting.point3':
     '实时预览会画出你自己的桌面，以及它亮起的样子。它仍处于 Beta 阶段：请告诉我们你的设备表现如何。',
   'tour.lighting.how':
-    '打开“场景 → 动态灯效”并开启它，然后在图表上显示一个场景。',
-  'tour.lighting.open': '打开“场景”',
+    '打开“商店 → 动态灯效”并开启它，然后在图表上显示一个场景。',
+  'tour.lighting.open': '打开“商店”',
   'tour.lighting.imageAlt':
     '键盘、鼠标和鼠标垫亮起霓虹之城的粉色、紫色和青色。',
 
@@ -628,7 +628,7 @@ const tour: Partial<Dictionary> = {
     '它运行在这台电脑上安装的 Claude Code 上，用你自己的方案，并显示你的额度还剩多少。',
   'tour.chat.how':
     '打开“{plus}”，在侧栏选择“{studio}”，选择一个场景或新建一个，然后在舞台旁的输入框里输入。',
-  'tour.chat.open': '打开“场景”',
+  'tour.chat.open': '打开“商店”',
   'tour.chat.imageAlt':
     '工作室的舞台和旁边的聊天：一条让舞台灯随军鼓闪烁的请求，回复的步骤逐一打勾，带“恢复”的版本 2 被保留，版本 2 播放时舞台灯开始闪烁。',
   'tour.chat.ask': '让舞台灯随军鼓闪烁。',
