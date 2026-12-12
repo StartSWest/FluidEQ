@@ -45,6 +45,7 @@ const FAMILIES: Partial<Record<HelpChapterId, readonly ITermFamily[]>> = {
   ],
   dynamics: [{ keys: /^dsp\.dynamics(Preset)?\./ }],
   deesser: [{ keys: /^dsp\.deEsser(Preset)?\./ }],
+  knobeq: [{ keys: /^dsp\.knobEq(Preset)?\./ }],
   normalizer: [{ keys: /^dsp\.normalizer\./ }],
   crossfade: [{ keys: /^dsp\.crossfade\./ }],
   mic: [{ keys: /^mic\.(profile|stage)\.[a-zA-Z]+$/ }],

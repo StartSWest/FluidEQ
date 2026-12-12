@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import DSP_STAGE_CHAPTERS from './dspStages';
 import { type IHelpChapter } from './model';
 
 /** The DSP rack, the Room and the source analysis. */
@@ -11,7 +12,7 @@ const DSP_CHAPTERS = [
       {
         live: 'dsp-overview',
         width: 1280,
-        height: 808,
+        height: 750,
         still: 'help/dsp-overview.png',
         controls: [
           {
@@ -299,74 +300,7 @@ const DSP_CHAPTERS = [
       },
     ],
   },
-  {
-    id: 'deesser',
-    group: 'sound',
-    figures: [
-      {
-        live: 'dsp-deesser',
-        width: 1180,
-        height: 297,
-        still: 'help/dsp-deesser.png',
-        controls: [
-          {
-            target: '.dsp-de-esser-controls > .dsp-band:nth-child(1)',
-            name: 'dsp.deEsser.group.find',
-            text: 'dsp.deEsser.group.findHint',
-          },
-          {
-            target: '.dsp-de-esser-controls > .dsp-band:nth-child(2)',
-            name: 'dsp.deEsser.group.reduce',
-            text: 'dsp.deEsser.mode.spectralHint',
-          },
-          {
-            target: '.dsp-de-esser-controls > .dsp-band:nth-child(3)',
-            name: 'dsp.deEsser.group.timing',
-            text: 'dsp.deEsser.group.timingHint',
-          },
-          {
-            target: '.dsp-de-esser-controls > .dsp-band:nth-child(4)',
-            name: 'dsp.deEsser.group.where',
-            text: 'dsp.deEsser.description',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'dynamics',
-    group: 'sound',
-    figures: [
-      {
-        live: 'dsp-dynamics',
-        width: 1180,
-        height: 755,
-        still: 'help/dsp-dynamics.png',
-        controls: [
-          {
-            target: '.is-band-0',
-            name: 'dsp.dynamics.band.low',
-            text: 'dsp.dynamics.band.lowHint',
-          },
-          {
-            target: '.is-band-1',
-            name: 'dsp.dynamics.band.mid',
-            text: 'dsp.dynamics.band.midHint',
-          },
-          {
-            target: '.is-band-2',
-            name: 'dsp.dynamics.band.high',
-            text: 'dsp.dynamics.band.highHint',
-          },
-          {
-            target: '.dsp-dynamics-timing',
-            name: 'dsp.dynamics.timing',
-            text: 'dsp.dynamics.timingHint',
-          },
-        ],
-      },
-    ],
-  },
+  ...DSP_STAGE_CHAPTERS,
   {
     // The Room card alone, from the running window at 2560 x 1392 on
     // 2026-09-29: the room it had on, stereo playing so

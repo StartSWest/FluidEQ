@@ -33,6 +33,7 @@ import { LibraryPageDrawing, LibraryRecordDrawing } from './libraryFigures';
 import { LibraryLyricsDrawing } from './libraryPaneFigures';
 import LibraryTagsDrawing from './libraryTagFigure';
 import KaraokeDrawing from './karaokeFigures';
+import KnobEqDrawing from './knobEqFigure';
 import {
   KaraokeMicDrawing,
   KaraokeMixDrawing,
@@ -86,6 +87,7 @@ const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
   'dsp-denoise': DenoiseDrawing,
   'dsp-dynamics': DynamicsDrawing,
   'dsp-gamefilter': GameFilterDrawing,
+  'dsp-knob-eq': KnobEqDrawing,
   'dsp-normalizer': NormalizerDrawing,
   'dsp-overview': DspOverviewDrawing,
   'dsp-room': RoomDrawing,
