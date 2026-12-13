@@ -13,18 +13,12 @@ const lookStore = {
   'lookStore.place.featured': 'Featured',
   'lookStore.place.featured.blurb': 'New in the Store',
   'lookStore.place.scenes': 'Scenes',
-  'lookStore.place.graphs':
-    'Graph styles',
-  'lookStore.place.graphs.blurb':
-    'Styles the graph is drawn in',
-  'lookStore.place.knobs':
-    'Knobs',
-  'lookStore.place.knobs.blurb':
-    'Dials for the EQ, the amp and the DSP',
-  'lookStore.place.sliders':
-    'Sliders',
-  'lookStore.place.sliders.blurb':
-    'Handles for every slider',
+  'lookStore.place.graphs': 'Graph styles',
+  'lookStore.place.graphs.blurb': 'Styles the graph is drawn in',
+  'lookStore.place.knobs': 'Knobs',
+  'lookStore.place.knobs.blurb': 'Dials for the EQ, the amp and the DSP',
+  'lookStore.place.sliders': 'Sliders',
+  'lookStore.place.sliders.blurb': 'Handles for every slider',
   'lookStore.place.rack': 'DSP skins',
   'lookStore.place.rack.blurb': 'The frame and material of every DSP card',
   'lookStore.place.theme': 'Window themes',
@@ -33,35 +27,37 @@ const lookStore = {
   'lookStore.place.yours.blurb': 'Looks you have, on every computer',
   'lookStore.kind.rack': 'DSP skin',
   'lookStore.kind.theme': 'Window theme',
-  'lookStore.kind.newer':
-    'Newer look',
-  'lookStore.newer.chip':
-    'Needs a newer FluidEQ',
+  'lookStore.kind.newer': 'Newer look',
+  'lookStore.newer.chip': 'Needs a newer FluidEQ',
   'lookStore.newer.note':
     'A newer FluidEQ draws this look. Update the app to wear it; it stays yours.',
-  'lookStore.brings':
-    'What it brings',
-  'lookStore.part.colours':
-    'Window colours',
+  'lookStore.brings': 'What it brings',
+  'lookStore.part.colours': 'Window colours',
   'lookStore.part.surfaces': 'Window textures',
-  'lookStore.part.rack':
-    'DSP skin',
-  'lookStore.part.knob':
-    'Knob',
-  'lookStore.part.slider':
-    'Slider',
+  'lookStore.part.rack': 'DSP skin',
+  'lookStore.part.knob': 'Knob',
+  'lookStore.part.slider': 'Slider',
   'lookStore.featured.title': 'Featured',
   'lookStore.featured.lead': 'New looks for FluidEQ',
-  'lookStore.graphs.lead':
-    'Styles for the graph, moving with the music',
-  'lookStore.knobs.lead':
-    'Dials for the knob EQ, the amp and every DSP card',
-  'lookStore.sliders.lead':
-    'Handles for the EQ’s sliders and every other one',
+  'lookStore.graphs.lead': 'Styles for the graph, moving with the music',
+  'lookStore.knobs.lead': 'Dials for the knob EQ, the amp and every DSP card',
+  'lookStore.sliders.lead': 'Handles for the EQ’s sliders and every other one',
   'lookStore.rack.lead':
     'The frame and the material of every card of dials on the DSP page',
   'lookStore.theme.lead': 'Colours, DSP skin and controls, worn together',
   'lookStore.owned': 'Yours for good',
+  'lookStore.plus.included': 'Included in Plus',
+  'lookStore.plus.yours': 'In your Plus',
+  'lookStore.plus.while':
+    'Yours while your Plus lasts. Buy it to keep it for good.',
+  'lookStore.plus.members': 'Plus members wear it while their Plus lasts.',
+  'lookStore.plus.joins': 'Joins Plus on {date}',
+  'lookStore.plus.soon':
+    'Get it now to keep it for good, or it joins Plus on {date}.',
+  'lookStore.new': 'New',
+  'lookStore.notice.title': 'New in the Store: {name}',
+  'lookStore.notice.yours': 'It is in your Plus: wear it now.',
+  'lookStore.notice.see': 'See it',
   'lookStore.open': 'See {name}',
   'lookStore.coming.title': 'Looks are on their way',
   'lookStore.coming.body':

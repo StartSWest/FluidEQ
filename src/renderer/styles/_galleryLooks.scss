@@ -129,8 +129,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// Credits and Plus always say which they are: a look is yours for good, and
-// never Plus.
+// Credits and Plus always say which they are: a look bought is yours for good;
+// one that has joined Plus is a member's while Plus lasts.
 .look-chip {
   display: inline-flex;
   align-items: center;
@@ -156,6 +156,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .look-chip--owned {
   background: color-mix(in srgb, $secondary-default 16%, transparent);
   color: $text-primary;
+}
+
+// A look that has joined Plus: Plus's own purple, and its pass, so it never
+// reads as a credit (`_galleryPlus.scss`).
+.look-chip--plus {
+  background: color-mix(in srgb, $active 16%, transparent);
+  color: color-mix(in srgb, $active 55%, $text-primary);
+
+  .plus-mark {
+    width: 13px;
+    height: 13px;
+  }
 }
 
 // One of the account's looks that a newer FluidEQ draws: kept, and said plainly.

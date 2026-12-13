@@ -204,6 +204,7 @@ const registerMemberServices = ({
   const lookStore = createLookStore({
     config: ACCOUNT_CONFIG,
     session: accountIpc.session,
+    entitlement: accountIpc.entitlement,
     store: createEncryptedJsonStore(
       userDataDir,
       'look-store.json',

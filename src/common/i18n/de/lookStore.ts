@@ -9,18 +9,13 @@ const lookStore = {
   'lookStore.place.featured': 'Empfohlen',
   'lookStore.place.featured.blurb': 'Neu im Shop',
   'lookStore.place.scenes': 'Szenen',
-  'lookStore.place.graphs':
-    'Diagrammstile',
+  'lookStore.place.graphs': 'Diagrammstile',
   'lookStore.place.graphs.blurb':
     'Stile, in denen das Diagramm gezeichnet wird',
-  'lookStore.place.knobs':
-    'Drehregler',
-  'lookStore.place.knobs.blurb':
-    'Regler für EQ, Verstärker und DSP',
-  'lookStore.place.sliders':
-    'Schieberegler',
-  'lookStore.place.sliders.blurb':
-    'Griffe für jeden Schieberegler',
+  'lookStore.place.knobs': 'Drehregler',
+  'lookStore.place.knobs.blurb': 'Regler für EQ, Verstärker und DSP',
+  'lookStore.place.sliders': 'Schieberegler',
+  'lookStore.place.sliders.blurb': 'Griffe für jeden Schieberegler',
   'lookStore.place.rack': 'DSP-Skins',
   'lookStore.place.rack.blurb': 'Rahmen und Material jeder DSP-Karte',
   'lookStore.place.theme': 'Fensterthemen',
@@ -29,23 +24,16 @@ const lookStore = {
   'lookStore.place.yours.blurb': 'Ihre Looks, auf jedem Computer',
   'lookStore.kind.rack': 'DSP-Skin',
   'lookStore.kind.theme': 'Fensterthema',
-  'lookStore.kind.newer':
-    'Neuerer Look',
-  'lookStore.newer.chip':
-    'Braucht ein neueres FluidEQ',
+  'lookStore.kind.newer': 'Neuerer Look',
+  'lookStore.newer.chip': 'Braucht ein neueres FluidEQ',
   'lookStore.newer.note':
     'Diesen Look zeichnet ein neueres FluidEQ. Aktualisieren Sie die App, um ihn anzulegen; er bleibt Ihrer.',
-  'lookStore.brings':
-    'Was er mitbringt',
-  'lookStore.part.colours':
-    'Fensterfarben',
+  'lookStore.brings': 'Was er mitbringt',
+  'lookStore.part.colours': 'Fensterfarben',
   'lookStore.part.surfaces': 'Fenstertexturen',
-  'lookStore.part.rack':
-    'DSP-Skin',
-  'lookStore.part.knob':
-    'Drehregler',
-  'lookStore.part.slider':
-    'Schieberegler',
+  'lookStore.part.rack': 'DSP-Skin',
+  'lookStore.part.knob': 'Drehregler',
+  'lookStore.part.slider': 'Schieberegler',
   'lookStore.featured.title': 'Empfohlen',
   'lookStore.featured.lead': 'Neue Looks für FluidEQ',
   'lookStore.graphs.lead':
@@ -58,6 +46,19 @@ const lookStore = {
     'Rahmen und Material jeder Reglerkarte auf der DSP-Seite',
   'lookStore.theme.lead': 'Farben, DSP-Skin und Regler, zusammen getragen',
   'lookStore.owned': 'Für immer Ihres',
+  'lookStore.plus.included': 'In Plus enthalten',
+  'lookStore.plus.yours': 'In Ihrem Plus',
+  'lookStore.plus.while':
+    'Ihres, solange Ihr Plus läuft. Kaufen Sie es, um es für immer zu behalten.',
+  'lookStore.plus.members':
+    'Plus-Mitglieder tragen es, solange ihr Plus läuft.',
+  'lookStore.plus.joins': 'Ab {date} in Plus',
+  'lookStore.plus.soon':
+    'Kaufen Sie es jetzt, um es für immer zu behalten, oder es kommt am {date} zu Plus.',
+  'lookStore.new': 'Neu',
+  'lookStore.notice.title': 'Neu im Shop: {name}',
+  'lookStore.notice.yours': 'Es ist in Ihrem Plus: Tragen Sie es jetzt.',
+  'lookStore.notice.see': 'Ansehen',
   'lookStore.open': '{name} ansehen',
   'lookStore.coming.title': 'Looks sind unterwegs',
   'lookStore.coming.body':

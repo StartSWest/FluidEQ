@@ -358,8 +358,7 @@ const terms = {
     'Paiements : l’identifiant de votre compte Stripe, votre pays, la version des conditions des créateurs que vous avez acceptée, chaque vente qu’ont rapportée vos scènes et chaque paiement sont gardés pour vous payer et rendre compte des paiements, et sont supprimés avec votre compte. Quand le compte d’un acheteur est supprimé, ses achats restent dans les gains du créateur, sans l’acheteur. Ce que Stripe garde relève de ses propres conditions.',
   'terms.keep.p9':
     'Avis : ce que l’app doit vous dire sur vos scènes ou votre compte est conservé jusqu’à ce que vous l’ayez vu, puis 30 jours, et supprimé avec votre compte. Une suspension, le moment où son remboursement a été demandé et chaque blocage de publication sont conservés avec le compte et supprimés avec lui ; chaque remboursement versé par une suspension garde l’identifiant Stripe du paiement et le montant, sans rien d’autre sur le compte, pour justifier le paiement.',
-  'terms.store.title':
-    'Les looks de la Boutique',
+  'terms.store.title': 'Les looks de la Boutique',
   'terms.store.p1':
     'La Boutique vend aussi des looks : des packs de boutons et de curseurs, des habillages pour le rack DSP, des thèmes de fenêtre et des styles de graphique. Un look change la façon dont FluidEQ est dessiné, jamais ce que vous entendez : aucun son, préréglage, chaîne, égaliseur ou pièce n’est jamais vendu ni verrouillé.',
   'terms.store.p2':
@@ -367,7 +366,7 @@ const terms = {
   'terms.store.p3':
     'Avant que vous obteniez un look, la Boutique le montre en images de la fenêtre même de FluidEQ qui le porte. Le look lui-même n’est envoyé à votre ordinateur qu’une fois qu’il est à vous.',
   'terms.store.p4':
-    'Plus comprend chaque style de graphique tant qu’il dure, comme il comprend chaque scène. Les packs de boutons et de curseurs, les habillages du rack et les thèmes de fenêtre ne font pas partie de Plus : ils s’obtiennent avec des crédits. (Dans FluidWallpapers, Plus comprend aussi ses packs d’éléments, comme le disent ses conditions.)',
+    'Plus comprend chaque style de graphique tant qu’il dure, comme il comprend chaque scène. Les packs de boutons et de curseurs, les habillages du rack et les thèmes de fenêtre s’obtiennent avec des crédits, et chacun rejoint Plus à sa propre date, indiquée dessus dans la Boutique : à partir de cette date, Plus le comprend aussi, tant que Plus dure. Quand Plus prend fin, un look que vous n’aviez que par Plus n’est plus dessiné et sa copie est supprimée de vos ordinateurs ; un look obtenu avec des crédits reste à vous. (Dans FluidWallpapers, Plus comprend aussi ses packs d’éléments à partir de leurs propres dates, comme le disent ses conditions.)',
   'terms.store.p5':
     'Un look est destiné à votre usage dans FluidEQ. Vous ne pouvez pas le copier hors de FluidEQ pour l’utiliser ailleurs, ni le partager ou le vendre, modifié ou non.',
   'terms.store.p6':
@@ -382,8 +381,7 @@ const terms = {
     'Seulement vous et le créateur. Les looks que vous regardez ne sont pas gardés : seulement le compte du jour d’images et de fichiers. Chaque look est signé, et votre ordinateur vérifie la signature avant de le dessiner.',
   'terms.sent.lookGet.what':
     'Le look que vous obtenez, et combien de crédits il a coûté',
-  'terms.sent.lookGet.when':
-    'Quand vous confirmez l’obtenir',
+  'terms.sent.lookGet.when': 'Quand vous confirmez l’obtenir',
   'terms.sent.lookGet.who':
     'Gardé avec votre compte, pour que le look reste à vous',
 } as const;

@@ -9,18 +9,12 @@ const lookStore = {
   'lookStore.place.featured': 'Destaques',
   'lookStore.place.featured.blurb': 'Novidades na Loja',
   'lookStore.place.scenes': 'Cenas',
-  'lookStore.place.graphs':
-    'Estilos de gráfico',
-  'lookStore.place.graphs.blurb':
-    'Estilos em que o gráfico é desenhado',
-  'lookStore.place.knobs':
-    'Botões giratórios',
-  'lookStore.place.knobs.blurb':
-    'Botões para o EQ, o amplificador e o DSP',
-  'lookStore.place.sliders':
-    'Controles deslizantes',
-  'lookStore.place.sliders.blurb':
-    'Puxadores para cada controle deslizante',
+  'lookStore.place.graphs': 'Estilos de gráfico',
+  'lookStore.place.graphs.blurb': 'Estilos em que o gráfico é desenhado',
+  'lookStore.place.knobs': 'Botões giratórios',
+  'lookStore.place.knobs.blurb': 'Botões para o EQ, o amplificador e o DSP',
+  'lookStore.place.sliders': 'Controles deslizantes',
+  'lookStore.place.sliders.blurb': 'Puxadores para cada controle deslizante',
   'lookStore.place.rack': 'Skins do DSP',
   'lookStore.place.rack.blurb': 'A moldura e o material de cada cartão do DSP',
   'lookStore.place.theme': 'Temas de janela',
@@ -29,27 +23,19 @@ const lookStore = {
   'lookStore.place.yours.blurb': 'Seus looks, em cada computador',
   'lookStore.kind.rack': 'Skin do DSP',
   'lookStore.kind.theme': 'Tema de janela',
-  'lookStore.kind.newer':
-    'Look mais novo',
-  'lookStore.newer.chip':
-    'Precisa de um FluidEQ mais novo',
+  'lookStore.kind.newer': 'Look mais novo',
+  'lookStore.newer.chip': 'Precisa de um FluidEQ mais novo',
   'lookStore.newer.note':
     'Um FluidEQ mais novo desenha este look. Atualize o app para usá-lo; ele continua seu.',
-  'lookStore.brings':
-    'O que ele traz',
-  'lookStore.part.colours':
-    'Cores da janela',
+  'lookStore.brings': 'O que ele traz',
+  'lookStore.part.colours': 'Cores da janela',
   'lookStore.part.surfaces': 'Texturas da janela',
-  'lookStore.part.rack':
-    'Skin do DSP',
-  'lookStore.part.knob':
-    'Botão giratório',
-  'lookStore.part.slider':
-    'Controle deslizante',
+  'lookStore.part.rack': 'Skin do DSP',
+  'lookStore.part.knob': 'Botão giratório',
+  'lookStore.part.slider': 'Controle deslizante',
   'lookStore.featured.title': 'Destaques',
   'lookStore.featured.lead': 'Looks novos para o FluidEQ',
-  'lookStore.graphs.lead':
-    'Estilos para o gráfico, que se movem com a música',
+  'lookStore.graphs.lead': 'Estilos para o gráfico, que se movem com a música',
   'lookStore.knobs.lead':
     'Botões para o EQ de botões, o amplificador e cada cartão do DSP',
   'lookStore.sliders.lead':
@@ -58,6 +44,19 @@ const lookStore = {
     'A moldura e o material de cada cartão de botões da página DSP',
   'lookStore.theme.lead': 'Cores, skin do DSP e controles, usados juntos',
   'lookStore.owned': 'Seu para sempre',
+  'lookStore.plus.included': 'Incluído no Plus',
+  'lookStore.plus.yours': 'No seu Plus',
+  'lookStore.plus.while':
+    'Seu enquanto o seu Plus durar. Compre para ficar com ele para sempre.',
+  'lookStore.plus.members':
+    'Membros do Plus o usam enquanto o Plus deles durar.',
+  'lookStore.plus.joins': 'Entra no Plus em {date}',
+  'lookStore.plus.soon':
+    'Compre agora para ficar com ele para sempre, ou ele entra no Plus em {date}.',
+  'lookStore.new': 'Novo',
+  'lookStore.notice.title': 'Novo na Loja: {name}',
+  'lookStore.notice.yours': 'Está no seu Plus: use agora.',
+  'lookStore.notice.see': 'Ver',
   'lookStore.open': 'Ver {name}',
   'lookStore.coming.title': 'Os looks estão a caminho',
   'lookStore.coming.body':

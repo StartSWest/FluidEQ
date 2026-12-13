@@ -7,7 +7,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useState } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
 import { lookPackName, type TLookPackPart } from '../../common/lookPack';
-import type { ILookListing, TLookBuyFailure } from '../../common/lookStore';
+import {
+  lookInPlus,
+  lookIsTheirs,
+  type ILookListing,
+  type TLookBuyFailure,
+} from '../../common/lookStore';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import { creditsText } from '../plus/credits';
 import { packChoice } from '../utils/controlPack';
@@ -15,7 +20,7 @@ import { useTranslation } from '../utils/I18nContext';
 import { setKnobDesign, useKnobDesign } from '../utils/knobDesign';
 import { setSliderHandle, useSliderHandle } from '../utils/sliderHandle';
 import BuyLookDialog from './BuyLookDialog';
-import { LookPicture, LookPrice, kindKeyOf } from './LookParts';
+import { LookPicture, LookTerms, kindKeyOf, plusDateText } from './LookParts';
 import { refreshLookStore, useLookStore } from './lookStoreState';
 import { useWornLooks, wearRackSkin, wearWindowTheme } from './wornLooks';
 
@@ -169,6 +174,82 @@ function WearKeys({ look }: { look: ILookListing }) {
   );
 }
 
+/** The Buy key, loud when buying is the way to have it, quiet beside Wear. */
+function BuyKey({
+  look,
+  quiet,
+  onBuy,
+}: {
+  look: ILookListing;
+  quiet: boolean;
+  onBuy: () => void;
+}) {
+  const { t, locale } = useTranslation();
+  return (
+    <button
+      type="button"
+      className={`button small coin-action${quiet ? ' subtle' : ''}`}
+      onClick={onBuy}
+    >
+      <Glyph name="credit" />
+      {t('lookStore.page.buy', {
+        credits: creditsText(t, locale, look.price),
+      })}
+    </button>
+  );
+}
+
+/**
+ * What a look's page offers. Bought or given: Wear, for good. In the
+ * account's Plus: Wear while Plus lasts, and Buy, quieter, to keep it.
+ * Neither: Buy, and when it joins Plus, or that Plus members have it.
+ */
+function LookKeys({ look, onBuy }: { look: ILookListing; onBuy: () => void }) {
+  const { t, locale } = useTranslation();
+  const { plusMember } = useLookStore();
+  const now = Date.now();
+  if (look.owned) {
+    return (
+      <>
+        <WearKeys look={look} />
+        {!look.onSale && (
+          <p className="look-page__note">{t('lookStore.page.offSale')}</p>
+        )}
+      </>
+    );
+  }
+  if (lookIsTheirs(look, plusMember, now)) {
+    return (
+      <>
+        <WearKeys look={look} />
+        <p className="look-page__note">{t('lookStore.plus.while')}</p>
+        {look.onSale && (
+          <div className="look-page__keys">
+            <BuyKey look={look} quiet onBuy={onBuy} />
+          </div>
+        )}
+      </>
+    );
+  }
+  return (
+    <>
+      <div className="look-page__keys">
+        <BuyKey look={look} quiet={false} onBuy={onBuy} />
+      </div>
+      {lookInPlus(look, now) && (
+        <p className="look-page__note">{t('lookStore.plus.members')}</p>
+      )}
+      {!lookInPlus(look, now) && look.plusFrom !== undefined && (
+        <p className="look-page__note">
+          {t('lookStore.plus.soon', {
+            date: plusDateText(locale, look.plusFrom),
+          })}
+        </p>
+      )}
+    </>
+  );
+}
+
 /**
  * A look's page in the Store: its pictures, FluidEQ's own window wearing
  * it, and what it is; Buy until it is the account's, then Wear. No trying
@@ -239,34 +320,9 @@ export default function LookPage({
           <p className="look-page__about">{t('lookStore.page.photos')}</p>
           {look.parts.length > 1 && <LookBrings parts={look.parts} />}
           <div className="look-page__price">
-            <LookPrice look={look} />
-            {!look.owned && (
-              <span className="look-chip look-chip--forever">
-                {t('lookStore.buy.keep')}
-              </span>
-            )}
+            <LookTerms look={look} />
           </div>
-          {look.owned ? (
-            <>
-              <WearKeys look={look} />
-              {!look.onSale && (
-                <p className="look-page__note">{t('lookStore.page.offSale')}</p>
-              )}
-            </>
-          ) : (
-            <div className="look-page__keys">
-              <button
-                type="button"
-                className="button small coin-action"
-                onClick={() => setBuying(true)}
-              >
-                <Glyph name="credit" />
-                {t('lookStore.page.buy', {
-                  credits: creditsText(t, locale, look.price),
-                })}
-              </button>
-            </div>
-          )}
+          <LookKeys look={look} onBuy={() => setBuying(true)} />
         </aside>
       </div>
       {buying && (

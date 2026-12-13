@@ -4,16 +4,20 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactElement } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
 import { lookPackName } from '../../common/lookPack';
-import type {
-  ILookListing,
-  ILookPreviewRef,
-  TLookListingKind,
+import {
+  lookInPlus,
+  lookIsNew,
+  lookIsTheirs,
+  type ILookListing,
+  type ILookPreviewRef,
+  type TLookListingKind,
 } from '../../common/lookStore';
 import Glyph from '../community/Glyph';
 import { creditsText } from '../plus/credits';
+import PlusMark from '../plus/PlusMark';
 import { useTranslation } from '../utils/I18nContext';
 import { useLookStore } from './lookStoreState';
 import { useLookPreview } from './useLookPreview';
@@ -66,11 +70,21 @@ export function LookPicture({
   );
 }
 
-/** A look's price, or the word that it is the account's. */
+/** A look's day of joining Plus, as this language writes a short date. */
+export const plusDateText = (locale: string, at: number): string =>
+  new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(
+    at,
+  );
+
+/** A look's price, or the word that it is the account's, and how. */
 export function LookPrice({ look }: { look: ILookListing }) {
   const { t, locale } = useTranslation();
-  const { newer } = useLookStore();
-  if (look.owned && (look.kind === 'newer' || newer.includes(look.id))) {
+  const { newer, plusMember } = useLookStore();
+  const now = Date.now();
+  if (
+    lookIsTheirs(look, plusMember, now) &&
+    (look.kind === 'newer' || newer.includes(look.id))
+  ) {
     return (
       <span className="look-chip look-chip--newer">
         {t('lookStore.newer.chip')}
@@ -82,11 +96,64 @@ export function LookPrice({ look }: { look: ILookListing }) {
       <span className="look-chip look-chip--owned">{t('lookStore.owned')}</span>
     );
   }
+  if (plusMember && lookInPlus(look, now)) {
+    return (
+      <span className="look-chip look-chip--plus">
+        <PlusMark />
+        {t('lookStore.plus.yours')}
+      </span>
+    );
+  }
   return (
     <span className="look-price">
       <Glyph name="credit" />
       {creditsText(t, locale, look.price)}
     </span>
+  );
+}
+
+/**
+ * What a look costs and what that gives, said where its price stands: the
+ * price, and beside it the day it joins Plus (premium 0158: every look is
+ * sold first and joins Plus on its date), "included in Plus" once it has,
+ * or "yours for good" for one that never will. Plus and credits always say
+ * which they are.
+ */
+export function LookTerms({ look }: { look: ILookListing }) {
+  const { t, locale } = useTranslation();
+  const { plusMember } = useLookStore();
+  const now = Date.now();
+  let beside: ReactElement | null = null;
+  if (lookIsTheirs(look, plusMember, now)) {
+    beside = null;
+  } else if (lookInPlus(look, now)) {
+    beside = (
+      <span className="look-chip look-chip--plus">
+        <PlusMark />
+        {t('lookStore.plus.included')}
+      </span>
+    );
+  } else if (look.plusFrom !== undefined) {
+    beside = (
+      <span className="look-chip look-chip--plus">
+        <PlusMark />
+        {t('lookStore.plus.joins', {
+          date: plusDateText(locale, look.plusFrom),
+        })}
+      </span>
+    );
+  } else {
+    beside = (
+      <span className="look-chip look-chip--forever">
+        {t('lookStore.buy.keep')}
+      </span>
+    );
+  }
+  return (
+    <>
+      <LookPrice look={look} />
+      {beside}
+    </>
   );
 }
 
@@ -111,6 +178,9 @@ export function LookCard({
       >
         <LookPicture pack={look.id} preview={look.previews[0]} fill />
         {kindKey && <span className="gallery-card__tag">{t(kindKey)}</span>}
+        {lookIsNew(look, Date.now()) && (
+          <span className="gallery-card__new">{t('lookStore.new')}</span>
+        )}
       </button>
       <div className="gallery-card__body">
         <div className="gallery-card__title">
@@ -123,12 +193,7 @@ export function LookCard({
           </button>
         </div>
         <div className="gallery-card__foot look-card__foot">
-          <LookPrice look={look} />
-          {!look.owned && (
-            <span className="look-chip look-chip--forever">
-              {t('lookStore.buy.keep')}
-            </span>
-          )}
+          <LookTerms look={look} />
         </div>
       </div>
     </article>

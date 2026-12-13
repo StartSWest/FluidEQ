@@ -9,18 +9,12 @@ const lookStore = {
   'lookStore.place.featured': '추천',
   'lookStore.place.featured.blurb': '스토어의 새 항목',
   'lookStore.place.scenes': '장면',
-  'lookStore.place.graphs':
-    '그래프 스타일',
-  'lookStore.place.graphs.blurb':
-    '그래프를 그리는 스타일',
-  'lookStore.place.knobs':
-    '노브',
-  'lookStore.place.knobs.blurb':
-    'EQ, 앰프, DSP의 다이얼',
-  'lookStore.place.sliders':
-    '슬라이더',
-  'lookStore.place.sliders.blurb':
-    '모든 슬라이더의 손잡이',
+  'lookStore.place.graphs': '그래프 스타일',
+  'lookStore.place.graphs.blurb': '그래프를 그리는 스타일',
+  'lookStore.place.knobs': '노브',
+  'lookStore.place.knobs.blurb': 'EQ, 앰프, DSP의 다이얼',
+  'lookStore.place.sliders': '슬라이더',
+  'lookStore.place.sliders.blurb': '모든 슬라이더의 손잡이',
   'lookStore.place.rack': 'DSP 스킨',
   'lookStore.place.rack.blurb': '모든 DSP 카드의 프레임과 소재',
   'lookStore.place.theme': '창 테마',
@@ -29,34 +23,38 @@ const lookStore = {
   'lookStore.place.yours.blurb': '내 룩, 모든 컴퓨터에서',
   'lookStore.kind.rack': 'DSP 스킨',
   'lookStore.kind.theme': '창 테마',
-  'lookStore.kind.newer':
-    '새 룩',
-  'lookStore.newer.chip':
-    '새 FluidEQ가 필요합니다',
+  'lookStore.kind.newer': '새 룩',
+  'lookStore.newer.chip': '새 FluidEQ가 필요합니다',
   'lookStore.newer.note':
     '이 룩은 새 FluidEQ에서 그려집니다. 앱을 업데이트하면 입힐 수 있으며, 룩은 계속 귀하의 것입니다.',
-  'lookStore.brings':
-    '포함된 것',
-  'lookStore.part.colours':
-    '창 색상',
+  'lookStore.brings': '포함된 것',
+  'lookStore.part.colours': '창 색상',
   'lookStore.part.surfaces': '창 질감',
-  'lookStore.part.rack':
-    'DSP 스킨',
-  'lookStore.part.knob':
-    '노브',
-  'lookStore.part.slider':
-    '슬라이더',
+  'lookStore.part.rack': 'DSP 스킨',
+  'lookStore.part.knob': '노브',
+  'lookStore.part.slider': '슬라이더',
   'lookStore.featured.title': '추천',
   'lookStore.featured.lead': 'FluidEQ의 새 룩',
-  'lookStore.graphs.lead':
-    '음악에 맞춰 움직이는 그래프 스타일',
-  'lookStore.knobs.lead':
-    '노브 EQ, 앰프, 모든 DSP 카드의 다이얼',
-  'lookStore.sliders.lead':
-    'EQ 슬라이더를 비롯한 모든 슬라이더의 손잡이',
+  'lookStore.graphs.lead': '음악에 맞춰 움직이는 그래프 스타일',
+  'lookStore.knobs.lead': '노브 EQ, 앰프, 모든 DSP 카드의 다이얼',
+  'lookStore.sliders.lead': 'EQ 슬라이더를 비롯한 모든 슬라이더의 손잡이',
   'lookStore.rack.lead': 'DSP 페이지의 모든 노브 카드의 프레임과 소재',
   'lookStore.theme.lead': '색, DSP 스킨, 컨트롤을 함께',
   'lookStore.owned': '영원히 내 것',
+  'lookStore.plus.included': 'Plus에 포함',
+  'lookStore.plus.yours': '내 Plus에 포함',
+  'lookStore.plus.while':
+    'Plus가 유지되는 동안 내 것입니다. 구매하면 영원히 내 것이 됩니다.',
+  'lookStore.plus.members':
+    'Plus 회원은 Plus가 유지되는 동안 사용할 수 있습니다.',
+  'lookStore.plus.joins': '{date}에 Plus에 추가',
+  'lookStore.plus.soon':
+    '지금 구매하면 영원히 내 것이 됩니다. 아니면 {date}에 Plus에 추가됩니다.',
+  'lookStore.new': '새 항목',
+  'lookStore.notice.title': '스토어 신규: {name}',
+  'lookStore.notice.yours':
+    '내 Plus에 포함되어 있습니다. 지금 바로 사용하세요.',
+  'lookStore.notice.see': '보기',
   'lookStore.open': '{name} 보기',
   'lookStore.coming.title': '룩이 곧 도착합니다',
   'lookStore.coming.body':

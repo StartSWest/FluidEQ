@@ -355,8 +355,7 @@ const terms = {
     'Auszahlungen: Die ID Ihres Stripe-Kontos, Ihr Land, die Version der Bedingungen für Ersteller, die Sie angenommen haben, jeder Verkauf, den Ihre Szenen eingebracht haben, und jede Auszahlung werden gespeichert, um Sie zu bezahlen und über die Zahlungen Rechenschaft abzulegen, und mit Ihrem Konto gelöscht. Wird das Konto eines Käufers gelöscht, bleiben seine Käufe in den Einnahmen des Erstellers, ohne den Käufer. Was Stripe speichert, richtet sich nach den Bedingungen von Stripe.',
   'terms.keep.p9':
     'Hinweise: Was die App Ihnen über Ihre Szenen oder Ihr Konto mitzuteilen hat, wird aufbewahrt, bis Sie es gesehen haben, danach 30 Tage, und mit Ihrem Konto gelöscht. Eine Sperre, der Zeitpunkt, zu dem ihre Erstattung beantragt wurde, und jede Veröffentlichungssperre werden mit dem Konto aufbewahrt und mit ihm gelöscht; jede Erstattung, die eine Sperre gezahlt hat, behält die ID der Zahlung bei Stripe und den Betrag, ohne sonst etwas über das Konto, um die Zahlung zu belegen.',
-  'terms.store.title':
-    'Looks aus dem Shop',
+  'terms.store.title': 'Looks aus dem Shop',
   'terms.store.p1':
     'Der Shop verkauft auch Looks: Regler- und Schieberpakete, Skins für das DSP-Rack, Fensterthemen und Diagrammstile. Ein Look ändert, wie FluidEQ gezeichnet wird, und nie, was Sie hören: Kein Klang, kein Preset, keine Kette, kein EQ und kein Raum wird je verkauft oder gesperrt.',
   'terms.store.p2':
@@ -364,7 +363,7 @@ const terms = {
   'terms.store.p3':
     'Bevor Sie einen Look holen, zeigt der Shop ihn auf Bildern von FluidEQs eigenem Fenster, das ihn trägt. Der Look selbst wird erst an Ihren Computer gesendet, wenn er Ihnen gehört.',
   'terms.store.p4':
-    'Plus enthält jeden Diagrammstil, solange es läuft, so wie jede Szene. Regler- und Schieberpakete, Rack-Skins und Fensterthemen gehören nicht zu Plus: Sie werden mit Credits geholt. (In FluidWallpapers enthält Plus außerdem dessen Elementpakete, wie dessen Bedingungen sagen.)',
+    'Plus enthält jeden Diagrammstil, solange es läuft, so wie jede Szene. Regler- und Schieberpakete, Rack-Skins und Fensterthemen werden mit Credits geholt, und jedes kommt an seinem eigenen Datum zu Plus, das der „Shop“ daran anzeigt: Ab diesem Datum enthält Plus es ebenfalls, solange Plus läuft. Endet Plus, wird ein Look, den Sie nur über Plus hatten, nicht mehr gezeichnet, und seine Kopie wird von Ihren Computern gelöscht; ein Look, den Sie mit Credits geholt haben, bleibt Ihrer. (In FluidWallpapers enthält Plus außerdem dessen Elementpakete ab ihrem jeweiligen Datum, wie dessen Bedingungen sagen.)',
   'terms.store.p5':
     'Ein Look ist für Ihre Nutzung in FluidEQ. Sie dürfen ihn nicht aus FluidEQ kopieren, um ihn anderswo zu nutzen, und ihn weder teilen noch verkaufen, ob verändert oder nicht.',
   'terms.store.p6':
@@ -379,8 +378,7 @@ const terms = {
     'Nur Sie und der Macher. Welche Looks Sie ansehen, wird nicht gespeichert: nur die Tageszahl an Bildern und Dateien. Jeder Look ist signiert, und Ihr Computer prüft die Signatur, bevor er ihn zeichnet.',
   'terms.sent.lookGet.what':
     'Welchen Look Sie holen und wie viele Credits er gekostet hat',
-  'terms.sent.lookGet.when':
-    'Wenn Sie das Holen bestätigen',
+  'terms.sent.lookGet.when': 'Wenn Sie das Holen bestätigen',
   'terms.sent.lookGet.who':
     'Mit Ihrem Konto gespeichert, damit der Look Ihrer bleibt',
 } as const;

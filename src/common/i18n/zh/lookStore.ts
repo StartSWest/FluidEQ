@@ -9,18 +9,12 @@ const lookStore = {
   'lookStore.place.featured': '精选',
   'lookStore.place.featured.blurb': '商店新品',
   'lookStore.place.scenes': '场景',
-  'lookStore.place.graphs':
-    '图表样式',
-  'lookStore.place.graphs.blurb':
-    '图表的绘制样式',
-  'lookStore.place.knobs':
-    '旋钮',
-  'lookStore.place.knobs.blurb':
-    '用于均衡器、功放和 DSP 的旋钮',
-  'lookStore.place.sliders':
-    '滑块',
-  'lookStore.place.sliders.blurb':
-    '每个滑块的手柄',
+  'lookStore.place.graphs': '图表样式',
+  'lookStore.place.graphs.blurb': '图表的绘制样式',
+  'lookStore.place.knobs': '旋钮',
+  'lookStore.place.knobs.blurb': '用于均衡器、功放和 DSP 的旋钮',
+  'lookStore.place.sliders': '滑块',
+  'lookStore.place.sliders.blurb': '每个滑块的手柄',
   'lookStore.place.rack': 'DSP 皮肤',
   'lookStore.place.rack.blurb': '每张 DSP 卡片的边框和材质',
   'lookStore.place.theme': '窗口主题',
@@ -29,38 +23,37 @@ const lookStore = {
   'lookStore.place.yours.blurb': '你的外观，在每台电脑上',
   'lookStore.kind.rack': 'DSP 皮肤',
   'lookStore.kind.theme': '窗口主题',
-  'lookStore.kind.newer':
-    '更新的外观',
-  'lookStore.newer.chip':
-    '需要更新的 FluidEQ',
+  'lookStore.kind.newer': '更新的外观',
+  'lookStore.newer.chip': '需要更新的 FluidEQ',
   'lookStore.newer.note':
     '这个外观要用更新的 FluidEQ 才能显示。更新应用后即可换上；它仍然归你。',
-  'lookStore.brings':
-    '包含内容',
-  'lookStore.part.colours':
-    '窗口颜色',
+  'lookStore.brings': '包含内容',
+  'lookStore.part.colours': '窗口颜色',
   'lookStore.part.surfaces': '窗口纹理',
-  'lookStore.part.rack':
-    'DSP 皮肤',
-  'lookStore.part.knob':
-    '旋钮',
-  'lookStore.part.slider':
-    '滑块',
+  'lookStore.part.rack': 'DSP 皮肤',
+  'lookStore.part.knob': '旋钮',
+  'lookStore.part.slider': '滑块',
   'lookStore.featured.title': '精选',
   'lookStore.featured.lead': 'FluidEQ 的新外观',
-  'lookStore.graphs.lead':
-    '随音乐变化的图表样式',
-  'lookStore.knobs.lead':
-    '用于旋钮均衡器、功放和每张 DSP 卡片的旋钮',
-  'lookStore.sliders.lead':
-    '用于均衡器滑块和其他所有滑块的手柄',
+  'lookStore.graphs.lead': '随音乐变化的图表样式',
+  'lookStore.knobs.lead': '用于旋钮均衡器、功放和每张 DSP 卡片的旋钮',
+  'lookStore.sliders.lead': '用于均衡器滑块和其他所有滑块的手柄',
   'lookStore.rack.lead': 'DSP 页面上每张旋钮卡片的边框和材质',
   'lookStore.theme.lead': '颜色、DSP 皮肤和控件，一起穿上',
   'lookStore.owned': '永久归你',
+  'lookStore.plus.included': '包含在 Plus 中',
+  'lookStore.plus.yours': '在你的 Plus 中',
+  'lookStore.plus.while': '在你的 Plus 有效期间归你所有。购买即可永久保留。',
+  'lookStore.plus.members': 'Plus 会员在 Plus 有效期间都能使用。',
+  'lookStore.plus.joins': '{date} 加入 Plus',
+  'lookStore.plus.soon': '现在购买即可永久保留，或在 {date} 加入 Plus。',
+  'lookStore.new': '新',
+  'lookStore.notice.title': '商店新品：{name}',
+  'lookStore.notice.yours': '它在你的 Plus 中：现在就用吧。',
+  'lookStore.notice.see': '查看',
   'lookStore.open': '查看 {name}',
   'lookStore.coming.title': '外观即将到来',
-  'lookStore.coming.body':
-    '商店一开放，这个货架就会摆满。场景现在就有。',
+  'lookStore.coming.body': '商店一开放，这个货架就会摆满。场景现在就有。',
   'lookStore.coming.scenes': '查看场景',
   'lookStore.failed': '无法连接商店。请检查网络后重试。',
   'lookStore.retry': '重试',

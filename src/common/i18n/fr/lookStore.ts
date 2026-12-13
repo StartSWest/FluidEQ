@@ -9,18 +9,13 @@ const lookStore = {
   'lookStore.place.featured': 'À la une',
   'lookStore.place.featured.blurb': 'Nouveau dans la Boutique',
   'lookStore.place.scenes': 'Scènes',
-  'lookStore.place.graphs':
-    'Styles de graphique',
+  'lookStore.place.graphs': 'Styles de graphique',
   'lookStore.place.graphs.blurb':
     'Les styles dans lesquels le graphique est dessiné',
-  'lookStore.place.knobs':
-    'Boutons rotatifs',
-  'lookStore.place.knobs.blurb':
-    'Des boutons pour l’EQ, l’ampli et le DSP',
-  'lookStore.place.sliders':
-    'Curseurs',
-  'lookStore.place.sliders.blurb':
-    'Des poignées pour chaque curseur',
+  'lookStore.place.knobs': 'Boutons rotatifs',
+  'lookStore.place.knobs.blurb': 'Des boutons pour l’EQ, l’ampli et le DSP',
+  'lookStore.place.sliders': 'Curseurs',
+  'lookStore.place.sliders.blurb': 'Des poignées pour chaque curseur',
   'lookStore.place.rack': 'Habillages DSP',
   'lookStore.place.rack.blurb': 'Le cadre et la matière de chaque carte DSP',
   'lookStore.place.theme': 'Thèmes de fenêtre',
@@ -29,23 +24,16 @@ const lookStore = {
   'lookStore.place.yours.blurb': 'Vos looks, sur chaque ordinateur',
   'lookStore.kind.rack': 'Habillage DSP',
   'lookStore.kind.theme': 'Thème de fenêtre',
-  'lookStore.kind.newer':
-    'Look plus récent',
-  'lookStore.newer.chip':
-    'Demande un FluidEQ plus récent',
+  'lookStore.kind.newer': 'Look plus récent',
+  'lookStore.newer.chip': 'Demande un FluidEQ plus récent',
   'lookStore.newer.note':
     'Un FluidEQ plus récent dessine ce look. Mettez l’app à jour pour le porter ; il reste à vous.',
-  'lookStore.brings':
-    'Ce qu’il apporte',
-  'lookStore.part.colours':
-    'Couleurs de la fenêtre',
+  'lookStore.brings': 'Ce qu’il apporte',
+  'lookStore.part.colours': 'Couleurs de la fenêtre',
   'lookStore.part.surfaces': 'Textures de la fenêtre',
-  'lookStore.part.rack':
-    'Habillage DSP',
-  'lookStore.part.knob':
-    'Bouton rotatif',
-  'lookStore.part.slider':
-    'Curseur',
+  'lookStore.part.rack': 'Habillage DSP',
+  'lookStore.part.knob': 'Bouton rotatif',
+  'lookStore.part.slider': 'Curseur',
   'lookStore.featured.title': 'À la une',
   'lookStore.featured.lead': 'De nouveaux looks pour FluidEQ',
   'lookStore.graphs.lead':
@@ -59,6 +47,20 @@ const lookStore = {
   'lookStore.theme.lead':
     'Couleurs, habillage DSP et commandes, portés ensemble',
   'lookStore.owned': 'À vous pour de bon',
+  'lookStore.plus.included': 'Inclus dans Plus',
+  'lookStore.plus.yours': 'Dans votre Plus',
+  'lookStore.plus.while':
+    'À vous tant que votre Plus dure. Achetez-le pour le garder pour toujours.',
+  'lookStore.plus.members':
+    'Les membres Plus le portent tant que leur Plus dure.',
+  'lookStore.plus.joins': 'Rejoint Plus le {date}',
+  'lookStore.plus.soon':
+    'Achetez-le maintenant pour le garder pour toujours, ou il rejoint Plus le {date}.',
+  'lookStore.new': 'Nouveau',
+  'lookStore.notice.title': 'Nouveau dans la Boutique : {name}',
+  'lookStore.notice.yours':
+    'Il est dans votre Plus : portez-le dès maintenant.',
+  'lookStore.notice.see': 'Le voir',
   'lookStore.open': 'Voir {name}',
   'lookStore.coming.title': 'Les looks arrivent',
   'lookStore.coming.body':

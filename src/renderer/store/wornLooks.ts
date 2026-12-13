@@ -9,6 +9,7 @@ import type { ILookPack } from '../../common/lookPack';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
 import { KNOB_DESIGNS, setKnobDesign } from '../utils/knobDesign';
 import { SLIDER_HANDLES, setSliderHandle } from '../utils/sliderHandle';
+import { packChoice } from '../utils/controlPack';
 import { setThemeShade } from '../utils/theme';
 import { labOf } from '../utils/windowFill';
 import { hueOf } from '../utils/windowLight';
@@ -141,12 +142,19 @@ const applyTheme = (pack: ILookPack) => {
       setWindowTintColour(recipe.tint, hueOf(lab));
     }
   }
+  // The theme's own knob and slider when it brings them (drawn by the knob
+  // and slider packs' drawer, keyed by the theme's id); else the app's own
+  // it names.
   const handle = SLIDER_HANDLES.find((name) => name === recipe.handle);
-  if (handle) {
+  if (pack.controls?.slider) {
+    setSliderHandle(packChoice(pack.id));
+  } else if (handle) {
     setSliderHandle(handle);
   }
   const knob = KNOB_DESIGNS.find((name) => name === recipe.knob);
-  if (knob) {
+  if (pack.controls?.knob) {
+    setKnobDesign(packChoice(pack.id));
+  } else if (knob) {
     setKnobDesign(knob);
   }
 };

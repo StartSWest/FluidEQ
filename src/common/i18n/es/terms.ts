@@ -354,8 +354,7 @@ const terms = {
     'Pagos: el id de tu cuenta de Stripe, tu país, la versión de las condiciones para creadores que aceptaste, cada venta que ganaron tus escenas y cada pago se guardan para pagarte y para dar cuenta de los pagos, y se borran con tu cuenta. Cuando se borra la cuenta de un comprador, las ventas que hizo siguen en las ganancias del creador, sin el comprador. Lo que guarda Stripe se rige por sus propias condiciones.',
   'terms.keep.p9':
     'Avisos: lo que la app tiene que decirte sobre tus escenas o tu cuenta se guarda hasta que lo ves, luego 30 días más, y se borra con tu cuenta. Una suspensión, el momento en que se pidió su reembolso y cada bloqueo de publicación se guardan con la cuenta y se borran con ella; cada reembolso que pagó una suspensión guarda el identificador de Stripe del pago y el importe, sin nada más de la cuenta, para justificar el pago.',
-  'terms.store.title':
-    'Looks de la Tienda',
+  'terms.store.title': 'Looks de la Tienda',
   'terms.store.p1':
     'La Tienda también vende looks: packs de perillas y deslizadores, pieles para el rack del DSP, temas de ventana y estilos de gráfica. Un look cambia cómo se dibuja FluidEQ y nunca lo que oyes: ningún sonido, preset, cadena, ecualizador ni sala se vende ni se bloquea nunca.',
   'terms.store.p2':
@@ -363,7 +362,7 @@ const terms = {
   'terms.store.p3':
     'Antes de que consigas un look, la Tienda lo muestra en imágenes de la propia ventana de FluidEQ con él puesto. El look en sí solo se envía a tu ordenador cuando ya es tuyo.',
   'terms.store.p4':
-    'Plus incluye todos los estilos de gráfica mientras dure, igual que todas las escenas. Los packs de perillas y deslizadores, las pieles del rack y los temas de ventana no forman parte de Plus: se consiguen con créditos. (En FluidWallpapers, Plus también incluye sus packs de elementos, como dicen sus condiciones).',
+    'Plus incluye todos los estilos de gráfica mientras dure, igual que todas las escenas. Los packs de perillas y deslizadores, las pieles del rack y los temas de ventana se consiguen con créditos, y cada uno entra en Plus en su propia fecha, que la Tienda muestra en él: desde esa fecha Plus también lo incluye, mientras dure. Cuando Plus termina, un look que tenías solo por Plus deja de dibujarse y su copia se borra de tus ordenadores; un look que conseguiste con créditos sigue siendo tuyo. (En FluidWallpapers, Plus también incluye sus packs de elementos desde sus propias fechas, como dicen sus condiciones).',
   'terms.store.p5':
     'Un look es para que lo uses en FluidEQ. No puedes copiarlo fuera de FluidEQ para usarlo en otro sitio, ni compartirlo ni venderlo, cambiado o no.',
   'terms.store.p6':
@@ -376,10 +375,8 @@ const terms = {
     'Cuando abres la Tienda, cuando se inicia la app y después de conseguir un look',
   'terms.sent.lookStore.who':
     'Solo tú y el creador. No se guarda qué looks miras: solo la cuenta del día de imágenes y archivos. Cada look va firmado, y tu ordenador comprueba la firma antes de dibujarlo.',
-  'terms.sent.lookGet.what':
-    'Qué look consigues y cuántos créditos costó',
-  'terms.sent.lookGet.when':
-    'Cuando confirmas que lo quieres',
+  'terms.sent.lookGet.what': 'Qué look consigues y cuántos créditos costó',
+  'terms.sent.lookGet.when': 'Cuando confirmas que lo quieres',
   'terms.sent.lookGet.who':
     'Se guarda con tu cuenta, para que el look siga siendo tuyo',
 } as const;

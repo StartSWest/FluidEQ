@@ -12,6 +12,7 @@
 import { lookPackParts, readLookPack, type ILookPack } from 'common/lookPack';
 import { parseLookListing } from 'common/lookStore';
 import { rackSkinCss, windowSurfacesCss } from 'renderer/store/lookPackCss';
+import { controlsPack, controlsPackFile } from '../../utils/controlsPackKit';
 
 const TILE = `data:image/png;base64,${'iVBORw0KGgo'.padEnd(64, 'A')}`;
 
@@ -270,6 +271,11 @@ describe('what a look brings', () => {
       }),
     );
     expect(lookPackParts(theme)).toEqual(['colours', 'rack', 'knob', 'slider']);
+    // A knob pack is a knob, a slider pack a slider, whatever else it carries.
+    expect(lookPackParts(controlsPack('brass-knob'))).toEqual(['knob']);
+    expect(
+      lookPackParts(controlsPack('brass-handle', { knob: undefined })),
+    ).toEqual(['slider']);
   });
 
   it('is listed only as the parts this app names, in its own order', () => {
@@ -414,5 +420,44 @@ describe("a window theme's surfaces", () => {
     );
     expect(css).not.toContain('--theme-cards');
     expect(windowSurfacesCss({}, pack.pictures)).toBe('');
+  });
+});
+
+describe('a window theme that brings its own knob and slider', () => {
+  const kit = controlsPackFile('kit');
+  const themeWith = (
+    controls: unknown,
+    names: Record<string, string> = { knob: 'classic', handle: 'round' },
+  ) =>
+    readLookPack(
+      JSON.stringify({
+        ...kit,
+        id: 'brass-theme',
+        kind: 'theme',
+        theme: { shade: 30, ...names },
+        controls,
+      }),
+    );
+
+  it('carries them as a knob and slider pack does, and says it brings them', () => {
+    // Naming none of the app's own, so the parts come from what it carries.
+    const read = themeWith(kit.controls, {});
+    if (!read.ok) {
+      throw new Error(read.reason);
+    }
+    expect(read.pack.controls?.knob).toBeDefined();
+    expect(read.pack.controls?.slider).toBeDefined();
+    expect(lookPackParts(read.pack)).toEqual(['colours', 'knob', 'slider']);
+  });
+
+  it('drops a recipe too new or unreadable and still wears its colours (the control above carries it)', () => {
+    [{ ...kit.controls, schema: 99 }, { knob: 'nothing' }, 7].forEach(
+      (controls) => {
+        const read = themeWith(controls);
+        expect(read.ok).toBe(true);
+        expect(read.ok && read.pack.controls).toBeUndefined();
+        expect(read.ok && read.pack.theme?.shade).toBe(30);
+      },
+    );
   });
 });

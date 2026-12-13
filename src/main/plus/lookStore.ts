@@ -6,9 +6,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { IAccountConfig } from '../../common/accountConfig';
 import type { IAccountSession } from '../account/session';
+import type { IEntitlement } from '../account/entitlement';
 import { readLookPack, type ILookPack } from '../../common/lookPack';
 import {
   lookBuyFailureOf,
+  lookIsTheirs,
   lookPreviewItem,
   parseLookListing,
   type ILookListing,
@@ -27,7 +29,8 @@ import type { TSceneMediaItem, TSceneMediaOutcome } from './sceneMediaApi';
 
 /**
  * THE STORE'S LOOKS, FOR ONE ACCOUNT (premium 0156). The listing is the
- * server's; a pack's file is asked for only once it is the account's, its
+ * server's; a pack's file is asked for only once it is the account's
+ * (bought, given, or in the Plus it has from the look's date: premium 0158), its
  * signature checked with FluidEQ's own key before it is read, and kept
  * encrypted with the account's id so it draws without a connection
  * (Ivan, 2026-12-11: "those will be stored in the server never the
@@ -76,6 +79,8 @@ export interface ILookStoreService {
 export interface ILookStoreDeps {
   config: IAccountConfig;
   session: Pick<IAccountSession, 'state' | 'accessToken'>;
+  /** Whether the account has Plus, which opens the looks that have joined it. */
+  entitlement: Pick<IEntitlement, 'status' | 'subscribe'>;
   store: IEncryptedJsonStore<ILookStoreRecord>;
   verify: (envelope: IScenePackEnvelope) => string | undefined;
   media: (
@@ -100,6 +105,7 @@ const refusalWord = async (response: Response): Promise<unknown> => {
 export const createLookStore = ({
   config,
   session,
+  entitlement,
   store,
   verify,
   media,
@@ -113,6 +119,10 @@ export const createLookStore = ({
   const previews = new Map<string, string>();
 
   const accountId = () => session.state().identity?.id;
+  const plusMember = () =>
+    accountId() !== undefined && entitlement.status().state !== 'none';
+  /** Plus as it was when the server was last asked: a change asks again. */
+  let askedAsMember = false;
 
   const stored = () => {
     if (!loaded && store.available()) {
@@ -136,10 +146,32 @@ export const createLookStore = ({
       return !read.ok && read.reason === 'too-new' ? [id] : [];
     });
 
+  /**
+   * What the window is told. Only the files of looks the account may wear now
+   * are read: one Plus gave is kept on disk until the server is asked again,
+   * but goes the moment Plus ends, connected or not.
+   */
   const storeOf = (
     listing: ILookStore['listing'],
     files: ILookStoreRecord['files'],
-  ): ILookStore => ({ listing, packs: packsOf(files), newer: newerOf(files) });
+  ): ILookStore => {
+    const member = plusMember();
+    const now = Date.now();
+    const theirs = new Set(
+      listing
+        .filter((look) => lookIsTheirs(look, member, now))
+        .map(({ id }) => id),
+    );
+    const wearable = Object.fromEntries(
+      Object.entries(files).filter(([id]) => theirs.has(id)),
+    );
+    return {
+      listing,
+      packs: packsOf(wearable),
+      newer: newerOf(wearable),
+      plusMember: member,
+    };
+  };
 
   const known = (): ILookStore | undefined => {
     const current = stored();
@@ -235,12 +267,13 @@ export const createLookStore = ({
       return { ok: false, reason: 'server' };
     }
     const listing = parseLookListing(await response.json());
+    askedAsMember = plusMember();
     const kept = stored()?.userId === userId ? (stored()?.files ?? {}) : {};
     // One pack after another, never all at once: a new computer fetches its
     // handful inside the server's daily fence, and a failure keeps the copy
     // already here.
     const files = await listing
-      .filter(({ owned }) => owned)
+      .filter((look) => lookIsTheirs(look, askedAsMember, Date.now()))
       .reduce<Promise<ILookStoreRecord['files']>>(async (prior, pack) => {
         const done = await prior;
         const have = kept[pack.id];
@@ -309,6 +342,32 @@ export const createLookStore = ({
           : 0,
     };
   };
+
+  // Plus starting or ending changes which looks are the account's. Ending:
+  // the files Plus gave are deleted from this computer at once, connected or
+  // not (the terms say so). Either way the window is told from what is kept,
+  // and the server asked again for the files Plus now opens.
+  entitlement.subscribe(() => {
+    if (plusMember() === askedAsMember) {
+      return;
+    }
+    const current = stored();
+    if (current && !plusMember()) {
+      const owned = new Set(
+        current.listing.filter(({ owned }) => owned).map(({ id }) => id),
+      );
+      adopt({
+        ...current,
+        files: Object.fromEntries(
+          Object.entries(current.files).filter(([id]) => owned.has(id)),
+        ),
+      });
+    }
+    listeners.forEach((listener) => listener());
+    if (accountId() !== undefined) {
+      refreshNow().catch(() => undefined);
+    }
+  });
 
   const preview = async (
     packId: string,

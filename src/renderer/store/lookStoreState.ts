@@ -26,6 +26,8 @@ export interface ILookStoreState {
   packs: ILookPack[];
   /** The account's looks a newer FluidEQ draws (`ILookStore.newer`). */
   newer: string[];
+  /** Whether the account has Plus now (`ILookStore.plusMember`). */
+  plusMember: boolean;
   failure?: TLookStoreFailure;
 }
 
@@ -34,6 +36,7 @@ const EMPTY: ILookStoreState = {
   listing: [],
   packs: [],
   newer: [],
+  plusMember: false,
 };
 let state: ILookStoreState = EMPTY;
 let started = false;
@@ -52,8 +55,9 @@ const adopt = (store: ILookStore | null) => {
           listing: store.listing,
           packs: store.packs,
           newer: store.newer,
+          plusMember: store.plusMember,
         }
-      : { known: true, listing: [], packs: [], newer: [] },
+      : { known: true, listing: [], packs: [], newer: [], plusMember: false },
   );
 };
 
@@ -68,6 +72,7 @@ export const refreshLookStore = async (): Promise<void> => {
       listing: [],
       packs: [],
       newer: [],
+      plusMember: false,
       failure: 'unavailable',
     });
     return;
@@ -130,6 +135,35 @@ export const useLookStore = (): ILookStoreState =>
 /** The packs this account has, by id, for the drawers. */
 export const ownedLookPack = (id: string | undefined): ILookPack | undefined =>
   id === undefined ? undefined : state.packs.find((pack) => pack.id === id);
+
+let requestedLook: string | undefined;
+const requestListeners = new Set<() => void>();
+
+/**
+ * Asks the Store to open a look's page (its notice's "See it"). Held until
+ * the Store shows it, which may mount only after the tab opens.
+ */
+export const requestLookPage = (id: string) => {
+  requestedLook = id;
+  requestListeners.forEach((listener) => listener());
+};
+
+/** The Store showed the asked-for page. */
+export const clearLookPageRequest = () => {
+  requestedLook = undefined;
+  requestListeners.forEach((listener) => listener());
+};
+
+const watchRequests = (listener: () => void) => {
+  requestListeners.add(listener);
+  return () => {
+    requestListeners.delete(listener);
+  };
+};
+
+/** The look whose page somebody asked for, until the Store shows it. */
+export const useRequestedLook = (): string | undefined =>
+  useSyncExternalStore(watchRequests, () => requestedLook);
 
 /** Starts listening without a component, for the drawers that wear a pack from the first frame. */
 export const watchLookStore = (listener: () => void): (() => void) =>

@@ -9,18 +9,12 @@ const lookStore = {
   'lookStore.place.featured': 'Избранное',
   'lookStore.place.featured.blurb': 'Новое в Магазине',
   'lookStore.place.scenes': 'Сцены',
-  'lookStore.place.graphs':
-    'Стили графика',
-  'lookStore.place.graphs.blurb':
-    'Стили, которыми рисуется график',
-  'lookStore.place.knobs':
-    'Регуляторы',
-  'lookStore.place.knobs.blurb':
-    'Ручки для эквалайзера, усилителя и DSP',
-  'lookStore.place.sliders':
-    'Ползунки',
-  'lookStore.place.sliders.blurb':
-    'Ручки для каждого ползунка',
+  'lookStore.place.graphs': 'Стили графика',
+  'lookStore.place.graphs.blurb': 'Стили, которыми рисуется график',
+  'lookStore.place.knobs': 'Регуляторы',
+  'lookStore.place.knobs.blurb': 'Ручки для эквалайзера, усилителя и DSP',
+  'lookStore.place.sliders': 'Ползунки',
+  'lookStore.place.sliders.blurb': 'Ручки для каждого ползунка',
   'lookStore.place.rack': 'Скины DSP',
   'lookStore.place.rack.blurb': 'Рамка и материал каждой карточки DSP',
   'lookStore.place.theme': 'Темы окна',
@@ -29,35 +23,38 @@ const lookStore = {
   'lookStore.place.yours.blurb': 'Ваши стили, на любом компьютере',
   'lookStore.kind.rack': 'Скин DSP',
   'lookStore.kind.theme': 'Тема окна',
-  'lookStore.kind.newer':
-    'Новый стиль',
-  'lookStore.newer.chip':
-    'Нужен более новый FluidEQ',
+  'lookStore.kind.newer': 'Новый стиль',
+  'lookStore.newer.chip': 'Нужен более новый FluidEQ',
   'lookStore.newer.note':
     'Этот стиль рисует более новый FluidEQ. Обновите приложение, чтобы надеть его; он остаётся вашим.',
-  'lookStore.brings':
-    'Что входит',
-  'lookStore.part.colours':
-    'Цвета окна',
+  'lookStore.brings': 'Что входит',
+  'lookStore.part.colours': 'Цвета окна',
   'lookStore.part.surfaces': 'Текстуры окна',
-  'lookStore.part.rack':
-    'Скин DSP',
-  'lookStore.part.knob':
-    'Регулятор',
-  'lookStore.part.slider':
-    'Ползунок',
+  'lookStore.part.rack': 'Скин DSP',
+  'lookStore.part.knob': 'Регулятор',
+  'lookStore.part.slider': 'Ползунок',
   'lookStore.featured.title': 'Избранное',
   'lookStore.featured.lead': 'Новые стили для FluidEQ',
-  'lookStore.graphs.lead':
-    'Стили для графика, движущиеся с музыкой',
+  'lookStore.graphs.lead': 'Стили для графика, движущиеся с музыкой',
   'lookStore.knobs.lead':
     'Ручки для эквалайзера с регуляторами, усилителя и каждой карточки DSP',
-  'lookStore.sliders.lead':
-    'Ручки для ползунков эквалайзера и всех остальных',
+  'lookStore.sliders.lead': 'Ручки для ползунков эквалайзера и всех остальных',
   'lookStore.rack.lead':
     'Рамка и материал каждой карточки с ручками на странице DSP',
   'lookStore.theme.lead': 'Цвета, скин DSP и элементы управления вместе',
   'lookStore.owned': 'Ваше навсегда',
+  'lookStore.plus.included': 'Входит в Plus',
+  'lookStore.plus.yours': 'В вашем Plus',
+  'lookStore.plus.while':
+    'Ваш, пока действует ваш Plus. Купите, чтобы он остался у вас навсегда.',
+  'lookStore.plus.members': 'Участники Plus носят его, пока действует их Plus.',
+  'lookStore.plus.joins': 'Войдёт в Plus {date}',
+  'lookStore.plus.soon':
+    'Купите сейчас, чтобы он остался у вас навсегда, или он войдёт в Plus {date}.',
+  'lookStore.new': 'Новое',
+  'lookStore.notice.title': 'Новое в Магазине: {name}',
+  'lookStore.notice.yours': 'Он в вашем Plus: наденьте его прямо сейчас.',
+  'lookStore.notice.see': 'Посмотреть',
   'lookStore.open': 'Открыть {name}',
   'lookStore.coming.title': 'Стили уже в пути',
   'lookStore.coming.body':

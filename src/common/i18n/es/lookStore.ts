@@ -9,18 +9,12 @@ const lookStore = {
   'lookStore.place.featured': 'Destacados',
   'lookStore.place.featured.blurb': 'Lo nuevo en la Tienda',
   'lookStore.place.scenes': 'Escenas',
-  'lookStore.place.graphs':
-    'Estilos de gráfica',
-  'lookStore.place.graphs.blurb':
-    'Estilos con que se dibuja la gráfica',
-  'lookStore.place.knobs':
-    'Perillas',
-  'lookStore.place.knobs.blurb':
-    'Diales para el EQ, el amplificador y el DSP',
-  'lookStore.place.sliders':
-    'Deslizadores',
-  'lookStore.place.sliders.blurb':
-    'Tiradores para cada deslizador',
+  'lookStore.place.graphs': 'Estilos de gráfica',
+  'lookStore.place.graphs.blurb': 'Estilos con que se dibuja la gráfica',
+  'lookStore.place.knobs': 'Perillas',
+  'lookStore.place.knobs.blurb': 'Diales para el EQ, el amplificador y el DSP',
+  'lookStore.place.sliders': 'Deslizadores',
+  'lookStore.place.sliders.blurb': 'Tiradores para cada deslizador',
   'lookStore.place.rack': 'Pieles del DSP',
   'lookStore.place.rack.blurb':
     'El marco y el material de cada tarjeta del DSP',
@@ -30,23 +24,16 @@ const lookStore = {
   'lookStore.place.yours.blurb': 'Tus looks, en cada ordenador',
   'lookStore.kind.rack': 'Piel del DSP',
   'lookStore.kind.theme': 'Tema de ventana',
-  'lookStore.kind.newer':
-    'Look más nuevo',
-  'lookStore.newer.chip':
-    'Necesita un FluidEQ más nuevo',
+  'lookStore.kind.newer': 'Look más nuevo',
+  'lookStore.newer.chip': 'Necesita un FluidEQ más nuevo',
   'lookStore.newer.note':
     'Este look lo dibuja un FluidEQ más nuevo. Actualiza la app para ponértelo; sigue siendo tuyo.',
-  'lookStore.brings':
-    'Qué trae',
-  'lookStore.part.colours':
-    'Colores de la ventana',
+  'lookStore.brings': 'Qué trae',
+  'lookStore.part.colours': 'Colores de la ventana',
   'lookStore.part.surfaces': 'Texturas de la ventana',
-  'lookStore.part.rack':
-    'Piel del DSP',
-  'lookStore.part.knob':
-    'Perilla',
-  'lookStore.part.slider':
-    'Deslizador',
+  'lookStore.part.rack': 'Piel del DSP',
+  'lookStore.part.knob': 'Perilla',
+  'lookStore.part.slider': 'Deslizador',
   'lookStore.featured.title': 'Destacados',
   'lookStore.featured.lead': 'Looks nuevos para FluidEQ',
   'lookStore.graphs.lead':
@@ -59,6 +46,19 @@ const lookStore = {
     'El marco y el material de cada tarjeta de perillas de la página DSP',
   'lookStore.theme.lead': 'Colores, piel del DSP y controles, puestos juntos',
   'lookStore.owned': 'Tuyo para siempre',
+  'lookStore.plus.included': 'Incluido en Plus',
+  'lookStore.plus.yours': 'En tu Plus',
+  'lookStore.plus.while':
+    'Tuyo mientras dure tu Plus. Cómpralo para quedártelo para siempre.',
+  'lookStore.plus.members':
+    'Los miembros de Plus lo usan mientras dure su Plus.',
+  'lookStore.plus.joins': 'Entra en Plus el {date}',
+  'lookStore.plus.soon':
+    'Cómpralo ahora para quedártelo para siempre, o entra en Plus el {date}.',
+  'lookStore.new': 'Nuevo',
+  'lookStore.notice.title': 'Nuevo en la Tienda: {name}',
+  'lookStore.notice.yours': 'Está en tu Plus: úsalo ya.',
+  'lookStore.notice.see': 'Verlo',
   'lookStore.open': 'Ver {name}',
   'lookStore.coming.title': 'Los looks están en camino',
   'lookStore.coming.body':

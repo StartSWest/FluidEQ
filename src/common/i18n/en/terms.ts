@@ -379,8 +379,7 @@ const terms = {
     'Payouts: your Stripe account’s id, your country, the version of the creator terms you accepted, each sale your scenes earned and each payout are kept to pay you and to account for the payments, and are deleted with your account. When a buyer’s account is deleted, the sales it made stay in the creator’s earnings, without the buyer. What Stripe keeps is under its own terms.',
   'terms.keep.p9':
     'Notices: what the app has to tell you about your scenes or your account is kept until you have seen it, then for 30 days, and is deleted with your account. A suspension, when its refund was asked for and each block on publishing are kept with the account and deleted with it; each refund a suspension paid keeps Stripe’s id for the payment and the amount, without anything else about the account, to account for the payment.',
-  'terms.store.title':
-    'Looks from the Store',
+  'terms.store.title': 'Looks from the Store',
   'terms.store.p1':
     'The Store also sells looks: knob and slider packs, skins for the DSP rack, window themes and graph styles. A look changes how FluidEQ is drawn and never what you hear: no sound, preset, chain, EQ or room is ever sold or locked.',
   'terms.store.p2':
@@ -388,7 +387,7 @@ const terms = {
   'terms.store.p3':
     'Before you get a look, the Store shows it in pictures of FluidEQ’s own window wearing it. The look itself is sent to your computer only once it is yours.',
   'terms.store.p4':
-    'Plus includes every graph style for as long as it lasts, as it does every scene. Knob and slider packs, rack skins and window themes are not part of Plus: they are got with credits. (In FluidWallpapers, Plus also includes its element packs, as its terms say.)',
+    'Plus includes every graph style for as long as it lasts, as it does every scene. Knob and slider packs, rack skins and window themes are got with credits, and each joins Plus on its own date, shown on it in the Store: from that date Plus includes it too, for as long as Plus lasts. When Plus ends, a look you had only through Plus is no longer drawn and its copy is deleted from your computers; a look you got with credits stays yours. (In FluidWallpapers, Plus also includes its element packs from their own dates, as its terms say.)',
   'terms.store.p5':
     'A look is for you to use in FluidEQ. You may not copy one out of FluidEQ to use it elsewhere, or share or sell it, changed or not.',
   'terms.store.p6':
@@ -401,12 +400,9 @@ const terms = {
     'When you open the Store, when the app starts, and after you get a look',
   'terms.sent.lookStore.who':
     'Only you and the maker. Which looks you look at is not kept: only the day’s count of pictures and files. Every look is signed, and your computer checks the signature before drawing it.',
-  'terms.sent.lookGet.what':
-    'Which look you get, and how many credits it cost',
-  'terms.sent.lookGet.when':
-    'When you confirm getting it',
-  'terms.sent.lookGet.who':
-    'Kept with your account, so the look stays yours',
+  'terms.sent.lookGet.what': 'Which look you get, and how many credits it cost',
+  'terms.sent.lookGet.when': 'When you confirm getting it',
+  'terms.sent.lookGet.who': 'Kept with your account, so the look stays yours',
 } as const;
 
 export default terms;

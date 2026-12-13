@@ -39,8 +39,18 @@ export interface ILookListing {
   previews: ILookPreviewRef[];
   /** What it brings (`lookPackParts`), as the server names it; empty from a server before 0157. */
   parts: TLookPackPart[];
+  /** Bought or given: the account's for good. Never Plus (`lookIsTheirs`). */
   owned: boolean;
   onSale: boolean;
+  /** When it was first on sale (ms), if it ever was; absent from a server before 0158. */
+  soldSince?: number;
+  /**
+   * When it joins Plus (ms, premium 0158): its first sale and the server's
+   * wait, or a date the Store chose; absent for "never" and before 0158.
+   * From then a Plus member has it while Plus lasts; anybody may still buy
+   * it to keep (`lookInPlus`).
+   */
+  plusFrom?: number;
 }
 
 /** What the window is told: the listing, and the packs it has, ready to draw. */
@@ -53,7 +63,41 @@ export interface ILookStore {
    * FluidEQ, never worn.
    */
   newer: string[];
+  /** Whether the account has Plus now, so a look in Plus is theirs (`lookIsTheirs`). */
+  plusMember: boolean;
 }
+
+/** Whether a look has joined Plus by `now` (premium 0158's `plus_from <= now()`). */
+export const lookInPlus = (look: ILookListing, now: number): boolean =>
+  look.plusFrom !== undefined && look.plusFrom <= now;
+
+/** A look the account may wear now: bought or given, or in the Plus it has. */
+export const lookIsTheirs = (
+  look: ILookListing,
+  plusMember: boolean,
+  now: number,
+): boolean => look.owned || (plusMember && lookInPlus(look, now));
+
+/** How long a look first sold is new: the Store's badge and its one notice. */
+export const LOOK_NEW_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** On sale, first sold less than `LOOK_NEW_DAYS` ago, and not the account's yet. */
+export const lookIsNew = (look: ILookListing, now: number): boolean =>
+  look.onSale &&
+  !look.owned &&
+  look.soldSince !== undefined &&
+  look.soldSince <= now &&
+  now - look.soldSince < LOOK_NEW_DAYS * DAY_MS;
+
+/** A moment the server wrote as ISO text, or absent. */
+const momentOf = (value: unknown): number | undefined => {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+  const at = Date.parse(value);
+  return Number.isFinite(at) ? at : undefined;
+};
 
 export type TLookStoreFailure =
   'signed-out' | 'offline' | 'unavailable' | 'server';
@@ -118,7 +162,8 @@ export const parseLookListing = (value: unknown): ILookListing[] => {
     const known = LOOK_PACK_KINDS.find((candidate) => candidate === item.kind);
     const kind: TLookListingKind | undefined =
       known ??
-      (item.owned === true && typeof item.kind === 'string'
+      ((item.owned === true || momentOf(item.plusFrom) !== undefined) &&
+      typeof item.kind === 'string'
         ? 'newer'
         : undefined);
     const names = parseLookNames(item.names);
@@ -153,6 +198,8 @@ export const parseLookListing = (value: unknown): ILookListing[] => {
         parts: partsOf(item.parts),
         owned: item.owned === true,
         onSale: item.onSale === true,
+        soldSince: momentOf(item.soldSince),
+        plusFrom: momentOf(item.plusFrom),
       },
     ];
   });

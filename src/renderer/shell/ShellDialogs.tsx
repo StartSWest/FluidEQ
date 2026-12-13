@@ -46,6 +46,7 @@ import { AppNewsHost, AppNewsNotice } from '../components/AppNews';
 import ProcessesDialog from '../components/ProcessesDialog';
 import RestartAudioDialog from '../components/RestartAudioDialog';
 import SceneReviewNotice from '../components/SceneReviewNotice';
+import NewLookNotice from '../store/NewLookNotice';
 import SongEqNotice from '../components/SongEqNotice';
 import SongSoundNotice from '../components/SongSoundNotice';
 import SongSoundHost from '../audio/SongSoundHost';
@@ -310,6 +311,8 @@ const ShellDialogs = ({
       <SceneAnnouncementDialog />
       <AppNewsNotice obscured={isNewsObscured} />
       <AppNewsHost />
+      {/* A look new in the Store, once each, one a run, quietest of all. */}
+      <NewLookNotice />
       {showFeatureTour && !gateOpen && (
         <FeatureTour
           // The other What's New starts afresh, on its first slide.

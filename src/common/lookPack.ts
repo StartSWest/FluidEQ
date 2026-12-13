@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import isBase64 from './base64';
 import type { IControlsRecipe } from './controlsPack';
 import readControlsRecipe from './controlsPackRead';
 import { parseLookColour, type TLookColour } from './lookPackColour';
@@ -40,8 +41,21 @@ export type TLookPackKind = (typeof LOOK_PACK_KINDS)[number];
 
 const PICTURE_ID = /^[a-z][a-z0-9-]{0,31}$/;
 /** WebP or PNG, base64: the only pictures a pack may bring. */
-const PICTURE_DATA = /^data:image\/(webp|png);base64,[A-Za-z0-9+/]+={0,2}$/;
-const MAX_PICTURES = 24;
+const PICTURE_HEAD = /^data:image\/(?:webp|png);base64,/;
+/**
+ * The base64 after the head is read a character at a time (`base64.ts`):
+ * a pattern over the whole picture keeps a backtracking entry per character,
+ * which a long one runs out of stack with, and the server holds its copy of
+ * this file to the same rule.
+ */
+const isPictureData = (data: string): boolean => {
+  const head = PICTURE_HEAD.exec(data);
+  return head !== null && isBase64(data.slice(head[0].length));
+};
+// A whole theme brings a skin, textures, a knob with its power key and a
+// slider: one knob pack alone draws with up to 19. The file's size, capped
+// by the server, is what really bounds them.
+const MAX_PICTURES = 64;
 /** One grain tile at 512 px or a set of fittings; far above any of them. */
 export const MAX_PICTURE_CHARS = 600_000;
 const MAX_LAYERS = 6;
@@ -235,7 +249,7 @@ const parsePictures = (value: unknown): Record<string, string> => {
         PICTURE_ID.test(id) &&
         typeof data === 'string' &&
         data.length <= MAX_PICTURE_CHARS &&
-        PICTURE_DATA.test(data)
+        isPictureData(data)
       ) {
         pictures[id] = data;
       }
@@ -631,6 +645,20 @@ export const readLookPack = (text: string): TLookPackRead => {
     }
     pack.controls = controls.recipe;
   }
+  if (kind === 'theme' && value.controls !== undefined) {
+    // A theme may bring its own knob and slider, in the knob and slider
+    // packs' own recipe (Ivan, 2026-12-12: a theme is the whole look). A
+    // recipe this app cannot read, or too new for it, is dropped and the
+    // theme still wears its colours: the app's own controls stay.
+    const controls = readControlsRecipe(value.controls, pictures);
+    if (
+      controls.ok &&
+      (controls.recipe.knob !== undefined ||
+        controls.recipe.slider !== undefined)
+    ) {
+      pack.controls = controls.recipe;
+    }
+  }
   return { ok: true, pack };
 };
 
@@ -655,8 +683,18 @@ export const lookPackParts = (pack: ILookPack): TLookPackPart[] => [
   ...(pack.theme ? (['colours'] as const) : []),
   ...(pack.theme?.surfaces ? (['surfaces'] as const) : []),
   ...(pack.rack ? (['rack'] as const) : []),
-  ...(pack.theme?.knob ? (['knob'] as const) : []),
-  ...(pack.theme?.handle ? (['slider'] as const) : []),
+  // A knob or slider pack is that part; a theme brings one when it names one
+  // of the app's or carries its own.
+  ...(pack.kind === 'knob' ||
+  pack.theme?.knob ||
+  (pack.kind === 'theme' && pack.controls?.knob)
+    ? (['knob'] as const)
+    : []),
+  ...(pack.kind === 'slider' ||
+  pack.theme?.handle ||
+  (pack.kind === 'theme' && pack.controls?.slider)
+    ? (['slider'] as const)
+    : []),
 ];
 
 /** A pack's name in `locale`, or its English one. */

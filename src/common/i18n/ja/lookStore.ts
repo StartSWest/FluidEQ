@@ -9,18 +9,12 @@ const lookStore = {
   'lookStore.place.featured': 'おすすめ',
   'lookStore.place.featured.blurb': 'ストアの新着',
   'lookStore.place.scenes': 'シーン',
-  'lookStore.place.graphs':
-    'グラフスタイル',
-  'lookStore.place.graphs.blurb':
-    'グラフの描き方',
-  'lookStore.place.knobs':
-    'ノブ',
-  'lookStore.place.knobs.blurb':
-    'EQ、アンプ、DSP のノブ',
-  'lookStore.place.sliders':
-    'スライダー',
-  'lookStore.place.sliders.blurb':
-    'すべてのスライダーのつまみ',
+  'lookStore.place.graphs': 'グラフスタイル',
+  'lookStore.place.graphs.blurb': 'グラフの描き方',
+  'lookStore.place.knobs': 'ノブ',
+  'lookStore.place.knobs.blurb': 'EQ、アンプ、DSP のノブ',
+  'lookStore.place.sliders': 'スライダー',
+  'lookStore.place.sliders.blurb': 'すべてのスライダーのつまみ',
   'lookStore.place.rack': 'DSP スキン',
   'lookStore.place.rack.blurb': 'DSP の各カードの枠と素材',
   'lookStore.place.theme': 'ウィンドウテーマ',
@@ -29,34 +23,37 @@ const lookStore = {
   'lookStore.place.yours.blurb': 'あなたのルック、どのコンピューターでも',
   'lookStore.kind.rack': 'DSP スキン',
   'lookStore.kind.theme': 'ウィンドウテーマ',
-  'lookStore.kind.newer':
-    '新しいルック',
-  'lookStore.newer.chip':
-    '新しい FluidEQ が必要です',
+  'lookStore.kind.newer': '新しいルック',
+  'lookStore.newer.chip': '新しい FluidEQ が必要です',
   'lookStore.newer.note':
     'このルックは新しい FluidEQ で表示されます。アプリを更新すると付けられます。ルックはあなたのものです。',
-  'lookStore.brings':
-    '含まれるもの',
-  'lookStore.part.colours':
-    'ウィンドウの色',
+  'lookStore.brings': '含まれるもの',
+  'lookStore.part.colours': 'ウィンドウの色',
   'lookStore.part.surfaces': 'ウィンドウのテクスチャ',
-  'lookStore.part.rack':
-    'DSP スキン',
-  'lookStore.part.knob':
-    'ノブ',
-  'lookStore.part.slider':
-    'スライダー',
+  'lookStore.part.rack': 'DSP スキン',
+  'lookStore.part.knob': 'ノブ',
+  'lookStore.part.slider': 'スライダー',
   'lookStore.featured.title': 'おすすめ',
   'lookStore.featured.lead': 'FluidEQ の新しいルック',
-  'lookStore.graphs.lead':
-    '音楽に合わせて動くグラフのスタイル',
-  'lookStore.knobs.lead':
-    'ノブ EQ、アンプ、DSP の各カードのノブ',
+  'lookStore.graphs.lead': '音楽に合わせて動くグラフのスタイル',
+  'lookStore.knobs.lead': 'ノブ EQ、アンプ、DSP の各カードのノブ',
   'lookStore.sliders.lead':
     'EQ のスライダーをはじめ、すべてのスライダーのつまみ',
   'lookStore.rack.lead': 'DSP ページのノブカードすべての枠と素材',
   'lookStore.theme.lead': '色、DSP スキン、コントロールをまとめて',
   'lookStore.owned': 'ずっとあなたのもの',
+  'lookStore.plus.included': 'Plus に含まれます',
+  'lookStore.plus.yours': 'あなたの Plus に含まれています',
+  'lookStore.plus.while':
+    'Plus が有効な間はあなたのものです。購入すると、ずっとあなたのものになります。',
+  'lookStore.plus.members': 'Plus メンバーは、Plus が有効な間使えます。',
+  'lookStore.plus.joins': '{date}に Plus に追加',
+  'lookStore.plus.soon':
+    '今すぐ購入すればずっとあなたのものです。購入しなくても {date}に Plus に追加されます。',
+  'lookStore.new': '新着',
+  'lookStore.notice.title': 'ストアの新着：{name}',
+  'lookStore.notice.yours': 'あなたの Plus に含まれています。今すぐ使えます。',
+  'lookStore.notice.see': '見る',
   'lookStore.open': '{name} を見る',
   'lookStore.coming.title': 'ルックは準備中です',
   'lookStore.coming.body':

@@ -7,16 +7,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useEffect, useState } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
 import { lookPackName } from '../../common/lookPack';
-import type { ILookListing } from '../../common/lookStore';
+import { lookIsTheirs, type ILookListing } from '../../common/lookStore';
 import Glyph from '../community/Glyph';
 import { openPlusPlace } from '../plus/plusNavigation';
 import { useTranslation } from '../utils/I18nContext';
 import LookPage from './LookPage';
-import { LookCard, LookPicture, LookPrice, kindKeyOf } from './LookParts';
+import { LookCard, LookPicture, LookTerms, kindKeyOf } from './LookParts';
 import {
+  clearLookPageRequest,
   openLookStore,
   refreshLookStore,
   useLookStore,
+  useRequestedLook,
 } from './lookStoreState';
 import '../styles/Gallery.scss';
 
@@ -52,6 +54,12 @@ const SHELF_KIND: Readonly<
 };
 const SHELF_KINDS: readonly string[] = Object.values(SHELF_KIND);
 
+/** The shelf a look of `kind` stands on; Yours for one of a kind this app has none for. */
+export const shelfOfKind = (kind: string): TStoreLookPlace =>
+  (Object.keys(SHELF_KIND) as (keyof typeof SHELF_KIND)[]).find(
+    (place) => SHELF_KIND[place] === kind,
+  ) ?? 'yours';
+
 const HEAD: Record<
   TStoreLookPlace,
   { title: TranslationKey; lead: TranslationKey }
@@ -68,13 +76,15 @@ const HEAD: Record<
   yours: { title: 'lookStore.yours.title', lead: 'lookStore.yours.lead' },
 };
 
-/** The looks a place lists: what is sold, and what the account has. */
+/** The looks a place lists: what is sold, and what the account has, Plus's included. */
 const shownIn = (
   place: TStoreLookPlace,
   listing: ILookListing[],
+  plusMember: boolean,
 ): ILookListing[] => {
   if (place === 'yours') {
-    return listing.filter(({ owned }) => owned);
+    const now = Date.now();
+    return listing.filter((look) => lookIsTheirs(look, plusMember, now));
   }
   const drawn = listing.filter(({ kind }) => SHELF_KINDS.includes(kind));
   if (place === 'featured') {
@@ -82,7 +92,9 @@ const shownIn = (
   }
   const kind = SHELF_KIND[place];
   return drawn.filter(
-    (look) => look.kind === kind && (look.onSale || look.owned),
+    (look) =>
+      look.kind === kind &&
+      (look.onSale || lookIsTheirs(look, plusMember, Date.now())),
   );
 };
 
@@ -140,12 +152,7 @@ function Hero({
         )}
         <h3 className="look-hero__name">{name}</h3>
         <div className="look-page__price">
-          <LookPrice look={look} />
-          {!look.owned && (
-            <span className="look-chip look-chip--forever">
-              {t('lookStore.buy.keep')}
-            </span>
-          )}
+          <LookTerms look={look} />
         </div>
         <div className="look-page__keys">
           <button
@@ -168,11 +175,20 @@ function Hero({
  */
 export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
   const { t } = useTranslation();
-  const { known, listing, failure } = useLookStore();
+  const { known, listing, failure, plusMember } = useLookStore();
   const [open, setOpen] = useState<string>();
   // Mounted once for all the shelves, so this is the Store being opened.
   useEffect(openLookStore, []);
-  const looks = shownIn(place, listing);
+  const requested = useRequestedLook();
+  // A page asked for from elsewhere (a new look's notice) opens once the
+  // listing holds it.
+  useEffect(() => {
+    if (requested && listing.some(({ id }) => id === requested)) {
+      setOpen(requested);
+      clearLookPageRequest();
+    }
+  }, [requested, listing]);
+  const looks = shownIn(place, listing, plusMember);
   const opened =
     open === undefined ? undefined : listing.find(({ id }) => id === open);
 

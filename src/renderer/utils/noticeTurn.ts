@@ -78,6 +78,8 @@ export type TNoticeClaim =
   /** New scenes announced, big (`SceneAnnouncementDialog`). */
   | 'sceneAnnouncement'
   | 'appNews'
+  /** A look new in the Store, said once (`NewLookNotice`). */
+  | 'newLook'
   /** The window is full screen: graph or media (`useAppFullMark`). */
   | 'appFull'
   /** Auto EQ's panel is open (`useAutoEqButton`). */
@@ -163,6 +165,18 @@ export const NOTICE_WAITS_FOR: Readonly<
     'desktopMoved',
     'starterWelcome',
     'sceneAnnouncement',
+  ],
+  // The quietest news: a look for sale, after the app's own.
+  newLook: [
+    ...CORNER_WAITS_FOR,
+    'profiles',
+    'plusTerms',
+    'sceneReview',
+    'memberNotice',
+    'desktopMoved',
+    'starterWelcome',
+    'sceneAnnouncement',
+    'appNews',
   ],
   modal: [],
 };

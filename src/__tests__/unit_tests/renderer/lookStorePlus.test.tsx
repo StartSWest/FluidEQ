@@ -1,0 +1,183 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import '@testing-library/jest-dom';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ILookListing } from '../../../common/lookStore';
+import { LookCard, LookTerms } from '../../../renderer/store/LookParts';
+import NewLookNotice from '../../../renderer/store/NewLookNotice';
+
+// Each look sold first and joining Plus on its date (Ivan, 2026-12-12, the
+// same idea as FluidWallpapers' element packs): what its price says in every
+// state, the New badge, and the one quiet notice a new look gets. Plus and
+// credits always say which they are.
+
+const DAY = 24 * 60 * 60 * 1000;
+const NOW = Date.now();
+
+const mockState: {
+  listing: ILookListing[];
+  plusMember: boolean;
+} = { listing: [], plusMember: false };
+const mockRequest = jest.fn();
+const mockPlace = jest.fn();
+const mockPlusTab = jest.fn();
+
+jest.mock('../../../renderer/utils/I18nContext', () => ({
+  useTranslation: () => ({
+    locale: 'en',
+    t: (key: string, vars?: Record<string, string | number>) =>
+      vars ? `${key}:${Object.values(vars).join('|')}` : key,
+  }),
+}));
+jest.mock('../../../renderer/store/lookStoreState', () => ({
+  useLookStore: () => ({
+    known: true,
+    listing: mockState.listing,
+    packs: [],
+    newer: [],
+    plusMember: mockState.plusMember,
+  }),
+  requestLookPage: (id: string) => mockRequest(id),
+  // What the Store's other parts ask of it as they load.
+  watchLookStore: () => () => undefined,
+  ownedLookPack: () => undefined,
+  refreshLookStore: () => Promise.resolve(),
+  clearLookPageRequest: () => undefined,
+  useRequestedLook: () => undefined,
+}));
+jest.mock('../../../renderer/store/useLookPreview', () => ({
+  useLookPreview: () => undefined,
+}));
+jest.mock('../../../renderer/utils/noticeTurn', () => ({
+  useNoticeTurn: (_claim: string, wants: boolean) => wants,
+}));
+jest.mock('../../../renderer/plus/plusNavigation', () => ({
+  openPlusPlace: (place: string) => mockPlace(place),
+}));
+jest.mock('../../../renderer/plus/plusTabRequest', () => ({
+  requestPlusTab: () => mockPlusTab(),
+}));
+
+const look = (change: Partial<ILookListing> = {}): ILookListing => ({
+  id: 'copper-dusk',
+  kind: 'theme',
+  version: 1,
+  price: 5,
+  names: { en: 'Copper dusk' },
+  previews: [],
+  parts: ['colours'],
+  owned: false,
+  onSale: true,
+  soldSince: NOW - 10 * DAY,
+  plusFrom: NOW + 20 * DAY,
+  ...change,
+});
+
+const termsOf = (one: ILookListing, plusMember: boolean) => {
+  mockState.plusMember = plusMember;
+  const { container, unmount } = render(<LookTerms look={one} />);
+  const text = container.textContent ?? '';
+  unmount();
+  return text;
+};
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+  mockState.listing = [];
+  mockState.plusMember = false;
+});
+
+describe('what a look says beside its price', () => {
+  it('before its date: the credits, and the day it joins Plus, to members too', () => {
+    const waiting = look();
+    expect(termsOf(waiting, false)).toMatch(/store\.credit\.other:5/);
+    expect(termsOf(waiting, false)).toMatch(/lookStore\.plus\.joins:/);
+    expect(termsOf(waiting, true)).toMatch(/lookStore\.plus\.joins:/);
+    expect(termsOf(waiting, true)).not.toMatch(/lookStore\.plus\.yours/);
+  });
+
+  it('from its date: in a member’s Plus with no price; included in Plus to others', () => {
+    const joined = look({ plusFrom: NOW - DAY });
+    expect(termsOf(joined, true)).toBe('lookStore.plus.yours');
+    expect(termsOf(joined, false)).toMatch(/store\.credit\.other:5/);
+    expect(termsOf(joined, false)).toMatch(/lookStore\.plus\.included$/);
+  });
+
+  it('never in Plus: the credits and yours for good; bought: yours for good, alone', () => {
+    expect(termsOf(look({ plusFrom: undefined }), true)).toMatch(
+      /lookStore\.buy\.keep$/,
+    );
+    expect(termsOf(look({ owned: true, plusFrom: NOW - DAY }), true)).toBe(
+      'lookStore.owned',
+    );
+  });
+});
+
+describe('the New badge', () => {
+  it('on a look first sold within thirty days, and not on an older one or one the account has', () => {
+    const badges = (one: ILookListing) => {
+      const { container, unmount } = render(
+        <LookCard look={one} onOpen={() => undefined} />,
+      );
+      const found = container.querySelectorAll('.gallery-card__new').length;
+      unmount();
+      return found;
+    };
+    expect(badges(look())).toBe(1);
+    expect(badges(look({ soldSince: NOW - 40 * DAY }))).toBe(0);
+    expect(badges(look({ owned: true }))).toBe(0);
+  });
+});
+
+describe("a new look's one notice", () => {
+  it('says its name and the day it joins Plus; See it opens its page on its shelf', async () => {
+    mockState.listing = [look()];
+    render(<NewLookNotice />);
+    expect(
+      screen.getByText('lookStore.notice.title:Copper dusk'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/lookStore\.plus\.soon:/)).toBeInTheDocument();
+    await userEvent.click(screen.getByText('lookStore.notice.see'));
+    expect(mockRequest).toHaveBeenCalledWith('copper-dusk');
+    expect(mockPlace).toHaveBeenCalledWith('theme');
+    expect(mockPlusTab).toHaveBeenCalled();
+    expect(screen.queryByText(/lookStore\.notice\.title/)).toBeNull();
+  });
+
+  it('put away, it is told for good, and no other new look speaks this run', async () => {
+    mockState.listing = [
+      look(),
+      look({ id: 'paper-linen', names: { en: 'Paper linen' } }),
+    ];
+    const first = render(<NewLookNotice />);
+    await userEvent.click(screen.getAllByText('app.dismiss')[0]);
+    expect(screen.queryByText(/lookStore\.notice\.title/)).toBeNull();
+    first.unmount();
+    // Later this run: still quiet.
+    const later = render(<NewLookNotice />);
+    expect(screen.queryByText(/lookStore\.notice\.title/)).toBeNull();
+    later.unmount();
+    // The next run tells the next look, never the one put away.
+    window.sessionStorage.clear();
+    render(<NewLookNotice />);
+    expect(
+      screen.getByText('lookStore.notice.title:Paper linen'),
+    ).toBeInTheDocument();
+  });
+
+  it('says nothing of an old look or one the account has (the positive control is above)', () => {
+    mockState.listing = [
+      look({ soldSince: NOW - 40 * DAY }),
+      look({ id: 'owned-one', owned: true }),
+    ];
+    const { container } = render(<NewLookNotice />);
+    expect(container).toBeEmptyDOMElement();
+  });
+});

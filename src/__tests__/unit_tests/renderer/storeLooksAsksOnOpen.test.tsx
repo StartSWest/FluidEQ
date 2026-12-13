@@ -28,7 +28,7 @@ const knob: ILookListing = {
 
 const answer = (listing: ILookListing[]): TLookStoreOutcome => ({
   ok: true,
-  store: { listing, packs: [], newer: [] },
+  store: { listing, packs: [], newer: [], plusMember: false },
 });
 
 const getLookStore = jest.fn<Promise<TLookStoreOutcome>, []>();
