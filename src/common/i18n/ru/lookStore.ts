@@ -9,6 +9,18 @@ const lookStore = {
   'lookStore.place.featured': 'Избранное',
   'lookStore.place.featured.blurb': 'Новое в Магазине',
   'lookStore.place.scenes': 'Сцены',
+  'lookStore.place.graphs':
+    'Стили графика',
+  'lookStore.place.graphs.blurb':
+    'Стили, которыми рисуется график',
+  'lookStore.place.knobs':
+    'Регуляторы',
+  'lookStore.place.knobs.blurb':
+    'Ручки для эквалайзера, усилителя и DSP',
+  'lookStore.place.sliders':
+    'Ползунки',
+  'lookStore.place.sliders.blurb':
+    'Ручки для каждого ползунка',
   'lookStore.place.rack': 'Скины DSP',
   'lookStore.place.rack.blurb': 'Рамка и материал каждой карточки DSP',
   'lookStore.place.theme': 'Темы окна',
@@ -25,6 +37,12 @@ const lookStore = {
     'Этот стиль рисует более новый FluidEQ. Обновите приложение, чтобы надеть его; он остаётся вашим.',
   'lookStore.featured.title': 'Избранное',
   'lookStore.featured.lead': 'Новые стили для FluidEQ',
+  'lookStore.graphs.lead':
+    'Стили для графика, движущиеся с музыкой',
+  'lookStore.knobs.lead':
+    'Ручки для эквалайзера с регуляторами, усилителя и каждой карточки DSP',
+  'lookStore.sliders.lead':
+    'Ручки для ползунков эквалайзера и всех остальных',
   'lookStore.rack.lead':
     'Рамка и материал каждой карточки с ручками на странице DSP',
   'lookStore.theme.lead': 'Цвета, скин DSP и элементы управления вместе',
@@ -32,7 +50,7 @@ const lookStore = {
   'lookStore.open': 'Открыть {name}',
   'lookStore.coming.title': 'Стили уже в пути',
   'lookStore.coming.body':
-    'Скины DSP и темы окна появятся здесь, как только Магазин их откроет. Сцены уже доступны.',
+    'Эта полка заполнится, как только «Магазин» её откроет. Сцены уже здесь.',
   'lookStore.coming.scenes': 'Смотреть сцены',
   'lookStore.failed':
     'Не удалось связаться с Магазином. Проверьте подключение и попробуйте снова.',

@@ -177,9 +177,10 @@ describe('the Scenes rail', () => {
     // Folded is still the whole rail: every place and the account are there
     // to open it over the place.
     expect(screen.getByTitle('account.menu')).toBeInTheDocument();
-    // The Store's four places (Featured, Scenes, DSP skins, Window themes),
-    // then Yours and Dynamic lighting, and under them What's New.
-    expect(container.querySelectorAll('.community__channel')).toHaveLength(7);
+    // The Store's places (Featured, Scenes, Graph styles, Knobs, Sliders,
+    // DSP skins, Window themes), then Yours and Dynamic lighting, and under
+    // them What's New.
+    expect(container.querySelectorAll('.community__channel')).toHaveLength(10);
   });
 
   // Desktop backgrounds are FluidWallpapers'. It is pointed to where every

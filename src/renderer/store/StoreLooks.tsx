@@ -16,7 +16,37 @@ import { LookCard, LookPicture, LookPrice, kindKeyOf } from './LookParts';
 import { refreshLookStore, useLookStore } from './lookStoreState';
 import '../styles/Gallery.scss';
 
-export type TStoreLookPlace = 'featured' | 'rack' | 'theme' | 'yours';
+/** The Store's own places: what is featured, a shelf for each kind, and the account's. */
+export const STORE_LOOK_PLACES = [
+  'featured',
+  'graphs',
+  'knobs',
+  'sliders',
+  'rack',
+  'theme',
+  'yours',
+] as const;
+export type TStoreLookPlace = (typeof STORE_LOOK_PLACES)[number];
+
+export const isStoreLookPlace = (place: string): place is TStoreLookPlace =>
+  STORE_LOOK_PLACES.some((candidate) => candidate === place);
+
+/**
+ * Each shelf by the kind of look it holds, as the server names it. A kind
+ * this app has no drawer for yet is simply not in its listing (it keeps only
+ * kinds it draws), so its shelf says the looks are on their way until a
+ * FluidEQ that draws them lists them.
+ */
+const SHELF_KIND: Readonly<
+  Record<Exclude<TStoreLookPlace, 'featured' | 'yours'>, string>
+> = {
+  graphs: 'graph',
+  knobs: 'knob',
+  sliders: 'slider',
+  rack: 'rack',
+  theme: 'theme',
+};
+const SHELF_KINDS: readonly string[] = Object.values(SHELF_KIND);
 
 const HEAD: Record<
   TStoreLookPlace,
@@ -26,6 +56,9 @@ const HEAD: Record<
     title: 'lookStore.featured.title',
     lead: 'lookStore.featured.lead',
   },
+  graphs: { title: 'lookStore.place.graphs', lead: 'lookStore.graphs.lead' },
+  knobs: { title: 'lookStore.place.knobs', lead: 'lookStore.knobs.lead' },
+  sliders: { title: 'lookStore.place.sliders', lead: 'lookStore.sliders.lead' },
   rack: { title: 'lookStore.place.rack', lead: 'lookStore.rack.lead' },
   theme: { title: 'lookStore.place.theme', lead: 'lookStore.theme.lead' },
   yours: { title: 'lookStore.yours.title', lead: 'lookStore.yours.lead' },
@@ -39,14 +72,13 @@ const shownIn = (
   if (place === 'yours') {
     return listing.filter(({ owned }) => owned);
   }
-  const drawn = listing.filter(
-    ({ kind }) => kind === 'rack' || kind === 'theme',
-  );
+  const drawn = listing.filter(({ kind }) => SHELF_KINDS.includes(kind));
   if (place === 'featured') {
     return drawn.filter(({ onSale }) => onSale);
   }
+  const kind = SHELF_KIND[place];
   return drawn.filter(
-    ({ kind, onSale, owned }) => kind === place && (onSale || owned),
+    (look) => look.kind === kind && (look.onSale || look.owned),
   );
 };
 

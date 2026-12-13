@@ -9,6 +9,18 @@ const lookStore = {
   'lookStore.place.featured': 'À la une',
   'lookStore.place.featured.blurb': 'Nouveau dans la Boutique',
   'lookStore.place.scenes': 'Scènes',
+  'lookStore.place.graphs':
+    'Styles de graphique',
+  'lookStore.place.graphs.blurb':
+    'Les styles dans lesquels le graphique est dessiné',
+  'lookStore.place.knobs':
+    'Boutons rotatifs',
+  'lookStore.place.knobs.blurb':
+    'Des boutons pour l’EQ, l’ampli et le DSP',
+  'lookStore.place.sliders':
+    'Curseurs',
+  'lookStore.place.sliders.blurb':
+    'Des poignées pour chaque curseur',
   'lookStore.place.rack': 'Habillages DSP',
   'lookStore.place.rack.blurb': 'Le cadre et la matière de chaque carte DSP',
   'lookStore.place.theme': 'Thèmes de fenêtre',
@@ -25,6 +37,12 @@ const lookStore = {
     'Un FluidEQ plus récent dessine ce look. Mettez l’app à jour pour le porter ; il reste à vous.',
   'lookStore.featured.title': 'À la une',
   'lookStore.featured.lead': 'De nouveaux looks pour FluidEQ',
+  'lookStore.graphs.lead':
+    'Des styles pour le graphique, qui bougent avec la musique',
+  'lookStore.knobs.lead':
+    'Des boutons pour l’EQ à boutons, l’ampli et chaque carte DSP',
+  'lookStore.sliders.lead':
+    'Des poignées pour les curseurs de l’EQ et tous les autres',
   'lookStore.rack.lead':
     'Le cadre et la matière de chaque carte de boutons de la page DSP',
   'lookStore.theme.lead':
@@ -33,7 +51,7 @@ const lookStore = {
   'lookStore.open': 'Voir {name}',
   'lookStore.coming.title': 'Les looks arrivent',
   'lookStore.coming.body':
-    'Les habillages DSP et les thèmes de fenêtre arrivent ici dès que la Boutique les ouvre. Les scènes sont déjà là.',
+    'Ce rayon se remplit dès que la Boutique l’ouvre. Les scènes sont déjà là.',
   'lookStore.coming.scenes': 'Voir les scènes',
   'lookStore.failed':
     'Impossible de joindre la Boutique. Vérifiez la connexion et réessayez.',

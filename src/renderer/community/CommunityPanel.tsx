@@ -27,7 +27,7 @@ import PlusMark from '../plus/PlusMark';
 import { usePlusSubscription } from '../plus/plusSubscriptionStore';
 import LightingPanel from '../plus/lighting/LightingPanel';
 import StudioPanel from '../studio/StudioPanel';
-import StoreLooks from '../store/StoreLooks';
+import StoreLooks, { isStoreLookPlace } from '../store/StoreLooks';
 import VisualsNewsNotice, { VisualsNewsEntry } from './VisualsNews';
 import { OWN_PLACES, PLACES, PlaceRow } from './storePlaces';
 import '../styles/CommunityRail.scss';
@@ -239,10 +239,7 @@ export default function CommunityPanel({
         )}
         {shown === 'studio' && <StudioPanel onShowGraph={onShowGraph} />}
         {shown === 'lighting' && <LightingPanel onShowGraph={onShowGraph} />}
-        {(shown === 'featured' ||
-          shown === 'rack' ||
-          shown === 'theme' ||
-          shown === 'yours') && <StoreLooks place={shown} />}
+        {isStoreLookPlace(shown) && <StoreLooks place={shown} />}
       </section>
     </div>
   );

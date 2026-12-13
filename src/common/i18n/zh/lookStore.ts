@@ -9,6 +9,18 @@ const lookStore = {
   'lookStore.place.featured': '精选',
   'lookStore.place.featured.blurb': '商店新品',
   'lookStore.place.scenes': '场景',
+  'lookStore.place.graphs':
+    '图表样式',
+  'lookStore.place.graphs.blurb':
+    '图表的绘制样式',
+  'lookStore.place.knobs':
+    '旋钮',
+  'lookStore.place.knobs.blurb':
+    '用于均衡器、功放和 DSP 的旋钮',
+  'lookStore.place.sliders':
+    '滑块',
+  'lookStore.place.sliders.blurb':
+    '每个滑块的手柄',
   'lookStore.place.rack': 'DSP 皮肤',
   'lookStore.place.rack.blurb': '每张 DSP 卡片的边框和材质',
   'lookStore.place.theme': '窗口主题',
@@ -25,13 +37,19 @@ const lookStore = {
     '这个外观要用更新的 FluidEQ 才能显示。更新应用后即可换上；它仍然归你。',
   'lookStore.featured.title': '精选',
   'lookStore.featured.lead': 'FluidEQ 的新外观',
+  'lookStore.graphs.lead':
+    '随音乐变化的图表样式',
+  'lookStore.knobs.lead':
+    '用于旋钮均衡器、功放和每张 DSP 卡片的旋钮',
+  'lookStore.sliders.lead':
+    '用于均衡器滑块和其他所有滑块的手柄',
   'lookStore.rack.lead': 'DSP 页面上每张旋钮卡片的边框和材质',
   'lookStore.theme.lead': '颜色、DSP 皮肤和控件，一起穿上',
   'lookStore.owned': '永久归你',
   'lookStore.open': '查看 {name}',
   'lookStore.coming.title': '外观即将到来',
   'lookStore.coming.body':
-    'DSP 皮肤和窗口主题会在商店开放后出现在这里。场景现在就能用。',
+    '商店一开放，这个货架就会摆满。场景现在就有。',
   'lookStore.coming.scenes': '查看场景',
   'lookStore.failed': '无法连接商店。请检查网络后重试。',
   'lookStore.retry': '重试',

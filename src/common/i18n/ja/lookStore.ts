@@ -9,6 +9,18 @@ const lookStore = {
   'lookStore.place.featured': 'おすすめ',
   'lookStore.place.featured.blurb': 'ストアの新着',
   'lookStore.place.scenes': 'シーン',
+  'lookStore.place.graphs':
+    'グラフスタイル',
+  'lookStore.place.graphs.blurb':
+    'グラフの描き方',
+  'lookStore.place.knobs':
+    'ノブ',
+  'lookStore.place.knobs.blurb':
+    'EQ、アンプ、DSP のノブ',
+  'lookStore.place.sliders':
+    'スライダー',
+  'lookStore.place.sliders.blurb':
+    'すべてのスライダーのつまみ',
   'lookStore.place.rack': 'DSP スキン',
   'lookStore.place.rack.blurb': 'DSP の各カードの枠と素材',
   'lookStore.place.theme': 'ウィンドウテーマ',
@@ -25,13 +37,19 @@ const lookStore = {
     'このルックは新しい FluidEQ で表示されます。アプリを更新すると付けられます。ルックはあなたのものです。',
   'lookStore.featured.title': 'おすすめ',
   'lookStore.featured.lead': 'FluidEQ の新しいルック',
+  'lookStore.graphs.lead':
+    '音楽に合わせて動くグラフのスタイル',
+  'lookStore.knobs.lead':
+    'ノブ EQ、アンプ、DSP の各カードのノブ',
+  'lookStore.sliders.lead':
+    'EQ のスライダーをはじめ、すべてのスライダーのつまみ',
   'lookStore.rack.lead': 'DSP ページのノブカードすべての枠と素材',
   'lookStore.theme.lead': '色、DSP スキン、コントロールをまとめて',
   'lookStore.owned': 'ずっとあなたのもの',
   'lookStore.open': '{name} を見る',
   'lookStore.coming.title': 'ルックは準備中です',
   'lookStore.coming.body':
-    'DSP スキンとウィンドウテーマは、ストアで公開されしだいここに届きます。シーンはもう使えます。',
+    'この棚は、ストアが開き次第いっぱいになります。シーンはもう並んでいます。',
   'lookStore.coming.scenes': 'シーンを見る',
   'lookStore.failed':
     'ストアに接続できませんでした。接続を確認して、もう一度お試しください。',

@@ -9,6 +9,18 @@ const lookStore = {
   'lookStore.place.featured': '精選',
   'lookStore.place.featured.blurb': '商店新品',
   'lookStore.place.scenes': '場景',
+  'lookStore.place.graphs':
+    '圖表樣式',
+  'lookStore.place.graphs.blurb':
+    '圖表的繪製樣式',
+  'lookStore.place.knobs':
+    '旋鈕',
+  'lookStore.place.knobs.blurb':
+    '用於等化器、擴大機和 DSP 的旋鈕',
+  'lookStore.place.sliders':
+    '滑桿',
+  'lookStore.place.sliders.blurb':
+    '每個滑桿的握把',
   'lookStore.place.rack': 'DSP 外觀',
   'lookStore.place.rack.blurb': '每張 DSP 卡片的邊框與材質',
   'lookStore.place.theme': '視窗主題',
@@ -25,13 +37,19 @@ const lookStore = {
     '這個外觀要用較新的 FluidEQ 才能顯示。更新應用程式後即可套用；它仍然屬於你。',
   'lookStore.featured.title': '精選',
   'lookStore.featured.lead': 'FluidEQ 的新外觀',
+  'lookStore.graphs.lead':
+    '隨音樂變化的圖表樣式',
+  'lookStore.knobs.lead':
+    '用於旋鈕等化器、擴大機和每張 DSP 卡片的旋鈕',
+  'lookStore.sliders.lead':
+    '用於等化器滑桿和其他所有滑桿的握把',
   'lookStore.rack.lead': 'DSP 頁面上每張旋鈕卡片的邊框與材質',
   'lookStore.theme.lead': '顏色、DSP 外觀與控制項，一起套用',
   'lookStore.owned': '永久屬於你',
   'lookStore.open': '查看 {name}',
   'lookStore.coming.title': '外觀即將推出',
   'lookStore.coming.body':
-    'DSP 外觀與視窗主題會在商店開放後出現在這裡。場景現在就能用。',
+    '商店一開放，這個貨架就會擺滿。場景現在就有。',
   'lookStore.coming.scenes': '查看場景',
   'lookStore.failed': '無法連線到商店。請檢查網路後再試一次。',
   'lookStore.retry': '重試',

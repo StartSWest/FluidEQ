@@ -49,7 +49,7 @@ export function StoreSlide({ actions }: { actions: ISlideActions }) {
           height={440}
           marks={[
             { target: '.community__channel:nth-of-type(2)' },
-            { target: '.community__channel:nth-of-type(3)' },
+            { target: '.community__channel:nth-of-type(6)' },
             { target: '.gallery-create' },
           ]}
         />

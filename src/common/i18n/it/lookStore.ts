@@ -9,6 +9,18 @@ const lookStore = {
   'lookStore.place.featured': 'In evidenza',
   'lookStore.place.featured.blurb': 'Novità nel Negozio',
   'lookStore.place.scenes': 'Scene',
+  'lookStore.place.graphs':
+    'Stili del grafico',
+  'lookStore.place.graphs.blurb':
+    'Gli stili con cui è disegnato il grafico',
+  'lookStore.place.knobs':
+    'Manopole',
+  'lookStore.place.knobs.blurb':
+    'Manopole per l’EQ, l’amplificatore e il DSP',
+  'lookStore.place.sliders':
+    'Cursori',
+  'lookStore.place.sliders.blurb':
+    'Impugnature per ogni cursore',
   'lookStore.place.rack': 'Skin DSP',
   'lookStore.place.rack.blurb': 'La cornice e il materiale di ogni scheda DSP',
   'lookStore.place.theme': 'Temi della finestra',
@@ -25,6 +37,12 @@ const lookStore = {
     'Questo look lo disegna un FluidEQ più recente. Aggiorna l’app per indossarlo; resta tuo.',
   'lookStore.featured.title': 'In evidenza',
   'lookStore.featured.lead': 'Nuovi look per FluidEQ',
+  'lookStore.graphs.lead':
+    'Stili per il grafico, che si muovono con la musica',
+  'lookStore.knobs.lead':
+    'Manopole per l’EQ a manopole, l’amplificatore e ogni scheda DSP',
+  'lookStore.sliders.lead':
+    'Impugnature per i cursori dell’EQ e tutti gli altri',
   'lookStore.rack.lead':
     'La cornice e il materiale di ogni scheda di manopole nella pagina DSP',
   'lookStore.theme.lead': 'Colori, skin DSP e controlli, indossati insieme',
@@ -32,7 +50,7 @@ const lookStore = {
   'lookStore.open': 'Vedi {name}',
   'lookStore.coming.title': 'I look stanno arrivando',
   'lookStore.coming.body':
-    'Le skin DSP e i temi della finestra arrivano qui appena il Negozio li apre. Le scene sono già pronte.',
+    'Questo scaffale si riempie appena il Negozio lo apre. Le scene ci sono già.',
   'lookStore.coming.scenes': 'Vedi le scene',
   'lookStore.failed':
     'Impossibile raggiungere il Negozio. Controlla la connessione e riprova.',

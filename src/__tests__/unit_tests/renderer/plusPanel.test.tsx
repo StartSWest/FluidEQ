@@ -97,8 +97,10 @@ describe('the Plus tab', () => {
   });
 
   /**
-   * The Store (Ivan, 2026-12-11/12): what is featured, Scenes, DSP skins and
-   * window themes, then the looks the account has and Dynamic lighting. The
+   * The Store (Ivan, 2026-12-11/12): what is featured, Scenes, and a shelf for
+   * every kind of look (graph styles, knobs, sliders, DSP skins, window
+   * themes), there with or without looks, then the looks the account has and
+   * Dynamic lighting. The
    * Studio left the rail: Scenes' Create scene opens it. The tab still opens
    * on Scenes, the place that has something in it before any look is sold.
    */
@@ -113,6 +115,9 @@ describe('the Plus tab', () => {
     expect(places.map((button) => button.textContent)).toEqual([
       'lookStore.place.featuredlookStore.place.featured.blurb',
       'lookStore.place.scenesplus.visualizers.blurb',
+      'lookStore.place.graphslookStore.place.graphs.blurb',
+      'lookStore.place.knobslookStore.place.knobs.blurb',
+      'lookStore.place.sliderslookStore.place.sliders.blurb',
       'lookStore.place.racklookStore.place.rack.blurb',
       'lookStore.place.themelookStore.place.theme.blurb',
       'lookStore.place.yourslookStore.place.yours.blurb',

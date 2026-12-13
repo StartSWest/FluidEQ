@@ -21,9 +21,10 @@ export interface IPlace {
 
 /**
  * The Store's rail, top to bottom (Ivan, 2026-12-11/12: "instead of Scenes
- * we have Store on the top"): what is featured, the scenes, the looks it
- * sells; then, under a rule, what the account has and the lighting the
- * scenes drive. The Studio is a place still, opened from Scenes' Create
+ * we have Store on the top"): what is featured, the scenes, and a shelf for
+ * every kind of look it sells, there whether or not it has looks yet ("pero
+ * faltan mas opciones en la tienda para las otras cosas"); then, under a
+ * rule, what the account has and the lighting the scenes drive. The Studio is a place still, opened from Scenes' Create
  * scene rather than from the rail ("inside scenes perhaps we can put create
  * new or something that will open studio").
  */
@@ -39,6 +40,24 @@ export const PLACES: readonly IPlace[] = [
     glyph: 'looks',
     name: 'lookStore.place.scenes',
     blurb: 'plus.visualizers.blurb',
+  },
+  {
+    place: 'graphs',
+    glyph: 'graph-style',
+    name: 'lookStore.place.graphs',
+    blurb: 'lookStore.place.graphs.blurb',
+  },
+  {
+    place: 'knobs',
+    glyph: 'knob',
+    name: 'lookStore.place.knobs',
+    blurb: 'lookStore.place.knobs.blurb',
+  },
+  {
+    place: 'sliders',
+    glyph: 'slider',
+    name: 'lookStore.place.sliders',
+    blurb: 'lookStore.place.sliders.blurb',
   },
   {
     place: 'rack',

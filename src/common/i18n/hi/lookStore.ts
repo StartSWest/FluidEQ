@@ -9,6 +9,18 @@ const lookStore = {
   'lookStore.place.featured': 'चुनिंदा',
   'lookStore.place.featured.blurb': 'स्टोर में नया',
   'lookStore.place.scenes': 'सीन',
+  'lookStore.place.graphs':
+    'ग्राफ़ स्टाइल',
+  'lookStore.place.graphs.blurb':
+    'ग्राफ़ किस स्टाइल में बनता है',
+  'lookStore.place.knobs':
+    'नॉब',
+  'lookStore.place.knobs.blurb':
+    'EQ, एम्प और DSP के लिए डायल',
+  'lookStore.place.sliders':
+    'स्लाइडर',
+  'lookStore.place.sliders.blurb':
+    'हर स्लाइडर के हैंडल',
   'lookStore.place.rack': 'DSP स्किन',
   'lookStore.place.rack.blurb': 'हर DSP कार्ड का फ़्रेम और मटीरियल',
   'lookStore.place.theme': 'विंडो थीम',
@@ -25,13 +37,19 @@ const lookStore = {
     'यह लुक नया FluidEQ दिखाता है। इसे लगाने के लिए ऐप अपडेट करें; यह आपका ही रहता है।',
   'lookStore.featured.title': 'चुनिंदा',
   'lookStore.featured.lead': 'FluidEQ के लिए नए लुक',
+  'lookStore.graphs.lead':
+    'संगीत के साथ चलती ग्राफ़ की स्टाइल',
+  'lookStore.knobs.lead':
+    'नॉब EQ, एम्प और हर DSP कार्ड के लिए डायल',
+  'lookStore.sliders.lead':
+    'EQ के स्लाइडरों और बाकी सभी के हैंडल',
   'lookStore.rack.lead': 'DSP पेज पर नॉब वाले हर कार्ड का फ़्रेम और मटीरियल',
   'lookStore.theme.lead': 'रंग, DSP स्किन और कंट्रोल, एक साथ',
   'lookStore.owned': 'हमेशा के लिए आपका',
   'lookStore.open': '{name} देखें',
   'lookStore.coming.title': 'लुक आ रहे हैं',
   'lookStore.coming.body':
-    'स्टोर में खुलते ही DSP स्किन और विंडो थीम यहाँ आ जाएँगी। सीन अभी तैयार हैं।',
+    'स्टोर के खुलते ही यह शेल्फ़ भर जाएगी। सीन अभी तैयार हैं।',
   'lookStore.coming.scenes': 'सीन देखें',
   'lookStore.failed':
     'स्टोर तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर से कोशिश करें।',

@@ -9,6 +9,18 @@ const lookStore = {
   'lookStore.place.featured': 'Empfohlen',
   'lookStore.place.featured.blurb': 'Neu im Shop',
   'lookStore.place.scenes': 'Szenen',
+  'lookStore.place.graphs':
+    'Diagrammstile',
+  'lookStore.place.graphs.blurb':
+    'Stile, in denen das Diagramm gezeichnet wird',
+  'lookStore.place.knobs':
+    'Drehregler',
+  'lookStore.place.knobs.blurb':
+    'Regler für EQ, Verstärker und DSP',
+  'lookStore.place.sliders':
+    'Schieberegler',
+  'lookStore.place.sliders.blurb':
+    'Griffe für jeden Schieberegler',
   'lookStore.place.rack': 'DSP-Skins',
   'lookStore.place.rack.blurb': 'Rahmen und Material jeder DSP-Karte',
   'lookStore.place.theme': 'Fensterthemen',
@@ -25,6 +37,12 @@ const lookStore = {
     'Diesen Look zeichnet ein neueres FluidEQ. Aktualisieren Sie die App, um ihn anzulegen; er bleibt Ihrer.',
   'lookStore.featured.title': 'Empfohlen',
   'lookStore.featured.lead': 'Neue Looks für FluidEQ',
+  'lookStore.graphs.lead':
+    'Stile für das Diagramm, die sich mit der Musik bewegen',
+  'lookStore.knobs.lead':
+    'Regler für den Knopf-EQ, den Verstärker und jede DSP-Karte',
+  'lookStore.sliders.lead':
+    'Griffe für die Schieberegler des EQ und alle anderen',
   'lookStore.rack.lead':
     'Rahmen und Material jeder Reglerkarte auf der DSP-Seite',
   'lookStore.theme.lead': 'Farben, DSP-Skin und Regler, zusammen getragen',
@@ -32,7 +50,7 @@ const lookStore = {
   'lookStore.open': '{name} ansehen',
   'lookStore.coming.title': 'Looks sind unterwegs',
   'lookStore.coming.body':
-    'DSP-Skins und Fensterthemen erscheinen hier, sobald der Shop sie freigibt. Szenen sind schon da.',
+    'Dieses Regal füllt sich, sobald der Shop es öffnet. Szenen gibt es schon jetzt.',
   'lookStore.coming.scenes': 'Szenen ansehen',
   'lookStore.failed':
     'Der Shop ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.',

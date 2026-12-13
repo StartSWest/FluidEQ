@@ -26,14 +26,18 @@ import { getAccountSnapshot, subscribeAccount } from '../account/accountStore';
  */
 
 // The Store (Ivan, 2026-12-11/12) keeps the tab's three places and adds its
-// own: what is featured, the DSP skins and window themes it sells, and the
-// looks the account has. The Studio stays a place, opened from Scenes'
-// Create scene rather than from the rail.
+// own: what is featured, a shelf for every kind of look it sells (graph
+// styles, knobs, sliders, DSP skins, window themes), and the looks the
+// account has. The Studio stays a place, opened from Scenes' Create scene
+// rather than from the rail.
 export const PLUS_PLACES = [
   'visualizers',
   'studio',
   'lighting',
   'featured',
+  'graphs',
+  'knobs',
+  'sliders',
   'rack',
   'theme',
   'yours',

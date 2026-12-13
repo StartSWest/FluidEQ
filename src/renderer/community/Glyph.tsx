@@ -63,6 +63,9 @@ export type TCommunityGlyph =
   | 'eye-off'
   | 'store'
   | 'rack'
+  | 'graph-style'
+  | 'knob'
+  | 'slider'
   | 'theme'
   | 'star';
 
@@ -121,6 +124,32 @@ export default function Glyph({ name, className }: IGlyphProps) {
               fill="currentColor"
               opacity="0.45"
             />
+          </>
+        );
+      case 'graph-style':
+        // The graph's curve over its grid: a style it is drawn in.
+        return (
+          <>
+            <path d="M3 15.5h14M3 10h14M3 4.5h14" opacity="0.4" />
+            <path d="M3 13c2.4 0 3-6 5.5-6s3 6.5 5.5 6.5c1.4 0 2.2-1.6 3-3" />
+          </>
+        );
+      case 'knob':
+        // A dial and its pointer, its scale round it.
+        return (
+          <>
+            <circle cx="10" cy="10.5" r="4.6" />
+            <path d="M10 10.5 12.4 7.9" />
+            <path d="M4.6 15.6a7.2 7.2 0 1 1 10.8 0" opacity="0.55" />
+          </>
+        );
+      case 'slider':
+        // Two rails, each with its handle.
+        return (
+          <>
+            <path d="M7 3.5v13M13 3.5v13" opacity="0.55" />
+            <rect x="4.8" y="10" width="4.4" height="3" rx="1" />
+            <rect x="10.8" y="5.5" width="4.4" height="3" rx="1" />
           </>
         );
       case 'star':

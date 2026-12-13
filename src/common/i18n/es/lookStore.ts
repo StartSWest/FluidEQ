@@ -9,6 +9,18 @@ const lookStore = {
   'lookStore.place.featured': 'Destacados',
   'lookStore.place.featured.blurb': 'Lo nuevo en la Tienda',
   'lookStore.place.scenes': 'Escenas',
+  'lookStore.place.graphs':
+    'Estilos de gráfica',
+  'lookStore.place.graphs.blurb':
+    'Estilos con que se dibuja la gráfica',
+  'lookStore.place.knobs':
+    'Perillas',
+  'lookStore.place.knobs.blurb':
+    'Diales para el EQ, el amplificador y el DSP',
+  'lookStore.place.sliders':
+    'Deslizadores',
+  'lookStore.place.sliders.blurb':
+    'Tiradores para cada deslizador',
   'lookStore.place.rack': 'Pieles del DSP',
   'lookStore.place.rack.blurb':
     'El marco y el material de cada tarjeta del DSP',
@@ -26,6 +38,12 @@ const lookStore = {
     'Este look lo dibuja un FluidEQ más nuevo. Actualiza la app para ponértelo; sigue siendo tuyo.',
   'lookStore.featured.title': 'Destacados',
   'lookStore.featured.lead': 'Looks nuevos para FluidEQ',
+  'lookStore.graphs.lead':
+    'Estilos para la gráfica, que se mueven con la música',
+  'lookStore.knobs.lead':
+    'Diales para el EQ de perillas, el amplificador y cada tarjeta del DSP',
+  'lookStore.sliders.lead':
+    'Tiradores para los deslizadores del EQ y todos los demás',
   'lookStore.rack.lead':
     'El marco y el material de cada tarjeta de perillas de la página DSP',
   'lookStore.theme.lead': 'Colores, piel del DSP y controles, puestos juntos',
@@ -33,7 +51,7 @@ const lookStore = {
   'lookStore.open': 'Ver {name}',
   'lookStore.coming.title': 'Los looks están en camino',
   'lookStore.coming.body':
-    'Las pieles del DSP y los temas de ventana llegan aquí en cuanto la Tienda los abra. Las escenas ya están.',
+    'Este estante se llena en cuanto la Tienda lo abre. Las escenas ya están aquí.',
   'lookStore.coming.scenes': 'Ver escenas',
   'lookStore.failed':
     'No se pudo llegar a la Tienda. Revisa la conexión e inténtalo de nuevo.',

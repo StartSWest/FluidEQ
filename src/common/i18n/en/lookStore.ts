@@ -13,6 +13,18 @@ const lookStore = {
   'lookStore.place.featured': 'Featured',
   'lookStore.place.featured.blurb': 'New in the Store',
   'lookStore.place.scenes': 'Scenes',
+  'lookStore.place.graphs':
+    'Graph styles',
+  'lookStore.place.graphs.blurb':
+    'Styles the graph is drawn in',
+  'lookStore.place.knobs':
+    'Knobs',
+  'lookStore.place.knobs.blurb':
+    'Dials for the EQ, the amp and the DSP',
+  'lookStore.place.sliders':
+    'Sliders',
+  'lookStore.place.sliders.blurb':
+    'Handles for every slider',
   'lookStore.place.rack': 'DSP skins',
   'lookStore.place.rack.blurb': 'The frame and material of every DSP card',
   'lookStore.place.theme': 'Window themes',
@@ -29,6 +41,12 @@ const lookStore = {
     'A newer FluidEQ draws this look. Update the app to wear it; it stays yours.',
   'lookStore.featured.title': 'Featured',
   'lookStore.featured.lead': 'New looks for FluidEQ',
+  'lookStore.graphs.lead':
+    'Styles for the graph, moving with the music',
+  'lookStore.knobs.lead':
+    'Dials for the knob EQ, the amp and every DSP card',
+  'lookStore.sliders.lead':
+    'Handles for the EQ’s sliders and every other one',
   'lookStore.rack.lead':
     'The frame and the material of every card of dials on the DSP page',
   'lookStore.theme.lead': 'Colours, DSP skin and controls, worn together',
@@ -36,7 +54,7 @@ const lookStore = {
   'lookStore.open': 'See {name}',
   'lookStore.coming.title': 'Looks are on their way',
   'lookStore.coming.body':
-    'DSP skins and window themes arrive here as soon as the Store opens them. Scenes are ready now.',
+    'This shelf fills as soon as the Store opens it. Scenes are ready now.',
   'lookStore.coming.scenes': 'See scenes',
   'lookStore.failed':
     'The Store could not be reached. Check the connection and try again.',
