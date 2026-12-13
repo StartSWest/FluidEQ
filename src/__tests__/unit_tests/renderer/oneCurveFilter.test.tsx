@@ -85,19 +85,25 @@ const moved = (curve: IEqSettings): IEqSettings => ({
 });
 
 describe('the Curve on the rails', () => {
-  it('stands just before the Equaliser on the DSP page', () => {
+  it('stands first among the filters on the DSP page', () => {
     const ids = DSP_SECTIONS.map(({ id }) => id);
-    expect(ids.indexOf('curve')).toBe(ids.indexOf('eq') - 1);
+    expect(ids[0]).toBe('curve');
     // Its switch is its layer's, not the rack's.
     expect(isRackStage('curve')).toBe(false);
     expect(isRackStage('eq')).toBe(true);
   });
 
   it('groups the Lab’s rail as the DSP page’s, with no Sound group left', () => {
-    expect(GAMING_GROUPS).toEqual(['game', 'level', 'filters', 'output']);
+    expect(GAMING_GROUPS).toEqual([
+      'game',
+      'level',
+      'headset',
+      'filters',
+      'output',
+    ]);
     const filters = GAMING_STAGES.filter(({ group }) => group === 'filters');
     const ids = filters.map(({ id }) => id);
-    expect(ids.indexOf('curve')).toBe(ids.indexOf('eq') - 1);
+    expect(ids[0]).toBe('curve');
     // The filters are the DSP page's, in its order.
     expect(ids).toEqual(DSP_SECTIONS.map(({ id }) => id));
     expect(GAMING_STAGES.map(({ id }) => id)).not.toContain('mainEq');

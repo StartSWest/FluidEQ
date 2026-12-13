@@ -56,8 +56,15 @@ export const isRackStage = (section: TDspSection): section is TRackStage =>
  * change the sound by accident.
  */
 export const DSP_SECTIONS: { id: TDspSection; labelKey: TranslationKey }[] = [
-  // First under the Normalizer, which stands above them in a group of its
-  // own: Denoise fixes the source, and the rack reads as repair-then-colour.
+  // The Curve first, the sound's base before anything that shapes it (Ivan,
+  // 2026-12-13: "why is the curve in that position, shall it not be the
+  // first?"; it had stood just before the Equaliser since "One Curve
+  // filter", 12-02). A layer of the main EQ, listed where it reads, not
+  // where it plays: the main EQ runs after the rack on either engine
+  // (`presetCurve.ts`), and the rack's TONE trailer limits through it.
+  { id: 'curve', labelKey: 'dsp.curve.title' },
+  // First of the rack's own under the Curve: Denoise fixes the source, and
+  // the rack reads as repair-then-colour.
   { id: 'denoise', labelKey: 'dsp.denoise.title' },
   // Beside Denoise, where the audio runs (`chain_process_deesser` follows the
   // restoration): a harsh S is a fault of the recording, mended before any
@@ -69,16 +76,6 @@ export const DSP_SECTIONS: { id: TDspSection; labelKey: TranslationKey }[] = [
   // everything that will be heard rather than everything except what the
   // rack's two synthesis stages just made.
   { id: 'bassForge', labelKey: 'dsp.bassForge.title' },
-  // The preset's or the game's tone, as a filter of its own just before the
-  // Equaliser, beside the other tone filter (Ivan, 2026-12-02, "One Curve
-  // filter"). Where it is listed, not where it plays: the Preset layer is a
-  // curve in the main EQ, after the rack, on either engine
-  // (`presetCurve.ts`), and the rack's TONE trailer limits through it.
-  // The headphone correction under the Curve, a layer of the main EQ as the
-  // Curve is (Ivan, 2026-12-13: "add headset corrections filter also to
-  // standard dsp"), listed beside it.
-  { id: 'headset', labelKey: 'gaming.stage.headset' },
-  { id: 'curve', labelKey: 'dsp.curve.title' },
   { id: 'eq', labelKey: 'dsp.eq.title' },
   // Right after the Equaliser, where the audio runs (`chain_process_knob_eq`):
   // the listener's other equaliser, played on knobs and by ear.
@@ -115,6 +112,17 @@ export const DSP_LEVEL_SECTIONS: {
   id: TDspSection;
   labelKey: TranslationKey;
 }[] = [{ id: 'normalizer', labelKey: 'dsp.normalizer.title' }];
+
+/**
+ * The headphone correction, in a group of its own under the source level
+ * and over the filters (Ivan, 2026-12-13: "headset correction should have
+ * its own group below the source level", "not inside the filters group"):
+ * it fits the headphones on, not the music, and no chain carries it.
+ */
+export const DSP_HEADSET_SECTIONS: {
+  id: TDspSection;
+  labelKey: TranslationKey;
+}[] = [{ id: 'headset', labelKey: 'gaming.stage.headset' }];
 
 /**
  * The output level, last in the audio and in a group of its own under the

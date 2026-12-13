@@ -6,7 +6,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { tunedGameParts } from 'common/gameSoundParts';
 import type { IPresetV2 } from 'common/profileTypes';
-import { DSP_SECTIONS, isRackStage } from 'renderer/dsp/sections';
+import {
+  DSP_HEADSET_SECTIONS,
+  DSP_SECTIONS,
+  isRackStage,
+} from 'renderer/dsp/sections';
 import {
   GAMING_STAGES,
   gamingStageIsOn,
@@ -28,20 +32,18 @@ const sound = (change: Partial<IPresetV2> = {}): IPresetV2 =>
   }) as IPresetV2;
 
 describe('the headphone correction in the Gaming Lab', () => {
-  it('stands just before the Curve, on the DSP page and in the Lab', () => {
-    const filters = GAMING_STAGES.filter(
-      ({ group }) => group === 'filters',
-    ).map(({ id }) => id);
-    expect(filters.indexOf('headset')).toBe(filters.indexOf('curve') - 1);
-    const page = DSP_SECTIONS.map(({ id }) => id);
-    expect(page.indexOf('headset')).toBe(page.indexOf('curve') - 1);
+  it('has a group of its own under the source level, on the DSP page and in the Lab', () => {
+    // Not among the filters (Ivan, 2026-12-13: "not inside the filters group").
+    expect(DSP_SECTIONS.map(({ id }) => id)).not.toContain('headset');
+    expect(DSP_HEADSET_SECTIONS.map(({ id }) => id)).toEqual(['headset']);
+    const order = GAMING_STAGES.map(({ id }) => id);
+    expect(order.indexOf('headset')).toBe(order.indexOf('normalizer') + 1);
+    expect(GAMING_STAGES.find(({ id }) => id === 'headset')).toMatchObject({
+      group: 'headset',
+      labelKey: 'gaming.stage.headset',
+    });
     // Never a stage of the rack: its switch is its layer's.
     expect(isRackStage('headset')).toBe(false);
-    expect(filters.indexOf('headset')).toBeLessThan(filters.indexOf('curve'));
-    expect(GAMING_STAGES.find(({ id }) => id === 'headset')?.labelKey).toBe(
-      'gaming.stage.headset',
-    );
-    // Its switch is its layer's, never a stage of the rack.
     expect(gamingStageSection('headset')).toBeUndefined();
   });
 

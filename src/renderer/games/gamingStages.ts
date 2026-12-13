@@ -9,6 +9,7 @@ import type { TGameSoundPart } from '../../common/gameSoundParts';
 import type { TranslationKey } from '../../common/i18n/en';
 import { dspStageIsOn } from '../dsp/dspStageSwitch';
 import {
+  DSP_HEADSET_SECTIONS,
   DSP_LEVEL_SECTIONS,
   DSP_OUTPUT_SECTIONS,
   DSP_SECTIONS,
@@ -32,7 +33,8 @@ import {
  */
 export type TGamingStage = TGameSoundPart;
 
-export type TGamingStageGroup = 'game' | 'level' | 'filters' | 'output';
+export type TGamingStageGroup =
+  'game' | 'level' | 'headset' | 'filters' | 'output';
 
 export interface IGamingStageDef {
   id: TGamingStage;
@@ -56,9 +58,10 @@ const sectionsOf = (
 export const GAMING_STAGES: readonly IGamingStageDef[] = [
   { id: 'footsteps', group: 'game', labelKey: 'gaming.stage.footsteps' },
   ...sectionsOf(DSP_LEVEL_SECTIONS, 'level'),
-  // The headphone correction among them, beside the Curve, as the DSP page
-  // lists it (Ivan, 2026-12-13: "add a new headset correction filter"; it
-  // had gone with the Lab's Sound group on 12-03).
+  // The headphone correction in its own group under the source level, as
+  // the DSP page lists it (Ivan, 2026-12-13; it had gone with the Lab's
+  // Sound group on 12-03).
+  ...sectionsOf(DSP_HEADSET_SECTIONS, 'headset'),
   ...sectionsOf(DSP_SECTIONS, 'filters'),
   ...sectionsOf(DSP_OUTPUT_SECTIONS, 'output'),
 ];
@@ -66,6 +69,7 @@ export const GAMING_STAGES: readonly IGamingStageDef[] = [
 export const GAMING_GROUPS: readonly TGamingStageGroup[] = [
   'game',
   'level',
+  'headset',
   'filters',
   'output',
 ];
@@ -78,6 +82,7 @@ export const gamingStageLabelKey = (part: TGamingStage): TranslationKey =>
 export const GAMING_GROUP_KEYS: Record<TGamingStageGroup, TranslationKey> = {
   game: 'gaming.rail.game',
   level: 'dsp.rail.levelGroup',
+  headset: 'dsp.rail.headsetGroup',
   filters: 'dsp.rail.filtersGroup',
   output: 'dsp.rail.outputGroup',
 };

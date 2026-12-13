@@ -129,6 +129,7 @@ const dsp = {
     '在峰值和增益限制內，於效果處理前匹配最響的三秒片段。較輕的片段保留相對音量。音樂庫測量整個檔案；即時模式在播放時學習。',
   'dsp.normalizer.mode': '正規化模式',
   'dsp.rail.levelGroup': '音源電平',
+  'dsp.rail.headsetGroup': '耳機',
   'dsp.rail.filtersGroup': '濾鏡',
   'dsp.rail.outputGroup': '輸出電平',
   'dsp.rail.turnOff': '關閉{name}',

@@ -145,6 +145,7 @@ const dsp = {
     'Iguala os trechos de três segundos mais fortes antes dos efeitos, respeitando os limites de pico e ganho. Os trechos suaves mantêm o nível relativo. A Biblioteca mede o arquivo; Ao vivo aprende durante a reprodução.',
   'dsp.normalizer.mode': 'Modo de normalização',
   'dsp.rail.levelGroup': 'Nível da fonte',
+  'dsp.rail.headsetGroup': 'Fones',
   'dsp.rail.filtersGroup': 'Filtros',
   'dsp.rail.outputGroup': 'Nível de saída',
   'dsp.rail.turnOff': 'Desativar {name}',

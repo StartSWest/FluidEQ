@@ -144,6 +144,7 @@ const dsp = {
     'ピークとゲインの上限を守りながら、最も大きい3秒間の区間をエフェクトの前で揃えます。静かな区間の相対的な音量は保ちます。ライブラリはファイル全体を測定し、ライブは再生しながら学習します。',
   'dsp.normalizer.mode': 'ノーマライズモード',
   'dsp.rail.levelGroup': 'ソースのレベル',
+  'dsp.rail.headsetGroup': 'ヘッドホン',
   'dsp.rail.filtersGroup': 'フィルター',
   'dsp.rail.outputGroup': '出力レベル',
   'dsp.rail.turnOff': '{name}をオフにする',

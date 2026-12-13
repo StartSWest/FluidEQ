@@ -8,6 +8,7 @@ import { useTranslation } from '../utils/I18nContext';
 import DspRailRow from './DspRailRow';
 import DspSectionIcon from './DspSectionIcon';
 import {
+  DSP_HEADSET_SECTIONS,
   DSP_LEVEL_SECTIONS,
   DSP_OUTPUT_SECTIONS,
   DSP_PLAYBACK_SECTIONS,
@@ -123,6 +124,12 @@ const DspSideTabs = ({
       <div className="dsp-rail-level">
         <span className="dsp-rail-group-label">{t('dsp.rail.levelGroup')}</span>
         {DSP_LEVEL_SECTIONS.map(renderTab)}
+      </div>
+      <div className="dsp-rail-level dsp-rail-headset">
+        <span className="dsp-rail-group-label">
+          {t('dsp.rail.headsetGroup')}
+        </span>
+        {DSP_HEADSET_SECTIONS.map(renderTab)}
       </div>
       {/* Named as the groups either side are: with no rule between them, a
           heading is what parts the filters from the source level above. A

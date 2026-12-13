@@ -154,6 +154,7 @@ const dsp = {
     'Matches the loudest three-second passages before the creative stages, within peak and gain limits. Quiet passages keep their relative level. Library measures the file; Live learns as it plays.',
   'dsp.normalizer.mode': 'Normalization mode',
   'dsp.rail.levelGroup': 'Source level',
+  'dsp.rail.headsetGroup': 'Headphones',
   'dsp.rail.filtersGroup': 'Filters',
   'dsp.rail.outputGroup': 'Output level',
   'dsp.rail.turnOff': 'Turn {name} off',

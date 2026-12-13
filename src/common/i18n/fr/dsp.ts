@@ -145,6 +145,7 @@ const dsp = {
     'Aligne les passages de trois secondes les plus forts avant les effets, dans les limites de crête et de gain. Les passages doux gardent leur niveau relatif. La Bibliothèque mesure le fichier ; le mode Direct apprend pendant la lecture.',
   'dsp.normalizer.mode': 'Mode de normalisation',
   'dsp.rail.levelGroup': 'Niveau de la source',
+  'dsp.rail.headsetGroup': 'Casque',
   'dsp.rail.filtersGroup': 'Filtres',
   'dsp.rail.outputGroup': 'Niveau de sortie',
   'dsp.rail.turnOff': 'Désactiver {name}',
