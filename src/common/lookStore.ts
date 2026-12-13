@@ -21,10 +21,19 @@ import {
  * reaches the computer only once it is the account's (`lookPack.ts`).
  */
 
+/** The window a Store picture was drawn as on: its ink, and so its colours. */
+export type TPreviewSide = 'dark' | 'light';
+
 export interface ILookPreviewRef {
   sha12: string;
   width: number;
   height: number;
+  /**
+   * Drawn as on a dark or a light window, for a picture of a control on a
+   * see-through ground the Store lays over its own (Ivan, 2026-12-13: the
+   * cards as in the theme the person has); absent on a picture for both.
+   */
+  side?: TPreviewSide;
 }
 
 /** A kind this app draws, or `newer`: one of the account's looks of a kind added after it. */
@@ -132,8 +141,32 @@ const previewOf = (value: unknown): ILookPreviewRef | undefined => {
     typeof height === 'number' &&
     width > 0 &&
     height > 0
-    ? { sha12: value.sha12, width, height }
+    ? {
+        sha12: value.sha12,
+        width,
+        height,
+        ...(value.side === 'dark' || value.side === 'light'
+          ? { side: value.side }
+          : {}),
+      }
     : undefined;
+};
+
+/**
+ * The pictures to show on a window of `side`: a look whose pictures say
+ * which window they were drawn for shows that window's, and those for both;
+ * one whose pictures say nothing shows them all, as every look did before.
+ * Never none while a look has pictures: a side with none of its own falls
+ * back to the others rather than to an empty box.
+ */
+export const previewsForSide = (
+  previews: readonly ILookPreviewRef[],
+  side: TPreviewSide,
+): ILookPreviewRef[] => {
+  const shown = previews.filter(
+    (preview) => preview.side === undefined || preview.side === side,
+  );
+  return shown.length > 0 ? shown : [...previews];
 };
 
 /** What a listed look brings: the parts this app names, in their own order. */

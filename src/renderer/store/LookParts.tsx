@@ -20,6 +20,11 @@ import { creditsText } from '../plus/credits';
 import PlusMark from '../plus/PlusMark';
 import { useTranslation } from '../utils/I18nContext';
 import { useLookStore } from './lookStoreState';
+import {
+  followsAccent,
+  useAccentTurn,
+  useShownPreviews,
+} from './lookPictureSide';
 import { useLookPreview } from './useLookPreview';
 
 /** What each kind of look is called on its card and its page. */
@@ -43,23 +48,30 @@ export const kindKeyOf = (kind: TLookListingKind): TranslationKey =>
 export function LookPicture({
   pack,
   preview,
+  kind,
   className,
   fill = false,
 }: {
   pack: string;
   preview: ILookPreviewRef | undefined;
+  /** The look's kind: a knob's or a slider's picture wears the window's accent. */
+  kind?: TLookListingKind;
   className?: string;
   /** Cover the box it is given instead of keeping its own shape. */
   fill?: boolean;
 }) {
   const url = useLookPreview(pack, preview);
-  const style: CSSProperties | undefined =
-    preview && !fill
+  const turn = useAccentTurn();
+  const tinted = followsAccent(kind, preview) && turn !== 0;
+  const style: CSSProperties = {
+    ...(preview && !fill
       ? { aspectRatio: `${preview.width} / ${preview.height}` }
-      : undefined;
+      : {}),
+    ...(tinted ? ({ '--look-turn': `${turn}deg` } as CSSProperties) : {}),
+  };
   return (
     <span
-      className={`look-picture${fill ? ' look-picture--fill' : ''}${className ? ` ${className}` : ''}`}
+      className={`look-picture${fill ? ' look-picture--fill' : ''}${tinted ? ' is-tinted' : ''}${className ? ` ${className}` : ''}`}
       style={style}
     >
       {url ? (
@@ -169,6 +181,7 @@ export function LookCard({
   const { t, locale } = useTranslation();
   const name = lookPackName(look.names, locale);
   const kindKey = kindKeyOf(look.kind);
+  const [picture] = useShownPreviews(look);
   return (
     <article className="gallery-card look-card">
       <button
@@ -177,7 +190,7 @@ export function LookCard({
         aria-label={t('lookStore.open', { name })}
         onClick={() => onOpen(look.id)}
       >
-        <LookPicture pack={look.id} preview={look.previews[0]} fill />
+        <LookPicture pack={look.id} preview={picture} kind={look.kind} fill />
         {kindKey && <span className="gallery-card__tag">{t(kindKey)}</span>}
         {lookIsNew(look, Date.now()) && (
           <span className="gallery-card__new">{t('lookStore.new')}</span>

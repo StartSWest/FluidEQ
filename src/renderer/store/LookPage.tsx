@@ -24,6 +24,7 @@ import { setGraphLook, useSelectedLookId } from '../utils/graphStyle';
 import { storeLookId, useStoreGraphLooks } from '../utils/storeGraphLooks';
 import BuyLookDialog from './BuyLookDialog';
 import { LookPicture, LookTerms, kindKeyOf, plusDateText } from './LookParts';
+import { useShownPreviews } from './lookPictureSide';
 import { refreshLookStore, useLookStore } from './lookStoreState';
 import { useWornLooks, wearRackSkin, wearWindowTheme } from './wornLooks';
 
@@ -288,8 +289,9 @@ export default function LookPage({
   const [buying, setBuying] = useState(false);
   const name = lookPackName(look.names, locale);
   const kindKey = kindKeyOf(look.kind);
-  const picture =
-    look.previews[Math.min(shown, Math.max(0, look.previews.length - 1))];
+  // The pictures drawn for this window's side (`lookPictureSide.ts`).
+  const previews = useShownPreviews(look);
+  const picture = previews[Math.min(shown, Math.max(0, previews.length - 1))];
 
   return (
     <div className="look-page">
@@ -312,12 +314,13 @@ export default function LookPage({
             <LookPicture
               pack={look.id}
               preview={picture}
+              kind={look.kind}
               className="look-page__picture"
             />
           </div>
-          {look.previews.length > 1 && (
+          {previews.length > 1 && (
             <div className="look-page__thumbs" role="group" aria-label={name}>
-              {look.previews.map((preview, index) => (
+              {previews.map((preview, index) => (
                 <button
                   key={preview.sha12}
                   type="button"
@@ -325,11 +328,16 @@ export default function LookPage({
                   aria-pressed={index === shown}
                   aria-label={t('lookStore.page.photo', {
                     number: String(index + 1),
-                    count: String(look.previews.length),
+                    count: String(previews.length),
                   })}
                   onClick={() => setShown(index)}
                 >
-                  <LookPicture pack={look.id} preview={preview} fill />
+                  <LookPicture
+                    pack={look.id}
+                    preview={preview}
+                    kind={look.kind}
+                    fill
+                  />
                 </button>
               ))}
             </div>

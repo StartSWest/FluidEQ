@@ -6,8 +6,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useState } from 'react';
 import { lookPackName } from '../../common/lookPack';
-import { lookIsNew, type ILookListing } from '../../common/lookStore';
+import {
+  lookIsNew,
+  previewsForSide,
+  type ILookListing,
+} from '../../common/lookStore';
 import { useTranslation } from '../utils/I18nContext';
+import { useLightWindow } from '../utils/windowSide';
 import { LookPicture, LookTerms, kindKeyOf } from './LookParts';
 
 /** Where a card of the deck lies: in front, or behind it to one side. */
@@ -48,6 +53,8 @@ export default function FeaturedDeck({
   onOpen: (id: string) => void;
 }) {
   const { t, locale } = useTranslation();
+  // Each card's picture for the window it is on (`lookPictureSide.ts`).
+  const side = useLightWindow() ? 'light' : 'dark';
   const [chosen, setChosen] = useState(0);
   // The listing can shorten under an open Store: never a front that is gone.
   const front = Math.min(chosen, looks.length - 1);
@@ -120,7 +127,12 @@ export default function FeaturedDeck({
                 place === 'front' ? onOpen(each.id) : setChosen(at)
               }
             >
-              <LookPicture pack={each.id} preview={each.previews[0]} fill />
+              <LookPicture
+                pack={each.id}
+                preview={previewsForSide(each.previews, side)[0]}
+                kind={each.kind}
+                fill
+              />
             </button>
           );
         })}

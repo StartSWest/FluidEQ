@@ -69,6 +69,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// A knob's or a slider's picture is the control on a see-through ground,
+// over the box's own ground in the window's colours, turned to the window's
+// accent (`lookPictureSide.ts`): drawn in Ocean's, it wears the person's.
+.look-picture.is-tinted img {
+  filter: hue-rotate(var(--look-turn, 0deg));
+}
+
 .look-picture--fill {
   position: absolute;
   inset: 0;
