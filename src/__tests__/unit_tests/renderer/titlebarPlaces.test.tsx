@@ -371,7 +371,7 @@ describe('the actions menu listing the places that left the bar', () => {
     render(<ActionsMenuPlaces onPlace={onPlace} />);
     const rows = screen.getAllByRole('menuitem');
     expect(rows.map((row) => row.textContent)).toEqual([
-      'Store',
+      'Plus',
       'Share Audio',
       'Mic',
       'Gaming Lab',

@@ -200,6 +200,10 @@ const app = {
   'tabs.mediaShort': 'Media',
   'tabs.karaoke': 'Karaoke',
   'tabs.plus': 'Store',
+  // The tab's own name on the title bar (Ivan, 2026-12-13: "rename store to
+  // plus", "solo hala mejor"): the brand, the same in every language. What
+  // the tab opens is still the Store, by the name above.
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': 'Scroll tabs back',
   'tabs.scrollForward': 'Scroll tabs forward',
   'notice.apoReconfigured':

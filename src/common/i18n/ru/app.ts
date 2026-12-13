@@ -204,6 +204,7 @@ const app: Partial<Dictionary> = {
   'tabs.mediaShort': 'Медиа',
   'tabs.karaoke': 'Караоке',
   'tabs.plus': 'Магазин',
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': 'Прокрутить вкладки назад',
   'tabs.scrollForward': 'Прокрутить вкладки вперёд',
   'notice.apoReconfigured':

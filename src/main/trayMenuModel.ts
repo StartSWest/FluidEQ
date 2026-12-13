@@ -135,7 +135,12 @@ export const trayMenuModel = ({
   if (state) {
     rows.push(
       { kind: 'rule' },
-      { kind: 'action', act: 'store', label: say('tabs.plus'), icon: 'store' },
+      {
+        kind: 'action',
+        act: 'store',
+        label: say('tabs.plusTab'),
+        icon: 'store',
+      },
       { kind: 'action', act: 'help', label: say('help.menu'), icon: 'guide' },
     );
   }

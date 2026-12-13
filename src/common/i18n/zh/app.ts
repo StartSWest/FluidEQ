@@ -190,6 +190,7 @@ const app: Partial<Dictionary> = {
   'tabs.mediaShort': '媒体',
   'tabs.karaoke': '卡拉OK',
   'tabs.plus': '商店',
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': '向前滚动标签',
   'tabs.scrollForward': '向后滚动标签',
   'notice.apoReconfigured':

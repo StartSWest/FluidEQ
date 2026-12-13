@@ -76,7 +76,7 @@ it('draws the Store tab with the Store’s own mark, apart from the scenes’', 
       onApproach={jest.fn()}
     />,
   );
-  const tab = screen.getByRole('tab', { name: 'Store' });
+  const tab = screen.getByRole('tab', { name: 'Plus' });
   const drawn = drawingOf(tab.querySelector('svg'));
   expect(drawn).toEqual(store);
   expect(drawn.paths).not.toEqual(gallery.paths);

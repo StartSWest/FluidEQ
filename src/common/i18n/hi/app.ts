@@ -200,6 +200,7 @@ const app: Partial<Dictionary> = {
   'tabs.mediaShort': 'मीडिया',
   'tabs.karaoke': 'कराओके',
   'tabs.plus': 'स्टोर',
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': 'टैब पीछे स्क्रॉल करें',
   'tabs.scrollForward': 'टैब आगे स्क्रॉल करें',
   'notice.apoReconfigured':
