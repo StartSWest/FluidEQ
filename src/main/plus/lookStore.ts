@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { IAccountConfig } from '../../common/accountConfig';
+import type { IDiskCache } from './boundedDiskCache';
 import type { IAccountSession } from '../account/session';
 import type { IEntitlement } from '../account/entitlement';
 import { readLookPack, type ILookPack } from '../../common/lookPack';
@@ -90,6 +91,13 @@ export interface ILookStoreDeps {
   ) => Promise<TSceneMediaOutcome>;
   /** After a buy, the credits' balance has moved: the scene store asks again. */
   onSpent?: () => void;
+  /**
+   * Where Store pictures are kept between sessions (`lookPreviewDiskCache`).
+   * A picture is named by its pack and the first twelve hex of its own
+   * hash, so a file kept is never out of date: a new picture has a new
+   * name. Without one, every session fetched every card it showed again.
+   */
+  previewDisk?: IDiskCache;
   fetchImpl?: typeof fetch;
 }
 
@@ -110,6 +118,7 @@ export const createLookStore = ({
   verify,
   media,
   onSpent,
+  previewDisk,
   fetchImpl = fetch,
 }: ILookStoreDeps): ILookStoreService => {
   let record: ILookStoreRecord | undefined;
@@ -378,16 +387,28 @@ export const createLookStore = ({
     if (cached !== undefined) {
       return cached;
     }
-    const userId = accountId();
-    const auth = userId ? await authFor(userId) : undefined;
-    if (!auth) {
-      return undefined;
+    // From disk first: a picture seen in an earlier session is not asked of
+    // the server again (Ivan, 2026-12-13: "are we caching the elements like
+    // in scenes to free the server each time user navigates to the page?").
+    let bytes = await previewDisk?.read(key).catch(() => undefined);
+    if (!bytes) {
+      const userId = accountId();
+      const auth = userId ? await authFor(userId) : undefined;
+      if (!auth) {
+        return undefined;
+      }
+      const outcome = await media(
+        auth,
+        { lookPreview: key },
+        MAX_PREVIEW_BYTES,
+      );
+      if (outcome.kind !== 'bytes') {
+        return undefined;
+      }
+      ({ bytes } = outcome);
+      previewDisk?.write(key, bytes).catch(() => undefined);
     }
-    const outcome = await media(auth, { lookPreview: key }, MAX_PREVIEW_BYTES);
-    if (outcome.kind !== 'bytes') {
-      return undefined;
-    }
-    const url = `data:image/webp;base64,${Buffer.from(outcome.bytes).toString('base64')}`;
+    const url = `data:image/webp;base64,${Buffer.from(bytes).toString('base64')}`;
     previews.set(key, url);
     if (previews.size > MAX_PREVIEWS) {
       const oldest = previews.keys().next().value;

@@ -44,6 +44,7 @@ import { registerSceneAnnouncementsIpc } from './ipc/sceneAnnouncements';
 import { registerSceneStoreIpc } from './ipc/sceneStore';
 import { registerLookStoreIpc } from './ipc/lookStore';
 import { createLookStore, isLookStoreRecord } from './plus/lookStore';
+import { createLookPreviewDiskCache } from './plus/lookPreviewDiskCache';
 import { fetchSceneMedia } from './plus/sceneMediaApi';
 import { verifyScenePackEnvelope } from './scenePackVerify';
 import forgetListening from './usage/forgetListening';
@@ -212,6 +213,10 @@ const registerMemberServices = ({
     ),
     verify: verifyScenePackEnvelope,
     media: (auth, item, maxBytes) => fetchSceneMedia(auth, item, maxBytes),
+    // Store pictures kept between sessions (`plus/lookPreviewDiskCache.ts`).
+    previewDisk: createLookPreviewDiskCache(
+      path.join(userDataDir, 'look-pictures'),
+    ),
     // A look bought moves the credits' balance the scene store shows.
     onSpent: () => {
       sceneOwnership.refreshNow().catch(() => undefined);
