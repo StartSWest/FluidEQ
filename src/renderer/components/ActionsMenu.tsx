@@ -23,6 +23,9 @@ import { useTranslation } from '../utils/I18nContext';
 import useExitAnimation from '../utils/useExitAnimation';
 import type { TTitlebarPlace } from '../utils/titlebarPlaces';
 import { useTitlebarToolsShed } from '../utils/useTitlebarRoom';
+import { openPlusPlace } from '../plus/plusNavigation';
+import { requestPlusTab } from '../plus/plusTabRequest';
+import ActionsMenuLook from './ActionsMenuLook';
 import ActionsMenuPlaces from './ActionsMenuPlaces';
 import ForumNewsBadge, {
   forumNewsText,
@@ -38,9 +41,7 @@ import LanguagePicker from './LanguagePicker';
 import MotionPicker from './MotionPicker';
 import ResetSettingsDialog from './ResetSettingsDialog';
 import EngineKeyDialog from './EngineKeyDialog';
-import SliderHandlePicker from './SliderHandlePicker';
 import StartupPicker from './StartupPicker';
-import WindowLookSection from './WindowLookSection';
 import '../styles/ActionsMenu.scss';
 
 /**
@@ -530,15 +531,12 @@ const ActionsMenu = ({
                 <LanguagePicker />
               </div>
             </div>
-            <div className="actions-menu__column is-look">
-              {/* The window's look, all of it (`WindowLookSection`): the
-                graph's Window colours menu moved here whole (Ivan,
-                2026-11-16). */}
-              <div className="actions-menu__prefs">
-                <WindowLookSection />
-                <SliderHandlePicker />
-              </div>
-            </div>
+            <ActionsMenuLook
+              onStore={run(() => {
+                openPlusPlace('knobs');
+                requestPlusTab();
+              })}
+            />
           </div>
         </div>
       )}

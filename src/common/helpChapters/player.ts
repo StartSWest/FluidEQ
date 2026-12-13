@@ -225,7 +225,7 @@ const PLAYER_CHAPTER = {
           // A settings row lays its parts out in the tray's grid and has
           // no box of its own (`display: contents`): its parts are found.
           target: '.actions-menu__sliders + .menu-preference > *',
-          name: 'eq.sliders',
+          name: 'controls.title',
           text: 'help.player.sliders',
         },
         {

@@ -77,6 +77,15 @@ const help: Record<keyof typeof en, string> = {
   'help.window.headerLeftCaption': 'L’intestazione, fino al segnale',
   'help.window.headerRightCaption': 'L’intestazione, dopo il segnale',
   'help.window.railCaption': 'La colonna di sinistra',
+  'help.window.controlsCaption': 'Controlli, nel menu ≡',
+  'help.window.controlsSample':
+    'Cosa porta ora la finestra, su un cursore e una manopola. Punta più in basso una maniglia o una manopola e l’anteprima la prova prima che tu scelga.',
+  'help.window.controlsSliders':
+    'Le due maniglie dell’app, Tondi e Rettangolari, e sotto quelle che hai preso nel Negozio. Premine una per usarla ovunque in un colpo.',
+  'help.window.controlsSize':
+    'Quanto sono grandi le maniglie: Piccola, Media, Grande o Molto grande.',
+  'help.window.controlsKnobs':
+    'La manopola dell’app, e sotto quelle che hai preso nel Negozio, ognuna con il tasto di accensione che porta. L’app e il Lettore compatto tengono ciascuno la propria scelta.',
   'help.window.media':
     'YouTube, YouTube Music, Bandcamp, Twitch e Suno, riprodotti dentro FluidEQ con il tuo EQ applicato.',
   'help.window.share':
@@ -184,7 +193,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engine':
     'Quale motore dà forma al suono; resta acceso finché FluidEQ è attivo.',
   'help.player.sliders':
-    'Maniglie tonde o cappucci rettangolari sui cursori dell’EQ, qui e nella pagina dell’EQ.',
+    'Le maniglie dei cursori e le manopole: scegli ciascuna tra dieci, disegnate come appariranno. Il lettore compatto conserva la propria scelta.',
 
   'help.requirements.title': 'Che cosa serve al tuo PC',
   'help.requirements.intro':
@@ -673,7 +682,8 @@ const help: Record<keyof typeof en, string> = {
   'help.plus.visualizers':
     'Scene di FluidEQ e dei membri, pronte per la tua musica.',
   'help.plus.lighting': 'I tuoi dispositivi RGB seguono la scena.',
-  'help.plus.looks': 'Look per FluidEQ stesso, comprati una volta con i crediti.',
+  'help.plus.looks':
+    'Look per FluidEQ stesso, comprati una volta con i crediti.',
   'help.plus.fold':
     'Riduce la barra laterale alle sole immagini; si riapre passandoci sopra con il mouse.',
   'help.plus.offerCaption': 'Plus, in cima alla galleria',

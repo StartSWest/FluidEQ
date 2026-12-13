@@ -9,6 +9,7 @@ import {
 } from './playerFigures';
 import BandDesignsDrawing from './bandDesignsFigure';
 import ConfigDrawing from './configFigure';
+import ControlsDrawing from './controlsFigure';
 import ConvolutionDrawing from './convolutionFigure';
 import {
   BandMenuDrawing,
@@ -81,6 +82,7 @@ import WindowHeaderDrawing from './windowFigures';
 const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
   'auto-eq': AutoEqDrawing,
   'config-page': ConfigDrawing,
+  'controls-picker': ControlsDrawing,
   'convolution-page': ConvolutionDrawing,
   'dsp-crossfade': CrossfadeDrawing,
   'dsp-deesser': DeEsserDrawing,

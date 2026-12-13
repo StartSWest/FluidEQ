@@ -36,37 +36,38 @@ Every picture is drawn by FluidEQ's own interface, in English and its default co
 19. [Normalizer and live level control](#normalizer)
 20. [Denoise & source analysis](#denoise)
 21. [De-esser: soften sharp voices](#deesser)
-22. [Dynamics: quiet and loud passages](#dynamics)
-23. [The Room: surround on headphones](#room)
-24. [Crossfade and custom fade curves](#crossfade)
-25. [Your microphone’s sound](#mic)
+22. [Knob EQ: shape the sound by ear](#knobeq)
+23. [Dynamics: quiet and loud passages](#dynamics)
+24. [The Room: surround on headphones](#room)
+25. [Crossfade and custom fade curves](#crossfade)
+26. [Your microphone’s sound](#mic)
 
 **See your music**
 
-26. [The graph and its controls](#graph)
-27. [Styles and scenes](#looks)
+27. [The graph and its controls](#graph)
+28. [Styles and scenes](#looks)
 
 **Scenes and your account**
 
-28. [Your account, Plus and credits](#plus)
-29. [The Scenes gallery](#gallery)
-30. [Make scenes in the Studio](#studio)
-31. [Desktop backgrounds](#desktop)
-32. [Dynamic lighting (beta)](#lighting)
+29. [Your account, Plus and credits](#plus)
+30. [The Scenes gallery](#gallery)
+31. [Make scenes in the Studio](#studio)
+32. [Desktop backgrounds](#desktop)
+33. [Dynamic lighting (beta)](#lighting)
 
 **Listen, sing and share**
 
-33. [Listen with Online Media](#online)
-34. [Browse and tidy your Library](#library)
-35. [Records, Up next and lyrics](#queue)
-36. [Sing with Karaoke](#karaoke)
-37. [Create in Karaoke Maker](#maker)
-38. [Share audio between computers](#share)
+34. [Listen with Online Media](#online)
+35. [Browse and tidy your Library](#library)
+36. [Records, Up next and lyrics](#queue)
+37. [Sing with Karaoke](#karaoke)
+38. [Create in Karaoke Maker](#maker)
+39. [Share audio between computers](#share)
 
 **When you need help**
 
-39. [When something sounds wrong](#trouble)
-40. [Ask in the Forum](#forum)
+40. [When something sounds wrong](#trouble)
+41. [Ask in the Forum](#forum)
 
 <a id="start"></a>
 
@@ -102,7 +103,7 @@ The header takes you between FluidEQ’s pages and shows the sound as it plays. 
 
 ![The header, up to the signal](help/header-left.png)
 
-1. **Scenes** — Scenes: the gallery, the Studio and Dynamic lighting.
+1. **Store** — The Store: scenes and their Studio, looks for FluidEQ itself, and Dynamic lighting.
 2. **Share Audio** — Sends this computer’s sound to another one, or plays another one’s here.
 3. **Mic** — Your microphones, each with a voice sound of its own that every app hears.
 4. **Gaming Lab** — Your games, each with a sound of its own, tuned for that game.
@@ -118,7 +119,7 @@ The header takes you between FluidEQ’s pages and shows the sound as it plays. 
 3. **Karaoke** — Sing along, and make karaoke out of your own songs.
 4. **Online Media** — YouTube, YouTube Music, Bandcamp, Twitch and Suno, played inside FluidEQ with your EQ on them.
 5. **Support the work** — Fluid, FluidEQ’s pet. A press opens the maker’s note, with the ways to support the work. Each way has a QR code a phone can scan, and Share FluidEQ makes a card that carries a code to the support page.
-6. **FluidEQ actions** — Two columns. Commands and behaviour: the engine, Fix audio problems, Restart Windows audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start with Windows and the language. Looks: Brightness, Tint and its second colour, Tint app icon and the EQ sliders.
+6. **FluidEQ actions** — Two columns. Commands and behaviour: the engine, Fix audio problems, Restart Windows audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start with Windows and the language. Looks: Brightness, Tint and its second colour, Tint app icon and Controls (the sliders’ handles and the knobs).
 7. **Share a picture of FluidEQ** — Takes a picture of FluidEQ’s window and puts it on your clipboard, ready to paste in the forum.
 8. **Help** — This guide, What’s new, Full release notes, Forum, the audio troubleshooter, Report a problem, Support the work and About FluidEQ. Full release notes opens all the notes directly. About has links to its sections and, where the support link is available, a Buy Me a Coffee card with a QR code.
 
@@ -132,6 +133,15 @@ The header takes you between FluidEQ’s pages and shows the sound as it plays. 
 4. **Response graph** — Shows or hides the response graph on this page. Under any page but EQ, the tabs along the graph’s top open Your EQ, Preset and Tone in its place.
 5. **Level meter** — The output level, left and right, in real decibels, with the louder channel’s peak above it. Press it for its next style; Ctrl+press goes back one.
 
+### Controls, in the ≡ menu
+
+![Controls, in the ≡ menu](help/controls-picker.png)
+
+1. **Controls** — What the window wears now, on a slider and a dial. Point at a handle or a knob below and the sample tries it on before you choose.
+2. **EQ sliders** — The app’s own two handles, Round and Rectangle, and under them any you have from the Store. Press one to wear it everywhere at once.
+3. **Size** — How large the handles are drawn: Small, Medium, Large or Extra large.
+4. **Knobs** — The app’s own knob, and under it any you have from the Store, each with the power key it brings. The app and the Compact player each keep their own choice.
+
 ### Try it
 
 1. Open a page from the header: Scenes, Share Audio, Mic, Gaming Lab, EQ, DSP, Library, Karaoke, Online Media.
@@ -142,7 +152,7 @@ The header takes you between FluidEQ’s pages and shows the sound as it plays. 
 6. Right-click any text field for Cut, Copy, Paste and Select all. Searches ignore case, accents, spaces and punctuation: typing kpop matches K-pop.
 7. Press the preset’s name over the audio signal to pick another; Last used also lists the sound a song or an album put on. Ctrl with +, − or 0 sizes everything; on a screen narrower than 2K FluidEQ already draws its controls smaller, so as much fits.
 
-> **Good to know:** Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has two columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. On the right, the window’s looks: Brightness, Tint (its two swatches are the window’s colour and a second one for a gradient), Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours) and the EQ sliders. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.
+> **Good to know:** Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has two columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. On the right, the window’s looks: Brightness, Tint (its two swatches are the window’s colour and a second one for a gradient), Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours) and Controls (the sliders’ handles and the knobs). Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.
 
 <a id="player"></a>
 
@@ -154,7 +164,7 @@ One switch turns FluidEQ’s window into the Compact player, a single narrow col
 
 ![The top: the song, and how it plays](help/player-top.png)
 
-1. **Player menu** — Back to the full app or to one of its pages; the player’s own Brightness, Transparency or Tint, a scene’s Daylight, Tint app icon and the EQ sliders; Always on top, Fold to one line and Show the pet.
+1. **Player menu** — Back to the full app or to one of its pages; the player’s own Brightness, Transparency or Tint, a scene’s Daylight, Tint app icon and Controls (the sliders’ handles and the knobs); Always on top, Fold to one line and Show the pet.
 2. **Always on top** — Keeps the player above every other window.
 3. **Compact player** — Back to the full app, on the page you left.
 4. **Source** — Where the song is coming from: the Library, Online Media, Karaoke, another computer or another program on this PC. Pressing it opens that page in the full app.
@@ -200,7 +210,7 @@ One switch turns FluidEQ’s window into the Compact player, a single narrow col
 1. **Back to the full app** — Back to the full app, on the page you left.
 2. **Open in the full app** — Opens the full app on one of its pages.
 3. **Brightness** — The player’s own Brightness, apart from the full app’s; Transparency over a scene, or the window’s Tint over a standard style; a scene’s Daylight; and Tint app icon, off at first, for the taskbar icon, the tray icon and the icon in the tray’s menu in the window’s colours.
-4. **EQ sliders** — Round handles or rectangular caps on the EQ’s sliders, here and on the EQ page.
+4. **Controls** — The sliders’ handles and the knobs: pick each from ten, drawn as they will look. The compact player keeps its own choice.
 5. **Always on top** — Keeps the player above every other window.
 6. **Fold to one line** — Folds the player to one line.
 
@@ -275,7 +285,7 @@ Your EQ is the bands you shape yourself. Frequency chooses where a band acts, Ga
 
 1. **Your EQ** — Your own bands, and how many there are.
 2. **Preset** — The preset under your bands, and the presets to pick from: by genre, by use, and your own.
-3. **Tone** — Low cut, High cut, Bass, Mid, Treble and Tilt: quick tone that leaves your bands as they are. It says Off while none is in use.
+3. **Tone** — Low cut, High cut, Bass, Mid, Treble and Tilt: quick tone that leaves your bands as they are.
 4. **Quick layouts** — How many bands: band counts that start every band at one Q, the band designs you saved, and Reset layout.
 5. **Add EQ band** — Adds a band beside the selected one, at the Q of the bands already there.
 6. **Clear EQ** — Sets every gain to 0 dB and keeps your bands. Asks first.
@@ -317,6 +327,29 @@ Your EQ is the bands you shape yourself. Frequency chooses where a band acts, Ga
 4. **Left + right** — One band for each ear at the same frequency, to move apart; Both ears joins them again.
 5. **Add band to the left** — Adds a band halfway to its lower neighbour.
 6. **Add band to the right** — Adds a band halfway to its higher neighbour.
+
+### The Preset tab, on Genre
+
+![The Preset tab, on Genre](help/eq-preset-tab.png)
+
+1. **Preset groups** — Yours, where New preset is, your Favourites, the classic presets and every genre, each with how many it holds.
+2. **From people** — Presets members share on the forum: Featured, the ones FluidEQ’s maker picks, and Community, all of them, by Top, New or This week. Try one before you keep it.
+3. **A preset** — Press it to play it; the one playing is lit. Its curve runs along its foot, its star keeps it in Favourites, and its menu has Edit a copy.
+4. **What it does** — The preset under the pointer, or the one playing: its curve, what its rack does stage by stage and, for a genre, its notes and records to hear it in.
+5. **Search presets** — Finds a preset by its name in every group at once, Featured and Community included.
+6. **New preset** — Makes a preset of your own, starting from one of these or from flat.
+
+### The Tone tab
+
+![The Tone tab](help/eq-tone-tab.png)
+
+1. **Low cut** — Low cut at 20 Hz. At 0 it is off; turn it up for a steeper cut, 12 or 24 dB per octave.
+2. **Bass, Mid and Treble** — The bottom, the middle and the top, as a hi-fi amplifier’s dials: shelves at 100 Hz and 10 kHz and a broad bell at 1 kHz, up to 16 dB either way. Ctrl+click puts a dial back at 0.
+3. **Tilt** — Turns the whole balance around 700 Hz at once: right is brighter, more treble and less bass; left is warmer. Up to 6 dB at each end.
+4. **High cut** — High cut at 20 kHz. At 0 it is off; turn it up for a steeper cut, 12 or 24 dB per octave.
+5. **The Tone line** — Bass, Mid, Treble and Tilt are a layer of their own, drawn as the Tone line on the graph. Your bands stay as you set them.
+6. **Curves** — Where the Tone’s own line is switched off and on, without touching the dials.
+7. **Reset Tone** — Puts every dial and both cuts back to 0. Clear, on Your EQ, leaves the Tone as it is.
 
 ### Try it
 
@@ -587,19 +620,20 @@ The DSP rack is a chain of studio stages. Under the FluidEQ Engine it processes 
 4. **Exciter** — Adds harmonics for body and air.
 5. **Bass Forge** — Adds a real octave below the bass, or its harmonics for small speakers.
 6. **Equaliser** — Fifteen parametric bands, with minimum or linear phase.
-7. **Bass Punch** — Shapes the attack, sustain and bloom of the bass.
-8. **Dimension** — Widens the stereo picture without changing the mono sum.
-9. **Room** — Surround on headphones: each channel becomes a speaker in a room around you.
-10. **Dynamics** — Dynamics is a three-band compressor that lifts quiet passages and holds loud ones without adding delay. Use it on music, films, speech or a game’s own sound.
-11. **Maximizer** — Raises the level without letting peaks pass the ceiling.
-12. **Master** — Final level, loudness target and peak safety.
-13. **Curve** — A preset’s or a game’s tone, played on top of Your EQ. Drag a dot to change it.
-14. **Crossfade** — Blends one Library track into the next.
-15. **Whole chain** — Ready-made chains for music, genres, devices and repairs. Picking one sets every stage at once.
-16. **Tune with AI** — A chat that measures a reference you name and puts a draft of the rack on for you to hear. It has a chapter of its own.
-17. **Chain actions** — Reset puts the chain back; Save keeps the rack as a chain of your own; Export and Import carry it to another computer. Update shows while one of your own presets plays changed, and puts the sound that is playing into it; FluidEQ’s own presets are never changed.
-18. **Rack switches** — All channels runs the rack on every channel of a surround output, or on the front pair alone; On switches the whole rack.
-19. **Stage preset** — The open stage’s own presets, with its arrows, Reset and Save, which keep this stage alone.
+7. **Knob EQ** — Bass, mid and treble on knobs, with Texture for analogue colour.
+8. **Bass Punch** — Shapes the attack, sustain and bloom of the bass.
+9. **Dimension** — Widens the stereo picture without changing the mono sum.
+10. **Room** — Surround on headphones: each channel becomes a speaker in a room around you.
+11. **Dynamics** — Dynamics is a three-band compressor that lifts quiet passages and holds loud ones without adding delay. Use it on music, films, speech or a game’s own sound.
+12. **Maximizer** — Raises the level without letting peaks pass the ceiling.
+13. **Master** — Final level, loudness target and peak safety.
+14. **Curve** — A preset’s or a game’s tone, played on top of Your EQ. Drag a dot to change it.
+15. **Crossfade** — Blends one Library track into the next.
+16. **Whole chain** — Ready-made chains for music, genres, devices and repairs. Picking one sets every stage at once.
+17. **Tune with AI** — A chat that measures a reference you name and puts a draft of the rack on for you to hear. It has a chapter of its own.
+18. **Chain actions** — Reset puts the chain back; Save keeps the rack as a chain of your own; Export and Import carry it to another computer. Update shows while one of your own presets plays changed, and puts the sound that is playing into it; FluidEQ’s own presets are never changed.
+19. **Rack switches** — All channels runs the rack on every channel of a surround output, or on the front pair alone; On switches the whole rack.
+20. **Stage preset** — The open stage’s own presets, with its arrows, Reset and Save, which keep this stage alone.
 
 ### Try it
 
@@ -609,7 +643,7 @@ The DSP rack is a chain of studio stages. Under the FluidEQ Engine it processes 
 4. Compare with a stage off at a similar volume. Isolate, where a stage has it, plays only what that stage changes. Ctrl-click a dial to put it back.
 5. Save keeps the whole rack as a chain of your own; Export and Import carry it to another computer, and Reset puts the chain back as it was.
 6. All channels runs the rack on every channel of a surround output; the switch beside it turns the whole rack on or off, and the preset’s Curve with it.
-7. Dynamics, De-esser, Denoise, the Room and Crossfade have chapters of their own. The Game filter is on the Gaming Lab; while a game’s own sound is on, this page rests so nothing here can overwrite it.
+7. Dynamics, De-esser, Denoise, the Knob EQ, the Room and Crossfade have chapters of their own. The Game filter is on the Gaming Lab; while a game’s own sound is on, this page rests so nothing here can overwrite it.
 8. The Curve, just before the Equaliser, is the preset’s tone: drag its dots, Add band, Start from another curve, or set its Strength. A dot on the rail marks each stage changed since the chain was picked. The Normalizer, Crossfade and Master stay as you set them, even while a song or an album lends its own rack.
 
 > **Good to know:** Louder often sounds better simply because it is louder, so compare at matched levels. Ctrl-click a dial to return it to its default.
@@ -651,14 +685,14 @@ Tune with AI builds a sound profile from a reference you name, in a chat beside 
 3. **Draft playing** — Keep it for the song or the album, or as a preset. Bring back plays your sound from before the chat.
 4. **Draft** — What it changed and why, with Before and Draft to compare. An earlier draft’s card has Play this one.
 5. **Pin** — What the message is about: a song, an album, an artist, a genre, a preset or what is playing.
-6. **Tune with AI chat** — Say what you want in your own words, or type @ to pin a reference.
+6. **Tune with AI chat** — Say what you want in your own words, or type @ to pin a reference. The ring beside Send says how full Claude’s context is; press it to see what fills it.
 
 ### Try it
 
-1. Open DSP and press Tune with AI at the top, or right-click a song or an album in the Library and choose Tune with AI: the chat opens beside the page, in the Library to the right of Up next, and starts on that record by itself. The sound panel folds away while it is open. Drag its edge to resize it; its × closes it.
+1. Open DSP and press Tune with AI at the top, or right-click a song or an album in the Library and choose Tune with AI: the chat opens beside the page, in the Library to the right of Up next, and starts on that record by itself. The sound panel folds away while it is open. Drag its edge to resize it; its × closes it. In the Library, the key beside Up next opens it again and turns a ring while the chat or Smart EQ is at work.
 2. Name a reference: a song from your Library, an artist, a genre, what is playing now, or just words, like “metal, but less harsh”. Type @ in the box, or press Pin over it, to pin a Library song, what is playing, a preset, a genre, an artist or a sound you name to the message. A pinned song stays the reference even when the player moves on to the next one, and “The output, as it sounds now” tunes whatever is playing. Pin an album and FluidEQ measures every song of it, the first twenty of a longer one, so the assistant tunes one preset for all of it. From your words it tells whether to build a new preset or to change the one playing. Before the first message the pane lists every kind of reference: press one to open its list.
 3. The assistant measures the songs it picks without playing them, listens for a few seconds to what is playing when it needs to, and reads FluidEQ’s genre notes and presets. Its cards show what it measured, and each draft says what it rests on: measured, heard, FluidEQ’s notes, or knowledge alone. If the music stops, or another song takes over, the listening pauses and asks you to play it again, then goes on.
-4. A draft changes the Curve and the rack’s stages, never the Normalizer, the Room or Crossfade. Before it goes on it can be checked on one of your songs: a draft that would peak over −1 dBTP or change the loudness by more than 1 LU is refused.
+4. A draft changes the Curve and the rack’s stages, never the Normalizer, the Room or Crossfade. Before it goes on it can be checked on one of your songs, and is refused if it would peak over −1 dBTP or move the loudness too far. If three in a row are refused, the assistant plays the closest it has and says what it does not meet.
 5. While a draft plays, Before and Draft on its card let you compare. Keep for this song or Keep for this album makes it that record’s own sound: it plays whenever the record does, your own sound comes back after, and a small file beside the music takes it to another computer. As a preset keeps it among your own. Bring back plays your sound from before the chat, and every earlier draft keeps a Play this one.
 6. A draft that changes a preset plays as that preset, named “Disco (modified)”, and stays on when the next song asks for the same preset. When it changes one of your own, Update, beside Save, puts the sound into the preset itself; FluidEQ’s own presets are never changed.
 7. A conversation follows its record: tune the same song or album again and it comes back. The ⋯ menu at the top holds the size of the text, your Claude accounts, and Use your own AI, which gives an assistant of yours the same tools over a connection you copy once, on this computer only and behind your key.
@@ -741,6 +775,36 @@ The De-esser reduces sharp S, T and SH sounds when they occur. Its four groups d
 6. Save a useful setting from the stage’s preset bar. Choosing a whole-rack chain later can replace the stage settings, so save the complete rack too if you want to keep it.
 
 > **Good to know:** If a voice lisps or the music loses air, reduce Sensitivity or the maximum reduction. This is playback processing, not a microphone effect.
+
+<a id="knobeq"></a>
+
+## Knob EQ: shape the sound by ear
+
+The Knob EQ is an equaliser you play like an analogue console: bass, mid and treble on knobs, no curve to watch, and Texture for the colour of valves, tape or transformers. It plays right after the Equaliser in the rack and adds no delay.
+
+![Knob EQ: shape the sound by ear](help/dsp-knob-eq.png)
+
+1. **Preset** — Seven presets to start from, with the ones you saved listed first. The arrows step through them; turn any knob and it reads Custom.
+2. **Reset** — Reset puts every range flat and Texture at none, leaving the switch as it is. Save keeps the knobs as a preset of your own.
+3. **Isolate** — Plays only what the Knob EQ changes: what a boost and Texture add, and what a cut takes away. A way of listening, never kept in a preset.
+4. **Output level, left and right** — The output’s level, left and right, as you hear it. The light behind the scales warms as Texture rises.
+5. **Bass** — Gain lifts or cuts the bass by up to 12 dB, Freq sets where, from 30 to 300 Hz, and Focus goes from a shelf to a bell.
+6. **Mid** — The same three knobs for the middle, from 200 Hz to 6 kHz. Here Focus goes from a wide bell to a narrow one.
+7. **Treble** — The top, from 2 to 20 kHz. Focus goes from a shelf, which moves all the treble above Freq, to a bell.
+8. **Texture** — How much analogue colour is added, from none to 100 %. At none, the sound passes untouched.
+9. **Sound texture** — The colour’s kind: Valve is warm and round, Tape softens peaks, Iron gives the bass weight, Transistor adds edge and Silk adds air. The lit lamp is the one playing.
+
+### Try it
+
+1. Open DSP → Knob EQ and switch it on. Start from a preset such as Warm vinyl or Open air; the arrows beside it step through them.
+2. Each range has three knobs. Gain lifts or cuts it by up to 12 dB. Freq sets where it acts: 30 to 300 Hz for the bass, 200 Hz to 6 kHz for the mid, 2 to 20 kHz for the treble.
+3. Focus sets the shape. For the bass and the treble it goes from a shelf, which moves everything beyond Freq, to a bell around it; for the mid, from a wide bell to a narrow one. Whatever the Focus, Gain is what you hear at Freq.
+4. Turn up Texture to add analogue colour, and pick its kind with the lamps beside it: Valve, Tape, Iron, Transistor or Silk. Point at a name to read what it does; the lit lamp glows brighter as Texture rises.
+5. The two needles show the output’s level, left and right, as you hear it.
+6. Reset puts every range flat and Texture at none; Save keeps the knobs as a preset of your own. Ctrl-click a knob to put it back.
+7. With an older FluidEQ Engine the page says the Knob EQ needs the newest one, and offers the update once it is ready; the rest of the rack keeps playing meanwhile.
+
+> **Good to know:** Compare at a similar volume: a boost often sounds better only because it is louder. A little Texture goes a long way; the presets use between 15 and 50 %.
 
 <a id="dynamics"></a>
 
@@ -927,12 +991,12 @@ Standard styles are free drawings of the live sound that you can colour and desi
 
 ## Your account, Plus and credits
 
-An account is optional: everything that was free runs on this computer without one. Signed in, the Scenes tab holds the Gallery, the Studio and Dynamic lighting. Plus, the scene subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.
+An account is optional: everything that was free runs on this computer without one. Signed in, the Store holds the Gallery of scenes, where Create scene opens the Studio, looks for FluidEQ itself, and Dynamic lighting. Plus, the scene subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.
 
 ![Your account, Plus and credits](help/visualizers-rail.png)
 
-1. **Gallery** — Scenes by FluidEQ and members, ready for your music.
-2. **Studio** — Make your own scenes with your AI.
+1. **Scenes** — Scenes by FluidEQ and members, ready for your music.
+2. **DSP skins** — Looks for FluidEQ itself, bought once with credits.
 3. **Dynamic lighting** — Your RGB devices follow the scene.
 4. **Collapse the sidebar** — Folds the rail to its pictures; it opens again on hover.
 
@@ -946,11 +1010,12 @@ An account is optional: everything that was free runs on this computer without o
 
 ### Try it
 
-1. Open the Scenes tab and press Sign in, or Create your free account and type the six-digit code sent to your email. Once you are in, your account is the card at the foot of the tab’s left rail.
-2. Choose Gallery. Open a scene, watch it, and press Get to keep it for good with a credit, or take Plus for every scene.
+1. Open the Store and press Sign in, or Create your free account and type the six-digit code sent to your email. Once you are in, your account is the card at the foot of the tab’s left rail.
+2. Choose Scenes. Open a scene, watch it, and press Get to keep it for good with a credit, or take Plus for every scene.
 3. For Plus, press Get Plus at the head of the Gallery and choose monthly or yearly; it is paid on Stripe, in your browser. Manage Plus, in your account, changes or cancels it, and Renew Plus takes a cancelled one up again.
 4. For more credits, open your account from that card and choose a pack. It is paid once on Stripe, in your browser.
 5. Never had Plus? Try Plus free, on the same page, gives you a whole week of it with no card. It simply ends.
+6. DSP skins and Window themes, in the Store, are looks for FluidEQ itself. Open one to see it in pictures of the window, press Buy to keep it for good with credits, then Wear it from its page or from Yours. A look never changes the sound.
 
 > **Good to know:** The app never sees your card. Packs of credits are paid once; Plus renews until you cancel it, and once cancelled every scene still plays until the date shown. When Plus ends, the scenes it played stop and leave this computer, and a scene you kept with a credit stays yours. An account stays signed in on up to five computers.
 
@@ -978,7 +1043,7 @@ The gallery brings together FluidEQ’s own scenes and scenes published by membe
 
 ### Try it
 
-1. Open Scenes → Gallery. Search, sort by Most liked, This week or Newest, or pick a category.
+1. Open the Store → Scenes. Search, sort by Most liked, This week or Newest, or pick a category.
 2. Open a scene and press Get to keep it with a credit, then Play on the graph. The arrows, or ← and →, step between scenes.
 3. Like the scenes you have with the heart, and report one that should not be there.
 
@@ -1002,7 +1067,7 @@ The Studio turns a description into a scene. Your own AI assistant writes the sc
 
 ### Try it
 
-1. Open Scenes → Studio and press New project…. Give it a name; FluidEQ makes its folder with a scene that already moves.
+1. Open the Store → Scenes, press Create scene, then New project…. Give it a name; FluidEQ makes its folder with a scene that already moves.
 2. Describe your idea, open the folder in your AI assistant, and paste the prompt from Copy AI prompt.
 3. Or type what should change in the chat beside the stage: Claude Code on this computer, signed in with your own plan, edits the scene and plays each version. Every reply keeps its version, with Bring back. An empty chat offers ideas to start from, mostly audio displays, and on an open scene, changes to try. The + in its message box adds a picture, shows four ideas that move with your music so you can pick or mix them, or picks a skill for that message, such as LED meters or glass. Ask for something open and it asks which way to go first.
 4. Watch the stage as files are saved and try the test signals. Then Add to my looks, Publish… or Export….
@@ -1021,7 +1086,7 @@ FluidEQ draws scenes in its graph, its players and the Studio. Desktop backgroun
 
 ### Try it
 
-1. Get FluidWallpapers from fluidwallpapers.com. While a scene is on the graph, Want a scene on your desktop? in the graph’s View menu opens that scene there; the foot of the Scenes rail goes there too.
+1. Get FluidWallpapers from fluidwallpapers.com. While a scene is on the graph, Want a scene on your desktop? in the graph’s View menu opens that scene there; the foot of the Store’s rail goes there too.
 2. Sign in to FluidWallpapers with the same account: Plus plays every scene there too.
 3. Once FluidWallpapers is installed, those same buttons open it.
 
@@ -1046,7 +1111,7 @@ Dynamic lighting lights your keyboard, mouse, mousepad, headset and stand with t
 
 ### Try it
 
-1. Open Scenes → Dynamic lighting and switch it on, or press the lighting button beside a scene on the graph.
+1. Open the Store → Dynamic lighting and switch it on, or press the lighting button beside a scene on the graph.
 2. Choose this scene’s lighting style — Scene, Colour wave, Spectrum or Beat ripple — and set its brightness and what it responds to.
 3. Click a device under Your devices to tune it alone; All devices goes back to every device.
 
@@ -1351,7 +1416,7 @@ Start with the source and output, then isolate the layer. A graph, a saved prese
 
 ![When something sounds wrong](help/trouble-notice.png)
 
-1. **The engine’s notice** — Says which output the engine is not reaching and why, at the bottom right of the window, once sound is heard there.
+1. **The engine’s notice** — Says which output the engine is not reaching and why, at the top of the window over a dimmed page, once sound is heard there. The window waits for your answer; Esc puts the notice off.
 2. **Use Equalizer APO…** — Switches to Equalizer APO instead, through the engine dialog.
 3. **Restart Windows audio** — Restarts Windows audio, which usually brings the engine back. Windows asks for permission.
 

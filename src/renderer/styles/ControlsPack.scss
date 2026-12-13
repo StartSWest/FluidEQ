@@ -1,0 +1,288 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'theme' as *;
+
+// A KNOB, A HANDLE OR A POWER KEY FROM THE STORE (`controlsPack.ts`), as the
+// app draws every one: each of its layers an element in its host's box
+// (`ControlLayers`), placed and painted by the pack's own sheet
+// (`controlsPackCss.ts`), and shown, turned and lit here. The host is the
+// app's own control, which keeps the hand's grip, the keys and the focus.
+//
+// Flat, as the app's own: a pack's depth is in its pictures, and nothing
+// here adds a glow or a shadow.
+
+.ctl-layer {
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  opacity: var(--ctl-op, 1);
+  pointer-events: none;
+}
+
+// A stencil whose colour is added to what lies under it, as light is
+// (`blend: 'add'`): over the same control's picture drawn with that colour
+// at black, it is the picture in the window's own colour.
+.ctl-layer[data-blend='add'] {
+  mix-blend-mode: plus-lighter;
+}
+
+// A layer drawn pointing straight up turns by the value from the middle of
+// the travel (`--ctl-turn`, `PackDial`), about the knob's centre.
+.ctl-layer[data-turn='value'] {
+  rotate: var(--ctl-turn, 0deg);
+}
+
+// A shape filled with its light (`shade`): the light is drawn on the
+// layer's own box, turned back as far as the shape turns, so it stays
+// where it is while the shape cuts it. About the same centre as the shape.
+.ctl-layer[data-shade]::before {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  content: '';
+  transform-origin: inherit;
+}
+
+.ctl-layer[data-turn='value'][data-shade]::before {
+  rotate: calc(var(--ctl-turn, 0deg) * -1);
+}
+
+// Or lights with it: as opaque as the value is far along its travel.
+.ctl-layer[data-light='value'] {
+  opacity: calc(var(--ctl-op, 1) * var(--ctl-lit, 1));
+}
+
+// A layer for one window only: a picture of its own colours never turns the
+// window's ink round. Hidden by its visibility, so no state below, which
+// says whether a layer is there at all, can bring it back.
+:root[data-window-ink='dark'] .ctl-layer[data-window='dark'],
+:root:not([data-window-ink='dark']) .ctl-layer[data-window='light'] {
+  visibility: hidden;
+}
+
+// A layer for a state is not there until its host says that state.
+.ctl-layer:is(
+    [data-when='hover'],
+    [data-when='held'],
+    [data-when='on'],
+    [data-when='off']
+  ) {
+  display: none;
+}
+
+// *** The knob ****************************************************************
+// The pack's layers over its ring, on the same box as the dial's drawing.
+.knob__layers {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+// A pack's layers under its ring (`place: 'under'`) come before the ring's
+// drawing; the drawing is positioned so it paints over them, as a static
+// one would paint under any positioned box.
+.knob__layers--under ~ .knob__dial {
+  position: relative;
+}
+
+// A state's layers stand in for the resting ones only where the pack drew
+// that state: with no drawing for under the hand, the resting one stays;
+// with none for held, the one for under the hand does.
+.knob:hover:not(.knob--disabled):has(.ctl-layer[data-when='hover'])
+  .ctl-layer {
+  &[data-when='hover'] {
+    display: block;
+  }
+
+  &[data-when='rest'] {
+    display: none;
+  }
+}
+
+.knob:active:not(.knob--disabled):has(.ctl-layer[data-when='held'])
+  .ctl-layer {
+  &[data-when='held'] {
+    display: block;
+  }
+
+  &[data-when='rest'],
+  &[data-when='hover'] {
+    display: none;
+  }
+}
+
+// *** The handle **************************************************************
+// Reached for anywhere on its slider's column, and held, as the app's own
+// handles answer (`RangeInput.scss`), on the EQ page, on the amp's faders,
+// and on the picker's tile reached for; each state only where the pack drew
+// it, as the knob's.
+:is(
+    .range:hover input[type='range']:not(:disabled, [aria-readonly='true']) + .range__cap,
+    .player-band__input:hover:not(:disabled) + .player-band__cap,
+    .controls-tile:hover .slider-art__cap
+  ):has(.ctl-layer[data-when='hover'])
+  .ctl-layer {
+  &[data-when='hover'] {
+    display: block;
+  }
+
+  &[data-when='rest'] {
+    display: none;
+  }
+}
+
+:is(
+    .range input[type='range']:active:not(:disabled, [aria-readonly='true']) + .range__cap,
+    .player-band__input:active:not(:disabled) + .player-band__cap
+  ):has(.ctl-layer[data-when='held'])
+  .ctl-layer {
+  &[data-when='held'] {
+    display: block;
+  }
+
+  &[data-when='rest'],
+  &[data-when='hover'] {
+    display: none;
+  }
+}
+
+// *** The power key ***********************************************************
+// FluidEQ's own switch, as the knob worn draws it (`powerKey.ts`), in the
+// side bar, in the amp and in the picker's sample. It replaces all of the
+// switch's own paint, which is said state by state in rules up to five
+// classes deep (`SideBar.scss`, `_miniPlayerSound.scss`); so these outrank
+// every one of them at once, with an id no element has inside `:is()`,
+// which weighs a selector by its heaviest part.
+$key: '.power-key:is(.power-key, #power-key-outranks-the-switch)';
+
+#{$key} {
+  position: relative;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ctl-glyph-off, #{$text-primary});
+
+  // The switch's own halo (`SideBar.scss`) is part of the switch's drawing,
+  // which the pack's replaces: left, it stood as a second ring round the
+  // pack's own.
+  &::before {
+    content: none;
+  }
+
+  // The ring the switch keeps for its state, `--ring` out from its disc.
+  &::after {
+    position: absolute;
+    box-sizing: border-box;
+    border: var(--ctl-ring-w, 2px) solid
+      var(--ctl-ring-off, #{$border-subtle});
+    border-radius: 50%;
+    // A ring and nothing else: the amp's own switch paints its lit disc on
+    // this element (`_miniPlayerSound.scss`), which stood over the pack's.
+    background: none;
+    box-shadow: none;
+    content: '';
+    inset: calc(var(--ring, 4px) * -1);
+    pointer-events: none;
+  }
+
+  // The sign stands over the pack's layers.
+  > svg {
+    position: relative;
+    z-index: 1;
+  }
+
+  &:focus-visible {
+    @include focus-outline(calc(var(--ring, 4px) + 3px));
+  }
+}
+
+// The side bar's disc is the button's own 62px with the ring 8px out; the
+// amp's button is 32px, its disc 4px inside a border nothing is painted in,
+// so the hand's target stays the whole button.
+.side-bar__power-button#{$key} {
+  --ring: 8px;
+}
+
+.player-sound__power#{$key} {
+  --ring: 4px;
+
+  box-sizing: border-box;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+}
+
+// The pack's layers stand on the disc's box, and may reach past it as far
+// as a layer may (`controlsPack.ts`): a key's own ring, its lamps, its glow.
+#{$key} .ctl-layer-box {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+// On: the on layers, the ring and the sign lit. The picker's picture is
+// always on.
+:is(
+    .side-bar__power-button#{$key}.is-on:not(.is-broken),
+    .player-sound__power#{$key}[aria-pressed='true'],
+    .power-art#{$key}
+  ) {
+  color: var(--ctl-glyph-on, var(--accent));
+
+  &::after {
+    border-color: var(--ctl-ring-on, var(--accent));
+  }
+
+  .ctl-layer {
+    &[data-when='on'] {
+      display: block;
+    }
+
+    &[data-when='off'] {
+      display: none;
+    }
+  }
+}
+
+:is(
+    .side-bar__power-button#{$key}:not(.is-on, .is-broken),
+    .player-sound__power#{$key}:not([aria-pressed='true'])
+  )
+  .ctl-layer[data-when='off'] {
+  display: block;
+}
+
+:is(
+    .side-bar__power-button#{$key}:hover:not(:disabled),
+    .player-sound__power#{$key}:hover:not(:disabled)
+  )
+  .ctl-layer[data-when='hover'] {
+  display: block;
+}
+
+// On, and not reaching this output: the key as it is off, its ring lit in
+// red, as the switch says it.
+.side-bar__power-button#{$key}.is-broken {
+  // Even on a key that draws its own ring and gives this one no width.
+  &::after {
+    border-width: max(var(--ctl-ring-w, 2px), 2px);
+    border-color: #{tone-edge-lit($red)};
+  }
+
+  .ctl-layer[data-when='off'] {
+    display: block;
+  }
+}

@@ -464,22 +464,14 @@ describe('opening and closing the actions menu', () => {
     ).toHaveFocus();
 
     // Two columns (2026-11-16): the commands and how the app behaves, then
-    // how it looks, so the walk ends on the look's last row. Each shape of
-    // the sliders' handle is a row of its own, walked from the last to the
-    // first on the way up.
-    const shapes = within(
-      screen.getByRole('group', { name: en['eq.sliders'] }),
-    ).getAllByRole('menuitemradio');
-    const lastShape = shapes[shapes.length - 1];
+    // how it looks, so the walk ends on the look's last row: Controls, the
+    // way into the picker of the sliders' handles and the dials, named for
+    // what a new install wears.
+    const controls = screen.getByRole('menuitem', {
+      name: `${en['controls.title']}: ${en['eq.sliders.rect']} · ${en['controls.look.classic']}`,
+    });
     fireEvent.keyDown(menu, { key: 'End' });
-    expect(lastShape).toHaveFocus();
-    [...shapes]
-      .reverse()
-      .slice(1)
-      .forEach((shape) => {
-        fireEvent.keyDown(menu, { key: 'ArrowUp' });
-        expect(shape).toHaveFocus();
-      });
+    expect(controls).toHaveFocus();
 
     // "Tint app icon", off as a new install has it. Colourful mode's switch
     // stood above it until the mode became always on (2026-11-18).
@@ -516,7 +508,7 @@ describe('opening and closing the actions menu', () => {
     expect(card).toHaveFocus();
 
     fireEvent.keyDown(menu, { key: 'ArrowUp' });
-    expect(lastShape).toHaveFocus();
+    expect(controls).toHaveFocus();
 
     fireEvent.keyDown(menu, { key: 'Home' });
     expect(card).toHaveFocus();

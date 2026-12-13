@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'theme' as *;
 @use 'miniPlayerParts' as *;
 @use 'ampFaders' as faders;
+@use 'ampFaderCaps' as fader-caps;
 
 // The equalizer's two faces: the preamp and the bands, or the tone knobs.
 
@@ -20,6 +21,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
   color-mix(in srgb, #{$white} 11%, transparent),
   inset 0 1px 2px rgba($black, 0.35)
 );
+
+// A cap chosen in the menu's Controls, on those faders (`_ampFaderCaps.scss`).
+@include fader-caps.fader-caps;
 
 // ============================================================ the tone =====
 //

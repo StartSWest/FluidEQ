@@ -130,6 +130,19 @@ const tour27 = {
     'Clique com o botão direito em uma música de A seguir e veja o menu inteiro: o som, as tags, suas playlists e mais.',
   'tour.v27.library.open': 'Abrir Biblioteca',
 
+  'tour.v27.controls.name': 'Deslizantes e botões',
+  'tour.v27.controls.subtitle': 'O tamanho, e mais na Loja',
+  'tour.v27.controls.kicker': 'MENU · CONTROLES',
+  'tour.v27.controls.title': 'Escolha seus deslizantes e botões',
+  'tour.v27.controls.lead':
+    'Puxadores redondos ou retangulares do tamanho que você quiser, o botão giratório do próprio app, e mais botões e deslizantes na Loja. Escolha cada um à parte, no menu no alto da janela.',
+  'tour.v27.controls.point1':
+    'Abra o menu no alto da janela e pressione Controles.',
+  'tour.v27.controls.point2':
+    'Aponte um puxador para testá-lo na amostra, pressione para usá-lo e dê aos puxadores um tamanho de S a XL.',
+  'tour.v27.controls.point3':
+    'Os botões e deslizantes que você pegar na Loja aparecem aqui, abaixo dos do app. O player compacto guarda a própria escolha.',
+  'tour.v27.controls.open': 'Abrir EQ',
 
   'tour.v27.more.name': 'E muito mais',
   'tour.v27.more.subtitle': 'Todo o resto da 2.7',
@@ -161,14 +174,10 @@ const tour27 = {
   'tour.v27.also.presetKept':
     'Um preset que você edita enquanto o som de uma música o empresta continua tocando editado quando a próxima música pede o mesmo preset.',
 
-  'tour.v27.store.name':
-    'A Loja',
-  'tour.v27.store.subtitle':
-    'Cenas e looks, numa aba',
-  'tour.v27.store.kicker':
-    'LOJA',
-  'tour.v27.store.title':
-    'A Loja, onde ficava Cenas',
+  'tour.v27.store.name': 'A Loja',
+  'tour.v27.store.subtitle': 'Cenas e looks, numa aba',
+  'tour.v27.store.kicker': 'LOJA',
+  'tour.v27.store.title': 'A Loja, onde ficava Cenas',
   'tour.v27.store.lead':
     'Cenas agora fica na Loja, ao lado de looks para o próprio FluidEQ: skins para o rack do DSP e temas de janela. Um look muda como o FluidEQ é desenhado, nunca o que você ouve.',
   'tour.v27.store.point1':
@@ -177,8 +186,7 @@ const tour27 = {
     'Skins do DSP e temas de janela são obtidos uma vez com créditos e continuam seus em todo computador. Antes você vê cada um em imagens.',
   'tour.v27.store.point3':
     'Criar cena, ao lado da barra da galeria, abre o Estúdio.',
-  'tour.v27.store.open':
-    'Abrir a Loja',
+  'tour.v27.store.open': 'Abrir a Loja',
   'tour.v27.grid.name': 'Cenas de gráfico na grade',
   'tour.v27.grid.subtitle': 'Cada frequência na sua linha',
   'tour.v27.grid.kicker': 'CENAS · NA GRADE',

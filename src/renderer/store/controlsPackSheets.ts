@@ -1,0 +1,85 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import { useLayoutEffect } from 'react';
+import type { ILookPack } from '../../common/lookPack';
+import { controlsPackCss } from './controlsPackCss';
+
+/**
+ * ONE SHEET FOR EACH KNOBS-AND-SLIDERS PACK THAT IS DRAWN, on the document
+ * only while something draws it: the controls worn, and the picker's or the
+ * Store's pictures of the others. A pack's pictures are a few hundred
+ * kilobytes, and an account with many of them would otherwise carry every
+ * one in the window's styles all the time.
+ *
+ * Counted by whoever draws it (`useControlsPackSheet`): the sheet goes in
+ * with the first and out with the last. A new version of the pack writes
+ * its sheet again.
+ */
+interface ISheet {
+  element: HTMLStyleElement;
+  version: number;
+  users: number;
+}
+
+const sheets = new Map<string, ISheet>();
+
+const take = (pack: ILookPack) => {
+  if (typeof document === 'undefined' || !pack.controls) {
+    return;
+  }
+  const held = sheets.get(pack.id);
+  if (held) {
+    held.users += 1;
+    if (held.version !== pack.version) {
+      held.version = pack.version;
+      held.element.textContent = controlsPackCss(
+        pack.id,
+        pack.controls,
+        pack.pictures,
+      );
+    }
+    return;
+  }
+  const element = document.createElement('style');
+  element.dataset.controlsPack = pack.id;
+  element.textContent = controlsPackCss(pack.id, pack.controls, pack.pictures);
+  document.head.append(element);
+  sheets.set(pack.id, { element, version: pack.version, users: 1 });
+};
+
+const give = (id: string) => {
+  const held = sheets.get(id);
+  if (!held) {
+    return;
+  }
+  held.users -= 1;
+  if (held.users === 0) {
+    held.element.remove();
+    sheets.delete(id);
+  }
+};
+
+/**
+ * The pack's sheet on the document for as long as the caller draws it.
+ * Before the paint, so a control is never seen without its layers.
+ */
+const useControlsPackSheet = (pack: ILookPack | undefined) => {
+  const id = pack?.id;
+  const version = pack?.version;
+  useLayoutEffect(() => {
+    if (!pack || id === undefined) {
+      return undefined;
+    }
+    take(pack);
+    return () => give(id);
+    // The pack object is new on every word from main; its id and version
+    // are what say it changed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on what identifies the sheet, see above
+  }, [id, version]);
+};
+
+export default useControlsPackSheet;

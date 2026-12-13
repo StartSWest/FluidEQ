@@ -1,0 +1,244 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'theme' as *;
+@use 'sliderSizes' as sizes;
+
+$range-track-height: 8px;
+
+// A STORE HANDLE ON THE EQ PAGE'S SLIDERS (`RangeInput`, `controlsPack.ts`):
+// one element over the slider's own handle, which keeps everything a handle
+// is for, the hand's grip, the keyboard and its place on the travel, and is
+// not seen. The pack's layers stand in that element (`ControlLayers`). The
+// root says which pack (`data-slider-cap`) and which of the two handles'
+// boxes it stands in (`data-slider-handle`, the round one's or the fader
+// cap's, `sliderHandle.ts`): those boxes, and with them the scale beside
+// the rail and the travel, are the ones the page already had
+// (`RangeInput.scss`, `FrequencyBand.scss`), so nothing moves when the
+// choice changes.
+
+// Where the handle stands on its travel, 0 at the foot: the slider's own
+// figures, said on the rail (`RangeInput`) so the cap beside the input
+// reads them too.
+.range__rail {
+  --cap-ratio: calc((var(--val) - var(--min)) / (var(--max) - var(--min)));
+  // And where 0 dB stands on it, held to the travel.
+  --cap-zero: clamp(0, calc((0 - var(--min)) / (var(--max) - var(--min))), 1);
+}
+
+// With the round handle or the fader cap chosen, the handle draws itself
+// and the track its own fill.
+.range__cap,
+.range__fill {
+  display: none;
+}
+
+:root[data-slider-cap] {
+  // Not seen, and still there: only what it draws is taken away.
+  //
+  // And stretched to the cap drawn over it, so the hand holds whatever it
+  // sees: a cap larger than the handle (the Console one stands past it, and
+  // any cap at L or XL) could only be held by its middle, and a press on its
+  // edge fell on nothing (Ivan, 2026-12-11: "as soon as the mouse enters
+  // the handler they need to be draggable"). Stretched, not resized: the
+  // handle's own size is its travel, and the travel must not move. In the
+  // input's terms, a quarter turn from the screen's: along the travel first.
+  .range input[type='range']::-webkit-slider-thumb {
+    opacity: 0;
+    transform: scale(
+      calc(var(--handle-size, 1) * var(--cap-reach, 1)),
+      var(--handle-size-across, 1)
+    );
+  }
+
+  // On the handle's own box: the rail is the travel and half the track's
+  // width past each end of it, and the handle's centre runs from half a
+  // handle above the travel's foot to half a handle under its head. Placed
+  // by its edge rather than moved by a transform, so it lands on whole
+  // pixels and its one-pixel lines stay crisp wherever it stands.
+  //
+  // Its size is the listener's (`--handle-size`, below): the box grows and
+  // shrinks about its own centre, never wider than its band, and the handle
+  // under it, the travel and the scale stay as they are.
+  .range__cap {
+    box-sizing: border-box;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-2xs;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+
+    --cap-c: var(--slider-color);
+    --cap-across: var(--range-thumb);
+    --cap-w: min(
+      calc(var(--cap-across) * var(--handle-size-across, 1)),
+      calc(100% - 2px)
+    );
+
+    position: absolute;
+    bottom: calc(
+      #{$range-track-height} / 2 + var(--cap-ratio) *
+        (var(--range-length) - var(--range-thumb)) - var(--range-thumb) *
+        (var(--handle-size, 1) - 1) / 2
+    );
+    left: 50%;
+    display: block;
+    width: var(--cap-w);
+    height: calc(var(--range-thumb) * var(--handle-size, 1));
+    margin-left: calc(var(--cap-w) / -2);
+  }
+
+  // The fader cap's box is wider than it is tall (`--handle-across`,
+  // `FrequencyBand.scss`).
+  &[data-slider-handle='rect'] .range__cap {
+    --cap-across: var(--handle-across);
+  }
+
+  // The keyboard's focus: the app's own line round the handle's box, where
+  // the handle drew its ring.
+  .range input[type='range']:focus-visible + .range__cap {
+    @include focus-outline(2px);
+  }
+
+  // Switched off or only to be read, as the handles are: no colour.
+  .range
+    input[type='range']:is(
+      :disabled,
+      [aria-readonly='true']:not(:focus-visible)
+    )
+    + .range__cap {
+    --cap-c: color-mix(in srgb, #{$edge-tint} 36%, transparent);
+
+    opacity: 0.72;
+  }
+}
+
+// *** The rail ***************************************************************
+// A Store handle brings a rail of its own: its figures are said on the
+// slider by its pack's sheet (`controlsPackCss.ts`), where the scale and
+// the 0 dB mark read theirs (`FrequencyBand.scss`), and the rail and the
+// fill are drawn from them here. What it does not say is the EQ page's own.
+:root[data-slider-cap] .range {
+  --rail-c: var(--slider-color);
+
+  --rail-w: 2px;
+  --rail-bg: color-mix(in srgb, #{$edge-tint} 24%, transparent);
+  --rail-edge: none;
+  --rail-fill-w: 4px;
+  --rail-fill-stops: var(--rail-c), var(--rail-c);
+}
+:root[data-slider-cap] {
+  // As specific as the light window's own rail (`RangeInput.scss`), and
+  // after it: a cap's rail is its own on every window.
+  .range .range__groove {
+    width: var(--rail-w);
+    margin-left: calc(var(--rail-w) / -2);
+    background: var(--rail-bg);
+    box-shadow: var(--rail-edge);
+  }
+
+  // THE FILL IS AN ELEMENT OF ITS OWN (`.range__fill`, `RangeInput`), under
+  // the input: the rail's colours across it, from 0 dB to the handle, both
+  // ends worked out as the handle's own centre is. So a tube can be round
+  // and a neon one white at its core, which the track's own fill, one
+  // gradient along the travel, has no way to be.
+  //
+  // It was the track itself at first, with those colours across it and a
+  // mask cutting the stretch. The handle is inside the track, and a mask
+  // cuts what can be pressed as well as what is seen: the handle could be
+  // held only where it crossed the track's own 8px, so a cap 36px across
+  // answered the hand in a strip down its middle (Ivan, 2026-12-11: "the
+  // slider knobs not having good dragging area, as soon as the mouse enters
+  // the handler they need to be draggable"). The track draws nothing now.
+  .range input[type='range']::-webkit-slider-runnable-track {
+    background: none;
+  }
+
+  .range__fill {
+    --fill-run: calc(var(--range-length) - var(--range-thumb));
+    --fill-foot: calc(min(var(--cap-ratio), var(--cap-zero)) * var(--fill-run));
+    --fill-head: calc(max(var(--cap-ratio), var(--cap-zero)) * var(--fill-run));
+
+    position: absolute;
+    bottom: calc(
+      #{$range-track-height} / 2 + var(--range-thumb) / 2 + var(--fill-foot)
+    );
+    left: 50%;
+    display: block;
+    width: var(--rail-fill-w);
+    height: calc(var(--fill-head) - var(--fill-foot));
+    margin-left: calc(var(--rail-fill-w) / -2);
+    border-radius: $radius-pill;
+    background: linear-gradient(90deg, var(--rail-fill-stops));
+    pointer-events: none;
+  }
+
+  // Not on a slider switched off or only read, whose track was empty too.
+  .range__rail:has(
+      input:is(:disabled, [aria-readonly='true']:not(:focus-visible))
+    )
+    .range__fill {
+    display: none;
+  }
+}
+
+// *** The size ***************************************************************
+// The handles' size, chosen beside them (`sliderSize.ts`; Ivan, 2026-12-11:
+// "an extra size option just for the sliders"). Only the handle changes: a
+// drawn cap's box above, and the two that draw themselves here.
+//
+// A handle grows along its travel by the whole step and across it by two
+// fifths of the step: a fader cap made half as large again both ways was a
+// square slab as wide as its band, where the same cap in the picker's
+// sample, held to the sample's width, stood tall and slim (Ivan, 2026-12-11,
+// of the two: "they need to be same as promised, top is good, bottom is
+// bad"). A round one is a circle and grows the same both ways.
+:root[data-slider-size] {
+  --handle-size-across: calc(1 + (var(--handle-size) - 1) * 0.4);
+
+  &[data-slider-handle='round'] {
+    --handle-size-across: var(--handle-size);
+  }
+}
+
+@each $size, $grows in sizes.$handle-sizes {
+  :root[data-slider-size='#{$size}'] {
+    --handle-size: #{$grows};
+  }
+}
+
+// The round handle: the same disc, larger or smaller about its centre, and
+// a step larger still while it is held, as it always grew.
+:root[data-slider-size]:not([data-slider-cap]) .range input[type='range'] {
+  &::-webkit-slider-thumb {
+    transform: scale(var(--handle-size));
+  }
+
+  &:active::-webkit-slider-thumb {
+    transform: scale(calc(var(--handle-size) * 1.12));
+  }
+}
+
+// The fader cap: longer along its travel, and as much wider as its band
+// allows, the width its own (in the input's terms its height) because a
+// stretch across cannot be held to the band.
+:root[data-slider-size][data-slider-handle='rect']:not([data-slider-cap])
+  .range
+  input[type='range'] {
+  &::-webkit-slider-thumb,
+  &:active::-webkit-slider-thumb {
+    --sized-across: min(
+      calc(var(--handle-across) * var(--handle-size-across)),
+      calc(var(--band-slot, 64px) - 2px)
+    );
+
+    height: var(--sized-across);
+    margin-top: calc((#{$range-track-height} - var(--sized-across)) / 2);
+    transform: scaleX(var(--handle-size));
+  }
+}

@@ -1,0 +1,109 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'theme' as *;
+
+// A STORE HANDLE ON THE AMP'S FADERS (`controlsPack.ts`, `sliderHandle.ts`).
+// The amp's cap is already an element of its own over a handle that draws
+// nothing (`.player-band__cap`, `_ampFaders.scss`), in the round handle's
+// box or the fader cap's as the root says, so a Store handle is that element
+// holding the pack's layers (`ControlLayers`): its place, its size and the
+// hand's grip are the amp's own and nothing moves.
+//
+// After the faders' own rules, which it ties with and so replaces: the round
+// handle's and the fader cap's faces and edges come off the element, and
+// the rings those rules put round it under the pointer and the keyboard,
+// which say more than a cap's own rule, come off there too.
+@mixin fader-caps {
+  :scope[data-slider-cap] {
+    .player-band__cap {
+      box-sizing: border-box;
+      padding: 0;
+      border: 0;
+      border-radius: $radius-2xs;
+      background: none;
+      box-shadow: none;
+      pointer-events: none;
+
+      --cap-c: var(--player-fader-colour);
+    }
+
+    // The pack's own rail, else the amp's (`controlsPackCss.ts`).
+    .player-band {
+      --rail-c: var(--player-fader-colour);
+
+      --rail-w: 2px;
+      --rail-bg: color-mix(in srgb, #{$edge-tint} 24%, transparent);
+      --rail-edge: none;
+      --rail-fill-w: 4px;
+      --rail-fill-stops: var(--rail-c), var(--rail-c);
+    }
+
+    .player-band__input:hover + .player-band__cap,
+    .player-band__input:focus-visible + .player-band__cap {
+      box-shadow: none;
+    }
+
+    // The keyboard's focus: the amp's bright ink round the cap's box.
+    .player-band__input:focus-visible + .player-band__cap {
+      outline: 2px solid var(--player-ink-bright);
+      outline-offset: 2px;
+    }
+  }
+
+  // Its rail and its fill, in the amp's own groove and lit part; the amp's
+  // faders have no scale beside them.
+  :scope[data-slider-cap] {
+    .player-band__slot::before {
+      width: var(--rail-w);
+      margin-left: calc(var(--rail-w) / -2);
+      background: var(--rail-bg);
+      box-shadow: var(--rail-edge);
+    }
+
+    .player-band__fill {
+      width: var(--rail-fill-w);
+      margin-left: calc(var(--rail-fill-w) / -2);
+      background: linear-gradient(90deg, var(--rail-fill-stops));
+    }
+  }
+
+  // The handles' size (`sliderSize.ts`, `--handle-size` on the root): the
+  // cap's box about its own centre, never wider than its band, whichever
+  // handle it is; the hand's grip and the travel stay as they are.
+  :scope[data-slider-size] .player-band__cap {
+    --cap-w: min(
+      calc(var(--cap-across) * var(--handle-size-across)),
+      var(--player-band-width, 100%)
+    );
+
+    width: var(--cap-w);
+    height: calc(var(--player-fader-along) * var(--handle-size));
+    margin-top: calc(var(--player-fader-along) * var(--handle-size) / -2);
+    margin-left: calc(var(--cap-w) / -2);
+  }
+
+  // The hand's grip is the cap drawn. The amp's handle is unseen under
+  // every cap and only as wide as the fader's 18px, where a fader cap is
+  // drawn up to 28 across and any cap larger at L and XL: a press on the
+  // cap's edge fell beside the handle (Ivan, 2026-12-11: "as soon as the
+  // mouse enters the handler they need to be draggable"). Stretched, never
+  // resized: its own size is its travel. Along the travel first.
+  .player-band__input::-webkit-slider-thumb {
+    transform: scale(
+      calc(var(--handle-size, 1) * var(--cap-reach, 1)),
+      var(--handle-size-across, 1)
+    );
+  }
+
+  :scope[data-slider-handle='rect'] .player-band__input::-webkit-slider-thumb {
+    transform: scale(
+      calc(var(--handle-size, 1) * var(--cap-reach, 1)),
+      calc(var(--handle-size-across, 1) * 1.6)
+    );
+  }
+}

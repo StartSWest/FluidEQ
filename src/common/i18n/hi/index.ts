@@ -93,6 +93,7 @@ import files from './files';
 import libraryTags from './libraryTags';
 import edit from './edit';
 import scene from './scene';
+import controls from './controls';
 import supportNote from './supportNote';
 
 const hi: Partial<Dictionary> = {
@@ -171,6 +172,7 @@ const hi: Partial<Dictionary> = {
   ...libraryTags,
   ...edit,
   ...scene,
+  ...controls,
   ...supportNote,
 };
 

@@ -77,6 +77,15 @@ const help: Record<keyof typeof en, string> = {
   'help.window.headerLeftCaption': 'L’en-tête, jusqu’au signal',
   'help.window.headerRightCaption': 'L’en-tête, après le signal',
   'help.window.railCaption': 'La colonne de gauche',
+  'help.window.controlsCaption': 'Commandes, dans le menu ≡',
+  'help.window.controlsSample':
+    'Ce que porte la fenêtre maintenant, sur un curseur et un bouton. Pointez une poignée ou un bouton plus bas et l’aperçu l’essaie avant que vous choisissiez.',
+  'help.window.controlsSliders':
+    'Les deux poignées de l’app, Ronds et Rectangulaires, et dessous celles que vous avez prises dans la Boutique. Appuyez sur l’une pour la porter partout à la fois.',
+  'help.window.controlsSize':
+    'La taille des poignées : Petite, Moyenne, Grande ou Très grande.',
+  'help.window.controlsKnobs':
+    'Le bouton de l’app, et dessous ceux que vous avez pris dans la Boutique, chacun avec l’interrupteur qu’il apporte. L’app et le Lecteur compact gardent chacun leur choix.',
   'help.window.media':
     'YouTube, YouTube Music, Bandcamp, Twitch et Suno, lus dans FluidEQ à travers votre EQ.',
   'help.window.share':
@@ -185,7 +194,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engine':
     'Le moteur qui façonne le son, allumé tant que FluidEQ est activé.',
   'help.player.sliders':
-    'Des poignées rondes ou des capuchons rectangulaires sur les curseurs de l’EQ, ici et sur la page EQ.',
+    'Les poignées des curseurs et les boutons rotatifs : choisissez chacun parmi dix, dessinés tels qu’ils apparaîtront. Le lecteur compact garde son propre choix.',
 
   'help.requirements.title': 'Ce qu’il faut à votre PC',
   'help.requirements.intro':
@@ -678,7 +687,8 @@ const help: Record<keyof typeof en, string> = {
   'help.plus.visualizers':
     'Des scènes de FluidEQ et des membres, prêtes pour votre musique.',
   'help.plus.lighting': 'Vos appareils RVB suivent la scène.',
-  'help.plus.looks': 'Des looks pour FluidEQ lui-même, achetés une fois avec des crédits.',
+  'help.plus.looks':
+    'Des looks pour FluidEQ lui-même, achetés une fois avec des crédits.',
   'help.plus.fold':
     'Replie la barre latérale sur ses images ; elle se rouvre au survol.',
   'help.plus.offerCaption': 'Plus, en tête de la galerie',

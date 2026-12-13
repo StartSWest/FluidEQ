@@ -76,6 +76,15 @@ const help: Record<keyof typeof en, string> = {
   'help.window.headerLeftCaption': 'हेडर, सिग्नल तक',
   'help.window.headerRightCaption': 'हेडर, सिग्नल के बाद',
   'help.window.railCaption': 'बायाँ पैनल',
+  'help.window.controlsCaption': 'कंट्रोल, ≡ मेनू में',
+  'help.window.controlsSample':
+    'विंडो अभी क्या पहने है, एक स्लाइडर और एक डायल पर। नीचे किसी हैंडल या नॉब पर पॉइंटर रखें, और चुनने से पहले नमूना उसे आज़माकर दिखाता है।',
+  'help.window.controlsSliders':
+    'ऐप के अपने दो हैंडल, गोल और आयताकार, और उनके नीचे स्टोर से लिए आपके हैंडल। एक दबाएँ और वह हर जगह एक साथ लग जाता है।',
+  'help.window.controlsSize':
+    'हैंडल कितने बड़े बनें: छोटा, मध्यम, बड़ा या बहुत बड़ा।',
+  'help.window.controlsKnobs':
+    'ऐप का अपना नॉब, और उसके नीचे स्टोर से लिए आपके नॉब, हर एक अपने साथ आने वाले पावर बटन के साथ। ऐप और कॉम्पैक्ट प्लेयर अपनी-अपनी पसंद अलग रखते हैं।',
   'help.window.media':
     'YouTube, YouTube Music, Bandcamp, Twitch और Suno, FluidEQ के अंदर ही आपके EQ के साथ चलते हैं।',
   'help.window.share':
@@ -91,7 +100,8 @@ const help: Record<keyof typeof en, string> = {
   'help.window.dsp': 'इफ़ेक्ट रैक: प्रीसेट, कमरा और चेन का हर चरण।',
   'help.window.library': 'आपकी संगीत फ़ाइलें, एल्बम और प्ले कतार।',
   'help.window.karaoke': 'साथ में गाएँ, और अपने गानों से कराओके बनाएँ।',
-  'help.window.plus': 'स्टोर: सीन और उनका स्टूडियो, खुद FluidEQ के लुक और डायनेमिक लाइटिंग।',
+  'help.window.plus':
+    'स्टोर: सीन और उनका स्टूडियो, खुद FluidEQ के लुक और डायनेमिक लाइटिंग।',
   'help.window.support':
     'Fluid, FluidEQ का पालतू। दबाने पर बनाने वाले का संदेश खुलता है, काम का साथ देने के तरीक़ों के साथ। हर तरीक़े के साथ फ़ोन से स्कैन होने वाला QR कोड है, और FluidEQ शेयर करें सहयोग पेज के कोड वाला कार्ड बनाता है।',
   'help.window.help':
@@ -176,7 +186,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engine':
     'कौन-सा इंजन आवाज़ को आकार दे रहा है; FluidEQ चालू रहने तक यह जलता रहता है।',
   'help.player.sliders':
-    'EQ के स्लाइडरों पर गोल हैंडल या आयताकार कैप, यहाँ भी और EQ पेज पर भी।',
+    'स्लाइडर के हैंडल और नॉब का रूप: हर एक को दस में से चुनें, वे वैसे ही बने हैं जैसे दिखेंगे। कॉम्पैक्ट प्लेयर अपनी पसंद अलग रखता है।',
 
   'help.requirements.title': 'आपके पीसी को क्या चाहिए',
   'help.requirements.intro':

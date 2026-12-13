@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import PowerGlyph from '../icons/PowerGlyph';
 import { useTranslation } from '../utils/I18nContext';
 import { useCurrentEngine } from '../utils/audioEngineContext';
+import usePowerKey from '../utils/powerKey';
 import useEqualizerPower from '../utils/useEqualizerPower';
 
 interface ISideBarEngineProps {
@@ -67,6 +68,8 @@ const SideBarEngine = ({
     onAskAboutEngine();
   };
 
+  // The key that goes with the knob the window wears (`powerKey.tsx`).
+  const powerKey = usePowerKey();
   let state = t('sidebar.state.off');
   let stateClass = ' is-off';
   if (isBroken) {
@@ -84,7 +87,7 @@ const SideBarEngine = ({
       <button
         type="button"
         id="equalizerEnabler"
-        className={`side-bar__power-button${isOn ? ' is-on' : ''}${
+        className={`side-bar__power-button${powerKey.className}${isOn ? ' is-on' : ''}${
           isBroken ? ' is-broken' : ''
         }`}
         aria-pressed={isOn}
@@ -93,6 +96,7 @@ const SideBarEngine = ({
         disabled={isBlockingError}
         onClick={press}
       >
+        {powerKey.layers}
         <PowerGlyph />
       </button>
       <span className="side-bar__power-name">{t('sidebar.systemEq')}</span>

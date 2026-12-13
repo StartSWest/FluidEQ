@@ -206,6 +206,43 @@ const START_CHAPTERS = [
           },
         ],
       },
+      {
+        // Controls, the menu's page of sliders' handles and knobs, drawn by
+        // its own face (`help/live/controlsFigure`).
+        live: 'controls-picker',
+        width: 460,
+        // The app's own two handles and its knob: 458 of picker, the panel's
+        // 18 of padding and edge, the drawing's 16.
+        height: 492,
+        frame: '.actions-menu__panel',
+        margin: 8,
+        caption: 'help.window.controlsCaption',
+        still: 'help/controls-picker.png',
+        controls: [
+          {
+            target: '.controls-picker__head',
+            name: 'controls.title',
+            text: 'help.window.controlsSample',
+          },
+          {
+            // The tiles under the first label; the knobs' are after the size.
+            target:
+              '.controls-picker > .controls-picker__label:first-of-type + .controls-picker__grid',
+            name: 'eq.sliders',
+            text: 'help.window.controlsSliders',
+          },
+          {
+            target: '.controls-picker__size',
+            name: 'controls.size',
+            text: 'help.window.controlsSize',
+          },
+          {
+            target: '.controls-picker__size ~ .controls-picker__grid',
+            name: 'controls.knobs',
+            text: 'help.window.controlsKnobs',
+          },
+        ],
+      },
     ],
   },
   PLAYER_CHAPTER,

@@ -1,5 +1,6 @@
 /** @jest-environment jsdom */
 
+import * as controls from '../../../renderer/components/featureTour/live27/ControlsLive';
 import * as editLook from '../../../renderer/components/featureTour/live27/EditLookLive';
 import * as pages from '../../../renderer/components/featureTour/live27/EveryPageLive';
 import * as favourites from '../../../renderer/components/featureTour/live27/FavouritesLive';
@@ -31,6 +32,7 @@ const WALKS: readonly (readonly [string, readonly IWalkShot[], number])[] = [
   ['output', output.OUTPUT_SHOTS, output.OUTPUT_STILL],
   ['mic', mic.MIC_SHOTS, mic.MIC_STILL],
   ['library', library.LIBRARY_SHOTS, library.LIBRARY_STILL],
+  ['controls', controls.CONTROLS_SHOTS, controls.CONTROLS_STILL],
   ['grid', grid.GRID_SHOTS, grid.GRID_STILL],
   ['editLook', editLook.EDIT_LOOK_SHOTS, editLook.EDIT_LOOK_STILL],
   ['ideas', ideas.IDEAS_SHOTS, ideas.IDEAS_STILL],

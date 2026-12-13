@@ -129,6 +129,19 @@ const tour27 = {
     'Rechtsklick auf einen Titel in „Als Nächstes“ öffnet sein ganzes Menü: Klang, Tags, Ihre Playlists und mehr.',
   'tour.v27.library.open': 'Bibliothek öffnen',
 
+  'tour.v27.controls.name': 'Schieber und Regler',
+  'tour.v27.controls.subtitle': 'Ihre Größe, und mehr aus dem Shop',
+  'tour.v27.controls.kicker': 'MENÜ · BEDIENELEMENTE',
+  'tour.v27.controls.title': 'Wählen Sie Ihre Schieber und Drehregler',
+  'tour.v27.controls.lead':
+    'Runde oder rechteckige Griffe in der Größe, die Ihnen passt, der eigene Drehregler der App, und weitere Drehregler und Schieber aus dem Shop. Beides wählen Sie getrennt, im Menü oben im Fenster.',
+  'tour.v27.controls.point1':
+    'Öffnen Sie das Menü oben im Fenster und drücken Sie Bedienelemente.',
+  'tour.v27.controls.point2':
+    'Zeigen Sie auf einen Griff, um ihn am Muster zu probieren, drücken Sie ihn, und geben Sie den Griffen eine Größe von S bis XL.',
+  'tour.v27.controls.point3':
+    'Drehregler und Schieber aus dem Shop erscheinen hier, unter denen der App. Der kompakte Player behält seine eigene Wahl.',
+  'tour.v27.controls.open': 'EQ öffnen',
 
   'tour.v27.more.name': 'Und vieles mehr',
   'tour.v27.more.subtitle': 'Alles Weitere in 2.7',
@@ -160,14 +173,10 @@ const tour27 = {
   'tour.v27.also.presetKept':
     'Ein Preset, das Sie bearbeiten, während der Klang eines Songs es leiht, spielt bearbeitet weiter, wenn der nächste Song dasselbe Preset verlangt.',
 
-  'tour.v27.store.name':
-    'Der Shop',
-  'tour.v27.store.subtitle':
-    'Szenen und Looks in einem Tab',
-  'tour.v27.store.kicker':
-    'SHOP',
-  'tour.v27.store.title':
-    'Der Shop, wo Szenen war',
+  'tour.v27.store.name': 'Der Shop',
+  'tour.v27.store.subtitle': 'Szenen und Looks in einem Tab',
+  'tour.v27.store.kicker': 'SHOP',
+  'tour.v27.store.title': 'Der Shop, wo Szenen war',
   'tour.v27.store.lead':
     'Szenen steht jetzt im Shop, neben Looks für FluidEQ selbst: Skins für das DSP-Rack und Fensterthemen. Ein Look ändert, wie FluidEQ gezeichnet wird, nie, was Sie hören.',
   'tour.v27.store.point1':
@@ -176,8 +185,7 @@ const tour27 = {
     'DSP-Skins und Fensterthemen holen Sie einmal mit Credits, und sie gehören Ihnen auf jedem Computer. Vorher sehen Sie jeden auf Bildern.',
   'tour.v27.store.point3':
     '„Szene erstellen“ neben der Leiste der Galerie öffnet das Studio.',
-  'tour.v27.store.open':
-    'Shop öffnen',
+  'tour.v27.store.open': 'Shop öffnen',
   'tour.v27.grid.name': 'Diagrammszenen im Raster',
   'tour.v27.grid.subtitle': 'Jede Frequenz auf ihrer Linie',
   'tour.v27.grid.kicker': 'SZENEN · IM RASTER',

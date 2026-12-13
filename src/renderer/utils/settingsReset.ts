@@ -107,6 +107,10 @@ export const SETTING_STEMS: readonly string[] = [
   // "Tint app icon": cleared is off, the installed icon (`appIconTint.ts`).
   'fluideq.appIconTint',
   'fluideq.sliderHandle',
+  // How large the handles are drawn (`sliderSize.ts`).
+  'fluideq.sliderSize',
+  // The dials' look, chosen beside the sliders' handle (`knobDesign.ts`).
+  'fluideq.knobDesign',
   'fluideq.plusRailPinned',
   // The Scenes rail's dragged width, as the Library's rail's.
   'fluideq.plusRailWidth',

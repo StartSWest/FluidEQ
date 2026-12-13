@@ -19,19 +19,16 @@ import { useLookStore } from './lookStoreState';
 import { useLookPreview } from './useLookPreview';
 
 /** What each kind of look is called on its card and its page. */
-export const LOOK_KIND_KEY: Record<
-  Exclude<TLookListingKind, 'controls'>,
-  TranslationKey
-> = {
+export const LOOK_KIND_KEY: Record<TLookListingKind, TranslationKey> = {
   rack: 'lookStore.kind.rack',
   theme: 'lookStore.kind.theme',
+  knob: 'lookStore.part.knob',
+  slider: 'lookStore.part.slider',
   newer: 'lookStore.kind.newer',
 };
 
-export const kindKeyOf = (
-  kind: TLookListingKind,
-): TranslationKey | undefined =>
-  kind === 'controls' ? undefined : LOOK_KIND_KEY[kind];
+export const kindKeyOf = (kind: TLookListingKind): TranslationKey =>
+  LOOK_KIND_KEY[kind];
 
 /**
  * One of a look's Store pictures, at its own shape from the first frame: the

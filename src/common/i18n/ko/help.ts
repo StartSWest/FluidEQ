@@ -75,6 +75,14 @@ const help = {
   'help.window.headerLeftCaption': '헤더, 신호까지',
   'help.window.headerRightCaption': '신호 뒤의 헤더',
   'help.window.railCaption': '왼쪽 레일',
+  'help.window.controlsCaption': '≡ 메뉴의 컨트롤',
+  'help.window.controlsSample':
+    '지금 창이 쓰고 있는 모양을 슬라이더와 다이얼에 보여 줍니다. 아래의 손잡이나 노브를 가리키면 고르기 전에 견본에 입혀 봅니다.',
+  'help.window.controlsSliders':
+    '앱 기본 손잡이 두 가지(원형, 직사각형)와 그 아래 스토어에서 받은 손잡이. 하나를 누르면 모든 곳에 한꺼번에 적용됩니다.',
+  'help.window.controlsSize': '손잡이 크기: 작게, 보통, 크게, 아주 크게.',
+  'help.window.controlsKnobs':
+    '앱 기본 노브와 그 아래 스토어에서 받은 노브, 각각 함께 오는 전원 키와 함께. 앱과 컴팩트 플레이어는 각자 선택을 따로 기억합니다.',
   'help.window.media':
     'YouTube, YouTube Music, Bandcamp, Twitch 및 Suno를 EQ와 함께 FluidEQ에서 재생했습니다.',
   'help.window.share':
@@ -173,7 +181,7 @@ const help = {
   'help.player.engine':
     'FluidEQ가 켜져 있는 동안 켜진 사운드를 형성하는 엔진은 무엇입니까?',
   'help.player.sliders':
-    'EQ 슬라이더의 둥근 핸들 또는 직사각형 캡(여기 및 EQ 페이지)',
+    '슬라이더 핸들과 노브의 모양입니다. 각각 열 가지 중에서 실제 모습 그대로 보고 고릅니다. 컴팩트 플레이어는 자체 선택을 따로 기억합니다.',
   'help.requirements.title': 'PC에 필요한 것',
   'help.requirements.intro':
     'FluidEQ는 지난 10년 동안의 모든 Windows PC에서 실행됩니다. 두 부분은 나머지 부분보다 더 많은 것을 요구합니다. 장면은 그래픽 카드에 그려지고 노래방 AI는 처음 사용할 때 모델을 다운로드합니다.',

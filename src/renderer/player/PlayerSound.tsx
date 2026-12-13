@@ -14,6 +14,7 @@ import EqToolGroup from '../eq/EqToolGroup';
 import MenuIcon from '../icons/MenuIcon';
 import { useFluidEqContext } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
+import usePowerKey from '../utils/powerKey';
 import useEqualizerPower from '../utils/useEqualizerPower';
 import MiniBands from './MiniBands';
 import PlayerAddBand from './PlayerAddBand';
@@ -81,6 +82,8 @@ const PlayerSound = ({
   const { t } = useTranslation();
   const { filters, voicing } = useFluidEqContext();
   const power = useEqualizerPower();
+  // The key that goes with the knob the amp wears (`powerKey.tsx`).
+  const powerKey = usePowerKey();
   const { sound, setSound } = usePlayerSound();
   const headRef = useRef<HTMLDivElement>(null);
   // A touch of a fader or a dial shows the curves over the top panel
@@ -147,7 +150,7 @@ const PlayerSound = ({
             (Ivan, 2026-11-27: "put the EQ power button to the left"). */}
         <button
           type="button"
-          className="player-sound__power"
+          className={`player-sound__power${powerKey.className}`}
           aria-pressed={power.isEnabled}
           aria-label={t('sidebar.systemEq')}
           title={t('player.eq.onHint')}
@@ -156,6 +159,7 @@ const PlayerSound = ({
             power.toggle().catch(() => undefined);
           }}
         >
+          {powerKey.layers}
           <PlayerIcon name="power" />
         </button>
         <div

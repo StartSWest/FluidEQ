@@ -129,6 +129,19 @@ const tour27 = {
     'Fai clic destro su un brano In coda per il suo menu completo: il suono, i tag, le tue playlist e altro.',
   'tour.v27.library.open': 'Apri la Libreria',
 
+  'tour.v27.controls.name': 'Cursori e manopole',
+  'tour.v27.controls.subtitle': 'La loro misura, e altri nel Negozio',
+  'tour.v27.controls.kicker': 'MENU · CONTROLLI',
+  'tour.v27.controls.title': 'Scegli i tuoi cursori e le tue manopole',
+  'tour.v27.controls.lead':
+    'Cursori tondi o rettangolari della misura che preferisci, la manopola dell’app, e altre manopole e cursori nel Negozio. Scegli ciascuno a parte, nel menu in alto nella finestra.',
+  'tour.v27.controls.point1':
+    'Apri il menu in alto nella finestra e premi Controlli.',
+  'tour.v27.controls.point2':
+    'Indica un cursore per provarlo sull’esempio, premilo per indossarlo e dai ai cursori una misura da S a XL.',
+  'tour.v27.controls.point3':
+    'Le manopole e i cursori presi nel Negozio compaiono qui, sotto quelli dell’app. Il lettore compatto tiene la propria scelta.',
+  'tour.v27.controls.open': 'Apri l’EQ',
 
   'tour.v27.more.name': 'E molto altro',
   'tour.v27.more.subtitle': 'Tutto il resto della 2.7',
@@ -160,14 +173,10 @@ const tour27 = {
   'tour.v27.also.presetKept':
     'Un preset che modifichi mentre il suono di un brano lo presta continua a suonare modificato quando il brano successivo chiede lo stesso preset.',
 
-  'tour.v27.store.name':
-    'Il Negozio',
-  'tour.v27.store.subtitle':
-    'Scene e look, in una scheda',
-  'tour.v27.store.kicker':
-    'NEGOZIO',
-  'tour.v27.store.title':
-    'Il Negozio, dove c’era Scene',
+  'tour.v27.store.name': 'Il Negozio',
+  'tour.v27.store.subtitle': 'Scene e look, in una scheda',
+  'tour.v27.store.kicker': 'NEGOZIO',
+  'tour.v27.store.title': 'Il Negozio, dove c’era Scene',
   'tour.v27.store.lead':
     'Scene ora sta nel Negozio, accanto ai look per FluidEQ stesso: skin per il rack DSP e temi della finestra. Un look cambia come viene disegnato FluidEQ, mai ciò che senti.',
   'tour.v27.store.point1':
@@ -176,8 +185,7 @@ const tour27 = {
     'Skin DSP e temi della finestra si ottengono una volta con i crediti e restano tuoi su ogni computer. Prima li vedi in immagini.',
   'tour.v27.store.point3':
     'Crea scena, accanto alla barra della galleria, apre lo Studio.',
-  'tour.v27.store.open':
-    'Apri il Negozio',
+  'tour.v27.store.open': 'Apri il Negozio',
   'tour.v27.grid.name': 'Scene del grafico sulla griglia',
   'tour.v27.grid.subtitle': 'Ogni frequenza sulla sua linea',
   'tour.v27.grid.kicker': 'SCENE · SULLA GRIGLIA',

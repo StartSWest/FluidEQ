@@ -77,6 +77,15 @@ const help: Record<keyof typeof en, string> = {
   'help.window.headerLeftCaption': 'Die Kopfzeile bis zum Signal',
   'help.window.headerRightCaption': 'Die Kopfzeile nach dem Signal',
   'help.window.railCaption': 'Die linke Leiste',
+  'help.window.controlsCaption': 'Bedienelemente, im ≡-Menü',
+  'help.window.controlsSample':
+    'Was das Fenster jetzt trägt, an einem Schieberegler und einem Drehregler. Zeigen Sie unten auf einen Griff oder Drehregler, und das Muster probiert ihn an, bevor Sie wählen.',
+  'help.window.controlsSliders':
+    'Die zwei eigenen Griffe der App, Rund und Rechteckig, und darunter Ihre aus dem Shop. Drücken Sie einen, um ihn überall zugleich zu tragen.',
+  'help.window.controlsSize':
+    'Wie groß die Griffe gezeichnet werden: Klein, Mittel, Groß oder Sehr groß.',
+  'help.window.controlsKnobs':
+    'Der eigene Drehregler der App, und darunter Ihre aus dem Shop, jeder mit der Ein/Aus-Taste, die er mitbringt. Die App und der Kompakte Player behalten jeweils ihre eigene Wahl.',
   'help.window.media':
     'YouTube, YouTube Music, Bandcamp, Twitch und Suno, in FluidEQ abgespielt und von Ihrem EQ geformt.',
   'help.window.share':
@@ -185,7 +194,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engine':
     'Welche Engine den Klang formt; sie leuchtet, solange FluidEQ eingeschaltet ist.',
   'help.player.sliders':
-    'Runde Griffe oder rechteckige Kappen auf den Schiebereglern des EQ, hier und auf der EQ-Seite.',
+    'Die Griffe der Schieberegler und die Drehregler: Wählen Sie jeweils aus zehn, gezeichnet, wie sie aussehen werden. Der kompakte Player merkt sich seine eigene Auswahl.',
 
   'help.requirements.title': 'Was Ihr PC braucht',
   'help.requirements.intro':

@@ -1,0 +1,375 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'controlsArt';
+@use 'sliderSizes' as sizes;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// THE CONTROLS PICKER (`ControlsPicker`, `ControlsRow`): the sliders' handle
+// and the dials' look, chosen from tiles that are the app's own drawings.
+// It stands in a menu, the titlebar's or the amp's, so everything here is
+// said without either menu's scope: both hold it under the body. Its
+// pictures of a slider and of a dial are in `_controlsArt.scss`.
+
+// *** The row that opens it ***************************************************
+//
+// What is worn, drawn, and the way in: the settings tray's 28px, the
+// language list's edge (`ActionsMenu.scss`). The two pictures are a size
+// down from the page's, to stand inside it.
+.controls-row {
+  display: inline-flex;
+  height: $control-height-xs;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+  padding: 0 6px 0 10px;
+  border-radius: $radius-xs;
+  cursor: pointer;
+  @include button-line;
+
+  // What is worn, not how large: the handle at the app's own size.
+  --handle-size: 1;
+  --handle-size-across: 1;
+
+  .slider-art,
+  .knob-art {
+    zoom: 0.75;
+  }
+
+  // The handle alone: no travel, so no rail and no fill.
+  .slider-art {
+    --art-slot: var(--art-across);
+    --art-length: var(--art-thumb);
+  }
+
+  .slider-art__groove,
+  .slider-art__fill {
+    display: none;
+  }
+
+  .knob-art {
+    --knob-art-size: 30px;
+  }
+}
+
+// Pointing on, not down: it opens a page of the menu, not a list.
+.controls-row__go.chevron {
+  width: 12px;
+  height: 12px;
+  color: $text-faint;
+  rotate: -90deg;
+}
+
+// *** The picker **************************************************************
+//
+// As wide and as tall as the rows it stands in for (`controlsHold.ts`), so
+// the menu round it does not move when one becomes the other: it never asks
+// for a width of its own, and takes the one it was handed or its column's,
+// whichever is more.
+.controls-picker {
+  display: flex;
+  box-sizing: border-box;
+  width: 0;
+  min-width: max(100%, var(--controls-hold-width, 0px));
+  min-height: var(--controls-hold-height, 0px);
+  flex-direction: column;
+  gap: 6px;
+  padding: 3px 6px 6px;
+
+  // It comes in from the right as a page of a menu does, one part a little
+  // after the one over it (Ivan, 2026-12-11: "add subtle nice animation
+  // when opening ... and when closing them").
+  > * {
+    @include stagger-in(7, 28ms, 0ms, view-forward);
+  }
+}
+
+// And left by its key back, the rows it stood in for come from the left:
+// the window's menu's, and the amp's.
+.actions-menu__prefs,
+.player-menu__home,
+.player-menu__pages,
+.player-menu__rule,
+.player-menu__fold {
+  @include view-swap;
+}
+
+// The way back, the page's name, and what is reached for or worn: one line,
+// its last part cut short before it would wrap or widen the menu.
+.controls-picker__head {
+  display: grid;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  grid-template-columns: auto auto minmax(0, 1fr);
+}
+
+.controls-picker__back {
+  display: grid;
+  width: $control-height-xs;
+  height: $control-height-xs;
+  place-items: center;
+  padding: 0;
+  border-radius: $radius-xs;
+  cursor: pointer;
+  @include button-line;
+
+  // Pointing back.
+  .chevron {
+    width: 13px;
+    height: 13px;
+    rotate: 90deg;
+  }
+}
+
+.controls-picker__title {
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+}
+
+.controls-picker__now {
+  overflow: hidden;
+  color: $secondary-light;
+  font-size: $text-small;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The sample: a piece of the page's own pane, because that is what the
+// handles and the dials are drawn to stand on, with four bands and a dial
+// wearing what is reached for (`ControlsSample`).
+// It takes what room the rows it stands in for leave it, up to half as
+// tall again, so a taller menu is not left with a band of nothing at its
+// foot.
+.controls-sample {
+  display: flex;
+  min-height: 108px;
+  max-height: 160px;
+  flex: 1 0 108px;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-s;
+  background: var(--surface-panel);
+
+  // As wide as the widest handle at its largest size, so the sample shows
+  // each at the width it has on the page.
+  .slider-art {
+    --art-slot: 42px;
+    --art-length: 82px;
+  }
+
+  .slider-art__ticks,
+  .slider-art__zero {
+    display: block;
+  }
+
+  // The two of the side column fit the sample at its shortest, one over
+  // the other: the key with its ring 42px and the dial 50 of its 106.
+  .knob-art {
+    --knob-art-size: 50px;
+  }
+
+  .power-art {
+    --pw: 30px;
+  }
+}
+
+.controls-sample__bands {
+  display: flex;
+}
+
+// The power key over the dial, as the side bar stands FluidEQ's switch
+// over the preamp.
+.controls-sample__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+// *** The switch, as a picture ************************************************
+//
+// FluidEQ's own switch beside the knob it goes with (`PowerArt`): a disc
+// `--pw` across and its ring an eighth of that further out, the box a Store
+// knob's key is drawn in (`ControlsPack.scss`), with the app's own glyph at
+// the share of the disc it has on the side bar.
+.power-art {
+  --pw: 40px;
+  --ring: calc(var(--pw) * 0.13);
+
+  position: relative;
+  display: grid;
+  width: var(--pw);
+  height: var(--pw);
+  margin: calc(var(--ring) + 2px);
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+
+  > svg {
+    position: relative;
+    z-index: 1;
+    width: 39%;
+    height: 39%;
+  }
+}
+
+// The app's own switch, on (`.side-bar__power-button`, `SideBar.scss`): the
+// disc in the accent with its sign in the ink that reads on it, and its
+// ring lit. That switch is the side bar's own paint and no key, so here it
+// is drawn again, at the picture's size.
+.power-art--classic {
+  border: 2px solid $secondary-default;
+  background: $secondary-default;
+  color: $on-accent;
+
+  &::before {
+    position: absolute;
+    inset: calc(var(--ring) * -1 - 2px);
+    border: max(2px, calc(var(--pw) * 0.048)) solid $edge-lit;
+    border-radius: 50%;
+    content: '';
+  }
+}
+
+.controls-picker__label {
+  margin-top: 4px;
+  color: $text-faint;
+  font-size: $text-micro;
+  font-weight: $weight-bold;
+  text-transform: uppercase;
+  @include tracking(0.06em);
+}
+
+// The handles' size: its name, and four keys the height of the settings
+// tray's own (`ActionsMenu.scss`), the chosen one lit.
+.controls-picker__size {
+  display: flex;
+  min-height: $control-height-xs;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.controls-picker__size-label {
+  color: $text-muted;
+  font-size: $text-body;
+}
+
+.controls-picker__size-keys {
+  display: flex;
+  gap: 4px;
+}
+
+.controls-picker__size-key {
+  display: grid;
+  width: 36px;
+  height: $control-height-xs;
+  place-items: center;
+  padding: 0;
+  border-radius: $radius-xs;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+  cursor: pointer;
+  @include button-line;
+
+  &.is-on {
+    @include button-on;
+  }
+}
+
+// Five to a row, two rows of each: the first two as they were, then the
+// eight in the order they were shown.
+.controls-picker__grid {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+// A tile: a key with a piece of the pane set in it and the look drawn on
+// that, at the size it has in the app. The chosen one is lit like a pressed
+// key, the edge round the pane.
+.controls-tile {
+  display: grid;
+  height: 50px;
+  padding: 3px;
+  border-radius: $radius-xs;
+  cursor: pointer;
+  @include button-line;
+
+  &.is-on {
+    @include button-on;
+  }
+
+  .slider-art {
+    --art-length: 38px;
+  }
+
+  .knob-art {
+    --knob-art-size: 36px;
+  }
+}
+
+.controls-tile__pane {
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  overflow: hidden;
+  border-radius: calc(#{$radius-xs} - 2px);
+  background: var(--surface-panel);
+}
+
+.controls-picker__note {
+  margin: 4px 0 0;
+  color: $text-faint;
+  font-size: $text-micro;
+  line-height: 1.35;
+}
+
+// The Store's handles or knobs the account has, under the app's own: their
+// heading a step quieter than the app's own, since they sit inside its group.
+.controls-picker__label--store {
+  margin-top: 0;
+  font-weight: $weight-semibold;
+  text-transform: none;
+  @include tracking(0);
+}
+
+// The way to the Store's knobs and sliders, under the note: one quiet line,
+// its bag at the size of the menu's other marks.
+.controls-picker__store {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+
+  svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// The picker's pictures at the size its key marks, which is the window's own
+// in the menu and the walk's own in What's New (`ControlsPickerFace`).
+.controls-picker[data-size='m'] {
+  --handle-size: 1;
+}
+
+@each $size, $grows in sizes.$handle-sizes {
+  .controls-picker[data-size='#{$size}'] {
+    --handle-size: #{$grows};
+  }
+}

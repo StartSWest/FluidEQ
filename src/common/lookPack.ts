@@ -4,6 +4,8 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { IControlsRecipe } from './controlsPack';
+import readControlsRecipe from './controlsPackRead';
 import { parseLookColour, type TLookColour } from './lookPackColour';
 
 /**
@@ -33,7 +35,7 @@ import { parseLookColour, type TLookColour } from './lookPackColour';
 export const LOOK_PACK_FORMAT = 'fluideq-look-pack';
 export const LOOK_PACK_SCHEMA = 1;
 export const LOOK_PACK_ID = /^[a-z][a-z0-9-]{1,31}$/;
-export const LOOK_PACK_KINDS = ['rack', 'theme', 'controls'] as const;
+export const LOOK_PACK_KINDS = ['rack', 'theme', 'knob', 'slider'] as const;
 export type TLookPackKind = (typeof LOOK_PACK_KINDS)[number];
 
 const PICTURE_ID = /^[a-z][a-z0-9-]{0,31}$/;
@@ -175,6 +177,8 @@ export interface ILookPack {
   pictures: Record<string, string>;
   rack?: IRackRecipe;
   theme?: IThemeRecipe;
+  /** A knob, a slider handle, or both, and the knob's power key (`controlsPack.ts`). */
+  controls?: IControlsRecipe;
 }
 
 export type TLookPackRead =
@@ -610,9 +614,22 @@ export const readLookPack = (text: string): TLookPackRead => {
   if (kind === 'theme' && pack.theme === undefined) {
     return { ok: false, reason: 'theme' };
   }
-  // Knob-and-slider packs have no drawer in this app yet: nothing to wear.
-  if (kind === 'controls') {
-    return { ok: false, reason: 'kind' };
+  if (kind === 'knob' || kind === 'slider') {
+    // A knob (with the power key it brings) or a slider's handle, each on
+    // its own shelf of the Store, both in the one recipe (`controlsPack.ts`).
+    // Its own schema, so a newer knob is too new without every other look
+    // being: kept, as any look this app is too old for, and never drawn wrong.
+    const controls = readControlsRecipe(value.controls, pictures);
+    if (!controls.ok) {
+      return controls.reason === 'schema'
+        ? { ok: false, reason: 'too-new', id }
+        : { ok: false, reason: controls.reason };
+    }
+    // A knob with no knob left to draw is not a knob, nor a slider without its handle.
+    if (controls.recipe[kind] === undefined) {
+      return { ok: false, reason: 'controls' };
+    }
+    pack.controls = controls.recipe;
   }
   return { ok: true, pack };
 };

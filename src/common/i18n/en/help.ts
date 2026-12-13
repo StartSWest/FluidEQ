@@ -81,6 +81,15 @@ const help = {
   'help.window.headerLeftCaption': 'The header, up to the signal',
   'help.window.headerRightCaption': 'The header, after the signal',
   'help.window.railCaption': 'The left rail',
+  'help.window.controlsCaption': 'Controls, in the ≡ menu',
+  'help.window.controlsSample':
+    'What the window wears now, on a slider and a dial. Point at a handle or a knob below and the sample tries it on before you choose.',
+  'help.window.controlsSliders':
+    'The app’s own two handles, Round and Rectangle, and under them any you have from the Store. Press one to wear it everywhere at once.',
+  'help.window.controlsSize':
+    'How large the handles are drawn: Small, Medium, Large or Extra large.',
+  'help.window.controlsKnobs':
+    'The app’s own knob, and under it any you have from the Store, each with the power key it brings. The app and the Compact player each keep their own choice.',
   'help.window.media':
     'YouTube, YouTube Music, Bandcamp, Twitch and Suno, played inside FluidEQ with your EQ on them.',
   'help.window.share':
@@ -98,7 +107,8 @@ const help = {
     'The effects rack: presets, the Room and every stage of the chain.',
   'help.window.library': 'Your music files, albums and play queue.',
   'help.window.karaoke': 'Sing along, and make karaoke out of your own songs.',
-  'help.window.plus': 'The Store: scenes and their Studio, looks for FluidEQ itself, and Dynamic lighting.',
+  'help.window.plus':
+    'The Store: scenes and their Studio, looks for FluidEQ itself, and Dynamic lighting.',
   'help.window.support':
     'Fluid, FluidEQ’s pet. A press opens the maker’s note, with the ways to support the work. Each way has a QR code a phone can scan, and Share FluidEQ makes a card that carries a code to the support page.',
   'help.window.help':
@@ -183,7 +193,7 @@ const help = {
   'help.player.engine':
     'Which engine is shaping the sound, lit while FluidEQ is on.',
   'help.player.sliders':
-    'Round handles or rectangular caps on the EQ’s sliders, here and on the EQ page.',
+    'The sliders’ handles and the knobs: pick each from ten, drawn as they will look. The compact player keeps its own choice.',
 
   'help.requirements.title': 'What your PC needs',
   'help.requirements.intro':

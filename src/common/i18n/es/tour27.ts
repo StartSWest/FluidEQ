@@ -129,6 +129,19 @@ const tour27 = {
     'Haz clic derecho en una canción de A continuación y ahí está su menú entero: su sonido, sus etiquetas, tus listas y más.',
   'tour.v27.library.open': 'Abrir Biblioteca',
 
+  'tour.v27.controls.name': 'Deslizadores y perillas',
+  'tour.v27.controls.subtitle': 'Su tamaño, y más en la Tienda',
+  'tour.v27.controls.kicker': 'MENÚ · CONTROLES',
+  'tour.v27.controls.title': 'Elige tus deslizadores y perillas',
+  'tour.v27.controls.lead':
+    'Tiradores redondos o rectangulares del tamaño que te guste, la perilla propia de la app, y más perillas y deslizadores en la Tienda. Elige cada uno por separado, en el menú de arriba de la ventana.',
+  'tour.v27.controls.point1':
+    'Abre el menú de arriba de la ventana y pulsa Controles.',
+  'tour.v27.controls.point2':
+    'Señala un tirador para probarlo en la muestra, púlsalo para llevarlo y dales a los tiradores un tamaño de S a XL.',
+  'tour.v27.controls.point3':
+    'Las perillas y los deslizadores que consigas en la Tienda aparecen aquí, debajo de los de la app. El reproductor compacto guarda su propia elección.',
+  'tour.v27.controls.open': 'Abrir EQ',
 
   'tour.v27.more.name': 'Y mucho más',
   'tour.v27.more.subtitle': 'Todo lo demás de la 2.7',
@@ -160,14 +173,10 @@ const tour27 = {
   'tour.v27.also.presetKept':
     'Un preset que editas mientras el sonido de una canción lo presta sigue sonando editado cuando la siguiente canción pide el mismo preset.',
 
-  'tour.v27.store.name':
-    'La Tienda',
-  'tour.v27.store.subtitle':
-    'Escenas y looks, en una pestaña',
-  'tour.v27.store.kicker':
-    'TIENDA',
-  'tour.v27.store.title':
-    'La Tienda, donde estaba Escenas',
+  'tour.v27.store.name': 'La Tienda',
+  'tour.v27.store.subtitle': 'Escenas y looks, en una pestaña',
+  'tour.v27.store.kicker': 'TIENDA',
+  'tour.v27.store.title': 'La Tienda, donde estaba Escenas',
   'tour.v27.store.lead':
     'Escenas vive ahora en la Tienda, junto a looks para el propio FluidEQ: pieles para el rack del DSP y temas de ventana. Un look cambia cómo se dibuja FluidEQ, nunca lo que oyes.',
   'tour.v27.store.point1':
@@ -176,8 +185,7 @@ const tour27 = {
     'Las pieles del DSP y los temas de ventana se consiguen una vez con créditos y son tuyos en cada ordenador. Antes ves cada uno en fotos.',
   'tour.v27.store.point3':
     'Crear escena, junto a la barra de la galería, abre el Estudio.',
-  'tour.v27.store.open':
-    'Abrir la Tienda',
+  'tour.v27.store.open': 'Abrir la Tienda',
   'tour.v27.grid.name': 'Escenas de gráfica en la cuadrícula',
   'tour.v27.grid.subtitle': 'Cada frecuencia en su línea',
   'tour.v27.grid.kicker': 'ESCENAS · EN LA CUADRÍCULA',

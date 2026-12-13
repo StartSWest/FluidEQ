@@ -77,6 +77,14 @@ const help: Record<keyof typeof en, string> = {
   'help.window.headerLeftCaption': 'ヘッダー（オーディオ信号まで）',
   'help.window.headerRightCaption': 'ヘッダー（オーディオ信号の右側）',
   'help.window.railCaption': '左サイドバー',
+  'help.window.controlsCaption': '≡ メニューの「コントロール」',
+  'help.window.controlsSample':
+    'いまウィンドウが使っているもの（スライダーとダイヤル）。下のつまみやノブにポインターを合わせると、選ぶ前にサンプルで試せます。',
+  'help.window.controlsSliders':
+    'アプリ本来の 2 種類のつまみ（丸型と角型）と、その下にストアで手に入れたつまみ。押すと、すべての場所に一度に反映されます。',
+  'help.window.controlsSize': 'つまみの大きさ：小・中・大・特大。',
+  'help.window.controlsKnobs':
+    'アプリ本来のノブと、その下にストアで手に入れたノブ。それぞれ専用の電源キー付き。アプリとコンパクトプレーヤーは、それぞれ自分の選択を保ちます。',
   'help.window.media':
     'YouTube、YouTube Music、Bandcamp、Twitch、Suno を、EQ をかけて FluidEQ の中で再生します。',
   'help.window.share':
@@ -179,7 +187,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engine':
     '音を処理しているエンジンです。FluidEQ がオンの間は点灯します。',
   'help.player.sliders':
-    'EQ スライダーのつまみを丸型にするか角型にするかです。ここでも EQ ページでも同じです。',
+    'スライダーのつまみとノブの見た目です。それぞれ 10 種類から、実際の見た目で選べます。コンパクトプレーヤーは独自の選択を保持します。',
 
   'help.requirements.title': 'パソコンに必要なもの',
   'help.requirements.intro':
@@ -659,7 +667,8 @@ const help: Record<keyof typeof en, string> = {
     'アカウント, サインイン, ログイン, サインアップ, 登録, クレジット, パック, 購入, 価格, 料金, 費用, 支払い, プレミアム, 有料, シーン, サブスクリプション, 解約, メンバーシップ, メンバー, メールのコード, plus, plus に登録, plus を管理, plus を再開, サブスクリプション, 月払い, 年払い, fluidwallpapers',
   'help.plus.visualizers': 'FluidEQ とメンバーによるシーンを、あなたの音楽で。',
   'help.plus.lighting': 'RGB デバイスがシーンに合わせて光ります。',
-  'help.plus.looks': 'FluidEQ 自体のルック。クレジットで一度買えばずっと使えます。',
+  'help.plus.looks':
+    'FluidEQ 自体のルック。クレジットで一度買えばずっと使えます。',
   'help.plus.fold':
     'サイドバーをアイコンだけに折りたたみます。ポインターを合わせると再び開きます。',
   'help.plus.offerCaption': 'ギャラリーの上部にある Plus',

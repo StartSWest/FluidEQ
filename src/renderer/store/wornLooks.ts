@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useSyncExternalStore } from 'react';
 import type { ILookPack } from '../../common/lookPack';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
+import { KNOB_DESIGNS, setKnobDesign } from '../utils/knobDesign';
 import { SLIDER_HANDLES, setSliderHandle } from '../utils/sliderHandle';
 import { setThemeShade } from '../utils/theme';
 import { labOf } from '../utils/windowFill';
@@ -143,6 +144,10 @@ const applyTheme = (pack: ILookPack) => {
   const handle = SLIDER_HANDLES.find((name) => name === recipe.handle);
   if (handle) {
     setSliderHandle(handle);
+  }
+  const knob = KNOB_DESIGNS.find((name) => name === recipe.knob);
+  if (knob) {
+    setKnobDesign(knob);
   }
 };
 

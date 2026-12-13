@@ -232,6 +232,11 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   2K monitor, FluidEQ now draws its controls smaller, so as much fits as on a
   big one, and keeps its words at their own size. Ctrl and +, − or 0 still
   size it to your taste; on a 2K screen nothing changes.
+- **Choose your sliders and knobs.** Controls, in the menu at the top of the
+  window, holds the sliders' handles, their size from Small to Extra large,
+  and the knobs: point at one to try it, press it to wear it everywhere.
+  Knobs and sliders from the Store join the app's own there, a knob with its
+  own power key. The Compact player keeps its own choice.
 - **The DSP page's bar stays put.** Dragging the edge of the list of filters
   no longer moves or wraps the preset and its keys over it, and dragging any
   page's list closed folds it to its icons.

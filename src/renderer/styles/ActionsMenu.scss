@@ -61,7 +61,8 @@
   // The look's tray heads its column, level with the engine card beside it,
   // and runs down to the foot of the other column, where its last row (Set
   // as desktop background) stands under it: a tray stopping half way left a
-  // hole the size of the commands beside it.
+  // hole the size of the commands beside it. The Controls picker takes the
+  // column over while it is open (`ActionsMenuLook`, `ControlsPicker.scss`).
   &.is-look {
     grid-template-rows: 1fr auto;
 
@@ -358,58 +359,6 @@
 .menu-preference__switch {
   display: flex;
   justify-self: end;
-}
-
-// Two small keys side by side, for a choice between two looks
-// (`SliderHandlePicker`): the tray's 28px, the language list's edge and
-// well, the chosen one lit in the accent like a pressed key.
-.menu-preference__choices {
-  display: flex;
-  justify-self: end;
-  gap: 4px;
-}
-
-.menu-preference__choice {
-  display: grid;
-  width: 36px;
-  height: $control-height-xs;
-  place-items: center;
-  padding: 0;
-  border-radius: $radius-xs;
-  cursor: pointer;
-  // The line tier, the chosen look lit (`_buttonFaces.scss`); it had a
-  // white hairline over the switches' well and a tint of its own.
-  @include button-line;
-
-  &.is-on {
-    @include button-on;
-  }
-}
-
-// What each key puts on the sliders: a ring round a dot, a cap with its line
-// across.
-.slider-handle-glyph {
-  box-sizing: border-box;
-  border: 1.6px solid currentColor;
-
-  &--round {
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle,
-      currentColor 0 1.8px,
-      transparent 2.4px
-    );
-  }
-
-  &--rect {
-    width: 17px;
-    height: 10px;
-    border-radius: 2.5px;
-    background: linear-gradient(currentColor, currentColor) center / 100% 1.6px
-      no-repeat;
-  }
 }
 
 // Under the switch while the choice and the running window differ: it is how

@@ -130,6 +130,19 @@ const tour27 = {
     'Clic droit sur un morceau d’À suivre pour son menu entier : son son, ses tags, vos playlists et plus.',
   'tour.v27.library.open': 'Ouvrir la Bibliothèque',
 
+  'tour.v27.controls.name': 'Curseurs et boutons',
+  'tour.v27.controls.subtitle': 'Leur taille, et plus dans la Boutique',
+  'tour.v27.controls.kicker': 'MENU · COMMANDES',
+  'tour.v27.controls.title': 'Choisissez vos curseurs et vos boutons',
+  'tour.v27.controls.lead':
+    'Des poignées rondes ou rectangulaires à la taille qui vous plaît, le bouton de l’app, et d’autres boutons et curseurs dans la Boutique. Chacun se choisit à part, dans le menu en haut de la fenêtre.',
+  'tour.v27.controls.point1':
+    'Ouvrez le menu en haut de la fenêtre et appuyez sur Commandes.',
+  'tour.v27.controls.point2':
+    'Pointez une poignée pour l’essayer sur l’exemple, appuyez pour la porter, et donnez aux poignées une taille de S à XL.',
+  'tour.v27.controls.point3':
+    'Les boutons et curseurs pris dans la Boutique apparaissent ici, sous ceux de l’app. Le lecteur compact garde son propre choix.',
+  'tour.v27.controls.open': 'Ouvrir l’Égaliseur',
 
   'tour.v27.more.name': 'Et bien plus',
   'tour.v27.more.subtitle': 'Tout le reste de la 2.7',
@@ -161,14 +174,10 @@ const tour27 = {
   'tour.v27.also.presetKept':
     'Un préréglage que vous modifiez pendant que le son d’un morceau le prête continue de jouer modifié quand le morceau suivant demande le même.',
 
-  'tour.v27.store.name':
-    'La Boutique',
-  'tour.v27.store.subtitle':
-    'Scènes et looks, dans un onglet',
-  'tour.v27.store.kicker':
-    'BOUTIQUE',
-  'tour.v27.store.title':
-    'La Boutique, à la place de Scènes',
+  'tour.v27.store.name': 'La Boutique',
+  'tour.v27.store.subtitle': 'Scènes et looks, dans un onglet',
+  'tour.v27.store.kicker': 'BOUTIQUE',
+  'tour.v27.store.title': 'La Boutique, à la place de Scènes',
   'tour.v27.store.lead':
     'Scènes vit maintenant dans la Boutique, à côté de looks pour FluidEQ lui-même : des habillages pour le rack DSP et des thèmes de fenêtre. Un look change la façon dont FluidEQ est dessiné, jamais ce que vous entendez.',
   'tour.v27.store.point1':
@@ -177,8 +186,7 @@ const tour27 = {
     'Les habillages DSP et les thèmes de fenêtre s’obtiennent une fois avec des crédits et restent à vous sur chaque ordinateur. Vous voyez d’abord chacun en images.',
   'tour.v27.store.point3':
     'Créer une scène, à côté de la barre de la galerie, ouvre le Studio.',
-  'tour.v27.store.open':
-    'Ouvrir la Boutique',
+  'tour.v27.store.open': 'Ouvrir la Boutique',
   'tour.v27.grid.name': 'Les scènes de graphique sur la grille',
   'tour.v27.grid.subtitle': 'Chaque fréquence sur sa ligne',
   'tour.v27.grid.kicker': 'SCÈNES · SUR LA GRILLE',

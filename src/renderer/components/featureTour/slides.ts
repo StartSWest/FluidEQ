@@ -84,6 +84,7 @@ import {
   PublishSlide,
 } from './release26Visuals';
 import {
+  ControlsSlide,
   EveryPageSlide,
   RecordSlide,
   SmartEqSlide,
@@ -653,6 +654,12 @@ const RELEASE_27: TSlideEntry[] = [
     titleKey: 'tour.v27.library.name',
     subtitleKey: 'tour.v27.library.subtitle',
     Body: LibraryMenusSlide,
+  },
+  {
+    id: 'controls-27',
+    titleKey: 'tour.v27.controls.name',
+    subtitleKey: 'tour.v27.controls.subtitle',
+    Body: ControlsSlide,
   },
   {
     id: 'more-27',

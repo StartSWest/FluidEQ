@@ -129,6 +129,19 @@ const tour27 = {
     '「次に再生」の曲を右クリックすると、サウンド、タグ、プレイリストなど、すべてのメニューが開きます。',
   'tour.v27.library.open': 'ライブラリを開く',
 
+  'tour.v27.controls.name': 'スライダーとノブ',
+  'tour.v27.controls.subtitle': 'サイズと、ストアからもっと',
+  'tour.v27.controls.kicker': 'メニュー · コントロール',
+  'tour.v27.controls.title': 'スライダーとノブを選ぶ',
+  'tour.v27.controls.lead':
+    '好きなサイズの丸型または角型のつまみ、アプリ本来のノブ、そしてストアのノブとスライダー。ウィンドウ上部のメニューで別々に選べます。',
+  'tour.v27.controls.point1':
+    'ウィンドウ上部のメニューを開き、「コントロール」を押します。',
+  'tour.v27.controls.point2':
+    'つまみにポインターを合わせると見本で試せます。押すと付き、S から XL までサイズも選べます。',
+  'tour.v27.controls.point3':
+    'ストアで手に入れたノブとスライダーは、ここでアプリ本来のものの下に並びます。コンパクトプレーヤーは別に選べます。',
+  'tour.v27.controls.open': 'EQ を開く',
 
   'tour.v27.more.name': 'ほかにもたくさん',
   'tour.v27.more.subtitle': '2.7 のその他すべて',
@@ -160,14 +173,10 @@ const tour27 = {
   'tour.v27.also.presetKept':
     '曲のサウンドが貸しているプリセットを編集すると、次の曲が同じプリセットを求めても編集したまま鳴り続けます。',
 
-  'tour.v27.store.name':
-    'ストア',
-  'tour.v27.store.subtitle':
-    'シーンとルックを 1 つのタブに',
-  'tour.v27.store.kicker':
-    'ストア',
-  'tour.v27.store.title':
-    '「シーン」の場所に、ストア',
+  'tour.v27.store.name': 'ストア',
+  'tour.v27.store.subtitle': 'シーンとルックを 1 つのタブに',
+  'tour.v27.store.kicker': 'ストア',
+  'tour.v27.store.title': '「シーン」の場所に、ストア',
   'tour.v27.store.lead':
     '「シーン」はストアの中に入り、FluidEQ 自体のルック（DSP ラックのスキンとウィンドウテーマ）と並びました。ルックが変えるのは FluidEQ の見た目だけで、聞こえる音は変えません。',
   'tour.v27.store.point1':
@@ -176,8 +185,7 @@ const tour27 = {
     'DSP スキンとウィンドウテーマはクレジットで一度手に入れれば、どのパソコンでもあなたのものです。先に画像で確認できます。',
   'tour.v27.store.point3':
     'ギャラリーのバーの横にある「シーンを作る」でスタジオが開きます。',
-  'tour.v27.store.open':
-    'ストアを開く',
+  'tour.v27.store.open': 'ストアを開く',
   'tour.v27.grid.name': 'グリッドに乗るグラフのシーン',
   'tour.v27.grid.subtitle': 'どの周波数も自分の線の上に',
   'tour.v27.grid.kicker': 'シーン · グリッド',

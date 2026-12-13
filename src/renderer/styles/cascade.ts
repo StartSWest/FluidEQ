@@ -301,6 +301,12 @@ import './OutputSpatialSound.scss';
 // the gallery's card and the notice for the one who used them, over the
 // menu, the gallery and the dialog frame they sit in.
 import './FluidWallpapersPointers.scss';
+// The sliders' handles and the knobs a listener picks (the menu's Controls),
+// the Store's among them: over the sliders, the amp's faders, the knobs and
+// the switches they draw on, so last.
+import './SliderCaps.scss';
+import './ControlsPack.scss';
+import './ControlsPicker.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.

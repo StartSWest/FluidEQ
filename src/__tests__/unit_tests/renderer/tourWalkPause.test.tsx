@@ -64,7 +64,7 @@ const Drawing = ({ shot }: { shot: number }) => {
 const slide = () =>
   render(
     <WalkSlide
-      prefix="tour.v27.library"
+      prefix="tour.v27.controls"
       onOpen={() => undefined}
       Drawing={Drawing}
       shots={SHOTS}

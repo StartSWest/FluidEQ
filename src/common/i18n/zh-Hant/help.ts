@@ -74,6 +74,14 @@ const help = {
   'help.window.headerLeftCaption': '標頭，直至訊號',
   'help.window.headerRightCaption': '標頭，在訊號之後',
   'help.window.railCaption': '左導軌',
+  'help.window.controlsCaption': '≡ 選單裡的「控制項」',
+  'help.window.controlsSample':
+    '視窗現在用的樣式，畫在一個滑桿和一個旋鈕上。指向下面的握把或旋鈕，選擇之前樣本會先試用。',
+  'help.window.controlsSliders':
+    '應用程式本身的兩種握把：圓形和長方形，下面是你從商店取得的。按一下就會立刻在所有地方換上。',
+  'help.window.controlsSize': '握把畫多大：小、中、大或特大。',
+  'help.window.controlsKnobs':
+    '應用程式本身的旋鈕，下面是你從商店取得的，每個都帶著自己的電源鍵。應用程式和緊湊型播放器各自記住自己的選擇。',
   'help.window.media':
     'YouTube、YouTube Music、Bandcamp、Twitch 和 Suno 在 FluidEQ 中播放並使用您的 EQ。',
   'help.window.share':
@@ -165,7 +173,8 @@ const help = {
   'help.player.output': '聲音的去向：Windows 播放的輸出。',
   'help.player.engineName': '引擎',
   'help.player.engine': 'FluidEQ 開啟時，哪個引擎正在塑造聲音，該燈會亮起。',
-  'help.player.sliders': 'EQ 滑桿上的圓形手柄或矩形蓋，位於此處和 EQ 頁面上。',
+  'help.player.sliders':
+    '滑桿手柄和旋鈕的外觀：各有十種，按實際樣子繪製，任您挑選。緊湊型播放器保存自己的選擇。',
   'help.requirements.title': '您的電腦需要什麼',
   'help.requirements.intro':
     'FluidEQ 可在過去十年的任何 Windows PC 上運作。有兩個部分比其他部分要求更多：場景在顯示卡上繪製，卡拉 OK AI 在您第一次使用時下載其模型。',

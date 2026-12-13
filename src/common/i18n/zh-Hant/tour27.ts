@@ -127,6 +127,18 @@ const tour27 = {
     '對「接下來播放」裡的歌曲按右鍵，開啟完整選單：聲音、標籤、你的播放清單等等。',
   'tour.v27.library.open': '開啟媒體庫',
 
+  'tour.v27.controls.name': '滑桿和旋鈕',
+  'tour.v27.controls.subtitle': '它們的大小，以及商店裡的更多',
+  'tour.v27.controls.kicker': '選單 · 控制項',
+  'tour.v27.controls.title': '挑選你的滑桿和旋鈕',
+  'tour.v27.controls.lead':
+    '你喜歡的大小的圓形或長方形手把、應用程式本身的旋鈕，以及商店裡更多的旋鈕和滑桿。在視窗頂端的選單裡分別挑選。',
+  'tour.v27.controls.point1': '開啟視窗頂端的選單，按「控制項」。',
+  'tour.v27.controls.point2':
+    '指向一個手把，在範例上試用；按下它就換上，還能把手把大小設為 S 到 XL。',
+  'tour.v27.controls.point3':
+    '你在商店取得的旋鈕和滑桿會出現在這裡，排在應用程式本身的下面。緊湊型播放器保留自己的選擇。',
+  'tour.v27.controls.open': '開啟等化器',
 
   'tour.v27.more.name': '還有更多',
   'tour.v27.more.subtitle': '2.7 的其他一切',
@@ -157,24 +169,18 @@ const tour27 = {
   'tour.v27.also.presetKept':
     '在歌曲的聲音借用某個預設組時編輯它，下一首歌要求同一預設組時會繼續播放你編輯後的版本。',
 
-  'tour.v27.store.name':
-    '商店',
-  'tour.v27.store.subtitle':
-    '場景和外觀，同在一個分頁',
-  'tour.v27.store.kicker':
-    '商店',
-  'tour.v27.store.title':
-    '商店，取代了「場景」分頁',
+  'tour.v27.store.name': '商店',
+  'tour.v27.store.subtitle': '場景和外觀，同在一個分頁',
+  'tour.v27.store.kicker': '商店',
+  'tour.v27.store.title': '商店，取代了「場景」分頁',
   'tour.v27.store.lead':
     '「場景」現在在商店裡，旁邊是 FluidEQ 本身的外觀：DSP 機架外觀和視窗主題。外觀只改變 FluidEQ 的樣子，絕不改變您聽到的聲音。',
   'tour.v27.store.point1':
     '「場景」在商店裡：同樣的相簿，Plus 和點數一如既往。',
   'tour.v27.store.point2':
     'DSP 外觀和視窗主題用點數取得一次，在每臺電腦上都屬於您。取得前先在圖片裡看到每一個。',
-  'tour.v27.store.point3':
-    '相簿列旁邊的「建立場景」會開啟工作室。',
-  'tour.v27.store.open':
-    '開啟商店',
+  'tour.v27.store.point3': '相簿列旁邊的「建立場景」會開啟工作室。',
+  'tour.v27.store.open': '開啟商店',
   'tour.v27.grid.name': '貼合網格的圖表場景',
   'tour.v27.grid.subtitle': '每個頻率都在它的線上',
   'tour.v27.grid.kicker': '場景 · 網格',

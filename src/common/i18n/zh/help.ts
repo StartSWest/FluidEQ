@@ -75,6 +75,14 @@ const help: Record<keyof typeof en, string> = {
   'help.window.headerLeftCaption': '标题栏，到音频信号为止',
   'help.window.headerRightCaption': '标题栏，音频信号之后',
   'help.window.railCaption': '左侧栏',
+  'help.window.controlsCaption': '≡ 菜单里的“控件”',
+  'help.window.controlsSample':
+    '窗口现在用的样式，画在一个滑块和一个旋钮上。指向下面的手柄或旋钮，选择之前样本会先试戴。',
+  'help.window.controlsSliders':
+    '应用自带的两种手柄：圆形和矩形，下面是你从商店买到的。按一下就会立刻在所有地方换上。',
+  'help.window.controlsSize': '手柄画多大：小、中、大或特大。',
+  'help.window.controlsKnobs':
+    '应用自带的旋钮，下面是你从商店买到的，每个都带着自己的电源键。应用和迷你播放器各自记住自己的选择。',
   'help.window.media':
     'YouTube、YouTube Music、Bandcamp、Twitch 和 Suno，在 FluidEQ 内播放，并经过你的 EQ 处理。',
   'help.window.share':
@@ -167,7 +175,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engineName': '引擎',
   'help.player.engine': '正在处理声音的引擎；FluidEQ 开启时会亮起。',
   'help.player.sliders':
-    'EQ 滑块上的圆形把手或矩形推子帽，这里和 EQ 页面都会使用。',
+    '滑块把手和旋钮的外观：各有十种，按实际样子绘制，任你挑选。迷你播放器保存自己的选择。',
 
   'help.requirements.title': '你的电脑需要什么',
   'help.requirements.intro':

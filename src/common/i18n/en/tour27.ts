@@ -133,6 +133,19 @@ const tour27 = {
     'Right-click a song in Up next for its whole menu: its sound, its tags, your playlists and more.',
   'tour.v27.library.open': 'Open the Library',
 
+  'tour.v27.controls.name': 'Sliders and knobs',
+  'tour.v27.controls.subtitle': 'Their size, and more from the Store',
+  'tour.v27.controls.kicker': 'MENU · CONTROLS',
+  'tour.v27.controls.title': 'Choose your sliders and knobs',
+  'tour.v27.controls.lead':
+    'Round or rectangular handles at the size you like, the app’s own knob, and more knobs and sliders from the Store. Each is picked on its own, in the menu at the top of the window.',
+  'tour.v27.controls.point1':
+    'Open the menu at the top of the window and press Controls.',
+  'tour.v27.controls.point2':
+    'Point at a handle to try it on the sample, press it to wear it, and give the handles a size from S to XL.',
+  'tour.v27.controls.point3':
+    'Knobs and sliders you get in the Store appear here, under the app’s own. The Compact player keeps its own choice.',
+  'tour.v27.controls.open': 'Open the EQ',
 
   'tour.v27.more.name': 'And much more',
   'tour.v27.more.subtitle': 'Everything else in 2.7',
@@ -164,14 +177,10 @@ const tour27 = {
   'tour.v27.also.presetKept':
     'A preset you edit while a song’s sound lends it keeps playing as edited when the next song asks for the same preset.',
 
-  'tour.v27.store.name':
-    'The Store',
-  'tour.v27.store.subtitle':
-    'Scenes and looks, in one tab',
-  'tour.v27.store.kicker':
-    'STORE',
-  'tour.v27.store.title':
-    'The Store, where Scenes was',
+  'tour.v27.store.name': 'The Store',
+  'tour.v27.store.subtitle': 'Scenes and looks, in one tab',
+  'tour.v27.store.kicker': 'STORE',
+  'tour.v27.store.title': 'The Store, where Scenes was',
   'tour.v27.store.lead':
     'Scenes now lives in the Store, beside looks for FluidEQ itself: skins for the DSP rack and window themes. A look changes how FluidEQ is drawn, never what you hear.',
   'tour.v27.store.point1':
@@ -180,8 +189,7 @@ const tour27 = {
     'DSP skins and Window themes are got once with credits and stay yours on every computer. You see each one in pictures first.',
   'tour.v27.store.point3':
     'Create scene, beside the gallery’s bar, opens the Studio.',
-  'tour.v27.store.open':
-    'Open the Store',
+  'tour.v27.store.open': 'Open the Store',
   'tour.v27.grid.name': 'Graph scenes on the grid',
   'tour.v27.grid.subtitle': 'Every frequency on its line',
   'tour.v27.grid.kicker': 'SCENES · ON THE GRID',

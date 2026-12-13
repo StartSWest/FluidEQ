@@ -10,7 +10,10 @@ import { lookPackName, type TLookPackPart } from '../../common/lookPack';
 import type { ILookListing, TLookBuyFailure } from '../../common/lookStore';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import { creditsText } from '../plus/credits';
+import { packChoice } from '../utils/controlPack';
 import { useTranslation } from '../utils/I18nContext';
+import { setKnobDesign, useKnobDesign } from '../utils/knobDesign';
+import { setSliderHandle, useSliderHandle } from '../utils/sliderHandle';
 import BuyLookDialog from './BuyLookDialog';
 import { LookPicture, LookPrice, kindKeyOf } from './LookParts';
 import { refreshLookStore, useLookStore } from './lookStoreState';
@@ -60,11 +63,46 @@ function LookBrings({ parts }: { parts: TLookPackPart[] }) {
   );
 }
 
+/**
+ * Wearing a knob's or a slider's pack: its knob and its handle, whichever it
+ * brings, in place of the app's own; taken off, the app's own come back.
+ */
+const useWornControls = (id: string) => {
+  const { packs } = useLookStore();
+  const handle = useSliderHandle();
+  const design = useKnobDesign();
+  const recipe = packs.find((pack) => pack.id === id)?.controls;
+  const choice = packChoice(id);
+  const isWorn =
+    (recipe?.knob !== undefined && design === choice) ||
+    (recipe?.slider !== undefined && handle === choice);
+  return {
+    isWorn,
+    wear: () => {
+      if (recipe?.knob) {
+        setKnobDesign(choice);
+      }
+      if (recipe?.slider) {
+        setSliderHandle(choice);
+      }
+    },
+    takeOff: () => {
+      if (design === choice) {
+        setKnobDesign('classic');
+      }
+      if (handle === choice) {
+        setSliderHandle('rect');
+      }
+    },
+  };
+};
+
 /** What the account can do with a look it has: wear it, or take it off. */
 function WearKeys({ look }: { look: ILookListing }) {
   const { t } = useTranslation();
   const { packs, newer } = useLookStore();
   const worn = useWornLooks();
+  const controls = useWornControls(look.id);
   // Drawn by a newer FluidEQ: said, and never worn here, where it would draw wrong.
   if (look.kind === 'newer' || newer.includes(look.id)) {
     return (
@@ -82,8 +120,13 @@ function WearKeys({ look }: { look: ILookListing }) {
       </p>
     );
   }
-  const isWorn =
-    look.kind === 'theme' ? worn.theme === look.id : worn.rack === look.id;
+  const isControls = look.kind === 'knob' || look.kind === 'slider';
+  let isWorn = worn.rack === look.id;
+  if (look.kind === 'theme') {
+    isWorn = worn.theme === look.id;
+  } else if (isControls) {
+    isWorn = controls.isWorn;
+  }
   if (isWorn) {
     return (
       <div className="look-page__keys">
@@ -91,11 +134,13 @@ function WearKeys({ look }: { look: ILookListing }) {
           <Glyph name="check" />
           {t('lookStore.page.worn')}
         </span>
-        {look.kind === 'rack' && (
+        {look.kind !== 'theme' && (
           <button
             type="button"
             className="button small subtle"
-            onClick={() => wearRackSkin(undefined)}
+            onClick={() =>
+              isControls ? controls.takeOff() : wearRackSkin(undefined)
+            }
           >
             {t('lookStore.page.takeOff')}
           </button>
@@ -108,11 +153,15 @@ function WearKeys({ look }: { look: ILookListing }) {
       <button
         type="button"
         className="button small"
-        onClick={() =>
-          look.kind === 'theme'
-            ? wearWindowTheme(look.id)
-            : wearRackSkin(look.id)
-        }
+        onClick={() => {
+          if (look.kind === 'theme') {
+            wearWindowTheme(look.id);
+          } else if (isControls) {
+            controls.wear();
+          } else {
+            wearRackSkin(look.id);
+          }
+        }}
       >
         {t('lookStore.page.wear')}
       </button>
@@ -185,9 +234,7 @@ export default function LookPage({
           )}
         </div>
         <aside className="look-page__side">
-          {kindKey && (
-            <span className="eyebrow look-page__kind">{t(kindKey)}</span>
-          )}
+          <span className="eyebrow look-page__kind">{t(kindKey)}</span>
           <h3 className="look-page__name">{name}</h3>
           <p className="look-page__about">{t('lookStore.page.photos')}</p>
           {look.parts.length > 1 && <LookBrings parts={look.parts} />}

@@ -1,6 +1,10 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import MoreSlide from './MoreSlide';
+import ControlsLive, {
+  CONTROLS_SHOTS,
+  CONTROLS_STILL,
+} from './live27/ControlsLive';
 import EveryPageLive, {
   PAGES_SHOTS,
   PAGES_STILL,
@@ -155,6 +159,20 @@ export function LibraryMenusSlide({ actions }: { actions: ISlideActions }) {
       Drawing={LibraryMenusLive}
       shots={LIBRARY_SHOTS}
       still={LIBRARY_STILL}
+      width={TOUR_WINDOW.width}
+      height={TOUR_WINDOW.height}
+    />
+  );
+}
+
+export function ControlsSlide({ actions }: { actions: ISlideActions }) {
+  return (
+    <WalkSlide
+      prefix="tour.v27.controls"
+      onOpen={() => actions.openTab('eq')}
+      Drawing={ControlsLive}
+      shots={CONTROLS_SHOTS}
+      still={CONTROLS_STILL}
       width={TOUR_WINDOW.width}
       height={TOUR_WINDOW.height}
     />

@@ -77,6 +77,15 @@ const help: Record<keyof typeof en, string> = {
   'help.window.headerLeftCaption': 'El encabezado, hasta la señal',
   'help.window.headerRightCaption': 'El encabezado, después de la señal',
   'help.window.railCaption': 'El panel izquierdo',
+  'help.window.controlsCaption': 'Controles, en el menú ≡',
+  'help.window.controlsSample':
+    'Lo que lleva ahora la ventana, en un deslizador y una perilla. Señala abajo un mando o una perilla y la muestra se lo prueba antes de que elijas.',
+  'help.window.controlsSliders':
+    'Los dos mandos propios de la app, Redondo y Rectangular, y debajo los que tengas de la Tienda. Pulsa uno para llevarlo en todas partes a la vez.',
+  'help.window.controlsSize':
+    'De qué tamaño se dibujan los mandos: Pequeño, Mediano, Grande o Muy grande.',
+  'help.window.controlsKnobs':
+    'La perilla propia de la app, y debajo las que tengas de la Tienda, cada una con el botón de encendido que trae. La app y el Reproductor compacto guardan cada uno su elección.',
   'help.window.media':
     'YouTube, YouTube Music, Bandcamp, Twitch y Suno, reproducidos dentro de FluidEQ con tu EQ aplicado.',
   'help.window.share':
@@ -186,7 +195,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engine':
     'Qué motor da forma al sonido; se ilumina mientras FluidEQ está activado.',
   'help.player.sliders':
-    'Tiradores redondos o tapas rectangulares en los deslizadores del EQ, aquí y en la página del EQ.',
+    'Los tiradores de los deslizadores y las perillas: elige cada uno entre diez, dibujados como se verán. El reproductor compacto guarda su propia elección.',
 
   'help.requirements.title': 'Qué necesita tu PC',
   'help.requirements.intro':
@@ -677,7 +686,8 @@ const help: Record<keyof typeof en, string> = {
   'help.plus.visualizers':
     'Escenas de FluidEQ y de los miembros, listas para tu música.',
   'help.plus.lighting': 'Tus dispositivos RGB siguen la escena.',
-  'help.plus.looks': 'Looks para el propio FluidEQ, comprados una vez con créditos.',
+  'help.plus.looks':
+    'Looks para el propio FluidEQ, comprados una vez con créditos.',
   'help.plus.fold':
     'Contrae la barra dejando solo sus iconos; se vuelve a abrir al pasar el ratón por encima.',
   'help.plus.offerCaption': 'Plus, en la cabecera de la galería',

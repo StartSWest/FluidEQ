@@ -19,6 +19,7 @@ describe("What's new in 2.7", () => {
       'output-27',
       'mic-27',
       'library-27',
+      'controls-27',
       'more-27',
       'store-27',
       'grid-27',

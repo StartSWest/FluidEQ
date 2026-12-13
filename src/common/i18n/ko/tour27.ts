@@ -129,6 +129,18 @@ const tour27 = {
     '‘다음’의 곡을 오른쪽 클릭하면 사운드, 태그, 재생목록 등 전체 메뉴가 열립니다.',
   'tour.v27.library.open': '라이브러리 열기',
 
+  'tour.v27.controls.name': '슬라이더와 노브',
+  'tour.v27.controls.subtitle': '크기, 그리고 스토어에서 더',
+  'tour.v27.controls.kicker': '메뉴 · 컨트롤',
+  'tour.v27.controls.title': '내 슬라이더와 노브 고르기',
+  'tour.v27.controls.lead':
+    '원하는 크기의 원형 또는 직사각형 손잡이, 앱 기본 노브, 그리고 스토어의 노브와 슬라이더. 창 위쪽 메뉴에서 따로따로 고르세요.',
+  'tour.v27.controls.point1': '창 위쪽 메뉴를 열고 컨트롤을 누르세요.',
+  'tour.v27.controls.point2':
+    '손잡이를 가리키면 견본에서 시험해 볼 수 있고, 누르면 적용됩니다. 손잡이 크기는 S부터 XL까지 고를 수 있습니다.',
+  'tour.v27.controls.point3':
+    '스토어에서 받은 노브와 슬라이더는 여기 앱 기본 모양 아래에 나옵니다. 컴팩트 플레이어는 따로 고른 모양을 기억합니다.',
+  'tour.v27.controls.open': 'EQ 열기',
 
   'tour.v27.more.name': '그리고 더 많이',
   'tour.v27.more.subtitle': '2.7의 나머지 모두',
@@ -160,24 +172,18 @@ const tour27 = {
   'tour.v27.also.presetKept':
     '곡의 사운드가 빌려준 프리셋을 편집하면, 다음 곡이 같은 프리셋을 요청해도 편집한 그대로 계속 재생됩니다.',
 
-  'tour.v27.store.name':
-    '스토어',
-  'tour.v27.store.subtitle':
-    '장면과 룩을 한 탭에',
-  'tour.v27.store.kicker':
-    '스토어',
-  'tour.v27.store.title':
-    '장면이 있던 자리에 스토어',
+  'tour.v27.store.name': '스토어',
+  'tour.v27.store.subtitle': '장면과 룩을 한 탭에',
+  'tour.v27.store.kicker': '스토어',
+  'tour.v27.store.title': '장면이 있던 자리에 스토어',
   'tour.v27.store.lead':
     '장면은 이제 스토어 안에서 FluidEQ 자체의 룩(DSP 랙 스킨과 창 테마)과 나란히 있습니다. 룩은 FluidEQ가 그려지는 모습만 바꾸며 들리는 소리는 절대 바꾸지 않습니다.',
   'tour.v27.store.point1':
     '장면은 스토어 안에 있습니다. 같은 갤러리에 Plus와 크레딧도 그대로입니다.',
   'tour.v27.store.point2':
     'DSP 스킨과 창 테마는 크레딧으로 한 번 얻으면 모든 컴퓨터에서 귀하의 것입니다. 먼저 이미지로 확인할 수 있습니다.',
-  'tour.v27.store.point3':
-    '갤러리 막대 옆의 장면 만들기가 스튜디오를 엽니다.',
-  'tour.v27.store.open':
-    '스토어 열기',
+  'tour.v27.store.point3': '갤러리 막대 옆의 장면 만들기가 스튜디오를 엽니다.',
+  'tour.v27.store.open': '스토어 열기',
   'tour.v27.grid.name': '격자에 맞는 그래프 장면',
   'tour.v27.grid.subtitle': '모든 주파수가 제 선 위에',
   'tour.v27.grid.kicker': '장면 · 격자',

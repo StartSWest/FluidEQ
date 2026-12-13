@@ -125,6 +125,18 @@ const tour27 = {
     '右键点“接下来播放”里的歌曲，打开完整菜单：声音、标签、你的播放列表等等。',
   'tour.v27.library.open': '打开媒体库',
 
+  'tour.v27.controls.name': '滑块和旋钮',
+  'tour.v27.controls.subtitle': '它们的大小，以及商店里的更多',
+  'tour.v27.controls.kicker': '菜单 · 控件',
+  'tour.v27.controls.title': '挑选你的滑块和旋钮',
+  'tour.v27.controls.lead':
+    '你喜欢的大小的圆形或矩形手柄、应用自带的旋钮，以及商店里更多的旋钮和滑块。在窗口顶部的菜单里分别挑选。',
+  'tour.v27.controls.point1': '打开窗口顶部的菜单，按“控件”。',
+  'tour.v27.controls.point2':
+    '指向一个手柄，在样例上试用；按下它就换上，还能把手柄大小设为 S 到 XL。',
+  'tour.v27.controls.point3':
+    '你在商店买到的旋钮和滑块会出现在这里，排在应用自带的下面。迷你播放器保留自己的选择。',
+  'tour.v27.controls.open': '打开均衡器',
 
   'tour.v27.more.name': '还有更多',
   'tour.v27.more.subtitle': '2.7 的其他一切',
@@ -156,24 +168,17 @@ const tour27 = {
   'tour.v27.also.presetKept':
     '在歌曲的声音借用某个预设时编辑它，下一首歌要求同一预设时会继续播放你编辑后的版本。',
 
-  'tour.v27.store.name':
-    '商店',
-  'tour.v27.store.subtitle':
-    '场景和外观，同在一个标签页',
-  'tour.v27.store.kicker':
-    '商店',
-  'tour.v27.store.title':
-    '商店，取代了“场景”标签页',
+  'tour.v27.store.name': '商店',
+  'tour.v27.store.subtitle': '场景和外观，同在一个标签页',
+  'tour.v27.store.kicker': '商店',
+  'tour.v27.store.title': '商店，取代了“场景”标签页',
   'tour.v27.store.lead':
     '“场景”现在在商店里，旁边是 FluidEQ 本身的外观：DSP 机架皮肤和窗口主题。外观只改变 FluidEQ 的样子，绝不改变你听到的声音。',
-  'tour.v27.store.point1':
-    '“场景”在商店里：同样的图库，Plus 和点数一如既往。',
+  'tour.v27.store.point1': '“场景”在商店里：同样的图库，Plus 和点数一如既往。',
   'tour.v27.store.point2':
     'DSP 皮肤和窗口主题用点数获取一次，在每台电脑上都归你。获取前先在图片里看到每一个。',
-  'tour.v27.store.point3':
-    '图库栏旁边的“创建场景”会打开工作室。',
-  'tour.v27.store.open':
-    '打开“商店”',
+  'tour.v27.store.point3': '图库栏旁边的“创建场景”会打开工作室。',
+  'tour.v27.store.open': '打开“商店”',
   'tour.v27.grid.name': '贴合网格的图表场景',
   'tour.v27.grid.subtitle': '每个频率都在它的线上',
   'tour.v27.grid.kicker': '场景 · 网格',

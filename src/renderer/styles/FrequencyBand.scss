@@ -21,58 +21,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'constant' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+@use 'rangeScale' as scale;
 
 $filter-dropdown-width: 56px;
-
-// A slider's scale (`.range::after`), graduated the way a hardware graphic
-// EQ prints its own: a mark every 2.5 dB, longer every 5 and longest every
-// 10 (the ends included), each class a step brighter than the one under it.
-// One pixel each, a half either side of its place, so a mark stands on its dB
-// whatever the track's length; the ends' are inside the box. 0 dB is the
-// detent's own mark (`.range::before`).
-$range-ticks-long: linear-gradient(
-  to bottom,
-  color-mix(in srgb, $edge-tint var(--range-tick-long, 40%), transparent) 0,
-  color-mix(in srgb, $edge-tint var(--range-tick-long, 40%), transparent) 1px,
-  transparent 1px,
-  transparent calc(25% - 0.5px),
-  color-mix(in srgb, $edge-tint var(--range-tick-long, 40%), transparent)
-    calc(25% - 0.5px),
-  color-mix(in srgb, $edge-tint var(--range-tick-long, 40%), transparent)
-    calc(25% + 0.5px),
-  transparent calc(25% + 0.5px),
-  transparent calc(75% - 0.5px),
-  color-mix(in srgb, $edge-tint var(--range-tick-long, 40%), transparent)
-    calc(75% - 0.5px),
-  color-mix(in srgb, $edge-tint var(--range-tick-long, 40%), transparent)
-    calc(75% + 0.5px),
-  transparent calc(75% + 0.5px),
-  transparent calc(100% - 1px),
-  color-mix(in srgb, $edge-tint var(--range-tick-long, 40%), transparent)
-    calc(100% - 1px)
-);
-$range-ticks-mid: repeating-linear-gradient(
-  to bottom,
-  transparent 0,
-  transparent calc(12.5% - 0.5px),
-  color-mix(in srgb, $edge-tint var(--range-tick-mid, 27%), transparent)
-    calc(12.5% - 0.5px),
-  color-mix(in srgb, $edge-tint var(--range-tick-mid, 27%), transparent)
-    calc(12.5% + 0.5px),
-  transparent calc(12.5% + 0.5px),
-  transparent 25%
-);
-$range-ticks-short: repeating-linear-gradient(
-  to bottom,
-  transparent 0,
-  transparent calc(6.25% - 0.5px),
-  color-mix(in srgb, $edge-tint var(--range-tick-short, 15%), transparent)
-    calc(6.25% - 0.5px),
-  color-mix(in srgb, $edge-tint var(--range-tick-short, 15%), transparent)
-    calc(6.25% + 0.5px),
-  transparent calc(6.25% + 0.5px),
-  transparent 12.5%
-);
 
 .bandWrapper {
   position: relative;
@@ -215,19 +166,17 @@ $range-ticks-short: repeating-linear-gradient(
     // fraction of its colour ("sometimes it does not show"). Placed by `top`
     // and centred by its margins rather than by a transform, so the box lands
     // on whole pixels and the two rows are crisp at every window height.
+    //
+    // Its figures are the slider's to say (`--rail-zero-*`): a Store
+    // handle brings a rail of its own (`controlsPackCss.ts`). The fallbacks
+    // are the mark as it always was.
     &::before {
-      top: calc(50% - 1px);
+      top: calc(50% - var(--rail-zero-h, 2px) / 2);
       right: 0;
       left: 0;
-      width: min(32px, 100%);
-      height: 2px;
       margin-inline: auto;
-      background: linear-gradient(
-        90deg,
-        $secondary-light calc(50% - 5px),
-        transparent calc(50% - 5px) calc(50% + 5px),
-        $secondary-light calc(50% + 5px)
-      );
+
+      @include scale.zero;
     }
 
     // The marks: a 26px strip centred on the track, ten pixels left clear in
@@ -241,34 +190,16 @@ $range-ticks-short: repeating-linear-gradient(
     // a comb rather than a scale; from 150px they are 8px apart and read as
     // marks. Switched by their width: a background image zero wide is not
     // painted, and a length can be clamped where a ratio cannot.
+    //
+    // Drawn by `_rangeScale.scss`, which the Controls picker's sample draws
+    // its own from too; every figure is the slider's to say there, and the
+    // fallbacks are the 8, 5 and 3 pixels and the ten clear said above.
     &::after {
-      --range-ticks-short-width: clamp(
-        0px,
-        (var(--range-length) - 150px) * 1000,
-        3px
-      );
-
       left: 50%;
-      width: 26px;
       height: calc(var(--range-length) - var(--range-thumb));
-      background-repeat: no-repeat;
-      background-size:
-        8px 100%,
-        8px 100%,
-        5px 100%,
-        5px 100%,
-        var(--range-ticks-short-width) 100%,
-        var(--range-ticks-short-width) 100%;
-      background-position:
-        0 0,
-        100% 0,
-        3px 0,
-        calc(100% - 3px) 0,
-        5px 0,
-        calc(100% - 5px) 0;
-      background-image:
-        $range-ticks-long, $range-ticks-long, $range-ticks-mid,
-        $range-ticks-mid, $range-ticks-short, $range-ticks-short;
+
+      @include scale.ticks;
+
       transform: translate(-50%, -50%);
     }
 
@@ -514,9 +445,9 @@ button.band-frequency-caption {
 }
 
 // The fader cap (Ivan, 2026-09-26: "rec and circles for the sliders"),
-// chosen in the titlebar menu's settings (`SliderHandlePicker`): a slate cap as wide
-// as the column allows, a line across it in the band's colour between two
-// grip lines, lit from above. Written in the input's own terms, which are a
+// chosen in the titlebar menu's Controls (`ControlsPicker`): a slate cap as
+// wide as the column allows, a line across it in the band's colour between
+// two grip lines, lit from above. Written in the input's own terms, which are a
 // quarter turn from the screen's — see the note at the head of
 // `RangeInput.scss`: its width is the cap's height on screen, and a line
 // across the cap is a line down the input.

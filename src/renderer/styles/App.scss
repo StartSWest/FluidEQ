@@ -4799,7 +4799,7 @@ button.graph-legend {
 //
 // The shape is the sliders' own (Ivan, 2026-09-26: "fix the graph nodes too
 // to match our nice style new as the mockup"): a ring with a lit core, and
-// with the fader cap chosen (`data-slider-handle`, `SliderHandlePicker`) a
+// with the fader cap chosen (`data-slider-handle`, `sliderHandle.ts`) a
 // rounded square — a corner larger than half a side is a circle, so the
 // round handle is only a corner nobody reaches.
 //

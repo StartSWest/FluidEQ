@@ -77,6 +77,15 @@ const help: Record<keyof typeof en, string> = {
   'help.window.headerLeftCaption': 'O cabeçalho, até o sinal',
   'help.window.headerRightCaption': 'O cabeçalho, depois do sinal',
   'help.window.railCaption': 'O painel da esquerda',
+  'help.window.controlsCaption': 'Controles, no menu ≡',
+  'help.window.controlsSample':
+    'O que a janela usa agora, num deslizante e num botão. Aponte para uma alça ou um botão abaixo e a amostra experimenta antes de você escolher.',
+  'help.window.controlsSliders':
+    'As duas alças do próprio app, Redondos e Retangulares, e abaixo delas as que você tem da Loja. Toque em uma para usá-la em todo lugar de uma vez.',
+  'help.window.controlsSize':
+    'O tamanho das alças: Pequeno, Médio, Grande ou Extra grande.',
+  'help.window.controlsKnobs':
+    'O botão giratório do próprio app, e abaixo dele os que você tem da Loja, cada um com o botão liga/desliga que traz. O app e o Player compacto guardam cada um a sua escolha.',
   'help.window.media':
     'YouTube, YouTube Music, Bandcamp, Twitch e Suno, tocados dentro do FluidEQ com seu EQ aplicado.',
   'help.window.share':
@@ -96,7 +105,8 @@ const help: Record<keyof typeof en, string> = {
     'Seus arquivos de música, álbuns e a fila de reprodução.',
   'help.window.karaoke':
     'Cante junto e transforme suas próprias músicas em karaokê.',
-  'help.window.plus': 'A Loja: as cenas e o Estúdio delas, looks para o próprio FluidEQ e a Iluminação dinâmica.',
+  'help.window.plus':
+    'A Loja: as cenas e o Estúdio delas, looks para o próprio FluidEQ e a Iluminação dinâmica.',
   'help.window.support':
     'Fluid, o mascote do FluidEQ. Um clique abre o recado do criador, com as formas de apoiar o desenvolvimento. Cada forma tem um código QR que o celular lê, e Compartilhar o FluidEQ cria um cartão com um código para a página de apoio.',
   'help.window.help':
@@ -180,7 +190,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engine':
     'Qual motor está moldando o som; fica aceso enquanto o FluidEQ está ligado.',
   'help.player.sliders':
-    'Alças redondas ou tampas retangulares nos deslizantes do EQ, aqui e na página do EQ.',
+    'As alças dos deslizantes e os botões giratórios: escolha cada um entre dez, desenhados como vão ficar. O player compacto guarda a sua própria escolha.',
 
   'help.requirements.title': 'O que o seu PC precisa',
   'help.requirements.intro':
@@ -666,7 +676,8 @@ const help: Record<keyof typeof en, string> = {
   'help.plus.visualizers':
     'Cenas do FluidEQ e dos membros, prontas para sua música.',
   'help.plus.lighting': 'Seus dispositivos RGB seguem a cena.',
-  'help.plus.looks': 'Looks para o próprio FluidEQ, comprados uma vez com créditos.',
+  'help.plus.looks':
+    'Looks para o próprio FluidEQ, comprados uma vez com créditos.',
   'help.plus.fold':
     'Recolhe a barra lateral até ficarem só as imagens; ela volta a abrir ao passar o mouse.',
   'help.plus.offerCaption': 'O Plus, no topo da galeria',

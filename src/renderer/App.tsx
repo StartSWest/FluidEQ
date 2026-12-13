@@ -97,7 +97,9 @@ import {
 } from './utils/backdropVeil';
 import { applySceneDaylightScope } from './utils/sceneDaylightSetting';
 import { useScenePanelsOnRoot } from './utils/scenePanels';
+import { applyKnobDesignScope } from './utils/knobDesign';
 import { applySliderHandleScope } from './utils/sliderHandle';
+import { applySliderSizeScope } from './utils/sliderSize';
 import { I18nProvider, useTranslation } from './utils/I18nContext';
 import {
   LiveAudioProvider,
@@ -215,9 +217,10 @@ const AppContent = () => {
    * THE AMP KEEPS ITS OWN THEME (Ivan, 2026-09-22). The full app can be Dark
    * while the amp is Light: the two are never on screen at once, so there is
    * one theme on the window at a time and a choice remembered for each mode.
-   * Transparency, the EQ sliders' round or rectangular handle and a scene's
-   * own time of day are kept the same way: one control remembered twice
-   * (`backdropVeil.ts`, `sliderHandle.ts`, `sceneDaylightSetting.ts`).
+   * Transparency, the EQ sliders' handle, the dials' look and a scene's own
+   * time of day are kept the same way: one control remembered twice
+   * (`backdropVeil.ts`, `sliderHandle.ts`, `knobDesign.ts`,
+   * `sceneDaylightSetting.ts`).
    *
    * Applied from here rather than from the mode store itself, which is where
    * it belongs by subject and cannot go by construction: that module is
@@ -230,6 +233,8 @@ const AppContent = () => {
     applyThemeScope(scope);
     applyBackdropVeilScope(scope);
     applySliderHandleScope(scope);
+    applySliderSizeScope(scope);
+    applyKnobDesignScope(scope);
     applySceneDaylightScope(scope);
   }, [windowMode]);
   // The amp's Transparency on the root, for its glass (`_miniPlayerShell`).

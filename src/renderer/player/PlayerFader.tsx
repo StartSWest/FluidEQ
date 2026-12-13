@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { CSSProperties, PointerEvent, ReactNode } from 'react';
+import WornCapLayers from '../store/WornCapLayers';
 import ArrowButton from '../widgets/ArrowButton';
 import centredSweep from '../widgets/centredSweep';
 
@@ -163,7 +164,9 @@ const PlayerFader = ({
           onFocus={() => onHold(true)}
           onBlur={() => onHold(false)}
         />
-        <span className="player-band__cap" aria-hidden="true" />
+        <span className="player-band__cap" aria-hidden="true">
+          <WornCapLayers />
+        </span>
       </div>
       <ArrowButton
         name={ariaLabel}

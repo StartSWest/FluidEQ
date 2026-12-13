@@ -1,0 +1,158 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'theme' as *;
+
+// A SLIDER'S SCALE AND ITS MARK AT 0 dB, drawn in one place for the two
+// that show them: the EQ page's bands (`FrequencyBand.scss`, which says
+// where they stand) and the Controls picker's sample (`ControlsPicker.scss`),
+// so the sample cannot show a scale the page does not draw (Ivan,
+// 2026-12-11: "show the slider with the real bg, not just the line but all
+// things as the band").
+//
+// The scale is graduated the way a hardware graphic EQ prints its own: a
+// mark every 2.5 dB, longer every 5 and longest every 10 (the ends
+// included), each class a step brighter than the one under it. A mark stands
+// a half of its thickness either side of its place, so it stands on its dB
+// whatever the track's length; the ends' are inside the box. 0 dB is the
+// detent's own mark, not one of these.
+//
+// EVERY FIGURE IS THE SLIDER'S TO SAY, because a Store handle brings a
+// scale in its own style (`controlsPackCss.ts`; Ivan, 2026-12-11: "each
+// theme has different marker lines style too"): printed lines, notches,
+// marks down one side only, or in the band's colour. The fallbacks here are
+// the EQ page's own scale as it always was, so a slider that says none of
+// them is drawn exactly as before:
+//
+//   --rail-tick-long/-mid/-short     how far each kind reaches, on the left
+//   --rail-tick-long-r/-mid-r/-short-r   and on the right (the left's, unset)
+//   --rail-tick-clear                the gap left clear for the rail
+//   --rail-tick-thick                how thick a mark is
+//   --rail-tick-ink                  its colour
+//   --range-tick-long/-mid/-short    how strong each kind is
+//   --rail-zero-w/-h/-clear/-ink     the mark at 0 dB
+
+// One kind's colour: the ink at that kind's strength.
+@function ink($strength) {
+  @return color-mix(
+    in srgb,
+    var(--rail-tick-ink, #{$edge-tint}) $strength,
+    transparent
+  );
+}
+
+$thick: var(--rail-tick-thick, 1px);
+$half: calc(var(--rail-tick-thick, 1px) / 2);
+
+// Every 10 dB: the two ends, and a quarter and three quarters of the way
+// (the middle is 0 dB's own mark).
+$long-ink: ink(var(--range-tick-long, 40%));
+$long: linear-gradient(
+  to bottom,
+  $long-ink 0,
+  $long-ink $thick,
+  transparent $thick,
+  transparent calc(25% - #{$half}),
+  $long-ink calc(25% - #{$half}),
+  $long-ink calc(25% + #{$half}),
+  transparent calc(25% + #{$half}),
+  transparent calc(75% - #{$half}),
+  $long-ink calc(75% - #{$half}),
+  $long-ink calc(75% + #{$half}),
+  transparent calc(75% + #{$half}),
+  transparent calc(100% - #{$thick}),
+  $long-ink calc(100% - #{$thick})
+);
+
+// Every 5 dB between them.
+$mid-ink: ink(var(--range-tick-mid, 27%));
+$mid: repeating-linear-gradient(
+  to bottom,
+  transparent 0,
+  transparent calc(12.5% - #{$half}),
+  $mid-ink calc(12.5% - #{$half}),
+  $mid-ink calc(12.5% + #{$half}),
+  transparent calc(12.5% + #{$half}),
+  transparent 25%
+);
+
+// Every 2.5 dB between those.
+$short-ink: ink(var(--range-tick-short, 15%));
+$short: repeating-linear-gradient(
+  to bottom,
+  transparent 0,
+  transparent calc(6.25% - #{$half}),
+  $short-ink calc(6.25% - #{$half}),
+  $short-ink calc(6.25% + #{$half}),
+  transparent calc(6.25% + #{$half}),
+  transparent 12.5%
+);
+
+// The scale: a strip centred on the track, its middle left clear for the
+// rail and its fill, each kind anchored there and reaching away from it.
+// The place gives it its height, the travel, and `--range-length`, the
+// track's length, by which the 2.5 dB marks are switched: sixteen of them
+// down the shortest track (72px, a low window) stood 3.3px apart, a comb
+// rather than a scale; from 150px they are 8px apart and read as marks.
+// Switched by their width: a background image zero wide is not painted, and
+// a length can be clamped where a ratio cannot.
+@mixin ticks {
+  --ticks-long: var(--rail-tick-long, 8px);
+  --ticks-mid: var(--rail-tick-mid, 5px);
+  --ticks-short: var(--rail-tick-short, 3px);
+  --ticks-long-r: var(--rail-tick-long-r, var(--ticks-long));
+  --ticks-mid-r: var(--rail-tick-mid-r, var(--ticks-mid));
+  --ticks-short-r: var(--rail-tick-short-r, var(--ticks-short));
+  // As far as the longest mark on either side reaches.
+  --ticks-reach: max(var(--ticks-long), var(--ticks-long-r));
+  --range-ticks-short-width: clamp(
+    0px,
+    (var(--range-length) - 150px) * 1000,
+    var(--ticks-short)
+  );
+  --range-ticks-short-width-r: clamp(
+    0px,
+    (var(--range-length) - 150px) * 1000,
+    var(--ticks-short-r)
+  );
+
+  width: calc(var(--ticks-reach) * 2 + var(--rail-tick-clear, 10px));
+  background-repeat: no-repeat;
+  background-size:
+    var(--ticks-long) 100%,
+    var(--ticks-long-r) 100%,
+    var(--ticks-mid) 100%,
+    var(--ticks-mid-r) 100%,
+    var(--range-ticks-short-width) 100%,
+    var(--range-ticks-short-width-r) 100%;
+  background-position:
+    calc(var(--ticks-reach) - var(--ticks-long)) 0,
+    calc(100% - (var(--ticks-reach) - var(--ticks-long-r))) 0,
+    calc(var(--ticks-reach) - var(--ticks-mid)) 0,
+    calc(100% - (var(--ticks-reach) - var(--ticks-mid-r))) 0,
+    calc(var(--ticks-reach) - var(--ticks-short)) 0,
+    calc(100% - (var(--ticks-reach) - var(--ticks-short-r))) 0;
+  background-image: $long, $long, $mid, $mid, $short, $short;
+}
+
+// The mark at 0 dB: two bars either side of the rail, stopping short of it
+// so the fill passes between them. At most its own width, and never wider
+// than the band, so thirty-one narrow bands keep a gap between neighbours'
+// marks rather than joining them into a line under the caps.
+@mixin zero {
+  width: min(var(--rail-zero-w, 32px), 100%);
+  height: var(--rail-zero-h, 2px);
+  background: linear-gradient(
+    90deg,
+    var(--rail-zero-ink, #{$secondary-light})
+      calc(50% - var(--rail-zero-clear, 10px) / 2),
+    transparent calc(50% - var(--rail-zero-clear, 10px) / 2)
+      calc(50% + var(--rail-zero-clear, 10px) / 2),
+    var(--rail-zero-ink, #{$secondary-light})
+      calc(50% + var(--rail-zero-clear, 10px) / 2)
+  );
+}
