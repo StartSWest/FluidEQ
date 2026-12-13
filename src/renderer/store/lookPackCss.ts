@@ -4,11 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type {
-  IFitting,
-  IPlate,
-  IRackRecipe,
-  TSkinLayer,
+import {
+  SURFACE_NAMES,
+  type IFitting,
+  type IPlate,
+  type IRackRecipe,
+  type IThemeRecipe,
+  type TSkinLayer,
+  type TSurfaceLayer,
 } from '../../common/lookPack';
 import { lookColourCss } from '../../common/lookPackColour';
 
@@ -94,6 +97,63 @@ const fittingCss = (
       ? `calc(100% - ${px(fitting.dy * 2)})`
       : px(fitting.height);
   return `${url(data)} ${x} ${y} / ${px(fitting.width)} ${height} no-repeat`;
+};
+
+const stopsCss = (stops: [Parameters<typeof lookColourCss>[0], number][]) =>
+  stops.map(([colour, at]) => `${lookColourCss(colour)} ${at}%`).join(', ');
+
+const surfaceLayerCss = (
+  layer: TSurfaceLayer,
+  pictures: Record<string, string>,
+): string | undefined => {
+  if ('picture' in layer) {
+    const data = pictures[layer.picture];
+    if (data === undefined) {
+      return undefined;
+    }
+    const [x, y] = layer.at ?? [0, 0];
+    return `${url(data)} ${x}% ${y}% / ${px(layer.width)} ${px(layer.height)} ${layer.repeat ?? 'repeat'}`;
+  }
+  if ('gradient' in layer) {
+    return `linear-gradient(${layer.gradient.angle}deg, ${stopsCss(layer.gradient.stops)})`;
+  }
+  const [x, y] = layer.radial.at;
+  return `radial-gradient(circle at ${x}% ${y}%, ${stopsCss(layer.radial.stops)})`;
+};
+
+/**
+ * A window theme's surfaces, as the variables the window's own surfaces
+ * read (`#root`, the title bar, `panel-surface`, `card-surface`): each
+ * surface's layers, its veil (its own colour laid back over them, at what
+ * is left of the strength) and how each layer blends. Still pictures and
+ * gradients: nothing here moves or repaints by itself.
+ */
+export const windowSurfacesCss = (
+  surfaces: NonNullable<IThemeRecipe['surfaces']>,
+  pictures: Record<string, string>,
+): string => {
+  const lines = SURFACE_NAMES.flatMap((name) => {
+    const surface = surfaces[name];
+    if (!surface) {
+      return [];
+    }
+    const drawn = surface.layers.flatMap((layer) => {
+      const css = surfaceLayerCss(layer, pictures);
+      return css === undefined ? [] : [{ css, blend: layer.blend ?? 'normal' }];
+    });
+    if (drawn.length === 0) {
+      return [];
+    }
+    const veil = Math.round((1 - surface.strength) * 1000) / 10;
+    return [
+      `--theme-${name}-layers: ${drawn.map(({ css }) => css).join(', ')};`,
+      `--theme-${name}-veil: ${veil}%;`,
+      `--theme-${name}-blend: ${drawn.map(({ blend }) => blend).join(', ')};`,
+    ];
+  });
+  return lines.length > 0
+    ? `:root[data-theme-surfaces] { ${lines.join(' ')} }`
+    : '';
 };
 
 /** The whole sheet for one worn rack skin. */

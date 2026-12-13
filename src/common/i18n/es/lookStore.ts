@@ -40,6 +40,7 @@ const lookStore = {
     'Qué trae',
   'lookStore.part.colours':
     'Colores de la ventana',
+  'lookStore.part.surfaces': 'Texturas de la ventana',
   'lookStore.part.rack':
     'Piel del DSP',
   'lookStore.part.knob':

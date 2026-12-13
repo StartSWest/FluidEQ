@@ -450,7 +450,17 @@ $picture-accent-light: color-mix(
   // No drop shadow: it fell onto whatever pane stood below it — the
   // titlebar's darkened the top twenty pixels of all three columns, which
   // read as a second, darker strip inside each.
-  background-image: none;
+  background: linear-gradient(
+      color-mix(
+          in srgb,
+          #{panel-top($accent, $amount)} var(--theme-panes-veil, 100%),
+          transparent
+        )
+        0 0
+    ),
+    var(--theme-panes-layers, linear-gradient(transparent 0 0)),
+    panel-top($accent, $amount);
+  background-blend-mode: normal, var(--theme-panes-blend, normal);
   box-shadow: inset 0 1px 0 rgba($white, 0.05);
 }
 
@@ -479,7 +489,16 @@ $picture-accent-light: color-mix(
 @mixin card-surface {
   border: 1px solid $card-edge;
   border-radius: $radius-m;
-  background: $card-glow, $surface-card;
+  // The glow on top; under it a worn theme's cards beneath the card's colour
+  // laid back over them (`windowSurfacesCss`); with no theme, the colour.
+  background: $card-glow,
+    linear-gradient(
+      color-mix(in srgb, #{$surface-card} var(--theme-cards-veil, 100%), transparent)
+        0 0
+    ),
+    var(--theme-cards-layers, linear-gradient(transparent 0 0)),
+    $surface-card;
+  background-blend-mode: normal, normal, var(--theme-cards-blend, normal);
   box-shadow: none;
 }
 
@@ -487,7 +506,15 @@ $picture-accent-light: color-mix(
 // place of it — on its own the tint is mostly transparent, and a card that
 // lost its fill on hover went darker as it was pointed at.
 @mixin card-hover {
-  background: linear-gradient($hover-accent 0 0), $card-glow, $surface-card;
+  background: linear-gradient($hover-accent 0 0), $card-glow,
+    linear-gradient(
+      color-mix(in srgb, #{$surface-card} var(--theme-cards-veil, 100%), transparent)
+        0 0
+    ),
+    var(--theme-cards-layers, linear-gradient(transparent 0 0)),
+    $surface-card;
+  background-blend-mode: normal, normal, normal,
+    var(--theme-cards-blend, normal);
 }
 
 // A section's face (`$surface-section`): the pane's edge, a block's corner.

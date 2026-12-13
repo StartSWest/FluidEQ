@@ -39,6 +39,7 @@ const lookStore = {
     'O que ele traz',
   'lookStore.part.colours':
     'Cores da janela',
+  'lookStore.part.surfaces': 'Texturas da janela',
   'lookStore.part.rack':
     'Skin do DSP',
   'lookStore.part.knob':

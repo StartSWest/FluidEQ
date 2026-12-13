@@ -109,6 +109,51 @@ export interface IRackRecipe {
   frame?: IFrame;
 }
 
+/** How a surface layer mixes with what is under it, from CSS's own list. */
+export const SURFACE_BLENDS = [
+  'normal',
+  'multiply',
+  'screen',
+  'overlay',
+  'soft-light',
+  'color',
+  'luminosity',
+] as const;
+export type TSurfaceBlend = (typeof SURFACE_BLENDS)[number];
+
+/** One layer of a window surface, top first. */
+export type TSurfaceLayer = (
+  | {
+      picture: string;
+      width: number;
+      height: number;
+      repeat?: TLayerRepeat;
+      /** Where its first tile sits, in percent of the surface: [x, y]. */
+      at?: [number, number];
+    }
+  | { gradient: { angle: number; stops: [TLookColour, number][] } }
+  | { radial: { at: [number, number]; stops: [TLookColour, number][] } }
+) & { blend?: TSurfaceBlend };
+
+/**
+ * The most a theme's layers show through a surface. The app lays the
+ * surface's own colour back over them at the rest, so text keeps the
+ * contrast the window's own colours give it, whatever a pack paints: a
+ * white texture on a dark window lifts it by a third at most.
+ */
+export const MAX_SURFACE_STRENGTH = 0.35;
+const MAX_SURFACE_LAYERS = 4;
+
+export interface ISurface {
+  /** How much of the layers shows, 0 to `MAX_SURFACE_STRENGTH`. */
+  strength: number;
+  layers: TSurfaceLayer[];
+}
+
+/** The window's surfaces a theme paints; one it leaves out keeps its own. */
+export const SURFACE_NAMES = ['ground', 'panes', 'cards', 'bars'] as const;
+export type TSurfaceName = (typeof SURFACE_NAMES)[number];
+
 /** A whole window's look: its colours, its rack, its controls. */
 export interface IThemeRecipe {
   /** The window's Brightness, 0 (black) to 100 (white), as the slider stores it. */
@@ -118,6 +163,8 @@ export interface IThemeRecipe {
   /** Which of the app's own handles and knobs it wears, by name. */
   handle?: string;
   knob?: string;
+  /** Textures and gradients on the window's own surfaces, still, under its text. */
+  surfaces?: Partial<Record<TSurfaceName, ISurface>>;
 }
 
 export interface ILookPack {
@@ -251,6 +298,114 @@ const parseLayer = (
   return veil === undefined ? undefined : { veil };
 };
 
+const parseStops = (raw: unknown): [TLookColour, number][] | undefined => {
+  if (!Array.isArray(raw) || raw.length < 2 || raw.length > MAX_STOPS) {
+    return undefined;
+  }
+  const stops = raw.flatMap((stop: unknown): [TLookColour, number][] => {
+    if (!Array.isArray(stop) || stop.length !== 2) {
+      return [];
+    }
+    const colour = parseLookColour(stop[0]);
+    const at = numberIn(stop[1], 0, 100);
+    return colour === undefined || at === undefined ? [] : [[colour, at]];
+  });
+  // One unreadable stop refuses the gradient: a skipped stop would move the rest.
+  return stops.length === raw.length ? stops : undefined;
+};
+
+const placeOf = (value: unknown): [number, number] | undefined => {
+  if (!Array.isArray(value) || value.length !== 2) {
+    return undefined;
+  }
+  const x = numberIn(value[0], 0, 100);
+  const y = numberIn(value[1], 0, 100);
+  return x === undefined || y === undefined ? undefined : [x, y];
+};
+
+const parseSurfaceLayer = (
+  value: unknown,
+  pictures: Record<string, string>,
+): TSurfaceLayer | undefined => {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const blend = SURFACE_BLENDS.find((option) => option === value.blend);
+  const withBlend = (layer: TSurfaceLayer): TSurfaceLayer =>
+    blend === undefined ? layer : { ...layer, blend };
+  if (typeof value.picture === 'string') {
+    const width = numberIn(value.width, 4, 2048);
+    const height = numberIn(value.height, 4, 2048);
+    if (
+      pictures[value.picture] === undefined ||
+      width === undefined ||
+      height === undefined
+    ) {
+      return undefined;
+    }
+    const layer: TSurfaceLayer = { picture: value.picture, width, height };
+    const repeat = LAYER_REPEATS.find((option) => option === value.repeat);
+    if (repeat !== undefined) {
+      layer.repeat = repeat;
+    }
+    const at = placeOf(value.at);
+    if (at !== undefined) {
+      layer.at = at;
+    }
+    return withBlend(layer);
+  }
+  if (isRecord(value.gradient)) {
+    const angle = numberIn(value.gradient.angle, 0, 360);
+    const stops = parseStops(value.gradient.stops);
+    return angle === undefined || stops === undefined
+      ? undefined
+      : withBlend({ gradient: { angle, stops } });
+  }
+  if (isRecord(value.radial)) {
+    const at = placeOf(value.radial.at);
+    const stops = parseStops(value.radial.stops);
+    return at === undefined || stops === undefined
+      ? undefined
+      : withBlend({ radial: { at, stops } });
+  }
+  return undefined;
+};
+
+const parseSurface = (
+  value: unknown,
+  pictures: Record<string, string>,
+): ISurface | undefined => {
+  if (!isRecord(value) || !Array.isArray(value.layers)) {
+    return undefined;
+  }
+  // Above the cap is held at the cap: a pack never paints over the text's ground.
+  const asked = numberIn(value.strength, 0, 1);
+  const layers = value.layers
+    .slice(0, MAX_SURFACE_LAYERS)
+    .map((layer) => parseSurfaceLayer(layer, pictures))
+    .filter((layer): layer is TSurfaceLayer => layer !== undefined);
+  return asked === undefined || layers.length === 0
+    ? undefined
+    : { strength: Math.min(asked, MAX_SURFACE_STRENGTH), layers };
+};
+
+const parseSurfaces = (
+  value: unknown,
+  pictures: Record<string, string>,
+): IThemeRecipe['surfaces'] => {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const surfaces: Partial<Record<TSurfaceName, ISurface>> = {};
+  SURFACE_NAMES.forEach((name) => {
+    const surface = parseSurface(value[name], pictures);
+    if (surface !== undefined) {
+      surfaces[name] = surface;
+    }
+  });
+  return Object.keys(surfaces).length > 0 ? surfaces : undefined;
+};
+
 const parsePlate = (
   value: unknown,
   pictures: Record<string, string>,
@@ -359,7 +514,10 @@ const parseRack = (
 
 const CHOICE = /^[a-z][a-z0-9-]{1,15}$/;
 
-const parseTheme = (value: unknown): IThemeRecipe | undefined => {
+const parseTheme = (
+  value: unknown,
+  pictures: Record<string, string>,
+): IThemeRecipe | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }
@@ -377,6 +535,10 @@ const parseTheme = (value: unknown): IThemeRecipe | undefined => {
   }
   if (typeof value.knob === 'string' && CHOICE.test(value.knob)) {
     theme.knob = value.knob;
+  }
+  const surfaces = parseSurfaces(value.surfaces, pictures);
+  if (surfaces !== undefined) {
+    theme.surfaces = surfaces;
   }
   return theme;
 };
@@ -438,7 +600,7 @@ export const readLookPack = (text: string): TLookPackRead => {
   if (rack !== undefined) {
     pack.rack = rack;
   }
-  const theme = parseTheme(value.theme);
+  const theme = parseTheme(value.theme, pictures);
   if (theme !== undefined) {
     pack.theme = theme;
   }
@@ -463,11 +625,18 @@ export const readLookPack = (text: string): TLookPackRead => {
  * slider; a part a later pack brings and this app does not name is left
  * out of the page, never shown as something it is not.
  */
-export const LOOK_PACK_PARTS = ['colours', 'rack', 'knob', 'slider'] as const;
+export const LOOK_PACK_PARTS = [
+  'colours',
+  'surfaces',
+  'rack',
+  'knob',
+  'slider',
+] as const;
 export type TLookPackPart = (typeof LOOK_PACK_PARTS)[number];
 
 export const lookPackParts = (pack: ILookPack): TLookPackPart[] => [
   ...(pack.theme ? (['colours'] as const) : []),
+  ...(pack.theme?.surfaces ? (['surfaces'] as const) : []),
   ...(pack.rack ? (['rack'] as const) : []),
   ...(pack.theme?.knob ? (['knob'] as const) : []),
   ...(pack.theme?.handle ? (['slider'] as const) : []),

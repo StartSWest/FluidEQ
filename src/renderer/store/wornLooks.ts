@@ -12,7 +12,7 @@ import { setThemeShade } from '../utils/theme';
 import { labOf } from '../utils/windowFill';
 import { hueOf } from '../utils/windowLight';
 import { setWindowTintColour } from '../utils/windowTint';
-import { rackSkinCss } from './lookPackCss';
+import { rackSkinCss, windowSurfacesCss } from './lookPackCss';
 import { ownedLookPack, watchLookStore } from './lookStoreState';
 
 /**
@@ -28,6 +28,7 @@ import { ownedLookPack, watchLookStore } from './lookStoreState';
 const RACK_KEY = 'fluideq.rackSkin';
 const THEME_KEY = 'fluideq.windowTheme';
 const STYLE_ID = 'look-pack-rack-skin';
+const SURFACES_ID = 'look-pack-window-surfaces';
 
 let rack = readStored(RACK_KEY) ?? undefined;
 let theme = readStored(THEME_KEY) ?? undefined;
@@ -72,8 +73,45 @@ const draw = () => {
   }
 };
 
+let drawnSurfaces: string | undefined;
+
+/**
+ * The worn theme's surfaces on the document while the account has it, and
+ * none the moment it does not, or another theme or the window's own
+ * colours take its place.
+ */
+const drawSurfaces = () => {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const pack = theme === undefined ? undefined : ownedLookPack(theme);
+  const surfaces = pack?.theme?.surfaces;
+  const next = pack && surfaces ? `${pack.id}@${pack.version}` : undefined;
+  if (next === drawnSurfaces) {
+    return;
+  }
+  drawnSurfaces = next;
+  const root = document.documentElement;
+  let sheet = document.getElementById(SURFACES_ID);
+  if (!pack || !surfaces) {
+    sheet?.remove();
+    delete root.dataset.themeSurfaces;
+    return;
+  }
+  if (!sheet) {
+    sheet = document.createElement('style');
+    sheet.id = SURFACES_ID;
+    document.head.append(sheet);
+  }
+  // Before the root names it, so no surface is seen with half a theme.
+  sheet.textContent = windowSurfacesCss(surfaces, pack.pictures);
+  root.dataset.themeSurfaces = pack.id;
+};
+
 watchLookStore(draw);
+watchLookStore(drawSurfaces);
 draw();
+drawSurfaces();
 
 /** Wears a rack skin the account has, or the bare cards. */
 export const wearRackSkin = (id: string | undefined) => {
@@ -117,6 +155,7 @@ export const wearWindowTheme = (id: string) => {
   applyTheme(pack);
   theme = id;
   writeStored(THEME_KEY, id);
+  drawSurfaces();
   wearRackSkin(pack.rack ? id : undefined);
   announce();
 };
@@ -128,6 +167,7 @@ export const forgetWindowTheme = () => {
   }
   theme = undefined;
   removeStored(THEME_KEY);
+  drawSurfaces();
   announce();
 };
 

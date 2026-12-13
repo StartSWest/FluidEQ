@@ -39,6 +39,7 @@ const lookStore = {
     'Was er mitbringt',
   'lookStore.part.colours':
     'Fensterfarben',
+  'lookStore.part.surfaces': 'Fenstertexturen',
   'lookStore.part.rack':
     'DSP-Skin',
   'lookStore.part.knob':

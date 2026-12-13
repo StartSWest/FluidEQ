@@ -43,6 +43,7 @@ const lookStore = {
     'What it brings',
   'lookStore.part.colours':
     'Window colours',
+  'lookStore.part.surfaces': 'Window textures',
   'lookStore.part.rack':
     'DSP skin',
   'lookStore.part.knob':

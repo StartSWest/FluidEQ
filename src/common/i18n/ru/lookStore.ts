@@ -39,6 +39,7 @@ const lookStore = {
     'Что входит',
   'lookStore.part.colours':
     'Цвета окна',
+  'lookStore.part.surfaces': 'Текстуры окна',
   'lookStore.part.rack':
     'Скин DSP',
   'lookStore.part.knob':

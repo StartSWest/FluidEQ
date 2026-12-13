@@ -11,7 +11,7 @@
 
 import { lookPackParts, readLookPack, type ILookPack } from 'common/lookPack';
 import { parseLookListing } from 'common/lookStore';
-import { rackSkinCss } from 'renderer/store/lookPackCss';
+import { rackSkinCss, windowSurfacesCss } from 'renderer/store/lookPackCss';
 
 const TILE = `data:image/png;base64,${'iVBORw0KGgo'.padEnd(64, 'A')}`;
 
@@ -291,5 +291,128 @@ describe('what a look brings', () => {
     expect(parseLookListing([{ ...look, parts: undefined }])[0].parts).toEqual(
       [],
     );
+  });
+});
+
+describe("a window theme's surfaces", () => {
+  const themeFile = (surfaces: unknown) =>
+    rackFile((file) => {
+      file.kind = 'theme';
+      file.theme = { shade: 20, surfaces };
+    });
+
+  it('reads textures and gradients per surface, and holds a strength above the cap at the cap', () => {
+    const pack = packOf(
+      themeFile({
+        ground: {
+          strength: 0.9,
+          layers: [
+            { picture: 'grain', width: 192, height: 192, blend: 'screen' },
+            {
+              radial: {
+                at: [20, 0],
+                stops: [
+                  ['#ff8a4c', 0],
+                  ['#1a0c08', 100],
+                ],
+              },
+            },
+          ],
+        },
+        cards: {
+          strength: 0.2,
+          layers: [
+            {
+              gradient: {
+                angle: 160,
+                stops: [
+                  ['#8a4a2a', 0],
+                  ['#2a1610', 70],
+                ],
+              },
+            },
+          ],
+        },
+        // Controls: an unknown surface, an unknown blend, a layer with nothing usable.
+        ceiling: {
+          strength: 0.3,
+          layers: [
+            {
+              gradient: {
+                angle: 0,
+                stops: [
+                  ['#000000', 0],
+                  ['#ffffff', 100],
+                ],
+              },
+            },
+          ],
+        },
+        bars: { strength: 0.3, layers: [{ hologram: true }] },
+        panes: {
+          strength: 0.3,
+          layers: [
+            {
+              gradient: {
+                angle: 0,
+                stops: [
+                  ['#000000', 0],
+                  ['#ffffff', 100],
+                ],
+              },
+              blend: 'glitter',
+            },
+          ],
+        },
+      }),
+    );
+    const surfaces = pack.theme?.surfaces;
+    expect(Object.keys(surfaces ?? {}).sort()).toEqual([
+      'cards',
+      'ground',
+      'panes',
+    ]);
+    expect(surfaces?.ground?.strength).toBe(0.35);
+    expect(surfaces?.cards?.strength).toBe(0.2);
+    expect(surfaces?.panes?.layers[0]).not.toHaveProperty('blend');
+    expect(surfaces?.ground?.layers[0]).toMatchObject({
+      picture: 'grain',
+      blend: 'screen',
+    });
+  });
+
+  it('is drawn as each surface’s layers, its veil and its blends, and nothing for a theme without them', () => {
+    const pack = packOf(
+      themeFile({
+        ground: {
+          strength: 0.3,
+          layers: [
+            { picture: 'grain', width: 192, height: 192, blend: 'screen' },
+            {
+              radial: {
+                at: [20, 0],
+                stops: [
+                  ['#ff8a4c', 0],
+                  ['#1a0c08', 100],
+                ],
+              },
+            },
+          ],
+        },
+      }),
+    );
+    const surfaces = pack.theme?.surfaces;
+    if (!surfaces) {
+      throw new Error('no surfaces');
+    }
+    const css = windowSurfacesCss(surfaces, pack.pictures);
+    expect(css).toContain('--theme-ground-veil: 70%;');
+    expect(css).toContain('--theme-ground-blend: screen, normal;');
+    expect(css).toContain('0% 0% / 192px 192px repeat');
+    expect(css).toContain(
+      'radial-gradient(circle at 20% 0%, #ff8a4c 0%, #1a0c08 100%)',
+    );
+    expect(css).not.toContain('--theme-cards');
+    expect(windowSurfacesCss({}, pack.pictures)).toBe('');
   });
 });

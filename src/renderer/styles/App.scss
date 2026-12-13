@@ -559,7 +559,24 @@ select option {
   // 0.84 the brand, the tab names and the version all rendered grey and soft.
   border: 0;
   border-radius: 0;
-  background: $surface-base;
+  // A theme's bars, or its ground running on under the bar from the same
+  // origin (both boxes start at the window's corner), so it reads as one.
+  background:
+    linear-gradient(
+      color-mix(
+          in srgb,
+          #{$surface-base} var(--theme-bars-veil, var(--theme-ground-veil, 100%)),
+          transparent
+        )
+        0 0
+    ),
+    var(
+      --theme-bars-layers,
+      var(--theme-ground-layers, linear-gradient(transparent 0 0))
+    ),
+    $surface-base;
+  background-blend-mode: normal,
+    var(--theme-bars-blend, var(--theme-ground-blend, normal));
   box-shadow: none;
   // NO `backdrop-filter` on this bar, or on anything inside it that carries
   // text. A backdrop filter is a compositor layer by definition, and text drawn
@@ -1589,7 +1606,17 @@ select option {
   // No border and no radius of its own: Windows clips the window to the
   // system radius, and the window's edge is drawn once for both window modes
   // on `body` below.
-  background: $surface-base;
+  //
+  // A worn window theme's ground (`windowSurfacesCss`) lies under this
+  // colour laid back over it: with no theme the veil is the colour itself.
+  background:
+    linear-gradient(
+      color-mix(in srgb, #{$surface-base} var(--theme-ground-veil, 100%), transparent)
+        0 0
+    ),
+    var(--theme-ground-layers, linear-gradient(transparent 0 0)),
+    $surface-base;
+  background-blend-mode: normal, var(--theme-ground-blend, normal);
 
   // Soft bloom behind the whole shell: one blurred disc in the middle of the
   // window, weighted to the cyan/teal end of the spectrum palette. It was

@@ -39,6 +39,7 @@ const lookStore = {
     'Cosa porta',
   'lookStore.part.colours':
     'Colori della finestra',
+  'lookStore.part.surfaces': 'Texture della finestra',
   'lookStore.part.rack':
     'Skin DSP',
   'lookStore.part.knob':

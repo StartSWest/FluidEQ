@@ -39,6 +39,7 @@ const lookStore = {
     '포함된 것',
   'lookStore.part.colours':
     '창 색상',
+  'lookStore.part.surfaces': '창 질감',
   'lookStore.part.rack':
     'DSP 스킨',
   'lookStore.part.knob':

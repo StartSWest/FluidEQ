@@ -39,6 +39,7 @@ const lookStore = {
     '包含内容',
   'lookStore.part.colours':
     '窗口颜色',
+  'lookStore.part.surfaces': '窗口纹理',
   'lookStore.part.rack':
     'DSP 皮肤',
   'lookStore.part.knob':

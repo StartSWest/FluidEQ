@@ -39,6 +39,7 @@ const lookStore = {
     '含まれるもの',
   'lookStore.part.colours':
     'ウィンドウの色',
+  'lookStore.part.surfaces': 'ウィンドウのテクスチャ',
   'lookStore.part.rack':
     'DSP スキン',
   'lookStore.part.knob':

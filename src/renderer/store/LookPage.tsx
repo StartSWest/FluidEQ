@@ -36,6 +36,7 @@ const PART: Record<
   { glyph: TCommunityGlyph; name: TranslationKey }
 > = {
   colours: { glyph: 'theme', name: 'lookStore.part.colours' },
+  surfaces: { glyph: 'image', name: 'lookStore.part.surfaces' },
   rack: { glyph: 'rack', name: 'lookStore.part.rack' },
   knob: { glyph: 'knob', name: 'lookStore.part.knob' },
   slider: { glyph: 'slider', name: 'lookStore.part.slider' },
