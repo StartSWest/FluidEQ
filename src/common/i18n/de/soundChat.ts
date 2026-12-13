@@ -164,6 +164,10 @@ const soundChat = {
   'soundChat.draft.asPreset': 'Als Preset',
   'soundChat.draft.keptSong': '{name} spielt jetzt mit diesem Titel',
   'soundChat.draft.keptAlbum': '{name} spielt jetzt mit diesem Album',
+  'soundChat.draft.keptElsewhereAlbum':
+    'Gerade läuft ein anderes Album, also hören Sie Ihren eigenen Klang. Dieser Klang spielt, sobald ein Titel des Albums läuft.',
+  'soundChat.draft.keptElsewhereSong':
+    'Gerade läuft ein anderer Titel, also hören Sie Ihren eigenen Klang. Dieser Klang spielt, sobald der Titel läuft.',
   'soundChat.draft.yours':
     'Mit Ihren eigenen Änderungen. Behalten speichert es so, wie Sie es hören; die Version des Chats spielt wieder von ihrer Karte.',
   'soundChat.start.any':

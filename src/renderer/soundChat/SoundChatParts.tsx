@@ -3,7 +3,10 @@
 import log from 'electron-log/renderer';
 import { useNowPlayingIdentity } from '../audio/nowPlayingIdentity';
 import MenuIcon from '../icons/MenuIcon';
-import { useLibraryPlayerSessionIfAny } from '../library/player/LibraryPlayerContext';
+import {
+  requestLibraryPlay,
+  useCanRequestLibraryPlay,
+} from '../library/player/libraryPlayRequests';
 import { useTranslation } from '../utils/I18nContext';
 import {
   SOUND_PIN_KINDS,
@@ -43,7 +46,9 @@ const KEPT_WORD = {
  */
 function SoundKeptPlay({ record }: { record: TSoundKeepFor }) {
   const { t } = useTranslation();
-  const session = useLibraryPlayerSessionIfAny();
+  // The player answers from its own tree, so the key works on any page the
+  // chat is open on, the DSP page included (`libraryPlayRequests.ts`).
+  const canPlay = useCanRequestLibraryPlay();
   const { identity } = useNowPlayingIdentity();
   // Another player's song is played there, not from here.
   if (record.kind === 'played') {
@@ -53,9 +58,26 @@ function SoundKeptPlay({ record }: { record: TSoundKeepFor }) {
     record.kind === 'album'
       ? identity?.albumKey === record.key
       : identity?.key === `library:${record.trackId}`;
-  if (!session || isOn) {
+  if (isOn) {
     return null;
   }
+  return (
+    <>
+      <span className="sound-chat__draft-meanwhile">
+        {t(
+          record.kind === 'album'
+            ? 'soundChat.draft.keptElsewhereAlbum'
+            : 'soundChat.draft.keptElsewhereSong',
+        )}
+      </span>
+      {canPlay && <SoundKeptPlayKey record={record} />}
+    </>
+  );
+}
+
+/** Plays the record a draft was kept for, from its first song. */
+function SoundKeptPlayKey({ record }: { record: TSoundKeepFor }) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
@@ -63,9 +85,7 @@ function SoundKeptPlay({ record }: { record: TSoundKeepFor }) {
       onClick={() => {
         songsOfKept(record)
           .then((ids) => {
-            if (ids.length > 0) {
-              session.playTracks(ids, ids[0]);
-            }
+            requestLibraryPlay(ids);
             return undefined;
           })
           .catch((error: unknown) =>

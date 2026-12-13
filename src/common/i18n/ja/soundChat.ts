@@ -160,6 +160,10 @@ const soundChat = {
   'soundChat.draft.asPreset': 'プリセットとして',
   'soundChat.draft.keptSong': '{name} はこの曲で再生されます',
   'soundChat.draft.keptAlbum': '{name} はこのアルバムで再生されます',
+  'soundChat.draft.keptElsewhereAlbum':
+    '今は別のアルバムが流れているので、あなた自身のサウンドで再生しています。このアルバムの曲が流れると、このサウンドになります。',
+  'soundChat.draft.keptElsewhereSong':
+    '今は別の曲が流れているので、あなた自身のサウンドで再生しています。この曲が流れると、このサウンドになります。',
   'soundChat.draft.yours':
     'ご自身の変更が加わっています。保存すると今聞こえているとおりに保存され、チャットの版はそのカードからもう一度再生できます。',
   'soundChat.start.any':

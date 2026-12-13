@@ -367,6 +367,17 @@ $sound-chat-page-min: 560px;
       height: 14px;
     }
   }
+
+  // Under "now plays with this album" while another record plays: why the
+  // member's own sound is the one heard now. Its own line, quiet.
+  .sound-chat__draft-meanwhile {
+    flex: 1 1 100%;
+    order: 1;
+    color: $text-faint;
+    font-size: $text-small;
+    font-weight: $weight-regular;
+    line-height: 1.35;
+  }
 }
 
 // The line's keys: Bring back and As a preset at their own width, and the

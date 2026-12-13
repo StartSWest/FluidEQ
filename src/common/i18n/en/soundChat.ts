@@ -164,6 +164,10 @@ const soundChat = {
   'soundChat.draft.asPreset': 'As a preset',
   'soundChat.draft.keptSong': '{name} now plays with this song',
   'soundChat.draft.keptAlbum': '{name} now plays with this album',
+  'soundChat.draft.keptElsewhereAlbum':
+    'Another album is playing now, so you hear your own sound. This one plays as soon as a song from this album does.',
+  'soundChat.draft.keptElsewhereSong':
+    'Another song is playing now, so you hear your own sound. This one plays as soon as that song does.',
   'soundChat.draft.yours':
     'With your own changes. Keep saves it as you hear it; the chat’s version plays again from its card.',
   'soundChat.start.any':

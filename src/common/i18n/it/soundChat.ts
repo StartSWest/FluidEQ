@@ -162,6 +162,10 @@ const soundChat = {
   'soundChat.draft.asPreset': 'Come preset',
   'soundChat.draft.keptSong': '{name} ora suona con questo brano',
   'soundChat.draft.keptAlbum': '{name} ora suona con questo album',
+  'soundChat.draft.keptElsewhereAlbum':
+    'Ora suona un altro album, quindi senti il tuo suono. Questo suonerà appena parte un brano di questo album.',
+  'soundChat.draft.keptElsewhereSong':
+    'Ora suona un altro brano, quindi senti il tuo suono. Questo suonerà appena parte quel brano.',
   'soundChat.draft.yours':
     'Con le tue modifiche. Tieni lo salva come lo senti; la versione della chat suona di nuovo dalla sua scheda.',
   'soundChat.start.any':

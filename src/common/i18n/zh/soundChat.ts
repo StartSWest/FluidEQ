@@ -157,6 +157,10 @@ const soundChat = {
   'soundChat.draft.asPreset': '存为预设',
   'soundChat.draft.keptSong': '{name} 现在随这首歌播放',
   'soundChat.draft.keptAlbum': '{name} 现在随这张专辑播放',
+  'soundChat.draft.keptElsewhereAlbum':
+    '现在播放的是另一张专辑，所以你听到的是自己的声音。播放这张专辑的歌曲时，就会用这个声音。',
+  'soundChat.draft.keptElsewhereSong':
+    '现在播放的是另一首歌，所以你听到的是自己的声音。播放这首歌时，就会用这个声音。',
   'soundChat.draft.yours':
     '包含你自己的改动。保留会按你听到的样子保存；对话的版本可从它的卡片再次播放。',
   'soundChat.start.any':

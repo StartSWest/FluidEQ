@@ -345,6 +345,12 @@ export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
         }
       });
       window.loadFile(assetPath('tray-menu.html')).catch((error: unknown) => {
+        // Let go while it loaded (the pointer crossed the icon without
+        // stopping): the load is cut short on purpose, and says so as an
+        // error. Nothing failed.
+        if (window.isDestroyed()) {
+          return;
+        }
         log.warn('The tray menu could not be drawn', error);
         const wasOpening = opening;
         discard();

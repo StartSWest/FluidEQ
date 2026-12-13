@@ -166,6 +166,10 @@ const soundChat = {
   'soundChat.draft.asPreset': 'En préréglage',
   'soundChat.draft.keptSong': '{name} joue maintenant avec ce morceau',
   'soundChat.draft.keptAlbum': '{name} joue maintenant avec cet album',
+  'soundChat.draft.keptElsewhereAlbum':
+    'Un autre album joue en ce moment, vous entendez donc votre propre son. Celui-ci jouera dès qu’un titre de cet album jouera.',
+  'soundChat.draft.keptElsewhereSong':
+    'Un autre titre joue en ce moment, vous entendez donc votre propre son. Celui-ci jouera dès que ce titre jouera.',
   'soundChat.draft.yours':
     'Avec vos propres modifications. Garder l’enregistre tel que vous l’entendez ; la version du chat rejoue depuis sa carte.',
   'soundChat.start.any':
