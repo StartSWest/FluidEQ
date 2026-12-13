@@ -81,6 +81,11 @@ export default {
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': '調整済み',
   'gaming.stage.footsteps': 'ゲームフィルター',
+  'gaming.stage.headset': 'ヘッドセット補正',
+  'gaming.headset.playing':
+    'このゲームのカーブの下で、このヘッドホン補正が再生されています。オフにするか、下で別の補正を選ぶか、× で外します。',
+  'gaming.headset.none':
+    'このゲームのカーブの下では、ヘッドホン補正は再生されていません。下の「マイカーブ」かヘッドホン補正から選びます。',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'カーブ',
   'gaming.curve.any': 'どのゲームでも',

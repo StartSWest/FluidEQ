@@ -75,6 +75,11 @@ export default {
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': '已调整',
   'gaming.stage.footsteps': '游戏滤镜',
+  'gaming.stage.headset': '耳机校正',
+  'gaming.headset.playing':
+    '这款游戏的曲线下正在播放这个耳机校正。可以关闭它、在下方选择另一个，或用 × 移除。',
+  'gaming.headset.none':
+    '这款游戏的曲线下没有播放耳机校正。在下方从“我的曲线”或耳机校正中选择一个。',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': '曲线',
   'gaming.curve.any': '任何游戏',

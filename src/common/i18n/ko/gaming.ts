@@ -81,6 +81,11 @@ export default {
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': '조정됨',
   'gaming.stage.footsteps': '게임 필터',
+  'gaming.stage.headset': '헤드셋 보정',
+  'gaming.headset.playing':
+    '이 게임의 커브 아래에서 이 헤드폰 보정이 재생됩니다. 끄거나, 아래에서 다른 보정을 고르거나, ×로 제거하세요.',
+  'gaming.headset.none':
+    '이 게임의 커브 아래에서 재생되는 헤드폰 보정이 없습니다. 아래의 내 커브나 헤드폰 보정에서 하나를 고르세요.',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': '커브',
   'gaming.curve.any': '어떤 게임이든',

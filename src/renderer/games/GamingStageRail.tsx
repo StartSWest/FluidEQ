@@ -5,8 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import DspRailRow from '../dsp/DspRailRow';
-import DspSectionIcon from '../dsp/DspSectionIcon';
-import type { TDspSection } from '../dsp/sections';
+import DspSectionIcon, { type TRailIcon } from '../dsp/DspSectionIcon';
 import { useTranslation } from '../utils/I18nContext';
 import {
   GAMING_GROUP_KEYS,
@@ -96,7 +95,7 @@ const GamingStageRail = ({
                     title={t(labelKey)}
                     onClick={() => onSelect(id)}
                   >
-                    <DspSectionIcon section={id as TDspSection} />
+                    <DspSectionIcon section={id as TRailIcon} />
                     <span className="dsp-rail-name">{t(labelKey)}</span>
                     {tuned.includes(id) && (
                       <span className="gaming-rail__tuned">

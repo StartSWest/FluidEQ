@@ -16,6 +16,7 @@ import {
 import type { TranslationKey } from '../../common/i18n/en';
 import { turnDspStage } from '../dsp/dspStageSwitch';
 import useCurveSwitch from '../dsp/useCurveSwitch';
+import useHeadsetSwitch from './useHeadsetSwitch';
 import {
   persistDspSettings,
   readDspSettings,
@@ -102,6 +103,7 @@ const GamingGamePanel = ({
   const tuned = useGameTuned(game.id, isLoaded);
   // The Curve part is the game's curve and its switch is the layer's.
   const curveSwitch = useCurveSwitch();
+  const headsetSwitch = useHeadsetSwitch();
   const profileId = gamingProfileOf(game);
   const profile = gamingProfileEntry(profileId, yours, t);
   const yoursId = gamingProfileRef(profileId);
@@ -197,6 +199,7 @@ const GamingGamePanel = ({
             gamingStageIsOn(part, rack, {
               hasBands: Object.values(filters).some((band) => band.gain !== 0),
               isCurveOn: curveSwitch.isOn,
+              isHeadsetOn: headsetSwitch.isOn,
             }),
           ]),
         ),
@@ -214,12 +217,20 @@ const GamingGamePanel = ({
             );
           } else if (part === 'curve') {
             curveSwitch.toggle();
+          } else if (part === 'headset') {
+            headsetSwitch.toggle();
           }
         },
-        hasSwitch: (part: TGamingStage) =>
-          part === 'curve'
-            ? curveSwitch.hasCurve
-            : gamingStageSection(part) !== undefined,
+        hasSwitch: (part: TGamingStage) => {
+          if (part === 'curve') {
+            return curveSwitch.hasCurve;
+          }
+          // A correction to switch: none chosen yet has nothing to turn on.
+          if (part === 'headset') {
+            return headsetSwitch.hasCorrection;
+          }
+          return gamingStageSection(part) !== undefined;
+        },
       }
     : undefined;
 

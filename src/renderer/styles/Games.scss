@@ -233,6 +233,34 @@ SPDX-License-Identifier: GPL-3.0-or-later
   container: dsp-panel / inline-size;
 }
 
+// ---- The headphone correction (`GamingHeadsetStage`) -----------------------
+
+// The correction playing, then the library to choose another: the EQ
+// Presets page's own panel, in the editor column's width.
+.gaming-headset {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+
+  .autoeq-panel {
+    min-width: 0;
+  }
+}
+
+.gaming-headset__note {
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-body;
+  line-height: 1.45;
+}
+
+.gaming-headset__chip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 // ---- The Save as profile menu ---------------------------------------------
 
 // Spaced as every dropdown on the EQ page is (`quick-layouts__trigger`,

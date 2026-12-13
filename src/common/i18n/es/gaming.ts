@@ -81,6 +81,11 @@ export default {
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': 'ajustado',
   'gaming.stage.footsteps': 'Filtro Juego',
+  'gaming.stage.headset': 'Corrección de auriculares',
+  'gaming.headset.playing':
+    'Esta corrección de auriculares suena bajo la curva de este juego. Apágala, elige otra abajo o quítala con ×.',
+  'gaming.headset.none':
+    'No suena ninguna corrección de auriculares bajo la curva de este juego. Elige una abajo, de Mis curvas o de las correcciones de auriculares.',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Curva',
   'gaming.curve.any': 'Cualquier juego',

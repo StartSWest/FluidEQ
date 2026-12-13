@@ -81,6 +81,11 @@ export default {
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': 'настроено',
   'gaming.stage.footsteps': 'Фильтр «Игра»',
+  'gaming.stage.headset': 'Коррекция гарнитуры',
+  'gaming.headset.playing':
+    'Под кривой этой игры звучит эта коррекция наушников. Выключите её, выберите ниже другую или уберите её кнопкой ×.',
+  'gaming.headset.none':
+    'Под кривой этой игры не звучит коррекция наушников. Выберите ниже одну из «Моих кривых» или из коррекций наушников.',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Кривая',
   'gaming.curve.any': 'Любая игра',

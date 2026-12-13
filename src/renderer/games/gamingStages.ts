@@ -53,9 +53,22 @@ const sectionsOf = (
       labelKey: section.labelKey,
     }));
 
+/**
+ * The headphone correction, first of the filters a game's sound lists:
+ * which correction plays under this game's curve, if any (Ivan, 2026-12-13:
+ * "add a new headset correction filter"). It had gone with the Lab's Sound
+ * group on 12-03, leaving no place in the Lab to choose it.
+ */
+const HEADSET_STAGE: IGamingStageDef = {
+  id: 'headset',
+  group: 'filters',
+  labelKey: 'gaming.stage.headset',
+};
+
 export const GAMING_STAGES: readonly IGamingStageDef[] = [
   { id: 'footsteps', group: 'game', labelKey: 'gaming.stage.footsteps' },
   ...sectionsOf(DSP_LEVEL_SECTIONS, 'level'),
+  HEADSET_STAGE,
   ...sectionsOf(DSP_SECTIONS, 'filters'),
   ...sectionsOf(DSP_OUTPUT_SECTIONS, 'output'),
 ];
@@ -82,12 +95,15 @@ export const GAMING_GROUP_KEYS: Record<TGamingStageGroup, TranslationKey> = {
 /**
  * The stage of the rack a part is, for a part whose switch is the rack's:
  * the Game filter and the rack's stages. The Curve's switch is its layer's
- * (`useCurveSwitch`), and the EQ part has none.
+ * (`useCurveSwitch`), the headphone correction's its layer's too
+ * (`useHeadsetSwitch`), and the EQ part has none.
  */
 export const gamingStageSection = (
   part: TGamingStage,
 ): TRackStage | undefined =>
-  part === 'mainEq' || !isRackStage(part) ? undefined : part;
+  part === 'mainEq' || part === 'headset' || !isRackStage(part)
+    ? undefined
+    : part;
 
 /**
  * Whether a part is doing anything in the sound playing now: the rail's
@@ -96,13 +112,15 @@ export const gamingStageSection = (
 export const gamingStageIsOn = (
   part: TGamingStage,
   rack: IDspSettings,
-  sound: { hasBands: boolean; isCurveOn: boolean },
+  sound: { hasBands: boolean; isCurveOn: boolean; isHeadsetOn: boolean },
 ): boolean => {
   switch (part) {
     case 'mainEq':
       return sound.hasBands;
     case 'curve':
       return sound.isCurveOn;
+    case 'headset':
+      return sound.isHeadsetOn;
     default:
       return dspStageIsOn(part, rack);
   }

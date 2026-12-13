@@ -82,6 +82,11 @@ export default {
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': 'angepasst',
   'gaming.stage.footsteps': 'Filter Spiel',
+  'gaming.stage.headset': 'Kopfhörerkorrektur',
+  'gaming.headset.playing':
+    'Diese Kopfhörerkorrektur spielt unter der Kurve dieses Spiels. Schalten Sie sie aus, wählen Sie unten eine andere oder entfernen Sie sie mit ×.',
+  'gaming.headset.none':
+    'Unter der Kurve dieses Spiels spielt keine Kopfhörerkorrektur. Wählen Sie unten eine aus Meine Kurven oder aus den Korrekturen der Kopfhörer.',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Kurve',
   'gaming.curve.any': 'Jedes Spiel',

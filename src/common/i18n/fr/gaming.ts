@@ -81,6 +81,11 @@ export default {
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': 'ajusté',
   'gaming.stage.footsteps': 'Filtre Jeu',
+  'gaming.stage.headset': 'Correction du casque',
+  'gaming.headset.playing':
+    'Cette correction du casque joue sous la courbe de ce jeu. Désactivez-la, choisissez-en une autre ci-dessous ou retirez-la avec ×.',
+  'gaming.headset.none':
+    'Aucune correction du casque ne joue sous la courbe de ce jeu. Choisissez-en une ci-dessous, dans Mes courbes ou parmi les corrections de casques.',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Courbe',
   'gaming.curve.any': 'Tout jeu',

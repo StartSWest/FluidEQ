@@ -81,6 +81,11 @@ export default {
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': 'ट्यून किया गया',
   'gaming.stage.footsteps': 'गेम फ़िल्टर',
+  'gaming.stage.headset': 'हेडसेट करेक्शन',
+  'gaming.headset.playing':
+    'यह हेडफ़ोन करेक्शन इस गेम के कर्व के नीचे चलता है। इसे बंद करें, नीचे से कोई और चुनें, या × से हटाएँ।',
+  'gaming.headset.none':
+    'इस गेम के कर्व के नीचे कोई हेडफ़ोन करेक्शन नहीं चल रहा। नीचे मेरे कर्व या हेडफ़ोन करेक्शन में से एक चुनें।',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'कर्व',
   'gaming.curve.any': 'कोई भी गेम',

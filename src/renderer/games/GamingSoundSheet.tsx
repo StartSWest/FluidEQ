@@ -46,7 +46,10 @@ const environmentKey = (bedDb: number): TranslationKey => {
 /** The parts that are stages of the rack, in the rail's order. */
 const RACK_STAGES = GAMING_STAGES.filter(
   (stage): stage is typeof stage & { id: TRackStage } =>
-    stage.id !== 'footsteps' && stage.id !== 'mainEq' && isRackStage(stage.id),
+    stage.id !== 'footsteps' &&
+    stage.id !== 'mainEq' &&
+    stage.id !== 'headset' &&
+    isRackStage(stage.id),
 );
 
 interface ISectionProps {

@@ -22,6 +22,10 @@ import { toTone } from './tone';
 export const GAME_SOUND_PARTS = [
   'footsteps',
   'mainEq',
+  // The headphone correction a game plays under its curve (Ivan,
+  // 2026-12-13: "add a new headset correction filter"), apart from the curve
+  // so taking it off reads as its own part tuned, not the curve's.
+  'headset',
   'curve',
   'normalizer',
   'denoise',
@@ -41,7 +45,7 @@ export const GAME_SOUND_PARTS = [
 
 export type TGameSoundPart = (typeof GAME_SOUND_PARTS)[number];
 
-type TRackPart = Exclude<TGameSoundPart, 'mainEq' | 'curve'>;
+type TRackPart = Exclude<TGameSoundPart, 'mainEq' | 'headset' | 'curve'>;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -83,17 +87,18 @@ const partsOf = (sound: IPresetV2): Record<TGameSoundPart, string> => {
       bands: sound.filters ?? {},
       tone: toTone(sound.tone) ?? null,
     }),
-    // Every curve the Curve part shows as a chip, the profile's own game
-    // curve among them (`gameCurves.ts`): taken off or turned down, the
-    // game's curve is tuned.
-    curve: stable({
+    // The headphone correction and what it was made from: chosen, taken
+    // off or turned down, it is tuned.
+    headset: stable({
       headphone: sound.headphone,
       eqImport: sound.eqImport,
       headset: sound.headset,
       headsetTarget: sound.headsetTarget,
       headsetSource: sound.headsetSource,
-      voicing: sound.voicing,
     }),
+    // The game's own curve (`gameCurves.ts`): taken off or turned down, it
+    // is tuned.
+    curve: stable({ voicing: sound.voicing }),
     footsteps: rackPart(dsp, 'footsteps'),
     normalizer: rackPart(dsp, 'normalizer'),
     denoise: rackPart(dsp, 'denoise'),
