@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
 import { lookPackName } from '../../common/lookPack';
 import type { ILookListing } from '../../common/lookStore';
@@ -13,7 +13,11 @@ import { openPlusPlace } from '../plus/plusNavigation';
 import { useTranslation } from '../utils/I18nContext';
 import LookPage from './LookPage';
 import { LookCard, LookPicture, LookPrice, kindKeyOf } from './LookParts';
-import { refreshLookStore, useLookStore } from './lookStoreState';
+import {
+  openLookStore,
+  refreshLookStore,
+  useLookStore,
+} from './lookStoreState';
 import '../styles/Gallery.scss';
 
 /** The Store's own places: what is featured, a shelf for each kind, and the account's. */
@@ -160,6 +164,8 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
   const { t } = useTranslation();
   const { known, listing, failure } = useLookStore();
   const [open, setOpen] = useState<string>();
+  // Mounted once for all the shelves, so this is the Store being opened.
+  useEffect(openLookStore, []);
   const looks = shownIn(place, listing);
   const opened =
     open === undefined ? undefined : listing.find(({ id }) => id === open);

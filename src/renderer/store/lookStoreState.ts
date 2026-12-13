@@ -59,7 +59,7 @@ const adopt = (store: ILookStore | null) => {
 
 const bridge = () => window.electron?.ipcRenderer;
 
-/** Asks main again: on opening the Store, and after a buy. */
+/** Asks main again: on opening the Store's shelves, and after a buy. */
 export const refreshLookStore = async (): Promise<void> => {
   const api = bridge();
   if (!api?.getLookStore) {
@@ -80,15 +80,36 @@ export const refreshLookStore = async (): Promise<void> => {
   }
 };
 
+let asking: Promise<void> | undefined;
+
+/** One question at a time: the first listener and the shelves opening share it. */
+const askOnce = (): Promise<void> => {
+  asking ??= refreshLookStore()
+    .catch(() => set({ ...state, known: true, failure: 'server' }))
+    .finally(() => {
+      asking = undefined;
+    });
+  return asking;
+};
+
 const start = () => {
   if (started) {
     return;
   }
   started = true;
   bridge()?.onLookStoreChanged?.(adopt);
-  refreshLookStore().catch(() =>
-    set({ ...state, known: true, failure: 'server' }),
-  );
+  askOnce();
+};
+
+/**
+ * The Store's shelves opening. The listing used to be asked once in the
+ * window's life, so a look put on sale while FluidEQ was open stayed
+ * unlisted until a restart: every shelf said "on their way" over a server
+ * that was selling seventeen. What is already listed stays drawn while the
+ * answer comes.
+ */
+export const openLookStore = (): void => {
+  askOnce();
 };
 
 const subscribe = (listener: () => void) => {
