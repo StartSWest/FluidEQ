@@ -35,6 +35,16 @@ const lookStore = {
     '新しい FluidEQ が必要です',
   'lookStore.newer.note':
     'このルックは新しい FluidEQ で表示されます。アプリを更新すると付けられます。ルックはあなたのものです。',
+  'lookStore.brings':
+    '含まれるもの',
+  'lookStore.part.colours':
+    'ウィンドウの色',
+  'lookStore.part.rack':
+    'DSP スキン',
+  'lookStore.part.knob':
+    'ノブ',
+  'lookStore.part.slider':
+    'スライダー',
   'lookStore.featured.title': 'おすすめ',
   'lookStore.featured.lead': 'FluidEQ の新しいルック',
   'lookStore.graphs.lead':

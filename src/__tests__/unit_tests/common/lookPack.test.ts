@@ -9,7 +9,7 @@
  * one that is refused, so a reader that accepts or refuses everything fails.
  */
 
-import { readLookPack, type ILookPack } from 'common/lookPack';
+import { lookPackParts, readLookPack, type ILookPack } from 'common/lookPack';
 import { parseLookListing } from 'common/lookStore';
 import { rackSkinCss } from 'renderer/store/lookPackCss';
 
@@ -256,5 +256,40 @@ describe("the Store's list", () => {
       ['look-rack', 'rack'],
       ['look-app-sounds', 'newer'],
     ]);
+  });
+});
+
+describe('what a look brings', () => {
+  it('is read from the pack: a theme names its colours, skin, knob and slider', () => {
+    const skin = packOf(rackFile());
+    expect(lookPackParts(skin)).toEqual(['rack']);
+    const theme = packOf(
+      rackFile((file) => {
+        file.kind = 'theme';
+        file.theme = { shade: 40, knob: 'classic', handle: 'round' };
+      }),
+    );
+    expect(lookPackParts(theme)).toEqual(['colours', 'rack', 'knob', 'slider']);
+  });
+
+  it('is listed only as the parts this app names, in its own order', () => {
+    const [look] = parseLookListing([
+      {
+        id: 'a-theme',
+        kind: 'theme',
+        version: 1,
+        price: 5,
+        names: { en: 'A theme' },
+        previews: [],
+        parts: ['slider', 'hologram', 'colours', 7],
+        owned: false,
+        onSale: true,
+      },
+    ]);
+    expect(look.parts).toEqual(['colours', 'slider']);
+    // From a server before 0157, nothing is listed and nothing is made up.
+    expect(parseLookListing([{ ...look, parts: undefined }])[0].parts).toEqual(
+      [],
+    );
   });
 });

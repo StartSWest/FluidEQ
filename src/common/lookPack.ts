@@ -455,6 +455,24 @@ export const readLookPack = (text: string): TLookPackRead => {
   return { ok: true, pack };
 };
 
+/**
+ * What a look brings, by part, as the Store lists it (premium 0157): the
+ * server names them from the pack when it is put up, since a pack's file
+ * reaches only the accounts that own it. A theme is the whole look in one
+ * pack (Ivan, 2026-12-12): the window's colours, a DSP skin, a knob and a
+ * slider; a part a later pack brings and this app does not name is left
+ * out of the page, never shown as something it is not.
+ */
+export const LOOK_PACK_PARTS = ['colours', 'rack', 'knob', 'slider'] as const;
+export type TLookPackPart = (typeof LOOK_PACK_PARTS)[number];
+
+export const lookPackParts = (pack: ILookPack): TLookPackPart[] => [
+  ...(pack.theme ? (['colours'] as const) : []),
+  ...(pack.rack ? (['rack'] as const) : []),
+  ...(pack.theme?.knob ? (['knob'] as const) : []),
+  ...(pack.theme?.handle ? (['slider'] as const) : []),
+];
+
 /** A pack's name in `locale`, or its English one. */
 export const lookPackName = (
   names: Record<string, string>,

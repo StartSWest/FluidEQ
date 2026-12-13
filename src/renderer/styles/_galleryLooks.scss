@@ -311,6 +311,41 @@ SPDX-License-Identifier: GPL-3.0-or-later
   line-height: 1.5;
 }
 
+// What a theme brings, under its words: one line a part, its mark beside it.
+.look-brings {
+  display: grid;
+  gap: 6px;
+}
+
+.look-brings__title {
+  color: $text-faint;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+}
+
+.look-brings__parts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.look-brings__part {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $text-primary;
+  font-size: $text-small;
+
+  svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: $secondary-default;
+  }
+}
+
 .look-page__note {
   display: flex;
   align-items: center;

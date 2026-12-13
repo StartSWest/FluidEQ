@@ -35,6 +35,16 @@ const lookStore = {
     '需要較新的 FluidEQ',
   'lookStore.newer.note':
     '這個外觀要用較新的 FluidEQ 才能顯示。更新應用程式後即可套用；它仍然屬於你。',
+  'lookStore.brings':
+    '包含內容',
+  'lookStore.part.colours':
+    '視窗顏色',
+  'lookStore.part.rack':
+    'DSP 外觀',
+  'lookStore.part.knob':
+    '旋鈕',
+  'lookStore.part.slider':
+    '滑桿',
   'lookStore.featured.title': '精選',
   'lookStore.featured.lead': 'FluidEQ 的新外觀',
   'lookStore.graphs.lead':

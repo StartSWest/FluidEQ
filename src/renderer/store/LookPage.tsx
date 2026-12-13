@@ -5,9 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useState } from 'react';
-import { lookPackName } from '../../common/lookPack';
+import type { TranslationKey } from 'common/i18n/en';
+import { lookPackName, type TLookPackPart } from '../../common/lookPack';
 import type { ILookListing, TLookBuyFailure } from '../../common/lookStore';
-import Glyph from '../community/Glyph';
+import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import { creditsText } from '../plus/credits';
 import { useTranslation } from '../utils/I18nContext';
 import BuyLookDialog from './BuyLookDialog';
@@ -28,6 +29,35 @@ const buyLook = async (
   }
   return outcome.ok ? { ok: true } : outcome;
 };
+
+/** Each part a look brings: its mark and its name. */
+const PART: Record<
+  TLookPackPart,
+  { glyph: TCommunityGlyph; name: TranslationKey }
+> = {
+  colours: { glyph: 'theme', name: 'lookStore.part.colours' },
+  rack: { glyph: 'rack', name: 'lookStore.part.rack' },
+  knob: { glyph: 'knob', name: 'lookStore.part.knob' },
+  slider: { glyph: 'slider', name: 'lookStore.part.slider' },
+};
+
+/** A look that is more than one thing, a theme above all: what comes in it. */
+function LookBrings({ parts }: { parts: TLookPackPart[] }) {
+  const { t } = useTranslation();
+  return (
+    <div className="look-brings">
+      <span className="look-brings__title">{t('lookStore.brings')}</span>
+      <ul className="look-brings__parts">
+        {parts.map((part) => (
+          <li key={part} className="look-brings__part">
+            <Glyph name={PART[part].glyph} />
+            {t(PART[part].name)}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** What the account can do with a look it has: wear it, or take it off. */
 function WearKeys({ look }: { look: ILookListing }) {
@@ -159,6 +189,7 @@ export default function LookPage({
           )}
           <h3 className="look-page__name">{name}</h3>
           <p className="look-page__about">{t('lookStore.page.photos')}</p>
+          {look.parts.length > 1 && <LookBrings parts={look.parts} />}
           <div className="look-page__price">
             <LookPrice look={look} />
             {!look.owned && (

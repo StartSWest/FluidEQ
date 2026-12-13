@@ -35,6 +35,16 @@ const lookStore = {
     'Precisa de um FluidEQ mais novo',
   'lookStore.newer.note':
     'Um FluidEQ mais novo desenha este look. Atualize o app para usá-lo; ele continua seu.',
+  'lookStore.brings':
+    'O que ele traz',
+  'lookStore.part.colours':
+    'Cores da janela',
+  'lookStore.part.rack':
+    'Skin do DSP',
+  'lookStore.part.knob':
+    'Botão giratório',
+  'lookStore.part.slider':
+    'Controle deslizante',
   'lookStore.featured.title': 'Destaques',
   'lookStore.featured.lead': 'Looks novos para o FluidEQ',
   'lookStore.graphs.lead':

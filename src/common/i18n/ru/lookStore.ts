@@ -35,6 +35,16 @@ const lookStore = {
     'Нужен более новый FluidEQ',
   'lookStore.newer.note':
     'Этот стиль рисует более новый FluidEQ. Обновите приложение, чтобы надеть его; он остаётся вашим.',
+  'lookStore.brings':
+    'Что входит',
+  'lookStore.part.colours':
+    'Цвета окна',
+  'lookStore.part.rack':
+    'Скин DSP',
+  'lookStore.part.knob':
+    'Регулятор',
+  'lookStore.part.slider':
+    'Ползунок',
   'lookStore.featured.title': 'Избранное',
   'lookStore.featured.lead': 'Новые стили для FluidEQ',
   'lookStore.graphs.lead':

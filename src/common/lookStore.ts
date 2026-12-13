@@ -5,6 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
+  LOOK_PACK_PARTS,
+  type TLookPackPart,
   LOOK_PACK_ID,
   LOOK_PACK_KINDS,
   parseLookNames,
@@ -35,6 +37,8 @@ export interface ILookListing {
   price: number;
   names: Record<string, string>;
   previews: ILookPreviewRef[];
+  /** What it brings (`lookPackParts`), as the server names it; empty from a server before 0157. */
+  parts: TLookPackPart[];
   owned: boolean;
   onSale: boolean;
 }
@@ -86,6 +90,12 @@ const previewOf = (value: unknown): ILookPreviewRef | undefined => {
     height > 0
     ? { sha12: value.sha12, width, height }
     : undefined;
+};
+
+/** What a listed look brings: the parts this app names, in their own order. */
+const partsOf = (value: unknown): TLookPackPart[] => {
+  const named: unknown[] = Array.isArray(value) ? value : [];
+  return LOOK_PACK_PARTS.filter((part) => named.includes(part));
 };
 
 /**
@@ -140,6 +150,7 @@ export const parseLookListing = (value: unknown): ILookListing[] => {
         price,
         names,
         previews,
+        parts: partsOf(item.parts),
         owned: item.owned === true,
         onSale: item.onSale === true,
       },

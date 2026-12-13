@@ -35,6 +35,16 @@ const lookStore = {
     'नए FluidEQ की ज़रूरत है',
   'lookStore.newer.note':
     'यह लुक नया FluidEQ दिखाता है। इसे लगाने के लिए ऐप अपडेट करें; यह आपका ही रहता है।',
+  'lookStore.brings':
+    'इसमें क्या है',
+  'lookStore.part.colours':
+    'विंडो के रंग',
+  'lookStore.part.rack':
+    'DSP स्किन',
+  'lookStore.part.knob':
+    'नॉब',
+  'lookStore.part.slider':
+    'स्लाइडर',
   'lookStore.featured.title': 'चुनिंदा',
   'lookStore.featured.lead': 'FluidEQ के लिए नए लुक',
   'lookStore.graphs.lead':

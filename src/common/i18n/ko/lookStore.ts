@@ -35,6 +35,16 @@ const lookStore = {
     '새 FluidEQ가 필요합니다',
   'lookStore.newer.note':
     '이 룩은 새 FluidEQ에서 그려집니다. 앱을 업데이트하면 입힐 수 있으며, 룩은 계속 귀하의 것입니다.',
+  'lookStore.brings':
+    '포함된 것',
+  'lookStore.part.colours':
+    '창 색상',
+  'lookStore.part.rack':
+    'DSP 스킨',
+  'lookStore.part.knob':
+    '노브',
+  'lookStore.part.slider':
+    '슬라이더',
   'lookStore.featured.title': '추천',
   'lookStore.featured.lead': 'FluidEQ의 새 룩',
   'lookStore.graphs.lead':
