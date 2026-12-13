@@ -47,6 +47,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': 'गेम सूचना',
   'app.processes.what.gameCard':
     'डेस्कटॉप पर दिखने वाली सूचना, जो बताती है कि गेम शुरू होते ही उसकी आवाज़ चालू हो गई, और गेम बंद करने पर आपकी संगीत वाली आवाज़ लौट आई। यह कुछ सेकंड दिखती है और अपने-आप बंद हो जाती है।',
+  'app.processes.name.trayMenu': 'ट्रे मेनू',
+  'app.processes.what.trayMenu':
+    'टास्कबार की ट्रे में FluidEQ के आइकन का मेनू। जब तक पॉइंटर आइकन पर हो या मेनू खुला हो, तब तक यह रहता है, फिर हट जाता है।',
   'app.processes.name.outputs': 'आउटपुट निगरानी',
   'app.processes.what.outputs':
     'जब Windows बताता है कि कोई आउटपुट लगाया, हटाया या बदला गया, तो यह उसे सुनता है, ताकि FluidEQ की विंडो छिपी होने पर भी वह उस आउटपुट की प्रोफ़ाइल पर चला जाए। जब तक FluidEQ चलता है, यह भी चलता है।',

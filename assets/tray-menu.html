@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!--
+      The tray's menu, drawn by FluidEQ (`src/main/trayMenu.ts`). No network,
+      no node, and one script, admitted by the hash of its own text
+      (`trayMenuPage.test.ts` recomputes it from this file, as
+      `gameToastPage.test.ts` does for the game card: a script the policy
+      refuses fails silently, with the markup all still there). Its bridge is
+      five messages (`tray-menu-preload.js`); every word it shows arrives in
+      the model, already in the listener's language.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'sha256-PvJHnt2cySapVl+R2UFKc58PAXdwL//u/br2tUIopnE='"
+    />
+    <title>FluidEQ</title>
+    <style>
+      /*
+       * The window's own colours: this page has none of the app's
+       * stylesheets, so the window says them (`TrayMenuLink`) and they land
+       * on these. What is written here is the app's first theme, worn only
+       * until the window has spoken. Everything else is mixed from them the
+       * way `_themeTokens.scss` mixes the app's own menus.
+       */
+      :root {
+        --c-base: #0d2030;
+        --c-panel: #132d3d;
+        --c-text: #ecf5fb;
+        --c-muted: #d6e9f7;
+        --c-faint: #bfd3e3;
+        --c-ink: #ffffff;
+        --c-accent: #1bdee7;
+        --c-accentLight: #a1fcff;
+        --c-edge: #d6e9f7;
+        --c-active: #1bdee7;
+        --c-onActive: #0d2030;
+
+        --floor: color-mix(in srgb, var(--c-panel) 85%, var(--c-base));
+        --menu-edge: color-mix(in srgb, var(--c-panel) 80%, var(--c-edge));
+        --rule: color-mix(in srgb, var(--c-edge) 10%, transparent);
+        --hover: color-mix(in srgb, var(--c-accent) 10%, transparent);
+        --lit: color-mix(in srgb, var(--c-accent) 22%, transparent);
+        --lit-edge: color-mix(in srgb, var(--c-accent) 62%, transparent);
+      }
+
+      /* The page's own rules give these a display: hidden still means gone. */
+      [hidden] {
+        display: none !important;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: var(--floor);
+      }
+
+      body {
+        color: var(--c-text);
+        font-family:
+          -apple-system, 'Segoe UI', Ubuntu, Cantarell, 'Noto Sans',
+          'DejaVu Sans', sans-serif;
+        font-size: 11.5px;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.35;
+        cursor: default;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      /*
+       * The menu is the whole window. Wearing a Store theme it is one of the
+       * window's panes: the theme's layers under a veil of the pane's own
+       * colour, exactly as `panel-surface` lays them. Without one it is the
+       * app's menu floor, flat.
+       */
+      .menu {
+        box-sizing: border-box;
+        width: 304px;
+        border: 1px solid var(--menu-edge);
+        outline: none;
+        background:
+          linear-gradient(
+            color-mix(in srgb, var(--floor) var(--veil, 100%), transparent) 0 0
+          ),
+          var(--layers, linear-gradient(transparent 0 0)), var(--floor);
+        background-blend-mode: normal, var(--blend, normal);
+      }
+
+      .menu.is-opening .head,
+      .menu.is-opening .rows {
+        animation: arrive 150ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+      }
+
+      @keyframes arrive {
+        from {
+          opacity: 0;
+          transform: translateY(3px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .menu.is-opening .head,
+        .menu.is-opening .rows {
+          animation: none;
+        }
+
+        .switch,
+        .switch::after,
+        .row,
+        .key {
+          transition: none !important;
+        }
+      }
+
+      /* Who is answering, and in what state: the strip the app's own notices
+         and its engine card open with. */
+      .head {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 11px;
+        padding: 12px 12px 12px 13px;
+        border-bottom: 1px solid var(--rule);
+        background: color-mix(in srgb, var(--c-base) 46%, transparent);
+      }
+
+      .badge {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        box-sizing: border-box;
+        border: 1px solid color-mix(in srgb, var(--c-edge) 12%, transparent);
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--c-edge) 5%, transparent);
+        transition:
+          background 160ms ease,
+          border-color 160ms ease;
+      }
+
+      .menu.is-on .badge {
+        border-color: var(--lit-edge);
+        background: var(--lit);
+      }
+
+      .badge img {
+        display: block;
+        width: 22px;
+        height: 22px;
+      }
+
+      .menu:not(.is-on) .badge img {
+        opacity: 0.6;
+        filter: grayscale(1);
+      }
+
+      .product {
+        display: block;
+        overflow: hidden;
+        color: var(--c-ink);
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.2;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        margin-top: 2px;
+        color: color-mix(in srgb, var(--c-muted) 82%, transparent);
+      }
+
+      .status span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .status::before {
+        flex: none;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--c-muted) 46%, transparent);
+        content: '';
+      }
+
+      .menu.is-on .status::before {
+        background: var(--c-active);
+      }
+
+      .version {
+        padding: 2px 7px;
+        border: 1px solid color-mix(in srgb, var(--c-edge) 12%, transparent);
+        border-radius: 999px;
+        color: color-mix(in srgb, var(--c-faint) 86%, transparent);
+        font-size: 10.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .rows {
+        display: grid;
+        gap: 2px;
+        padding: 8px;
+      }
+
+      /* One row of the app's own menus (`.workspace-header__menu-item`). */
+      .row {
+        display: grid;
+        grid-template-columns: 16px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 9px;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 32px;
+        margin: 0;
+        padding: 6px 10px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--c-text);
+        font: inherit;
+        text-align: start;
+        transition:
+          background 120ms ease,
+          color 120ms ease;
+      }
+
+      .row:hover:not(:disabled),
+      .row:focus-visible {
+        outline: none;
+        background: var(--hover);
+        color: var(--c-ink);
+      }
+
+      .row:disabled {
+        opacity: 0.45;
+      }
+
+      .icon {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        color: var(--c-accentLight);
+      }
+
+      .label {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .detail {
+        display: block;
+        margin-top: 1px;
+        color: color-mix(in srgb, var(--c-faint) 84%, transparent);
+        font-size: 10.5px;
+      }
+
+      /* The one thing to press: an update waiting to be installed. */
+      .row.is-lit {
+        border-color: var(--lit-edge);
+        background: var(--lit);
+        color: var(--c-ink);
+        font-weight: 600;
+      }
+
+      .row.is-lit:hover,
+      .row.is-lit:focus-visible {
+        background: color-mix(in srgb, var(--c-accent) 30%, transparent);
+      }
+
+      .switch {
+        position: relative;
+        width: 30px;
+        height: 16px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--c-edge) 18%, transparent);
+        transition: background 150ms ease;
+      }
+
+      .switch::after {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--c-muted);
+        content: '';
+        transition:
+          transform 150ms ease,
+          background 150ms ease;
+      }
+
+      .row[aria-checked='true'] .switch {
+        background: var(--c-active);
+      }
+
+      .row[aria-checked='true'] .switch::after {
+        background: var(--c-onActive);
+        transform: translateX(14px);
+      }
+
+      .rule {
+        height: 0;
+        margin: 4px 0 4px 35px;
+        border: 0;
+        border-top: 1px solid var(--rule);
+      }
+
+      /* What plays, and its three keys: the player's deck in one line. */
+      .deck {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        margin: 2px 0;
+        padding: 7px 7px 7px 11px;
+        border: 1px solid color-mix(in srgb, var(--c-edge) 9%, transparent);
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--c-base) 44%, transparent);
+      }
+
+      .deck-title,
+      .deck-sub {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .deck-title {
+        color: var(--c-ink);
+        font-weight: 600;
+      }
+
+      .deck-sub {
+        color: color-mix(in srgb, var(--c-faint) 84%, transparent);
+        font-size: 10.5px;
+      }
+
+      .keys {
+        display: flex;
+        gap: 3px;
+      }
+
+      .key {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        margin: 0;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--c-muted);
+        transition:
+          background 120ms ease,
+          color 120ms ease;
+      }
+
+      .key svg {
+        width: 14px;
+        height: 14px;
+        fill: currentColor;
+      }
+
+      .key:hover:not(:disabled),
+      .key:focus-visible {
+        outline: none;
+        background: var(--hover);
+        color: var(--c-ink);
+      }
+
+      .key.is-main {
+        border-color: var(--lit-edge);
+        background: var(--lit);
+        color: var(--c-ink);
+      }
+
+      .key.is-main:hover:not(:disabled),
+      .key.is-main:focus-visible {
+        background: color-mix(in srgb, var(--c-accent) 32%, transparent);
+      }
+
+      .key:disabled {
+        opacity: 0.35;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="menu" id="menu" role="menu" tabindex="-1">
+      <div class="head">
+        <span class="badge"><img id="mark" alt="" hidden /></span>
+        <span>
+          <span class="product" id="product"></span>
+          <span class="status"><span id="status"></span></span>
+        </span>
+        <span class="version" id="version"></span>
+      </div>
+      <div class="rows" id="rows"></div>
+    </div>
+    <script>
+      (() => {
+        const bridge = window.trayMenu;
+        const SVG = 'http://www.w3.org/2000/svg';
+        // The app's own glyphs, on its 24 grid (`icons/MenuIcon.tsx`,
+        // `player/PlayerIcon.tsx`); "recover" is a window in the middle of
+        // its screen, drawn for this menu.
+        const ICONS = {
+          power: 'M12 4v7M17.2 7.3a7 7 0 1 1-10.4 0',
+          level: 'M5 10v4h3l4 3V7l-4 3H5M15 9a4 4 0 0 1 0 6',
+          open: 'M14 4h6v6M20 4l-9 9M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5',
+          app: 'M5.4 4.5h13.2a2.4 2.4 0 0 1 2.4 2.4v10.2a2.4 2.4 0 0 1-2.4 2.4H5.4A2.4 2.4 0 0 1 3 17.1V6.9a2.4 2.4 0 0 1 2.4-2.4zM3 8.5h18M8.5 8.5v11',
+          player:
+            'M5.6 6h12.8A2.6 2.6 0 0 1 21 8.6v6.8a2.6 2.6 0 0 1-2.6 2.6H5.6A2.6 2.6 0 0 1 3 15.4V8.6A2.6 2.6 0 0 1 5.6 6zM14 10.2h3.6M14 13.8h2.4',
+          recover: 'M3.5 5h17v14h-17zM8.5 9.5h7v5h-7z',
+          store:
+            'M4.5 8h15l-1.1 11a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8zM8.8 8V6.6a3.2 3.2 0 0 1 6.4 0V8',
+          guide:
+            'M12 7c-2-1.5-5-2-8-1.5V18c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5.5c-3-.5-6 0-8 1.5zM12 7v12.5',
+          download:
+            'M12 4v9m0 0l-3.5-3.5M12 13l3.5-3.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3',
+          restart: 'M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4',
+          quit: 'M10 4.5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h4M14.5 8l4 4-4 4M18.5 12H9',
+        };
+        const KEYS = {
+          previous: 'M6 5h2.3v14H6zM19.5 5.2v13.6L9.3 12z',
+          play: 'M8 5.2v13.6L19 12z',
+          pause: 'M6.8 5h3.8v14H6.8zM13.4 5h3.8v14h-3.8z',
+          next: 'M15.7 5H18v14h-2.3zM4.5 5.2v13.6L14.7 12z',
+        };
+        const COLOURS = [
+          'base',
+          'panel',
+          'text',
+          'muted',
+          'faint',
+          'ink',
+          'accent',
+          'accentLight',
+          'edge',
+          'active',
+          'onActive',
+        ];
+
+        const menu = document.getElementById('menu');
+        const rows = document.getElementById('rows');
+        const mark = document.getElementById('mark');
+        const product = document.getElementById('product');
+        const status = document.getElementById('status');
+        const version = document.getElementById('version');
+
+        const glyph = (d, className) => {
+          const svg = document.createElementNS(SVG, 'svg');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('aria-hidden', 'true');
+          if (className) {
+            svg.setAttribute('class', className);
+          }
+          const path = document.createElementNS(SVG, 'path');
+          path.setAttribute('d', d);
+          svg.appendChild(path);
+          return svg;
+        };
+
+        const make = (tag, className, text) => {
+          const node = document.createElement(tag);
+          if (className) {
+            node.className = className;
+          }
+          if (text !== undefined) {
+            node.textContent = text;
+          }
+          return node;
+        };
+
+        const press = (node, act) => {
+          node.dataset.act = act;
+          node.addEventListener('click', () => bridge.act(act));
+        };
+
+        const wear = (look) => {
+          const style = document.documentElement.style;
+          COLOURS.forEach((name) => {
+            const colour = look.colours && look.colours[name];
+            if (typeof colour === 'string' && colour) {
+              style.setProperty(`--c-${name}`, colour);
+            } else {
+              style.removeProperty(`--c-${name}`);
+            }
+          });
+          const surface = look.surface;
+          if (surface) {
+            style.setProperty('--layers', surface.layers);
+            style.setProperty('--veil', surface.veil);
+            style.setProperty('--blend', surface.blend);
+          } else {
+            style.removeProperty('--layers');
+            style.removeProperty('--veil');
+            style.removeProperty('--blend');
+          }
+        };
+
+        const words = (row) => {
+          const label = make('span', 'label', row.label);
+          if (row.detail) {
+            label.appendChild(make('span', 'detail', row.detail));
+          }
+          return label;
+        };
+
+        const key = (name, label, act, isMain) => {
+          const button = make('button', isMain ? 'key is-main' : 'key');
+          button.type = 'button';
+          button.setAttribute('role', 'menuitem');
+          button.setAttribute('aria-label', label);
+          button.title = label;
+          button.appendChild(glyph(KEYS[name]));
+          press(button, act);
+          return button;
+        };
+
+        const build = (row) => {
+          if (row.kind === 'rule') {
+            return make('hr', 'rule');
+          }
+          if (row.kind === 'transport') {
+            const deck = make('div', 'deck');
+            const said = make('span');
+            said.appendChild(make('span', 'deck-title', row.title));
+            if (row.subtitle) {
+              said.appendChild(make('span', 'deck-sub', row.subtitle));
+            }
+            const keys = make('span', 'keys');
+            const previous = key('previous', row.labels.previous, 'previous');
+            previous.disabled = !row.canPrevious;
+            const toggle = key(
+              row.isPlaying ? 'pause' : 'play',
+              row.labels.toggle,
+              'toggle',
+              true,
+            );
+            toggle.disabled = !row.canToggle;
+            const next = key('next', row.labels.next, 'next');
+            next.disabled = !row.canNext;
+            keys.append(previous, toggle, next);
+            deck.append(said, keys);
+            return deck;
+          }
+          const button = make('button', row.lit ? 'row is-lit' : 'row');
+          button.type = 'button';
+          button.appendChild(glyph(ICONS[row.icon] || ICONS.app, 'icon'));
+          button.appendChild(words(row));
+          if (row.kind === 'switch') {
+            button.setAttribute('role', 'menuitemcheckbox');
+            button.setAttribute('aria-checked', row.on ? 'true' : 'false');
+            button.disabled = row.disabled;
+            button.appendChild(make('span', 'switch'));
+          } else {
+            button.setAttribute('role', 'menuitem');
+          }
+          press(button, row.act);
+          return button;
+        };
+
+        // A switch that only changed position keeps its element, so its
+        // handle slides instead of jumping; anything else is drawn again.
+        const shape = (row) => `${row.kind}:${row.act || ''}`;
+        let drawn = '';
+
+        const patch = (node, row) => {
+          if (row.kind !== 'switch') {
+            node.replaceWith(build(row));
+            return;
+          }
+          node.setAttribute('aria-checked', row.on ? 'true' : 'false');
+          node.disabled = row.disabled;
+          node.querySelector('.label').replaceWith(words(row));
+        };
+
+        const draw = (model, opening) => {
+          const held =
+            document.activeElement && document.activeElement.dataset
+              ? document.activeElement.dataset.act
+              : undefined;
+          document.documentElement.lang = model.lang;
+          wear(model.look || {});
+          menu.setAttribute('aria-label', model.product);
+          menu.classList.toggle('is-on', model.isOn === true);
+          product.textContent = model.product;
+          status.textContent = model.status;
+          status.parentElement.hidden = !model.status;
+          version.textContent = model.version;
+          version.hidden = !model.version;
+          if (model.mark) {
+            mark.src = model.mark;
+            mark.hidden = false;
+          } else {
+            mark.hidden = true;
+          }
+
+          const next = model.rows.map(shape).join('|');
+          if (next === drawn && rows.children.length === model.rows.length) {
+            model.rows.forEach((row, at) => patch(rows.children[at], row));
+          } else {
+            rows.replaceChildren(...model.rows.map(build));
+            drawn = next;
+          }
+
+          if (opening) {
+            // Restart the arrival: the class is already there from last time.
+            menu.classList.remove('is-opening');
+            menu.getBoundingClientRect();
+            menu.classList.add('is-opening');
+            menu.focus();
+          } else if (held) {
+            const again = rows.querySelector(`[data-act="${held}"]`);
+            if (again && !again.disabled) {
+              again.focus();
+            }
+          }
+          const box = menu.getBoundingClientRect();
+          bridge.drawn({
+            width: Math.ceil(box.width),
+            height: Math.ceil(box.height),
+          });
+        };
+
+        // The keys a menu answers to: up and down through everything that
+        // can be pressed, left and right along the deck, Escape out.
+        const pressable = () => [
+          ...rows.querySelectorAll('button:not(:disabled)'),
+        ];
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            bridge.close();
+            return;
+          }
+          const moves = {
+            ArrowDown: 1,
+            ArrowRight: 1,
+            ArrowUp: -1,
+            ArrowLeft: -1,
+          };
+          const all = pressable();
+          if (all.length === 0) {
+            return;
+          }
+          let to;
+          if (event.key === 'Home') {
+            to = 0;
+          } else if (event.key === 'End') {
+            to = all.length - 1;
+          } else if (moves[event.key] !== undefined) {
+            const at = all.indexOf(document.activeElement);
+            const step = moves[event.key];
+            if (at === -1) {
+              to = step === 1 ? 0 : all.length - 1;
+            } else {
+              to = (at + step + all.length) % all.length;
+            }
+          }
+          if (to !== undefined) {
+            event.preventDefault();
+            all[to].focus();
+          }
+        });
+        document.addEventListener('contextmenu', (event) =>
+          event.preventDefault(),
+        );
+
+        bridge.onModel(draw);
+        bridge.ready();
+      })();
+    </script>
+  </body>
+</html>

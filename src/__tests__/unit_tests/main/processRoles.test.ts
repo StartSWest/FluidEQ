@@ -19,6 +19,7 @@ import { join } from 'path';
 import {
   EXECUTABLE_ROLES,
   isGameCardPage,
+  isTrayMenuPage,
   isOwnTool,
   roleForExecutable,
 } from 'main/processRoles';
@@ -127,5 +128,17 @@ describe('the Processes list and the programs the app ships', () => {
       isGameCardPage('https://example.com/watch?next=/game-toast.html'),
     ).toBe(false);
     expect(isGameCardPage('not a url')).toBe(false);
+  });
+
+  it('knows the tray menu’s page, and only it', () => {
+    expect(
+      isTrayMenuPage(
+        'file:///C:/Program%20Files/FluidEQ/resources/assets/tray-menu.html',
+      ),
+    ).toBe(true);
+    // The control: the game card, the app's own window and no address.
+    expect(isTrayMenuPage('file:///C:/FluidEQ/game-toast.html')).toBe(false);
+    expect(isTrayMenuPage('http://localhost:1212/index.html')).toBe(false);
+    expect(isTrayMenuPage('not a url')).toBe(false);
   });
 });

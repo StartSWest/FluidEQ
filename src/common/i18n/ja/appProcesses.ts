@@ -47,6 +47,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': 'ゲームの通知',
   'app.processes.what.gameCard':
     'ゲームを起動するとその音が有効になったことを、閉じると音楽用の音に戻ったことを知らせる、デスクトップ上の通知です。数秒表示され、自動で閉じます。',
+  'app.processes.name.trayMenu': 'トレイのメニュー',
+  'app.processes.what.trayMenu':
+    'タスクバーの通知領域にある FluidEQ アイコンのメニューです。ポインターがアイコンの上にある間、またはメニューが開いている間だけ存在し、その後は消えます。',
   'app.processes.name.outputs': '出力の監視',
   'app.processes.what.outputs':
     '出力の接続・取り外し・変更を Windows が知らせるのを受け取り、ウィンドウが隠れていても FluidEQ がその出力のプロファイルに切り替わるようにします。FluidEQ が動いている間は動作します。',

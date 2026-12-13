@@ -47,6 +47,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': 'Notificación de juego',
   'app.processes.what.gameCard':
     'La notificación del escritorio que dice que el sonido de un juego está activo cuando empieza y que vuelve tu sonido de música cuando lo cierras. Aparece unos segundos y se cierra sola.',
+  'app.processes.name.trayMenu': 'Menú de la bandeja',
+  'app.processes.what.trayMenu':
+    'El menú del icono de FluidEQ en la bandeja de la barra de tareas. Está mientras el puntero está sobre el icono o el menú está abierto, y después desaparece.',
   'app.processes.name.outputs': 'Vigilante de salidas',
   'app.processes.what.outputs':
     'Escucha cuando Windows avisa de que una salida se conectó, se desconectó o cambió, para que FluidEQ pase al perfil de esa salida aunque su ventana esté oculta. Funciona mientras FluidEQ esté abierto.',

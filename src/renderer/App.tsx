@@ -131,6 +131,7 @@ import useShellEngine from './shell/useShellEngine';
 import useShellFullScreen from './shell/useShellFullScreen';
 import usePlayerMounts from './shell/usePlayerMounts';
 import useTabGraph from './shell/useTabGraph';
+import TrayMenuLink from './shell/TrayMenuLink';
 import useSectionRuleFade from './shell/useSectionRuleFade';
 import useShellDialogs from './shell/useShellDialogs';
 import useShellPageRequests from './shell/useShellPageRequests';
@@ -915,6 +916,9 @@ const AppContent = () => {
         {/* The on/off key: here, outside every page and the amp, because it
             is pressed while FluidEQ is behind a game. Renders nothing. */}
         <EngineKeySwitch />
+        {/* The tray menu's other half: what it shows of this window, and
+            what is pressed there. Renders nothing. */}
+        <TrayMenuLink />
         {/* The server's daily download allowance, said in words wherever the
             download was asked from (server 0117). Nothing until then. */}
         <SceneDownloadsPausedNotice />

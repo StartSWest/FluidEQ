@@ -202,18 +202,22 @@ describe('process diagnostics IPC', () => {
       // whose renderer number has been given to another page.
       page(52, 'https://www.youtube.com/watch?v=1'),
       page(53, 'file:///C:/FluidEQ/game-toast.html', true),
+      // The tray's menu, while its window exists.
+      page(54, 'file:///C:/FluidEQ/resources/assets/tray-menu.html'),
     ]);
     const rows = await rowsFor([
       metric({ pid: 1, type: 'Tab' }),
       metric({ pid: 51, type: 'Tab' }),
       metric({ pid: 52, type: 'Tab' }),
       metric({ pid: 53, type: 'Tab' }),
+      metric({ pid: 54, type: 'Tab' }),
     ]);
     expect(Object.fromEntries(rows.map((row) => [row.pid, row.role]))).toEqual({
       1: 'window',
       51: 'gameCard',
       52: 'page',
       53: 'page',
+      54: 'trayMenu',
     });
   });
 

@@ -47,6 +47,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': '游戏通知',
   'app.processes.what.gameCard':
     '桌面上的通知：游戏启动时告诉你它的声音已启用，关闭游戏时告诉你音乐的声音已恢复。显示几秒后自动关闭。',
+  'app.processes.name.trayMenu': '托盘菜单',
+  'app.processes.what.trayMenu':
+    '任务栏托盘中 FluidEQ 图标的菜单。指针停在图标上或菜单打开时它才存在，之后就会消失。',
   'app.processes.name.outputs': '输出监视',
   'app.processes.what.outputs':
     '在 Windows 报告有输出设备接入、拔出或更改时收到通知，让 FluidEQ 即使窗口隐藏也会切换到该输出的配置。FluidEQ 运行期间一直运行。',

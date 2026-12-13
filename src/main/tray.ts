@@ -23,6 +23,8 @@ import log from 'electron-log';
 import { PRODUCT_NAME } from '../common/branding';
 import { DEFAULT_LOCALE, LocaleCode, translate } from '../common/i18n';
 import type { ITaskbarIconImage } from '../common/taskbarIcon';
+import type { TWindowMode } from '../common/windowMode';
+import { createTrayMenu, type ITrayMenu } from './trayMenu';
 
 /**
  * The notification-area icon, and the window closing into it.
@@ -208,6 +210,13 @@ let tintedMenuIcon: Electron.NativeImage | null = null;
 /** What `setUpTray` was handed, so a change of icon can rebuild the menu. */
 let menuWindow: (() => BrowserWindow | null) | null = null;
 
+/**
+ * The menu FluidEQ draws itself (`trayMenu.ts`), where there is one: on
+ * Windows, in a build that was handed what it needs. Null everywhere else,
+ * and there the tray keeps the menu Windows draws.
+ */
+let drawnMenu: ITrayMenu | null = null;
+
 /** The display scales a menu icon carries a drawing for, by its size. */
 const MENU_ICON_SCALES = [1, 1.25, 1.5, 2] as const;
 
@@ -279,7 +288,7 @@ export const setTrayTintedIcon = (icon: ITrayTintedIcon | undefined) => {
   // The menu is built once and handed to the tray, so it follows a colour
   // change only by being built again, as the image above does by being set.
   if (tray && !tray.isDestroyed() && menuWindow) {
-    tray.setContextMenu(buildMenu(menuWindow));
+    applyMenu(menuWindow);
   }
 };
 
@@ -352,6 +361,17 @@ export interface ITrayDeps {
    * (Ivan, 2026-09-22).
    */
   onRecoverWindow?: () => void;
+  /**
+   * What the menu FluidEQ draws itself needs beyond the above
+   * (`trayMenu.ts`): which of the two the window is, the switch between
+   * them, and the version it shows. Given on Windows; without it, and on
+   * the other systems, the tray keeps the menu the system draws.
+   */
+  drawnMenu?: {
+    mode: () => TWindowMode;
+    setMode: (mode: TWindowMode) => Promise<unknown>;
+    version: string;
+  };
 }
 
 const revealWindow = (getMainWindow: () => BrowserWindow | null) => {
@@ -456,6 +476,21 @@ const buildMenu = (getMainWindow: () => BrowserWindow | null) => {
   return Menu.buildFromTemplate(template);
 };
 
+/**
+ * The menu follows something it shows: Windows' own is built again and
+ * handed over, FluidEQ's is told to draw again if it is open.
+ */
+const applyMenu = (getMainWindow: () => BrowserWindow | null) => {
+  if (!tray || tray.isDestroyed()) {
+    return;
+  }
+  if (drawnMenu) {
+    drawnMenu.refresh();
+    return;
+  }
+  tray.setContextMenu(buildMenu(getMainWindow));
+};
+
 const currentTooltip = () =>
   translate(
     locale,
@@ -482,7 +517,7 @@ export const setTrayLocale = (
     return;
   }
   tray.setToolTip(currentTooltip());
-  tray.setContextMenu(buildMenu(getMainWindow));
+  applyMenu(getMainWindow);
 };
 
 /**
@@ -501,10 +536,7 @@ export const setTrayUpdatesEnabled = (
     return;
   }
   areUpdatesEnabled = next;
-  if (!tray || tray.isDestroyed()) {
-    return;
-  }
-  tray.setContextMenu(buildMenu(getMainWindow));
+  applyMenu(getMainWindow);
 };
 
 /**
@@ -528,7 +560,83 @@ export const setTrayUpdateReady = (
   }
   applyTrayIcon();
   tray.setToolTip(currentTooltip());
-  tray.setContextMenu(buildMenu(getMainWindow));
+  applyMenu(getMainWindow);
+};
+
+/**
+ * FluidEQ's own menu on this tray's right-click, in place of the one
+ * Windows draws: a tray with no context menu set reports the click instead
+ * of opening one. Its window is made as the pointer reaches the icon, so the
+ * click finds it ready, and Windows' menu is still what opens if that window
+ * cannot be made.
+ */
+const makeDrawnMenu = (
+  icon: Tray,
+  getMainWindow: () => BrowserWindow | null,
+  { mode, setMode, version }: NonNullable<ITrayDeps['drawnMenu']>,
+): ITrayMenu => {
+  const menu = createTrayMenu({
+    getMainWindow,
+    mode,
+    version,
+    facts: () => {
+      const { onInstallUpdate, onCheckForUpdates, onRecoverWindow } =
+        updateActions;
+      const canInstall =
+        areUpdatesEnabled && isUpdateReady && onInstallUpdate !== undefined;
+      // The mark the tray itself is wearing: badged while an update waits.
+      const mark = canInstall
+        ? menuIcons?.update
+        : (tintedMenuIcon ?? menuIcons?.plain);
+      return {
+        locale,
+        canInstall,
+        canCheck:
+          areUpdatesEnabled &&
+          onCheckForUpdates !== undefined &&
+          !isUpdateReady,
+        canRecover: onRecoverWindow !== undefined,
+        ...(mark ? { mark: mark.toDataURL({ scaleFactor: 2 }) } : {}),
+      };
+    },
+    run: {
+      open: () => revealWindow(getMainWindow),
+      mode: () => {
+        revealWindow(getMainWindow);
+        setMode(mode() === 'player' ? 'app' : 'player').catch((error) =>
+          log.warn('The tray menu could not switch the window', error),
+        );
+      },
+      recover: () => {
+        revealWindow(getMainWindow);
+        updateActions.onRecoverWindow?.();
+      },
+      install: () => updateActions.onInstallUpdate?.(),
+      check: () => updateActions.onCheckForUpdates?.(),
+      quit: () => {
+        beginQuit();
+        app.quit();
+      },
+    },
+    showApp: async () => {
+      revealWindow(getMainWindow);
+      if (mode() === 'player') {
+        await setMode('app');
+      }
+    },
+    onFailed: () => {
+      if (!icon.isDestroyed()) {
+        icon.popUpContextMenu(buildMenu(getMainWindow));
+      }
+    },
+  });
+  icon.setContextMenu(null);
+  icon.on('right-click', menu.open);
+  // A left click opens the app; a menu still up from before goes.
+  icon.on('click', menu.close);
+  icon.on('mouse-enter', menu.warm);
+  icon.on('mouse-leave', menu.cool);
+  return menu;
 };
 
 export const setUpTray = (deps: ITrayDeps) => {
@@ -609,11 +717,15 @@ export const setUpTray = (deps: ITrayDeps) => {
   // updater starts inside it.
   applyTrayIcon();
   tray.setToolTip(currentTooltip());
-  tray.setContextMenu(buildMenu(getMainWindow));
+  if (deps.drawnMenu && process.platform === 'win32') {
+    drawnMenu = makeDrawnMenu(tray, getMainWindow, deps.drawnMenu);
+  }
+  applyMenu(getMainWindow);
 
   // Windows convention: left click opens the thing, right click opens the menu
-  // (which Electron wires to the context menu by itself). On macOS a left
-  // click opens the menu instead, so this only ever fires where it is wanted.
+  // (which Electron wires to the context menu by itself, or to FluidEQ's own
+  // below). On macOS a left click opens the menu instead, so this only ever
+  // fires where it is wanted.
   tray.on('click', () => revealWindow(getMainWindow));
   // Double click is the older Windows habit and still what a lot of people do.
   tray.on('double-click', () => revealWindow(getMainWindow));
@@ -627,6 +739,8 @@ export const setUpTray = (deps: ITrayDeps) => {
  * and get nothing from.
  */
 export const destroyTray = () => {
+  drawnMenu?.dispose();
+  drawnMenu = null;
   if (tray && !tray.isDestroyed()) {
     tray.destroy();
   }

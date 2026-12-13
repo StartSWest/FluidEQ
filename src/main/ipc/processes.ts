@@ -46,6 +46,7 @@ import {
   IAppProcess,
   byRole,
   isGameCardPage,
+  isTrayMenuPage,
   megabytes,
   roleFor,
 } from '../processRoles';
@@ -98,14 +99,15 @@ const processIdOf = (contents: WebContents | undefined): number => {
   }
 };
 
-/** The renderers of the game card, while one is on the desktop. */
-const gameCardPids = (): Set<number> =>
+/** The renderers of the app's own small windows, by the page each loads. */
+const pidsOf = (
+  pages: readonly WebContents[],
+  isPage: (url: string) => boolean,
+): Set<number> =>
   new Set(
-    allWebContents
-      .getAllWebContents()
+    pages
       .filter(
-        (contents) =>
-          !contents.isDestroyed() && isGameCardPage(contents.getURL()),
+        (contents) => !contents.isDestroyed() && isPage(contents.getURL()),
       )
       .map(processIdOf)
       .filter((pid) => pid !== 0),
@@ -138,9 +140,13 @@ export const registerProcessIpc = (
   // in, measured by the caller.
   const collect = (systemEngines: readonly IEngineProcessStats[]) => {
     const window = deps.getMainWindow();
+    // One reading of the pages for both: the game card while one is on the
+    // desktop, the tray's menu while its window exists.
+    const pages = allWebContents.getAllWebContents();
     const context = {
       appWindowPid: processIdOf(window?.webContents),
-      gameCardPids: gameCardPids(),
+      gameCardPids: pidsOf(pages, isGameCardPage),
+      trayMenuPids: pidsOf(pages, isTrayMenuPage),
     };
 
     const rows: IAppProcess[] = app.getAppMetrics().map((metric) => {

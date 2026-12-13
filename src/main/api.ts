@@ -31,6 +31,16 @@ import {
   TASKBAR_TRANSPORT_STATE,
   TTaskbarTransportAction,
 } from '../common/taskbarTransport';
+import {
+  isTrayMenuCommand,
+  TRAY_MENU_ASK,
+  TRAY_MENU_COMMAND,
+  TRAY_MENU_LOOK,
+  TRAY_MENU_STATE,
+  type ITrayMenuLook,
+  type ITrayMenuState,
+  type TTrayMenuCommand,
+} from '../common/trayMenu';
 import type { IAudioRestartOutcome } from '../common/audioEngine';
 import {
   TASKBAR_ICON_CHANNEL,
@@ -288,6 +298,37 @@ const onTaskbarTransport = (
 };
 
 /**
+ * The tray's menu, drawn by FluidEQ (`common/trayMenu.ts`): the window says
+ * its colours and what its switches show, and hears what is pressed there.
+ */
+const setTrayMenuLook = (look: ITrayMenuLook) =>
+  ipcRenderer.invoke(TRAY_MENU_LOOK, look) as Promise<void>;
+
+const setTrayMenuState = (state: ITrayMenuState) =>
+  ipcRenderer.invoke(TRAY_MENU_STATE, state) as Promise<void>;
+
+/** The menu is opening: say the look and the state again. */
+const onTrayMenuAsk = (listener: () => void) => {
+  const wrapped = () => listener();
+  ipcRenderer.on(TRAY_MENU_ASK, wrapped);
+  return () => {
+    ipcRenderer.removeListener(TRAY_MENU_ASK, wrapped);
+  };
+};
+
+const onTrayMenuCommand = (listener: (command: TTrayMenuCommand) => void) => {
+  const wrapped = (_event: IpcRendererEvent, command: unknown) => {
+    if (isTrayMenuCommand(command)) {
+      listener(command);
+    }
+  };
+  ipcRenderer.on(TRAY_MENU_COMMAND, wrapped);
+  return () => {
+    ipcRenderer.removeListener(TRAY_MENU_COMMAND, wrapped);
+  };
+};
+
+/**
  * Ask main to report what the rest of the machine is playing, or to stop.
  *
  * On only while the bar has none of this app's own players to show: the
@@ -437,6 +478,10 @@ export default {
     sendMediaTransport,
     setTaskbarTransport,
     onTaskbarTransport,
+    setTrayMenuLook,
+    setTrayMenuState,
+    onTrayMenuAsk,
+    onTrayMenuCommand,
     watchSystemMedia,
     getSystemMediaCover,
     sendSystemMediaCommand,

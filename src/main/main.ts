@@ -1230,6 +1230,16 @@ const onAppReady = async () => {
     // happen in the milliseconds before this runs.
     setUpTray({
       getMainWindow,
+      // The menu FluidEQ draws itself (`trayMenu.ts`), which shows which of
+      // the two the window is and switches between them.
+      drawnMenu: {
+        mode: () => windowModes.mode(),
+        setMode: (mode) =>
+          mainWindow && !mainWindow.isDestroyed()
+            ? windowModes.setMode(mainWindow, mode)
+            : Promise.resolve(),
+        version: appVersion(),
+      },
       // The full app, in the middle of the screen. Both halves matter: a
       // player that cannot be reached cannot be switched back from its own
       // titlebar, and a window put back in the middle as a player is still a
