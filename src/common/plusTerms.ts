@@ -276,6 +276,15 @@
  * Store sends and who sees it. Edition 12: what may be got changed. No floor
  * moves and the server needs nothing, as for 17. FluidWallpapers' terms
  * carry the mirror sentence on credits.
+ *
+ * Amended the same week, still before 2.7 shipped 18 to anybody (Ivan,
+ * 2026-12-13: "Los seis, a 3", then "Sí, apruébala"): graph styles are sold
+ * as packs for credits, as every other look, and each may join Plus on its
+ * own date. Plus includes every scene and the looks that have joined it, so
+ * Plus's two paragraphs name looks where they named graph styles, the Store's
+ * list names graph style packs, and the paragraph on Plus and looks says
+ * Plus includes every scene and lists graph style packs first among what
+ * credits get.
  */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.
