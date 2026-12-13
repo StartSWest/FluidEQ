@@ -232,7 +232,7 @@ export type TTrayMenuIcon =
   | 'app'
   | 'player'
   | 'recover'
-  | 'store'
+  | 'plus'
   | 'guide'
   | 'download'
   | 'restart'

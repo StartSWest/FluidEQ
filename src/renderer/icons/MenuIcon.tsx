@@ -273,6 +273,12 @@ const PATHS: Record<string, string> = {
   checkAll: 'M2.5 12.5l4.5 4.5 9.5-9.5M11 17l9.5-9.5',
   // One node linked to two: pass it on. The game's share button's glyph,
   // drawn as rings so it stands at this table's stroke weight.
+  // Plus's mark, the pass with the plus on it (`plus/PlusMark.tsx`), on
+  // this table's 24 grid: its 16-unit drawing scaled by one and a half. The
+  // Plus tab wears it (Ivan, 2026-12-13: "put the cross that we use on the
+  // side, the nice cross logo that we use for plus").
+  plusPass:
+    'M3.75 7.8a1.35 1.35 0 0 1 1.35-1.35h13.8a1.35 1.35 0 0 1 1.35 1.35v1.8a2.4 2.4 0 0 0 0 4.8v1.8a1.35 1.35 0 0 1-1.35 1.35H5.1a1.35 1.35 0 0 1-1.35-1.35V14.4a2.4 2.4 0 0 0 0-4.8zM12 9.75v4.5M9.75 12h4.5',
   share:
     'M18 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM18 16.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1',
 };

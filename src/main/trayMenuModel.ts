@@ -139,7 +139,7 @@ export const trayMenuModel = ({
         kind: 'action',
         act: 'store',
         label: say('tabs.plusTab'),
-        icon: 'store',
+        icon: 'plus',
       },
       { kind: 'action', act: 'help', label: say('help.menu'), icon: 'guide' },
     );

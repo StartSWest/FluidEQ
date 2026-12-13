@@ -10,7 +10,7 @@
  * different mark would be told apart.
  *
  * The Store took the Scenes tab's place (Ivan, 2026-12-11/12): the tab and
- * the compact player's page menu wear the Store's bag, one drawing for both,
+ * the compact player's page menu wear Plus's pass (Ivan, 2026-12-13), one drawing for both,
  * while Scenes, now a row of the Store's rail, keeps the scene mark.
  */
 
@@ -63,10 +63,10 @@ const galleryEntryDrawing = () => {
   return drawingOf(container.querySelector('svg'));
 };
 
-it('draws the Store tab with the Store’s own mark, apart from the scenes’', () => {
+it('draws the Plus tab with Plus’s own pass, apart from the scenes’', () => {
   const gallery = galleryEntryDrawing();
   const store = drawingOf(
-    render(<MenuIcon name="store" />).container.querySelector('svg'),
+    render(<MenuIcon name="plusPass" />).container.querySelector('svg'),
   );
   render(
     <WorkspaceTabsLeft

@@ -86,7 +86,7 @@ describe("the tray menu's page", () => {
       app: true,
       player: true,
       recover: true,
-      store: true,
+      plus: true,
       guide: true,
       download: true,
       restart: true,
