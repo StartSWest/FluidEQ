@@ -363,7 +363,7 @@ const terms = {
   'terms.store.p3':
     'Bevor Sie einen Look holen, zeigt der Shop ihn auf Bildern von FluidEQs eigenem Fenster, das ihn trägt. Der Look selbst wird erst an Ihren Computer gesendet, wenn er Ihnen gehört.',
   'terms.store.p4':
-    'Plus enthält jeden Diagrammstil, solange es läuft, so wie jede Szene. Regler- und Schieberpakete, Rack-Skins und Fensterthemen werden mit Credits geholt, und jedes kommt an seinem eigenen Datum zu Plus, das der „Shop“ daran anzeigt: Ab diesem Datum enthält Plus es ebenfalls, solange Plus läuft. Endet Plus, wird ein Look, den Sie nur über Plus hatten, nicht mehr gezeichnet, und seine Kopie wird von Ihren Computern gelöscht; ein Look, den Sie mit Credits geholt haben, bleibt Ihrer. (In FluidWallpapers enthält Plus außerdem dessen Elementpakete ab ihrem jeweiligen Datum, wie dessen Bedingungen sagen.)',
+    'Plus enthält jeden Diagrammstil, solange es läuft, so wie jede Szene. Regler- und Schieberpakete, Rack-Skins und Fensterthemen werden mit Credits geholt, und jedes kann an einem Datum zu Plus kommen, das der „Shop“ daran anzeigt: Ab diesem Datum enthält Plus es ebenfalls, solange Plus läuft. Endet Plus, wird ein Look, den Sie nur über Plus hatten, nicht mehr gezeichnet, und seine Kopie wird von Ihren Computern gelöscht; ein Look, den Sie mit Credits geholt haben, bleibt Ihrer. (In FluidWallpapers enthält Plus außerdem die Elementpakete, die zu Plus gekommen sind, wie dessen Bedingungen sagen.)',
   'terms.store.p5':
     'Ein Look ist für Ihre Nutzung in FluidEQ. Sie dürfen ihn nicht aus FluidEQ kopieren, um ihn anderswo zu nutzen, und ihn weder teilen noch verkaufen, ob verändert oder nicht.',
   'terms.store.p6':

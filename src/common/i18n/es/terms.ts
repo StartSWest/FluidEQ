@@ -362,7 +362,7 @@ const terms = {
   'terms.store.p3':
     'Antes de que consigas un look, la Tienda lo muestra en imágenes de la propia ventana de FluidEQ con él puesto. El look en sí solo se envía a tu ordenador cuando ya es tuyo.',
   'terms.store.p4':
-    'Plus incluye todos los estilos de gráfica mientras dure, igual que todas las escenas. Los packs de perillas y deslizadores, las pieles del rack y los temas de ventana se consiguen con créditos, y cada uno entra en Plus en su propia fecha, que la Tienda muestra en él: desde esa fecha Plus también lo incluye, mientras dure. Cuando Plus termina, un look que tenías solo por Plus deja de dibujarse y su copia se borra de tus ordenadores; un look que conseguiste con créditos sigue siendo tuyo. (En FluidWallpapers, Plus también incluye sus packs de elementos desde sus propias fechas, como dicen sus condiciones).',
+    'Plus incluye todos los estilos de gráfica mientras dure, igual que todas las escenas. Los packs de perillas y deslizadores, las pieles del rack y los temas de ventana se consiguen con créditos, y cada uno puede entrar en Plus en una fecha que la Tienda muestra en él: desde esa fecha Plus también lo incluye, mientras dure. Cuando Plus termina, un look que tenías solo por Plus deja de dibujarse y su copia se borra de tus ordenadores; un look que conseguiste con créditos sigue siendo tuyo. (En FluidWallpapers, Plus también incluye los packs de elementos que ya han entrado en Plus, como dicen sus condiciones).',
   'terms.store.p5':
     'Un look es para que lo uses en FluidEQ. No puedes copiarlo fuera de FluidEQ para usarlo en otro sitio, ni compartirlo ni venderlo, cambiado o no.',
   'terms.store.p6':

@@ -387,7 +387,7 @@ const terms = {
   'terms.store.p3':
     'Before you get a look, the Store shows it in pictures of FluidEQ’s own window wearing it. The look itself is sent to your computer only once it is yours.',
   'terms.store.p4':
-    'Plus includes every graph style for as long as it lasts, as it does every scene. Knob and slider packs, rack skins and window themes are got with credits, and each joins Plus on its own date, shown on it in the Store: from that date Plus includes it too, for as long as Plus lasts. When Plus ends, a look you had only through Plus is no longer drawn and its copy is deleted from your computers; a look you got with credits stays yours. (In FluidWallpapers, Plus also includes its element packs from their own dates, as its terms say.)',
+    'Plus includes every graph style for as long as it lasts, as it does every scene. Knob and slider packs, rack skins and window themes are got with credits, and each may join Plus on a date shown on it in the Store: from that date Plus includes it too, for as long as Plus lasts. When Plus ends, a look you had only through Plus is no longer drawn and its copy is deleted from your computers; a look you got with credits stays yours. (In FluidWallpapers, Plus also includes the element packs that have joined it, as its terms say.)',
   'terms.store.p5':
     'A look is for you to use in FluidEQ. You may not copy one out of FluidEQ to use it elsewhere, or share or sell it, changed or not.',
   'terms.store.p6':
