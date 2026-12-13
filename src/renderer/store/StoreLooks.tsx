@@ -107,7 +107,13 @@ function Coming() {
   );
 }
 
-/** The newest look, large, over the rest. */
+/**
+ * The newest look, as the shelf's first card at twice the size: two
+ * columns and two rows of the same grid, the rest beside and under it.
+ * It was a pane of its own across the whole Store, and on a wide window
+ * that was one look over half the screen with every other one under the
+ * fold (Ivan, 2026-12-13: "make top feature smaller is too big").
+ */
 function Hero({
   look,
   onOpen,
@@ -126,7 +132,7 @@ function Hero({
         aria-label={t('lookStore.open', { name })}
         onClick={() => onOpen(look.id)}
       >
-        <LookPicture pack={look.id} preview={look.previews[0]} fill />
+        <LookPicture pack={look.id} preview={look.previews[0]} />
       </button>
       <div className="look-hero__body">
         {kindKey && (
@@ -213,14 +219,12 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
   } else {
     const [first, ...rest] = looks;
     content = (
-      <>
+      <div className="gallery-grid look-store__grid">
         {place === 'featured' && <Hero look={first} onOpen={setOpen} />}
-        <div className="gallery-grid look-store__grid">
-          {(place === 'featured' ? rest : looks).map((look) => (
-            <LookCard key={look.id} look={look} onOpen={setOpen} />
-          ))}
-        </div>
-      </>
+        {(place === 'featured' ? rest : looks).map((look) => (
+          <LookCard key={look.id} look={look} onOpen={setOpen} />
+        ))}
+      </div>
     );
   }
 

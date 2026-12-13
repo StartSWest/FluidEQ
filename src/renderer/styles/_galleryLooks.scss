@@ -164,27 +164,51 @@ SPDX-License-Identifier: GPL-3.0-or-later
   color: $text-muted;
 }
 
-// The newest look, large, over the rest.
+// The newest look: the shelf's first card, twice the size. Two columns and
+// two rows of the grid the other cards stand in, so the shelf reads as one
+// front and the rest is on screen beside it. A pane of its own across the
+// Store was 1318 by 741 px on a 2560 window, for five slider handles.
 .look-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-column: span 2;
+  grid-row: span 2;
   overflow: hidden;
   border: 1px solid $card-edge;
   border-radius: $radius-m;
   background: $surface-card;
 
+  // Twice the size only where a third column stands beside it. In a grid of
+  // two it took the whole width again, and in a grid of one a span of two
+  // makes a second column outside the pane: there it is a card among cards,
+  // opened by its picture.
   @container plus (max-width: #{$bp-md}) {
-    grid-template-columns: minmax(0, 1fr);
+    grid-column: auto;
+    grid-row: auto;
+
+    .look-hero__body {
+      align-content: start;
+      gap: 6px;
+      padding: $spacing-s $spacing-m $spacing-m;
+    }
+
+    .look-hero__name {
+      font-size: $text-title;
+    }
+
+    .look-page__keys {
+      display: none;
+    }
   }
 }
 
+// The picture at its own shape (the card's 2.24 : 1, a window's 5 : 3):
+// covering a fixed box cut the handles at both ends off.
 .look-hero__picture {
-  position: relative;
-  // The Store's pictures are a DSP card (about 1.85 : 1) or a window
-  // (5 : 3): a strip any thinner cut the card's meters off.
-  aspect-ratio: 16 / 9;
+  display: block;
   padding: 0;
   border: 0;
+  border-bottom: 1px solid $card-edge;
   background: none;
   cursor: pointer;
 }
@@ -193,13 +217,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   display: grid;
   align-content: center;
   gap: 10px;
-  padding: $spacing-l;
+  padding: $spacing-m $spacing-l;
 }
 
 .look-hero__name {
   margin: 0;
   color: $text-primary;
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   font-weight: $weight-bold;
   line-height: 1.15;
 }
