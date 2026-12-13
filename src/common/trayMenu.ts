@@ -73,6 +73,8 @@ export const TRAY_MENU_COLOURS = {
   edge: '--edge-tint',
   active: '--active',
   onActive: '--on-active',
+  // Where the handwritten name's ink starts (`SignalBrand.scss`).
+  wordFrom: '--accent-start',
 } as const;
 export type TTrayMenuColour = keyof typeof TRAY_MENU_COLOURS;
 const COLOUR_NAMES = Object.keys(TRAY_MENU_COLOURS) as TTrayMenuColour[];
@@ -86,9 +88,21 @@ export interface ITrayMenuSurface {
   blend: string;
 }
 
+/**
+ * The app's name as the window writes it: "FluidEQ" in the broad pen
+ * (`shell/wordmark/wordmarkPen.ts`), one outline and the box it fills.
+ * The menu's page draws it in the window's own ink; without it the name is
+ * set in type.
+ */
+export interface ITrayMenuWord {
+  path: string;
+  box: [number, number, number, number];
+}
+
 export interface ITrayMenuLook {
   colours: Partial<Record<TTrayMenuColour, string>>;
   surface?: ITrayMenuSurface;
+  word?: ITrayMenuWord;
 }
 
 export interface ITrayMenuTransport {
@@ -147,6 +161,21 @@ export const isTrayMenuSurface = (value: unknown): value is ITrayMenuSurface =>
   typeof value.blend === 'string' &&
   BLEND.test(value.blend);
 
+/** An outline as a pen writes one: move, line and curve commands over numbers. */
+const OUTLINE = /^[MLHVCSQTAZmlhvcsqtaz0-9eE\s.,+-]{1,60000}$/;
+
+export const isTrayMenuWord = (value: unknown): value is ITrayMenuWord =>
+  isRecord(value) &&
+  typeof value.path === 'string' &&
+  OUTLINE.test(value.path) &&
+  Array.isArray(value.box) &&
+  value.box.length === 4 &&
+  value.box.every(
+    (side) => typeof side === 'number' && Number.isFinite(side),
+  ) &&
+  value.box[2] > 0 &&
+  value.box[3] > 0;
+
 /** What is usable of a look: a colour that is not one is left to the page's own. */
 export const readTrayMenuLook = (value: unknown): ITrayMenuLook | undefined => {
   if (!isRecord(value) || !isRecord(value.colours)) {
@@ -160,9 +189,11 @@ export const readTrayMenuLook = (value: unknown): ITrayMenuLook | undefined => {
       colours[name] = colour.trim();
     }
   });
-  return isTrayMenuSurface(value.surface)
-    ? { colours, surface: value.surface }
-    : { colours };
+  return {
+    colours,
+    ...(isTrayMenuSurface(value.surface) ? { surface: value.surface } : {}),
+    ...(isTrayMenuWord(value.word) ? { word: value.word } : {}),
+  };
 };
 
 const MAX_WORDS = 240;

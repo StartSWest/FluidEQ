@@ -207,6 +207,33 @@ let tintedIcon: string | undefined;
  */
 let tintedMenuIcon: Electron.NativeImage | null = null;
 
+/** What the head of FluidEQ's own menu asks for: its mark at 36px, twice over. */
+const HEAD_MARK_PX = 64;
+
+/**
+ * The mark at the head of FluidEQ's own menu, as a picture address: the
+ * installed one, and the one drawn in the window's colours while "Tint app
+ * icon" is on. Its own drawing at 64px, not the 16px menu icon: that one
+ * stretched to the head's size was a smudge in a box (Ivan, 2026-12-13,
+ * of the first real menu: "fix the icon on the tray menu WTF is that").
+ */
+let headMark: string | undefined;
+let tintedHeadMark: string | undefined;
+
+const headMarkFromDrawings = (
+  drawings: readonly ITaskbarIconImage[],
+): string | undefined => {
+  const drawing = drawings.find(({ size }) => size === HEAD_MARK_PX);
+  return drawing
+    ? nativeImage
+        .createFromBitmap(nativeBitmap(drawing), {
+          width: drawing.size,
+          height: drawing.size,
+        })
+        .toDataURL()
+    : undefined;
+};
+
 /** What `setUpTray` was handed, so a change of icon can rebuild the menu. */
 let menuWindow: (() => BrowserWindow | null) | null = null;
 
@@ -284,6 +311,7 @@ export interface ITrayTintedIcon {
 export const setTrayTintedIcon = (icon: ITrayTintedIcon | undefined) => {
   tintedIcon = icon?.file;
   tintedMenuIcon = icon ? menuIconFromDrawings(icon.drawings) : null;
+  tintedHeadMark = icon ? headMarkFromDrawings(icon.drawings) : undefined;
   applyTrayIcon();
   // The menu is built once and handed to the tray, so it follows a colour
   // change only by being built again, as the image above does by being set.
@@ -584,10 +612,9 @@ const makeDrawnMenu = (
         updateActions;
       const canInstall =
         areUpdatesEnabled && isUpdateReady && onInstallUpdate !== undefined;
-      // The mark the tray itself is wearing: badged while an update waits.
-      const mark = canInstall
-        ? menuIcons?.update
-        : (tintedMenuIcon ?? menuIcons?.plain);
+      // The app's mark as the tray wears it: drawn in the window's colours
+      // while that is on, the installed one otherwise.
+      const mark = tintedHeadMark ?? headMark;
       return {
         locale,
         canInstall,
@@ -596,7 +623,7 @@ const makeDrawnMenu = (
           onCheckForUpdates !== undefined &&
           !isUpdateReady,
         canRecover: onRecoverWindow !== undefined,
-        ...(mark ? { mark: mark.toDataURL({ scaleFactor: 2 }) } : {}),
+        ...(mark ? { mark } : {}),
       };
     },
     run: {
@@ -699,6 +726,10 @@ export const setUpTray = (deps: ITrayDeps) => {
   menuIcons = plainMenuIcon
     ? { plain: plainMenuIcon, update: updateMenuIcon ?? plainMenuIcon }
     : null;
+  const head = nativeImage.createFromPath(
+    path.join(assetsPath, 'icons', `${HEAD_MARK_PX}x${HEAD_MARK_PX}.png`),
+  );
+  headMark = head.isEmpty() ? undefined : head.toDataURL();
 
   try {
     tray = new Tray(iconPath);

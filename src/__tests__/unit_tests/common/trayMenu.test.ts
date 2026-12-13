@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import {
   isTrayMenuAct,
+  isTrayMenuWord,
   isTrayMenuColour,
   isTrayMenuSize,
   isTrayMenuState,
@@ -81,6 +82,31 @@ describe('what the window says of its look', () => {
         surface: { ...ok, layers: 'url("https://example.com/a.png")' },
       }),
     ).toEqual({ colours: { base: '#000' } });
+  });
+});
+
+describe("the app's name as the window writes it", () => {
+  const word = { path: 'M0 0L10 0C12 4 14 -3.5 20 1e1Z', box: [0, -4, 20, 14] };
+
+  it('takes an outline and the box it fills', () => {
+    expect(isTrayMenuWord(word)).toBe(true);
+    expect(readTrayMenuLook({ colours: {}, word })).toEqual({
+      colours: {},
+      word,
+    });
+  });
+
+  it('refuses anything a pen does not write, and leaves the name to type', () => {
+    [
+      { ...word, path: 'M0 0"/><script>' },
+      { ...word, path: '' },
+      { ...word, box: [0, 0, 20] },
+      { ...word, box: [0, 0, 0, 14] },
+      { ...word, box: [0, 0, Infinity, 14] },
+    ].forEach((value) => expect(isTrayMenuWord(value)).toBe(false));
+    expect(
+      readTrayMenuLook({ colours: {}, word: { ...word, path: 'url(x)' } }),
+    ).toEqual({ colours: {} });
   });
 });
 

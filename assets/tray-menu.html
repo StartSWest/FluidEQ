@@ -13,7 +13,7 @@
     -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'sha256-PvJHnt2cySapVl+R2UFKc58PAXdwL//u/br2tUIopnE='"
+      content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'sha256-LtftxrxZlbL9RHX9BCXsTeynNA86rjWFcyNLWqLDSqc='"
     />
     <title>FluidEQ</title>
     <style>
@@ -36,6 +36,7 @@
         --c-edge: #d6e9f7;
         --c-active: #1bdee7;
         --c-onActive: #0d2030;
+        --c-wordFrom: #2fe6c8;
 
         --floor: color-mix(in srgb, var(--c-panel) 85%, var(--c-base));
         --menu-edge: color-mix(in srgb, var(--c-panel) 80%, var(--c-edge));
@@ -128,34 +129,41 @@
         background: color-mix(in srgb, var(--c-base) 46%, transparent);
       }
 
+      /* The app's own mark, at the size it was drawn for: no plate around
+         it (a 16px icon stretched inside a lit box was the first version,
+         and read as a smudge). Quiet while FluidEQ is off. */
       .badge {
-        display: grid;
-        place-items: center;
+        display: block;
         width: 36px;
         height: 36px;
-        box-sizing: border-box;
-        border: 1px solid color-mix(in srgb, var(--c-edge) 12%, transparent);
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--c-edge) 5%, transparent);
-        transition:
-          background 160ms ease,
-          border-color 160ms ease;
-      }
-
-      .menu.is-on .badge {
-        border-color: var(--lit-edge);
-        background: var(--lit);
       }
 
       .badge img {
         display: block;
-        width: 22px;
-        height: 22px;
+        width: 36px;
+        height: 36px;
+        transition:
+          opacity 160ms ease,
+          filter 160ms ease;
       }
 
       .menu:not(.is-on) .badge img {
-        opacity: 0.6;
+        opacity: 0.55;
         filter: grayscale(1);
+      }
+
+      /* The name as the window writes it: the broad pen's "FluidEQ", in the
+         window's one run of ink from the accent's greener end to its second
+         colour. Set in type only when the window has not sent the word. */
+      .word {
+        display: block;
+        height: 21px;
+        width: auto;
+        overflow: visible;
+      }
+
+      .menu:not(.is-on) .word {
+        opacity: 0.7;
       }
 
       .product {
@@ -456,6 +464,7 @@
           'edge',
           'active',
           'onActive',
+          'wordFrom',
         ];
 
         const menu = document.getElementById('menu');
@@ -492,6 +501,45 @@
         const press = (node, act) => {
           node.dataset.act = act;
           node.addEventListener('click', () => bridge.act(act));
+        };
+
+        // The name: the window's handwriting when it sent it, type otherwise.
+        const write = (name, word) => {
+          if (!word) {
+            product.replaceChildren(name);
+            return;
+          }
+          const [x, y, width, height] = word.box;
+          const svg = document.createElementNS(SVG, 'svg');
+          svg.setAttribute('class', 'word');
+          svg.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
+          svg.setAttribute('role', 'img');
+          svg.setAttribute('aria-label', name);
+          svg.style.aspectRatio = `${width} / ${height}`;
+          const defs = document.createElementNS(SVG, 'defs');
+          const ink = document.createElementNS(SVG, 'linearGradient');
+          ink.setAttribute('id', 'word-ink');
+          ink.setAttribute('gradientUnits', 'userSpaceOnUse');
+          ink.setAttribute('x1', String(x));
+          ink.setAttribute('x2', String(x + width));
+          ink.setAttribute('y1', '0');
+          ink.setAttribute('y2', '0');
+          [
+            ['0', '--c-wordFrom'],
+            ['0.5', '--c-accent'],
+            ['1', '--c-active'],
+          ].forEach(([offset, colour]) => {
+            const stop = document.createElementNS(SVG, 'stop');
+            stop.setAttribute('offset', offset);
+            stop.style.stopColor = `var(${colour})`;
+            ink.appendChild(stop);
+          });
+          defs.appendChild(ink);
+          const path = document.createElementNS(SVG, 'path');
+          path.setAttribute('d', word.path);
+          path.setAttribute('fill', 'url(#word-ink)');
+          svg.append(defs, path);
+          product.replaceChildren(svg);
         };
 
         const wear = (look) => {
@@ -602,7 +650,7 @@
           wear(model.look || {});
           menu.setAttribute('aria-label', model.product);
           menu.classList.toggle('is-on', model.isOn === true);
-          product.textContent = model.product;
+          write(model.product, model.look && model.look.word);
           status.textContent = model.status;
           status.parentElement.hidden = !model.status;
           version.textContent = model.version;
