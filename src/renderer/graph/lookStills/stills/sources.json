@@ -1461,7 +1461,7 @@
     "src/renderer/player/playerTrace.ts usePlayerTrace ac9b2bca1de2c912c07bc531 -",
     "src/renderer/studio/publishDemoAudio.ts connectDemoReader 18d1086032dc98f2ab6cfe4e -",
     "src/renderer/studio/publishDemoAudio.ts readDemoMusic 2ca07d3e702f9eb4be386048 -",
-    "src/renderer/styles/cascade.ts effects a5fc6435f597a74c088921a4 -",
+    "src/renderer/styles/cascade.ts effects d1de6502ca8c39b1b81fc821 -",
     "src/renderer/styles/color.ts ColorEnum 77097148a0fc0381ffbc906e -",
     "src/renderer/styles/color.ts GrayScaleEnum 122956af6a21a6602951ffb7 -",
     "src/renderer/styles/color.ts PrimaryColorEnum 5e019151c44ef527fe466db3 -",
