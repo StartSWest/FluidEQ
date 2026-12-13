@@ -165,6 +165,36 @@ const watchRequests = (listener: () => void) => {
 export const useRequestedLook = (): string | undefined =>
   useSyncExternalStore(watchRequests, () => requestedLook);
 
+/**
+ * Every press on the Store's rail, counted. A look's page belongs to the
+ * visit it was opened in: the next press on the rail, on another place or on
+ * the same one, is a new visit and shows that place's shelf. The page used
+ * to be the shelves' own state and outlived the press, so choosing Knobs
+ * from a slider's page left the slider's page up (Ivan, 2026-12-13: "when
+ * switching to another menu item it needs to go there").
+ */
+let railVisit = 0;
+const visitListeners = new Set<() => void>();
+
+export const noteStoreRailPress = () => {
+  railVisit += 1;
+  visitListeners.forEach((listener) => listener());
+};
+
+const watchVisits = (listener: () => void) => {
+  visitListeners.add(listener);
+  return () => {
+    visitListeners.delete(listener);
+  };
+};
+
+export const useStoreRailVisit = (): number =>
+  useSyncExternalStore(
+    watchVisits,
+    () => railVisit,
+    () => 0,
+  );
+
 /** Starts listening without a component, for the drawers that wear a pack from the first frame. */
 export const watchLookStore = (listener: () => void): (() => void) =>
   subscribe(listener);

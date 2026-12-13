@@ -9,6 +9,7 @@ import type { TranslationKey } from 'common/i18n/en';
 import { lookPackName, type TLookPackPart } from '../../common/lookPack';
 import {
   lookInPlus,
+  lookIsNew,
   lookIsTheirs,
   type ILookListing,
   type TLookBuyFailure,
@@ -50,7 +51,7 @@ const PART: Record<
   slider: { glyph: 'slider', name: 'lookStore.part.slider' },
 };
 
-/** A look that is more than one thing, a theme above all: what comes in it. */
+/** What comes in a look: one part for a knob or a slider, several for a theme. */
 function LookBrings({ parts }: { parts: TLookPackPart[] }) {
   const { t } = useTranslation();
   return (
@@ -252,7 +253,9 @@ function LookKeys({ look, onBuy }: { look: ILookListing; onBuy: () => void }) {
 
 /**
  * A look's page in the Store: its pictures, FluidEQ's own window wearing
- * it, and what it is; Buy until it is the account's, then Wear. No trying
+ * it, on a stage; beside them a card with what it is, what it brings and,
+ * under a rule, its price and the one thing to press: Buy until it is the
+ * account's, then Wear. No trying
  * it on: the look's file reaches the computer only once it is the
  * account's (Ivan, 2026-12-12; FluidEQ is GPL, and a file sent to try is a
  * file anybody keeps).
@@ -289,11 +292,13 @@ export default function LookPage({
       </div>
       <div className="look-page__body">
         <div className="look-page__pictures">
-          <LookPicture
-            pack={look.id}
-            preview={picture}
-            className="look-page__picture"
-          />
+          <div className="look-page__stage">
+            <LookPicture
+              pack={look.id}
+              preview={picture}
+              className="look-page__picture"
+            />
+          </div>
           {look.previews.length > 1 && (
             <div className="look-page__thumbs" role="group" aria-label={name}>
               {look.previews.map((preview, index) => (
@@ -315,14 +320,21 @@ export default function LookPage({
           )}
         </div>
         <aside className="look-page__side">
-          <span className="eyebrow look-page__kind">{t(kindKey)}</span>
+          <div className="look-page__head">
+            <span className="eyebrow look-page__kind">{t(kindKey)}</span>
+            {lookIsNew(look, Date.now()) && (
+              <span className="look-page__new">{t('lookStore.new')}</span>
+            )}
+          </div>
           <h3 className="look-page__name">{name}</h3>
           <p className="look-page__about">{t('lookStore.page.photos')}</p>
-          {look.parts.length > 1 && <LookBrings parts={look.parts} />}
-          <div className="look-page__price">
-            <LookTerms look={look} />
+          {look.parts.length > 0 && <LookBrings parts={look.parts} />}
+          <div className="look-page__deal">
+            <div className="look-page__price">
+              <LookTerms look={look} />
+            </div>
+            <LookKeys look={look} onBuy={() => setBuying(true)} />
           </div>
-          <LookKeys look={look} onBuy={() => setBuying(true)} />
         </aside>
       </div>
       {buying && (

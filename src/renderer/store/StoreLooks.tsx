@@ -4,21 +4,22 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
-import { lookPackName } from '../../common/lookPack';
 import { lookIsTheirs, type ILookListing } from '../../common/lookStore';
 import Glyph from '../community/Glyph';
 import { openPlusPlace } from '../plus/plusNavigation';
 import { useTranslation } from '../utils/I18nContext';
+import FeaturedDeck from './FeaturedDeck';
 import LookPage from './LookPage';
-import { LookCard, LookPicture, LookTerms, kindKeyOf } from './LookParts';
+import { LookCard } from './LookParts';
 import {
   clearLookPageRequest,
   openLookStore,
   refreshLookStore,
   useLookStore,
   useRequestedLook,
+  useStoreRailVisit,
 } from './lookStoreState';
 import '../styles/Gallery.scss';
 
@@ -98,6 +99,10 @@ const shownIn = (
   );
 };
 
+/** How many looks the front's deck holds, and how many more of a kind a page shows. */
+const DECK = 3;
+const MORE = 4;
+
 /** Before the Store sells a look: said plainly, with the way to the scenes it has now. */
 function Coming() {
   const { t } = useTranslation();
@@ -120,55 +125,6 @@ function Coming() {
 }
 
 /**
- * The newest look, as the shelf's first card at twice the size: two
- * columns and two rows of the same grid, the rest beside and under it.
- * It was a pane of its own across the whole Store, and on a wide window
- * that was one look over half the screen with every other one under the
- * fold (Ivan, 2026-12-13: "make top feature smaller is too big").
- */
-function Hero({
-  look,
-  onOpen,
-}: {
-  look: ILookListing;
-  onOpen: (id: string) => void;
-}) {
-  const { t, locale } = useTranslation();
-  const name = lookPackName(look.names, locale);
-  const kindKey = kindKeyOf(look.kind);
-  return (
-    <section className="look-hero">
-      <button
-        type="button"
-        className="look-hero__picture"
-        aria-label={t('lookStore.open', { name })}
-        onClick={() => onOpen(look.id)}
-      >
-        <LookPicture pack={look.id} preview={look.previews[0]} />
-      </button>
-      <div className="look-hero__body">
-        {kindKey && (
-          <span className="eyebrow look-hero__kind">{t(kindKey)}</span>
-        )}
-        <h3 className="look-hero__name">{name}</h3>
-        <div className="look-page__price">
-          <LookTerms look={look} />
-        </div>
-        <div className="look-page__keys">
-          <button
-            type="button"
-            className="button small"
-            onClick={() => onOpen(look.id)}
-          >
-            {t('lookStore.open', { name })}
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/**
  * The Store's own places (Ivan, 2026-12-11/12): Featured, DSP skins, window
  * themes, and the looks the account has. Every look is the server's; until
  * it sells one, each place says so and points at the scenes.
@@ -176,7 +132,17 @@ function Hero({
 export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
   const { t } = useTranslation();
   const { known, listing, failure, plusMember } = useLookStore();
-  const [open, setOpen] = useState<string>();
+  // A page belongs to the rail's visit it was opened in (`useStoreRailVisit`).
+  const visit = useStoreRailVisit();
+  const [page, setPage] = useState<{ id: string; visit: number }>();
+  const open = page?.visit === visit ? page.id : undefined;
+  const setOpen = (id: string | undefined) =>
+    setPage(id === undefined ? undefined : { id, visit });
+  const scroller = useRef<HTMLDivElement>(null);
+  // A page opened from another page's foot starts at its top.
+  useLayoutEffect(() => {
+    scroller.current?.scrollTo({ top: 0 });
+  }, [open]);
   // Mounted once for all the shelves, so this is the Store being opened.
   useEffect(openLookStore, []);
   const requested = useRequestedLook();
@@ -184,18 +150,43 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
   // listing holds it.
   useEffect(() => {
     if (requested && listing.some(({ id }) => id === requested)) {
-      setOpen(requested);
+      setPage({ id: requested, visit });
       clearLookPageRequest();
     }
-  }, [requested, listing]);
+  }, [requested, listing, visit]);
   const looks = shownIn(place, listing, plusMember);
   const opened =
     open === undefined ? undefined : listing.find(({ id }) => id === open);
 
   if (opened) {
+    // More of its kind under it: what is sold or the account's, newest first.
+    const now = Date.now();
+    const more = listing
+      .filter(
+        (look) =>
+          look.kind === opened.kind &&
+          look.id !== opened.id &&
+          (look.onSale || lookIsTheirs(look, plusMember, now)),
+      )
+      .slice(0, MORE);
+    const shelf = shelfOfKind(opened.kind);
     return (
-      <div className="gallery-visualizers look-store">
-        <LookPage look={opened} onBack={() => setOpen(undefined)} />
+      <div className="gallery-visualizers look-store" ref={scroller}>
+        <LookPage
+          key={opened.id}
+          look={opened}
+          onBack={() => setOpen(undefined)}
+        />
+        {more.length > 0 && (
+          <section className="look-more">
+            <h3 className="look-more__title">{t(HEAD[shelf].title)}</h3>
+            <div className="gallery-grid gallery-grid--row">
+              {more.map((look) => (
+                <LookCard key={look.id} look={look} onOpen={setOpen} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     );
   }
@@ -233,14 +224,20 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
         <Coming />
       );
   } else {
-    const [first, ...rest] = looks;
+    // The front: the newest three as a deck, the rest on the shelf under it.
+    const deck = place === 'featured' ? looks.slice(0, DECK) : [];
+    const shelved = looks.slice(deck.length);
     content = (
-      <div className="gallery-grid look-store__grid">
-        {place === 'featured' && <Hero look={first} onOpen={setOpen} />}
-        {(place === 'featured' ? rest : looks).map((look) => (
-          <LookCard key={look.id} look={look} onOpen={setOpen} />
-        ))}
-      </div>
+      <>
+        {deck.length > 0 && <FeaturedDeck looks={deck} onOpen={setOpen} />}
+        {shelved.length > 0 && (
+          <div className="gallery-grid look-store__grid">
+            {shelved.map((look) => (
+              <LookCard key={look.id} look={look} onOpen={setOpen} />
+            ))}
+          </div>
+        )}
+      </>
     );
   }
 

@@ -1,0 +1,234 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// A LOOK'S PAGE (`store/LookPage.tsx`): its pictures on a stage, and beside
+// them a card that says what it is, what it brings and what it costs, with
+// the one thing to press as wide as the card. Under both, more of its kind.
+// It was a picture the width of the Store with five lines of small words
+// loose beside it and nothing under either (Ivan, 2026-12-13: "this is too
+// basic I want something nicer", "it doesn't have border").
+
+.look-page__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: $spacing-l;
+  // A picture wider than this is a wall, not a product.
+  max-width: 1480px;
+  margin-top: $spacing-m;
+
+  @container plus (max-width: #{$bp-lg}) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.look-page__pictures {
+  display: grid;
+  gap: $spacing-s;
+  min-width: 0;
+}
+
+// The picture's frame: the card surface with the picture set into it, so a
+// dark picture on a dark window still has an edge to stand in.
+.look-page__stage {
+  padding: $spacing-s;
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+  background: $surface-card;
+}
+
+.look-page__picture {
+  border-radius: $radius-s;
+}
+
+.look-page__thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-s;
+}
+
+.look-page__thumb {
+  position: relative;
+  width: 132px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-s;
+  background: none;
+  cursor: pointer;
+  opacity: 0.7;
+  transition:
+    opacity $motion-fast ease,
+    border-color $motion-fast ease;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    opacity: 1;
+  }
+
+  &.is-on {
+    border-color: $secondary-default;
+    opacity: 1;
+  }
+}
+
+// What it is, as a card of its own.
+.look-page__side {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: $spacing-l;
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, $secondary-default 8%, transparent),
+      transparent 46%
+    ),
+    $surface-card;
+}
+
+.look-page__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.look-page__new {
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, $secondary-default 55%, transparent);
+  border-radius: $radius-2xs;
+  color: $secondary-default;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+}
+
+.look-page__name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: $text-primary;
+  font-size: 1.6rem;
+  font-weight: $weight-bold;
+  line-height: 1.1;
+}
+
+.look-page__about,
+.look-page__note {
+  margin: 0;
+  color: $text-faint;
+  font-size: $text-small;
+  line-height: 1.5;
+}
+
+.look-page__note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// What it brings: each part a plate with its mark, in a row that wraps.
+.look-brings {
+  display: grid;
+  gap: 8px;
+}
+
+.look-brings__title {
+  color: $text-faint;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+}
+
+.look-brings__parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.look-brings__part {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  padding: 3px 10px 3px 8px;
+  border: 1px solid $card-edge;
+  border-radius: $radius-s;
+  color: $text-primary;
+  font-size: $text-small;
+
+  svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: $secondary-default;
+  }
+}
+
+// The price and what to do about it, under a rule: the part of the card
+// that is pressed.
+.look-page__deal {
+  display: grid;
+  gap: 10px;
+  margin-top: 2px;
+  padding-top: 14px;
+  border-top: 1px solid $card-edge;
+
+  .look-price {
+    font-size: $text-title;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  // The one thing to press takes the card's width; a quiet second one
+  // beside a chip keeps its own.
+  .look-page__keys > .button:only-child {
+    flex: 1 1 100%;
+    justify-content: center;
+    min-height: 34px;
+  }
+}
+
+.look-page__price,
+.look-page__keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+// More of its kind, under the page: the shelf it came from, four across.
+.look-more {
+  display: grid;
+  gap: $spacing-s;
+  max-width: 1480px;
+  margin-top: $spacing-l;
+  padding-top: $spacing-m;
+  border-top: 1px solid $card-edge;
+}
+
+.look-more__title {
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-title;
+  font-weight: $weight-bold;
+}

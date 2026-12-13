@@ -27,6 +27,7 @@ import PlusMark from '../plus/PlusMark';
 import { usePlusSubscription } from '../plus/plusSubscriptionStore';
 import LightingPanel from '../plus/lighting/LightingPanel';
 import StudioPanel from '../studio/StudioPanel';
+import { noteStoreRailPress } from '../store/lookStoreState';
 import StoreLooks, { isStoreLookPlace } from '../store/StoreLooks';
 import VisualsNewsNotice, { VisualsNewsEntry } from './VisualsNews';
 import { OWN_PLACES, PLACES, PlaceRow } from './storePlaces';
@@ -129,6 +130,8 @@ export default function CommunityPanel({
     if (place !== shown) {
       setGalleryNotice(undefined);
     }
+    // A look's page open on a shelf gives way to whatever the rail asks for.
+    noteStoreRailPress();
     openPlusPlace(place);
   };
 

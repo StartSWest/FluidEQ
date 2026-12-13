@@ -1,0 +1,207 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// THE STORE'S FRONT (`store/FeaturedDeck.tsx`): its newest looks as a deck of
+// three across the shelf. One band the width of the Store, a third of it the
+// words of the look in front, the rest the deck. Flat like the rest of the
+// Store: no shadow under a card. Depth is size, a turn of three degrees and
+// the cards behind standing dimmer.
+
+.look-deck {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.7fr) minmax(0, 2.3fr);
+  align-items: center;
+  gap: $spacing-l;
+  overflow: hidden;
+  padding: $spacing-l;
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+  // The accent washing in from the words' side, over the card surface.
+  background:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, $secondary-default 10%, transparent),
+      transparent 58%
+    ),
+    $surface-card;
+
+  @container plus (max-width: #{$bp-md}) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: $spacing-m;
+  }
+}
+
+.look-deck__words {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-width: 0;
+  padding-left: $spacing-s;
+
+  // Under the deck on a narrow Store, where the deck is the first thing.
+  @container plus (max-width: #{$bp-md}) {
+    order: 2;
+    padding-left: 0;
+  }
+}
+
+.look-deck__kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.look-deck__new {
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, $secondary-default 55%, transparent);
+  border-radius: $radius-2xs;
+  color: $secondary-default;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+}
+
+.look-deck__name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: $text-primary;
+  font-size: 1.7rem;
+  font-weight: $weight-bold;
+  line-height: 1.1;
+
+  @container plus (max-width: #{$bp-md}) {
+    font-size: 1.25rem;
+  }
+}
+
+// Which of the three is in front, and the way to each without aiming at a
+// card that is half behind another.
+.look-deck__dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.look-deck__dot {
+  width: 22px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, $text-muted 26%, transparent);
+  cursor: pointer;
+  transition:
+    background $motion-fast ease,
+    width $motion-base $ease-out;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    background: color-mix(in srgb, $text-muted 60%, transparent);
+  }
+
+  &[aria-pressed='true'] {
+    width: 34px;
+    background: $secondary-default;
+  }
+}
+
+// The deck's table. Its shape is the band's height: three cards of the
+// Store's pictures (2.1 : 1), the two behind showing over half of
+// themselves to either side, take a little under four to one. Held to a
+// width so a wide window does not make the front card a billboard again.
+.look-deck__stage {
+  position: relative;
+  width: 100%;
+  max-width: 1180px;
+  aspect-ratio: 3.7 / 1;
+  justify-self: center;
+
+  @container plus (max-width: #{$bp-md}) {
+    aspect-ratio: 3 / 1;
+  }
+}
+
+.look-deck__card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46%;
+  aspect-ratio: 2.1 / 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-m;
+  background: $surface-base;
+  cursor: pointer;
+  transition:
+    transform 420ms $ease-out,
+    filter 420ms ease,
+    border-color $motion-base ease;
+
+  &[data-place='front'] {
+    z-index: 2;
+    border-color: $edge-lit;
+    transform: translate(-50%, -50%);
+  }
+
+  &[data-place='right'] {
+    z-index: 1;
+    filter: brightness(0.55) saturate(0.8);
+    transform: translate(16%, -50%) scale(0.84) rotate(3deg);
+  }
+
+  &[data-place='left'] {
+    z-index: 1;
+    filter: brightness(0.55) saturate(0.8);
+    transform: translate(-116%, -50%) scale(0.84) rotate(-3deg);
+  }
+
+  // A card behind answers the pointer by coming a little way out.
+  &[data-place='right']:hover,
+  &[data-place='right']:focus-visible {
+    filter: brightness(0.85);
+    transform: translate(19%, -52%) scale(0.86) rotate(2deg);
+  }
+
+  &[data-place='left']:hover,
+  &[data-place='left']:focus-visible {
+    filter: brightness(0.85);
+    transform: translate(-119%, -52%) scale(0.86) rotate(-2deg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $secondary-default;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// One look alone is a front with no deck behind it; two leave the left bare
+// and stand a little to the left to stay in the middle of the table.
+.look-deck[data-count='2'] .look-deck__card {
+  &[data-place='front'] {
+    transform: translate(-83%, -50%);
+  }
+
+  &[data-place='right'] {
+    transform: translate(-17%, -50%) scale(0.84) rotate(3deg);
+  }
+
+  &[data-place='right']:hover,
+  &[data-place='right']:focus-visible {
+    transform: translate(-14%, -52%) scale(0.86) rotate(2deg);
+  }
+}
