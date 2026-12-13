@@ -89,6 +89,10 @@ export default {
     'This headphone correction plays under this game’s curve. Switch it off, choose another below, or take it away with ×.',
   'gaming.headset.none':
     'No headphone correction plays under this game’s curve. Choose one below, from My curves or the headphones’ corrections.',
+  'dsp.headset.playing':
+    'This headphone correction plays under your curve. Switch it off, choose another below, or take it away with ×.',
+  'dsp.headset.none':
+    'No headphone correction plays under your curve. Choose one below, from My curves or the headphones’ corrections.',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Curve',
   'gaming.curve.any': 'Any game',

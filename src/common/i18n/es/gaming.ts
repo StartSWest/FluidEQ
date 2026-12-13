@@ -86,6 +86,10 @@ export default {
     'Esta corrección de auriculares suena bajo la curva de este juego. Apágala, elige otra abajo o quítala con ×.',
   'gaming.headset.none':
     'No suena ninguna corrección de auriculares bajo la curva de este juego. Elige una abajo, de Mis curvas o de las correcciones de auriculares.',
+  'dsp.headset.playing':
+    'Esta corrección de auriculares suena bajo tu curva. Apágala, elige otra abajo o quítala con ×.',
+  'dsp.headset.none':
+    'No suena ninguna corrección de auriculares bajo tu curva. Elige una abajo, de Mis curvas o de las correcciones de auriculares.',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Curva',
   'gaming.curve.any': 'Cualquier juego',

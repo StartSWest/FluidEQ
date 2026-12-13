@@ -16,7 +16,7 @@ import {
 import type { TranslationKey } from '../../common/i18n/en';
 import { turnDspStage } from '../dsp/dspStageSwitch';
 import useCurveSwitch from '../dsp/useCurveSwitch';
-import useHeadsetSwitch from './useHeadsetSwitch';
+import useHeadsetSwitch from '../dsp/useHeadsetSwitch';
 import {
   persistDspSettings,
   readDspSettings,

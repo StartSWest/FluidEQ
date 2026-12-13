@@ -98,9 +98,8 @@ describe('the Curve on the rails', () => {
     const filters = GAMING_STAGES.filter(({ group }) => group === 'filters');
     const ids = filters.map(({ id }) => id);
     expect(ids.indexOf('curve')).toBe(ids.indexOf('eq') - 1);
-    // The filters are the DSP page's, in its order, after the headphone
-    // correction the Lab has and the DSP page does not (Ivan, 2026-12-13).
-    expect(ids).toEqual(['headset', ...DSP_SECTIONS.map(({ id }) => id)]);
+    // The filters are the DSP page's, in its order.
+    expect(ids).toEqual(DSP_SECTIONS.map(({ id }) => id));
     expect(GAMING_STAGES.map(({ id }) => id)).not.toContain('mainEq');
     expect(GAMING_STAGES[0].id).toBe('footsteps');
     expect(gamingStageSection('curve')).toBeUndefined();

@@ -44,6 +44,7 @@ const ENABLED: Record<TDspSection, boolean> = {
   exciter: true,
   bassForge: false,
   // Pop plays its tone as a curve in the main EQ.
+  headset: false,
   curve: true,
   eq: true,
   knobEq: false,

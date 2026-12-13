@@ -87,6 +87,10 @@ export default {
     'Diese Kopfhörerkorrektur spielt unter der Kurve dieses Spiels. Schalten Sie sie aus, wählen Sie unten eine andere oder entfernen Sie sie mit ×.',
   'gaming.headset.none':
     'Unter der Kurve dieses Spiels spielt keine Kopfhörerkorrektur. Wählen Sie unten eine aus Meine Kurven oder aus den Korrekturen der Kopfhörer.',
+  'dsp.headset.playing':
+    'Diese Kopfhörerkorrektur spielt unter Ihrer Kurve. Schalten Sie sie aus, wählen Sie unten eine andere oder entfernen Sie sie mit ×.',
+  'dsp.headset.none':
+    'Unter Ihrer Kurve spielt keine Kopfhörerkorrektur. Wählen Sie unten eine aus Meine Kurven oder aus den Korrekturen der Kopfhörer.',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Kurve',
   'gaming.curve.any': 'Jedes Spiel',

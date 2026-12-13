@@ -86,6 +86,10 @@ export default {
     'Questa correzione delle cuffie suona sotto la curva di questo gioco. Spegnila, scegline un’altra qui sotto o toglila con ×.',
   'gaming.headset.none':
     'Nessuna correzione delle cuffie suona sotto la curva di questo gioco. Scegline una qui sotto, da Le mie curve o dalle correzioni delle cuffie.',
+  'dsp.headset.playing':
+    'Questa correzione delle cuffie suona sotto la tua curva. Spegnila, scegline un’altra qui sotto o toglila con ×.',
+  'dsp.headset.none':
+    'Nessuna correzione delle cuffie suona sotto la tua curva. Scegline una qui sotto, da Le mie curve o dalle correzioni delle cuffie.',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Curva',
   'gaming.curve.any': 'Qualsiasi gioco',

@@ -62,7 +62,7 @@ const DspSideTabs = ({
     let disabled = filtersDisabled;
     if (id === 'crossfade') {
       disabled = playbackDisabled;
-    } else if (id === 'curve') {
+    } else if (id === 'curve' || id === 'headset') {
       disabled = false;
     }
     return (

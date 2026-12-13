@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { tunedGameParts } from 'common/gameSoundParts';
 import type { IPresetV2 } from 'common/profileTypes';
+import { DSP_SECTIONS, isRackStage } from 'renderer/dsp/sections';
 import {
   GAMING_STAGES,
   gamingStageIsOn,
@@ -16,7 +17,8 @@ import {
  * The Gaming Lab's headphone correction, a filter of its own again (Ivan,
  * 2026-12-13: "I think you removed the headset correction feature", "add a
  * new headset correction filter"): listed first among the filters, read
- * as its own part, switched by its layer.
+ * as its own part, switched by its layer; on the DSP page as well (Ivan,
+ * 2026-12-13: "add headset corrections filter also to standard dsp").
  */
 
 const sound = (change: Partial<IPresetV2> = {}): IPresetV2 =>
@@ -26,11 +28,15 @@ const sound = (change: Partial<IPresetV2> = {}): IPresetV2 =>
   }) as IPresetV2;
 
 describe('the headphone correction in the Gaming Lab', () => {
-  it('stands first among the filters, before the Curve', () => {
+  it('stands just before the Curve, on the DSP page and in the Lab', () => {
     const filters = GAMING_STAGES.filter(
       ({ group }) => group === 'filters',
     ).map(({ id }) => id);
-    expect(filters[0]).toBe('headset');
+    expect(filters.indexOf('headset')).toBe(filters.indexOf('curve') - 1);
+    const page = DSP_SECTIONS.map(({ id }) => id);
+    expect(page.indexOf('headset')).toBe(page.indexOf('curve') - 1);
+    // Never a stage of the rack: its switch is its layer's.
+    expect(isRackStage('headset')).toBe(false);
     expect(filters.indexOf('headset')).toBeLessThan(filters.indexOf('curve'));
     expect(GAMING_STAGES.find(({ id }) => id === 'headset')?.labelKey).toBe(
       'gaming.stage.headset',

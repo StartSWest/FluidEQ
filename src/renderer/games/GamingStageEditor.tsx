@@ -21,7 +21,7 @@ import { useDspPageRoomLive } from '../dsp/useRoomLive';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
 import { useListenedOutput } from '../utils/useListenedOutput';
 import type { TGamingStage } from './gamingStages';
-import GamingHeadsetStage from './GamingHeadsetStage';
+import DspHeadsetStage from '../dsp/DspHeadsetStage';
 import { editedRack } from '../../common/dsp/rackEdited';
 
 /** The stages that can be soloed, and switching every one of them off. */
@@ -141,7 +141,7 @@ const GamingStageEditor = ({ stage, gameName }: IGamingStageEditorProps) => {
   if (stage === 'headset') {
     return (
       <div className="gaming-editor">
-        <GamingHeadsetStage />
+        <DspHeadsetStage isGame />
       </div>
     );
   }

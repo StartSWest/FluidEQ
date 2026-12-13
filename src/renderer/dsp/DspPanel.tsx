@@ -280,7 +280,7 @@ const DspPanel = ({
   // with the rack off and under Equalizer APO alike (`presetCurve.ts`), so
   // its page is never inert.
   let isStageDisabled = !areControlsUsable;
-  if (section === 'curve') {
+  if (section === 'curve' || section === 'headset') {
     isStageDisabled = false;
   } else if (section === 'crossfade') {
     isStageDisabled = !hasLibraryPlayback;

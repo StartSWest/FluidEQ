@@ -12,6 +12,7 @@ import DspBassPunchCard from './DspBassPunchCard';
 import { ProcessorCard } from './DspControls';
 import DspCrossfadeCard from './DspCrossfadeCard';
 import DspCurveStage from './DspCurveStage';
+import DspHeadsetStage from './DspHeadsetStage';
 import DspDeEsserCard from './DspDeEsserCard';
 import DspDenoiseCard from './DspDenoiseCard';
 import DspDimensionCard from './DspDimensionCard';
@@ -106,6 +107,8 @@ const DspStageCards = ({
   switch (section) {
     case 'curve':
       return <DspCurveStage id="dsp-curve" />;
+    case 'headset':
+      return <DspHeadsetStage />;
     case 'normalizer':
       return (
         <DspNormalizerCard

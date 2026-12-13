@@ -53,22 +53,12 @@ const sectionsOf = (
       labelKey: section.labelKey,
     }));
 
-/**
- * The headphone correction, first of the filters a game's sound lists:
- * which correction plays under this game's curve, if any (Ivan, 2026-12-13:
- * "add a new headset correction filter"). It had gone with the Lab's Sound
- * group on 12-03, leaving no place in the Lab to choose it.
- */
-const HEADSET_STAGE: IGamingStageDef = {
-  id: 'headset',
-  group: 'filters',
-  labelKey: 'gaming.stage.headset',
-};
-
 export const GAMING_STAGES: readonly IGamingStageDef[] = [
   { id: 'footsteps', group: 'game', labelKey: 'gaming.stage.footsteps' },
   ...sectionsOf(DSP_LEVEL_SECTIONS, 'level'),
-  HEADSET_STAGE,
+  // The headphone correction among them, beside the Curve, as the DSP page
+  // lists it (Ivan, 2026-12-13: "add a new headset correction filter"; it
+  // had gone with the Lab's Sound group on 12-03).
   ...sectionsOf(DSP_SECTIONS, 'filters'),
   ...sectionsOf(DSP_OUTPUT_SECTIONS, 'output'),
 ];

@@ -86,6 +86,10 @@ export default {
     'Cette correction du casque joue sous la courbe de ce jeu. Désactivez-la, choisissez-en une autre ci-dessous ou retirez-la avec ×.',
   'gaming.headset.none':
     'Aucune correction du casque ne joue sous la courbe de ce jeu. Choisissez-en une ci-dessous, dans Mes courbes ou parmi les corrections de casques.',
+  'dsp.headset.playing':
+    'Cette correction du casque joue sous votre courbe. Désactivez-la, choisissez-en une autre ci-dessous ou retirez-la avec ×.',
+  'dsp.headset.none':
+    'Aucune correction du casque ne joue sous votre courbe. Choisissez-en une ci-dessous, dans Mes courbes ou parmi les corrections de casques.',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Courbe',
   'gaming.curve.any': 'Tout jeu',

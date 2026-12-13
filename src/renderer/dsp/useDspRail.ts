@@ -12,6 +12,7 @@ import { dspStagesOn, turnDspStage } from './dspStageSwitch';
 import { dspSectionOf, OPEN_DSP_SECTION_EVENT } from './openSection';
 import { isRackStage, type TDspSection } from './sections';
 import useCurveSwitch from './useCurveSwitch';
+import useHeadsetSwitch from './useHeadsetSwitch';
 
 /**
  * What the DSP page's rail shows on each row: whether the filter is on,
@@ -26,14 +27,24 @@ export const useDspRail = (
   onCommit: () => void,
 ) => {
   const curveSwitch = useCurveSwitch();
+  const headsetSwitch = useHeadsetSwitch();
   const { voicing } = useFluidEqLayers();
   return {
-    enabled: { ...dspStagesOn(settings), curve: curveSwitch.isOn },
+    enabled: {
+      ...dspStagesOn(settings),
+      curve: curveSwitch.isOn,
+      headset: headsetSwitch.isOn,
+    },
     changed: changedDspStages(settings, voicing),
-    onToggle: (stage: TDspSection) =>
-      isRackStage(stage)
-        ? turnDspStage(stage, settings, patch, onCommit)
-        : curveSwitch.toggle(),
+    onToggle: (stage: TDspSection) => {
+      if (isRackStage(stage)) {
+        turnDspStage(stage, settings, patch, onCommit);
+      } else if (stage === 'headset') {
+        headsetSwitch.toggle();
+      } else {
+        curveSwitch.toggle();
+      }
+    },
   };
 };
 

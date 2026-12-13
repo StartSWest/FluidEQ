@@ -18,6 +18,7 @@ export type TDspSection =
   | 'denoise'
   | 'deEsser'
   | 'crossfade'
+  | 'headset'
   | 'curve'
   | 'eq'
   | 'knobEq'
@@ -37,10 +38,15 @@ export type TDspSection =
  * layer, a curve in the main EQ (`presetCurve.ts`): it has a page on the
  * rail, and its switch and strength are the layer's own.
  */
-export type TRackStage = Exclude<TDspSection, 'curve'>;
+/**
+ * The pages that are no stage of the rack: the Curve and the headphone
+ * correction, each a layer of the main EQ with its own switch, playing with
+ * the rack off and under Equalizer APO alike.
+ */
+export type TRackStage = Exclude<TDspSection, 'curve' | 'headset'>;
 
 export const isRackStage = (section: TDspSection): section is TRackStage =>
-  section !== 'curve';
+  section !== 'curve' && section !== 'headset';
 
 /**
  * The rack's visible workflow, with the output boundary fixed last.
@@ -68,6 +74,10 @@ export const DSP_SECTIONS: { id: TDspSection; labelKey: TranslationKey }[] = [
   // filter"). Where it is listed, not where it plays: the Preset layer is a
   // curve in the main EQ, after the rack, on either engine
   // (`presetCurve.ts`), and the rack's TONE trailer limits through it.
+  // The headphone correction under the Curve, a layer of the main EQ as the
+  // Curve is (Ivan, 2026-12-13: "add headset corrections filter also to
+  // standard dsp"), listed beside it.
+  { id: 'headset', labelKey: 'gaming.stage.headset' },
   { id: 'curve', labelKey: 'dsp.curve.title' },
   { id: 'eq', labelKey: 'dsp.eq.title' },
   // Right after the Equaliser, where the audio runs (`chain_process_knob_eq`):

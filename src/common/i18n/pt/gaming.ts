@@ -86,6 +86,10 @@ export default {
     'Esta correção de fone toca sob a curva deste jogo. Desligue-a, escolha outra abaixo ou remova-a com ×.',
   'gaming.headset.none':
     'Nenhuma correção de fone toca sob a curva deste jogo. Escolha uma abaixo, em Minhas curvas ou nas correções de fones.',
+  'dsp.headset.playing':
+    'Esta correção de fone toca sob a sua curva. Desligue-a, escolha outra abaixo ou remova-a com ×.',
+  'dsp.headset.none':
+    'Nenhuma correção de fone toca sob a sua curva. Escolha uma abaixo, em Minhas curvas ou nas correções de fones.',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Curva',
   'gaming.curve.any': 'Qualquer jogo',
