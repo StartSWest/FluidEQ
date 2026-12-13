@@ -1,6 +1,6 @@
 # Each feature: where to start reading
 
-Paths checked on 2026-12-10. A missing one moved: `git log
+Paths checked on 2026-12-10 (tray menu and Store rows 2026-12-13). A missing one moved: `git log
 --follow -- <old path>` finds where. Search narrowly from these starting points
 instead of sweeping the tree.
 
@@ -31,4 +31,6 @@ instead of sweeping the tree.
 | Bug reports | `components/` bug report dialog | `bugReportFacts.ts`, `bugReportMark.ts` | `bugReport.ts`, `engineReport.ts` | |
 | FluidWallpapers pointers | `fluidWallpapers/` | `fluidWallpapers/` | `fluidWallpapers.ts` | |
 | Window, title bar, panes | `shell/`, `App.tsx` | `mainWindow.ts`, `ipc/window.ts` | | |
+| Tray icon and its menu (drawn by FluidEQ on Windows) | `shell/TrayMenuLink.tsx`, `utils/trayMenuLook.ts` | `tray.ts`, `trayMenu.ts` (its window), `trayMenuModel.ts` (its rows) | `trayMenu.ts` (what crosses) | page `assets/tray-menu.html`, preload `assets/tray-menu-preload.js`: after any edit of the page, re-pin its script's hash in its content policy or the window draws empty (`trayMenuPage.test.ts` fails) |
+| Store (looks for credits), the Plus tab | `store/` (`StoreLooks.tsx`, `FeaturedDeck.tsx`, `LookPage.tsx`, `wornLooks.ts`) | `plus/lookStore.ts`, `ipc/lookStore.ts` | `lookPack.ts`, `lookStore.ts`, `controlsPack*.ts` | |
 | Processes viewer | | `ipc/processes.ts` | | `process-meter/` |
