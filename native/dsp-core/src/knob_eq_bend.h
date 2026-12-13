@@ -42,6 +42,11 @@ struct Voice {
   /** How far off its centre a triode stands. */
   double bias;
   Bend bend;
+  /**
+   * How much of what the bend made one turn of Texture adds, so that the
+   * same turn is heard about as much in every voice.
+   */
+  double reach;
 };
 
 /**
@@ -49,13 +54,23 @@ struct Voice {
  * to be heard as, not measured against any unit: at Texture's full turn a
  * -12 dBFS tone carries its strongest harmonic some 30 dB under it. They are
  * the maintainer's to listen to and change.
+ *
+ * Reach (Ivan, 2026-12-13, after listening: "Sí, todo"). Measured on three
+ * finished songs at Texture 0.3, Valve, Tape and Iron each added about
+ * -31 dB of sound against the music. Transistor added -40 dB, and Silk -42 dB
+ * even counted only above 10 kHz, where its air lands: at any amount a
+ * tuning uses, Silk was not heard. Raising Silk's drive from 2 to 8 gained
+ * only 7 dB, because the band it bends is quiet in music, so the two are
+ * given more of what they make instead: Silk 0.3 now adds what 1.0 did, and
+ * Transistor about 8.6 dB more. The sound chat's genre amounts
+ * (`soundTexture.ts`) are written for these.
  */
 constexpr Voice kVoices[FEQ_KNOB_EQ_VOICES] = {
-    {40.0, 9000.0, 1.4, 0.35, Bend::kTriode},
-    {30.0, 12000.0, 1.8, 0.0, Bend::kTape},
-    {20.0, 250.0, 2.5, 0.15, Bend::kTriode},
-    {150.0, 8000.0, 1.6, 0.0, Bend::kKnee},
-    {2500.0, 7000.0, 2.0, 0.5, Bend::kTriode},
+    {40.0, 9000.0, 1.4, 0.35, Bend::kTriode, 1.0},
+    {30.0, 12000.0, 1.8, 0.0, Bend::kTape, 1.0},
+    {20.0, 250.0, 2.5, 0.15, Bend::kTriode, 1.0},
+    {150.0, 8000.0, 1.6, 0.0, Bend::kKnee, 2.7},
+    {2500.0, 7000.0, 2.0, 0.5, Bend::kTriode, 3.33},
 };
 
 /** ln(cosh(x)), which cosh itself overflows on long before the result does. */

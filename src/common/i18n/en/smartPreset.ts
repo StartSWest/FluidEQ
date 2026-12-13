@@ -52,6 +52,9 @@ const smartPreset = {
   'smartPreset.why.excess': '{db} dB over the balance here on this record.',
   'smartPreset.why.lack': '{db} dB under the balance here on this record.',
   'smartPreset.why.retouch': 'Your retouch: {name}.',
+  'smartPreset.why.style': "This style's own Texture.",
+  'smartPreset.why.styleHalved':
+    "This style's Texture, at half: the record is limited hard.",
   'smartPreset.why.wide':
     'Already wide: the sides are {db} dB under the centre. Nothing more is widened.',
   'smartPreset.why.bright':

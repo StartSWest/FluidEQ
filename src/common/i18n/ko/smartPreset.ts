@@ -46,6 +46,9 @@ const smartPreset = {
   'smartPreset.why.excess': '이 음반은 여기서 균형보다 {db} dB 많습니다.',
   'smartPreset.why.lack': '이 음반은 여기서 균형보다 {db} dB 적습니다.',
   'smartPreset.why.retouch': '내 손질: {name}.',
+  'smartPreset.why.style': '이 스타일 고유의 질감.',
+  'smartPreset.why.styleHalved':
+    '이 스타일의 질감을 절반으로: 음원이 강하게 리미팅되어 있습니다.',
   'smartPreset.why.wide':
     '이미 넓음: 사이드가 센터보다 {db} dB 낮습니다. 더 넓히지 않습니다.',
   'smartPreset.why.bright':

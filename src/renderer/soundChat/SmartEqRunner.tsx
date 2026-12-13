@@ -32,7 +32,7 @@ import {
   resolveDspPreset,
   resolveDspPresetCurve,
 } from '../dsp/dspPresetCatalog';
-import { curveGainDb } from '../dsp/genreNotesModel';
+import { curveGainDb, genreNotesFor } from '../dsp/genreNotesModel';
 import type { TDustCurve } from '../graph/dustSource';
 import { readDspSettings } from '../dsp/store';
 import { ensureUserDspPresetsLoaded } from '../dsp/userDspPresets';
@@ -111,6 +111,10 @@ const whyInWords = (why: TSmartWhy, t: Translate): string => {
       return t('smartPreset.why.retouch', {
         name: t(RETOUCH_WORDS[why.which]),
       });
+    case 'style':
+      return t(
+        why.halved ? 'smartPreset.why.styleHalved' : 'smartPreset.why.style',
+      );
     case 'wide':
       return t('smartPreset.why.wide', { db: said(why.db) });
     case 'bright':
@@ -285,6 +289,7 @@ const SmartEqRunner = () => {
         retouch: run.retouch,
         ...(trim ? { trim } : {}),
         gainAt: curveGainDb,
+        genre: styleSettings ? genreNotesFor(run.style)?.id : undefined,
       });
 
     // Made, checked on the record's quietest and loudest song, and made

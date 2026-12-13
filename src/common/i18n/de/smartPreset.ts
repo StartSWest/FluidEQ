@@ -52,6 +52,9 @@ const smartPreset = {
   'smartPreset.why.lack':
     'Diese Aufnahme liegt hier {db} dB unter der Balance.',
   'smartPreset.why.retouch': 'Ihre Anpassung: {name}.',
+  'smartPreset.why.style': 'Die eigene Textur dieses Stils.',
+  'smartPreset.why.styleHalved':
+    'Die Textur dieses Stils, zur Hälfte: Die Aufnahme ist stark limitiert.',
   'smartPreset.why.wide':
     'Schon breit: Die Seiten liegen {db} dB unter der Mitte. Nichts wird weiter verbreitert.',
   'smartPreset.why.bright':

@@ -45,6 +45,8 @@ const smartPreset = {
   'smartPreset.why.excess': '這張唱片在這裡比平衡高 {db} dB。',
   'smartPreset.why.lack': '這張唱片在這裡比平衡低 {db} dB。',
   'smartPreset.why.retouch': '你的微調：{name}。',
+  'smartPreset.why.style': '這種風格本身的紋理。',
+  'smartPreset.why.styleHalved': '這種風格的紋理，減半：這張唱片限制得很重。',
   'smartPreset.why.wide': '已經很寬：兩側比中間低 {db} dB。不再加寬。',
   'smartPreset.why.bright': '高頻已比平衡高 {db} dB：不加入諧波。',
   'smartPreset.why.deep': '低頻已比平衡高 {db} dB：不產生低音。',

@@ -4,6 +4,7 @@ import type { TAudioEngine } from '../../common/audioEngine';
 import { DSP_PRESETS } from '../../common/dsp/presets';
 import type { Translate } from '../../common/i18n';
 import type { TranslationKey } from '../../common/i18n/en';
+import { genreTextureFor } from '../../common/soundChat/genreTexture';
 import {
   isSoundDraftChanged,
   isSoundDraftId,
@@ -139,6 +140,7 @@ export const readGenreNotes = (id: string, t: TTranslate) => {
   }
   const said = (part: string) => t(genreNoteKey(notes.id, part));
   const { curve } = notes;
+  const texture = genreTextureFor(notes.id);
   return {
     id,
     name: t(notes.labelKey as TranslationKey),
@@ -166,5 +168,7 @@ export const readGenreNotes = (id: string, t: TTranslate) => {
         }
       : {}),
     ...(notes.sources ? { tunedFrom: notes.sources } : {}),
+    // The Knob EQ's Texture for this style, which the brief says how to use.
+    ...(texture ? { knobEqTexture: texture } : {}),
   };
 };

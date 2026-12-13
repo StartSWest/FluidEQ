@@ -148,7 +148,7 @@ Set set_of(const FeqKnobEqSettings& settings, double sample_rate) {
              sample_rate);
 
   const Voice& voice = kVoices[settings.voice];
-  set.mix = settings.texture;
+  set.mix = settings.texture * voice.reach;
   set.curve = curve_of(voice);
   set.drive = voice.drive;
   set.top_step = one_pole_step(voice.top_hz, sample_rate);

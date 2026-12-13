@@ -112,9 +112,12 @@ void texture_adds_harmonics(double rate) {
                 voice, second, third, moved);
     const bool triode = voice == FEQ_KNOB_EQ_VALVE ||
                         voice == FEQ_KNOB_EQ_IRON || voice == FEQ_KNOB_EQ_SILK;
+    // A loud tone inside the voice's own band, at the full turn, which is an
+    // effect: Silk's reach (`knob_eq_bend.h`) takes its second to about
+    // -14 dB at the highest rates, where nothing rounds it off.
     const double loudest = std::max(second, third);
-    check(loudest > -70.0 && loudest < -20.0,
-          "its harmonics are there, and well under the tone");
+    check(loudest > -70.0 && loudest < -12.0,
+          "its harmonics are there, and under the tone");
     if (triode) {
       check(second > third, "a triode's second harmonic leads");
     } else {
@@ -128,6 +131,9 @@ void texture_adds_harmonics(double rate) {
     const double halved =
         part_db(wet[0], rate, lead_hz) - part_db(half[0], rate, lead_hz);
     check(std::fabs(halved - 6.02) < 0.3, "half the texture is half of it");
+    // Half is the most a tuning turns it (the sound chat's brief).
+    check(part_db(half[0], rate, lead_hz) - part_db(half[0], rate, hz) < -18.0,
+          "at a tuning's most, still a colour of the tone");
     // Control: with Texture at none there is nothing there to find.
     check(part_db(clean[0], rate, 2.0 * hz) < -120.0 &&
               part_db(clean[0], rate, 3.0 * hz) < -120.0,
@@ -172,6 +178,53 @@ void keeps_its_level(double rate) {
     const double moved = rms_db(wet[0]) - rms_db(dry);
     std::printf("  voice %d at full: level moved %+.3f dB\n", voice, moved);
     check(std::fabs(moved) < 0.5, "a texture colours, it does not turn it up");
+  }
+}
+
+/**
+ * The same turn is heard about as much in every voice. Silk was not heard at
+ * any amount a tuning uses, and Transistor hardly: on this noise, at 0.3,
+ * they added 11.8 and 11.1 dB less than Valve before each voice had a reach.
+ * Pink noise at about -18 dBFS stands in for music: what each voice is given
+ * falls off upward as a mix's spectrum does.
+ */
+void same_turn_heard_alike(double rate) {
+  feq_test::Noise noise{20261213u};
+  // Paul Kellet's pink filter over white noise.
+  double b[7] = {};
+  std::vector<float> dry(static_cast<size_t>(2.0 * rate));
+  for (float& sample : dry) {
+    const double white = noise.next();
+    b[0] = 0.99886 * b[0] + white * 0.0555179;
+    b[1] = 0.99332 * b[1] + white * 0.0750759;
+    b[2] = 0.96900 * b[2] + white * 0.1538520;
+    b[3] = 0.86650 * b[3] + white * 0.3104856;
+    b[4] = 0.55000 * b[4] + white * 0.5329522;
+    b[5] = -0.7616 * b[5] - white * 0.0168980;
+    const double pink = b[0] + b[1] + b[2] + b[3] + b[4] + b[5] + b[6] +
+                        white * 0.5362;
+    b[6] = white * 0.115926;
+    sample = static_cast<float>(pink);
+  }
+  const double scale = 0.126 / std::pow(10.0, rms_db(dry) / 20.0);
+  for (float& sample : dry) {
+    sample = static_cast<float>(sample * scale);
+  }
+  double added[FEQ_KNOB_EQ_VOICES] = {};
+  for (int voice = 0; voice < FEQ_KNOB_EQ_VOICES; ++voice) {
+    const Channels wet = render(rate, with_texture(voice, 0.3), {dry});
+    std::vector<float> made(dry.size());
+    for (size_t i = 0; i < dry.size(); ++i) {
+      made[i] = wet[0][i] - dry[i];
+    }
+    added[voice] = rms_db(made) - rms_db(dry);
+    std::printf("  voice %d at 0.3: adds %.1f dB\n", voice, added[voice]);
+  }
+  // Control: the measure finds a texture at work.
+  check(added[FEQ_KNOB_EQ_VALVE] > -60.0, "control: Valve adds something here");
+  for (int voice = 0; voice < FEQ_KNOB_EQ_VOICES; ++voice) {
+    check(std::fabs(added[voice] - added[FEQ_KNOB_EQ_VALVE]) < 9.0,
+          "every voice is heard about as much as Valve at the same turn");
   }
 }
 
@@ -258,6 +311,7 @@ int main() {
     texture_adds_harmonics(rate);
     leaves_no_offset(rate);
     keeps_its_level(rate);
+    same_turn_heard_alike(rate);
     spares_the_lfe(rate);
     isolate_is_what_it_changes(rate);
   }

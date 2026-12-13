@@ -23,6 +23,7 @@ import { smartDeviation, type ISmartBalance } from './smartBalance';
 export type TSmartWhy =
   | { code: 'excess' | 'lack'; db: number }
   | { code: 'retouch'; which: TSmartRetouchWord }
+  | { code: 'style'; halved: boolean }
   | { code: 'wide' | 'bright' | 'deep' | 'sibilant'; db: number }
   | { code: 'level'; lu: number }
   | { code: 'peak'; dbtp: number };

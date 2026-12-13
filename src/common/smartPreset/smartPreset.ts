@@ -98,6 +98,8 @@ export interface ISmartPresetAsk {
   retouch?: ISmartRetouch;
   trim?: ISmartTrim;
   gainAt: TCurveGain;
+  /** The genre preset `start` is, by its id; none for an empty start. */
+  genre?: string | undefined;
 }
 
 export interface ISmartPreset {
@@ -195,6 +197,7 @@ export const buildSmartPreset = ({
   retouch = {},
   trim,
   gainAt,
+  genre,
 }: ISmartPresetAsk): ISmartPreset => {
   const balance = smartBalance(figures.spectrumDb);
   const agreement = smartAgreement(songs);
@@ -276,12 +279,15 @@ export const buildSmartPreset = ({
   });
   let { settings } = rack;
   const filterWhys = { ...rack.whys };
-  // A retouch's character, on the knob EQ's Texture (`smartTexture.ts`).
+  // A retouch's character or the style's own, on the knob EQ's Texture
+  // (`smartTexture.ts`).
   const textured = smartTexture({
     settings,
     tone: retouch.tone,
     bass: retouch.bass,
     balance,
+    genre,
+    crestDb: figures.crestDb,
   });
   settings = textured.settings;
   if (textured.why) {

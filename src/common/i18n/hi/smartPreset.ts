@@ -48,6 +48,9 @@ const smartPreset = {
   'smartPreset.why.excess': 'इस रिकॉर्ड में यहाँ संतुलन से {db} dB ज़्यादा है।',
   'smartPreset.why.lack': 'इस रिकॉर्ड में यहाँ संतुलन से {db} dB कम है।',
   'smartPreset.why.retouch': 'आपका सुधार: {name}।',
+  'smartPreset.why.style': 'इस शैली की अपनी बनावट।',
+  'smartPreset.why.styleHalved':
+    'इस शैली की बनावट, आधी: रिकॉर्ड बहुत ज़्यादा लिमिट किया हुआ है।',
   'smartPreset.why.wide':
     'पहले से चौड़ा: किनारे केंद्र से {db} dB नीचे हैं। और चौड़ा नहीं किया गया।',
   'smartPreset.why.bright':

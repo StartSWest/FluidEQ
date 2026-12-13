@@ -47,6 +47,9 @@ const smartPreset = {
   'smartPreset.why.excess': 'このレコードはここでバランスより {db} dB 多い。',
   'smartPreset.why.lack': 'このレコードはここでバランスより {db} dB 少ない。',
   'smartPreset.why.retouch': 'あなたの手直し：{name}。',
+  'smartPreset.why.style': 'このスタイル本来の質感。',
+  'smartPreset.why.styleHalved':
+    'このスタイルの質感を半分で：音源が強くリミッターをかけられています。',
   'smartPreset.why.wide':
     'すでに広い：サイドはセンターより {db} dB 下。これ以上は広げません。',
   'smartPreset.why.bright':

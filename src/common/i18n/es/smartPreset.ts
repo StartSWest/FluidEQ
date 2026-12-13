@@ -50,6 +50,9 @@ const smartPreset = {
   'smartPreset.why.lack':
     'Este disco tiene aquí {db} dB por debajo del equilibrio.',
   'smartPreset.why.retouch': 'Tu retoque: {name}.',
+  'smartPreset.why.style': 'La Textura propia de este estilo.',
+  'smartPreset.why.styleHalved':
+    'La Textura de este estilo, a la mitad: el disco viene muy limitado.',
   'smartPreset.why.wide':
     'Ya es ancho: los lados están {db} dB bajo el centro. No se ensancha más.',
   'smartPreset.why.bright':

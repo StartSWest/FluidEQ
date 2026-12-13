@@ -48,6 +48,9 @@ const smartPreset = {
   'smartPreset.why.excess': 'Qui questo disco è {db} dB sopra l’equilibrio.',
   'smartPreset.why.lack': 'Qui questo disco è {db} dB sotto l’equilibrio.',
   'smartPreset.why.retouch': 'Il tuo ritocco: {name}.',
+  'smartPreset.why.style': 'La Trama propria di questo stile.',
+  'smartPreset.why.styleHalved':
+    'La Trama di questo stile, a metà: il disco è molto limitato.',
   'smartPreset.why.wide':
     'Già ampio: i lati sono {db} dB sotto il centro. Non si allarga altro.',
   'smartPreset.why.bright':

@@ -47,6 +47,9 @@ const smartPreset = {
   'smartPreset.why.excess': 'Здесь у записи на {db} дБ больше баланса.',
   'smartPreset.why.lack': 'Здесь у записи на {db} дБ меньше баланса.',
   'smartPreset.why.retouch': 'Ваша правка: {name}.',
+  'smartPreset.why.style': 'Собственная Текстура этого стиля.',
+  'smartPreset.why.styleHalved':
+    'Текстура этого стиля, вполовину: запись сильно ограничена лимитером.',
   'smartPreset.why.wide':
     'Уже широко: бока на {db} дБ ниже центра. Больше ничего не расширяется.',
   'smartPreset.why.bright':
