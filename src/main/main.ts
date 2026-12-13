@@ -84,6 +84,7 @@ import { registerTransferIpc } from './ipc/transfer';
 import { registerReferencesIpc } from './ipc/references';
 import { registerKaraokeIpc } from './ipc/karaoke';
 import { registerWindowIpc } from './ipc/window';
+import { hearTrayMenuWindow } from './trayMenu';
 import { createWindowModes } from './windowMode';
 import { createWindowZoom } from './windowZoom';
 import { registerFiltersIpc } from './ipc/filters';
@@ -694,6 +695,9 @@ windowModes.listen(() => {
 // "what does the Karaoke tab touch in the main process" is a type signature
 // instead of a reading of this whole file. `mainWindow` goes across as a
 // getter because it is replaced over the life of the process.
+// From the start, before there is a tray: the window says what the tray's
+// menu shows of it as it loads (`trayMenu.ts`).
+hearTrayMenuWindow(getMainWindow);
 registerWindowIpc({
   getMainWindow,
   sendWindowState: placement.sendWindowState,

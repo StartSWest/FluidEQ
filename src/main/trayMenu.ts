@@ -122,6 +122,67 @@ const STAYS_OPEN: readonly TTrayMenuAct[] = [
   'next',
 ];
 
+/** The app's window, while it can answer. */
+const answering = (
+  window: BrowserWindow | null,
+): Electron.WebContents | undefined => {
+  if (!window || window.isDestroyed()) {
+    return undefined;
+  }
+  const contents = window.webContents;
+  return contents.isDestroyed() || contents.isCrashed() ? undefined : contents;
+};
+
+/**
+ * What the app's window last said, kept from before there is a tray.
+ *
+ * The window says its look and its switches as it starts, and the tray is
+ * made after the window: heard only once the menu existed, that first word
+ * found no listener and was lost, and the first menu opened without its
+ * switches and grew them a moment later. So the listening starts with the
+ * app (`hearTrayMenuWindow`), and the menu reads what was heard.
+ */
+const said: { look: ITrayMenuLook; state: ITrayMenuState | undefined } = {
+  look: NO_LOOK,
+  state: undefined,
+};
+/** The menu, while there is one, told that something it shows changed. */
+let onSaid: (() => void) | undefined;
+
+/**
+ * Hears the app's window, from the app's start. Returns the way to stop.
+ * Only that window's own page is believed, by its contents and its frame.
+ */
+export const hearTrayMenuWindow = (
+  getMainWindow: () => BrowserWindow | null,
+): (() => void) => {
+  const fromApp = (event: Electron.IpcMainInvokeEvent): boolean => {
+    const contents = answering(getMainWindow());
+    return (
+      contents !== undefined &&
+      event.sender === contents &&
+      event.senderFrame === contents.mainFrame
+    );
+  };
+  ipcMain.handle(TRAY_MENU_LOOK, (event, value: unknown) => {
+    const look = fromApp(event) ? readTrayMenuLook(value) : undefined;
+    if (look) {
+      said.look = look;
+      onSaid?.();
+    }
+  });
+  ipcMain.handle(TRAY_MENU_STATE, (event, value: unknown) => {
+    if (fromApp(event) && isTrayMenuState(value)) {
+      said.state = value;
+      onSaid?.();
+    }
+  });
+  return () => {
+    ipcMain.removeHandler(TRAY_MENU_LOOK);
+    ipcMain.removeHandler(TRAY_MENU_STATE);
+  };
+};
+
 export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
   let menu: BrowserWindow | undefined;
   let pageReady = false;
@@ -130,29 +191,8 @@ export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
   /** Whether the pointer is over the tray's icon, as far as the tray says. */
   let pointerOnIcon = false;
   let anchor: Electron.Point | undefined;
-  let look: ITrayMenuLook = NO_LOOK;
-  let state: ITrayMenuState | undefined;
 
-  /** The app's window, while it can answer. */
-  const appContents = (): Electron.WebContents | undefined => {
-    const window = deps.getMainWindow();
-    if (!window || window.isDestroyed()) {
-      return undefined;
-    }
-    const contents = window.webContents;
-    return contents.isDestroyed() || contents.isCrashed()
-      ? undefined
-      : contents;
-  };
-
-  const fromApp = (event: Electron.IpcMainInvokeEvent): boolean => {
-    const contents = appContents();
-    return (
-      contents !== undefined &&
-      event.sender === contents &&
-      event.senderFrame === contents.mainFrame
-    );
-  };
+  const appContents = () => answering(deps.getMainWindow());
 
   const model = (): ITrayMenuModel =>
     trayMenuModel({
@@ -160,8 +200,8 @@ export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
       mode: deps.mode(),
       version: deps.version,
       // What a window that can no longer answer said is not offered.
-      state: appContents() ? state : undefined,
-      look,
+      state: appContents() ? said.state : undefined,
+      look: said.look,
     });
 
   const draw = (isOpening: boolean) => {
@@ -235,7 +275,7 @@ export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
       return menu;
     }
     try {
-      const { base } = look.colours;
+      const { base } = said.look.colours;
       const window = new BrowserWindow({
         width: WIDTH,
         height: HEIGHT,
@@ -320,19 +360,7 @@ export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
     }
   };
 
-  ipcMain.handle(TRAY_MENU_LOOK, (event, value: unknown) => {
-    const said = fromApp(event) ? readTrayMenuLook(value) : undefined;
-    if (said) {
-      look = said;
-      draw(false);
-    }
-  });
-  ipcMain.handle(TRAY_MENU_STATE, (event, value: unknown) => {
-    if (fromApp(event) && isTrayMenuState(value)) {
-      state = value;
-      draw(false);
-    }
-  });
+  onSaid = () => draw(false);
 
   return {
     warm: () => {
@@ -361,8 +389,7 @@ export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
     close: hide,
     refresh: () => draw(false),
     dispose: () => {
-      ipcMain.removeHandler(TRAY_MENU_LOOK);
-      ipcMain.removeHandler(TRAY_MENU_STATE);
+      onSaid = undefined;
       discard();
     },
   };
