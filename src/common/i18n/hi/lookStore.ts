@@ -33,6 +33,7 @@ const lookStore = {
   'lookStore.part.rack': 'DSP स्किन',
   'lookStore.part.knob': 'नॉब',
   'lookStore.part.slider': 'स्लाइडर',
+  'lookStore.part.graph': 'ग्राफ़ स्टाइल',
   'lookStore.featured.title': 'चुनिंदा',
   'lookStore.featured.lead': 'FluidEQ के लिए नए लुक',
   'lookStore.graphs.lead': 'संगीत के साथ चलती ग्राफ़ की स्टाइल',

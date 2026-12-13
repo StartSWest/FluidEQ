@@ -33,6 +33,7 @@ const lookStore = {
   'lookStore.part.rack': 'DSP 皮肤',
   'lookStore.part.knob': '旋钮',
   'lookStore.part.slider': '滑块',
+  'lookStore.part.graph': '图表样式',
   'lookStore.featured.title': '精选',
   'lookStore.featured.lead': 'FluidEQ 的新外观',
   'lookStore.graphs.lead': '随音乐变化的图表样式',

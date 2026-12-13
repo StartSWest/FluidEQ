@@ -33,6 +33,7 @@ const lookStore = {
   'lookStore.part.rack': 'Skin do DSP',
   'lookStore.part.knob': 'Botão giratório',
   'lookStore.part.slider': 'Controle deslizante',
+  'lookStore.part.graph': 'Estilo de gráfico',
   'lookStore.featured.title': 'Destaques',
   'lookStore.featured.lead': 'Looks novos para o FluidEQ',
   'lookStore.graphs.lead': 'Estilos para o gráfico, que se movem com a música',

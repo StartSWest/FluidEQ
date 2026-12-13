@@ -33,6 +33,7 @@ const lookStore = {
   'lookStore.part.rack': 'DSP スキン',
   'lookStore.part.knob': 'ノブ',
   'lookStore.part.slider': 'スライダー',
+  'lookStore.part.graph': 'グラフスタイル',
   'lookStore.featured.title': 'おすすめ',
   'lookStore.featured.lead': 'FluidEQ の新しいルック',
   'lookStore.graphs.lead': '音楽に合わせて動くグラフのスタイル',

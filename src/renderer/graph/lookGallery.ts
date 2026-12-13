@@ -15,7 +15,7 @@ import {
   resolveSceneName,
 } from 'common/scenePacks';
 import { findGalleryScene, useGalleryFinder } from '../plus/galleryStore';
-import { useCustomLooks } from '../utils/customLooks';
+import { useWearableLooks } from '../utils/storeGraphLooks';
 import { getLookWalk, useGraphPalette } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import { stepAlong, useLookSorts } from '../utils/lookOrder';
@@ -79,7 +79,7 @@ export interface ILookGallery {
 
 export const useLookGallery = (selectedLookId: string): ILookGallery => {
   const { t, locale } = useTranslation();
-  const customLooks = useCustomLooks();
+  const customLooks = useWearableLooks();
   const edits = useStyleEdits();
   const palette = useGraphPalette();
   const usable = useUsableScenes();

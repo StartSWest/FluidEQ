@@ -34,6 +34,7 @@ const lookStore = {
   'lookStore.part.rack': 'Habillage DSP',
   'lookStore.part.knob': 'Bouton rotatif',
   'lookStore.part.slider': 'Curseur',
+  'lookStore.part.graph': 'Style de graphique',
   'lookStore.featured.title': 'À la une',
   'lookStore.featured.lead': 'De nouveaux looks pour FluidEQ',
   'lookStore.graphs.lead':

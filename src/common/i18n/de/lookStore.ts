@@ -34,6 +34,7 @@ const lookStore = {
   'lookStore.part.rack': 'DSP-Skin',
   'lookStore.part.knob': 'Drehregler',
   'lookStore.part.slider': 'Schieberegler',
+  'lookStore.part.graph': 'Diagrammstil',
   'lookStore.featured.title': 'Empfohlen',
   'lookStore.featured.lead': 'Neue Looks für FluidEQ',
   'lookStore.graphs.lead':

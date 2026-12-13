@@ -37,6 +37,7 @@ const lookStore = {
   'lookStore.part.rack': 'DSP skin',
   'lookStore.part.knob': 'Knob',
   'lookStore.part.slider': 'Slider',
+  'lookStore.part.graph': 'Graph style',
   'lookStore.featured.title': 'Featured',
   'lookStore.featured.lead': 'New looks for FluidEQ',
   'lookStore.graphs.lead': 'Styles for the graph, moving with the music',

@@ -20,6 +20,8 @@ import { packChoice } from '../utils/controlPack';
 import { useTranslation } from '../utils/I18nContext';
 import { setKnobDesign, useKnobDesign } from '../utils/knobDesign';
 import { setSliderHandle, useSliderHandle } from '../utils/sliderHandle';
+import { setGraphLook, useSelectedLookId } from '../utils/graphStyle';
+import { storeLookId, useStoreGraphLooks } from '../utils/storeGraphLooks';
 import BuyLookDialog from './BuyLookDialog';
 import { LookPicture, LookTerms, kindKeyOf, plusDateText } from './LookParts';
 import { refreshLookStore, useLookStore } from './lookStoreState';
@@ -49,6 +51,7 @@ const PART: Record<
   rack: { glyph: 'rack', name: 'lookStore.part.rack' },
   knob: { glyph: 'knob', name: 'lookStore.part.knob' },
   slider: { glyph: 'slider', name: 'lookStore.part.slider' },
+  graph: { glyph: 'graph-style', name: 'lookStore.part.graph' },
 };
 
 /** What comes in a look: one part for a knob or a slider, several for a theme. */
@@ -109,15 +112,23 @@ function WearKeys({ look }: { look: ILookListing }) {
   const { packs, newer } = useLookStore();
   const worn = useWornLooks();
   const controls = useWornControls(look.id);
+  const graphLooks = useStoreGraphLooks();
+  const selectedLookId = useSelectedLookId();
+  const graphId = storeLookId(look.id);
+  const here = packs.some((pack) => pack.id === look.id);
+  // A graph style on a form this app does not draw is a newer FluidEQ's too.
+  const graphTooNew =
+    look.kind === 'graph' &&
+    here &&
+    !graphLooks.some((each) => each.id === graphId);
   // Drawn by a newer FluidEQ: said, and never worn here, where it would draw wrong.
-  if (look.kind === 'newer' || newer.includes(look.id)) {
+  if (look.kind === 'newer' || newer.includes(look.id) || graphTooNew) {
     return (
       <p className="look-page__note" role="status">
         {t('lookStore.newer.note')}
       </p>
     );
   }
-  const here = packs.some((pack) => pack.id === look.id);
   if (!here) {
     return (
       <p className="look-page__note" role="status">
@@ -130,6 +141,8 @@ function WearKeys({ look }: { look: ILookListing }) {
   let isWorn = worn.rack === look.id;
   if (look.kind === 'theme') {
     isWorn = worn.theme === look.id;
+  } else if (look.kind === 'graph') {
+    isWorn = selectedLookId === graphId;
   } else if (isControls) {
     isWorn = controls.isWorn;
   }
@@ -140,7 +153,8 @@ function WearKeys({ look }: { look: ILookListing }) {
           <Glyph name="check" />
           {t('lookStore.page.worn')}
         </span>
-        {look.kind !== 'theme' && (
+        {/* A theme or a graph style is changed for another, never taken off to nothing. */}
+        {look.kind !== 'theme' && look.kind !== 'graph' && (
           <button
             type="button"
             className="button small subtle"
@@ -162,6 +176,8 @@ function WearKeys({ look }: { look: ILookListing }) {
         onClick={() => {
           if (look.kind === 'theme') {
             wearWindowTheme(look.id);
+          } else if (look.kind === 'graph') {
+            setGraphLook(graphId);
           } else if (isControls) {
             controls.wear();
           } else {

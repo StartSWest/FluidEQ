@@ -33,6 +33,7 @@ const lookStore = {
   'lookStore.part.rack': 'Скин DSP',
   'lookStore.part.knob': 'Регулятор',
   'lookStore.part.slider': 'Ползунок',
+  'lookStore.part.graph': 'Стиль графика',
   'lookStore.featured.title': 'Избранное',
   'lookStore.featured.lead': 'Новые стили для FluidEQ',
   'lookStore.graphs.lead': 'Стили для графика, движущиеся с музыкой',

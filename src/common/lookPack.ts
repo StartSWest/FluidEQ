@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import isBase64 from './base64';
 import type { IControlsRecipe } from './controlsPack';
 import readControlsRecipe from './controlsPackRead';
+import { readGraphRecipe, type IGraphRecipe } from './graphPack';
 import { parseLookColour, type TLookColour } from './lookPackColour';
 
 /**
@@ -36,7 +37,13 @@ import { parseLookColour, type TLookColour } from './lookPackColour';
 export const LOOK_PACK_FORMAT = 'fluideq-look-pack';
 export const LOOK_PACK_SCHEMA = 1;
 export const LOOK_PACK_ID = /^[a-z][a-z0-9-]{1,31}$/;
-export const LOOK_PACK_KINDS = ['rack', 'theme', 'knob', 'slider'] as const;
+export const LOOK_PACK_KINDS = [
+  'rack',
+  'theme',
+  'knob',
+  'slider',
+  'graph',
+] as const;
 export type TLookPackKind = (typeof LOOK_PACK_KINDS)[number];
 
 const PICTURE_ID = /^[a-z][a-z0-9-]{0,31}$/;
@@ -193,6 +200,8 @@ export interface ILookPack {
   theme?: IThemeRecipe;
   /** A knob, a slider handle, or both, and the knob's power key (`controlsPack.ts`). */
   controls?: IControlsRecipe;
+  /** A graph style: one of the graph's forms worn as a look (`graphPack.ts`). */
+  graph?: IGraphRecipe;
 }
 
 export type TLookPackRead =
@@ -645,6 +654,17 @@ export const readLookPack = (text: string): TLookPackRead => {
     }
     pack.controls = controls.recipe;
   }
+  if (kind === 'graph') {
+    // A graph style, read as the server reads it (`graphPack.ts`); its own
+    // schema, so a newer recipe is too new without every other look being.
+    const graph = readGraphRecipe(value.graph, pictures);
+    if (!graph.ok) {
+      return graph.reason === 'schema'
+        ? { ok: false, reason: 'too-new', id }
+        : { ok: false, reason: graph.reason };
+    }
+    pack.graph = graph.recipe;
+  }
   if (kind === 'theme' && value.controls !== undefined) {
     // A theme may bring its own knob and slider, in the knob and slider
     // packs' own recipe (Ivan, 2026-12-12: a theme is the whole look). A
@@ -676,6 +696,7 @@ export const LOOK_PACK_PARTS = [
   'rack',
   'knob',
   'slider',
+  'graph',
 ] as const;
 export type TLookPackPart = (typeof LOOK_PACK_PARTS)[number];
 
@@ -695,6 +716,7 @@ export const lookPackParts = (pack: ILookPack): TLookPackPart[] => [
   (pack.kind === 'theme' && pack.controls?.slider)
     ? (['slider'] as const)
     : []),
+  ...(pack.graph ? (['graph'] as const) : []),
 ];
 
 /** A pack's name in `locale`, or its English one. */

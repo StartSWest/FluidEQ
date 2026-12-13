@@ -28,6 +28,7 @@ export const LOOK_KIND_KEY: Record<TLookListingKind, TranslationKey> = {
   theme: 'lookStore.kind.theme',
   knob: 'lookStore.part.knob',
   slider: 'lookStore.part.slider',
+  graph: 'lookStore.part.graph',
   newer: 'lookStore.kind.newer',
 };
 

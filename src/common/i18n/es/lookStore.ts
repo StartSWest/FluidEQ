@@ -34,6 +34,7 @@ const lookStore = {
   'lookStore.part.rack': 'Piel del DSP',
   'lookStore.part.knob': 'Perilla',
   'lookStore.part.slider': 'Deslizador',
+  'lookStore.part.graph': 'Estilo de gráfica',
   'lookStore.featured.title': 'Destacados',
   'lookStore.featured.lead': 'Looks nuevos para FluidEQ',
   'lookStore.graphs.lead':

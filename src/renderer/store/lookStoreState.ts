@@ -132,6 +132,16 @@ export const useLookStore = (): ILookStoreState =>
     () => EMPTY,
   );
 
+/**
+ * Whether the listing has been read and the server answered: before it, or
+ * while it cannot be reached, a pack missing from the list is not gone.
+ */
+export const isLookStoreSettled = (): boolean =>
+  state.known && state.failure === undefined;
+
+/** Every pack this account has, for the drawers that list them. */
+export const ownedLookPacks = (): readonly ILookPack[] => state.packs;
+
 /** The packs this account has, by id, for the drawers. */
 export const ownedLookPack = (id: string | undefined): ILookPack | undefined =>
   id === undefined ? undefined : state.packs.find((pack) => pack.id === id);

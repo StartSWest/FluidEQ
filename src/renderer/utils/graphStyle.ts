@@ -46,6 +46,13 @@ import {
   subscribeCustomLooks,
 } from './customLooks';
 import {
+  getStoreGraphLook,
+  getStoreGraphLooks,
+  isStoreLookId,
+  subscribeStoreGraphLooks,
+} from './storeGraphLooks';
+import { isLookStoreSettled } from '../store/lookStoreState';
+import {
   getStyleEdits,
   resolveStandardLook,
   subscribeStyleEdits,
@@ -164,7 +171,7 @@ const canonicalLookId = (id: string) => {
   // the default for anything it does not know — so without this line every
   // scene selection was silently rewritten to Fluid on the next launch and
   // nothing failed anywhere.
-  if (isCustomLookId(id) || isSceneLookId(id)) {
+  if (isCustomLookId(id) || isSceneLookId(id) || isStoreLookId(id)) {
     return id;
   }
   const look = getGraphLook(id);
@@ -211,9 +218,16 @@ try {
  */
 let draft: ICustomLook | null = null;
 
+/** The member's own looks and the graph style packs they have, walked together. */
+const getWearableLooks = (): readonly ICustomLook[] => [
+  ...getCustomLooks(),
+  ...getStoreGraphLooks(),
+];
+
 /** What the selection draws, whatever the designer is showing over it. */
 const computeSelected = (): IResolvedLook => {
-  const custom = getCustomLook(selectedId);
+  // A graph style pack is drawn as a look the member made is (`storeGraphLooks.ts`).
+  const custom = getCustomLook(selectedId) ?? getStoreGraphLook(selectedId);
   if (custom) {
     return resolveCustomLook(custom);
   }
@@ -316,7 +330,7 @@ const nestCustomLooks = (
  * which is a stale list waiting to happen and a lint error besides.
  */
 export const getSelectableLooks = (
-  customLooks: readonly ICustomLook[] = getCustomLooks(),
+  customLooks: readonly ICustomLook[] = getWearableLooks(),
   /**
    * Which palette to show the rows in, defaulted to the live one for the
    * same reason `customLooks` is — the two callers reach it differently.
@@ -394,7 +408,7 @@ export const getGraphPalette = (): GraphPalette => {
   if (isSceneLookId(selectedId)) {
     return 'auto';
   }
-  const custom = getCustomLook(selectedId);
+  const custom = getCustomLook(selectedId) ?? getStoreGraphLook(selectedId);
   return custom ? custom.palette : getGraphLook(selectedId).palette;
 };
 
@@ -405,7 +419,11 @@ export const getGraphPalette = (): GraphPalette => {
  * selection itself is just the form's other id.
  */
 export const setGraphPalette = (palette: GraphPalette) => {
-  if (getCustomLook(selectedId) || isSceneLookId(selectedId)) {
+  if (
+    getCustomLook(selectedId) ||
+    isStoreLookId(selectedId) ||
+    isSceneLookId(selectedId)
+  ) {
     return;
   }
   const { style } = getGraphLook(selectedId);
@@ -464,7 +482,7 @@ export interface ILookWalkSources {
 
 /** The walk's sources as the stores hold them right now. */
 const liveWalkSources = (): ILookWalkSources => ({
-  customLooks: getCustomLooks(),
+  customLooks: getWearableLooks(),
   palette: getGraphPalette(),
   scenes: getUsableScenes(),
   memberScenes: getUsableMemberScenes(),
@@ -623,6 +641,9 @@ const canReturnTo = (id: string): boolean => {
   if (isCustomLookId(id)) {
     return getCustomLook(id) !== undefined;
   }
+  if (isStoreLookId(id)) {
+    return getStoreGraphLook(id) !== undefined;
+  }
   if (isPremiumLookId(id)) {
     return getUsableScene(packIdOfLook(id)) !== undefined;
   }
@@ -649,6 +670,24 @@ const isDeletedCustomLook = (id: string) =>
 subscribeCustomLooks(() => {
   forgetLooks(isDeletedCustomLook);
   if (isDeletedCustomLook(selectedId)) {
+    selectedId = canonicalLookId(
+      takeLookToReturnTo(canReturnTo) ?? DEFAULT_GRAPH_LOOK_ID,
+    );
+    persistSelection();
+  }
+  refresh();
+});
+
+// A graph style pack worn and then gone (Plus ended, a pack taken back)
+// leaves the selection as a deleted look does: on the look played before.
+// Only once the listing has really been read: before it, or while the
+// server cannot be reached, a pack is not gone, only not known yet.
+subscribeStoreGraphLooks(() => {
+  if (
+    isStoreLookId(selectedId) &&
+    isLookStoreSettled() &&
+    !getStoreGraphLook(selectedId)
+  ) {
     selectedId = canonicalLookId(
       takeLookToReturnTo(canReturnTo) ?? DEFAULT_GRAPH_LOOK_ID,
     );
@@ -777,8 +816,23 @@ export const useGraphPalette = () =>
 export const useIsPaletteSelectable = () =>
   useSyncExternalStore(
     subscribe,
-    () => !isCustomLookId(selectedId) && !isSceneLookId(selectedId),
+    () =>
+      !isCustomLookId(selectedId) &&
+      !isStoreLookId(selectedId) &&
+      !isSceneLookId(selectedId),
     () => true,
+  );
+
+/**
+ * Whether a graph style pack is on the graph: it is worn as it was made,
+ * so the chart offers no Edit look for it (a copy would carry its picture
+ * into a look file anybody could be sent).
+ */
+export const useIsStoreLookSelected = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => isStoreLookId(selectedId),
+    () => false,
   );
 
 /**

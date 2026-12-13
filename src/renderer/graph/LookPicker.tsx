@@ -19,7 +19,7 @@ import LookIcon from '../icons/LookIcon';
 import SceneLookIcon from '../icons/SceneLookIcon';
 import { useGalleryFinder } from '../plus/galleryStore';
 import { useFluidEqHelpers } from '../plus/sceneStore';
-import { useCustomLooks } from '../utils/customLooks';
+import { useWearableLooks } from '../utils/storeGraphLooks';
 import { useHoldGraphAutoCycle } from '../utils/graphAutoCycle';
 import { getSelectableLooks, useGraphPalette } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
@@ -134,7 +134,7 @@ const LookPicker = ({
   host,
 }: ILookPickerProps) => {
   const { t, locale } = useTranslation();
-  const customLooks = useCustomLooks();
+  const customLooks = useWearableLooks();
   const edits = useStyleEdits();
   const palette = useGraphPalette();
   const usable = useUsableScenes();
