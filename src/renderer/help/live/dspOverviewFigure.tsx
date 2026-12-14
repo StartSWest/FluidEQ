@@ -226,6 +226,7 @@ export const DspPageDrawing = ({
           changed={[]}
           onToggle={nothing}
           filtersDisabled={false}
+          eqLayersDisabled={false}
           playbackDisabled={false}
         />
       </StudioRailUnderBar>

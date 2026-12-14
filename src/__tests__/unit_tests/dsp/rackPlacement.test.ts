@@ -17,6 +17,7 @@ import {
   engineRunsRack,
   playerRunsRack,
   rackFor,
+  mainEqSilent,
   rackSuspension,
   readRackGate,
   resetRackGate,
@@ -167,5 +168,17 @@ describe('the gate', () => {
     expect(readRackGate().libraryAudible).toBe(true);
     expect(updateRackGate({ eqLoaded: true })).toBe(true);
     expect(updateRackGate({ eqLoaded: true })).toBe(false);
+  });
+});
+
+describe('the main EQ’s own layers on the DSP page', () => {
+  it('are out of reach only while the main EQ plays nowhere', () => {
+    // FluidEQ switched off, or its engine not running: nothing plays.
+    expect(mainEqSilent('switched-off')).toBe(true);
+    expect(mainEqSilent('engine-off')).toBe(true);
+    // The rack off or bypassed leaves the main EQ playing, and so does
+    // sending raw audio under Equalizer APO: the Curve stays in reach.
+    expect(mainEqSilent(undefined)).toBe(false);
+    expect(mainEqSilent('sharing-raw')).toBe(false);
   });
 });

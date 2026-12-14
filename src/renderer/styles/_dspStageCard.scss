@@ -49,13 +49,20 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
 
   // The nameplate: the band across the head, and the plate the name is on.
   --stage-band: var(--rack-band, color-mix(in srgb, #{$surface-base} 40%, transparent));
+  // With no skin the name is no plate at all: the stage's name as the page
+  // always wrote it, large and as written, with the lamp before it. A pill
+  // in the window's accent stood beside the head's buttons as a third,
+  // larger one (Ivan, 2026-12-14: "the Curve pill sucks for default"). A
+  // skin that draws a plate gets a plate's lettering and room from the
+  // drawer (`lookPackStageCss.ts`).
   --stage-name-ink: var(--rack-name-ink, #{$text-primary});
-  --stage-name-fill: var(--rack-name-fill, color-mix(in srgb, #{$secondary-default} 12%, transparent));
-  --stage-name-edge: var(--rack-name-edge, color-mix(in srgb, #{$secondary-default} 34%, transparent));
+  --stage-name-fill: var(--rack-name-fill, none);
+  --stage-name-edge: var(--rack-name-edge, transparent);
   --stage-name-radius: var(--rack-name-radius, 999px);
-  --stage-name-size: var(--rack-name-size, 1rem);
-  --stage-name-case: var(--rack-name-case, uppercase);
-  --stage-name-tracking: var(--rack-name-tracking, 0.14em);
+  --stage-name-size: var(--rack-name-size, 1.375rem);
+  --stage-name-case: var(--rack-name-case, none);
+  --stage-name-tracking: var(--rack-name-tracking, normal);
+  --stage-name-pad: var(--rack-name-pad, 0px);
   --stage-lamp: var(--rack-lamp, #{$secondary-default});
   --stage-lamp-off: var(--rack-lamp-off, color-mix(in srgb, #{$text-faint} 22%, transparent));
 
@@ -68,7 +75,9 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
   // is a skin's to add ("the graph has a shading I don't like"). A skin
   // that says nothing of the screen (every one sold before the card) gets
   // it in its own panel colour, not the window's well set into its wood.
-  --stage-well: var(--rack-panel, #{$surface-well});
+  // The window's panel colour, a step under the card's: its well read as a
+  // black hole in the card ("the graph is too dark").
+  --stage-well: var(--rack-panel, #{$surface-panel});
   --stage-screen: var(--rack-screen, linear-gradient(var(--stage-well), var(--stage-well)));
   --stage-bezel: var(--rack-bezel, linear-gradient(var(--stage-edge), var(--stage-edge)));
   --stage-bezel-width: var(--rack-bezel-width, 1px);
@@ -145,7 +154,9 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 0 14px 0 11px;
+  // A plate's sides, the right a little wider than the lamp's; none with no
+  // plate, so the name starts on the card's own left edge.
+  padding: 0 calc(var(--stage-name-pad) * 1.27) 0 var(--stage-name-pad);
   border: 1px solid var(--stage-name-edge);
   border-radius: var(--stage-name-radius);
   background: var(--stage-name-fill);

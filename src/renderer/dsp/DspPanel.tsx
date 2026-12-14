@@ -22,7 +22,7 @@ import {
   useRailPinned,
 } from '../widgets/StudioRail';
 import OutputEditingNotice from '../OutputEditingNotice';
-import { rackSuspension, useRackGate } from './rackPlacement';
+import { mainEqSilent, rackSuspension, useRackGate } from './rackPlacement';
 import { TDspSection } from './sections';
 import { useDspRail, useOpenSectionRequests } from './useDspRail';
 import useRackPower from './useRackPower';
@@ -276,12 +276,13 @@ const DspPanel = ({
   const [section, setSection] = useState<TDspSection>(() =>
     readOpenDspSection('normalizer'),
   );
-  // The Curve is a curve in the main EQ, with a switch of its own that works
-  // with the rack off and under Equalizer APO alike (`presetCurve.ts`), so
-  // its page is never inert.
+  // The Curve and the headset correction are the main EQ's, with switches that
+  // work with the rack off and under Equalizer APO (`presetCurve.ts`): in
+  // reach unless the main EQ plays nowhere either.
+  const isEqSilent = mainEqSilent(suspension);
   let isStageDisabled = !areControlsUsable;
   if (section === 'curve' || section === 'headset') {
-    isStageDisabled = false;
+    isStageDisabled = isEqSilent;
   } else if (section === 'crossfade') {
     isStageDisabled = !hasLibraryPlayback;
   }
@@ -425,6 +426,7 @@ const DspPanel = ({
           active={section}
           onSelect={selectSection}
           filtersDisabled={!areControlsUsable}
+          eqLayersDisabled={isEqSilent}
           playbackDisabled={!hasLibraryPlayback}
           onToggle={rows.onToggle}
           enabled={rows.enabled}

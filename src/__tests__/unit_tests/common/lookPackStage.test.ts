@@ -205,6 +205,48 @@ describe("a DSP skin's stage card, drawn", () => {
     ].forEach((declaration) => expect(shape[0]).toContain(declaration));
   });
 
+  it("gives a skin's name plate a plate's lettering and room, unless the skin says them", () => {
+    const plated = cssOf(
+      packOf({
+        dark: plate('#101010', { nameFill: { colour: '#f3d48e' } }),
+        light: plate('#f0f0f0'),
+      }),
+    );
+    [
+      '--rack-name-size: 1rem;',
+      '--rack-name-case: uppercase;',
+      '--rack-name-tracking: 0.14em;',
+      '--rack-name-pad: 11px;',
+    ].forEach((declaration) => expect(plated).toContain(declaration));
+
+    // An edge alone is a plate too, and what the skin says is kept.
+    const said = cssOf(
+      packOf({
+        dark: plate('#101010'),
+        light: plate('#f0f0f0', { nameEdge: '#806020' }),
+        stage: { nameSize: 1.25, nameCase: 'as-written', nameTracking: 0.02 },
+      }),
+    );
+    [
+      '--rack-name-size: 1.25rem;',
+      '--rack-name-case: none;',
+      '--rack-name-tracking: 0.02em;',
+      '--rack-name-pad: 11px;',
+    ].forEach((declaration) => expect(said).toContain(declaration));
+  });
+
+  it('leaves the name as the page writes it for a skin that draws no plate', () => {
+    const css = cssOf(
+      packOf({
+        dark: plate('#101010', { lamp: '#ffb347', nameInk: '#ffe0b0' }),
+        light: plate('#f0f0f0'),
+        stage: { screenRadius: 14 },
+      }),
+    );
+    expect(css).toContain('--rack-screen-radius: 14px;');
+    expect(css).not.toMatch(/--rack-name-(size|case|tracking|pad)/);
+  });
+
   it('writes nothing of the card for a skin without a stage', () => {
     const pack = packOf({ dark: plate('#101010'), light: plate('#f0f0f0') });
     const css = cssOf(pack);

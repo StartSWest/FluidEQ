@@ -200,36 +200,44 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // tooltip nobody hovers.
 //
 // A strip rather than a paragraph (`DspScopeNotice.tsx`): the glyph of what it
-// is about, the sentence, and the way out as a real button at its end — the
-// button drops under the sentence, at the right, when the page is narrow. As
+// is about, the sentence, and the way out as a real button at its end. As
 // wide as it has to be and no wider, so it reads as one message under the
 // header rather than as a band across the whole page.
+//
+// ONE LINE, and it never wraps as a row (Ivan, 2026-12-14: "that top thing
+// needs to be one line"). It wrapped, with the sentence on a 280px basis:
+// the strip sized itself to that basis, any sentence longer than 280px no
+// longer fitted beside the button, and the button fell under it on every
+// page however wide. On a page too narrow for both, the sentence wraps
+// inside its own box and the button stays beside it.
 .dsp-scope {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 12px;
   width: fit-content;
   max-width: 100%;
   // The panel's own 14px gap plus this: the sentence sat as close to the rack
   // below it as the heading above it does, so a line that qualifies the whole
   // page read as a caption belonging to the first card in it.
   margin: 0 0 8px;
-  padding: 7px 8px 7px 12px;
+  padding: 6px 6px 6px 12px;
   border: 1px solid $card-edge;
   border-radius: $radius-s;
   color: $text-muted;
   font-size: $text-body;
   line-height: 1.45;
 
-  // Waiting is an actionable state, not muted explanatory copy. The stored
-  // chain remains ready, but no Library audio is playing and therefore no DSP
-  // is active; amber says "not yet" without borrowing red from a real engine
-  // failure.
+  // Waiting is an actionable state, not muted explanatory copy: the sentence
+  // in the page's own ink, and amber on the glyph alone to say "not now". The
+  // whole strip was amber, words and ground: on a blue window the tint mixed
+  // to a muddy olive, and it read as a warning left on the page ("nicer
+  // color").
   &.is-idle {
-    border-color: color-mix(in srgb, $amber 34%, transparent);
-    background: color-mix(in srgb, $amber 7%, transparent);
-    color: $ink-caution;
+    color: $text-primary;
+
+    .dsp-scope__icon {
+      color: $ink-caution;
+    }
   }
 }
 
@@ -239,11 +247,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   height: 18px;
 }
 
-// Takes the line, and wraps before the button has to: a sentence two lines
-// tall beside its button reads better than one line with the button alone
-// under it.
+// Wraps inside its own box before the button has to move: a sentence two
+// lines tall beside its button reads better than one line with the button
+// alone under it.
 .dsp-scope__text {
-  flex: 1 1 280px;
+  flex: 0 1 auto;
   min-width: 0;
   max-width: 72ch;
   margin: 0;
@@ -251,7 +259,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 .dsp-scope__action {
   flex: none;
-  margin-left: auto;
 }
 
 // Not an error, and it must not look like one. The engine lives in the library

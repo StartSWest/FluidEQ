@@ -27,6 +27,12 @@ interface IDspSideTabsProps {
   onToggle: (section: TDspSection) => void;
   /** Root bypass disables filter pages, but never the playback transition. */
   filtersDisabled: boolean;
+  /**
+   * The Curve and the headset correction, which are the main EQ's and play
+   * with the rack off: out of reach only while the main EQ plays nowhere
+   * (FluidEQ switched off, or its engine not running).
+   */
+  eqLayersDisabled: boolean;
   /** Transitions belong to Library playback, including its browser fallback. */
   playbackDisabled: boolean;
 }
@@ -55,16 +61,18 @@ const DspSideTabs = ({
   changed,
   onToggle,
   filtersDisabled,
+  eqLayersDisabled,
   playbackDisabled,
 }: IDspSideTabsProps) => {
   const { t } = useTranslation();
   const renderTab = ({ id, labelKey }: (typeof DSP_SECTIONS)[number]) => {
-    // The Curve plays with the rack off (`DspPanel`), so it stays in reach.
+    // The Curve and the headset correction play with the rack off
+    // (`DspPanel`), so they stay in reach while the main EQ plays at all.
     let disabled = filtersDisabled;
     if (id === 'crossfade') {
       disabled = playbackDisabled;
     } else if (id === 'curve' || id === 'headset') {
-      disabled = false;
+      disabled = eqLayersDisabled;
     }
     return (
       <DspRailRow

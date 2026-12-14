@@ -122,26 +122,45 @@ export const stagePlateCss = (
 
 const round = (value: number) => Math.round(value * 1000) / 1000;
 
+/**
+ * A name plate's own lettering and room, where the skin draws a plate and
+ * says nothing else of it: small spaced capitals, the plate's sides clear of
+ * them. The card with no plate names the stage as the page always did, large
+ * and as written, so these cannot be the card's own defaults (Ivan,
+ * 2026-12-14: "the Curve pill sucks for default").
+ */
+const PLATE = { size: 1, case: 'upper', tracking: 0.14, pad: 11 } as const;
+
+const hasNamePlate = ({ dark, light }: IRackRecipe): boolean =>
+  [dark, light].some(
+    ({ stage }) =>
+      stage?.nameFill !== undefined || stage?.nameEdge !== undefined,
+  );
+
 /** The card's shape, as declarations for the skin's root rule. */
 export const stageShapeCss = (recipe: IRackRecipe): string[] => {
-  const { stage } = recipe;
-  if (!stage) {
-    return [];
-  }
+  const stage = recipe.stage ?? {};
+  const plate = hasNamePlate(recipe) ? PLATE : undefined;
   const lines: string[] = [];
   if (stage.nameRadius !== undefined) {
     lines.push(`--rack-name-radius: ${round(stage.nameRadius)}px;`);
   }
-  if (stage.nameSize !== undefined) {
-    lines.push(`--rack-name-size: ${round(stage.nameSize)}rem;`);
+  const size = stage.nameSize ?? plate?.size;
+  if (size !== undefined) {
+    lines.push(`--rack-name-size: ${round(size)}rem;`);
   }
-  if (stage.nameCase !== undefined) {
+  const letterCase = stage.nameCase ?? plate?.case;
+  if (letterCase !== undefined) {
     lines.push(
-      `--rack-name-case: ${stage.nameCase === 'upper' ? 'uppercase' : 'none'};`,
+      `--rack-name-case: ${letterCase === 'upper' ? 'uppercase' : 'none'};`,
     );
   }
-  if (stage.nameTracking !== undefined) {
-    lines.push(`--rack-name-tracking: ${round(stage.nameTracking)}em;`);
+  const tracking = stage.nameTracking ?? plate?.tracking;
+  if (tracking !== undefined) {
+    lines.push(`--rack-name-tracking: ${round(tracking)}em;`);
+  }
+  if (plate) {
+    lines.push(`--rack-name-pad: ${plate.pad}px;`);
   }
   if (stage.bezelWidth !== undefined) {
     lines.push(`--rack-bezel-width: ${round(stage.bezelWidth)}px;`);

@@ -271,13 +271,14 @@ $dsp-bar-pin-inset: 14px;
   }
 }
 
-// The scope sentence and the engine's notices: a tint of their own colour
-// with no edge round it.
+// The scope sentence and the engine's notices: a tint with no edge round it.
+// The scope's is the page's own, waiting or not; what it waits for is said
+// by its glyph (`_dspPanel.scss`).
 .dsp-studio :is(.dsp-scope, .dsp-engine-down) {
   border-color: transparent;
 }
 
-.dsp-studio .dsp-scope:not(.is-idle) {
+.dsp-studio .dsp-scope {
   background: $studio-surface;
 }
 
