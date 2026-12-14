@@ -264,6 +264,7 @@ export type TSurfaceName =
   | '--text-faint'
   | '--edge-tint'
   | '--ink'
+  | '--ink-caution'
   | '--meter-well'
   | '--meter-well-pulse'
   | '--meter-unlit'

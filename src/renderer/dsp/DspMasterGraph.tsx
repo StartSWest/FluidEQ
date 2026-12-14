@@ -15,7 +15,7 @@ import {
 } from './masterLoudnessPlot';
 import { readDspLoudness, readDspPeak, useDspHeadroomMeter } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
-import { BASE_CURVE_CSS } from './dspInks';
+import { AMBER_CSS, BASE_CURVE_CSS } from './dspInks';
 
 /**
  * How long the status chip keeps reporting an event after the last frame that
@@ -410,7 +410,7 @@ const DspMasterGraph = ({ master, loudnessGainDb }: IDspMasterGraphProps) => {
         <li className="dsp-eq-legend-item">
           <span
             className="dsp-eq-legend-mark is-dashed"
-            style={{ color: 'rgb(255,176,89)' }}
+            style={{ color: AMBER_CSS }}
           />
           {t('dsp.master.graph.target')}
         </li>
@@ -429,7 +429,9 @@ const DspMasterGraph = ({ master, loudnessGainDb }: IDspMasterGraphProps) => {
         <li className="dsp-eq-legend-item">
           <span
             className="dsp-eq-legend-mark is-filled"
-            style={{ color: 'rgba(255,176,89,0.85)' }}
+            style={{
+              color: `color-mix(in srgb, ${AMBER_CSS} 85%, transparent)`,
+            }}
           />
           {t('dsp.maximizer.graph.held')}
         </li>

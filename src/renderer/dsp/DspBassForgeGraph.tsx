@@ -11,7 +11,14 @@ import { IBassForgeSettings } from '../../common/dsp/chain';
 import { useTranslation } from '../utils/I18nContext';
 import { readDspBassForgeBands } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
-import { BASE_CURVE_CSS, baseCurveInk, SKY_CSS, skyInk } from './dspInks';
+import {
+  AMBER_CSS,
+  amberInk,
+  BASE_CURVE_CSS,
+  baseCurveInk,
+  SKY_CSS,
+  skyInk,
+} from './dspInks';
 
 /**
  * The low band going in, the low band coming out, and the difference.
@@ -102,13 +109,6 @@ const GRID_HZ: [number, string][] = [
  */
 const GRAPH_FONT =
   '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, Cantarell, "Noto Sans", "DejaVu Sans", sans-serif';
-
-/**
- * The rack's existing inks, borrowed from the Exciter's low band and its
- * organic stage. Named for the SIDE of the corner each one paints and not for
- * a generator: the meter cannot tell the two generators apart. See the header.
- */
-const HIGH_SIDE_INK = '255, 176, 89';
 
 /** Smoothstep, so eight measured points read as a curve and not as a chain. */
 const ease = (t: number): number => t * t * (3 - 2 * t);
@@ -276,10 +276,13 @@ const DspBassForgeGraph = ({ bassForge }: IDspBassForgeGraphProps) => {
           context.closePath();
         };
 
+        // The rack's existing inks, borrowed from the Exciter's low band and
+        // its organic stage, each for the SIDE of the corner it paints and
+        // not for a generator: the meter cannot tell the two apart.
         const cornerX = toX(splitHz);
         [
           { ink: skyInk(), from: PAD_L, to: cornerX },
-          { ink: HIGH_SIDE_INK, from: cornerX, to: width - PAD_R },
+          { ink: amberInk(), from: cornerX, to: width - PAD_R },
         ].forEach(({ ink, from, to }) => {
           if (to - from < 0.5) {
             return;
@@ -412,7 +415,7 @@ const DspBassForgeGraph = ({ bassForge }: IDspBassForgeGraphProps) => {
         <li className="dsp-eq-legend-item">
           <span
             className="dsp-eq-legend-mark is-filled"
-            style={{ color: `rgb(${HIGH_SIDE_INK})` }}
+            style={{ color: AMBER_CSS }}
           />
           {t('dsp.bassForge.graph.aboveSplit')}
         </li>

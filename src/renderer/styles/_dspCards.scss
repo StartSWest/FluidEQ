@@ -81,8 +81,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     color: $text-accent;
   }
 
+  // The amber of the fixed figure, a light for a dark window: on a light one
+  // it was a pale word on a pale screen, so there it is the caution ink's
+  // deep amber (`--ink-caution`, App.scss), which a dark window leaves unset.
   .is-fixed {
-    color: rgb(255, 196, 126);
+    color: var(--ink-caution, rgb(255, 196, 126));
   }
 
   .is-warning {

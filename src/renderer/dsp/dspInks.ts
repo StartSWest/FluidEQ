@@ -59,7 +59,21 @@ export const fieldInk = () => channelsOf('--dsp-field', '150, 205, 255');
  */
 export const spectrumInk = () => channelsOf('--dsp-spectrum', '0, 229, 207');
 
+/**
+ * The amber a legend names in its own colour: the maximizer's ceiling and
+ * what it held down, the noise floor, the de-esser's cut, the punch's
+ * transient, the forge's high side, the exciter's Organic, the field's
+ * correlation mark. It does not follow a scene, but it does follow the
+ * window: `$amber` is a light for a dark window and measured 1.8:1 on a
+ * white one, where every one of these was a faint line and a fainter word.
+ * A light window gives the caution ink its deep amber (`--ink-caution`,
+ * App.scss), about 6:1 on white; a dark window leaves it unset, so the
+ * amber these were always drawn in stands.
+ */
+export const amberInk = () => channelsOf('--ink-caution', '255, 176, 89');
+
 /** The same colours for the legends, which the stylesheet can mix. */
+export const AMBER_CSS = 'var(--ink-caution, #ffb059)';
 export const BASE_CURVE_CSS = 'var(--dsp-base-curve)';
 export const SKY_CSS = 'var(--dsp-sky)';
 export const SPECTRUM_CSS = 'var(--dsp-spectrum)';

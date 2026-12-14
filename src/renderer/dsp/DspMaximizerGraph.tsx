@@ -11,7 +11,7 @@ import LiveFigure from '../components/LiveFigure';
 import { useTranslation } from '../utils/I18nContext';
 import { readDspMaximizerReduction, readDspPeak } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
-import { BASE_CURVE_CSS, baseCurveInk } from './dspInks';
+import { AMBER_CSS, amberInk, BASE_CURVE_CSS, baseCurveInk } from './dspInks';
 import writeLiveText from '../utils/liveText';
 import useCanvasSize from './useCanvasSize';
 import createMaximizerReadout from './maximizerReadout';
@@ -91,8 +91,6 @@ const GR_TICKS_DB = [0, 3, 6, 12];
 const GRAPH_FONT =
   '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, Cantarell, "Noto Sans", "DejaVu Sans", sans-serif';
 
-const HELD_INK = '255, 176, 89';
-
 /**
  * The figures at their widest, for the boxes they are laid out in on their
  * own (`LiveFigure`). Twelve decibels of drive over a ceiling as low as -12
@@ -167,6 +165,8 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
     }
     const paint = ({ schedule }: IGraphLoopFrame) => {
       const textInk = readTextInk();
+      // What was held down, and the ceiling it was held under (`amberInk`).
+      const heldInk = amberInk();
       const canvas = canvasRef.current;
       const context = canvas?.getContext('2d');
       if (!canvas || !context) {
@@ -332,9 +332,9 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
           );
         }
         context.closePath();
-        context.fillStyle = `rgba(${HELD_INK},0.22)`;
+        context.fillStyle = `rgba(${heldInk},0.22)`;
         context.fill();
-        context.strokeStyle = `rgba(${HELD_INK},0.5)`;
+        context.strokeStyle = `rgba(${heldInk},0.5)`;
         context.lineWidth = 1;
         context.stroke();
 
@@ -353,9 +353,9 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
           );
         }
         context.closePath();
-        context.fillStyle = `rgba(${HELD_INK},0.22)`;
+        context.fillStyle = `rgba(${heldInk},0.22)`;
         context.fill();
-        context.strokeStyle = `rgba(${HELD_INK},0.5)`;
+        context.strokeStyle = `rgba(${heldInk},0.5)`;
         context.stroke();
       }
 
@@ -393,7 +393,7 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
       // other layer is drawn to be read against.
       context.save();
       context.setLineDash([4, 5]);
-      context.strokeStyle = `rgba(${HELD_INK},0.86)`;
+      context.strokeStyle = `rgba(${heldInk},0.86)`;
       context.lineWidth = 1.4;
       [centreY - ceilingReach, centreY + ceilingReach].forEach((y) => {
         context.beginPath();
@@ -403,7 +403,7 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
       });
       context.restore();
       context.textAlign = 'left';
-      context.fillStyle = `rgba(${HELD_INK},0.9)`;
+      context.fillStyle = `rgba(${heldInk},0.9)`;
       // Under its own line rather than over it: the ceiling sits high in the
       // plot by design, and a label above it would be printed on the status
       // chips or clipped away entirely.
@@ -435,14 +435,14 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
           PAD_T + plotHeight,
         );
         meterInk.addColorStop(0, `rgba(${baseCurveInk()},0.85)`);
-        meterInk.addColorStop(1, `rgba(${HELD_INK},0.95)`);
+        meterInk.addColorStop(1, `rgba(${heldInk},0.95)`);
         context.fillStyle = meterInk;
         context.fillRect(meterX, PAD_T, meterWidth, depthHeight);
       }
       if (peakHold.current > 0.05) {
         const holdY =
           PAD_T + Math.min(1, peakHold.current / GR_FULL_SCALE_DB) * plotHeight;
-        context.fillStyle = `rgba(${HELD_INK},0.95)`;
+        context.fillStyle = `rgba(${heldInk},0.95)`;
         context.fillRect(meterX, Math.round(holdY), meterWidth, 2);
       }
       context.textAlign = 'left';
@@ -574,14 +574,16 @@ const DspMaximizerGraph = ({ maximizer }: IDspMaximizerGraphProps) => {
         <li className="dsp-eq-legend-item">
           <span
             className="dsp-eq-legend-mark is-filled"
-            style={{ color: `rgba(${HELD_INK},0.6)` }}
+            style={{
+              color: `color-mix(in srgb, ${AMBER_CSS} 60%, transparent)`,
+            }}
           />
           {t('dsp.maximizer.graph.held')}
         </li>
         <li className="dsp-eq-legend-item">
           <span
             className="dsp-eq-legend-mark is-dashed"
-            style={{ color: `rgb(${HELD_INK})` }}
+            style={{ color: AMBER_CSS }}
           />
           {t('dsp.maximizer.ceiling')}
           <span className="dsp-eq-legend-scale">dBTP</span>

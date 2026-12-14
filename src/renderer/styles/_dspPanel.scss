@@ -528,7 +528,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   &.is-floor::before {
-    background: rgba(255, 176, 89, 0.85);
+    background: color-mix(in srgb, #{$ink-caution} 85%, transparent);
   }
 
   &.is-hiss-action::before {

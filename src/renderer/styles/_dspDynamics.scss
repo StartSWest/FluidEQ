@@ -50,8 +50,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // those two mean "nominal" and "corrected" there and are switched by state,
 // which is neither what these say nor how they behave. Borrowing them also put
 // the duck chip in the sustain's teal against a blue trace — the row teaching a
-// rule and then breaking it on the third item. The values match `TRANSIENT_INK`,
-// `SUSTAIN_INK` and `DUCK_INK` in `DspBassPunchGraph.tsx`.
+// rule and then breaking it on the third item. The values match the amber
+// (`amberInk`), `SUSTAIN_INK` and `DUCK_INK` in `DspBassPunchGraph.tsx`.
 .dsp-bass-punch-status {
   // The chips alone, for the reason `.dsp-master-status` gives: made an inline
   // flex box, a figure's own text box, sized by nothing inside it, would be
@@ -63,7 +63,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   .is-attack {
-    color: rgba(255, 176, 89, 0.92);
+    color: color-mix(in srgb, #{$ink-caution} 92%, transparent);
   }
 
   .is-sustain {
