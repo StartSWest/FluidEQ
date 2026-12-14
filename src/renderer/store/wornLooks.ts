@@ -10,6 +10,9 @@ import { readStored, removeStored, writeStored } from '../utils/graphStorage';
 import { KNOB_DESIGNS, setKnobDesign } from '../utils/knobDesign';
 import { SLIDER_HANDLES, setSliderHandle } from '../utils/sliderHandle';
 import { packChoice } from '../utils/controlPack';
+import { setGraphLook } from '../utils/graphStyle';
+import { storeGraphLookOf, storeLookId } from '../utils/storeGraphLooks';
+import { getWindowLocale } from '../utils/windowLocale';
 import { setThemeShade } from '../utils/theme';
 import { labOf } from '../utils/windowFill';
 import { hueOf } from '../utils/windowLight';
@@ -23,8 +26,9 @@ import { ownedLookPack, watchLookStore } from './lookStoreState';
  * the pack and its signed file is on the computer (`lookStoreState.ts`), and
  * the rack goes back to its bare cards the moment it is not, as it does for
  * somebody signed out. A theme is worn once, when it is chosen: it sets the
- * window's Brightness, its Tint and the controls it names through the same
- * setters the menus use, and wears its own rack skin.
+ * window's Brightness, its Tint, the controls it names and the graph's look
+ * it brings through the same setters the menus use, and wears its own rack
+ * skin.
  */
 
 const RACK_KEY = 'fluideq.rackSkin';
@@ -156,6 +160,13 @@ const applyTheme = (pack: ILookPack) => {
     setKnobDesign(packChoice(pack.id));
   } else if (knob) {
     setKnobDesign(knob);
+  }
+  // The graph's look it brings, worn as a graph style pack is: under the
+  // theme's id, and when the theme is ever gone (Plus ended, a pack taken
+  // back) the graph goes back to the look played before it (`graphStyle.ts`).
+  // One this app does not draw leaves the graph as it is.
+  if (storeGraphLookOf(pack, getWindowLocale())) {
+    setGraphLook(storeLookId(pack.id));
   }
 };
 

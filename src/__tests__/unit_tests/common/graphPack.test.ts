@@ -177,3 +177,68 @@ describe('a graph style pack', () => {
     expect(graph?.picture).toBeUndefined();
   });
 });
+
+/**
+ * A window theme brings the graph's look too (Ivan, 2026-12-13: "windows
+ * theme needs to bring also standard viz with them so the entire look comes
+ * with them"), in the graph packs' own recipe: one of the free forms in the
+ * theme's colours.
+ */
+describe('a window theme that brings the graph', () => {
+  const themeFile = (graph: unknown) =>
+    graphFile((file) => {
+      Object.assign(file, {
+        id: 'walnut-study',
+        kind: 'theme',
+        theme: { shade: 30, tint: '#c0803c' },
+        graph,
+      });
+    });
+  const RECIPE = {
+    schema: GRAPH_SCHEMA,
+    style: 'afterglow',
+    palette: 'level',
+    stops: [
+      { colour: '#5a3410', at: 0 },
+      { colour: '#ffd9a0', at: 1 },
+    ],
+    tuning: { glow: 0.5 },
+  };
+  const themeOf = (text: string) => {
+    const read = readLookPack(text);
+    if (!read.ok) {
+      throw new Error(`refused: ${read.reason}`);
+    }
+    return read.pack;
+  };
+
+  it('reads its graph look and says it brings one', () => {
+    const pack = themeOf(themeFile(RECIPE));
+    expect(pack.graph).toEqual({
+      style: 'afterglow',
+      palette: 'level',
+      stops: RECIPE.stops,
+      tuning: { glow: 0.5 },
+    });
+    expect(lookPackParts(pack)).toEqual(['colours', 'graph']);
+  });
+
+  it('drops a graph it cannot read, or too new for it, and keeps the theme', () => {
+    [
+      { ...RECIPE, schema: GRAPH_SCHEMA + 1 },
+      { ...RECIPE, stops: [RECIPE.stops[0]] },
+      { ...RECIPE, style: 'Not a form' },
+      'afterglow',
+    ].forEach((broken) => {
+      const pack = themeOf(themeFile(broken));
+      expect(pack.theme?.shade).toBe(30);
+      expect(pack.graph).toBeUndefined();
+      expect(lookPackParts(pack)).toEqual(['colours']);
+    });
+  });
+
+  it('brings none when its file names none', () => {
+    const pack = themeOf(themeFile(undefined));
+    expect(pack.graph).toBeUndefined();
+  });
+});

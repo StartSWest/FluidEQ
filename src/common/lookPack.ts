@@ -215,7 +215,10 @@ export interface ILookPack {
   theme?: IThemeRecipe;
   /** A knob, a slider handle, or both, and the knob's power key (`controlsPack.ts`). */
   controls?: IControlsRecipe;
-  /** A graph style: one of the graph's forms worn as a look (`graphPack.ts`). */
+  /**
+   * A graph style: one of the graph's forms worn as a look (`graphPack.ts`),
+   * a graph pack's whole recipe or the look a theme brings with it.
+   */
   graph?: IGraphRecipe;
 }
 
@@ -717,6 +720,17 @@ export const readLookPack = (text: string): TLookPackRead => {
       pack.controls = controls.recipe;
     }
   }
+  if (kind === 'theme' && value.graph !== undefined) {
+    // A theme may bring the graph's look too, in the graph style packs' own
+    // recipe (Ivan, 2026-12-13: "windows theme needs to bring also standard
+    // viz with them so the entire look comes with them"): one of the free
+    // standard forms in the theme's colours. A recipe this app cannot read,
+    // or too new for it, is dropped and the theme still wears the rest.
+    const graph = readGraphRecipe(value.graph, pictures);
+    if (graph.ok) {
+      pack.graph = graph.recipe;
+    }
+  }
   return { ok: true, pack };
 };
 
@@ -724,9 +738,10 @@ export const readLookPack = (text: string): TLookPackRead => {
  * What a look brings, by part, as the Store lists it (premium 0157): the
  * server names them from the pack when it is put up, since a pack's file
  * reaches only the accounts that own it. A theme is the whole look in one
- * pack (Ivan, 2026-12-12): the window's colours, a DSP skin, a knob and a
- * slider; a part a later pack brings and this app does not name is left
- * out of the page, never shown as something it is not.
+ * pack (Ivan, 2026-12-12): the window's colours, a DSP skin, a knob, a
+ * slider and the graph's look; a part a later pack brings and this app
+ * does not name is left out of the page, never shown as something it is
+ * not.
  */
 export const LOOK_PACK_PARTS = [
   'colours',
