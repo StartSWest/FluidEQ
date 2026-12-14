@@ -683,6 +683,7 @@ export const registerRemoteAudioIpc = ({
   let rawSource: IRemoteAudioCapture | undefined;
   let rawSourceOpening: Promise<boolean> | undefined;
   let rawSourceGeneration = 0;
+  let rawSourceOwner: Electron.WebContents | undefined;
   const closeRawSource = () => {
     rawSourceGeneration += 1;
     rawSource?.close();
@@ -705,6 +706,21 @@ export const registerRemoteAudioIpc = ({
     }
     if (rawSourceOpening) {
       return rawSourceOpening;
+    }
+    // The capture belongs to the window that asked for it: a window unloaded
+    // to the tray is destroyed without sending "off", so the helper would
+    // otherwise keep recording into a port nobody reads until the app quits.
+    if (
+      typeof event.sender.once === 'function' &&
+      rawSourceOwner !== event.sender
+    ) {
+      rawSourceOwner = event.sender;
+      event.sender.once('destroyed', () => {
+        if (rawSourceOwner === event.sender) {
+          rawSourceOwner = undefined;
+        }
+        closeRawSource();
+      });
     }
     rawSourceGeneration += 1;
     const generation = rawSourceGeneration;

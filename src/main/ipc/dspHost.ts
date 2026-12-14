@@ -20,6 +20,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { BrowserWindow, ipcMain } from 'electron';
 import log from 'electron-log';
 import { IDspDiagnosticEvent } from '../../common/dsp/diagnostics';
+import { DECK_EMPTY, DECK_ENDED } from '../../common/dsp/deckState';
 import {
   NATIVE_DSP_PARAMETERS,
   isNativeParameterId,
@@ -48,6 +49,8 @@ import { IHostAnalysis, IHostStats } from '../dspHost/wire';
 export interface IDspHostIpcDeps {
   getMainWindow: () => BrowserWindow | null;
   onVoiceModelChanged?: () => Promise<void>;
+  /** The host ended its last track while no window was there to play on. */
+  onHostIdleWhileAway?: () => void;
 }
 
 /**
@@ -146,6 +149,7 @@ const isFiniteNumber = (value: unknown): value is number =>
 export const registerDspHostIpc = ({
   getMainWindow,
   onVoiceModelChanged,
+  onHostIdleWhileAway,
 }: IDspHostIpcDeps): void => {
   // Telemetry has its own rule behind a minimised window, because the Library
   // player runs on it. See `windowPublisher`.
@@ -166,8 +170,37 @@ export const registerDspHostIpc = ({
     supervisor = new DspHostSupervisor({
       executablePath,
       expectedParameterCount: NATIVE_DSP_PARAMETERS.length,
-      onTelemetry: (telemetry) =>
-        publishTelemetry(deckRelease.windowTelemetry(telemetry)),
+      onTelemetry: (telemetry) => {
+        const frame = deckRelease.windowTelemetry(telemetry);
+        const hasEnded =
+          frame.deckState === DECK_EMPTY || frame.deckState === DECK_ENDED;
+        if (hasEnded) {
+          // Only the transport verbs used to clear this, so a kept-playing
+          // host whose last track ended while no window was there left it
+          // true for good and held unattended updates back forever.
+          isHostPlaying = false;
+        }
+        publishTelemetry(frame);
+        if (hasEnded) {
+          const window = getMainWindow();
+          if (!window || window.isDestroyed()) {
+            // Nothing can advance the queue with the window gone, so let the
+            // host go and give the system rack back.
+            setImmediate(() => {
+              const current = getMainWindow();
+              if (!isHostPlaying && (!current || current.isDestroyed())) {
+                onHostIdleWhileAway?.();
+                shutdownDspHost().catch((error) =>
+                  log.warn(
+                    'Could not stop the finished DSP host while the window is away',
+                    error,
+                  ),
+                );
+              }
+            });
+          }
+        }
+      },
       /**
        * Forwarded raw, and only sent at all while the panel has asked for it.
        *

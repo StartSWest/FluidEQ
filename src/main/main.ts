@@ -760,7 +760,7 @@ const stopOutputMirrors = registerOutputMirrorIpc(getMainWindow, secondOutputs);
 // Game profiles: what the launchers have installed, and which program
 // Windows has put in front. The watcher behind it runs only while the window
 // asks for it — see `ipc/games.ts`.
-registerGamesIpc({ getMainWindow });
+const gamesIpc = registerGamesIpc({ getMainWindow });
 
 // The system volume, for the compact player's slider when what is playing is
 // another program's. The helper behind it runs only while the window shows
@@ -873,6 +873,16 @@ registerSourceAnalysisIpc(getMainWindow, sourceAnalysis);
 registerDspHostIpc({
   getMainWindow,
   onVoiceModelChanged: () => sourceAnalysis.refreshVoice(),
+  // A kept-playing host that reaches the end of its last track while the
+  // window is unloaded is stopped and the system rack is given back.
+  onHostIdleWhileAway: () => {
+    sourceAnalysis.release().catch((error) =>
+      log.warn(
+        'Could not release the Library source after the host ended',
+        error,
+      ),
+    );
+  },
 });
 // Dynamic lighting (Plus): keyboards, mice and headsets in the colours of the
 // scene on the graph. Starts nothing until the window sends a frame or opens
@@ -1049,12 +1059,24 @@ const createMainWindow = createMainWindowFactory({
           error,
         ),
       );
+      gamesIpc.stop();
+      // Closing to the tray still means the app has just got out of the way:
+      // `hide` never fires for a destroyed window, so ask the updater here.
+      updates.applyUpdateIfUnattended('the window unloading');
       if (!isDspHostPlaying()) {
-        shutdownDspHost().catch((error) =>
-          log.warn(
-            'Could not stop the idle DSP host while unloading the window',
-            error,
-          ),
+        // A paused Library track still owns the source analysis while its
+        // host exists (the placement is held through a pause); releasing it
+        // first gives the system rack back before the host goes.
+        Promise.allSettled([sourceAnalysis.release(), shutdownDspHost()]).then(
+          (results) =>
+            results.forEach((result) => {
+              if (result.status === 'rejected') {
+                log.warn(
+                  'Could not release the idle Library host while unloading the window',
+                  result.reason,
+                );
+              }
+            }),
         );
       }
     }
@@ -1079,14 +1101,18 @@ const createMainWindow = createMainWindowFactory({
 let reopenInFlight: Promise<void> | undefined;
 
 const reopenWindow = (): Promise<void> => {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    return Promise.resolve();
-  }
+  // Checked BEFORE `mainWindow`: `createMainWindow` calls `setMainWindow`
+  // synchronously, so a window being built already looks alive here. A second
+  // caller must join the build still in flight rather than take that unloaded
+  // window for a ready one.
   if (reopenInFlight) {
     return reopenInFlight;
   }
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    return Promise.resolve();
+  }
   launchHidesWindow = false;
-  const creating = createMainWindow()
+  const creating: Promise<void> = createMainWindow()
     .catch((error) => {
       log.error(`Failed to reopen the ${PRODUCT_NAME} window`, error);
     })

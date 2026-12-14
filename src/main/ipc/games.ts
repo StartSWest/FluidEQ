@@ -187,9 +187,32 @@ export const registerGamesIpc = (deps: IGamesIpcDeps): { stop: () => void } => {
     }
   });
 
+  // A window unloaded to the tray is destroyed rather than unmounted, so the
+  // watcher hears about it from here instead of waiting for a "stop" message.
+  // Asking for the running list starts the helper too (the Games page does
+  // that without asking to watch), so both channels arm the same listener.
+  let watchedSender: Electron.WebContents | undefined;
+  const stopWithSender = (sender: unknown) => {
+    const contents = sender as Electron.WebContents | undefined;
+    if (
+      !contents ||
+      typeof contents.once !== 'function' ||
+      watchedSender === contents
+    ) {
+      return;
+    }
+    watchedSender = contents;
+    contents.once('destroyed', () => {
+      if (watchedSender === contents) {
+        watchedSender = undefined;
+      }
+      watch.stop();
+    });
+  };
   ipcMain.handle(
     GAME_PROGRAMS_CHANNEL,
-    async (): Promise<IGameProgramsAnswer> => {
+    async (event: Electron.IpcMainInvokeEvent): Promise<IGameProgramsAnswer> => {
+      stopWithSender(event?.sender);
       const [withInstalled, withRunning] = await Promise.all([
         readInstalled(),
         watch
@@ -200,24 +223,12 @@ export const registerGamesIpc = (deps: IGamesIpcDeps): { stop: () => void } => {
     },
   );
 
-  // A window unloaded to the tray is destroyed rather than unmounted, so the
-  // watcher hears about it from here instead of waiting for a "stop" message.
-  let watchingSender: Electron.WebContents | undefined;
   onWindowMessage(GAME_WATCH_CHANNEL, (event, arg: unknown) => {
     if (event.sender !== deps.getMainWindow()?.webContents) {
       return;
     }
+    stopWithSender(event.sender);
     if (Array.isArray(arg) && arg[0] === true) {
-      if (watchingSender !== event.sender) {
-        const sender = event.sender;
-        watchingSender = sender;
-        sender.once('destroyed', () => {
-          if (watchingSender === sender) {
-            watchingSender = undefined;
-          }
-          watch.stop();
-        });
-      }
       watch.start();
     } else {
       watch.stop();

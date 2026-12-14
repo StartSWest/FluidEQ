@@ -33,6 +33,7 @@ interface IFakeWindow extends EventEmitter {
   show: jest.Mock;
   minimize: jest.Mock;
   maximize: jest.Mock;
+  destroy: jest.Mock;
   destroyed: boolean;
 }
 
@@ -54,6 +55,8 @@ jest.mock('electron', () => {
     maximize = jest.fn();
 
     hide = jest.fn();
+
+    destroy = jest.fn();
 
     loadURL = jest.fn(
       () =>
@@ -354,9 +357,11 @@ describe("the window's size and position", () => {
     expect(jest.getTimerCount()).toBe(0);
   });
 
-  it('are written once more as the window closes', () => {
+  it('are written once more as the window closes, and the window unloads', () => {
     const { window } = open();
     window.emit('close', { preventDefault: jest.fn() });
     expect(saveWindowState).toHaveBeenCalledTimes(2);
+    // Closing to the tray drops the renderer instead of hiding it.
+    expect(window.destroy).toHaveBeenCalledTimes(1);
   });
 });
