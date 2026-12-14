@@ -2,6 +2,7 @@
 
 import type { IDspSettings } from '../../common/dsp/chain';
 import { useOutputEditor } from '../utils/outputEditor';
+import { forgetRackTakenWithPreset } from './presetRackWithChip';
 import useCurveSwitch from './useCurveSwitch';
 
 /**
@@ -70,6 +71,9 @@ const useRackPower = (
     const turnsOn = !settings.enabled;
     patch({ enabled: turnsOn }, true);
     onCommit();
+    // From here the rack is where this press put it: the Preset chip, if it
+    // had taken the rack out with its preset, has nothing left to return.
+    forgetRackTakenWithPreset(outputId);
     const tookCurve = markOutput(outputId, !turnsOn && curve.isOn);
     if (!turnsOn && curve.isOn) {
       curve.setBypassed(true).catch(() => undefined);

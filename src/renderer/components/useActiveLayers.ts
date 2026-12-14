@@ -25,6 +25,9 @@ import { getDriverProfile } from 'common/driver';
 import { useFluidEqContext } from '../utils/FluidEqContext';
 import { useFluidEqSmartEq } from '../utils/fluidEqSmartEq';
 import { useContinuousEq } from '../utils/continuousEq';
+import { useCurrentEngine } from '../utils/audioEngineContext';
+import { useOutputEditor } from '../utils/outputEditor';
+import { useIsMainEdited } from '../utils/useMainEditorWhile';
 import { useTranslation } from '../utils/I18nContext';
 import {
   getOpraLabel,
@@ -35,6 +38,10 @@ import {
 } from '../utils/equalizerApi';
 import { dspVoicingPresetId } from '../../common/dsp/presetVoicing';
 import { presetLayerName } from '../dsp/dspPresetCatalog';
+import {
+  returnRackWithPreset,
+  takeRackWithPreset,
+} from '../dsp/presetRackWithChip';
 import { useUserDspPresetsState } from '../dsp/userDspPresets';
 import { keptCurveName } from '../eq/appliedCurve';
 import { useMyCurves } from '../eq/myCurvesStore';
@@ -118,6 +125,9 @@ const useActiveLayers = () => {
   const isContinuousOn = useContinuousEq();
 
   const isBypassed = (layer: TApoLayer) => bypassed.includes(layer);
+  const engine = useCurrentEngine();
+  const outputId = useOutputEditor().editor?.device.id ?? '';
+  const isMainEdited = useIsMainEdited();
 
   const bandCount = Object.keys(filters).length;
   // Flat means no layer, however many bands are sitting there at zero.
@@ -263,6 +273,21 @@ const useActiveLayers = () => {
   });
 
   /*
+   * THE PRESET'S CHIP IS THE WHOLE PRESET: its curve, this layer, and its
+   * rack on the DSP page (`presetRackWithChip.ts`). Any other voicing is
+   * only a curve.
+   */
+  const presetOf = (feature: TApoLayer) =>
+    feature === 'voicing' ? dspVoicingPresetId(voicing) : undefined;
+  const returnPresetRack = (presetId: string) =>
+    returnRackWithPreset({
+      outputId,
+      presetId,
+      engine,
+      holdsForApo: isMainEdited,
+    });
+
+  /*
    * SWITCHING ON FROM ZERO GOES TO FULL, so the switch is a switch.
    *
    * Zero strength and bypassed are one state now, which means a
@@ -285,8 +310,18 @@ const useActiveLayers = () => {
     if (turningOn && layer.onStrength && (layer.strength ?? 0) <= 0) {
       layer.onStrength(1);
     }
+    const presetId = presetOf(feature);
     setLayerBypass(feature, !turningOn)
-      .then(() => refreshState())
+      .then(() => {
+        // Once the layer's own switch has answered, so a press that failed
+        // leaves the rack where it was, under a chip that did not change.
+        if (presetId !== undefined && turningOn) {
+          returnPresetRack(presetId);
+        } else if (presetId !== undefined) {
+          takeRackWithPreset({ outputId, presetId, engine });
+        }
+        return refreshState();
+      })
       .catch((e) => setGlobalError(e as ErrorDescription));
   };
 
@@ -309,9 +344,19 @@ const useActiveLayers = () => {
     if (layer.feature) {
       const shouldBypass = next <= 0;
       if (shouldBypass !== isBypassed(layer.feature)) {
-        setLayerBypass(layer.feature, shouldBypass).catch((e) =>
-          setGlobalError(e as ErrorDescription),
-        );
+        const presetId = presetOf(layer.feature);
+        setLayerBypass(layer.feature, shouldBypass)
+          .then(() => {
+            // The slider woke a preset its chip had silenced: the rack the
+            // chip took comes back with it, or the chip would stand lit over
+            // half a preset. Zero strength takes no rack: it is the curve's
+            // own amount, and the rack has its switch.
+            if (presetId !== undefined && !shouldBypass) {
+              returnPresetRack(presetId);
+            }
+            return undefined;
+          })
+          .catch((e) => setGlobalError(e as ErrorDescription));
       }
     }
   };

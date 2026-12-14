@@ -249,6 +249,8 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.dsp.openSection',
   // Which outputs' Curve went off with the DSP switch (`useRackPower.ts`).
   'fluideq.dsp.curveOffWithRack',
+  // Which outputs' rack went out with the Preset chip (`presetRackWithChip.ts`).
+  'fluideq.dsp.rackOffWithPreset.v1',
   // Whether the Output card's own-effects list is unfolded under its switch.
   'fluideq.outputOwnEffects.open',
   // The EQ page's open tab under its graph: the bands, the preset, the Tone.

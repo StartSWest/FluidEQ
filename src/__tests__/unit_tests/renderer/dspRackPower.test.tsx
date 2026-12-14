@@ -8,6 +8,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { useState } from 'react';
 import { DSP_DEFAULTS, type IDspSettings } from '../../../common/dsp/chain';
+import { RACK_OFF_WITH_PRESET_KEY } from '../../../renderer/dsp/presetRackWithChip';
 import useRackPower, {
   CURVE_OFF_WITH_RACK_KEY,
 } from '../../../renderer/dsp/useRackPower';
@@ -78,6 +79,23 @@ describe('the DSP switch', () => {
     expect(page.rack().enabled).toBe(true);
     expect(mockSetBypassed.mock.calls).toEqual([[true], [false]]);
     expect(page.onCommit).toHaveBeenCalledTimes(2);
+  });
+
+  /*
+   * The Preset chip takes the rack out with its preset and writes that down
+   * to bring it back (`presetRackWithChip.ts`). A press here puts the rack
+   * where the listener wants it, so the chip has nothing left to return.
+   */
+  it('ends the Preset chip’s claim on the rack, for this output only', () => {
+    const taken = { presetId: 'pop', engine: 'fluid' };
+    window.localStorage.setItem(
+      RACK_OFF_WITH_PRESET_KEY,
+      JSON.stringify({ headset: taken, speakers: taken }),
+    );
+    bench().press();
+    expect(
+      JSON.parse(window.localStorage.getItem(RACK_OFF_WITH_PRESET_KEY) ?? ''),
+    ).toEqual({ speakers: taken });
   });
 
   it('leaves off a curve the listener had switched off by itself', () => {
