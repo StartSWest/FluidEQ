@@ -5,6 +5,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 @use 'sliderPaneFace' as *;
+@use 'theme' as *;
+
+// What a Store slider's panel (`ISliderPanel`) is written against, on both
+// boxes the sliders stand in: the fixed-width face a legend may be printed
+// in, and the dividers' own ink, which a pack's divider takes when it gives
+// a style and no colour. Custom properties resolve where they are written,
+// so these stand on the boxes, above everything that reads them.
+.main-content,
+.player-bands {
+  --panel-mono: #{$font-mono};
+  --eq-divider-ink: oklch(from var(--surface-panel) calc(l + 0.07) calc(c * 0.8) h);
+}
 
 // The EQ page's sliders and their scale, on the pane a Store slider brings
 // (`_sliderPaneFace.scss`), laid on the window's floor colour. Only while a

@@ -9,64 +9,11 @@
  * one that is refused, so a reader that accepts or refuses everything fails.
  */
 
-import { lookPackParts, readLookPack, type ILookPack } from 'common/lookPack';
+import { lookPackParts, readLookPack } from 'common/lookPack';
 import { parseLookListing } from 'common/lookStore';
 import { rackSkinCss, windowSurfacesCss } from 'renderer/store/lookPackCss';
 import { controlsPack, controlsPackFile } from '../../utils/controlsPackKit';
-
-const TILE = `data:image/png;base64,${'iVBORw0KGgo'.padEnd(64, 'A')}`;
-
-const plate = (base: string) => ({
-  base,
-  panel: '#202020',
-  inkMuted: '#d0d0d0',
-  inkFaint: '#e0e0e0',
-  edge: { mix: '#e0e0e0', share: 0.3, over: 'transparent' },
-  skin: [{ picture: 'grain', width: 64, height: 64 }],
-});
-
-const rackFile = (
-  change: (file: Record<string, unknown>) => void = () => {},
-) => {
-  const file: Record<string, unknown> = {
-    format: 'fluideq-look-pack',
-    schema: 1,
-    id: 'test-skin',
-    kind: 'rack',
-    version: 1,
-    names: { en: 'Test skin', es: 'Piel de prueba' },
-    pictures: { grain: TILE, screw: TILE },
-    rack: {
-      dark: plate('#101010'),
-      light: plate('#f0f0f0'),
-      frame: {
-        radius: 6,
-        side: 14,
-        fittings: [
-          {
-            picture: 'screw',
-            x: 'left',
-            dx: 3,
-            y: 'top',
-            dy: 3,
-            width: 8,
-            height: 8,
-          },
-        ],
-      },
-    },
-  };
-  change(file);
-  return JSON.stringify(file);
-};
-
-const packOf = (text: string): ILookPack => {
-  const read = readLookPack(text);
-  if (!read.ok) {
-    throw new Error(`refused: ${read.reason}`);
-  }
-  return read.pack;
-};
+import { packOf, rackFile } from '../../utils/lookPackKit';
 
 describe('a look pack, read', () => {
   it('reads a whole rack skin, and refuses what is not a pack', () => {

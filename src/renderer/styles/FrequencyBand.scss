@@ -251,16 +251,17 @@ $filter-dropdown-width: 56px;
   // Ocean and at the light end, and a quiet 1.16:1 on Black, where the mist
   // at a fifth drew a grid over the page ("high contrast crap windows
   // theme").
+  //
+  // A Store slider's panel may draw them its own way (`ISliderPanel`): a
+  // width and the one background they are drawn with, centred on the gap.
   & + & {
     &::before {
       position: absolute;
       top: 26px;
       bottom: 26px;
-      left: -1px;
-      width: 1px;
-      background: oklch(
-        from var(--surface-panel) calc(l + 0.07) calc(c * 0.8) h
-      );
+      left: calc(var(--eq-divider-w, 1px) / -2 - 0.5px);
+      width: var(--eq-divider-w, 1px);
+      background: var(--eq-divider-bg, var(--eq-divider-ink));
       content: '';
       pointer-events: none;
     }
@@ -367,12 +368,17 @@ $filter-dropdown-width: 56px;
 
 // *** Captions ***************************************************************
 
+// A Store slider's panel prints them in its own inks, typeface and case,
+// the frequency on a plate and the level in a display window
+// (`ISliderPanel`); with none, the app's own.
 .band-frequency-caption,
 .band-gain-caption {
   display: block;
   max-width: 100%;
   overflow: hidden;
-  color: $text-muted;
+  color: var(--eq-label-ink, #{$text-muted});
+  font-family: var(--eq-label-font, inherit);
+  text-transform: var(--eq-label-case, none);
   font-size: $text-micro;
   font-weight: $weight-bold;
   font-variant-numeric: tabular-nums;
@@ -385,7 +391,7 @@ button.band-frequency-caption {
   padding: 0 3px;
   border: 0;
   border-radius: $radius-2xs;
-  background: transparent;
+  background: var(--eq-label-plate, transparent);
   cursor: pointer;
 
   &:hover {
@@ -400,7 +406,16 @@ button.band-frequency-caption {
 }
 
 .band-gain-caption {
-  color: color-mix(in srgb, $secondary-light 86%, transparent);
+  padding-inline: var(--eq-readout-pad, 0);
+  border-radius: $radius-2xs;
+  color: var(
+    --eq-readout-ink,
+    color-mix(in srgb, #{$secondary-light} 86%, transparent)
+  );
+  font-family: var(--eq-readout-font, inherit);
+  text-transform: var(--eq-readout-case, none);
+  background: var(--eq-readout-window, transparent);
+  box-shadow: inset 0 0 0 1px var(--eq-readout-edge, transparent);
   font-size: $text-eyebrow;
 }
 

@@ -1,0 +1,66 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'theme' as *;
+
+// THE SIDE COLUMNS' OWN SURFACES, for a worn window theme whose ground
+// texture fights their words and controls (Ivan, 2026-12-14: "some themes
+// can set the left pane bg", "the right pane bg so they don't sit on the
+// texture ... depends on the texture"). The theme says which it dresses
+// (`data-theme-sides`, from `wornLooks.ts`); one it leaves out stays on the
+// open floor, as every column does with no theme.
+//
+// A side's surface is drawn as the panes are (`panel-surface`): the window's
+// own colour laid back over the theme's layers, at what is left of the
+// strength, so the words keep the contrast they have on a bare window. It
+// covers the ground under it, texture included: standing off it is the point.
+// The line where it meets the page is an inset rim, never a drop shadow, and
+// takes no room, so nothing moves when a theme is put on.
+@mixin side-surface($name) {
+  background: linear-gradient(
+      color-mix(
+          in srgb,
+          #{$surface-base} var(--theme-side-#{$name}-veil, 100%),
+          transparent
+        )
+        0 0
+    ),
+    var(--theme-side-#{$name}-layers, linear-gradient(transparent 0 0)),
+    $surface-base;
+  background-blend-mode: normal, var(--theme-side-#{$name}-blend, normal);
+}
+
+// Loaded after `App.scss` (`App.tsx`), so these win the ties with the
+// drawers' own floors below.
+//
+// Docked, and as the drawer a narrow window or a full screen slides out:
+// the drawer is opaque already, and wears the same surface.
+:root[data-theme-sides~='left'] .app-workspace > .side-bar {
+  @include side-surface(left);
+  box-shadow: inset -1px 0 0 var(--theme-side-left-edge, transparent);
+}
+
+// The panel, not its cell: the cell is only where the panel is laid out,
+// and the panel is what slides over the page.
+:root[data-theme-sides~='right']
+  .app-workspace
+  > .right-content
+  > .right-content__panel {
+  @include side-surface(right);
+  box-shadow: inset 1px 0 0 var(--theme-side-right-edge, transparent);
+}
+
+// No edge on either over a full-screen picture, as the panes have none there
+// (Ivan, 2026-11-16: "the left panel has a border on its right side"); and
+// the sound panel shut over it is its button alone (`App.scss`), which
+// outranks the surface above.
+:root[data-theme-sides] .app-workspace.is-app-full > .side-bar,
+:root[data-theme-sides]
+  .app-workspace.is-app-full
+  > .right-content
+  > .right-content__panel {
+  box-shadow: none;
+}

@@ -33,6 +33,7 @@ import {
   parseControlColour,
   parseLayer,
 } from './controlsPackParts';
+import readSliderPanel from './sliderPanelRead';
 
 // The reader of a knobs-and-sliders pack (`controlsPack.ts` says the format
 // and how forward-compatibly it is read): a knob, the power key it brings,
@@ -377,6 +378,7 @@ const parseSlider = (
   const rail = parseRail(value.rail);
   const fill = parseFill(value.fill);
   const scale = parseScale(value.scale);
+  const panel = readSliderPanel(value.panel);
   return {
     box,
     reach,
@@ -384,6 +386,7 @@ const parseSlider = (
     ...(rail === undefined ? {} : { rail }),
     ...(fill === undefined ? {} : { fill }),
     ...(scale === undefined ? {} : { scale }),
+    ...(panel === undefined ? {} : { panel }),
   };
 };
 

@@ -119,7 +119,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   right: 0;
   bottom: anchor(--eq-travel bottom, 20px);
   width: max-content;
-  color: $text-muted;
+  // A Store slider's panel prints its own (`ISliderPanel`).
+  color: var(--eq-num-ink, #{$text-muted});
+  font-family: var(--eq-num-font, inherit);
   font-size: $text-eyebrow;
   font-variant-numeric: tabular-nums;
   // Its height is the travel, so the fives can ask whether they fit.
@@ -142,12 +144,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   // The line the editor is read against, named brighter than the rest.
   &.is-zero {
-    color: $secondary-light;
+    color: var(--eq-num-zero, #{$secondary-light});
     font-weight: $weight-bold;
   }
 
   &.is-minor {
-    color: $text-faint;
+    color: var(--eq-num-ink, #{$text-faint});
     opacity: 0.8;
   }
 }

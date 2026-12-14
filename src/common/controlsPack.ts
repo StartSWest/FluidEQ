@@ -191,6 +191,60 @@ export interface ISliderScale {
   };
 }
 
+/**
+ * How the lines between the bands are drawn: one line, two (an engraved
+ * double rule), a groove cut into the face (a dark line with a lit one
+ * beside it), or none at all.
+ */
+export const DIVIDER_STYLES = ['line', 'double', 'groove', 'none'] as const;
+export type TDividerStyle = (typeof DIVIDER_STYLES)[number];
+
+/** The typeface a legend is printed in: the window's own, or its fixed-width one. */
+export const LEGEND_TYPES = ['sans', 'mono'] as const;
+export type TLegendType = (typeof LEGEND_TYPES)[number];
+
+/** Printed words on the panel: their ink, and how they are set. */
+export interface IPanelLegend {
+  colour?: TControlColour;
+  type?: TLegendType;
+  /** Set in capitals, as gear prints its legends. */
+  caps?: boolean;
+}
+
+/**
+ * The whole panel the sliders stand in, as a piece of gear draws it (Ivan,
+ * 2026-12-14: "the slider theme really change including the dividers so
+ * they can match real devices"): its face, the lines between the bands, the
+ * dB numbers, the frequency labels over the bands and the readouts under
+ * them. Every part is the pack's to bring or leave out; one left out is the
+ * app's own. The rail, the fill and the marks beside the rail are already
+ * the slider's (`rail`, `fill`, `scale`).
+ */
+export interface ISliderPanel {
+  /**
+   * The device's face, drawn whole: unlike `pane`, no veil of the window's
+   * colour over it, since the pack brings the inks its words are printed in.
+   */
+  face?: ISurface;
+  dividers?: {
+    style: TDividerStyle;
+    colour?: TControlColour;
+    /** A second colour: a groove's lit side. */
+    light?: TControlColour;
+    /** Each line's width, in pixels. */
+    width?: number;
+  };
+  /** The dB numbers beside the first band, and the 0 among them. */
+  numbers?: IPanelLegend & { zero?: TControlColour };
+  /** The frequency over each band, and a printed plate behind it. */
+  labels?: IPanelLegend & { plate?: TControlColour };
+  /** The level under each band, and the display window it is read in. */
+  readouts?: IPanelLegend & {
+    window?: TControlColour;
+    edge?: TControlColour;
+  };
+}
+
 export interface ISliderRecipe {
   /** Which of the app's two handles' boxes the cap stands in. */
   box: 'round' | 'rect';
@@ -208,6 +262,8 @@ export interface ISliderRecipe {
    * listener keeps the pack's pane (`sliderPane.ts`).
    */
   pane?: ISurface;
+  /** The rest of the panel, worn with the pane and given up with it. */
+  panel?: ISliderPanel;
 }
 
 export interface IControlsRecipe {

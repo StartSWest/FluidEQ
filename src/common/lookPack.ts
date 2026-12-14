@@ -202,6 +202,24 @@ export type TSurfaceName = (typeof SURFACE_NAMES)[number];
 export const AMP_SURFACE_NAMES = ['floor', 'panes'] as const;
 export type TAmpSurfaceName = (typeof AMP_SURFACE_NAMES)[number];
 
+/**
+ * The window's two side columns, the sound strip on the left and the EQ's
+ * own pane on the right (Ivan, 2026-12-14: "some themes can set the left
+ * pane bg", "the right pane bg so they don't sit on the texture"): a theme
+ * whose ground texture fights their words and controls stands them off it.
+ */
+export const SIDE_NAMES = ['left', 'right'] as const;
+export type TSideName = (typeof SIDE_NAMES)[number];
+
+/**
+ * A side column's own surface, laid over the window's colour and not its
+ * texture (read and capped as the theme's surfaces are, so its words keep
+ * their contrast), and the line where it meets the page.
+ */
+export interface ISideSurface extends ISurface {
+  edge?: TLookColour;
+}
+
 /** A whole window's look: its colours, its rack, its controls. */
 export interface IThemeRecipe {
   /** The window's Brightness, 0 (black) to 100 (white), as the slider stores it. */
@@ -215,6 +233,8 @@ export interface IThemeRecipe {
   surfaces?: Partial<Record<TSurfaceName, ISurface>>;
   /** The same on the compact player's own surfaces. */
   amp?: Partial<Record<TAmpSurfaceName, ISurface>>;
+  /** The side columns' own surfaces; one left out stands on the ground as always. */
+  sides?: Partial<Record<TSideName, ISideSurface>>;
 }
 
 export interface ILookPack {
@@ -436,6 +456,7 @@ const parseSurfaceLayer = (
 const parseSurface = (
   value: unknown,
   pictures: Record<string, string>,
+  cap = MAX_SURFACE_STRENGTH,
 ): ISurface | undefined => {
   if (!isRecord(value) || !Array.isArray(value.layers)) {
     return undefined;
@@ -448,7 +469,7 @@ const parseSurface = (
     .filter((layer): layer is TSurfaceLayer => layer !== undefined);
   return asked === undefined || layers.length === 0
     ? undefined
-    : { strength: Math.min(asked, MAX_SURFACE_STRENGTH), layers };
+    : { strength: Math.min(asked, cap), layers };
 };
 
 /**
@@ -461,12 +482,26 @@ const withSliderPane = (
   value: unknown,
   pictures: Record<string, string>,
 ): IControlsRecipe => {
-  const raw =
-    isRecord(value) && isRecord(value.slider) ? value.slider.pane : undefined;
-  const pane = recipe.slider ? parseSurface(raw, pictures) : undefined;
-  return recipe.slider && pane
-    ? { ...recipe, slider: { ...recipe.slider, pane } }
-    : recipe;
+  const slider =
+    isRecord(value) && isRecord(value.slider) ? value.slider : undefined;
+  if (!recipe.slider || !slider) {
+    return recipe;
+  }
+  const pane = parseSurface(slider.pane, pictures);
+  // The panel's face is the device's own, drawn whole: the pack brings the
+  // inks its words are printed in (`ISliderPanel`), so no veil is kept.
+  const face = isRecord(slider.panel)
+    ? parseSurface(slider.panel.face, pictures, 1)
+    : undefined;
+  const panel = face ? { ...recipe.slider.panel, face } : recipe.slider.panel;
+  return {
+    ...recipe,
+    slider: {
+      ...recipe.slider,
+      ...(pane ? { pane } : {}),
+      ...(panel ? { panel } : {}),
+    },
+  };
 };
 
 const parseSurfaces = <TName extends string>(
@@ -485,6 +520,27 @@ const parseSurfaces = <TName extends string>(
     }
   });
   return Object.keys(surfaces).length > 0 ? surfaces : undefined;
+};
+
+/** Each side's surface on its own, with its edge when the pack gives one it can read. */
+const parseSides = (
+  value: unknown,
+  pictures: Record<string, string>,
+): Partial<Record<TSideName, ISideSurface>> | undefined => {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const sides: Partial<Record<TSideName, ISideSurface>> = {};
+  SIDE_NAMES.forEach((name) => {
+    const raw = value[name];
+    const surface = parseSurface(raw, pictures);
+    if (surface === undefined) {
+      return;
+    }
+    const edge = isRecord(raw) ? parseLookColour(raw.edge) : undefined;
+    sides[name] = edge === undefined ? surface : { ...surface, edge };
+  });
+  return Object.keys(sides).length > 0 ? sides : undefined;
 };
 
 const parsePlate = (
@@ -642,6 +698,10 @@ const parseTheme = (
   const amp = parseSurfaces(value.amp, AMP_SURFACE_NAMES, pictures);
   if (amp !== undefined) {
     theme.amp = amp;
+  }
+  const sides = parseSides(value.sides, pictures);
+  if (sides !== undefined) {
+    theme.sides = sides;
   }
   return theme;
 };

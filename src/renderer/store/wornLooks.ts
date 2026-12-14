@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useSyncExternalStore } from 'react';
 import {
   LOOK_PACK_PARTS,
+  SIDE_NAMES,
   lookPackParts,
   type ILookPack,
   type TLookPackPart,
@@ -134,7 +135,9 @@ const drawThemeSurfaces = () => {
   const pack = theme === undefined ? undefined : ownedLookPack(theme);
   // The window's surfaces and the compact player's, one sheet for both.
   const surfaces =
-    pack?.theme?.surfaces || pack?.theme?.amp ? pack.theme : undefined;
+    pack?.theme?.surfaces || pack?.theme?.amp || pack?.theme?.sides
+      ? pack.theme
+      : undefined;
   const next = pack && surfaces ? `${pack.id}@${pack.version}` : undefined;
   if (next === drawnSurfaces) {
     return;
@@ -145,6 +148,7 @@ const drawThemeSurfaces = () => {
   if (!pack || !surfaces) {
     sheet?.remove();
     delete root.dataset.themeSurfaces;
+    delete root.dataset.themeSides;
     return;
   }
   if (!sheet) {
@@ -155,6 +159,14 @@ const drawThemeSurfaces = () => {
   // Before the root names it, so no surface is seen with half a theme.
   sheet.textContent = windowSurfacesCss(surfaces, pack.pictures);
   root.dataset.themeSurfaces = pack.id;
+  // Which side columns stand on a surface of their own (`ThemeSides.scss`):
+  // one the theme leaves out stays on the ground, as it always has.
+  const sides = SIDE_NAMES.filter((name) => surfaces.sides?.[name]);
+  if (sides.length > 0) {
+    root.dataset.themeSides = sides.join(' ');
+  } else {
+    delete root.dataset.themeSides;
+  }
 };
 
 let drawnPlate: string | undefined;

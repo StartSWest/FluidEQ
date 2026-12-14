@@ -417,9 +417,11 @@ $player-fader-around: 58px;
   // The name over the fader and the figure under it. Scaled with the faders'
   // row (`cqi` of the size container above), so a narrow deck gets smaller
   // words rather than words running into each other.
+  // A Store slider's panel prints them in its own inks (`ISliderPanel`).
   .player-band__hz,
   .player-band__value {
-    color: var(--player-text-soft);
+    color: var(--eq-label-ink, var(--player-text-soft));
+    font-family: var(--eq-label-font, inherit);
     font-size: clamp(7.5px, 2.1cqi, 9.3px);
     font-weight: $weight-bold;
     line-height: 13px;
@@ -428,10 +430,11 @@ $player-fader-around: 58px;
   }
 
   .player-band__value {
-    color: var(--player-text);
+    color: var(--eq-readout-ink, var(--player-text));
+    font-family: var(--eq-readout-font, inherit);
 
     &.is-flat {
-      color: var(--player-text-soft);
+      color: var(--eq-readout-ink, var(--player-text-soft));
     }
   }
 

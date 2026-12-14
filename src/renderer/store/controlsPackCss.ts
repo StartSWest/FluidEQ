@@ -7,6 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type {
   IControlLayer,
   IControlsRecipe,
+  IPanelLegend,
+  ISliderPanel,
   ISliderRecipe,
   TAcross,
   TControlColour,
@@ -214,17 +216,96 @@ const sliderHosts = (id: string) =>
  * the texture on, each box's own (`--slider-pane-under`). Written on the
  * boxes and not the root, so that ground is the box's colour, not the root's.
  */
+/**
+ * The lines between the bands, as the one background the divider draws and
+ * its width: two lines a line apart, or a dark line with its lit side.
+ */
+const dividerFigures = (
+  dividers: NonNullable<ISliderPanel['dividers']>,
+): string[] => {
+  if (dividers.style === 'none') {
+    return ['--eq-divider-bg: transparent;'];
+  }
+  const width = dividers.width ?? 1;
+  const ink =
+    dividers.colour === undefined
+      ? 'var(--eq-divider-ink)'
+      : controlColourCss(dividers.colour);
+  if (dividers.style === 'line') {
+    return [`--eq-divider-w: ${px(width)};`, `--eq-divider-bg: ${ink};`];
+  }
+  if (dividers.style === 'double') {
+    return [
+      `--eq-divider-w: ${px(width * 3)};`,
+      `--eq-divider-bg: linear-gradient(90deg, ${ink} 0 ${px(width)}, transparent ${px(width)} ${px(width * 2)}, ${ink} ${px(width * 2)});`,
+    ];
+  }
+  const light =
+    dividers.light === undefined
+      ? 'color-mix(in srgb, #ffffff 14%, transparent)'
+      : controlColourCss(dividers.light);
+  return [
+    `--eq-divider-w: ${px(width * 2)};`,
+    `--eq-divider-bg: linear-gradient(90deg, ${ink} 0 ${px(width)}, ${light} ${px(width)});`,
+  ];
+};
+
+/** A printed legend's figures, by the name its sheet reads them under. */
+const legendFigures = (name: string, legend: IPanelLegend): string[] => [
+  ...(legend.colour === undefined
+    ? []
+    : [`--eq-${name}-ink: ${controlColourCss(legend.colour)};`]),
+  ...(legend.type === 'mono' ? [`--eq-${name}-font: var(--panel-mono);`] : []),
+  ...(legend.caps === undefined
+    ? []
+    : [`--eq-${name}-case: ${legend.caps ? 'uppercase' : 'none'};`]),
+];
+
+/** The panel's dividers, numbers, labels and readouts, as the EQ page's sheets read them. */
+const panelFigures = (panel: ISliderPanel | undefined): string[] => {
+  if (!panel) {
+    return [];
+  }
+  const { dividers, numbers, labels, readouts } = panel;
+  return [
+    ...(dividers ? dividerFigures(dividers) : []),
+    ...(numbers ? legendFigures('num', numbers) : []),
+    ...(numbers?.zero === undefined
+      ? []
+      : [`--eq-num-zero: ${controlColourCss(numbers.zero)};`]),
+    ...(labels ? legendFigures('label', labels) : []),
+    ...(labels?.plate === undefined
+      ? []
+      : [`--eq-label-plate: ${controlColourCss(labels.plate)};`]),
+    ...(readouts ? legendFigures('readout', readouts) : []),
+    ...(readouts?.window === undefined
+      ? []
+      : [
+          `--eq-readout-window: ${controlColourCss(readouts.window)};`,
+          '--eq-readout-pad: 4px;',
+        ]),
+    ...(readouts?.edge === undefined
+      ? []
+      : [`--eq-readout-edge: ${controlColourCss(readouts.edge)};`]),
+  ];
+};
+
 const sliderPaneRule = (
   id: string,
   slider: ISliderRecipe,
   pictures: Record<string, string>,
 ): string | undefined => {
-  const lines = surfaceLines(
-    'slider',
-    ['pane'],
-    { pane: slider.pane },
-    pictures,
-  );
+  // A panel's face is the device's own and takes the pane's place: drawn
+  // whole, its strength read up to 1 (`lookPack.ts`), so no veil is left.
+  const lines = [
+    ...surfaceLines(
+      'slider',
+      ['pane'],
+      { pane: slider.panel?.face ?? slider.pane },
+      pictures,
+    ),
+    ...panelFigures(slider.panel),
+  ];
   if (lines.length === 0) {
     return undefined;
   }

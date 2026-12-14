@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import {
   AMP_SURFACE_NAMES,
+  SIDE_NAMES,
   SURFACE_NAMES,
   type IFitting,
   type IPlate,
@@ -183,17 +184,29 @@ export const surfaceLines = <TName extends string>(
 
 /**
  * A window theme's surfaces, as the variables the window's own surfaces
- * read (`#root`, the title bar, `panel-surface`, `card-surface`), and the
- * compact player's, as its floor and panes read them (`_miniPlayerTheme.scss`).
+ * read (`#root`, the title bar, `panel-surface`, `card-surface`), the
+ * compact player's, as its floor and panes read them (`_miniPlayerTheme.scss`),
+ * and the two side columns' (`ThemeSides.scss`).
  * Still pictures and gradients: nothing here moves or repaints by itself.
  */
 export const windowSurfacesCss = (
-  theme: Pick<IThemeRecipe, 'surfaces' | 'amp'>,
+  theme: Pick<IThemeRecipe, 'surfaces' | 'amp' | 'sides'>,
   pictures: Record<string, string>,
 ): string => {
+  // A side's edge is written only with its surface: a line where nothing
+  // stands off the page would draw a border round the ground itself.
+  const edges = SIDE_NAMES.flatMap((name) => {
+    const side = theme.sides?.[name];
+    return side?.edge === undefined
+      ? []
+      : [`--theme-side-${name}-edge: ${lookColourCss(side.edge)};`];
+  });
+  const sides = surfaceLines('theme-side', SIDE_NAMES, theme.sides, pictures);
   const lines = [
     ...surfaceLines('theme', SURFACE_NAMES, theme.surfaces, pictures),
     ...surfaceLines('theme-amp', AMP_SURFACE_NAMES, theme.amp, pictures),
+    ...sides,
+    ...(sides.length > 0 ? edges : []),
   ];
   return lines.length > 0
     ? `:root[data-theme-surfaces] { ${lines.join(' ')} }`
