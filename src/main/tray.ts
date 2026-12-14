@@ -664,9 +664,9 @@ const makeDrawnMenu = (
     },
     showApp: async () => {
       revealWindow(getMainWindow);
-      if (mode() === 'player') {
-        await setMode('app');
-      }
+      // `setMode` waits for a window rebuilt after an unload, so awaiting it
+      // here is also what guarantees the command that follows has a page.
+      await setMode('app');
     },
     onFailed: () => {
       if (!icon.isDestroyed()) {

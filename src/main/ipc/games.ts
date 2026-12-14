@@ -200,11 +200,24 @@ export const registerGamesIpc = (deps: IGamesIpcDeps): { stop: () => void } => {
     },
   );
 
+  // A window unloaded to the tray is destroyed rather than unmounted, so the
+  // watcher hears about it from here instead of waiting for a "stop" message.
+  let watchingSender: Electron.WebContents | undefined;
   onWindowMessage(GAME_WATCH_CHANNEL, (event, arg: unknown) => {
     if (event.sender !== deps.getMainWindow()?.webContents) {
       return;
     }
     if (Array.isArray(arg) && arg[0] === true) {
+      if (watchingSender !== event.sender) {
+        const sender = event.sender;
+        watchingSender = sender;
+        sender.once('destroyed', () => {
+          if (watchingSender === sender) {
+            watchingSender = undefined;
+          }
+          watch.stop();
+        });
+      }
       watch.start();
     } else {
       watch.stop();

@@ -214,10 +214,28 @@ export const registerSystemVolumeIpc = (
       window.webContents.send(SYSTEM_VOLUME_CHANGED, volume);
     }
   });
-  const off = onWindowMessage(SYSTEM_VOLUME_CHANNEL, (event, arg: unknown) => {
-    if (event.sender !== getMainWindow()?.webContents || !Array.isArray(arg)) {
+  // The helper belongs to the window that asked for it. A window unloaded to
+  // the tray is destroyed rather than unmounted, so no "watch false" arrives
+  // from the page and this is what stops FluidEQ-Volume.exe with it.
+  let watchedContents: Electron.WebContents | undefined;
+  const stopWithWindow = (contents: Electron.WebContents) => {
+    if (watchedContents === contents) {
       return;
     }
+    watchedContents = contents;
+    contents.once('destroyed', () => {
+      if (watchedContents === contents) {
+        watchedContents = undefined;
+      }
+      watch.stop();
+    });
+  };
+  const off = onWindowMessage(SYSTEM_VOLUME_CHANNEL, (event, arg: unknown) => {
+    const owner = getMainWindow();
+    if (!owner || event.sender !== owner.webContents || !Array.isArray(arg)) {
+      return;
+    }
+    stopWithWindow(event.sender);
     const [command, value, token] = arg as unknown[];
     const requestId =
       typeof token === 'string' && token.length <= 64 ? token : undefined;

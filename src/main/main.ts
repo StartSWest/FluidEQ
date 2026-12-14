@@ -106,10 +106,12 @@ import { registerLibraryIpc } from './ipc/library';
 import {
   dspHostPid,
   dspHostStats,
+  isDspHostPlaying,
   registerDspHostIpc,
   shutdownDspHost,
   setDspHostRawLibrary,
 } from './ipc/dspHost';
+import { shutdownNativeInference } from './nativeInference';
 import { registerProcessIpc } from './ipc/processes';
 import { registerLibraryPlaylistsIpc } from './ipc/libraryPlaylists';
 import { registerEngineHealthIpc } from './ipc/engineHealth';
@@ -1034,6 +1036,27 @@ const createMainWindow = createMainWindowFactory({
     if (next) {
       comeBack.watchWindow(next);
       libraryIpc.watchWindow(next);
+    } else if (!isAppQuitting()) {
+      // The window was unloaded to the tray. Its pages are gone, so the
+      // workers they started go too: the karaoke models (a utility process
+      // holding the ONNX sessions) are always stopped — a run in flight was
+      // aborted with its page, and a fresh worker is forked on demand — and
+      // the native Library host only when it is not playing, because music
+      // it is playing has to carry on while the window is away.
+      shutdownNativeInference().catch((error) =>
+        log.warn(
+          'Could not stop native inference while unloading the window',
+          error,
+        ),
+      );
+      if (!isDspHostPlaying()) {
+        shutdownDspHost().catch((error) =>
+          log.warn(
+            'Could not stop the idle DSP host while unloading the window',
+            error,
+          ),
+        );
+      }
     }
   },
   setUpAutoUpdates: updates.setUpAutoUpdates,
@@ -1049,12 +1072,31 @@ const createMainWindow = createMainWindowFactory({
  * The first hidden launch no longer hides: the user has asked to see it.
  * Rebuilds through the same factory that made the first window, so the new
  * one inherits every hook (`setMainWindow`) and the saved size and mode.
+ * Resolves once that window has loaded and is on screen; a second ask while
+ * one is still being built waits for the same promise instead of building
+ * another window.
  */
-const reopenWindow = () => {
+let reopenInFlight: Promise<void> | undefined;
+
+const reopenWindow = (): Promise<void> => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    return Promise.resolve();
+  }
+  if (reopenInFlight) {
+    return reopenInFlight;
+  }
   launchHidesWindow = false;
-  createMainWindow().catch((error) =>
-    log.error(`Failed to reopen the ${PRODUCT_NAME} window`, error),
-  );
+  const creating = createMainWindow()
+    .catch((error) => {
+      log.error(`Failed to reopen the ${PRODUCT_NAME} window`, error);
+    })
+    .finally(() => {
+      if (reopenInFlight === creating) {
+        reopenInFlight = undefined;
+      }
+    });
+  reopenInFlight = creating;
+  return creating;
 };
 
 // At module scope rather than inside `whenReady`: the window that never opens
@@ -1265,10 +1307,16 @@ const onAppReady = async () => {
       // the two the window is and switches between them.
       drawnMenu: {
         mode: () => windowModes.mode(),
-        setMode: (mode) =>
-          mainWindow && !mainWindow.isDestroyed()
-            ? windowModes.setMode(mainWindow, mode)
-            : Promise.resolve(),
+        // A mode switch asked from the tray has to land on a window that
+        // exists: `reopenWindow` brings one back first, and awaiting the
+        // in-flight creation means the switch reaches a loaded page rather
+        // than the blank frame it was still building.
+        setMode: async (mode) => {
+          await reopenWindow();
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            await windowModes.setMode(mainWindow, mode);
+          }
+        },
         version: appVersion(),
       },
       // The full app, in the middle of the screen. Both halves matter: a
@@ -1276,14 +1324,22 @@ const onAppReady = async () => {
       // titlebar, and a window put back in the middle as a player is still a
       // player somebody may not be able to use.
       onRecoverWindow: () => {
-        if (!mainWindow || mainWindow.isDestroyed()) {
-          return;
-        }
-        const window = mainWindow;
-        windowModes
-          .setMode(window, 'app')
-          .catch((error) => log.warn('Tray recovery could not switch', error))
-          .finally(() => windowModes.recentre(window));
+        const recover = async () => {
+          await reopenWindow();
+          if (!mainWindow || mainWindow.isDestroyed()) {
+            return;
+          }
+          const window = mainWindow;
+          try {
+            await windowModes.setMode(window, 'app');
+          } catch (error) {
+            log.warn('Tray recovery could not switch', error);
+          }
+          windowModes.recentre(window);
+        };
+        recover().catch((error) =>
+          log.warn('Tray recovery could not reopen the window', error),
+        );
       },
       // Same code path as the notification click and the in-window
       // banner — installActiveUpdate is the one place that decides
