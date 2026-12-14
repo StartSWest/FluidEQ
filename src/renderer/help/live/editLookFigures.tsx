@@ -265,37 +265,53 @@ export const LookEditorPanel = ({ look }: { look: ICustomLook }) => {
           />
         </SettingRow>
       </div>
-      <div className="look-designer__keys">
-        <button
-          type="button"
-          className="button small subtle"
-          data-tour="restore"
-          disabled={!look.stops}
-        >
-          {t('look.restore')}
-        </button>
-        <button type="button" className="button small subtle" data-tour="copy">
-          {t('look.saveCopy')}
-        </button>
-      </div>
-      <div className="look-designer__actions">
-        <button
-          type="button"
-          className="look-designer__icon"
-          aria-label={t('look.export')}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M8 10V2M5 5l3-3 3 3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
-          </svg>
-        </button>
-        <span className="look-designer__icon">
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M8 2v8M5 7l3 3 3-3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
-          </svg>
-        </span>
-        <button type="button" className="button small look-designer__save">
-          {t('look.save')}
-        </button>
+      <div className="look-designer__footer">
+        <div className="look-designer__tools">
+          <button
+            type="button"
+            className="look-designer__icon"
+            data-tour="restore"
+            disabled={!look.stops}
+            aria-label={t('look.restore')}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden>
+              <path d="M3 8a5 5 0 1 0 1.6-3.7M3 2v3h3" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="look-designer__icon"
+            aria-label={t('look.export')}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden>
+              <path d="M8 10V2M5 5l3-3 3 3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
+            </svg>
+          </button>
+          <span className="look-designer__icon">
+            <svg viewBox="0 0 16 16" aria-hidden>
+              <path d="M8 2v8M5 7l3 3 3-3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
+            </svg>
+          </span>
+        </div>
+        <div className="look-designer__commit">
+          <button
+            type="button"
+            className="button small subtle look-designer__copy"
+            data-tour="copy"
+          >
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden>
+              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+              <path d="M10.5 3.5v-.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" />
+            </svg>
+            <span className="look-designer__word">{t('look.saveCopy')}</span>
+          </button>
+          <button type="button" className="button small look-designer__save">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden>
+              <path d="M3.5 8.5l3 3 6-7" />
+            </svg>
+            {t('look.save')}
+          </button>
+        </div>
       </div>
     </div>
   );

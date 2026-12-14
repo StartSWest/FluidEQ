@@ -771,100 +771,115 @@ const LookEditor = ({
         </p>
       )}
 
-      {/* Two rows. The worded keys say what happens to the look; the rest
-          are squares, each with a title and a label for anything that is not
-          reading the picture. */}
-      <div className="look-designer__keys">
-        {!isOwn && (
-          <button
-            type="button"
-            className="button small subtle"
-            onClick={handleRestore}
-            disabled={!canRestore}
-            title={t('look.restoreHint')}
-          >
-            {t('look.restore')}
-          </button>
-        )}
-        <button
-          type="button"
-          className="button small subtle"
-          onClick={handleSaveCopy}
-          disabled={isFull}
-          title={t(isFull ? 'look.full' : 'look.saveCopyHint')}
-        >
-          {t('look.saveCopy')}
-        </button>
-      </div>
-      <div className="look-designer__actions">
-        {isOwn && (
+      {/* One line (Ivan, 2026-12-14: "wtf is all this make one nice bottom
+          line with icons"): the tools as squares at the left, each with a
+          title and an accessible name; what becomes of the look at the right,
+          Save as copy quiet and Save loud, each with its glyph. Save as copy
+          keeps its word where the panel is wide and is a square where it is
+          not; Save always says its word, the one key with a consequence. */}
+      <div className="look-designer__footer">
+        <div className="look-designer__tools">
+          {!isOwn && (
+            <button
+              type="button"
+              className="look-designer__icon"
+              onClick={handleRestore}
+              disabled={!canRestore}
+              aria-label={t('look.restore')}
+              title={t('look.restoreHint')}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="M3 8a5 5 0 1 0 1.6-3.7M3 2v3h3" />
+              </svg>
+            </button>
+          )}
+          {isOwn && (
+            <button
+              type="button"
+              className="look-designer__icon"
+              onClick={() => tune(getDefaultTuning(style))}
+              aria-label={t('look.resetAll')}
+              title={t('look.resetAllHint')}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3" />
+              </svg>
+            </button>
+          )}
           <button
             type="button"
             className="look-designer__icon"
-            onClick={() => tune(getDefaultTuning(style))}
-            aria-label={t('look.resetAll')}
-            title={t('look.resetAllHint')}
+            onClick={handleExport}
+            aria-label={t('look.export')}
+            title={t('look.exportHint')}
           >
             <svg viewBox="0 0 16 16" aria-hidden>
-              <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3" />
+              <path d="M8 10V2M5 5l3-3 3 3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
             </svg>
           </button>
-        )}
-        <button
-          type="button"
-          className="look-designer__icon"
-          onClick={handleExport}
-          aria-label={t('look.export')}
-          title={t('look.exportHint')}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M8 10V2M5 5l3-3 3 3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
-          </svg>
-        </button>
-        <label
-          className="look-designer__icon"
-          htmlFor="look-designer-import"
-          title={t('look.import')}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden>
-            <path d="M8 2v8M5 7l3 3 3-3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
-          </svg>
-          <input
-            id="look-designer-import"
-            type="file"
-            accept="application/json,.json"
-            aria-label={t('look.import')}
-            onChange={(event) => {
-              const [file] = Array.from(event.target.files ?? []);
-              // Cleared, or choosing the same file twice in a row does nothing
-              // the second time: the value has not changed, so no event fires.
-              // eslint-disable-next-line no-param-reassign
-              event.target.value = '';
-              handleImport(file);
-            }}
-          />
-        </label>
-        {isOwn && (
+          <label
+            className="look-designer__icon"
+            htmlFor="look-designer-import"
+            title={t('look.import')}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden>
+              <path d="M8 2v8M5 7l3 3 3-3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
+            </svg>
+            <input
+              id="look-designer-import"
+              type="file"
+              accept="application/json,.json"
+              aria-label={t('look.import')}
+              onChange={(event) => {
+                const [file] = Array.from(event.target.files ?? []);
+                // Cleared, or choosing the same file twice in a row does nothing
+                // the second time: the value has not changed, so no event fires.
+                // eslint-disable-next-line no-param-reassign
+                event.target.value = '';
+                handleImport(file);
+              }}
+            />
+          </label>
+          {isOwn && (
+            <button
+              type="button"
+              className="look-designer__icon look-designer__icon--danger"
+              onClick={handleDelete}
+              aria-label={t('look.delete')}
+              title={t('look.delete')}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="M3 4h10M6.5 4V2.5h3V4M4.5 4l.5 9h6l.5-9M6.5 6.5v4M9.5 6.5v4" />
+              </svg>
+            </button>
+          )}
+        </div>
+        <div className="look-designer__commit">
           <button
             type="button"
-            className="look-designer__icon look-designer__icon--danger"
-            onClick={handleDelete}
-            aria-label={t('look.delete')}
-            title={t('look.delete')}
+            className="button small subtle look-designer__copy"
+            onClick={handleSaveCopy}
+            disabled={isFull}
+            title={t(isFull ? 'look.full' : 'look.saveCopyHint')}
           >
-            <svg viewBox="0 0 16 16" aria-hidden>
-              <path d="M3 4h10M6.5 4V2.5h3V4M4.5 4l.5 9h6l.5-9M6.5 6.5v4M9.5 6.5v4" />
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden>
+              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+              <path d="M10.5 3.5v-.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" />
             </svg>
+            <span className="look-designer__word">{t('look.saveCopy')}</span>
           </button>
-        )}
-        <button
-          type="button"
-          className="button small look-designer__save"
-          onClick={handleSave}
-          title={t('look.saveHint')}
-        >
-          {t('look.save')}
-        </button>
+          <button
+            type="button"
+            className="button small look-designer__save"
+            onClick={handleSave}
+            title={t('look.saveHint')}
+          >
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden>
+              <path d="M3.5 8.5l3 3 6-7" />
+            </svg>
+            {t('look.save')}
+          </button>
+        </div>
       </div>
     </div>
   );

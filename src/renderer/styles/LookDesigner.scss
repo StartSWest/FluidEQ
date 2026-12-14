@@ -608,6 +608,11 @@ it under the terms of the GNU General Public License version 3 or later.
     outline: none;
   }
 
+  &:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+
   &--danger:hover {
     color: $ink;
     border-color: rgba($red, 0.85);
@@ -615,29 +620,95 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-// What becomes of the look: put back, or kept beside it. Two to a row, and
-// one to each where a language's words do not fit.
-.look-designer__keys {
+// The panel's foot, one line (Ivan, 2026-12-14: "make one nice bottom line
+// with icons"): the tools as squares at the left, what becomes of the look at
+// the right. It was two rows, Restore original and Save as copy as wide
+// worded keys over the squares and a Save the width of the panel, a block of
+// furniture under a pane whose job is to show a drawing.
+.look-designer__footer {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 9px 12px 0;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 11px;
   border-top: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
+}
 
-  > button {
-    min-width: 0;
-    flex: 1 1 auto;
+.look-designer__tools {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+
+  // Squares the height of the keys beside them (`button small`), so the
+  // whole line stands on one edge.
+  > .look-designer__icon {
+    width: $control-height-sm;
+    height: $control-height-sm;
   }
 }
 
-.look-designer__actions {
+.look-designer__commit {
   display: flex;
+  min-width: 0;
+  align-items: center;
   gap: 6px;
-  padding: 6px 12px 11px;
+  margin-left: auto;
+
+  > .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+
+    svg {
+      width: 13px;
+      height: 13px;
+      flex: none;
+      fill: none;
+      stroke: currentcolor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.5;
+    }
+  }
 }
 
-// Save is the app's own loud button (`button small`), taking the rest of the
-// row after the quiet squares.
+// A square in a narrow panel: the glyph alone, its word kept as the key's
+// accessible name. Worded where the panel is wide (`.look-designer-menu`'s
+// own container, below).
+.look-designer__copy {
+  position: relative;
+  width: $control-height-sm;
+  justify-content: center;
+  padding: 0;
+
+  .look-designer__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@container (min-width: 620px) {
+  .look-designer-menu .look-designer__copy {
+    width: auto;
+    padding: 0 12px 0 10px;
+
+    .look-designer__word {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+}
+
+// Save is the app's own loud button (`button small`), the last key of the
+// line and the only one that always says its word.
 .look-designer__save {
-  flex: 1 1 0;
+  padding: 0 16px 0 12px;
 }

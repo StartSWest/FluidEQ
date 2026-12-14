@@ -84,3 +84,33 @@ describe('the style editor’s rows', () => {
     expect(shows('look.borderWeight')).toBe(true);
   });
 });
+
+// The panel's foot is one line (Ivan, 2026-12-14: "wtf is all this make one
+// nice bottom line with icons"): it was a row of worded keys over a row of
+// squares and a Save the width of the panel.
+describe('the style editor’s foot', () => {
+  it('stands every key on one line: the tools first, then Save as copy and Save', () => {
+    const { container } = openOn('bars', true);
+    const footers = container.querySelectorAll('.look-designer__footer');
+    expect(footers).toHaveLength(1);
+    const [footer] = Array.from(footers);
+    const tools = footer.querySelector('.look-designer__tools');
+    const commit = footer.querySelector('.look-designer__commit');
+    if (!tools || !commit) {
+      throw new Error('the foot has no tools or no keys');
+    }
+    // An own look: reset, export, import, delete as squares.
+    [en['look.resetAll'], en['look.export'], en['look.delete']].forEach(
+      (name) => {
+        expect(tools.contains(screen.getByRole('button', { name }))).toBe(true);
+      },
+    );
+    // Save as copy keeps its word as its name where it shows only a glyph.
+    const copy = screen.getByRole('button', { name: en['look.saveCopy'] });
+    const save = screen.getByRole('button', { name: en['look.save'] });
+    expect(Array.from(commit.children)).toEqual([copy, save]);
+    // The two worded rows it replaced are gone.
+    expect(container.querySelector('.look-designer__keys')).toBeNull();
+    expect(container.querySelector('.look-designer__actions')).toBeNull();
+  });
+});
