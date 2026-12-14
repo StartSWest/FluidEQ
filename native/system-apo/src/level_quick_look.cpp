@@ -67,12 +67,14 @@ std::optional<LevelPredictor::Prediction> LevelPredictor::look_at_the_loudest(
       loudest->frame > scored / 2 ? loudest->frame - scored / 2 : uint64_t{0},
       alone_from, alone_to - scored);
   const uint64_t hi = lo + scored;
-  std::unique_ptr<Replay> candidate = start(replay, std::move(signature), lo - lead);
-  if (candidate->valid_from > lo || !advance(*candidate, history, hi, stop_requested)) {
-    return std::nullopt;
-  }
+  // Read before the replay, not after it (`predict_whole` says why): the
+  // passage may be the oldest second and a half still kept.
   const std::optional<double> measured = history.peak_over(lo, hi);
   if (!measured) {
+    return std::nullopt;
+  }
+  std::unique_ptr<Replay> candidate = start(replay, std::move(signature), lo - lead);
+  if (candidate->valid_from > lo || !advance(*candidate, history, hi, stop_requested)) {
     return std::nullopt;
   }
   const double before = to_db(*measured);

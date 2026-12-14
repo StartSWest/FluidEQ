@@ -30,6 +30,7 @@ add_library(fluideq-engine-dsp STATIC
   src/wav.cpp src/graphic_eq.cpp src/curve_phase.cpp src/dsp_chain.cpp src/graph.cpp
   src/graph_handover.cpp src/graph_reclaim.cpp src/iir_cascade.cpp src/curve_stage.cpp
   src/graph_stages.cpp src/eq_phase.cpp src/linear_bands.cpp src/output_guard.cpp
+  src/output_guard_level.cpp
   src/leveling_board.cpp src/channel_layout.cpp src/room_head.cpp
   src/input_history.cpp
   src/source_analysis.cpp
@@ -178,6 +179,14 @@ add_executable(fluideq-engine-level-glide-test tests/level_glide_test.cpp)
 target_link_libraries(fluideq-engine-level-glide-test
   PRIVATE fluideq-engine-dsp feq_strict)
 add_test(NAME engine-level-glide COMMAND fluideq-engine-level-glide-test)
+
+# A level asked down after its edit is heard: owed, and taken off slowly
+# once the edits stop, so a band raised can be heard and a preset's two
+# writes are one move.
+add_executable(fluideq-engine-level-owed-test tests/level_owed_test.cpp)
+target_link_libraries(fluideq-engine-level-owed-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-level-owed COMMAND fluideq-engine-level-owed-test)
 
 add_executable(fluideq-engine-graph-slot-test tests/graph_slot_test.cpp)
 target_link_libraries(fluideq-engine-graph-slot-test

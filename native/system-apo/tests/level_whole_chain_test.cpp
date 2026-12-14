@@ -142,6 +142,51 @@ void another_rack_is_judged_through_the_whole_chain() {
                              kNeverStop));
 }
 
+// A replay that takes longer than the history keeps its peaks past the
+// window: a rack's ten seconds on a busy machine, on a thread below normal
+// priority. The peaks the accepted chain was measured at used to be read
+// after the replay, were gone by then, and the level was lost (Ivan,
+// 2026-12-14: a preset's level 3.6 s late and "from 5.8 s of music" in his
+// engine.log, the look that leaves the rack out; 4.5 dB under, measured on a
+// busy core). The music here goes on for 1.8 s while the replay is three
+// seconds in.
+void a_replay_that_takes_its_time_still_gives_the_level() {
+  std::printf("a replay slower than the history keeps its peaks\n");
+  const Chain none = chain_of(rack(false, 0.0));
+  const Chain preset = chain_of(rack(true, -6.0));
+  const std::vector<float> heard = music(kRate * 12);
+  InputHistory history(kRate, 2, kLevelHistorySeconds);
+  InputHistory raw(kRate, 2, kLevelHistorySeconds);
+  Graph playing(none, kRate, 2, 480);
+  play(playing, history, raw, heard);
+  LevelPredictor predictor(kRate, 2, history.window_frames());
+  predictor.accept(none, 0);
+  const std::vector<float> window = last_window(heard, history);
+  const double expected = allowed_on(preset, window) - allowed_on(none, window);
+  const uint64_t began = history.written();
+  // Asked once a replayed block of 4096 frames: the 36th is three seconds in.
+  int asked = 0;
+  const auto meanwhile = [&] {
+    if (++asked == 36) {
+      play(playing, history, raw, music(kRate * 18 / 10));
+    }
+    return false;
+  };
+  const auto whole = predictor.predict_whole(preset, history, raw, kPlain,
+                                             kLevelHistorySeconds, meanwhile);
+  // POSITIVE CONTROL: the music did go on, and what the guard measured where
+  // the replay's stretch begins is no longer kept.
+  CHECK(asked > 36);
+  CHECK(history.written() == began + kRate * 18 / 10);
+  CHECK(!history.peak_over(began - kRate * 94 / 10, began - kRate * 9).has_value());
+  CHECK(whole.has_value());
+  if (!whole) return;
+  std::printf("  predicted %+.3f dB, measured %+.3f dB, over %.1f s\n",
+              whole->shift_db, expected, whole->seconds);
+  CHECK(std::abs(whole->shift_db - expected) < 0.1);
+  CHECK(whole->seconds > 8.5);
+}
+
 void under_the_ceiling_another_rack_moves_nothing() {
   std::printf("music under the ceiling: another rack moves nothing\n");
   const Chain none = chain_of(rack(false, 0.0));
@@ -235,6 +280,7 @@ int main() {
   std::printf("fluideq engine level through the whole chain\n");
   a_graph_keeps_the_music_as_it_arrives();
   another_rack_is_judged_through_the_whole_chain();
+  a_replay_that_takes_its_time_still_gives_the_level();
   under_the_ceiling_another_rack_moves_nothing();
   a_chain_heard_before_starts_where_it_is_remembered();
   the_memory_keeps_a_handful_of_chains();

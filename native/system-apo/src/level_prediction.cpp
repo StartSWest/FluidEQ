@@ -233,11 +233,17 @@ std::optional<LevelPredictor::Prediction> LevelPredictor::look(
   // the frames up to that publish are all still the accepted chain's.
   const uint64_t heard_until =
       std::min(others_from, now - std::min(now, 2 * uint64_t{chunk_frames_}));
-  const bool heard =
+  bool heard =
       plays_as_replayed(*current_) &&
       current_since_ + rate_ / 10 <= candidate->valid_from &&
       heard_until > candidate->valid_from &&
       heard_until - candidate->valid_from >= static_cast<uint64_t>(rate_ * kLeastSeconds);
+  // What the guard measured is read before anything is replayed, not after
+  // (`predict_whole` says why); without it the accepted chain is replayed
+  // instead.
+  const std::optional<double> measured =
+      heard ? history.peak_over(candidate->valid_from, heard_until) : std::nullopt;
+  heard = measured.has_value();
   if (!heard) {
     if (!shadow || shadow->signature != current_signature_ ||
         shadow->rendered_to < from) {
@@ -263,16 +269,9 @@ std::optional<LevelPredictor::Prediction> LevelPredictor::look(
   if (hi <= lo || hi - lo < static_cast<uint64_t>(rate_ * kLeastSeconds)) {
     return std::nullopt;
   }
-  double before = 0.0;
-  if (heard) {
-    const std::optional<double> measured = history.peak_over(lo, hi);
-    if (!measured) {
-      return std::nullopt;
-    }
-    before = to_db(*measured);
-  } else {
-    before = to_db(peak_over(*shadow, lo, hi));
-  }
+  // Heard, `lo` and `hi` are the stretch `measured` was read over.
+  const double before =
+      to_db(heard ? *measured : peak_over(*shadow, lo, hi));
   const double after = to_db(peak_over(*candidate, lo, hi));
   if (before < kSilenceDb || after < kSilenceDb) {
     return std::nullopt;
@@ -305,38 +304,45 @@ std::optional<LevelPredictor::Prediction> LevelPredictor::predict_whole(
   }
   const uint64_t heard_until =
       std::min(others_from, now - std::min(now, 2 * uint64_t{chunk_frames_}));
-  const bool heard =
+  bool heard =
       plays_as_replayed(*current_) &&
       std::max(current_since_, whole_since_) + rate_ / 10 <= candidate->valid_from &&
       heard_until > candidate->valid_from &&
       heard_until - candidate->valid_from >= static_cast<uint64_t>(rate_ * kLeastSeconds);
+  // What the guard measured while the accepted chain played is read now,
+  // before anything is replayed. The history keeps its peaks one second
+  // past the window, a rack's ten seconds replay in about one on a quiet
+  // machine, and this runs on a thread below normal priority: on a busy
+  // machine the replay took 3.2 s, the peaks it came back for were gone, and
+  // a preset's level fell to a look that leaves the rack out, 4.5 dB under
+  // where it belonged with only the slow climb to bring it back (Ivan,
+  // 2026-12-14; his engine.log says "from 5.8 s of music" where "through the
+  // whole chain" belonged, 3.6 s after the pick).
+  const std::optional<double> measured =
+      heard ? history.peak_over(candidate->valid_from, heard_until) : std::nullopt;
+  heard = measured.has_value();
   std::unique_ptr<Replay> playing;
   if (!heard) {
     playing = start(whole_replay_chain_of(*current_), std::string(), from, &around);
-    if (playing->graph->is_voice() || !advance(*playing, raw, now, stop_requested)) {
+    if (playing->graph->is_voice()) {
       return std::nullopt;
     }
   }
-  if (!advance(*candidate, raw, now, stop_requested)) {
-    return std::nullopt;
-  }
+  // The stretch both are judged over, known before either is replayed: the
+  // replays end at `now`.
   const uint64_t lo = std::max(
       {from, candidate->valid_from, heard ? from : playing->valid_from});
-  const uint64_t hi =
-      heard ? heard_until : std::min(playing->rendered_to, candidate->rendered_to);
+  const uint64_t hi = heard ? heard_until : now;
   if (hi <= lo || hi - lo < static_cast<uint64_t>(rate_ * kLeastSeconds)) {
     return std::nullopt;
   }
-  double before = 0.0;
-  if (heard) {
-    const std::optional<double> measured = history.peak_over(lo, hi);
-    if (!measured) {
-      return std::nullopt;
-    }
-    before = to_db(*measured);
-  } else {
-    before = to_db(peak_over(*playing, lo, hi));
+  const std::optional<double> arrived_before = raw.peak_over(lo, hi);
+  if ((playing && !advance(*playing, raw, now, stop_requested)) ||
+      !advance(*candidate, raw, now, stop_requested)) {
+    return std::nullopt;
   }
+  const double before =
+      to_db(heard ? *measured : peak_over(*playing, lo, hi));
   const double after = to_db(peak_over(*candidate, lo, hi));
   if (before < kSilenceDb || after < kSilenceDb) {
     return std::nullopt;
@@ -345,7 +351,12 @@ std::optional<LevelPredictor::Prediction> LevelPredictor::predict_whole(
                         static_cast<double>(hi - lo) / rate_,
                         std::numeric_limits<double>::quiet_NaN(),
                         std::numeric_limits<double>::quiet_NaN()};
-  const std::optional<double> arrived = raw.peak_over(lo, hi);
+  // After the replays where it is still kept: it then holds the newest two
+  // chunks too, which were still being written when they began.
+  std::optional<double> arrived = raw.peak_over(lo, hi);
+  if (!arrived) {
+    arrived = arrived_before;
+  }
   if (arrived && to_db(*arrived) >= kSilenceDb) {
     prediction.playing_gain_db = before - to_db(*arrived);
     prediction.next_gain_db = after - to_db(*arrived);

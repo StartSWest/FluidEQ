@@ -158,12 +158,20 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **The volume moves with the edit, not after it.** With Auto normalize on
   under the FluidEQ Engine, the volume used to stay where it was while you
   turned a Tone dial or dragged a band, and jump a third of a second after
-  you let go, by several decibels on a big change. It now follows the dial
-  as one glide, and a volume that arrives a moment after its change eases
-  into place instead of stepping. Going back to a sound you just had (Before
-  and Draft in Tune with AI, a preset and the one before it, a song's own
-  sound and yours) returns the volume by exactly the distance it came, in
-  the same moment as the sound.
+  you let go, by several decibels on a big change. Where a change leaves
+  room it now follows the dial as one glide, and a volume that arrives a
+  moment after its change eases into place instead of stepping. Going back
+  to a sound you just had (Before and Draft in Tune with AI, a preset and
+  the one before it, a song's own sound and yours) returns the volume by
+  exactly the distance it came, in the same moment as the sound.
+- **A band raised is heard before the volume comes down.** Raising the EQ
+  with Auto normalize on turned everything else down within a tenth of a
+  second, so the raise itself could not be judged. The volume now stays
+  where it was while you work and for a second and a half after your last
+  move, with the ceiling still held, and then settles down slowly. For the
+  same reason a preset with many filters no longer dips and comes back when
+  it is picked: its volume moves once. And on a busy computer a preset's
+  volume is no longer left several decibels low to climb back by itself.
 
 #### Gaming Lab
 

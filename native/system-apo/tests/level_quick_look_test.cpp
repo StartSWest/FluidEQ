@@ -103,6 +103,28 @@ void a_quick_look_says_what_the_ten_seconds_say() {
 }
 
 /**
+ * `frames` of a 60 Hz line at -4.4 dBFS from frame `from` on, which stops
+ * for a moment at `hit_at` seconds to let a 2 kHz hit through at +2.9 dBFS.
+ */
+std::vector<float> line_with_a_hit(uint32_t from, uint32_t frames, double hit_at) {
+  std::vector<float> heard(frames);
+  for (uint32_t at = 0; at < frames; ++at) {
+    const double t = static_cast<double>(from + at) / kRate;
+    // The line faded out and in over 50 ms either side of the hit.
+    const double away = std::abs(t - hit_at - 0.025);
+    const double line = away < 0.1 ? 0.0
+        : away < 0.15 ? 0.5 - 0.5 * std::cos(kPi * (away - 0.1) / 0.05) : 1.0;
+    double sample = 0.6 * line * std::sin(2.0 * kPi * 60.0 * t);
+    if (t >= hit_at && t < hit_at + 0.05) {
+      sample += 1.4 * std::sin(2.0 * kPi * 2000.0 * t) *
+                (0.5 - 0.5 * std::cos(2.0 * kPi * (t - hit_at) / 0.05));
+    }
+    heard[at] = static_cast<float>(sample);
+  }
+  return heard;
+}
+
+/**
  * The look is at the passage that set the level, not at the last moments:
  * a record whose loudest peak is a hit some seconds back, and whose last
  * moments are a bass line under the ceiling's reach. A bass boost raises
@@ -114,20 +136,7 @@ void a_quick_look_is_at_the_passage_that_set_the_level() {
   // Twelve seconds of a 60 Hz line at -4.4 dBFS, which stops for a moment
   // at 6 s to let a 2 kHz hit through at +2.9 dBFS: the hit is the loudest
   // peak and holds no bass; the line, 6 dB up, is over the ceiling too.
-  std::vector<float> heard(kRate * 12);
-  for (uint32_t at = 0; at < heard.size(); ++at) {
-    const double t = static_cast<double>(at) / kRate;
-    // The line faded out and in over 50 ms either side of the hit.
-    const double away = std::abs(t - 6.025);
-    const double line = away < 0.1 ? 0.0
-        : away < 0.15 ? 0.5 - 0.5 * std::cos(kPi * (away - 0.1) / 0.05) : 1.0;
-    double sample = 0.6 * line * std::sin(2.0 * kPi * 60.0 * t);
-    if (t >= 6.0 && t < 6.05) {
-      sample += 1.4 * std::sin(2.0 * kPi * 2000.0 * t) *
-                (0.5 - 0.5 * std::cos(2.0 * kPi * (t - 6.0) / 0.05));
-    }
-    heard[at] = static_cast<float>(sample);
-  }
+  const std::vector<float> heard = line_with_a_hit(0, kRate * 12, 6.0);
   const Chain flat = auto_chain("", -0.2);
   const Chain bass = auto_chain(kBass6, -6.2);
   // Played through the flat chain, so the guard's peaks are in the history.
@@ -155,6 +164,94 @@ void a_quick_look_is_at_the_passage_that_set_the_level() {
   CHECK(std::abs(full->shift_db) < 0.3);
   CHECK(std::abs(quick->shift_db - full->shift_db) < 0.3);
   CHECK(last_moments->shift_db < full->shift_db - 1.5);
+}
+
+/**
+ * A look that takes its time: the watcher's thread runs below normal
+ * priority, and on a busy machine a replay can take longer than the history
+ * keeps its peaks past the window (a second). What the guard measured used
+ * to be read after the replay, was gone by then, and the look had nothing
+ * to say (Ivan, 2026-12-14: a preset's level lost that way on a busy
+ * machine, `level_whole_chain_test.cpp`). Both looks an EQ edit gets, with
+ * the music going on while they are made.
+ */
+void a_look_that_takes_its_time_still_says_the_level() {
+  std::printf("a look slower than the history keeps its peaks\n");
+  const Chain flat = auto_chain("", -0.2);
+  const Chain bass = auto_chain(kBass6, -6.2);
+  // The ten seconds: 1.8 s more music while the replay is three seconds in.
+  {
+    const std::vector<float> heard = music(kRate * 14);
+    InputHistory history(kRate, 2, fluideq_engine::kLevelHistorySeconds);
+    fluideq_engine::Graph playing(flat, kRate, 2, 480);
+    playing.set_history(&history);
+    std::vector<std::vector<float>> played(
+        2, std::vector<float>(heard.begin(), heard.begin() + kRate * 12));
+    run_blocks(playing, played, 480);
+    LevelPredictor unhurried(kRate, 2, history.window_frames());
+    unhurried.accept(flat, 0);
+    const auto expected = unhurried.predict(bass, history, kNeverStop);
+    LevelPredictor predictor(kRate, 2, history.window_frames());
+    predictor.accept(flat, 0);
+    const uint64_t began = history.written();
+    int asked = 0;
+    const auto meanwhile = [&] {
+      if (++asked == 36) {
+        std::vector<std::vector<float>> more(
+            2, std::vector<float>(heard.begin() + kRate * 12,
+                                  heard.begin() + kRate * 12 + kRate * 18 / 10));
+        run_blocks(playing, more, 480);
+      }
+      return false;
+    };
+    const auto slow = predictor.predict(bass, history, meanwhile);
+    // POSITIVE CONTROL: the music did go on, and what the guard measured
+    // where the replay's stretch begins is no longer kept.
+    CHECK(asked > 36);
+    CHECK(!history.peak_over(began - kRate * 94 / 10, began - kRate * 9).has_value());
+    CHECK(expected.has_value() && slow.has_value());
+    if (expected && slow) {
+      std::printf("  the ten seconds %+.3f dB, taking their time %+.3f dB\n",
+                  expected->shift_db, slow->shift_db);
+      CHECK(expected->shift_db < -1.0);
+      CHECK(std::abs(slow->shift_db - expected->shift_db) < 0.05);
+    }
+  }
+  // The first look: the hit that set the level is the oldest second and a
+  // half still judged (2.17 to 3.67 s of twelve), and 1.3 s more music
+  // arrive while it is replayed: eleven of its blocks in, at 2.5 s, so the
+  // music it still has to read is kept (from 2.3 s) and the peaks its
+  // stretch begins with are not.
+  {
+    InputHistory history(kRate, 2, fluideq_engine::kLevelHistorySeconds);
+    fluideq_engine::Graph playing(flat, kRate, 2, 480);
+    playing.set_history(&history);
+    std::vector<std::vector<float>> played(2, line_with_a_hit(0, kRate * 12, 2.9));
+    run_blocks(playing, played, 480);
+    LevelPredictor predictor(kRate, 2, history.window_frames());
+    predictor.accept(flat, 0);
+    int asked = 0;
+    const auto meanwhile = [&] {
+      if (++asked == 12) {
+        std::vector<std::vector<float>> more(
+            2, line_with_a_hit(kRate * 12, kRate * 13 / 10, 2.9));
+        run_blocks(playing, more, 480);
+      }
+      return false;
+    };
+    const auto quick = predictor.quick_look(bass, history, meanwhile);
+    CHECK(asked > 12);
+    // POSITIVE CONTROL: what was measured where the look's stretch begins
+    // is no longer kept.
+    CHECK(!history.peak_over(kRate * 22 / 10, kRate * 225 / 100).has_value());
+    CHECK(quick.has_value());
+    if (quick) {
+      std::printf("  the first look, taking its time %+.3f dB\n", quick->shift_db);
+      // The hit holds no bass: nothing to move, where the last moments
+      // alone (the bass line) say 1.8 dB down.
+      CHECK(std::abs(quick->shift_db) < 0.3);
+    }
+  }
 }
 
 /**
@@ -215,6 +312,7 @@ int main() {
   std::printf("fluideq engine level quick look\n");
   a_quick_look_says_what_the_ten_seconds_say();
   a_quick_look_is_at_the_passage_that_set_the_level();
+  a_look_that_takes_its_time_still_says_the_level();
   a_sound_gone_back_to_goes_the_distance_it_came();
   return report();
 }

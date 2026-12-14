@@ -66,25 +66,27 @@ void a_better_guess_moves_a_held_level_and_keeps_the_hold() {
   std::vector<std::vector<float>> held(2, tone(1000, 0.05, kRate / 5, kRate));
   run(guard, held);
   CHECK(guard.holding() && std::abs(guard.gain_db() + 6) < 0.05);
-  // The first guess says 3 dB up from the basis: there once the limiter has
+  // The first guess says 2 dB up from the basis: there once the limiter has
   // let go that far (its release, 150 ms), and still held.
-  guard.estimate(+3);
+  guard.estimate(+2);
   std::vector<std::vector<float>> guessed(2, tone(1000, 0.05, kRate, kRate));
   run(guard, guessed);
-  CHECK(guard.holding() && std::abs(guard.gain_db() + 3) < 0.05);
-  // A second guess is from the basis again, not from the first.
-  guard.estimate(+2);
-  std::vector<std::vector<float>> again(2, tone(1000, 0.05, kRate / 5, kRate));
-  run(guard, again);
   CHECK(guard.holding() && std::abs(guard.gain_db() + 4) < 0.05);
+  // A second guess is from the basis again, not from the first. (Each one
+  // here is higher than the last: one that asks the level back down is owed,
+  // not taken, which `level_owed_test.cpp` holds.)
+  guard.estimate(+3);
+  std::vector<std::vector<float>> again(2, tone(1000, 0.05, kRate, kRate));
+  run(guard, again);
+  CHECK(guard.holding() && std::abs(guard.gain_db() + 3) < 0.05);
   // A guess with nothing in it changes nothing.
   guard.estimate(std::nan(""));
   CHECK(guard.holding());
   // The level itself, from the same basis, ends the hold; never above 0 dB.
-  guard.settle(+2.5, kRate / 20);
-  std::vector<std::vector<float>> settled(2, tone(1000, 0.05, kRate / 2, kRate));
+  guard.settle(+3.5, kRate / 20);
+  std::vector<std::vector<float>> settled(2, tone(1000, 0.05, kRate, kRate));
   run(guard, settled);
-  CHECK(!guard.holding() && std::abs(guard.gain_db() + 3.5) < 0.1);
+  CHECK(!guard.holding() && std::abs(guard.gain_db() + 2.5) < 0.1);
   guard.hold(-6, kRate / 20, true);
   guard.estimate(+20);
   std::vector<std::vector<float>> top(2, tone(1000, 0.05, kRate, kRate));
@@ -282,7 +284,8 @@ double top_db(const std::vector<float>& samples, size_t from, size_t to) {
 /**
  * Every level a switch takes — remembered at the handover, a first look a
  * fifth of a second in, the level itself half a second in, 3 dB under the
- * first look — on a programme with nothing above 1.2 kHz.
+ * first look, which is owed for a second and a half and then comes off —
+ * on a programme with nothing above 1.2 kHz.
  */
 double switch_top_db(const std::vector<double>& from, const std::vector<double>& to) {
   Graph previous(chain_of(from), kRate, 2, 480);
@@ -295,16 +298,18 @@ double switch_top_db(const std::vector<double>& from, const std::vector<double>&
   next.expect_level(&mailbox, kGeneration);
   next.hint_level(5.0f);
   next.adopt_state(&previous);
-  std::vector<std::vector<float>> after(2, low_tones(kRate, kRate));
+  std::vector<std::vector<float>> after(2, low_tones(kRate, kRate * 4));
   std::vector<float*> planes(2);
-  for (uint32_t at = 0; at < kRate; at += 480) {
+  for (uint32_t at = 0; at < kRate * 4; at += 480) {
     if (at == kRate / 5) mailbox.post_first(kGeneration, 6.0f);
     if (at == kRate / 2) mailbox.post(kGeneration, 3.0f);
     planes[0] = after[0].data() + at;
     planes[1] = after[1].data() + at;
     next.process(planes.data(), 480);
+    // A second in, the 3 dB asked back are still owed: 6 dB over the curve.
+    if (at == kRate) CHECK(std::abs(next.auto_preamp_gain_db() + 2.2) < 0.2);
   }
-  // The levels did move: up from the curve's -8.2 to 3 dB over it.
+  // The levels did move: up from the curve's -8.2, and to 3 dB over it.
   CHECK(std::abs(next.auto_preamp_gain_db() + 5.2) < 0.2);
   out[0].insert(out[0].end(), after[0].begin(), after[0].end());
   return top_db(out[0], kRate / 2, out[0].size());
