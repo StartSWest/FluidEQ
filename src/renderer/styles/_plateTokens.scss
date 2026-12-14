@@ -18,6 +18,34 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // writes both from the packs' recipes (`store/lookPackCss.ts`), and each
 // part falls back to the window's own colour, so nothing here knows any
 // look.
+// THE ACCENT AS WORDS ON A LIGHT PLATE (Ivan, 2026-12-14, a warm tint's
+// "Peak hold" on a light walnut stage: "arregla también los rótulos del
+// tinte en ventana clara"). A light window deepens its accent to read on the
+// window's own ground, near white; a plate's words stand on the plate, which
+// is darker, and the app works out how light a word may be on each light
+// plate (`--rack-ink-ceiling`, `--plate-ink-ceiling`, `lookPackCss.ts`).
+//
+// Two halves, on two elements, because a property cannot be made from
+// itself: the element OUTSIDE the plate names the accent and the ceiling as
+// they reach it (`plate-ink-outside`), and the plate takes both down to its
+// own ceiling (`plate-ink`). Everything on the plate that writes in the
+// accent (`$text-accent`, `readable-ink`) follows. With no ceiling, as on a
+// dark window or a plate that follows the window's surfaces, nothing moves.
+@mixin plate-ink-outside {
+  --outside-accent-light: var(--accent-light);
+  --outside-ink-ceiling: var(--ink-ceiling);
+}
+
+@mixin plate-ink($from) {
+  --accent-light: oklch(
+    from var(--outside-accent-light) min(l, var(--#{$from}-ink-ceiling, 1)) c h
+  );
+  --ink-ceiling: min(
+    var(--outside-ink-ceiling, 1),
+    var(--#{$from}-ink-ceiling, 1)
+  );
+}
+
 @mixin plate-tokens($from) {
   --stage-edge: var(--#{$from}-edge, color-mix(in srgb, #{$edge-tint} 24%, transparent));
   --stage-stitch: var(--#{$from}-stitch, transparent);

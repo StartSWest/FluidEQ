@@ -157,3 +157,13 @@ $plate-inner-radius: calc(#{$card-radius} - 1px);
   --text-muted: var(--plate-ink-muted);
   --text-faint: var(--plate-ink-faint);
 }
+
+// And on a light window the accent as words, held to what reads on the
+// theme's light plate (`plate-ink`, `_plateTokens.scss`).
+:root[data-theme-plate][data-window-ink='dark'] .app-workspace {
+  @include plate-ink-outside;
+}
+
+:root[data-theme-plate][data-window-ink='dark']:not(.is-scene-column) #{$column} {
+  @include plate-ink(plate);
+}

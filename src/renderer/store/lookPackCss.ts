@@ -17,7 +17,8 @@ import {
   type TSkinLayer,
   type TSurfaceLayer,
 } from '../../common/lookPack';
-import { lookColourCss } from '../../common/lookPackColour';
+import { HEX_COLOUR, lookColourCss } from '../../common/lookPackColour';
+import { luminance, parseCssColour, toLinear } from '../utils/oklab';
 import {
   PLATE_VARS,
   STAGE_VARS,
@@ -107,6 +108,51 @@ const plateCss = (
       under,
     ),
   ].join(' ');
+};
+
+/**
+ * How light a colour may be and still be read as words on a light plate, as
+ * an OKLCH lightness (`--rack-ink-ceiling`, `--plate-ink-ceiling`).
+ *
+ * A light window deepens its accent until it stands 4.5:1 on the WINDOW's
+ * ground, near white (`windowLight.ts`). A plate's words stand on the plate:
+ * the sold skins' light plates measure 0.57 to 0.78 of white's luminance,
+ * where that same ink stood 2.7 to 3.7:1 and a warm tint's "Peak hold" sank
+ * into the wood (Ivan, 2026-12-14). The ceiling is the lightness of the grey
+ * that stands `PLATE_INK_CONTRAST` on the plate's base, a step past AA
+ * because a grain's dark streaks are under the words too; a grey's OKLab
+ * lightness is the cube root of its luminance. Never above the light
+ * window's own ceiling.
+ *
+ * A base made from one of the window's surfaces with its lightness held
+ * under a `max` is, on a light window, as light as that `max` lets it be (a
+ * light surface is past every sold skin's 0.86 to 0.9): a brushed plate at
+ * 0.9 stood its teal figures 3.4:1. A base that is the window's surface as
+ * it is, or a mix of them, takes no ceiling: there the window's ink reads.
+ */
+const PLATE_INK_CONTRAST = 5.5;
+const LIGHT_WINDOW_INK_CEILING = 0.5;
+
+/** A light plate's luminance, where the pack's recipe says it. */
+const lightGroundOf = (base: IPlate['base']): number | undefined => {
+  if (typeof base === 'string') {
+    const colour = HEX_COLOUR.test(base) ? parseCssColour(base) : undefined;
+    return colour ? luminance(colour.rgb.map(toLinear)) : undefined;
+  }
+  return 'from' in base && base.max < 1 ? base.max ** 3 : undefined;
+};
+
+const inkCeilingCss = (plate: IPlate, prefix: IPlateVars['prefix']): string => {
+  const ground = lightGroundOf(plate.base);
+  if (ground === undefined) {
+    return '';
+  }
+  const ink = (ground + 0.05) / PLATE_INK_CONTRAST - 0.05;
+  const ceiling = Math.min(
+    LIGHT_WINDOW_INK_CEILING,
+    Math.cbrt(Math.max(0, ink)),
+  );
+  return ` --${prefix}-ink-ceiling: ${Math.round(ceiling * 1000) / 1000};`;
 };
 
 const fittingCss = (
@@ -220,7 +266,7 @@ export const rackSkinCss = (
 ): string => {
   const rules = [
     `:root[data-rack-skin] { ${plateCss(recipe.dark, pictures, STAGE_VARS)} }`,
-    `:root[data-rack-skin][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, STAGE_VARS, recipe.dark)} }`,
+    `:root[data-rack-skin][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, STAGE_VARS, recipe.dark)}${inkCeilingCss(recipe.light, 'rack')} }`,
   ];
   const shape = stageShapeCss(recipe);
   if (shape.length > 0) {
@@ -253,7 +299,7 @@ export const themePlateCss = (
 ): string => {
   const rules = [
     `:root[data-theme-plate] { ${plateCss(recipe.dark, pictures, PLATE_VARS)} }`,
-    `:root[data-theme-plate][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, PLATE_VARS, recipe.dark)} }`,
+    `:root[data-theme-plate][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, PLATE_VARS, recipe.dark)}${inkCeilingCss(recipe.light, 'plate')} }`,
   ];
   const shape: string[] = [];
   const bezel = recipe.stage?.bezelWidth;

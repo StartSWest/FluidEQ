@@ -208,6 +208,17 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
   @include tracking(0.06em);
 }
 
+// The accent as words on a DSP skin's light plate: the stage names what
+// reaches it, and its card takes that down to what reads on the skin
+// (`plate-ink`, `_plateTokens.scss`).
+:root[data-rack-skin][data-window-ink='dark'] #{$stage} {
+  @include plate-ink-outside;
+}
+
+:root[data-rack-skin][data-window-ink='dark'] #{$stage} > .dsp-card {
+  @include plate-ink(rack);
+}
+
 // *** The sections **********************************************************
 
 #{$stage} :is(
