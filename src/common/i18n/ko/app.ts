@@ -330,6 +330,9 @@ const app = {
   'startup.label': 'Windows 시작 시 실행',
   'startup.blocked': 'Windows의 시작 앱에서 이 기능이 꺼져 있습니다.',
   'startup.failed': 'Windows에서 설정을 변경하지 못했습니다.',
+  'unload.label': '트레이에서 메모리 절약',
+  'unload.note':
+    '트레이로 닫을 때 인터페이스를 언로드합니다. 이퀄라이저는 계속 작동하지만 자동 프로필 전환, 미디어 연동, 단축키 및 기타 백그라운드 기능은 FluidEQ를 다시 열 때까지 일시 중지될 수 있습니다.',
   'settings.group.picture': '그래프',
   'settings.group.visualizer': '장면',
   'settings.group.drawing': '렌더링 방식',

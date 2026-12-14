@@ -324,6 +324,9 @@ const app: Partial<Dictionary> = {
   'startup.label': '随 Windows 启动',
   'startup.blocked': 'Windows 已在“启动应用”中关闭它',
   'startup.failed': 'Windows 不允许更改',
+  'unload.label': '在托盘中节省内存',
+  'unload.note':
+    '关闭到托盘时卸载界面。均衡继续生效，但自动切换配置文件、媒体集成、快捷键和其他后台功能可能会暂停，直到重新打开 FluidEQ。',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
   'settings.group.picture': '图表',

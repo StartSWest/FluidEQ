@@ -187,9 +187,41 @@ export const registerGamesIpc = (deps: IGamesIpcDeps): { stop: () => void } => {
     }
   });
 
+  // A window unloaded to the tray is destroyed rather than unmounted, so the
+  // watcher hears about it from here instead of waiting for a "stop" message.
+  // Asking for the running list starts the helper too (the Games page does
+  // that without asking to watch), so both channels arm the same listener.
+  let watchedSender: Electron.WebContents | undefined;
+  const stopWithSender = (sender: unknown) => {
+    const contents = sender as Electron.WebContents | undefined;
+    if (
+      !contents ||
+      typeof contents.once !== 'function' ||
+      watchedSender === contents
+    ) {
+      return;
+    }
+    watchedSender = contents;
+    contents.once('destroyed', () => {
+      // A page that has already been replaced must not stop the watcher its
+      // successor owns.
+      if (watchedSender !== contents) {
+        return;
+      }
+      watchedSender = undefined;
+      watch.stop();
+    });
+  };
   ipcMain.handle(
     GAME_PROGRAMS_CHANNEL,
-    async (): Promise<IGameProgramsAnswer> => {
+    async (event: Electron.IpcMainInvokeEvent): Promise<IGameProgramsAnswer> => {
+      // Only the current main window's own page may arm the cleanup.
+      if (
+        event?.sender &&
+        event.sender === deps.getMainWindow()?.webContents
+      ) {
+        stopWithSender(event.sender);
+      }
       const [withInstalled, withRunning] = await Promise.all([
         readInstalled(),
         watch
@@ -204,6 +236,7 @@ export const registerGamesIpc = (deps: IGamesIpcDeps): { stop: () => void } => {
     if (event.sender !== deps.getMainWindow()?.webContents) {
       return;
     }
+    stopWithSender(event.sender);
     if (Array.isArray(arg) && arg[0] === true) {
       watch.start();
     } else {
@@ -302,6 +335,11 @@ export const registerGamesIpc = (deps: IGamesIpcDeps): { stop: () => void } => {
   const stop = () => {
     watch.stop();
     toasts.close();
+    // Rebuildable caches the Games page filled: let them go when the window
+    // unloads (and on quit), so the next visit reads them again.
+    icons.clear();
+    installed = undefined;
+    lastRect = undefined;
   };
   app?.on?.('will-quit', stop);
   return { stop };

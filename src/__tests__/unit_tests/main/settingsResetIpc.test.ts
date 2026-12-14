@@ -212,7 +212,12 @@ describe('resetting the settings main keeps', () => {
 const REPO = path.resolve(__dirname, '../../../..');
 
 /** Put back by "Reset all settings" (`main/ipc/settingsReset.ts`). */
-const RESET_FILES = ['motion.json', 'lighting.json', 'engine-key.json'];
+const RESET_FILES = [
+  'motion.json',
+  'lighting.json',
+  'engine-key.json',
+  'unload-preference.json',
+];
 
 /** Kept on purpose, with why. */
 const KEPT_FILES = [

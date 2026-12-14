@@ -69,6 +69,9 @@ export const createGalleryPictures = ({
     ? createPictureDiskCache({ dir: pictureDir, maxBytes: PICTURE_DISK_BYTES })
     : undefined;
   const inFlight = new Map<string, Promise<string | undefined>>();
+  // Bumped by clear(): a download that was already on its way when the cache
+  // was evicted must not put its result back into the abandoned cache.
+  let generation = 0;
 
   // Kept for the next session, before the picture is handed over: a few
   // milliseconds after a download, and nothing is left writing once the card
@@ -88,6 +91,7 @@ export const createGalleryPictures = ({
     revision: string,
     key: string,
   ): Promise<string | undefined> => {
+    const startedAt = generation;
     // From disk only with a revision to name it by — without one the file
     // could be an older picture of the same version — and never for a scene
     // blocked since it was kept: the bucket would refuse it, so this does too.
@@ -131,7 +135,9 @@ export const createGalleryPictures = ({
     // A data URL is what the page's content policy lets an <img> show, and it
     // is only ever built from bytes that are a WebP by their own header.
     const dataUrl = `data:image/webp;base64,${Buffer.from(bytes).toString('base64')}`;
-    pictures.put(key, dataUrl);
+    if (startedAt === generation) {
+      pictures.put(key, dataUrl);
+    }
     return dataUrl;
   };
 
@@ -148,12 +154,19 @@ export const createGalleryPictures = ({
       if (pending) {
         return pending;
       }
-      const request = load(authorId, sceneId, version, revision, key).finally(
-        () => inFlight.delete(key),
-      );
-      inFlight.set(key, request);
-      return request;
+      const request = load(authorId, sceneId, version, revision, key);
+      const tracked: Promise<string | undefined> = request.finally(() => {
+        if (inFlight.get(key) === tracked) {
+          inFlight.delete(key);
+        }
+      });
+      inFlight.set(key, tracked);
+      return tracked;
     },
-    clear: () => pictures.clear(),
+    clear: () => {
+      generation += 1;
+      pictures.clear();
+      inFlight.clear();
+    },
   };
 };

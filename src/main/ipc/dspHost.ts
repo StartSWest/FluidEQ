@@ -20,6 +20,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { BrowserWindow, ipcMain } from 'electron';
 import log from 'electron-log';
 import { IDspDiagnosticEvent } from '../../common/dsp/diagnostics';
+import { DECK_EMPTY, DECK_ENDED } from '../../common/dsp/deckState';
 import {
   NATIVE_DSP_PARAMETERS,
   isNativeParameterId,
@@ -48,6 +49,8 @@ import { IHostAnalysis, IHostStats } from '../dspHost/wire';
 export interface IDspHostIpcDeps {
   getMainWindow: () => BrowserWindow | null;
   onVoiceModelChanged?: () => Promise<void>;
+  /** The host ended its last track while no window was there to play on. */
+  onHostIdleWhileAway?: () => void;
 }
 
 /**
@@ -146,6 +149,7 @@ const isFiniteNumber = (value: unknown): value is number =>
 export const registerDspHostIpc = ({
   getMainWindow,
   onVoiceModelChanged,
+  onHostIdleWhileAway,
 }: IDspHostIpcDeps): void => {
   // Telemetry has its own rule behind a minimised window, because the Library
   // player runs on it. See `windowPublisher`.
@@ -163,11 +167,49 @@ export const registerDspHostIpc = ({
       log.info('dsp host: no executable found; native engine unavailable');
       return undefined;
     }
-    supervisor = new DspHostSupervisor({
+    let created: DspHostSupervisor | undefined;
+    created = new DspHostSupervisor({
       executablePath,
       expectedParameterCount: NATIVE_DSP_PARAMETERS.length,
-      onTelemetry: (telemetry) =>
-        publishTelemetry(deckRelease.windowTelemetry(telemetry)),
+      onTelemetry: (telemetry) => {
+        // A late frame from a host that has already been replaced or stopped
+        // says nothing about the host running now.
+        if (supervisor !== created) {
+          return;
+        }
+        const frame = deckRelease.windowTelemetry(telemetry);
+        const hasEnded =
+          frame.deckState === DECK_EMPTY || frame.deckState === DECK_ENDED;
+        if (hasEnded) {
+          // Only the transport verbs used to clear this, so a kept-playing
+          // host whose last track ended while no window was there left it
+          // true for good and held unattended updates back forever.
+          isHostPlaying = false;
+        }
+        publishTelemetry(frame);
+        if (hasEnded) {
+          const window = getMainWindow();
+          if (!window || window.isDestroyed()) {
+            // Nothing can advance the queue with the window gone, so let the
+            // host go and give the system rack back.
+            setImmediate(() => {
+              if (supervisor !== created) {
+                return;
+              }
+              const current = getMainWindow();
+              if (!isHostPlaying && (!current || current.isDestroyed())) {
+                onHostIdleWhileAway?.();
+                shutdownDspHost().catch((error) =>
+                  log.warn(
+                    'Could not stop the finished DSP host while the window is away',
+                    error,
+                  ),
+                );
+              }
+            });
+          }
+        }
+      },
       /**
        * Forwarded raw, and only sent at all while the panel has asked for it.
        *
@@ -211,6 +253,7 @@ export const registerDspHostIpc = ({
         publish('dsp-host-diagnostic', event);
       },
     });
+    supervisor = created;
     return supervisor;
   };
 
@@ -733,6 +776,22 @@ export const dspHostStats = (): IHostStats | undefined =>
  */
 export const isDspHostPlaying = (): boolean =>
   isHostPlaying && supervisor?.getState() === 'ready';
+
+/**
+ * Stop the graph analysis while the window is away and playback continues:
+ * the graphs have no page to draw into, the transport telemetry stays on.
+ */
+export const pauseDspHostAnalysis = async (): Promise<void> => {
+  const host = supervisor;
+  if (!host || host.getState() !== 'ready') {
+    return;
+  }
+  try {
+    await host.setAnalysis(false);
+  } catch (error) {
+    log.warn('Could not pause DSP analysis while unloading the window', error);
+  }
+};
 
 export const shutdownDspHost = async (): Promise<void> => {
   const host = supervisor;

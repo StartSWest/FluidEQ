@@ -238,6 +238,12 @@ const headMarkFromDrawings = (
 let menuWindow: (() => BrowserWindow | null) | null = null;
 
 /**
+ * Rebuild the window, handed in by the caller (`main.ts`). Null until the
+ * tray is built; `revealWindow` calls it when there is no window to show.
+ */
+let recreateWindow: (() => void) | null = null;
+
+/**
  * The menu FluidEQ draws itself (`trayMenu.ts`), where there is one: on
  * Windows, in a build that was handed what it needs. Null everywhere else,
  * and there the tray keeps the menu Windows draws.
@@ -362,6 +368,14 @@ export const beginQuit = () => {
 export interface ITrayDeps {
   getMainWindow: () => BrowserWindow | null;
   /**
+   * Rebuild the window after the close button unloaded it to free memory.
+   *
+   * The sound keeps running in the native engine, so the tray is also the
+   * way back to a window once one has been dropped. Optional so a caller
+   * that only ever hides (rather than unloads) still gets a tray.
+   */
+  recreateWindow?: () => void;
+  /**
    * Run the "install the downloaded update and restart" path.
    *
    * Optional so a build with no updater (development, unsigned dev branch)
@@ -405,6 +419,9 @@ export interface ITrayDeps {
 const revealWindow = (getMainWindow: () => BrowserWindow | null) => {
   const mainWindow = getMainWindow();
   if (!mainWindow || mainWindow.isDestroyed()) {
+    // The window was unloaded to free its renderer. Rebuilding it is the
+    // whole way back; the factory shows it once the page says it is ready.
+    recreateWindow?.();
     return;
   }
   // Three different ways of being out of sight, and each needs its own call.
@@ -647,6 +664,9 @@ const makeDrawnMenu = (
     },
     showApp: async () => {
       revealWindow(getMainWindow);
+      // Only when it is not already the app: `setMode` itself waits for a
+      // window rebuilt after an unload, so the player case still switches on
+      // a loaded page; when it is already the app, the rebuilt window is too.
       if (mode() === 'player') {
         await setMode('app');
       }
@@ -671,6 +691,7 @@ export const setUpTray = (deps: ITrayDeps) => {
     deps;
   updateActions = { onInstallUpdate, onCheckForUpdates, onRecoverWindow };
   menuWindow = getMainWindow;
+  recreateWindow = deps.recreateWindow ?? null;
   if (tray) {
     return;
   }

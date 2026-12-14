@@ -122,6 +122,8 @@ export interface ILibraryQueries {
   answer: (
     request: TLibraryRequest,
   ) => ILibraryAnswers[TLibraryRequest['type']];
+  /** Drop the rebuildable folder-runs cache kept across questions. */
+  clearCache: () => void;
 }
 
 export const createLibraryQueries = (store: ILibraryStore): ILibraryQueries => {
@@ -497,6 +499,9 @@ export const createLibraryQueries = (store: ILibraryStore): ILibraryQueries => {
   };
 
   return {
+    clearCache: () => {
+      runsCache = undefined;
+    },
     answer: (request) => {
       switch (request.type) {
         case 'page':

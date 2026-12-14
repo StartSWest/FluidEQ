@@ -74,6 +74,8 @@ export interface ILookStoreService {
   buy(packId: string, price: number): Promise<TLookBuyOutcome>;
   /** One Store picture, as a data URL, or undefined while it cannot be had. */
   preview(packId: string, sha12: string): Promise<string | undefined>;
+  /** Drop the in-memory previews; the disk cache keeps its copies. */
+  clearPreviews(): void;
   subscribe(listener: () => void): () => void;
 }
 
@@ -126,6 +128,9 @@ export const createLookStore = ({
   let inFlight: Promise<TLookStoreOutcome> | undefined;
   const listeners = new Set<() => void>();
   const previews = new Map<string, string>();
+  // Bumped by clearPreviews(): a picture fetched before the eviction must not
+  // be put back into the cache that was just dropped.
+  let previewsGeneration = 0;
 
   const accountId = () => session.state().identity?.id;
   const plusMember = () =>
@@ -383,6 +388,7 @@ export const createLookStore = ({
     sha12: string,
   ): Promise<string | undefined> => {
     const key = lookPreviewItem(packId, sha12);
+    const startedAt = previewsGeneration;
     const cached = previews.get(key);
     if (cached !== undefined) {
       return cached;
@@ -409,11 +415,13 @@ export const createLookStore = ({
       previewDisk?.write(key, bytes).catch(() => undefined);
     }
     const url = `data:image/webp;base64,${Buffer.from(bytes).toString('base64')}`;
-    previews.set(key, url);
-    if (previews.size > MAX_PREVIEWS) {
-      const oldest = previews.keys().next().value;
-      if (oldest !== undefined) {
-        previews.delete(oldest);
+    if (startedAt === previewsGeneration) {
+      previews.set(key, url);
+      if (previews.size > MAX_PREVIEWS) {
+        const oldest = previews.keys().next().value;
+        if (oldest !== undefined) {
+          previews.delete(oldest);
+        }
       }
     }
     return url;
@@ -424,6 +432,10 @@ export const createLookStore = ({
     refreshNow,
     buy,
     preview,
+    clearPreviews: () => {
+      previewsGeneration += 1;
+      previews.clear();
+    },
     subscribe: (listener) => {
       listeners.add(listener);
       return () => {

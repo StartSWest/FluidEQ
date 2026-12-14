@@ -42,6 +42,7 @@ import MotionPicker from './MotionPicker';
 import ResetSettingsDialog from './ResetSettingsDialog';
 import EngineKeyDialog from './EngineKeyDialog';
 import StartupPicker from './StartupPicker';
+import UnloadPicker from './UnloadPicker';
 import '../styles/ActionsMenu.scss';
 
 /**
@@ -528,6 +529,7 @@ const ActionsMenu = ({
                 (2026-09-19). Nothing else in the app decides this: the answer
                 is Windows' own startup list for this person. */}
                 <StartupPicker />
+                <UnloadPicker />
                 <LanguagePicker />
               </div>
             </div>

@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { app, ipcMain } from 'electron';
+import { app, ipcMain, type BrowserWindow } from 'electron';
 import { sendMediaTransportKey } from '../mediaKeys';
 import { forwardGroupMediaCommand } from '../groupMediaKeys';
 import {
@@ -36,10 +36,18 @@ export interface ISystemMediaIpcDeps {
    * (`songProgramme.ts`).
    */
   onMedia: (snapshot: ISystemMediaSnapshot | undefined) => Promise<void>;
+  /**
+   * The window that exists now, looked up per reading rather than captured
+   * from the watch request: the watcher outlives a window that asked for it.
+   */
+  getMainWindow: () => BrowserWindow | null;
 }
 
 /** What the rest of the machine is playing, and its transport. */
-const registerSystemMediaIpc = ({ onMedia }: ISystemMediaIpcDeps) => {
+const registerSystemMediaIpc = ({
+  onMedia,
+  getMainWindow,
+}: ISystemMediaIpcDeps) => {
   /**
    * The titlebar's transport buttons, pressed on behalf of the whole machine.
    *
@@ -91,8 +99,15 @@ const registerSystemMediaIpc = ({ onMedia }: ISystemMediaIpcDeps) => {
     }
     watchSystemMedia((snapshot) => {
       onMedia(snapshot).catch(() => undefined);
-      if (!event.sender.isDestroyed()) {
-        event.sender.send('system-media-changed', snapshot);
+      // The current window, not the one whose page asked: the watcher can
+      // outlive a window unloaded to the tray and a replacement must hear it.
+      const window = getMainWindow();
+      if (
+        window &&
+        !window.isDestroyed() &&
+        !window.webContents.isDestroyed()
+      ) {
+        window.webContents.send('system-media-changed', snapshot);
       }
     });
   });

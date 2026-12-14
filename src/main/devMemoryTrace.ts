@@ -121,15 +121,13 @@ const registerDevMemoryTrace = (
    * on its own cadence.
    */
   const logMemorySnapshot = (moment: string) => {
-    const mainWindow = getMainWindow();
-    if (
-      process.env.NODE_ENV !== 'development' ||
-      !mainWindow ||
-      mainWindow.isDestroyed()
-    ) {
+    if (process.env.NODE_ENV !== 'development') {
       return;
     }
-    const appRendererPid = mainWindow.webContents.getOSProcessId();
+    const mainWindow = getMainWindow();
+    const live =
+      mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
+    const appRendererPid = live ? live.webContents.getOSProcessId() : undefined;
     const rows = app
       .getAppMetrics()
       .map((metric) => {
@@ -138,13 +136,19 @@ const registerDevMemoryTrace = (
         return `${metric.type}${mine}:${metric.pid}=${mb}MB`;
       })
       .join(' ');
+    if (!live) {
+      // Unloaded to the tray: no renderer to ask about its heap, and the
+      // process list is the whole measurement.
+      log.info(`[mem] ${moment}: ${rows}`);
+      return;
+    }
     // The JS heap alongside the process size, because the two answer different
     // questions and only the pair narrows anything. A renderer at a gigabyte
     // with a hundred-megabyte heap is not leaking objects — it is leaking
     // something the garbage collector never sees, which means DOM nodes,
     // decoded images, canvas backing stores or retained paint. The opposite
     // points straight back at our own code.
-    mainWindow.webContents
+    live.webContents
       .executeJavaScript(
         // Node count alongside the heap, because "process grows, heap flat" has
         // two very different explanations and this tells them apart: DOM piling

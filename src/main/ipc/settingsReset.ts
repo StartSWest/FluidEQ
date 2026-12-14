@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { ipcMain, type IpcMainInvokeEvent, type WebContents } from 'electron';
 import { writeMotionPreference } from '../motionPreference';
 import { writeStartWithWindows } from '../startWithWindows';
+import { writeUnloadPreference } from '../unloadPreference';
 
 export const SETTINGS_RESET_CHANNEL = 'settings-reset';
 
@@ -59,6 +60,7 @@ export const registerSettingsResetIpc = (deps: ISettingsResetDeps) => {
 
   const steps: [string, () => void | Promise<void>][] = [
     ['animations', () => writeMotionPreference(deps.userDataDir, 'full')],
+    ['unload on close', () => writeUnloadPreference(deps.userDataDir, false)],
     [
       'start with Windows',
       () => {

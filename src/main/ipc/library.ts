@@ -133,6 +133,8 @@ export interface ILibraryIpc {
    * with the first paint.
    */
   readonly watchWindow: (window: BrowserWindow) => void;
+  /** Drop the rebuildable query caches the unloaded window filled. */
+  readonly clearCaches: () => void;
 }
 
 /**
@@ -486,6 +488,7 @@ export const registerLibraryIpc = (deps: ILibraryIpcDeps): ILibraryIpc => {
   return {
     trackPath: mediaTrackPath,
     answer: (request) => queries.answer(request),
+    clearCaches: () => queries.clearCache(),
     watchWindow: (window) => {
       if (launchRescanStarted) {
         return;

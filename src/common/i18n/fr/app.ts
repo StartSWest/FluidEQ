@@ -356,6 +356,9 @@ const app: Partial<Dictionary> = {
   'startup.label': 'Démarrer avec Windows',
   'startup.blocked': 'Windows l’a désactivé dans Applications de démarrage',
   'startup.failed': 'Windows a refusé ce changement',
+  'unload.label': 'Économiser la mémoire dans la barre d’état',
+  'unload.note':
+    'Décharge l’interface lorsqu’elle est fermée dans la barre d’état. L’égalisation continue, mais le changement automatique de profils, les intégrations multimédias, les raccourcis et d’autres fonctions d’arrière-plan peuvent s’interrompre jusqu’à la réouverture de FluidEQ.',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
   'settings.group.picture': 'Graphique',

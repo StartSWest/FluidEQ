@@ -17,6 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { useSyncExternalStore } from 'react';
+import ChannelEnum from 'common/channels';
 
 /**
  * Who is allowed to be making sound.
@@ -64,12 +65,27 @@ const listeners = new Set<() => void>();
 
 let owner: TPlaybackOwner | undefined;
 
+const reportPlaybackToMain = (next: TPlaybackOwner | undefined) => {
+  const active = next === 'library' || next === 'karaoke' || next === 'media';
+  try {
+    window.electron?.ipcRenderer?.sendMessage(
+      ChannelEnum.RENDERER_PLAYBACK_ACTIVE,
+      [active],
+    );
+  } catch {
+    // A window on its way out has no bridge left to tell.
+  }
+};
+
 const publish = (next: TPlaybackOwner | undefined) => {
   if (owner === next) {
     return;
   }
   owner = next;
   listeners.forEach((listener) => listener());
+  // Main keeps the interface alive while one of the app's own players is
+  // making sound, so closing to the tray keeps the queue and crossfades.
+  reportPlaybackToMain(next);
 };
 
 /**
@@ -180,4 +196,5 @@ export const resetPlaybackOwner = (): void => {
   stoppers.clear();
   owner = undefined;
   listeners.forEach((listener) => listener());
+  reportPlaybackToMain(undefined);
 };

@@ -352,6 +352,9 @@ const app: Partial<Dictionary> = {
   'startup.label': 'Iniciar com o Windows',
   'startup.blocked': 'O Windows desativou isto em Aplicativos de inicialização',
   'startup.failed': 'O Windows não permitiu alterar isto',
+  'unload.label': 'Economizar memória na bandeja',
+  'unload.note':
+    'Descarrega a interface ao fechá-la na bandeja. A equalização continua, mas a troca automática de perfis, as integrações de mídia, os atalhos e outros recursos em segundo plano podem pausar até você reabrir o FluidEQ.',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
   'settings.group.picture': 'Gráfico',

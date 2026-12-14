@@ -346,6 +346,9 @@ const app: Partial<Dictionary> = {
   'startup.label': 'Windows के साथ शुरू करें',
   'startup.blocked': 'Windows ने इसे स्टार्टअप ऐप्स में बंद कर रखा है',
   'startup.failed': 'Windows ने यह बदलने नहीं दिया',
+  'unload.label': 'ट्रे में मेमोरी बचाएँ',
+  'unload.note':
+    'ट्रे में बंद करने पर इंटरफ़ेस अनलोड करता है। इक्वलाइज़र चलता रहता है, लेकिन ऑटो प्रोफ़ाइल स्विचिंग, मीडिया एकीकरण, शॉर्टकट और अन्य पृष्ठभूमि सुविधाएँ FluidEQ दोबारा खोलने तक रुक सकती हैं।',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
   'settings.group.picture': 'ग्राफ़',

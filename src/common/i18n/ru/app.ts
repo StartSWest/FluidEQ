@@ -349,6 +349,9 @@ const app: Partial<Dictionary> = {
   'startup.label': 'Запускать вместе с Windows',
   'startup.blocked': 'Windows отключил это в «Автозагрузке приложений»',
   'startup.failed': 'Windows не разрешил это изменить',
+  'unload.label': 'Экономить память в трее',
+  'unload.note':
+    'Выгружает интерфейс при закрытии в трей. Эквалайзер продолжает работать, но автопереключение профилей, интеграции с медиа, горячие клавиши и другие фоновые функции могут приостанавливаться до открытия FluidEQ.',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
   'settings.group.picture': 'График',

@@ -44,6 +44,8 @@ import {
 export interface IOnlyCopyDeps {
   userDataDir: string;
   getMainWindow: () => BrowserWindow | null;
+  /** Rebuild the window when it was unloaded to the tray rather than hidden. */
+  onRevealWindow?: () => void;
 }
 
 /**
@@ -82,14 +84,21 @@ const takeLaunchLinks = (argv: readonly string[]): boolean => {
   return link !== undefined || preset !== undefined || gaming !== undefined;
 };
 
-const bringForward = (mainWindow: BrowserWindow | null) => {
+const bringForward = (
+  mainWindow: BrowserWindow | null,
+  onRevealWindow?: () => void,
+) => {
   if (mainWindow && !mainWindow.isDestroyed()) {
     if (mainWindow.isMinimized()) {
       mainWindow.restore();
     }
     mainWindow.show();
     mainWindow.focus();
+    return;
   }
+  // The window was unloaded to the tray: rebuild it for whoever launched
+  // FluidEQ again (or opened a link).
+  onRevealWindow?.();
 };
 
 /**
@@ -114,6 +123,7 @@ const bringForward = (mainWindow: BrowserWindow | null) => {
 const claimTheOnlyCopy = ({
   userDataDir,
   getMainWindow,
+  onRevealWindow,
 }: IOnlyCopyDeps): Promise<boolean> => {
   /**
    * Named for the folder both data directories sit in rather than either one,
@@ -156,7 +166,7 @@ const claimTheOnlyCopy = ({
               'The other FluidEQ build was opened with a link while this one runs, and handed it over.',
             );
             if (takeLaunchLinks(lines)) {
-              bringForward(getMainWindow());
+              bringForward(getMainWindow(), onRevealWindow);
             }
           },
         });
@@ -217,7 +227,7 @@ const claimTheOnlyCopy = ({
     // tray, which it already has: the window stays where it is.
     const wantsWindow = !argv.includes(START_IN_TRAY_ARG);
     if (wantsWindow) {
-      bringForward(mainWindow);
+      bringForward(mainWindow, onRevealWindow);
     }
     takeLaunchLinks(argv);
   });

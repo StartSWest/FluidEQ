@@ -63,6 +63,7 @@ import ChannelEnum from '../common/channels';
 import { IState, OUTPUT_STATE_CHANGED_EVENT } from '../common/constants';
 import { TSuccess } from '../renderer/utils/equalizerApi';
 import { logOpraSyncFailure, syncOpraDatabase } from './opraUpdater';
+import { forgetOpraIndex } from './opra';
 import { setUpVideoBrowser } from './videoBrowser';
 import {
   beginQuit,
@@ -106,10 +107,13 @@ import { registerLibraryIpc } from './ipc/library';
 import {
   dspHostPid,
   dspHostStats,
+  isDspHostPlaying,
+  pauseDspHostAnalysis,
   registerDspHostIpc,
   shutdownDspHost,
   setDspHostRawLibrary,
 } from './ipc/dspHost';
+import { shutdownNativeInference } from './nativeInference';
 import { registerProcessIpc } from './ipc/processes';
 import { registerLibraryPlaylistsIpc } from './ipc/libraryPlaylists';
 import { registerEngineHealthIpc } from './ipc/engineHealth';
@@ -117,6 +121,9 @@ import { registerLightingIpc } from './ipc/lighting';
 import { registerRemoteAudioIpc } from './ipc/remoteAudio';
 import { registerForumIpc } from './ipc/forum';
 import { registerMotionPreferenceIpc } from './ipc/motionPreference';
+import { registerUnloadPreferenceIpc } from './ipc/unloadPreference';
+import { readUnloadPreference } from './unloadPreference';
+import { stopWatchingSystemMedia } from './systemMedia';
 import registerClipboardTextIpc from './ipc/clipboardText';
 import registerWindowCaptureIpc from './ipc/windowCapture';
 import registerRecordPresetsIpc from './recordPresets';
@@ -275,6 +282,14 @@ const didRestartForUnattendedUpdate = consumeUnattendedRestart(
  */
 const startedInTray = process.argv.includes(START_IN_TRAY_ARG);
 
+/**
+ * Whether the first window of this launch must stay hidden (an unattended
+ * update restart, or a start from sign-in). Cleared when the window is
+ * rebuilt from the tray, so a window closed into the tray and opened again
+ * actually shows rather than inheriting the launch-time "stay hidden" rule.
+ */
+let launchHidesWindow = didRestartForUnattendedUpdate || startedInTray;
+
 const updates = createAppUpdates({
   getMainWindow,
   unattendedRestartMarkerPath: UNATTENDED_RESTART_MARKER_PATH,
@@ -322,10 +337,31 @@ const notifyOutputStateChanged = () => {
   });
 };
 
+let databaseSyncInFlight:
+  | Promise<
+      | { status: 'fulfilled'; value: Awaited<ReturnType<typeof syncOpraDatabase>> }
+      | { status: 'rejected'; reason: unknown }
+    >
+  | undefined;
+
 const syncDatabasesOnStartup = async () => {
-  const opraResult = await Promise.resolve(syncOpraDatabase())
-    .then((value) => ({ status: 'fulfilled' as const, value }))
-    .catch((reason) => ({ status: 'rejected' as const, reason }));
+  // A window recreated while the previous one's sync is still out joins that
+  // sync instead of starting a second overlapping OPRA update.
+  if (!databaseSyncInFlight) {
+    const started = Promise.resolve()
+      .then(() => syncOpraDatabase())
+      .then(
+        (value) => ({ status: 'fulfilled' as const, value }),
+        (reason) => ({ status: 'rejected' as const, reason }),
+      );
+    const tracked: typeof started = started.finally(() => {
+      if (databaseSyncInFlight === tracked) {
+        databaseSyncInFlight = undefined;
+      }
+    });
+    databaseSyncInFlight = tracked;
+  }
+  const opraResult = await databaseSyncInFlight;
 
   if (opraResult.status === 'rejected') {
     logOpraSyncFailure('sync', opraResult.reason);
@@ -679,7 +715,10 @@ const songProgramme = createSongProgramme({
   watchEngine: () => engineHealth.read(),
 });
 
-registerSystemMediaIpc({ onMedia: songProgramme.onMedia });
+registerSystemMediaIpc({
+  onMedia: songProgramme.onMedia,
+  getMainWindow,
+});
 
 // Every switch between the app and the player is written down at once — a
 // window closed straight after one must open in the mode it was left in — and
@@ -750,7 +789,7 @@ const stopOutputMirrors = registerOutputMirrorIpc(getMainWindow, secondOutputs);
 // Game profiles: what the launchers have installed, and which program
 // Windows has put in front. The watcher behind it runs only while the window
 // asks for it — see `ipc/games.ts`.
-registerGamesIpc({ getMainWindow });
+const gamesIpc = registerGamesIpc({ getMainWindow });
 
 // The system volume, for the compact player's slider when what is playing is
 // another program's. The helper behind it runs only while the window shows
@@ -773,6 +812,30 @@ const motionPreferenceIpc = registerMotionPreferenceIpc({
   userDataDir,
   atLaunch: motionAtLaunch,
   logger: log,
+});
+
+// Whether closing the window unloads its interface to save memory. Read on
+// every close, so the switch applies without a restart.
+const unloadPreferenceIpc = registerUnloadPreferenceIpc({
+  userDataDir,
+  logger: log,
+});
+
+// Whether one of this window's own players is making sound. Reported by the
+// renderer (`playbackOwner.ts`): closing keeps the window resident while it is.
+let isRendererPlaybackActive = false;
+onWindowMessage(ChannelEnum.RENDERER_PLAYBACK_ACTIVE, (event, args: unknown) => {
+  const window = getMainWindow();
+  if (
+    !window ||
+    window.isDestroyed() ||
+    event.sender !== window.webContents ||
+    !Array.isArray(args) ||
+    typeof args[0] !== 'boolean'
+  ) {
+    return;
+  }
+  isRendererPlaybackActive = args[0];
 });
 
 // The row under it: whether Windows starts FluidEQ at sign-in. Nothing is
@@ -859,10 +922,76 @@ session.systemRackEnabled = (deviceId) => {
     )
   );
 };
+
+/**
+ * Let go of the native Library host when it is not playing: give the system
+ * rack back first, then stop the host that owned it.
+ *
+ * Coalesced while in flight, and an old cleanup never stops a replacement
+ * host or one that started playing while the release was pending.
+ */
+let idleHostCleanup: Promise<void> | undefined;
+
+const releaseIdleLibraryHost = (): Promise<void> => {
+  if (idleHostCleanup) {
+    return idleHostCleanup;
+  }
+  const cleanup = (async () => {
+    if (isDspHostPlaying()) {
+      return;
+    }
+    const hostPid = dspHostPid();
+    try {
+      await sourceAnalysis.release();
+    } catch (error) {
+      log.warn(
+        'Could not release the Library source while unloading the window',
+        error,
+      );
+    }
+    if (isDspHostPlaying()) {
+      return;
+    }
+    if (hostPid !== undefined && dspHostPid() !== hostPid) {
+      return;
+    }
+    try {
+      await shutdownDspHost();
+    } catch (error) {
+      log.warn(
+        'Could not stop the idle DSP host while unloading the window',
+        error,
+      );
+    }
+  })();
+  const tracked: Promise<void> = cleanup.finally(() => {
+    if (idleHostCleanup === tracked) {
+      idleHostCleanup = undefined;
+    }
+  });
+  idleHostCleanup = tracked;
+  return tracked;
+};
+
 registerSourceAnalysisIpc(getMainWindow, sourceAnalysis);
 registerDspHostIpc({
   getMainWindow,
   onVoiceModelChanged: () => sourceAnalysis.refreshVoice(),
+  // A kept-playing host that reaches the end of its last track while the
+  // window is unloaded is stopped and the system rack is given back. After
+  // cleanup settles, a waiting update may finally install itself.
+  onHostIdleWhileAway: () => {
+    releaseIdleLibraryHost()
+      .then(() => {
+        updates.applyUpdateIfUnattended('background playback ended');
+      })
+      .catch((error) =>
+        log.warn(
+          'Could not release the Library source after the host ended',
+          error,
+        ),
+      );
+  },
 });
 // Dynamic lighting (Plus): keyboards, mice and headsets in the colours of the
 // scene on the graph. Starts nothing until the window sends a frame or opens
@@ -1008,6 +1137,81 @@ const comeBack = createComeBackWatch({
   logger: log,
 });
 
+let unloadCleanup: Promise<void> | undefined;
+
+/**
+ * Whether closing the window should unload its renderer: the listener's
+ * preference, and never while work only the renderer can finish is still
+ * live — a game's borrowed sound, a temporary song sound, second outputs,
+ * playback from the window's own players, or the native Library host.
+ */
+const shouldUnloadOnClose = (): boolean => {
+  if (!readUnloadPreference(userDataDir)) {
+    return false;
+  }
+  if (gameLoans.entries().length > 0) {
+    return false;
+  }
+  if (
+    (session.outputDspOverrides?.size ?? 0) > 0 ||
+    (session.outputStateOverrides?.size ?? 0) > 0
+  ) {
+    return false;
+  }
+  if ((session.secondOutputDevices?.length ?? 0) > 0) {
+    return false;
+  }
+  if (isDspHostPlaying() || isRendererPlaybackActive) {
+    return false;
+  }
+  return true;
+};
+
+/**
+ * Let go of what the destroyed window's pages left behind. Coalesced so a
+ * quick reopen joins the cleanup already running; `reopenWindow` awaits it
+ * before building the replacement window.
+ */
+const cleanupAfterUnload = (): Promise<void> => {
+  if (unloadCleanup) {
+    return unloadCleanup;
+  }
+  const run = (async () => {
+    isRendererPlaybackActive = false;
+    gamesIpc.stop();
+    // Closing to the tray still means the app has just got out of the way:
+    // `hide` never fires for a destroyed window, so ask the updater here.
+    updates.applyUpdateIfUnattended('the window unloading');
+    members.releaseWindowCaches();
+    libraryIpc.clearCaches();
+    forgetOpraIndex();
+    // FluidEQ Engine's live leveling still reads the media watcher through
+    // songProgramme; with any other engine nothing needs it while unloaded.
+    if (session.audioEngine !== 'fluid') {
+      stopWatchingSystemMedia();
+    }
+    await Promise.all([
+      shutdownNativeInference().catch((error) => {
+        log.warn(
+          'Could not stop native inference while unloading the window',
+          error,
+        );
+      }),
+      releaseIdleLibraryHost(),
+    ]);
+    if (isDspHostPlaying()) {
+      await pauseDspHostAnalysis();
+    }
+  })();
+  const tracked: Promise<void> = run.finally(() => {
+    if (unloadCleanup === tracked) {
+      unloadCleanup = undefined;
+    }
+  });
+  unloadCleanup = tracked;
+  return tracked;
+};
+
 const createMainWindow = createMainWindowFactory({
   firstRunPlacement,
   isDebug,
@@ -1026,14 +1230,68 @@ const createMainWindow = createMainWindowFactory({
     if (next) {
       comeBack.watchWindow(next);
       libraryIpc.watchWindow(next);
+    } else if (!isAppQuitting()) {
+      // The window was unloaded to the tray: release what its pages left
+      // behind. A window rebuilt before that settles waits for this.
+      cleanupAfterUnload();
     }
   },
   setUpAutoUpdates: updates.setUpAutoUpdates,
   setUpMemoryTraceTrigger: memoryTrace.setUpMemoryTraceTrigger,
   startMemoryProbe: memoryTrace.startMemoryProbe,
-  startsHidden: () => didRestartForUnattendedUpdate || startedInTray,
+  startsHidden: () => launchHidesWindow,
+  shouldUnload: shouldUnloadOnClose,
   syncDatabasesOnStartup,
 });
+
+/**
+ * Put a window back after the close button unloaded it to save memory.
+ *
+ * The first hidden launch no longer hides: the user has asked to see it.
+ * Rebuilds through the same factory that made the first window, so the new
+ * one inherits every hook (`setMainWindow`) and the saved size and mode.
+ * Resolves once that window has loaded and is on screen; a second ask while
+ * one is still being built waits for the same promise instead of building
+ * another window.
+ */
+let reopenInFlight: Promise<void> | undefined;
+
+const reopenWindow = (): Promise<void> => {
+  // Checked BEFORE `mainWindow`: `createMainWindow` calls `setMainWindow`
+  // synchronously, so a window being built already looks alive here. A second
+  // caller must join the build still in flight rather than take that unloaded
+  // window for a ready one.
+  if (reopenInFlight) {
+    return reopenInFlight;
+  }
+  if (!unloadCleanup && mainWindow && !mainWindow.isDestroyed()) {
+    return Promise.resolve();
+  }
+  launchHidesWindow = false;
+  const creating: Promise<void> = (async () => {
+    // Whatever the unload started (worker shutdown, idle host release) has
+    // to settle first, or the new window would race it.
+    if (unloadCleanup) {
+      await unloadCleanup;
+    }
+    if (isAppQuitting()) {
+      return;
+    }
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      return;
+    }
+    await createMainWindow();
+  })().catch((error) => {
+    log.error(`Failed to reopen the ${PRODUCT_NAME} window`, error);
+  });
+  const tracked: Promise<void> = creating.finally(() => {
+    if (reopenInFlight === tracked) {
+      reopenInFlight = undefined;
+    }
+  });
+  reopenInFlight = tracked;
+  return tracked;
+};
 
 // At module scope rather than inside `whenReady`: the window that never opens
 // is exactly the failure worth catching (`crashRecovery.ts`), and a process
@@ -1056,14 +1314,19 @@ log.info(
 
 app.on('window-all-closed', () => {
   // Respect the OSX convention of having the application in memory even
-  // after all windows have been closed
+  // after all windows have been closed.
   //
-  // Reached far less often than it used to be: the close button hides the
-  // window rather than closing it, so on the ordinary path there is still a
-  // window and this never fires. What is left is the real closes — the tray's
-  // Quit, the disclaimer gate, an installer replacing the app — and for those
-  // quitting is the right answer, which is why the branch is unchanged.
-  if (process.platform !== 'darwin') {
+  // The close button now unloads the window rather than hiding it, so on the
+  // ordinary path there are no windows and this DOES fire — but the app must
+  // keep running: the tray and the native engine are what equalise the
+  // machine, and the tray is the way back to a window. Only a genuine quit
+  // ends the process here (`isAppQuitting`), armed by the tray's Quit, the
+  // disclaimer gate, an installer replacing the app, or the backstop in
+  // `before-quit`.
+  if (
+    process.platform !== 'darwin' &&
+    (isAppQuitting() || process.argv.includes(START_REPORT_ARGUMENT))
+  ) {
     // Said out loud for the same reason as the launch line above: this is one
     // of the ways the app can end with nothing else in the log after it.
     log.info('Every window is closed, so FluidEQ is quitting.');
@@ -1140,13 +1403,21 @@ app.on('will-quit', () => {
   members.dispose();
   forumIpc.dispose();
   motionPreferenceIpc.dispose();
+  unloadPreferenceIpc.dispose();
   clipboardTextIpc.dispose();
   windowCaptureIpc.dispose();
   recordPresetsIpc.dispose();
   startWithWindowsIpc.dispose();
 });
 
-const isTheOnlyCopy = claimTheOnlyCopy({ userDataDir, getMainWindow });
+const isTheOnlyCopy = claimTheOnlyCopy({
+  userDataDir,
+  getMainWindow,
+  // A second launch while the window is unloaded rebuilds it, as the tray does.
+  onRevealWindow: () => {
+    reopenWindow().catch(() => undefined);
+  },
+});
 // `fluideq://` links, before `ready`: macOS delivers one at launch as an event.
 registerAppLinks();
 // `fluideq://preset/…`, the same way, and kept until the window asks for it.
@@ -1234,14 +1505,23 @@ const onAppReady = async () => {
     // happen in the milliseconds before this runs.
     setUpTray({
       getMainWindow,
+      // The close button unloads the window to free its renderer; this is the
+      // way back (`reopenWindow`, above).
+      recreateWindow: reopenWindow,
       // The menu FluidEQ draws itself (`trayMenu.ts`), which shows which of
       // the two the window is and switches between them.
       drawnMenu: {
         mode: () => windowModes.mode(),
-        setMode: (mode) =>
-          mainWindow && !mainWindow.isDestroyed()
-            ? windowModes.setMode(mainWindow, mode)
-            : Promise.resolve(),
+        // A mode switch asked from the tray has to land on a window that
+        // exists: `reopenWindow` brings one back first, and awaiting the
+        // in-flight creation means the switch reaches a loaded page rather
+        // than the blank frame it was still building.
+        setMode: async (mode) => {
+          await reopenWindow();
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            await windowModes.setMode(mainWindow, mode);
+          }
+        },
         version: appVersion(),
       },
       // The full app, in the middle of the screen. Both halves matter: a
@@ -1249,14 +1529,22 @@ const onAppReady = async () => {
       // titlebar, and a window put back in the middle as a player is still a
       // player somebody may not be able to use.
       onRecoverWindow: () => {
-        if (!mainWindow || mainWindow.isDestroyed()) {
-          return;
-        }
-        const window = mainWindow;
-        windowModes
-          .setMode(window, 'app')
-          .catch((error) => log.warn('Tray recovery could not switch', error))
-          .finally(() => windowModes.recentre(window));
+        const recover = async () => {
+          await reopenWindow();
+          if (!mainWindow || mainWindow.isDestroyed()) {
+            return;
+          }
+          const window = mainWindow;
+          try {
+            await windowModes.setMode(window, 'app');
+          } catch (error) {
+            log.warn('Tray recovery could not switch', error);
+          }
+          windowModes.recentre(window);
+        };
+        recover().catch((error) =>
+          log.warn('Tray recovery could not reopen the window', error),
+        );
       },
       // Same code path as the notification click and the in-window
       // banner — installActiveUpdate is the one place that decides
@@ -1311,9 +1599,7 @@ const onAppReady = async () => {
     // On macOS it's common to re-create a window in the app when the
     // dock icon is clicked and there are no other windows open.
     if (mainWindow === null) {
-      createMainWindow().catch((error) => {
-        log.error(`Failed to create the ${PRODUCT_NAME} window`, error);
-      });
+      reopenWindow();
     }
   });
 };

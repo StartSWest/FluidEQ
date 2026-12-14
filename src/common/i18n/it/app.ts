@@ -355,6 +355,9 @@ const app: Partial<Dictionary> = {
   'startup.label': 'Avvia con Windows',
   'startup.blocked': 'Windows lo ha disattivato in App di avvio',
   'startup.failed': 'Windows non ha permesso la modifica',
+  'unload.label': 'Riduci la memoria nell’area di notifica',
+  'unload.note':
+    'Scarica l’interfaccia quando viene chiusa nell’area di notifica. L’equalizzazione continua, ma il cambio automatico dei profili, le integrazioni multimediali, le scorciatoie e altre funzioni in background possono sospendersi finché non riapri FluidEQ.',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
   'settings.group.picture': 'Grafico',

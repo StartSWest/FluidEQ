@@ -702,6 +702,12 @@ const registerMemberServices = ({
     plusGalleryIpc,
     plusReviewIpc,
     sceneAnnouncementsIpc,
+    // The window was unloaded: let go of the rebuildable picture caches it
+    // filled; they are read back from disk or the server on demand.
+    releaseWindowCaches: () => {
+      plusGalleryIpc.clearPictures();
+      lookStore.clearPreviews();
+    },
     dispose,
   };
 };
