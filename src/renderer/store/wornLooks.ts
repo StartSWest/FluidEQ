@@ -5,13 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useSyncExternalStore } from 'react';
-import {
-  LOOK_PACK_PARTS,
-  SIDE_NAMES,
-  lookPackParts,
-  type ILookPack,
-  type TLookPackPart,
-} from '../../common/lookPack';
+import { SIDE_NAMES, type ILookPack } from '../../common/lookPack';
 import { lookIsTheirs } from '../../common/lookStore';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
 import {
@@ -33,9 +27,15 @@ import {
 import { storeGraphLookOf, storeLookId } from '../utils/storeGraphLooks';
 import { getWindowLocale } from '../utils/windowLocale';
 import { DEFAULT_SHADE, setThemeShadeInBothWindows } from '../utils/theme';
-import { labOf } from '../utils/windowFill';
-import { hueOf } from '../utils/windowLight';
 import { setWindowTint, setWindowTintColour } from '../utils/windowTint';
+import {
+  forgetPutOn,
+  partsToPutOn,
+  readPutOn,
+  tintOf,
+  writePutOn,
+  type TPutOn,
+} from './themePutOn';
 import { rackSkinCss, themePlateCss, windowSurfacesCss } from './lookPackCss';
 import {
   isLookStorePlusMember,
@@ -70,8 +70,6 @@ import {
 
 const RACK_KEY = 'fluideq.rackSkin';
 const THEME_KEY = 'fluideq.windowTheme';
-/** The parts of the worn theme already put on (`catchUpTheme`). */
-const THEME_PARTS_KEY = 'fluideq.windowTheme.parts';
 /** Whether the worn theme was bought, as the listing last said (`letGoOfLostTheme`). */
 const THEME_BOUGHT_KEY = 'fluideq.windowTheme.bought';
 const STYLE_ID = 'look-pack-rack-skin';
@@ -253,23 +251,7 @@ export const wearRackSkin = (id: string | undefined) => {
   announce();
 };
 
-/**
- * The parts a theme puts on once, through the menus' own setters. The rest
- * (its surfaces, the compact player's, a slider's pane) are drawn from the
- * pack for as long as it is worn, so a newer pack shows them by itself.
- */
-const PUT_ON: readonly TLookPackPart[] = [
-  'colours',
-  'knob',
-  'slider',
-  'graph',
-  'rack',
-];
-
-const partsToPutOn = (pack: ILookPack): TLookPackPart[] =>
-  lookPackParts(pack).filter((part) => PUT_ON.includes(part));
-
-const applyTheme = (pack: ILookPack, parts: readonly TLookPackPart[]) => {
+const applyTheme = (pack: ILookPack, parts: readonly TPutOn[]) => {
   const recipe = pack.theme;
   if (!recipe) {
     return;
@@ -278,10 +260,14 @@ const applyTheme = (pack: ILookPack, parts: readonly TLookPackPart[]) => {
   // app: the theme is the whole look in both windows.
   if (parts.includes('colours')) {
     setThemeShadeInBothWindows(recipe.shade);
-    const lab = recipe.tint ? labOf(recipe.tint) : undefined;
-    if (recipe.tint && lab) {
-      setWindowTintColour(recipe.tint, hueOf(lab));
-    }
+  }
+  // Its tint; one with none wears the window's own, not the tint of the
+  // theme worn before it.
+  const tint = tintOf(pack);
+  if (parts.includes('tint') && tint) {
+    setWindowTintColour(tint.tint, tint.hue);
+  } else if (parts.includes('colours')) {
+    setWindowTint(undefined);
   }
   // The theme's own knob and slider when it brings them (drawn by the knob
   // and slider packs' drawer, keyed by the theme's id); else the app's own
@@ -306,26 +292,6 @@ const applyTheme = (pack: ILookPack, parts: readonly TLookPackPart[]) => {
     setGraphLook(storeLookId(pack.id));
   }
 };
-
-/** The worn theme's parts already put on, or none known (worn before 12-14). */
-const readPutOn = (): TLookPackPart[] | undefined => {
-  const stored = readStored(THEME_PARTS_KEY);
-  if (stored === null) {
-    return undefined;
-  }
-  try {
-    const value: unknown = JSON.parse(stored);
-    return Array.isArray(value)
-      ? LOOK_PACK_PARTS.filter((part) => value.includes(part))
-      : undefined;
-  } catch {
-    // A record that is not one is a theme worn before it was kept.
-    return undefined;
-  }
-};
-
-const writePutOn = (parts: readonly TLookPackPart[]) =>
-  writeStored(THEME_PARTS_KEY, JSON.stringify(parts));
 
 /** Keeps whether a theme is the account's for good, while the listing says. */
 const noteBought = (id: string) => {
@@ -360,7 +326,9 @@ export const wearWindowTheme = (id: string) => {
  * brings (Ivan, 2026-12-14: "fix the themes so the include a viz"). Only the
  * new parts: the ones it set before may have been changed by hand since, and
  * those choices stay. A theme worn before this record was kept is taken to
- * have put on everything but its graph look, which no theme had then.
+ * have put on everything but its graph look, which no theme had then. A
+ * record kept before the tint was its own entry (12-14, unreleased builds
+ * only) lacks it, so the tint goes on once: the worn theme's own.
  */
 const catchUpTheme = () => {
   const pack = ownedLookPack(theme);
@@ -375,9 +343,7 @@ const catchUpTheme = () => {
     return;
   }
   applyTheme(pack, added);
-  writePutOn(
-    LOOK_PACK_PARTS.filter((p) => done.includes(p) || added.includes(p)),
-  );
+  writePutOn([...done, ...added]);
   if (added.includes('rack')) {
     wearRackSkin(pack.id);
   }
@@ -393,7 +359,7 @@ export const forgetWindowTheme = () => {
   }
   theme = undefined;
   removeStored(THEME_KEY);
-  removeStored(THEME_PARTS_KEY);
+  forgetPutOn();
   removeStored(THEME_BOUGHT_KEY);
   drawSurfaces();
   announce();
