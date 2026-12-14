@@ -66,6 +66,10 @@ const lookStore = {
   'lookStore.failed':
     'Não foi possível chegar à Loja. Verifique a conexão e tente de novo.',
   'lookStore.retry': 'Tentar de novo',
+  'lookStore.worn.title': 'Da loja',
+  'lookStore.worn.own': 'O do FluidEQ',
+  'lookStore.worn.choose': 'Escolher',
+  'lookStore.worn.takeOff': 'Tirar {name}',
   'lookStore.page.back': 'Voltar',
   'lookStore.page.photos':
     'Imagens da própria janela do FluidEQ usando este look. O look chega ao seu computador quando for seu.',

@@ -63,6 +63,10 @@ const lookStore = {
   'lookStore.failed':
     'स्टोर तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर से कोशिश करें।',
   'lookStore.retry': 'फिर से कोशिश करें',
+  'lookStore.worn.title': 'स्टोर से',
+  'lookStore.worn.own': 'FluidEQ का अपना',
+  'lookStore.worn.choose': 'चुनें',
+  'lookStore.worn.takeOff': '{name} हटाएँ',
   'lookStore.page.back': 'वापस',
   'lookStore.page.photos':
     'FluidEQ की अपनी विंडो की तस्वीरें, यह लुक पहने हुए। लुक आपका होते ही आपके कंप्यूटर पर आ जाता है।',

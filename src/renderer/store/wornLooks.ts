@@ -7,10 +7,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useSyncExternalStore } from 'react';
 import type { ILookPack } from '../../common/lookPack';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
-import { KNOB_DESIGNS, setKnobDesign } from '../utils/knobDesign';
-import { SLIDER_HANDLES, setSliderHandle } from '../utils/sliderHandle';
+import {
+  KNOB_DESIGNS,
+  getKnobDesign,
+  setKnobDesign,
+  takeOffKnobDesign,
+} from '../utils/knobDesign';
+import {
+  SLIDER_HANDLES,
+  getSliderHandle,
+  setSliderHandle,
+  takeOffSliderHandle,
+} from '../utils/sliderHandle';
 import { packChoice } from '../utils/controlPack';
-import { setGraphLook } from '../utils/graphStyle';
+import {
+  getGraphLookId,
+  setGraphLook,
+  takeOffStoreGraphLook,
+} from '../utils/graphStyle';
 import { storeGraphLookOf, storeLookId } from '../utils/storeGraphLooks';
 import { getWindowLocale } from '../utils/windowLocale';
 import { setThemeShade } from '../utils/theme';
@@ -193,6 +207,33 @@ export const forgetWindowTheme = () => {
   removeStored(THEME_KEY);
   drawSurfaces();
   announce();
+};
+
+/**
+ * Takes a window theme off by hand (`WornLooksSection`, Ivan, 2026-12-14:
+ * "a way to remove the looks ... in the main menu"): its textures, and
+ * whatever it put on that is still on: its DSP skin, its knob and slider,
+ * its graph look. A part changed since by another choice is that choice now,
+ * and stays. The window's colours stay as they are, as any choice of them.
+ */
+export const takeOffWindowTheme = () => {
+  const id = theme;
+  if (id === undefined) {
+    return;
+  }
+  forgetWindowTheme();
+  if (rack === id) {
+    wearRackSkin(undefined);
+  }
+  if (getSliderHandle() === packChoice(id)) {
+    takeOffSliderHandle();
+  }
+  if (getKnobDesign() === packChoice(id)) {
+    takeOffKnobDesign();
+  }
+  if (getGraphLookId() === storeLookId(id)) {
+    takeOffStoreGraphLook();
+  }
 };
 
 const subscribe = (listener: () => void) => {

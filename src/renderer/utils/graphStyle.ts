@@ -620,6 +620,24 @@ export const setGraphLook = (id: string) => {
 };
 
 /**
+ * A graph style from the Store taken off by hand (`WornLooksSection`): the
+ * graph goes back to the look played before it that is not one, as it does
+ * when such a pack is gone, and to the first launch's look when there is
+ * none.
+ */
+export const takeOffStoreGraphLook = () => {
+  if (!isStoreLookId(selectedId)) {
+    return;
+  }
+  select(
+    canonicalLookId(
+      takeLookToReturnTo((id) => !isStoreLookId(id) && canReturnTo(id)) ??
+        DEFAULT_GRAPH_LOOK_ID,
+    ),
+  );
+};
+
+/**
  * Show this tuning on the graph until told otherwise.
  *
  * Passing `null` puts the selection back, which is what closing the designer

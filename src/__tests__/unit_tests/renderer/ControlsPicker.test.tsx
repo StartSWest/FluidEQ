@@ -28,7 +28,7 @@ const root = () => document.documentElement.dataset;
 const onStore = jest.fn();
 
 const openPicker = () => {
-  render(<ActionsMenuLook onStore={onStore} />);
+  render(<ActionsMenuLook onStore={onStore} onStorePlace={jest.fn()} />);
   fireEvent.click(
     screen.getByRole('menuitem', {
       name: new RegExp(`^${en['controls.title']}:`),
@@ -66,7 +66,7 @@ describe('the Controls picker', () => {
   });
 
   it('names what is worn on its row', () => {
-    render(<ActionsMenuLook onStore={onStore} />);
+    render(<ActionsMenuLook onStore={onStore} onStorePlace={jest.fn()} />);
     expect(
       screen.getByRole('menuitem', {
         name: `${en['controls.title']}: ${en['eq.sliders.rect']} · ${en['controls.look.classic']}`,
@@ -120,6 +120,53 @@ describe('the Controls picker', () => {
     expect(names(knobs)).toEqual(['Test brass']);
     expect(sliders).toHaveAttribute('data-group', 'store-sliders');
     expect(knobs).toHaveAttribute('data-group', 'store-knobs');
+  });
+
+  // Twelve window themes each brought their knob and slider, and every one
+  // was listed again beside the packs it copies (Ivan, 2026-12-14: "remove
+  // the knobs duplication"): a theme's come with the theme, and only the one
+  // worn now is listed, so the worn tile is always on show.
+  it('leaves a window theme’s knob and slider out, unless one is worn', async () => {
+    const theme = { ...controlsPack('test-theme'), kind: 'theme' as const };
+    await act(() =>
+      ownPacks([controlsPack('test-brass'), theme], refreshLookStore),
+    );
+    openPicker();
+    let [sliders, knobs] = screen.getAllByRole('group', {
+      name: en['controls.fromStore'],
+    });
+    expect(within(sliders).getAllByRole('menuitemradio')).toHaveLength(1);
+    expect(within(knobs).getAllByRole('menuitemradio')).toHaveLength(1);
+    cleanup();
+
+    // Positive control: the theme's handle worn, so listed and checked.
+    setSliderHandle('pack:test-theme');
+    openPicker();
+    [sliders, knobs] = screen.getAllByRole('group', {
+      name: en['controls.fromStore'],
+    });
+    expect(within(sliders).getAllByRole('menuitemradio')).toHaveLength(2);
+    expect(within(knobs).getAllByRole('menuitemradio')).toHaveLength(1);
+  });
+
+  // The menu's looks from the Store (Ivan, 2026-12-14: "a way to remove the
+  // looks ... in the main menu"): the worn pack is named, and its cross puts
+  // FluidEQ's own back; FluidEQ's own worn has no cross to press.
+  it('takes a Store handle off from the menu, back to the app’s own', async () => {
+    await act(() => ownPacks([controlsPack('test-brass')], refreshLookStore));
+    setSliderHandle('pack:test-brass');
+    render(<ActionsMenuLook onStore={onStore} onStorePlace={jest.fn()} />);
+    const offs = screen.getAllByRole('menuitem', {
+      name: en['lookStore.worn.takeOff'].replace('{name}', 'Test brass'),
+    });
+    expect(offs).toHaveLength(1);
+    fireEvent.click(offs[0]);
+    expect(root().sliderHandle).toBe('rect');
+    expect(
+      screen.queryByRole('menuitem', {
+        name: en['lookStore.worn.takeOff'].replace('{name}', 'Test brass'),
+      }),
+    ).toBeNull();
   });
 
   it('wears a Store handle in the box its pack says, and its knob with its power key', async () => {

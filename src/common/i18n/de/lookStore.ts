@@ -68,6 +68,10 @@ const lookStore = {
   'lookStore.failed':
     'Der Shop ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
   'lookStore.retry': 'Erneut versuchen',
+  'lookStore.worn.title': 'Aus dem Store',
+  'lookStore.worn.own': 'FluidEQs eigenes',
+  'lookStore.worn.choose': 'Auswählen',
+  'lookStore.worn.takeOff': '{name} ablegen',
   'lookStore.page.back': 'Zurück',
   'lookStore.page.photos':
     'Bilder von FluidEQs eigenem Fenster mit diesem Look. Der Look kommt auf Ihren Computer, sobald er Ihnen gehört.',

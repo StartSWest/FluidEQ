@@ -464,13 +464,31 @@ describe('opening and closing the actions menu', () => {
     ).toHaveFocus();
 
     // Two columns (2026-11-16): the commands and how the app behaves, then
-    // how it looks, so the walk ends on the look's last row: Controls, the
-    // way into the picker of the sliders' handles and the dials, named for
-    // what a new install wears.
+    // how it looks, so the walk ends on the look's last rows: the looks from
+    // the Store worn (2026-12-14), each a key to choose another, Knobs last;
+    // with FluidEQ's own worn there is nothing to take off, so no cross is
+    // walked.
+    fireEvent.keyDown(menu, { key: 'End' });
+    [
+      en['lookStore.place.knobs'],
+      en['lookStore.place.sliders'],
+      en['lookStore.part.graph'],
+      en['lookStore.part.rack'],
+      en['lookStore.kind.theme'],
+    ].forEach((label) => {
+      expect(
+        screen.getByRole('menuitem', {
+          name: `${label}: ${en['lookStore.worn.choose']}`,
+        }),
+      ).toHaveFocus();
+      fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    });
+
+    // Controls, the way into the picker of the sliders' handles and the
+    // dials, named for what a new install wears.
     const controls = screen.getByRole('menuitem', {
       name: `${en['controls.title']}: ${en['eq.sliders.rect']} · ${en['controls.look.classic']}`,
     });
-    fireEvent.keyDown(menu, { key: 'End' });
     expect(controls).toHaveFocus();
 
     // "Tint app icon", off as a new install has it. Colourful mode's switch
@@ -508,7 +526,11 @@ describe('opening and closing the actions menu', () => {
     expect(card).toHaveFocus();
 
     fireEvent.keyDown(menu, { key: 'ArrowUp' });
-    expect(controls).toHaveFocus();
+    expect(
+      screen.getByRole('menuitem', {
+        name: `${en['lookStore.place.knobs']}: ${en['lookStore.worn.choose']}`,
+      }),
+    ).toHaveFocus();
 
     fireEvent.keyDown(menu, { key: 'Home' });
     expect(card).toHaveFocus();

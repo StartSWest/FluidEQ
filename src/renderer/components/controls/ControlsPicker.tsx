@@ -58,17 +58,29 @@ const ControlsPicker = ({ onBack, hold, onStore }: IControlsPickerProps) => {
   const design = useKnobDesign();
   const size = useSliderSize();
   const { packs } = useLookStore();
-  // The account's knobs-and-sliders packs, each under the part it brings.
+  // The account's knob and slider packs, each under the part it brings. A
+  // window theme's own knob and slider come with the theme and are not
+  // listed again: twelve themes put twelve more of each beside the packs
+  // they copy (Ivan, 2026-12-14: "remove the knobs duplication"). The one
+  // worn now stays listed, so the worn tile is always on show.
   const store = useMemo<IStoreControls>(
     () => ({
       sliders: packs
-        .filter((pack) => pack.controls?.slider)
+        .filter(
+          (pack) =>
+            pack.controls?.slider &&
+            (pack.kind !== 'theme' || packChoice(pack.id) === handle),
+        )
         .map((pack) => packChoice(pack.id)),
       knobs: packs
-        .filter((pack) => pack.controls?.knob)
+        .filter(
+          (pack) =>
+            pack.controls?.knob &&
+            (pack.kind !== 'theme' || packChoice(pack.id) === design),
+        )
         .map((pack) => packChoice(pack.id)),
     }),
-    [packs],
+    [packs, handle, design],
   );
   const [trying, setTrying] = useState<TControlsTrying>();
   const [isLive, setLive] = useState(false);

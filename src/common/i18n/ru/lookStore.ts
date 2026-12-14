@@ -64,6 +64,10 @@ const lookStore = {
   'lookStore.failed':
     'Не удалось связаться с Магазином. Проверьте подключение и попробуйте снова.',
   'lookStore.retry': 'Повторить',
+  'lookStore.worn.title': 'Из магазина',
+  'lookStore.worn.own': 'Свой у FluidEQ',
+  'lookStore.worn.choose': 'Выбрать',
+  'lookStore.worn.takeOff': 'Снять {name}',
   'lookStore.page.back': 'Назад',
   'lookStore.page.photos':
     'Снимки собственного окна FluidEQ с этим стилем. Стиль приходит на ваш компьютер, когда становится вашим.',

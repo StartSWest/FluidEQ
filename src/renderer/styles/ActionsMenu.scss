@@ -447,3 +447,83 @@
     color: $text-accent;
   }
 }
+
+// The looks from the Store the window wears (`WornLooksSection`): a heading
+// as the Controls picker's groups have, then one row each in the tray's
+// grid, its name a key that opens the Store and a cross that takes it off.
+.worn-looks__title {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  color: $text-faint;
+  font-size: $text-micro;
+  font-weight: $weight-bold;
+  text-transform: uppercase;
+  @include tracking(0.06em);
+}
+
+.worn-looks__control {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-self: end;
+  gap: 2px;
+}
+
+.worn-looks__choose {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 13em;
+  height: $control-height-xs;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: $radius-xs;
+  color: $text-primary;
+  cursor: pointer;
+  font-size: $text-small;
+  @include button-line;
+}
+
+.worn-looks__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &.is-own {
+    color: $text-muted;
+  }
+}
+
+.worn-looks__off {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-xs;
+  background: none;
+  color: $text-muted;
+  cursor: pointer;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: 1.6;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: $text-primary;
+    background: color-mix(in srgb, $edge-tint 10%, transparent);
+  }
+
+  // Nothing to take off: the place stays, so the names line up, unseen.
+  &.is-empty {
+    visibility: hidden;
+  }
+}

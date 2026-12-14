@@ -83,6 +83,9 @@ export const setKnobDesign = (next: TKnobDesign) => {
   notify();
 };
 
+/** Back to the app's own knob, from a pack's (`WornLooksSection`). */
+export const takeOffKnobDesign = () => setKnobDesign(DEFAULT_DESIGN);
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => {

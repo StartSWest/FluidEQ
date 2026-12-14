@@ -65,6 +65,10 @@ const lookStore = {
   'lookStore.failed':
     'Impossibile raggiungere il Negozio. Controlla la connessione e riprova.',
   'lookStore.retry': 'Riprova',
+  'lookStore.worn.title': 'Dallo Store',
+  'lookStore.worn.own': 'Quello di FluidEQ',
+  'lookStore.worn.choose': 'Scegli',
+  'lookStore.worn.takeOff': 'Togli {name}',
   'lookStore.page.back': 'Indietro',
   'lookStore.page.photos':
     'Immagini della finestra di FluidEQ che lo indossa. Il look arriva sul tuo computer quando è tuo.',

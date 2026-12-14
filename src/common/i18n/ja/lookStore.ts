@@ -63,6 +63,10 @@ const lookStore = {
   'lookStore.failed':
     'ストアに接続できませんでした。接続を確認して、もう一度お試しください。',
   'lookStore.retry': '再試行',
+  'lookStore.worn.title': 'ストアから',
+  'lookStore.worn.own': 'FluidEQ 標準',
+  'lookStore.worn.choose': '選ぶ',
+  'lookStore.worn.takeOff': '{name} を外す',
   'lookStore.page.back': '戻る',
   'lookStore.page.photos':
     'このルックを付けた FluidEQ 自身のウィンドウの画像です。ルックはあなたのものになってからコンピューターに届きます。',

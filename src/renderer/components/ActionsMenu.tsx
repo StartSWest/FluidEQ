@@ -536,6 +536,12 @@ const ActionsMenu = ({
                 openPlusPlace('knobs');
                 requestPlusTab();
               })}
+              onStorePlace={(place) =>
+                run(() => {
+                  openPlusPlace(place);
+                  requestPlusTab();
+                })()
+              }
             />
           </div>
         </div>

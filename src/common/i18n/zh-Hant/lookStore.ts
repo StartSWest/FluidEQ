@@ -58,6 +58,10 @@ const lookStore = {
   'lookStore.coming.scenes': '查看場景',
   'lookStore.failed': '無法連線到商店。請檢查網路後再試一次。',
   'lookStore.retry': '重試',
+  'lookStore.worn.title': '來自商店',
+  'lookStore.worn.own': 'FluidEQ 原本的',
+  'lookStore.worn.choose': '選擇',
+  'lookStore.worn.takeOff': '卸下{name}',
   'lookStore.page.back': '返回',
   'lookStore.page.photos':
     'FluidEQ 自己的視窗套用它的圖片。外觀在屬於你之後才會來到你的電腦。',
