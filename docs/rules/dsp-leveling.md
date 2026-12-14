@@ -213,11 +213,38 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
     upper bound when the edit lowers the peaks (the loudest passage may
     become another): 1.1 dB over at worst in 66 drags (the Mid dial turned
     back on an EDM record), taken back by the ten seconds.
-  - **A level that arrives after its edit eases in: 12 dB a second, a tenth
-    of a second at least** (`OutputGuard::move_target`,
-    `kLateGlideDbPerSecond`). Only a level that changes in the same moment
-    as the sound takes the bands' own 20 ms: what is remembered, a way
-    back, the old way's drop. Both numbers are his ears' to change.
+  - **A level that arrives after its edit is there at once: a tenth of a
+    second going down, a quarter going up, whatever the distance**
+    (`OutputGuard::move_target`, `kLateDropSeconds`, `kLateRiseSeconds`),
+    and the limiter's own gain is lifted with a rising level (`process`)
+    instead of letting it go at its release. Only a level that changes in
+    the same moment as the sound takes the bands' own 20 ms: what is
+    remembered, a way back, the old way's drop. It first went at 12 dB a
+    second, which he chose before hearing it; heard (2026-12-14), a
+    flattened EQ took over a second to come back and a band raised stood
+    that long against the limiter: "volume needs to get resolved asap and
+    no more changes after a sec". Both numbers are his ears' to change.
+  - **A look after the edit only lowers; the level that settles the edit is
+    the one that raises** (`OutputGuard::estimate`). His words the same
+    day: "it needs to make sure is safe ... hold volume until final
+    changes", "I want the user to not notice any volume change while never
+    distorting". Down keeps the music clean and cannot wait. Up is a guess
+    at room (a look reads high when an edit lowers the peaks), and the
+    settling level comes only once the writes stop, because every
+    prediction gives way to a newer write: a dial still turning holds the
+    volume with no timer and no count of edits. What is remembered and a
+    way back still come with the edit, up or down.
+  - **Never hold a level that is asked down.** Tried on 2026-12-14 morning
+    as "owed" (the music left up to 6 dB over its level under the limiter
+    for a second and a half after the last edit, then taken off at
+    2 dB a second, landed as 2ccc7dbf9) on his "let it distort a little
+    bit before lowering", and rejected by ear within the hour: "it
+    continues lowering volume after a sec, that sucks". The limiter does
+    not distort a band raised, it ducks everything under it, so nothing
+    was gained and the slow descent was a second volume change. The same
+    hold had hidden a preset's two writes (the curve, then the rack 90 to
+    480 ms later, each given a level); that is the app's to fix by writing
+    a pick once, not the engine's to hide.
   - **A sound gone back to within a minute of music goes the distance it
     came** (`level_returns.h`): judged afresh on the ten seconds it happened
     to be left on, a Tone toggled on and off left a hip-hop record 2 dB
@@ -234,3 +261,62 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   app needs nothing new from the engine. Not covered by any test: the two
   looks in a row that may be lost (`kFirstLookPatience`), which needs a
   watcher under a timed drag.
+
+- **A song is turned down once, and one already heard is not moved at all**
+  (Ivan, 2026-12-14, in the Library: "a song starts at nice volume and I
+  jump ahead to a hard part and the volume lowers and lowers"; he chose both
+  halves by ear on a page of three clips, "B y C"). The level is found from
+  the peaks as they arrive, so after a quiet start the climb had raised it,
+  and the hard part took it down again one louder peak at a time. Through
+  the real DLL on his headset with the Tone's bass at +16 dB and Punch 2.7,
+  J'adore jumped to 1:00 after a quiet minute: 4.2 dB in three steps over a
+  second as the bass came in. Now 3.8 dB on the first hit and 0.3 after,
+  still for the rest of the song; and heard a second time, at its level
+  0.3 s after its first note and not moved through the same passage. Not the
+  rack: in the Library the Normalizer is one analysed gain a song, and a seek
+  changes nothing the engine is told. Keep these:
+  - **The first step of louder music goes half as far again, 1.5 dB at
+    most** (`kLouderMarginDb`, `kLouderMarginShare` in output_guard.cpp):
+    the loudest peak of a passage is seldom in its first two tenths of a
+    second. A share, so a song's ordinary loudest hit does not cost 1.5 dB
+    each time; none within five seconds of the last step, nor under an
+    edit's hold. **What it took too much is given back** at the climb's own
+    0.15 dB/s once five seconds pass with nothing over, to what the passage
+    has asked since and no further: left where it was it took as much off
+    Punch (9 dB was 7.5 from the first loud passage on).
+  - **A song's level is the level its peaks have asked, a lone window
+    apart** (`OutputGuard::sustained_need`: the second lowest of the last
+    ten windows), the same rule the level itself steps by. A stray peak
+    would otherwise set the level of every later listen.
+  - **Within a song the climb stops at what the song has asked so far**, so
+    its quiet passages no longer raise the level for the next loud one to
+    take back; and up to that level it needs no decibel of room, since the
+    song is known to fit there. A source nobody can name (no Library
+    analysis, no programme) keeps the climb as it was.
+  - **Kept by song and by chain** (`song_level_memory.h`, per output beside
+    the leveling memory, for the life of audiodg): the Library's song is the
+    three levels the Library measured of it (`library_song`), which arrive
+    in the same write as its first notes; any other player's is the
+    programme's. A guard finds the turn by its own chain's tag, because a
+    new song under the same chain builds no graph and nobody could tell it;
+    a guard still playing the chain before finds another tag and keeps out.
+    A turn's first three seconds are left out (the song before is still
+    sounding: a window half its own, a two-second cross-over, a media
+    session a moment early), and a deeper need is never forgotten for a
+    shallower one (a song skipped after its quiet start has shown less).
+  - **What is kept is never over what was asked**: stored as a float rounded
+    down. Rounded to nearest, the level stood a ten-millionth of a decibel
+    over the song's own peak, was found too loud by it and stepped, every
+    five seconds for as long as the song played.
+  - **Not kept across a restart of Windows' audio.** Carrying it there is
+    the app's (as `songLevels.ts` carries the leveler's), on a format both
+    sides pin; until then a restart is a first listen again.
+
+  Held by `song_level_test.cpp`, the real DLL playing one song twice and
+  across an edit (`dll_level_test.cpp`, read from the engine's log, which
+  now says each song as it begins), and the Punch tests, which measure once
+  the level is at rest (`kAtRest`). Not covered by any test: the watcher
+  choosing the Library's name over the programme's, one line, seen on the
+  bench (`song 3577…: level -9.58 dB, where it is remembered`). Trap met on
+  the way: the bench's songs are 32-bit float, and read as 16-bit they give
+  plausible garbage; a wrong "4.4 steps a jump" nearly went into a comment.
