@@ -13,6 +13,7 @@ import { IEqBandSettings, IEqSettings } from '../../common/dsp/chain';
 import { createCanvasLayer, prepareCanvasLayer } from './canvasLayer';
 import { createEqResponses } from './dspEqResponses';
 import { createEqSpectrum } from './dspEqSpectrum';
+import type { ISpectrumTap } from './HeardSpectrum';
 import {
   readDspAnalyser,
   readDspBandAmounts,
@@ -93,6 +94,12 @@ interface IDspEqGraphProps {
   ink?: string;
   /** A curve drawn faintly dashed behind, as it was before it was changed. */
   original?: IEqSettings;
+  /**
+   * Where the spectrum behind the curve is read, when it is not the rack's
+   * EQ tap (`HeardSpectrum.ts`): read on every frame, undefined while
+   * there is nothing to draw.
+   */
+  readSpectrum?: () => ISpectrumTap | undefined;
 }
 
 /**
@@ -128,6 +135,7 @@ const DspEqGraph = ({
   onMenu,
   ink,
   original,
+  readSpectrum,
 }: IDspEqGraphProps) => {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -148,6 +156,7 @@ const DspEqGraph = ({
     selected: number;
     ink?: string;
     original?: IEqSettings;
+    readSpectrum?: () => ISpectrumTap | undefined;
     /** The strings the canvas draws. Through the ref like everything else,
      * so switching language repaints without rebuilding the observer. */
     t: (
@@ -168,6 +177,7 @@ const DspEqGraph = ({
   view.current.t = t;
   view.current.ink = ink;
   view.current.original = original;
+  view.current.readSpectrum = readSpectrum;
 
   /** CSS pixels of the drawing area, read from the element each paint. */
   const boxRef = useRef({ width: 0, height: HEIGHT });
@@ -212,6 +222,15 @@ const DspEqGraph = ({
     const originalResponsesFor = createEqResponses();
     /** The live spectrum's reading and its ballistics (`dspEqSpectrum.ts`). */
     const spectrum = createEqSpectrum();
+    /** The spectrum to draw now: the holder's own, else the rack's EQ tap. */
+    const spectrumTap = (): ISpectrumTap | undefined => {
+      const { readSpectrum: readOwn, sampleRate: rate } = view.current;
+      if (readOwn) {
+        return readOwn();
+      }
+      const analyser = readDspAnalyser('eq');
+      return analyser ? { analyser, sampleRate: rate } : undefined;
+    };
     const canvas = canvasRef.current;
     const context = canvas?.getContext('2d');
     /**
@@ -471,9 +490,9 @@ const DspEqGraph = ({
        * bass read from a long window, at a twenty-fourth of an octave, under
        * an analyser's ballistics (`dspEqSpectrum.ts`).
        */
-      const live = readDspAnalyser('eq');
+      const live = spectrumTap();
       if (live) {
-        const { axis, levels } = spectrum.read(live, rate);
+        const { axis, levels } = spectrum.read(live.analyser, live.sampleRate);
         const floorY = PAD_T + plotH(H);
 
         // The contour alone is stroked: a stroke round the closed shape drew
@@ -1011,7 +1030,7 @@ const DspEqGraph = ({
     function tick() {
       frame = 0;
       paint();
-      if (readDspAnalyser('eq')) {
+      if (spectrumTap()) {
         schedule();
       }
     }
