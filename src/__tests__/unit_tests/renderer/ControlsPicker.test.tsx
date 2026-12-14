@@ -29,9 +29,11 @@ const onStore = jest.fn();
 
 const openPicker = () => {
   render(<ActionsMenuLook onStore={onStore} onStorePlace={jest.fn()} />);
+  // The sliders' row of the menu's look column opens it (2026-12-14: the
+  // Controls row it stood behind went into those rows).
   fireEvent.click(
     screen.getByRole('menuitem', {
-      name: new RegExp(`^${en['controls.title']}:`),
+      name: `${en['lookStore.place.sliders']}: ${en['lookStore.worn.choose']}`,
     }),
   );
 };
@@ -65,13 +67,19 @@ describe('the Controls picker', () => {
     expect(onStore).toHaveBeenCalledTimes(1);
   });
 
-  it('names what is worn on its row', () => {
+  it('shows what is worn on the sliders’ and the knobs’ rows', () => {
     render(<ActionsMenuLook onStore={onStore} onStorePlace={jest.fn()} />);
+    const sliders = screen.getByRole('menuitem', {
+      name: `${en['lookStore.place.sliders']}: ${en['lookStore.worn.choose']}`,
+    });
+    expect(sliders.querySelector('.slider-art--rect')).not.toBeNull();
     expect(
-      screen.getByRole('menuitem', {
-        name: `${en['controls.title']}: ${en['eq.sliders.rect']} · ${en['controls.look.classic']}`,
-      }),
-    ).toBeInTheDocument();
+      screen
+        .getByRole('menuitem', {
+          name: `${en['lookStore.place.knobs']}: ${en['lookStore.worn.choose']}`,
+        })
+        .querySelector('.knob--k-classic'),
+    ).not.toBeNull();
   });
 
   it('offers the app’s own two handles and its knob, the worn ones checked, and nothing from the Store without a pack', () => {
@@ -257,11 +265,26 @@ describe('the Controls picker', () => {
     fireEvent.click(back);
     expect(
       screen.getByRole('menuitem', {
-        name: new RegExp(`^${en['controls.title']}:`),
+        name: `${en['lookStore.place.sliders']}: ${en['lookStore.worn.choose']}`,
       }),
     ).toHaveFocus();
     expect(
       screen.queryByRole('group', { name: en['controls.knobs'] }),
     ).toBeNull();
+
+    // From the knobs' row, back to the knobs' row.
+    fireEvent.click(
+      screen.getByRole('menuitem', {
+        name: `${en['lookStore.place.knobs']}: ${en['lookStore.worn.choose']}`,
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole('menuitem', { name: en['controls.back'] }),
+    );
+    expect(
+      screen.getByRole('menuitem', {
+        name: `${en['lookStore.place.knobs']}: ${en['lookStore.worn.choose']}`,
+      }),
+    ).toHaveFocus();
   });
 });

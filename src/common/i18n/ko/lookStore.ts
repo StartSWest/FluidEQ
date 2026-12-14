@@ -64,7 +64,7 @@ const lookStore = {
   'lookStore.failed':
     '스토어에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.',
   'lookStore.retry': '다시 시도',
-  'lookStore.worn.title': '스토어에서',
+  'lookStore.worn.title': '모양',
   'lookStore.worn.own': 'FluidEQ 기본',
   'lookStore.worn.choose': '고르기',
   'lookStore.worn.takeOff': '{name} 벗기기',

@@ -70,7 +70,7 @@ const lookStore = {
   'lookStore.failed':
     'Impossible de joindre la Boutique. Vérifiez la connexion et réessayez.',
   'lookStore.retry': 'Réessayer',
-  'lookStore.worn.title': 'De la boutique',
+  'lookStore.worn.title': 'Apparence',
   'lookStore.worn.own': 'Celui de FluidEQ',
   'lookStore.worn.choose': 'Choisir',
   'lookStore.worn.takeOff': 'Retirer {name}',

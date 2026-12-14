@@ -63,7 +63,7 @@ const lookStore = {
   'lookStore.failed':
     'स्टोर तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर से कोशिश करें।',
   'lookStore.retry': 'फिर से कोशिश करें',
-  'lookStore.worn.title': 'स्टोर से',
+  'lookStore.worn.title': 'रूप',
   'lookStore.worn.own': 'FluidEQ का अपना',
   'lookStore.worn.choose': 'चुनें',
   'lookStore.worn.takeOff': '{name} हटाएँ',

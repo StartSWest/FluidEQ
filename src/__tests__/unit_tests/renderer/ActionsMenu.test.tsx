@@ -464,36 +464,28 @@ describe('opening and closing the actions menu', () => {
     ).toHaveFocus();
 
     // Two columns (2026-11-16): the commands and how the app behaves, then
-    // how it looks, so the walk ends on the look's last rows: the looks from
-    // the Store worn (2026-12-14), each a key to choose another, Knobs last;
-    // with FluidEQ's own worn there is nothing to take off, so no cross is
-    // walked.
+    // how it looks (2026-12-14), each part worn a key to choose another:
+    // the window theme with its Brightness and Tint under it, the DSP skin,
+    // the graph style, then the sliders and the knobs, whose keys open the
+    // Controls picker. With FluidEQ's own worn there is nothing to take off,
+    // so no cross is walked.
+    const choose = (label: string) =>
+      screen.getByRole('menuitem', {
+        name: `${label}: ${en['lookStore.worn.choose']}`,
+      });
     fireEvent.keyDown(menu, { key: 'End' });
     [
       en['lookStore.place.knobs'],
       en['lookStore.place.sliders'],
       en['lookStore.part.graph'],
       en['lookStore.part.rack'],
-      en['lookStore.kind.theme'],
     ].forEach((label) => {
-      expect(
-        screen.getByRole('menuitem', {
-          name: `${label}: ${en['lookStore.worn.choose']}`,
-        }),
-      ).toHaveFocus();
+      expect(choose(label)).toHaveFocus();
       fireEvent.keyDown(menu, { key: 'ArrowUp' });
     });
 
-    // Controls, the way into the picker of the sliders' handles and the
-    // dials, named for what a new install wears.
-    const controls = screen.getByRole('menuitem', {
-      name: `${en['controls.title']}: ${en['eq.sliders.rect']} · ${en['controls.look.classic']}`,
-    });
-    expect(controls).toHaveFocus();
-
     // "Tint app icon", off as a new install has it. Colourful mode's switch
     // stood above it until the mode became always on (2026-11-18).
-    fireEvent.keyDown(menu, { key: 'ArrowUp' });
     const appIcon = screen.getByRole('checkbox', {
       name: en['graph.sceneTint.appIcon'],
     });
@@ -512,6 +504,10 @@ describe('opening and closing the actions menu', () => {
         name: en['graph.sceneTint.brightness'],
       }),
     ).toHaveFocus();
+
+    // The window theme, at the head of the look's column.
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    expect(choose(en['lookStore.kind.theme'])).toHaveFocus();
 
     // Up out of the look's column into the foot of the first: the language,
     // and the animations above it.

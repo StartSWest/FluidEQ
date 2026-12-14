@@ -6,18 +6,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useState } from 'react';
 import ControlsPicker from './controls/ControlsPicker';
-import ControlsRow from './controls/ControlsRow';
 import { controlsHoldOver, type IControlsHold } from './controls/controlsHold';
 import type { TPlusPlace } from '../plus/plusNavigation';
 import WindowLookSection from './WindowLookSection';
-import WornLooksSection from './WornLooksSection';
+import WornLooksSection, { type TWornControl } from './WornLooksSection';
 
 /**
  * The actions menu's second column: how the window looks
- * (`ActionsMenu`). The window's look, all of it (`WindowLookSection`: the
- * graph's Window colours menu moved here whole; Ivan, 2026-11-16), and under
- * it Controls, whose press turns the column into the picker of the sliders'
- * handles and the dials (`ControlsPicker`) until its key back is pressed.
+ * (`ActionsMenu`). The window's look, all of it: each part worn, with its
+ * Brightness and Tint under the window theme (`WornLooksSection`,
+ * `WindowLookSection`), and the sliders' and knobs' rows turn the column
+ * into the picker of the handles and the dials (`ControlsPicker`) until
+ * its key back is pressed.
  * The menu closing closes the picker with it: it is part of the panel.
  */
 const ActionsMenuLook = ({
@@ -25,14 +25,17 @@ const ActionsMenuLook = ({
   onStorePlace,
 }: {
   onStore: () => void;
-  /** Opens the Store where more of a kind of look are (`WornLooksSection`). */
-  onStorePlace: (place: TPlusPlace) => void;
+  /** Opens the Store at a kind of look, on one look's page if given (`WornLooksSection`). */
+  onStorePlace: (place: TPlusPlace, packId?: string) => void;
 }) => {
-  const [picking, setPicking] = useState<{ hold?: IControlsHold }>();
+  const [picking, setPicking] = useState<{
+    hold?: IControlsHold;
+    from: TWornControl;
+  }>();
   // The picker has been left by its own key: the keyboard goes back to the
   // row it was opened from, and the rows come back from the left. Not on
   // the menu's first opening, whose focus and arrival are the menu's own.
-  const [wasPicking, setWasPicking] = useState(false);
+  const [backTo, setBackTo] = useState<TWornControl>();
 
   return (
     <div className="actions-menu__column is-look">
@@ -41,22 +44,27 @@ const ActionsMenuLook = ({
           hold={picking.hold}
           onStore={onStore}
           onBack={() => {
+            setBackTo(picking.from);
             setPicking(undefined);
-            setWasPicking(true);
           }}
         />
       ) : (
-        <div className={`actions-menu__prefs${wasPicking ? ' is-back' : ''}`}>
-          <WindowLookSection />
-          <ControlsRow
-            takesFocus={wasPicking}
-            onOpen={(from) =>
+        <div className={`actions-menu__prefs${backTo ? ' is-back' : ''}`}>
+          {/* The window's whole look, the Brightness and Tint under its
+              theme; the sliders' and the knobs' rows open the Controls
+              picker, which stood here as a row of its own
+              (`WornLooksSection`). */}
+          <WornLooksSection
+            onChoose={onStorePlace}
+            onControls={(from, control) =>
               setPicking({
                 hold: controlsHoldOver(from.closest('.actions-menu__prefs')),
+                from: control,
               })
             }
+            focusControl={backTo}
+            themeColours={<WindowLookSection />}
           />
-          <WornLooksSection onChoose={onStorePlace} />
         </div>
       )}
     </div>

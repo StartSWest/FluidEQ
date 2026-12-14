@@ -24,6 +24,7 @@ import useExitAnimation from '../utils/useExitAnimation';
 import type { TTitlebarPlace } from '../utils/titlebarPlaces';
 import { useTitlebarToolsShed } from '../utils/useTitlebarRoom';
 import { openPlusPlace } from '../plus/plusNavigation';
+import { requestLookPage } from '../store/lookStoreState';
 import { requestPlusTab } from '../plus/plusTabRequest';
 import ActionsMenuLook from './ActionsMenuLook';
 import ActionsMenuPlaces from './ActionsMenuPlaces';
@@ -536,8 +537,11 @@ const ActionsMenu = ({
                 openPlusPlace('knobs');
                 requestPlusTab();
               })}
-              onStorePlace={(place) =>
+              onStorePlace={(place, packId) =>
                 run(() => {
+                  if (packId !== undefined) {
+                    requestLookPage(packId);
+                  }
                   openPlusPlace(place);
                   requestPlusTab();
                 })()

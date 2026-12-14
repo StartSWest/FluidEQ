@@ -63,7 +63,7 @@ const lookStore = {
   'lookStore.failed':
     'ストアに接続できませんでした。接続を確認して、もう一度お試しください。',
   'lookStore.retry': '再試行',
-  'lookStore.worn.title': 'ストアから',
+  'lookStore.worn.title': '外観',
   'lookStore.worn.own': 'FluidEQ 標準',
   'lookStore.worn.choose': '選ぶ',
   'lookStore.worn.takeOff': '{name} を外す',

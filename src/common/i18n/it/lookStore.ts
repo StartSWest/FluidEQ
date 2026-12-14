@@ -65,7 +65,7 @@ const lookStore = {
   'lookStore.failed':
     'Impossibile raggiungere il Negozio. Controlla la connessione e riprova.',
   'lookStore.retry': 'Riprova',
-  'lookStore.worn.title': 'Dallo Store',
+  'lookStore.worn.title': 'Aspetto',
   'lookStore.worn.own': 'Quello di FluidEQ',
   'lookStore.worn.choose': 'Scegli',
   'lookStore.worn.takeOff': 'Togli {name}',

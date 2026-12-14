@@ -64,7 +64,7 @@ const lookStore = {
   'lookStore.failed':
     'Не удалось связаться с Магазином. Проверьте подключение и попробуйте снова.',
   'lookStore.retry': 'Повторить',
-  'lookStore.worn.title': 'Из магазина',
+  'lookStore.worn.title': 'Оформление',
   'lookStore.worn.own': 'Свой у FluidEQ',
   'lookStore.worn.choose': 'Выбрать',
   'lookStore.worn.takeOff': 'Снять {name}',

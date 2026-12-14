@@ -475,12 +475,19 @@
   max-width: 13em;
   height: $control-height-xs;
   align-items: center;
-  padding: 0 10px;
+  gap: 8px;
+  padding: 0 10px 0 4px;
   border-radius: $radius-xs;
   color: $text-primary;
   cursor: pointer;
   font-size: $text-small;
   @include button-line;
+
+  // No picture (FluidEQ's own theme, skin or graph style): the name keeps
+  // the key's even inset.
+  &:not(:has(.worn-looks__thumb)) {
+    padding-left: 10px;
+  }
 }
 
 .worn-looks__name {
@@ -525,5 +532,47 @@
   // Nothing to take off: the place stays, so the names line up, unseen.
   &.is-empty {
     visibility: hidden;
+  }
+}
+
+// What a row wears, seen (`WornThumb`): a Store look's picture in a small
+// frame of the key's own height, or the handle and the knob drawn as worn.
+.worn-looks__thumb {
+  display: inline-flex;
+  width: 34px;
+  height: 20px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 3px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &.is-art {
+    width: 26px;
+    // What is worn, not how large: the handle at the app's own size.
+    --handle-size: 1;
+    --handle-size-across: 1;
+
+    .slider-art,
+    .knob-art {
+      zoom: 0.6;
+    }
+
+    // The handle alone: no travel, so no rail and no fill.
+    .slider-art {
+      --art-slot: var(--art-across);
+      --art-length: var(--art-thumb);
+    }
+
+    .slider-art__groove,
+    .slider-art__fill {
+      display: none;
+    }
   }
 }

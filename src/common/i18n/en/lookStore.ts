@@ -67,7 +67,7 @@ const lookStore = {
   'lookStore.failed':
     'The Store could not be reached. Check the connection and try again.',
   'lookStore.retry': 'Try again',
-  'lookStore.worn.title': 'From the Store',
+  'lookStore.worn.title': 'Look',
   'lookStore.worn.own': 'FluidEQ’s own',
   'lookStore.worn.choose': 'Choose',
   'lookStore.worn.takeOff': 'Take off {name}',

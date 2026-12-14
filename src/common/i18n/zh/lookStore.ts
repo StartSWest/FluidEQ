@@ -58,7 +58,7 @@ const lookStore = {
   'lookStore.coming.scenes': '查看场景',
   'lookStore.failed': '无法连接商店。请检查网络后重试。',
   'lookStore.retry': '重试',
-  'lookStore.worn.title': '来自商店',
+  'lookStore.worn.title': '外观',
   'lookStore.worn.own': 'FluidEQ 原本的',
   'lookStore.worn.choose': '选择',
   'lookStore.worn.takeOff': '卸下{name}',

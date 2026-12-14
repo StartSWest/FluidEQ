@@ -27,10 +27,10 @@ import {
 } from '../utils/graphStyle';
 import { storeGraphLookOf, storeLookId } from '../utils/storeGraphLooks';
 import { getWindowLocale } from '../utils/windowLocale';
-import { setThemeShade } from '../utils/theme';
+import { DEFAULT_SHADE, setThemeShade } from '../utils/theme';
 import { labOf } from '../utils/windowFill';
 import { hueOf } from '../utils/windowLight';
-import { setWindowTintColour } from '../utils/windowTint';
+import { setWindowTint, setWindowTintColour } from '../utils/windowTint';
 import { rackSkinCss, windowSurfacesCss } from './lookPackCss';
 import { ownedLookPack, watchLookStore } from './lookStoreState';
 
@@ -214,7 +214,8 @@ export const forgetWindowTheme = () => {
  * "a way to remove the looks ... in the main menu"): its textures, and
  * whatever it put on that is still on: its DSP skin, its knob and slider,
  * its graph look. A part changed since by another choice is that choice now,
- * and stays. The window's colours stay as they are, as any choice of them.
+ * and stays. The window's Brightness and Tint go back to a first launch's,
+ * as the theme set them (Ivan: "so it can be reset and set by themes").
  */
 export const takeOffWindowTheme = () => {
   const id = theme;
@@ -222,6 +223,8 @@ export const takeOffWindowTheme = () => {
     return;
   }
   forgetWindowTheme();
+  setThemeShade(DEFAULT_SHADE);
+  setWindowTint(undefined);
   if (rack === id) {
     wearRackSkin(undefined);
   }
