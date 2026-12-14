@@ -155,12 +155,14 @@ describe('the frame, as the stylesheets draw it', () => {
   });
 
   it('gives the centre a pane on every page that is not on the plate, and none where the plate or a scene is', () => {
-    const panes = frame.filter((rule) =>
-      rule.selectors.some(
-        (selector) =>
-          selector.includes('> .center-workspace') &&
-          selector.endsWith('::before'),
-      ),
+    const panes = frame.filter(
+      (rule) =>
+        rule.declarations.has('position') &&
+        rule.selectors.some(
+          (selector) =>
+            selector.includes('> .center-workspace') &&
+            selector.endsWith('::before'),
+        ),
     );
     expect(panes).toHaveLength(1);
     const [selector] = panes[0].selectors;
@@ -180,6 +182,75 @@ describe('the frame, as the stylesheets draw it', () => {
     expect(panes[0].declarations.get('outline')).toBe(
       '1px dashed var(--plate-stitch, transparent)',
     );
+  });
+
+  // Ivan, 2026-12-14, the Mic page beside the rack's in a theme of stars:
+  // "fix DSP, it should be like in the mic one, with the card inside only".
+  // The rack's page wore the theme's whole picture under its bar, its rail
+  // and its stage at once.
+  it('gives the plate under the rack’s page the calm face the other pages’ pane wears, and only the face', () => {
+    const RACK =
+      ':has(> .middle-content > .workspace-tab-panel--dsp > .workspace-tab-panel__scroll > .dsp-studio)';
+    const faces = frame.filter((rule) =>
+      rule.selectors.some((selector) =>
+        selector.endsWith(
+          `> .center-workspace:not(.is-graph-full)${RACK}::before`,
+        ),
+      ),
+    );
+    expect(faces).toHaveLength(1);
+    expect(faces[0].selectors).toHaveLength(1);
+    const [selector] = faces[0].selectors;
+    expect(
+      selector.startsWith(':root[data-theme-plate]:not(.is-scene-column) '),
+    ).toBe(true);
+    // The EQ page, which has no stage, keeps the theme's material.
+    expect(selector).not.toContain('workspace-tab-panel--eq');
+    // Its place, its edge and its seam stay the plate's own.
+    expect([...faces[0].declarations.keys()].sort()).toEqual([
+      'background',
+      'background-blend-mode',
+    ]);
+    // One face for every page off the theme's material: the pane's.
+    const pane = frame.find(
+      (rule) =>
+        rule.declarations.has('position') &&
+        rule.selectors.some(
+          (other) =>
+            other.includes('> .center-workspace') && other.endsWith('::before'),
+        ),
+    );
+    const ground = faces[0].declarations.get('background') ?? '';
+    expect(ground).toContain('var(--theme-side-left-layers');
+    expect(ground).toContain('var(--theme-side-left-veil, 72%)');
+    expect(ground).toBe(pane?.declarations.get('background'));
+  });
+
+  // Ivan, the same day, the bands under the rack's page ticked and the bands
+  // under the Mic page crossed out: "make sure the graph slider part matches
+  // the one on DSP current".
+  it('keeps the graph’s card under the rack’s page on the theme’s material, inside the plate’s edge', () => {
+    const RACK =
+      ':has(> .middle-content > .workspace-tab-panel--dsp > .workspace-tab-panel__scroll > .dsp-studio)';
+    const [card] = having(
+      frame,
+      `:root[data-theme-plate]:not(.is-scene-column) .app-workspace > .center-workspace:not(.is-graph-full)${RACK} > .graph-wrapper`,
+    );
+    const ground = card.declarations.get('background') ?? '';
+    expect(ground).toContain('var(--plate-skin');
+    expect(ground).toContain('var(--plate-base');
+    // Not the pane's veil: the material itself.
+    expect(ground).not.toContain('theme-side-left');
+    expect(card.declarations.get('background-clip')).toBe('padding-box');
+    expect(card.declarations.get('border-radius')).toBe('0 0 8px 8px');
+    // Over its page the card stands at the pane's head instead.
+    expect(
+      valueOf(
+        frame,
+        `:root[data-theme-plate]:not(.is-scene-column) .app-workspace > .center-workspace.is-graph-first:not(.is-graph-full)${RACK} > .graph-wrapper`,
+        'border-radius',
+      ),
+    ).toEqual(['8px 8px 0 0']);
   });
 
   it('makes the transport bar the rail at the foot, in the theme’s bars and still opaque', () => {
@@ -220,11 +291,25 @@ describe('the plate under the frame', () => {
   const SECTION =
     '> .middle-content > .workspace-tab-panel.workspace-tab-panel--eq > .workspace-tab-panel__scroll';
 
-  it('lays the sliders’ face on the whole section under its tabs, and none on the bands’ box', () => {
-    const sections = onPlate(SECTION).filter((rule) =>
+  // Ivan, 2026-12-14, a theme whose sliders bring a pale gold face into a
+  // dark window: "some themes don't look good, text vs bg". The face lay
+  // under the Preset and Tone tabs too, which are written for the plate:
+  // their words measured 1:1 on it.
+  const BANDS = ':has(> .main-content)';
+
+  it('lays the sliders’ face on the whole section under its tabs while it holds the bands, and none on the bands’ box', () => {
+    const sections = onPlate(`${SECTION}${BANDS}`).filter((rule) =>
       rule.declarations.has('--slider-pane-under'),
     );
     expect(sections).toHaveLength(1);
+    // Never the section whatever it holds: Preset and Tone stand on the plate.
+    expect(
+      plateRules.filter(
+        (rule) =>
+          rule.declarations.has('--slider-pane-under') &&
+          rule.selectors.some((selector) => !selector.endsWith(BANDS)),
+      ),
+    ).toEqual([]);
     expect(sections[0].declarations.get('background')).toContain(
       'var(--slider-pane-layers',
     );
@@ -240,7 +325,7 @@ describe('the plate under the frame', () => {
     expect(
       sections[0].selectors.some((selector) =>
         selector.endsWith(
-          '> .graph-wrapper.graph-card-panel > .graph-card-panel__scroll',
+          `> .graph-wrapper.graph-card-panel > .graph-card-panel__scroll${BANDS}`,
         ),
       ),
     ).toBe(true);
@@ -303,5 +388,77 @@ describe('the plate under the frame', () => {
     plates.forEach((rule) =>
       expect(rule.declarations.has('outline')).toBe(false),
     );
+  });
+});
+
+describe('the stage on the rack’s page', () => {
+  const rack = rulesOf('Dsp.scss');
+  const CARD = '.workspace-tab-panel--dsp .dsp-studio .dsp-stage > .dsp-card';
+  const cardless = rack.filter(
+    (rule) =>
+      rule.selectors.some((selector) => selector.endsWith(CARD)) &&
+      rule.declarations.get('border') === '0',
+  );
+
+  it('lies on the plate with no card of its own only while no DSP skin is worn', () => {
+    expect(cardless).toHaveLength(1);
+    expect(cardless[0].selectors).toEqual([
+      `:root:not([data-rack-skin]) ${CARD}`,
+    ]);
+    expect(cardless[0].declarations.get('background')).toBe('none');
+  });
+
+  it('is a card in its skin whoever brought the skin, the worn theme too', () => {
+    // Positive control: the card's own edge and corners are drawn, for every
+    // page that edits a stage.
+    const card = rack.find(
+      (rule) =>
+        rule.declarations.get('border') === '1px solid var(--stage-edge)' &&
+        rule.declarations.get('border-radius') === 'var(--stage-radius)',
+    );
+    expect(card?.selectors).toEqual([
+      ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage > .dsp-card',
+    ]);
+    // And nothing in the rack's sheet tells a theme's own skin from another.
+    rack.forEach((rule) =>
+      rule.selectors.forEach((selector) =>
+        expect(selector).not.toContain('rack-of-theme'),
+      ),
+    );
+  });
+});
+
+describe('the sliders’ face in the graph’s card, off the plate', () => {
+  // Under the Mic page the face stayed on the bands' own box: a tinted card
+  // inside the graph's card ("in mic it is a card inside, only tinted, which
+  // is not what I want").
+  const card = rulesOf('GraphCard.scss');
+  // As compiled: the attribute's value loses its quotes.
+  const PANEL =
+    ':root[data-slider-cap]:not([data-slider-pane=app]):not(.is-scene-column) .app-workspace > .center-workspace > .graph-wrapper.graph-card-panel > .graph-card-panel__scroll:has(> .main-content)';
+
+  it('fills the card’s panel while it holds the bands, down to the card’s foot', () => {
+    const [panel] = having(card, PANEL);
+    expect(panel.declarations.get('background')).toContain(
+      'var(--slider-pane-layers',
+    );
+    expect(panel.declarations.get('border-bottom-left-radius')).toBe('inherit');
+    expect(panel.declarations.get('border-bottom-right-radius')).toBe(
+      'inherit',
+    );
+  });
+
+  it('takes the face off the bands’ own box there, and is nothing with no Store slider', () => {
+    expect(valueOf(card, `${PANEL} > .main-content`, 'background')).toEqual([
+      'none',
+    ]);
+    // Every rule of the sheet that lays the face waits on a worn slider.
+    card
+      .filter((rule) => rule.declarations.has('--slider-pane-under'))
+      .forEach((rule) =>
+        rule.selectors.forEach((selector) =>
+          expect(selector.startsWith(':root[data-slider-cap]')).toBe(true),
+        ),
+      );
   });
 });

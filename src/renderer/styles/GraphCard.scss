@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'color' as *;
 @use 'theme' as *;
 @use 'mainContentTokens' as *;
+@use 'sliderPaneFace' as *;
 
 // THE GRAPH'S CARD UNDER A PAGE HAS TABS ALONG ITS TOP (Ivan, 2026-12-09:
 // "on top we add those tabs, first one is graph, the others are the ones on
@@ -80,6 +81,31 @@ SPDX-License-Identifier: GPL-3.0-or-later
   border-bottom-left-radius: inherit;
   // Its own scroll: a wheel at its end does not go on to scroll the page.
   overscroll-behavior: contain;
+}
+
+// A STORE SLIDER'S FACE FILLS THE CARD'S PANEL, ON EVERY PAGE (Ivan,
+// 2026-12-14, the bands under the Mic page beside the same bands under the
+// rack's: "in mic it is a card inside, only tinted, which is not what I
+// want"). Under the rack's page the face is the section's, from side to side
+// (`DevicePlate.scss`); under every other page it stayed on the bands' own
+// box (`_mainContentPane.scss`), a tinted card 10px inside the graph's card.
+// The panel wears it here too, down to the card's foot, and the bands' box
+// draws none. Only while the panel holds the bands: the face is the
+// sliders' own, and Preset and Tone are written for the card's ground. Not
+// under a scene running up the column, where the picture is the face.
+:root[data-slider-cap]:not([data-slider-pane='app']):not(.is-scene-column)
+  .app-workspace
+  > .center-workspace
+  > .graph-wrapper.graph-card-panel
+  > .graph-card-panel__scroll:has(> .main-content) {
+  @include slider-pane(var(--surface-base));
+  border-radius: 0;
+  border-bottom-right-radius: inherit;
+  border-bottom-left-radius: inherit;
+
+  > .main-content {
+    background: none;
+  }
 }
 
 // Centred only while it fits. The EQ page always opens its pane tall enough

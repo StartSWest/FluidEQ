@@ -374,17 +374,20 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
 // want with DSP is the UI format and possibly a skin inside the DSP's own
 // card", "so it looks like a real device, the actual equaliser or
 // maximizer", "otherwise there is no point in having a DSP skin"):
-// - A DSP skin of its own makes the stage a device: the card above, in the
-//   skin's material and with its edge, standing in the pane's air.
-// - With no skin, and with the skin the worn theme itself brings (the same
-//   material as the plate, `data-rack-of-theme`), the stage is no card: it
-//   lies on the plate and fills its pane ("we don't need the inner border in
-//   the DSP card, it should be the whole thing"), in the skin's format where
-//   there is one.
+// - A DSP skin makes the stage a device: the card above, in the skin's
+//   material and with its edge, standing in the pane's air. The skin a worn
+//   theme itself brings too (Ivan, the same day, the Mic page beside this
+//   one: "it should be like in the mic one, with the card inside only"):
+//   lying flush in the theme's own material the stage was no device, only
+//   more of the picture the page stood on, and the page under a theme is a
+//   calm pane now (`ThemeFrame.scss`).
+// - With no skin the stage is no card: it lies on the plate and fills its
+//   pane ("we don't need the inner border in the DSP card, it should be the
+//   whole thing"), a card of the plate's own colour being only that border.
 // The Gaming tab and the Mic page edit a stage inside pages of their own and
 // keep the card; so do Help's figures.
 $on-page: '.workspace-tab-panel--dsp .dsp-studio';
-$on-plate: ':root:is(:not([data-rack-skin]), [data-rack-of-theme]) #{$on-page}';
+$on-plate: ':root:not([data-rack-skin]) #{$on-page}';
 
 #{$on-page} {
   @include plate-tokens(plate);

@@ -63,9 +63,9 @@ import {
  * DSP skin"). So the plate under the equaliser's and the rack's pages is
  * drawn from the worn theme for as long as it is worn (`drawPlate`), and a
  * DSP skin dresses the stage alone, a device standing on that plate. The
- * skin a theme brings is the theme's own plate: worn with it, the stage lies
- * on the plate with no card of its own, and the root says so
- * (`data-rack-of-theme`).
+ * skin a theme brings is a skin like any other: its stage is a card too, on
+ * the calm pane the rack's page is under a theme ("it should be like in the
+ * mic one, with the card inside only", `_dspStageCard.scss`).
  */
 
 const RACK_KEY = 'fluideq.rackSkin';
@@ -202,38 +202,14 @@ const drawPlate = () => {
   root.dataset.themePlate = pack.id;
 };
 
-/**
- * Whether the DSP skin drawn is the drawn theme's own plate, said on the
- * root after either changes: the stage then lies on the plate, where any
- * other skin stands on it as a device of its own (`_dspStageCard.scss`).
- */
-const nameOwnSkin = () => {
-  if (typeof document === 'undefined') {
-    return;
-  }
-  const root = document.documentElement;
-  const skin = root.dataset.rackSkin;
-  if (skin !== undefined && skin === root.dataset.themePlate) {
-    root.dataset.rackOfTheme = '';
-  } else {
-    delete root.dataset.rackOfTheme;
-  }
-};
-
-const draw = () => {
-  drawRack();
-  nameOwnSkin();
-};
-
 const drawSurfaces = () => {
   drawThemeSurfaces();
   drawPlate();
-  nameOwnSkin();
 };
 
-watchLookStore(draw);
+watchLookStore(drawRack);
 watchLookStore(drawSurfaces);
-draw();
+drawRack();
 drawSurfaces();
 
 /** Wears a rack skin the account has, or the bare cards. */
@@ -247,7 +223,7 @@ export const wearRackSkin = (id: string | undefined) => {
   } else {
     writeStored(RACK_KEY, id);
   }
-  draw();
+  drawRack();
   announce();
 };
 

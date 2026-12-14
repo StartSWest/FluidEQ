@@ -108,13 +108,7 @@ $pane-foot: 10px;
 // it gives one (a calm one, off its texture: `ThemeSides.scss`), and where
 // it gives none the plate's material under `$veil` of the window's colour,
 // so the three panes are one gear.
-@mixin pane($name, $veil: 0%) {
-  position: absolute;
-  top: $pane-top;
-  bottom: $pane-foot;
-  box-sizing: border-box;
-  border: 1px solid var(--plate-edge, #{$card-edge});
-  border-radius: $card-radius;
+@mixin pane-face($name, $veil: 0%) {
   background:
     linear-gradient(
       color-mix(
@@ -130,6 +124,16 @@ $pane-foot: 10px;
     ),
     var(--plate-base, #{$surface-base});
   background-blend-mode: normal, var(--theme-side-#{$name}-blend, normal);
+}
+
+@mixin pane($name, $veil: 0%) {
+  position: absolute;
+  top: $pane-top;
+  bottom: $pane-foot;
+  box-sizing: border-box;
+  border: 1px solid var(--plate-edge, #{$card-edge});
+  border-radius: $card-radius;
+  @include pane-face($name, $veil);
   // The theme's seam, inside the pane's edge as it is inside the plate's;
   // transparent draws nothing.
   outline: 1px dashed var(--plate-stitch, transparent);
@@ -196,7 +200,8 @@ $pane-foot: 10px;
 // *** The centre, off the plate *********************************************
 
 // The EQ page and the rack's page stand on the plate (`DevicePlate.scss`),
-// which is the centre's pane there. Every other page stands on the open
+// which is the centre's pane there (the rack's with a pane's calm face, at
+// the end of this sheet). Every other page stands on the open
 // floor, which was right between two edge-to-edge columns; between two
 // floating panes it was a page with no pane of its own, and the frame was
 // two panes and a hole. It gets one: the same edge, radius and seam, and a
@@ -225,4 +230,51 @@ $off-plate: '#{$framed}:not(.is-scene-column) .app-workspace:not(.is-app-full) >
     right: var(--frame-half);
     left: var(--frame-half);
   }
+}
+
+// *** The rack's page *******************************************************
+
+// THE SKIN IS THE STAGE'S CARD AND NOTHING ELSE (Ivan, 2026-12-14, the Mic
+// page beside the rack's in a theme of stars: "fix DSP, it should be like in
+// the mic one, with the card inside only"). On the Mic page the stage is a
+// card in the skin, standing on a pane's calm face, and the list of stages,
+// the head and the graph are read on that face. The rack's page wore the
+// theme's whole picture instead, under its bar, its rail, its stage and its
+// graph's tabs at once: the stage was no device on it, only more of the same
+// picture, and every name on the page was read over stars.
+//
+// So the plate under the rack's page keeps its place, its edge and its seam,
+// and wears the face every other page's pane wears; the stage on it is a
+// card in the skin (`_dspStageCard.scss`). The EQ page, which has no stage,
+// keeps the theme's material.
+#{$framed}:not(.is-scene-column)
+  .app-workspace
+  > .center-workspace:not(.is-graph-full)#{$rack-page}::before {
+  @include pane-face(left, 72%);
+}
+
+// THE GRAPH'S CARD UNDER IT KEEPS THE THEME'S MATERIAL (Ivan, the same day,
+// the bands under the rack's page ticked and the bands under the Mic page
+// crossed out: "make sure the graph slider part matches the one on DSP
+// current ... in mic it is a card inside, only tinted, which is not what I
+// want"). The calm face is for what is read as a list and a head; the
+// graph, its tabs and the sliders stood on the theme's own material and
+// stay on it, from one side of the pane to the other and down to its foot.
+// The card is one box, so it draws that material itself, inside the plate's
+// edge and under the seam, with the corners of the end of the pane it
+// stands at.
+#{$framed}:not(.is-scene-column)
+  .app-workspace
+  > .center-workspace:not(.is-graph-full)#{$rack-page}
+  > .graph-wrapper {
+  @include plate-ground(plate);
+  border-radius: 0 0 $card-radius $card-radius;
+  background-clip: padding-box;
+}
+
+#{$framed}:not(.is-scene-column)
+  .app-workspace
+  > .center-workspace.is-graph-first:not(.is-graph-full)#{$rack-page}
+  > .graph-wrapper {
+  border-radius: $card-radius $card-radius 0 0;
 }

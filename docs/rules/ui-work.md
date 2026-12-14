@@ -70,17 +70,33 @@ placement or taste. Therefore:
 ## A window theme dresses the window; a DSP skin is the device
 
 - **The window theme dresses the whole window, a DSP skin only the stage.**
-  The theme's material is one plate under the EQ page and the rack's page:
-  bar, rail, graph tabs, sliders, and the graph as its screen
-  (`styles/DevicePlate.scss`, the `--plate-*` variables). A DSP skin dresses
-  the stage alone, which then stands on that plate as a device of its own,
-  with its own format: name plate, screen, where its dials sit, the rules
-  between them (`styles/_dspStageCard.scss`, the `--rack-*` variables). With
-  no skin, or with the skin the worn theme itself brings, the stage lies
-  flush on the plate and draws no card inside it. Never dress the page from
-  a DSP skin: the first build did, the skin was then only a second window
-  theme ("otherwise there is no point in having dsp skin"), and it was
-  rebuilt.
+  The theme's material is one plate under the EQ page: head, graph as its
+  screen, tabs, sliders (`styles/DevicePlate.scss`, the `--plate-*`
+  variables). A DSP skin dresses the stage alone, a device of its own with
+  its own format: name plate, screen, where its dials sit, the rules between
+  them (`styles/_dspStageCard.scss`, the `--rack-*` variables). Never dress
+  the page from a DSP skin: the first build did, the skin was then only a
+  second window theme ("otherwise there is no point in having dsp skin"),
+  and it was rebuilt.
+- **The skin is inside the stage's card and nowhere else.** Under a theme
+  the rack's page is drawn as the Mic page is: the chain's bar and the list
+  of stages on the pane's calm face, the stage a card in its skin, whoever
+  brought the skin, the worn theme too (`styles/ThemeFrame.scss`). The page
+  wore the theme's whole picture under bar, list and stage at once, the
+  stage lying flush in the same material, and it was sent back beside the
+  Mic page: "it should be like in the mic one, with the card inside only".
+  Only with no skin at all does a stage lie flush, a card of the ground's
+  own colour being just a border. The graph's card under a page keeps the
+  theme's material from side to side, and a Store slider's face fills that
+  card's panel on every page, never a tinted card inside it ("in mic it is
+  a card inside, only tinted, which is not what I want").
+- **A face lies only under what was drawn for it.** A slider's face brings
+  inks for the sliders' scale and readouts and none for anything else. Laid
+  on the whole section it also lay under the Preset and Tone tabs, whose
+  words are the plate's: pale on pale gold in one theme, 1:1 measured,
+  "some themes don't look good, text vs bg". Before a ground is moved or
+  widened, list everything that will stand on it and whose ink each thing
+  wears.
 - **A worn theme frames the window as two rails and three panes.** The
   titlebar and the transport bar are the rails, in the theme's bars; the
   side bar, the centre and the sound panel are three floating panes with

@@ -108,13 +108,14 @@ beforeAll(() => {
 });
 
 describe("the window theme's plate and the stage's own skin", () => {
-  it('draws the plate from the worn theme, and says its own skin lies on it', () => {
+  it('draws the plate from the worn theme, which wears its own skin', () => {
     wearWindowTheme('walnut-study');
     expect(root().themePlate).toBe('walnut-study');
     expect(plateSheet()).toContain('--plate-base: #3a2414;');
-    // The theme wears its own skin, which is the plate's material.
+    // A skin like any other: the stage is its card, and nothing on the root
+    // tells it from a skin chosen by hand.
     expect(root().rackSkin).toBe('walnut-study');
-    expect(root().rackOfTheme).toBe('');
+    expect(root().rackOfTheme).toBeUndefined();
   });
 
   it('keeps the plate under another DSP skin, which is a device of its own', () => {
@@ -123,19 +124,18 @@ describe("the window theme's plate and the stage's own skin", () => {
     expect(plateSheet()).toContain('--plate-base: #3a2414;');
     expect(plateSheet()).not.toContain('#0c0d0f');
     expect(root().rackSkin).toBe('carbon-console');
-    expect(root().rackOfTheme).toBeUndefined();
   });
 
   it('keeps the plate with no DSP skin at all', () => {
     wearRackSkin(undefined);
     expect(root().themePlate).toBe('walnut-study');
     expect(root().rackSkin).toBeUndefined();
-    expect(root().rackOfTheme).toBeUndefined();
   });
 
-  it("says so again when the theme's own skin is put back on", () => {
+  it("wears the theme's own skin again when it is put back on", () => {
     wearRackSkin('walnut-study');
-    expect(root().rackOfTheme).toBe('');
+    expect(root().themePlate).toBe('walnut-study');
+    expect(root().rackSkin).toBe('walnut-study');
   });
 
   it('takes the plate off with the theme', () => {
@@ -145,7 +145,6 @@ describe("the window theme's plate and the stage's own skin", () => {
     expect(plateSheet()).toBeNull();
     // The skin chosen by hand is that choice, and stays a device.
     expect(root().rackSkin).toBe('carbon-console');
-    expect(root().rackOfTheme).toBeUndefined();
   });
 
   it('draws no plate for a theme of colours alone, nor for a DSP skin', () => {
@@ -154,6 +153,5 @@ describe("the window theme's plate and the stage's own skin", () => {
     expect(plateSheet()).toBeNull();
     wearRackSkin('carbon-console');
     expect(root().themePlate).toBeUndefined();
-    expect(root().rackOfTheme).toBeUndefined();
   });
 });
