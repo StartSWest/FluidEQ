@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <limits>
 #include "auto_level_memory.h"
+#include "song_level_memory.h"
 #include "fluideq_engine/config.h"
 
 namespace fluideq_engine {
@@ -30,6 +31,32 @@ namespace {
  */
 constexpr double kRecoverAfterSeconds = 5.0;
 constexpr double kRecoverDbPerSecond = 0.15;
+
+/**
+ * How much further than the window that asked for it a step down goes, when
+ * it is the first in five seconds: half the step again, 1.5 dB at most.
+ *
+ * A step went to what the second window over the ceiling needed and no
+ * further, and the loudest peak of a passage is seldom in its first two
+ * tenths of a second: each louder hit after took the level down again.
+ * Through the real DLL on Ivan's headset with a +16 dB bass shelf, J'adore
+ * jumped to 1:00 after a quiet minute: 4.2 dB in three steps over a second
+ * as the bass came in ("the volume lowers and lowers", 2026-12-14); with
+ * this, 3.8 dB on the first hit and 0.3 after. He chose it by ear against
+ * the steps. A share and not a fixed amount: a step of a few tenths is a
+ * song's ordinary loudest hit and must not cost 1.5 dB each time. Not under
+ * an edit's hold, whose own level is on its way.
+ *
+ * What it took too much comes back: once five seconds have passed with
+ * nothing over, the level climbs at the climb's own pace to what the
+ * passage has asked since the step (`step_need_db_`), and no further on
+ * that account. Left where it was it took as much off Punch, which is the
+ * level held over the peaks: 9 dB of Punch was 7.5 from the first loud
+ * passage on (`punch_test.cpp`).
+ */
+constexpr double kLouderMarginDb = 1.5;
+constexpr double kLouderMarginShare = 0.5;
+constexpr uint32_t kLouderAgainWindows = 50;
 
 /** Under this a window carries no music: the level is neither judged on it
  * nor remembered from it. */
@@ -190,6 +217,13 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
       const double peak_db = 20.0 * std::log10(std::max(1e-12, window_peak_));
       const double required = std::min(0.0, -1.0 - peak_db);
       overload_age_ = std::min(10u, overload_age_ + 1);
+      windows_since_step_ += windows_since_step_ < kLouderAgainWindows ? 1 : 0;
+      // The most the level may climb to: what the song playing has asked so
+      // far, where there is a song to go by.
+      const bool judged = enabled && settling_frames_ == 0 && peak_db > kSoundFloorDb;
+      const double asked = judged ? sustained_need(required)
+                                  : std::numeric_limits<double>::quiet_NaN();
+      const double song_top = std::min(0.0, song_window(enabled, asked));
       if (settling_frames_ > 0) {
         settling_frames_ -= std::min(settling_frames_, window_frames_);
       } else if (enabled && reassess_frames_ > 0 && peak_db > kSoundFloorDb) {
@@ -206,18 +240,49 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
         quiet_seconds_ = 0;
       } else if (enabled && peak_db > kSoundFloorDb) {
         if (required < target_db_) {
-          if (overload_age_ < 10) target_db_ = required;
+          if (overload_age_ < 10) {
+            const bool first = windows_since_step_ >= kLouderAgainWindows && !holding_;
+            const double further =
+                first ? std::min(kLouderMarginDb, kLouderMarginShare * (target_db_ - required))
+                      : 0.0;
+            target_db_ = required - further;
+            step_need_db_ = asked;
+            step_further_ = further > 0.0;
+            windows_since_step_ = 0;
+          }
           overload_age_ = 0;
           quiet_seconds_ = 0;
-        } else if (-1.0 - peak_db > target_db_ + 1.0 &&
-                   -1.0 - peak_db <= target_db_ + kRoomRangeDb) {
-          const double seconds = static_cast<double>(window_frames_) / rate_;
-          quiet_seconds_ += seconds;
-          if (quiet_seconds_ > kRecoverAfterSeconds) {
-            target_db_ = std::min(0.0, target_db_ + kRecoverDbPerSecond * seconds);
-          }
         } else {
-          quiet_seconds_ = 0;
+          // A level the music is known to fit at, which the climb may reach
+          // without a decibel of room: what the song playing has asked so
+          // far, or failing a song, what this passage has asked since a step
+          // that went further than it.
+          if (step_further_) {
+            step_need_db_ = std::min(step_need_db_, asked);
+          }
+          const double fits = song_followed_ ? song_top
+                              : step_further_ ? std::min(0.0, step_need_db_)
+                                              : target_db_;
+          const bool room = -1.0 - peak_db > target_db_ + 1.0;
+          if ((room || target_db_ < fits) && -1.0 - peak_db <= target_db_ + kRoomRangeDb) {
+            const double seconds = static_cast<double>(window_frames_) / rate_;
+            // With a song to go by the climb stops at what it has asked, and
+            // while a step's extra is coming back, at what the passage has:
+            // otherwise it goes as far as the room does, as it always has.
+            const double top = song_followed_ || step_further_ ? fits : 0.0;
+            quiet_seconds_ += seconds;
+            if (quiet_seconds_ > kRecoverAfterSeconds && target_db_ < top) {
+              target_db_ = std::min(top, target_db_ + kRecoverDbPerSecond * seconds);
+            }
+          } else {
+            quiet_seconds_ = 0;
+          }
+          if (step_further_ && target_db_ >= fits) {
+            // All of it is back. The climb proper wants five seconds of room
+            // of its own, not the ones this took.
+            step_further_ = false;
+            quiet_seconds_ = 0;
+          }
         }
       } else {
         quiet_seconds_ = 0;

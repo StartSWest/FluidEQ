@@ -42,6 +42,7 @@ class AutoLevelMemory;
 class InputHistory;
 class LevelMailbox;
 class OutputGuard;
+class SongLevelMemory;
 struct RoomHead;
 
 namespace detail {
@@ -186,6 +187,14 @@ class Graph {
    * what a test of one graph wants.
    */
   void remember_level_in(std::shared_ptr<AutoLevelMemory> memory) noexcept;
+
+  /**
+   * Watcher thread, before publication: where the level each song asks is
+   * kept (`song_level_memory.h`) and the tag of this graph's chain in it, so
+   * the guard this graph plays through follows the song playing. Null
+   * follows nothing.
+   */
+  void follow_songs(std::shared_ptr<SongLevelMemory> songs, uint32_t chain_tag) noexcept;
 
   /**
    * Watcher thread, before publication: this graph's level will arrive
@@ -405,6 +414,10 @@ class Graph {
   // Held so the guard's borrowed pointer outlives this graph wherever the
   // guard goes (`adopt_state` swaps guards between graphs).
   std::shared_ptr<AutoLevelMemory> auto_level_;
+  // Likewise held, and told to whichever guard this graph plays through.
+  std::shared_ptr<SongLevelMemory> songs_;
+  uint32_t song_chain_ = 0;
+  void tell_songs() noexcept;
   // Where this graph's level arrives (`expect_level`); whether it has yet.
   const LevelMailbox* level_mailbox_ = nullptr;
   uint32_t level_generation_ = 0;

@@ -136,6 +136,7 @@ bool Graph::start_crossing(Graph* previous) noexcept {
   if (output_guard_ && source->output_guard_) {
     output_guard_->take_level(*source->output_guard_);
     tell_punch();
+    tell_songs();
     hand_level_over(auto_preamp_, auto_preamp_,
                     std::max(latency_frames_, source->latency_frames_) + sample_rate_ / 20,
                     true);
@@ -167,6 +168,16 @@ void Graph::keep_arriving(const float* const* planar, uint32_t frames) noexcept 
 void Graph::tell_punch() noexcept {
   output_guard_->set_punch(punch_db_, punch_breathe_ ? OutputGuard::Return::kBreathe
                                                      : OutputGuard::Return::kTight);
+}
+
+void Graph::tell_songs() noexcept {
+  output_guard_->follow_songs(songs_.get(), song_chain_);
+}
+
+void Graph::follow_songs(std::shared_ptr<SongLevelMemory> songs, uint32_t chain_tag) noexcept {
+  songs_ = std::move(songs);
+  song_chain_ = chain_tag;
+  if (output_guard_) tell_songs();
 }
 
 void Graph::remember_level_in(std::shared_ptr<AutoLevelMemory> memory) noexcept {
@@ -302,8 +313,10 @@ void Graph::adopt_state(Graph* previous) noexcept {
 
   if (output_guard_ && previous->output_guard_) {
     output_guard_.swap(previous->output_guard_);
-    // The guard that came across carries the chain before's Punch.
+    // The guard that came across carries the chain before's Punch, and
+    // follows the chain before's song.
     tell_punch();
+    tell_songs();
     const bool eq_changed =
         auto_preamp_ &&
         (!same_bands || !same_eq_phase ||

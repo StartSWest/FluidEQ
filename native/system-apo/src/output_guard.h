@@ -1,11 +1,15 @@
 #ifndef FLUIDEQ_ENGINE_OUTPUT_GUARD_H
 #define FLUIDEQ_ENGINE_OUTPUT_GUARD_H
 
+#include <array>
+#include <cstdint>
+#include <limits>
 #include <vector>
 #include "fluideq/post_filter_normalizer.h"
 
 namespace fluideq_engine {
 class AutoLevelMemory;
+class SongLevelMemory;
 /**
  * Actual final samples, not a sum of filter gains. The 2 ms lookahead catches
  * peaks after DSP, IR, curves and preamp; linked gain preserves the stereo
@@ -49,6 +53,18 @@ class OutputGuard {
    * keeps nothing, and every start is the curve's level.
    */
   void remember_level_in(AutoLevelMemory* memory) noexcept { memory_ = memory; }
+  /**
+   * Where the level each song asks is kept (`song_level_memory.h`), and the
+   * tag of the chain this guard plays through. While the song playing is
+   * this chain's, the guard writes what its peaks ask, never climbs over
+   * what it has asked so far, and starts a song heard before at the level
+   * it asked then: a song is turned down once, the first time it is heard,
+   * and after that not at all (Ivan, 2026-12-14: "I jump ahead to a hard
+   * part and the volume lowers and lowers"; he chose it by ear against the
+   * climb coming back in every quiet passage). Borrowed; it outlives every
+   * guard. Null, or a song nobody can name, is the climb as it always was.
+   */
+  void follow_songs(SongLevelMemory* songs, uint32_t chain_tag) noexcept;
   /**
    * An edit whose level is being worked out on the music just heard
    * (`level_prediction.h`) while the edit already plays: the level the chain
@@ -181,6 +197,22 @@ class OutputGuard {
   void move_target(double db, bool with_the_edit) noexcept;
   /** The level `process` hands the limiter now, gliding or not. */
   double applied_db() const noexcept;
+  /**
+   * One window of the song being followed (`follow_songs`): what it asked
+   * (`asked`, NaN for a window not judged) is written down, a song heard
+   * before is taken to its level, and the most the level may climb to comes
+   * back. Unfollowed (`song_followed_` false after it), 0 dB.
+   */
+  double song_window(bool enabled, double asked) noexcept;
+  /**
+   * What the music has asked of the level over the last second, a lone
+   * window apart: the second lowest of the last ten windows' needs, with
+   * `required` the newest. The level itself moves only on the second window
+   * over in a second (`process`), so that a stray peak is left to the
+   * limiter; what a passage or a song is said to ask goes by the same rule,
+   * or one stray peak would set the level of every later listen.
+   */
+  double sustained_need(double required) noexcept;
 
   double curve_level_db_ = 0;
   // A held edit (`hold`): the basis level and the curve level it went with.
@@ -206,6 +238,25 @@ class OutputGuard {
   /** The next enabled block starts over: from `memory_`, or the curve's level. */
   bool armed_ = true;
   AutoLevelMemory* memory_ = nullptr;
+  // The song being followed (`follow_songs`, `song_window`): the memory and
+  // this guard's chain in it, the turn last found there, and the level a
+  // song heard before still has to be taken to (NaN when there is none).
+  SongLevelMemory* songs_ = nullptr;
+  uint32_t song_chain_ = 0;
+  uint32_t song_turn_ = 0;
+  bool song_followed_ = false;
+  double song_start_db_ = std::numeric_limits<double>::quiet_NaN();
+  // Windows of a turn's start still to be left out of what the song asks.
+  uint32_t song_skip_ = 0;
+  // The last ten windows' needs, for `sustained_need`.
+  std::array<double, 10> recent_needs_{};
+  uint32_t recent_at_ = 0;
+  // Louder music (`process`): the windows since the level last stepped down
+  // for it, whether that step went further than was asked and has not been
+  // given back, and the most the passage has asked since.
+  uint32_t windows_since_step_ = UINT32_MAX;
+  bool step_further_ = false;
+  double step_need_db_ = 0;
   uint32_t rate_;
   uint32_t latency_;
   uint32_t window_frames_;

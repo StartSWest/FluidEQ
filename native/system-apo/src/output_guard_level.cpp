@@ -14,8 +14,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <limits>
+#include <optional>
 
 #include "output_guard.h"
+#include "song_level_memory.h"
 
 namespace fluideq_engine {
 
@@ -52,6 +55,16 @@ constexpr double kLateRiseSeconds = 0.25;
 
 constexpr double kPi = 3.14159265358979323846;
 
+/**
+ * The windows at the start of a turn that say nothing of what its song
+ * asks: three seconds. The song before is still sounding when the new one
+ * is announced — the window being measured is half its own, the Library
+ * crosses two songs over two seconds, and Windows' media session names a
+ * song a moment before or after its first note — and what a turn is said to
+ * ask is kept for every later listen of that song.
+ */
+constexpr uint32_t kSongStartWindows = 30;
+
 }  // namespace
 
 void OutputGuard::move_target(double db, bool with_the_edit) noexcept {
@@ -65,6 +78,8 @@ void OutputGuard::move_target(double db, bool with_the_edit) noexcept {
   // From where the level is now, mid-glide included.
   glide_from_db_ = applied_db();
   target_db_ = db;
+  // The level is somebody's decision now, not a step's leftover.
+  step_further_ = false;
   const double seconds = with_the_edit                    ? kEditGlideSeconds
                          : target_db_ < glide_from_db_ ? kLateDropSeconds
                                                        : kLateRiseSeconds;
@@ -195,6 +210,9 @@ void OutputGuard::take_level(const OutputGuard& from) noexcept {
   glide_left_ = from.glide_left_;
   glide_frames_ = from.glide_frames_;
   level_gain_ = from.level_gain_;
+  windows_since_step_ = from.windows_since_step_;
+  step_further_ = from.step_further_;
+  step_need_db_ = from.step_need_db_;
   // Where its Punch is, so the two graphs cross over at one loudness; what
   // this chain asks for is told after (`Graph::tell_punch`).
   punch_goal_db_ = from.punch_goal_db_;
@@ -206,6 +224,61 @@ void OutputGuard::take_level(const OutputGuard& from) noexcept {
   state_.limiter.detector_gain = from.state_.limiter.detector_gain;
   state_.limiter.platform_db = from.state_.limiter.platform_db;
   state_.limiter.release_hold_remaining = from.state_.limiter.release_hold_remaining;
+}
+
+void OutputGuard::follow_songs(SongLevelMemory* songs, uint32_t chain_tag) noexcept {
+  if (songs == songs_ && chain_tag == song_chain_) {
+    return;
+  }
+  songs_ = songs;
+  song_chain_ = chain_tag;
+  // Another chain: whatever turn was followed was the chain before's.
+  song_followed_ = false;
+  song_start_db_ = std::numeric_limits<double>::quiet_NaN();
+}
+
+double OutputGuard::sustained_need(double required) noexcept {
+  recent_needs_[recent_at_ % recent_needs_.size()] = required;
+  recent_at_ += 1;
+  double lowest = 0.0;
+  double second = 0.0;
+  for (const double need : recent_needs_) {
+    if (need < lowest) {
+      second = lowest;
+      lowest = need;
+    } else if (need < second) {
+      second = need;
+    }
+  }
+  return second;
+}
+
+double OutputGuard::song_window(bool enabled, double asked) noexcept {
+  const std::optional<uint32_t> turn =
+      songs_ != nullptr ? songs_->turn_of(song_chain_) : std::nullopt;
+  if (!turn) {
+    song_followed_ = false;
+    return 0.0;
+  }
+  if (!song_followed_ || *turn != song_turn_) {
+    song_followed_ = true;
+    song_turn_ = *turn;
+    song_start_db_ = songs_->known(*turn);
+    song_skip_ = kSongStartWindows;
+  }
+  if (song_skip_ > 0) {
+    song_skip_ -= 1;
+  } else if (std::isfinite(asked)) {
+    songs_->note(song_turn_, asked);
+  }
+  // A song heard before goes to the level it asked then, as soon as it is
+  // this guard's to set: after an edit's hold, the window after the edit's
+  // own level arrives, which is ten seconds' worth of what this is all of.
+  if (enabled && !holding_ && std::isfinite(song_start_db_)) {
+    move_target(std::min(0.0, song_start_db_), false);
+    song_start_db_ = std::numeric_limits<double>::quiet_NaN();
+  }
+  return songs_->cap(song_turn_);
 }
 
 void OutputGuard::set_curve_level(double db) noexcept {

@@ -21,7 +21,10 @@ void run(OutputGuard& guard, std::vector<std::vector<float>>& audio,
 void repeated_peaks_do_not_pump() {
   for (const uint32_t block : {127u, 480u, 512u}) {
     OutputGuard guard(kRate, 2);
-    std::vector<std::vector<float>> audio(2, tone(1000, 0.1, kRate * 12, 0));
+    // Twenty-two seconds: the first hits take the level a step further than
+    // they ask, and that is given back over the fifteen seconds after
+    // (`kLouderMarginDb`). The bed is judged once it is at rest.
+    std::vector<std::vector<float>> audio(2, tone(1000, 0.1, kRate * 22, 0));
     for (uint32_t offset = 0; offset < audio[0].size(); offset += kRate / 2) {
       for (uint32_t frame = offset; frame < offset + 480; ++frame) {
         audio[0][frame] *= 20;
@@ -31,7 +34,7 @@ void repeated_peaks_do_not_pump() {
     const auto control = audio[0];
     run(guard, audio, block);
     double minimum = 0, maximum = -100;
-    for (uint32_t offset = kRate * 8; offset < kRate * 12; offset += kRate / 2) {
+    for (uint32_t offset = kRate * 18; offset < kRate * 22; offset += kRate / 2) {
       const double early = rms_db(audio[0], offset + 4800, offset + 7200);
       const double late = rms_db(audio[0], offset + 19200, offset + 21600);
       minimum = std::min({minimum, early, late});
@@ -63,16 +66,17 @@ void repeated_peaks_do_not_pump() {
 // a minute of music 25 dB under, which is room and is climbed into.
 void faint_sound_does_not_lift_the_level() {
   for (const auto& [under_db, climbs] : {std::pair{45.0, false}, std::pair{25.0, true}}) {
-    // A flat curve starts at 0 dB, and the loud music brings it down to its
-    // own level on its second window over the ceiling.
+    // A flat curve starts at 0 dB, and the loud music brings it down on its
+    // second window over the ceiling: a step further than it asks, given
+    // back by the twentieth second.
     OutputGuard guard(kRate, 2);
     guard.set_curve_level(0);
-    std::vector<std::vector<float>> loud(2, tone(1000, 2.0, kRate * 5, 0));
+    std::vector<std::vector<float>> loud(2, tone(1000, 2.0, kRate * 20, 0));
     run(guard, loud);
     const double settled = guard.gain_db();
     CHECK(std::abs(settled + 7.02) < 0.1);  // -1 dBTP under a +6 dB peak
     const float faint = static_cast<float>(2.0 * std::pow(10.0, -under_db / 20.0));
-    std::vector<std::vector<float>> gap(2, tone(1000, faint, kRate * 60, kRate * 5));
+    std::vector<std::vector<float>> gap(2, tone(1000, faint, kRate * 60, kRate * 20));
     run(guard, gap);
     std::printf("a minute %.0f dB under the music: level %.2f -> %.2f dB\n", under_db,
                 settled, guard.gain_db());

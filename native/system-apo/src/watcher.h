@@ -328,6 +328,10 @@ class Watcher {
    * the app to remember. Never throws.
    */
   bool follow_programme() noexcept;
+  /** Tell the output's song levels (`song_level_memory.h`) which song is
+   * playing through the chain last published: the Library's by the levels
+   * it measured of it, any other player's by the programme. */
+  void follow_song(const SourceAnalysis& source) noexcept;
   /**
    * Tell this instance which second output it plays or feeds — `split_file.h`.
    * True when the status should say so. Never throws.
@@ -433,6 +437,10 @@ class Watcher {
   std::vector<OwnedGraph> owned_;
   std::string signature_;
   bool have_signature_ = false;
+  // The song the programme names (`follow_programme`) and the chain last
+  // published, as `follow_song` files them; 0 is none.
+  uint64_t programme_song_ = 0;
+  uint64_t song_chain_ = 0;
   std::vector<std::string> logged_ignored_;
   std::string passthrough_reason_;
   // False until the first chain is logged, so the first one always says

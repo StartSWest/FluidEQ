@@ -180,6 +180,13 @@ target_link_libraries(fluideq-engine-level-glide-test
   PRIVATE fluideq-engine-dsp feq_strict)
 add_test(NAME engine-level-glide COMMAND fluideq-engine-level-glide-test)
 
+# Louder music takes the level down once, and a song heard before plays at
+# the level it asked then (song_level_memory.h).
+add_executable(fluideq-engine-song-level-test tests/song_level_test.cpp)
+target_link_libraries(fluideq-engine-song-level-test
+  PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-song-level COMMAND fluideq-engine-song-level-test)
+
 add_executable(fluideq-engine-graph-slot-test tests/graph_slot_test.cpp)
 target_link_libraries(fluideq-engine-graph-slot-test
   PRIVATE fluideq-engine-dsp feq_strict)

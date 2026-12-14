@@ -23,6 +23,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <string_view>
 
 #include "chain_level_memory.h"
+#include "song_level_memory.h"
 #include "watcher.h"
 
 namespace fluideq_engine {
@@ -331,6 +332,36 @@ void Watcher::settle_level() {
   owed_level_.reset();
   others_from_ = UINT64_MAX;
   looks_missed_ = 0;
+}
+
+void Watcher::follow_song(const SourceAnalysis& source) noexcept {
+  if (!leveling_ || song_chain_ == 0) {
+    return;
+  }
+  try {
+    const uint64_t song = source.library && source.has_level
+        ? library_song(source.level, source.peak, source.reference.value_or(0.0))
+        : programme_song_;
+    const SongLevelMemory::Turn turn = leveling_->song_levels()->begin(song, song_chain_);
+    if (turn.started && song != 0) {
+      // One line a song: which one the level was kept for is the first
+      // thing asked of a log when a song comes in at the wrong volume. The
+      // name is the app's own hash of it, or of the Library's levels.
+      char note[96] = {};
+      const int written = turn.known_db
+          ? std::snprintf(note, sizeof(note),
+                          "song %016llx: level %+.2f dB, where it is remembered",
+                          static_cast<unsigned long long>(song), *turn.known_db)
+          : std::snprintf(note, sizeof(note),
+                          "song %016llx: not heard through this sound before",
+                          static_cast<unsigned long long>(song));
+      if (written > 0) {
+        log_.write(std::string_view(note, static_cast<size_t>(written)));
+      }
+    }
+  } catch (...) {
+    // A song not followed is levelled as one never heard.
+  }
 }
 
 void Watcher::accept_level(const Chain& chain, uint64_t heard_frames) {

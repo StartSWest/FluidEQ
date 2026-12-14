@@ -328,6 +328,98 @@ void an_eq_edit_is_looked_at_and_then_remembered(IClassFactory* factory,
   CHECK(times_in_log(root, kLevel) == levels + 1);
 }
 
+/** The output of the songs below: its own, so nothing is remembered of it. */
+constexpr wchar_t kSung[] = L"{78787878-9090-1212-3434-565656565656}";
+constexpr wchar_t kSungProgramme[] =
+    L"fluideq-programme-78787878-9090-1212-3434-565656565656.txt";
+
+/**
+ * A song heard twice, through the engine as Windows runs it: the watcher
+ * reading which song the app says is playing, the output's song levels
+ * keeping what each asked, and the guard of whichever graph is playing
+ * finding the song by its chain (`song_level_memory.h`). The first time, its
+ * loud passage turns the level down; another song lets the level climb back;
+ * and the first again comes in at the level it asked, before its loud passage
+ * is heard (Ivan, 2026-12-14: "I jump ahead to a hard part and the volume
+ * lowers and lowers"). Then the same across an edit, where the guard moves to
+ * another graph and has to be told its chain again.
+ */
+void a_song_heard_before_comes_in_at_its_level(IClassFactory* factory,
+                                               const std::wstring& root) {
+  const std::wstring config = root + L"\\config\\";
+  const char* const flat = "Preamp: 0 dB\n# FluidEQAutoPreamp: ON\n";
+  const char* const other_sound =
+      "Filter: ON PK Fc 8000 Hz Gain 3 dB Q 1\nPreamp: 0 dB\n# FluidEQAutoPreamp: ON\n";
+  const char* const first_song = "# FluidEQ Engine programme v1\r\nsong=00000000000000aa\r\n";
+  const char* const second_song = "# FluidEQ Engine programme v1\r\nsong=00000000000000bb\r\n";
+  const char* const kNew = "not heard through this sound before";
+  const char* const kKnown = "where it is remembered";
+  CHECK(write_text_file(config + L"config.txt", flat));
+  CHECK(write_text_file(config + kSungProgramme, first_song));
+  const size_t news = times_in_log(root, kNew);
+  const size_t knowns = times_in_log(root, kKnown);
+  Lock lock;
+  if (!lock.open(factory, kSung)) return;
+  constexpr float kQuiet = 0.05f;
+  constexpr float kLoud = 1.5f;
+  // The level, as how far a tone comes out from how it went in, after
+  // `seconds` of it.
+  const auto level_after = [&lock](float amplitude, double seconds) {
+    float out = 0;
+    const auto blocks = static_cast<uint32_t>(seconds * kRate / kFrames);
+    for (uint32_t block = 0; block < blocks; ++block) out = lock.render_tone(amplitude);
+    return db(out) - db(amplitude);
+  };
+  level_after(kQuiet, 0.1);
+  CHECK(wait_for_log(root, kNew, news + 1));
+  // Its loud passage, +3.5 dBFS: a step further than it asks, given back.
+  level_after(kQuiet, 1.0);
+  const double asked = level_after(kLoud, 22.0);
+  CHECK(std::abs(asked + 4.52) < 0.1);
+
+  // Another song, quiet: the level climbs back over what the first asked.
+  CHECK(write_text_file(config + kSungProgramme, second_song));
+  CHECK(wait_for_log(root, kNew, news + 2));
+  const double climbed = level_after(kQuiet, 30.0);
+  CHECK(climbed > asked + 2.5);
+
+  // The first again: at its level within half a second of its quiet start,
+  // and its loud passage moves nothing.
+  CHECK(write_text_file(config + kSungProgramme, first_song));
+  CHECK(wait_for_log(root, kKnown, knowns + 1));
+  const double started = level_after(kQuiet, 0.5);
+  const double through = level_after(kLoud, 3.0);
+  // And the quiet after it does not bring the level back up: thirty seconds
+  // that lifted it 3 dB and more under the other song.
+  const double held = level_after(kQuiet, 30.0);
+  std::printf("a song heard before: asked %.2f dB, climbed to %.2f under another song, "
+              "came back in at %.2f, %.2f through its loud passage, %.2f after it\n",
+              asked, climbed, started, through, held);
+  CHECK(std::abs(started - asked) < 0.1);
+  CHECK(std::abs(through - asked) < 0.1);
+  CHECK(std::abs(held - asked) < 0.1);
+
+  // Another sound under the same song is a song not heard before; back to
+  // the first sound it is remembered, and the guard, which came across from
+  // the other graph, follows this chain's turn again: it does not climb.
+  CHECK(write_text_file(config + L"config.txt", other_sound));
+  CHECK(wait_for_log(root, kNew, news + 3));
+  // Under the other sound the guard is the one that came across from the
+  // first graph: told the new chain, it follows the song there too, and
+  // thirty quiet seconds after its loud passage do not lift the level.
+  // Left with the first chain's tag it follows nothing and climbs.
+  const double other_asked = level_after(kLoud, 8.0);
+  const double other_held = level_after(kQuiet, 30.0);
+  std::printf("  under another sound: asked %.2f dB, %.2f after thirty quiet seconds\n",
+              other_asked, other_held);
+  CHECK(std::abs(other_held - other_asked) < 0.3);
+  CHECK(write_text_file(config + L"config.txt", flat));
+  CHECK(wait_for_log(root, kKnown, knowns + 2));
+  const double back = level_after(kQuiet, 30.0);
+  std::printf("  and after an edit and back: %.2f dB\n", back);
+  CHECK(std::abs(back - asked) < 0.1);
+}
+
 void run(const wchar_t* dll_path, const std::wstring& root) {
   CHECK(CreateDirectoryW((root + L"\\config").c_str(), nullptr) != 0);
   // A curve whose own level is -12 dB, Auto normalize on.
@@ -373,6 +465,7 @@ void run(const wchar_t* dll_path, const std::wstring& root) {
   }
   a_preset_switch_lands_at_its_level(factory, root);
   an_eq_edit_is_looked_at_and_then_remembered(factory, root);
+  a_song_heard_before_comes_in_at_its_level(factory, root);
 }
 
 }  // namespace

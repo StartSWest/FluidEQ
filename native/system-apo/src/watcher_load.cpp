@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <algorithm>
 #include <exception>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -22,6 +23,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "config_file.h"
 #include "dsp_chain.h"
 #include "room_head.h"
+#include "song_level_memory.h"
 #include "watcher.h"
 
 namespace fluideq_engine {
@@ -154,6 +156,9 @@ void Watcher::load_chain() {
     // was — which is every flush of the audio pipeline, and most of the wakes
     // this directory produces, the app's own temporary files included.
     if (have_signature_ && next == signature_) {
+      // A new song through the chain already playing builds no graph: the
+      // guard finds it by its chain (`SongLevelMemory::turn_of`).
+      follow_song(source);
       const bool recovered = source_prepare_failed_;
       source_prepare_failed_ = false;
       if (recovered && rack_source_ != nullptr) source_report_ = rack_source_->source_report();
@@ -221,6 +226,18 @@ void Watcher::load_chain() {
     replay_source_.voice_runtime.clear();
     replay_source_.voice_model_guard.reset();
     const bool level_owed = plan_level(chain, *graph);
+    // Which song plays through this chain, told before the graph can be
+    // heard: its guard finds the turn already its own.
+    song_chain_ = 0;
+    try {
+      song_chain_ = std::hash<std::string>{}(LevelPredictor::whole_signature(chain)) | 1u;
+    } catch (...) {
+      // Without a name for the chain no song is followed through it.
+    }
+    follow_song(source);
+    if (leveling_ && song_chain_ != 0) {
+      graph->follow_songs(leveling_->song_levels(), SongLevelMemory::tag_of(song_chain_));
+    }
     // Said once, as the graph that did it is replaced: a count that only
     // ever lived on the audio thread, where nothing may write a log line.
     if (const Graph* previous = slot_.active()) {

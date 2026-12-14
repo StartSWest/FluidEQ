@@ -46,6 +46,15 @@ constexpr uint32_t kKick = kRate / 50;
  * starts and stops. Auto normalize settles -1 dBTP under that, 7 to 8 dB
  * down, and the bed plays at 0.25 less that level.
  */
+/**
+ * The second by which the level is at rest under a beat. The first loud
+ * passage takes the level a step further down than it asked and gives that
+ * back over the fifteen seconds after (`kLouderMarginDb` in
+ * output_guard.cpp); until then that much of Punch is missing too, so what
+ * Punch does is measured once it is over.
+ */
+constexpr uint32_t kAtRest = 20;
+
 Audio beat(uint32_t seconds) {
   Audio audio(2, tone(1000, 0.25, kRate * seconds, 0));
   for (uint32_t offset = 0; offset < audio[0].size(); offset += kBeat) {
@@ -115,15 +124,15 @@ void no_punch_is_the_guard_as_it_was() {
 // Auto normalize would have found anyway.
 void punch_lifts_the_body_and_holds_the_ceiling() {
   for (const uint32_t block : {127u, 480u}) {
-    Audio plain = beat(6);
+    Audio plain = beat(kAtRest + 2);
     Audio punched = plain;
     OutputGuard control(kRate, 2);
     OutputGuard guard(kRate, 2);
     guard.set_punch(6, OutputGuard::Return::kTight);
     run(control, plain, block);
     run(guard, punched, block);
-    const double before = bed_db(plain, control, 5, 380, 450);
-    const double after = bed_db(punched, guard, 5, 380, 450);
+    const double before = bed_db(plain, control, kAtRest + 1, 380, 450);
+    const double after = bed_db(punched, guard, kAtRest + 1, 380, 450);
     std::printf("block %u: bed %.2f dB, with 6 dB of Punch %.2f dB (%+.2f)\n",
                 block, before, after, after - before);
     // Nearly all of the 6 dB: the limiter's 150 ms release is 0.4 dB short
@@ -152,7 +161,7 @@ void punch_lifts_the_body_and_holds_the_ceiling() {
 // hit, Breathe is on Windows' straight line, 19.2 dB a second from the end
 // of the hit — 2.9 dB back by then, 5.8 dB at 300 ms.
 void breathe_comes_back_in_a_straight_line_and_tight_at_once() {
-  Audio plain = beat(6);
+  Audio plain = beat(kAtRest + 2);
   Audio tight = plain;
   Audio breathe = plain;
   OutputGuard control(kRate, 2);
@@ -163,10 +172,10 @@ void breathe_comes_back_in_a_straight_line_and_tight_at_once() {
   run(control, plain);
   run(a, tight);
   run(b, breathe);
-  const double bed = bed_db(plain, control, 5, 120, 180);
-  const double tight_early = bed_db(tight, a, 5, 120, 180) - bed;
-  const double breathe_early = bed_db(breathe, b, 5, 120, 180) - bed;
-  const double breathe_later = bed_db(breathe, b, 5, 270, 330) - bed;
+  const double bed = bed_db(plain, control, kAtRest + 1, 120, 180);
+  const double tight_early = bed_db(tight, a, kAtRest + 1, 120, 180) - bed;
+  const double breathe_early = bed_db(breathe, b, kAtRest + 1, 120, 180) - bed;
+  const double breathe_later = bed_db(breathe, b, kAtRest + 1, 270, 330) - bed;
   std::printf("150 ms after a 9 dB hit: Tight %+.2f dB, Breathe %+.2f dB; "
               "Breathe at 300 ms %+.2f dB\n",
               tight_early, breathe_early, breathe_later);
@@ -261,7 +270,7 @@ void the_paces_are_the_same_at_every_rate() {
 
     // Breathe's return: a bed at 0.25 that is 2.0 for 20 ms every half
     // second, and how far the bed is back 150 ms after the last of them.
-    Audio plain = steady(0.25f, rate * 3);
+    Audio plain = steady(0.25f, rate * (kAtRest + 2));
     for (uint32_t offset = 0; offset < plain[0].size(); offset += rate / 2) {
       std::fill_n(plain[0].begin() + offset, rate / 50, 2.0f);
     }
@@ -272,7 +281,8 @@ void the_paces_are_the_same_at_every_rate() {
     guard.set_punch(9, OutputGuard::Return::kBreathe);
     run(control, plain, rate / 100);
     run(guard, punched, rate / 100);
-    const uint32_t at = rate * 5 / 2 + rate / 50 + rate * 3 / 20 + guard.latency();
+    const uint32_t at =
+        rate * (kAtRest + 1) + rate / 2 + rate / 50 + rate * 3 / 20 + guard.latency();
     const double back = 20.0 * std::log10(punched[0][at] / plain[0][at]);
     std::printf("%u Hz: Punch halfway %+.2f dB, Breathe 150 ms on %+.2f dB\n",
                 rate, halfway, back);

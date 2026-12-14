@@ -166,6 +166,16 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   Draft in Tune with AI, a preset and the one before it, a song's own sound
   and yours) returns the volume by exactly the distance it came, in the same
   moment as the sound.
+- **A song is turned down once, and then keeps its volume.** With Auto
+  normalize on, a song with a quiet start had its volume raised little by
+  little, and when its loud part arrived (or you jumped ahead to it) the
+  volume sank again in several steps, most of all under a strong bass
+  boost. It now comes down in one move and stays there for the rest of the
+  song, instead of creeping back up in every quiet passage. A song FluidEQ
+  has already played through the same sound starts at the volume it needs
+  from its first second and is not moved at all, in the Library and with
+  any player that names its songs. Songs are remembered until the computer
+  restarts.
 - **A preset's volume is not lost on a busy computer.** With the computer
   busy, a preset picked under Auto normalize could be left several decibels
   low and climb back by itself over half a minute. It now lands where it
