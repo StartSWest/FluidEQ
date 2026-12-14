@@ -59,19 +59,21 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
   --stage-lamp: var(--rack-lamp, #{$secondary-default});
   --stage-lamp-off: var(--rack-lamp-off, color-mix(in srgb, #{$text-faint} 22%, transparent));
 
-  // The screen.
-  --stage-screen: var(--rack-screen, #{$surface-well});
-  --stage-bezel: var(
-    --rack-bezel,
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, #{$edge-tint} 24%, transparent),
-      color-mix(in srgb, #{$edge-tint} 8%, transparent)
-    )
-  );
+  // The screen. Its fill and its bezel are images, never a bare colour:
+  // neither is the last layer of the screen's background, and a colour
+  // anywhere but last makes the whole declaration invalid. Written as a
+  // colour, the card with no skin drew no screen and no bezel at all, only
+  // the glare's wedge down its left (Ivan, 2026-12-14: "weird left spacing
+  // and no spacing right"). The base has no glare: light across the graph
+  // is a skin's to add ("the graph has a shading I don't like"). A skin
+  // that says nothing of the screen (every one sold before the card) gets
+  // it in its own panel colour, not the window's well set into its wood.
+  --stage-well: var(--rack-panel, #{$surface-well});
+  --stage-screen: var(--rack-screen, linear-gradient(var(--stage-well), var(--stage-well)));
+  --stage-bezel: var(--rack-bezel, linear-gradient(var(--stage-edge), var(--stage-edge)));
   --stage-bezel-width: var(--rack-bezel-width, 1px);
   --stage-screen-radius: var(--rack-screen-radius, #{$radius-m});
-  --stage-glare: var(--rack-glare, linear-gradient(115deg, rgb(255 255 255 / 0.05), transparent 28%));
+  --stage-glare: var(--rack-glare, none);
   --stage-graticule: var(--rack-graticule, none);
 
   // The sections.
@@ -95,9 +97,10 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
   overflow: clip;
   border: 1px solid var(--stage-edge);
   border-radius: var(--stage-radius);
+  // Flat with no skin worn: grain, sheen and light are a skin's.
   background:
     var(--rack-frame, none),
-    var(--rack-skin, linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 140px)),
+    var(--rack-skin, none),
     var(--rack-base, color-mix(in srgb, #{$surface-block} 70%, #{$surface-panel}));
   // A stitched skin's seam, inside its edge; transparent draws nothing.
   outline: 1px dashed var(--stage-stitch);
@@ -172,7 +175,9 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
 
 // *** The body **************************************************************
 
-#{$stage} > .dsp-card > .dsp-card-body {
+// The Curve card's body is its own element (`.dsp-curve`): left out, its
+// graph stood on the nameplate's rule and its dials on the card's edge.
+#{$stage} > .dsp-card > :is(.dsp-card-body, .dsp-curve) {
   gap: 14px;
   padding: 14px 0 16px;
 }
@@ -213,6 +218,7 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
     .dsp-band,
     .dsp-eq-global-controls,
     .dsp-eq-strip,
+    .dsp-curve-strip,
     .dsp-dimension-group,
     .dsp-normalizer-control-surface
   ) {
