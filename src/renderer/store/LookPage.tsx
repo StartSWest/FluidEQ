@@ -16,17 +16,15 @@ import {
 } from '../../common/lookStore';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import { creditsText } from '../plus/credits';
-import { packChoice } from '../utils/controlPack';
 import { useTranslation } from '../utils/I18nContext';
-import { setKnobDesign, useKnobDesign } from '../utils/knobDesign';
-import { setSliderHandle, useSliderHandle } from '../utils/sliderHandle';
-import { setGraphLook, useSelectedLookId } from '../utils/graphStyle';
+import { setGraphLook } from '../utils/graphStyle';
 import { storeLookId, useStoreGraphLooks } from '../utils/storeGraphLooks';
 import BuyLookDialog from './BuyLookDialog';
 import { LookPicture, LookTerms, kindKeyOf, plusDateText } from './LookParts';
 import { useShownPreviews } from './lookPictureSide';
 import { refreshLookStore, useLookStore } from './lookStoreState';
-import { useWornLooks, wearRackSkin, wearWindowTheme } from './wornLooks';
+import { useLookWorn, useWornControls } from './lookWorn';
+import { wearRackSkin, wearWindowTheme } from './wornLooks';
 
 const buyLook = async (
   look: ILookListing,
@@ -75,48 +73,13 @@ function LookBrings({ parts }: { parts: TLookPackPart[] }) {
   );
 }
 
-/**
- * Wearing a knob's or a slider's pack: its knob and its handle, whichever it
- * brings, in place of the app's own; taken off, the app's own come back.
- */
-const useWornControls = (id: string) => {
-  const { packs } = useLookStore();
-  const handle = useSliderHandle();
-  const design = useKnobDesign();
-  const recipe = packs.find((pack) => pack.id === id)?.controls;
-  const choice = packChoice(id);
-  const isWorn =
-    (recipe?.knob !== undefined && design === choice) ||
-    (recipe?.slider !== undefined && handle === choice);
-  return {
-    isWorn,
-    wear: () => {
-      if (recipe?.knob) {
-        setKnobDesign(choice);
-      }
-      if (recipe?.slider) {
-        setSliderHandle(choice);
-      }
-    },
-    takeOff: () => {
-      if (design === choice) {
-        setKnobDesign('classic');
-      }
-      if (handle === choice) {
-        setSliderHandle('rect');
-      }
-    },
-  };
-};
-
 /** What the account can do with a look it has: wear it, or take it off. */
 function WearKeys({ look }: { look: ILookListing }) {
   const { t } = useTranslation();
   const { packs, newer } = useLookStore();
-  const worn = useWornLooks();
   const controls = useWornControls(look.id);
+  const isWorn = useLookWorn(look);
   const graphLooks = useStoreGraphLooks();
-  const selectedLookId = useSelectedLookId();
   const graphId = storeLookId(look.id);
   const here = packs.some((pack) => pack.id === look.id);
   // A graph style on a form this app does not draw is a newer FluidEQ's too.
@@ -141,14 +104,6 @@ function WearKeys({ look }: { look: ILookListing }) {
     );
   }
   const isControls = look.kind === 'knob' || look.kind === 'slider';
-  let isWorn = worn.rack === look.id;
-  if (look.kind === 'theme') {
-    isWorn = worn.theme === look.id;
-  } else if (look.kind === 'graph') {
-    isWorn = selectedLookId === graphId;
-  } else if (isControls) {
-    isWorn = controls.isWorn;
-  }
   if (isWorn) {
     return (
       <div className="look-page__keys">

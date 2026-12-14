@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { lookPackName } from '../../common/lookPack';
 import {
   lookIsNew,
+  lookIsTheirs,
   type ILookListing,
   type TLookListingKind,
 } from '../../common/lookStore';
@@ -14,6 +15,8 @@ import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import LookCardFace from './LookCardFace';
 import { kindKeyOf, LookTerms } from './LookParts';
+import { useLookStore } from './lookStoreState';
+import { useLookWorn } from './lookWorn';
 
 /** Each kind's mark, the one the Store's rail and a look's page give it. */
 export const KIND_GLYPH: Record<TLookListingKind, TCommunityGlyph> = {
@@ -28,7 +31,9 @@ export const KIND_GLYPH: Record<TLookListingKind, TCommunityGlyph> = {
 /**
  * A look in a grid: the gallery's own card, so the Store reads as one place,
  * its picture in the shape of its kind (`LookCardFace`) and the kind named
- * over its name in the kind's own colour.
+ * over its name in the kind's own colour. The one the window wears now says
+ * so at its foot and wears the accent's ring (Ivan, 2026-12-14: worn mark B
+ * of the mockups), so it is found at a glance on its shelf.
  */
 export default function LookCard({
   look,
@@ -39,8 +44,13 @@ export default function LookCard({
 }) {
   const { t, locale } = useTranslation();
   const name = lookPackName(look.names, locale);
+  // Only a look of the account's can be worn; a stranger's never reads so.
+  const { plusMember } = useLookStore();
+  const worn = useLookWorn(look) && lookIsTheirs(look, plusMember, Date.now());
   return (
-    <article className={`gallery-card look-card look-card--${look.kind}`}>
+    <article
+      className={`gallery-card look-card look-card--${look.kind}${worn ? ' look-card--worn' : ''}`}
+    >
       <button
         type="button"
         className="gallery-card__thumb look-card__thumb"
@@ -67,7 +77,14 @@ export default function LookCard({
           </button>
         </div>
         <div className="gallery-card__foot look-card__foot">
-          <LookTerms look={look} />
+          {worn ? (
+            <span className="look-chip look-chip--worn">
+              <Glyph name="check" />
+              {t('lookStore.page.worn')}
+            </span>
+          ) : (
+            <LookTerms look={look} />
+          )}
         </div>
       </div>
     </article>

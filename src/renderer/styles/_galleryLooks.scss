@@ -239,3 +239,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
     height: 15px;
   }
 }
+
+// The look the window wears now (`LookCard`): its foot says so in the accent,
+// and the card wears the accent's ring, inside its own edge so nothing beside
+// it moves. A ring, not a glow: flat like every card.
+.look-card--worn {
+  border-color: $secondary-default;
+  outline: 1px solid $secondary-default;
+  outline-offset: -2px;
+}
+
+.look-chip--worn {
+  background: color-mix(in srgb, $secondary-default 16%, transparent);
+  color: $secondary-default;
+
+  // On a white window the accent is darkened towards the ink, as the kinds'
+  // colours are, so the words still read.
+  :root[data-window-ink='dark'] & {
+    color: color-mix(in srgb, $secondary-default 50%, #{$text-primary});
+  }
+}
