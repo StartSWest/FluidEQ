@@ -132,6 +132,10 @@ const KEPT = [
   // The Visualizers' own What's New, opened or put aside for this release.
   'fluideq.visualsNewsSeen',
   'fluideq.seenSceneVersions',
+  // The Store's looks already told as new (`NewLookNotice.tsx`), and whether
+  // this run told one: a reset is no reason to announce every look again.
+  'fluideq.store.looksTold',
+  'fluideq.store.lookToldThisRun',
   // When the gallery was last opened, which the look picker counts new
   // scenes from: a reset is not a reason to call the whole gallery new.
   'fluideq.gallery.seenAt',

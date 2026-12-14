@@ -192,6 +192,10 @@ import './Modal.scss';
 import './BugReport.scss';
 import './AudioTroubleshooter.scss';
 import './SideBar.scss';
+// After the side bar they answer: Punch's dial under Auto normalize, then the
+// small-screen sizes, which take room back from both.
+import './SideBarPunch.scss';
+import './SideBarSmallScreen.scss';
 import './VideoBrowser.scss';
 // Online Media's search field, its rail (after `StudioRail.scss`, whose rows
 // it draws) and its notices over the page.
