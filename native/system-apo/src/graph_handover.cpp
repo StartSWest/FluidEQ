@@ -135,6 +135,7 @@ bool Graph::start_crossing(Graph* previous) noexcept {
   // empty with the rest of this graph.
   if (output_guard_ && source->output_guard_) {
     output_guard_->take_level(*source->output_guard_);
+    tell_punch();
     hand_level_over(auto_preamp_, auto_preamp_,
                     std::max(latency_frames_, source->latency_frames_) + sample_rate_ / 20,
                     true);
@@ -161,6 +162,11 @@ void Graph::keep_arriving(const float* const* planar, uint32_t frames) noexcept 
     }
   }
   raw_history_->record_peak(loudest);
+}
+
+void Graph::tell_punch() noexcept {
+  output_guard_->set_punch(punch_db_, punch_breathe_ ? OutputGuard::Return::kBreathe
+                                                     : OutputGuard::Return::kTight);
 }
 
 void Graph::remember_level_in(std::shared_ptr<AutoLevelMemory> memory) noexcept {
@@ -296,6 +302,8 @@ void Graph::adopt_state(Graph* previous) noexcept {
 
   if (output_guard_ && previous->output_guard_) {
     output_guard_.swap(previous->output_guard_);
+    // The guard that came across carries the chain before's Punch.
+    tell_punch();
     const bool eq_changed =
         auto_preamp_ &&
         (!same_bands || !same_eq_phase ||

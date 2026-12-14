@@ -51,6 +51,7 @@ import {
 import { layerGainLimit, MAX_CORRECTION_GAIN } from '../common/correctionRange';
 import { layerGroupOf } from '../common/filterDesign';
 import { getToneFilters } from '../common/tone';
+import { punchDirective } from '../common/punch';
 import { getSmartEqFilters, getSmartEqGraphicEq } from '../common/smartEq';
 import { getSmartPreAmpGain } from '../common/smartHeadroom';
 import {
@@ -854,6 +855,7 @@ export const stateToApoFiles = (
     preAmp: preAmpLine(state, layers, hasConvolution),
     engineDirectives: [
       `# FluidEQAutoPreamp: ${state.isAutoPreAmpOn ? 'ON' : 'OFF'}`,
+      ...punchDirective(state.punch),
       // The Tone is three filters and never a sampled curve, so like the
       // bands it keeps no curves stage (and its delay) switched on.
       ...(layers.some(

@@ -445,6 +445,10 @@ class Graph {
   uint32_t preamp_fade_left_ = 0;
   /** Where Auto normalize starts on this curve (`Chain::auto_preamp_start_db`). */
   double curve_level_db_ = 0.0;
+  /** This chain's Punch (`Chain::punch_db`), told to whichever guard it plays through. */
+  double punch_db_ = 0.0;
+  bool punch_breathe_ = false;
+  void tell_punch() noexcept;
   uint32_t latency_frames_;
   LatencyParts parts_{};
   std::vector<std::string> active_stages_;

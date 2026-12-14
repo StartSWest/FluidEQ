@@ -57,6 +57,7 @@ import { SelectionMode, nextBandSelection } from '../../common/bandSelection';
 import { getEqualizerState } from './equalizerApi';
 import { adoptOutputDsp, setDspRackGate } from '../dsp/store';
 import { updateOutputEditor } from './outputEditor';
+import { publishPunch } from './punchStore';
 import { IBandRevealBand, planBandReveal, revealBands } from './bandReveal';
 import {
   FilterAction,
@@ -514,6 +515,7 @@ export const FluidEqProvider = ({ children }: IFluidEqProviderProps) => {
         setCurveBandQ(state.curveBandQ);
         setCurveSmoothing(state.curveSmoothing);
         setEqCuts(state.eqCuts);
+        publishPunch(state.punch);
         setGraphViewOn(state.isGraphViewOn);
         setPreAmp(state.preAmp);
         setIsFlat(state.isFlat);

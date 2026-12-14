@@ -192,8 +192,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   font-weight: $weight-bold;
   @include tracking(0.06em);
   text-transform: uppercase;
-  // Two even lines in the strip rather than a full one and an orphan: the
-  // engine's name and its state come to more than the strip's width.
+  // One line, "Engine · on" (`SideBarEngine`), and it may reach into the
+  // strip's side padding to stay one: "Motor · activo" is 100px in a 96px
+  // strip. Where even that is not enough it breaks after the dot, in two even
+  // lines rather than a full one and an orphan.
+  margin-inline: -10px;
   text-wrap: balance;
 
   &.is-off {

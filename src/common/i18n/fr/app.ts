@@ -269,6 +269,21 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'Égaliseur système',
   'sidebar.state.on': '{engine} · actif',
   'sidebar.state.off': 'Désactivé',
+  'sidebar.engine.fluid': 'Moteur',
+  'sidebar.engine.apo': 'APO',
+  'sidebar.punch': 'Punch',
+  'sidebar.punch.hint':
+    'Avec quelle force la musique est poussée dans le limiteur : plus pleine entre les coups, jamais au-dessus du plafond. À 0, seule « Normalisation auto » agit.',
+  'sidebar.punch.return': 'Comment la musique revient après un coup',
+  'sidebar.punch.tight': 'Serré',
+  'sidebar.punch.tightHint': 'Serré : revient tout de suite après chaque coup',
+  'sidebar.punch.breathe': 'Respire',
+  'sidebar.punch.breatheHint': 'Respire : revient en enflant sur le temps',
+  'sidebar.punch.needsFluid': 'Punch agit avec le Moteur FluidEQ',
+  'sidebar.punch.needsAuto':
+    'Punch agit quand « Normalisation auto » est activée',
+  'sidebar.punch.needsEngine':
+    'Punch a besoin du moteur plus récent : mettez le moteur à jour pour l’utiliser',
   'sidebar.state.notOnOutput': 'Absent de cette sortie',
   'sidebar.preamp': 'Préampli',
   'sidebar.autoLabel': 'AUTO',

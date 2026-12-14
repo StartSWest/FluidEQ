@@ -338,6 +338,7 @@ export const createProfileStore = ({
   const getCurrentPreset = (): IPresetV2 => ({
     dsp: state.dsp,
     eqCuts: state.eqCuts,
+    punch: state.punch,
     trebleDesigns: state.trebleDesigns,
     eqPhase: state.eqPhase,
     curvePhase: state.curvePhase,

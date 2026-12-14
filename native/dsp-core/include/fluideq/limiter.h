@@ -93,6 +93,20 @@ typedef struct FeqLimiterOptions {
    */
   double platform_attack_coefficient;
   double platform_release_coefficient;
+  /**
+   * Recover in a straight line in dB at this pace, in place of the
+   * exponential release and its two coefficients. Zero or less leaves the
+   * exponential one, which every limiter but the engine's final one in its
+   * Breathe character asks for. Only the look-ahead form reads it.
+   *
+   * A straight line takes a time that grows with how deep the reduction was
+   * — 3 dB is back in a sixth of a second at 19.2 dB/s, 9 dB in half of one —
+   * where the exponential one is most of the way back in the same 150 ms
+   * whatever the depth. On a kick that takes 9 dB every beat, that is the
+   * difference between the music returning at once and swelling back in over
+   * the beat.
+   */
+  double release_db_per_second;
 } FeqLimiterOptions;
 
 /**

@@ -1,0 +1,86 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'theme' as *;
+
+// Punch, under Auto normalize (`SideBarPunch`): its name over its dial, and
+// the two returns in a row under the number.
+//
+// A sheet of its own because `SideBar.scss` is at the 500-line limit, and
+// outside `.side-bar__preamp` on purpose: that section keeps a dial Auto
+// normalize owns at full ink with AUTO under it, and a Punch that cannot be
+// heard has to look switched off like any other control.
+.side-bar__punch {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 6px;
+  margin-top: 12px;
+
+  // Over the middle of its dial, as Preamp is over its own.
+  .side-bar__head {
+    justify-self: stretch;
+    justify-content: center;
+  }
+
+  // Smaller than the preamp's 78: this is the second dial of the group, and
+  // every pixel it takes is one the output meter under it gives up.
+  .knob {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+  }
+
+  &.is-unheard .side-bar__head {
+    @include control-disabled;
+  }
+}
+
+// The strip's width, one half each: 45px a side in the 132px strip, which is
+// what a drawing needs and a word does not get ("Breathe" wants 58).
+.side-bar__punch-returns {
+  @include segmented-track;
+  justify-self: stretch;
+  min-width: 0;
+  gap: 2px;
+
+  > button {
+    display: grid;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 2px;
+    place-items: center;
+    line-height: 0;
+    @include segmented-option;
+
+    &.is-selected {
+      @include segmented-option-chosen;
+    }
+
+    &.is-selected:focus-visible {
+      box-shadow: inset 0 0 0 2px $focus-edge;
+    }
+  }
+
+  svg {
+    display: block;
+    width: 26px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// The hit the level comes back from, drawn faint so the return is the line
+// that is read.
+.side-bar__punch-hit {
+  opacity: 0.45;
+}

@@ -22,8 +22,10 @@ import { useCallback, useRef } from 'react';
 import { setMainPreAmp } from './utils/equalizerApi';
 import SideBarEngine from './components/SideBarEngine';
 import AutoPreAmpEnablerSwitch from './components/AutoPreAmpEnablerSwitch';
+import SideBarPunch from './components/SideBarPunch';
 import Knob from './widgets/Knob';
 import './styles/SideBar.scss';
+import './styles/SideBarSmallScreen.scss';
 import { useFluidEqContext } from './utils/FluidEqContext';
 import { useTranslation } from './utils/I18nContext';
 import { useCurrentEngine } from './utils/audioEngineContext';
@@ -188,6 +190,9 @@ const SideBar = ({
               <AutoPreAmpEnablerSwitch id="autoPreAmpEnabler" />
             </div>
           </section>
+          {/* Under the switch it works with, and part of the same group: no
+              hairline between them (`SideBarPunch`). */}
+          <SideBarPunch />
           {showGraphToggle ? (
             <>
               <div className="side-bar__rule" />

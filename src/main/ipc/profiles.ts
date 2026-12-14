@@ -32,6 +32,7 @@ import {
 import { ErrorCode } from '../../common/errors';
 import ChannelEnum from '../../common/channels';
 import { toTone } from '../../common/tone';
+import { toPunch } from '../../common/punch';
 import { isRestrictedPresetName } from '../../common/utils';
 import {
   deletePreset,
@@ -306,6 +307,7 @@ export const registerProfilesIpc = (deps: IProfilesIpcDeps): IProfilesIpc => {
         session.outputDspOverrides?.delete(session.activeAudioDeviceId);
         session.outputStateOverrides?.delete(session.activeAudioDeviceId);
         state.eqCuts = baseline.eqCuts;
+        state.punch = toPunch(baseline.punch);
         state.trebleDesigns = baseline.trebleDesigns;
         state.eqPhase = baseline.eqPhase;
         state.curvePhase = baseline.curvePhase;

@@ -28,6 +28,9 @@ const SMALLEST_TYPE = 10;
 const fitTypeToScreen = (mode: TWindowMode): void => {
   const root = document.documentElement;
   const scale = mode === 'player' ? 1 : screenScaleFor(window.screen.width);
+  // For the few places whose fixed sizes have to give way as well, where the
+  // type has taken back the room the scale made (`SideBarSmallScreen.scss`).
+  root.toggleAttribute('data-small-screen', scale !== 1);
   if (scale === 1) {
     root.style.removeProperty('font-size');
     root.style.removeProperty('--type-floor');

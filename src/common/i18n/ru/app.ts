@@ -264,6 +264,21 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'Системный эквалайзер',
   'sidebar.state.on': '{engine} · вкл.',
   'sidebar.state.off': 'Выключен',
+  'sidebar.engine.fluid': 'Движок',
+  'sidebar.engine.apo': 'APO',
+  'sidebar.punch': 'Панч',
+  'sidebar.punch.hint':
+    'Насколько сильно музыка прижимается к лимитеру: плотнее между ударами и никогда не выше потолка. На 0 работает только «Авто-нормализация».',
+  'sidebar.punch.return': 'Как музыка возвращается после удара',
+  'sidebar.punch.tight': 'Плотно',
+  'sidebar.punch.tightHint': 'Плотно: возвращается сразу после каждого удара',
+  'sidebar.punch.breathe': 'Дыхание',
+  'sidebar.punch.breatheHint': 'Дыхание: плавно нарастает к следующей доле',
+  'sidebar.punch.needsFluid': 'Панч работает с движком FluidEQ',
+  'sidebar.punch.needsAuto':
+    'Панч работает, когда включена «Авто-нормализация»',
+  'sidebar.punch.needsEngine':
+    'Для Панча нужен более новый движок: обновите движок',
   'sidebar.state.notOnOutput': 'Не на этом выходе',
   'sidebar.preamp': 'Предусиление',
   'sidebar.autoLabel': 'АВТО',

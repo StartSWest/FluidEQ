@@ -10,6 +10,7 @@ import { DEFAULT_EQ_CUTS, toEqCuts } from '../common/eqCuts';
 import { isCurveComparison } from '../common/curveComparison';
 import { DEFAULT_TREBLE_DESIGN, isTrebleDesign } from '../common/filterDesign';
 import type { IOutputSound } from '../common/outputSettings';
+import { DEFAULT_PUNCH, toPunch } from '../common/punch';
 import { outputDesignsOf } from './outputDesigns';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -44,6 +45,7 @@ export const sanitizeOutputSound = (value: unknown): IOutputSound => {
       input.trebleDesigns === undefined ? undefined : designs.trebleDesigns,
     eqPhase: input.eqPhase === undefined ? undefined : designs.eqPhase,
     curvePhase: input.curvePhase === undefined ? undefined : designs.curvePhase,
+    punch: input.punch === undefined ? undefined : toPunch(input.punch),
   };
 };
 
@@ -67,6 +69,7 @@ export const defaultOutputSound = (): Required<IOutputSound> => ({
   dsp: clampDspSettings(DSP_DEFAULTS),
   eqCuts: { ...DEFAULT_EQ_CUTS },
   ...outputDesignsOf({}),
+  punch: { ...DEFAULT_PUNCH },
 });
 
 const profileSounds = new Map<

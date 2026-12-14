@@ -268,6 +268,21 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'EQ di sistema',
   'sidebar.state.on': '{engine} · attivo',
   'sidebar.state.off': 'Spento',
+  'sidebar.engine.fluid': 'Motore',
+  'sidebar.engine.apo': 'APO',
+  'sidebar.punch': 'Impatto',
+  'sidebar.punch.hint':
+    'Quanto la musica viene spinta nel limiter: più piena tra un colpo e l’altro, mai oltre il tetto. A 0 lavora solo «Normalizza automaticamente».',
+  'sidebar.punch.return': 'Come torna la musica dopo un colpo',
+  'sidebar.punch.tight': 'Compatto',
+  'sidebar.punch.tightHint': 'Compatto: torna subito dopo ogni colpo',
+  'sidebar.punch.breathe': 'Respira',
+  'sidebar.punch.breatheHint': 'Respira: torna crescendo lungo la battuta',
+  'sidebar.punch.needsFluid': 'Impatto funziona con il Motore FluidEQ',
+  'sidebar.punch.needsAuto':
+    'Impatto funziona con «Normalizza automaticamente» attivo',
+  'sidebar.punch.needsEngine':
+    'Impatto richiede il motore più recente: aggiorna il motore per usarlo',
   'sidebar.state.notOnOutput': 'Non su questa uscita',
   'sidebar.preamp': 'Preamplificazione',
   'sidebar.autoLabel': 'AUTO',

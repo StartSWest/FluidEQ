@@ -192,7 +192,8 @@ std::vector<Line> tokenize(std::string_view text) {
         raw.find("# FluidEQCurveLayer: ") == 0 ||
         raw.find("# FluidEQEqLayer: ") == 0 ||
         raw.find("# FluidEQFilterDesign: ") == 0 ||
-        raw.find("# FluidEQLowLatency: ") == 0) {
+        raw.find("# FluidEQLowLatency: ") == 0 ||
+        raw.find("# FluidEQPunch: ") == 0) {
       raw.remove_prefix(2);
     }
     const size_t hash = raw.find('#');

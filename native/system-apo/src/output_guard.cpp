@@ -3,6 +3,7 @@
 #include <cmath>
 #include <limits>
 #include "auto_level_memory.h"
+#include "fluideq_engine/config.h"
 
 namespace fluideq_engine {
 namespace {
@@ -82,6 +83,23 @@ constexpr double kSoundFloorDb = -65.0;
  */
 constexpr double kRoomRangeDb = 40.0;
 
+/**
+ * How fast Punch's gain moves when its amount changes, or when Auto normalize
+ * goes on or off under it: the whole of the app's dial in half a second, one
+ * of its half-decibel steps in 28 ms. A step in gain is a step in the
+ * waveform, and a drag has to be heard as one ramp. Ivan's ears settle the
+ * number.
+ */
+constexpr double kPunchDbPerSecond = 18.0;
+
+/**
+ * `Return::kBreathe`: the release of Windows' own output limiter
+ * (CAudioLimiter in audioeng.dll), measured on the real thing offline: a
+ * straight line in dB with no hold, back from 3, 9 and 18 dB of reduction in
+ * 158, 471 and 945 ms.
+ */
+constexpr double kBreatheDbPerSecond = 19.2;
+
 constexpr double kPi = 3.14159265358979323846;
 }  // namespace
 
@@ -106,7 +124,11 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
   options.activation_threshold = options.ceiling;
   options.release_coefficient = std::exp(-1.0 / (rate_ * (enabled ? 0.15 : 1.0)));
   options.limiting_release_coefficient = options.release_coefficient;
-  options.release_hold_samples = enabled ? rate_ * 0.05 : 0;
+  // The limiter's own law unless Punch is asked for with Breathe's return.
+  const bool breathe =
+      enabled && punch_goal_db_ > 0.0 && punch_return_ == Return::kBreathe;
+  options.release_hold_samples = enabled && !breathe ? rate_ * 0.05 : 0;
+  options.release_db_per_second = breathe ? kBreatheDbPerSecond : 0.0;
   options.sample_rate = rate_;
   if (!enabled) {
     target_db_ = 0;
@@ -129,7 +151,16 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
                                     : curve_level_db_;
     glide_left_ = 0;
     armed_ = false;
+    // Nothing has come out of this guard yet, so Punch is simply there, as
+    // the level is. One that was playing with Auto normalize off is heard,
+    // and its Punch comes in at its pace below.
+    if (!heard_) {
+      punch_db_ = punch_goal_db_;
+      punch_gain_ = std::pow(10.0, punch_db_ / 20.0);
+    }
   }
+  const double punch_goal = enabled ? punch_goal_db_ : 0.0;
+  const double punch_step = kPunchDbPerSecond / rate_;
   last_input_peak_ = 0;
   for (uint32_t offset = 0; offset < frames;) {
     uint32_t count = std::min(frames - offset, window_frames_ - measured_frames_);
@@ -138,17 +169,35 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
     // reduction over the look-ahead, so a millisecond's step still arrived
     // as a small click of its own: -72 dBFS above 5 kHz over a 6 dB glide
     // in a millisecond's steps, and none of that one sample at a time.
-    if (glide_left_ > 0) {
+    if (glide_left_ > 0 || punch_db_ != punch_goal) {
       count = 1;
+    }
+    if (punch_db_ != punch_goal) {
+      punch_db_ = punch_db_ < punch_goal
+                      ? std::min(punch_goal, punch_db_ + punch_step)
+                      : std::max(punch_goal, punch_db_ - punch_step);
+      punch_gain_ = std::pow(10.0, punch_db_ / 20.0);
     }
     for (uint32_t channel = 0; channel < delay_.size(); ++channel) {
       processing_planes_[channel] = planar[channel] + offset;
+      // Punch is a gain in front of the limiter: the limiter then holds the
+      // ceiling against the louder music, and the level under it is still
+      // the one the peaks as they arrived ask for (`set_punch`).
+      if (punch_gain_ != 1.0) {
+        float* const samples = processing_planes_[channel];
+        for (uint32_t at = 0; at < count; ++at) {
+          samples[at] = static_cast<float>(samples[at] * punch_gain_);
+        }
+      }
     }
     options.maximum_gain = std::pow(10.0, applied_db() / 20.0);
     feq_linked_limiter_process(&state_.limiter, processing_planes_.data(), count, &options);
     glide_left_ -= std::min(glide_left_, count);
-    window_peak_ = std::max(window_peak_, state_.limiter.block_peak);
-    last_input_peak_ = std::max(last_input_peak_, state_.limiter.block_peak);
+    // The peak as the music arrived, before Punch's gain: what the level is
+    // judged on, and what the EQ made of the block (`last_input_peak`).
+    const double arrived_peak = state_.limiter.block_peak / punch_gain_;
+    window_peak_ = std::max(window_peak_, arrived_peak);
+    last_input_peak_ = std::max(last_input_peak_, arrived_peak);
     offset += count;
     measured_frames_ += count;
     if (measured_frames_ == window_frames_) {
@@ -196,6 +245,7 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
   // cannot overwrite what the playing one settled at, and only while the
   // level is this guard's own rather than an edit's estimate waiting for its
   // prediction. A glide needs no exception: its destination is the level.
+  heard_ = heard_ || frames > 0;
   if (memory_ != nullptr && enabled && !holding_ &&
       20.0 * std::log10(std::max(1e-12, last_input_peak_)) > kSoundFloorDb) {
     memory_->remember(target_db_, curve_level_db_);
@@ -212,7 +262,20 @@ void OutputGuard::reassess(uint32_t settling_frames) noexcept {
   quiet_seconds_ = 0;
 }
 double OutputGuard::gain_db() const noexcept {
+  // With Punch the limiter is at work on every peak by design, and what it
+  // takes off each one is the Punch, not the level: reported with its dips,
+  // the window's Preamp dial and the graph's output curve would jump by the
+  // whole amount on every kick. So with Punch it is the level the music
+  // rides at; without, the limiter's own gain as it always was.
+  if (punch_db_ > 0.0) {
+    return applied_db() + punch_db_;
+  }
   return 20.0 * std::log10(std::max(1e-12, state_.limiter.gain));
+}
+
+void OutputGuard::set_punch(double db, Return character) noexcept {
+  punch_goal_db_ = std::isfinite(db) ? std::clamp(db, 0.0, kPunchMaxDb) : 0.0;
+  punch_return_ = character;
 }
 
 void OutputGuard::move_target(double db, bool with_the_edit) noexcept {
@@ -350,6 +413,13 @@ void OutputGuard::take_level(const OutputGuard& from) noexcept {
   glide_from_db_ = from.glide_from_db_;
   glide_left_ = from.glide_left_;
   glide_frames_ = from.glide_frames_;
+  // Where its Punch is, so the two graphs cross over at one loudness; what
+  // this chain asks for is told after (`Graph::tell_punch`).
+  punch_goal_db_ = from.punch_goal_db_;
+  punch_db_ = from.punch_db_;
+  punch_gain_ = from.punch_gain_;
+  punch_return_ = from.punch_return_;
+  heard_ = from.heard_;
   state_.limiter.gain = from.state_.limiter.gain;
   state_.limiter.detector_gain = from.state_.limiter.detector_gain;
   state_.limiter.platform_db = from.state_.limiter.platform_db;

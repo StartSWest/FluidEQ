@@ -71,12 +71,26 @@ const SideBarEngine = ({
   // The key that goes with the knob the window wears (`powerKey.tsx`).
   const powerKey = usePowerKey();
   let state = t('sidebar.state.off');
+  // The same state with the engine's whole name, for the key's tooltip.
+  let stateInFull = state;
   let stateClass = ' is-off';
   if (isBroken) {
     state = t('sidebar.state.notOnOutput');
+    stateInFull = state;
     stateClass = ' is-broken';
   } else if (isEnabled) {
+    // One line under the key, "Engine · on": with the engine's whole name it
+    // was two in every language, and the strip needs the line (Ivan,
+    // 2026-12-13: "engine-on label instead of FluidEQ Engine on"). Which
+    // engine is still said: APO reads "APO", and the tooltip has the name.
     state = t('sidebar.state.on', {
+      engine: t(
+        engine === 'apo' ? 'sidebar.engine.apo' : 'sidebar.engine.fluid',
+      ),
+    });
+    // The dot stays with the engine's word if the line ever has to break.
+    state = state.replace(' \u00b7 ', '\u00a0\u00b7 ');
+    stateInFull = t('sidebar.state.on', {
       engine: t(engine === 'apo' ? 'engine.apo.name' : 'engine.fluid.name'),
     });
     stateClass = '';
@@ -92,7 +106,7 @@ const SideBarEngine = ({
         }`}
         aria-pressed={isOn}
         aria-label={t('sidebar.systemEq')}
-        title={state}
+        title={stateInFull}
         disabled={isBlockingError}
         onClick={press}
       >

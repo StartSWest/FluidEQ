@@ -124,6 +124,13 @@ add_executable(fluideq-engine-output-guard-test tests/output_guard_test.cpp)
 target_link_libraries(fluideq-engine-output-guard-test PRIVATE fluideq-engine-dsp feq_strict)
 add_test(NAME engine-output-guard COMMAND fluideq-engine-output-guard-test)
 
+# Punch: the level held over where the peaks fit for the final limiter to take
+# off every peak, its two returns, and the config line that asks for it.
+add_executable(fluideq-engine-punch-test tests/punch_test.cpp
+  src/chain_signature.cpp src/paths.cpp src/log.cpp)
+target_link_libraries(fluideq-engine-punch-test PRIVATE fluideq-engine-dsp feq_strict)
+add_test(NAME engine-punch COMMAND fluideq-engine-punch-test)
+
 # Auto normalize's level for an edit, worked out before the edit is heard: the
 # history the audio thread keeps, the two replays, and the handover taking it.
 add_executable(fluideq-engine-level-prediction-test

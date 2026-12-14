@@ -267,6 +267,21 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'EQ del sistema',
   'sidebar.state.on': '{engine} · activo',
   'sidebar.state.off': 'Apagado',
+  'sidebar.engine.fluid': 'Motor',
+  'sidebar.engine.apo': 'APO',
+  'sidebar.punch': 'Fuerza',
+  'sidebar.punch.hint':
+    'Cuánto se empuja la música contra el limitador: más llena entre golpe y golpe, sin pasar nunca del tope. En 0 solo actúa «Normalizar automáticamente».',
+  'sidebar.punch.return': 'Cómo vuelve la música después de un golpe',
+  'sidebar.punch.tight': 'Firme',
+  'sidebar.punch.tightHint': 'Firme: vuelve enseguida después de cada golpe',
+  'sidebar.punch.breathe': 'Respira',
+  'sidebar.punch.breatheHint': 'Respira: vuelve creciendo con el ritmo',
+  'sidebar.punch.needsFluid': 'Fuerza actúa con el Motor FluidEQ',
+  'sidebar.punch.needsAuto':
+    'Fuerza actúa con «Normalizar automáticamente» activado',
+  'sidebar.punch.needsEngine':
+    'Fuerza necesita el motor nuevo: actualiza el motor para usarla',
   'sidebar.state.notOnOutput': 'No está en esta salida',
   'sidebar.preamp': 'Preamplificación',
   'sidebar.autoLabel': 'AUTO',

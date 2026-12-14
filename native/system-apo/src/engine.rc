@@ -137,6 +137,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *   1.35 gives the knob EQ its Isolate: the KNOB trailer's schema 2, the
  *        only one read. Older engines, 1.34 with them, receive the rack
  *        without that trailer (ENGINE_KNOB_EQ_SINCE).
+ *   1.36 reads Punch, `# FluidEQPunch: <dB> <TIGHT|BREATHE>` beside the
+ *        Auto normalize line: the level held that far over where the peaks
+ *        fit, for the final limiter to take off every peak, with the
+ *        limiter's own return or Windows' straight one
+ *        (`OutputGuard::set_punch`). An older engine reads the line as a
+ *        comment and plays Auto normalize as it was, so the app's dial waits
+ *        for this one (ENGINE_PUNCH_SINCE).
  * ENGINE_STATUS_SINCE stays at 1.1: older status-capable engines still report
  * their health even when the new display connection is unavailable.
  */
@@ -148,8 +155,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #endif
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1, 35, 0, 0
-PRODUCTVERSION 1, 35, 0, 0
+FILEVERSION 1, 36, 0, 0
+PRODUCTVERSION 1, 36, 0, 0
 FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 FILEFLAGS 0
 FILEOS VOS_NT_WINDOWS32

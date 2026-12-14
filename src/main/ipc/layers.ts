@@ -36,6 +36,7 @@ import {
 } from '../../common/eqCuts';
 import { sanitizeSmartEqSettings } from '../../common/smartEq';
 import { isToneValues, toTone } from '../../common/tone';
+import { toPunch } from '../../common/punch';
 import onWindowMessage from './windowMessages';
 
 /**
@@ -113,6 +114,20 @@ export const registerLayersIpc = ({
     }
     const next = { ...(state.eqCuts ?? DEFAULT_EQ_CUTS), [cut]: slope };
     state.eqCuts = hasEqCut(next) ? next : undefined;
+    await handleUpdate(event, channel, false, true);
+  });
+
+  // Punch, from its dial and its two shapes under Auto normalize: the
+  // output's own, saved into its profile as the cuts above are, because every
+  // flush renders an output from its saved profile (`punch.ts`).
+  onWindowMessage(ChannelEnum.SET_PUNCH, async (event, arg) => {
+    const channel = ChannelEnum.SET_PUNCH;
+    const punch = toPunch(arg?.[0]);
+    if (punch === undefined) {
+      handleError(event, channel, ErrorCode.INVALID_PARAMETER);
+      return;
+    }
+    state.punch = punch;
     await handleUpdate(event, channel, false, true);
   });
 

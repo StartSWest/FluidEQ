@@ -103,6 +103,9 @@ constexpr size_t kMaxChainBands = 256;
 constexpr size_t kMaxGraphicCurves = 32;
 constexpr size_t kMaxGraphicPoints = 16384;
 
+/** The most Punch a config can ask for, in dB. The app's dial stops at 9. */
+inline constexpr double kPunchMaxDb = 12.0;
+
 /** Everything Equalizer APO would apply to one endpoint, once resolved. */
 struct Chain {
   // Empty when no `Convolution:` line applied. Absolute: a relative one on
@@ -147,6 +150,15 @@ struct Chain {
    * on a loud rock master measured through this engine.
    */
   double auto_preamp_start_db = 0.0;
+  /**
+   * Punch, `# FluidEQPunch: <dB> <TIGHT|BREATHE>`: how far over where the
+   * peaks fit Auto normalize holds the level, 0 to `kPunchMaxDb`, for the
+   * final limiter to take on every peak, and how the gain comes back after
+   * each (`OutputGuard::set_punch`). Only heard with Auto normalize on. An
+   * engine older than the line reads it as the comment it is.
+   */
+  double punch_db = 0.0;
+  bool punch_breathe = false;
   bool output_guard = false;
   bool stable_graphic = false;
   /**

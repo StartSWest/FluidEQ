@@ -65,6 +65,7 @@ export {
   resetEqMode,
   setDriver,
   setEqCut,
+  setPunch,
   setEqMode,
   setEqShape,
   setFilterValues,

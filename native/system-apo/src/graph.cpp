@@ -163,9 +163,12 @@ Graph::Graph(const Chain& chain, uint32_t sample_rate, uint32_t channels,
   preamp_linear_ = std::pow(10.0, chain.preamp_db / 20.0);
   auto_preamp_ = chain.auto_preamp;
   curve_level_db_ = chain.auto_preamp_start_db;
+  punch_db_ = chain.punch_db;
+  punch_breathe_ = chain.punch_breathe;
   if (chain.output_guard) {
     output_guard_ = std::make_unique<OutputGuard>(sample_rate_, channels_);
     output_guard_->set_curve_level(curve_level_db_);
+    tell_punch();
     latency_frames_ += output_guard_->latency();
     parts_.guard = output_guard_->latency();
     if (chain.auto_preamp) active_stages_.emplace_back("guard");

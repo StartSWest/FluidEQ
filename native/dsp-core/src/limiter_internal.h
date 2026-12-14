@@ -44,6 +44,20 @@ inline double release_toward(double gain,
   return next < target ? next : target;
 }
 
+/**
+ * One sample of a straight-line recovery in dB: `gain` multiplied by
+ * `ratio`, the pace as a per-sample factor above 1, and never past
+ * `target`. The limiter only calls it with a target above the gain; one at
+ * or under it is simply the answer.
+ */
+inline double release_at(double gain, double target, double ratio) {
+  if (!(target > gain)) {
+    return target;
+  }
+  const double next = gain * ratio;
+  return next < target ? next : target;
+}
+
 /** Positive modulo over a capacity, for the ring indices. */
 inline int64_t slot(int64_t value, uint32_t capacity) {
   const int64_t span = static_cast<int64_t>(capacity);

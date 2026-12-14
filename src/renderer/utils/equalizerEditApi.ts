@@ -36,6 +36,7 @@ import {
 import { type ISongIdentity } from 'common/songIdentity';
 import { type ISongEqEntry } from 'common/songEq';
 import { type ITone } from 'common/tone';
+import { type IPunch } from 'common/punch';
 import {
   sendRequest,
   setterResponseHandler,
@@ -389,6 +390,15 @@ export const setEqCut = (
 ): Promise<void> => {
   const channel = ChannelEnum.SET_EQ_CUT;
   return sendRequest(channel, [cut, slope], setterResponseHandler);
+};
+
+/**
+ * Punch for the output being edited: its amount and how the music comes
+ * back (`punch.ts`).
+ */
+export const setPunch = (punch: IPunch): Promise<void> => {
+  const channel = ChannelEnum.SET_PUNCH;
+  return sendRequest(channel, [punch], setterResponseHandler);
 };
 
 /**

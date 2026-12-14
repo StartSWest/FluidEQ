@@ -7,6 +7,7 @@ import type { IAudioDevice, IEqCuts, IState } from './constants';
 import type { IDspSettings } from './dsp/chain';
 import type { ITrebleDesigns } from './filterDesign';
 import type { TCurveComparison } from './curveComparison';
+import type { IPunch } from './punch';
 
 /** Every audible preference belongs to the output's profile. */
 export interface IOutputSound {
@@ -15,6 +16,8 @@ export interface IOutputSound {
   trebleDesigns?: ITrebleDesigns;
   eqPhase?: TCurveComparison;
   curvePhase?: TCurveComparison;
+  /** Absent is none (`punch.ts`). */
+  punch?: IPunch;
 }
 
 /** A revision prevents a queued control edit from crossing an output switch. */

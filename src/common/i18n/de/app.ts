@@ -266,6 +266,21 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'System-EQ',
   'sidebar.state.on': '{engine} · an',
   'sidebar.state.off': 'Aus',
+  'sidebar.engine.fluid': 'Engine',
+  'sidebar.engine.apo': 'APO',
+  'sidebar.punch': 'Druck',
+  'sidebar.punch.hint':
+    'Wie stark die Musik in den Limiter gedrückt wird: voller zwischen den Schlägen, nie über der Obergrenze. Bei 0 arbeitet nur „Automatisch normalisieren“.',
+  'sidebar.punch.return': 'Wie die Musik nach einem Schlag zurückkommt',
+  'sidebar.punch.tight': 'Straff',
+  'sidebar.punch.tightHint': 'Straff: nach jedem Schlag sofort wieder da',
+  'sidebar.punch.breathe': 'Atmend',
+  'sidebar.punch.breatheHint': 'Atmend: schwillt über den Takt wieder an',
+  'sidebar.punch.needsFluid': 'Druck wirkt mit der FluidEQ-Engine',
+  'sidebar.punch.needsAuto':
+    'Druck wirkt, solange „Automatisch normalisieren“ eingeschaltet ist',
+  'sidebar.punch.needsEngine':
+    'Druck braucht die neuere Engine: Aktualisieren Sie die Engine, um ihn zu nutzen',
   'sidebar.state.notOnOutput': 'Nicht auf dieser Ausgabe',
   'sidebar.preamp': 'Vorverstärkung',
   'sidebar.autoLabel': 'AUTO',

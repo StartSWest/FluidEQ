@@ -1,0 +1,83 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// The side bar on a screen the app is drawn smaller for (`screenScale.ts`,
+// marked on the root by `fitTypeToScreen`): a laptop's.
+//
+// There the words keep their size while the window does not, so the strip's
+// fixed things — the power key, the two dials, the hairlines' air — take the
+// room the output meter needs, and with Punch added under Auto normalize the
+// meter fell under its floor on a 1280-wide screen and the strip scrolled
+// (measured in the harness: 83px too long). Ivan, 2026-12-13: "make power
+// [smaller] ... and things smaller in laptop screen, not in 2K, so it fits
+// better the meters after that new addition". The names stay as they are
+// everywhere: he turned down a strip with shortened labels the same evening.
+//
+// A sheet of its own: `SideBar.scss` is at the 500-line limit, and every
+// rule here is one condition. A 2K screen takes none of it.
+:root[data-small-screen] {
+  .side-bar {
+    padding-top: 10px;
+  }
+
+  .side-bar__rule {
+    margin: 7px 0;
+  }
+
+  .side-bar__power {
+    gap: 4px;
+    padding-top: 4px;
+  }
+
+  // The bezel keeps its 3px of clear floor round a smaller key.
+  .side-bar__power-button {
+    width: 50px;
+    height: 50px;
+    margin-block: 5px 8px;
+  }
+
+  // The type is larger against the strip here, so the state's one line is
+  // given more of the padding: "Moteur · actif" is 112px.
+  .side-bar__power-state {
+    margin-inline: -14px;
+  }
+
+  .side-bar__power-glyph {
+    width: 20px;
+    height: 20px;
+  }
+
+  .side-bar__preamp {
+    gap: 6px;
+
+    .knob {
+      width: 64px;
+      height: 64px;
+      flex-basis: 64px;
+    }
+  }
+
+  .side-bar__row {
+    gap: 4px;
+  }
+
+  .side-bar__punch {
+    gap: 5px;
+    margin-top: 8px;
+
+    .knob {
+      width: 48px;
+      height: 48px;
+      flex-basis: 48px;
+    }
+  }
+
+  // The floor under the meter, lower where the whole window is: its heading,
+  // its well and its scale are still all there at this height.
+  .side-bar__meter {
+    min-height: 180px;
+  }
+}

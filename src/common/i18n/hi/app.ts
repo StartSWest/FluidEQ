@@ -260,6 +260,21 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'सिस्टम EQ',
   'sidebar.state.on': '{engine} · चालू',
   'sidebar.state.off': 'बंद',
+  'sidebar.engine.fluid': 'इंजन',
+  'sidebar.engine.apo': 'APO',
+  'sidebar.punch': 'पंच',
+  'sidebar.punch.hint':
+    'संगीत को लिमिटर में कितने ज़ोर से धकेला जाए: चोटों के बीच ज़्यादा भरा हुआ, और सीमा से ऊपर कभी नहीं। 0 पर सिर्फ़ “अपने आप सामान्य करें” काम करता है।',
+  'sidebar.punch.return': 'चोट के बाद संगीत कैसे लौटता है',
+  'sidebar.punch.tight': 'टाइट',
+  'sidebar.punch.tightHint': 'टाइट: हर चोट के बाद तुरंत लौटता है',
+  'sidebar.punch.breathe': 'ब्रीद',
+  'sidebar.punch.breatheHint': 'ब्रीद: ताल के साथ उभरते हुए लौटता है',
+  'sidebar.punch.needsFluid': 'पंच FluidEQ इंजन के साथ काम करता है',
+  'sidebar.punch.needsAuto':
+    'पंच तब काम करता है जब “अपने आप सामान्य करें” चालू हो',
+  'sidebar.punch.needsEngine':
+    'पंच के लिए नया इंजन चाहिए: इसे इस्तेमाल करने के लिए इंजन अपडेट करें',
   'sidebar.state.notOnOutput': 'इस आउटपुट पर नहीं',
   'sidebar.preamp': 'प्रीएम्प',
   'sidebar.autoLabel': 'ऑटो',

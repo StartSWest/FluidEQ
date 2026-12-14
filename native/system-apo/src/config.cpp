@@ -178,6 +178,22 @@ std::optional<double> parse_preamp(std::string_view body) {
   return value;
 }
 
+// `FluidEQPunch: 6 BREATHE`: the amount in dB, then how the gain comes back.
+// Anything else is no Punch line at all, and what was read before stands.
+struct Punch {
+  double db;
+  bool breathe;
+};
+std::optional<Punch> parse_punch(std::string_view body) {
+  const std::vector<std::string_view> tokens = detail::split_ws(body);
+  double value = 0.0;
+  if (tokens.size() != 2 || !detail::parse_double(tokens[0], value) ||
+      (tokens[1] != "TIGHT" && tokens[1] != "BREATHE")) {
+    return std::nullopt;
+  }
+  return Punch{std::clamp(value, 0.0, kPunchMaxDb), tokens[1] == "BREATHE"};
+}
+
 void add_ignored(std::vector<std::string>& ignored, std::string_view command) {
   for (const auto& existing : ignored) {
     if (existing == command) {
@@ -372,6 +388,13 @@ Chain resolve_chain(const std::wstring& config_dir, const Endpoint& endpoint,
           chain.auto_preamp_start_db = std::min(0.0, chain.preamp_db);
           chain.preamp_db = 0.0;
         }
+      }
+      continue;
+    }
+    if (detail::iequals(line.command, "FluidEQPunch")) {
+      if (const std::optional<Punch> punch = parse_punch(line.body)) {
+        chain.punch_db = punch->db;
+        chain.punch_breathe = punch->breathe;
       }
       continue;
     }

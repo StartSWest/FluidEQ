@@ -267,6 +267,21 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'システム EQ',
   'sidebar.state.on': '{engine} · オン',
   'sidebar.state.off': 'オフ',
+  'sidebar.engine.fluid': 'エンジン',
+  'sidebar.engine.apo': 'APO',
+  'sidebar.punch': 'パンチ',
+  'sidebar.punch.hint':
+    '音楽をリミッターにどれだけ押し込むかを決めます。打音の間が厚くなり、上限は決して超えません。0 では「自動ノーマライズ」だけが働きます。',
+  'sidebar.punch.return': '打音のあとの音楽の戻り方',
+  'sidebar.punch.tight': 'タイト',
+  'sidebar.punch.tightHint': 'タイト: 打音のたびにすぐ戻ります',
+  'sidebar.punch.breathe': 'ブリーズ',
+  'sidebar.punch.breatheHint': 'ブリーズ: 拍に合わせてふくらむように戻ります',
+  'sidebar.punch.needsFluid': 'パンチは FluidEQ エンジンで働きます',
+  'sidebar.punch.needsAuto':
+    'パンチは「自動ノーマライズ」がオンのときに働きます',
+  'sidebar.punch.needsEngine':
+    'パンチには新しいエンジンが必要です。エンジンを更新してください',
   'sidebar.state.notOnOutput': 'この出力では動作していません',
   'sidebar.preamp': 'プリアンプ',
   'sidebar.autoLabel': '自動',

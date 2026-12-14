@@ -17,6 +17,11 @@ class OutputGuard {
   OutputGuard(uint32_t rate, uint32_t channels);
   void process(float* const* planar, uint32_t frames, bool enabled) noexcept;
   uint32_t latency() const noexcept { return latency_; }
+  /**
+   * What the window shows as Auto normalize's level: the limiter's own gain,
+   * or with Punch the level the music rides at, without the dips the limiter
+   * takes on every peak (`set_punch`).
+   */
   double gain_db() const noexcept;
   /**
    * The loudest true peak the last `process` call was handed, before any gain:
@@ -116,6 +121,37 @@ class OutputGuard {
    * from `from` (`graph.h`), which plays on meanwhile, so nothing is moved.
    */
   void take_level(const OutputGuard& from) noexcept;
+  /**
+   * Punch: the level held `db` over where the peaks fit, for the limiter to
+   * take that much off every peak that reaches the ceiling, and how its gain
+   * comes back after each. 0 is Auto normalize as it has always been.
+   *
+   * Why it exists (Ivan, 2026-12-13, on Inna's "J'adore" through a +16 dB
+   * bass shelf): with the preamp at 0 dB and Auto normalize off the music
+   * "bumps ... but is so punchy", and under Auto normalize "all things get
+   * softer". Measured, the first is Windows' own limiter at the end of the
+   * output taking up to 9.1 dB off the whole mix on every kick and letting it
+   * back over the beat: the body between the kicks plays 6.7 dB louder, the
+   * chorus 4.2 LU. That limiter holds samples and not true peaks (+0.18 dBTP
+   * came out), and nobody chose its amount. This is the same thing done on
+   * purpose: the amount is the listener's, the ceiling is this guard's
+   * -1 dBTP, and nothing reaches Windows' limiter.
+   *
+   * The level itself is found as before, on the peaks as they arrive; the
+   * amount is a gain in front of the limiter, so everything the level is
+   * told and remembers (`hold`, `settle`, `auto_level_memory.h`) is
+   * unchanged by it. It moves at `kPunchDbPerSecond`, never in a step. Off
+   * with Auto normalize: nothing limits then, and a gain alone would only be
+   * a second preamp.
+   *
+   * `kTight` is the limiter as Auto normalize has it, held 50 ms and back in
+   * 150: the music returns at once (the clip he called "D", "tiene más
+   * fuerza"). `kBreathe` is Windows' return, no hold and a straight
+   * 19.2 dB/s: 9 dB takes 0.47 s, a beat at 128 BPM, and the music swells
+   * back in (his "C"). With no Punch the limiter is Tight whatever is asked.
+   */
+  enum class Return { kTight, kBreathe };
+  void set_punch(double db, Return character) noexcept;
  private:
   /**
    * An edit's new level, glided to rather than stepped: a level stepped
@@ -146,6 +182,14 @@ class OutputGuard {
   uint32_t glide_left_ = 0;
   uint32_t glide_frames_ = 1;
   double last_input_peak_ = 0;
+  // Punch (`set_punch`): what is asked for, and where the gain in front of
+  // the limiter is on its way there, in dB and as the factor it multiplies by.
+  double punch_goal_db_ = 0;
+  double punch_db_ = 0;
+  double punch_gain_ = 1.0;
+  Return punch_return_ = Return::kTight;
+  /** Whether this guard has put out anything yet (`process`). */
+  bool heard_ = false;
   /** The next enabled block starts over: from `memory_`, or the curve's level. */
   bool armed_ = true;
   AutoLevelMemory* memory_ = nullptr;
