@@ -55,6 +55,12 @@ export interface IStagePlate {
   /** The words printed on the plate, and the rules drawn on it. */
   silk?: TLookColour;
   rule?: TLookColour;
+  /**
+   * A rule's second line, drawn after it: lighter than the rule it reads as
+   * a groove cut into the plate, darker as a ridge standing on it. With none
+   * a rule is one clean line, and a see-through `rule` draws no rules at all.
+   */
+  ruleRelief?: TLookColour;
   /** The screen a stage's picture is behind, its bezel and the light on its glass. */
   screen?: TStageFill;
   bezel?: TStageFill;
@@ -85,7 +91,26 @@ export interface IStageShape {
   sectionRadius?: number;
   /** How much larger a group's first dial is than the others: 1 keeps them equal. */
   mainDial?: number;
+  /**
+   * How a group's dials are shared out in it (Ivan, 2026-12-14: a DSP skin
+   * "needs to have the different UI: knob distributions and dividers"):
+   * together in its middle (`centre`, the card's own way), together from its
+   * left as on a channel strip (`start`), or across its whole width
+   * (`spread`).
+   */
+  dials?: TStageDials;
+  /** The room between two dials of a group, in px. */
+  dialGap?: number;
+  /**
+   * A rule between a group's dials, drawn as the plate's rules are, relief
+   * and all. Not with `spread`, where nothing says where the middle between
+   * two dials is.
+   */
+  dialRules?: boolean;
 }
+
+export const STAGE_DIALS = ['centre', 'start', 'spread'] as const;
+export type TStageDials = (typeof STAGE_DIALS)[number];
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -137,6 +162,7 @@ const COLOURS = [
   'lampOff',
   'silk',
   'rule',
+  'ruleRelief',
   'sectionInk',
   'stitch',
 ] as const;
@@ -192,6 +218,7 @@ export const parseStageShape = (value: unknown): IStageShape | undefined => {
     screenRadius: numberIn(value.screenRadius, 0, 24),
     sectionRadius: numberIn(value.sectionRadius, 0, 16),
     mainDial: numberIn(value.mainDial, 1, 1.4),
+    dialGap: numberIn(value.dialGap, 2, 28),
   };
   (Object.keys(numbers) as (keyof typeof numbers)[]).forEach((name) => {
     const number = numbers[name];
@@ -204,6 +231,13 @@ export const parseStageShape = (value: unknown): IStageShape | undefined => {
   }
   if (value.sections === 'modules' || value.sections === 'open') {
     shape.sections = value.sections;
+  }
+  const dials = STAGE_DIALS.find((name) => name === value.dials);
+  if (dials !== undefined) {
+    shape.dials = dials;
+  }
+  if (value.dialRules === true && dials !== 'spread') {
+    shape.dialRules = true;
   }
   return Object.keys(shape).length > 0 ? shape : undefined;
 };

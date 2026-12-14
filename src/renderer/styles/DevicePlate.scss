@@ -1,0 +1,159 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'constant' as *;
+@use 'plateTokens' as *;
+@use 'theme' as *;
+
+// THE EQUALISER AND THE RACK ARE ONE DEVICE (Ivan, 2026-12-14: "fix borders so
+// the whole UI with the graph, the sliders and the DSP card looks like the
+// same thing ... so all looks from the same device"; "we don't need the inner
+// border in the DSP card, it should be the whole thing"; shown three ways on
+// the Equaliser with the graph open under it, he took the second, "la 2").
+//
+// The EQ page and the rack's page each stood on section cards: the page's,
+// the graph's, and on the rack's page a stage's own card inside the page's,
+// so a worn DSP skin was a wooden card in a grey page beside a grey graph.
+// Now ONE plate lies under the whole centre column on those two pages - the
+// chain's bar, the rail, the stage, the graph's tabs and the sliders stand on
+// it with no ground or edge of their own - and the graph is its screen, from
+// side to side behind the bezel a stage's picture has.
+//
+// THE PLATE IS THE WINDOW THEME'S (Ivan, the same day, shown the plate in a
+// DSP skin's wood: "those skins are from the window's theme; what I want
+// with DSP is the UI format and possibly a skin inside the DSP's own card",
+// "otherwise there is no point in having a DSP skin"). The worn theme
+// dresses all of it at once (`--plate-*`, `store/wornLooks.ts`), and with no
+// theme it is the window's own colours. A DSP skin never reaches it: it
+// makes the stage a device standing on the plate (`_dspStageCard.scss`).
+//
+// The plate is drawn once, behind the column's boxes, rather than by each
+// box: a skin's grain laid box by box started again at every seam.
+//
+// Not under a Plus scene running up the column (the picture is the page's
+// face there, `SceneColumn.scss`) and not with the graph full screen, a frame
+// of its own. Only while the rack's page is the rack: the paused page a
+// game's own sound puts there is a plain page on its card.
+//
+// Two `:has()` side by side, never one inside the other: a nested one is
+// not valid, and inside a forgiving `:is()` it was dropped without a word,
+// which left the rack's page off the plate.
+$eq-page: ':has(> .middle-content > .workspace-tab-panel--eq)';
+$rack-page: ':has(> .middle-content > .workspace-tab-panel--dsp > .workspace-tab-panel__scroll > .dsp-studio)';
+//
+// The window's own column (`.app-workspace`'s child) and no other: Help draws
+// the EQ page in frames of its own with the same classes, some with no head
+// or graph over the page, where a plate measured for the window's column
+// would stand 8px short of the page's top.
+$column: '.app-workspace > .center-workspace:not(.is-graph-full):is(#{$eq-page}, #{$rack-page})';
+$on-plate: ':root:not(.is-scene-column) #{$column}';
+
+// A card's corner less its edge: what stands inside the plate's edge and
+// reaches it turns with it.
+$plate-inner-radius: calc(#{$card-radius} - 1px);
+
+#{$on-plate} {
+  @include plate-tokens(plate);
+
+  // Where the column's cards stood: 8px under the titlebar, out to the
+  // column's sides, 10px over its foot (`App.scss`, the section card pages).
+  // The column is its own stacking context (`contain: layout`), so this lies
+  // under everything in it and over nothing outside it.
+  &::before {
+    position: absolute;
+    z-index: -1;
+    box-sizing: border-box;
+    inset: 8px 0 10px;
+    border: 1px solid var(--stage-edge);
+    border-radius: $card-radius;
+    @include plate-ground(plate);
+    // A stitched theme's seam, inside the plate's edge; transparent draws
+    // nothing.
+    outline: 1px dashed var(--stage-stitch);
+    outline-offset: -7px;
+    content: '';
+    pointer-events: none;
+  }
+
+  // The column's boxes keep their place and their edges' width, so nothing
+  // moves, and give up their own face and edge to the plate.
+  > .center-head,
+  > .graph-wrapper,
+  > .middle-content > .workspace-tab-panel:is(.workspace-tab-panel--eq, .workspace-tab-panel--dsp) {
+    border-color: transparent;
+    background: none;
+  }
+
+  // *** The screen ********************************************************
+
+  // The graph is the plate's screen from side to side: the screen's fill
+  // behind the drawing and the bezel as a band over and under it, where the
+  // rules between the graph and its neighbours were. No graticule: the graph
+  // draws its own grid.
+  > .graph-wrapper > .graph-plot {
+    border: solid transparent;
+    border-width: var(--stage-bezel-width) 0;
+    background:
+      var(--stage-screen) padding-box,
+      var(--stage-bezel) border-box;
+  }
+
+  // Under its page the screen ends on the plate's own foot, which is its
+  // edge there.
+  &:not(.is-graph-first) > .graph-wrapper > .graph-plot {
+    border-bottom-width: 0;
+  }
+
+  // *** The bands *********************************************************
+
+  // The EQ page's head over its screen. No rule under it: the bezel is the
+  // line.
+  > .center-head {
+    border-radius: $plate-inner-radius $plate-inner-radius 0 0;
+    background: var(--stage-band) padding-box;
+  }
+
+  // A row of tabs is a band across the plate. The EQ page's own row stands
+  // under the screen, whose bezel is the line over it, and over the sliders,
+  // with a rule between.
+  > .middle-content
+    > .workspace-tab-panel.workspace-tab-panel--eq
+    > .workspace-tab-panel__row
+    > .eq-layer-tabs {
+    border-top: 0;
+    @include plate-rule;
+    background: var(--stage-band);
+  }
+
+  // The graph's card under a page: the seam between the page and the card is
+  // a rule, the card's own top edge, and the row carries that rule's second
+  // line on its first pixel (laid on the wrapper it would lie under the
+  // row's band). Over the screen the row draws no rule of its own, the bezel
+  // being the line; over a tab's page it does.
+  &:not(.is-graph-first) > .graph-wrapper:is(.has-card-head, .graph-card-panel) {
+    border-top-color: var(--stage-rule);
+  }
+
+  > .graph-wrapper.has-card-head .eq-layer-tabs {
+    border-bottom-color: transparent;
+    background: var(--stage-band);
+    box-shadow: inset 0 1px 0 var(--stage-relief);
+  }
+
+  > .graph-wrapper.graph-card-panel .eq-layer-tabs {
+    border-bottom: 1px solid var(--stage-rule);
+    background: var(--stage-band);
+    box-shadow:
+      inset 0 1px 0 var(--stage-relief),
+      0 1px 0 var(--stage-relief);
+  }
+}
+
+// A worn theme's own inks for the quiet words on its plate.
+:root[data-theme-plate]:not(.is-scene-column) #{$column} {
+  --text-muted: var(--plate-ink-muted);
+  --text-faint: var(--plate-ink-faint);
+}

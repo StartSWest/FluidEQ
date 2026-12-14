@@ -1,0 +1,71 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'theme' as *;
+
+// WHAT A PLATE IS MADE OF, READ IN TWO PLACES, EACH FROM ITS OWN LOOK: the
+// plate under the equaliser's and the rack's pages (`DevicePlate.scss`) is
+// the window theme's, and a stage's card (`_dspStageCard.scss`) is the DSP
+// skin's (Ivan, 2026-12-14: "those skins are from the window's theme; what I
+// want with DSP is the UI format and possibly a skin inside the DSP's own
+// card"). One list, so a plate and a card on it are built of the same parts.
+//
+// `$from` names whose variables are read: `plate` for the worn theme's
+// (`--plate-*`), `rack` for the worn DSP skin's (`--rack-*`). The app
+// writes both from the packs' recipes (`store/lookPackCss.ts`), and each
+// part falls back to the window's own colour, so nothing here knows any
+// look.
+@mixin plate-tokens($from) {
+  --stage-edge: var(--#{$from}-edge, color-mix(in srgb, #{$edge-tint} 24%, transparent));
+  --stage-stitch: var(--#{$from}-stitch, transparent);
+
+  // The rules drawn across the plate, and the second line each may carry
+  // after it (under a level rule, right of an upright one): lighter than the
+  // rule it reads as a groove cut into the plate, darker as a ridge standing
+  // on it, and with none the rule is one clean line. A skin whose rule is
+  // see-through draws no rules at all (Ivan, 2026-12-14: "3D when needed,
+  // sunk or raised, as clean as possible", "sometimes not even lines at all,
+  // depending on the rack").
+  --stage-rule: var(--#{$from}-rule, color-mix(in srgb, #{$edge-tint} 22%, transparent));
+  --stage-relief: var(--#{$from}-rule-relief, transparent);
+  --stage-hair: color-mix(in srgb, var(--stage-rule) 55%, transparent);
+
+  // A band across the plate: the chain's bar, a row of tabs, a nameplate.
+  --stage-band: var(--#{$from}-band, color-mix(in srgb, #{$surface-base} 40%, transparent));
+
+  // The screen. Its fill and its bezel are images, never a bare colour:
+  // neither is the last layer of the screen's background, and a colour
+  // anywhere but last makes the whole declaration invalid. Written as a
+  // colour, the card with no skin drew no screen and no bezel at all, only
+  // the glare's wedge down its left (Ivan, 2026-12-14: "weird left spacing
+  // and no spacing right"). A skin that says nothing of the screen (every
+  // one sold before the card) gets it in its own panel colour, not the
+  // window's well set into its wood. The window's panel colour, a step
+  // under the plate's: its well read as a black hole ("the graph is too
+  // dark").
+  --stage-well: var(--#{$from}-panel, #{$surface-panel});
+  --stage-screen: var(--#{$from}-screen, linear-gradient(var(--stage-well), var(--stage-well)));
+  --stage-bezel: var(--#{$from}-bezel, linear-gradient(var(--stage-edge), var(--stage-edge)));
+  --stage-bezel-width: var(--#{$from}-bezel-width, 1px);
+  --stage-graticule: var(--#{$from}-graticule, none);
+}
+
+// A plate's own ground: flat with no look worn, since grain, sheen and
+// light are a look's.
+@mixin plate-ground($from) {
+  background:
+    var(--#{$from}-frame, none),
+    var(--#{$from}-skin, none),
+    var(--#{$from}-base, color-mix(in srgb, #{$surface-block} 70%, #{$surface-panel}));
+}
+
+// A rule under a box, with its second line after it. The second is a line
+// of no blur laid under the border, so it takes no room and a look that
+// names none changes nothing's place.
+@mixin plate-rule {
+  border-bottom: 1px solid var(--stage-rule);
+  box-shadow: 0 1px 0 var(--stage-relief);
+}

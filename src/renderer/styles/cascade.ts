@@ -82,6 +82,10 @@ import './AnimatedHeight.scss';
 // page's own rules for its rail win the ties.
 import './StudioRail.scss';
 import './Dsp.scss';
+// The one plate under the equaliser's and the rack's pages, after the
+// column's cards (`App.scss`), the tab rows (`EqLayers.scss`,
+// `GraphCard.scss`) and the rack's page, whose faces it takes over.
+import './DevicePlate.scss';
 // The Gaming Lab's frame and rail (`GamingLabFrame`), after the rail and the
 // rack it borrows, so its page's rules stand over theirs.
 import './GamingLab.scss';

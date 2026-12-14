@@ -10,7 +10,7 @@
  */
 
 import { readLookPack, type ILookPack } from 'common/lookPack';
-import { rackSkinCss } from 'renderer/store/lookPackCss';
+import { rackSkinCss, themePlateCss } from 'renderer/store/lookPackCss';
 
 const TILE = `data:image/png;base64,${'iVBORw0KGgo'.padEnd(64, 'A')}`;
 
@@ -132,6 +132,37 @@ describe("a DSP skin's stage card, read", () => {
     expect(pack.rack?.light.skin).toHaveLength(1);
     expect(pack.rack?.stage).toEqual({ nameRadius: 4 });
   });
+
+  it("reads a rule's second line, and keeps the rule when the second is no colour", () => {
+    const pack = packOf({
+      dark: plate('#101010', { rule: '#000000a6', ruleRelief: '#e6f0f833' }),
+      light: plate('#f0f0f0', { rule: '#23272c59', ruleRelief: 'raised' }),
+    });
+    expect(pack.rack?.dark.stage).toEqual({
+      rule: '#000000a6',
+      ruleRelief: '#e6f0f833',
+    });
+    expect(pack.rack?.light.stage).toEqual({ rule: '#23272c59' });
+  });
+
+  it("reads how a group's dials are shared out, and drops what it cannot use", () => {
+    const shapeOf = (stage: Record<string, unknown>) =>
+      packOf({ dark: plate('#101010'), light: plate('#f0f0f0'), stage }).rack
+        ?.stage;
+    expect(shapeOf({ dials: 'start', dialGap: 14, dialRules: true })).toEqual({
+      dials: 'start',
+      dialGap: 14,
+      dialRules: true,
+    });
+    // Out of bounds, a word it does not know, a rule that is not `true`.
+    expect(
+      shapeOf({ nameRadius: 4, dials: 'scattered', dialGap: 90, dialRules: 1 }),
+    ).toEqual({ nameRadius: 4 });
+    // Shared out across the group, nothing says where a rule would stand.
+    expect(shapeOf({ dials: 'spread', dialRules: true })).toEqual({
+      dials: 'spread',
+    });
+  });
 });
 
 describe("a DSP skin's stage card, drawn", () => {
@@ -178,6 +209,36 @@ describe("a DSP skin's stage card, drawn", () => {
     expect(light).not.toContain('--rack-lamp: initial;');
   });
 
+  it('writes a rule and its second line, and takes the second back off a light plate that has none', () => {
+    const css = cssOf(
+      packOf({
+        dark: plate('#101010', { rule: '#000000a6', ruleRelief: '#e6f0f833' }),
+        light: plate('#f0f0f0', { rule: '#23272c59' }),
+      }),
+    );
+    const dark = ruleOf(css, ':root[data-rack-skin]');
+    expect(dark).toContain('--rack-rule: #000000a6;');
+    expect(dark).toContain('--rack-rule-relief: #e6f0f833;');
+    const light = ruleOf(css, ":root[data-rack-skin][data-window-ink='dark']");
+    expect(light).toContain('--rack-rule: #23272c59;');
+    // A groove's light lip left on a light plate would be a white line
+    // beside a rule that was meant to stand alone.
+    expect(light).toContain('--rack-rule-relief: initial;');
+  });
+
+  it('writes a see-through rule as it is said: a skin with no rules at all', () => {
+    const css = cssOf(
+      packOf({
+        dark: plate('#101010', { rule: '#00000000' }),
+        light: plate('#f0f0f0', { rule: '#00000000' }),
+      }),
+    );
+    expect(ruleOf(css, ':root[data-rack-skin]')).toContain(
+      '--rack-rule: #00000000;',
+    );
+    expect(css).not.toContain('--rack-rule-relief');
+  });
+
   it('writes the shape once for both inks, open groups without edge or fill', () => {
     const pack = packOf({
       dark: plate('#101010'),
@@ -203,6 +264,23 @@ describe("a DSP skin's stage card, drawn", () => {
       '--rack-bracket: block;',
       '--rack-section-text: center;',
     ].forEach((declaration) => expect(shape[0]).toContain(declaration));
+  });
+
+  it("writes the dials' place, their room and the rule between them", () => {
+    const shapeCss = (stage: Record<string, unknown>) =>
+      cssOf(packOf({ dark: plate('#101010'), light: plate('#f0f0f0'), stage }));
+    const strip = shapeCss({ dials: 'start', dialGap: 14, dialRules: true });
+    [
+      '--rack-dials: start;',
+      '--rack-dial-gap: 14px;',
+      '--rack-dial-rule: 1px;',
+    ].forEach((declaration) => expect(strip).toContain(declaration));
+    expect(shapeCss({ dials: 'spread' })).toContain(
+      '--rack-dials: space-evenly;',
+    );
+    expect(shapeCss({ dials: 'centre' })).toContain('--rack-dials: center;');
+    // Said nothing of: the card's own way, and no rule.
+    expect(shapeCss({ nameRadius: 4 })).not.toMatch(/--rack-dial/);
   });
 
   it("gives a skin's name plate a plate's lettering and room, unless the skin says them", () => {
@@ -252,5 +330,127 @@ describe("a DSP skin's stage card, drawn", () => {
     const css = cssOf(pack);
     expect(css).toContain('--rack-skin:');
     expect(css).not.toMatch(/--rack-(name|lamp|screen|bezel|section|main)/);
+  });
+});
+
+/**
+ * The plate under the equaliser's and the rack's pages is the window theme's
+ * (Ivan, 2026-12-14: "those skins are from the window's theme; what I want
+ * with DSP is the UI format and possibly a skin inside the DSP's own card"):
+ * the theme's rack recipe drawn as the plate's own variables, and only a
+ * plate's parts of it. What makes a stage a device stays the DSP skin's.
+ */
+describe("a window theme's plate, drawn", () => {
+  const ruleOf = (css: string, selector: string) =>
+    css
+      .split('\n')
+      .find((line) => line.startsWith(`${selector} {`))
+      ?.slice(selector.length) ?? '';
+
+  const PLATE_STAGE = {
+    ...DARK_STAGE,
+    rule: '#000000a6',
+    ruleRelief: '#e6f0f833',
+    stitch: '#e2be8c6b',
+    band: { colour: '#0b0f13' },
+  };
+
+  const plateOf = (pack: ILookPack): string => {
+    if (!pack.rack) {
+      throw new Error('no rack');
+    }
+    return themePlateCss(pack.rack, pack.pictures);
+  };
+
+  it("writes the plate's material and a plate's parts under the theme's own names", () => {
+    const css = plateOf(
+      packOf({
+        dark: plate('#101010', PLATE_STAGE),
+        light: plate('#f0f0f0', { rule: '#23272c59' }),
+        stage: SHAPE,
+      }),
+    );
+    const dark = ruleOf(css, ':root[data-theme-plate]');
+    [
+      '--plate-base: #101010;',
+      '--plate-panel: #202020;',
+      '--plate-ink-muted: #d0d0d0;',
+      '--plate-edge: #808080;',
+      '--plate-skin: url("data:image/png;base64,',
+      '--plate-rule: #000000a6;',
+      '--plate-rule-relief: #e6f0f833;',
+      '--plate-stitch: #e2be8c6b;',
+      '--plate-band: linear-gradient(#0b0f13, #0b0f13);',
+      '--plate-screen: radial-gradient(circle at 50% 40%, #241406 0%, #0a0603 75%);',
+      '--plate-bezel: linear-gradient(#3a3330, #3a3330);',
+    ].forEach((declaration) => expect(dark).toContain(declaration));
+    expect(css).toContain(
+      ':root[data-theme-plate] { --plate-bezel-width: 5px; }',
+    );
+  });
+
+  it("writes nothing of a stage's own: no name plate, lamp, glare, grid or group of dials, and no DSP skin's variable", () => {
+    const css = plateOf(
+      packOf({
+        dark: plate('#101010', PLATE_STAGE),
+        light: plate('#f0f0f0', { lamp: '#b8640a' }),
+        stage: SHAPE,
+      }),
+    );
+    expect(css).not.toMatch(
+      /--plate-(name|lamp|glare|graticule|section|silk|main|screen-radius)/,
+    );
+    expect(css).not.toContain('--rack-');
+    expect(css).not.toContain('data-rack-skin');
+  });
+
+  it('puts back on a light window what only the dark plate set', () => {
+    const css = plateOf(
+      packOf({
+        dark: plate('#101010', PLATE_STAGE),
+        light: plate('#f0f0f0', { rule: '#23272c59' }),
+      }),
+    );
+    const light = ruleOf(
+      css,
+      ":root[data-theme-plate][data-window-ink='dark']",
+    );
+    expect(light).toContain('--plate-base: #f0f0f0;');
+    expect(light).toContain('--plate-rule: #23272c59;');
+    expect(light).toContain('--plate-rule-relief: initial;');
+    expect(light).toContain('--plate-screen: initial;');
+    // Only a plate's parts are taken back: a stage's were never written.
+    expect(light).not.toContain('--plate-lamp');
+  });
+
+  it("stands the frame's fittings on the plate, and writes no shape for a theme that has none", () => {
+    const framed = plateOf(
+      packOf({
+        dark: plate('#101010'),
+        light: plate('#f0f0f0'),
+        frame: {
+          radius: 6,
+          side: 14,
+          fittings: [
+            {
+              picture: 'grain',
+              x: 'left',
+              dx: 3,
+              y: 'top',
+              dy: 3,
+              width: 8,
+              height: 8,
+            },
+          ],
+        },
+      }),
+    );
+    expect(framed).toContain('--plate-frame: url("data:image/png;base64,');
+    expect(framed).toContain('left 3px top 3px / 8px 8px no-repeat');
+
+    const bare = plateOf(
+      packOf({ dark: plate('#101010'), light: plate('#f0f0f0') }),
+    );
+    expect(bare).not.toMatch(/--plate-(frame|bezel-width)/);
   });
 });

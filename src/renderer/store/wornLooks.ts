@@ -34,7 +34,7 @@ import { DEFAULT_SHADE, setThemeShadeInBothWindows } from '../utils/theme';
 import { labOf } from '../utils/windowFill';
 import { hueOf } from '../utils/windowLight';
 import { setWindowTint, setWindowTintColour } from '../utils/windowTint';
-import { rackSkinCss, windowSurfacesCss } from './lookPackCss';
+import { rackSkinCss, themePlateCss, windowSurfacesCss } from './lookPackCss';
 import { ownedLookPack, watchLookStore } from './lookStoreState';
 
 /**
@@ -46,6 +46,18 @@ import { ownedLookPack, watchLookStore } from './lookStoreState';
  * window's Brightness, its Tint, the controls it names and the graph's look
  * it brings through the same setters the menus use, and wears its own rack
  * skin.
+ *
+ * THE THEME IS THE WINDOW'S, A DSP SKIN IS A STAGE'S (Ivan, 2026-12-14, shown
+ * one plate under the whole rack page in a DSP skin's wood: "those skins are
+ * from the window's theme; what I want with DSP is the UI format and possibly
+ * a skin inside the DSP's own card", "so it looks like a real device, the
+ * actual equaliser or maximizer", "otherwise there is no point in having a
+ * DSP skin"). So the plate under the equaliser's and the rack's pages is
+ * drawn from the worn theme for as long as it is worn (`drawPlate`), and a
+ * DSP skin dresses the stage alone, a device standing on that plate. The
+ * skin a theme brings is the theme's own plate: worn with it, the stage lies
+ * on the plate with no card of its own, and the root says so
+ * (`data-rack-of-theme`).
  */
 
 const RACK_KEY = 'fluideq.rackSkin';
@@ -54,6 +66,7 @@ const THEME_KEY = 'fluideq.windowTheme';
 const THEME_PARTS_KEY = 'fluideq.windowTheme.parts';
 const STYLE_ID = 'look-pack-rack-skin';
 const SURFACES_ID = 'look-pack-window-surfaces';
+const PLATE_ID = 'look-pack-theme-plate';
 
 let rack = readStored(RACK_KEY) ?? undefined;
 let theme = readStored(THEME_KEY) ?? undefined;
@@ -63,7 +76,7 @@ const listeners = new Set<() => void>();
 const announce = () => listeners.forEach((listener) => listener());
 
 /** The worn skin's sheet on the document, or none: what the root says is what is drawn. */
-const draw = () => {
+const drawRack = () => {
   if (typeof document === 'undefined') {
     return;
   }
@@ -105,7 +118,7 @@ let drawnSurfaces: string | undefined;
  * none the moment it does not, or another theme or the window's own
  * colours take its place.
  */
-const drawSurfaces = () => {
+const drawThemeSurfaces = () => {
   if (typeof document === 'undefined') {
     return;
   }
@@ -133,6 +146,70 @@ const drawSurfaces = () => {
   // Before the root names it, so no surface is seen with half a theme.
   sheet.textContent = windowSurfacesCss(surfaces, pack.pictures);
   root.dataset.themeSurfaces = pack.id;
+};
+
+let drawnPlate: string | undefined;
+
+/**
+ * The worn theme's plate on the document while the account has the theme and
+ * the theme has a rack recipe to make it of; the window's own colours the
+ * moment it does not.
+ */
+const drawPlate = () => {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const pack = theme === undefined ? undefined : ownedLookPack(theme);
+  const recipe = pack?.rack;
+  const next = pack && recipe ? `${pack.id}@${pack.version}` : undefined;
+  if (next === drawnPlate) {
+    return;
+  }
+  drawnPlate = next;
+  const root = document.documentElement;
+  let sheet = document.getElementById(PLATE_ID);
+  if (!pack || !recipe) {
+    sheet?.remove();
+    delete root.dataset.themePlate;
+    return;
+  }
+  if (!sheet) {
+    sheet = document.createElement('style');
+    sheet.id = PLATE_ID;
+    document.head.append(sheet);
+  }
+  // Before the root names it, so the plate is never seen half dressed.
+  sheet.textContent = themePlateCss(recipe, pack.pictures);
+  root.dataset.themePlate = pack.id;
+};
+
+/**
+ * Whether the DSP skin drawn is the drawn theme's own plate, said on the
+ * root after either changes: the stage then lies on the plate, where any
+ * other skin stands on it as a device of its own (`_dspStageCard.scss`).
+ */
+const nameOwnSkin = () => {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const root = document.documentElement;
+  const skin = root.dataset.rackSkin;
+  if (skin !== undefined && skin === root.dataset.themePlate) {
+    root.dataset.rackOfTheme = '';
+  } else {
+    delete root.dataset.rackOfTheme;
+  }
+};
+
+const draw = () => {
+  drawRack();
+  nameOwnSkin();
+};
+
+const drawSurfaces = () => {
+  drawThemeSurfaces();
+  drawPlate();
+  nameOwnSkin();
 };
 
 watchLookStore(draw);

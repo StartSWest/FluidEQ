@@ -11,7 +11,11 @@ import type {
   TSkinLayer,
 } from '../../common/lookPack';
 import { lookColourCss } from '../../common/lookPackColour';
-import type { IGraticule, TStageFill } from '../../common/lookPackStage';
+import type {
+  IGraticule,
+  TStageDials,
+  TStageFill,
+} from '../../common/lookPackStage';
 
 /** Draws one layer of a fill as CSS, or nothing when its picture is missing. */
 export type TStageLayerCss = (
@@ -50,47 +54,90 @@ const graticuleCss = ({ colour, x, y }: IGraticule): string => {
 };
 
 const COLOUR_VARS = {
-  nameInk: '--rack-name-ink',
-  nameEdge: '--rack-name-edge',
-  lamp: '--rack-lamp',
-  lampOff: '--rack-lamp-off',
-  silk: '--rack-silk',
-  rule: '--rack-rule',
-  sectionInk: '--rack-section-ink',
-  stitch: '--rack-stitch',
+  nameInk: 'name-ink',
+  nameEdge: 'name-edge',
+  lamp: 'lamp',
+  lampOff: 'lamp-off',
+  silk: 'silk',
+  rule: 'rule',
+  ruleRelief: 'rule-relief',
+  sectionInk: 'section-ink',
+  stitch: 'stitch',
 } as const;
 
 const FILL_VARS = {
-  band: '--rack-band',
-  nameFill: '--rack-name-fill',
-  screen: '--rack-screen',
-  bezel: '--rack-bezel',
-  glare: '--rack-glare',
-  sectionFill: '--rack-section-fill',
+  band: 'band',
+  nameFill: 'name-fill',
+  screen: 'screen',
+  bezel: 'bezel',
+  glare: 'glare',
+  sectionFill: 'section-fill',
 } as const;
 
+type TStageColour = keyof typeof COLOUR_VARS;
+type TStageFillName = keyof typeof FILL_VARS;
+
+/**
+ * Whose variables a plate is written as, and which of its stage parts.
+ *
+ * A DSP skin is a stage's own: the stage's card reads every part as
+ * `--rack-*`. The plate under the equaliser's and the rack's pages
+ * (`DevicePlate.scss`) is the worn window theme's, written as `--plate-*`,
+ * and has only what a plate has: its rules, its bands, its screen and its
+ * seam. A name's plate, a lamp and a group of dials belong to a stage, so
+ * the theme's plate never writes them (Ivan, 2026-12-14: "those skins are
+ * from the window's theme; what I want with DSP is the UI format and
+ * possibly a skin inside the DSP's own card").
+ */
+export interface IPlateVars {
+  prefix: 'rack' | 'plate';
+  colours: readonly TStageColour[];
+  fills: readonly TStageFillName[];
+  graticule: boolean;
+}
+
+export const STAGE_VARS: IPlateVars = {
+  prefix: 'rack',
+  colours: Object.keys(COLOUR_VARS) as TStageColour[],
+  fills: Object.keys(FILL_VARS) as TStageFillName[],
+  graticule: true,
+};
+
+export const PLATE_VARS: IPlateVars = {
+  prefix: 'plate',
+  colours: ['rule', 'ruleRelief', 'stitch'],
+  fills: ['band', 'screen', 'bezel'],
+  graticule: false,
+};
+
 /** The stage colours a plate itself says, as declarations. */
-const ownStageCss = (plate: IPlate, layerCss: TStageLayerCss): string[] => {
+const ownStageCss = (
+  plate: IPlate,
+  layerCss: TStageLayerCss,
+  vars: IPlateVars,
+): string[] => {
   const { stage } = plate;
   if (!stage) {
     return [];
   }
   const lines: string[] = [];
-  (Object.keys(COLOUR_VARS) as (keyof typeof COLOUR_VARS)[]).forEach((name) => {
+  vars.colours.forEach((name) => {
     const colour = stage[name];
     if (colour !== undefined) {
-      lines.push(`${COLOUR_VARS[name]}: ${lookColourCss(colour)};`);
+      lines.push(
+        `--${vars.prefix}-${COLOUR_VARS[name]}: ${lookColourCss(colour)};`,
+      );
     }
   });
-  (Object.keys(FILL_VARS) as (keyof typeof FILL_VARS)[]).forEach((name) => {
+  vars.fills.forEach((name) => {
     const fill = stage[name];
     const css = fill === undefined ? undefined : fillCss(fill, plate, layerCss);
     if (css !== undefined) {
-      lines.push(`${FILL_VARS[name]}: ${css};`);
+      lines.push(`--${vars.prefix}-${FILL_VARS[name]}: ${css};`);
     }
   });
-  if (stage.graticule) {
-    lines.push(`--rack-graticule: ${graticuleCss(stage.graticule)};`);
+  if (vars.graticule && stage.graticule) {
+    lines.push(`--${vars.prefix}-graticule: ${graticuleCss(stage.graticule)};`);
   }
   return lines;
 };
@@ -104,16 +151,17 @@ const ownStageCss = (plate: IPlate, layerCss: TStageLayerCss): string[] => {
 export const stagePlateCss = (
   plate: IPlate,
   layerCss: TStageLayerCss,
+  vars: IPlateVars,
   under?: IPlate,
 ): string[] => {
-  const lines = ownStageCss(plate, layerCss);
+  const lines = ownStageCss(plate, layerCss, vars);
   if (!under) {
     return lines;
   }
   const written = new Set(
     lines.map((line) => line.slice(0, line.indexOf(':'))),
   );
-  ownStageCss(under, layerCss)
+  ownStageCss(under, layerCss, vars)
     .map((line) => line.slice(0, line.indexOf(':')))
     .filter((name) => !written.has(name))
     .forEach((name) => lines.push(`${name}: initial;`));
@@ -130,6 +178,13 @@ const round = (value: number) => Math.round(value * 1000) / 1000;
  * 2026-12-14: "the Curve pill sucks for default").
  */
 const PLATE = { size: 1, case: 'upper', tracking: 0.14, pad: 11 } as const;
+
+/** Where a group's dials stand, as the row's own `justify-content`. */
+const DIALS_CSS: Record<TStageDials, string> = {
+  centre: 'center',
+  start: 'start',
+  spread: 'space-evenly',
+};
 
 const hasNamePlate = ({ dark, light }: IRackRecipe): boolean =>
   [dark, light].some(
@@ -173,6 +228,15 @@ export const stageShapeCss = (recipe: IRackRecipe): string[] => {
   }
   if (stage.mainDial !== undefined) {
     lines.push(`--rack-main-dial: ${round(stage.mainDial)};`);
+  }
+  if (stage.dials !== undefined) {
+    lines.push(`--rack-dials: ${DIALS_CSS[stage.dials]};`);
+  }
+  if (stage.dialGap !== undefined) {
+    lines.push(`--rack-dial-gap: ${round(stage.dialGap)}px;`);
+  }
+  if (stage.dialRules) {
+    lines.push('--rack-dial-rule: 1px;');
   }
   // Open groups have no edge or fill, and stand between brackets with their
   // sentence centred under them; modules are the card's own default.

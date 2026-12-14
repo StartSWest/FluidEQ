@@ -357,6 +357,26 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   height: clamp(260px, min(52vh, 60cqi), 620px);
 }
 
+// On the rack's own page the picture is also no taller than its pane has
+// room for. The window's height is not the pane's: with the response graph
+// open under the page the picture stood 620px in a pane of 606, and the
+// band's dials, the reason the page is open, were under the fold (seen
+// 2026-12-14 on a 1240px window). The pane is a size container (its height is
+// the grid's, never its content's), and the cap is what it has left after
+// the rest of the stage down to the foot of the band's dials: 398px, measured
+// at 2000 by 1240 with the head's settings on two rows (head 154, air and
+// the screen's edge 15, 13 to the band numbers, their row 30, 25 to the
+// band's module, the module 151, and 10 under it). A cap on a definite
+// height, so the loop above cannot start and every height given here still
+// holds where the pane has the room; never under 170px, then the pane scrolls.
+.workspace-tab-panel--dsp .dsp-studio__main {
+  container: dsp-panel stage-pane / size;
+}
+
+.workspace-tab-panel--dsp .dsp-eq .dsp-eq-graph {
+  max-height: max(170px, calc(100cqb - 398px));
+}
+
 // On a Full HD display the chrome around the graph becomes denser so the whole
 // EQ card stays inside the tab page without turning the graph into a strip.
 //

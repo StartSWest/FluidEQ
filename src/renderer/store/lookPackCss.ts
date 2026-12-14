@@ -17,7 +17,13 @@ import {
   type TSurfaceLayer,
 } from '../../common/lookPack';
 import { lookColourCss } from '../../common/lookPackColour';
-import { stagePlateCss, stageShapeCss } from './lookPackStageCss';
+import {
+  PLATE_VARS,
+  STAGE_VARS,
+  stagePlateCss,
+  stageShapeCss,
+  type IPlateVars,
+} from './lookPackStageCss';
 
 /**
  * A rack skin's CSS, written by the app from a pack's checked recipe
@@ -76,24 +82,27 @@ const radialCss = ({ radial }: IRadialLayer): string => {
 const plateCss = (
   plate: IPlate,
   pictures: Record<string, string>,
+  vars: IPlateVars,
   under?: IPlate,
 ): string => {
+  const { prefix } = vars;
   const skin = plate.skin
     .map((layer) => layerCss(layer, plate, pictures))
     .filter((layer): layer is string => layer !== undefined);
   return [
-    `--rack-base: ${lookColourCss(plate.base)};`,
-    `--rack-panel: ${lookColourCss(plate.panel)};`,
-    `--rack-ink-muted: ${lookColourCss(plate.inkMuted)};`,
-    `--rack-ink-faint: ${lookColourCss(plate.inkFaint)};`,
-    `--rack-edge: ${lookColourCss(plate.edge)};`,
-    `--rack-skin: ${skin.length > 0 ? skin.join(', ') : 'none'};`,
+    `--${prefix}-base: ${lookColourCss(plate.base)};`,
+    `--${prefix}-panel: ${lookColourCss(plate.panel)};`,
+    `--${prefix}-ink-muted: ${lookColourCss(plate.inkMuted)};`,
+    `--${prefix}-ink-faint: ${lookColourCss(plate.inkFaint)};`,
+    `--${prefix}-edge: ${lookColourCss(plate.edge)};`,
+    `--${prefix}-skin: ${skin.length > 0 ? skin.join(', ') : 'none'};`,
     ...stagePlateCss(
       plate,
       (layer, onPlate) =>
         'radial' in layer
           ? radialCss(layer)
           : layerCss(layer, onPlate, pictures),
+      vars,
       under,
     ),
   ].join(' ');
@@ -197,8 +206,8 @@ export const rackSkinCss = (
   pictures: Record<string, string>,
 ): string => {
   const rules = [
-    `:root[data-rack-skin] { ${plateCss(recipe.dark, pictures)} }`,
-    `:root[data-rack-skin][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, recipe.dark)} }`,
+    `:root[data-rack-skin] { ${plateCss(recipe.dark, pictures, STAGE_VARS)} }`,
+    `:root[data-rack-skin][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, STAGE_VARS, recipe.dark)} }`,
   ];
   const shape = stageShapeCss(recipe);
   if (shape.length > 0) {
@@ -213,6 +222,39 @@ export const rackSkinCss = (
       `:root[data-rack-skin] { --rack-radius: ${px(frame.radius)}; --rack-side: ${px(frame.side)};` +
         ` --rack-frame: ${fittings.length > 0 ? fittings.join(', ') : 'none'}; }`,
     );
+  }
+  return rules.join('\n');
+};
+
+/**
+ * The sheet for the worn window theme's plate: the one plate under the
+ * equaliser's and the rack's pages (`DevicePlate.scss`), in the material of
+ * the theme's own rack recipe, for a dark window and for a light one. Only a
+ * plate's parts (`PLATE_VARS`), as `--plate-*`, while the root carries
+ * `data-theme-plate`: the window is the theme's, and a DSP skin is a
+ * stage's own device on it (`rackSkinCss`).
+ */
+export const themePlateCss = (
+  recipe: IRackRecipe,
+  pictures: Record<string, string>,
+): string => {
+  const rules = [
+    `:root[data-theme-plate] { ${plateCss(recipe.dark, pictures, PLATE_VARS)} }`,
+    `:root[data-theme-plate][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, PLATE_VARS, recipe.dark)} }`,
+  ];
+  const shape: string[] = [];
+  const bezel = recipe.stage?.bezelWidth;
+  if (bezel !== undefined) {
+    shape.push(`--plate-bezel-width: ${px(bezel)};`);
+  }
+  const fittings = (recipe.frame?.fittings ?? [])
+    .map((fitting) => fittingCss(fitting, pictures))
+    .filter((fitting): fitting is string => fitting !== undefined);
+  if (fittings.length > 0) {
+    shape.push(`--plate-frame: ${fittings.join(', ')};`);
+  }
+  if (shape.length > 0) {
+    rules.push(`:root[data-theme-plate] { ${shape.join(' ')} }`);
   }
   return rules.join('\n');
 };
