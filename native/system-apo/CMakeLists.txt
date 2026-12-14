@@ -180,14 +180,6 @@ target_link_libraries(fluideq-engine-level-glide-test
   PRIVATE fluideq-engine-dsp feq_strict)
 add_test(NAME engine-level-glide COMMAND fluideq-engine-level-glide-test)
 
-# A level asked down after its edit is heard: owed, and taken off slowly
-# once the edits stop, so a band raised can be heard and a preset's two
-# writes are one move.
-add_executable(fluideq-engine-level-owed-test tests/level_owed_test.cpp)
-target_link_libraries(fluideq-engine-level-owed-test
-  PRIVATE fluideq-engine-dsp feq_strict)
-add_test(NAME engine-level-owed COMMAND fluideq-engine-level-owed-test)
-
 add_executable(fluideq-engine-graph-slot-test tests/graph_slot_test.cpp)
 target_link_libraries(fluideq-engine-graph-slot-test
   PRIVATE fluideq-engine-dsp feq_strict)

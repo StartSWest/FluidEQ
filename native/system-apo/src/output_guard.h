@@ -94,9 +94,18 @@ class OutputGuard {
    * is remembered does; after it, as a look at the music does; or before
    * anything this guard puts out is audible — a graph still filling before
    * it crosses over (`graph.h`) — when the level is simply there, limiter
-   * included. Heard, a level going up arrives at the limiter's own release
-   * at the fastest, a third of a second for 6 dB, and a preset that crossed
-   * over was heard swelling up to its level instead of at it.
+   * included.
+   *
+   * One that comes after the edit only ever lowers the level. Down is the
+   * music kept clean and cannot wait; up is a guess at room the music has
+   * not shown yet — a look is on a second and a half, and reads high when
+   * the edit lowers the peaks — and a dial still turning would be followed
+   * up and down by its own looks. The level that settles the edit
+   * (`settle`) is the one that raises it, and that one comes only once the
+   * writes have stopped, because every prediction gives way to a newer
+   * write (Ivan, 2026-12-14: "it needs to make sure is safe ... hold volume
+   * until final changes", "I want the user to not notice any volume change
+   * while never distorting").
    */
   enum class Arrival { kWithTheEdit, kAfterTheEdit, kUnheard };
   void estimate(double shift_db,
@@ -164,35 +173,14 @@ class OutputGuard {
    * sound, which crosses over `kEditGlideSeconds` beside the bands'
    * crossfade and is heard as part of the edit. Any other arrives after the
    * sound has already changed — a look at the music, tens of milliseconds
-   * to a second and a half later — and goes at `kLateGlideDbPerSecond`: in
-   * 20 ms it is a second, separate jump in volume, 0.3 s after a dial was
-   * let go and up to 5 dB a second after a preset was picked.
-   *
-   * And of those, one that asks the level DOWN is not taken then at all: it
-   * is owed (`owed_db_`). The music plays on where it was, the limiter
-   * holding the ceiling, and what is owed comes off slowly once the edits
-   * have stopped (`kOwedWaitSeconds`, `kOwedDbPerSecond`); a level that
-   * asks up meanwhile is taken off what is owed first. Two things heard on
-   * Ivan's headset on 2026-12-14 made it so. A band raised turned
-   * everything else down within a tenth of a second, so the raise could not
-   * be judged ("it immediately lowers the volume, not let me hear the
-   * results; if it distorts let's hear it and then we fix it"). And a
-   * preset is two writes, the curve and then its rack 90 to 480 ms later:
-   * the curve alone under no rack asked 1.9 dB down and got it in 0.2 s,
-   * the rack's Maximizer then asked 4.3 dB up and got it a second later
-   * ("the volume suddenly lowering and rising like a bump"). Owed, the
-   * first is never heard and the second is one rise of 2.4 dB.
+   * to a second and a half later — and takes `kLateDropSeconds` going down
+   * and `kLateRiseSeconds` going up: in 20 ms it is a second, separate jump
+   * in volume, 0.3 s after a dial was let go and up to 5 dB a second after
+   * a preset was picked.
    */
   void move_target(double db, bool with_the_edit) noexcept;
-  /** The level itself, gliding or not, without what is owed. */
-  double level_db() const noexcept;
-  /** The level `process` hands the limiter now: `level_db` and what is owed. */
+  /** The level `process` hands the limiter now, gliding or not. */
   double applied_db() const noexcept;
-  /**
-   * Whether what is owed is still to be left alone: inside its wait, or
-   * while the level of the edit being held for is still on its way.
-   */
-  bool owed_waits() const noexcept;
 
   double curve_level_db_ = 0;
   // A held edit (`hold`): the basis level and the curve level it went with.
@@ -203,13 +191,9 @@ class OutputGuard {
   double glide_from_db_ = 0;
   uint32_t glide_left_ = 0;
   uint32_t glide_frames_ = 1;
-  // How far over its level the music still plays (`move_target`), 0 or more,
-  // and the frames left before that starts to come off: counted from the
-  // last edit, or the last look that asked for more.
-  double owed_db_ = 0;
-  uint32_t owed_wait_ = 0;
-  // Frames played since the edit being held for (`hold`), for `owed_waits`.
-  uint32_t hold_frames_ = 0;
+  // The level as the gain last handed to the limiter (`process`), which a
+  // level on its way up is measured against.
+  double level_gain_ = 1.0;
   double last_input_peak_ = 0;
   // Punch (`set_punch`): what is asked for, and where the gain in front of
   // the limiter is on its way there, in dB and as the factor it multiplies by.

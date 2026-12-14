@@ -5,10 +5,8 @@
 #include <limits>
 #include "auto_level_memory.h"
 #include "fluideq_engine/config.h"
-#include "output_guard_internal.h"
 
 namespace fluideq_engine {
-using namespace output_guard_internal;
 namespace {
 /**
  * How the level comes back up once the music leaves room: after 5 s with the
@@ -116,8 +114,6 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
     // over from the curve's level.
     holding_ = false;
     glide_left_ = 0;
-    owed_db_ = 0;
-    owed_wait_ = 0;
   } else if (armed_) {
     // Where this output's music last settled, or the curve's own level when
     // nothing is remembered (`auto_level_memory.h`). The limiter meets this
@@ -126,8 +122,6 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
     target_db_ = memory_ != nullptr ? memory_->start_for(curve_level_db_)
                                     : curve_level_db_;
     glide_left_ = 0;
-    owed_db_ = 0;
-    owed_wait_ = 0;
     armed_ = false;
     // Nothing has come out of this guard yet, so Punch is simply there, as
     // the level is. One that was playing with Auto normalize off is heard,
@@ -150,21 +144,6 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
     if (glide_left_ > 0 || punch_db_ != punch_goal) {
       count = 1;
     }
-    // What is owed comes off a millisecond at a time once its wait is over:
-    // at 2 dB a second that is two thousandths of a decibel a step, a
-    // hundred and fifty times smaller than the step that clicked above, and
-    // a sample at a time for up to three seconds would be the whole block's
-    // cost again (`level_owed_test.cpp` measures it at the rounding floor).
-    // Until then the wait is counted in whatever the block is cut into.
-    if (owed_db_ > 0.0 && !owed_waits()) {
-      count = std::min(count, std::max(1u, rate_ / 1000));
-      owed_db_ = std::max(0.0, owed_db_ - kOwedDbPerSecond * count / rate_);
-    } else {
-      owed_wait_ -= std::min(owed_wait_, count);
-    }
-    if (holding_) {
-      hold_frames_ += std::min(count, UINT32_MAX - hold_frames_);
-    }
     if (punch_db_ != punch_goal) {
       punch_db_ = punch_db_ < punch_goal
                       ? std::min(punch_goal, punch_db_ + punch_step)
@@ -183,7 +162,21 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
         }
       }
     }
-    options.maximum_gain = std::pow(10.0, applied_db() / 20.0);
+    // A level on its way up takes the limiter's own gain up with it, as far
+    // under the level as it was. Left to the limiter, a rise is a reduction
+    // being let go: it arrived at the limiter's release whatever the glide
+    // said, a third of a second for 6 dB and 19.2 dB a second with Breathe,
+    // so a flattened EQ was heard 14 dB down for most of a second. A peak
+    // still in the look-ahead takes the gain straight back down, as ever.
+    // Only a glide: the climb's hundredths of a decibel a window are a
+    // staircase that the same release is what smooths.
+    const double level_gain = std::pow(10.0, applied_db() / 20.0);
+    if (glide_left_ > 0 && level_gain > level_gain_) {
+      state_.limiter.detector_gain =
+          std::min(level_gain, state_.limiter.detector_gain * level_gain / level_gain_);
+    }
+    level_gain_ = level_gain;
+    options.maximum_gain = level_gain;
     feq_linked_limiter_process(&state_.limiter, processing_planes_.data(), count, &options);
     glide_left_ -= std::min(glide_left_, count);
     // The peak as the music arrived, before Punch's gain: what the level is
@@ -213,19 +206,7 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
         quiet_seconds_ = 0;
       } else if (enabled && peak_db > kSoundFloorDb) {
         if (required < target_db_) {
-          if (overload_age_ < 10) {
-            // Within an edit's wait this is the rest of what that edit asks
-            // down, shown by the music where its look fell short: owed like
-            // the look's own part, so the level does not step under a hand
-            // still on the dial. Any other time it is the song getting
-            // louder, and taken at once as it always was.
-            const bool of_an_edit = owed_db_ > 0.0 || owed_waits();
-            const double playing = applied_db();
-            target_db_ = required;
-            owed_db_ = of_an_edit
-                           ? std::clamp(playing - level_db(), 0.0, kOwedMostDb)
-                           : 0.0;
-          }
+          if (overload_age_ < 10) target_db_ = required;
           overload_age_ = 0;
           quiet_seconds_ = 0;
         } else if (-1.0 - peak_db > target_db_ + 1.0 &&
@@ -233,12 +214,7 @@ void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) n
           const double seconds = static_cast<double>(window_frames_) / rate_;
           quiet_seconds_ += seconds;
           if (quiet_seconds_ > kRecoverAfterSeconds) {
-            // Like any level going up, the climb comes off what is owed
-            // first: the music is already playing that much over it.
-            const double climbed =
-                std::min(0.0, target_db_ + kRecoverDbPerSecond * seconds);
-            owed_db_ = std::max(0.0, owed_db_ - (climbed - target_db_));
-            target_db_ = climbed;
+            target_db_ = std::min(0.0, target_db_ + kRecoverDbPerSecond * seconds);
           }
         } else {
           quiet_seconds_ = 0;

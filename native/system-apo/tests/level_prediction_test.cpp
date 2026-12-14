@@ -392,24 +392,18 @@ void the_edit_takes_its_predicted_level_when_it_arrives() {
   // still climbing seconds later.
   CHECK(old_way.soon < old_way.before - 4.0);
   CHECK(old_way.later > old_way.soon + 1.0);
-  // Predicted: by what the bass adds to this music and no more, and none of
-  // it at once. A level asked down is owed (`level_owed_test.cpp`): half a
-  // second on the music still plays where it did, and three seconds later
-  // it is where the prediction said.
-  CHECK(std::abs(first.soon - first.before) < 0.3);
-  CHECK(first.later < first.before - 2.5);
-  CHECK(first.later > old_way.soon + 1.0);
+  // Predicted: down once, by what the bass adds to this music, and there.
+  CHECK(first.soon < first.before - 1.0);
+  CHECK(first.soon > old_way.soon + 1.0);
+  CHECK(std::abs(first.later - first.soon) < 0.3);
   // Arriving after the edit is heard, it ends where arriving first does.
   CHECK(std::abs(later.later - first.later) < 0.05);
   // A level posted for another graph is not taken: the edit waits where it
-  // was, with neither the curve's 6 dB nor the old way's climb. What the
-  // louder EQ needs the guard finds for itself, as for any music that turns
-  // out louder, and it is owed like any drop an edit asks — here for as
-  // long as this graph's own level may still be on its way, which is past
-  // these four seconds (`level_owed_test.cpp` holds that it is not for
-  // good).
+  // was, with neither the curve's 6 dB nor the old way's climb, and the
+  // guard finds for itself what the louder EQ needs, as it does for any
+  // music that turns out louder.
   CHECK(std::abs(other.soon - other.before) < 0.5);
-  CHECK(std::abs(other.later - other.before) < 0.5);
+  CHECK(std::abs(other.later - first.later) < 0.3);
   // Nothing to go on: found the old way, drop and climb, from the same place.
   CHECK(std::abs(nothing.soon - old_way.soon) < 0.1);
   CHECK(std::abs(nothing.later - old_way.later) < 0.2);

@@ -155,23 +155,21 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   preset, its rack included: it moves once, to where it belongs, and a
   preset you have already heard starts there. An EQ boost on music that
   sits under the ceiling no longer turns it down either.
-- **The volume moves with the edit, not after it.** With Auto normalize on
-  under the FluidEQ Engine, the volume used to stay where it was while you
-  turned a Tone dial or dragged a band, and jump a third of a second after
-  you let go, by several decibels on a big change. Where a change leaves
-  room it now follows the dial as one glide, and a volume that arrives a
-  moment after its change eases into place instead of stepping. Going back
-  to a sound you just had (Before and Draft in Tune with AI, a preset and
-  the one before it, a song's own sound and yours) returns the volume by
-  exactly the distance it came, in the same moment as the sound.
-- **A band raised is heard before the volume comes down.** Raising the EQ
-  with Auto normalize on turned everything else down within a tenth of a
-  second, so the raise itself could not be judged. The volume now stays
-  where it was while you work and for a second and a half after your last
-  move, with the ceiling still held, and then settles down slowly. For the
-  same reason a preset with many filters no longer dips and comes back when
-  it is picked: its volume moves once. And on a busy computer a preset's
-  volume is no longer left several decibels low to climb back by itself.
+- **The volume moves with the edit, and then stays put.** With Auto
+  normalize on under the FluidEQ Engine, the volume used to stay where it
+  was while you turned a Tone dial or dragged a band, and jump a third of a
+  second after you let go, by several decibels on a big change. Now a
+  change that makes the music louder brings the volume down as you make it,
+  so nothing distorts, and a change that leaves room (a band lowered, the EQ
+  flattened) gives the volume back in one smooth rise once you stop, a
+  quarter of a second long. Going back to a sound you just had (Before and
+  Draft in Tune with AI, a preset and the one before it, a song's own sound
+  and yours) returns the volume by exactly the distance it came, in the same
+  moment as the sound.
+- **A preset's volume is not lost on a busy computer.** With the computer
+  busy, a preset picked under Auto normalize could be left several decibels
+  low and climb back by itself over half a minute. It now lands where it
+  belongs.
 
 #### Gaming Lab
 
