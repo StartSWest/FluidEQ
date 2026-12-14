@@ -12,6 +12,10 @@ const controls: Record<keyof typeof en, string> = {
   'controls.size.m': 'Mittel',
   'controls.size.l': 'Groß',
   'controls.size.xl': 'Sehr groß',
+  'controls.pane': 'Textur',
+  'controls.pane.pack': 'Eigene',
+  'controls.pane.app': 'Die der App',
+  'controls.pane.none': 'Dieser Schieberegler bringt keine eigene Textur mit.',
   'controls.note':
     'Die App und der kompakte Player merken sich jeweils ihre eigene Auswahl.',
   'controls.store': 'Weitere Drehregler und Schieberegler im Shop',

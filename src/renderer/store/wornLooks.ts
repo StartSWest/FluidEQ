@@ -9,15 +9,13 @@ import type { ILookPack } from '../../common/lookPack';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
 import {
   KNOB_DESIGNS,
-  getKnobDesign,
-  setKnobDesign,
-  takeOffKnobDesign,
+  setKnobDesignInBothWindows,
+  takeOffKnobDesignWhereWorn,
 } from '../utils/knobDesign';
 import {
   SLIDER_HANDLES,
-  getSliderHandle,
-  setSliderHandle,
-  takeOffSliderHandle,
+  setSliderHandleInBothWindows,
+  takeOffSliderHandleWhereWorn,
 } from '../utils/sliderHandle';
 import { packChoice } from '../utils/controlPack';
 import {
@@ -27,7 +25,7 @@ import {
 } from '../utils/graphStyle';
 import { storeGraphLookOf, storeLookId } from '../utils/storeGraphLooks';
 import { getWindowLocale } from '../utils/windowLocale';
-import { DEFAULT_SHADE, setThemeShade } from '../utils/theme';
+import { DEFAULT_SHADE, setThemeShadeInBothWindows } from '../utils/theme';
 import { labOf } from '../utils/windowFill';
 import { hueOf } from '../utils/windowLight';
 import { setWindowTint, setWindowTintColour } from '../utils/windowTint';
@@ -105,7 +103,9 @@ const drawSurfaces = () => {
     return;
   }
   const pack = theme === undefined ? undefined : ownedLookPack(theme);
-  const surfaces = pack?.theme?.surfaces;
+  // The window's surfaces and the compact player's, one sheet for both.
+  const surfaces =
+    pack?.theme?.surfaces || pack?.theme?.amp ? pack.theme : undefined;
   const next = pack && surfaces ? `${pack.id}@${pack.version}` : undefined;
   if (next === drawnSurfaces) {
     return;
@@ -153,7 +153,9 @@ const applyTheme = (pack: ILookPack) => {
   if (!recipe) {
     return;
   }
-  setThemeShade(recipe.shade);
+  // Its Brightness, knob and slider in the compact player as well as the
+  // app: the theme is the whole look in both windows.
+  setThemeShadeInBothWindows(recipe.shade);
   if (recipe.tint) {
     const lab = labOf(recipe.tint);
     if (lab) {
@@ -165,15 +167,15 @@ const applyTheme = (pack: ILookPack) => {
   // it names.
   const handle = SLIDER_HANDLES.find((name) => name === recipe.handle);
   if (pack.controls?.slider) {
-    setSliderHandle(packChoice(pack.id));
+    setSliderHandleInBothWindows(packChoice(pack.id));
   } else if (handle) {
-    setSliderHandle(handle);
+    setSliderHandleInBothWindows(handle);
   }
   const knob = KNOB_DESIGNS.find((name) => name === recipe.knob);
   if (pack.controls?.knob) {
-    setKnobDesign(packChoice(pack.id));
+    setKnobDesignInBothWindows(packChoice(pack.id));
   } else if (knob) {
-    setKnobDesign(knob);
+    setKnobDesignInBothWindows(knob);
   }
   // The graph's look it brings, worn as a graph style pack is: under the
   // theme's id, and when the theme is ever gone (Plus ended, a pack taken
@@ -216,6 +218,7 @@ export const forgetWindowTheme = () => {
  * its graph look. A part changed since by another choice is that choice now,
  * and stays. The window's Brightness and Tint go back to a first launch's,
  * as the theme set them (Ivan: "so it can be reset and set by themes").
+ * In both windows, as it was worn in both (`applyTheme`).
  */
 export const takeOffWindowTheme = () => {
   const id = theme;
@@ -223,17 +226,13 @@ export const takeOffWindowTheme = () => {
     return;
   }
   forgetWindowTheme();
-  setThemeShade(DEFAULT_SHADE);
+  setThemeShadeInBothWindows(DEFAULT_SHADE);
   setWindowTint(undefined);
   if (rack === id) {
     wearRackSkin(undefined);
   }
-  if (getSliderHandle() === packChoice(id)) {
-    takeOffSliderHandle();
-  }
-  if (getKnobDesign() === packChoice(id)) {
-    takeOffKnobDesign();
-  }
+  takeOffSliderHandleWhereWorn(packChoice(id));
+  takeOffKnobDesignWhereWorn(packChoice(id));
   if (getGraphLookId() === storeLookId(id)) {
     takeOffStoreGraphLook();
   }

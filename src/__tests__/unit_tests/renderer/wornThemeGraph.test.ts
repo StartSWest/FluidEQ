@@ -10,27 +10,43 @@
 
 import type { ILookPack } from 'common/lookPack';
 import { setGraphLook } from 'renderer/utils/graphStyle';
+import { takeOffKnobDesignWhereWorn } from 'renderer/utils/knobDesign';
+import {
+  setSliderHandleInBothWindows,
+  takeOffSliderHandleWhereWorn,
+} from 'renderer/utils/sliderHandle';
+import { setThemeShadeInBothWindows } from 'renderer/utils/theme';
 import { ownedLookPack } from 'renderer/store/lookStoreState';
-import { wearWindowTheme } from 'renderer/store/wornLooks';
+import { takeOffWindowTheme, wearWindowTheme } from 'renderer/store/wornLooks';
 
-jest.mock('renderer/utils/graphStyle', () => ({ setGraphLook: jest.fn() }));
+jest.mock('renderer/utils/graphStyle', () => ({
+  getGraphLookId: jest.fn(),
+  setGraphLook: jest.fn(),
+  takeOffStoreGraphLook: jest.fn(),
+}));
 jest.mock('renderer/store/lookStoreState', () => ({
   ownedLookPack: jest.fn(),
   ownedLookPacks: jest.fn(() => []),
   useLookStore: jest.fn(() => ({ packs: [] })),
   watchLookStore: jest.fn(() => () => {}),
 }));
-jest.mock('renderer/utils/theme', () => ({ setThemeShade: jest.fn() }));
+jest.mock('renderer/utils/theme', () => ({
+  DEFAULT_SHADE: 40,
+  setThemeShadeInBothWindows: jest.fn(),
+}));
 jest.mock('renderer/utils/windowTint', () => ({
+  setWindowTint: jest.fn(),
   setWindowTintColour: jest.fn(),
 }));
 jest.mock('renderer/utils/knobDesign', () => ({
   KNOB_DESIGNS: [],
-  setKnobDesign: jest.fn(),
+  setKnobDesignInBothWindows: jest.fn(),
+  takeOffKnobDesignWhereWorn: jest.fn(),
 }));
 jest.mock('renderer/utils/sliderHandle', () => ({
-  SLIDER_HANDLES: [],
-  setSliderHandle: jest.fn(),
+  SLIDER_HANDLES: ['round', 'rect'],
+  setSliderHandleInBothWindows: jest.fn(),
+  takeOffSliderHandleWhereWorn: jest.fn(),
 }));
 
 const theme = (graph?: ILookPack['graph']): ILookPack => ({
@@ -78,5 +94,29 @@ describe('a window theme worn with the graph look it brings', () => {
   it('leaves the graph as it is when the theme brings none', () => {
     wear(theme());
     expect(setGraphLook).not.toHaveBeenCalled();
+  });
+
+  // The compact player too (Ivan, 2026-12-13: "each look need to come with
+  // the amp version too"): its Brightness and controls in both windows.
+  it('sets its Brightness and its slider in both windows', () => {
+    const pack = theme(AFTERGLOW);
+    wear({ ...pack, theme: { shade: 30, tint: '#c0803c', handle: 'round' } });
+    expect(setThemeShadeInBothWindows).toHaveBeenCalledWith(30);
+    expect(setSliderHandleInBothWindows).toHaveBeenCalledWith('round');
+  });
+
+  // Taken off, in both windows as it was worn in both: the Brightness of a
+  // first launch, and its knob and slider wherever they are still its own.
+  it('takes its Brightness, knob and slider off in both windows', () => {
+    wear(theme(AFTERGLOW));
+    jest.mocked(setThemeShadeInBothWindows).mockClear();
+    takeOffWindowTheme();
+    expect(setThemeShadeInBothWindows).toHaveBeenCalledWith(40);
+    expect(takeOffSliderHandleWhereWorn).toHaveBeenCalledWith(
+      'pack:walnut-study',
+    );
+    expect(takeOffKnobDesignWhereWorn).toHaveBeenCalledWith(
+      'pack:walnut-study',
+    );
   });
 });

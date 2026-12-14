@@ -5,11 +5,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
+  AMP_SURFACE_NAMES,
   SURFACE_NAMES,
   type IFitting,
   type IPlate,
   type IRackRecipe,
   type IRadialLayer,
+  type ISurface,
   type IThemeRecipe,
   type TSkinLayer,
   type TSurfaceLayer,
@@ -140,18 +142,18 @@ const surfaceLayerCss = (
 };
 
 /**
- * A window theme's surfaces, as the variables the window's own surfaces
- * read (`#root`, the title bar, `panel-surface`, `card-surface`): each
- * surface's layers, its veil (its own colour laid back over them, at what
- * is left of the strength) and how each layer blends. Still pictures and
- * gradients: nothing here moves or repaints by itself.
+ * One set of surfaces as the variables named `--<prefix>-<surface>-*`: each
+ * surface's layers, its veil (its own colour laid back over them, at what is
+ * left of the strength) and how each layer blends.
  */
-export const windowSurfacesCss = (
-  surfaces: NonNullable<IThemeRecipe['surfaces']>,
+export const surfaceLines = <TName extends string>(
+  prefix: string,
+  names: readonly TName[],
+  surfaces: Partial<Record<TName, ISurface>> | undefined,
   pictures: Record<string, string>,
-): string => {
-  const lines = SURFACE_NAMES.flatMap((name) => {
-    const surface = surfaces[name];
+): string[] =>
+  names.flatMap((name) => {
+    const surface = surfaces?.[name];
     if (!surface) {
       return [];
     }
@@ -164,11 +166,26 @@ export const windowSurfacesCss = (
     }
     const veil = Math.round((1 - surface.strength) * 1000) / 10;
     return [
-      `--theme-${name}-layers: ${drawn.map(({ css }) => css).join(', ')};`,
-      `--theme-${name}-veil: ${veil}%;`,
-      `--theme-${name}-blend: ${drawn.map(({ blend }) => blend).join(', ')};`,
+      `--${prefix}-${name}-layers: ${drawn.map(({ css }) => css).join(', ')};`,
+      `--${prefix}-${name}-veil: ${veil}%;`,
+      `--${prefix}-${name}-blend: ${drawn.map(({ blend }) => blend).join(', ')};`,
     ];
   });
+
+/**
+ * A window theme's surfaces, as the variables the window's own surfaces
+ * read (`#root`, the title bar, `panel-surface`, `card-surface`), and the
+ * compact player's, as its floor and panes read them (`_miniPlayerTheme.scss`).
+ * Still pictures and gradients: nothing here moves or repaints by itself.
+ */
+export const windowSurfacesCss = (
+  theme: Pick<IThemeRecipe, 'surfaces' | 'amp'>,
+  pictures: Record<string, string>,
+): string => {
+  const lines = [
+    ...surfaceLines('theme', SURFACE_NAMES, theme.surfaces, pictures),
+    ...surfaceLines('theme-amp', AMP_SURFACE_NAMES, theme.amp, pictures),
+  ];
   return lines.length > 0
     ? `:root[data-theme-surfaces] { ${lines.join(' ')} }`
     : '';

@@ -1,0 +1,16 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'sliderPaneFace' as *;
+
+// The EQ page's sliders and their scale, on the pane a Store slider brings
+// (`_sliderPaneFace.scss`), laid on the window's floor colour. Only while a
+// Store slider is worn and its pane kept: a page's card clears the face of
+// what stands on it (`App.scss`, three classes deep), and this is the one
+// time the band row has a face of its own.
+:root[data-slider-cap]:not([data-slider-pane='app']) .main-content {
+  @include slider-pane(var(--surface-base));
+}

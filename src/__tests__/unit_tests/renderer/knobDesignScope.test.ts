@@ -134,4 +134,40 @@ describe('the dials’ look', () => {
     const store = load({ 'fluideq.knobDesign': 'triangle' });
     expect(store.getKnobDesign()).toBe('classic');
   });
+
+  // A window theme is the whole look in both windows (Ivan, 2026-12-13:
+  // "each look need to come with the amp version too").
+  it('is set in both windows by a window theme, and either can change its own after', async () => {
+    const store = load({});
+    await ownPacks(
+      [controlsPack('test-brass'), controlsPack('test-steel')],
+      store.refreshLookStore,
+    );
+    store.setKnobDesignInBothWindows(BRASS);
+    expect(store.getKnobDesign()).toBe(BRASS);
+    store.applyKnobDesignScope('player');
+    expect(store.getKnobDesign()).toBe(BRASS);
+    store.setKnobDesign(STEEL);
+    store.applyKnobDesignScope('app');
+    expect(store.getKnobDesign()).toBe(BRASS);
+    expect(window.localStorage.getItem('fluideq.knobDesign.player')).toBe(
+      STEEL,
+    );
+  });
+
+  it('is taken off where it is still worn when its window theme is, and kept where it was changed since', async () => {
+    const store = load({});
+    await ownPacks(
+      [controlsPack('test-brass'), controlsPack('test-steel')],
+      store.refreshLookStore,
+    );
+    store.setKnobDesignInBothWindows(BRASS);
+    store.applyKnobDesignScope('player');
+    store.setKnobDesign(STEEL);
+    store.takeOffKnobDesignWhereWorn(BRASS);
+    expect(store.getKnobDesign()).toBe(STEEL);
+    store.applyKnobDesignScope('app');
+    expect(store.getKnobDesign()).toBe('classic');
+    expect(window.localStorage.getItem('fluideq.knobDesign')).toBe('classic');
+  });
 });

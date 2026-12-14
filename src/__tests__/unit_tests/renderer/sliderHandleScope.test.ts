@@ -183,4 +183,44 @@ describe('the EQ sliders’ handle', () => {
     store.applySliderHandleScope('player');
     expect(onRoot()).toBe('round');
   });
+
+  // A window theme is the whole look in both windows (Ivan, 2026-12-13:
+  // "each look need to come with the amp version too").
+  it('is set in both windows by a window theme, and either can change its own after', () => {
+    const store = load({});
+    store.setSliderHandleInBothWindows('round');
+    expect(onRoot()).toBe('round');
+    store.applySliderHandleScope('player');
+    expect(onRoot()).toBe('round');
+    store.setSliderHandleInBothWindows('rect');
+    expect(onRoot()).toBe('rect');
+    expect(window.localStorage.getItem('fluideq.sliderHandle')).toBe('rect');
+    expect(window.localStorage.getItem('fluideq.sliderHandle.player')).toBe(
+      'rect',
+    );
+    store.setSliderHandle('round');
+    store.applySliderHandleScope('app');
+    expect(onRoot()).toBe('rect');
+  });
+
+  it('is taken off where it is still worn when its window theme is, and kept where it was changed since', async () => {
+    const store = load({});
+    await ownPacks([controlsPack('test-brass')], store.refreshLookStore);
+    store.setSliderHandleInBothWindows('pack:test-brass');
+    store.applySliderHandleScope('player');
+    store.setSliderHandle('rect');
+    store.applySliderHandleScope('app');
+    store.takeOffSliderHandleWhereWorn('pack:test-brass');
+    expect(onRoot()).toBe('rect');
+    expect(capOnRoot()).toBeUndefined();
+    expect(window.localStorage.getItem('fluideq.sliderHandle')).toBe('rect');
+    expect(window.localStorage.getItem('fluideq.sliderHandle.player')).toBe(
+      'rect',
+    );
+    // The amp's own default where it still wore the theme's.
+    store.setSliderHandleInBothWindows('pack:test-brass');
+    store.takeOffSliderHandleWhereWorn('pack:test-brass');
+    store.applySliderHandleScope('player');
+    expect(onRoot()).toBe('round');
+  });
 });

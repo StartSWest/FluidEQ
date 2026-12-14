@@ -173,6 +173,44 @@ export const setSliderHandle = (next: TSliderHandle) => {
 /** Back to the app's own handle for this mode, from a pack's (`WornLooksSection`). */
 export const takeOffSliderHandle = () => setSliderHandle(DEFAULTS[scope]);
 
+/**
+ * A WINDOW THEME DRESSES BOTH WINDOWS (Ivan, 2026-12-13: "each look need to
+ * come with the amp version too"). The amp keeps its own choice when one is
+ * made in it; a theme worn is the whole look in both, so it is written for
+ * the app and the amp alike.
+ */
+export const setSliderHandleInBothWindows = (next: TSliderHandle) => {
+  if (next === chosen.app && next === chosen.player) {
+    return;
+  }
+  chosen.app = next;
+  chosen.player = next;
+  writeStored(KEYS.app, next);
+  writeStored(KEYS.player, next);
+  publish();
+  notify();
+};
+
+/**
+ * A window theme taken off: in each window still wearing its handle, that
+ * window's own default again. A window whose handle was changed since keeps
+ * the change.
+ */
+export const takeOffSliderHandleWhereWorn = (choice: TSliderHandle) => {
+  const worn = (['app', 'player'] as const).filter(
+    (inScope) => chosen[inScope] === choice,
+  );
+  if (worn.length === 0) {
+    return;
+  }
+  worn.forEach((inScope) => {
+    chosen[inScope] = DEFAULTS[inScope];
+    writeStored(KEYS[inScope], DEFAULTS[inScope]);
+  });
+  publish();
+  notify();
+};
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => {

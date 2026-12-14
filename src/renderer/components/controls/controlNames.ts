@@ -10,6 +10,7 @@ import { ownedLookPack } from '../../store/lookStoreState';
 import { packIdOf } from '../../utils/controlPack';
 import type { TAppKnob, TKnobDesign } from '../../utils/knobDesign';
 import type { TAppHandle, TSliderHandle } from '../../utils/sliderHandle';
+import type { TSliderPane } from '../../utils/sliderPane';
 import type { TSliderSize } from '../../utils/sliderSize';
 
 /** What the app's own handles are called in the picker, as they always were. */
@@ -23,6 +24,13 @@ export const KNOB_NAMES: Readonly<Record<TAppKnob, TranslationKey>> = {
 };
 
 /** What each size of the sliders' handles is called. */
+/** What each key of the sliders' pane reads (`sliderPane.ts`). */
+export const SLIDER_PANE_NAMES: Readonly<Record<TSliderPane, TranslationKey>> =
+  {
+    pack: 'controls.pane.pack',
+    app: 'controls.pane.app',
+  };
+
 export const SLIDER_SIZE_NAMES: Readonly<Record<TSliderSize, TranslationKey>> =
   {
     s: 'controls.size.s',

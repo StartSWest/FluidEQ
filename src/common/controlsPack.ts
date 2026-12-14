@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { ISurface } from './lookPack';
 import type { TLookColour } from './lookPackColour';
 
 /**
@@ -199,6 +200,14 @@ export interface ISliderRecipe {
   rail?: ISliderRail;
   fill?: ISliderFill;
   scale?: ISliderScale;
+  /**
+   * The texture of the pane the sliders stand in (Ivan, 2026-12-13: "the
+   * slider pane brings its texture too, user can choose if to use its
+   * texture or the app one"): a window theme's surface, held at the same
+   * cap, read with the pack's pictures (`lookPack.ts`), and worn while the
+   * listener keeps the pack's pane (`sliderPane.ts`).
+   */
+  pane?: ISurface;
 }
 
 export interface IControlsRecipe {

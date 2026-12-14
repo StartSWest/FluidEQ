@@ -86,6 +86,41 @@ export const setKnobDesign = (next: TKnobDesign) => {
 /** Back to the app's own knob, from a pack's (`WornLooksSection`). */
 export const takeOffKnobDesign = () => setKnobDesign(DEFAULT_DESIGN);
 
+/**
+ * A WINDOW THEME DRESSES BOTH WINDOWS (Ivan, 2026-12-13: "each look need to
+ * come with the amp version too"). The amp keeps its own choice when one is
+ * made in it; a theme worn is the whole look in both, so it is written for
+ * the app and the amp alike.
+ */
+export const setKnobDesignInBothWindows = (next: TKnobDesign) => {
+  if (next === chosen.app && next === chosen.player) {
+    return;
+  }
+  chosen.app = next;
+  chosen.player = next;
+  writeStored(KEYS.app, next);
+  writeStored(KEYS.player, next);
+  notify();
+};
+
+/**
+ * A window theme taken off: in each window still wearing its knob, the
+ * app's own again. A window whose knob was changed since keeps the change.
+ */
+export const takeOffKnobDesignWhereWorn = (choice: TKnobDesign) => {
+  const worn = (['app', 'player'] as const).filter(
+    (inScope) => chosen[inScope] === choice,
+  );
+  if (worn.length === 0) {
+    return;
+  }
+  worn.forEach((inScope) => {
+    chosen[inScope] = DEFAULT_DESIGN;
+    writeStored(KEYS[inScope], DEFAULT_DESIGN);
+  });
+  notify();
+};
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => {

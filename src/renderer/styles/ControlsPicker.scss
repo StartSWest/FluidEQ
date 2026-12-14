@@ -272,6 +272,46 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 4px;
 }
 
+// The sliders' pane, under their size and laid out as it is: two keys that
+// read as words, each as wide as its word and no wider than half the row.
+.controls-picker__pane {
+  display: flex;
+  min-height: $control-height-xs;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.controls-picker__pane-keys {
+  display: flex;
+  min-width: 0;
+  gap: 4px;
+}
+
+.controls-picker__pane-key {
+  min-width: 0;
+  flex: 0 1 auto;
+  height: $control-height-xs;
+  overflow: hidden;
+  padding: 0 10px;
+  border-radius: $radius-xs;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  @include button-line;
+
+  &.is-on {
+    @include button-on;
+  }
+
+  &[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
 .controls-picker__size-key {
   display: grid;
   width: 36px;
@@ -353,7 +393,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
   align-items: center;
   justify-content: center;
   gap: 6px;
+  max-width: 100%;
   margin-top: 4px;
+  // Two lines rather than cut at the menu's edge: the German "Weitere
+  // Drehregler und Schieberegler im Shop" (348px) is wider than the look
+  // column the picker stands in (313px), and the button's own `nowrap` and
+  // `min-width: max-content` clipped it at "im Sh".
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
 
   svg {
     flex: none;

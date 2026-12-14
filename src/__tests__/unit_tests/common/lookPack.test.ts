@@ -411,7 +411,7 @@ describe("a window theme's surfaces", () => {
     if (!surfaces) {
       throw new Error('no surfaces');
     }
-    const css = windowSurfacesCss(surfaces, pack.pictures);
+    const css = windowSurfacesCss({ surfaces }, pack.pictures);
     expect(css).toContain('--theme-ground-veil: 70%;');
     expect(css).toContain('--theme-ground-blend: screen, normal;');
     expect(css).toContain('0% 0% / 192px 192px repeat');
@@ -419,6 +419,69 @@ describe("a window theme's surfaces", () => {
       'radial-gradient(circle at 20% 0%, #ff8a4c 0%, #1a0c08 100%)',
     );
     expect(css).not.toContain('--theme-cards');
+    expect(windowSurfacesCss({}, pack.pictures)).toBe('');
+  });
+});
+
+/**
+ * A window theme dresses the compact player too (Ivan, 2026-12-13: "each
+ * look need to come with the amp version too"): its floor and its panes,
+ * read and capped as the window's surfaces are.
+ */
+describe("a window theme's compact player", () => {
+  const WOOD = {
+    strength: 0.9,
+    layers: [{ picture: 'grain', width: 192, height: 192, blend: 'multiply' }],
+  };
+  const themeFile = (theme: Record<string, unknown>) =>
+    rackFile((file) => {
+      file.kind = 'theme';
+      file.theme = { shade: 30, ...theme };
+    });
+
+  it('reads its floor and panes, held at the cap, and names the compact player among what it brings', () => {
+    const pack = packOf(
+      themeFile({ amp: { floor: WOOD, panes: { ...WOOD, strength: 0.2 } } }),
+    );
+    expect(pack.theme?.amp?.floor?.strength).toBe(0.35);
+    expect(pack.theme?.amp?.panes?.strength).toBe(0.2);
+    expect(pack.theme?.amp?.floor?.layers[0]).toMatchObject({
+      picture: 'grain',
+      blend: 'multiply',
+    });
+    expect(lookPackParts(pack)).toContain('amp');
+  });
+
+  it('keeps the theme and leaves the player alone when its part is broken or names no surface it knows', () => {
+    [
+      { amp: 'wood' },
+      { amp: { stage: WOOD } },
+      { amp: { floor: { strength: 0.3, layers: [] } } },
+      {
+        amp: {
+          panes: {
+            ...WOOD,
+            layers: [{ picture: 'nowhere', width: 8, height: 8 }],
+          },
+        },
+      },
+    ].forEach((theme) => {
+      const pack = packOf(themeFile(theme));
+      expect(pack.theme?.shade).toBe(30);
+      expect(pack.theme?.amp).toBeUndefined();
+      expect(lookPackParts(pack)).not.toContain('amp');
+    });
+  });
+
+  it('is drawn as the player’s own variables, beside the window’s or alone', () => {
+    const pack = packOf(
+      themeFile({ amp: { floor: { ...WOOD, strength: 0.3 } } }),
+    );
+    const css = windowSurfacesCss(pack.theme ?? {}, pack.pictures);
+    expect(css).toContain('--theme-amp-floor-veil: 70%;');
+    expect(css).toContain('--theme-amp-floor-blend: multiply;');
+    expect(css).not.toContain('--theme-amp-panes');
+    expect(css).not.toContain('--theme-ground');
     expect(windowSurfacesCss({}, pack.pictures)).toBe('');
   });
 });

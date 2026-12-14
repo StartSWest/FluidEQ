@@ -73,6 +73,28 @@ export const controlsPackFile = (
   },
 });
 
+/** A pane a slider brings: a picture laid in multiply, and a sheen over it. */
+export const SLIDER_PANE = {
+  strength: 0.6,
+  layers: [
+    { picture: 'cap', width: 64, height: 64, blend: 'multiply' },
+    {
+      gradient: {
+        angle: 180,
+        stops: [
+          ['#ffffff14', 0],
+          ['#ffffff00', 100],
+        ],
+      },
+    },
+  ],
+};
+
+/** The kit's handle, with `pane` as the pane it brings. */
+export const sliderWithPane = (pane: unknown = SLIDER_PANE) => ({
+  slider: { ...controlsPackFile().controls.slider, pane },
+});
+
 /** The same pack, read as the app reads a signed file. */
 export const controlsPack = (
   id = 'test-brass',

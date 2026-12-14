@@ -22,7 +22,12 @@ import { refreshLookStore } from 'renderer/store/lookStoreState';
 import { setKnobDesign } from 'renderer/utils/knobDesign';
 import { setSliderHandle } from 'renderer/utils/sliderHandle';
 import { setSliderSize } from 'renderer/utils/sliderSize';
-import { controlsPack, ownPacks } from '../../utils/controlsPackKit';
+import { setSliderPane } from 'renderer/utils/sliderPane';
+import {
+  controlsPack,
+  ownPacks,
+  sliderWithPane,
+} from '../../utils/controlsPackKit';
 
 const root = () => document.documentElement.dataset;
 const onStore = jest.fn();
@@ -50,6 +55,7 @@ afterEach(async () => {
   cleanup();
   setSliderHandle('rect');
   setSliderSize('m');
+  setSliderPane('pack');
   setKnobDesign('classic');
   await act(() => ownPacks([], refreshLookStore));
 });
@@ -286,5 +292,56 @@ describe('the Controls picker', () => {
         name: `${en['lookStore.place.knobs']}: ${en['lookStore.worn.choose']}`,
       }),
     ).toHaveFocus();
+  });
+
+  // A Store slider brings its pane, and the listener keeps it or the app's
+  // own (Ivan, 2026-12-13: "user can choose if to use its texture or the
+  // app one").
+  it('offers the pane a Store slider brings, or the app’s own, only where the account has one', async () => {
+    openPicker();
+    expect(
+      screen.queryByRole('group', { name: en['controls.pane'] }),
+    ).toBeNull();
+    cleanup();
+    await act(() =>
+      ownPacks(
+        [
+          controlsPack('test-brass', sliderWithPane()),
+          controlsPack('test-steel'),
+        ],
+        refreshLookStore,
+      ),
+    );
+    openPicker();
+    const keys = () =>
+      within(
+        screen.getByRole('group', { name: en['controls.pane'] }),
+      ).getAllByRole('menuitemradio');
+    // The app's own handle is worn: the keys stand, quiet, and say why.
+    expect(keys().map((key) => key.textContent)).toEqual([
+      en['controls.pane.pack'],
+      en['controls.pane.app'],
+    ]);
+    keys().forEach((key) => {
+      expect(key).toHaveAttribute('aria-disabled', 'true');
+      expect(key).toHaveAttribute('aria-checked', 'false');
+    });
+    expect(
+      screen.getByRole('group', { name: en['controls.pane'] }),
+    ).toHaveAttribute('title', en['controls.pane.none']);
+    fireEvent.click(keys()[1]);
+    expect(root().sliderPane).toBeUndefined();
+    // Its own handle worn: its pane, until the app's is chosen.
+    act(() => setSliderHandle('pack:test-brass'));
+    expect(keys()[0]).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(keys()[1]);
+    expect(root().sliderPane).toBe('app');
+    expect(window.localStorage.getItem('fluideq.sliderPane')).toBe('app');
+    expect(keys()[1]).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(keys()[0]);
+    expect(root().sliderPane).toBeUndefined();
+    // A handle that brings none.
+    act(() => setSliderHandle('pack:test-steel'));
+    expect(keys()[0]).toHaveAttribute('aria-disabled', 'true');
   });
 });

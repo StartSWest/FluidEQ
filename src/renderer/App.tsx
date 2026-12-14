@@ -100,6 +100,7 @@ import { useScenePanelsOnRoot } from './utils/scenePanels';
 import { applyKnobDesignScope } from './utils/knobDesign';
 import { applySliderHandleScope } from './utils/sliderHandle';
 import { applySliderSizeScope } from './utils/sliderSize';
+import { applySliderPaneScope } from './utils/sliderPane';
 import { I18nProvider, useTranslation } from './utils/I18nContext';
 import {
   LiveAudioProvider,
@@ -235,6 +236,7 @@ const AppContent = () => {
     applyBackdropVeilScope(scope);
     applySliderHandleScope(scope);
     applySliderSizeScope(scope);
+    applySliderPaneScope(scope);
     applyKnobDesignScope(scope);
     applySceneDaylightScope(scope);
   }, [windowMode]);

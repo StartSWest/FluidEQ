@@ -67,6 +67,7 @@ export type TCommunityGlyph =
   | 'knob'
   | 'slider'
   | 'theme'
+  | 'player'
   | 'star';
 
 interface IGlyphProps {
@@ -382,6 +383,15 @@ export default function Glyph({ name, className }: IGlyphProps) {
       case 'alert':
         // An exclamation mark, for something that did not go through.
         return <path d="M10 4.5v7M10 15.2v.3" />;
+      case 'player':
+        // The compact player: a tall window, its play key and the row of
+        // faders under it.
+        return (
+          <>
+            <rect x="5" y="2.5" width="10" height="15" rx="2" />
+            <path d="M8.8 5.8v3.4l2.8-1.7zM8 12v3M10 11.5v3.5M12 12.5v2.5" />
+          </>
+        );
       case 'image':
         // A framed picture: a sun over a hill.
         return (

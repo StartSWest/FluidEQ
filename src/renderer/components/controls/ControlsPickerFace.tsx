@@ -10,11 +10,16 @@ import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
 import { KNOB_DESIGNS, type TKnobDesign } from '../../utils/knobDesign';
 import { SLIDER_HANDLES, type TSliderHandle } from '../../utils/sliderHandle';
+import { SLIDER_PANES, type TSliderPane } from '../../utils/sliderPane';
 import { SLIDER_SIZES, type TSliderSize } from '../../utils/sliderSize';
 import ControlsSample from './ControlsSample';
 import KnobArt from './KnobArt';
 import SliderArt from './SliderArt';
-import { SLIDER_SIZE_NAMES, controlName } from './controlNames';
+import {
+  SLIDER_PANE_NAMES,
+  SLIDER_SIZE_NAMES,
+  controlName,
+} from './controlNames';
 import type { IControlsHold } from './controlsHold';
 import '../../styles/ControlsPicker.scss';
 
@@ -44,6 +49,15 @@ interface IControlsPickerFaceProps {
   design: TKnobDesign;
   /** How large the sliders' handles are drawn. */
   size: TSliderSize;
+  /**
+   * Whose pane the sliders stand in, where the account has a Store slider
+   * that brings one; unset, the row is not drawn.
+   */
+  pane?: {
+    chosen: TSliderPane;
+    /** Whether the handle worn now brings a pane to choose. */
+    worn: boolean;
+  };
   /** The Store's handles and knobs the account has. */
   store?: IStoreControls;
   trying?: TControlsTrying;
@@ -55,6 +69,7 @@ interface IControlsPickerFaceProps {
   onSlider?: (look: TSliderHandle) => void;
   onKnob?: (look: TKnobDesign) => void;
   onSize?: (size: TSliderSize) => void;
+  onPane?: (pane: TSliderPane) => void;
   onTry?: (trying: TControlsTrying) => void;
   onEnter?: () => void;
   onLeave?: () => void;
@@ -137,6 +152,7 @@ export default function ControlsPickerFace({
   handle,
   design,
   size,
+  pane,
   store = NO_STORE,
   trying,
   isLive,
@@ -146,6 +162,7 @@ export default function ControlsPickerFace({
   onSlider,
   onKnob,
   onSize,
+  onPane,
   onTry,
   onEnter,
   onLeave,
@@ -156,6 +173,7 @@ export default function ControlsPickerFace({
   const slidersLabel = useId();
   const storeSlidersLabel = useId();
   const sizeLabel = useId();
+  const paneLabel = useId();
   const knobsLabel = useId();
   const storeKnobsLabel = useId();
 
@@ -259,6 +277,44 @@ export default function ControlsPickerFace({
           ))}
         </span>
       </div>
+      {/* The pane a Store slider brings, or the app's own (Ivan,
+          2026-12-13: "user can choose if to use its texture or the app
+          one"): drawn while the account has one that brings it, so it does
+          not come and go as the tiles above are tried. A handle that brings
+          none leaves the two keys standing, quiet, and says why. */}
+      {pane && (
+        <div className="controls-picker__pane">
+          <span id={paneLabel} className="controls-picker__size-label">
+            {t('controls.pane')}
+          </span>
+          <span
+            className="controls-picker__pane-keys"
+            role="group"
+            aria-labelledby={paneLabel}
+            title={pane.worn ? undefined : t('controls.pane.none')}
+          >
+            {SLIDER_PANES.map((option) => (
+              <button
+                type="button"
+                key={option}
+                role="menuitemradio"
+                aria-checked={pane.worn && option === pane.chosen}
+                aria-disabled={!pane.worn}
+                className={`controls-picker__pane-key${
+                  pane.worn && option === pane.chosen ? ' is-on' : ''
+                }`}
+                onClick={() => {
+                  if (pane.worn) {
+                    onPane?.(option);
+                  }
+                }}
+              >
+                {t(SLIDER_PANE_NAMES[option])}
+              </button>
+            ))}
+          </span>
+        </div>
+      )}
       <span id={knobsLabel} className="controls-picker__label">
         {t('controls.knobs')}
       </span>

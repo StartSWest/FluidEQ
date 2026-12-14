@@ -15,6 +15,7 @@ import { useLookStore } from '../../store/lookStoreState';
 import { packChoice } from '../../utils/controlPack';
 import { setKnobDesign, useKnobDesign } from '../../utils/knobDesign';
 import { setSliderHandle, useSliderHandle } from '../../utils/sliderHandle';
+import { setSliderPane, useSliderPane } from '../../utils/sliderPane';
 import { setSliderSize, useSliderSize } from '../../utils/sliderSize';
 import ControlsPickerFace, {
   type IStoreControls,
@@ -57,6 +58,7 @@ const ControlsPicker = ({ onBack, hold, onStore }: IControlsPickerProps) => {
   const handle = useSliderHandle();
   const design = useKnobDesign();
   const size = useSliderSize();
+  const paneChoice = useSliderPane();
   const { packs } = useLookStore();
   // The account's knob and slider packs, each under the part it brings. A
   // window theme's own knob and slider come with the theme and are not
@@ -82,6 +84,17 @@ const ControlsPicker = ({ onBack, hold, onStore }: IControlsPickerProps) => {
     }),
     [packs, handle, design],
   );
+  // The pane row, while the account has a slider that brings one, and
+  // whether the handle worn now is one of them.
+  const pane = useMemo(() => {
+    const withPane = packs.filter((pack) => pack.controls?.slider?.pane);
+    return withPane.length === 0
+      ? undefined
+      : {
+          chosen: paneChoice,
+          worn: withPane.some((pack) => packChoice(pack.id) === handle),
+        };
+  }, [packs, paneChoice, handle]);
   const [trying, setTrying] = useState<TControlsTrying>();
   const [isLive, setLive] = useState(false);
   const back = useRef<HTMLButtonElement>(null);
@@ -107,6 +120,7 @@ const ControlsPicker = ({ onBack, hold, onStore }: IControlsPickerProps) => {
       handle={handle}
       design={design}
       size={size}
+      pane={pane}
       store={store}
       trying={trying}
       isLive={isLive}
@@ -116,6 +130,7 @@ const ControlsPicker = ({ onBack, hold, onStore }: IControlsPickerProps) => {
       onSlider={setSliderHandle}
       onKnob={setKnobDesign}
       onSize={setSliderSize}
+      onPane={setSliderPane}
       onTry={setTrying}
       onEnter={() => setLive(true)}
       onLeave={settle}

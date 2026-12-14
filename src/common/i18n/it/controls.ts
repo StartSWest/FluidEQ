@@ -12,6 +12,10 @@ const controls: Record<keyof typeof en, string> = {
   'controls.size.m': 'Media',
   'controls.size.l': 'Grande',
   'controls.size.xl': 'Molto grande',
+  'controls.pane': 'Texture',
+  'controls.pane.pack': 'La sua',
+  'controls.pane.app': 'Quella dell’app',
+  'controls.pane.none': 'Questo cursore non porta una texture propria.',
   'controls.note':
     'L’app e il lettore compatto conservano ciascuno la propria scelta.',
   'controls.store': 'Altre manopole e cursori nel Negozio',

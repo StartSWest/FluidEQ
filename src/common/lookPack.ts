@@ -192,6 +192,16 @@ export interface ISurface {
 export const SURFACE_NAMES = ['ground', 'panes', 'cards', 'bars'] as const;
 export type TSurfaceName = (typeof SURFACE_NAMES)[number];
 
+/**
+ * The compact player's surfaces a theme paints (Ivan, 2026-12-13: "each look
+ * need to come with the amp version too"): its floor (the strip it is
+ * dragged by, the ground under the picture and the foot) and its panes (the
+ * transport, the sound and the queue). Read and capped as the window's are;
+ * the amp keeps its glass in the Backdrop, where the picture is the point.
+ */
+export const AMP_SURFACE_NAMES = ['floor', 'panes'] as const;
+export type TAmpSurfaceName = (typeof AMP_SURFACE_NAMES)[number];
+
 /** A whole window's look: its colours, its rack, its controls. */
 export interface IThemeRecipe {
   /** The window's Brightness, 0 (black) to 100 (white), as the slider stores it. */
@@ -203,6 +213,8 @@ export interface IThemeRecipe {
   knob?: string;
   /** Textures and gradients on the window's own surfaces, still, under its text. */
   surfaces?: Partial<Record<TSurfaceName, ISurface>>;
+  /** The same on the compact player's own surfaces. */
+  amp?: Partial<Record<TAmpSurfaceName, ISurface>>;
 }
 
 export interface ILookPack {
@@ -439,15 +451,34 @@ const parseSurface = (
     : { strength: Math.min(asked, MAX_SURFACE_STRENGTH), layers };
 };
 
-const parseSurfaces = (
+/**
+ * A slider's pane, read here with the rest of the pack's surfaces: the
+ * controls' own reader knows pictures and numbers, and a surface is the
+ * window's. One it cannot draw is dropped and the slider kept.
+ */
+const withSliderPane = (
+  recipe: IControlsRecipe,
   value: unknown,
   pictures: Record<string, string>,
-): IThemeRecipe['surfaces'] => {
+): IControlsRecipe => {
+  const raw =
+    isRecord(value) && isRecord(value.slider) ? value.slider.pane : undefined;
+  const pane = recipe.slider ? parseSurface(raw, pictures) : undefined;
+  return recipe.slider && pane
+    ? { ...recipe, slider: { ...recipe.slider, pane } }
+    : recipe;
+};
+
+const parseSurfaces = <TName extends string>(
+  value: unknown,
+  names: readonly TName[],
+  pictures: Record<string, string>,
+): Partial<Record<TName, ISurface>> | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }
-  const surfaces: Partial<Record<TSurfaceName, ISurface>> = {};
-  SURFACE_NAMES.forEach((name) => {
+  const surfaces: Partial<Record<TName, ISurface>> = {};
+  names.forEach((name) => {
     const surface = parseSurface(value[name], pictures);
     if (surface !== undefined) {
       surfaces[name] = surface;
@@ -604,9 +635,13 @@ const parseTheme = (
   if (typeof value.knob === 'string' && CHOICE.test(value.knob)) {
     theme.knob = value.knob;
   }
-  const surfaces = parseSurfaces(value.surfaces, pictures);
+  const surfaces = parseSurfaces(value.surfaces, SURFACE_NAMES, pictures);
   if (surfaces !== undefined) {
     theme.surfaces = surfaces;
+  }
+  const amp = parseSurfaces(value.amp, AMP_SURFACE_NAMES, pictures);
+  if (amp !== undefined) {
+    theme.amp = amp;
   }
   return theme;
 };
@@ -693,7 +728,7 @@ export const readLookPack = (text: string): TLookPackRead => {
     if (controls.recipe[kind] === undefined) {
       return { ok: false, reason: 'controls' };
     }
-    pack.controls = controls.recipe;
+    pack.controls = withSliderPane(controls.recipe, value.controls, pictures);
   }
   if (kind === 'graph') {
     // A graph style, read as the server reads it (`graphPack.ts`); its own
@@ -717,7 +752,7 @@ export const readLookPack = (text: string): TLookPackRead => {
       (controls.recipe.knob !== undefined ||
         controls.recipe.slider !== undefined)
     ) {
-      pack.controls = controls.recipe;
+      pack.controls = withSliderPane(controls.recipe, value.controls, pictures);
     }
   }
   if (kind === 'theme' && value.graph !== undefined) {
@@ -738,17 +773,20 @@ export const readLookPack = (text: string): TLookPackRead => {
  * What a look brings, by part, as the Store lists it (premium 0157): the
  * server names them from the pack when it is put up, since a pack's file
  * reaches only the accounts that own it. A theme is the whole look in one
- * pack (Ivan, 2026-12-12): the window's colours, a DSP skin, a knob, a
- * slider and the graph's look; a part a later pack brings and this app
+ * pack (Ivan, 2026-12-12): the window's colours, the compact player's, a
+ * DSP skin, a knob, a slider and the graph's look; a part a later pack
+ * brings and this app
  * does not name is left out of the page, never shown as something it is
  * not.
  */
 export const LOOK_PACK_PARTS = [
   'colours',
   'surfaces',
+  'amp',
   'rack',
   'knob',
   'slider',
+  'pane',
   'graph',
 ] as const;
 export type TLookPackPart = (typeof LOOK_PACK_PARTS)[number];
@@ -756,6 +794,7 @@ export type TLookPackPart = (typeof LOOK_PACK_PARTS)[number];
 export const lookPackParts = (pack: ILookPack): TLookPackPart[] => [
   ...(pack.theme ? (['colours'] as const) : []),
   ...(pack.theme?.surfaces ? (['surfaces'] as const) : []),
+  ...(pack.theme?.amp ? (['amp'] as const) : []),
   ...(pack.rack ? (['rack'] as const) : []),
   // A knob or slider pack is that part; a theme brings one when it names one
   // of the app's or carries its own.
@@ -769,6 +808,7 @@ export const lookPackParts = (pack: ILookPack): TLookPackPart[] => [
   (pack.kind === 'theme' && pack.controls?.slider)
     ? (['slider'] as const)
     : []),
+  ...(pack.controls?.slider?.pane ? (['pane'] as const) : []),
   ...(pack.graph ? (['graph'] as const) : []),
 ];
 

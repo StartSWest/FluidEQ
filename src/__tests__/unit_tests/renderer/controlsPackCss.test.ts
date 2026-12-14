@@ -15,7 +15,11 @@ import {
   controlsPackCss,
   layerClass,
 } from 'renderer/store/controlsPackCss';
-import { PIXEL, controlsPack } from '../../utils/controlsPackKit';
+import {
+  PIXEL,
+  controlsPack,
+  sliderWithPane,
+} from '../../utils/controlsPackKit';
 
 const sheetOf = (overrides: Record<string, unknown> = {}) => {
   const pack = controlsPack('test-brass', overrides);
@@ -150,5 +154,23 @@ describe('a control’s colour, as CSS', () => {
     ).toBe(
       'color-mix(in srgb, var(--cap-c, var(--rail-c, var(--accent))) 25%, transparent)',
     );
+  });
+
+  it('lays a slider’s pane on the two boxes the sliders stand in, while it is worn and its pane kept', () => {
+    const sheet = sheetOf(sliderWithPane());
+    const worn =
+      ":root[data-slider-cap='pk-test-brass'][data-slider-cap]:not([data-slider-pane='app'])";
+    expect(sheet).toContain(`${worn} .main-content, ${worn} .player-bands { `);
+    expect(sheet).toContain(
+      `--slider-pane-layers: url("${PIXEL}") 0% 0% / 64px 64px repeat, linear-gradient(180deg, `,
+    );
+    // The strength held at the cap: the box's own colour laid back at 65%.
+    expect(sheet).toContain('--slider-pane-veil: 65%;');
+    expect(sheet).toContain('--slider-pane-blend: multiply, normal;');
+    expect(sheet).toContain(
+      '--slider-pane-ground: var(--slider-pane-under); }',
+    );
+    // A handle with no pane writes none.
+    expect(sheetOf()).not.toContain('--slider-pane');
   });
 });

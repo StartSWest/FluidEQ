@@ -189,19 +189,40 @@ export const applyThemeScope = (next: TThemeScope) => {
   notify();
 };
 
-export const setThemeShade = (next: number) => {
-  const shade = clampThemeShade(next);
-  chosen[scope] = shade;
+const choose = (inScope: TThemeScope, shade: number) => {
+  chosen[inScope] = shade;
   writeStored(
-    scope === 'player' ? PLAYER_STORAGE_KEY : STORAGE_KEY,
+    inScope === 'player' ? PLAYER_STORAGE_KEY : STORAGE_KEY,
     String(shade),
   );
+};
+
+const wear = (shade: number) => {
   if (shade === current) {
     return;
   }
   current = shade;
   applyShade(shade);
   notify();
+};
+
+export const setThemeShade = (next: number) => {
+  const shade = clampThemeShade(next);
+  choose(scope, shade);
+  wear(shade);
+};
+
+/**
+ * A WINDOW THEME DRESSES BOTH WINDOWS (Ivan, 2026-12-13: "each look need to
+ * come with the amp version too"). The amp keeps its own choice when one is
+ * made in it; a theme worn is the whole look in both, so it is written for
+ * the app and the amp alike.
+ */
+export const setThemeShadeInBothWindows = (next: number) => {
+  const shade = clampThemeShade(next);
+  choose('app', shade);
+  choose('player', shade);
+  wear(shade);
 };
 
 /** One of the two named places on the slider: the tour's "try" buttons. */

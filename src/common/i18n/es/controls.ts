@@ -12,6 +12,10 @@ const controls: Record<keyof typeof en, string> = {
   'controls.size.m': 'Mediano',
   'controls.size.l': 'Grande',
   'controls.size.xl': 'Muy grande',
+  'controls.pane': 'Textura',
+  'controls.pane.pack': 'La suya',
+  'controls.pane.app': 'La de la app',
+  'controls.pane.none': 'Este deslizador no trae textura propia.',
   'controls.note':
     'La app y el reproductor compacto guardan cada uno su elección.',
   'controls.store': 'Más perillas y deslizadores en la Tienda',

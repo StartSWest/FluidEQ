@@ -15,8 +15,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { CONTROLS_SCHEMA } from 'common/controlsPack';
 import { parseControlColour } from 'common/controlsPackParts';
 import readControlsRecipe from 'common/controlsPackRead';
-import { readLookPack } from 'common/lookPack';
-import { PIXEL, controlsPackFile } from '../../utils/controlsPackKit';
+import { lookPackParts, readLookPack } from 'common/lookPack';
+import {
+  PIXEL,
+  SLIDER_PANE,
+  controlsPackFile,
+  sliderWithPane,
+} from '../../utils/controlsPackKit';
 
 const read = (file: Record<string, unknown>) =>
   readLookPack(JSON.stringify(file));
@@ -381,5 +386,42 @@ describe('a control’s colour', () => {
         share: 1,
       },
     ].forEach((colour) => expect(parseControlColour(colour)).toBeUndefined());
+  });
+
+  // A slider brings the pane it stands in (Ivan, 2026-12-13: "the slider
+  // pane brings its texture too").
+  describe('a slider’s pane', () => {
+    const read = (pane: unknown) => {
+      const result = readLookPack(
+        JSON.stringify(controlsPackFile('test-brass', sliderWithPane(pane))),
+      );
+      if (!result.ok) {
+        throw new Error(result.reason);
+      }
+      return result.pack;
+    };
+
+    it('is read as a window theme’s surface, held at the same cap, and named among what the pack brings', () => {
+      const pack = read(SLIDER_PANE);
+      expect(pack.controls?.slider?.pane?.strength).toBe(0.35);
+      expect(pack.controls?.slider?.pane?.layers).toHaveLength(2);
+      expect(lookPackParts(pack)).toContain('pane');
+    });
+
+    it('is dropped, and the slider kept, when it draws nothing or is no surface', () => {
+      [
+        { strength: 0.2, layers: [] },
+        {
+          strength: 0.2,
+          layers: [{ picture: 'missing', width: 64, height: 64 }],
+        },
+        'wood',
+      ].forEach((pane) => {
+        const pack = read(pane);
+        expect(pack.controls?.slider?.cap).toHaveLength(2);
+        expect(pack.controls?.slider?.pane).toBeUndefined();
+        expect(lookPackParts(pack)).not.toContain('pane');
+      });
+    });
   });
 });

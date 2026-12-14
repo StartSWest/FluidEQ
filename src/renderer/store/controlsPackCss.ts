@@ -12,6 +12,7 @@ import type {
   TControlColour,
 } from '../../common/controlsPack';
 import { lookColourCss, type TLookColour } from '../../common/lookPackColour';
+import { surfaceLines } from './lookPackCss';
 
 /**
  * A KNOBS-AND-SLIDERS PACK'S CSS, written by the app from the pack's
@@ -205,6 +206,32 @@ const sliderHosts = (id: string) =>
     `.slider-art.slider-art--pk-${id}`,
   ].join(', ');
 
+/**
+ * The pane a pack's handle stands in, on the two boxes the sliders stand in
+ * (the EQ page's, and the amp's), while that handle is worn and the window
+ * keeps the pack's pane (`sliderPane.ts`): the variables those boxes read
+ * (`_sliderPane.scss`, `_miniPlayerTheme.scss`), and the ground they lay
+ * the texture on, each box's own (`--slider-pane-under`). Written on the
+ * boxes and not the root, so that ground is the box's colour, not the root's.
+ */
+const sliderPaneRule = (
+  id: string,
+  slider: ISliderRecipe,
+  pictures: Record<string, string>,
+): string | undefined => {
+  const lines = surfaceLines(
+    'slider',
+    ['pane'],
+    { pane: slider.pane },
+    pictures,
+  );
+  if (lines.length === 0) {
+    return undefined;
+  }
+  const worn = `:root[data-slider-cap='pk-${id}'][data-slider-cap]:not([data-slider-pane='app'])`;
+  return `${worn} .main-content, ${worn} .player-bands { ${lines.join(' ')} --slider-pane-ground: var(--slider-pane-under); }`;
+};
+
 /** The colours a knob's ring and marks are stroked in, by their place in the recipe. */
 const knobColours = (recipe: IControlsRecipe): string[] => {
   const { knob } = recipe;
@@ -272,6 +299,10 @@ export const controlsPackCss = (
   if (recipe.slider) {
     add('c', recipe.slider.cap);
     rules.push(`${sliderHosts(id)} { ${sliderFigures(recipe.slider)} }`);
+    const pane = sliderPaneRule(id, recipe.slider, pictures);
+    if (pane !== undefined) {
+      rules.push(pane);
+    }
   }
   return rules.join('\n');
 };

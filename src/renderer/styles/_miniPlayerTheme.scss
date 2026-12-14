@@ -1,0 +1,65 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'sliderPaneFace' as *;
+
+// THE AMP WEARS THE WINDOW THEME TOO (Ivan, 2026-12-13: "each look need to
+// come with the amp version too"). A theme's compact-player part paints the
+// amp's own surfaces as its window part paints the window's
+// (`windowSurfacesCss`, `--theme-amp-<surface>-*`): its layers under the
+// surface's own colour laid back over them, so the words keep the contrast
+// the window's colours give them. With no theme worn the veil is the colour
+// itself and nothing changes.
+//
+// - floor: the strip the amp is dragged by, the ground under the picture and
+//   the foot - the amp's floor colour, solid;
+// - panes: the transport, the sound and the queue.
+//
+// Not in the Backdrop: there every pane is glass over the listener's own
+// picture, which is the point of it, and a texture under the glass would
+// turn it solid. Not where a Plus scene plays at the top either: the
+// picture is the scene's, and the transport is open over it.
+//
+// Last in the amp's sheet, and a step more specific than each part's own
+// rule (`:not(.is-backdrop)`), so it replaces their fills.
+
+@mixin amp-theme-surface($name, $colour) {
+  background:
+    linear-gradient(
+      color-mix(
+          in srgb,
+          #{$colour} var(--theme-amp-#{$name}-veil, 100%),
+          transparent
+        )
+        0 0
+    ),
+    var(--theme-amp-#{$name}-layers, linear-gradient(transparent 0 0)),
+    $colour;
+  background-blend-mode: normal, var(--theme-amp-#{$name}-blend, normal);
+}
+
+.mini-player:not(.is-backdrop) {
+  > .player-stage:not(.has-scene),
+  .player-title,
+  .player-foot {
+    @include amp-theme-surface(floor, var(--surface-base));
+  }
+
+  .player-sound,
+  .player-shelf {
+    @include amp-theme-surface(panes, var(--player-pane));
+  }
+}
+
+// The amp's sliders on the pane a Store slider brings, laid on the sound
+// pane's colour (`_sliderPaneFace.scss`); glass in the Backdrop, as above.
+.mini-player:not(.is-backdrop) .player-sound .player-bands {
+  @include slider-pane(var(--player-pane));
+}
+
+.mini-player:not(.is-backdrop, .has-scene) .player-dock {
+  @include amp-theme-surface(panes, var(--player-pane));
+}
