@@ -341,6 +341,9 @@ enum ChannelEnum {
   BUG_REPORT_DELIVERED = 'bugReportDelivered',
   RECOVER_WINDOW = 'recoverWindow',
   RECOVERY_STATUS = 'recoveryStatus',
+  // Whether this window's own players (library, karaoke, media) are making
+  // sound: main keeps the window resident while they are.
+  RENDERER_PLAYBACK_ACTIVE = 'rendererPlaybackActive',
 }
 
 export default ChannelEnum;

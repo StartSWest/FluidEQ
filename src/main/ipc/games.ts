@@ -203,16 +203,25 @@ export const registerGamesIpc = (deps: IGamesIpcDeps): { stop: () => void } => {
     }
     watchedSender = contents;
     contents.once('destroyed', () => {
-      if (watchedSender === contents) {
-        watchedSender = undefined;
+      // A page that has already been replaced must not stop the watcher its
+      // successor owns.
+      if (watchedSender !== contents) {
+        return;
       }
+      watchedSender = undefined;
       watch.stop();
     });
   };
   ipcMain.handle(
     GAME_PROGRAMS_CHANNEL,
     async (event: Electron.IpcMainInvokeEvent): Promise<IGameProgramsAnswer> => {
-      stopWithSender(event?.sender);
+      // Only the current main window's own page may arm the cleanup.
+      if (
+        event?.sender &&
+        event.sender === deps.getMainWindow()?.webContents
+      ) {
+        stopWithSender(event.sender);
+      }
       const [withInstalled, withRunning] = await Promise.all([
         readInstalled(),
         watch

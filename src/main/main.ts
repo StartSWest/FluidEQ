@@ -121,6 +121,9 @@ import { registerLightingIpc } from './ipc/lighting';
 import { registerRemoteAudioIpc } from './ipc/remoteAudio';
 import { registerForumIpc } from './ipc/forum';
 import { registerMotionPreferenceIpc } from './ipc/motionPreference';
+import { registerUnloadPreferenceIpc } from './ipc/unloadPreference';
+import { readUnloadPreference } from './unloadPreference';
+import { stopWatchingSystemMedia } from './systemMedia';
 import registerClipboardTextIpc from './ipc/clipboardText';
 import registerWindowCaptureIpc from './ipc/windowCapture';
 import registerRecordPresetsIpc from './recordPresets';
@@ -712,7 +715,10 @@ const songProgramme = createSongProgramme({
   watchEngine: () => engineHealth.read(),
 });
 
-registerSystemMediaIpc({ onMedia: songProgramme.onMedia });
+registerSystemMediaIpc({
+  onMedia: songProgramme.onMedia,
+  getMainWindow,
+});
 
 // Every switch between the app and the player is written down at once — a
 // window closed straight after one must open in the mode it was left in — and
@@ -806,6 +812,30 @@ const motionPreferenceIpc = registerMotionPreferenceIpc({
   userDataDir,
   atLaunch: motionAtLaunch,
   logger: log,
+});
+
+// Whether closing the window unloads its interface to save memory. Read on
+// every close, so the switch applies without a restart.
+const unloadPreferenceIpc = registerUnloadPreferenceIpc({
+  userDataDir,
+  logger: log,
+});
+
+// Whether one of this window's own players is making sound. Reported by the
+// renderer (`playbackOwner.ts`): closing keeps the window resident while it is.
+let isRendererPlaybackActive = false;
+onWindowMessage(ChannelEnum.RENDERER_PLAYBACK_ACTIVE, (event, args: unknown) => {
+  const window = getMainWindow();
+  if (
+    !window ||
+    window.isDestroyed() ||
+    event.sender !== window.webContents ||
+    !Array.isArray(args) ||
+    typeof args[0] !== 'boolean'
+  ) {
+    return;
+  }
+  isRendererPlaybackActive = args[0];
 });
 
 // The row under it: whether Windows starts FluidEQ at sign-in. Nothing is
@@ -1110,6 +1140,34 @@ const comeBack = createComeBackWatch({
 let unloadCleanup: Promise<void> | undefined;
 
 /**
+ * Whether closing the window should unload its renderer: the listener's
+ * preference, and never while work only the renderer can finish is still
+ * live — a game's borrowed sound, a temporary song sound, second outputs,
+ * playback from the window's own players, or the native Library host.
+ */
+const shouldUnloadOnClose = (): boolean => {
+  if (!readUnloadPreference(userDataDir)) {
+    return false;
+  }
+  if (gameLoans.entries().length > 0) {
+    return false;
+  }
+  if (
+    (session.outputDspOverrides?.size ?? 0) > 0 ||
+    (session.outputStateOverrides?.size ?? 0) > 0
+  ) {
+    return false;
+  }
+  if ((session.secondOutputDevices?.length ?? 0) > 0) {
+    return false;
+  }
+  if (isDspHostPlaying() || isRendererPlaybackActive) {
+    return false;
+  }
+  return true;
+};
+
+/**
  * Let go of what the destroyed window's pages left behind. Coalesced so a
  * quick reopen joins the cleanup already running; `reopenWindow` awaits it
  * before building the replacement window.
@@ -1119,6 +1177,7 @@ const cleanupAfterUnload = (): Promise<void> => {
     return unloadCleanup;
   }
   const run = (async () => {
+    isRendererPlaybackActive = false;
     gamesIpc.stop();
     // Closing to the tray still means the app has just got out of the way:
     // `hide` never fires for a destroyed window, so ask the updater here.
@@ -1126,6 +1185,11 @@ const cleanupAfterUnload = (): Promise<void> => {
     members.releaseWindowCaches();
     libraryIpc.clearCaches();
     forgetOpraIndex();
+    // FluidEQ Engine's live leveling still reads the media watcher through
+    // songProgramme; with any other engine nothing needs it while unloaded.
+    if (session.audioEngine !== 'fluid') {
+      stopWatchingSystemMedia();
+    }
     await Promise.all([
       shutdownNativeInference().catch((error) => {
         log.warn(
@@ -1176,6 +1240,7 @@ const createMainWindow = createMainWindowFactory({
   setUpMemoryTraceTrigger: memoryTrace.setUpMemoryTraceTrigger,
   startMemoryProbe: memoryTrace.startMemoryProbe,
   startsHidden: () => launchHidesWindow,
+  shouldUnload: shouldUnloadOnClose,
   syncDatabasesOnStartup,
 });
 
@@ -1258,7 +1323,10 @@ app.on('window-all-closed', () => {
   // ends the process here (`isAppQuitting`), armed by the tray's Quit, the
   // disclaimer gate, an installer replacing the app, or the backstop in
   // `before-quit`.
-  if (process.platform !== 'darwin' && isAppQuitting()) {
+  if (
+    process.platform !== 'darwin' &&
+    (isAppQuitting() || process.argv.includes(START_REPORT_ARGUMENT))
+  ) {
     // Said out loud for the same reason as the launch line above: this is one
     // of the ways the app can end with nothing else in the log after it.
     log.info('Every window is closed, so FluidEQ is quitting.');
@@ -1335,13 +1403,21 @@ app.on('will-quit', () => {
   members.dispose();
   forumIpc.dispose();
   motionPreferenceIpc.dispose();
+  unloadPreferenceIpc.dispose();
   clipboardTextIpc.dispose();
   windowCaptureIpc.dispose();
   recordPresetsIpc.dispose();
   startWithWindowsIpc.dispose();
 });
 
-const isTheOnlyCopy = claimTheOnlyCopy({ userDataDir, getMainWindow });
+const isTheOnlyCopy = claimTheOnlyCopy({
+  userDataDir,
+  getMainWindow,
+  // A second launch while the window is unloaded rebuilds it, as the tray does.
+  onRevealWindow: () => {
+    reopenWindow().catch(() => undefined);
+  },
+});
 // `fluideq://` links, before `ready`: macOS delivers one at launch as an event.
 registerAppLinks();
 // `fluideq://preset/…`, the same way, and kept until the window asks for it.

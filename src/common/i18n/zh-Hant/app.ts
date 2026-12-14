@@ -308,6 +308,9 @@ const app = {
   'startup.label': '隨 Windows 啟動',
   'startup.blocked': 'Windows 已在啟動應用程式中關閉此功能',
   'startup.failed': 'Windows 未能變更這項設定。',
+  'unload.label': '在托盤中節省記憶體',
+  'unload.note':
+    '關閉到托盤時卸載介面。等化繼續生效，但自動切換設定檔、媒體整合、快速鍵和其他背景功能可能會暫停，直到重新開啟 FluidEQ。',
   'settings.group.picture': '圖表',
   'settings.group.visualizer': '場景',
   'settings.group.drawing': '繪製方式',

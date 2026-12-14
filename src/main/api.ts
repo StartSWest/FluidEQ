@@ -19,6 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { ipcRenderer, IpcRendererEvent, webUtils } from 'electron';
 import type { IMotionPreferenceState } from './ipc/motionPreference';
+import type { IUnloadPreferenceState } from './ipc/unloadPreference';
 import type { TMotionPreference } from './motionPreference';
 import type { IStartWithWindows } from './startWithWindows';
 import type { IWindowState, TWindowMode } from '../common/windowMode';
@@ -191,6 +192,18 @@ const setMotionPreference = (motion: TMotionPreference) =>
     'motion-preference-set',
     motion,
   ) as Promise<IMotionPreferenceState>;
+
+/** Whether closing the window unloads it to save memory; applies on the next close. */
+const unloadPreference = () =>
+  ipcRenderer.invoke(
+    'unload-preference-get',
+  ) as Promise<IUnloadPreferenceState>;
+
+const setUnloadPreference = (enabled: boolean) =>
+  ipcRenderer.invoke(
+    'unload-preference-set',
+    enabled,
+  ) as Promise<IUnloadPreferenceState>;
 
 /** Whether Windows starts FluidEQ when this person signs in. */
 const startWithWindows = () =>
@@ -463,6 +476,8 @@ export default {
     setWindowFloor,
     motionPreference,
     setMotionPreference,
+    unloadPreference,
+    setUnloadPreference,
     startWithWindows,
     setStartWithWindows,
     resetSettings,

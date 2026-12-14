@@ -224,9 +224,12 @@ export const registerSystemVolumeIpc = (
     }
     watchedContents = contents;
     contents.once('destroyed', () => {
-      if (watchedContents === contents) {
-        watchedContents = undefined;
+      // A page that has already been replaced must not stop the helper its
+      // successor owns.
+      if (watchedContents !== contents) {
+        return;
       }
+      watchedContents = undefined;
       watch.stop();
     });
   };

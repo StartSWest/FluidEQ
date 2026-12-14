@@ -230,7 +230,7 @@ export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
     if (!menu || menu.isDestroyed()) {
       return;
     }
-    if (pointerOnIcon) {
+    if (pointerOnIcon && answering(deps.getMainWindow())) {
       menu.hide();
     } else {
       discard();
@@ -371,7 +371,11 @@ export const createTrayMenu = (deps: ITrayMenuDeps): ITrayMenu => {
   return {
     warm: () => {
       pointerOnIcon = true;
-      create();
+      // Nothing to prewarm for while the window is unloaded: the menu is
+      // still made on right-click, and discarded when dismissed.
+      if (answering(deps.getMainWindow())) {
+        create();
+      }
     },
     cool: () => {
       pointerOnIcon = false;

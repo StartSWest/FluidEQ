@@ -17,6 +17,13 @@ const PATHS = {
   ],
   // Power, for what happens when the machine starts.
   startup: ['M8 2.2v5', 'M4.7 4.4a5 5 0 1 0 6.6 0'],
+  // A tray with a downward arrow, for unloading the window into it.
+  tray: [
+    'M2.4 9.2h11.2',
+    'M2.4 9.2l1.7 3.4h7.8l1.7-3.4',
+    'M8 2.4v5.2',
+    'M6 6l2 2 2-2',
+  ],
   // A pin, for the amp's window kept over every other.
   pin: ['M6.3 2.4h3.4l-.5 3.7 2.2 2.3H4.6l2.2-2.3z', 'M8 8.4v5.2'],
   // A paw: the pet on the amp's picture.

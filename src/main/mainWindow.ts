@@ -141,6 +141,12 @@ export interface IMainWindowDeps {
    * it works exactly as it does for any hidden window.
    */
   startsHidden: () => boolean;
+  /**
+   * Whether closing the window should unload its renderer to save memory
+   * (`unloadPreference.ts`), with the vetoes for work only the renderer can
+   * finish applied. False keeps the window hidden in the tray as before.
+   */
+  shouldUnload: () => boolean;
 
   /** Started only once a window exists — see the note on the interface. */
   syncDatabasesOnStartup: () => Promise<void>;
@@ -162,6 +168,7 @@ export const createMainWindowFactory = ({
   setUpMemoryTraceTrigger,
   startMemoryProbe,
   startsHidden,
+  shouldUnload,
   syncDatabasesOnStartup,
   windowModes,
   windowZoom,
@@ -679,20 +686,24 @@ export const createMainWindowFactory = ({
       // there was.
       saveWindowState();
 
-      // THE CLOSE BUTTON UNLOADS; IT DOES NOT QUIT. See tray.ts for why, and
-      // for what sets the flag — every genuine quit arms it first, so this
-      // cancels only the ones that came from somebody pressing the X.
+      // THE CLOSE BUTTON HIDES OR UNLOADS; IT DOES NOT QUIT. See tray.ts for
+      // why, and for what sets the flag — every genuine quit arms it first,
+      // so this cancels only the ones that came from somebody pressing the X.
       //
       // The sound is not made here: it is the native engine (Equalizer APO or
       // the FluidEQ Engine inside audiodg.exe) reading the config this process
-      // wrote. So instead of hiding the window and leaving the whole
-      // React/three.js renderer resident, the window is dropped. Its renderer,
-      // its WebGL contexts and the GPU work they held are freed, while the
-      // engine keeps the equaliser on and the tray keeps the app reachable;
-      // the tray rebuilds the window on demand (see `reopenWindow` in main.ts).
+      // wrote. Unloading is the listener's choice (`unloadPreference.ts`), and
+      // is skipped while something of the renderer's is still needed. When it
+      // runs the window is dropped: its renderer, WebGL contexts and the GPU
+      // work they held are freed, while the engine keeps the equaliser on and
+      // the tray rebuilds the window on demand (`reopenWindow` in main.ts).
       if (!isAppQuitting()) {
         event.preventDefault();
-        created.destroy();
+        if (shouldUnload()) {
+          created.destroy();
+        } else {
+          created.hide();
+        }
       }
     });
 

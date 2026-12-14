@@ -74,6 +74,30 @@ export const createDspHostPublisher = (
   let heldTelemetry: IHostTelemetry | undefined;
   /** The window whose return is awaited, and how to stop awaiting it. */
   let awaiting: { window: BrowserWindow; stop: () => void } | undefined;
+  /** The window whose close is watched, so nothing it left behind reaches a replacement. */
+  let trackedWindow: BrowserWindow | undefined;
+
+  const forgetWindow = (window: BrowserWindow) => {
+    if (trackedWindow !== window) {
+      return;
+    }
+    trackedWindow = undefined;
+    if (awaiting?.window === window) {
+      awaiting.stop();
+      awaiting = undefined;
+    }
+    held.clear();
+    heldTelemetry = undefined;
+    told = undefined;
+  };
+
+  const trackWindow = (window: BrowserWindow) => {
+    if (trackedWindow === window) {
+      return;
+    }
+    trackedWindow = window;
+    window.once('closed', () => forgetWindow(window));
+  };
 
   const sendHeld = (window: BrowserWindow) => {
     awaiting?.stop();
@@ -127,6 +151,7 @@ export const createDspHostPublisher = (
     if (!window || window.isDestroyed()) {
       return;
     }
+    trackWindow(window);
     if (isOutOfSight(window)) {
       if (STATE_CHANNELS.has(channel)) {
         held.set(channel, payload);
@@ -168,6 +193,7 @@ export const createDspHostPublisher = (
     if (!window || window.isDestroyed()) {
       return;
     }
+    trackWindow(window);
     const outOfSight = isOutOfSight(window);
     if (outOfSight && !transportFrameMoves(told, telemetry)) {
       heldTelemetry = telemetry;

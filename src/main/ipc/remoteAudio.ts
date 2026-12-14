@@ -716,9 +716,11 @@ export const registerRemoteAudioIpc = ({
     ) {
       rawSourceOwner = event.sender;
       event.sender.once('destroyed', () => {
-        if (rawSourceOwner === event.sender) {
-          rawSourceOwner = undefined;
+        // An old page must not close a capture its successor now owns.
+        if (rawSourceOwner !== event.sender) {
+          return;
         }
+        rawSourceOwner = undefined;
         closeRawSource();
       });
     }

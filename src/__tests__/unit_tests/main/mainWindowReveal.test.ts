@@ -173,6 +173,7 @@ const deps = (): IMainWindowDeps => ({
     apply: jest.fn(() => false),
   } as unknown as TWindowZoom,
   startsHidden: () => false,
+  shouldUnload: () => true,
   syncDatabasesOnStartup: () => Promise.resolve(),
   setUpAutoUpdates: () => Promise.resolve(),
   startMemoryProbe: jest.fn(),
@@ -357,11 +358,18 @@ describe("the window's size and position", () => {
     expect(jest.getTimerCount()).toBe(0);
   });
 
-  it('are written once more as the window closes, and the window unloads', () => {
+  it('are written once more as the window closes, and the window unloads when chosen', () => {
     const { window } = open();
     window.emit('close', { preventDefault: jest.fn() });
     expect(saveWindowState).toHaveBeenCalledTimes(2);
     // Closing to the tray drops the renderer instead of hiding it.
     expect(window.destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the window hidden when unloading is off or vetoed', () => {
+    const { window } = open({ shouldUnload: () => false });
+    window.emit('close', { preventDefault: jest.fn() });
+    expect(window.hide).toHaveBeenCalledTimes(1);
+    expect(window.destroy).not.toHaveBeenCalled();
   });
 });

@@ -354,6 +354,9 @@ const app: Partial<Dictionary> = {
   'startup.label': 'Windows と一緒に起動',
   'startup.blocked': 'Windows の「スタートアップ アプリ」でオフになっています',
   'startup.failed': 'Windows が変更を許可しませんでした',
+  'unload.label': 'トレイでのメモリを節約',
+  'unload.note':
+    'トレイに閉じたときに画面をアンロードします。イコライザーは動作し続けますが、プロファイルの自動切り替え、メディア連携、ショートカットなどのバックグラウンド機能は FluidEQ を開くまで一時停止することがあります。',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
   'settings.group.picture': 'グラフ',

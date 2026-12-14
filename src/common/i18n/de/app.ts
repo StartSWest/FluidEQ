@@ -356,6 +356,9 @@ const app: Partial<Dictionary> = {
   'startup.label': 'Mit Windows starten',
   'startup.blocked': 'Windows hat das unter Autostart-Apps deaktiviert',
   'startup.failed': 'Windows ließ die Änderung nicht zu',
+  'unload.label': 'Speicher im Infobereich sparen',
+  'unload.note':
+    'Entlädt die Oberfläche beim Schließen in den Infobereich. Die Klangregelung läuft weiter, aber automatischer Profilwechsel, Medienintegrationen, Tastenkürzel und andere Hintergrundfunktionen können pausieren, bis FluidEQ wieder geöffnet wird.',
   // The settings a visualizer has, grouped the same way and in the same
   // order wherever they are offered — see `common/settingsGroups.ts`.
   'settings.group.picture': 'Grafik',
