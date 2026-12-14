@@ -55,7 +55,7 @@ const PART: Record<
   graph: { glyph: 'graph-style', name: 'lookStore.part.graph' },
 };
 
-/** What comes in a look: one part for a knob or a slider, several for a theme. */
+/** What comes in a look of several parts, such as a window theme. */
 function LookBrings({ parts }: { parts: TLookPackPart[] }) {
   const { t } = useTranslation();
   return (
@@ -352,7 +352,11 @@ export default function LookPage({
           </div>
           <h3 className="look-page__name">{name}</h3>
           <p className="look-page__about">{t('lookStore.page.photos')}</p>
-          {look.parts.length > 0 && <LookBrings parts={look.parts} />}
+          {/* Only a look of several parts lists them: a knob's or a slider's
+              one part only said again what the kind above already says
+              (Ivan, 2026-12-14: "fix the repeated knob ... just remove that
+              ui for the knobs and sliders"). */}
+          {look.parts.length > 1 && <LookBrings parts={look.parts} />}
           <div className="look-page__deal">
             <div className="look-page__price">
               <LookTerms look={look} />
