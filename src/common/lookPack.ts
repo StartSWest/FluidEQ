@@ -9,6 +9,12 @@ import type { IControlsRecipe } from './controlsPack';
 import readControlsRecipe from './controlsPackRead';
 import { readGraphRecipe, type IGraphRecipe } from './graphPack';
 import { parseLookColour, type TLookColour } from './lookPackColour';
+import {
+  parseStagePlate,
+  parseStageShape,
+  type IStagePlate,
+  type IStageShape,
+} from './lookPackStage';
 
 /**
  * A LOOK PACK, AS THE STORE SELLS IT (Ivan, 2026-12-11/12: "those will be
@@ -102,6 +108,8 @@ export interface IPlate {
   inkFaint: TLookColour;
   edge: TLookColour;
   skin: TSkinLayer[];
+  /** What it makes of a stage's whole card (`lookPackStage.ts`). */
+  stage?: IStagePlate;
 }
 
 /** A picture on a card's edge: a screw at a corner, an ear down a side, a badge. */
@@ -130,6 +138,8 @@ export interface IRackRecipe {
   dark: IPlate;
   light: IPlate;
   frame?: IFrame;
+  /** The stage card's shape (`lookPackStage.ts`). */
+  stage?: IStageShape;
 }
 
 /** How a surface layer mixes with what is under it, from CSS's own list. */
@@ -144,6 +154,11 @@ export const SURFACE_BLENDS = [
 ] as const;
 export type TSurfaceBlend = (typeof SURFACE_BLENDS)[number];
 
+/** A round gradient: its centre in percent of the box, and its stops outwards. */
+export interface IRadialLayer {
+  radial: { at: [number, number]; stops: [TLookColour, number][] };
+}
+
 /** One layer of a window surface, top first. */
 export type TSurfaceLayer = (
   | {
@@ -155,7 +170,7 @@ export type TSurfaceLayer = (
       at?: [number, number];
     }
   | { gradient: { angle: number; stops: [TLookColour, number][] } }
-  | { radial: { at: [number, number]; stops: [TLookColour, number][] } }
+  | IRadialLayer
 ) & { blend?: TSurfaceBlend };
 
 /**
@@ -350,6 +365,17 @@ const placeOf = (value: unknown): [number, number] | undefined => {
   return x === undefined || y === undefined ? undefined : [x, y];
 };
 
+const parseRadial = (value: unknown): IRadialLayer | undefined => {
+  if (!isRecord(value) || !isRecord(value.radial)) {
+    return undefined;
+  }
+  const at = placeOf(value.radial.at);
+  const stops = parseStops(value.radial.stops);
+  return at === undefined || stops === undefined
+    ? undefined
+    : { radial: { at, stops } };
+};
+
 const parseSurfaceLayer = (
   value: unknown,
   pictures: Record<string, string>,
@@ -388,14 +414,8 @@ const parseSurfaceLayer = (
       ? undefined
       : withBlend({ gradient: { angle, stops } });
   }
-  if (isRecord(value.radial)) {
-    const at = placeOf(value.radial.at);
-    const stops = parseStops(value.radial.stops);
-    return at === undefined || stops === undefined
-      ? undefined
-      : withBlend({ radial: { at, stops } });
-  }
-  return undefined;
+  const radial = parseRadial(value);
+  return radial === undefined ? undefined : withBlend(radial);
 };
 
 const parseSurface = (
@@ -460,7 +480,19 @@ const parsePlate = (
         .map((layer) => parseLayer(layer, pictures))
         .filter((layer): layer is TSkinLayer => layer !== undefined)
     : [];
-  return { base, panel, inkMuted, inkFaint, edge, skin };
+  const stage = parseStagePlate(
+    value.stage,
+    (raw) => parseLayer(raw, pictures) ?? parseRadial(raw),
+  );
+  return {
+    base,
+    panel,
+    inkMuted,
+    inkFaint,
+    edge,
+    skin,
+    ...(stage === undefined ? {} : { stage }),
+  };
 };
 
 const parseFitting = (
@@ -536,7 +568,13 @@ const parseRack = (
     return undefined;
   }
   const frame = parseFrame(value.frame, pictures);
-  return frame === undefined ? { dark, light } : { dark, light, frame };
+  const stage = parseStageShape(value.stage);
+  return {
+    dark,
+    light,
+    ...(frame === undefined ? {} : { frame }),
+    ...(stage === undefined ? {} : { stage }),
+  };
 };
 
 const CHOICE = /^[a-z][a-z0-9-]{1,15}$/;

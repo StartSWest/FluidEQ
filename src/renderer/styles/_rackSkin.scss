@@ -20,8 +20,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // A card that keeps a tint of its own names it as `--rack-tint`, and it lies
 // over whatever skin the card wears.
 
+// Where a stage is edited the stage's whole card wears the skin and these
+// boxes are sections on it (`_dspStageCard.scss`): a plate printed again on
+// each section, fittings and all, drew the rack inside the rack.
+$in-stage-card: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage *';
+
 @mixin rack-skin-card {
-  :root[data-rack-skin] & {
+  :root[data-rack-skin] &:not(#{$in-stage-card}) {
     border-color: var(--rack-edge);
     border-radius: var(--rack-radius, #{$radius-s});
     background:
@@ -39,7 +44,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // name). Only where the stage has the width: under the small breakpoint
   // the cards stand three abreast with no margin to give.
   @container dsp-card (min-width: #{$bp-sm}) {
-    :root[data-rack-skin][data-rack-frame] & {
+    :root[data-rack-skin][data-rack-frame] &:not(#{$in-stage-card}) {
       padding-right: var(--rack-side) !important;
       padding-left: var(--rack-side) !important;
     }

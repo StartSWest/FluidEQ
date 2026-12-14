@@ -1,0 +1,325 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// EVERY STAGE IS ONE PIECE OF GEAR, AND A SKIN DECIDES WHICH (Ivan,
+// 2026-12-13: "que cada DSP sea una tarjeta con el estilo completo"; then,
+// shown the pictures, "we should give many styles to users, not just
+// console", "this needs to be very dynamic so we can provide amazing
+// themes"). The stage that lay flat on the page is a card: a nameplate across
+// its head with the stage's name on a plate and a pilot lamp lit while it
+// plays, its picture behind a bezel like a screen, and its groups of dials as
+// sections on the plate.
+//
+// Every one of those parts is a setting a rack skin from the Store can make,
+// and nothing here knows any skin: each property reads `--rack-*`, which the
+// app writes on the root from the worn pack's recipe (`store/lookPackCss.ts`)
+// for a dark window and a light one, and falls back to the window's own
+// colours. Unworn, the card is the free one Ivan picked from the pictures
+// ("la 2, consola"): sections sunk as modules, their first dial a size up.
+//
+// Sections come two ways from one set of rules, so a skin chooses with values
+// rather than with a class: as modules (an edge, a sunk fill, the name on a
+// rule across the top) or open on the plate (no edge or fill, the name
+// between two brackets drawn on the plate). `--rack-section-edge: 0` with
+// `--rack-bracket: block` is the open plate.
+//
+// Only where a stage is edited (the DSP page, the Gaming tab, the Mic page):
+// Help's figures draw the same stages in frames of their own.
+$stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
+
+// *** The settings, each with the window's own as its default ***************
+
+#{$stage} > .dsp-card {
+  // The plate.
+  --stage-side: var(--rack-side, 18px);
+  --stage-radius: var(--rack-radius, 12px);
+  --stage-edge: var(--rack-edge, color-mix(in srgb, #{$edge-tint} 24%, transparent));
+  --stage-stitch: var(--rack-stitch, transparent);
+  --stage-silk: var(--rack-silk, #{$text-faint});
+  --stage-rule: var(--rack-rule, color-mix(in srgb, #{$edge-tint} 22%, transparent));
+  --stage-hair: color-mix(in srgb, var(--stage-rule) 55%, transparent);
+
+  // The nameplate: the band across the head, and the plate the name is on.
+  --stage-band: var(--rack-band, color-mix(in srgb, #{$surface-base} 40%, transparent));
+  --stage-name-ink: var(--rack-name-ink, #{$text-primary});
+  --stage-name-fill: var(--rack-name-fill, color-mix(in srgb, #{$secondary-default} 12%, transparent));
+  --stage-name-edge: var(--rack-name-edge, color-mix(in srgb, #{$secondary-default} 34%, transparent));
+  --stage-name-radius: var(--rack-name-radius, 999px);
+  --stage-name-size: var(--rack-name-size, 1rem);
+  --stage-name-case: var(--rack-name-case, uppercase);
+  --stage-name-tracking: var(--rack-name-tracking, 0.14em);
+  --stage-lamp: var(--rack-lamp, #{$secondary-default});
+  --stage-lamp-off: var(--rack-lamp-off, color-mix(in srgb, #{$text-faint} 22%, transparent));
+
+  // The screen.
+  --stage-screen: var(--rack-screen, #{$surface-well});
+  --stage-bezel: var(
+    --rack-bezel,
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, #{$edge-tint} 24%, transparent),
+      color-mix(in srgb, #{$edge-tint} 8%, transparent)
+    )
+  );
+  --stage-bezel-width: var(--rack-bezel-width, 1px);
+  --stage-screen-radius: var(--rack-screen-radius, #{$radius-m});
+  --stage-glare: var(--rack-glare, linear-gradient(115deg, rgb(255 255 255 / 0.05), transparent 28%));
+  --stage-graticule: var(--rack-graticule, none);
+
+  // The sections.
+  --stage-section-fill: var(
+    --rack-section-fill,
+    color-mix(in srgb, var(--rack-panel, #{$surface-well}) 55%, transparent)
+  );
+  --stage-section-edge: var(--rack-section-edge, 1px);
+  --stage-section-ink: var(--rack-section-ink, color-mix(in srgb, #{$edge-tint} 16%, transparent));
+  --stage-section-radius: var(--rack-section-radius, #{$radius-s});
+  --stage-bracket: var(--rack-bracket, none);
+  --stage-section-text: var(--rack-section-text, start);
+  --stage-main-dial: var(--rack-main-dial, 1.32);
+
+  width: 100%;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  gap: 0;
+  padding: 0 var(--stage-side);
+  overflow: clip;
+  border: 1px solid var(--stage-edge);
+  border-radius: var(--stage-radius);
+  background:
+    var(--rack-frame, none),
+    var(--rack-skin, linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 140px)),
+    var(--rack-base, color-mix(in srgb, #{$surface-block} 70%, #{$surface-panel}));
+  // A stitched skin's seam, inside its edge; transparent draws nothing.
+  outline: 1px dashed var(--stage-stitch);
+  outline-offset: -7px;
+}
+
+// A worn skin's own inks for the words on its plate.
+:root[data-rack-skin] #{$stage} > .dsp-card {
+  --text-muted: var(--rack-ink-muted);
+  --text-faint: var(--rack-ink-faint);
+}
+
+// *** The nameplate *********************************************************
+
+#{$stage} > .dsp-card > .dsp-card-header {
+  margin: 0 calc(var(--stage-side) * -1);
+  padding: 10px var(--stage-side) 11px;
+  border-bottom: 1px solid var(--stage-rule);
+  background: var(--stage-band);
+  column-gap: 14px;
+  row-gap: 6px;
+}
+
+// The Equaliser's own settings are the nameplate's second floor.
+#{$stage} > .dsp-card > .dsp-card-header > .dsp-eq-settings {
+  margin: 6px calc(var(--stage-side) * -1) -11px;
+  padding: 9px var(--stage-side) 10px;
+  border-top: 1px solid var(--stage-hair);
+}
+
+#{$stage} .dsp-card-header :is(.dsp-eq-preset-label, .dsp-card-power-label, .dsp-monitor-isolate-label) {
+  color: var(--stage-silk);
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  text-transform: uppercase;
+  @include tracking(0.1em);
+}
+
+// The name on its plate, a pilot lamp before it, where the name is shown
+// (the Gaming tab and the Mic page name the stage on their own rail).
+.dsp-studio .dsp-stage .dsp-card-title.is-visually-hidden {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 11px;
+  border: 1px solid var(--stage-name-edge);
+  border-radius: var(--stage-name-radius);
+  background: var(--stage-name-fill);
+  color: var(--stage-name-ink);
+  font-size: var(--stage-name-size);
+  line-height: 34px;
+  letter-spacing: var(--stage-name-tracking);
+  text-transform: var(--stage-name-case);
+
+  &::before {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--stage-lamp-off);
+    content: '';
+  }
+}
+
+.dsp-studio .dsp-stage .dsp-card.is-active .dsp-card-title.is-visually-hidden::before {
+  background: radial-gradient(
+    circle at 35% 35%,
+    color-mix(in srgb, var(--stage-lamp) 30%, white),
+    var(--stage-lamp) 60%
+  );
+}
+
+// *** The body **************************************************************
+
+#{$stage} > .dsp-card > .dsp-card-body {
+  gap: 14px;
+  padding: 14px 0 16px;
+}
+
+// *** The screen: a stage's picture behind its bezel ************************
+
+#{$stage} .dsp-eq-plot {
+  box-sizing: border-box;
+  overflow: clip;
+  border: var(--stage-bezel-width) solid transparent;
+  border-radius: var(--stage-screen-radius);
+  background:
+    var(--stage-graticule) padding-box,
+    var(--stage-screen) padding-box,
+    var(--stage-bezel) border-box;
+
+  // The glass's own light, over the picture and under the pointer.
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--stage-glare);
+    content: '';
+    pointer-events: none;
+  }
+}
+
+// What the screen says about itself is printed on it, small.
+#{$stage} .dsp-eq-plot :is(.dsp-eq-legend, .dsp-master-status) {
+  color: var(--stage-silk);
+  text-transform: uppercase;
+  @include tracking(0.06em);
+}
+
+// *** The sections **********************************************************
+
+#{$stage} :is(
+    .dsp-band,
+    .dsp-eq-global-controls,
+    .dsp-eq-strip,
+    .dsp-dimension-group,
+    .dsp-normalizer-control-surface
+  ) {
+  border: var(--stage-section-edge) solid var(--stage-section-ink);
+  border-radius: var(--stage-section-radius);
+  background: var(--stage-section-fill);
+}
+
+#{$stage} .dsp-band {
+  padding: 0 10px 8px;
+}
+
+// The Exciter's Organic keeps its warm tint over the section: the colour
+// says what it is (`_dspTokens.scss`).
+#{$stage} .dsp-band.dsp-band-organic {
+  background:
+    linear-gradient(rgb(255 176 89 / 0.06), rgb(255 176 89 / 0.06)),
+    var(--stage-section-fill);
+}
+
+#{$stage} .dsp-band .dsp-band-title {
+  color: var(--stage-silk);
+}
+
+// A section's sentence lines up with its name: left under a module's,
+// centred under a name between brackets.
+#{$stage} .dsp-band > .dsp-band-hint {
+  text-align: var(--stage-section-text);
+}
+
+// The section's name and its switch across its top, on the module's rule.
+// Open on the plate, the rule is gone and the name stands between two
+// brackets, their ends turned down towards the dials.
+#{$stage} .dsp-band > .dsp-band-head {
+  min-height: 30px;
+  gap: 10px;
+  margin: 0 -10px 4px;
+  padding: 0 10px;
+  border-bottom: var(--stage-section-edge) solid var(--stage-section-ink);
+
+  &::before,
+  &::after {
+    display: var(--stage-bracket);
+    height: 7px;
+    min-width: 14px;
+    flex: 1 1 0;
+    align-self: flex-end;
+    margin-bottom: 6px;
+    box-sizing: border-box;
+    border-top: 1px solid var(--stage-rule);
+    content: '';
+  }
+
+  &::before {
+    order: -1;
+    border-left: 1px solid var(--stage-rule);
+  }
+
+  // The title sits between the brackets, the switch after the second.
+  &::after {
+    order: 1;
+    border-right: 1px solid var(--stage-rule);
+  }
+
+  > :not(.dsp-band-title) {
+    order: 2;
+  }
+}
+
+#{$stage} .dsp-band > .dsp-band-dials {
+  align-items: end;
+}
+
+// The section's first dial is its main one, a size up (`1` keeps them
+// equal), while the section has four dials or fewer: a fifth leaves no room.
+#{$stage} .dsp-band > .dsp-band-dials:not(:has(> :nth-child(5))) {
+  grid-template-columns: minmax(0, calc(var(--dsp-knob) * var(--stage-main-dial)));
+  column-gap: 8px;
+}
+
+// A row of sections under another row stands apart by a hairline.
+#{$stage} :is(.dsp-exciter-global-row, .dsp-eq-bottom) {
+  padding-top: 12px;
+  border-top: 1px solid var(--stage-hair);
+}
+
+// A notice on a skin's grain (an engine too old for the stage) stands on the
+// window's own panel colour: amber words straight on wood or leather on a
+// light window measured under 4:1.
+:root[data-rack-skin] #{$stage} :is(.dsp-de-esser-engine, .dsp-footsteps-engine) {
+  background:
+    linear-gradient(rgba($amber, 0.07), rgba($amber, 0.07)),
+    color-mix(in srgb, #{$surface-panel} 86%, transparent);
+}
+
+// A stage switched off dims its picture, not its screen: the glass and the
+// bezel faded with the trace, and a skin's wood showed through the screen.
+#{$stage} .dsp-eq-plot {
+  &.is-off {
+    opacity: 1;
+  }
+
+  > * {
+    transition: opacity $motion-base $ease-out;
+  }
+
+  &.is-off > * {
+    opacity: $disabled-opacity;
+  }
+}

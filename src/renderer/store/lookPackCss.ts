@@ -9,11 +9,13 @@ import {
   type IFitting,
   type IPlate,
   type IRackRecipe,
+  type IRadialLayer,
   type IThemeRecipe,
   type TSkinLayer,
   type TSurfaceLayer,
 } from '../../common/lookPack';
 import { lookColourCss } from '../../common/lookPackColour';
+import { stagePlateCss, stageShapeCss } from './lookPackStageCss';
 
 /**
  * A rack skin's CSS, written by the app from a pack's checked recipe
@@ -61,7 +63,19 @@ const layerCss = (
   return `linear-gradient(${wash}, ${wash})`;
 };
 
-const plateCss = (plate: IPlate, pictures: Record<string, string>): string => {
+const stopsCss = (stops: [Parameters<typeof lookColourCss>[0], number][]) =>
+  stops.map(([colour, at]) => `${lookColourCss(colour)} ${at}%`).join(', ');
+
+const radialCss = ({ radial }: IRadialLayer): string => {
+  const [x, y] = radial.at;
+  return `radial-gradient(circle at ${x}% ${y}%, ${stopsCss(radial.stops)})`;
+};
+
+const plateCss = (
+  plate: IPlate,
+  pictures: Record<string, string>,
+  under?: IPlate,
+): string => {
   const skin = plate.skin
     .map((layer) => layerCss(layer, plate, pictures))
     .filter((layer): layer is string => layer !== undefined);
@@ -72,6 +86,14 @@ const plateCss = (plate: IPlate, pictures: Record<string, string>): string => {
     `--rack-ink-faint: ${lookColourCss(plate.inkFaint)};`,
     `--rack-edge: ${lookColourCss(plate.edge)};`,
     `--rack-skin: ${skin.length > 0 ? skin.join(', ') : 'none'};`,
+    ...stagePlateCss(
+      plate,
+      (layer, onPlate) =>
+        'radial' in layer
+          ? radialCss(layer)
+          : layerCss(layer, onPlate, pictures),
+      under,
+    ),
   ].join(' ');
 };
 
@@ -99,9 +121,6 @@ const fittingCss = (
   return `${url(data)} ${x} ${y} / ${px(fitting.width)} ${height} no-repeat`;
 };
 
-const stopsCss = (stops: [Parameters<typeof lookColourCss>[0], number][]) =>
-  stops.map(([colour, at]) => `${lookColourCss(colour)} ${at}%`).join(', ');
-
 const surfaceLayerCss = (
   layer: TSurfaceLayer,
   pictures: Record<string, string>,
@@ -117,8 +136,7 @@ const surfaceLayerCss = (
   if ('gradient' in layer) {
     return `linear-gradient(${layer.gradient.angle}deg, ${stopsCss(layer.gradient.stops)})`;
   }
-  const [x, y] = layer.radial.at;
-  return `radial-gradient(circle at ${x}% ${y}%, ${stopsCss(layer.radial.stops)})`;
+  return radialCss(layer);
 };
 
 /**
@@ -163,8 +181,12 @@ export const rackSkinCss = (
 ): string => {
   const rules = [
     `:root[data-rack-skin] { ${plateCss(recipe.dark, pictures)} }`,
-    `:root[data-rack-skin][data-window-ink='dark'] { ${plateCss(recipe.light, pictures)} }`,
+    `:root[data-rack-skin][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, recipe.dark)} }`,
   ];
+  const shape = stageShapeCss(recipe);
+  if (shape.length > 0) {
+    rules.push(`:root[data-rack-skin] { ${shape.join(' ')} }`);
+  }
   const { frame } = recipe;
   if (frame) {
     const fittings = frame.fittings
