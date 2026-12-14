@@ -185,8 +185,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // LINE: the edge at rest, no fill, the panel's own muted ink. With a `$tone`
 // (red, for a quiet Delete beside quiet neighbours) the ink and the edge are
 // the tone's, on the same steps.
+// At rest it wears the cards' faint ground (`$surface-card`), not none:
+// over a theme's patterned floor an empty outline let the pattern run
+// through the word and the button read as a drawn box, not a control (Ivan,
+// 2026-12-14, on the jade theme's preset page: "perhaps preset cards and
+// buttons should have just a bit of opacity").
 @mixin button-face-line($tone: null) {
-  background: none;
+  background: $surface-card;
   box-shadow: none;
   font-weight: $weight-semibold;
   filter: none;

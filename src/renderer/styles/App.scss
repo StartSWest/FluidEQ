@@ -46,11 +46,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // The window's scrollbars, across and down (`::-webkit-scrollbar`).
 $scrollbar-size: 8px;
 
-// The equaliser's section pills (`.workspace-pill`): the room at either side
-// of a pill's glyph and word, which is how far in from the row's edge the
-// first glyph stands, and the rule drawn under the row on the pages that
-// keep one.
-$workspace-pill-inline: 14px;
+// The rule drawn under the equaliser's section pills (`.workspace-pill`) on
+// the pages that keep one.
 $section-rule: color-mix(in srgb, $secondary-light 10%, transparent);
 
 // *** Document ***************************************************************
@@ -565,7 +562,8 @@ select option {
     linear-gradient(
       color-mix(
           in srgb,
-          #{$surface-base} var(--theme-bars-veil, var(--theme-ground-veil, 100%)),
+          #{$surface-base}
+            var(--theme-bars-veil, var(--theme-ground-veil, 100%)),
           transparent
         )
         0 0
@@ -575,8 +573,8 @@ select option {
       var(--theme-ground-layers, linear-gradient(transparent 0 0))
     ),
     $surface-base;
-  background-blend-mode: normal,
-    var(--theme-bars-blend, var(--theme-ground-blend, normal));
+  background-blend-mode:
+    normal, var(--theme-bars-blend, var(--theme-ground-blend, normal));
   box-shadow: none;
   // NO `backdrop-filter` on this bar, or on anything inside it that carries
   // text. A backdrop filter is a compositor layer by definition, and text drawn
@@ -1611,11 +1609,14 @@ select option {
   // colour laid back over it: with no theme the veil is the colour itself.
   background:
     linear-gradient(
-      color-mix(in srgb, #{$surface-base} var(--theme-ground-veil, 100%), transparent)
+      color-mix(
+          in srgb,
+          #{$surface-base} var(--theme-ground-veil, 100%),
+          transparent
+        )
         0 0
     ),
-    var(--theme-ground-layers, linear-gradient(transparent 0 0)),
-    $surface-base;
+    var(--theme-ground-layers, linear-gradient(transparent 0 0)), $surface-base;
   background-blend-mode: normal, var(--theme-ground-blend, normal);
 
   // Soft bloom behind the whole shell: one blurred disc in the middle of the
@@ -5303,7 +5304,7 @@ button.graph-legend {
   // further in (Ivan, 2026-11-19, circling "Bands": "fix this too").
   .workspace-tab-panel > & > .workspace-tab-group,
   .center-head--eq & > .workspace-tab-group {
-    margin-left: 4px - $workspace-pill-inline;
+    margin-left: 4px;
   }
 }
 
@@ -5332,37 +5333,38 @@ button.graph-legend {
   overflow-y: hidden;
   align-items: center;
   justify-content: flex-start;
-  // Air above the letters only, and only what the card's own edge asks for.
-  //
-  // The rail sits on the top border now rather than 10px inside it, which put
-  // the words against the edge of the card: the pill's own 9px reads as room
-  // around a label, not as the inset a page keeps from its frame. Six is what
-  // squares the 15px above the letters with the 11 plus the rule below them.
-  // Nothing at the sides — the row shares the controls' inset — or at the foot,
-  // where the rule is the boundary.
-  padding: 6px 0 0;
+  // The EQ row's own measures (`.eq-layer-tabs__list`): 40px tall, the words
+  // 22px apart with no inset of their own, the mark under the word and not
+  // under a padded box round it (Ivan, 2026-12-14, circling the long line
+  // under "Bandas" beside the short one under "Tu EQ": "I want the top
+  // selector underline to be like the eq ones and the themes choose how to
+  // modify it"). A theme that redraws one row redraws both.
+  height: $eq-row-height;
+  align-self: flex-start;
+  align-items: stretch;
+  padding: 0;
   min-width: 0;
   max-width: 100%;
-  gap: 6px;
+  gap: 22px;
 }
 
 // The lit bar, sitting on the rule rather than above it — so the rule reads as
 // the rail it travels along instead of as a border that happens to be there.
-// Measured in `useSlidingIndicator`; a hair wider than nothing at either end
-// because a bar the exact width of a spaced-out word looks short.
+// Measured in `useSlidingIndicator` on the word itself, and 2px past it at
+// either end, as the EQ row's line is; in the plain accent that line wears.
 .workspace-tab-group__bar {
   position: absolute;
   z-index: 1;
   bottom: -1px;
   left: 0;
-  width: var(--section-bar-width, 0);
+  width: calc(var(--section-bar-width, 0px) + 4px);
   height: 2px;
   border-radius: 2px;
-  background: $secondary-default var(--accent-fill);
+  background: $secondary-default;
   // Flat: it glowed 12px.
   box-shadow: none;
   pointer-events: none;
-  transform: translateX(var(--section-bar-x, 0));
+  transform: translateX(calc(var(--section-bar-x, 0px) - 2px));
   transition:
     transform $motion-base $ease-out,
     width $motion-base $ease-out;
@@ -5378,11 +5380,9 @@ button.graph-legend {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  // Small and spaced, the way a section is labelled rather than the way a
-  // place is chosen. The uppercase is what does most of the work: at this size
-  // it reads as a rail of labels at a glance, where sentence case at the same
-  // size just reads as the titlebar's words shrunk.
-  padding: 9px $workspace-pill-inline 11px;
+  // No inset: the row's gap spaces the words, so the bar measured on the tab
+  // is the word's width, as the EQ row's line is.
+  padding: 0;
   // The app's tab (`tab`): sentence case, as every tab row now is. The bar
   // that slides under the row (`.workspace-tab-group__bar`) is its mark,
   // so the tab draws no line of its own.
@@ -5408,6 +5408,61 @@ button.graph-legend {
   > svg {
     width: 16px;
     height: 16px;
+  }
+}
+
+// On a light window the page tabs are the selector the layer tabs under the
+// graph already are there (`_eqLayerTabs.scss`, Ivan's pick B, "Consola"):
+// a sunken track, the open page a key raised out of it, and no line under
+// it (Ivan, 2026-12-14, circling the line under Bandas beside the raised
+// "Tu EQ": "lets make top selections also like the graphs ones to get rid
+// of the underline"). The two rows then say "this one is open" the same way.
+// On a dark window both keep the line; over a scene on the column the head
+// stays words on the picture, the bar its mark, since a pale key on a night
+// sky would be the brightest thing in the head.
+:root[data-window-ink='dark']:not(.is-scene-column) {
+  .workspace-tab-group {
+    flex: 0 1 auto;
+    height: auto;
+    align-self: center;
+    align-items: center;
+    margin-block: 7px 6px;
+    padding: 2px;
+    gap: 2px;
+    border-radius: $radius-xs;
+    background: color-mix(in srgb, $edge-tint 7%, transparent);
+    box-shadow: inset 0 1px 2px color-mix(in srgb, $black 9%, transparent);
+  }
+
+  // The track's edge, not the first word's glyph, now stands on the page's
+  // line: 4px in from the header, where a page's title starts.
+  .workspace-tab-panel > .workspace-section-header > .workspace-tab-group,
+  .center-head--eq > .workspace-section-header > .workspace-tab-group {
+    margin-left: 4px;
+  }
+
+  .workspace-tab-group__bar {
+    display: none;
+  }
+
+  .workspace-pill {
+    height: 26px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border-radius: $radius-2xs;
+
+    &.is-active {
+      background: $surface-panel;
+      box-shadow:
+        0 0 0 1px $card-edge,
+        0 1px 2px color-mix(in srgb, $black 14%, transparent);
+    }
+
+    &.is-active:focus-visible {
+      box-shadow:
+        0 0 0 1px $card-edge,
+        inset 0 0 0 1px $focus-edge;
+    }
   }
 }
 

@@ -308,7 +308,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   flex-direction: column;
   gap: 10px;
   min-height: 0;
-  padding: 0 14px var(--player-sound-foot);
+  // 8px at the sides, and the faders' card takes the other 6 inside it
+  // (`.player-bands` below): the same room for the faders, the card's edge
+  // further out.
+  padding: 0 8px var(--player-sound-foot);
   overflow: hidden;
   transition:
     opacity 220ms ease,
@@ -330,9 +333,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // The faders are as tall as a graphic equalizer's travel and no taller: the
 // section keeps its height in a tall window, and the queue gets the room.
+//
+// Its own inset, so what stands at the row's ends is inside the card a Store
+// slider draws round it: the preamp's AUTO key is 35px in a 32px column and
+// stood across the card's left edge, its first letter cut, and the figures
+// sat on its foot (Ivan, 2026-12-14: "a bit more padding to the slider card
+// inside so the auto is inside, and we remove a bit of external margin").
+// The height is the travel's, so the inset adds to the box rather than
+// taking from the faders (`container-type: size` measures inside it).
 .player-sound .player-bands {
   flex: none;
+  box-sizing: content-box;
   height: calc(var(--player-band-min) + 64px);
+  padding: 6px;
 }
 
 // PAGES OF TEN (`MiniBands`): every band one width, and a layout of more

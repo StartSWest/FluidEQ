@@ -167,7 +167,10 @@ $card-reserve: $card-rise + $card-curve + $card-foot;
   color: $text-primary;
   border: 1px solid $border-subtle;
   border-radius: $radius-m;
-  background: none;
+  // The cards' faint ground, as every card on a pane wears: an outline alone
+  // let a theme's patterned floor run through the names (Ivan, 2026-12-14:
+  // "perhaps preset cards and buttons should have just a bit of opacity").
+  background: $surface-card;
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -175,12 +178,18 @@ $card-reserve: $card-rise + $card-curve + $card-foot;
 
   &:hover:not(:disabled) {
     border-color: color-mix(in srgb, $edge-tint 26%, transparent);
-    background: color-mix(in srgb, $edge-tint 5%, transparent);
+    background:
+      linear-gradient(color-mix(in srgb, $edge-tint 5%, transparent) 0 0),
+      $surface-card;
   }
 
   &[aria-pressed='true'] {
     border-color: $secondary-default;
-    background: color-mix(in srgb, $secondary-default 12%, transparent);
+    background:
+      linear-gradient(
+        color-mix(in srgb, $secondary-default 12%, transparent) 0 0
+      ),
+      $surface-card;
 
     strong {
       color: $secondary-light;

@@ -40,6 +40,10 @@ interface IWornRow {
 }
 
 /** A Store look's own picture, on the side the window is (dark or light). */
+// Never `fill`: that lays the picture over a box it is given, absolutely,
+// and in a menu row with no box of its own it stood at the panel's top-left
+// corner over the engine card, once the Store's sheet had loaded (Ivan,
+// 2026-12-14, "bug", a Store theme worn). The thumb is its own frame.
 function WornPicture({ look }: { look: ILookListing }) {
   const [preview] = useShownPreviews(look);
   return (
@@ -48,7 +52,6 @@ function WornPicture({ look }: { look: ILookListing }) {
       preview={preview}
       kind={look.kind}
       className="worn-looks__thumb"
-      fill
     />
   );
 }

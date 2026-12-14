@@ -29,8 +29,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Game mode and the path's delay, on the section pills' line after the
 // engine's name (`App.tsx`, Ivan 2026-09-27: "put game engine next to fluid
-// engine on the top menu right"): its glyph, its switch and the figure, the
-// two captions kept for a screen reader and the tooltips. The toolbar's
+// engine on the top menu right"): its glyph, its words, its switch and the
+// figure with what it measures. The toolbar's
 // height, standing on the line's middle like the name, and never squeezed:
 // the pills scroll before it gives.
 //
@@ -39,7 +39,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // is bare too, and the capsule's edge, fill and seam were a fourth thing
 // drawn round them. They keep the capsule on the DSP page, where it stands
 // among the rack's other controls (`EngineStrip.scss`).
-.workspace-section-header > .engine-strip {
+//
+// The strip stands inside the engine's chip (`EngineChip`) since the graph's
+// options came back flat (2026-11-19), and this rule still asked for it as a
+// child of the header itself: it matched nothing from then on, and the
+// capsule's edge and seam came back round Game mode and the delay (Ivan,
+// 2026-12-14, circling them: "remove border or make it nicer"). Their words
+// stay, as they have stood since: a figure alone beside a switch does not
+// say what it measures.
+.workspace-section-header > .eq-engine-chip > .engine-strip {
   flex: 0 0 auto;
   min-height: $control-height-sm;
   margin-block: 4px;
@@ -47,15 +55,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   border: 0;
   background: none;
   box-shadow: none;
-
-  .game-mode-switch__word,
-  .latency-readout__name {
-    @include words-hidden;
-  }
-
-  .game-mode-switch__label {
-    gap: 0;
-  }
 
   > .game-mode-switch {
     padding-left: 4px;

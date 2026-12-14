@@ -546,10 +546,16 @@
 
 // What a row wears, seen (`WornThumb`): a Store look's picture in a small
 // frame of the key's own height, or the handle and the knob drawn as worn.
-.worn-looks__thumb {
+//
+// Two classes deep, and its own place in the row said outright: a Store
+// picture also wears `.look-picture` (`_galleryLooks.scss`), whose full width
+// and own shape would otherwise win or lose by which sheet loaded last.
+.worn-looks__choose .worn-looks__thumb {
+  position: relative;
   display: inline-flex;
   width: 34px;
   height: 20px;
+  aspect-ratio: auto;
   flex: none;
   align-items: center;
   justify-content: center;

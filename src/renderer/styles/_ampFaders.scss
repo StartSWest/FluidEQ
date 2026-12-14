@@ -396,8 +396,15 @@ $player-fader-around: 58px;
     text-transform: uppercase;
     cursor: pointer;
 
+    // Lit, its word in the panel's printed ink when a Store slider panel
+    // brings one: the window's bright ink is drawn for a dark deck, and on a
+    // pale plate it was pale gold on pale gold (Ivan, 2026-12-14, circling
+    // it on "Lapislázuli y oro": "make sure the auto button doesn't
+    // overflow and is visible").
     &.is-on {
       @include key-on;
+
+      color: var(--eq-label-ink, var(--player-ink-bright));
     }
 
     &:hover:not(:disabled) {
@@ -439,12 +446,14 @@ $player-fader-around: 58px;
   }
 
   // The preamp: its own column before the rule, and its word in the accent
-  // rather than in a band's colour, because it is not one of the bands.
+  // rather than in a band's colour, because it is not one of the bands. A
+  // Store slider panel's printed ink wins over the accent, as it does over
+  // the bands' words: the accent is not drawn for that panel's plate.
   .player-bands > .player-band {
     width: 32px;
 
     .player-band__hz {
-      color: var(--player-ink);
+      color: var(--eq-label-ink, var(--player-ink));
       text-transform: uppercase;
       @include tracking(0.04em);
     }

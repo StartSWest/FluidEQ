@@ -71,16 +71,24 @@ $own-edge: color-mix(in srgb, var(--ink-preset) 55%, transparent);
   padding-bottom: card.$card-reserve - card.$card-pad-y;
   border: 1px solid $border-subtle;
   border-radius: $radius-m;
+  // The factory cards' faint ground (`.eq-preset-tab__tile`).
+  background: $surface-card;
   transition: $transition-control;
 
   &:hover {
     border-color: color-mix(in srgb, $edge-tint 26%, transparent);
-    background: color-mix(in srgb, $edge-tint 5%, transparent);
+    background:
+      linear-gradient(color-mix(in srgb, $edge-tint 5%, transparent) 0 0),
+      $surface-card;
   }
 
   &.is-playing {
     border-color: $secondary-default;
-    background: color-mix(in srgb, $secondary-default 12%, transparent);
+    background:
+      linear-gradient(
+        color-mix(in srgb, $secondary-default 12%, transparent) 0 0
+      ),
+      $surface-card;
 
     .eq-preset-tab__words strong {
       color: $secondary-light;
