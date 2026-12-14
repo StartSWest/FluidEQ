@@ -310,7 +310,21 @@ const sliderPaneRule = (
     return undefined;
   }
   const worn = `:root[data-slider-cap='pk-${id}'][data-slider-cap]:not([data-slider-pane='app'])`;
-  return `${worn} .main-content, ${worn} .player-bands { ${lines.join(' ')} --slider-pane-ground: var(--slider-pane-under); }`;
+  // The boxes the face may be laid on: the bands' own box and the compact
+  // player's, and the whole section the bands stand in under their tabs, on
+  // the EQ page and in the graph's card, which wears it on the plate so one
+  // ground fills the section (`DevicePlate.scss`). Only the box whose
+  // stylesheet lays the face draws it; on the others these are words
+  // nothing reads.
+  const boxes = [
+    '.main-content',
+    '.player-bands',
+    '.workspace-tab-panel--eq > .workspace-tab-panel__scroll',
+    '.graph-card-panel__scroll',
+  ]
+    .map((box) => `${worn} ${box}`)
+    .join(', ');
+  return `${boxes} { ${lines.join(' ')} --slider-pane-ground: var(--slider-pane-under); }`;
 };
 
 /** The colours a knob's ring and marks are stroked in, by their place in the recipe. */

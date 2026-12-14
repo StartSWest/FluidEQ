@@ -2031,7 +2031,13 @@ $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);
   overflow: hidden;
 
   grid-template-areas: 'side-bar center-workspace right-content';
-  grid-template-columns: $side-bar-width minmax(0, 1fr) var(--sound-pane-width);
+  // The side bar's column is its controls' width, and as much again as a
+  // worn theme's seam takes inside its pane (`--plate-seam-room`,
+  // `ThemeFrame.scss`): nothing with no theme, or with a theme that draws
+  // no seam.
+  grid-template-columns:
+    calc(#{$side-bar-width} + var(--plate-seam-room, 0px))
+    minmax(0, 1fr) var(--sound-pane-width);
   // One row, the height of the shell. `minmax(0, 1fr)` rather than
   // `minmax(min-content, 1fr)`: min-content would let a long column force the
   // row taller than the window, which is the whole thing being prevented.
@@ -4994,7 +5000,8 @@ button.graph-legend {
   .app-workspace {
     grid-template-areas: 'side-bar center-workspace right-content';
     grid-template-columns:
-      $side-bar-width-compact minmax(0, 1fr)
+      calc(#{$side-bar-width-compact} + var(--plate-seam-room, 0px))
+      minmax(0, 1fr)
       $sound-pane-rail;
     grid-template-rows: minmax(0, 1fr);
   }

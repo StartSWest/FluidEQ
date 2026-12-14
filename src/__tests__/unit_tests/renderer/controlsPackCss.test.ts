@@ -156,11 +156,13 @@ describe('a control’s colour, as CSS', () => {
     );
   });
 
-  it('lays a slider’s pane on the two boxes the sliders stand in, while it is worn and its pane kept', () => {
+  it('writes a slider’s pane for the two boxes the sliders stand in and the two sections that wear it on the plate, while it is worn and its pane kept', () => {
     const sheet = sheetOf(sliderWithPane());
     const worn =
       ":root[data-slider-cap='pk-test-brass'][data-slider-cap]:not([data-slider-pane='app'])";
-    expect(sheet).toContain(`${worn} .main-content, ${worn} .player-bands { `);
+    expect(sheet).toContain(
+      `${worn} .main-content, ${worn} .player-bands, ${worn} .workspace-tab-panel--eq > .workspace-tab-panel__scroll, ${worn} .graph-card-panel__scroll { `,
+    );
     expect(sheet).toContain(
       `--slider-pane-layers: url("${PIXEL}") 0% 0% / 64px 64px repeat, linear-gradient(180deg, `,
     );

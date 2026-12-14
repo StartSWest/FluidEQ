@@ -53,6 +53,8 @@ import './styles/App.scss';
 import './styles/DevicePlate.scss';
 // After the shell's own sheets and the plate: a worn theme's side columns win their ties.
 import './styles/ThemeSides.scss';
+// The frame a worn theme gives the window: three panes between two rails.
+import './styles/ThemeFrame.scss';
 // After App.scss: these are the accents in their rainbow form, and they have to
 // win against the cyan ones they replace without reaching for `!important`.
 import './styles/Rainbow.scss';

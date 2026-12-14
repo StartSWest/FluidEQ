@@ -155,6 +155,25 @@ const inkCeilingCss = (plate: IPlate, prefix: IPlateVars['prefix']): string => {
   return ` --${prefix}-ink-ceiling: ${Math.round(ceiling * 1000) / 1000};`;
 };
 
+/**
+ * The room a plate's seam takes inside every pane that carries it
+ * (`--plate-seam-room`, `ThemeFrame.scss`): the seam is stitched 7px inside a
+ * pane's edge and a pixel wide, and what is written or drawn on the pane
+ * keeps 5px clear of it. With nothing reserved, the graph's scale, the page
+ * bar's chips and the side bar's names ran over the stitching (Ivan,
+ * 2026-12-14: "we need a way to make sure the UI doesn't go over it, and
+ * also in the graphs"). A plate with no seam takes none, and says so on a
+ * light window when only its dark plate is stitched.
+ */
+const SEAM_ROOM = 13;
+
+const seamRoomCss = (plate: IPlate, under?: IPlate): string => {
+  if (plate.stage?.stitch !== undefined) {
+    return ` --plate-seam-room: ${px(SEAM_ROOM)};`;
+  }
+  return under?.stage?.stitch !== undefined ? ' --plate-seam-room: 0px;' : '';
+};
+
 const fittingCss = (
   fitting: IFitting,
   pictures: Record<string, string>,
@@ -298,8 +317,8 @@ export const themePlateCss = (
   pictures: Record<string, string>,
 ): string => {
   const rules = [
-    `:root[data-theme-plate] { ${plateCss(recipe.dark, pictures, PLATE_VARS)} }`,
-    `:root[data-theme-plate][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, PLATE_VARS, recipe.dark)}${inkCeilingCss(recipe.light, 'plate')} }`,
+    `:root[data-theme-plate] { ${plateCss(recipe.dark, pictures, PLATE_VARS)}${seamRoomCss(recipe.dark)} }`,
+    `:root[data-theme-plate][data-window-ink='dark'] { ${plateCss(recipe.light, pictures, PLATE_VARS, recipe.dark)}${inkCeilingCss(recipe.light, 'plate')}${seamRoomCss(recipe.light, recipe.dark)} }`,
   ];
   const shape: string[] = [];
   const bezel = recipe.stage?.bezelWidth;

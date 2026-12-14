@@ -1,0 +1,307 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+/**
+ * The frame a worn theme gives the window (Ivan, 2026-12-14, on five
+ * screenshots of themed windows; shown two frames he picked "la 1", three
+ * panes). The centre was a floating plate and the two side columns surfaces
+ * from edge to edge against it; a theme's sliders laid a second texture on
+ * the plate, as a card inside its section; and a stitched theme's seam had no
+ * room, so the graph's scale and the page bar ran over it. jsdom paints
+ * nothing: the room as the app writes it and the rules as compiled are what
+ * is held, each beside the case it must leave alone.
+ */
+
+import { readLookPack } from 'common/lookPack';
+import { themePlateCss } from 'renderer/store/lookPackCss';
+import {
+  compileStylesheet,
+  styleRules,
+  type IRule,
+} from '../../utils/stylesheetRules';
+
+const TILE = `data:image/png;base64,${'iVBORw0KGgo'.padEnd(64, 'A')}`;
+
+const plate = (base: string, stage?: Record<string, unknown>) => ({
+  base,
+  panel: '#202020',
+  inkMuted: '#d0d0d0',
+  inkFaint: '#e0e0e0',
+  edge: '#808080',
+  skin: [{ picture: 'grain', width: 64, height: 64 }],
+  ...(stage ? { stage } : {}),
+});
+
+const sheetOf = (rack: Record<string, unknown>): string => {
+  const read = readLookPack(
+    JSON.stringify({
+      format: 'fluideq-look-pack',
+      schema: 1,
+      id: 'framed',
+      kind: 'rack',
+      version: 1,
+      names: { en: 'Framed' },
+      pictures: { grain: TILE },
+      rack,
+    }),
+  );
+  if (!read.ok) {
+    throw new Error(`refused: ${read.reason}`);
+  }
+  const { pack } = read;
+  if (!pack.rack) {
+    throw new Error('no rack');
+  }
+  return themePlateCss(pack.rack, pack.pictures);
+};
+
+const ruleOf = (css: string, selector: string) =>
+  css
+    .split('\n')
+    .find((line) => line.startsWith(`${selector} {`))
+    ?.slice(selector.length) ?? '';
+
+const DARK = ':root[data-theme-plate]';
+const LIGHT = ":root[data-theme-plate][data-window-ink='dark']";
+const STITCH = { stitch: '#e8c48a80' };
+
+describe('the room a plate’s seam takes', () => {
+  it('is written for a stitched plate, on each window ink that is stitched', () => {
+    const css = sheetOf({
+      dark: plate('#101010', STITCH),
+      light: plate('#f0f0f0', STITCH),
+    });
+    expect(ruleOf(css, DARK)).toContain('--plate-seam-room: 13px;');
+    expect(ruleOf(css, LIGHT)).toContain('--plate-seam-room: 13px;');
+  });
+
+  it('is taken back on a light window whose plate has no seam', () => {
+    const css = sheetOf({
+      dark: plate('#101010', STITCH),
+      light: plate('#f0f0f0'),
+    });
+    expect(ruleOf(css, DARK)).toContain('--plate-seam-room: 13px;');
+    expect(ruleOf(css, LIGHT)).toContain('--plate-seam-room: 0px;');
+  });
+
+  it('is not written at all for a theme that draws no seam', () => {
+    const css = sheetOf({ dark: plate('#101010'), light: plate('#f0f0f0') });
+    // Positive control: the plate itself is written.
+    expect(ruleOf(css, DARK)).toContain('--plate-base: #101010;');
+    expect(css).not.toContain('seam-room');
+  });
+});
+
+const rulesOf = (sheet: string) => styleRules(compileStylesheet(sheet));
+const having = (rules: IRule[], selector: string) =>
+  rules.filter((rule) => rule.selectors.includes(selector));
+const valueOf = (rules: IRule[], selector: string, property: string) =>
+  having(rules, selector)
+    .map((rule) => rule.declarations.get(property))
+    .filter(Boolean);
+
+describe('the frame, as the stylesheets draw it', () => {
+  // The sheet's own rules: the partials it uses bring their keyframes along,
+  // the first of them behind the sheet's charset line.
+  const frame = rulesOf('ThemeFrame.scss').filter(
+    (rule) => !rule.within.some((at) => at.includes('@keyframes')),
+  );
+  const SHELL = ':root[data-theme-plate] .app-workspace:not(.is-app-full)';
+
+  it('touches nothing with no theme: every rule of it waits on a worn theme', () => {
+    expect(frame.length).toBeGreaterThan(6);
+    frame.forEach((rule) =>
+      rule.selectors.forEach((selector) =>
+        expect(selector).toMatch(/^:root\[data-theme-(plate|surfaces)\]/),
+      ),
+    );
+  });
+
+  it('draws the side bar’s pane on the workspace, behind the column, from the two-column width up', () => {
+    const [pane] = having(frame, `${SHELL}::before`);
+    expect(pane.within.join(' ')).toContain('min-width: 941px');
+    expect(pane.declarations.get('position')).toBe('absolute');
+    expect(pane.declarations.get('top')).toBe('8px');
+    expect(pane.declarations.get('bottom')).toBe('10px');
+    expect(pane.declarations.get('left')).toBe('var(--frame-gap)');
+    expect(pane.declarations.get('width')).toContain(
+      'var(--plate-seam-room, 0px)',
+    );
+    expect(pane.declarations.get('outline')).toBe(
+      '1px dashed var(--plate-stitch, transparent)',
+    );
+    // The column gives up its own face, and scrolls over the pane.
+    expect(valueOf(frame, `${SHELL} > .side-bar`, 'background')).toEqual([
+      'none',
+    ]);
+  });
+
+  it('draws the sound panel’s pane behind the panel, only while it has a column of its own and is open', () => {
+    const selector = `${SHELL}:not(.is-sound-pane-narrow) > .right-content.is-shown::before`;
+    const [pane] = having(frame, selector);
+    expect(pane.within.join(' ')).toContain('min-width: 1561px');
+    expect(pane.declarations.get('z-index')).toBe('-1');
+    expect(pane.declarations.get('right')).toBe('var(--frame-gap)');
+    expect(pane.declarations.get('left')).toBe('var(--frame-half)');
+  });
+
+  it('stands the centre half a gap in from each side pane', () => {
+    const centre = `${SHELL} > .center-workspace:not(.is-graph-full)`;
+    expect(valueOf(frame, centre, 'padding-left')).toEqual([
+      'var(--frame-half)',
+    ]);
+    expect(valueOf(frame, centre, 'padding-right')).toEqual([
+      'var(--frame-half)',
+    ]);
+  });
+
+  it('gives the centre a pane on every page that is not on the plate, and none where the plate or a scene is', () => {
+    const panes = frame.filter((rule) =>
+      rule.selectors.some(
+        (selector) =>
+          selector.includes('> .center-workspace') &&
+          selector.endsWith('::before'),
+      ),
+    );
+    expect(panes).toHaveLength(1);
+    const [selector] = panes[0].selectors;
+    // The two pages the plate lies under, each ruled out by a `:has()` of its own.
+    expect(selector).toContain(
+      ':not(:has(> .middle-content > .workspace-tab-panel--eq))',
+    );
+    expect(selector).toContain(
+      ':not(:has(> .middle-content > .workspace-tab-panel--dsp > .workspace-tab-panel__scroll > .dsp-studio))',
+    );
+    expect(selector).toContain(':root[data-theme-plate]:not(.is-scene-column)');
+    expect(selector).toContain(':not(.is-graph-full)');
+    // Behind the page, the same edge and seam as the side panes.
+    expect(panes[0].declarations.get('z-index')).toBe('-1');
+    expect(panes[0].declarations.get('top')).toBe('8px');
+    expect(panes[0].declarations.get('bottom')).toBe('10px');
+    expect(panes[0].declarations.get('outline')).toBe(
+      '1px dashed var(--plate-stitch, transparent)',
+    );
+  });
+
+  it('makes the transport bar the rail at the foot, in the theme’s bars and still opaque', () => {
+    const [bar] = having(
+      frame,
+      ':root[data-theme-surfaces] .now-playing-bar:not(.is-floating)',
+    );
+    const ground = bar.declarations.get('background') ?? '';
+    expect(ground).toContain('var(--theme-bars-layers');
+    // The last layer is the floor's own colour: nothing shows through it.
+    expect(ground.trim().endsWith('var(--surface-base)')).toBe(true);
+  });
+
+  it('gives the side bar’s column the seam’s room, and nothing with no seam', () => {
+    const shell = rulesOf('App.scss').filter(
+      (rule) =>
+        rule.selectors.includes('.app-workspace') &&
+        rule.declarations.has('grid-template-columns'),
+    );
+    const wide = shell.find((rule) => rule.within.length === 0);
+    expect(wide?.declarations.get('grid-template-columns')).toContain(
+      'calc(132px + var(--plate-seam-room, 0px))',
+    );
+  });
+});
+
+describe('the plate under the frame', () => {
+  const plateRules = rulesOf('DevicePlate.scss');
+  const COLUMN =
+    ':root:not(.is-scene-column) .app-workspace > .center-workspace:not(.is-graph-full)';
+  const onPlate = (rest: string) =>
+    plateRules.filter((rule) =>
+      rule.selectors.some(
+        (selector) => selector.startsWith(COLUMN) && selector.endsWith(rest),
+      ),
+    );
+
+  const SECTION =
+    '> .middle-content > .workspace-tab-panel.workspace-tab-panel--eq > .workspace-tab-panel__scroll';
+
+  it('lays the sliders’ face on the whole section under its tabs, and none on the bands’ box', () => {
+    const sections = onPlate(SECTION).filter((rule) =>
+      rule.declarations.has('--slider-pane-under'),
+    );
+    expect(sections).toHaveLength(1);
+    expect(sections[0].declarations.get('background')).toContain(
+      'var(--slider-pane-layers',
+    );
+    // Not the page itself: its row of tabs stands on the plate, over no face.
+    expect(
+      onPlate(
+        '> .middle-content > .workspace-tab-panel.workspace-tab-panel--eq',
+      )
+        .map((rule) => rule.declarations.get('--slider-pane-under'))
+        .filter(Boolean),
+    ).toEqual([]);
+    // The graph card's panel wears it too.
+    expect(
+      sections[0].selectors.some((selector) =>
+        selector.endsWith(
+          '> .graph-wrapper.graph-card-panel > .graph-card-panel__scroll',
+        ),
+      ),
+    ).toBe(true);
+    const bands = onPlate(' .main-content');
+    expect(bands.map((rule) => rule.declarations.get('background'))).toEqual([
+      'none',
+    ]);
+  });
+
+  it('runs that ground from the tabs to the plate’s foot: the page’s own air moves inside the box, in the same measure', () => {
+    const page = onPlate(
+      '> .middle-content > .workspace-tab-panel.workspace-tab-panel--eq',
+    ).filter((rule) => rule.declarations.has('gap'));
+    expect(page).toHaveLength(1);
+    expect(page[0].declarations.get('gap')).toBe('0');
+    expect(page[0].declarations.get('padding-bottom')).toBe('0');
+    const box = onPlate(SECTION).filter((rule) =>
+      rule.declarations.has('padding-top'),
+    );
+    expect(box).toHaveLength(1);
+    // What `App.scss` gives the page: 10px between its row and its box, 12px at its foot.
+    expect(box[0].declarations.get('padding-top')).toBe('10px');
+    expect(box[0].declarations.get('padding-bottom')).toBe('12px');
+  });
+
+  it('keeps the screen, the head and the bands’ box inside a seam’s room, by nothing when there is none', () => {
+    const room = 'var(--plate-seam-room, 0px)';
+    expect(
+      onPlate('> .graph-wrapper > .graph-plot').some(
+        (rule) => rule.declarations.get('margin-left') === room,
+      ),
+    ).toBe(true);
+    expect(
+      onPlate('> .center-head').some(
+        (rule) =>
+          rule.declarations.get('border-left-width') === `calc(1px + ${room})`,
+      ),
+    ).toBe(true);
+    expect(onPlate(' .main-content')[0].declarations.get('margin')).toBe(
+      `0 ${room} ${room}`,
+    );
+  });
+
+  it('stitches the seam over the plate’s grounds, for a worn theme only', () => {
+    const seams = plateRules.filter((rule) =>
+      rule.selectors.some((selector) => selector.endsWith('::after')),
+    );
+    expect(seams).toHaveLength(1);
+    seams[0].selectors.forEach((selector) =>
+      expect(selector.startsWith(':root[data-theme-plate]')).toBe(true),
+    );
+    expect(seams[0].declarations.get('outline')).toBe(
+      '1px dashed var(--plate-stitch, transparent)',
+    );
+    expect(seams[0].declarations.get('pointer-events')).toBe('none');
+    // And the plate itself no longer draws it under them.
+    const plates = plateRules.filter((rule) =>
+      rule.selectors.some((selector) => selector.endsWith('::before')),
+    );
+    plates.forEach((rule) =>
+      expect(rule.declarations.has('outline')).toBe(false),
+    );
+  });
+});

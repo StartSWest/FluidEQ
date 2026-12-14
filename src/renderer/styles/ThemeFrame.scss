@@ -1,0 +1,228 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'constant' as *;
+@use 'plateTokens' as *;
+@use 'theme' as *;
+
+// THE FRAME A WORN THEME GIVES THE WINDOW (Ivan, 2026-12-14, on five
+// screenshots of themed windows: "the left pane is fully tinted, not like a
+// floating pane with a gap", "the side panes ... with the bg under the centre
+// part of the app", "shall we theme the header and the bottom pane too?";
+// shown two frames, he picked "la 1", three panes).
+//
+// A theme's plate made the centre a floating pane, 8px under the titlebar and
+// 10px over the foot, with a radius and an edge. The two side columns stayed
+// what they are on the open floor: surfaces from edge to edge that butt
+// against it, so their corners did not meet the plate's, the window's ground
+// showed in strips between them, and they ended at another height.
+//
+// While a theme brings a plate (`data-theme-plate`), the window is two rails
+// and three panes of the same gear:
+//   - the titlebar and the transport bar are the rails, in the theme's bars,
+//     each with the plate's rule and its relief on its inner side;
+//   - the side bar, the centre and the sound panel are three floating panes:
+//     one gap between them and round them, one radius, the plate's edge, and
+//     the theme's seam inside each where it has one;
+//   - a seam takes room (`--plate-seam-room`, `lookPackCss.ts`), and what
+//     stands in a pane keeps inside it.
+// With no theme none of this applies, and the window is the open floor.
+//
+// The side panes are drawn behind their columns, never on them: the side bar
+// scrolls, and a face on it would scroll away with its controls; the sound
+// panel slides, and a face on it would slide off its pane. So nothing in a
+// column changes place for its pane, and a pane never moves.
+
+$framed: ':root[data-theme-plate]';
+$shell: '#{$framed} .app-workspace:not(.is-app-full)';
+
+// Where the plate stands in its column (`DevicePlate.scss`); the side panes
+// stand on the same two lines.
+$pane-top: 8px;
+$pane-foot: 10px;
+
+#{$framed} {
+  // One gap: between two panes, and between a pane and the window's side.
+  // Each of two neighbours gives half of it.
+  --frame-gap: 6px;
+  --frame-half: 3px;
+}
+
+// *** The two rails *********************************************************
+
+// The titlebar already wears the theme's bars (`App.scss`); as a rail it
+// carries the plate's rule on its foot, with the rule's second line under
+// it. Lines of no blur, which take no room. Not over a full-screen picture,
+// where it is a strip over the picture.
+#{$framed} #root:not(:has(> .app-workspace.is-app-full)) > .window-titlebar {
+  @include plate-tokens(plate);
+  box-shadow:
+    inset 0 -1px 0 var(--stage-rule),
+    0 1px 0 var(--stage-relief);
+}
+
+// The transport bar is the rail at the window's foot: the theme's bars, as
+// the titlebar wears them, opaque as its own floor is (its words keep their
+// sharp edges only over an opaque ground). Floating over a picture it keeps
+// the strip's face.
+:root[data-theme-surfaces] .now-playing-bar:not(.is-floating) {
+  background:
+    linear-gradient(
+      color-mix(
+          in srgb,
+          #{$surface-base}
+            var(--theme-bars-veil, var(--theme-ground-veil, 100%)),
+          transparent
+        )
+        0 0
+    ),
+    var(
+      --theme-bars-layers,
+      var(--theme-ground-layers, linear-gradient(transparent 0 0))
+    ),
+    $surface-base;
+  background-blend-mode:
+    normal, var(--theme-bars-blend, var(--theme-ground-blend, normal));
+}
+
+#{$framed} .now-playing-bar:not(.is-floating) {
+  @include plate-tokens(plate);
+  box-shadow:
+    inset 0 1px 0 var(--stage-rule),
+    0 -1px 0 var(--stage-relief);
+}
+
+// *** The three panes *******************************************************
+
+// The centre stands half a gap in from each neighbour, whatever page it
+// holds: the plate's own inset follows (`DevicePlate.scss`).
+#{$shell} > .center-workspace:not(.is-graph-full) {
+  padding-right: var(--frame-half);
+  padding-left: var(--frame-half);
+}
+
+// A pane's face off the plate: the theme's own surface for that side where
+// it gives one (a calm one, off its texture: `ThemeSides.scss`), and where
+// it gives none the plate's material under `$veil` of the window's colour,
+// so the three panes are one gear.
+@mixin pane($name, $veil: 0%) {
+  position: absolute;
+  top: $pane-top;
+  bottom: $pane-foot;
+  box-sizing: border-box;
+  border: 1px solid var(--plate-edge, #{$card-edge});
+  border-radius: $card-radius;
+  background:
+    linear-gradient(
+      color-mix(
+          in srgb,
+          #{$surface-base} var(--theme-side-#{$name}-veil, #{$veil}),
+          transparent
+        )
+        0 0
+    ),
+    var(
+      --theme-side-#{$name}-layers,
+      var(--plate-skin, linear-gradient(transparent 0 0))
+    ),
+    var(--plate-base, #{$surface-base});
+  background-blend-mode: normal, var(--theme-side-#{$name}-blend, normal);
+  // The theme's seam, inside the pane's edge as it is inside the plate's;
+  // transparent draws nothing.
+  outline: 1px dashed var(--plate-stitch, transparent);
+  outline-offset: -7px;
+  content: '';
+  pointer-events: none;
+}
+
+// The side bar is docked from the two-column width up; under it, it is a
+// drawer over the page and keeps the drawer's opaque face.
+@media (min-width: ($bp-two-column + 1px)) {
+  // The pane's containing block. Positioned, and first in the workspace, the
+  // pane is painted under the column, which is a stacking context of its own
+  // (`contain: layout`, `App.scss`).
+  #{$shell} {
+    position: relative;
+  }
+
+  #{$shell}::before {
+    @include pane(left);
+    left: var(--frame-gap);
+    width: calc(
+      #{$side-bar-width} +
+        var(--plate-seam-room, 0px) - var(--frame-gap) - var(--frame-half)
+    );
+  }
+
+  // The column gives up the face it wore from edge to edge, and stands its
+  // controls inside the seam: a border of no colour, so the padding it has at
+  // every size is left as it is. The column itself is that much wider
+  // (`App.scss`), which keeps the controls the width they were.
+  #{$shell} > .side-bar {
+    border: solid transparent;
+    border-width: calc(var(--plate-seam-room, 0px) * 0.7)
+      calc(var(--plate-seam-room, 0px) / 2)
+      calc(var(--plate-seam-room, 0px) * 0.9);
+    background: none;
+    box-shadow: none;
+  }
+}
+
+// The sound panel has a column of its own from the three-column width up,
+// while it is open; folded to its rail, or opened over the page from it, it
+// keeps its own face.
+@media (min-width: ($bp-three-column + 1px)) {
+  #{$shell}:not(.is-sound-pane-narrow) > .right-content.is-shown {
+    // Behind the panel, in the column's own stacking context: the column
+    // does not scroll or slide, the panel does.
+    &::before {
+      @include pane(right);
+      z-index: -1;
+      right: var(--frame-gap);
+      left: var(--frame-half);
+    }
+
+    > .right-content__panel {
+      border: calc(var(--plate-seam-room, 0px) * 0.7) solid transparent;
+      background: none;
+      box-shadow: none;
+    }
+  }
+}
+
+// *** The centre, off the plate *********************************************
+
+// The EQ page and the rack's page stand on the plate (`DevicePlate.scss`),
+// which is the centre's pane there. Every other page stands on the open
+// floor, which was right between two edge-to-edge columns; between two
+// floating panes it was a page with no pane of its own, and the frame was
+// two panes and a hole. It gets one: the same edge, radius and seam, and a
+// calm face, the theme's surface for a side where it gives one and the
+// plate's material well under the window's colour where it gives none,
+// since these pages are lists and forms written for the floor. Not under a
+// scene running up the column, nor with the graph full screen: the picture
+// is the face there.
+//
+// Two `:has()` side by side, each in its own `:not()`, as the plate's own
+// selector has them (`DevicePlate.scss`): never one inside another.
+$eq-page: ':has(> .middle-content > .workspace-tab-panel--eq)';
+$rack-page: ':has(> .middle-content > .workspace-tab-panel--dsp > .workspace-tab-panel__scroll > .dsp-studio)';
+$off-plate: '#{$framed}:not(.is-scene-column) .app-workspace:not(.is-app-full) > .center-workspace:not(.is-graph-full):not(#{$eq-page}):not(#{$rack-page})';
+
+#{$off-plate} {
+  // Inside the seam's room all round, where the theme has a seam.
+  padding: var(--plate-seam-room, 0px)
+    calc(var(--frame-half) + var(--plate-seam-room, 0px));
+
+  // The column is its own stacking context (`contain: layout`): this lies
+  // under the page and over nothing outside it.
+  &::before {
+    @include pane(left, 72%);
+    z-index: -1;
+    right: var(--frame-half);
+    left: var(--frame-half);
+  }
+}

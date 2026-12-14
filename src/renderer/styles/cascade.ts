@@ -315,6 +315,13 @@ import './FluidWallpapersPointers.scss';
 import './SliderCaps.scss';
 import './ControlsPack.scss';
 import './ControlsPicker.scss';
+// What a worn window theme gives the shell, after every sheet of the shell
+// and the plate, whose ties both have to win: its side columns' own
+// surfaces, then the frame that makes the columns three panes between the
+// window's two rails. `ThemeSides.scss` reached the window only through
+// `App.tsx`, after this whole list; it is listed where that put it.
+import './ThemeSides.scss';
+import './ThemeFrame.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.

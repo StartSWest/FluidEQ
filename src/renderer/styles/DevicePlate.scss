@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @use 'constant' as *;
 @use 'plateTokens' as *;
+@use 'sliderPaneFace' as *;
 @use 'theme' as *;
 
 // THE EQUALISER AND THE RACK ARE ONE DEVICE (Ivan, 2026-12-14: "fix borders so
@@ -61,19 +62,17 @@ $plate-inner-radius: calc(#{$card-radius} - 1px);
   // Where the column's cards stood: 8px under the titlebar, out to the
   // column's sides, 10px over its foot (`App.scss`, the section card pages).
   // The column is its own stacking context (`contain: layout`), so this lies
-  // under everything in it and over nothing outside it.
+  // under everything in it and over nothing outside it. In a worn theme's
+  // frame the column's boxes stand half a gap in from each side pane
+  // (`ThemeFrame.scss`), and the plate with them.
   &::before {
     position: absolute;
     z-index: -1;
     box-sizing: border-box;
-    inset: 8px 0 10px;
+    inset: 8px var(--frame-half, 0px) 10px;
     border: 1px solid var(--stage-edge);
     border-radius: $card-radius;
     @include plate-ground(plate);
-    // A stitched theme's seam, inside the plate's edge; transparent draws
-    // nothing.
-    outline: 1px dashed var(--stage-stitch);
-    outline-offset: -7px;
     content: '';
     pointer-events: none;
   }
@@ -150,6 +149,118 @@ $plate-inner-radius: calc(#{$card-radius} - 1px);
       inset 0 1px 0 var(--stage-relief),
       0 1px 0 var(--stage-relief);
   }
+
+  // *** The sliders' ground ***********************************************
+
+  // ONE GROUND PER SECTION (Ivan, 2026-12-14, a theme's sliders on its
+  // plate: "the slider pane on top of the skin, double bg, not good", then
+  // "the slider pane needs to cover the full thing, not just the card"). A
+  // Store slider's face was laid on the bands' own box, a card 11px inside
+  // the section with the plate's material round it: two grounds, one on the
+  // other. On the plate the face is the section's: under the row of tabs,
+  // the EQ page's lower part and the graph card's panel wear it from side to
+  // side and down to the plate's foot, inside the plate's edge, and the
+  // bands' box draws none. Under the tabs and not behind them: their band
+  // is see-through, made to stand on the plate, and a dark face behind it
+  // on a light window left dark words on a grey band. With no Store slider
+  // worn, or its pane given up for the app's, every layer of the face is
+  // see-through and the section is the plate.
+  > .middle-content
+    > .workspace-tab-panel.workspace-tab-panel--eq
+    > .workspace-tab-panel__scroll,
+  > .graph-wrapper.graph-card-panel > .graph-card-panel__scroll {
+    @include slider-pane(
+      var(
+        --plate-base,
+        color-mix(in srgb, #{$surface-block} 70%, #{$surface-panel})
+      )
+    );
+    border-radius: 0 0 $plate-inner-radius $plate-inner-radius;
+  }
+
+  // The EQ page's bands stand 10px under their tabs and 12px over the
+  // page's foot, the page's own gap and padding (`App.scss`). On the plate
+  // the box that holds the bands keeps that air inside itself instead, so
+  // its ground starts at the tabs and ends at the foot, and the bands stay
+  // exactly where they were.
+  > .middle-content > .workspace-tab-panel.workspace-tab-panel--eq {
+    gap: 0;
+    padding-bottom: 0;
+
+    > .workspace-tab-panel__scroll {
+      padding-top: 10px;
+      padding-bottom: 12px;
+    }
+  }
+
+  .main-content {
+    // Inside a seam's room at its sides and its foot, as the screen is.
+    margin: 0 var(--plate-seam-room, 0px) var(--plate-seam-room, 0px);
+    background: none;
+  }
+
+  // *** A seam's room *****************************************************
+
+  // A THEME'S SEAM IS STITCHED OVER THE PLATE, AND WHAT STANDS ON THE PLATE
+  // KEEPS CLEAR OF IT (Ivan, 2026-12-14, a stitched leather theme: "that
+  // seam I like, but we need a way to make sure the UI doesn't go over it,
+  // and also in the graphs"). The seam lies 7px inside the plate's edge and
+  // nothing reserved its place: the graph's scale, the page bar's chips and
+  // the readouts ran over it. A theme that draws one says how much room it
+  // takes (`--plate-seam-room`, `lookPackCss.ts`); with none it is nothing,
+  // and every rule below leaves each box exactly where it was.
+  //
+  // Grounds run under the seam to the plate's edge, as a material stitched
+  // through; what is read or pressed keeps inside. Each box makes its room
+  // where it has none of its own to give up: the head keeps its one-pixel
+  // edge and adds to it, a row of tabs and the chain's bar take a border of
+  // no colour, the screen and the rack's page stand in by a margin.
+  padding-top: var(--plate-seam-room, 0px);
+
+  > .center-head {
+    border-right-width: calc(1px + var(--plate-seam-room, 0px));
+    border-left-width: calc(1px + var(--plate-seam-room, 0px));
+  }
+
+  .eq-layer-tabs {
+    border-right: var(--plate-seam-room, 0px) solid transparent;
+    border-left: var(--plate-seam-room, 0px) solid transparent;
+  }
+
+  > .graph-wrapper > .graph-plot {
+    margin-right: var(--plate-seam-room, 0px);
+    margin-left: var(--plate-seam-room, 0px);
+  }
+
+  // Under its page the screen is the plate's last part: clear of the seam at
+  // the foot too.
+  &:not(.is-graph-first) > .graph-wrapper > .graph-plot {
+    margin-bottom: var(--plate-seam-room, 0px);
+  }
+
+  // The rack's page, its bar, rail and stage together; at the plate's foot
+  // too while no graph stands under it.
+  > .middle-content > .workspace-tab-panel.workspace-tab-panel--dsp {
+    margin-right: var(--plate-seam-room, 0px);
+    margin-left: var(--plate-seam-room, 0px);
+  }
+
+  > .middle-content:last-child > .workspace-tab-panel.workspace-tab-panel--dsp {
+    margin-bottom: var(--plate-seam-room, 0px);
+  }
+}
+
+// The seam itself, over every ground on the plate and under no pointer.
+// Only a worn theme has one, so only a worn theme gets the layer.
+:root[data-theme-plate]:not(.is-scene-column) #{$column}::after {
+  position: absolute;
+  z-index: 2;
+  inset: 8px var(--frame-half, 0px) 10px;
+  border-radius: $card-radius;
+  outline: 1px dashed var(--plate-stitch, transparent);
+  outline-offset: -7px;
+  content: '';
+  pointer-events: none;
 }
 
 // A worn theme's own inks for the quiet words on its plate.
