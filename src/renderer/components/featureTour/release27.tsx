@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import MoreSlide from './MoreSlide';
+import PlusTrialCard from './PlusTrialCard';
 import ControlsLive, {
   CONTROLS_SHOTS,
   CONTROLS_STILL,
@@ -197,6 +198,7 @@ export function MoreSoundSlide() {
         ['shuffle', 'tour.v27.also.surprise'],
         ['camera', 'tour.v27.also.camera'],
       ]}
+      after={<PlusTrialCard />}
     />
   );
 }

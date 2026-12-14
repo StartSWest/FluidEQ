@@ -284,6 +284,23 @@ const tour27 = {
     'Los fondos de escritorio, los fondos 3D y las escenas con palabras viven en FluidWallpapers, una app nueva: «¿Quieres una escena en tu escritorio?» abre allí la escena.',
   'tour.v27.alsoScenes.plus':
     'Una sola suscripción Plus y un solo saldo de créditos sirven en FluidEQ y en FluidWallpapers.',
+  'tour.v27.trial.name': 'Plus, una semana gratis',
+  'tour.v27.trial.subtitle': 'Sin tarjeta, y luego decides',
+  'tour.v27.trial.kicker': 'ESCENAS · PLUS',
+  'tour.v27.trial.title': 'Plus, {days} días gratis y sin tarjeta',
+  'tour.v27.trial.lead': 'Pruébalo todo una semana. Luego decides.',
+  'tour.v27.trial.firstDay': 'Día 1',
+  'tour.v27.trial.firstDayLine': 'Todas las escenas abiertas.',
+  'tour.v27.trial.beforeEnd': 'Antes del final',
+  'tour.v27.trial.beforeEndLine': 'Te avisamos.',
+  'tour.v27.trial.lastDay': 'Día {days}',
+  'tour.v27.trial.lastDayLine': 'Sigues con Plus, o termina sola.',
+  'tour.v27.trial.scenes': 'Qué incluye Plus',
+  'tour.v27.trial.note': 'Una semana gratis por cuenta. No se cobra nada.',
+  'tour.v27.trialCard.title': 'Plus, gratis {days} días',
+  'tour.v27.trialCard.line':
+    'Sin tarjeta. Todas las escenas una semana, y luego decides.',
+  'tour.v27.trialCard.open': 'Ver cómo',
 } as const;
 
 export default tour27;

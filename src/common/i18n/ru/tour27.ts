@@ -281,6 +281,25 @@ const tour27 = {
     'Обои рабочего стола, 3D-обои и сцены с надписями живут в FluidWallpapers, новом приложении: «Хотите сцену на рабочем столе?» открывает сцену там.',
   'tour.v27.alsoScenes.plus':
     'Одна подписка Plus и один баланс кредитов действуют и в FluidEQ, и в FluidWallpapers.',
+  'tour.v27.trial.name': 'Plus: неделя бесплатно',
+  'tour.v27.trial.subtitle': 'Без карты, а потом решаете вы',
+  'tour.v27.trial.kicker': 'СЦЕНЫ · PLUS',
+  'tour.v27.trial.title': 'Plus бесплатно на {days} дн., без карты',
+  'tour.v27.trial.lead': 'Попробуйте всё в течение недели. Потом решите.',
+  'tour.v27.trial.firstDay': 'День 1',
+  'tour.v27.trial.firstDayLine': 'Открыты все сцены.',
+  'tour.v27.trial.beforeEnd': 'Перед концом',
+  'tour.v27.trial.beforeEndLine': 'Мы вас предупредим.',
+  'tour.v27.trial.lastDay': 'День {days}',
+  'tour.v27.trial.lastDayLine':
+    'Вы остаётесь с Plus, или она просто закончится.',
+  'tour.v27.trial.scenes': 'Что входит в Plus',
+  'tour.v27.trial.note':
+    'Одна бесплатная неделя на аккаунт. Ничего не списывается.',
+  'tour.v27.trialCard.title': 'Plus бесплатно на {days} дн.',
+  'tour.v27.trialCard.line':
+    'Без карты. Все сцены на неделю, а потом решаете вы.',
+  'tour.v27.trialCard.open': 'Подробнее',
 } as const;
 
 export default tour27;

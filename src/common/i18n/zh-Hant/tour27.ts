@@ -273,6 +273,22 @@ const tour27 = {
     '桌面背景、3D 桌布和帶文字的場景現在都在 FluidWallpapers 這個新應用程式裡：「想把場景放到桌面上？」會在那裡開啟這個場景。',
   'tour.v27.alsoScenes.plus':
     '同一個 Plus 訂閱和同一份點數餘額在 FluidEQ 和 FluidWallpapers 中都可使用。',
+  'tour.v27.trial.name': 'Plus，免費一週',
+  'tour.v27.trial.subtitle': '不需信用卡，之後由你決定',
+  'tour.v27.trial.kicker': '場景 · PLUS',
+  'tour.v27.trial.title': 'Plus 免費 {days} 天，不需信用卡',
+  'tour.v27.trial.lead': '一整週，什麼都可以試。之後由你決定。',
+  'tour.v27.trial.firstDay': '第 1 天',
+  'tour.v27.trial.firstDayLine': '所有場景都已開放。',
+  'tour.v27.trial.beforeEnd': '結束之前',
+  'tour.v27.trial.beforeEndLine': '我們會提醒你。',
+  'tour.v27.trial.lastDay': '第 {days} 天',
+  'tour.v27.trial.lastDayLine': '繼續使用 Plus，或者它自行結束。',
+  'tour.v27.trial.scenes': 'Plus 包含什麼',
+  'tour.v27.trial.note': '每個帳號一次免費週。不會收取任何費用。',
+  'tour.v27.trialCard.title': 'Plus 免費 {days} 天',
+  'tour.v27.trialCard.line': '不需信用卡。所有場景用一週，之後由你決定。',
+  'tour.v27.trialCard.open': '看看怎麼用',
 } as const;
 
 export default tour27;

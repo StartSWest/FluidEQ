@@ -279,6 +279,22 @@ const tour27 = {
     '바탕 화면 배경, 3D 배경, 글자가 있는 장면은 새 앱 FluidWallpapers로 옮겨 갔습니다. “바탕 화면에 장면을 두고 싶으신가요?”가 그 장면을 거기서 엽니다.',
   'tour.v27.alsoScenes.plus':
     'Plus 구독 하나와 크레딧 잔액 하나가 FluidEQ와 FluidWallpapers 모두에서 통합니다.',
+  'tour.v27.trial.name': 'Plus 일주일 무료',
+  'tour.v27.trial.subtitle': '카드 없이, 그다음 결정하세요',
+  'tour.v27.trial.kicker': '장면 · PLUS',
+  'tour.v27.trial.title': 'Plus를 {days}일 무료로, 카드 없이',
+  'tour.v27.trial.lead': '일주일 동안 모든 것을 써 보세요. 그다음 결정하세요.',
+  'tour.v27.trial.firstDay': '1일째',
+  'tour.v27.trial.firstDayLine': '모든 장면이 열립니다.',
+  'tour.v27.trial.beforeEnd': '끝나기 전에',
+  'tour.v27.trial.beforeEndLine': '미리 알려 드립니다.',
+  'tour.v27.trial.lastDay': '{days}일째',
+  'tour.v27.trial.lastDayLine': 'Plus를 계속 쓰거나, 그냥 끝납니다.',
+  'tour.v27.trial.scenes': 'Plus에 포함된 것',
+  'tour.v27.trial.note': '계정당 한 번 무료 일주일. 결제되는 것은 없습니다.',
+  'tour.v27.trialCard.title': 'Plus를 {days}일 무료로',
+  'tour.v27.trialCard.line': '카드 없이 모든 장면을 일주일, 그다음 결정하세요.',
+  'tour.v27.trialCard.open': '자세히 보기',
 } as const;
 
 export default tour27;

@@ -282,6 +282,24 @@ const tour27 = {
     'デスクトップの壁紙、3D 壁紙、文字の入ったシーンは、新しいアプリ FluidWallpapers に移りました。「シーンをデスクトップに表示しますか？」でそのシーンを向こうで開きます。',
   'tour.v27.alsoScenes.plus':
     'ひとつの Plus 登録とひとつのクレジット残高が、FluidEQ でも FluidWallpapers でも使えます。',
+  'tour.v27.trial.name': 'Plus を 1 週間無料で',
+  'tour.v27.trial.subtitle': 'カード不要、そのあと決める',
+  'tour.v27.trial.kicker': 'シーン · PLUS',
+  'tour.v27.trial.title': 'Plus を {days} 日間無料、カード不要で',
+  'tour.v27.trial.lead': '1 週間、すべて試せます。そのあと決めてください。',
+  'tour.v27.trial.firstDay': '1 日目',
+  'tour.v27.trial.firstDayLine': 'すべてのシーンが開きます。',
+  'tour.v27.trial.beforeEnd': '終わる前に',
+  'tour.v27.trial.beforeEndLine': 'お知らせします。',
+  'tour.v27.trial.lastDay': '{days} 日目',
+  'tour.v27.trial.lastDayLine': 'Plus を続けるか、そのまま終わります。',
+  'tour.v27.trial.scenes': 'Plus に含まれるもの',
+  'tour.v27.trial.note':
+    '無料の 1 週間はアカウントごとに 1 回。請求はありません。',
+  'tour.v27.trialCard.title': 'Plus を {days} 日間無料で',
+  'tour.v27.trialCard.line':
+    'カード不要。すべてのシーンを 1 週間、そのあと決められます。',
+  'tour.v27.trialCard.open': '詳しく見る',
 } as const;
 
 export default tour27;

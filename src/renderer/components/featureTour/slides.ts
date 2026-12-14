@@ -105,6 +105,8 @@ import {
   MoreScenesSlide,
   StudioSlide27,
 } from './release27Visuals';
+import PlusTrialSlide from './PlusTrialSlide';
+import { PLUS_TRIAL_SLIDE } from './plusTrialOffer';
 
 /**
  * The workspace tabs a slide can send the user to. `community` is Plus;
@@ -666,6 +668,13 @@ const RELEASE_27: TSlideEntry[] = [
     titleKey: 'tour.v27.more.name',
     subtitleKey: 'tour.v27.more.subtitle',
     Body: MoreSoundSlide,
+  },
+  {
+    id: PLUS_TRIAL_SLIDE,
+    part: 'visuals',
+    titleKey: 'tour.v27.trial.name',
+    subtitleKey: 'tour.v27.trial.subtitle',
+    Body: PlusTrialSlide,
   },
   {
     id: 'store-27',

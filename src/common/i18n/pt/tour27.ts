@@ -283,6 +283,24 @@ const tour27 = {
     'Planos de fundo da área de trabalho, papéis de parede 3D e cenas com palavras agora ficam no FluidWallpapers, um app novo: “Quer uma cena na sua área de trabalho?” abre a cena lá.',
   'tour.v27.alsoScenes.plus':
     'Uma só assinatura Plus e um só saldo de créditos valem no FluidEQ e no FluidWallpapers.',
+  'tour.v27.trial.name': 'Plus, uma semana grátis',
+  'tour.v27.trial.subtitle': 'Sem cartão, e depois você decide',
+  'tour.v27.trial.kicker': 'CENAS · PLUS',
+  'tour.v27.trial.title': 'Plus, {days} dias grátis e sem cartão',
+  'tour.v27.trial.lead': 'Experimente tudo por uma semana. Depois você decide.',
+  'tour.v27.trial.firstDay': 'Dia 1',
+  'tour.v27.trial.firstDayLine': 'Todas as cenas liberadas.',
+  'tour.v27.trial.beforeEnd': 'Antes do fim',
+  'tour.v27.trial.beforeEndLine': 'Avisamos você.',
+  'tour.v27.trial.lastDay': 'Dia {days}',
+  'tour.v27.trial.lastDayLine':
+    'Você continua com o Plus, ou ela simplesmente termina.',
+  'tour.v27.trial.scenes': 'O que o Plus inclui',
+  'tour.v27.trial.note': 'Uma semana grátis por conta. Nada é cobrado.',
+  'tour.v27.trialCard.title': 'Plus, grátis por {days} dias',
+  'tour.v27.trialCard.line':
+    'Sem cartão. Todas as cenas por uma semana, e depois você decide.',
+  'tour.v27.trialCard.open': 'Ver como',
 } as const;
 
 export default tour27;

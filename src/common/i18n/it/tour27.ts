@@ -282,6 +282,23 @@ const tour27 = {
     'Gli sfondi del desktop, gli sfondi 3D e le scene con parole vivono in FluidWallpapers, una nuova app: «Vuoi una scena sul desktop?» apre lì la scena.',
   'tour.v27.alsoScenes.plus':
     'Un solo abbonamento Plus e un solo saldo di crediti valgono in FluidEQ e in FluidWallpapers.',
+  'tour.v27.trial.name': 'Plus, una settimana gratis',
+  'tour.v27.trial.subtitle': 'Senza carta, poi decidi tu',
+  'tour.v27.trial.kicker': 'SCENE · PLUS',
+  'tour.v27.trial.title': 'Plus, {days} giorni gratis e senza carta',
+  'tour.v27.trial.lead': 'Prova tutto per una settimana. Poi decidi tu.',
+  'tour.v27.trial.firstDay': 'Giorno 1',
+  'tour.v27.trial.firstDayLine': 'Tutte le scene aperte.',
+  'tour.v27.trial.beforeEnd': 'Prima della fine',
+  'tour.v27.trial.beforeEndLine': 'Ti avvisiamo.',
+  'tour.v27.trial.lastDay': 'Giorno {days}',
+  'tour.v27.trial.lastDayLine': 'Continui con Plus, oppure finisce e basta.',
+  'tour.v27.trial.scenes': 'Cosa include Plus',
+  'tour.v27.trial.note': 'Una settimana gratis per account. Non si paga nulla.',
+  'tour.v27.trialCard.title': 'Plus, gratis per {days} giorni',
+  'tour.v27.trialCard.line':
+    'Senza carta. Tutte le scene per una settimana, poi decidi tu.',
+  'tour.v27.trialCard.open': 'Scopri come',
 } as const;
 
 export default tour27;

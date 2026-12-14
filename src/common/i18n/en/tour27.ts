@@ -285,6 +285,23 @@ const tour27 = {
     'Desktop backgrounds, 3D wallpapers and scenes with words live in FluidWallpapers, a new app: “Want a scene on your desktop?” opens the scene there.',
   'tour.v27.alsoScenes.plus':
     'One Plus subscription and one balance of credits work in FluidEQ and FluidWallpapers alike.',
+  'tour.v27.trial.name': 'Plus, free for a week',
+  'tour.v27.trial.subtitle': 'No card, then you decide',
+  'tour.v27.trial.kicker': 'SCENES · PLUS',
+  'tour.v27.trial.title': 'Plus, {days} days free, no card',
+  'tour.v27.trial.lead': 'Try everything for a week. Then you decide.',
+  'tour.v27.trial.firstDay': 'Day 1',
+  'tour.v27.trial.firstDayLine': 'Every scene is open.',
+  'tour.v27.trial.beforeEnd': 'Before the end',
+  'tour.v27.trial.beforeEndLine': 'We remind you.',
+  'tour.v27.trial.lastDay': 'Day {days}',
+  'tour.v27.trial.lastDayLine': 'Keep Plus, or it simply ends.',
+  'tour.v27.trial.scenes': 'What Plus includes',
+  'tour.v27.trial.note': 'One free week per account. Nothing is charged.',
+  'tour.v27.trialCard.title': 'Plus, free for {days} days',
+  'tour.v27.trialCard.line':
+    'No card. Every scene for a week, then you decide.',
+  'tour.v27.trialCard.open': 'See how',
 } as const;
 
 export default tour27;

@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import type { ReactNode } from 'react';
 import type { TranslationKey } from '../../../common/i18n';
 import MenuIcon, { type MenuIconName } from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
@@ -12,9 +13,12 @@ import { useTranslation } from '../../utils/I18nContext';
 export default function MoreSlide({
   kicker,
   lines,
+  after,
 }: {
   kicker: TranslationKey;
   lines: readonly (readonly [MenuIconName, TranslationKey])[];
+  /** What closes the page under the list: the sound's way to the free week. */
+  after?: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
@@ -31,6 +35,7 @@ export default function MoreSlide({
           </li>
         ))}
       </ul>
+      {after}
     </div>
   );
 }

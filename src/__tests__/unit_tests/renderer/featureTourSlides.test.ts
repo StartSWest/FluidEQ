@@ -21,6 +21,7 @@ describe("What's new in 2.7", () => {
       'library-27',
       'controls-27',
       'more-27',
+      'plus-trial-27',
       'store-27',
       'grid-27',
       'edit-look-27',

@@ -280,6 +280,22 @@ const tour27 = {
     'डेस्कटॉप बैकग्राउंड, 3D वॉलपेपर और शब्दों वाले सीन अब FluidWallpapers नाम के नए ऐप में हैं: “डेस्कटॉप पर कोई सीन चाहिए?” सीन को वहाँ खोलता है।',
   'tour.v27.alsoScenes.plus':
     'एक ही Plus सदस्यता और क्रेडिट का एक ही बैलेंस FluidEQ और FluidWallpapers दोनों में चलता है।',
+  'tour.v27.trial.name': 'Plus, एक हफ़्ता मुफ़्त',
+  'tour.v27.trial.subtitle': 'कार्ड नहीं, फिर आप तय करें',
+  'tour.v27.trial.kicker': 'सीन · PLUS',
+  'tour.v27.trial.title': 'Plus, {days} दिन मुफ़्त, कार्ड के बिना',
+  'tour.v27.trial.lead': 'एक हफ़्ते सब कुछ आज़माएँ। फिर आप तय करें।',
+  'tour.v27.trial.firstDay': 'दिन 1',
+  'tour.v27.trial.firstDayLine': 'हर सीन खुला।',
+  'tour.v27.trial.beforeEnd': 'ख़त्म होने से पहले',
+  'tour.v27.trial.beforeEndLine': 'हम आपको बताएँगे।',
+  'tour.v27.trial.lastDay': 'दिन {days}',
+  'tour.v27.trial.lastDayLine': 'आप Plus रखें, या यह बस ख़त्म हो जाता है।',
+  'tour.v27.trial.scenes': 'Plus में क्या है',
+  'tour.v27.trial.note': 'हर खाते के लिए एक मुफ़्त हफ़्ता। कोई शुल्क नहीं।',
+  'tour.v27.trialCard.title': 'Plus, {days} दिन मुफ़्त',
+  'tour.v27.trialCard.line': 'कार्ड नहीं। हर सीन एक हफ़्ते, फिर आप तय करें।',
+  'tour.v27.trialCard.open': 'कैसे, देखें',
 } as const;
 
 export default tour27;
