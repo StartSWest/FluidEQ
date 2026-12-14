@@ -275,6 +275,14 @@ const didRestartForUnattendedUpdate = consumeUnattendedRestart(
  */
 const startedInTray = process.argv.includes(START_IN_TRAY_ARG);
 
+/**
+ * Whether the first window of this launch must stay hidden (an unattended
+ * update restart, or a start from sign-in). Cleared when the window is
+ * rebuilt from the tray, so a window closed into the tray and opened again
+ * actually shows rather than inheriting the launch-time "stay hidden" rule.
+ */
+let launchHidesWindow = didRestartForUnattendedUpdate || startedInTray;
+
 const updates = createAppUpdates({
   getMainWindow,
   unattendedRestartMarkerPath: UNATTENDED_RESTART_MARKER_PATH,
@@ -1031,9 +1039,23 @@ const createMainWindow = createMainWindowFactory({
   setUpAutoUpdates: updates.setUpAutoUpdates,
   setUpMemoryTraceTrigger: memoryTrace.setUpMemoryTraceTrigger,
   startMemoryProbe: memoryTrace.startMemoryProbe,
-  startsHidden: () => didRestartForUnattendedUpdate || startedInTray,
+  startsHidden: () => launchHidesWindow,
   syncDatabasesOnStartup,
 });
+
+/**
+ * Put a window back after the close button unloaded it to save memory.
+ *
+ * The first hidden launch no longer hides: the user has asked to see it.
+ * Rebuilds through the same factory that made the first window, so the new
+ * one inherits every hook (`setMainWindow`) and the saved size and mode.
+ */
+const reopenWindow = () => {
+  launchHidesWindow = false;
+  createMainWindow().catch((error) =>
+    log.error(`Failed to reopen the ${PRODUCT_NAME} window`, error),
+  );
+};
 
 // At module scope rather than inside `whenReady`: the window that never opens
 // is exactly the failure worth catching (`crashRecovery.ts`), and a process
@@ -1056,14 +1078,16 @@ log.info(
 
 app.on('window-all-closed', () => {
   // Respect the OSX convention of having the application in memory even
-  // after all windows have been closed
+  // after all windows have been closed.
   //
-  // Reached far less often than it used to be: the close button hides the
-  // window rather than closing it, so on the ordinary path there is still a
-  // window and this never fires. What is left is the real closes — the tray's
-  // Quit, the disclaimer gate, an installer replacing the app — and for those
-  // quitting is the right answer, which is why the branch is unchanged.
-  if (process.platform !== 'darwin') {
+  // The close button now unloads the window rather than hiding it, so on the
+  // ordinary path there are no windows and this DOES fire — but the app must
+  // keep running: the tray and the native engine are what equalise the
+  // machine, and the tray is the way back to a window. Only a genuine quit
+  // ends the process here (`isAppQuitting`), armed by the tray's Quit, the
+  // disclaimer gate, an installer replacing the app, or the backstop in
+  // `before-quit`.
+  if (process.platform !== 'darwin' && isAppQuitting()) {
     // Said out loud for the same reason as the launch line above: this is one
     // of the ways the app can end with nothing else in the log after it.
     log.info('Every window is closed, so FluidEQ is quitting.');
@@ -1234,6 +1258,9 @@ const onAppReady = async () => {
     // happen in the milliseconds before this runs.
     setUpTray({
       getMainWindow,
+      // The close button unloads the window to free its renderer; this is the
+      // way back (`reopenWindow`, above).
+      recreateWindow: reopenWindow,
       // The menu FluidEQ draws itself (`trayMenu.ts`), which shows which of
       // the two the window is and switches between them.
       drawnMenu: {
@@ -1311,9 +1338,7 @@ const onAppReady = async () => {
     // On macOS it's common to re-create a window in the app when the
     // dock icon is clicked and there are no other windows open.
     if (mainWindow === null) {
-      createMainWindow().catch((error) => {
-        log.error(`Failed to create the ${PRODUCT_NAME} window`, error);
-      });
+      reopenWindow();
     }
   });
 };

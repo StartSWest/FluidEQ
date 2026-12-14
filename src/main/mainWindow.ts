@@ -679,12 +679,20 @@ export const createMainWindowFactory = ({
       // there was.
       saveWindowState();
 
-      // THE CLOSE BUTTON HIDES; IT DOES NOT QUIT. See tray.ts for why, and for
-      // what sets the flag — every genuine quit arms it first, so this cancels
-      // only the ones that came from somebody pressing the X.
+      // THE CLOSE BUTTON UNLOADS; IT DOES NOT QUIT. See tray.ts for why, and
+      // for what sets the flag — every genuine quit arms it first, so this
+      // cancels only the ones that came from somebody pressing the X.
+      //
+      // The sound is not made here: it is the native engine (Equalizer APO or
+      // the FluidEQ Engine inside audiodg.exe) reading the config this process
+      // wrote. So instead of hiding the window and leaving the whole
+      // React/three.js renderer resident, the window is dropped. Its renderer,
+      // its WebGL contexts and the GPU work they held are freed, while the
+      // engine keeps the equaliser on and the tray keeps the app reachable;
+      // the tray rebuilds the window on demand (see `reopenWindow` in main.ts).
       if (!isAppQuitting()) {
         event.preventDefault();
-        created.hide();
+        created.destroy();
       }
     });
 
