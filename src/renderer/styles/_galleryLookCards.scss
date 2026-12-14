@@ -1,0 +1,336 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'sass:math';
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+
+// A LOOK'S CARD IN THE SHAPE OF ITS KIND (`store/LookCardFace.tsx`): each
+// kind its colour, its mark over the name, and its picture framed as the
+// thing it is (Ivan chose each from drawn options, 2026-12-14). Every frame
+// takes its size from the card, never from its picture. Flat: edges, plates
+// and metal, no shadow.
+
+// The kinds' colours, apart from each other and from Plus's lilac, which
+// says Plus everywhere: the knob's pink was lilac in the first drawing.
+$look-kind-graph: #5cc8ff;
+$look-kind-knob: #f77fd0;
+$look-kind-slider: #5fe0a0;
+$look-kind-rack: #ff7a6b;
+
+.look-card--theme {
+  --look-kind: #{$amber};
+}
+
+.look-card--graph {
+  --look-kind: #{$look-kind-graph};
+}
+
+.look-card--knob {
+  --look-kind: #{$look-kind-knob};
+}
+
+.look-card--slider {
+  --look-kind: #{$look-kind-slider};
+}
+
+.look-card--rack {
+  --look-kind: #{$look-kind-rack};
+}
+
+.look-card--newer {
+  --look-kind: #{$text-muted};
+}
+
+.look-card__kind {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--look-kind);
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  @include tracking(0.04em);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+
+  // On a white window the kind's colour is darkened towards the ink, so the
+  // amber and the mint still read.
+  :root[data-window-ink='dark'] & {
+    color: color-mix(in srgb, var(--look-kind) 55%, #{$text-primary});
+  }
+}
+
+$face-edge: color-mix(in srgb, $text-primary 16%, transparent);
+$face-plate: color-mix(in srgb, $text-primary 6%, transparent);
+$face-deep: color-mix(in srgb, $black 24%, transparent);
+
+.look-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+
+// THEME: every theme picture the Store shows is laid out alike, 1920 x 1080:
+// the window (1340 x 804 at 48, 138) and the player (452 x 884 at 1420, 98) on
+// the theme's own blurred ground. Each is cut out of it on its own; the
+// player stands over the window's corner with an edge of the card's ground
+// round it (Ivan: "add a separation between the amp and main ui").
+$hero-width: 1920;
+$hero-height: 1080;
+
+@mixin hero-cut($left, $top, $width, $height) {
+  position: absolute;
+  top: math.div(-$top, $height) * 100%;
+  left: math.div(-$left, $width) * 100%;
+  width: math.div($hero-width, $width) * 100%;
+  max-width: none;
+  height: math.div($hero-height, $height) * 100%;
+  object-fit: fill;
+}
+
+.look-face--theme {
+  .look-face__ground img {
+    filter: blur(12px) brightness(0.55);
+    transform: scale(1.15);
+  }
+
+  .look-face__window,
+  .look-face__player {
+    position: absolute;
+    overflow: hidden;
+  }
+
+  .look-face__window {
+    inset: 7px;
+    border: 1px solid $face-edge;
+    border-radius: $radius-xs;
+
+    img {
+      @include hero-cut(48, 138, 1340, 804);
+    }
+  }
+
+  .look-face__player {
+    top: 6%;
+    right: 7px;
+    height: 88%;
+    aspect-ratio: 452 / 884;
+    border: 3px solid $surface-base;
+    border-radius: $radius-l;
+
+    img {
+      @include hero-cut(1420, 98, 452, 884);
+    }
+  }
+}
+
+// GRAPH STYLE: an analyser, the picture on its screen, the gains down the
+// side and the frequencies along the foot where the EQ's plot puts them.
+$graph-side: 30px;
+$graph-top: 14px;
+$graph-foot: 20px;
+
+.look-face--graph {
+  background: color-mix(in srgb, var(--look-kind) 7%, #{$face-deep});
+  font-family: $font-mono;
+  font-size: $text-micro;
+
+  .look-face__screen {
+    position: absolute;
+    inset: $graph-top 10px $graph-foot $graph-side;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--look-kind) 40%, transparent);
+    border-radius: $radius-2xs;
+    background: $black;
+  }
+
+  .look-face__rule {
+    position: absolute;
+    background: rgba($white, 0.13);
+  }
+
+  .look-face__rule--across {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
+
+  .look-face__rule--down {
+    right: 0;
+    left: 0;
+    height: 1px;
+  }
+
+  .look-face__gains,
+  .look-face__hertz {
+    position: absolute;
+    color: $text-faint;
+    line-height: 1;
+
+    span {
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+
+  .look-face__gains {
+    top: $graph-top;
+    bottom: $graph-foot;
+    left: 2px;
+    width: $graph-side - 6px;
+
+    span {
+      right: 0;
+      translate: 0 -50%;
+    }
+  }
+
+  .look-face__hertz {
+    right: 10px;
+    bottom: 4px;
+    left: $graph-side;
+    height: 12px;
+
+    span {
+      translate: -50% 0;
+    }
+  }
+
+  .look-face__lamp {
+    position: absolute;
+    top: 4px;
+    right: 10px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--look-kind);
+  }
+}
+
+// KNOB: the knob alone, cut round. Every knob picture is the power key and
+// the knob side by side on 640 x 400, the knob's centre two thirds across and
+// halfway down; the round shows the middle 28% of the picture's width round
+// that centre.
+$knob-centre-x: 0.665;
+$knob-centre-y: 0.5;
+$knob-span: 0.284;
+$knob-picture-ratio: 1.6;
+
+.look-face--knob {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      color-mix(in srgb, var(--look-kind) 14%, transparent),
+      transparent 70%
+    ),
+    $face-plate;
+
+  .look-face__dial {
+    position: relative;
+    display: grid;
+    height: 80%;
+    aspect-ratio: 1;
+    place-items: center;
+
+    // Its scale: ticks round three quarters of a turn, open at the foot.
+    &::before {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from -135deg,
+        var(--look-kind) 0 1.2deg,
+        transparent 1.2deg 13.5deg
+      );
+      clip-path: polygon(50% 50%, 0 100%, 0 0, 100% 0, 100% 100%);
+      content: '';
+      mask: radial-gradient(
+        circle,
+        transparent 62%,
+        $black 63%,
+        $black 70%,
+        transparent 71%
+      );
+      opacity: 0.8;
+    }
+  }
+
+  .look-face__round {
+    position: relative;
+    width: 76%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid $face-edge;
+    border-radius: 50%;
+
+    img {
+      position: absolute;
+      top: (0.5 - math.div($knob-centre-y, $knob-span * $knob-picture-ratio)) *
+        100%;
+      left: (0.5 - math.div($knob-centre-x, $knob-span)) * 100%;
+      width: math.div(100%, $knob-span);
+      max-width: none;
+      height: math.div(100%, $knob-span * $knob-picture-ratio);
+      object-fit: fill;
+    }
+  }
+}
+
+// SLIDER: a channel strip, arched at the top, its scale down both sides.
+$slider-picture: 640;
+$slider-from: 38;
+$slider-to: 458;
+
+.look-face--slider {
+  display: grid;
+  grid-template-columns: 18% 1fr 18%;
+  background: color-mix(in srgb, var(--look-kind) 9%, #{$face-plate});
+
+  .look-face__scale {
+    margin: 12% 30%;
+    background: repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--look-kind) 55%, transparent) 0 1px,
+      transparent 1px 9px
+    );
+    opacity: 0.7;
+  }
+
+  .look-face__strip {
+    position: relative;
+    margin: 6px 0;
+    overflow: hidden;
+    border: 1px solid $face-edge;
+    border-radius: $radius-pill $radius-pill $radius-l $radius-l;
+
+    // Five whole sliders, cut out of the picture by its columns: every
+    // slider picture the Store shows is shot on the same 640 x 400 panel, its
+    // dB scale in the first 38 px and its sliders 85 px apart from x 78, so 38
+    // to 458 holds the first five with an even margin. Sized by the strip's width and standing on its
+    // foot, so the values stay whole and the arch takes only the top.
+    img {
+      position: absolute;
+      bottom: 0;
+      left: math.div(-$slider-from, $slider-to - $slider-from) * 100%;
+      width: math.div($slider-picture, $slider-to - $slider-from) * 100%;
+      max-width: none;
+      height: auto;
+    }
+  }
+}

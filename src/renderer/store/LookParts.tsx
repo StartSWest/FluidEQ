@@ -6,10 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { CSSProperties, ReactElement } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
-import { lookPackName } from '../../common/lookPack';
 import {
   lookInPlus,
-  lookIsNew,
   lookIsTheirs,
   type ILookListing,
   type ILookPreviewRef,
@@ -20,11 +18,7 @@ import { creditsText } from '../plus/credits';
 import PlusMark from '../plus/PlusMark';
 import { useTranslation } from '../utils/I18nContext';
 import { useLookStore } from './lookStoreState';
-import {
-  followsAccent,
-  useAccentTurn,
-  useShownPreviews,
-} from './lookPictureSide';
+import { followsAccent, useAccentTurn } from './lookPictureSide';
 import { useLookPreview } from './useLookPreview';
 
 /** What each kind of look is called on its card and its page. */
@@ -167,49 +161,5 @@ export function LookTerms({ look }: { look: ILookListing }) {
       <LookPrice look={look} />
       {beside}
     </>
-  );
-}
-
-/** A look in a grid: the gallery's own card, so the Store reads as one place. */
-export function LookCard({
-  look,
-  onOpen,
-}: {
-  look: ILookListing;
-  onOpen: (id: string) => void;
-}) {
-  const { t, locale } = useTranslation();
-  const name = lookPackName(look.names, locale);
-  const kindKey = kindKeyOf(look.kind);
-  const [picture] = useShownPreviews(look);
-  return (
-    <article className="gallery-card look-card">
-      <button
-        type="button"
-        className="gallery-card__thumb look-card__thumb"
-        aria-label={t('lookStore.open', { name })}
-        onClick={() => onOpen(look.id)}
-      >
-        <LookPicture pack={look.id} preview={picture} kind={look.kind} fill />
-        {kindKey && <span className="gallery-card__tag">{t(kindKey)}</span>}
-        {lookIsNew(look, Date.now()) && (
-          <span className="gallery-card__new">{t('lookStore.new')}</span>
-        )}
-      </button>
-      <div className="gallery-card__body">
-        <div className="gallery-card__title">
-          <button
-            type="button"
-            className="gallery-card__name look-card__name"
-            onClick={() => onOpen(look.id)}
-          >
-            {name}
-          </button>
-        </div>
-        <div className="gallery-card__foot look-card__foot">
-          <LookTerms look={look} />
-        </div>
-      </div>
-    </article>
   );
 }

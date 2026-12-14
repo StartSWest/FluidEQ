@@ -12,7 +12,7 @@ import { openPlusPlace } from '../plus/plusNavigation';
 import { useTranslation } from '../utils/I18nContext';
 import FeaturedDeck from './FeaturedDeck';
 import LookPage from './LookPage';
-import { LookCard } from './LookParts';
+import LookCard from './LookCard';
 import {
   clearLookPageRequest,
   openLookStore,

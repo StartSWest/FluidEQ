@@ -8,7 +8,8 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ILookListing } from '../../../common/lookStore';
-import { LookCard, LookTerms } from '../../../renderer/store/LookParts';
+import LookCard from '../../../renderer/store/LookCard';
+import { LookTerms } from '../../../renderer/store/LookParts';
 import NewLookNotice from '../../../renderer/store/NewLookNotice';
 
 // Each look sold first and joining Plus on its date (Ivan, 2026-12-12, the
