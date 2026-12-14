@@ -460,6 +460,16 @@
   @include tracking(0.06em);
 }
 
+// Above the Sliders row and under its Size and Texture rows: the three read
+// as the sliders' own section, not as settings of the whole menu. The menu's
+// own hairline, across the tray's full width.
+.worn-looks__rule {
+  height: 0;
+  margin: 4px 0;
+  grid-column: 1 / -1;
+  border-top: 1px solid $menu-rule;
+}
+
 .worn-looks__control {
   display: inline-flex;
   min-width: 0;

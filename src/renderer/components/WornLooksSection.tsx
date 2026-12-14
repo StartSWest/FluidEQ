@@ -100,7 +100,10 @@ function WornThumb({
  * Controls picker in the menu's place, a second list of what the Store
  * shelves already show (Ivan, 2026-12-14: "get rid of these dude", "it
  * should send to the store not there"); the sliders' size and pane stay
- * under their row (`SliderMenuChoices`). Its cross takes it off: back to
+ * under their row (`SliderMenuChoices`), the three set apart by a
+ * hairline above and below as the sliders' own section (Ivan, 2026-12-14:
+ * "add divider top and bottom so is more clear to user all those options
+ * are for sliders"). Its cross takes it off: back to
  * FluidEQ's own, the window theme with everything it put on that is still
  * on, its Brightness and Tint included (`takeOffWindowTheme`). Nothing to
  * take off, no cross.
@@ -179,6 +182,9 @@ const WornLooksSection = ({
           row.packId === undefined ? undefined : ownedLookPack(row.packId);
         return (
           <Fragment key={row.key}>
+            {row.key === 'sliders' && (
+              <div className="worn-looks__rule" aria-hidden="true" />
+            )}
             <div className="menu-preference">
               <Glyph name={row.glyph} className="menu-preference__icon" />
               <span className="menu-preference__label">{label}</span>
@@ -235,7 +241,12 @@ const WornLooksSection = ({
               </span>
             </div>
             {row.key === 'theme' && themeColours}
-            {row.key === 'sliders' && <SliderMenuChoices />}
+            {row.key === 'sliders' && (
+              <>
+                <SliderMenuChoices />
+                <div className="worn-looks__rule" aria-hidden="true" />
+              </>
+            )}
           </Fragment>
         );
       })}

@@ -426,6 +426,33 @@ describe('the settings tray', () => {
     ).toBeInTheDocument();
   });
 
+  // The Sliders row and its Size row read as one section of their own, a
+  // hairline above and below (Ivan, 2026-12-14: "add divider top and bottom
+  // so is more clear to user all those options are for sliders").
+  it('sets the sliders and their size apart, a hairline above and below', () => {
+    const { trigger } = show('ready');
+    open(trigger);
+    const row = (control: HTMLElement): Element => {
+      const found = control.closest('.menu-preference, .actions-menu__sliders');
+      if (!found) {
+        throw new Error('the control stands in no row');
+      }
+      return found;
+    };
+    const sliders = row(
+      screen.getByRole('menuitem', {
+        name: `${en['lookStore.place.sliders']}: ${en['lookStore.worn.choose']}`,
+      }),
+    );
+    const size = row(
+      screen.getByRole('menuitemradio', { name: en['controls.size.m'] }),
+    );
+    expect(sliders.previousElementSibling).toHaveClass('worn-looks__rule');
+    expect(size.nextElementSibling).toHaveClass('worn-looks__rule');
+    // Only the sliders are set apart: the graph style and the knobs are not.
+    expect(document.querySelectorAll('.worn-looks__rule')).toHaveLength(2);
+  });
+
   // Any colour for the window with a standard look, beside Brightness (Ivan,
   // 2026-10-25: "a color tint option for the standard app so they choose any
   // color with an slider next to the brightness", "make sure to do it here
