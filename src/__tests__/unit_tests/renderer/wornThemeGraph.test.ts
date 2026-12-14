@@ -33,6 +33,10 @@ jest.mock('renderer/store/lookStoreState', () => ({
   ownedLookPacks: jest.fn(() => []),
   useLookStore: jest.fn(() => ({ packs: [] })),
   watchLookStore: jest.fn(() => () => {}),
+  // Whether a worn theme is still the account's (`letGoOfLostTheme`).
+  isLookStoreSettled: jest.fn(() => false),
+  isLookStorePlusMember: jest.fn(() => false),
+  listedLook: jest.fn(),
 }));
 jest.mock('renderer/utils/theme', () => ({
   DEFAULT_SHADE: 40,

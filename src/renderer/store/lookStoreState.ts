@@ -139,6 +139,13 @@ export const useLookStore = (): ILookStoreState =>
 export const isLookStoreSettled = (): boolean =>
   state.known && state.failure === undefined;
 
+/** A look as the Store's listing last had it, or none listed. */
+export const listedLook = (id: string): ILookListing | undefined =>
+  state.listing.find((look) => look.id === id);
+
+/** Whether the account has Plus, as main last said. */
+export const isLookStorePlusMember = (): boolean => state.plusMember;
+
 /** Every pack this account has, for the drawers that list them. */
 export const ownedLookPacks = (): readonly ILookPack[] => state.packs;
 

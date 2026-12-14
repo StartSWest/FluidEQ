@@ -11,6 +11,7 @@ import {
   type ILookPack,
   type TLookPackPart,
 } from '../../common/lookPack';
+import { lookIsTheirs } from '../../common/lookStore';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
 import {
   KNOB_DESIGNS,
@@ -35,7 +36,13 @@ import { labOf } from '../utils/windowFill';
 import { hueOf } from '../utils/windowLight';
 import { setWindowTint, setWindowTintColour } from '../utils/windowTint';
 import { rackSkinCss, themePlateCss, windowSurfacesCss } from './lookPackCss';
-import { ownedLookPack, watchLookStore } from './lookStoreState';
+import {
+  isLookStorePlusMember,
+  isLookStoreSettled,
+  listedLook,
+  ownedLookPack,
+  watchLookStore,
+} from './lookStoreState';
 
 /**
  * WHICH OF THE STORE'S LOOKS THE WINDOW WEARS. A rack skin is its pack's id,
@@ -64,6 +71,8 @@ const RACK_KEY = 'fluideq.rackSkin';
 const THEME_KEY = 'fluideq.windowTheme';
 /** The parts of the worn theme already put on (`catchUpTheme`). */
 const THEME_PARTS_KEY = 'fluideq.windowTheme.parts';
+/** Whether the worn theme was bought, as the listing last said (`letGoOfLostTheme`). */
+const THEME_BOUGHT_KEY = 'fluideq.windowTheme.bought';
 const STYLE_ID = 'look-pack-rack-skin';
 const SURFACES_ID = 'look-pack-window-surfaces';
 const PLATE_ID = 'look-pack-theme-plate';
@@ -306,6 +315,14 @@ const readPutOn = (): TLookPackPart[] | undefined => {
 const writePutOn = (parts: readonly TLookPackPart[]) =>
   writeStored(THEME_PARTS_KEY, JSON.stringify(parts));
 
+/** Keeps whether a theme is the account's for good, while the listing says. */
+const noteBought = (id: string) => {
+  const listed = listedLook(id);
+  if (listed) {
+    writeStored(THEME_BOUGHT_KEY, listed.owned ? 'yes' : 'no');
+  }
+};
+
 /** Wears a window theme the account has: its colours and controls now, its rack skin with them. */
 export const wearWindowTheme = (id: string) => {
   const pack = ownedLookPack(id);
@@ -317,6 +334,7 @@ export const wearWindowTheme = (id: string) => {
   theme = id;
   writeStored(THEME_KEY, id);
   writePutOn(parts);
+  noteBought(id);
   drawSurfaces();
   wearRackSkin(pack.rack ? id : undefined);
   announce();
@@ -364,6 +382,7 @@ export const forgetWindowTheme = () => {
   theme = undefined;
   removeStored(THEME_KEY);
   removeStored(THEME_PARTS_KEY);
+  removeStored(THEME_BOUGHT_KEY);
   drawSurfaces();
   announce();
 };
@@ -394,6 +413,39 @@ export const takeOffWindowTheme = () => {
     takeOffStoreGraphLook();
   }
 };
+
+/**
+ * A worn theme the account no longer has comes off, colours and all (Ivan,
+ * 2026-12-14: "if user logout from store or their trial ended go back to
+ * default fluideq theme so they dont have access anymore unless the current
+ * theme that they had set is theirs since they purchased it"). Its
+ * textures already stopped drawing with the pack, but its Brightness and
+ * Tint were put on as the window's own settings and stayed: the look went
+ * on being worn without Plus.
+ *
+ * Plus ending (a trial's included) leaves the theme listed and not theirs.
+ * Signing out empties the listing, so whether it was bought is what was
+ * kept while it was listed: a bought theme stays on, and its textures come
+ * back with the account. Nothing happens before the listing is read or
+ * while the server cannot be reached: a theme not known then is not gone.
+ */
+const letGoOfLostTheme = () => {
+  if (theme === undefined || !isLookStoreSettled()) {
+    return;
+  }
+  const listed = listedLook(theme);
+  if (listed) {
+    noteBought(theme);
+    if (lookIsTheirs(listed, isLookStorePlusMember(), Date.now())) {
+      return;
+    }
+  } else if (readStored(THEME_BOUGHT_KEY) === 'yes') {
+    return;
+  }
+  takeOffWindowTheme();
+};
+
+watchLookStore(letGoOfLostTheme);
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
