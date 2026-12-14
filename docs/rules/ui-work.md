@@ -81,6 +81,33 @@ placement or taste. Therefore:
   a DSP skin: the first build did, the skin was then only a second window
   theme ("otherwise there is no point in having dsp skin"), and it was
   rebuilt.
+- **A worn theme frames the window as two rails and three panes.** The
+  titlebar and the transport bar are the rails, in the theme's bars; the
+  side bar, the centre and the sound panel are three floating panes with
+  one gap, one radius, one edge and the theme's seam, ending at the same
+  height on every tab (`styles/ThemeFrame.scss`). Never a surface from edge
+  to edge beside a floating pane: the centre was a plate with a margin and
+  the side columns tints that butt against it, so their corners did not
+  meet, the window's ground showed in strips between them, and it was sent
+  back as "the side panes ... with the bg under the centre part", "I hate
+  this". A pane is drawn behind what scrolls or slides, never on it, so it
+  neither moves with the column nor moves the column. With no theme none of
+  it applies: prove that with the same shots before and after, boxes
+  compared, not by eye.
+- **One ground per section.** A face fills its section from side to side,
+  or it is not there: a texture laid as a card on another texture is two
+  grounds ("double bg, not good", "the slider pane needs to cover the full
+  thing, not just the card"). It starts under a row of tabs, not behind it:
+  a band made to stand on the plate went grey over a dark face on a light
+  window.
+- **What a theme stitches or bevels takes room, and says how much.** A seam
+  drawn inside a pane's edge with nothing reserved had the graph's scale,
+  the page bar and the side bar's names over it. The look writes the room
+  as a variable (`--plate-seam-room`), the seam lies on a layer over every
+  ground, and each box keeps its content inside. Written so that with no
+  seam every rule is nothing: a border of no colour or a margin of the
+  variable, never a new padding that replaces the one a box already has at
+  each window size.
 - **A rule between sections is a line with relief, or no line.** The line,
   and a second one a pixel under it with no blur: lighter reads as a groove,
   darker as a ridge, none as a clean line, and a see-through line is a look
