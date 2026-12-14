@@ -264,8 +264,7 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'Системный эквалайзер',
   'sidebar.state.on': '{engine} · вкл.',
   'sidebar.state.off': 'Выключен',
-  'sidebar.engine.fluid': 'Движок',
-  'sidebar.engine.apo': 'APO',
+  'sidebar.state.onShort': 'Включён',
   'sidebar.punch': 'Панч',
   'sidebar.punch.hint':
     'Насколько сильно музыка прижимается к лимитеру: плотнее между ударами и никогда не выше потолка. На 0 работает только «Авто-нормализация».',

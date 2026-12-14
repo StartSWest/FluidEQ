@@ -126,7 +126,9 @@ export default function SideBarPunch() {
       className={`side-bar__punch${isHeard ? '' : ' is-unheard'}`}
       title={t(hint)}
     >
-      <h4 className="side-bar__head">{t('sidebar.punch')}</h4>
+      <h4 className="side-bar__head side-bar__head--centre">
+        {t('sidebar.punch')}
+      </h4>
       <Knob
         name={t('sidebar.punch')}
         min={0}

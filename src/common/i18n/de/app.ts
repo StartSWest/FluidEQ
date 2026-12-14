@@ -266,8 +266,7 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'System-EQ',
   'sidebar.state.on': '{engine} · an',
   'sidebar.state.off': 'Aus',
-  'sidebar.engine.fluid': 'Engine',
-  'sidebar.engine.apo': 'APO',
+  'sidebar.state.onShort': 'An',
   'sidebar.punch': 'Druck',
   'sidebar.punch.hint':
     'Wie stark die Musik in den Limiter gedrückt wird: voller zwischen den Schlägen, nie über der Obergrenze. Bei 0 arbeitet nur „Automatisch normalisieren“.',

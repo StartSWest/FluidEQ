@@ -268,8 +268,7 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'EQ di sistema',
   'sidebar.state.on': '{engine} · attivo',
   'sidebar.state.off': 'Spento',
-  'sidebar.engine.fluid': 'Motore',
-  'sidebar.engine.apo': 'APO',
+  'sidebar.state.onShort': 'Attivo',
   'sidebar.punch': 'Impatto',
   'sidebar.punch.hint':
     'Quanto la musica viene spinta nel limiter: più piena tra un colpo e l’altro, mai oltre il tetto. A 0 lavora solo «Normalizza automaticamente».',

@@ -23,8 +23,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
     padding-top: 10px;
   }
 
+  // Five hairlines now, Punch's among them (`SideBar.tsx`), so each gives
+  // up two more pixels a side than it did with four.
   .side-bar__rule {
-    margin: 7px 0;
+    margin: 5px 0;
   }
 
   .side-bar__power {
@@ -39,19 +41,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     margin-block: 5px 8px;
   }
 
-  // The type is larger against the strip here, so the state's one line is
-  // given more of the padding: "Moteur · actif" is 112px.
-  .side-bar__power-state {
-    margin-inline: -14px;
-  }
-
   .side-bar__power-glyph {
     width: 20px;
     height: 20px;
   }
 
   .side-bar__preamp {
-    gap: 6px;
+    gap: 5px;
 
     .knob {
       width: 64px;
@@ -65,8 +61,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   .side-bar__punch {
-    gap: 5px;
-    margin-top: 8px;
+    gap: 4px;
 
     .knob {
       width: 48px;
@@ -75,9 +70,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     }
   }
 
-  // The floor under the meter, lower where the whole window is: its heading,
-  // its well and its scale are still all there at this height.
+  // The floor under the meter, lower where the whole window is, and exactly
+  // what it needs here with its reading wrapped under its name: measured at
+  // 211px in the harness (Portuguese, a 1280-wide screen). It was 180, which
+  // nothing held: under 211 the engine's badge slid into the strip's bottom
+  // padding and then off it.
   .side-bar__meter {
-    min-height: 180px;
+    min-height: 211px;
   }
 }

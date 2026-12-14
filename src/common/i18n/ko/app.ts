@@ -246,8 +246,7 @@ const app = {
   'sidebar.systemEq': '시스템 EQ',
   'sidebar.state.on': '{engine} · 켜짐',
   'sidebar.state.off': '꺼짐',
-  'sidebar.engine.fluid': '엔진',
-  'sidebar.engine.apo': 'APO',
+  'sidebar.state.onShort': '켜짐',
   'sidebar.punch': '펀치',
   'sidebar.punch.hint':
     '음악을 리미터에 얼마나 세게 밀어 넣을지 정합니다. 타격 사이가 더 꽉 차고, 한계는 절대 넘지 않습니다. 0이면 ‘자동 정규화’만 작동합니다.',

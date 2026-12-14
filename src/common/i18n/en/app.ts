@@ -262,8 +262,7 @@ const app = {
   'sidebar.systemEq': 'System EQ',
   'sidebar.state.on': '{engine} · on',
   'sidebar.state.off': 'Off',
-  'sidebar.engine.fluid': 'Engine',
-  'sidebar.engine.apo': 'APO',
+  'sidebar.state.onShort': 'On',
   'sidebar.punch': 'Punch',
   'sidebar.punch.hint':
     'How hard the music is pushed into the limiter: fuller between the hits, never over the ceiling. At 0 it is Auto normalize alone.',

@@ -269,8 +269,7 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'Égaliseur système',
   'sidebar.state.on': '{engine} · actif',
   'sidebar.state.off': 'Désactivé',
-  'sidebar.engine.fluid': 'Moteur',
-  'sidebar.engine.apo': 'APO',
+  'sidebar.state.onShort': 'Activé',
   'sidebar.punch': 'Punch',
   'sidebar.punch.hint':
     'Avec quelle force la musique est poussée dans le limiteur : plus pleine entre les coups, jamais au-dessus du plafond. À 0, seule « Normalisation auto » agit.',

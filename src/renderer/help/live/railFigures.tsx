@@ -88,7 +88,7 @@ export const RailColumn = ({ height }: { height: number }) => {
           </button>
           <span className="side-bar__power-name">{t('sidebar.systemEq')}</span>
           <span className="side-bar__power-state">
-            {t('sidebar.state.on', { engine: t('sidebar.engine.fluid') })}
+            {t('sidebar.state.onShort')}
           </span>
         </div>
         <div className="side-bar__rule" />

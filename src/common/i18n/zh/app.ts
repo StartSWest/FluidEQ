@@ -246,8 +246,7 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': '系统均衡',
   'sidebar.state.on': '{engine} · 已开启',
   'sidebar.state.off': '已关闭',
-  'sidebar.engine.fluid': '引擎',
-  'sidebar.engine.apo': 'APO',
+  'sidebar.state.onShort': '已开启',
   'sidebar.punch': '冲击力',
   'sidebar.punch.hint':
     '把音乐推向限制器的力度：鼓点之间更饱满，且绝不超过上限。为 0 时只有“自动归一化”在工作。',

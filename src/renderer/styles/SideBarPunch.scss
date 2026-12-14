@@ -7,8 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'color' as *;
 @use 'theme' as *;
 
-// Punch, under Auto normalize (`SideBarPunch`): its name over its dial, and
-// the two returns in a row under the number.
+// Punch, the group under Auto normalize's (`SideBarPunch`): its name over its
+// dial, and the two returns in a row under the number. The strip's hairline
+// stands over it (`SideBar.tsx` has why), so it carries no margin of its own.
 //
 // A sheet of its own because `SideBar.scss` is at the 500-line limit, and
 // outside `.side-bar__preamp` on purpose: that section keeps a dial Auto
@@ -20,13 +21,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 6px;
-  margin-top: 12px;
-
-  // Over the middle of its dial, as Preamp is over its own.
-  .side-bar__head {
-    justify-self: stretch;
-    justify-content: center;
-  }
 
   // Smaller than the preamp's 78: this is the second dial of the group, and
   // every pixel it takes is one the output meter under it gives up.
@@ -36,6 +30,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     flex: 0 0 54px;
   }
 
+  // Its name is `side-bar__head--centre`, as Preamp's is.
   &.is-unheard .side-bar__head {
     @include control-disabled;
   }

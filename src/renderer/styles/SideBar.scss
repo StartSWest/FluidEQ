@@ -183,19 +183,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   font-weight: $weight-semibold;
 }
 
-// Which engine, and whether it is on: what the ENGINE eyebrow and a separate
-// card used to take three lines to not quite say. The accent's light when
-// on, the faint ink when off, red when the engine is not where it is heard.
+// On or Off (`SideBarEngine`): the accent's light when on, the faint ink
+// when off, red when the engine is not where it is heard. That last one is a
+// sentence, so the line may reach into the strip's side padding and breaks
+// in two even lines rather than a full one and an orphan.
 .side-bar__power-state {
   color: $secondary-light;
   font-size: $text-micro;
   font-weight: $weight-bold;
   @include tracking(0.06em);
   text-transform: uppercase;
-  // One line, "Engine · on" (`SideBarEngine`), and it may reach into the
-  // strip's side padding to stay one: "Motor · activo" is 100px in a 96px
-  // strip. Where even that is not enough it breaks after the dot, in two even
-  // lines rather than a full one and an orphan.
   margin-inline: -10px;
   text-wrap: balance;
 
@@ -210,6 +207,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // *** Group headings and rows ***********************************************
 
+// How far a name may reach into the strip's 18px of side padding to stay whole.
+$name-reach: 14px;
+
 .side-bar__head {
   display: flex;
   min-width: 0;
@@ -220,6 +220,21 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   color: $text-primary;
   font-size: $text-body;
   font-weight: $weight-bold;
+}
+
+// A group's name over the middle of its dial, on one line in every language
+// (Ivan, 2026-12-14: "all things centered ... one line, if one word add
+// ellipsis"): as a flex row "Pré-amplificação" broke at its hyphen, against
+// the left edge. It reaches into the side padding first, and past that ends
+// in an ellipsis, its `title` saying it whole.
+.side-bar__head--centre {
+  display: block;
+  justify-self: stretch;
+  margin-inline: -$name-reach;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 // The name is a real label for the switch's checkbox, so pressing the words
@@ -256,9 +271,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // `:not(.switch)`, because the switch IS a label: without it the switch
   // took this rule's `stretch` and sat at the panel's edge under the name
   // rather than under its middle, wearing the name's colour on hover.
+  // Its lines reach into the side padding like a group's name, and a word
+  // too long even for that ends in an ellipsis: "automaticamente", 115px in
+  // a 96px strip, ran off the right edge and pulled the name off centre.
   > label:not(.switch) {
     justify-self: stretch;
     min-width: 0;
+    margin-inline: -$name-reach;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: $text-primary;
     font-size: $text-body;
     font-weight: $weight-semibold;
@@ -280,15 +301,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   display: grid;
   justify-items: center;
   gap: 8px;
-
-  // Over the middle of the dial it names, like the two switch names under it
-  // (Ivan, 2026-09-24). Centred here and not in `.side-bar__head` itself:
-  // the meter's heading carries its held peak at the other end of the same
-  // line, and centring that would push the two into each other.
-  .side-bar__head {
-    justify-self: stretch;
-    justify-content: center;
-  }
 
   // Auto normalize owns the dial. It stays a readout in full ink rather than
   // the greyed control `knob--disabled` makes of every other dial — the value

@@ -31,7 +31,7 @@ interface ISideBarEngineProps {
  * The side bar's power: FluidEQ's own switch, and whether it is reaching the
  * sound at all.
  *
- * A round power button with the engine's name and state written under it,
+ * A round power button with its name and On or Off written under it,
  * rather than the eyebrow, title and pill switch it was. It is the one master
  * control in the column, and a switch made it read as one setting among the
  * others; the state line is what used to need a separate card to say.
@@ -71,7 +71,7 @@ const SideBarEngine = ({
   // The key that goes with the knob the window wears (`powerKey.tsx`).
   const powerKey = usePowerKey();
   let state = t('sidebar.state.off');
-  // The same state with the engine's whole name, for the key's tooltip.
+  // The same state with the engine's name, for the key's tooltip.
   let stateInFull = state;
   let stateClass = ' is-off';
   if (isBroken) {
@@ -79,17 +79,11 @@ const SideBarEngine = ({
     stateInFull = state;
     stateClass = ' is-broken';
   } else if (isEnabled) {
-    // One line under the key, "Engine · on": with the engine's whole name it
-    // was two in every language, and the strip needs the line (Ivan,
-    // 2026-12-13: "engine-on label instead of FluidEQ Engine on"). Which
-    // engine is still said: APO reads "APO", and the tooltip has the name.
-    state = t('sidebar.state.on', {
-      engine: t(
-        engine === 'apo' ? 'sidebar.engine.apo' : 'sidebar.engine.fluid',
-      ),
-    });
-    // The dot stays with the engine's word if the line ever has to break.
-    state = state.replace(' \u00b7 ', '\u00a0\u00b7 ');
+    // On or Off under the name, and nothing else (Ivan, 2026-12-14: "on the
+    // power button show System EQ and below on off"). It said which engine
+    // too, "FluidEQ Engine · on" and then "Engine · on": the strip's widest
+    // line for a thing the meter's badge already names. The tooltip keeps it.
+    state = t('sidebar.state.onShort');
     stateInFull = t('sidebar.state.on', {
       engine: t(engine === 'apo' ? 'engine.apo.name' : 'engine.fluid.name'),
     });

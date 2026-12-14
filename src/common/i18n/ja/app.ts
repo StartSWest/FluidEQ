@@ -267,8 +267,7 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'システム EQ',
   'sidebar.state.on': '{engine} · オン',
   'sidebar.state.off': 'オフ',
-  'sidebar.engine.fluid': 'エンジン',
-  'sidebar.engine.apo': 'APO',
+  'sidebar.state.onShort': 'オン',
   'sidebar.punch': 'パンチ',
   'sidebar.punch.hint':
     '音楽をリミッターにどれだけ押し込むかを決めます。打音の間が厚くなり、上限は決して超えません。0 では「自動ノーマライズ」だけが働きます。',

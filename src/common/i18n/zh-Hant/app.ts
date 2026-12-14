@@ -229,8 +229,7 @@ const app = {
   'sidebar.systemEq': '系統等化器',
   'sidebar.state.on': '{engine} · 開',
   'sidebar.state.off': '關閉',
-  'sidebar.engine.fluid': 'Engine',
-  'sidebar.engine.apo': 'APO',
+  'sidebar.state.onShort': '開啟',
   'sidebar.punch': '衝擊力',
   'sidebar.punch.hint':
     '把音樂推向限制器的力度：鼓點之間更飽滿，且絕不超過上限。為 0 時只有「自動正規化」在運作。',
