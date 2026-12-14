@@ -66,3 +66,38 @@ placement or taste. Therefore:
   underlined tabs, so the Compact player's sound row would have jumped
   whenever the scene behind it changed. Read every element's box on each
   side of a turn, both ways, and accept only none moved.
+
+## A window theme dresses the window; a DSP skin is the device
+
+- **The window theme dresses the whole window, a DSP skin only the stage.**
+  The theme's material is one plate under the EQ page and the rack's page:
+  bar, rail, graph tabs, sliders, and the graph as its screen
+  (`styles/DevicePlate.scss`, the `--plate-*` variables). A DSP skin dresses
+  the stage alone, which then stands on that plate as a device of its own,
+  with its own format: name plate, screen, where its dials sit, the rules
+  between them (`styles/_dspStageCard.scss`, the `--rack-*` variables). With
+  no skin, or with the skin the worn theme itself brings, the stage lies
+  flush on the plate and draws no card inside it. Never dress the page from
+  a DSP skin: the first build did, the skin was then only a second window
+  theme ("otherwise there is no point in having dsp skin"), and it was
+  rebuilt.
+- **A rule between sections is a line with relief, or no line.** The line,
+  and a second one a pixel under it with no blur: lighter reads as a groove,
+  darker as a ridge, none as a clean line, and a see-through line is a look
+  with no rules at all. Each look chooses; never a blurred shadow to fake
+  depth.
+- **A `:has()` inside another `:has()` is dropped without a word.** Inside
+  `:is()` only that branch goes, so the rule keeps matching the other pages
+  and looks right: the plate was on the EQ page and missing from the rack's,
+  and neither the build nor the suite said so. Write one `:has()` per page,
+  side by side, and read the computed style on every page the selector
+  names.
+- **Cap a size; never replace it.** A rule that set the Equaliser picture's
+  `height` to fit its pane also overrode the heights the smaller windows
+  give it; `max-height` caps it and leaves those standing. A container unit
+  (`cqb`) measures the container's content box, so its padding is not in
+  the figure.
+- **A new stylesheet gets its line in `styles/cascade.ts`**, which fixes the
+  order the sheets load in, next to the sheets whose rules it answers: one
+  reached only through a page arrives last and wins every tie it should
+  lose, and `stylesheetCascade.test.ts` fails for a sheet not listed.
