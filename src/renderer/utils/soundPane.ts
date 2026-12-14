@@ -33,6 +33,16 @@ let chosen = readStoredFlag(STORAGE_KEY);
 /** Set while the Studio holds the panel: the member's choice to go back to. */
 let beforeHold: boolean | undefined;
 let folded = chosen;
+/**
+ * Whether the last fold came from a page, not from the member's hand: a
+ * holder taking the panel or giving it back as its page comes or goes. That
+ * one is not slid. The page changing is already the movement, and a slide
+ * on top of it showed the panel moving over the new page and then the page
+ * laid out again once the slide ended (Ivan, 2026-12-14: "when the side
+ * pane ... is collapsed and I open the EQ page ... it shows, then the page
+ * gets stretched after it shows"). The fold button still slides.
+ */
+let isFoldFromPage = false;
 
 const listeners = new Set<() => void>();
 const publish = (next: boolean) => {
@@ -52,6 +62,7 @@ const subscribe = (listener: () => void) => {
 
 /** The fold button: remembered, unless the Studio holds the panel. */
 export const setSoundPaneFolded = (next: boolean) => {
+  isFoldFromPage = false;
   if (beforeHold === undefined) {
     chosen = next;
     writeStored(STORAGE_KEY, String(next));
@@ -75,6 +86,7 @@ const hold = (who: TSoundPaneHolder) => {
     beforeHold = chosen;
   }
   holders.add(who);
+  isFoldFromPage = true;
   publish(true);
 };
 
@@ -84,6 +96,7 @@ const release = (who: TSoundPaneHolder) => {
   }
   const back = beforeHold;
   beforeHold = undefined;
+  isFoldFromPage = true;
   publish(back);
 };
 
@@ -164,7 +177,11 @@ export const useSoundPaneSlide = (
   // its new width for one frame before the slide is known to have begun.
   if (seen.isShown !== isShown || seen.isOverPage !== isOverPage) {
     setSeen({ isShown, isOverPage });
-    setSliding(seen.isOverPage === isOverPage);
+    // Beside the page, a fold a page made is put in place at once
+    // (`isFoldFromPage`); over it, the drawer opens and shuts by hand only.
+    setSliding(
+      seen.isOverPage === isOverPage && (isOverPage || !isFoldFromPage),
+    );
   }
   useLayoutEffect(() => {
     if (!isSliding) {
@@ -202,4 +219,5 @@ export const resetSoundPaneForTesting = () => {
   beforeHold = undefined;
   holders.clear();
   folded = chosen;
+  isFoldFromPage = false;
 };
