@@ -11,6 +11,7 @@ import { useFoldedGroups } from './GraphViewMenuFrame';
 import GraphViewSceneGroups from './GraphViewSceneGroups';
 import { LOOK_BAR_EXIT, LOOK_BAR_GAP, useLookBar } from './lookBar';
 import useLookBarFrame, { LOOK_BAR_MIN_HEIGHT } from './lookBarFrame';
+import EditLookKeyFace from './EditLookKeyFace';
 
 /**
  * "Edit look" on the look's own bar, while a scene is the look: what that
@@ -63,7 +64,7 @@ export default function SceneLookMenu({
         title={t('studio.settings.title')}
         onClick={menu.toggle}
       >
-        {t('graph.design.edit')}
+        <EditLookKeyFace label={t('graph.design.edit')} />
       </button>
       <AnchoredMenu
         anchor={bar ? bar.editor.anchor : menu.anchor}

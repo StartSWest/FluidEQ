@@ -164,6 +164,7 @@ import useResponseCurves from './useResponseCurves';
 import shownCurves from './shownCurves';
 import isOwnAnimationEnd from '../utils/ownAnimationEnd';
 import GraphGallery, { GraphGalleryKeys } from './GraphGallery';
+import EditLookKeyFace from './EditLookKeyFace';
 import liveTraceCurves from './liveTraceCurves';
 import { useWindowMode } from '../player/windowModeStore';
 import { hasHeadphoneLayer } from '../../common/headphone';
@@ -1653,9 +1654,13 @@ const FrequencyResponseChart = ({
                       : t('graph.design.editHint');
                   })()}
                 >
-                  {t(
-                    isDesignerOpen ? 'graph.design.close' : 'graph.design.edit',
-                  )}
+                  <EditLookKeyFace
+                    label={t(
+                      isDesignerOpen
+                        ? 'graph.design.close'
+                        : 'graph.design.edit',
+                    )}
+                  />
                 </button>
               )}
               {!isPremiumSceneSelected && !isStoreLookSelected && (
