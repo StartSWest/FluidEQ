@@ -17,19 +17,12 @@ import KnobArt from './KnobArt';
 import SliderArt from './SliderArt';
 import {
   SLIDER_PANE_NAMES,
+  SLIDER_SIZE_LETTERS,
   SLIDER_SIZE_NAMES,
   controlName,
 } from './controlNames';
 import type { IControlsHold } from './controlsHold';
 import '../../styles/ControlsPicker.scss';
-
-/** What each size's key reads: the letters a label on clothes would. */
-const SIZE_LETTERS: Readonly<Record<TSliderSize, string>> = {
-  s: 'S',
-  m: 'M',
-  l: 'L',
-  xl: 'XL',
-};
 
 /** A look reached for, and not worn yet. */
 export type TControlsTrying =
@@ -272,7 +265,7 @@ export default function ControlsPickerFace({
               className={`controls-picker__size-key${option === size ? ' is-on' : ''}`}
               onClick={() => onSize?.(option)}
             >
-              {SIZE_LETTERS[option]}
+              {SLIDER_SIZE_LETTERS[option]}
             </button>
           ))}
         </span>

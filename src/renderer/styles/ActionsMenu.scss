@@ -61,8 +61,7 @@
   // The look's tray heads its column, level with the engine card beside it,
   // and runs down to the foot of the other column, where its last row (Set
   // as desktop background) stands under it: a tray stopping half way left a
-  // hole the size of the commands beside it. The Controls picker takes the
-  // column over while it is open (`ActionsMenuLook`, `ControlsPicker.scss`).
+  // hole the size of the commands beside it.
   &.is-look {
     grid-template-rows: 1fr auto;
 

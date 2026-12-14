@@ -533,10 +533,6 @@ const ActionsMenu = ({
               </div>
             </div>
             <ActionsMenuLook
-              onStore={run(() => {
-                openPlusPlace('knobs');
-                requestPlusTab();
-              })}
               onStorePlace={(place, packId) =>
                 run(() => {
                   if (packId !== undefined) {

@@ -466,16 +466,26 @@ describe('opening and closing the actions menu', () => {
     // Two columns (2026-11-16): the commands and how the app behaves, then
     // how it looks (2026-12-14), each part worn a key to choose another:
     // the window theme with its Brightness and Tint under it, the DSP skin,
-    // the graph style, then the sliders and the knobs, whose keys open the
-    // Controls picker. With FluidEQ's own worn there is nothing to take off,
-    // so no cross is walked.
+    // the graph style, then the sliders with their size under them, and the
+    // knobs; every key opens the Store (2026-12-14: "it should send to the
+    // store not there"). With FluidEQ's own worn there is nothing to take
+    // off, so no cross is walked.
     const choose = (label: string) =>
       screen.getByRole('menuitem', {
         name: `${label}: ${en['lookStore.worn.choose']}`,
       });
     fireEvent.keyDown(menu, { key: 'End' });
+    expect(choose(en['lookStore.place.knobs'])).toHaveFocus();
+    ['xl', 'l', 'm', 's'].forEach((size) => {
+      fireEvent.keyDown(menu, { key: 'ArrowUp' });
+      expect(
+        screen.getByRole('menuitemradio', {
+          name: en[`controls.size.${size}` as 'controls.size.s'],
+        }),
+      ).toHaveFocus();
+    });
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
     [
-      en['lookStore.place.knobs'],
       en['lookStore.place.sliders'],
       en['lookStore.part.graph'],
       en['lookStore.part.rack'],

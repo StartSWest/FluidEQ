@@ -39,6 +39,14 @@ export const SLIDER_SIZE_NAMES: Readonly<Record<TSliderSize, TranslationKey>> =
     xl: 'controls.size.xl',
   };
 
+/** What each size's key reads: the letters a label on clothes would. */
+export const SLIDER_SIZE_LETTERS: Readonly<Record<TSliderSize, string>> = {
+  s: 'S',
+  m: 'M',
+  l: 'L',
+  xl: 'XL',
+};
+
 /**
  * What a look is called where it is shown: the app's own by its string, a
  * Store pack's by its own name in the window's language.

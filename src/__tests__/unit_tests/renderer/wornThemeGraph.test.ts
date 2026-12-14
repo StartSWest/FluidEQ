@@ -16,8 +16,12 @@ import {
   takeOffSliderHandleWhereWorn,
 } from 'renderer/utils/sliderHandle';
 import { setThemeShadeInBothWindows } from 'renderer/utils/theme';
-import { ownedLookPack } from 'renderer/store/lookStoreState';
+import { ownedLookPack, watchLookStore } from 'renderer/store/lookStoreState';
 import { takeOffWindowTheme, wearWindowTheme } from 'renderer/store/wornLooks';
+
+/** What the module watches the account's packs with, as the store would ring it. */
+const storeChanged = () =>
+  jest.mocked(watchLookStore).mock.calls.forEach(([listener]) => listener());
 
 jest.mock('renderer/utils/graphStyle', () => ({
   getGraphLookId: jest.fn(),
@@ -118,5 +122,65 @@ describe('a window theme worn with the graph look it brings', () => {
     expect(takeOffKnobDesignWhereWorn).toHaveBeenCalledWith(
       'pack:walnut-study',
     );
+  });
+});
+
+/**
+ * A theme is put on once, when chosen; a pack the Store raised later with a
+ * graph look never showed it (Ivan, 2026-12-14: "fix the themes so the
+ * include a viz": Walnut study, worn on 12-13, kept the graph's own look).
+ */
+describe('a worn theme whose pack comes back with a graph look', () => {
+  const arrives = (pack: ILookPack) => {
+    jest
+      .mocked(ownedLookPack)
+      .mockImplementation((id) => (id === pack.id ? pack : undefined));
+    storeChanged();
+  };
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    jest.mocked(setGraphLook).mockClear();
+    jest.mocked(setThemeShadeInBothWindows).mockClear();
+  });
+
+  it('puts the new graph look on, and nothing it had already set', () => {
+    wear({ ...theme(), version: 1 });
+    jest.mocked(setThemeShadeInBothWindows).mockClear();
+    arrives(theme(AFTERGLOW));
+    expect(setGraphLook).toHaveBeenCalledWith('store-look:walnut-study');
+    // Its Brightness was set when it was worn and may have been moved since.
+    expect(setThemeShadeInBothWindows).not.toHaveBeenCalled();
+  });
+
+  it('puts it on once: a look chosen afterwards stays', () => {
+    wear({ ...theme(), version: 1 });
+    arrives(theme(AFTERGLOW));
+    jest.mocked(setGraphLook).mockClear();
+    arrives(theme(AFTERGLOW));
+    expect(setGraphLook).not.toHaveBeenCalled();
+  });
+
+  it('catches up a theme worn before what it put on was kept', () => {
+    wear({ ...theme(), version: 1 });
+    window.localStorage.removeItem('fluideq.windowTheme.parts');
+    jest.mocked(setThemeShadeInBothWindows).mockClear();
+    arrives(theme(AFTERGLOW));
+    expect(setGraphLook).toHaveBeenCalledWith('store-look:walnut-study');
+    expect(setThemeShadeInBothWindows).not.toHaveBeenCalled();
+  });
+
+  it('leaves the graph alone while the pack still brings none', () => {
+    wear(theme());
+    arrives(theme());
+    expect(setGraphLook).not.toHaveBeenCalled();
+  });
+
+  it('leaves the graph alone once the theme is taken off', () => {
+    wear({ ...theme(), version: 1 });
+    takeOffWindowTheme();
+    jest.mocked(setGraphLook).mockClear();
+    arrives(theme(AFTERGLOW));
+    expect(setGraphLook).not.toHaveBeenCalled();
   });
 });
