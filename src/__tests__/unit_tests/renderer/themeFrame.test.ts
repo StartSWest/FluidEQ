@@ -239,8 +239,10 @@ describe('the frame, as the stylesheets draw it', () => {
     const ground = card.declarations.get('background') ?? '';
     expect(ground).toContain('var(--plate-skin');
     expect(ground).toContain('var(--plate-base');
-    // Not the pane's veil: the material itself.
+    // Not the pane's veil: the material itself. And not the plate's
+    // fittings, which are placed for the whole plate's corners.
     expect(ground).not.toContain('theme-side-left');
+    expect(ground).not.toContain('--plate-frame');
     expect(card.declarations.get('background-clip')).toBe('padding-box');
     expect(card.declarations.get('border-radius')).toBe('0 0 8px 8px');
     // Over its page the card stands at the pane's head instead.

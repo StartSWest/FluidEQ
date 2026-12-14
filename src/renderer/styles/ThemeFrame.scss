@@ -262,12 +262,14 @@ $off-plate: '#{$framed}:not(.is-scene-column) .app-workspace:not(.is-app-full) >
 // stay on it, from one side of the pane to the other and down to its foot.
 // The card is one box, so it draws that material itself, inside the plate's
 // edge and under the seam, with the corners of the end of the pane it
-// stands at.
+// stands at. The material and not the plate's fittings: a frame's slots are
+// placed for the whole plate's corners, and fitted to this box they stood at
+// the two ends of the row of tabs, a ring beside "Graph".
 #{$framed}:not(.is-scene-column)
   .app-workspace
   > .center-workspace:not(.is-graph-full)#{$rack-page}
   > .graph-wrapper {
-  @include plate-ground(plate);
+  background: var(--plate-skin, none), var(--plate-base, #{$surface-base});
   border-radius: 0 0 $card-radius $card-radius;
   background-clip: padding-box;
 }
