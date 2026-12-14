@@ -842,18 +842,6 @@ export const useIsPaletteSelectable = () =>
   );
 
 /**
- * Whether a graph style pack is on the graph: it is worn as it was made,
- * so the chart offers no Edit look for it (a copy would carry its picture
- * into a look file anybody could be sent).
- */
-export const useIsStoreLookSelected = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => isStoreLookId(selectedId),
-    () => false,
-  );
-
-/**
  * The premium scene to draw, or null to draw the ordinary look.
  *
  * Separate from `useGraphLook` on purpose: that one keeps returning a plain

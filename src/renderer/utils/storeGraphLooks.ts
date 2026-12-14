@@ -18,6 +18,12 @@ import {
   watchLookStore,
 } from '../store/lookStoreState';
 import { useCustomLooks } from './customLooks';
+import {
+  getStoreLookEdits,
+  subscribeStoreLookEdits,
+  useStoreLookEdits,
+  withStoreLookEdit,
+} from './storeLookEdits';
 import { getWindowLocale } from './windowLocale';
 
 /**
@@ -25,8 +31,9 @@ import { getWindowLocale } from './windowLocale';
  * (`graphPack.ts`): each is read the way a look the member made is read
  * (`normalizeCustomLook`), so every setting is kept in its range and the
  * drawing is the app's own. They are worn and walked like the member's own
- * looks, but they are not theirs to edit, delete or export: a look the
- * member makes is a file they may share, and a pack is the Store's.
+ * looks, and edited over the pack on this computer (`storeLookEdits.ts`),
+ * but they are not theirs to delete, export or copy: a look the member makes
+ * is a file they may share, and a pack is the Store's.
  *
  * A pack whose form this app does not draw is left out: it is a look for a
  * newer FluidEQ, and main keeps its file (`lookStore.ts`).
@@ -84,25 +91,62 @@ const lookStoreOf = () => {
   };
 };
 
-/** The looks, rebuilt only when the account's packs change. */
+/** The packs' looks as they came, rebuilt only when the account's packs change. */
 const looksOf = lookStoreOf();
 
-/** The graph style packs worn as looks, as they stand now. */
+/** The same, with the listener's edits laid over, rebuilt when either changes. */
+const editedOf = () => {
+  let base: readonly ICustomLook[] = [];
+  let from = getStoreLookEdits();
+  let looks: readonly ICustomLook[] = [];
+  return (next: readonly ICustomLook[], edits = getStoreLookEdits()) => {
+    if (next !== base || edits !== from) {
+      base = next;
+      from = edits;
+      looks = next.map((look) => withStoreLookEdit(look, edits));
+    }
+    return looks;
+  };
+};
+
+const shownOf = editedOf();
+
+/** The graph style packs worn as looks, as they are drawn now. */
 export const getStoreGraphLooks = (): readonly ICustomLook[] =>
-  looksOf(ownedLookPacks());
+  shownOf(looksOf(ownedLookPacks()));
 
 export const getStoreGraphLook = (id: string): ICustomLook | undefined =>
   isStoreLookId(id)
     ? getStoreGraphLooks().find((look) => look.id === id)
     : undefined;
 
-/** Told when the account's packs change; the look store is the source. */
-export const subscribeStoreGraphLooks = (listener: () => void) =>
-  watchLookStore(listener);
+/** A pack's look as the pack has it, without the listener's edit. */
+export const getOriginalStoreGraphLook = (
+  id: string,
+): ICustomLook | undefined =>
+  isStoreLookId(id)
+    ? looksOf(ownedLookPacks()).find((look) => look.id === id)
+    : undefined;
 
-/** The same looks for a component, drawn again when the packs change. */
-export const useStoreGraphLooks = (): readonly ICustomLook[] =>
-  looksOf(useLookStore().packs);
+/** Told when the account's packs change or a pack's look is edited. */
+export const subscribeStoreGraphLooks = (listener: () => void) => {
+  const stopPacks = watchLookStore(listener);
+  const stopEdits = subscribeStoreLookEdits(listener);
+  return () => {
+    stopPacks();
+    stopEdits();
+  };
+};
+
+/** The same looks for a component, drawn again when the packs or edits change. */
+export const useStoreGraphLooks = (): readonly ICustomLook[] => {
+  const packs = looksOf(useLookStore().packs);
+  const edits = useStoreLookEdits();
+  return useMemo(
+    () => packs.map((look) => withStoreLookEdit(look, edits)),
+    [packs, edits],
+  );
+};
 
 /** The member's own looks and the graph style packs they have, as one list. */
 export const useWearableLooks = (): readonly ICustomLook[] => {

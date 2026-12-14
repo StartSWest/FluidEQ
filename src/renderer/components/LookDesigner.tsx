@@ -89,6 +89,15 @@ import {
   standardLookDraft,
   useStyleEdits,
 } from '../utils/styleEdits';
+import {
+  getOriginalStoreGraphLook,
+  getStoreGraphLook,
+} from '../utils/storeGraphLooks';
+import {
+  clearStoreLookEdit,
+  saveStoreLookEdit,
+  useStoreLookEdits,
+} from '../utils/storeLookEdits';
 import '../styles/LookDesigner.scss';
 import {
   PALETTE_CHOICES,
@@ -144,6 +153,16 @@ const LookEditor = ({
     if (existing) {
       return { look: existing, isOwn: true };
     }
+    // A Store graph style, a theme's included: edited over the pack, on this
+    // computer only (`storeLookEdits.ts`), never copied or exported.
+    const pack = getOriginalStoreGraphLook(lookId);
+    if (pack) {
+      return {
+        look: getStoreGraphLook(lookId) ?? pack,
+        isOwn: false,
+        pack,
+      };
+    }
     const shown = standardLookDraft(getGraphLook(lookId));
     // Left half-done by a reload or a crash, and of this look in this
     // palette: it comes back. Closing the panel lets it go (below).
@@ -159,6 +178,7 @@ const LookEditor = ({
     };
   });
   const { isOwn } = origin;
+  const pack = 'pack' in origin ? origin.pack : undefined;
   const [draft, setDraft] = useState<ICustomLook>(origin.look);
   const [importError, setImportError] = useState('');
 
@@ -167,10 +187,10 @@ const LookEditor = ({
   // of the member's own is in the list already.
   useEffect(() => {
     setLookDraft(draft);
-    if (!isOwn) {
+    if (!isOwn && !pack) {
       writeLookDraft(draft);
     }
-  }, [draft, isOwn]);
+  }, [draft, isOwn, pack]);
 
   // Closed without saving, or another look picked: the selection is drawn
   // again, as it is, and what was not saved is gone. Registered separately
@@ -231,8 +251,11 @@ const LookEditor = ({
   const isFull = isCustomLookListFull();
   // A style of FluidEQ's that is not as it ships, saved so or only here.
   const hasEdit = useStyleEdits()[style] !== undefined;
-  const canRestore =
-    !isOwn && (hasEdit || draft.palette !== 'auto' || !isOriginalLook(draft));
+  // A Store pack's look that is not as it came, saved so or only here.
+  const hasPackEdit = useStoreLookEdits()[lookId] !== undefined;
+  const canRestore = pack
+    ? hasPackEdit || draft !== pack
+    : !isOwn && (hasEdit || draft.palette !== 'auto' || !isOriginalLook(draft));
   /**
    * What the colours show: the draft's own, or the window's standing in for
    * "the ones already on screen". Only the first is ever saved.
@@ -268,7 +291,9 @@ const LookEditor = ({
     : (draft.stops ?? lookStopsFromColours(draft.colours));
 
   const handleSave = () => {
-    if (isOwn) {
+    if (pack) {
+      saveStoreLookEdit(lookId, draft, pack);
+    } else if (isOwn) {
       // A blank name is not an error — the placeholder has been showing what
       // it will be called all along, so saving simply takes that.
       saveCustomLook(
@@ -302,6 +327,11 @@ const LookEditor = ({
 
   /** The style as FluidEQ ships it, at once: on the graph and in the list. */
   const handleRestore = () => {
+    if (pack) {
+      clearStoreLookEdit(lookId);
+      setDraft(pack);
+      return;
+    }
     clearStyleEdit(style);
     setDraft((current) => ({
       ...createDraftLook(style, 'auto', current.name),
@@ -744,25 +774,31 @@ const LookEditor = ({
           </div>
         )}
 
-        {/* The label is the row, so the field it names is inside it. */}
-        <label className="look-designer__row" htmlFor="look-designer-name">
-          <span className="look-designer__caption">
-            {/* A style keeps FluidEQ's own name; what is typed names a
+        {/* The label is the row, so the field it names is inside it. A
+            pack's look keeps the pack's name and makes no copy to name. */}
+        {!pack && (
+          <label className="look-designer__row" htmlFor="look-designer-name">
+            <span className="look-designer__caption">
+              {/* A style keeps FluidEQ's own name; what is typed names a
                 copy of it. */}
-            <span>{t(isOwn ? 'look.name' : 'look.copyName')}</span>
-          </span>
-          <input
-            id="look-designer-name"
-            className="look-designer__name"
-            type="text"
-            value={draft.name}
-            maxLength={MAX_LOOK_NAME_LENGTH}
-            placeholder={fallbackName}
-            onChange={(event) =>
-              setDraft((current) => ({ ...current, name: event.target.value }))
-            }
-          />
-        </label>
+              <span>{t(isOwn ? 'look.name' : 'look.copyName')}</span>
+            </span>
+            <input
+              id="look-designer-name"
+              className="look-designer__name"
+              type="text"
+              value={draft.name}
+              maxLength={MAX_LOOK_NAME_LENGTH}
+              placeholder={fallbackName}
+              onChange={(event) =>
+                setDraft((current) => ({
+                  ...current,
+                  name: event.target.value,
+                }))
+              }
+            />
+          </label>
+        )}
       </div>
 
       {importError && (
@@ -806,40 +842,45 @@ const LookEditor = ({
               </svg>
             </button>
           )}
-          <button
-            type="button"
-            className="look-designer__icon"
-            onClick={handleExport}
-            aria-label={t('look.export')}
-            title={t('look.exportHint')}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden>
-              <path d="M8 10V2M5 5l3-3 3 3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
-            </svg>
-          </button>
-          <label
-            className="look-designer__icon"
-            htmlFor="look-designer-import"
-            title={t('look.import')}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden>
-              <path d="M8 2v8M5 7l3 3 3-3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
-            </svg>
-            <input
-              id="look-designer-import"
-              type="file"
-              accept="application/json,.json"
-              aria-label={t('look.import')}
-              onChange={(event) => {
-                const [file] = Array.from(event.target.files ?? []);
-                // Cleared, or choosing the same file twice in a row does nothing
-                // the second time: the value has not changed, so no event fires.
-                // eslint-disable-next-line no-param-reassign
-                event.target.value = '';
-                handleImport(file);
-              }}
-            />
-          </label>
+          {/* A pack is the Store's: no file of it, and nothing read over it. */}
+          {!pack && (
+            <>
+              <button
+                type="button"
+                className="look-designer__icon"
+                onClick={handleExport}
+                aria-label={t('look.export')}
+                title={t('look.exportHint')}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden>
+                  <path d="M8 10V2M5 5l3-3 3 3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
+                </svg>
+              </button>
+              <label
+                className="look-designer__icon"
+                htmlFor="look-designer-import"
+                title={t('look.import')}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden>
+                  <path d="M8 2v8M5 7l3 3 3-3M3 11v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2" />
+                </svg>
+                <input
+                  id="look-designer-import"
+                  type="file"
+                  accept="application/json,.json"
+                  aria-label={t('look.import')}
+                  onChange={(event) => {
+                    const [file] = Array.from(event.target.files ?? []);
+                    // Cleared, or choosing the same file twice in a row does nothing
+                    // the second time: the value has not changed, so no event fires.
+                    // eslint-disable-next-line no-param-reassign
+                    event.target.value = '';
+                    handleImport(file);
+                  }}
+                />
+              </label>
+            </>
+          )}
           {isOwn && (
             <button
               type="button"
@@ -855,19 +896,21 @@ const LookEditor = ({
           )}
         </div>
         <div className="look-designer__commit">
-          <button
-            type="button"
-            className="button small subtle look-designer__copy"
-            onClick={handleSaveCopy}
-            disabled={isFull}
-            title={t(isFull ? 'look.full' : 'look.saveCopyHint')}
-          >
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden>
-              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-              <path d="M10.5 3.5v-.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" />
-            </svg>
-            <span className="look-designer__word">{t('look.saveCopy')}</span>
-          </button>
+          {!pack && (
+            <button
+              type="button"
+              className="button small subtle look-designer__copy"
+              onClick={handleSaveCopy}
+              disabled={isFull}
+              title={t(isFull ? 'look.full' : 'look.saveCopyHint')}
+            >
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden>
+                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+                <path d="M10.5 3.5v-.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" />
+              </svg>
+              <span className="look-designer__word">{t('look.saveCopy')}</span>
+            </button>
+          )}
           <button
             type="button"
             className="button small look-designer__save"

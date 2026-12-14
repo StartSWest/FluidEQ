@@ -116,7 +116,6 @@ import {
   useGraphLook,
   useGraphPalette,
   useIsPaletteSelectable,
-  useIsStoreLookSelected,
   useSceneLook,
   useSelectedSceneLookId,
   useSelectedLookId,
@@ -439,8 +438,6 @@ const FrequencyResponseChart = ({
   hasDrawnSceneRef.current = Boolean(drawnScene);
   const graphPalette: GraphPalette = useGraphPalette();
   const isPaletteSelectable = useIsPaletteSelectable();
-  // A graph style pack is worn as it was made: no Edit look for it.
-  const isStoreLookSelected = useIsStoreLookSelected();
   const isColouringAvailable = useLookColouringAvailable();
   // Whether the designer is open: on the graph's bar (`StyleLookMenu`),
   // whose menu plays its own way out.
@@ -453,13 +450,14 @@ const FrequencyResponseChart = ({
   // on a Plus scene silently replaces that scene with a fallback draft. The
   // panel leaves the tree at once on the render condition below, so there is
   // no exit to wait for and it is dropped straight away.
-  // A graph style pack has no Edit look either: put on while the designer
-  // is open, the panel goes the same way.
+  // A graph style pack has Edit look, edited over the pack on this computer
+  // (`storeLookEdits.ts`; Ivan, 2026-12-14: "why I cannot edit graph styles
+  // that comes with themes?").
   useEffect(() => {
-    if (isPremiumSceneSelected || isStoreLookSelected) {
+    if (isPremiumSceneSelected) {
       setIsDesignerWanted(false);
     }
-  }, [isPremiumSceneSelected, isStoreLookSelected]);
+  }, [isPremiumSceneSelected]);
 
   // The toolbar stays while the designer is open — the panel was opened from
   // it, sits beside it, and every control in it is judged against the drawing
@@ -1635,7 +1633,7 @@ const FrequencyResponseChart = ({
               )}
               {/* The look on the graph, changed: a style FluidEQ ships or
                   one the member made, saved where it is or as a copy. */}
-              {!isPremiumSceneSelected && !isStoreLookSelected && (
+              {!isPremiumSceneSelected && (
                 <button
                   type="button"
                   className={`graph-solo${isDesignerOpen ? ' is-on' : ''}`}
@@ -1663,7 +1661,7 @@ const FrequencyResponseChart = ({
                   />
                 </button>
               )}
-              {!isPremiumSceneSelected && !isStoreLookSelected && (
+              {!isPremiumSceneSelected && (
                 <StyleLookMenu
                   isOpen={isDesignerOpen}
                   onClose={closeDesigner}

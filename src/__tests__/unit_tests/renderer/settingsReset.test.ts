@@ -55,6 +55,9 @@ const KEPT = [
   // The shipped styles as the listener changed them (`styleEdits.ts`): work,
   // like a look of their own, with Restore original on each.
   'fluideq-style-edits',
+  // The Store's graph styles as the listener changed them (`storeLookEdits.ts`):
+  // work, like an edited shipped style, with Restore original on each.
+  'fluideq.storeLookEdits',
   'fluideq.lookDraft',
   // A Forum reply or topic left half-written (`forumDrafts.ts`), one name
   // per place it was written, as the look's and the Studio's drafts.
