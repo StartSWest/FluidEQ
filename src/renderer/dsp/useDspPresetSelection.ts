@@ -14,6 +14,7 @@ import {
 } from './dspPresetCatalog';
 import { noteUsedPresets } from './lastUsedPresets';
 import { holdRackForApo, releaseRackHold } from './rackHeldForApo';
+import { dspEditAfter } from './store';
 import { dspPresetVoicing } from '../../common/dsp/presetVoicing';
 
 /**
@@ -23,7 +24,8 @@ import { dspPresetVoicing } from '../../common/dsp/presetVoicing';
  * else and drawn on the EQ page (`presetCurve.ts`), so a preset sounds the
  * same through both. A preset with no tone of its own, and None, take the
  * layer away rather than leaving the last preset's curve under a new rack;
- * so does any other voicing, the one tonal layer this replaces.
+ * so does any other voicing, the one tonal layer this replaces. The two
+ * reach the engine as one change: the rack rides the curve's message.
  *
  * `quick` is a pick made for the whole machine — the equaliser page's picker
  * and a game's sound. Under Equalizer APO, which has no rack, that leaves the
@@ -58,32 +60,48 @@ export const useDspPresetSelection = (
     ]);
     selection.current += 1;
     const revision = selection.current;
-    try {
+    const heldForApo = quick && status?.engine === 'apo' && id !== 'none';
+    const rack = heldForApo
+      ? { ...next, enabled: false, gameMode: false }
+      : next;
+    // The rack goes to main with the curve, so both land in one write
+    // (`dspEditAfter`); the store takes it only once main has answered, and
+    // sends the same rack again, which writes nothing new. Every caller hands
+    // in the store's own `applyDspSettings` and `persistDspSettings`.
+    const carried = dspEditAfter({ kind: 'apply', settings: rack });
+    const putCurveOn = async () => {
       const curve = resolveDspPresetCurve(id);
       if (curve) {
         setSelecting(true);
         const layer = dspPresetVoicing(id, curve);
-        await setVoicingApi(layer.profileId, 1, curve);
-        if (revision !== selection.current) {
-          return;
+        await setVoicingApi(layer.profileId, 1, curve, carried);
+        if (revision === selection.current) {
+          setVoicing(layer);
         }
-        setVoicing(layer);
       } else if (voicing?.profileId || voicing?.apoOverride) {
         setSelecting(true);
-        await setVoicingApi('', 1);
-        if (revision !== selection.current) {
-          return;
+        await setVoicingApi('', 1, undefined, carried);
+        if (revision === selection.current) {
+          setVoicing({ profileId: '', intensity: 1 });
         }
-        setVoicing({ profileId: '', intensity: 1 });
       }
-      if (quick && status?.engine === 'apo' && id !== 'none') {
-        holdRackForApo(next.presetId);
-        onChange({ ...next, enabled: false, gameMode: false });
-      } else {
-        releaseRackHold();
-        onChange(next);
+    };
+    try {
+      await putCurveOn().catch((error: unknown) =>
+        setGlobalError(error as ErrorDescription),
+      );
+      // Put on even where the curve failed: main takes the rack before the
+      // curve's write (an engine that cannot be written to fails after), so
+      // the window holds it too, or the two disagree until the next rack edit.
+      if (revision === selection.current) {
+        if (heldForApo) {
+          holdRackForApo(next.presetId);
+        } else {
+          releaseRackHold();
+        }
+        onChange(rack);
+        onCommit();
       }
-      onCommit();
     } catch (error) {
       setGlobalError(error as ErrorDescription);
     } finally {

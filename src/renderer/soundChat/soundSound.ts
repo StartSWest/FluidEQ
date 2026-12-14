@@ -14,8 +14,10 @@ import {
 } from '../../common/soundChat/soundChat';
 import { SOUND_FILTERS } from '../../common/soundChat/soundDraft';
 import { releaseRackHold } from '../dsp/rackHeldForApo';
+import type { IOutputDspEdit } from '../../common/outputSettings';
 import {
   applyDspSettings,
+  dspEditAfter,
   persistDspSettings,
   readDspSettings,
 } from '../dsp/store';
@@ -95,19 +97,32 @@ export const soundBefore = (layers: ISoundLayers): ISoundBefore => {
   };
 };
 
+/**
+ * The Curve put on with the rack that goes with it, as one change: the rack
+ * rides the curve's message to main (`dspEditAfter`), and the store takes
+ * it once main has answered, sending the same rack again, which writes
+ * nothing new.
+ */
 const putCurve = async (
   id: string,
   curve: IEqSettings | undefined,
   layers: ISoundLayers,
+  rack: IOutputDspEdit | undefined,
 ) => {
   if (curve) {
     const layer = dspPresetVoicing(id, curve);
-    await setVoicingApi(layer.profileId, 1, curve);
+    await setVoicingApi(layer.profileId, 1, curve, rack);
     layers.setVoicing(layer);
   } else {
-    await setVoicingApi('', 1);
+    await setVoicingApi('', 1, undefined, rack);
     layers.setVoicing({ profileId: '', intensity: 1 });
   }
+};
+
+/** The rack put on and written down, once main has the curve. */
+const putRack = (settings: IDspSettings) => {
+  applyDspSettings(settings);
+  persistDspSettings();
 };
 
 /** A draft put on: kept as the draft preset, then played as a chain is. */
@@ -121,11 +136,16 @@ export const playSoundDraft = async (
     profile.settings,
     profile.curve,
   );
-  await putCurve(SOUND_DRAFT_ID, profile.curve, layers);
-  releaseRackHold();
   const { modifiedFrom: _from, ...settings } = profile.settings;
-  applyDspSettings({ ...settings, presetId: SOUND_DRAFT_ID });
-  persistDspSettings();
+  const rack = { ...settings, presetId: SOUND_DRAFT_ID };
+  await putCurve(
+    SOUND_DRAFT_ID,
+    profile.curve,
+    layers,
+    dspEditAfter({ kind: 'apply', settings: rack }),
+  );
+  releaseRackHold();
+  putRack(rack);
 };
 
 /** The sound from before the chat, put back as it was. */
@@ -138,18 +158,18 @@ export const playSoundBefore = async (
     profileId: layer.profileId,
     intensity: layer.intensity,
   });
+  const rack = dspEditAfter({ kind: 'apply', settings: before.settings });
   if (chain !== undefined && layer.curve) {
     // The curve was kept at the strength it played at.
-    await putCurve(chain, layer.curve, layers);
+    await putCurve(chain, layer.curve, layers, rack);
   } else {
-    await setVoicingApi(layer.profileId, layer.intensity);
+    await setVoicingApi(layer.profileId, layer.intensity, undefined, rack);
     layers.setVoicing({
       profileId: layer.profileId,
       intensity: layer.intensity,
     });
   }
-  applyDspSettings(before.settings);
-  persistDspSettings();
+  putRack(before.settings);
 };
 
 /**
@@ -186,10 +206,15 @@ export const keepSoundDraft = async (
     already ??
     (await keepUserDspPresetAs(SOUND_DRAFT_ID, name)) ??
     (await addUserDspPreset(name, profile.settings, profile.curve));
-  await putCurve(saved.id, profile.curve, layers);
   // The draft's own rack, whichever of Before and Draft was being heard.
   const { modifiedFrom: _from, ...settings } = profile.settings;
-  applyDspSettings({ ...settings, presetId: saved.id });
-  persistDspSettings();
+  const rack = { ...settings, presetId: saved.id };
+  await putCurve(
+    saved.id,
+    profile.curve,
+    layers,
+    dspEditAfter({ kind: 'apply', settings: rack }),
+  );
+  putRack(rack);
   return saved;
 };

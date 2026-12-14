@@ -459,7 +459,7 @@ registerEngineStateIpc({
   syncCustomFxFromConfig,
 });
 
-const { apoGuard, republishMicRacks } = registerEngineServices({
+const { apoGuard, republishMicRacks, stageOutputDsp } = registerEngineServices({
   userDataDir,
   state,
   session,
@@ -592,6 +592,7 @@ registerLayersIpc({
   handleUpdate,
   handleError,
   applyingLayer: profiles.applyingLayer,
+  stageOutputDsp,
 });
 registerSmartEqStepIpc({
   state,
@@ -631,6 +632,7 @@ registerSongSoundIpc({
   holder: songSounds,
   handleUpdateHelper,
   getOutputEditor: () => outputEditorOf(session),
+  stageOutputDsp,
 });
 registerSongSoundLibraryIpc(songSounds);
 

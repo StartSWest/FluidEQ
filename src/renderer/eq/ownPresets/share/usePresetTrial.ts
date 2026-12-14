@@ -11,7 +11,11 @@ import {
 import type { IVoicingSettings } from '../../../../common/constants';
 import type { ErrorDescription } from '../../../../common/errors';
 import { resolveDspPresetCurve } from '../../../dsp/dspPresetCatalog';
-import { applyDspSettings, readDspSettings } from '../../../dsp/store';
+import {
+  applyDspSettings,
+  dspEditAfter,
+  readDspSettings,
+} from '../../../dsp/store';
 import { useFluidEqLayers } from '../../../utils/FluidEqContext';
 import { setVoicing as setVoicingApi } from '../../../utils/equalizerApi';
 
@@ -39,32 +43,44 @@ const canPutBack = (voicing: IVoicingSettings | undefined): boolean =>
  * The rack is applied and never persisted, so a restart in the middle comes
  * back on the rack the listener chose. The curve goes in as the Preset layer
  * under a name of its own, and the layer that was there is sent back the way
- * a pick sends it: the curve of the preset it names, or the profile.
+ * a pick sends it: the curve of the preset it names, or the profile. Each
+ * way, the rack rides the curve's message (`dspEditAfter`), so the engine
+ * hears both change at once, and the store takes it once main has answered.
  */
 const usePresetTrial = () => {
   const { voicing, setVoicing, setGlobalError } = useFluidEqLayers();
   const before = useRef<IBefore | undefined>(undefined);
   const [isTrying, setTrying] = useState(false);
 
-  const putBack = async (saved: IBefore) => {
-    applyDspSettings(saved.settings);
+  const putLayerBack = async (saved: IBefore) => {
+    const rack = dspEditAfter({ kind: 'apply', settings: saved.settings });
     const layer = saved.voicing;
     const presetId = dspVoicingPresetId(layer);
     if (layer && presetId !== undefined) {
       const curve = resolveDspPresetCurve(presetId) ?? dspVoicingCurve(layer);
       if (curve) {
-        await setVoicingApi(layer.profileId, 1, curve);
+        await setVoicingApi(layer.profileId, 1, curve, rack);
         setVoicing(layer);
         return;
       }
     }
     if (layer?.profileId) {
-      await setVoicingApi(layer.profileId, layer.intensity);
+      await setVoicingApi(layer.profileId, layer.intensity, undefined, rack);
       setVoicing(layer);
       return;
     }
-    await setVoicingApi('', 1);
+    await setVoicingApi('', 1, undefined, rack);
     setVoicing({ profileId: '', intensity: 1 });
+  };
+
+  // The rack comes back whether or not the layer could: main took it with
+  // the layer's message, and what was playing is put back either way.
+  const putBack = async (saved: IBefore) => {
+    try {
+      await putLayerBack(saved);
+    } finally {
+      applyDspSettings(saved.settings);
+    }
   };
 
   const stop = () => {
@@ -83,13 +99,15 @@ const usePresetTrial = () => {
       before.current = { settings: readDspSettings(), voicing };
     }
     setTrying(true);
+    const settings = { ...preset.settings, presetId: '' };
+    const rack = dspEditAfter({ kind: 'apply', settings });
     try {
       if (preset.curve) {
-        await setVoicingApi(TRIAL_LAYER, 1, preset.curve);
+        await setVoicingApi(TRIAL_LAYER, 1, preset.curve, rack);
       } else {
-        await setVoicingApi('', 1);
+        await setVoicingApi('', 1, undefined, rack);
       }
-      applyDspSettings({ ...preset.settings, presetId: '' });
+      applyDspSettings(settings);
     } catch (error) {
       setGlobalError(error as ErrorDescription);
       stop();

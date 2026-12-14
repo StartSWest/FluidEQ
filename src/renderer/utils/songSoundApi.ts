@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import ChannelEnum from 'common/channels';
 import type { IEqSettings } from 'common/dsp/chain';
 import type { ISongIdentity } from 'common/songIdentity';
-import type { IOutputEditor } from 'common/outputSettings';
+import type { IOutputDspEdit, IOutputEditor } from 'common/outputSettings';
 import type {
   ISongSound,
   TSavedSound,
@@ -145,18 +145,23 @@ export const applySongSound = (
   curve: IEqSettings | null | undefined,
   target: IOutputEditor,
   lending: ISongSoundLending = {},
-): Promise<TSongSoundLanded> =>
-  sendRequest(
+  /** The rack put on with it (`dspEditAfter`), written with the curve. */
+  rack: IOutputDspEdit | undefined = undefined,
+): Promise<TSongSoundLanded> => {
+  const lent = lending.asOwn || lending.presetOnly ? lending : undefined;
+  return sendRequest(
     ChannelEnum.APPLY_SONG_SOUND,
     [
       sound,
       isLent,
       curve,
       { deviceId: target.device.id, generation: target.generation },
-      ...(lending.asOwn || lending.presetOnly ? [lending] : []),
+      ...(lent || rack ? [lent] : []),
+      ...(rack ? [rack] : []),
     ],
     simpleResponseHandler<TSongSoundLanded>(),
   );
+};
 
 /** End a loan with what plays: it is the listener's own from here. */
 export const keepSongSound = (target: IOutputEditor): Promise<void> =>
@@ -166,10 +171,19 @@ export const keepSongSound = (target: IOutputEditor): Promise<void> =>
     setterResponseHandler,
   );
 
-/** Put back what a loan held from before the window started took. */
-export const returnSongSound = (target: IOutputEditor): Promise<void> =>
+/**
+ * Put back what a loan held from before the window started took, with the
+ * listener's own rack (`dspEditAfter`) written in the same flush.
+ */
+export const returnSongSound = (
+  target: IOutputEditor,
+  rack: IOutputDspEdit | undefined = undefined,
+): Promise<void> =>
   sendRequest(
     ChannelEnum.RETURN_SONG_SOUND,
-    [{ deviceId: target.device.id, generation: target.generation }],
+    [
+      { deviceId: target.device.id, generation: target.generation },
+      ...(rack ? [rack] : []),
+    ],
     setterResponseHandler,
   );

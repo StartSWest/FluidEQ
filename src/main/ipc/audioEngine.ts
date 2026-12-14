@@ -68,7 +68,7 @@ import type {
   IOutputDspEdit,
   IOutputEditor,
 } from '../../common/outputSettings';
-import { clampDspSettings } from '../../common/dsp/chain';
+import acceptOutputDspEdit from '../outputDspEdit';
 
 /**
  * An audio endpoint GUID as Windows spells it: braces, and nothing inside
@@ -789,31 +789,11 @@ export const registerAudioEngineIpc = ({
     const candidate: unknown = Array.isArray(arg) ? arg[1] : undefined;
     let edit: IOutputDspEdit | undefined;
     if (getDspTarget) {
-      if (!target || !candidate || typeof candidate !== 'object') {
+      edit = target ? acceptOutputDspEdit(candidate, target) : undefined;
+      if (!edit) {
         succeed<TSystemDspChainResult>(event, channel, 'rejected');
         return;
       }
-      const payload = candidate as Partial<IOutputDspEdit>;
-      if (
-        payload.deviceId !== target.device.id ||
-        payload.generation !== target.generation ||
-        !payload.settings ||
-        typeof payload.settings !== 'object'
-      ) {
-        succeed<TSystemDspChainResult>(event, channel, 'rejected');
-        return;
-      }
-      edit = {
-        deviceId: target.device.id,
-        generation: target.generation,
-        settings: clampDspSettings(payload.settings),
-        legacySettings: payload.legacySettings
-          ? clampDspSettings(payload.legacySettings)
-          : undefined,
-        savedSettings: payload.savedSettings
-          ? clampDspSettings(payload.savedSettings)
-          : undefined,
-      };
     }
     // Only an accepted edit may supersede work on this endpoint. A late
     // message from the previous editor must not cancel its current rack.

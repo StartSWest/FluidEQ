@@ -17,8 +17,10 @@ import type {
   ILinkedSoundMatch,
   TSongSoundEvent,
 } from 'common/songSoundRecorder';
+import type { TRackStep } from '../dsp/rackSteps';
 import {
   applyDspSettings,
+  dspEditAfter,
   endDspLoan,
   isDspLent,
   lendDspSettings,
@@ -157,6 +159,9 @@ export const putSongSoundOn = async (
 ): Promise<ISongSound | undefined> => {
   const playing = readDspSettings();
   const keptRack = playingPresetKept(sound, isLent, playing, originOf(playing));
+  // Each branch's rack goes to main with the song's curve, worked out from
+  // the very store steps it takes after the answer (`dspEditAfter`), so the
+  // two reach the engine in one write.
   if (lending.asOwn) {
     const landed = await applySongSound(
       sound,
@@ -164,6 +169,10 @@ export const putSongSoundOn = async (
       undefined,
       target,
       lending,
+      dspEditAfter(
+        { kind: 'endLoan', restore: true },
+        { kind: 'lend', settings: keptRack },
+      ),
     );
     if (!isCurrent(target)) {
       return undefined;
@@ -189,23 +198,32 @@ export const putSongSoundOn = async (
       ? keptRack.presetId
       : sound.presetId;
   const curve = rack ? (resolveDspPresetCurve(curveOf) ?? null) : undefined;
+  const next =
+    rack && isApo() && sound.presetId !== 'none'
+      ? { ...rack, enabled: false, gameMode: false }
+      : rack;
+  let step: TRackStep | undefined;
+  if (isRestoring) {
+    step = { kind: 'endLoan', restore: true };
+  } else if (next) {
+    step = isLent
+      ? { kind: 'lend', settings: next }
+      : { kind: 'apply', settings: next };
+  }
   const landed = await applySongSound(
     sound,
     isLent,
     curve,
     target,
     isLent && lending.presetOnly ? { presetOnly: true } : {},
+    step ? dspEditAfter(step) : undefined,
   );
   if (!isCurrent(target)) {
     return undefined;
   }
   if (isRestoring) {
     endDspLoan(true);
-  } else if (rack) {
-    const next =
-      isApo() && sound.presetId !== 'none'
-        ? { ...rack, enabled: false, gameMode: false }
-        : rack;
+  } else if (next) {
     if (isLent) {
       lendDspSettings(next);
       // Among the last used, to be put back on by hand later.

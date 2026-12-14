@@ -4,11 +4,22 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 import { useSyncExternalStore } from 'react';
-import type { IEqualizerSnapshot } from '../../common/outputSettings';
+import type {
+  IEqualizerSnapshot,
+  IOutputDspEdit,
+  IOutputEditor,
+} from '../../common/outputSettings';
 import { readOutputEditor } from '../utils/outputEditor';
 import { presetToneOf } from '../../common/dsp/presetTone';
-import withListenerStages from './listenerStages';
 import { setDspSourcePlayback } from './sourceAnalysis';
+import {
+  IRackHeld,
+  TRackStep,
+  rackAfter,
+  rackApplied,
+  rackLent,
+  rackLoanEnded,
+} from './rackSteps';
 
 import {
   DSP_DEFAULTS,
@@ -190,15 +201,45 @@ const pushSystemChain = (persist = false): void => {
   const line = encodeChainSettings(rack);
   sendSystemDspChain(
     rack.enabled ? appendPresetTone(line, readPresetTone()) : line,
-    {
-      deviceId: target.device.id,
-      generation: target.generation,
-      settings: readDspSettings(),
-      legacySettings: legacySettings ?? (legacySettings = readStored()),
-      savedSettings:
-        persist || ownRack ? (ownRack ?? readDspSettings()) : undefined,
-    },
+    rackEditOf(target, heldRack(), persist),
   );
+};
+
+/** The rack as main is told it: what plays, and what is written down. */
+const rackEditOf = (
+  target: IOutputEditor,
+  held: IRackHeld,
+  persist: boolean,
+): IOutputDspEdit => {
+  legacySettings = legacySettings ?? readStored();
+  return {
+    deviceId: target.device.id,
+    generation: target.generation,
+    settings: held.settings,
+    legacySettings,
+    savedSettings:
+      persist || held.own ? (held.own ?? held.settings) : undefined,
+  };
+};
+
+/**
+ * The rack edit this store sends main once `steps` are taken, worked out
+ * before they are: for a message that changes the Preset layer to carry
+ * with it (`SET_VOICING`, `APPLY_SONG_SOUND`), so the curve and the rack
+ * reach the engine in one write. Sent apart, the new curve played under the
+ * old rack for 90 to 480 ms (engine.log, 2026-12-14).
+ *
+ * Take the steps after the message is answered, as before: the store then
+ * sends this same rack, which main has already written, so nothing new
+ * reaches the engine; a step that changed meanwhile is sent then.
+ */
+export const dspEditAfter = (
+  ...steps: TRackStep[]
+): IOutputDspEdit | undefined => {
+  const target = readOutputEditor().editor;
+  return target
+    ? rackEditOf(target, steps.reduce(rackAfter, heldRack()), true)
+    : undefined;
 };
 
 let outputKey = '';
@@ -362,16 +403,24 @@ export const readDspSettings = (): IDspSettings => {
  * so the saving gets out of its way and happens once, on release.
  */
 export const applyDspSettings = (next: IDspSettings): void => {
-  settings = clampDspSettings(next);
   // While a song's rack is lent, what is written down is the listener's own
   // (`ownRack`), and the stages that are the listener's and no preset's go
   // into it as they are set: switched on during a lent song, the Normalizer,
   // the Crossfade and the Master were heard, never saved, and came back off
   // at every reload (Ivan, 2026-12-06: "why normalizer and crossfade keep
   // disabling ... and master, those are independent of presets").
-  if (ownRack) {
-    ownRack = withListenerStages(ownRack, settings);
-  }
+  holdRack(rackApplied(heldRack(), next));
+};
+
+const heldRack = (): IRackHeld => ({
+  settings: readDspSettings(),
+  own: ownRack,
+});
+
+/** A rack the store now holds, heard and sent. */
+const holdRack = (held: IRackHeld): void => {
+  settings = held.settings;
+  ownRack = held.own;
   const id = readOutputEditor().editor?.device.id;
   if (id) {
     outputRacks.set(id, settings);
@@ -415,8 +464,7 @@ export const persistDspSettings = (): void => {
  * song following a song keeps the rack the first one took.
  */
 export const lendDspSettings = (next: IDspSettings): void => {
-  ownRack = ownRack ?? readDspSettings();
-  applyDspSettings(next);
+  holdRack(rackLent(heldRack(), next));
 };
 
 /** Whether a song's rack is playing in place of the listener's own. */
@@ -427,13 +475,14 @@ export const isDspLent = (): boolean => ownRack !== undefined;
  * as theirs; written down either way.
  */
 export const endDspLoan = (restore: boolean): void => {
-  const own = ownRack;
-  if (!own) {
+  if (!ownRack) {
     return;
   }
-  ownRack = undefined;
+  const after = rackLoanEnded(heldRack(), restore);
   if (restore) {
-    applyDspSettings(own);
+    holdRack(after);
+  } else {
+    ownRack = after.own;
   }
   persistDspSettings();
 };

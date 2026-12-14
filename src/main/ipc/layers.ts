@@ -68,6 +68,12 @@ export interface ILayersIpcDeps {
    * the A/B switch lets go of it rather than silently discarding the change.
    */
   applyingLayer: (layer: TApoLayer) => void;
+  /**
+   * The rack a curve brings with it, taken before the curve's flush so the
+   * two are written together (`engineServices.ts`). Without it the rack
+   * reaches the engine through its own message only.
+   */
+  stageOutputDsp?: (candidate: unknown) => void;
 }
 
 /**
@@ -83,6 +89,7 @@ export const registerLayersIpc = ({
   handleUpdate,
   handleError,
   applyingLayer,
+  stageOutputDsp,
 }: ILayersIpcDeps) => {
   onWindowMessage(ChannelEnum.RESET_EQ_MODE, async (event) => {
     state.eqMode = 'normal';
@@ -215,6 +222,9 @@ export const registerLayersIpc = ({
     const intensity: number = arg[1];
 
     const dspEq: unknown = arg[2];
+    // A preset's rack, sent with its curve (`dspEditAfter` in the window's
+    // store), taken only once the voicing is known good.
+    const rack: unknown = arg[3];
     if (
       typeof profileId === 'string' &&
       profileId.startsWith('dsp:') &&
@@ -235,6 +245,7 @@ export const registerLayersIpc = ({
         ...dspPresetVoicing(profileId.slice(4), clampPresetCurve(dspEq)),
         intensity,
       };
+      stageOutputDsp?.(rack);
       await handleUpdate(event, channel, false, true);
       return;
     }
@@ -266,6 +277,7 @@ export const registerLayersIpc = ({
         ? { apoOverride: state.voicing?.apoOverride }
         : {}),
     };
+    stageOutputDsp?.(rack);
 
     await handleUpdate(event, channel, false, true);
   });

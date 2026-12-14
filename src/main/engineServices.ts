@@ -59,6 +59,8 @@ import {
 import { createOutputSoundStore } from './outputSoundStore';
 import { getStateForAudioDevice } from './deviceProfiles';
 import { flushOutputDsp } from './outputDsp';
+import acceptOutputDspEdit from './outputDspEdit';
+import type { IOutputEditor } from '../common/outputSettings';
 
 /**
  * Which engine this launch writes to, before anything can ask for a config
@@ -136,6 +138,37 @@ export const registerEngineServices = ({
     presetDirForDevice,
     userDataDir,
   );
+  const dspTarget = (): IOutputEditor | undefined =>
+    session.activeAudioDevice
+      ? {
+          device: session.activeAudioDevice,
+          generation: session.outputEditGeneration ?? 0,
+        }
+      : undefined;
+  /**
+   * A rack that rides the curve it goes with — a preset picked, a song's
+   * sound, a draft — recorded as the output's rack and saved before the
+   * flush that writes the curve, so that one flush writes both, the rack
+   * first (`flushDeviceProfiles`). Sent apart, the curve was heard for 90 to
+   * 480 ms under the rack before it (engine.log, 2026-12-14): a None-to-
+   * preset pick's boost with no Maximizer over it.
+   *
+   * The window's store still sends the same rack after it
+   * (`SET_SYSTEM_DSP_CHAIN`): its files are the ones just written, so nothing
+   * new reaches the engine, and its answer is what the DSP page shows; an
+   * engine older than 1.19 plays the one root rack only that message writes.
+   * A rack for another editor is left to that message to refuse.
+   */
+  const stageOutputDsp = (candidate: unknown): void => {
+    const target = dspTarget();
+    const edit = target ? acceptOutputDspEdit(candidate, target) : undefined;
+    if (!edit) {
+      return;
+    }
+    outputSound.saveDsp(edit).catch((error: unknown) => {
+      log.error('Could not save the output DSP settings', error);
+    });
+  };
   const flushOutputSound = async () => {
     const result = await reflush();
     if (!result.ok) {
@@ -211,13 +244,7 @@ export const registerEngineServices = ({
       neutraliseEngine(other, deviceProfileSettings, presetDirForDevice),
     writeSystemDspChain,
     writeLegacySystemDspChain,
-    getDspTarget: () =>
-      session.activeAudioDevice
-        ? {
-            device: session.activeAudioDevice,
-            generation: session.outputEditGeneration ?? 0,
-          }
-        : undefined,
+    getDspTarget: dspTarget,
     getPlaybackGuid: () => session.playbackAudioDevice?.guid,
     saveOutputDsp: outputSound.saveDsp,
     isOutputDspCurrent: (edit) =>
@@ -324,5 +351,5 @@ export const registerEngineServices = ({
       );
   };
 
-  return { apoGuard, republishMicRacks };
+  return { apoGuard, republishMicRacks, stageOutputDsp };
 };

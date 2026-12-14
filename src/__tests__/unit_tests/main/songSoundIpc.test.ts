@@ -76,6 +76,8 @@ const song: ISongSound = {
   },
   tone: { bass: 4, mid: -1, treble: 2, tilt: 0 },
 };
+/** Every rack a song message carried to main, with the flushes made before it. */
+const staged: { candidate: unknown; flushesBefore: number }[] = [];
 const channels = [
   ChannelEnum.APPLY_SONG_SOUND,
   ChannelEnum.KEEP_SONG_SOUND,
@@ -117,6 +119,7 @@ describe('SongSound IPC ownership and profile persistence', () => {
   beforeEach(async () => {
     handlers.clear();
     mockFlush.mockClear();
+    staged.length = 0;
     notify.mockClear();
     ensure.mockReset().mockResolvedValue(undefined);
     editorAvailable = true;
@@ -174,6 +177,8 @@ describe('SongSound IPC ownership and profile persistence', () => {
       state,
       holder,
       handleUpdateHelper: update.handleUpdateHelper,
+      stageOutputDsp: (candidate) =>
+        staged.push({ candidate, flushesBefore: mockFlush.mock.calls.length }),
       getOutputEditor: () =>
         editorAvailable
           ? {
@@ -527,6 +532,56 @@ describe('SongSound IPC ownership and profile persistence', () => {
       undefined,
       expect.anything(),
     );
+  });
+
+  /**
+   * The song's rack goes on with its curve, in the same flush: sent apart,
+   * the curve played under the old rack until the rack followed (engine.log,
+   * 2026-12-14).
+   */
+  it('takes the rack a song brings, and the one it gives back, before the flush that writes its curve', async () => {
+    const lent = { deviceId: 'main', generation: 7, settings: { lent: true } };
+    await fire(ChannelEnum.APPLY_SONG_SOUND, [
+      song,
+      true,
+      null,
+      expectedEditor(),
+      undefined,
+      lent,
+    ]);
+    expect(staged).toEqual([{ candidate: lent, flushesBefore: 0 }]);
+    expect(mockFlush).toHaveBeenCalled();
+
+    const own = { deviceId: 'main', generation: 7, settings: { own: true } };
+    const flushesBeforeReturn = mockFlush.mock.calls.length;
+    await fire(ChannelEnum.RETURN_SONG_SOUND, [expectedEditor(), own]);
+    expect(staged[1]).toEqual({
+      candidate: own,
+      flushesBefore: flushesBeforeReturn,
+    });
+    expect(mockFlush.mock.calls.length).toBeGreaterThan(flushesBeforeReturn);
+  });
+
+  it('takes no rack from a song message another editor sent', async () => {
+    await fire(ChannelEnum.APPLY_SONG_SOUND, [
+      song,
+      true,
+      null,
+      { deviceId: 'main', generation: 6 },
+      undefined,
+      { deviceId: 'main', generation: 6, settings: {} },
+    ]);
+    expect(staged).toEqual([]);
+    // The control: the same message from the editor open now is taken.
+    await fire(ChannelEnum.APPLY_SONG_SOUND, [
+      song,
+      true,
+      null,
+      expectedEditor(),
+      undefined,
+      { deviceId: 'main', generation: 7, settings: {} },
+    ]);
+    expect(staged).toHaveLength(1);
   });
 
   it('keeps the first owned sound across consecutive song loans and restores it when returned', async () => {

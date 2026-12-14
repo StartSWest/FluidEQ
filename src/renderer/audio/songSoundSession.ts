@@ -17,7 +17,7 @@ import {
   getInitialSongSoundState,
   reduceSongSound,
 } from 'common/songSoundRecorder';
-import { endDspLoan } from '../dsp/store';
+import { dspEditAfter, endDspLoan } from '../dsp/store';
 import {
   forgetSongSound,
   keepSongSound as keepSongSoundApi,
@@ -114,7 +114,10 @@ const returnHeldSongSound = async (target: IOutputEditor | undefined) => {
   if (!isCurrentEditor(target)) {
     return;
   }
-  await returnSongSound(target);
+  await returnSongSound(
+    target,
+    dspEditAfter({ kind: 'endLoan', restore: true }),
+  );
   if (!isCurrentEditor(target)) {
     return;
   }
