@@ -5,7 +5,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import isBase64 from './base64';
-import type { IControlsRecipe } from './controlsPack';
+import type {
+  IControlsRecipe,
+  ISliderPanel,
+  TSliderPanelSide,
+} from './controlsPack';
 import readControlsRecipe from './controlsPackRead';
 import { readGraphRecipe, type IGraphRecipe } from './graphPack';
 import { parseLookColour, type TLookColour } from './lookPackColour';
@@ -472,6 +476,18 @@ const parseSurface = (
     : { strength: Math.min(asked, cap), layers };
 };
 
+/** A side of a slider's panel with the face the pack gives it, if it can be drawn. */
+const sideWithFace = (
+  side: TSliderPanelSide | undefined,
+  value: unknown,
+  pictures: Record<string, string>,
+): TSliderPanelSide | undefined => {
+  const face = isRecord(value)
+    ? parseSurface(value.face, pictures, 1)
+    : undefined;
+  return face ? { ...side, face } : side;
+};
+
 /**
  * A slider's pane, read here with the rest of the pack's surfaces: the
  * controls' own reader knows pictures and numbers, and a surface is the
@@ -488,12 +504,21 @@ const withSliderPane = (
     return recipe;
   }
   const pane = parseSurface(slider.pane, pictures);
-  // The panel's face is the device's own, drawn whole: the pack brings the
-  // inks its words are printed in (`ISliderPanel`), so no veil is kept.
-  const face = isRecord(slider.panel)
-    ? parseSurface(slider.panel.face, pictures, 1)
-    : undefined;
-  const panel = face ? { ...recipe.slider.panel, face } : recipe.slider.panel;
+  // The panel's faces, its own and each side's, are the device's own, drawn
+  // whole: the pack brings the inks its words are printed in
+  // (`ISliderPanel`), so no veil is kept.
+  const given = isRecord(slider.panel) ? slider.panel : {};
+  const read = recipe.slider.panel;
+  const face = parseSurface(given.face, pictures, 1);
+  const dark = sideWithFace(read?.dark, given.dark, pictures);
+  const light = sideWithFace(read?.light, given.light, pictures);
+  const whole: ISliderPanel = {
+    ...read,
+    ...(face ? { face } : {}),
+    ...(dark ? { dark } : {}),
+    ...(light ? { light } : {}),
+  };
+  const panel = Object.keys(whole).length > 0 ? whole : undefined;
   return {
     ...recipe,
     slider: {

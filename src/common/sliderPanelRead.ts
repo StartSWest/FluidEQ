@@ -10,6 +10,8 @@ import {
   type IPanelLegend,
   type ISliderPanel,
   type TControlColour,
+  type TPanelSide,
+  type TSliderPanelSide,
 } from './controlsPack';
 import {
   isRecord,
@@ -22,7 +24,7 @@ import {
 // figure by figure as the rest of a pack is: one this app cannot read is
 // dropped and the app's own drawn in its place, never the whole panel lost
 // for it. Its face is a surface, read with the pack's pictures in
-// `lookPack.ts` as the pane is.
+// `lookPack.ts` as the pane is, and so is each side's.
 
 /** A colour the pack gave, or nothing: absent and unreadable are the same here. */
 const colourOf = (value: unknown): TControlColour | undefined =>
@@ -58,10 +60,15 @@ const parseDividers = (value: unknown): ISliderPanel['dividers'] => {
   return { style, ...rest };
 };
 
-/** The panel's parts other than its face; undefined when none could be read. */
-const readSliderPanel = (
-  value: unknown,
-): Omit<ISliderPanel, 'face'> | undefined => {
+/** A side of the panel as read here: its parts but its face. */
+type TSideRead = Omit<TSliderPanelSide, 'face'>;
+
+/** The panel as read here: its parts and its sides', but their faces. */
+export type TSliderPanelRead = Omit<ISliderPanel, 'face' | 'dark' | 'light'> &
+  Partial<Record<TPanelSide, TSideRead>>;
+
+/** One side's parts, or the panel's own; undefined when none could be read. */
+const readParts = (value: unknown): TSideRead | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }
@@ -89,6 +96,22 @@ const readSliderPanel = (
     numbers,
     labels,
     readouts,
+  });
+};
+
+/**
+ * The panel's parts and its sides' other than their faces; undefined when
+ * none could be read. A side with nothing readable but its face is read as
+ * none here and kept for that face in `lookPack.ts`.
+ */
+const readSliderPanel = (value: unknown): TSliderPanelRead | undefined => {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  return kept({
+    ...readParts(value),
+    dark: readParts(value.dark),
+    light: readParts(value.light),
   });
 };
 

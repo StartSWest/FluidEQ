@@ -243,7 +243,24 @@ export interface ISliderPanel {
     window?: TControlColour;
     edge?: TControlColour;
   };
+  /**
+   * The panel on a dark window and on a light one (Ivan, 2026-12-14, a face
+   * for each, as a plate has: one face in one brightness laid a dark slab
+   * under a light window's plate, or a pale one under a dark window's). A
+   * part a side gives stands over the panel's own on that window; one it
+   * leaves out is the panel's own. An app that reads no sides draws the
+   * panel's own parts on both windows, as before.
+   */
+  dark?: TSliderPanelSide;
+  light?: TSliderPanelSide;
 }
+
+/** The panel's parts on one brightness of window: all of them but its sides. */
+export type TSliderPanelSide = Omit<ISliderPanel, 'dark' | 'light'>;
+
+/** Which brightness of window a panel's side is drawn on. */
+export const PANEL_SIDES = ['dark', 'light'] as const;
+export type TPanelSide = (typeof PANEL_SIDES)[number];
 
 export interface ISliderRecipe {
   /** Which of the app's two handles' boxes the cap stands in. */

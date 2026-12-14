@@ -4,14 +4,16 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type {
-  IControlLayer,
-  IControlsRecipe,
-  IPanelLegend,
-  ISliderPanel,
-  ISliderRecipe,
-  TAcross,
-  TControlColour,
+import {
+  PANEL_SIDES,
+  type IControlLayer,
+  type IControlsRecipe,
+  type IPanelLegend,
+  type ISliderPanel,
+  type ISliderRecipe,
+  type TAcross,
+  type TControlColour,
+  type TPanelSide,
 } from '../../common/controlsPack';
 import { lookColourCss, type TLookColour } from '../../common/lookPackColour';
 import { surfaceLines } from './lookPackCss';
@@ -209,14 +211,6 @@ const sliderHosts = (id: string) =>
   ].join(', ');
 
 /**
- * The pane a pack's handle stands in, on the two boxes the sliders stand in
- * (the EQ page's, and the amp's), while that handle is worn and the window
- * keeps the pack's pane (`sliderPane.ts`): the variables those boxes read
- * (`_sliderPane.scss`, `_miniPlayerTheme.scss`), and the ground they lay
- * the texture on, each box's own (`--slider-pane-under`). Written on the
- * boxes and not the root, so that ground is the box's colour, not the root's.
- */
-/**
  * The lines between the bands, as the one background the divider draws and
  * its width: two lines a line apart, or a dark line with its lit side.
  */
@@ -290,6 +284,22 @@ const panelFigures = (panel: ISliderPanel | undefined): string[] => {
   ];
 };
 
+/** The window each side of a panel is drawn on: a light one wears dark ink. */
+const SIDE_WINDOW: Record<TPanelSide, string> = {
+  dark: ":not([data-window-ink='dark'])",
+  light: "[data-window-ink='dark']",
+};
+
+/**
+ * The pane a pack's handle stands in, on the boxes the sliders stand in,
+ * while that handle is worn and the window keeps the pack's pane
+ * (`sliderPane.ts`): the variables those boxes read (`_sliderPane.scss`,
+ * `_miniPlayerTheme.scss`), and the ground they lay the texture on, each
+ * box's own (`--slider-pane-under`). Written on the boxes and not the root,
+ * so that ground is the box's colour, not the root's. A panel's side is a
+ * second rule on the same boxes for its window, which outranks the first by
+ * that one condition, so a part it leaves out stays the panel's own.
+ */
 const sliderPaneRule = (
   id: string,
   slider: ISliderRecipe,
@@ -306,7 +316,17 @@ const sliderPaneRule = (
     ),
     ...panelFigures(slider.panel),
   ];
-  if (lines.length === 0) {
+  const sides = PANEL_SIDES.flatMap((name) => {
+    const side = slider.panel?.[name];
+    const sideLines = side
+      ? [
+          ...surfaceLines('slider', ['pane'], { pane: side.face }, pictures),
+          ...panelFigures(side),
+        ]
+      : [];
+    return sideLines.length === 0 ? [] : [{ name, sideLines }];
+  });
+  if (lines.length === 0 && sides.length === 0) {
     return undefined;
   }
   const worn = `:root[data-slider-cap='pk-${id}'][data-slider-cap]:not([data-slider-pane='app'])`;
@@ -316,15 +336,22 @@ const sliderPaneRule = (
   // ground fills the section (`DevicePlate.scss`). Only the box whose
   // stylesheet lays the face draws it; on the others these are words
   // nothing reads.
-  const boxes = [
-    '.main-content',
-    '.player-bands',
-    '.workspace-tab-panel--eq > .workspace-tab-panel__scroll',
-    '.graph-card-panel__scroll',
-  ]
-    .map((box) => `${worn} ${box}`)
-    .join(', ');
-  return `${boxes} { ${lines.join(' ')} --slider-pane-ground: var(--slider-pane-under); }`;
+  const boxes = (root: string) =>
+    [
+      '.main-content',
+      '.player-bands',
+      '.workspace-tab-panel--eq > .workspace-tab-panel__scroll',
+      '.graph-card-panel__scroll',
+    ]
+      .map((box) => `${root} ${box}`)
+      .join(', ');
+  return [
+    `${boxes(worn)} { ${[...lines, '--slider-pane-ground: var(--slider-pane-under);'].join(' ')} }`,
+    ...sides.map(
+      ({ name, sideLines }) =>
+        `${boxes(worn + SIDE_WINDOW[name])} { ${sideLines.join(' ')} }`,
+    ),
+  ].join(' ');
 };
 
 /** The colours a knob's ring and marks are stroked in, by their place in the recipe. */
