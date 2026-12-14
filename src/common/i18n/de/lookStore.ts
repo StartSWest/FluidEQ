@@ -38,7 +38,6 @@ const lookStore = {
   'lookStore.part.pane': 'Textur hinter den Schiebereglern',
   'lookStore.part.graph': 'Diagrammstil',
   'lookStore.featured.title': 'Empfohlen',
-  'lookStore.featured.lead': 'Neue Looks für FluidEQ',
   'lookStore.graphs.lead':
     'Stile für das Diagramm, die sich mit der Musik bewegen',
   'lookStore.knobs.lead':
@@ -63,6 +62,13 @@ const lookStore = {
   'lookStore.notice.yours': 'Es ist in Ihrem Plus: Tragen Sie es jetzt.',
   'lookStore.notice.see': 'Ansehen',
   'lookStore.open': '{name} ansehen',
+  'lookStore.kind.scene': 'Szene',
+  'lookStore.featured.scene':
+    'Läuft auf dem Diagramm und bewegt sich mit der Musik',
+  'lookStore.featured.seeAll': 'Alle ansehen',
+  'lookStore.featured.previous': 'Zurück',
+  'lookStore.featured.next': 'Weiter',
+  'lookStore.featured.slide': '{number} von {count}: {name}',
   'lookStore.coming.title': 'Looks sind unterwegs',
   'lookStore.coming.body':
     'Dieses Regal füllt sich, sobald der Shop es öffnet. Szenen gibt es schon jetzt.',

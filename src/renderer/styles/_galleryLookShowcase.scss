@@ -1,0 +1,463 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+@use 'galleryLookCards' as cards;
+
+// THE STORE'S FEATURED (`store/FeaturedFront.tsx`, `FeaturedShowcase.tsx`):
+// a showcase across the shelf, one piece at a time, then a row of four for
+// each kind. Flat like the rest of the Store: no shadow; the showcase is one
+// band of the card surface with the accent washing in from the words' side,
+// and its picture fades into that band rather than sitting in a frame.
+
+.look-front {
+  display: grid;
+  gap: $spacing-xl;
+}
+
+// Each kind in the colour its cards name it in (`_galleryLookCards.scss`),
+// the scenes in the window's accent.
+.look-showcase__slide {
+  --look-kind: #{$secondary-default};
+}
+
+.look-showcase__slide--theme {
+  --look-kind: #{$amber};
+}
+
+.look-showcase__slide--graph {
+  --look-kind: #{cards.$look-kind-graph};
+}
+
+.look-showcase__slide--knob {
+  --look-kind: #{cards.$look-kind-knob};
+}
+
+.look-showcase__slide--slider {
+  --look-kind: #{cards.$look-kind-slider};
+}
+
+.look-showcase__slide--rack {
+  --look-kind: #{cards.$look-kind-rack};
+}
+
+// --- The showcase -----------------------------------------------------------
+
+.look-showcase {
+  position: relative;
+  display: grid;
+  gap: $spacing-s;
+  min-width: 0;
+}
+
+.look-showcase__stage {
+  // The height of every slide, and of the waiting stage before the scenes
+  // answer: held from the first frame, so nothing under it moves.
+  --showcase-height: clamp(290px, 30cqi, 420px);
+
+  overflow: hidden;
+  min-height: var(--showcase-height);
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+  background:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, $secondary-default 10%, transparent),
+      transparent 52%
+    ),
+    $surface-card;
+
+  @container plus (max-width: #{$bp-md}) {
+    --showcase-height: auto;
+  }
+}
+
+.look-showcase--waiting .look-showcase__stage {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 30%,
+      color-mix(in srgb, $text-primary 5%, transparent) 50%,
+      transparent 70%
+    ),
+    $surface-card;
+
+  // On a narrow Store, as tall as a stacked slide.
+  @container plus (max-width: #{$bp-md}) {
+    min-height: 520px;
+  }
+}
+
+.look-showcase__track {
+  display: flex;
+  height: 100%;
+  transition: transform 460ms $ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.look-showcase__slide {
+  display: grid;
+  flex: 0 0 100%;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  min-width: 0;
+  min-height: var(--showcase-height);
+
+  // Stacked: the picture first, the words under it.
+  @container plus (max-width: #{$bp-md}) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.look-showcase__words {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: $spacing-xl $spacing-l $spacing-xl $spacing-xl;
+
+  @container plus (max-width: #{$bp-md}) {
+    order: 2;
+    padding: $spacing-m $spacing-l $spacing-l;
+  }
+}
+
+.look-showcase__kind {
+  display: flex;
+  min-height: 22px;
+  align-items: center;
+  gap: 10px;
+}
+
+.look-showcase__eyebrow {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  color: var(--look-kind);
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+  @include tracking(0.04em);
+  text-transform: uppercase;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+
+  :root[data-window-ink='dark'] & {
+    color: color-mix(in srgb, var(--look-kind) 55%, #{$text-primary});
+  }
+}
+
+.look-showcase__new {
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, $secondary-default 55%, transparent);
+  border-radius: $radius-2xs;
+  color: $secondary-default;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+}
+
+.look-showcase__name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: $text-primary;
+  font-size: clamp(1.6rem, 2.6cqi, 2.5rem);
+  font-weight: $weight-bold;
+  line-height: 1.05;
+}
+
+.look-showcase__lead {
+  max-width: 46ch;
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-body;
+  line-height: 1.5;
+}
+
+.look-showcase__terms {
+  min-height: 26px;
+}
+
+.look-showcase__open {
+  align-self: flex-start;
+  min-height: 38px;
+  margin-top: 4px;
+  padding-inline: 18px;
+}
+
+// The picture, bleeding to the band's right edge and fading into the
+// words' side instead of standing in a frame of its own.
+.look-showcase__art {
+  position: relative;
+  display: block;
+  min-height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: $surface-base;
+  cursor: pointer;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      $surface-card 0,
+      color-mix(in srgb, $surface-card 0%, transparent) 24%
+    );
+    content: '';
+    pointer-events: none;
+  }
+
+  img {
+    transition: transform 700ms $ease-out;
+  }
+
+  &:hover img {
+    transform: scale(1.025);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      transition: none;
+    }
+
+    &:hover img {
+      transform: none;
+    }
+  }
+
+  @container plus (max-width: #{$bp-md}) {
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+
+    &::after {
+      background: linear-gradient(
+        0deg,
+        $surface-card 0,
+        color-mix(in srgb, $surface-card 0%, transparent) 30%
+      );
+    }
+  }
+}
+
+// A scene's still fills the picture's place, not its own 16:9 box.
+.look-showcase__scene {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+}
+
+// Said for a screen reader as the showcase turns; never seen.
+.look-showcase__said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.look-showcase__nav {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-s;
+}
+
+.look-showcase__arrow {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 1px solid $card-edge;
+  border-radius: 50%;
+  background: $surface-card;
+  color: $text-primary;
+  cursor: pointer;
+  transition: border-color $motion-fast ease;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: $secondary-default;
+    outline: none;
+  }
+}
+
+.look-showcase__dots {
+  display: flex;
+  align-items: center;
+}
+
+// The dot's mark is drawn inside a target big enough to hit.
+.look-showcase__dot {
+  display: grid;
+  width: 32px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &::before {
+    width: 18px;
+    height: 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, $text-muted 26%, transparent);
+    content: '';
+    transition:
+      background $motion-fast ease,
+      width $motion-base $ease-out;
+  }
+
+  &:hover::before {
+    background: color-mix(in srgb, $text-muted 60%, transparent);
+  }
+
+  &:focus-visible {
+    border-radius: $radius-2xs;
+    outline: 2px solid $secondary-default;
+  }
+
+  &[aria-pressed='true']::before {
+    width: 28px;
+    background: $secondary-default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: none;
+    }
+  }
+}
+
+// --- A row of a kind --------------------------------------------------------
+
+.look-row {
+  display: grid;
+  gap: $spacing-s;
+  min-width: 0;
+}
+
+.look-row__head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.look-row__title {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  overflow: hidden;
+  color: $text-primary;
+  font-size: $text-title;
+  font-weight: $weight-bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: $secondary-default;
+  }
+}
+
+.look-row__count {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, $text-primary 8%, transparent);
+  color: $text-muted;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+}
+
+.look-row__all {
+  display: inline-flex;
+  min-height: 32px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 0 4px 0 8px;
+  border: 0;
+  border-radius: $radius-s;
+  background: none;
+  color: $secondary-default;
+  cursor: pointer;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    transition: transform $motion-fast ease;
+  }
+
+  &:hover svg,
+  &:focus-visible svg {
+    transform: translateX(2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $secondary-default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      transition: none;
+    }
+  }
+}
+
+// A row stays one line: four where four cards fit at the shelves' own card
+// width, three or two where they do not. The newest that do not fit wait on
+// the kind's shelf, one press away, instead of wrapping a lone card under
+// the row.
+.look-row__cards.gallery-grid--row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  @container plus (max-width: #{$bp-lg}) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    > :nth-child(n + 4) {
+      display: none;
+    }
+  }
+
+  @container plus (max-width: #{$bp-md}) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > :nth-child(n + 3) {
+      display: none;
+    }
+  }
+}

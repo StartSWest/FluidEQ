@@ -6,7 +6,12 @@ import {
   type TGallerySort,
   type TPlusCategory,
 } from 'common/plusGallery';
-import { readStored, removeStored, writeStored } from '../utils/graphStorage';
+import {
+  readStored,
+  readStoredFlag,
+  removeStored,
+  writeStored,
+} from '../utils/graphStorage';
 import { getAccountSnapshot, subscribeAccount } from '../account/accountStore';
 
 /**
@@ -45,6 +50,15 @@ export const PLUS_PLACES = [
 export type TPlusPlace = (typeof PLUS_PLACES)[number];
 
 const PLACE_KEY = 'fluideq.plusPlace';
+
+/**
+ * The Store opens on Featured the first time it has an account (Ivan's
+ * Featured, 2026-12-14): a member signing in, or one updating to the 2.7
+ * Store, lands on its front once, and after that where they left it. One
+ * working in the Studio or on the lighting stays there; the front waits for
+ * the next account the window binds.
+ */
+const FRONT_SHOWN_KEY = 'fluideq.storeFrontShown';
 
 const isPlusPlace = (value: unknown): value is TPlusPlace =>
   typeof value === 'string' &&
@@ -166,7 +180,22 @@ const bindAccount = () => {
     // a landing that means it for this account (`openNotMineYet`) binds the
     // account first and sets it after.
     const { notMine: _previous, ...filters } = navigation.filters;
-    publish({ ...navigation, page: { kind: 'browse' }, filters });
+    const working =
+      navigation.place === 'studio' || navigation.place === 'lighting';
+    const front =
+      next !== undefined &&
+      getAccountSnapshot().status === 'signed-in' &&
+      !working &&
+      !readStoredFlag(FRONT_SHOWN_KEY);
+    if (front) {
+      writeStored(FRONT_SHOWN_KEY, 'true');
+    }
+    publish({
+      ...navigation,
+      place: front ? 'featured' : navigation.place,
+      page: { kind: 'browse' },
+      filters,
+    });
   }
 };
 
@@ -305,6 +334,7 @@ export const resetPlusNavigation = () => {
   stopAccount = () => {};
   owner = getAccountSnapshot().identity?.id;
   removeStored(PLACE_KEY);
+  removeStored(FRONT_SHOWN_KEY);
   navigation = INITIAL;
   listeners.clear();
   scrolled.clear();

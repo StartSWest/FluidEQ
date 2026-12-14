@@ -7,6 +7,8 @@ export type TCommunityGlyph =
   | 'feature-requests'
   | 'send'
   | 'arrow-up'
+  | 'chevron-left'
+  | 'chevron-right'
   | 'history'
   | 'arrow-mark'
   | 'text-mark'
@@ -181,6 +183,11 @@ export default function Glyph({ name, className }: IGlyphProps) {
         );
       case 'send':
         return <path d="M3 10 17 3l-3.5 14-4-5.5L3 10Zm6.5 1.5L17 3" />;
+      case 'chevron-left':
+        // Back one: a showcase's or a list's previous piece.
+        return <path d="M12.5 4.5 7 10l5.5 5.5" />;
+      case 'chevron-right':
+        return <path d="M7.5 4.5 13 10l-5.5 5.5" />;
       case 'arrow-up':
         // Up and away: a message leaving, as chat apps draw Send.
         return <path d="M10 16V4.5M5 9.5l5-5 5 5" />;

@@ -37,7 +37,6 @@ const lookStore = {
   'lookStore.part.pane': 'Текстура под ползунками',
   'lookStore.part.graph': 'Стиль графика',
   'lookStore.featured.title': 'Избранное',
-  'lookStore.featured.lead': 'Новые стили для FluidEQ',
   'lookStore.graphs.lead': 'Стили для графика, движущиеся с музыкой',
   'lookStore.knobs.lead':
     'Ручки для эквалайзера с регуляторами, усилителя и каждой карточки DSP',
@@ -59,6 +58,12 @@ const lookStore = {
   'lookStore.notice.yours': 'Он в вашем Plus: наденьте его прямо сейчас.',
   'lookStore.notice.see': 'Посмотреть',
   'lookStore.open': 'Открыть {name}',
+  'lookStore.kind.scene': 'Сцена',
+  'lookStore.featured.scene': 'Играет на графике и движется под музыку',
+  'lookStore.featured.seeAll': 'Смотреть все',
+  'lookStore.featured.previous': 'Назад',
+  'lookStore.featured.next': 'Далее',
+  'lookStore.featured.slide': '{number} из {count}: {name}',
   'lookStore.coming.title': 'Стили уже в пути',
   'lookStore.coming.body':
     'Эта полка заполнится, как только «Магазин» её откроет. Сцены уже здесь.',

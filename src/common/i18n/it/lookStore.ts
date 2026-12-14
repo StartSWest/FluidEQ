@@ -37,7 +37,6 @@ const lookStore = {
   'lookStore.part.pane': 'Texture dietro i cursori',
   'lookStore.part.graph': 'Stile del grafico',
   'lookStore.featured.title': 'In evidenza',
-  'lookStore.featured.lead': 'Nuovi look per FluidEQ',
   'lookStore.graphs.lead': 'Stili per il grafico, che si muovono con la musica',
   'lookStore.knobs.lead':
     'Manopole per l’EQ a manopole, l’amplificatore e ogni scheda DSP',
@@ -60,6 +59,12 @@ const lookStore = {
   'lookStore.notice.yours': 'È nel tuo Plus: usalo subito.',
   'lookStore.notice.see': 'Vedilo',
   'lookStore.open': 'Vedi {name}',
+  'lookStore.kind.scene': 'Scena',
+  'lookStore.featured.scene': 'Si muove sul grafico insieme alla musica',
+  'lookStore.featured.seeAll': 'Vedi tutti',
+  'lookStore.featured.previous': 'Precedente',
+  'lookStore.featured.next': 'Successivo',
+  'lookStore.featured.slide': '{number} di {count}: {name}',
   'lookStore.coming.title': 'I look stanno arrivando',
   'lookStore.coming.body':
     'Questo scaffale si riempie appena il Negozio lo apre. Le scene ci sono già.',

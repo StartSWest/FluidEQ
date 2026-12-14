@@ -37,7 +37,6 @@ const lookStore = {
   'lookStore.part.pane': 'スライダーの背景テクスチャ',
   'lookStore.part.graph': 'グラフスタイル',
   'lookStore.featured.title': 'おすすめ',
-  'lookStore.featured.lead': 'FluidEQ の新しいルック',
   'lookStore.graphs.lead': '音楽に合わせて動くグラフのスタイル',
   'lookStore.knobs.lead': 'ノブ EQ、アンプ、DSP の各カードのノブ',
   'lookStore.sliders.lead':
@@ -58,6 +57,12 @@ const lookStore = {
   'lookStore.notice.yours': 'あなたの Plus に含まれています。今すぐ使えます。',
   'lookStore.notice.see': '見る',
   'lookStore.open': '{name} を見る',
+  'lookStore.kind.scene': 'シーン',
+  'lookStore.featured.scene': 'グラフの上で音楽に合わせて動きます',
+  'lookStore.featured.seeAll': 'すべて見る',
+  'lookStore.featured.previous': '前へ',
+  'lookStore.featured.next': '次へ',
+  'lookStore.featured.slide': '{number} / {count}：{name}',
   'lookStore.coming.title': 'ルックは準備中です',
   'lookStore.coming.body':
     'この棚は、ストアが開き次第いっぱいになります。シーンはもう並んでいます。',

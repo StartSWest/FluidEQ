@@ -6,11 +6,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
-import { lookIsTheirs, type ILookListing } from '../../common/lookStore';
+import {
+  lookIsTheirs,
+  type ILookListing,
+  type TLookListingKind,
+} from '../../common/lookStore';
 import Glyph from '../community/Glyph';
 import { openPlusPlace } from '../plus/plusNavigation';
 import { useTranslation } from '../utils/I18nContext';
-import FeaturedDeck from './FeaturedDeck';
+import FeaturedFront, { type IFeaturedShelf } from './FeaturedFront';
 import LookPage from './LookPage';
 import LookCard from './LookCard';
 import {
@@ -45,7 +49,7 @@ export const isStoreLookPlace = (place: string): place is TStoreLookPlace =>
  * FluidEQ that draws them lists them.
  */
 const SHELF_KIND: Readonly<
-  Record<Exclude<TStoreLookPlace, 'featured' | 'yours'>, string>
+  Record<Exclude<TStoreLookPlace, 'featured' | 'yours'>, TLookListingKind>
 > = {
   graphs: 'graph',
   knobs: 'knob',
@@ -67,7 +71,7 @@ const HEAD: Record<
 > = {
   featured: {
     title: 'lookStore.featured.title',
-    lead: 'lookStore.featured.lead',
+    lead: 'lookStore.place.featured.blurb',
   },
   graphs: { title: 'lookStore.place.graphs', lead: 'lookStore.graphs.lead' },
   knobs: { title: 'lookStore.place.knobs', lead: 'lookStore.knobs.lead' },
@@ -99,9 +103,14 @@ const shownIn = (
   );
 };
 
-/** How many looks the front's deck holds, and how many more of a kind a page shows. */
-const DECK = 3;
+/** How many more of its kind a look's page shows under it. */
 const MORE = 4;
+
+/**
+ * Featured's rows of looks, in the order of the mockup Ivan was shown: the
+ * whole window first, then the controls, the graph and the DSP's cards.
+ */
+const FRONT_SHELVES = ['theme', 'knobs', 'sliders', 'graphs', 'rack'] as const;
 
 /** Before the Store sells a look: said plainly, with the way to the scenes it has now. */
 function Coming() {
@@ -216,6 +225,16 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
         </button>
       </div>
     );
+  } else if (place === 'featured') {
+    // Featured holds scenes too: it has its rows even before any look sells.
+    const shelves: IFeaturedShelf[] = FRONT_SHELVES.map((shelf) => ({
+      place: shelf,
+      kind: SHELF_KIND[shelf],
+      title: HEAD[shelf].title,
+      lead: HEAD[shelf].lead,
+      looks: shownIn(shelf, listing, plusMember),
+    }));
+    content = <FeaturedFront shelves={shelves} onOpen={setOpen} />;
   } else if (looks.length === 0) {
     content =
       place === 'yours' ? (
@@ -224,20 +243,12 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
         <Coming />
       );
   } else {
-    // The front: the newest three as a deck, the rest on the shelf under it.
-    const deck = place === 'featured' ? looks.slice(0, DECK) : [];
-    const shelved = looks.slice(deck.length);
     content = (
-      <>
-        {deck.length > 0 && <FeaturedDeck looks={deck} onOpen={setOpen} />}
-        {shelved.length > 0 && (
-          <div className="gallery-grid look-store__grid">
-            {shelved.map((look) => (
-              <LookCard key={look.id} look={look} onOpen={setOpen} />
-            ))}
-          </div>
-        )}
-      </>
+      <div className="gallery-grid look-store__grid">
+        {looks.map((look) => (
+          <LookCard key={look.id} look={look} onOpen={setOpen} />
+        ))}
+      </div>
     );
   }
 

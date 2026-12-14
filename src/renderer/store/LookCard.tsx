@@ -16,7 +16,7 @@ import LookCardFace from './LookCardFace';
 import { kindKeyOf, LookTerms } from './LookParts';
 
 /** Each kind's mark, the one the Store's rail and a look's page give it. */
-const KIND_GLYPH: Record<TLookListingKind, TCommunityGlyph> = {
+export const KIND_GLYPH: Record<TLookListingKind, TCommunityGlyph> = {
   theme: 'theme',
   graph: 'graph-style',
   knob: 'knob',

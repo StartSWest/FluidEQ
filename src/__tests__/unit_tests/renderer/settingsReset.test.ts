@@ -94,6 +94,10 @@ const KEPT = [
   // account (`starterWelcome.ts`): reset away, a member who pressed Later
   // would be offered the dialog again as if it were their first sign-in.
   'fluideq.starterWelcome.',
+  // That the Store already opened on Featured once, at a first sign-in
+  // (`plusNavigation.ts`): reset away, the next sign-in would move the tab
+  // off the place the member chose, as if they had never been in.
+  'fluideq.storeFrontShown',
   // The beat game's best run: the launch forgets it since the game went
   // (`euphoriaMode.ts`), so a reset has nothing of its own to do with it.
   'fluideq-rhythm-best-multiplier',

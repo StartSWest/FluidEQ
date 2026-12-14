@@ -38,7 +38,6 @@ const lookStore = {
   'lookStore.part.pane': 'Texture derrière les curseurs',
   'lookStore.part.graph': 'Style de graphique',
   'lookStore.featured.title': 'À la une',
-  'lookStore.featured.lead': 'De nouveaux looks pour FluidEQ',
   'lookStore.graphs.lead':
     'Des styles pour le graphique, qui bougent avec la musique',
   'lookStore.knobs.lead':
@@ -65,6 +64,13 @@ const lookStore = {
     'Il est dans votre Plus : portez-le dès maintenant.',
   'lookStore.notice.see': 'Le voir',
   'lookStore.open': 'Voir {name}',
+  'lookStore.kind.scene': 'Scène',
+  'lookStore.featured.scene':
+    'S’anime sur le graphique au rythme de la musique',
+  'lookStore.featured.seeAll': 'Tout voir',
+  'lookStore.featured.previous': 'Précédent',
+  'lookStore.featured.next': 'Suivant',
+  'lookStore.featured.slide': '{number} sur {count} : {name}',
   'lookStore.coming.title': 'Les looks arrivent',
   'lookStore.coming.body':
     'Ce rayon se remplit dès que la Boutique l’ouvre. Les scènes sont déjà là.',
