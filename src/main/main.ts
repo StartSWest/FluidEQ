@@ -63,6 +63,7 @@ import ChannelEnum from '../common/channels';
 import { IState, OUTPUT_STATE_CHANGED_EVENT } from '../common/constants';
 import { TSuccess } from '../renderer/utils/equalizerApi';
 import { logOpraSyncFailure, syncOpraDatabase } from './opraUpdater';
+import { forgetOpraIndex } from './opra';
 import { setUpVideoBrowser } from './videoBrowser';
 import {
   beginQuit,
@@ -107,6 +108,7 @@ import {
   dspHostPid,
   dspHostStats,
   isDspHostPlaying,
+  pauseDspHostAnalysis,
   registerDspHostIpc,
   shutdownDspHost,
   setDspHostRawLibrary,
@@ -332,10 +334,31 @@ const notifyOutputStateChanged = () => {
   });
 };
 
+let databaseSyncInFlight:
+  | Promise<
+      | { status: 'fulfilled'; value: Awaited<ReturnType<typeof syncOpraDatabase>> }
+      | { status: 'rejected'; reason: unknown }
+    >
+  | undefined;
+
 const syncDatabasesOnStartup = async () => {
-  const opraResult = await Promise.resolve(syncOpraDatabase())
-    .then((value) => ({ status: 'fulfilled' as const, value }))
-    .catch((reason) => ({ status: 'rejected' as const, reason }));
+  // A window recreated while the previous one's sync is still out joins that
+  // sync instead of starting a second overlapping OPRA update.
+  if (!databaseSyncInFlight) {
+    const started = Promise.resolve()
+      .then(() => syncOpraDatabase())
+      .then(
+        (value) => ({ status: 'fulfilled' as const, value }),
+        (reason) => ({ status: 'rejected' as const, reason }),
+      );
+    const tracked: typeof started = started.finally(() => {
+      if (databaseSyncInFlight === tracked) {
+        databaseSyncInFlight = undefined;
+      }
+    });
+    databaseSyncInFlight = tracked;
+  }
+  const opraResult = await databaseSyncInFlight;
 
   if (opraResult.status === 'rejected') {
     logOpraSyncFailure('sync', opraResult.reason);
@@ -869,19 +892,75 @@ session.systemRackEnabled = (deviceId) => {
     )
   );
 };
+
+/**
+ * Let go of the native Library host when it is not playing: give the system
+ * rack back first, then stop the host that owned it.
+ *
+ * Coalesced while in flight, and an old cleanup never stops a replacement
+ * host or one that started playing while the release was pending.
+ */
+let idleHostCleanup: Promise<void> | undefined;
+
+const releaseIdleLibraryHost = (): Promise<void> => {
+  if (idleHostCleanup) {
+    return idleHostCleanup;
+  }
+  const cleanup = (async () => {
+    if (isDspHostPlaying()) {
+      return;
+    }
+    const hostPid = dspHostPid();
+    try {
+      await sourceAnalysis.release();
+    } catch (error) {
+      log.warn(
+        'Could not release the Library source while unloading the window',
+        error,
+      );
+    }
+    if (isDspHostPlaying()) {
+      return;
+    }
+    if (hostPid !== undefined && dspHostPid() !== hostPid) {
+      return;
+    }
+    try {
+      await shutdownDspHost();
+    } catch (error) {
+      log.warn(
+        'Could not stop the idle DSP host while unloading the window',
+        error,
+      );
+    }
+  })();
+  const tracked: Promise<void> = cleanup.finally(() => {
+    if (idleHostCleanup === tracked) {
+      idleHostCleanup = undefined;
+    }
+  });
+  idleHostCleanup = tracked;
+  return tracked;
+};
+
 registerSourceAnalysisIpc(getMainWindow, sourceAnalysis);
 registerDspHostIpc({
   getMainWindow,
   onVoiceModelChanged: () => sourceAnalysis.refreshVoice(),
   // A kept-playing host that reaches the end of its last track while the
-  // window is unloaded is stopped and the system rack is given back.
+  // window is unloaded is stopped and the system rack is given back. After
+  // cleanup settles, a waiting update may finally install itself.
   onHostIdleWhileAway: () => {
-    sourceAnalysis.release().catch((error) =>
-      log.warn(
-        'Could not release the Library source after the host ended',
-        error,
-      ),
-    );
+    releaseIdleLibraryHost()
+      .then(() => {
+        updates.applyUpdateIfUnattended('background playback ended');
+      })
+      .catch((error) =>
+        log.warn(
+          'Could not release the Library source after the host ended',
+          error,
+        ),
+      );
   },
 });
 // Dynamic lighting (Plus): keyboards, mice and headsets in the colours of the
@@ -1028,6 +1107,47 @@ const comeBack = createComeBackWatch({
   logger: log,
 });
 
+let unloadCleanup: Promise<void> | undefined;
+
+/**
+ * Let go of what the destroyed window's pages left behind. Coalesced so a
+ * quick reopen joins the cleanup already running; `reopenWindow` awaits it
+ * before building the replacement window.
+ */
+const cleanupAfterUnload = (): Promise<void> => {
+  if (unloadCleanup) {
+    return unloadCleanup;
+  }
+  const run = (async () => {
+    gamesIpc.stop();
+    // Closing to the tray still means the app has just got out of the way:
+    // `hide` never fires for a destroyed window, so ask the updater here.
+    updates.applyUpdateIfUnattended('the window unloading');
+    members.releaseWindowCaches();
+    libraryIpc.clearCaches();
+    forgetOpraIndex();
+    await Promise.all([
+      shutdownNativeInference().catch((error) => {
+        log.warn(
+          'Could not stop native inference while unloading the window',
+          error,
+        );
+      }),
+      releaseIdleLibraryHost(),
+    ]);
+    if (isDspHostPlaying()) {
+      await pauseDspHostAnalysis();
+    }
+  })();
+  const tracked: Promise<void> = run.finally(() => {
+    if (unloadCleanup === tracked) {
+      unloadCleanup = undefined;
+    }
+  });
+  unloadCleanup = tracked;
+  return tracked;
+};
+
 const createMainWindow = createMainWindowFactory({
   firstRunPlacement,
   isDebug,
@@ -1047,38 +1167,9 @@ const createMainWindow = createMainWindowFactory({
       comeBack.watchWindow(next);
       libraryIpc.watchWindow(next);
     } else if (!isAppQuitting()) {
-      // The window was unloaded to the tray. Its pages are gone, so the
-      // workers they started go too: the karaoke models (a utility process
-      // holding the ONNX sessions) are always stopped — a run in flight was
-      // aborted with its page, and a fresh worker is forked on demand — and
-      // the native Library host only when it is not playing, because music
-      // it is playing has to carry on while the window is away.
-      shutdownNativeInference().catch((error) =>
-        log.warn(
-          'Could not stop native inference while unloading the window',
-          error,
-        ),
-      );
-      gamesIpc.stop();
-      // Closing to the tray still means the app has just got out of the way:
-      // `hide` never fires for a destroyed window, so ask the updater here.
-      updates.applyUpdateIfUnattended('the window unloading');
-      if (!isDspHostPlaying()) {
-        // A paused Library track still owns the source analysis while its
-        // host exists (the placement is held through a pause); releasing it
-        // first gives the system rack back before the host goes.
-        Promise.allSettled([sourceAnalysis.release(), shutdownDspHost()]).then(
-          (results) =>
-            results.forEach((result) => {
-              if (result.status === 'rejected') {
-                log.warn(
-                  'Could not release the idle Library host while unloading the window',
-                  result.reason,
-                );
-              }
-            }),
-        );
-      }
+      // The window was unloaded to the tray: release what its pages left
+      // behind. A window rebuilt before that settles waits for this.
+      cleanupAfterUnload();
     }
   },
   setUpAutoUpdates: updates.setUpAutoUpdates,
@@ -1108,21 +1199,33 @@ const reopenWindow = (): Promise<void> => {
   if (reopenInFlight) {
     return reopenInFlight;
   }
-  if (mainWindow && !mainWindow.isDestroyed()) {
+  if (!unloadCleanup && mainWindow && !mainWindow.isDestroyed()) {
     return Promise.resolve();
   }
   launchHidesWindow = false;
-  const creating: Promise<void> = createMainWindow()
-    .catch((error) => {
-      log.error(`Failed to reopen the ${PRODUCT_NAME} window`, error);
-    })
-    .finally(() => {
-      if (reopenInFlight === creating) {
-        reopenInFlight = undefined;
-      }
-    });
-  reopenInFlight = creating;
-  return creating;
+  const creating: Promise<void> = (async () => {
+    // Whatever the unload started (worker shutdown, idle host release) has
+    // to settle first, or the new window would race it.
+    if (unloadCleanup) {
+      await unloadCleanup;
+    }
+    if (isAppQuitting()) {
+      return;
+    }
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      return;
+    }
+    await createMainWindow();
+  })().catch((error) => {
+    log.error(`Failed to reopen the ${PRODUCT_NAME} window`, error);
+  });
+  const tracked: Promise<void> = creating.finally(() => {
+    if (reopenInFlight === tracked) {
+      reopenInFlight = undefined;
+    }
+  });
+  reopenInFlight = tracked;
+  return tracked;
 };
 
 // At module scope rather than inside `whenReady`: the window that never opens

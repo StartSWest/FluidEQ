@@ -25,17 +25,28 @@ export const registerSourceAnalysisIpc = (
         return;
       }
       if (owner !== event.sender) {
-        owner = event.sender;
+        const contents = event.sender;
+        owner = contents;
         const release = () => {
+          // Only the current owner may release: a late event from a page that
+          // has already been replaced must not clear the source of the window
+          // that took over. An intentional window unload is main's business
+          // (a playing Library host keeps its source placement); `destroyed`
+          // is deliberately not wired here.
+          if (owner !== contents) {
+            return;
+          }
           publisher.release().catch(() => undefined);
         };
-        owner.once('destroyed', release);
-        owner.on('render-process-gone', release);
-        owner.on('did-start-navigation', (_event, _url, inPlace, mainFrame) => {
-          if (mainFrame && !inPlace) {
-            release();
-          }
-        });
+        contents.on('render-process-gone', release);
+        contents.on(
+          'did-start-navigation',
+          (_event, _url, inPlace, mainFrame) => {
+            if (mainFrame && !inPlace) {
+              release();
+            }
+          },
+        );
       }
       try {
         const [action, update] = args;

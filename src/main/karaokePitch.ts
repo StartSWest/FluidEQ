@@ -78,13 +78,15 @@ type TOnnxSession = {
 let rmvpeSession: TOnnxSession | undefined;
 let swiftSession: TOnnxSession | undefined;
 let running = false;
+/** HTK mel filter bank over the 513 FFT bins, built once. */
+let melBankCache: Float64Array[] | undefined;
 onInferenceInvalidated(() => {
   rmvpeSession = undefined;
   swiftSession = undefined;
+  // Rebuildable and fairly large: not worth keeping past the worker that
+  // was just stopped.
+  melBankCache = undefined;
 });
-
-/** HTK mel filter bank over the 513 FFT bins, built once. */
-let melBankCache: Float64Array[] | undefined;
 const melBank = (): Float64Array[] => {
   if (melBankCache) {
     return melBankCache;

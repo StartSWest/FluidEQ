@@ -143,6 +143,8 @@ export interface IPlusGalleryRegistration {
    * the one way to know it has.
    */
   whenSynced(): Promise<void>;
+  /** Drop the in-memory gallery pictures; kept files on disk stay. */
+  clearPictures(): void;
   dispose(): void;
 }
 
@@ -657,6 +659,9 @@ export const registerPlusGalleryIpc = ({
         : Promise.resolve(),
     // Nothing added to the queue: settles after everything already in it.
     whenSynced: () => syncInstalled([]),
+    clearPictures: () => {
+      galleryPictures.clear();
+    },
     dispose: () => {
       forgetEverything();
       CHANNELS.forEach((channel) => ipcMain.removeHandler(channel));

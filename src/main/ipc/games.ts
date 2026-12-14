@@ -326,6 +326,11 @@ export const registerGamesIpc = (deps: IGamesIpcDeps): { stop: () => void } => {
   const stop = () => {
     watch.stop();
     toasts.close();
+    // Rebuildable caches the Games page filled: let them go when the window
+    // unloads (and on quit), so the next visit reads them again.
+    icons.clear();
+    installed = undefined;
+    lastRect = undefined;
   };
   app?.on?.('will-quit', stop);
   return { stop };

@@ -167,10 +167,16 @@ export const registerDspHostIpc = ({
       log.info('dsp host: no executable found; native engine unavailable');
       return undefined;
     }
-    supervisor = new DspHostSupervisor({
+    let created: DspHostSupervisor | undefined;
+    created = new DspHostSupervisor({
       executablePath,
       expectedParameterCount: NATIVE_DSP_PARAMETERS.length,
       onTelemetry: (telemetry) => {
+        // A late frame from a host that has already been replaced or stopped
+        // says nothing about the host running now.
+        if (supervisor !== created) {
+          return;
+        }
         const frame = deckRelease.windowTelemetry(telemetry);
         const hasEnded =
           frame.deckState === DECK_EMPTY || frame.deckState === DECK_ENDED;
@@ -187,6 +193,9 @@ export const registerDspHostIpc = ({
             // Nothing can advance the queue with the window gone, so let the
             // host go and give the system rack back.
             setImmediate(() => {
+              if (supervisor !== created) {
+                return;
+              }
               const current = getMainWindow();
               if (!isHostPlaying && (!current || current.isDestroyed())) {
                 onHostIdleWhileAway?.();
@@ -244,6 +253,7 @@ export const registerDspHostIpc = ({
         publish('dsp-host-diagnostic', event);
       },
     });
+    supervisor = created;
     return supervisor;
   };
 
@@ -766,6 +776,22 @@ export const dspHostStats = (): IHostStats | undefined =>
  */
 export const isDspHostPlaying = (): boolean =>
   isHostPlaying && supervisor?.getState() === 'ready';
+
+/**
+ * Stop the graph analysis while the window is away and playback continues:
+ * the graphs have no page to draw into, the transport telemetry stays on.
+ */
+export const pauseDspHostAnalysis = async (): Promise<void> => {
+  const host = supervisor;
+  if (!host || host.getState() !== 'ready') {
+    return;
+  }
+  try {
+    await host.setAnalysis(false);
+  } catch (error) {
+    log.warn('Could not pause DSP analysis while unloading the window', error);
+  }
+};
 
 export const shutdownDspHost = async (): Promise<void> => {
   const host = supervisor;
