@@ -16,13 +16,10 @@ import {
   lookIsNew,
   lookIsTheirs,
   type ILookListing,
-  type TLookBuyFailure,
 } from '../../common/lookStore';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import { creditsText } from '../plus/credits';
 import { useTranslation } from '../utils/I18nContext';
-import { setGraphLook } from '../utils/graphStyle';
-import { storeLookId, useStoreGraphLooks } from '../utils/storeGraphLooks';
 import BuyLookDialog from './BuyLookDialog';
 import { LookPicture, LookTerms, kindKeyOf, plusDateText } from './LookParts';
 import LookSides, {
@@ -30,24 +27,8 @@ import LookSides, {
   groundClass,
   useWindowSide,
 } from './LookSides';
-import { refreshLookStore, useLookStore } from './lookStoreState';
-import { useLookWorn, useWornControls } from './lookWorn';
-import { wearInstrument } from './wornInstruments';
-import { wearRackSkin, wearWindowTheme } from './wornLooks';
-
-const buyLook = async (
-  look: ILookListing,
-): Promise<{ ok: true } | { ok: false; reason: TLookBuyFailure }> => {
-  const api = window.electron?.ipcRenderer;
-  if (!api?.buyLookPack) {
-    return { ok: false, reason: 'unavailable' };
-  }
-  const outcome = await api.buyLookPack(look.id, look.price);
-  if (outcome.ok) {
-    await refreshLookStore();
-  }
-  return outcome.ok ? { ok: true } : outcome;
-};
+import { useLookStore } from './lookStoreState';
+import { buyLook, useLookWear } from './lookWear';
 
 /** Each part a look brings: its mark and its name. */
 const PART: Record<
@@ -98,26 +79,15 @@ function LookBrings({ parts }: { parts: TLookPackPart[] }) {
 /** What the account can do with a look it has: wear it, or take it off. */
 function WearKeys({ look }: { look: ILookListing }) {
   const { t } = useTranslation();
-  const { packs, newer } = useLookStore();
-  const controls = useWornControls(look.id);
-  const isWorn = useLookWorn(look);
-  const graphLooks = useStoreGraphLooks();
-  const graphId = storeLookId(look.id);
-  const here = packs.some((pack) => pack.id === look.id);
-  // A graph style on a form this app does not draw is a newer FluidEQ's too.
-  const graphTooNew =
-    look.kind === 'graph' &&
-    here &&
-    !graphLooks.some((each) => each.id === graphId);
-  // Drawn by a newer FluidEQ: said, and never worn here, where it would draw wrong.
-  if (look.kind === 'newer' || newer.includes(look.id) || graphTooNew) {
+  const wear = useLookWear(look);
+  if (wear.state === 'newer') {
     return (
       <p className="look-page__note" role="status">
         {t('lookStore.newer.note')}
       </p>
     );
   }
-  if (!here) {
+  if (wear.state === 'downloading') {
     return (
       <p className="look-page__note" role="status">
         <span className="store-status__spinner" aria-hidden="true" />
@@ -125,30 +95,18 @@ function WearKeys({ look }: { look: ILookListing }) {
       </p>
     );
   }
-  const isControls = look.kind === 'knob' || look.kind === 'slider';
-  const instrument =
-    look.kind === 'wave' || look.kind === 'meter' ? look.kind : undefined;
-  if (isWorn) {
+  if (wear.state === 'worn') {
     return (
       <div className="look-page__keys">
         <span className="look-chip look-chip--owned">
           <Glyph name="check" />
           {t('lookStore.page.worn')}
         </span>
-        {/* A theme or a graph style is changed for another, never taken off to nothing. */}
-        {look.kind !== 'theme' && look.kind !== 'graph' && (
+        {wear.takeOff && (
           <button
             type="button"
             className="button small subtle"
-            onClick={() => {
-              if (instrument) {
-                wearInstrument(instrument, undefined);
-              } else if (isControls) {
-                controls.takeOff();
-              } else {
-                wearRackSkin(undefined);
-              }
-            }}
+            onClick={wear.takeOff}
           >
             {t('lookStore.page.takeOff')}
           </button>
@@ -158,23 +116,7 @@ function WearKeys({ look }: { look: ILookListing }) {
   }
   return (
     <div className="look-page__keys">
-      <button
-        type="button"
-        className="button small"
-        onClick={() => {
-          if (look.kind === 'theme') {
-            wearWindowTheme(look.id);
-          } else if (look.kind === 'graph') {
-            setGraphLook(graphId);
-          } else if (isControls) {
-            controls.wear();
-          } else if (instrument) {
-            wearInstrument(instrument, look.id);
-          } else {
-            wearRackSkin(look.id);
-          }
-        }}
-      >
+      <button type="button" className="button small" onClick={wear.wear}>
         {t('lookStore.page.wear')}
       </button>
     </div>

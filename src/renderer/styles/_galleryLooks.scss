@@ -114,6 +114,39 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 6px;
 }
 
+// Put it on, or buy it, from the card: at the foot's end, where a scene's
+// card has its Add, and on a line of its own at the end when the terms fill
+// the first.
+.look-card__key {
+  flex: none;
+  margin-left: auto;
+}
+
+// With a chip beside the price as well (yours for good, in Plus, joins Plus)
+// the three came out on three lines: the chip has the first line to itself,
+// and the price and its key share the second.
+.look-card__foot:has(> .look-card__key):has(> .look-chip) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+
+  > .look-chip {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  > .look-card__key {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  > :not(.look-chip, .look-card__key) {
+    grid-row: 2;
+    grid-column: 1;
+    min-width: 0;
+  }
+}
+
 .look-price {
   display: inline-flex;
   align-items: center;

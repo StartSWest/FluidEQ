@@ -1,0 +1,106 @@
+/**
+ * @jest-environment jsdom
+ *
+ * A look is put on, or bought, from its card on a shelf (Ivan, 2026-12-15:
+ * "if the elements are mine already lets add a button to try right there or
+ * buy"): the account's own look has Wear it, one on sale it does not have has
+ * Buy, and each does what the look's page would.
+ */
+
+import '@testing-library/jest-dom';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ILookPack } from 'common/lookPack';
+import type { ILookListing } from 'common/lookStore';
+import LookCard from 'renderer/store/LookCard';
+
+const look = (id: string, owned: boolean, onSale = true): ILookListing => ({
+  id,
+  kind: 'rack',
+  version: 1,
+  price: 3,
+  names: { en: id },
+  previews: [],
+  parts: ['rack'],
+  owned,
+  onSale,
+});
+
+const store: { packs: Pick<ILookPack, 'id'>[]; newer: string[] } = {
+  packs: [],
+  newer: [],
+};
+jest.mock('renderer/store/lookStoreState', () => ({
+  ...jest.requireActual<object>('renderer/store/lookStoreState'),
+  useLookStore: () => ({
+    known: true,
+    listing: [],
+    packs: store.packs,
+    newer: store.newer,
+    plusMember: false,
+  }),
+}));
+
+const worn: { rack?: string } = {};
+const wearRackSkin = jest.fn();
+jest.mock('renderer/store/wornLooks', () => ({
+  ...jest.requireActual<object>('renderer/store/wornLooks'),
+  useWornLooks: () => worn,
+  wearRackSkin: (id: string | undefined) => wearRackSkin(id),
+}));
+
+afterEach(() => {
+  cleanup();
+  store.packs = [];
+  store.newer = [];
+  worn.rack = undefined;
+  wearRackSkin.mockClear();
+});
+
+const show = (listing: ILookListing) =>
+  render(<LookCard look={listing} onOpen={jest.fn()} />);
+
+describe("a look's card", () => {
+  it('puts on a look the account has, from the card', () => {
+    store.packs = [{ id: 'walnut' }];
+    show(look('walnut', true));
+    fireEvent.click(screen.getByRole('button', { name: 'Wear walnut' }));
+    expect(wearRackSkin).toHaveBeenCalledWith('walnut');
+    expect(screen.queryByRole('button', { name: /^Buy/ })).toBeNull();
+  });
+
+  it('keeps the key in its place, unpressable, while the file is on its way', () => {
+    show(look('walnut', true));
+    expect(screen.getByRole('button', { name: 'Wear walnut' })).toBeDisabled();
+  });
+
+  it('offers nothing to put on for a look a newer FluidEQ draws', () => {
+    store.packs = [{ id: 'walnut' }];
+    store.newer = ['walnut'];
+    show(look('walnut', true));
+    expect(screen.queryByRole('button', { name: 'Wear walnut' })).toBeNull();
+  });
+
+  it('says it is worn, with no key, once it is', () => {
+    store.packs = [{ id: 'walnut' }];
+    worn.rack = 'walnut';
+    show(look('walnut', true));
+    expect(screen.getByText('Worn now')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Wear walnut' })).toBeNull();
+  });
+
+  it('opens the purchase for a look on sale the account does not have', () => {
+    show(look('walnut', false));
+    expect(screen.queryByRole('button', { name: 'Wear walnut' })).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Buy walnut · 3 credits' }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Buy walnut' }),
+    ).toBeInTheDocument();
+  });
+
+  it('offers no purchase for a look off sale', () => {
+    show(look('walnut', false, false));
+    expect(screen.queryByRole('button', { name: /^Buy/ })).toBeNull();
+  });
+});

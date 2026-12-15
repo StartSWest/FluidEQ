@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { useState } from 'react';
 import { lookPackName } from '../../common/lookPack';
 import {
   lookIsNew,
@@ -12,10 +13,13 @@ import {
   type TLookListingKind,
 } from '../../common/lookStore';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
+import { creditsText } from '../plus/credits';
 import { useTranslation } from '../utils/I18nContext';
+import BuyLookDialog from './BuyLookDialog';
 import LookCardFace from './LookCardFace';
 import { kindKeyOf, LookTerms } from './LookParts';
 import { useLookStore } from './lookStoreState';
+import { buyLook, useLookWear } from './lookWear';
 import { useLookWorn } from './lookWorn';
 
 /** Each kind's mark, the one the Store's rail and a look's page give it. */
@@ -35,7 +39,10 @@ export const KIND_GLYPH: Record<TLookListingKind, TCommunityGlyph> = {
  * its picture in the shape of its kind (`LookCardFace`) and the kind named
  * over its name in the kind's own colour. The one the window wears now says
  * so at its foot and wears the accent's ring (Ivan, 2026-12-14: worn mark B
- * of the mockups), so it is found at a glance on its shelf.
+ * of the mockups), so it is found at a glance on its shelf. One of the
+ * account's is put on from its card, and one on sale is bought from it
+ * (2026-12-15: "lets add a button to try right there or buy"), the key at the
+ * foot's end where a scene's card has its Add.
  */
 export default function LookCard({
   look,
@@ -48,7 +55,10 @@ export default function LookCard({
   const name = lookPackName(look.names, locale);
   // Only a look of the account's can be worn; a stranger's never reads so.
   const { plusMember } = useLookStore();
-  const worn = useLookWorn(look) && lookIsTheirs(look, plusMember, Date.now());
+  const theirs = lookIsTheirs(look, plusMember, Date.now());
+  const worn = useLookWorn(look) && theirs;
+  const wear = useLookWear(look);
+  const [buying, setBuying] = useState(false);
   return (
     <article
       className={`gallery-card look-card look-card--${look.kind}${worn ? ' look-card--worn' : ''}`}
@@ -87,8 +97,41 @@ export default function LookCard({
           ) : (
             <LookTerms look={look} />
           )}
+          {!worn && theirs && wear.state !== 'newer' && (
+            // Disabled while its file is on its way: the key keeps its place.
+            <button
+              type="button"
+              className="button small subtle look-card__key"
+              aria-label={t('lookStore.card.wear', { name })}
+              disabled={wear.state !== 'ready'}
+              onClick={wear.state === 'ready' ? wear.wear : undefined}
+            >
+              {t('lookStore.page.wear')}
+            </button>
+          )}
+          {!theirs && look.onSale && (
+            <button
+              type="button"
+              className="button small subtle coin-action look-card__key"
+              aria-label={t('lookStore.card.buyName', {
+                name,
+                credits: creditsText(t, locale, look.price),
+              })}
+              onClick={() => setBuying(true)}
+            >
+              <Glyph name="credit" />
+              {t('lookStore.card.buy')}
+            </button>
+          )}
         </div>
       </div>
+      {buying && (
+        <BuyLookDialog
+          look={look}
+          onBuy={() => buyLook(look)}
+          onClose={() => setBuying(false)}
+        />
+      )}
     </article>
   );
 }
