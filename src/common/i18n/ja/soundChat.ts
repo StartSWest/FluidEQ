@@ -178,8 +178,6 @@ const soundChat = {
     '手動で追加するためのアドレスとキー',
   'soundChat.own.copyOther':
     '情報をコピー',
-  'soundChat.own.next':
-    'AI で新しいセッションを始めて、サウンドの調整を頼んでください。',
   'soundChat.own.oldKey':
     '新しいキーより前に開いた AI のセッションは古いキーのままです: そこで新しいセッションを始めてください。',
   'soundChat.own.keyHint':
@@ -188,6 +186,36 @@ const soundChat = {
     'あなたの AI',
   'soundChat.own.watch':
     '見る',
+  'soundChat.own.howTitle': '使い方',
+  'soundChat.own.step.open': 'AI を新しい会話で開きます。すでに開いていた会話からは FluidEQ が見えません。',
+  'soundChat.own.step.openWith':
+    'AI の行の「{open}」で、新しい会話として開きます。すでに開いていた会話からは FluidEQ が見えません。',
+  'soundChat.own.step.ask': '自分の言葉で頼みます。たとえば:',
+  'soundChat.own.step.watch':
+    'ここで AI の作業を見ながら聴きます。気に入ったら「{keep}」、前の音にするなら「{back}」を押します。',
+  'soundChat.own.example.concert': 'FluidEQ でライブコンサートのような音にして',
+  'soundChat.own.example.harsh': '再生中の曲を調整して：高音のきつさを抑えて',
+  'soundChat.own.example.metal': 'メタル用のプリセットを作って。ただし耳に痛くないように',
+  'soundChat.own.copyExample': 'コピー',
+  'soundChat.own.quoted': '「{text}」',
+  'soundChat.own.open': '開く',
+  'soundChat.own.openName': '{name} を開く',
+  'soundChat.own.openHint': '{name} を新しい会話で起動します',
+  'soundChat.own.openFailed': '{name} を起動できませんでした。手動で開いてください。',
+  'soundChat.own.connectedCount': '接続中の AI：{count}',
+  'soundChat.own.tuning': '{name} が調整中…',
+  'soundChat.own.lastSeen': '最後に接続：{name}（{time}）',
+  'soundChat.own.state.updated': '更新済み',
+  'soundChat.own.why.edited': '手動で変更されています。FluidEQ はそのままにします',
+  'soundChat.own.update': '更新',
+  'soundChat.own.live':
+    '手動で更新するものはありません。FluidEQ が各接続を最新に保ち、AI は次の新しい会話で FluidEQ の最新のツールと指示を受け取ります。',
+  'soundChat.own.copyFor': 'AI 用にコピー',
+  'soundChat.own.copiedFor': 'コピーしました。AI の新しい会話に貼り付けてください',
+  'soundChat.own.copyForHint': 'この依頼をコピーし、自分の AI の新しい会話に貼り付けます',
+  'soundChat.own.prompt.tools': 'FluidEQ のサウンドツール（fluideq-sound）を使ってください。',
+  'soundChat.own.prompt.sound':
+    'FluidEQ のサウンドツール（fluideq-sound）で私の音を調整して。まず音を読み取ってから、どうしたいか聞いてください。',
   'soundChat.feed.title':
     'あなたの AI がしていること',
   'soundChat.feed.note':

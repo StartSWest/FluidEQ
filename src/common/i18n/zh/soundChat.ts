@@ -175,8 +175,6 @@ const soundChat = {
     '手动添加用的地址和密钥',
   'soundChat.own.copyOther':
     '复制信息',
-  'soundChat.own.next':
-    '在你的 AI 中开始新会话，请它调整你的声音。',
   'soundChat.own.oldKey':
     '在新密钥之前打开的 AI 会话仍在使用旧密钥：请在其中开始新会话。',
   'soundChat.own.keyHint':
@@ -185,6 +183,35 @@ const soundChat = {
     '你的 AI',
   'soundChat.own.watch':
     '查看',
+  'soundChat.own.howTitle': '怎么用',
+  'soundChat.own.step.open': '在新对话中打开你的 AI。已经打开的对话看不到 FluidEQ。',
+  'soundChat.own.step.openWith':
+    '用它那一行的“{open}”按钮在新对话中打开你的 AI。已经打开的对话看不到 FluidEQ。',
+  'soundChat.own.step.ask': '用你自己的话告诉它。例如：',
+  'soundChat.own.step.watch': '在这里看它做了什么，并听一听。然后点“{keep}”，或点“{back}”回到之前的声音。',
+  'soundChat.own.example.concert': '用 FluidEQ 让我的声音像现场演唱会',
+  'soundChat.own.example.harsh': '调一下正在播放的歌：高音别那么刺耳',
+  'soundChat.own.example.metal': '做一个金属乐预设，但别那么刺耳',
+  'soundChat.own.copyExample': '复制',
+  'soundChat.own.quoted': '“{text}”',
+  'soundChat.own.open': '打开',
+  'soundChat.own.openName': '打开 {name}',
+  'soundChat.own.openHint': '在新对话中启动 {name}',
+  'soundChat.own.openFailed': '无法启动 {name}。请你自己打开它。',
+  'soundChat.own.connectedCount': '已连接的 AI：{count}',
+  'soundChat.own.tuning': '{name} 正在调音…',
+  'soundChat.own.lastSeen': '最近连接：{name}，{time}',
+  'soundChat.own.state.updated': '已更新',
+  'soundChat.own.why.edited': '已手动修改：FluidEQ 保持原样',
+  'soundChat.own.update': '更新',
+  'soundChat.own.live':
+    '无需手动更新：FluidEQ 会让每个连接保持最新，你的 AI 在下一次新对话中就会拿到 FluidEQ 最新的工具和说明。',
+  'soundChat.own.copyFor': '为你的 AI 复制',
+  'soundChat.own.copiedFor': '已复制：粘贴到你的 AI 的新对话中',
+  'soundChat.own.copyForHint': '复制这条请求，粘贴到你自己 AI 的新对话中',
+  'soundChat.own.prompt.tools': '请用 FluidEQ 的声音工具（fluideq-sound）来做。',
+  'soundChat.own.prompt.sound':
+    '用 FluidEQ 的声音工具（fluideq-sound）调整我的声音：先读取当前声音，再问我想要什么。',
   'soundChat.feed.title':
     '你的 AI 在做什么',
   'soundChat.feed.note':

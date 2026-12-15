@@ -72,7 +72,8 @@ export type TCommunityGlyph =
   | 'meter'
   | 'theme'
   | 'player'
-  | 'star';
+  | 'star'
+  | 'open-out';
 
 interface IGlyphProps {
   name: TCommunityGlyph;
@@ -171,6 +172,9 @@ export default function Glyph({ name, className }: IGlyphProps) {
             <rect x="11.4" y="6" width="3.2" height="10.5" rx="0.8" />
           </>
         );
+      case 'open-out':
+        // An arrow leaving a box: this starts another program.
+        return <path d="M15.5 11.5v4h-11v-11h4M12 3.5h4.5V8M16.5 3.5 10 10" />;
       case 'star':
         // What is new and chosen most.
         return (

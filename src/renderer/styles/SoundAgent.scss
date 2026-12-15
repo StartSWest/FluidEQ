@@ -37,7 +37,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
   cursor: default;
+}
+
+// One line, cut short: the title changes as an AI starts and stops work,
+// and the card under it must not move.
+.sound-agent__who-words {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 // A lamp: an AI connected (green), at work (the accent, breathing), or the
@@ -96,23 +107,44 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// Three columns every line shares: the name, the state (or Retry), and Open
+// where an assistant can be started. One column for the states, so they
+// stand in a row whether a line has Open or not.
 .sound-agent__providers {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-// One assistant: its name, a line of why when it failed, and its state or
-// Retry at the right, on the line of the name.
+// One assistant: its name, its state (or Retry, or Update) and Open on one
+// line, and why under them when it failed or was changed by hand.
 .sound-agent__provider {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 2px 10px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  row-gap: 2px;
   min-height: 32px;
   padding: 7px 0;
   border-top: 1px solid $menu-rule;
+
+  // The gaps belong to what is there: a list with no Open keeps no empty
+  // gap at its right.
+  > :nth-child(2) {
+    justify-self: end;
+    margin-left: 10px;
+  }
+
+  > .sound-agent__open {
+    margin-left: 8px;
+  }
+
+  // Retry and Update stand where Open would, at the right edge.
+  > .sound-agent__retry {
+    grid-column: 2 / -1;
+  }
 
   &:first-child {
     border-top: 0;
@@ -126,8 +158,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
     }
   }
 
+  // Words in the green: deepened to read on a light window.
   &.is-connected .sound-agent__provider-state {
-    color: $ink-added;
+    color: readable-ink($ink-added);
   }
 
   &.is-connected .sound-agent__provider-state::before {
@@ -163,8 +196,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-.sound-agent__provider-name .sound-agent__provider-why {
-  color: $ink-removed;
+// Why a line failed, or is left alone: under the name and its key, the
+// whole width of the list.
+.sound-agent__provider-why {
+  grid-column: 1 / -1;
+  color: $text-faint;
+  font-size: $text-micro;
+  line-height: 1.4;
+
+  &.is-failed {
+    color: $ink-removed;
+  }
 }
 
 .sound-agent__provider-state {
@@ -185,19 +227,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-}
-
-.sound-agent__next {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 9px 12px;
-  color: $text-primary;
-  border: 1px dashed $border-subtle;
-  border-radius: $radius-s;
-  font-size: $text-small;
-  line-height: 1.45;
 }
 
 .sound-agent__key {

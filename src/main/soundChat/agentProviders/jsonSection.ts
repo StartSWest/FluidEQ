@@ -48,6 +48,20 @@ const written = (
   return { ok: true, text, changed: text !== before };
 };
 
+/**
+ * The server's entry as the file holds it; nothing where it has none, or
+ * where the file is not plain JSON (which writing refuses on its own).
+ */
+export const readJsonServer = (
+  text: string,
+  list: string,
+  name: string,
+): Record<string, unknown> | undefined => {
+  const servers = parse(text)?.[list];
+  const entry = isRecord(servers) ? servers[name] : undefined;
+  return isRecord(entry) ? entry : undefined;
+};
+
 export const withJsonServer = (
   text: string,
   list: string,

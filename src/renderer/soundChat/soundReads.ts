@@ -5,6 +5,7 @@ import { DSP_PRESETS } from '../../common/dsp/presets';
 import type { Translate } from '../../common/i18n';
 import type { TranslationKey } from '../../common/i18n/en';
 import { genreTextureFor } from '../../common/soundChat/genreTexture';
+import type soundMusic from '../../common/soundChat/soundMusic';
 import {
   isSoundDraftChanged,
   isSoundDraftId,
@@ -96,6 +97,8 @@ export const readSound = (
    * curve").
    */
   own: readonly ISoundOwnLayer[],
+  /** The music playing now, or paused last (`soundMusic`). */
+  music: ReturnType<typeof soundMusic>,
   /** The FluidEQ Engine in use is older than the knob EQ and plays without it. */
   isKnobEqUnheard = false,
 ) => {
@@ -110,6 +113,7 @@ export const readSound = (
       engine === 'apo'
         ? "Equalizer APO: the Curve and the member's own layers play for the whole system; the filters play in the Library player alone"
         : "FluidEQ Engine: the Curve, the filters and the member's own layers play for the whole system",
+    music,
     rackOn: settings.enabled,
     ...(settings.enabled
       ? {}

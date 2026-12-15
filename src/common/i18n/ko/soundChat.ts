@@ -178,8 +178,6 @@ const soundChat = {
     '직접 추가할 주소와 키',
   'soundChat.own.copyOther':
     '정보 복사',
-  'soundChat.own.next':
-    'AI에서 새 세션을 시작하고 사운드를 조정해 달라고 하세요.',
   'soundChat.own.oldKey':
     '새 키 이전에 열린 AI 세션은 아직 이전 키를 씁니다: 그 AI에서 새 세션을 시작하세요.',
   'soundChat.own.keyHint':
@@ -188,6 +186,36 @@ const soundChat = {
     '내 AI',
   'soundChat.own.watch':
     '보기',
+  'soundChat.own.howTitle': '사용 방법',
+  'soundChat.own.step.open': 'AI를 새 대화로 여세요. 이미 열려 있던 대화에서는 FluidEQ가 보이지 않습니다.',
+  'soundChat.own.step.openWith':
+    'AI 줄의 {open} 버튼으로 새 대화를 여세요. 이미 열려 있던 대화에서는 FluidEQ가 보이지 않습니다.',
+  'soundChat.own.step.ask': '원하는 것을 직접 말하세요. 예를 들어:',
+  'soundChat.own.step.watch':
+    'AI가 하는 일을 여기서 보며 들어 보세요. 그런 다음 {keep} 버튼을 누르거나, 이전 소리로 돌아가려면 {back} 버튼을 누르세요.',
+  'soundChat.own.example.concert': 'FluidEQ로 라이브 콘서트처럼 들리게 해 주세요',
+  'soundChat.own.example.harsh': '지금 재생 중인 곡을 조정해 주세요: 고음은 덜 날카롭게',
+  'soundChat.own.example.metal': '메탈용 프리셋을 만들어 주세요. 단, 덜 거칠게요',
+  'soundChat.own.copyExample': '복사',
+  'soundChat.own.quoted': '“{text}”',
+  'soundChat.own.open': '열기',
+  'soundChat.own.openName': '{name} 열기',
+  'soundChat.own.openHint': '{name}을(를) 새 대화로 시작합니다',
+  'soundChat.own.openFailed': '{name}을(를) 시작하지 못했습니다. 직접 여세요.',
+  'soundChat.own.connectedCount': '연결된 AI: {count}',
+  'soundChat.own.tuning': '{name} 조정 중…',
+  'soundChat.own.lastSeen': '마지막 연결: {name}, {time}',
+  'soundChat.own.state.updated': '업데이트됨',
+  'soundChat.own.why.edited': '직접 변경됨: FluidEQ는 그대로 둡니다',
+  'soundChat.own.update': '업데이트',
+  'soundChat.own.live':
+    '직접 업데이트할 것은 없습니다. FluidEQ가 모든 연결을 최신으로 유지하며, AI는 다음 새 대화에서 FluidEQ의 최신 도구와 지침을 받습니다.',
+  'soundChat.own.copyFor': '내 AI용으로 복사',
+  'soundChat.own.copiedFor': '복사됨: AI의 새 대화에 붙여 넣으세요',
+  'soundChat.own.copyForHint': '이 요청을 복사해 내 AI의 새 대화에 붙여 넣습니다',
+  'soundChat.own.prompt.tools': 'FluidEQ의 사운드 도구(fluideq-sound)로 해 주세요.',
+  'soundChat.own.prompt.sound':
+    'FluidEQ의 사운드 도구(fluideq-sound)로 내 사운드를 조정해 주세요. 먼저 사운드를 읽고, 그다음 원하는 것을 물어봐 주세요.',
   'soundChat.feed.title':
     '내 AI가 하는 일',
   'soundChat.feed.note':

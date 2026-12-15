@@ -184,8 +184,6 @@ const soundChat = {
     'Adresse et clé, pour l’ajouter à la main',
   'soundChat.own.copyOther':
     'Copier les données',
-  'soundChat.own.next':
-    'Ouvrez une nouvelle session dans votre IA et demandez-lui d’ajuster votre son.',
   'soundChat.own.oldKey':
     'Une session de votre IA ouverte avant la nouvelle clé a encore l’ancienne : ouvrez-y une nouvelle session.',
   'soundChat.own.keyHint':
@@ -194,6 +192,44 @@ const soundChat = {
     'Votre IA',
   'soundChat.own.watch':
     'Voir',
+  'soundChat.own.howTitle': 'Comment s’en servir',
+  'soundChat.own.step.open':
+    'Ouvrez votre IA dans une nouvelle conversation. Une conversation déjà ouverte ne voit pas FluidEQ.',
+  'soundChat.own.step.openWith':
+    'Ouvrez votre IA dans une nouvelle conversation avec son bouton {open}. Une conversation déjà ouverte ne voit pas FluidEQ.',
+  'soundChat.own.step.ask': 'Demandez-lui avec vos propres mots. Par exemple :',
+  'soundChat.own.step.watch':
+    'Regardez ici ce qu’elle fait et écoutez. Puis appuyez sur {keep}, ou sur {back} pour retrouver votre son d’avant.',
+  'soundChat.own.example.concert':
+    'Utilisez FluidEQ pour que mon son ressemble à un concert live',
+  'soundChat.own.example.harsh':
+    'Réglez la chanson en cours : des aigus moins agressifs',
+  'soundChat.own.example.metal':
+    'Créez un préréglage pour le metal, mais moins agressif',
+  'soundChat.own.copyExample': 'Copier',
+  'soundChat.own.quoted': '« {text} »',
+  'soundChat.own.open': 'Ouvrir',
+  'soundChat.own.openName': 'Ouvrir {name}',
+  'soundChat.own.openHint': 'Lance {name} dans une nouvelle conversation',
+  'soundChat.own.openFailed':
+    '{name} n’a pas pu être lancé. Ouvrez-le vous-même.',
+  'soundChat.own.connectedCount': 'IA connectées : {count}',
+  'soundChat.own.tuning': '{name} règle le son…',
+  'soundChat.own.lastSeen': 'Dernière connectée : {name}, à {time}',
+  'soundChat.own.state.updated': 'Mis à jour',
+  'soundChat.own.why.edited': 'Modifié à la main : FluidEQ le laisse tel quel',
+  'soundChat.own.update': 'Mettre à jour',
+  'soundChat.own.live':
+    'Rien à mettre à jour à la main : FluidEQ tient chaque connexion à jour, et votre IA reçoit les outils et instructions les plus récents de FluidEQ dans sa prochaine nouvelle conversation.',
+  'soundChat.own.copyFor': 'Copier pour votre IA',
+  'soundChat.own.copiedFor':
+    'Copié : collez-le dans une nouvelle conversation de votre IA',
+  'soundChat.own.copyForHint':
+    'Copie cette demande, à coller dans une nouvelle conversation de votre propre IA',
+  'soundChat.own.prompt.tools':
+    'Utilisez pour cela les outils de son de FluidEQ (fluideq-sound).',
+  'soundChat.own.prompt.sound':
+    'Utilisez les outils de son de FluidEQ (fluideq-sound) pour régler mon son : lisez-le d’abord, puis demandez-moi ce que je veux.',
   'soundChat.feed.title':
     'Ce que fait votre IA',
   'soundChat.feed.note':

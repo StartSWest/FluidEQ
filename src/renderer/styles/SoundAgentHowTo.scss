@@ -1,0 +1,195 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// "Use your own AI": how it is used, under the card's list
+// (`soundChat/SoundAgentHowTo.tsx`), and "Copy for your AI" beside Tune
+// with AI elsewhere (`soundChat/SoundAgentCopy.tsx`). Apart from
+// SoundAgent.scss, which holds the card and the timeline.
+
+// *** How it is used *********************************************************
+
+// Three steps hung on a thread, as the timeline under the card hangs its
+// calls; the examples to copy in the second.
+.sound-agent__how {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid $menu-rule;
+}
+
+.sound-agent__how-title {
+  margin: 0;
+  color: $text-faint;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  @include tracking(0.06em);
+  text-transform: uppercase;
+}
+
+.sound-agent__steps {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: sound-agent-step;
+}
+
+.sound-agent__step {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  min-height: 22px;
+  padding-left: 34px;
+  counter-increment: sound-agent-step;
+
+  &::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    box-sizing: border-box;
+    color: $secondary-light;
+    border: 1px solid color-mix(in srgb, $secondary-light 50%, transparent);
+    border-radius: 50%;
+    background: $surface-well;
+    font-size: $text-micro;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    content: counter(sound-agent-step);
+  }
+
+  // The thread from this mark down to the next one, through the gap: none
+  // hangs under the last.
+  &:not(:last-child)::after {
+    position: absolute;
+    top: 22px;
+    bottom: -12px;
+    left: 10.5px;
+    border-left: 1px solid $menu-rule;
+    content: '';
+  }
+
+  p {
+    margin: 0;
+    padding-top: 2px;
+    color: $text-primary;
+    font-size: $text-small;
+    line-height: 1.45;
+  }
+}
+
+.sound-agent__examples {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// A sentence to copy: the whole of it is the button, its mark at the right
+// turning to a tick once copied, the words never moving.
+.sound-agent__example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px 8px 12px;
+  color: $text-primary;
+  border: 1px solid $card-edge;
+  border-radius: $radius-s;
+  background: $surface-well;
+  font: inherit;
+  font-size: $text-small;
+  line-height: 1.4;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color $motion-fast $ease-out,
+    background-color $motion-fast $ease-out;
+
+  &:hover {
+    border-color: color-mix(in srgb, $secondary-light 45%, transparent);
+    background: color-mix(in srgb, $secondary-light 7%, $surface-well);
+
+    .sound-agent__example-mark {
+      color: $secondary-light;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $secondary-light;
+    outline-offset: 1px;
+  }
+}
+
+.sound-agent__example-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sound-agent__example-mark {
+  display: grid;
+  color: $text-faint;
+  transition: color $motion-fast $ease-out;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// Nothing to update by hand, said once under the steps.
+.sound-agent__live {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 2px 0 0;
+  color: $text-faint;
+  font-size: $text-micro;
+  line-height: 1.45;
+
+  svg {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    margin-top: 1px;
+  }
+}
+
+// Heard by a screen reader, never seen.
+.sound-agent__said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// *** Copy for your AI ********************************************************
+
+// Beside a Tune with AI key (`SoundAgentCopy.tsx`): the bar's own button,
+// its glyph at the card's size.
+.sound-agent-copy {
+  gap: 6px;
+
+  svg {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+  }
+}

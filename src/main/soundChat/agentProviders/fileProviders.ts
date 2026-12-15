@@ -3,11 +3,32 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import type { TAgentProviderId } from '../../../common/soundChat/agentProviders';
+import type {
+  TAgentProviderId,
+  TAgentProviderWhy,
+} from '../../../common/soundChat/agentProviders';
 import type { IAgentProvider, TProviderDone } from './agentProvider';
-import { editConfigFile, type TConfigWritten } from './configFile';
-import { withJsonServer, withoutJsonServer } from './jsonSection';
-import { withTomlServer, withoutTomlServer } from './tomlSection';
+import {
+  entryKind,
+  setupHeaders,
+  type IEntrySeen,
+  type TEntryKind,
+} from './agentSetup';
+import {
+  editConfigFile,
+  type TConfigEdit,
+  type TConfigWritten,
+} from './configFile';
+import {
+  readJsonServer,
+  withJsonServer,
+  withoutJsonServer,
+} from './jsonSection';
+import {
+  readTomlServer,
+  withTomlServer,
+  withoutTomlServer,
+} from './tomlSection';
 
 /**
  * The assistants whose documentation gives a settings file for a server at
@@ -45,30 +66,85 @@ export const systemPlaces = (): IFilePlaces => ({
 
 type TAt = { url: string; key: string };
 
-const done = (written: TConfigWritten<string>): TProviderDone => {
-  if (written.ok) {
-    return { ok: true };
+/** One file written, and whether an entry already there was rewritten. */
+interface IFileDone {
+  written: TConfigWritten<string>;
+  updated?: boolean;
+}
+
+const whyOf = (reason: string): TAgentProviderWhy | 'edited' => {
+  if (reason === 'busy' || reason === 'unreadable' || reason === 'edited') {
+    return reason;
   }
-  return {
-    ok: false,
-    why:
-      written.reason === 'busy' || written.reason === 'unreadable'
-        ? written.reason
-        : 'format',
-  };
+  return 'format';
+};
+
+const done = ({ written, updated }: IFileDone): TProviderDone => {
+  if (!written.ok) {
+    return { ok: false, why: whyOf(written.reason) };
+  }
+  return updated && written.changed
+    ? { ok: true, updated: true }
+    : { ok: true };
 };
 
 /** Each file in turn, the first failure the answer. */
 const each = (
   files: readonly string[],
-  write: (file: string) => TConfigWritten<string>,
+  write: (file: string) => IFileDone,
 ): TProviderDone =>
   files.reduce<TProviderDone>(
-    (answer, file) => (answer.ok ? done(write(file)) : answer),
+    (answer, file) => {
+      if (!answer.ok) {
+        return answer;
+      }
+      const next = done(write(file));
+      if (!next.ok) {
+        return next;
+      }
+      return answer.updated || next.updated
+        ? { ok: true, updated: true }
+        : { ok: true };
+    },
     { ok: true },
   );
 
-const bearer = (key: string) => `Bearer ${key}`;
+/** An entry FluidEQ rewrites as an update: an older setup's, or a forced one. */
+const isRewrite = (kind: TEntryKind): boolean =>
+  kind === 'old' || kind === 'edited';
+
+/**
+ * One file brought to `at`, its entry looked at first (`agentSetup.ts`):
+ * FluidEQ's own is brought up to date, an older setup's rewritten beside a
+ * copy of the file, and one changed by hand left alone unless `force`.
+ */
+const putChecked = (
+  file: string,
+  name: string,
+  at: TAt,
+  force: boolean,
+  seenIn: (text: string) => IEntrySeen | undefined,
+  rest: Record<string, unknown>,
+  write: (text: string) => TConfigEdit<string>,
+): IFileDone => {
+  // Set by the edit, which runs inside the write.
+  const found: { kind: TEntryKind } = { kind: 'absent' };
+  const written = editConfigFile(
+    file,
+    (text): TConfigEdit<string> => {
+      found.kind = entryKind(seenIn(text), at, rest);
+      if (found.kind === 'edited' && !force) {
+        return { ok: false, reason: 'edited' };
+      }
+      return write(text);
+    },
+    name,
+    () => isRewrite(found.kind),
+  );
+  return { written, updated: isRewrite(found.kind) };
+};
+
+const taken = (written: TConfigWritten<string>): IFileDone => ({ written });
 
 interface IJsonKind {
   id: TAgentProviderId;
@@ -76,10 +152,24 @@ interface IJsonKind {
   files(places: IFilePlaces): string[];
   /** The list servers are kept in. */
   list: string;
+  /** The key the address is written under. */
+  urlKey: string;
   entry(at: TAt): Record<string, unknown>;
   /** The keys of the server FluidEQ owns; any other the member set stays. */
   owned: readonly string[];
 }
+
+/** An entry's keys FluidEQ owns, apart from the address and the headers. */
+const restOf = (
+  kind: IJsonKind,
+  entry: Record<string, unknown>,
+): Record<string, unknown> =>
+  Object.fromEntries(
+    kind.owned
+      .filter((key) => key !== kind.urlKey && key !== 'headers')
+      .filter((key) => key in entry)
+      .map((key) => [key, entry[key]]),
+  );
 
 const jsonProvider = (
   kind: IJsonKind,
@@ -88,21 +178,36 @@ const jsonProvider = (
 ): IAgentProvider => ({
   id: kind.id,
   installed: () => kind.files(where()).length > 0,
-  put: async (at) =>
+  put: async (at, { force = false } = {}) =>
     each(kind.files(where()), (file) =>
-      editConfigFile(
+      putChecked(
         file,
+        name,
+        at,
+        force,
+        (text) => {
+          const was = readJsonServer(text, kind.list, name);
+          return was
+            ? {
+                url: was[kind.urlKey],
+                headers: was.headers,
+                rest: restOf(kind, was),
+              }
+            : undefined;
+        },
+        restOf(kind, kind.entry(at)),
         (text) =>
           withJsonServer(text, kind.list, name, kind.entry(at), kind.owned),
-        name,
       ),
     ),
   take: async () =>
     each(kind.files(where()), (file) =>
-      editConfigFile(
-        file,
-        (text) => withoutJsonServer(text, kind.list, name),
-        name,
+      taken(
+        editConfigFile(
+          file,
+          (text) => withoutJsonServer(text, kind.list, name),
+          name,
+        ),
       ),
     ),
 });
@@ -128,10 +233,11 @@ const JSON_KINDS: readonly IJsonKind[] = [
         places.env.COPILOT_HOME ?? path.join(places.home, '.copilot'),
       ),
     list: 'mcpServers',
+    urlKey: 'url',
     entry: ({ url, key }) => ({
       type: 'http',
       url,
-      headers: { Authorization: bearer(key) },
+      headers: setupHeaders(key),
       tools: ['*'],
     }),
     owned: ['type', 'url', 'headers'],
@@ -141,7 +247,8 @@ const JSON_KINDS: readonly IJsonKind[] = [
     id: 'cursor',
     files: inFolder('.cursor', 'mcp.json'),
     list: 'mcpServers',
-    entry: ({ url, key }) => ({ url, headers: { Authorization: bearer(key) } }),
+    urlKey: 'url',
+    entry: ({ url, key }) => ({ url, headers: setupHeaders(key) }),
     owned: ['url', 'headers'],
   },
   {
@@ -153,9 +260,10 @@ const JSON_KINDS: readonly IJsonKind[] = [
         ? [path.join(places.home, '.gemini', 'settings.json')]
         : [],
     list: 'mcpServers',
+    urlKey: 'httpUrl',
     entry: ({ url, key }) => ({
       httpUrl: url,
-      headers: { Authorization: bearer(key) },
+      headers: setupHeaders(key),
     }),
     owned: ['httpUrl', 'url', 'headers'],
   },
@@ -164,9 +272,10 @@ const JSON_KINDS: readonly IJsonKind[] = [
     id: 'antigravity',
     files: inFolder('.gemini', 'config', 'mcp_config.json'),
     list: 'mcpServers',
+    urlKey: 'serverUrl',
     entry: ({ url, key }) => ({
       serverUrl: url,
-      headers: { Authorization: bearer(key) },
+      headers: setupHeaders(key),
     }),
     owned: ['serverUrl', 'url', 'headers'],
   },
@@ -181,9 +290,10 @@ const JSON_KINDS: readonly IJsonKind[] = [
         : []),
     ],
     list: 'mcpServers',
+    urlKey: 'serverUrl',
     entry: ({ url, key }) => ({
       serverUrl: url,
-      headers: { Authorization: bearer(key) },
+      headers: setupHeaders(key),
     }),
     owned: ['serverUrl', 'url', 'headers'],
   },
@@ -207,22 +317,33 @@ const codexProvider = (
   return {
     id: 'codex',
     installed: () => files().length > 0,
-    put: async ({ url, key }) =>
+    put: async (at, { force = false } = {}) =>
       each(files(), (file) =>
-        editConfigFile(
+        putChecked(
           file,
+          name,
+          at,
+          force,
+          (text) => readTomlServer(text, name),
+          {},
           (text) =>
             withTomlServer(text, name, [
               `[mcp_servers.${name}]`,
-              `url = ${JSON.stringify(url)}`,
-              `http_headers = { "Authorization" = ${JSON.stringify(bearer(key))} }`,
+              `url = ${JSON.stringify(at.url)}`,
+              `http_headers = { ${Object.entries(setupHeaders(at.key))
+                .map(
+                  ([header, value]) =>
+                    `${JSON.stringify(header)} = ${JSON.stringify(value)}`,
+                )
+                .join(', ')} }`,
             ]),
-          name,
         ),
       ),
     take: async () =>
       each(files(), (file) =>
-        editConfigFile(file, (text) => withoutTomlServer(text, name), name),
+        taken(
+          editConfigFile(file, (text) => withoutTomlServer(text, name), name),
+        ),
       ),
   };
 };

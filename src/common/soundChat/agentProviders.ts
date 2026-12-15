@@ -40,7 +40,15 @@ export type TAgentProviderWhy = (typeof AGENT_PROVIDER_WHYS)[number];
 export type TAgentProviderState =
   | { state: 'missing' }
   | { state: 'working' }
-  | { state: 'connected' }
+  /**
+   * `canOpen` where FluidEQ can start it on a new conversation the way its
+   * maker documents (`main/soundChat/agentProviders/agentOpen.ts`);
+   * `updated` where FluidEQ just rewrote an entry of an older setup
+   * (`main/soundChat/agentProviders/agentSetup.ts`).
+   */
+  | { state: 'connected'; canOpen?: true; updated?: true }
+  /** Its entry was changed by hand: left alone until the member's Update. */
+  | { state: 'edited' }
   /** The door is shut: the server is not in it. */
   | { state: 'off' }
   | { state: 'failed'; why: TAgentProviderWhy };
@@ -65,9 +73,16 @@ const readState = (raw: unknown): TAgentProviderState => {
         : 'command',
     };
   }
+  if (raw.state === 'connected') {
+    return {
+      state: 'connected',
+      ...(raw.canOpen === true ? { canOpen: true } : {}),
+      ...(raw.updated === true ? { updated: true } : {}),
+    };
+  }
   return raw.state === 'working' ||
-    raw.state === 'connected' ||
-    raw.state === 'off'
+    raw.state === 'off' ||
+    raw.state === 'edited'
     ? { state: raw.state }
     : { state: 'missing' };
 };

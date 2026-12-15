@@ -179,8 +179,6 @@ const soundChat = {
     'Адрес и ключ, чтобы добавить вручную',
   'soundChat.own.copyOther':
     'Скопировать данные',
-  'soundChat.own.next':
-    'Начните новый сеанс в вашем ИИ и попросите его настроить ваш звук.',
   'soundChat.own.oldKey':
     'Сеанс вашего ИИ, открытый до нового ключа, всё ещё со старым: начните в нём новый сеанс.',
   'soundChat.own.keyHint':
@@ -189,6 +187,43 @@ const soundChat = {
     'Ваш ИИ',
   'soundChat.own.watch':
     'Смотреть',
+  'soundChat.own.howTitle': 'Как пользоваться',
+  'soundChat.own.step.open':
+    'Откройте ваш ИИ в новом разговоре. Уже открытый разговор не видит FluidEQ.',
+  'soundChat.own.step.openWith':
+    'Откройте ваш ИИ в новом разговоре кнопкой «{open}» в его строке. Уже открытый разговор не видит FluidEQ.',
+  'soundChat.own.step.ask': 'Попросите своими словами. Например:',
+  'soundChat.own.step.watch':
+    'Смотрите здесь, что он делает, и слушайте. Понравилось — нажмите «{keep}»; нет — «{back}», и вернётся прежний звук.',
+  'soundChat.own.example.concert':
+    'Сделайте с FluidEQ мой звук как на живом концерте',
+  'soundChat.own.example.harsh':
+    'Настройте песню, которая играет: верха помягче',
+  'soundChat.own.example.metal':
+    'Сделайте пресет для метала, но не такой резкий',
+  'soundChat.own.copyExample': 'Скопировать',
+  'soundChat.own.quoted': '«{text}»',
+  'soundChat.own.open': 'Открыть',
+  'soundChat.own.openName': 'Открыть {name}',
+  'soundChat.own.openHint': 'Запускает {name} в новом разговоре',
+  'soundChat.own.openFailed': 'Не удалось запустить {name}. Откройте его сами.',
+  'soundChat.own.connectedCount': 'Подключено ИИ: {count}',
+  'soundChat.own.tuning': '{name} настраивает звук…',
+  'soundChat.own.lastSeen': 'Последним подключился {name}, в {time}',
+  'soundChat.own.state.updated': 'Обновлён',
+  'soundChat.own.why.edited': 'Изменён вручную: FluidEQ оставляет как есть',
+  'soundChat.own.update': 'Обновить',
+  'soundChat.own.live':
+    'Обновлять вручную ничего не нужно: FluidEQ сам поддерживает каждое подключение, а ваш ИИ получает новейшие инструменты и инструкции FluidEQ в своём следующем новом разговоре.',
+  'soundChat.own.copyFor': 'Скопировать для вашего ИИ',
+  'soundChat.own.copiedFor':
+    'Скопировано: вставьте в новый разговор с вашим ИИ',
+  'soundChat.own.copyForHint':
+    'Копирует эту просьбу, чтобы вставить её в новый разговор с вашим ИИ',
+  'soundChat.own.prompt.tools':
+    'Используйте для этого звуковые инструменты FluidEQ (fluideq-sound).',
+  'soundChat.own.prompt.sound':
+    'Используйте звуковые инструменты FluidEQ (fluideq-sound), чтобы настроить мой звук: сначала прочитайте его, потом спросите, чего я хочу.',
   'soundChat.feed.title':
     'Что делает ваш ИИ',
   'soundChat.feed.note':

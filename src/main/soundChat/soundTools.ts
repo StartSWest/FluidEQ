@@ -17,6 +17,7 @@ import {
 } from '../../common/soundChat/soundAgentActivity';
 import type { IMcpTool, IMcpToolResult } from '../studioAgent/mcpProtocol';
 import createMeasureAlbum, { type ISoundAlbum } from './soundAlbumTool';
+import createReadSound from './soundReadTool';
 import soundToolList from './soundToolList';
 import {
   SOUND_MEASURE_MOST_SECONDS,
@@ -502,7 +503,7 @@ const createSoundTools = ({
   };
 
   return soundToolList({
-    read_sound: fromWindow(() => ({ what: 'read' })),
+    read_sound: createReadSound({ ask, track: library.track, said, failed }),
     list_presets: fromWindow(() => ({ what: 'presets' })),
     read_preset: fromWindow((args) =>
       typeof args.preset === 'string'

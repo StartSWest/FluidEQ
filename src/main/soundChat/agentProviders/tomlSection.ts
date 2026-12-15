@@ -15,6 +15,8 @@
  * server's own tables it refuses (`foreign`) rather than guess at.
  */
 
+import type { IEntrySeen } from './agentSetup';
+
 const HEADER = /^\s*\[/;
 const BLANK_OR_COMMENT = /^\s*(?:#.*)?$/;
 /** The keys FluidEQ writes, and the one that would fight its header. */
@@ -115,6 +117,86 @@ const cut = (lines: readonly string[], gone: readonly IBlock[]) => {
 
 const join = (lines: readonly string[], newline: string) =>
   lines.length > 0 ? `${lines.join(newline)}${newline}` : '';
+
+/** A TOML string as written: "basic" (JSON's own escapes) or 'literal'. */
+const tomlString = (raw: string): string | undefined => {
+  const value = raw.trim();
+  if (/^'[^']*'$/.test(value)) {
+    return value.slice(1, -1);
+  }
+  if (/^"(?:[^"\\]|\\.)*"$/.test(value)) {
+    try {
+      const read: unknown = JSON.parse(value);
+      return typeof read === 'string' ? read : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+};
+
+/** `key = "value"`, the key bare or quoted; nothing for any other line. */
+const PAIR =
+  /^\s*(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|([A-Za-z0-9_-]+))\s*=\s*("(?:[^"\\]|\\.)*"|'[^']*')\s*$/;
+
+/** The pairs of an inline table's inside; undefined when one is not plain. */
+const inlinePairs = (inside: string): Record<string, string> | undefined => {
+  const pairs: Record<string, string> = {};
+  const parts = inside.trim() === '' ? [] : inside.split(',');
+  const plain = parts.every((part) => {
+    const match = PAIR.exec(part);
+    const value = match ? tomlString(match[4]) : undefined;
+    if (!match || value === undefined) {
+      return false;
+    }
+    pairs[match[1] ?? match[2] ?? match[3]] = value;
+    return true;
+  });
+  return plain ? pairs : undefined;
+};
+
+/**
+ * The server's address and headers as its tables say them, for
+ * `agentSetup.ts` to tell FluidEQ's own entry from one changed by hand;
+ * nothing where it has no table. What this does not read plainly comes
+ * back as no address, which reads as changed by hand.
+ */
+export const readTomlServer = (
+  text: string,
+  name: string,
+): IEntrySeen | undefined => {
+  const { lines } = read(text);
+  const { blocks, foreign } = scan(lines, name);
+  const main = blocks.find(({ sub }) => sub === '');
+  if (!main) {
+    return foreign ? {} : undefined;
+  }
+  let url: string | undefined;
+  let headers: Record<string, string> | undefined;
+  const rest: Record<string, unknown> = {};
+  lines.slice(main.from + 1, main.to).forEach((line) => {
+    const bare = line.replace(/\s+#[^"']*$/, '');
+    const address = /^\s*url\s*=\s*(.+)$/.exec(bare);
+    const inline = /^\s*http_headers\s*=\s*\{(.*)\}\s*$/.exec(bare);
+    if (address) {
+      url = tomlString(address[1]);
+    } else if (inline) {
+      headers = inlinePairs(inline[1]);
+    } else if (/^\s*bearer_token_env_var\s*=/.test(bare)) {
+      rest.bearer_token_env_var = true;
+    }
+  });
+  const table = blocks.find(({ sub }) => sub === '.http_headers');
+  if (table) {
+    headers = inlinePairs(
+      lines
+        .slice(table.from + 1, table.to)
+        .filter((line) => !BLANK_OR_COMMENT.test(line))
+        .join(','),
+    );
+  }
+  return { url, headers, rest };
+};
 
 /** The file without the server, all of its tables. */
 export const withoutTomlServer = (text: string, name: string): TTomlEdit => {

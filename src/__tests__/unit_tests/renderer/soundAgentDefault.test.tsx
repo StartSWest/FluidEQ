@@ -14,7 +14,7 @@
  */
 
 import '@testing-library/jest-dom';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import SoundAgentLink from 'renderer/soundChat/SoundAgentLink';
 
 jest.mock('renderer/utils/I18nContext', () => ({
@@ -26,6 +26,7 @@ jest.mock('renderer/utils/I18nContext', () => ({
 }));
 
 const copied: string[] = [];
+const opened: string[] = [];
 
 beforeAll(() => {
   Object.defineProperty(window, 'electron', {
@@ -40,11 +41,16 @@ beforeAll(() => {
           }),
         getSoundAgentProviders: () =>
           Promise.resolve({
-            'claude-code': { state: 'connected' },
+            'claude-code': { state: 'connected', canOpen: true },
+            copilot: { state: 'connected' },
             codex: { state: 'failed', why: 'busy' },
             cursor: { state: 'missing' },
           }),
         onSoundAgentProviders: () => () => undefined,
+        openSoundAgentProvider: (id: string) => {
+          opened.push(id);
+          return Promise.resolve(true);
+        },
       },
     },
   });
@@ -71,8 +77,6 @@ it('lists where FluidEQ stands in each assistant, with Retry on a failure', asyn
   expect(
     screen.getByRole('button', { name: 'soundChat.own.retry' }),
   ).toBeInTheDocument();
-  // Nobody has said hello yet: the card says what to do next.
-  expect(screen.getByText('soundChat.own.next')).toBeInTheDocument();
 });
 
 it('copies the general setup for an AI it does not know', async () => {
@@ -90,7 +94,7 @@ it('copies the general setup for an AI it does not know', async () => {
   expect(message).not.toContain('claude mcp add');
 });
 
-it('folds to who connected once an assistant says hello', async () => {
+it('folds to how many are connected once an assistant says hello', async () => {
   render(
     <SoundAgentLink
       activity={{
@@ -101,10 +105,77 @@ it('folds to who connected once an assistant says hello', async () => {
     />,
   );
   await act(async () => undefined);
+  // Claude Code and Copilot are in; Codex failed: two, never "Codex is
+  // connected" for the one that said hello last.
   expect(
-    screen.getByText(/soundChat.own.connected .*Codex/),
+    screen.getByText('soundChat.own.connectedCount {"count":2}'),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/soundChat.own.lastSeen .*Codex/),
   ).toBeInTheDocument();
   const fold = screen.getByRole('button', { name: /soundChat.own.connection/ });
   expect(fold).toHaveAttribute('aria-expanded', 'false');
-  expect(screen.queryByText('soundChat.own.next')).not.toBeInTheDocument();
+  // Folded: the steps are under the fold with the rest of the setup.
+  expect(
+    screen.queryByRole('heading', { name: 'soundChat.own.howTitle' }),
+  ).not.toBeInTheDocument();
+});
+
+it('says how it is used, with sentences that copy in one press', async () => {
+  render(<SoundAgentLink activity={{ rev: 0, steps: [] }} />);
+  await act(async () => undefined);
+  expect(
+    screen.getByRole('heading', { name: 'soundChat.own.howTitle' }),
+  ).toBeInTheDocument();
+  // A line here has Open, so the first step names it.
+  expect(screen.getByText(/soundChat.own.step.openWith/)).toBeInTheDocument();
+  expect(screen.getByText(/soundChat.own.step.watch/)).toBeInTheDocument();
+  copied.length = 0;
+  await act(async () => {
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: /soundChat.own.copyExample: soundChat.own.example.harsh/,
+      }),
+    );
+  });
+  // The sentence itself, never the quotes it is shown in.
+  expect(copied).toEqual(['soundChat.own.example.harsh']);
+});
+
+it('opens an assistant FluidEQ can start, and only that one', async () => {
+  render(<SoundAgentLink activity={{ rev: 0, steps: [] }} />);
+  await act(async () => undefined);
+  const claude = screen.getByText('Claude Code').closest('li');
+  const copilot = screen.getByText('VS Code · Copilot').closest('li');
+  if (!claude || !copilot) {
+    throw new Error('the lines are missing');
+  }
+  opened.length = 0;
+  await act(async () => {
+    fireEvent.click(
+      within(claude).getByRole('button', { name: /soundChat.own.openName/ }),
+    );
+  });
+  expect(opened).toEqual(['claude-code']);
+  // The control: connected, but no documented way to start it, no button.
+  expect(within(copilot).queryByRole('button')).not.toBeInTheDocument();
+});
+
+it('names the assistant only while it is at work', async () => {
+  render(
+    <SoundAgentLink
+      activity={{
+        rev: 2,
+        steps: [{ id: 1, rev: 2, tool: 'read_sound', at: 0, state: 'running' }],
+        client: { name: 'codex-mcp-client', since: 0 },
+      }}
+    />,
+  );
+  await act(async () => undefined);
+  expect(
+    screen.getByText('soundChat.own.tuning {"name":"Codex"}'),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText(/soundChat.own.connectedCount/),
+  ).not.toBeInTheDocument();
 });

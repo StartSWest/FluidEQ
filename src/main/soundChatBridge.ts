@@ -54,6 +54,12 @@ const soundChatBridge = {
   /** The member's Retry on one of them. */
   retrySoundAgentProvider: (id: string): Promise<void> =>
     ipcRenderer.invoke('sound-agent-provider-retry', id),
+  /** The member's Update on one whose entry was changed by hand. */
+  updateSoundAgentProvider: (id: string): Promise<void> =>
+    ipcRenderer.invoke('sound-agent-provider-update', id),
+  /** The member's Open on one: it starts on a new conversation. */
+  openSoundAgentProvider: (id: string): Promise<boolean> =>
+    ipcRenderer.invoke('sound-agent-provider-open', id),
   onSoundAgentProviders: (listener: (states: unknown) => void) => {
     const wrapped = (_event: IpcRendererEvent, states: unknown) =>
       listener(states);

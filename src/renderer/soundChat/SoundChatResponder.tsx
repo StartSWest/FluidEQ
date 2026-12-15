@@ -23,6 +23,7 @@ import {
   isPinnedSong,
 } from '../../common/soundChat/soundPins';
 import { useNowPlayingIdentity } from '../audio/nowPlayingIdentity';
+import soundMusic from '../../common/soundChat/soundMusic';
 import {
   NONE_CHAIN_ID,
   dspPresetName,
@@ -332,6 +333,7 @@ const SoundChatResponder = () => {
             status?.engine,
             t,
             ownLayers(),
+            soundMusic(playingIdentity, isPlaying),
             status?.engine === 'fluid' &&
               !engineRunsKnobEq(status.fluid?.dllVersion),
           ),

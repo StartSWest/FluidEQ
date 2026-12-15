@@ -8,6 +8,7 @@ import {
   type IClaudeCodeEnv,
 } from '../../studioChat/claudeCode';
 import type { IAgentProvider, TProviderDone } from './agentProvider';
+import { entryKind, setupHeaders, type IEntrySeen } from './agentSetup';
 
 /**
  * Claude Code, through its own documented commands, as the Studio adds
@@ -47,6 +48,40 @@ const run = (child: ChildProcess): Promise<IRun> =>
  */
 const isLocked = ({ out }: IRun) => /\block(ed)?\b|\bbusy\b|EBUSY/i.test(out);
 
+/**
+ * The entry as `claude mcp get` prints it (seen 2026-12-15, Claude Code
+ * 2.1.336): "Scope: User config", "Type: http", "URL: ...", then
+ * "Headers:" and one indented "Name: value" a line. An entry at another
+ * scope is not the one FluidEQ keeps, and one whose lines cannot be read is
+ * taken as none: both are added at user level over it, as before setups had
+ * versions.
+ */
+export const seenInGet = (out: string): IEntrySeen | undefined => {
+  const url = /^\s*URL:\s*(\S+)\s*$/m.exec(out)?.[1];
+  if (!/Scope:\s*User/i.test(out) || !url) {
+    return undefined;
+  }
+  const type = /^\s*Type:\s*(\S+)\s*$/m.exec(out)?.[1];
+  const lines = out.split(/\r?\n/);
+  const from = lines.findIndex((line) => /^\s*Headers:\s*$/.test(line));
+  const indent = (line: string) => line.length - line.trimStart().length;
+  const headers: Record<string, string> = {};
+  if (from >= 0) {
+    // The indented lines under "Headers:", up to the first that is not.
+    const after = lines.slice(from + 1);
+    const end = after.findIndex(
+      (line) => line.trim() === '' || indent(line) <= indent(lines[from]),
+    );
+    after.slice(0, end < 0 ? after.length : end).forEach((line) => {
+      const [, header, value] = /^\s*([^:\s]+):\s*(.*?)\s*$/.exec(line) ?? [];
+      if (header !== undefined && value !== undefined) {
+        headers[header] = value;
+      }
+    });
+  }
+  return { url, headers, rest: type && type !== 'http' ? { type } : {} };
+};
+
 /** "No MCP server found with name ..." - already out. */
 const isAbsent = ({ out }: IRun) => /not found|no mcp server/i.test(out);
 
@@ -70,18 +105,22 @@ const createClaudeCodeProvider = (
   return {
     id: 'claude-code',
     installed: () => findClaudeCode(where()) !== undefined,
-    put: async ({ url, key }): Promise<TProviderDone> => {
-      // Left alone when it already says this address and key at user
-      // level: every launch of FluidEQ comes here, and rewriting the
-      // member's settings each time for nothing is not ours to do.
+    put: async (
+      { url, key },
+      { force = false } = {},
+    ): Promise<TProviderDone> => {
+      // Left alone when it already says this address, key and setup at
+      // user level: every launch of FluidEQ comes here, and rewriting the
+      // member's settings each time for nothing is not ours to do. One
+      // changed by hand is left alone until the member's Update.
       const now = await claude(['mcp', 'get', name]);
-      if (
-        now.code === 0 &&
-        /Scope:\s*User/i.test(now.out) &&
-        now.out.includes(`URL: ${url}`) &&
-        now.out.includes(`Authorization: Bearer ${key}`)
-      ) {
+      const kind =
+        now.code === 0 ? entryKind(seenInGet(now.out), { url, key }) : 'absent';
+      if (kind === 'current') {
         return { ok: true };
+      }
+      if (kind === 'edited' && !force) {
+        return { ok: false, why: 'edited' };
       }
       // Added again over whatever stood under the name: `add` refuses a
       // name that is there, and the address or the key may have moved.
@@ -96,15 +135,19 @@ const createClaudeCodeProvider = (
           'user',
           name,
           url,
-          '--header',
-          `Authorization: Bearer ${key}`,
+          ...Object.entries(setupHeaders(key)).flatMap(([header, value]) => [
+            '--header',
+            `${header}: ${value}`,
+          ]),
         ]);
       let added = await add();
       if (added.code !== 0 && isLocked(added)) {
         added = await add();
       }
       if (added.code === 0) {
-        return { ok: true };
+        return kind === 'old' || kind === 'edited'
+          ? { ok: true, updated: true }
+          : { ok: true };
       }
       return { ok: false, why: isLocked(added) ? 'busy' : 'command' };
     },

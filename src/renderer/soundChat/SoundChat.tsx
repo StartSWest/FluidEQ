@@ -8,8 +8,6 @@ import {
   useState,
   useMemo,
 } from 'react';
-import type { TranslationKey } from '../../common/i18n/en';
-import type { TSoundPinKind } from '../../common/soundChat/soundPins';
 import { SOUND_CHAT_KEY } from '../../common/soundChat/soundChat';
 import { withPins } from '../../common/soundChat/soundPins';
 import Glyph from '../community/Glyph';
@@ -68,19 +66,11 @@ import SoundAgentPane from './SoundAgentPane';
 import SoundAgentStrip from './SoundAgentStrip';
 import SoundPinRow from './SoundPinRow';
 import { setSmartMode } from './smartEqStore';
+import { soundStartWords } from './soundStartWords';
 import '../styles/SoundPins.scss';
 import '../styles/StudioChat.scss';
 import '../styles/SoundCard.scss';
 import '../styles/SoundChat.scss';
-
-/** What the assistant is asked first, by the kind of reference pinned. */
-const START_WORDS: Partial<Record<TSoundPinKind, TranslationKey>> = {
-  album: 'soundChat.start.album',
-  library: 'soundChat.start.song',
-  // A song playing in the Karaoke or another program is a song all the same.
-  karaoke: 'soundChat.start.song',
-  playing: 'soundChat.start.song',
-};
 
 /**
  * Tune with AI (Ivan, 2026-12-09): the Studio's chat, in the sound panel of
@@ -199,7 +189,7 @@ export default function SoundChat() {
     // it used to come back and wait. Only a conversation a reply is running
     // in is left as it is.
     startAskedSoundChat(asked, mine, {
-      opening: t(START_WORDS[asked.pin.kind] ?? 'soundChat.start.any'),
+      opening: soundStartWords(asked.pin.kind, t),
       again: t('soundChat.start.again'),
     }).catch(() => undefined);
   }, [asked, isFront, mine, ready, t]);
@@ -217,9 +207,9 @@ export default function SoundChat() {
       return;
     }
     const [first] = pins;
-    sendToStudioChat(
-      withPins(pins, t(START_WORDS[first.kind] ?? 'soundChat.start.any')),
-    ).catch(() => undefined);
+    sendToStudioChat(withPins(pins, soundStartWords(first.kind, t))).catch(
+      () => undefined,
+    );
   }, [mine, pins, ready, startsAt, t]);
 
   let body;

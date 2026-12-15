@@ -22,6 +22,7 @@ import {
   type TAgentProviderStates,
 } from '../../common/soundChat/agentProviders';
 import type { TAgentRegistry } from './agentProviders/agentRegistry';
+import { SOUND_SETUP_HEADER, withSetupNote } from './agentProviders/agentSetup';
 
 /**
  * Tune with AI for an assistant of the member's own (Ivan, 2026-12-10: "use
@@ -121,23 +122,30 @@ export const createSoundAgentDoor = ({
   // Told once per knock with an old key, not once per retry: a client
   // that keeps knocking would otherwise push the same line again and again.
   let toldOldKey = false;
+  const answer = createMcpHandler(
+    {
+      name: SOUND_DOOR_SERVER,
+      title: 'FluidEQ sound',
+      version,
+      instructions: `${OUTSIDE}${SOUND_BRIEF}`,
+    },
+    log.watched(tools, about),
+    {
+      initialized: (client) => {
+        toldOldKey = false;
+        log.connected(client);
+      },
+    },
+  );
   const server = createAgentServer({
     key: () => settings.key,
-    handle: createMcpHandler(
-      {
-        name: SOUND_DOOR_SERVER,
-        title: 'FluidEQ sound',
-        version,
-        instructions: `${OUTSIDE}${SOUND_BRIEF}`,
-      },
-      log.watched(tools, about),
-      {
-        initialized: (client) => {
-          toldOldKey = false;
-          log.connected(client);
-        },
-      },
-    ),
+    // An assistant on an older setup is told, as it says hello, that a new
+    // conversation has the newest (`agentSetup.ts`).
+    handle: async (message, headers) =>
+      withSetupNote(
+        await answer(message),
+        headers[SOUND_SETUP_HEADER.toLowerCase()],
+      ),
     wrongKey: () => {
       if (!toldOldKey) {
         toldOldKey = true;
@@ -285,6 +293,24 @@ export const createSoundAgentDoor = ({
       (AGENT_PROVIDERS as readonly string[]).includes(id)
         ? registry.retry(id as TAgentProviderId)
         : Promise.resolve(),
+  );
+  handle<Promise<void>>(
+    'sound-agent-provider-update',
+    Promise.resolve(),
+    (id) =>
+      typeof id === 'string' &&
+      (AGENT_PROVIDERS as readonly string[]).includes(id)
+        ? registry.update(id as TAgentProviderId)
+        : Promise.resolve(),
+  );
+  handle<Promise<boolean>>(
+    'sound-agent-provider-open',
+    Promise.resolve(false),
+    (id) =>
+      typeof id === 'string' &&
+      (AGENT_PROVIDERS as readonly string[]).includes(id)
+        ? registry.open(id as TAgentProviderId)
+        : Promise.resolve(false),
   );
 
   // As the member left it.

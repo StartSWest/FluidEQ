@@ -2,7 +2,8 @@
 
 import fs from 'fs';
 import path from 'path';
-import type { WebContents } from 'electron';
+import os from 'os';
+import { app, shell, type WebContents } from 'electron';
 import {
   SOUND_CHAT_KEY,
   SOUND_TOOLS,
@@ -26,6 +27,12 @@ import findKaraokeSongFile from '../karaokeSongFile';
 import createSoundTools from './soundTools';
 import { createSoundAgentLog, type TSoundAgentAbout } from './soundAgentLog';
 import { createAgentRegistry } from './agentProviders/agentRegistry';
+import {
+  agentOpener,
+  launchAgent,
+  systemLaunch,
+} from './agentProviders/agentOpen';
+import { systemEnv } from '../studioChat/claudeCode';
 import createClaudeCodeProvider from './agentProviders/claudeCodeProvider';
 import { createFileProviders } from './agentProviders/fileProviders';
 import { SOUND_DOOR_SERVER } from '../../common/soundChat/agentProviders';
@@ -252,6 +259,19 @@ export const createSoundChat = ({
         ...createFileProviders(SOUND_DOOR_SERVER),
       ],
       send: (states) => pageOf()?.send('sound-agent-providers-change', states),
+      // Each assistant started on a new conversation from its line, as its
+      // maker documents (`agentOpen.ts`).
+      openerOf: (id) =>
+        agentOpener(id, {
+          ...systemEnv(),
+          hasScheme: (scheme) =>
+            app.getApplicationNameForProtocol(`${scheme}://`) !== '',
+        }),
+      launch: (opener) =>
+        launchAgent(
+          opener,
+          systemLaunch((url) => shell.openExternal(url), os.homedir()),
+        ),
       ...(logger ? { logger } : {}),
     }),
     version,

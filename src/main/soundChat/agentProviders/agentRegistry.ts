@@ -6,6 +6,7 @@ import {
   type TAgentProviderState,
   type TAgentProviderStates,
 } from '../../../common/soundChat/agentProviders';
+import type { TAgentOpener } from './agentOpen';
 import type { IAgentProvider, TProviderDone } from './agentProvider';
 
 /**
@@ -23,12 +24,20 @@ import type { IAgentProvider, TProviderDone } from './agentProvider';
 export interface IAgentRegistryDeps {
   providers: readonly IAgentProvider[];
   send(states: TAgentProviderStates): void;
+  /**
+   * How an assistant is started on a new conversation, read when its line
+   * says connected and again on Open: an app installed meanwhile counts.
+   */
+  openerOf?(id: TAgentProviderId): TAgentOpener | undefined;
+  launch?(opener: TAgentOpener): Promise<boolean>;
   logger?: { warn(message: string): void };
 }
 
 export const createAgentRegistry = ({
   providers,
   send,
+  openerOf = () => undefined,
+  launch = async () => false,
   logger,
 }: IAgentRegistryDeps) => {
   const byId = new Map(providers.map((provider) => [provider.id, provider]));
@@ -49,11 +58,18 @@ export const createAgentRegistry = ({
     send(states);
   };
 
-  const failedState = (done: TProviderDone, ok: TAgentProviderState) =>
-    done.ok ? ok : ({ state: 'failed', why: done.why } as const);
+  const failedState = (
+    done: Exclude<TProviderDone, { ok: true }>,
+  ): TAgentProviderState =>
+    done.why === 'edited'
+      ? { state: 'edited' }
+      : { state: 'failed', why: done.why };
 
-  /** One assistant brought to where the door is now. */
-  const follow = async (provider: IAgentProvider) => {
+  /**
+   * One assistant brought to where the door is now. `force`: the member's
+   * Update, which writes over an entry changed by hand.
+   */
+  const follow = async (provider: IAgentProvider, force = false) => {
     if (!provider.installed()) {
       set(provider.id, { state: 'missing' });
       return;
@@ -61,10 +77,21 @@ export const createAgentRegistry = ({
     set(provider.id, { state: 'working' });
     const now = at;
     try {
-      const done = now ? await provider.put(now) : await provider.take();
+      if (!now) {
+        const taken = await provider.take();
+        set(provider.id, taken.ok ? { state: 'off' } : failedState(taken));
+        return;
+      }
+      const done = await provider.put(now, { force });
       set(
         provider.id,
-        failedState(done, now ? { state: 'connected' } : { state: 'off' }),
+        done.ok
+          ? {
+              state: 'connected',
+              ...(openerOf(provider.id) ? { canOpen: true } : {}),
+              ...(done.updated ? { updated: true } : {}),
+            }
+          : failedState(done),
       );
     } catch {
       // Said without the error's own words: a command's may carry the key.
@@ -84,13 +111,34 @@ export const createAgentRegistry = ({
     follow: (next: { url: string; key: string } | undefined) => {
       at = next;
       return queue(async () => {
-        await Promise.all(providers.map(follow));
+        await Promise.all(providers.map((provider) => follow(provider)));
       });
     },
     /** The member's Retry on one assistant's line. */
     retry: (id: TAgentProviderId) => {
       const provider = byId.get(id);
       return provider ? queue(() => follow(provider)) : pass;
+    },
+    /** The member's Update on a line whose entry was changed by hand. */
+    update: (id: TAgentProviderId) => {
+      const provider = byId.get(id);
+      return provider ? queue(() => follow(provider, true)) : pass;
+    },
+    /**
+     * The member's Open on one assistant's line: started on a new
+     * conversation, only while FluidEQ is in it.
+     */
+    open: async (id: TAgentProviderId): Promise<boolean> => {
+      const opener =
+        states[id].state === 'connected' ? openerOf(id) : undefined;
+      if (!opener) {
+        return false;
+      }
+      const started = await launch(opener);
+      if (!started) {
+        logger?.warn(`Could not open ${id} from the sound door's card.`);
+      }
+      return started;
     },
   };
 };

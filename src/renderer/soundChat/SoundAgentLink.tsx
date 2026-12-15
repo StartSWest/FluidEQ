@@ -11,8 +11,10 @@ import Switch from '../widgets/Switch';
 import '../styles/Button.scss';
 import '../styles/StudioMaker.scss';
 import soundAgentMessage from './soundAgentSetup';
+import SoundAgentHowTo from './SoundAgentHowTo';
 import SoundAgentProviders from './SoundAgentProviders';
-import soundAgentClientName from './soundAgentClient';
+import SoundAgentWho from './SoundAgentWho';
+import { noteSoundAgentDoor, useSoundAgentProviders } from './soundAgentStore';
 
 /**
  * "Use your own AI", in Tune with AI's pane: the switch that opens
@@ -39,10 +41,11 @@ export default function SoundAgentLink({
 }: {
   activity: ISoundAgentActivity;
 }) {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const id = useId();
   const setupId = useId();
   const [door, setDoor] = useState<IStudioAgentDoor>();
+  const providers = useSoundAgentProviders();
   const [busy, setBusy] = useState(false);
   // Unfolded by the member; folded again on its own when an AI connects.
   const [isUnfolded, setUnfolded] = useState(false);
@@ -55,6 +58,7 @@ export default function SoundAgentLink({
       .then((next) => {
         if (next) {
           setDoor(next);
+          noteSoundAgentDoor(next);
         }
         return undefined;
       })
@@ -66,6 +70,7 @@ export default function SoundAgentLink({
     bridge()
       ?.getSoundAgentDoor?.()
       .then((next) => {
+        noteSoundAgentDoor(next);
         if (isMounted) {
           setDoor(next);
         }
@@ -89,13 +94,6 @@ export default function SoundAgentLink({
   }, [copy.refused, setup]);
 
   const { client, oldKeyAt } = activity;
-  const since = client
-    ? new Intl.DateTimeFormat(locale, {
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(client.since)
-    : '';
-  const clientName = client ? soundAgentClientName(client.name) : undefined;
   const isFolded = Boolean(url && client && !isUnfolded);
   // A knock with a key from before the newest: a session of the member's
   // AI that was open before it, which a new session of it fixes.
@@ -108,17 +106,7 @@ export default function SoundAgentLink({
       </span>
       <div className="studio-agent__words">
         {client && url ? (
-          <>
-            <span className="studio-agent__title sound-agent__who">
-              <span className="sound-agent__lamp" aria-hidden="true" />
-              {clientName
-                ? t('soundChat.own.connected', { name: clientName })
-                : t('soundChat.own.connectedAnyone')}
-            </span>
-            <span className="studio-agent__text">
-              {t('soundChat.own.since', { time: since })}
-            </span>
-          </>
+          <SoundAgentWho activity={activity} providers={providers} />
         ) : (
           <>
             <label className="studio-agent__title" htmlFor={id}>
@@ -203,15 +191,11 @@ export default function SoundAgentLink({
               </p>
             </>
           )}
-          {!client && (
-            <p className="sound-agent__next">
-              <span
-                className="sound-agent__lamp is-waiting"
-                aria-hidden="true"
-              />
-              {t('soundChat.own.next')}
-            </p>
-          )}
+          <SoundAgentHowTo
+            canOpen={Object.values(providers ?? {}).some(
+              (state) => state.state === 'connected' && state.canOpen === true,
+            )}
+          />
           {isOldKey && (
             <p className="studio-notice" role="status">
               {t('soundChat.own.oldKey')}

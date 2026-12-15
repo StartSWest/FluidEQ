@@ -178,8 +178,6 @@ const soundChat = {
     'पता और कुंजी, उसे हाथ से जोड़ने के लिए',
   'soundChat.own.copyOther':
     'जानकारी कॉपी करें',
-  'soundChat.own.next':
-    'अपने AI में नया सत्र शुरू कीजिए और उससे अपना साउंड ट्यून करने को कहिए।',
   'soundChat.own.oldKey':
     'नई कुंजी से पहले खुला आपके AI का एक सत्र अब भी पुरानी कुंजी इस्तेमाल कर रहा है: उसमें नया सत्र शुरू कीजिए।',
   'soundChat.own.keyHint':
@@ -188,6 +186,42 @@ const soundChat = {
     'आपका AI',
   'soundChat.own.watch':
     'देखें',
+  'soundChat.own.howTitle': 'इस्तेमाल कैसे करें',
+  'soundChat.own.step.open':
+    'अपना AI एक नई बातचीत में खोलिए। पहले से खुली बातचीत FluidEQ को नहीं देखती।',
+  'soundChat.own.step.openWith':
+    'अपना AI उसकी पंक्ति के {open} बटन से नई बातचीत में खोलिए। पहले से खुली बातचीत FluidEQ को नहीं देखती।',
+  'soundChat.own.step.ask': 'अपने शब्दों में कहिए। उदाहरण के लिए:',
+  'soundChat.own.step.watch':
+    'यहाँ देखिए कि वह क्या करता है, और सुनिए। फिर {keep} दबाइए, या पहले वाले साउंड के लिए {back}।',
+  'soundChat.own.example.concert':
+    'FluidEQ से मेरा साउंड लाइव कॉन्सर्ट जैसा बनाइए',
+  'soundChat.own.example.harsh':
+    'जो गाना चल रहा है उसे ट्यून कीजिए: ट्रेबल कम तीखा',
+  'soundChat.own.example.metal': 'मेटल के लिए एक प्रीसेट बनाइए, पर कम तीखा',
+  'soundChat.own.copyExample': 'कॉपी करें',
+  'soundChat.own.quoted': '“{text}”',
+  'soundChat.own.open': 'खोलें',
+  'soundChat.own.openName': '{name} खोलें',
+  'soundChat.own.openHint': '{name} को नई बातचीत में शुरू करता है',
+  'soundChat.own.openFailed': '{name} शुरू नहीं हो सका। उसे खुद खोलिए।',
+  'soundChat.own.connectedCount': 'जुड़े हुए AI: {count}',
+  'soundChat.own.tuning': '{name} ट्यून कर रहा है…',
+  'soundChat.own.lastSeen': 'आख़िरी बार जुड़ा: {name}, {time} पर',
+  'soundChat.own.state.updated': 'अपडेट हुआ',
+  'soundChat.own.why.edited': 'हाथ से बदला गया: FluidEQ इसे वैसे ही छोड़ता है',
+  'soundChat.own.update': 'अपडेट करें',
+  'soundChat.own.live':
+    'हाथ से कुछ अपडेट नहीं करना है: FluidEQ हर कनेक्शन को अपने-आप अपडेट रखता है, और आपके AI को अगली नई बातचीत में FluidEQ के सबसे नए टूल और निर्देश मिलते हैं।',
+  'soundChat.own.copyFor': 'अपने AI के लिए कॉपी करें',
+  'soundChat.own.copiedFor':
+    'कॉपी हो गया: इसे अपने AI की नई बातचीत में चिपकाइए',
+  'soundChat.own.copyForHint':
+    'यह अनुरोध कॉपी करता है, ताकि आप इसे अपने AI की नई बातचीत में चिपका सकें',
+  'soundChat.own.prompt.tools':
+    'इसके लिए FluidEQ के साउंड टूल (fluideq-sound) इस्तेमाल कीजिए।',
+  'soundChat.own.prompt.sound':
+    'मेरा साउंड ट्यून करने के लिए FluidEQ के साउंड टूल (fluideq-sound) इस्तेमाल कीजिए: पहले उसे पढ़िए, फिर मुझसे पूछिए कि मुझे क्या चाहिए।',
   'soundChat.feed.title':
     'आपका AI क्या कर रहा है',
   'soundChat.feed.note':

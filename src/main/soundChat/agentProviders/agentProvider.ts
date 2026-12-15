@@ -13,14 +13,25 @@ import type {
  */
 
 export type TProviderDone =
-  { ok: true } | { ok: false; why: TAgentProviderWhy };
+  /** `updated`: an entry of an older FluidEQ setup was rewritten. */
+  | { ok: true; updated?: true }
+  /** `edited`: an entry changed by hand, left as it is. */
+  | { ok: false; why: TAgentProviderWhy | 'edited' };
+
+export interface IPutOptions {
+  /** The member's Update: an entry changed by hand is written over too. */
+  force?: boolean;
+}
 
 export interface IAgentProvider {
   id: TAgentProviderId;
   /** Whether it is on this computer for this account. */
   installed(): boolean;
   /** The server added, or brought to this address and key. */
-  put(at: { url: string; key: string }): Promise<TProviderDone>;
+  put(
+    at: { url: string; key: string },
+    options?: IPutOptions,
+  ): Promise<TProviderDone>;
   /** The server taken out; nothing to take out is done too. */
   take(): Promise<TProviderDone>;
 }

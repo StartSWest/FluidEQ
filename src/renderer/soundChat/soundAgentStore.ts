@@ -136,3 +136,44 @@ export const useSoundAgentProviders = (): TAgentProviderStates | undefined =>
 
 export const retrySoundAgentProvider = (id: TAgentProviderId) =>
   bridge()?.retrySoundAgentProvider?.(id) ?? Promise.resolve();
+
+/** FluidEQ's entry written over one changed by hand. */
+export const updateSoundAgentProvider = (id: TAgentProviderId) =>
+  bridge()?.updateSoundAgentProvider?.(id) ?? Promise.resolve();
+
+/** Whether the assistant was started on a new conversation. */
+export const openSoundAgentProvider = (id: TAgentProviderId) =>
+  bridge()?.openSoundAgentProvider?.(id) ?? Promise.resolve(false);
+
+/*
+ * Whether "Use your own AI" is on, for the places that offer "Copy for your
+ * AI" beside Tune with AI: read from main by the first reader, and told by
+ * the card as its switch moves (`noteSoundAgentDoor`). Kept once known, so a
+ * page that comes back does not draw a frame without it.
+ */
+
+let doorOpen: boolean | undefined;
+const doorListeners = new Set<() => void>();
+
+export const noteSoundAgentDoor = (door: { open: boolean } | undefined) => {
+  if (door && door.open !== doorOpen) {
+    doorOpen = door.open;
+    doorListeners.forEach((listener) => listener());
+  }
+};
+
+const subscribeDoor = (listener: () => void) => {
+  doorListeners.add(listener);
+  if (doorOpen === undefined) {
+    bridge()
+      ?.getSoundAgentDoor?.()
+      .then(noteSoundAgentDoor)
+      .catch(() => undefined);
+  }
+  return () => {
+    doorListeners.delete(listener);
+  };
+};
+
+export const useSoundAgentDoorOpen = (): boolean =>
+  useSyncExternalStore(subscribeDoor, () => doorOpen === true);

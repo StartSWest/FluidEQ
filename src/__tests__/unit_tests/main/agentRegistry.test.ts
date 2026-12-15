@@ -14,6 +14,7 @@ import type {
   IAgentProvider,
   TProviderDone,
 } from 'main/soundChat/agentProviders/agentProvider';
+import type { TAgentOpener } from 'main/soundChat/agentProviders/agentOpen';
 import { createAgentRegistry } from 'main/soundChat/agentProviders/agentRegistry';
 
 const AT = { url: 'http://127.0.0.1:1/mcp', key: 'KEY' };
@@ -99,5 +100,70 @@ describe('the AI assistants following the door', () => {
     await registry.follow(AT);
     expect(registry.read().codex).toEqual({ state: 'failed', why: 'command' });
     expect(warn.mock.calls.join(' ')).not.toContain('SECRET');
+  });
+
+  it('offers Open where an assistant can be started, and starts only those', async () => {
+    const claude = provider('claude-code', true);
+    const cursor = provider('cursor', true);
+    const launched: TAgentOpener[] = [];
+    const registry = createAgentRegistry({
+      providers: [claude.it, cursor.it],
+      send: () => undefined,
+      openerOf: (id) =>
+        id === 'claude-code'
+          ? { kind: 'link', url: 'claude-cli://open' }
+          : undefined,
+      launch: async (opener) => {
+        launched.push(opener);
+        return true;
+      },
+    });
+    // Shut: nothing is started, whatever could be.
+    expect(await registry.open('claude-code')).toBe(false);
+    await registry.follow(AT);
+    expect(registry.read()['claude-code']).toEqual({
+      state: 'connected',
+      canOpen: true,
+    });
+    // The control: connected, with no documented way to start it.
+    expect(registry.read().cursor).toEqual({ state: 'connected' });
+    expect(await registry.open('cursor')).toBe(false);
+    expect(await registry.open('claude-code')).toBe(true);
+    expect(launched).toEqual([{ kind: 'link', url: 'claude-cli://open' }]);
+  });
+
+  it('says Updated, and leaves a hand-changed entry for the Update press', async () => {
+    const forced: boolean[] = [];
+    const edited: IAgentProvider = {
+      id: 'codex',
+      installed: () => true,
+      put: async (_at, options) => {
+        forced.push(options?.force === true);
+        return options?.force
+          ? { ok: true, updated: true }
+          : { ok: false, why: 'edited' };
+      },
+      take: async () => ({ ok: true }),
+    };
+    const older = provider('claude-code', true, { ok: true, updated: true });
+    const registry = createAgentRegistry({
+      providers: [edited, older.it],
+      send: () => undefined,
+    });
+    await registry.follow(AT);
+    expect(registry.read().codex).toEqual({ state: 'edited' });
+    expect(registry.read()['claude-code']).toEqual({
+      state: 'connected',
+      updated: true,
+    });
+    // A pass of the switch never forces; the member's Update does.
+    await registry.retry('codex');
+    expect(registry.read().codex).toEqual({ state: 'edited' });
+    await registry.update('codex');
+    expect(forced).toEqual([false, false, true]);
+    expect(registry.read().codex).toEqual({
+      state: 'connected',
+      updated: true,
+    });
   });
 });

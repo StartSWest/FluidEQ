@@ -182,8 +182,6 @@ const soundChat = {
     'Adresse und Schlüssel, um sie von Hand einzutragen',
   'soundChat.own.copyOther':
     'Daten kopieren',
-  'soundChat.own.next':
-    'Starten Sie eine neue Sitzung in Ihrer KI und bitten Sie sie, Ihren Klang abzustimmen.',
   'soundChat.own.oldKey':
     'Eine Sitzung Ihrer KI, die vor dem neuen Schlüssel geöffnet wurde, hat noch den alten: Starten Sie dort eine neue Sitzung.',
   'soundChat.own.keyHint':
@@ -192,6 +190,45 @@ const soundChat = {
     'Ihre KI',
   'soundChat.own.watch':
     'Ansehen',
+  'soundChat.own.howTitle': 'So geht es',
+  'soundChat.own.step.open':
+    'Öffnen Sie Ihre KI in einer neuen Unterhaltung. Eine, die schon offen war, sieht FluidEQ nicht.',
+  'soundChat.own.step.openWith':
+    'Öffnen Sie Ihre KI mit ihrer Schaltfläche {open} in einer neuen Unterhaltung. Eine, die schon offen war, sieht FluidEQ nicht.',
+  'soundChat.own.step.ask':
+    'Bitten Sie sie in Ihren eigenen Worten. Zum Beispiel:',
+  'soundChat.own.step.watch':
+    'Sehen Sie hier, was sie tut, und hören Sie zu. Drücken Sie dann {keep}, oder {back} für Ihren Klang von vorher.',
+  'soundChat.own.example.concert':
+    'Nutzen Sie FluidEQ, damit mein Klang wie ein Live-Konzert klingt',
+  'soundChat.own.example.harsh':
+    'Stimmen Sie den laufenden Song ab: weniger scharfe Höhen',
+  'soundChat.own.example.metal':
+    'Erstellen Sie ein Preset für Metal, aber weniger scharf',
+  'soundChat.own.copyExample': 'Kopieren',
+  'soundChat.own.quoted': '„{text}“',
+  'soundChat.own.open': 'Öffnen',
+  'soundChat.own.openName': '{name} öffnen',
+  'soundChat.own.openHint': 'Startet {name} in einer neuen Unterhaltung',
+  'soundChat.own.openFailed':
+    '{name} ließ sich nicht starten. Öffnen Sie es selbst.',
+  'soundChat.own.connectedCount': 'Verbundene KIs: {count}',
+  'soundChat.own.tuning': '{name} stimmt ab…',
+  'soundChat.own.lastSeen': 'Zuletzt verbunden: {name}, um {time}',
+  'soundChat.own.state.updated': 'Aktualisiert',
+  'soundChat.own.why.edited': 'Von Hand geändert: FluidEQ lässt es, wie es ist',
+  'soundChat.own.update': 'Aktualisieren',
+  'soundChat.own.live':
+    'Nichts von Hand zu aktualisieren: FluidEQ hält jede Verbindung aktuell, und Ihre KI bekommt die neuesten Werkzeuge und Anweisungen von FluidEQ in ihrer nächsten neuen Unterhaltung.',
+  'soundChat.own.copyFor': 'Für Ihre KI kopieren',
+  'soundChat.own.copiedFor':
+    'Kopiert: in eine neue Unterhaltung Ihrer KI einfügen',
+  'soundChat.own.copyForHint':
+    'Kopiert diese Bitte, um sie in eine neue Unterhaltung Ihrer eigenen KI einzufügen',
+  'soundChat.own.prompt.tools':
+    'Verwenden Sie dafür die Klangwerkzeuge von FluidEQ (fluideq-sound).',
+  'soundChat.own.prompt.sound':
+    'Verwenden Sie die Klangwerkzeuge von FluidEQ (fluideq-sound), um meinen Klang abzustimmen: Lesen Sie ihn zuerst und fragen Sie mich dann, was ich möchte.',
   'soundChat.feed.title':
     'Was Ihre KI tut',
   'soundChat.feed.note':
