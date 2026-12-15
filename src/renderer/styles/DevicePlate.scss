@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 @use 'constant' as *;
+@use 'framePanes' as *;
 @use 'plateTokens' as *;
 @use 'sliderPaneFace' as *;
 @use 'theme' as *;
@@ -69,8 +70,10 @@ $plate-inner-radius: calc(#{$card-radius} - 1px);
     position: absolute;
     z-index: -1;
     box-sizing: border-box;
-    inset: 8px var(--frame-half, 0px) 10px;
-    border: 1px solid var(--stage-edge);
+    inset: $pane-top var(--frame-half, 0px) $pane-foot;
+    // The theme's rim where it names one, the same as its side panes'
+    // (`_framePanes.scss`), and the plate's edge where it does not.
+    @include pane-rim(var(--stage-edge));
     border-radius: $card-radius;
     @include plate-ground(plate);
     content: '';
@@ -81,7 +84,11 @@ $plate-inner-radius: calc(#{$card-radius} - 1px);
   // moves, and give up their own face and edge to the plate.
   > .center-head,
   > .graph-wrapper,
-  > .middle-content > .workspace-tab-panel:is(.workspace-tab-panel--eq, .workspace-tab-panel--dsp) {
+  > .middle-content
+    > .workspace-tab-panel:is(
+      .workspace-tab-panel--eq,
+      .workspace-tab-panel--dsp
+    ) {
     border-color: transparent;
     background: none;
   }
@@ -132,7 +139,8 @@ $plate-inner-radius: calc(#{$card-radius} - 1px);
   // line on its first pixel (laid on the wrapper it would lie under the
   // row's band). Over the screen the row draws no rule of its own, the bezel
   // being the line; over a tab's page it does.
-  &:not(.is-graph-first) > .graph-wrapper:is(.has-card-head, .graph-card-panel) {
+  &:not(.is-graph-first)
+    > .graph-wrapper:is(.has-card-head, .graph-card-panel) {
     border-top-color: var(--stage-rule);
   }
 
@@ -265,12 +273,18 @@ $plate-inner-radius: calc(#{$card-radius} - 1px);
 :root[data-theme-plate]:not(.is-scene-column) #{$column}::after {
   position: absolute;
   z-index: 2;
-  inset: 8px var(--frame-half, 0px) 10px;
+  inset: $pane-top var(--frame-half, 0px) $pane-foot;
   border-radius: $card-radius;
   outline: 1px dashed var(--plate-stitch, transparent);
   outline-offset: -7px;
   content: '';
   pointer-events: none;
+}
+
+// And the theme's fittings in its corners, on the same layer.
+:root[data-theme-plate][data-frame-fitting]:not(.is-scene-column)
+  #{$column}::after {
+  @include pane-fittings;
 }
 
 // A worn theme's own inks for the quiet words on its plate: where the

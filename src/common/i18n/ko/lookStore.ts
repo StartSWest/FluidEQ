@@ -41,6 +41,7 @@ const lookStore = {
   'lookStore.brings': '포함된 것',
   'lookStore.part.colours': '창 색상',
   'lookStore.part.surfaces': '창 질감',
+  'lookStore.part.frame': '창 프레임',
   'lookStore.part.amp': '컴팩트 플레이어',
   'lookStore.part.rack': 'DSP 스킨',
   'lookStore.part.knob': '노브',

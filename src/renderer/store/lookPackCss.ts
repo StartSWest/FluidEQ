@@ -232,7 +232,7 @@ const fittingCss = (
   return `${url(data)} ${x} ${y} / ${px(fitting.width)} ${height} no-repeat`;
 };
 
-const surfaceLayerCss = (
+export const surfaceLayerCss = (
   layer: TSurfaceLayer,
   pictures: Record<string, string>,
 ): string | undefined => {

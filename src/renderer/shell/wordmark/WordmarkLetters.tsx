@@ -6,7 +6,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useId, type CSSProperties } from 'react';
 import { PRODUCT_NAME } from 'common/branding';
+import type { IWornThemeName } from '../../store/wornThemeName';
 import { buildWordmark } from './wordmarkPen';
+import WordmarkThemeInk from './WordmarkThemeInk';
 
 /** The word, swept by the pen once, when the module loads. */
 export const WORDMARK_SHAPE = buildWordmark();
@@ -47,7 +49,17 @@ export function TailInk({ id }: { id: string }) {
  * Named as the product for anybody reading the page; its height is the
  * stylesheet's, its width follows from the drawing.
  */
-export default function WordmarkLetters({ className }: { className?: string }) {
+export default function WordmarkLetters({
+  className,
+  theme,
+  heightPx,
+}: {
+  className?: string;
+  /** A worn theme's colours and picture for the name (the title bar's only). */
+  theme?: IWornThemeName;
+  /** How tall the word is drawn, px, which a theme's picture is sized by. */
+  heightPx?: number;
+}) {
   const ink = `wordmark-ink-${useId().replace(/:/g, '')}`;
   const style: CSSProperties = { aspectRatio: `${box.width} / ${box.height}` };
   return (
@@ -75,6 +87,14 @@ export default function WordmarkLetters({ className }: { className?: string }) {
         </linearGradient>
       </defs>
       <path d={WORDMARK_SHAPE.path} fill={`url(#${ink})`} />
+      {theme && heightPx !== undefined && (
+        <WordmarkThemeInk
+          theme={theme}
+          path={WORDMARK_SHAPE.path}
+          box={box}
+          heightPx={heightPx}
+        />
+      )}
     </svg>
   );
 }

@@ -4,9 +4,14 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { useWornThemeName } from '../../store/wornThemeName';
 import WordmarkLetters from './WordmarkLetters';
 import WordmarkLiveTail from './WordmarkLiveTail';
-import { VERSION_STYLE, WORDMARK_VERSION } from './wordmarkLayout';
+import {
+  VERSION_STYLE,
+  WORDMARK_HEIGHT_PX,
+  WORDMARK_VERSION,
+} from './wordmarkLayout';
 import { TAIL_FLOURISH_PX } from './wordmarkRoom';
 
 /**
@@ -19,10 +24,13 @@ import { TAIL_FLOURISH_PX } from './wordmarkRoom';
  * the bar moves.
  */
 export default function HeaderWordmark() {
+  // A worn theme may dress the name: its colours, its picture (`ThemeRails.scss`
+  // gives it its relief).
+  const theme = useWornThemeName();
   return (
     <div className="header-wordmark">
       <span className="header-wordmark__word">
-        <WordmarkLetters />
+        <WordmarkLetters theme={theme} heightPx={WORDMARK_HEIGHT_PX} />
         {WORDMARK_VERSION && (
           <span className="header-wordmark__version" style={VERSION_STYLE}>
             {WORDMARK_VERSION}

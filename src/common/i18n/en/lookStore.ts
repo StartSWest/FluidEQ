@@ -48,6 +48,7 @@ const lookStore = {
   'lookStore.brings': 'What it brings',
   'lookStore.part.colours': 'Window colours',
   'lookStore.part.surfaces': 'Window textures',
+  'lookStore.part.frame': 'Window frame',
   'lookStore.part.amp': 'Compact player',
   'lookStore.part.rack': 'DSP skin',
   'lookStore.part.knob': 'Knob',

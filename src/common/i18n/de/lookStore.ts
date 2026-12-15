@@ -45,6 +45,7 @@ const lookStore = {
   'lookStore.brings': 'Was er mitbringt',
   'lookStore.part.colours': 'Fensterfarben',
   'lookStore.part.surfaces': 'Fenstertexturen',
+  'lookStore.part.frame': 'Fensterrahmen',
   'lookStore.part.amp': 'Kompakter Player',
   'lookStore.part.rack': 'DSP-Skin',
   'lookStore.part.knob': 'Drehregler',

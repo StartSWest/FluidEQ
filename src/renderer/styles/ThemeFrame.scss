@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 @use 'constant' as *;
+@use 'framePanes' as *;
 @use 'plateTokens' as *;
 @use 'theme' as *;
 
@@ -40,9 +41,7 @@ $framed: ':root[data-theme-plate]';
 $shell: '#{$framed} .app-workspace:not(.is-app-full)';
 
 // Where the plate stands in its column (`DevicePlate.scss`); the side panes
-// stand on the same two lines.
-$pane-top: 8px;
-$pane-foot: 10px;
+// stand on the same two lines (`$pane-top`, `$pane-foot`, `_framePanes.scss`).
 
 #{$framed} {
   // One gap: between two panes, and between a pane and the window's side.
@@ -131,13 +130,26 @@ $pane-foot: 10px;
   top: $pane-top;
   bottom: $pane-foot;
   box-sizing: border-box;
-  border: 1px solid var(--plate-edge, #{$card-edge});
+  @include pane-rim(var(--plate-edge, #{$card-edge}));
   border-radius: $card-radius;
   @include pane-face($name, $veil);
   // The theme's seam, inside the pane's edge as it is inside the plate's;
   // transparent draws nothing.
   outline: 1px dashed var(--plate-stitch, transparent);
   outline-offset: -7px;
+  content: '';
+  pointer-events: none;
+}
+
+// A theme's fittings over a pane, at the pane's own place (`pane-fittings`,
+// `_framePanes.scss`): a layer over the column, which its grounds and its
+// words are under, as the plate's seam is (`DevicePlate.scss`).
+@mixin pane-fittings-layer {
+  position: absolute;
+  z-index: 2;
+  top: $pane-top;
+  bottom: $pane-foot;
+  @include pane-fittings;
   content: '';
   pointer-events: none;
 }
@@ -154,6 +166,16 @@ $pane-foot: 10px;
 
   #{$shell}::before {
     @include pane(left);
+    left: var(--frame-gap);
+    width: calc(
+      #{$side-bar-width} +
+        var(--plate-seam-room, 0px) - var(--frame-gap) - var(--frame-half)
+    );
+  }
+
+  :root[data-theme-plate][data-frame-fitting]
+    .app-workspace:not(.is-app-full)::after {
+    @include pane-fittings-layer;
     left: var(--frame-gap);
     width: calc(
       #{$side-bar-width} +
@@ -188,7 +210,17 @@ $pane-foot: 10px;
       right: var(--frame-gap);
       left: var(--frame-half);
     }
+  }
 
+  :root[data-theme-plate][data-frame-fitting]
+    .app-workspace:not(.is-app-full):not(.is-sound-pane-narrow)
+    > .right-content.is-shown::after {
+    @include pane-fittings-layer;
+    right: var(--frame-gap);
+    left: var(--frame-half);
+  }
+
+  #{$shell}:not(.is-sound-pane-narrow) > .right-content.is-shown {
     > .right-content__panel {
       border: calc(var(--plate-seam-room, 0px) * 0.7) solid transparent;
       background: none;
@@ -216,6 +248,7 @@ $pane-foot: 10px;
 $eq-page: ':has(> .middle-content > .workspace-tab-panel--eq)';
 $rack-page: ':has(> .middle-content > .workspace-tab-panel--dsp > .workspace-tab-panel__scroll > .dsp-studio)';
 $off-plate: '#{$framed}:not(.is-scene-column) .app-workspace:not(.is-app-full) > .center-workspace:not(.is-graph-full):not(#{$eq-page}):not(#{$rack-page})';
+$off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-column) .app-workspace:not(.is-app-full) > .center-workspace:not(.is-graph-full):not(#{$eq-page}):not(#{$rack-page})';
 
 #{$off-plate} {
   // Inside the seam's room all round, where the theme has a seam.
@@ -256,6 +289,13 @@ $off-plate: '#{$framed}:not(.is-scene-column) .app-workspace:not(.is-app-full) >
   &.is-graph-first > .graph-wrapper {
     border-bottom-color: var(--plate-rule, #{$card-edge});
   }
+}
+
+// A theme's fittings over the centre's pane, over the page's cards.
+#{$off-plate-fitted}::after {
+  @include pane-fittings-layer;
+  right: var(--frame-half);
+  left: var(--frame-half);
 }
 
 // *** The rack's page *******************************************************

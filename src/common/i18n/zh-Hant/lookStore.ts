@@ -40,6 +40,7 @@ const lookStore = {
   'lookStore.brings': '包含內容',
   'lookStore.part.colours': '視窗顏色',
   'lookStore.part.surfaces': '視窗紋理',
+  'lookStore.part.frame': '視窗外框',
   'lookStore.part.amp': '輕巧播放器',
   'lookStore.part.rack': 'DSP 外觀',
   'lookStore.part.knob': '旋鈕',

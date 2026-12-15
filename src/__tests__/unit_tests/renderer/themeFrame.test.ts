@@ -416,10 +416,20 @@ describe('the plate under the frame', () => {
   });
 
   it('stitches the seam over the plate’s grounds, for a worn theme only', () => {
-    const seams = plateRules.filter((rule) =>
+    const layers = plateRules.filter((rule) =>
       rule.selectors.some((selector) => selector.endsWith('::after')),
     );
+    const seams = layers.filter((rule) => rule.declarations.has('outline'));
     expect(seams).toHaveLength(1);
+    // The same layer carries a theme's fittings, only while it has some.
+    const fittings = layers.filter((rule) => rule !== seams[0]);
+    expect(fittings).toHaveLength(1);
+    expect(fittings[0].selectors[0]).toMatch(
+      /^:root\[data-theme-plate\]\[data-frame-fitting\]/,
+    );
+    expect(fittings[0].declarations.get('background')).toContain(
+      'var(--frame-fitting) left var(--frame-fitting-inset) top var(--frame-fitting-inset)',
+    );
     seams[0].selectors.forEach((selector) =>
       expect(selector.startsWith(':root[data-theme-plate]')).toBe(true),
     );

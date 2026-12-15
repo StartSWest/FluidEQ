@@ -40,6 +40,7 @@ const lookStore = {
   'lookStore.brings': '含まれるもの',
   'lookStore.part.colours': 'ウィンドウの色',
   'lookStore.part.surfaces': 'ウィンドウのテクスチャ',
+  'lookStore.part.frame': 'ウィンドウの枠',
   'lookStore.part.amp': 'コンパクトプレーヤー',
   'lookStore.part.rack': 'DSP スキン',
   'lookStore.part.knob': 'ノブ',

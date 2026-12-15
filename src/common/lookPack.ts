@@ -20,6 +20,7 @@ import {
   type TInstrumentRefusal,
 } from './instrumentPack';
 import { parseLookColour, type TLookColour } from './lookPackColour';
+import { parseThemeFrame, type IThemeFrame } from './lookPackFrame';
 import {
   parseStagePlate,
   parseStageShape,
@@ -248,6 +249,12 @@ export interface IThemeRecipe {
   amp?: Partial<Record<TAmpSurfaceName, ISurface>>;
   /** The side columns' own surfaces; one left out stands on the ground as always. */
   sides?: Partial<Record<TSideName, ISideSurface>>;
+  /**
+   * The window's frame: its title bar, its transport bar, the open tab's
+   * mark, the name, the panes' rim (`lookPackFrame.ts`). Each part is the
+   * theme's own choice; one it leaves out is the window's.
+   */
+  frame?: IThemeFrame;
 }
 
 export interface ILookPack {
@@ -741,6 +748,12 @@ const parseTheme = (
   if (sides !== undefined) {
     theme.sides = sides;
   }
+  const frame = parseThemeFrame(value.frame, pictures, (raw) =>
+    parseSurfaceLayer(raw, pictures),
+  );
+  if (frame !== undefined) {
+    theme.frame = frame;
+  }
   return theme;
 };
 
@@ -911,8 +924,8 @@ export const readLookPack = (text: string): TLookPackRead => {
  * What a look brings, by part, as the Store lists it (premium 0157): the
  * server names them from the pack when it is put up, since a pack's file
  * reaches only the accounts that own it. A theme is the whole look in one
- * pack (Ivan, 2026-12-12): the window's colours, the compact player's, a
- * DSP skin, a knob, a slider and the graph's look; a part a later pack
+ * pack (Ivan, 2026-12-12): the window's colours, its frame, the compact
+ * player's, a DSP skin, a knob, a slider and the graph's look; a part a later pack
  * brings and this app
  * does not name is left out of the page, never shown as something it is
  * not.
@@ -920,6 +933,7 @@ export const readLookPack = (text: string): TLookPackRead => {
 export const LOOK_PACK_PARTS = [
   'colours',
   'surfaces',
+  'frame',
   'amp',
   'rack',
   'knob',
@@ -934,6 +948,7 @@ export type TLookPackPart = (typeof LOOK_PACK_PARTS)[number];
 export const lookPackParts = (pack: ILookPack): TLookPackPart[] => [
   ...(pack.theme ? (['colours'] as const) : []),
   ...(pack.theme?.surfaces ? (['surfaces'] as const) : []),
+  ...(pack.theme?.frame ? (['frame'] as const) : []),
   ...(pack.theme?.amp ? (['amp'] as const) : []),
   ...(pack.rack ? (['rack'] as const) : []),
   // A knob or slider pack is that part; a theme brings one when it names one

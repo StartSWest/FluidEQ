@@ -37,6 +37,7 @@ const PART: Record<
 > = {
   colours: { glyph: 'theme', name: 'lookStore.part.colours' },
   surfaces: { glyph: 'image', name: 'lookStore.part.surfaces' },
+  frame: { glyph: 'theme', name: 'lookStore.part.frame' },
   amp: { glyph: 'player', name: 'lookStore.part.amp' },
   rack: { glyph: 'rack', name: 'lookStore.part.rack' },
   knob: { glyph: 'knob', name: 'lookStore.part.knob' },

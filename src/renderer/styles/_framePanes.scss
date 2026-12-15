@@ -1,0 +1,41 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'theme' as *;
+
+// WHAT EVERY PANE OF A WORN THEME'S FRAME SHARES: where it stands and its
+// rim, read by the three panes (`ThemeFrame.scss`), the plate under the EQ
+// and rack pages (`DevicePlate.scss`), and the title bar and transport bar
+// when a theme makes them panes too (`ThemeRails.scss`). One place, so a
+// pane the theme adds is the same gear as the others.
+
+// Where a pane stands in its column: 8px under the title bar, 10px over the
+// transport bar (the section cards' own places, `App.scss`).
+$pane-top: 8px;
+$pane-foot: 10px;
+
+// The rim a theme gives every pane is `--pane-rim` and `--pane-rim-inner`,
+// set on the root by `ThemeRails.scss`; with no frame worn a pane keeps its
+// own edge.
+// `$fallback` is the pane's own edge where no theme names a rim.
+@mixin pane-rim($fallback) {
+  border: 1px solid var(--pane-rim, #{$fallback});
+  box-shadow: var(--pane-rim-inner, none);
+}
+
+// A theme's fitting (a screw, a rivet) in each corner of a pane, laid on a
+// layer over the pane's grounds and under no pointer. It stands where the
+// pane's radius already leaves the corner clear, and is no bigger than that
+// room allows (`IRimFitting`, 14px at most, 2px in at least).
+@mixin pane-fittings {
+  $at: var(--frame-fitting-inset);
+  $size: var(--frame-fitting-size) var(--frame-fitting-size);
+  background:
+    var(--frame-fitting) left $at top $at / $size no-repeat,
+    var(--frame-fitting) right $at top $at / $size no-repeat,
+    var(--frame-fitting) left $at bottom $at / $size no-repeat,
+    var(--frame-fitting) right $at bottom $at / $size no-repeat;
+}

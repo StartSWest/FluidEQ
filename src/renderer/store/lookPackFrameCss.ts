@@ -1,0 +1,205 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import {
+  RAIL_MATERIAL_STRENGTH,
+  RAIL_STRENGTH_WITHOUT_INK,
+  type IFrameSkin,
+  type IRailSkin,
+  type IThemeFrame,
+} from '../../common/lookPackFrame';
+import { lookColourCss, type TLookColour } from '../../common/lookPackColour';
+import { surfaceLayerCss } from './lookPackCss';
+
+/**
+ * A worn theme's frame as the variables `ThemeRails.scss` reads
+ * (`--frame-*`), written by the app from the pack's checked recipe
+ * (`common/lookPackFrame.ts`): colours the app spells itself, numbers in
+ * bounds, pictures as data URLs the reader let through. Nothing of the pack
+ * reaches the sheet as text of its own.
+ *
+ * The shapes are written once; the colours for a dark window, and under
+ * `data-window-ink='dark'` for a light one. A colour the dark window's dress
+ * names and the light one's does not is taken back there (`initial`), so a
+ * light window never wears an ink made for a dark one: what it leaves out
+ * falls to the window's own.
+ */
+
+const px = (value: number) => `${Math.round(value * 100) / 100}px`;
+const pct = (value: number) => `${Math.round(value * 1000) / 10}%`;
+
+type TLine = [name: string, value: string];
+
+const colourLine = (name: string, colour: TLookColour | undefined): TLine[] =>
+  colour === undefined ? [] : [[name, lookColourCss(colour)]];
+
+/** A rail's ground, edge and words. */
+const railLines = (
+  name: 'header' | 'bar',
+  rail: IRailSkin,
+  pictures: Record<string, string>,
+): TLine[] => {
+  const prefix = `--frame-${name}`;
+  const drawn = (rail.layers ?? []).flatMap((layer) => {
+    const css = surfaceLayerCss(layer, pictures);
+    return css === undefined ? [] : [{ css, blend: layer.blend ?? 'normal' }];
+  });
+  // The theme's plate, as the plate itself is laid (`plate-ground`): its
+  // skin over its base. Its own layers lie over the plate.
+  const material = rail.material
+    ? [
+        {
+          css: 'var(--plate-skin, linear-gradient(transparent 0 0))',
+          blend: 'normal',
+        },
+        {
+          css: 'linear-gradient(var(--plate-base, transparent) 0 0)',
+          blend: 'normal',
+        },
+      ]
+    : [];
+  const layers = [...drawn, ...material];
+  const lines: TLine[] = [];
+  if (layers.length > 0) {
+    const cap =
+      rail.ink === undefined && !rail.material ? RAIL_STRENGTH_WITHOUT_INK : 1;
+    const strength =
+      rail.strength ?? (rail.material ? RAIL_MATERIAL_STRENGTH : cap);
+    lines.push(
+      [`${prefix}-layers`, layers.map(({ css }) => css).join(', ')],
+      [`${prefix}-blend`, layers.map(({ blend }) => blend).join(', ')],
+      [`${prefix}-veil`, pct(1 - Math.min(strength, cap))],
+    );
+  }
+  lines.push(
+    ...colourLine(`${prefix}-edge`, rail.edge),
+    ...colourLine(`${prefix}-relief`, rail.relief),
+    ...colourLine(`${prefix}-ink`, rail.ink),
+    ...colourLine(`${prefix}-ink-muted`, rail.inkMuted),
+    ...colourLine(`${prefix}-screen`, rail.screen),
+  );
+  // On the theme's plate with no words of its own, the rail's quiet words
+  // are the plate's, which it was made to be read in; its first ink is the
+  // window's, as it is on the plate.
+  if (rail.material && rail.inkMuted === undefined) {
+    lines.push([`${prefix}-ink-muted`, 'var(--plate-ink-muted)']);
+  }
+  return lines;
+};
+
+const skinLines = (
+  skin: IFrameSkin | undefined,
+  pictures: Record<string, string>,
+): TLine[] => {
+  if (!skin) {
+    return [];
+  }
+  return [
+    ...(skin.header ? railLines('header', skin.header, pictures) : []),
+    ...(skin.bar ? railLines('bar', skin.bar, pictures) : []),
+    ...colourLine('--frame-tabs-lamp', skin.tabs?.lamp),
+    ...colourLine('--frame-tabs-fill', skin.tabs?.fill),
+    ...colourLine('--frame-tabs-ink', skin.tabs?.ink),
+    ...colourLine('--frame-tabs-ink-active', skin.tabs?.inkActive),
+    ...colourLine('--frame-name-light', skin.name?.light),
+    ...colourLine('--frame-name-dark', skin.name?.dark),
+    ...colourLine('--frame-name-version', skin.name?.version),
+    ...colourLine('--frame-rim-edge', skin.rim?.edge),
+    ...colourLine('--frame-rim-inner', skin.rim?.inner),
+  ];
+};
+
+const shapeLines = (
+  frame: IThemeFrame,
+  pictures: Record<string, string>,
+): TLine[] => {
+  const lines: TLine[] = [];
+  if (frame.tabs?.thickness !== undefined) {
+    lines.push(['--frame-tabs-thickness', px(frame.tabs.thickness)]);
+  }
+  if (frame.tabs?.radius !== undefined) {
+    lines.push(['--frame-tabs-radius', px(frame.tabs.radius)]);
+  }
+  if (frame.name?.depth !== undefined) {
+    lines.push(['--frame-name-depth', px(frame.name.depth)]);
+  }
+  const fitting = frame.rim?.fitting;
+  const data = fitting ? pictures[fitting.picture] : undefined;
+  if (fitting && data !== undefined) {
+    lines.push(
+      ['--frame-fitting', `url("${data}")`],
+      ['--frame-fitting-size', px(fitting.size)],
+      ['--frame-fitting-inset', px(fitting.inset)],
+    );
+  }
+  return lines;
+};
+
+const block = (selector: string, lines: TLine[]): string[] =>
+  lines.length === 0
+    ? []
+    : [
+        `${selector} { ${lines.map(([name, value]) => `${name}: ${value};`).join(' ')} }`,
+      ];
+
+/** The whole sheet for one worn theme's frame. */
+export const themeFrameCss = (
+  frame: IThemeFrame,
+  pictures: Record<string, string>,
+): string => {
+  const dark = skinLines(frame.dark, pictures);
+  const light = skinLines(frame.light, pictures);
+  const named = new Set(light.map(([name]) => name));
+  const takenBack: TLine[] = dark
+    .filter(([name]) => !named.has(name))
+    .map(([name]) => [name, 'initial']);
+  return [
+    ...block(':root[data-theme-frame]', [
+      ...shapeLines(frame, pictures),
+      ...dark,
+    ]),
+    ...block(":root[data-theme-frame][data-window-ink='dark']", [
+      ...light,
+      ...takenBack,
+    ]),
+  ].join('\n');
+};
+
+/**
+ * The root's attributes for the frame's shapes, which `ThemeRails.scss`
+ * keys its rules on: only the parts the theme names, so one it leaves out
+ * keeps the window's own.
+ */
+export const themeFrameAttributes = (
+  frame: IThemeFrame,
+): Record<string, string> => {
+  const attributes: Record<string, string> = {};
+  if (frame.header || frame.dark?.header || frame.light?.header) {
+    attributes.frameHeader = frame.header?.form ?? 'rail';
+    if (frame.header?.screens) {
+      attributes.frameHeaderScreens = '';
+    }
+  }
+  if (frame.bar || frame.dark?.bar || frame.light?.bar) {
+    attributes.frameBar = frame.bar?.form ?? 'rail';
+    if (frame.bar?.screen) {
+      attributes.frameBarScreen = '';
+    }
+  }
+  if (frame.tabs || frame.dark?.tabs || frame.light?.tabs) {
+    attributes.frameTabs = frame.tabs?.mark ?? 'line';
+  }
+  if (frame.name || frame.dark?.name || frame.light?.name) {
+    attributes.frameName = frame.name?.relief ?? 'flat';
+  }
+  if (frame.rim || frame.dark?.rim || frame.light?.rim) {
+    attributes.frameRim = frame.rim?.style ?? 'line';
+    if (frame.rim?.fitting) {
+      attributes.frameFitting = '';
+    }
+  }
+  return attributes;
+};

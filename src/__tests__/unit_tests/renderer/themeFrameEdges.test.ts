@@ -81,3 +81,30 @@ describe('the open tab’s mark in Colourful mode', () => {
     );
   });
 });
+
+describe('the frame a theme makes of the rails, the tabs and the name', () => {
+  const rails = rulesOf('ThemeRails.scss');
+
+  it('touches nothing with no frame worn: every rule waits on a part the theme chose', () => {
+    expect(rails.length).toBeGreaterThan(10);
+    rails.forEach((rule) =>
+      rule.selectors.forEach((selector) =>
+        expect(selector).toMatch(
+          /^(:root(\[data-frame-[a-z-]+(=[a-z']+)?\]|\[data-theme-frame\]|:is\(\[data-frame-tabs)|\.wordmark-letters__theme|:root:not\(\[data-window-ink=dark\]\) \.wordmark-letters__theme|:root\[data-window-ink=dark\] \.wordmark-letters__theme)/,
+        ),
+      ),
+    );
+  });
+
+  it('hides the name’s theme colours unless they were made for the window’s ink', () => {
+    expect(
+      having(rails, '.wordmark-letters__theme')[0].declarations.get('display'),
+    ).toBe('none');
+    expect(
+      having(
+        rails,
+        ':root:not([data-window-ink=dark]) .wordmark-letters__theme--dark',
+      )[0].declarations.get('display'),
+    ).toBe('inline');
+  });
+});

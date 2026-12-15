@@ -43,6 +43,7 @@ const lookStore = {
   'lookStore.brings': 'इसमें क्या है',
   'lookStore.part.colours': 'विंडो के रंग',
   'lookStore.part.surfaces': 'विंडो की बनावट',
+  'lookStore.part.frame': 'विंडो का फ्रेम',
   'lookStore.part.amp': 'कॉम्पैक्ट प्लेयर',
   'lookStore.part.rack': 'DSP स्किन',
   'lookStore.part.knob': 'नॉब',

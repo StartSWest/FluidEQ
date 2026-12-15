@@ -5440,7 +5440,11 @@ button.graph-legend {
 // On a dark window both keep the line; over a scene on the column the head
 // stays words on the picture, the bar its mark, since a pale key on a night
 // sky would be the brightest thing in the head.
-:root[data-window-ink='dark']:not(.is-scene-column) {
+// A worn theme that names its own mark for the open tab draws it on every
+// row, the light window's too (`ThemeRails.scss`); weighed as before.
+:root[data-window-ink='dark']:not(.is-scene-column):where(
+    :not([data-frame-tabs])
+  ) {
   .workspace-tab-group {
     flex: 0 1 auto;
     height: auto;

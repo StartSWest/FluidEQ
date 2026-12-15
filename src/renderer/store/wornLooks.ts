@@ -38,6 +38,7 @@ import {
 } from './themePutOn';
 import { takeOffInstrumentWhereWorn, wearInstrument } from './wornInstruments';
 import { rackSkinCss, themePlateCss, windowSurfacesCss } from './lookPackCss';
+import drawThemeFrame from './wornFrame';
 import {
   isLookStorePlusMember,
   isLookStoreSettled,
@@ -206,6 +207,7 @@ const drawPlate = () => {
 const drawSurfaces = () => {
   drawThemeSurfaces();
   drawPlate();
+  drawThemeFrame(theme === undefined ? undefined : ownedLookPack(theme));
 };
 
 watchLookStore(drawRack);

@@ -1,0 +1,230 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+/**
+ * A window theme's frame (Ivan, 2026-12-15: "theme everything, even the
+ * header and bottom bar, so I can build more themes" ... "each theme chooses
+ * how, but it must have access to do whatever it wants"). A theme published
+ * after a release must draw in that release with no update, a part an
+ * older app does not know is dropped and never drawn wrong, and a pack too
+ * new for this app is kept for a newer one: each beside a pack that reads.
+ */
+
+import { lookPackParts, readLookPack } from 'common/lookPack';
+import {
+  themeFrameAttributes,
+  themeFrameCss,
+} from 'renderer/store/lookPackFrameCss';
+import { packOf, themeFile } from '../../utils/lookPackKit';
+
+const FRAME = {
+  header: { form: 'pane', screens: true },
+  bar: { form: 'rail', screen: true },
+  tabs: { mark: 'key', thickness: 3, radius: 6 },
+  name: { relief: 'sunk', depth: 1.5, angle: 180 },
+  rim: { style: 'bevel', fitting: { picture: 'screw', size: 9, inset: 5 } },
+  dark: {
+    header: { material: true, edge: '#ffffff24', relief: '#000000b0' },
+    bar: {
+      layers: [{ picture: 'grain', width: 64, height: 64, blend: 'overlay' }],
+      strength: 0.9,
+      ink: '#f0e0c0',
+      inkMuted: 'text-muted',
+      screen: '#101010',
+    },
+    tabs: {
+      lamp: '#e0283c',
+      fill: '#202020',
+      ink: '#c0c0c0',
+      inkActive: '#ffffff',
+    },
+    name: {
+      stops: ['#ffffff', '#c4c8ce', '#3a3e44'],
+      texture: {
+        picture: 'grain',
+        width: 64,
+        height: 64,
+        strength: 0.5,
+        blend: 'soft-light',
+      },
+      light: '#ffffff40',
+      dark: '#000000cc',
+      version: '#ffffff',
+    },
+    rim: { edge: '#000000b3', inner: '#ffffff26' },
+  },
+  light: {
+    name: { stops: ['#202020', '#5a5a5a'] },
+    rim: { edge: '#00000052' },
+  },
+};
+
+const frameOf = (frame: unknown) => packOf(themeFile({ frame })).theme?.frame;
+
+describe('a theme’s frame, as the app reads it', () => {
+  it('reads every part a theme can choose, shapes and both window inks', () => {
+    const frame = frameOf(FRAME);
+    expect(frame?.header).toEqual({ form: 'pane', screens: true });
+    expect(frame?.bar).toEqual({ form: 'rail', screen: true });
+    expect(frame?.tabs).toEqual({ mark: 'key', thickness: 3, radius: 6 });
+    expect(frame?.name).toEqual({ relief: 'sunk', depth: 1.5, angle: 180 });
+    expect(frame?.rim).toEqual({
+      style: 'bevel',
+      fitting: { picture: 'screw', size: 9, inset: 5 },
+    });
+    expect(frame?.dark?.header).toEqual({
+      material: true,
+      edge: '#ffffff24',
+      relief: '#000000b0',
+    });
+    expect(frame?.dark?.bar?.layers).toHaveLength(1);
+    expect(frame?.dark?.bar?.inkMuted).toBe('text-muted');
+    expect(frame?.dark?.name?.stops).toEqual(['#ffffff', '#c4c8ce', '#3a3e44']);
+    expect(frame?.dark?.name?.texture?.blend).toBe('soft-light');
+    expect(frame?.light?.name?.stops).toEqual(['#202020', '#5a5a5a']);
+  });
+
+  it('names the frame among what the theme brings', () => {
+    const pack = packOf(themeFile({ frame: FRAME }));
+    expect(lookPackParts(pack)).toContain('frame');
+    // Positive control: a theme with no frame brings none.
+    expect(lookPackParts(packOf(themeFile({})))).not.toContain('frame');
+  });
+
+  it('keeps a ground strong only where the theme gives its words their own ink', () => {
+    const frame = frameOf({
+      dark: {
+        header: {
+          layers: [{ picture: 'grain', width: 64, height: 64 }],
+          strength: 0.9,
+        },
+        bar: FRAME.dark.bar,
+      },
+    });
+    // No ink of its own: held at the window's cap, its words are the window's.
+    expect(frame?.dark?.header?.strength).toBe(0.35);
+    // Its own ink: drawn as strong as the theme asks.
+    expect(frame?.dark?.bar?.strength).toBe(0.9);
+  });
+
+  it('drops what this app cannot use and draws the rest: an older app reading a newer frame', () => {
+    const frame = frameOf({
+      header: { form: 'floating-glass', screens: 'yes', sparkle: true },
+      tabs: { mark: 'neon-tube', thickness: 9, radius: 6 },
+      name: { relief: 'raised', angle: 400, shimmer: 2 },
+      rim: {
+        style: 'bevel',
+        fitting: { picture: 'missing', size: 9, inset: 5 },
+      },
+      halo: { glow: '#ff0000' },
+      dark: {
+        header: {
+          edge: 'not-a-colour',
+          relief: '#000000b0',
+          layers: [{ picture: 'missing', width: 8, height: 8 }],
+        },
+        name: { stops: ['#ffffff', 'gold'], light: '#ffffff40' },
+        tabs: { lamp: '#e0283c', sparkle: '#ffffff' },
+      },
+    });
+    // What it knows is kept…
+    expect(frame?.tabs).toEqual({ radius: 6 });
+    expect(frame?.name).toEqual({ relief: 'raised' });
+    expect(frame?.rim).toEqual({ style: 'bevel' });
+    expect(frame?.dark?.header).toEqual({ relief: '#000000b0' });
+    expect(frame?.dark?.tabs).toEqual({ lamp: '#e0283c' });
+    // …a run of colours with one it cannot read is no run, its relief stays…
+    expect(frame?.dark?.name).toEqual({ light: '#ffffff40' });
+    // …and a part with nothing it knows is no part.
+    expect(frame?.header).toBeUndefined();
+    expect(frame).not.toHaveProperty('halo');
+  });
+
+  it('keeps the theme, with no frame, when the frame says nothing it can draw', () => {
+    const pack = packOf(
+      themeFile({ frame: { glow: true, dark: { aura: {} } } }),
+    );
+    expect(pack.theme?.shade).toBe(30);
+    expect(pack.theme).not.toHaveProperty('frame');
+  });
+
+  it('answers a theme too new for this app as too new, keeping its id', () => {
+    const file = JSON.parse(themeFile({ frame: FRAME })) as Record<
+      string,
+      unknown
+    >;
+    file.schema = 2;
+    expect(readLookPack(JSON.stringify(file))).toEqual({
+      ok: false,
+      reason: 'too-new',
+      id: 'test-skin',
+    });
+  });
+});
+
+describe('a theme’s frame, as the app draws it', () => {
+  const pack = packOf(themeFile({ frame: FRAME }));
+  const frame = pack.theme?.frame;
+  if (!frame) {
+    throw new Error('no frame');
+  }
+  const css = themeFrameCss(frame, pack.pictures);
+  const [dark, light] = css.split('\n');
+
+  it('writes the shapes once and each window ink’s colours apart', () => {
+    expect(dark.startsWith(':root[data-theme-frame] {')).toBe(true);
+    expect(
+      light.startsWith(":root[data-theme-frame][data-window-ink='dark'] {"),
+    ).toBe(true);
+    expect(dark).toContain('--frame-tabs-thickness: 3px;');
+    expect(dark).toContain('--frame-tabs-lamp: #e0283c;');
+    expect(dark).toContain('--frame-fitting: url("data:image/png;base64,');
+    expect(light).toContain('--frame-rim-edge: #00000052;');
+  });
+
+  it('takes back on a light window what only the dark one names', () => {
+    expect(light).toContain('--frame-tabs-lamp: initial;');
+    expect(light).toContain('--frame-header-edge: initial;');
+    // What the light window names itself is not taken back.
+    expect(light).not.toContain('--frame-rim-edge: initial;');
+  });
+
+  it('lays a rail on the theme’s plate, its quiet words in the plate’s ink', () => {
+    expect(dark).toContain(
+      '--frame-header-layers: var(--plate-skin, linear-gradient(transparent 0 0)), linear-gradient(var(--plate-base, transparent) 0 0);',
+    );
+    expect(dark).toContain('--frame-header-veil: 38%;');
+    expect(dark).toContain('--frame-header-ink-muted: var(--plate-ink-muted);');
+    // Its own layers, its own strength and its own ink.
+    expect(dark).toContain('--frame-bar-veil: 10%;');
+    expect(dark).toContain('--frame-bar-blend: overlay;');
+    expect(dark).toContain('--frame-bar-ink: #f0e0c0;');
+  });
+
+  it('names on the root only the parts the theme chooses', () => {
+    expect(themeFrameAttributes(frame)).toEqual({
+      frameHeader: 'pane',
+      frameHeaderScreens: '',
+      frameBar: 'rail',
+      frameBarScreen: '',
+      frameTabs: 'key',
+      frameName: 'sunk',
+      frameRim: 'bevel',
+      frameFitting: '',
+    });
+    expect(
+      themeFrameAttributes(
+        frameOf({ dark: { rim: { edge: '#000000' } } }) ?? {},
+      ),
+    ).toEqual({ frameRim: 'line' });
+  });
+
+  it('writes nothing of the pack as text of its own', () => {
+    const hostile = frameOf({
+      dark: { tabs: { lamp: 'red; } body { display: none' } },
+      rim: { fitting: { picture: 'grain', size: 9, inset: 5 } },
+    });
+    const written = themeFrameCss(hostile ?? {}, pack.pictures);
+    expect(written).not.toContain('display: none');
+    expect(written).not.toContain('--frame-tabs-lamp');
+  });
+});

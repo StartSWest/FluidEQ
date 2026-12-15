@@ -144,7 +144,8 @@ $eq-row-ink-quiet: color-mix(in srgb, $text-primary 62%, transparent);
 // preset menu read as a button of another kind, and its box was a few
 // pixels off the underlined tab's, so the row moved when the amp's ink
 // turned. Inside `:where` so the page's own rules weigh what they did.
-:root[data-window-ink='dark'] {
+// Not under a worn theme's own mark for the open tab (`ThemeRails.scss`).
+:root[data-window-ink='dark']:where(:not([data-frame-tabs])) {
   .eq-layer-tabs__list {
     height: 30px;
     align-self: center;

@@ -1,0 +1,439 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'framePanes' as *;
+@use 'theme' as *;
+
+// WHAT A WORN THEME MAKES OF THE WINDOW'S FRAME (Ivan, 2026-12-15: "theme
+// everything, even the header and bottom bar, so I can build more themes";
+// "each theme chooses how, but it must have access to do whatever it
+// wants"). Every rule here answers a choice the theme's pack makes
+// (`common/lookPackFrame.ts`), written on the root as `data-frame-*` and
+// `--frame-*` (`store/lookPackFrameCss.ts`): a part the theme leaves out has
+// no attribute and keeps the window's own, and every colour falls back to
+// what the window draws there with no theme. Nothing here is a style of the
+// app's own.
+//
+// The title bar and the transport bar are rails or panes; the open tab's
+// mark is one shape on all three rows of tabs; the name has relief; the
+// panes' rim and fittings are in `_framePanes.scss` and the sheets that draw
+// the panes. Lines of no blur only: a rail's edge, a bevel, a screen's ring.
+
+$header: '#root:not(:has(> .app-workspace.is-app-full)) > .window-titlebar';
+$bar: '.now-playing-bar:not(.is-floating)';
+
+// The window's three buttons stand flush in the title bar's corner, on the
+// window's own edge (`.window-titlebar__controls`, three of 46px): a title
+// bar made a pane ends before them.
+$window-controls: 3 * 46px;
+
+// The rim's colours, for every pane (`pane-rim`, `_framePanes.scss`).
+:root[data-frame-rim] {
+  --pane-rim: var(--frame-rim-edge, var(--plate-edge, #{$card-edge}));
+}
+
+:root[data-frame-rim='bevel'] {
+  --pane-rim-inner: inset 0 0 0 1px
+    var(--frame-rim-inner, color-mix(in srgb, #{$edge-tint} 16%, transparent));
+}
+
+:root[data-frame-rim='none'] {
+  --pane-rim: transparent;
+}
+
+// The window's own inks, named on the body where the window and a theme's
+// ceiling have made them (`ThemeSurfaceInk.scss`), for a rail to fall back on
+// when the theme names none of its own.
+:root[data-theme-frame] body {
+  --frame-text-primary: var(--text-primary);
+  --frame-text-muted: var(--text-muted);
+  --frame-text-faint: var(--text-faint);
+}
+
+// *** The rails ************************************************************
+
+// A rail's ground: the theme's layers for it under the window's colour laid
+// back over them at what is left of its strength; with none, the theme's
+// bars, as the rail wore before.
+@mixin rail-ground($name) {
+  background:
+    linear-gradient(
+      color-mix(
+          in srgb,
+          #{$surface-base}
+            var(
+              --frame-#{$name}-veil,
+              var(--theme-bars-veil, var(--theme-ground-veil, 100%))
+            ),
+          transparent
+        )
+        0 0
+    ),
+    var(
+      --frame-#{$name}-layers,
+      var(
+        --theme-bars-layers,
+        var(--theme-ground-layers, linear-gradient(transparent 0 0))
+      )
+    ),
+    $surface-base;
+  background-blend-mode:
+    normal,
+    var(
+      --frame-#{$name}-blend,
+      var(--theme-bars-blend, var(--theme-ground-blend, normal))
+    );
+}
+
+// Its words: everything in it written in the window's inks writes in the
+// rail's, which the theme made for its ground.
+@mixin rail-inks($name) {
+  --text-primary: var(--frame-#{$name}-ink, var(--frame-text-primary));
+  --text-muted: var(--frame-#{$name}-ink-muted, var(--frame-text-muted));
+  --text-faint: var(--frame-#{$name}-ink-muted, var(--frame-text-faint));
+}
+
+// The window's floor under a rail made a pane: the ground from the window's
+// corner, as the floor is laid, so it runs on unbroken round the pane.
+@mixin floor {
+  background:
+    linear-gradient(
+        color-mix(
+            in srgb,
+            #{$surface-base} var(--theme-ground-veil, 100%),
+            transparent
+          )
+          0 0
+      )
+      fixed,
+    var(--theme-ground-layers, linear-gradient(transparent 0 0)) fixed,
+    $surface-base;
+  background-blend-mode: normal, var(--theme-ground-blend, normal);
+}
+
+@mixin rail-pane($name) {
+  position: absolute;
+  z-index: -1;
+  box-sizing: border-box;
+  @include pane-rim(var(--plate-edge, #{$card-edge}));
+  border-radius: $card-radius;
+  @include rail-ground($name);
+  outline: 1px dashed var(--plate-stitch, transparent);
+  outline-offset: -7px;
+  content: '';
+  pointer-events: none;
+}
+
+:root[data-frame-header] #{$header} {
+  @include rail-ground(header);
+  @include rail-inks(header);
+}
+
+:root[data-frame-header='rail'] #{$header} {
+  box-shadow:
+    inset 0 -1px 0 var(--frame-header-edge, var(--plate-rule, #{$card-edge})),
+    0 1px 0 var(--frame-header-relief, transparent);
+}
+
+:root[data-frame-header='pane'] #{$header} {
+  @include floor;
+  box-shadow: none;
+
+  // One gap in from the window's top and side, and one gap over the panes
+  // under it, which stand `$pane-top` under the bar.
+  &::before {
+    @include rail-pane(header);
+    top: var(--frame-gap, 6px);
+    right: calc(#{$window-controls} + var(--frame-gap, 6px));
+    bottom: calc(var(--frame-gap, 6px) - #{$pane-top});
+    left: var(--frame-gap, 6px);
+  }
+}
+
+:root[data-frame-bar] #{$bar} {
+  @include rail-ground(bar);
+  @include rail-inks(bar);
+}
+
+:root[data-frame-bar='rail'] #{$bar} {
+  box-shadow:
+    inset 0 1px 0 var(--frame-bar-edge, var(--plate-rule, #{$card-edge})),
+    0 -1px 0 var(--frame-bar-relief, transparent);
+}
+
+:root[data-frame-bar='pane'] #{$bar} {
+  @include floor;
+  box-shadow: none;
+
+  // One gap under the panes over it, which end `$pane-foot` over the bar.
+  &::before {
+    @include rail-pane(bar);
+    top: calc(var(--frame-gap, 6px) - #{$pane-foot});
+    right: var(--frame-gap, 6px);
+    bottom: var(--frame-gap, 6px);
+    left: var(--frame-gap, 6px);
+  }
+}
+
+// Fittings on a rail made a pane, as on every pane.
+:root[data-frame-fitting][data-frame-header='pane'] #{$header}::after,
+:root[data-frame-fitting][data-frame-bar='pane'] #{$bar}::after {
+  position: absolute;
+  @include pane-fittings;
+  content: '';
+  pointer-events: none;
+}
+
+:root[data-frame-fitting][data-frame-header='pane'] #{$header}::after {
+  top: var(--frame-gap, 6px);
+  right: calc(#{$window-controls} + var(--frame-gap, 6px));
+  bottom: calc(var(--frame-gap, 6px) - #{$pane-top});
+  left: var(--frame-gap, 6px);
+}
+
+:root[data-frame-fitting][data-frame-bar='pane'] #{$bar}::after {
+  top: calc(var(--frame-gap, 6px) - #{$pane-foot});
+  right: var(--frame-gap, 6px);
+  bottom: var(--frame-gap, 6px);
+  left: var(--frame-gap, 6px);
+}
+
+// *** Screens sunk into a rail *********************************************
+
+// The title bar's wave and its tools, and the transport bar's song, each in
+// a screen set into the rail: the screen's fill under it, and round it a
+// ring of that fill, a dark line and a light one under, so the screen is
+// cut into the rail without moving anything in it.
+@mixin sunk-screen($name) {
+  border-radius: $radius-s;
+  background: var(
+    --frame-#{$name}-screen,
+    var(--plate-panel, #{$surface-panel})
+  );
+  box-shadow:
+    0 0 0 3px
+      var(--frame-#{$name}-screen, var(--plate-panel, #{$surface-panel})),
+    0 0 0 4px
+      var(--frame-rim-edge, color-mix(in srgb, #{$black} 45%, transparent)),
+    0 1px 0 4px
+      var(--frame-rim-inner, color-mix(in srgb, #{$edge-tint} 14%, transparent));
+}
+
+:root[data-frame-header-screens]
+  #{$header}
+  :is(.waveform-visualizer-shell, .titlebar-instrument) {
+  @include sunk-screen(header);
+}
+
+:root[data-frame-bar-screen] #{$bar} .now-playing-bar__track {
+  @include sunk-screen(bar);
+}
+
+// *** The open tab's mark **************************************************
+
+// One mark on the three rows a theme dresses: the title bar's places, a
+// page's head (Bands, Headphone corrections...) and the EQ's row under the
+// graph. The light window's own selector (a track with a raised key,
+// `App.scss`, `_eqLayerTabs.scss`) gives way to it there.
+$title-tab: '.window-titlebar .workspace-tab';
+$page-tab: '.workspace-pill';
+$eq-tab: '.app-workspace .eq-layer-tabs__tab';
+
+:root[data-frame-tabs] {
+  // The tabs' words, each row falling back to its own.
+  #{$title-tab}:not(.is-active):not(:hover) {
+    color: var(--frame-tabs-ink, #{$text-muted});
+  }
+
+  #{$title-tab}.is-active {
+    color: var(--frame-tabs-ink-active, #{$secondary-light});
+  }
+
+  #{$page-tab}:not(.is-active):not(:hover) {
+    color: var(
+      --frame-tabs-ink,
+      color-mix(in srgb, #{$text-primary} 86%, transparent)
+    );
+  }
+
+  #{$page-tab}.is-active {
+    color: var(--frame-tabs-ink-active, #{$text-primary});
+  }
+
+  #{$eq-tab}:not([aria-selected='true']):not(:hover) {
+    color: var(
+      --frame-tabs-ink,
+      color-mix(in srgb, #{$text-primary} 86%, transparent)
+    );
+  }
+
+  #{$eq-tab}[aria-selected='true'] {
+    color: var(--frame-tabs-ink-active, #{$text-primary});
+  }
+}
+
+// A line under the open tab, in the theme's lamp and thickness.
+:root[data-frame-tabs='line'] {
+  .window-titlebar .workspace-tabs__pill,
+  .workspace-tab-group__bar {
+    height: var(--frame-tabs-thickness, 2px);
+    background: var(--frame-tabs-lamp, #{$secondary-default});
+  }
+
+  #{$eq-tab}::after {
+    height: var(--frame-tabs-thickness, 2px);
+  }
+
+  #{$eq-tab}[aria-selected='true']::after {
+    background: var(--frame-tabs-lamp, #{$secondary-default});
+  }
+}
+
+// No line for a shape, or for none at all. The title bar's sliding mark
+// becomes the shape itself (below); with none it goes too.
+:root:is(
+  [data-frame-tabs='capsule'],
+  [data-frame-tabs='key'],
+  [data-frame-tabs='none']
+) {
+  .workspace-tab-group__bar {
+    opacity: 0;
+  }
+
+  #{$eq-tab}[aria-selected='true']::after {
+    background: transparent;
+  }
+}
+
+:root[data-frame-tabs='none'] .window-titlebar .workspace-tabs__pill {
+  opacity: 0;
+}
+
+// A shape behind the open tab. In the title bar it is the bar that already
+// slides from tab to tab, grown round the word, so it keeps its motion (the
+// tabs there divide with a line of their own on `::before`). On a page's
+// head and the EQ's row it is a layer of the open tab's own under its word,
+// so the tab keeps its box and nothing moves; a row's first tab would put
+// it past the row's edge, which the row clips, so such a row starts that
+// much in.
+:root:is([data-frame-tabs='capsule'], [data-frame-tabs='key']) {
+  .window-titlebar .workspace-tabs__pill {
+    top: 50%;
+    bottom: auto;
+    left: 8px;
+    width: calc(var(--tab-pill-width, 0px) - 16px);
+    height: 30px;
+    translate: 0 -50%;
+  }
+
+  :is(#{$page-tab}, #{$eq-tab}) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  :is(.workspace-tab-group, .app-workspace .eq-layer-tabs__list) {
+    padding-left: 12px;
+  }
+
+  :is(#{$page-tab}.is-active, #{$eq-tab}[aria-selected='true'])::before {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: -11px;
+    left: -11px;
+    height: 30px;
+    content: '';
+    pointer-events: none;
+    translate: 0 -50%;
+  }
+}
+
+$shapes: '.window-titlebar .workspace-tabs__pill, #{$page-tab}.is-active::before, #{$eq-tab}[aria-selected="true"]::before';
+
+:root[data-frame-tabs='capsule'] {
+  #{$shapes} {
+    border-radius: var(--frame-tabs-radius, 999px);
+    background: var(
+      --frame-tabs-fill,
+      color-mix(in srgb, #{$secondary-default} 20%, transparent)
+    );
+    box-shadow: inset 0 0 0 1px
+      var(
+        --frame-tabs-lamp,
+        color-mix(in srgb, #{$secondary-default} 55%, transparent)
+      );
+  }
+}
+
+// A key pressed into the plate: its fill, a dark line along its top edge
+// and a light one along its foot, and its edge in the lamp.
+:root[data-frame-tabs='key'] {
+  #{$shapes} {
+    border-radius: var(--frame-tabs-radius, #{$radius-s});
+    background: var(
+      --frame-tabs-fill,
+      var(--plate-band, color-mix(in srgb, #{$black} 30%, transparent))
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #{$black} 45%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, #{$edge-tint} 14%, transparent),
+      inset 0 0 0 1px var(--frame-tabs-lamp, transparent);
+  }
+}
+
+// *** The name *************************************************************
+
+// Its relief, raised or sunk: a light line on one side of the letters and a
+// dark one on the other, of no blur. Its colours, its picture and the
+// direction they run are drawn in the letters themselves
+// (`WordmarkLetters.tsx`).
+$name: '.header-wordmark__word > .wordmark-letters';
+
+:root[data-frame-name='raised'] #{$name} {
+  filter: drop-shadow(
+      0 calc(-1 * var(--frame-name-depth, 1px)) 0
+        var(
+          --frame-name-light,
+          color-mix(in srgb, #{$edge-tint} 38%, transparent)
+        )
+    )
+    drop-shadow(
+      0 var(--frame-name-depth, 1px) 0
+        var(--frame-name-dark, color-mix(in srgb, #{$black} 70%, transparent))
+    );
+}
+
+:root[data-frame-name='sunk'] #{$name} {
+  filter: drop-shadow(
+      0 var(--frame-name-depth, 1px) 0
+        var(
+          --frame-name-light,
+          color-mix(in srgb, #{$edge-tint} 32%, transparent)
+        )
+    )
+    drop-shadow(
+      0 calc(-1 * var(--frame-name-depth, 1px)) 0
+        var(--frame-name-dark, color-mix(in srgb, #{$black} 75%, transparent))
+    );
+}
+
+:root[data-frame-name] .header-wordmark__version {
+  color: var(--frame-name-version, #{$text-primary});
+}
+
+// The theme's colours and picture for the name, drawn over the window's own
+// in the letters (`WordmarkThemeInk.tsx`), one set for each window ink:
+// only the set made for the ink the window has now is shown.
+.wordmark-letters__theme {
+  display: none;
+}
+
+:root:not([data-window-ink='dark']) .wordmark-letters__theme--dark,
+:root[data-window-ink='dark'] .wordmark-letters__theme--light {
+  display: inline;
+}

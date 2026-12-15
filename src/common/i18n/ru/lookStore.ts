@@ -45,6 +45,7 @@ const lookStore = {
   'lookStore.brings': 'Что входит',
   'lookStore.part.colours': 'Цвета окна',
   'lookStore.part.surfaces': 'Текстуры окна',
+  'lookStore.part.frame': 'Рамка окна',
   'lookStore.part.amp': 'Компактный плеер',
   'lookStore.part.rack': 'Скин DSP',
   'lookStore.part.knob': 'Регулятор',

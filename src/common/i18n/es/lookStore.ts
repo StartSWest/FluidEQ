@@ -46,6 +46,7 @@ const lookStore = {
   'lookStore.brings': 'Qué trae',
   'lookStore.part.colours': 'Colores de la ventana',
   'lookStore.part.surfaces': 'Texturas de la ventana',
+  'lookStore.part.frame': 'Marco de la ventana',
   'lookStore.part.amp': 'Reproductor compacto',
   'lookStore.part.rack': 'Piel del DSP',
   'lookStore.part.knob': 'Perilla',
