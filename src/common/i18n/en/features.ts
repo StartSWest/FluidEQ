@@ -24,8 +24,6 @@ export default {
   'features.stops.karaoke': 'Off: no song separation and no stage',
   'features.stops.video': 'Off: its built-in browser is never started',
   'features.stops.share': 'Off: no network links and no sharing service',
-  'features.stops.community':
-    'Off: no Store or gallery updates; your look stays',
   'features.offFree': 'Off: costs nothing',
   'features.welcome.eyebrow': 'Welcome to {product}',
   'features.welcome.title': 'What will you use it for?',

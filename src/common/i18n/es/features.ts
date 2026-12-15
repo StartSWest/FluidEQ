@@ -26,8 +26,6 @@ export default {
   'features.stops.video': 'Apagado: su navegador integrado nunca se inicia',
   'features.stops.share':
     'Apagado: sin conexiones de red ni servicio para compartir',
-  'features.stops.community':
-    'Apagado: sin novedades de la Tienda ni de la galería; tu aspecto se queda',
   'features.offFree': 'Apagado: no gasta nada',
   'features.welcome.eyebrow': 'Te damos la bienvenida a {product}',
   'features.welcome.title': '¿Para qué lo vas a usar?',

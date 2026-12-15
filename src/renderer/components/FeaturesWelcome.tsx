@@ -4,6 +4,7 @@ import { useId, useRef, useState } from 'react';
 import { PRODUCT_NAME } from 'common/branding';
 import {
   FEATURE_PRESETS,
+  FEATURES,
   PRESET_FEATURES_OFF,
   presetOfFeatures,
   withFeature,
@@ -21,11 +22,7 @@ import Switch from '../widgets/Switch';
 import DialogFrame from './DialogFrame';
 import { isDisclaimerAccepted } from './DisclaimerGate';
 import { WORKSPACE_TAB_KEY } from '../workspaceTabs';
-import {
-  FEATURE_STOPS,
-  PRESET_NAMES,
-  SWITCHABLE_FEATURES,
-} from './FeaturesSection';
+import { FEATURE_STOPS, PRESET_NAMES } from './FeaturesSection';
 import '../styles/Button.scss';
 import '../styles/FeaturesWelcome.scss';
 
@@ -107,7 +104,7 @@ const PresetCard = ({ preset }: { preset: TFeaturePreset }) => {
         <span className="features-welcome__glyph is-fixed">
           <MenuIcon name="layout" />
         </span>
-        {SWITCHABLE_FEATURES.map((feature) => (
+        {FEATURES.map((feature) => (
           <span
             key={feature}
             className={`features-welcome__glyph${goes.includes(feature) ? ' is-out' : ''}`}
@@ -210,7 +207,7 @@ const FeaturesWelcome = ({ onDone }: { onDone: () => void }) => {
           </button>
           {isEachOpen && (
             <div className="features-welcome__each">
-              {SWITCHABLE_FEATURES.map((feature) => (
+              {FEATURES.map((feature) => (
                 <EachRow key={feature} feature={feature} />
               ))}
             </div>

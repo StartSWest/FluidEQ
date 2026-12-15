@@ -399,8 +399,6 @@ export interface ITrayDeps {
     mode: () => TWindowMode;
     setMode: (mode: TWindowMode) => Promise<unknown>;
     version: string;
-    /** Whether the Store part is switched on (`common/features.ts`). */
-    hasStore?: () => boolean;
   };
 }
 
@@ -603,7 +601,7 @@ export const setTrayUpdateReady = (
 const makeDrawnMenu = (
   icon: Tray,
   getMainWindow: () => BrowserWindow | null,
-  { mode, setMode, version, hasStore }: NonNullable<ITrayDeps['drawnMenu']>,
+  { mode, setMode, version }: NonNullable<ITrayDeps['drawnMenu']>,
 ): ITrayMenu => {
   const menu = createTrayMenu({
     getMainWindow,
@@ -625,7 +623,6 @@ const makeDrawnMenu = (
           onCheckForUpdates !== undefined &&
           !isUpdateReady,
         canRecover: onRecoverWindow !== undefined,
-        hasStore: hasStore?.() ?? true,
         ...(mark ? { mark } : {}),
       };
     },

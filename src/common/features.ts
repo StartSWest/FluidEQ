@@ -9,12 +9,15 @@
  * Each is one of the title bar's places, by the same name, so a switch and
  * its tab can never disagree about what they are. The equaliser and the
  * audio engine are not here: they are what FluidEQ is, and never go off.
+ * Nor is the Plus tab, the Store (Ivan, 2026-12-15: "the store is
+ * mandatory"): it is always on, and a choice stored by the build that could
+ * switch it off reads as on (`readFeaturesOff` keeps only these names).
  *
  * OFF MEANS IT COSTS NOTHING: no tab, no page, no helper, no listener, no
  * capture, no network. What each one stops is said where it is stopped.
  */
 
-/** In the order the switches stand: sound, then media, then the shared ones. */
+/** In the order the switches stand: sound, then media, then sharing. */
 export const FEATURES = [
   'dsp',
   'mic',
@@ -23,7 +26,6 @@ export const FEATURES = [
   'karaoke',
   'video',
   'share',
-  'community',
 ] as const;
 
 export type TFeature = (typeof FEATURES)[number];
@@ -37,7 +39,6 @@ export const FEATURE_GROUPS: Record<TFeature, 'sound' | 'media' | 'shared'> = {
   karaoke: 'media',
   video: 'media',
   share: 'shared',
-  community: 'shared',
 };
 
 /** Which parts are switched off. Every part not named is on. */
@@ -66,21 +67,11 @@ export type TFeaturePreset = (typeof FEATURE_PRESETS)[number];
 /** What each preset switches off. */
 export const PRESET_FEATURES_OFF: Record<TFeaturePreset, TFeaturesOff> = {
   everything: [],
-  // Everything that shapes the sound stays; the players and the shared
-  // places go.
-  audio: ['library', 'karaoke', 'video', 'share', 'community'],
+  // Everything that shapes the sound stays; the players and Share Audio go.
+  audio: ['library', 'karaoke', 'video', 'share'],
   // The equaliser alone, with its headphone corrections, which live on the
   // EQ's own Headphone corrections page.
-  headphone: [
-    'dsp',
-    'mic',
-    'games',
-    'library',
-    'karaoke',
-    'video',
-    'share',
-    'community',
-  ],
+  headphone: ['dsp', 'mic', 'games', 'library', 'karaoke', 'video', 'share'],
 };
 
 /** The preset these switches are, or undefined for a choice of one's own. */

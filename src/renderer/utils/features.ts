@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import {
   FEATURES_OFF_KEY,
+  isFeature,
   readFeaturesOff,
   sameFeaturesOff,
   type TFeature,
@@ -72,6 +73,15 @@ export const useFeaturesOff = (): TFeaturesOff =>
 
 export const useFeatureOn = (feature: TFeature): boolean =>
   !useFeaturesOff().includes(feature);
+
+/**
+ * Whether a title bar place is on: a part that can be switched off, by its
+ * switch; any other (the equaliser, the Store) always.
+ */
+export const usePlaceOn = (place: string): boolean => {
+  const off = useFeaturesOff();
+  return !isFeature(place) || !off.includes(place);
+};
 
 /**
  * Switches parts on or off. The window follows at once; main writes it down

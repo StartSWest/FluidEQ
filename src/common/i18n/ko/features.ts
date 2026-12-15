@@ -24,8 +24,6 @@ export default {
   'features.stops.karaoke': '꺼짐: 곡 분리도, 무대도 없습니다',
   'features.stops.video': '꺼짐: 내장 브라우저가 시작되지 않습니다',
   'features.stops.share': '꺼짐: 네트워크 연결도, 공유 서비스도 없습니다',
-  'features.stops.community':
-    '꺼짐: 스토어와 갤러리 업데이트가 없습니다. 모양은 그대로입니다',
   'features.offFree': '꺼짐: 자원을 쓰지 않습니다',
   'features.welcome.eyebrow': '{product}에 오신 것을 환영합니다',
   'features.welcome.title': '어디에 사용하시겠어요?',

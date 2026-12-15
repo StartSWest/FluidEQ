@@ -26,8 +26,6 @@ export default {
   'features.stops.karaoke': 'बंद: न गानों का अलगाव, न स्टेज',
   'features.stops.video': 'बंद: इसका अंतर्निहित ब्राउज़र कभी शुरू नहीं होता',
   'features.stops.share': 'बंद: न नेटवर्क कनेक्शन, न साझा करने की सेवा',
-  'features.stops.community':
-    'बंद: स्टोर या गैलरी के अपडेट नहीं; आपका रूप बना रहता है',
   'features.offFree': 'बंद: कुछ भी खर्च नहीं',
   'features.welcome.eyebrow': '{product} में आपका स्वागत है',
   'features.welcome.title': 'आप इसका उपयोग किसलिए करेंगे?',

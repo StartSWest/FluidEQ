@@ -26,8 +26,6 @@ export default {
   'features.stops.video': 'Desligado: o navegador integrado nunca é iniciado',
   'features.stops.share':
     'Desligado: sem conexões de rede e sem serviço de compartilhamento',
-  'features.stops.community':
-    'Desligado: sem novidades da Loja ou da galeria; sua aparência continua',
   'features.offFree': 'Desligado: não gasta nada',
   'features.welcome.eyebrow': 'Boas-vindas ao {product}',
   'features.welcome.title': 'Para que você vai usar?',

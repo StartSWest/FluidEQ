@@ -21,8 +21,6 @@ export interface ITrayMenuFacts {
   canInstall: boolean;
   canCheck: boolean;
   canRecover: boolean;
-  /** False while the Store part is switched off in the main menu. */
-  hasStore?: boolean;
   /** The tray's own mark as it is worn now, a PNG data URL. */
   mark?: string;
 }
@@ -135,21 +133,16 @@ export const trayMenuModel = ({
   }
 
   if (state) {
-    rows.push({ kind: 'rule' });
-    if (facts.hasStore !== false) {
-      rows.push({
+    rows.push(
+      { kind: 'rule' },
+      {
         kind: 'action',
         act: 'store',
         label: say('tabs.plusTab'),
         icon: 'plus',
-      });
-    }
-    rows.push({
-      kind: 'action',
-      act: 'help',
-      label: say('help.menu'),
-      icon: 'guide',
-    });
+      },
+      { kind: 'action', act: 'help', label: say('help.menu'), icon: 'guide' },
+    );
   }
 
   rows.push({ kind: 'rule' });

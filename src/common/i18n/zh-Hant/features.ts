@@ -24,7 +24,6 @@ export default {
   'features.stops.karaoke': '關閉：不分離歌曲，也沒有舞台',
   'features.stops.video': '關閉：內建瀏覽器不會啟動',
   'features.stops.share': '關閉：沒有網路連線，也沒有分享服務',
-  'features.stops.community': '關閉：沒有商店和圖庫的新內容；你的外觀保持不變',
   'features.offFree': '關閉：不佔用任何資源',
   'features.welcome.eyebrow': '歡迎使用 {product}',
   'features.welcome.title': '你打算用它做什麼？',

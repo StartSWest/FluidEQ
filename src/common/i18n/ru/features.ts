@@ -26,8 +26,6 @@ export default {
   'features.stops.video': 'Выключено: встроенный браузер не запускается',
   'features.stops.share':
     'Выключено: нет сетевых подключений и службы общего доступа',
-  'features.stops.community':
-    'Выключено: нет новинок Магазина и галереи; ваше оформление остаётся',
   'features.offFree': 'Выключено: ничего не расходует',
   'features.welcome.eyebrow': 'Добро пожаловать в {product}',
   'features.welcome.title': 'Для чего вы будете его использовать?',

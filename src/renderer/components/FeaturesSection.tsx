@@ -1,7 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { Fragment, useId } from 'react';
-import { isAccountConfigured } from 'common/accountConfig';
 import {
   FEATURE_GROUPS,
   FEATURE_PRESETS,
@@ -35,16 +34,7 @@ export const FEATURE_STOPS: Record<TFeature, TranslationKey> = {
   karaoke: 'features.stops.karaoke',
   video: 'features.stops.video',
   share: 'features.stops.share',
-  community: 'features.stops.community',
 };
-
-/**
- * The parts this build can switch: the Plus tab exists only where an
- * account server is configured, and so does its switch.
- */
-export const SWITCHABLE_FEATURES: readonly TFeature[] = FEATURES.filter(
-  (feature) => feature !== 'community' || isAccountConfigured(),
-);
 
 const FeatureRow = ({ feature }: { feature: TFeature }) => {
   const { t } = useTranslation();
@@ -128,7 +118,7 @@ const FeaturesSection = () => {
             {t('features.preset.own')}
           </span>
         </div>
-        {SWITCHABLE_FEATURES.map((feature) => {
+        {FEATURES.map((feature) => {
           const isNewGroup = FEATURE_GROUPS[feature] !== group;
           group = FEATURE_GROUPS[feature];
           return (

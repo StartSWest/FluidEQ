@@ -69,7 +69,6 @@ import {
   type TShellDialogs,
 } from './useShellDialogs';
 import type useShellEngine from './useShellEngine';
-import { useFeatureOn } from '../utils/features';
 
 /** What this version brought, then the standing slides. */
 const TOUR_SLIDES = featureTourFor(PRODUCT_VERSION);
@@ -106,10 +105,6 @@ const ShellDialogs = ({
   const { globalError, isBlockingError, isLoading, setGlobalError } =
     useFluidEqShell();
   const { t } = useTranslation();
-  // The Store's own news waits while the Store part is switched off in the
-  // main menu; what the terms promise a member (their change, a refund, a
-  // takedown) still reaches them.
-  const isStoreOn = useFeatureOn('community');
   // The licence gate is in front of everything at a first launch: What's New
   // and the notices that open by themselves take their turn once it closes.
   const [gateOpen, setGateOpen] = useState(() => !isDisclaimerAccepted());
@@ -306,7 +301,7 @@ const ShellDialogs = ({
       <PlusTermsNotice />
       {/* Here for the same reason: a maker's scene approved or not is news
           on whichever tab is open. */}
-      {isStoreOn && <SceneReviewNotice />}
+      <SceneReviewNotice />
       {/* What the server tells an account about its scenes: a scene gone
           and its credit back, a takedown, a restore, a refunded buy. */}
       <MemberNotice />
@@ -315,17 +310,17 @@ const ShellDialogs = ({
       <DesktopMovedNotice />
       {/* The starter credits, offered once a new member is in, then once
           more if put away (`StarterWelcome`). */}
-      {isStoreOn && <StarterWelcome />}
+      <StarterWelcome />
       {/* A scene reported from the looks: the menu it was asked from
           closes under the dialog, so the dialog lives here. */}
       <SceneReportHost />
       {/* New scenes announced, once, on whichever tab is open: the set's
           first scene plays on the graph from its button. */}
-      {isStoreOn && <SceneAnnouncementDialog />}
+      <SceneAnnouncementDialog />
       <AppNewsNotice obscured={isNewsObscured} />
       <AppNewsHost />
       {/* A look new in the Store, once each, one a run, quietest of all. */}
-      {isStoreOn && <NewLookNotice />}
+      <NewLookNotice />
       {showFeatureTour && !isFirstRunOpen && (
         <FeatureTour
           // The other What's New starts afresh, on its first slide.

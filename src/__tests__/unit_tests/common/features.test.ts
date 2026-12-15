@@ -17,8 +17,15 @@ import {
 import { PLACE_BAR_ORDER } from '../../../renderer/utils/titlebarPlaces';
 
 describe('the parts of FluidEQ that can be switched off', () => {
-  it('are exactly the title bar places other than the equaliser', () => {
-    expect([...FEATURES].sort()).toEqual([...PLACE_BAR_ORDER].sort());
+  it('are exactly the title bar places other than the equaliser and the Store', () => {
+    expect([...FEATURES].sort()).toEqual(
+      PLACE_BAR_ORDER.filter((place) => place !== 'community').sort(),
+    );
+  });
+
+  it('reads a Store switched off by an earlier build as on: the Store is mandatory', () => {
+    expect(readFeaturesOff(['community', 'karaoke'])).toEqual(['karaoke']);
+    expect(presetOfFeatures(readFeaturesOff(['community']))).toBe('everything');
   });
 
   it('reads a stored value in order, each once, and nothing it does not know', () => {
@@ -32,9 +39,9 @@ describe('the parts of FluidEQ that can be switched off', () => {
 
   it('names the preset a set of switches is, whatever their order', () => {
     expect(presetOfFeatures([])).toBe('everything');
-    expect(
-      presetOfFeatures(['community', 'share', 'video', 'karaoke', 'library']),
-    ).toBe('audio');
+    expect(presetOfFeatures(['share', 'video', 'karaoke', 'library'])).toBe(
+      'audio',
+    );
     expect(presetOfFeatures([...FEATURES])).toBe('headphone');
     expect(presetOfFeatures(['library'])).toBeUndefined();
   });

@@ -28,8 +28,6 @@ export default {
     'Désactivé : son navigateur intégré ne démarre jamais',
   'features.stops.share':
     'Désactivé : aucune connexion réseau, aucun service de partage',
-  'features.stops.community':
-    'Désactivé : aucune nouveauté de la Boutique ni de la galerie ; votre apparence reste',
   'features.offFree': 'Désactivé : ne coûte rien',
   'features.welcome.eyebrow': 'Bienvenue dans {product}',
   'features.welcome.title': 'À quoi allez-vous l’utiliser ?',

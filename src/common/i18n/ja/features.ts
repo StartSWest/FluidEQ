@@ -25,8 +25,6 @@ export default {
   'features.stops.karaoke': 'オフ：曲の分離もステージもありません',
   'features.stops.video': 'オフ：内蔵ブラウザーは起動しません',
   'features.stops.share': 'オフ：ネットワーク接続も共有サービスもありません',
-  'features.stops.community':
-    'オフ：ストアとギャラリーの更新はありません。外観はそのままです',
   'features.offFree': 'オフ：負荷はかかりません',
   'features.welcome.eyebrow': '{product} へようこそ',
   'features.welcome.title': '何に使いますか？',

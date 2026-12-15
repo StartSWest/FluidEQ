@@ -30,8 +30,6 @@ export default {
     'Disattivato: il suo browser integrato non viene mai avviato',
   'features.stops.share':
     'Disattivato: nessuna connessione di rete e nessun servizio di condivisione',
-  'features.stops.community':
-    'Disattivato: nessuna novità dal Negozio o dalla galleria; il tuo aspetto resta',
   'features.offFree': 'Disattivato: non costa nulla',
   'features.welcome.eyebrow': 'Ti diamo il benvenuto in {product}',
   'features.welcome.title': 'Per cosa lo userai?',

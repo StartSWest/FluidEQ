@@ -1003,13 +1003,6 @@ const resetActiveEngineAtSessionEnd = (): void => {
 };
 
 // Somebody coming back to the computer, and the app getting out of their way.
-/** The come-back steps that are the Store's alone (`accountComeBackSteps`). */
-const STORE_STEPS = new Set([
-  'gallery scenes',
-  'scene reviews',
-  'scene announcements',
-]);
-
 // The account and Plus refresh on every build; updates only while there is an
 // updater, which development, macOS and Linux never have.
 const comeBack = createComeBackWatch({
@@ -1024,21 +1017,7 @@ const comeBack = createComeBackWatch({
     plusTermsNotice: members.plusTermsNoticeIpc,
     engineCount: members.engineCount,
     sceneAnnouncements: members.sceneAnnouncementsIpc,
-  }).map((step) =>
-    // The Store's own news stops with the Store part switched off; the
-    // membership and the scenes a member owns keep theirs, because a scene
-    // worn on the graph still plays.
-    STORE_STEPS.has(step.name)
-      ? {
-          ...step,
-          run: async (reason: string) => {
-            if (features.isOn('community')) {
-              await step.run(reason);
-            }
-          },
-        }
-      : step,
-  ),
+  }),
   getActiveAutoUpdater: updates.getActiveAutoUpdater,
   applyUpdateIfUnattended: updates.applyUpdateIfUnattended,
   logger: log,
@@ -1319,7 +1298,6 @@ const onAppReady = async () => {
             ? windowModes.setMode(mainWindow, mode)
             : Promise.resolve(),
         version: appVersion(),
-        hasStore: () => features.isOn('community'),
       },
       // The full app, in the middle of the screen. Both halves matter: a
       // player that cannot be reached cannot be switched back from its own

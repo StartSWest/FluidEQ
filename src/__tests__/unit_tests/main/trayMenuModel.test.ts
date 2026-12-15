@@ -74,13 +74,6 @@ describe("the tray menu's rows", () => {
     expect(drawn.version).toBe('v2.7.0');
   });
 
-  it('has no Store row while the Store part is switched off in the main menu', () => {
-    const drawn = model({ facts: { hasStore: false } });
-    expect(acts(drawn.rows)).not.toContain('store');
-    // Help keeps its place, under the rule the Store shared with it.
-    expect(acts(drawn.rows).slice(6, 8)).toEqual(['-', 'help']);
-  });
-
   it('says the preset playing under the name, and what off means when off', () => {
     expect(model().status).toBe('Rock');
     expect(model().isOn).toBe(true);

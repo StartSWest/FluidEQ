@@ -26,8 +26,6 @@ export default {
   'features.stops.video': 'Aus: Der eingebaute Browser wird nie gestartet',
   'features.stops.share':
     'Aus: Keine Netzwerkverbindungen und kein Freigabedienst',
-  'features.stops.community':
-    'Aus: Keine Neuheiten aus Shop und Galerie; Ihr Aussehen bleibt',
   'features.offFree': 'Aus: kostet nichts',
   'features.welcome.eyebrow': 'Willkommen bei {product}',
   'features.welcome.title': 'Wofür werden Sie es nutzen?',
