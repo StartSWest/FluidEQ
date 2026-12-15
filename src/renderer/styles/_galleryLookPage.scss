@@ -18,9 +18,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // picture framed twice, a stage round a frame, beside a card that ended
 // halfway down it.
 
+// The picture no wider than 860px (Ivan, 2026-12-14, of a slider's picture
+// filling two thirds of a wide window: "it doesn't have to be that big,
+// perhaps a bit smaller"): the card takes the rest, and below that width
+// the picture gives way first, never the card under its 340.
 .look-page__body {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(340px, 1fr);
+  grid-template-columns: minmax(0, 860px) minmax(340px, 1fr);
   align-items: stretch;
   gap: $spacing-l;
   margin-top: $spacing-m;
