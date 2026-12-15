@@ -1,47 +1,51 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { useEffect, useId, useRef, useState } from 'react';
+import { SOUND_DOOR_SERVER } from '../../common/soundChat/agentProviders';
+import type { ISoundAgentActivity } from '../../common/soundChat/soundAgentActivity';
 import type { IStudioAgentDoor } from '../../common/studioAgent';
 import Glyph from '../community/Glyph';
-import {
-  AGENT_ASSISTANTS,
-  type TAgentAssistant,
-} from '../studio/studioAgentSetup';
 import { selectAll, useStudioCopy } from '../studio/useStudioCopy';
 import { useTranslation } from '../utils/I18nContext';
 import Switch from '../widgets/Switch';
+import '../styles/Button.scss';
 import '../styles/StudioMaker.scss';
-import { shownSoundAgentMessage, soundAgentMessage } from './soundAgentSetup';
+import soundAgentMessage from './soundAgentSetup';
+import SoundAgentProviders from './SoundAgentProviders';
+import soundAgentClientName from './soundAgentClient';
 
 /**
- * "Use your own AI", in Tune with AI's pane: the switch that opens FluidEQ's
- * sound tools to an assistant of the member's own, and the setup to hand it
- * (Ivan, 2026-12-10: "use your ai ... similar to what we did for scenes
- * studio"). The Studio's own card (`StudioAgentLink.tsx`) for another door:
- * the same switch, key and three assistants, in the same words, so somebody
- * who connected their AI to the Studio already knows this one.
+ * "Use your own AI", in Tune with AI's pane: the switch that opens
+ * FluidEQ's sound tools to an assistant of the member's own (Ivan,
+ * 2026-12-10: "use your ai ... similar to what we did for scenes studio").
+ *
+ * FluidEQ adds itself to every AI assistant on the computer the moment the
+ * switch goes on, and the card lists where it stands in each (Ivan,
+ * 2026-12-15: "it needs to register always its own on each AI provider ...
+ * never pending on any other ai"). It used to hand the member a message to
+ * paste into their AI, which then set itself up: pasted into the wrong
+ * assistant, or into one that was connected already, it sent Ivan round
+ * "start a new session" again and again. That message stays for an AI
+ * FluidEQ does not know, behind "Other AI".
+ *
+ * Once an assistant has said hello the card folds to the one line that
+ * says which, so the pane is the activity under it (`SoundAgentFeed.tsx`).
  */
-
-/** What an assistant knows this door as, apart from the Studio's `fluideq`. */
-const SERVER_NAME = 'fluideq-sound';
-
-const NAMES = {
-  claude: 'studio.agent.claude',
-  codex: 'studio.agent.codex',
-  other: 'studio.agent.other',
-} as const;
 
 const bridge = () => window.electron?.ipcRenderer;
 
-export default function SoundAgentLink() {
-  const { t } = useTranslation();
+export default function SoundAgentLink({
+  activity,
+}: {
+  activity: ISoundAgentActivity;
+}) {
+  const { t, locale } = useTranslation();
   const id = useId();
   const setupId = useId();
   const [door, setDoor] = useState<IStudioAgentDoor>();
   const [busy, setBusy] = useState(false);
-  // Other first (Ivan, 2026-12-15: "make other the default selected"): the
-  // general instructions any assistant can follow, before one named product's.
-  const [assistant, setAssistant] = useState<TAgentAssistant>('other');
+  // Unfolded by the member; folded again on its own when an AI connects.
+  const [isUnfolded, setUnfolded] = useState(false);
   const setupRef = useRef<HTMLPreElement>(null);
 
   // Main's answer, whichever asked last; one that failed leaves what stood.
@@ -76,84 +80,148 @@ export default function SoundAgentLink() {
   const url = door?.open ? door.url : undefined;
   const key = door?.open ? door.key : undefined;
   const setup =
-    url && key ? soundAgentMessage(assistant, url, key, SERVER_NAME) : '';
+    url && key ? soundAgentMessage('other', url, key, SOUND_DOOR_SERVER) : '';
   const copy = useStudioCopy(setup, setupRef);
-  // Refused, the whole setup is shown and selected, so Ctrl+C has it all.
   useEffect(() => {
     if (copy.refused) {
       selectAll(setupRef.current);
     }
   }, [copy.refused, setup]);
 
+  const { client, oldKeyAt } = activity;
+  const since = client
+    ? new Intl.DateTimeFormat(locale, {
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(client.since)
+    : '';
+  const clientName = client ? soundAgentClientName(client.name) : undefined;
+  const isFolded = Boolean(url && client && !isUnfolded);
+  // A knock with a key from before the newest: a session of the member's
+  // AI that was open before it, which a new session of it fixes.
+  const isOldKey = oldKeyAt !== undefined && oldKeyAt > (client?.since ?? 0);
+
+  const head = (
+    <div className="studio-agent__head">
+      <span className="studio-agent__glyph" aria-hidden="true">
+        <Glyph name="studio" />
+      </span>
+      <div className="studio-agent__words">
+        {client && url ? (
+          <>
+            <span className="studio-agent__title sound-agent__who">
+              <span className="sound-agent__lamp" aria-hidden="true" />
+              {clientName
+                ? t('soundChat.own.connected', { name: clientName })
+                : t('soundChat.own.connectedAnyone')}
+            </span>
+            <span className="studio-agent__text">
+              {t('soundChat.own.since', { time: since })}
+            </span>
+          </>
+        ) : (
+          <>
+            <label className="studio-agent__title" htmlFor={id}>
+              {t('soundChat.own.title')}
+            </label>
+            <span className="studio-agent__text">
+              {t(url ? 'soundChat.own.bodyOn' : 'soundChat.own.body')}
+            </span>
+          </>
+        )}
+      </div>
+      <Switch
+        id={id}
+        ariaLabel={t('soundChat.own.title')}
+        isOn={door?.open === true}
+        isDisabled={!door || busy}
+        handleToggle={() => adopt(bridge()?.setSoundAgentDoor?.(!door?.open))}
+      />
+    </div>
+  );
+
   return (
     <div className={`studio-agent sound-agent${url ? ' is-open' : ''}`}>
-      <div className="studio-agent__head">
-        <span className="studio-agent__glyph" aria-hidden="true">
-          <Glyph name="studio" />
-        </span>
-        <div className="studio-agent__words">
-          <label className="studio-agent__title" htmlFor={id}>
-            {t('soundChat.own.title')}
-          </label>
-          <span className="studio-agent__text">{t('soundChat.own.body')}</span>
-        </div>
-        <Switch
-          id={id}
-          ariaLabel={t('soundChat.own.title')}
-          isOn={door?.open === true}
-          isDisabled={!door || busy}
-          handleToggle={() => adopt(bridge()?.setSoundAgentDoor?.(!door?.open))}
-        />
-      </div>
+      {head}
       {door?.failed && (
         <p className="studio-notice" role="alert">
           {t('studio.agent.failed')}
         </p>
       )}
+      {url && client && (
+        <button
+          type="button"
+          className="button small subtle sound-agent__fold"
+          aria-expanded={!isFolded}
+          aria-controls={setupId}
+          onClick={() => setUnfolded((was) => !was)}
+        >
+          <span>{t('soundChat.own.connection')}</span>
+          <Glyph name="chevron-right" />
+        </button>
+      )}
       {url && key && (
-        <div id={setupId} className="studio-agent__setup">
-          <div className="studio-agent__setup-head">
-            <span className="studio-agent__setup-title">
-              {t('studio.agent.setupTitle')}
-            </span>
-            <div
-              className="studio-agent__assistants"
-              role="group"
-              aria-label={t('studio.agent.assistant')}
-            >
-              {AGENT_ASSISTANTS.map((name) => (
+        <div id={setupId} className="sound-agent__setup" hidden={isFolded}>
+          <SoundAgentProviders
+            otherAi={
+              <div className="sound-agent__other">
+                <span className="sound-agent__provider-name">
+                  {t('soundChat.own.other')}
+                  <small>{t('soundChat.own.otherHint')}</small>
+                </span>
                 <button
-                  key={name}
                   type="button"
-                  className="studio-idea"
-                  aria-pressed={name === assistant}
-                  onClick={() => setAssistant(name)}
+                  className="button small subtle"
+                  onClick={copy.copy}
                 >
-                  {t(NAMES[name])}
+                  <Glyph name={copy.done ? 'check' : 'copy'} />
+                  {t(
+                    copy.done
+                      ? 'studio.maker.copied'
+                      : 'soundChat.own.copyOther',
+                  )}
                 </button>
-              ))}
-            </div>
-          </div>
-          <pre
-            ref={setupRef}
-            className="studio-prompt studio-agent__code"
-            role="region"
-            // A scrolling box must take focus, or no keyboard can scroll it
-            // (WCAG 2.1.1); the region role and label say what it is.
-            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-            tabIndex={0}
-            aria-label={t('studio.agent.setupTitle')}
-          >
-            {copy.refused
-              ? setup
-              : shownSoundAgentMessage(assistant, url, key, SERVER_NAME)}
-          </pre>
-          <span className="studio-agent__hint">{t('soundChat.own.paste')}</span>
-          <div className="studio-maker__row">
-            <button type="button" className="button small" onClick={copy.copy}>
-              <Glyph name={copy.done ? 'check' : 'copy'} />
-              {t(copy.done ? 'studio.maker.copied' : 'studio.agent.copy')}
-            </button>
+              </div>
+            }
+          />
+          {copy.refused && (
+            <>
+              <pre
+                ref={setupRef}
+                className="studio-prompt studio-agent__code"
+                role="region"
+                // A scrolling box must take focus, or no keyboard can scroll
+                // what is in it (WCAG 2.1.1); its role and label name it.
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+                tabIndex={0}
+                aria-label={t('soundChat.own.other')}
+              >
+                {setup}
+              </pre>
+              <p className="studio-notice" role="status">
+                {t('studio.agent.copyFailed')}
+              </p>
+            </>
+          )}
+          {!client && (
+            <p className="sound-agent__next">
+              <span
+                className="sound-agent__lamp is-waiting"
+                aria-hidden="true"
+              />
+              {t('soundChat.own.next')}
+            </p>
+          )}
+          {isOldKey && (
+            <p className="studio-notice" role="status">
+              {t('soundChat.own.oldKey')}
+            </p>
+          )}
+          <div className="sound-agent__key">
+            <span className="studio-agent__key">
+              <Glyph name="shield" />
+              {t('soundChat.own.keyHint')}
+            </span>
             <button
               type="button"
               className="button small subtle"
@@ -164,15 +232,6 @@ export default function SoundAgentLink() {
               {t('studio.agent.newKey')}
             </button>
           </div>
-          <span className="studio-agent__key">
-            <Glyph name="shield" />
-            {t('studio.agent.keyHint')}
-          </span>
-          {copy.refused && (
-            <p className="studio-notice" role="status">
-              {t('studio.agent.copyFailed')}
-            </p>
-          )}
         </div>
       )}
     </div>

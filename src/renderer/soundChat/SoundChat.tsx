@@ -64,7 +64,8 @@ import {
   useSoundChat,
 } from './soundChatStore';
 import SoundPinPicker, { type ISoundPinPickerHandle } from './SoundPinPicker';
-import SoundAgentLink from './SoundAgentLink';
+import SoundAgentPane from './SoundAgentPane';
+import SoundAgentStrip from './SoundAgentStrip';
 import SoundPinRow from './SoundPinRow';
 import { setSmartMode } from './smartEqStore';
 import '../styles/SoundPins.scss';
@@ -251,23 +252,19 @@ export default function SoundChat() {
         </p>
         {/* Without Claude Code the tools are still there for an AI of the
             member's own. */}
-        <div className="sound-chat__own">
-          <SoundAgentLink />
-        </div>
+        <SoundAgentPane />
       </>
     );
   } else if (view === 'own') {
-    body = (
-      <div className="sound-chat__own">
-        <SoundAgentLink />
-      </div>
-    );
+    body = <SoundAgentPane />;
   } else if (view === 'past') {
     body = <StudioChatPast onOpened={() => setView('chat')} />;
   } else {
     body = (
       <>
         <SoundDraftLine />
+        {/* An AI of the member's own at work, a press from its view. */}
+        <SoundAgentStrip onOpen={() => setView('own')} />
         {started ? (
           <StudioChatThread
             chat={shown}

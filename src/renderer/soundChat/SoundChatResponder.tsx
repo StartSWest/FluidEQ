@@ -34,6 +34,7 @@ import {
   ensureUserDspPresetsLoaded,
   findUserDspPreset,
 } from '../dsp/userDspPresets';
+import useActiveLayers from '../components/useActiveLayers';
 import { useFluidEqContext, useFluidEqLayers } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
@@ -60,6 +61,7 @@ import {
   readPreset,
   readPresets,
   readSound,
+  type ISoundOwnLayer,
 } from './soundReads';
 import {
   heardCurve,
@@ -69,6 +71,7 @@ import {
   soundBefore,
 } from './soundSound';
 import { recordName } from '../../common/recordName';
+import { SOUND_LISTENING_STOPPED } from '../../common/soundChat/soundAgentActivity';
 
 const no = (reason: string): TSoundAnswer => ({ ok: false, reason });
 const yes = (value: unknown): TSoundAnswer => ({ ok: true, value });
@@ -106,6 +109,22 @@ const SoundChatResponder = () => {
   const { t } = useTranslation();
   const layers = useFluidEqLayers();
   const { isLoading } = useFluidEqContext();
+  // The EQ page's own chips, so the assistant names each layer as the
+  // member sees it; the Preset chip is the Curve, read on its own.
+  const chips = useActiveLayers();
+  const ownLayers = (): ISoundOwnLayer[] =>
+    chips.layers
+      .filter((layer) => layer.key !== 'voicing')
+      .map((layer) => ({
+        what: layer.label,
+        name: layer.name,
+        ...(layer.percent === undefined
+          ? {}
+          : { strengthPercent: layer.percent }),
+        heard:
+          layer.isInactive !== true &&
+          !(layer.feature !== undefined && chips.isBypassed(layer.feature)),
+      }));
   const status = useKnownAudioEngineStatus();
   const frames = useLiveAudioFrames();
   const { claim } = useLiveAudioControl();
@@ -273,7 +292,7 @@ const SoundChatResponder = () => {
         return no(
           heard.reason === 'silent'
             ? 'Nothing is playing: FluidEQ asked the member to play the music and waited two minutes with no sound. Tell them, and listen again only when they say it is playing.'
-            : 'The member stopped the listening. Do not start it again unless they ask.',
+            : SOUND_LISTENING_STOPPED,
         );
       }
       const card: ISoundMeasureCard = {
@@ -312,6 +331,7 @@ const SoundChatResponder = () => {
             layers,
             status?.engine,
             t,
+            ownLayers(),
             status?.engine === 'fluid' &&
               !engineRunsKnobEq(status.fluid?.dllVersion),
           ),

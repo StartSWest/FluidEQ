@@ -42,6 +42,35 @@ const soundChatBridge = {
     ipcRenderer.invoke('sound-agent-door-set', open),
   newSoundAgentKey: (): Promise<IStudioAgentDoor> =>
     ipcRenderer.invoke('sound-agent-new-key'),
+  /**
+   * What the member's own AI has done through the door, whole; read as
+   * `readSoundAgentActivity` reads it, since a bridge is no guarantee.
+   */
+  getSoundAgentActivity: (): Promise<unknown> =>
+    ipcRenderer.invoke('sound-agent-activity'),
+  /** Where FluidEQ stands in each AI assistant on the computer. */
+  getSoundAgentProviders: (): Promise<unknown> =>
+    ipcRenderer.invoke('sound-agent-providers'),
+  /** The member's Retry on one of them. */
+  retrySoundAgentProvider: (id: string): Promise<void> =>
+    ipcRenderer.invoke('sound-agent-provider-retry', id),
+  onSoundAgentProviders: (listener: (states: unknown) => void) => {
+    const wrapped = (_event: IpcRendererEvent, states: unknown) =>
+      listener(states);
+    ipcRenderer.on('sound-agent-providers-change', wrapped);
+    return () => {
+      ipcRenderer.removeListener('sound-agent-providers-change', wrapped);
+    };
+  },
+  /** Each change to it, as it happens. */
+  onSoundAgentActivity: (listener: (change: unknown) => void) => {
+    const wrapped = (_event: IpcRendererEvent, change: unknown) =>
+      listener(change);
+    ipcRenderer.on('sound-agent-activity-change', wrapped);
+    return () => {
+      ipcRenderer.removeListener('sound-agent-activity-change', wrapped);
+    };
+  },
   /** Smart EQ: a song or an album measured, with no chat (`smartMeasure.ts`). */
   smartEqMeasure: (reference: TSmartReference): Promise<TSmartMeasured> =>
     ipcRenderer.invoke('smart-eq-measure', reference),

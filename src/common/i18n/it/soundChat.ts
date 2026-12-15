@@ -144,8 +144,132 @@ const soundChat = {
   'soundChat.own.title': 'Usa la tua IA',
   'soundChat.own.body':
     'Apre gli strumenti audio di FluidEQ a un tuo assistente IA: legge il tuo suono, misura i tuoi brani, mette bozze e conserva preset, come questa chat. Solo su questo computer e con la tua chiave; numeri sulla tua musica, mai l’audio.',
-  'soundChat.own.paste':
-    'Incolla questo in una chat con la tua IA. Le dice a cosa servono gli strumenti e come collegarsi; avvia una nuova sessione quando l’ha fatto.',
+  'soundChat.own.bodyOn':
+    'FluidEQ si è aggiunto da solo agli assistenti IA di questo computer:',
+  'soundChat.own.connected':
+    '{name} è collegato',
+  'soundChat.own.connectedAnyone':
+    'La tua IA è collegata',
+  'soundChat.own.since':
+    'dalle {time}',
+  'soundChat.own.connection':
+    'Collegamento',
+  'soundChat.own.providers':
+    'Assistenti IA di questo computer',
+  'soundChat.own.state.connected':
+    'Collegato',
+  'soundChat.own.state.working':
+    'Collegamento…',
+  'soundChat.own.state.missing':
+    'Non installato',
+  'soundChat.own.state.off':
+    'Non collegato',
+  'soundChat.own.why.busy':
+    'Non è stato possibile: il suo file di impostazioni era occupato',
+  'soundChat.own.why.format':
+    'Non è stato possibile: il suo file di impostazioni ha commenti o una forma che FluidEQ non riscrive',
+  'soundChat.own.why.unreadable':
+    'Non è stato possibile leggere o scrivere il suo file di impostazioni',
+  'soundChat.own.why.command':
+    'Non è stato possibile: il suo comando non l’ha fatto',
+  'soundChat.own.retry':
+    'Riprova',
+  'soundChat.own.other':
+    'Altra IA',
+  'soundChat.own.otherHint':
+    'Indirizzo e chiave, per aggiungerla a mano',
+  'soundChat.own.copyOther':
+    'Copia i dati',
+  'soundChat.own.next':
+    'Apri una nuova sessione nella tua IA e chiedile di regolare il tuo suono.',
+  'soundChat.own.oldKey':
+    'Una sessione della tua IA aperta prima della nuova chiave ha ancora quella vecchia: aprine una nuova.',
+  'soundChat.own.keyHint':
+    'La chiave apre solo questi strumenti, su questo computer.',
+  'soundChat.own.yourAi':
+    'La tua IA',
+  'soundChat.own.watch':
+    'Guarda',
+  'soundChat.feed.title':
+    'Cosa fa la tua IA',
+  'soundChat.feed.note':
+    'Quello che la tua IA ti scrive resta nella sua finestra. Qui vedi cosa ha chiesto a FluidEQ e cosa ne è uscito.',
+  'soundChat.feed.now':
+    'ora',
+  'soundChat.feed.someSong':
+    'un brano',
+  'soundChat.feed.someAlbum':
+    'un album',
+  'soundChat.feed.somePreset':
+    'un preset',
+  'soundChat.feed.curveBands':
+    'Bande della Curva: {count}',
+  'soundChat.feed.curveEmpty':
+    'Curva vuota',
+  'soundChat.feed.rackOff':
+    'Filtri spenti',
+  'soundChat.feed.found':
+    'Brani trovati: {count}',
+  'soundChat.feed.presetsListed':
+    'Preset: {count}',
+  'soundChat.feed.curve':
+    'La Curva della bozza (bande: {count})',
+  'soundChat.feed.why.refused':
+    'Il controllo di FluidEQ l’ha rifiutata: più forte, o oltre il picco. La tua IA la corregge.',
+  'soundChat.feed.why.cancelled':
+    'L’hai annullato.',
+  'soundChat.feed.why.unreadable':
+    'Non è stato possibile aprire il file del brano.',
+  'soundChat.feed.why.other':
+    'FluidEQ non ha potuto farlo.',
+  'soundChat.feed.read_sound.done':
+    'Ha letto il suono in riproduzione',
+  'soundChat.feed.read_sound.doing':
+    'Sta leggendo il suono in riproduzione',
+  'soundChat.feed.list_presets.done':
+    'Ha letto l’elenco dei preset',
+  'soundChat.feed.list_presets.doing':
+    'Sta leggendo l’elenco dei preset',
+  'soundChat.feed.read_preset.done':
+    'Ha letto il preset {subject}',
+  'soundChat.feed.read_preset.doing':
+    'Sta leggendo il preset {subject}',
+  'soundChat.feed.read_genre_notes.done':
+    'Ha letto le note di {subject}',
+  'soundChat.feed.read_genre_notes.doing':
+    'Sta leggendo le note di {subject}',
+  'soundChat.feed.find_tracks.done':
+    'Ha cercato «{subject}» nella tua Libreria',
+  'soundChat.feed.find_tracks.doing':
+    'Sta cercando «{subject}» nella tua Libreria',
+  'soundChat.feed.measure_track.done':
+    'Ha misurato {subject}',
+  'soundChat.feed.measure_track.doing':
+    'Sta misurando {subject}',
+  'soundChat.feed.measure_album.done':
+    'Ha misurato l’album {subject}',
+  'soundChat.feed.measure_album.doing':
+    'Sta misurando l’album {subject}',
+  'soundChat.feed.listen_live.done':
+    'Ha ascoltato ciò che suona',
+  'soundChat.feed.listen_live.doing':
+    'Sta ascoltando ciò che suona',
+  'soundChat.feed.check_draft.done':
+    'Ha verificato la bozza su {subject}',
+  'soundChat.feed.check_draft.doing':
+    'Sta verificando la bozza su {subject}',
+  'soundChat.feed.try_draft.done':
+    'Ha messo una bozza: {subject}',
+  'soundChat.feed.try_draft.doing':
+    'Sta mettendo una bozza: {subject}',
+  'soundChat.feed.keep_as_preset.done':
+    'Ha salvato il preset {subject}',
+  'soundChat.feed.keep_as_preset.doing':
+    'Sta salvando il preset {subject}',
+  'soundChat.feed.bring_back.done':
+    'Ha rimesso il tuo suono di prima',
+  'soundChat.feed.bring_back.doing':
+    'Sta rimettendo il tuo suono di prima',
   // The first message, sent by itself when Tune with AI is pressed on a
   // record in the Library.
   'soundChat.start.album':

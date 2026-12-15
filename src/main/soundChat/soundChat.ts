@@ -24,6 +24,12 @@ import createSmartMeasure from './smartMeasure';
 import createSoundLibrary, { type ISoundLibrary } from './soundLibrary';
 import findKaraokeSongFile from '../karaokeSongFile';
 import createSoundTools from './soundTools';
+import { createSoundAgentLog, type TSoundAgentAbout } from './soundAgentLog';
+import { createAgentRegistry } from './agentProviders/agentRegistry';
+import createClaudeCodeProvider from './agentProviders/claudeCodeProvider';
+import { createFileProviders } from './agentProviders/fileProviders';
+import { SOUND_DOOR_SERVER } from '../../common/soundChat/agentProviders';
+import { recordName } from '../../common/recordName';
 
 /**
  * The sound chat, as the Studio's chat carries it: a chat like a scene's,
@@ -187,9 +193,67 @@ export const createSoundChat = ({
       kept,
     });
   const tools = toolsFor(signal);
+
+  // What a call of the member's own AI was about, by the names the member
+  // knows: the song or album of an id, the words searched for, a preset.
+  const text = (value: unknown) =>
+    typeof value === 'string' && value.trim() ? value.trim() : undefined;
+  const songName = (id: unknown) => {
+    const track = typeof id === 'string' ? songs.track(id) : undefined;
+    return track ? recordName(track.title, track.artist) : undefined;
+  };
+  const about: TSoundAgentAbout = (tool, args) => {
+    const subject = (() => {
+      switch (tool) {
+        case 'find_tracks':
+          return text(args.query);
+        case 'measure_track':
+        case 'check_draft':
+          return songName(args.track);
+        case 'measure_album': {
+          const album =
+            typeof args.album === 'string'
+              ? songs.album(args.album)
+              : undefined;
+          return album ? recordName(album.title, album.artist) : undefined;
+        }
+        case 'listen_live':
+          return text(args.song);
+        case 'try_draft':
+        case 'keep_as_preset':
+          return text(args.name);
+        default:
+          return undefined;
+      }
+    })();
+    const presetArg: Record<string, unknown> = {
+      read_preset: args.preset,
+      read_genre_notes: args.genre,
+    };
+    const presetId = text(presetArg[tool]);
+    return {
+      ...(subject ? { subject } : {}),
+      ...(presetId ? { presetId } : {}),
+    };
+  };
+  const ownLog = createSoundAgentLog((change) =>
+    pageOf()?.send('sound-agent-activity-change', change),
+  );
   const ownDoor = createSoundAgentDoor({
     userDataDir,
     tools: toolsFor(() => undefined),
+    log: ownLog,
+    about,
+    // FluidEQ adds itself to every AI assistant on the computer, by
+    // itself (Ivan, 2026-12-15: "never pending on any other ai").
+    registry: createAgentRegistry({
+      providers: [
+        createClaudeCodeProvider(SOUND_DOOR_SERVER),
+        ...createFileProviders(SOUND_DOOR_SERVER),
+      ],
+      send: (states) => pageOf()?.send('sound-agent-providers-change', states),
+      ...(logger ? { logger } : {}),
+    }),
     version,
     handle,
     ...(logger ? { logger } : {}),

@@ -13,6 +13,15 @@ import {
 } from '../studioAgent/agentServer';
 import { createMcpHandler, type IMcpTool } from '../studioAgent/mcpProtocol';
 import type createChatWindow from '../studioChat/chatWindow';
+import type { ISoundAgentActivity } from '../../common/soundChat/soundAgentActivity';
+import type { TSoundAgentAbout, TSoundAgentLog } from './soundAgentLog';
+import {
+  AGENT_PROVIDERS,
+  SOUND_DOOR_SERVER,
+  type TAgentProviderId,
+  type TAgentProviderStates,
+} from '../../common/soundChat/agentProviders';
+import type { TAgentRegistry } from './agentProviders/agentRegistry';
 
 /**
  * Tune with AI for an assistant of the member's own (Ivan, 2026-12-10: "use
@@ -74,6 +83,12 @@ const OUTSIDE = [
 export interface ISoundAgentDoorDeps {
   userDataDir: string;
   tools: readonly IMcpTool[];
+  /** Where each call is written down for the window as it happens. */
+  log: TSoundAgentLog;
+  /** What a call was about, by name, for its line there. */
+  about: TSoundAgentAbout;
+  /** The server in every AI assistant on the computer, following the door. */
+  registry: TAgentRegistry;
   version: string;
   handle: ReturnType<typeof createChatWindow>['handle'];
   logger?: { info(message: string): void; warn(message: string): void };
@@ -82,6 +97,9 @@ export interface ISoundAgentDoorDeps {
 export const createSoundAgentDoor = ({
   userDataDir,
   tools,
+  log,
+  about,
+  registry,
   version,
   handle,
   logger,
@@ -100,19 +118,53 @@ export const createSoundAgentDoor = ({
     }
   };
 
+  // Told once per knock with an old key, not once per retry: a client
+  // that keeps knocking would otherwise push the same line again and again.
+  let toldOldKey = false;
   const server = createAgentServer({
     key: () => settings.key,
     handle: createMcpHandler(
       {
-        name: 'fluideq-sound',
+        name: SOUND_DOOR_SERVER,
         title: 'FluidEQ sound',
         version,
         instructions: `${OUTSIDE}${SOUND_BRIEF}`,
       },
-      tools,
+      log.watched(tools, about),
+      {
+        initialized: (client) => {
+          toldOldKey = false;
+          log.connected(client);
+        },
+      },
     ),
+    wrongKey: () => {
+      if (!toldOldKey) {
+        toldOldKey = true;
+        log.oldKey();
+      }
+    },
     ...(logger ? { logger } : {}),
   });
+
+  /**
+   * The assistants brought to where the door is, without the door waiting
+   * on them: a Claude Code command takes a second or two. Quitting waits
+   * for the last, so FluidEQ never ends with one half done.
+   */
+  let registering: Promise<void> = Promise.resolve();
+  const register = (at: { url: string; key: string } | undefined) => {
+    registering = registry.follow(at).catch(() => undefined);
+  };
+
+  /** Where the door listens and with which key, for the assistants. */
+  const where = () =>
+    listeningOn === undefined
+      ? undefined
+      : {
+          url: `http://${AGENT_HOST}:${listeningOn}${AGENT_PATH}`,
+          key: settings.key,
+        };
 
   const state = (): IStudioAgentDoor =>
     settings.open && listeningOn !== undefined
@@ -136,14 +188,25 @@ export const createSoundAgentDoor = ({
         save();
       }
       logger?.info("The sound door for the member's own AI is open.");
+      register(where());
     } catch (error) {
       failed = true;
       logger?.warn(`The sound door did not open: ${String(error)}`);
     }
   };
 
-  const shut = async () => {
+  /**
+   * The server stops. Switched off by the member, it also leaves every
+   * assistant it was added to; FluidEQ quitting leaves it there, since the
+   * switch is still on and the next launch opens it again.
+   */
+  const shut = async (byMember: boolean) => {
     failed = false;
+    toldOldKey = false;
+    log.clear();
+    if (byMember) {
+      register(undefined);
+    }
     if (listeningOn === undefined) {
       return;
     }
@@ -154,8 +217,11 @@ export const createSoundAgentDoor = ({
   // One change at a time, each doing what the switch says by then: a switch
   // pressed twice quickly must not end listening under a switch that is off.
   let changing: Promise<void> = Promise.resolve();
-  const follow = () => {
-    changing = changing.then(() => (settings.open ? listen() : shut()));
+  // `byMember`: the member's own switch. At launch the door only follows
+  // what was saved: a switch left off is no reason to run every
+  // assistant's commands again on every start.
+  const follow = (byMember = true) => {
+    changing = changing.then(() => (settings.open ? listen() : shut(byMember)));
     return changing;
   };
 
@@ -188,17 +254,48 @@ export const createSoundAgentDoor = ({
       // Read on every request, so the old key stops working at once.
       settings = { ...settings, key: newKey() };
       save();
+      toldOldKey = false;
+      log.keyChanged();
+      if (listeningOn !== undefined) {
+        register(where());
+      }
       return state();
     },
   );
 
+  // What the member's own AI has done since the door opened, read once
+  // when the pane opens; each change after it is pushed.
+  handle<ISoundAgentActivity>(
+    'sound-agent-activity',
+    { rev: 0, steps: [] },
+    () => log.read(),
+  );
+
+  // Each AI assistant's state on the card, and its Retry.
+  handle<TAgentProviderStates | undefined>(
+    'sound-agent-providers',
+    undefined,
+    () => registry.read(),
+  );
+  handle<Promise<void>>(
+    'sound-agent-provider-retry',
+    Promise.resolve(),
+    (id) =>
+      typeof id === 'string' &&
+      (AGENT_PROVIDERS as readonly string[]).includes(id)
+        ? registry.retry(id as TAgentProviderId)
+        : Promise.resolve(),
+  );
+
   // As the member left it.
-  follow().catch(() => undefined);
+  follow(false).catch(() => undefined);
 
   return {
     dispose: async () => {
-      settings = { ...settings, open: false };
-      await follow();
+      // Quitting: the door shuts, the assistants keep the server.
+      await changing;
+      await shut(false);
+      await registering;
     },
   };
 };

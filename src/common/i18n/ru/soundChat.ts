@@ -143,8 +143,132 @@ const soundChat = {
   'soundChat.own.title': 'Использовать свой ИИ',
   'soundChat.own.body':
     'Открывает звуковые инструменты FluidEQ вашему собственному ИИ-помощнику: он читает ваш звук, измеряет песни, включает черновики и сохраняет пресеты, как этот чат. Только на этом компьютере и по вашему ключу; числа о вашей музыке, никогда не звук.',
-  'soundChat.own.paste':
-    'Вставьте это в чат с вашим ИИ. В тексте сказано, для чего нужны инструменты и как подключиться; после этого начните новый сеанс.',
+  'soundChat.own.bodyOn':
+    'FluidEQ сам добавил себя в ИИ-ассистенты на этом компьютере:',
+  'soundChat.own.connected':
+    '{name} подключён',
+  'soundChat.own.connectedAnyone':
+    'Ваш ИИ подключён',
+  'soundChat.own.since':
+    'с {time}',
+  'soundChat.own.connection':
+    'Подключение',
+  'soundChat.own.providers':
+    'ИИ-ассистенты на этом компьютере',
+  'soundChat.own.state.connected':
+    'Подключён',
+  'soundChat.own.state.working':
+    'Подключение…',
+  'soundChat.own.state.missing':
+    'Не установлен',
+  'soundChat.own.state.off':
+    'Не подключён',
+  'soundChat.own.why.busy':
+    'Не удалось: файл настроек был занят',
+  'soundChat.own.why.format':
+    'Не удалось: в файле настроек есть комментарии или форма, которую FluidEQ не переписывает',
+  'soundChat.own.why.unreadable':
+    'Не удалось прочитать или записать файл настроек',
+  'soundChat.own.why.command':
+    'Не удалось: его собственная команда этого не сделала',
+  'soundChat.own.retry':
+    'Повторить',
+  'soundChat.own.other':
+    'Другой ИИ',
+  'soundChat.own.otherHint':
+    'Адрес и ключ, чтобы добавить вручную',
+  'soundChat.own.copyOther':
+    'Скопировать данные',
+  'soundChat.own.next':
+    'Начните новый сеанс в вашем ИИ и попросите его настроить ваш звук.',
+  'soundChat.own.oldKey':
+    'Сеанс вашего ИИ, открытый до нового ключа, всё ещё со старым: начните в нём новый сеанс.',
+  'soundChat.own.keyHint':
+    'Ключ открывает только эти инструменты и только на этом компьютере.',
+  'soundChat.own.yourAi':
+    'Ваш ИИ',
+  'soundChat.own.watch':
+    'Смотреть',
+  'soundChat.feed.title':
+    'Что делает ваш ИИ',
+  'soundChat.feed.note':
+    'То, что ваш ИИ пишет вам, остаётся в его собственном окне. Здесь видно, что он попросил у FluidEQ и что получилось.',
+  'soundChat.feed.now':
+    'сейчас',
+  'soundChat.feed.someSong':
+    'песню',
+  'soundChat.feed.someAlbum':
+    'альбом',
+  'soundChat.feed.somePreset':
+    'пресет',
+  'soundChat.feed.curveBands':
+    'Полос в Кривой: {count}',
+  'soundChat.feed.curveEmpty':
+    'Кривая пуста',
+  'soundChat.feed.rackOff':
+    'Фильтры выключены',
+  'soundChat.feed.found':
+    'Найдено песен: {count}',
+  'soundChat.feed.presetsListed':
+    'Пресетов: {count}',
+  'soundChat.feed.curve':
+    'Кривая черновика (полос: {count})',
+  'soundChat.feed.why.refused':
+    'Проверка FluidEQ отклонила его: громче или выше пика. Ваш ИИ исправит.',
+  'soundChat.feed.why.cancelled':
+    'Вы отменили.',
+  'soundChat.feed.why.unreadable':
+    'Не удалось открыть файл песни.',
+  'soundChat.feed.why.other':
+    'FluidEQ не смог это сделать.',
+  'soundChat.feed.read_sound.done':
+    'Прочитал текущий звук',
+  'soundChat.feed.read_sound.doing':
+    'Читает текущий звук',
+  'soundChat.feed.list_presets.done':
+    'Прочитал список пресетов',
+  'soundChat.feed.list_presets.doing':
+    'Читает список пресетов',
+  'soundChat.feed.read_preset.done':
+    'Прочитал пресет {subject}',
+  'soundChat.feed.read_preset.doing':
+    'Читает пресет {subject}',
+  'soundChat.feed.read_genre_notes.done':
+    'Прочитал заметки о {subject}',
+  'soundChat.feed.read_genre_notes.doing':
+    'Читает заметки о {subject}',
+  'soundChat.feed.find_tracks.done':
+    'Искал «{subject}» в вашей Библиотеке',
+  'soundChat.feed.find_tracks.doing':
+    'Ищет «{subject}» в вашей Библиотеке',
+  'soundChat.feed.measure_track.done':
+    'Измерил {subject}',
+  'soundChat.feed.measure_track.doing':
+    'Измеряет {subject}',
+  'soundChat.feed.measure_album.done':
+    'Измерил альбом {subject}',
+  'soundChat.feed.measure_album.doing':
+    'Измеряет альбом {subject}',
+  'soundChat.feed.listen_live.done':
+    'Послушал, что играет',
+  'soundChat.feed.listen_live.doing':
+    'Слушает, что играет',
+  'soundChat.feed.check_draft.done':
+    'Проверил черновик на {subject}',
+  'soundChat.feed.check_draft.doing':
+    'Проверяет черновик на {subject}',
+  'soundChat.feed.try_draft.done':
+    'Включил черновик: {subject}',
+  'soundChat.feed.try_draft.doing':
+    'Включает черновик: {subject}',
+  'soundChat.feed.keep_as_preset.done':
+    'Сохранил пресет {subject}',
+  'soundChat.feed.keep_as_preset.doing':
+    'Сохраняет пресет {subject}',
+  'soundChat.feed.bring_back.done':
+    'Вернул ваш прежний звук',
+  'soundChat.feed.bring_back.doing':
+    'Возвращает ваш прежний звук',
   // The first message, sent by itself when Tune with AI is pressed on a
   // record in the Library.
   'soundChat.start.album':

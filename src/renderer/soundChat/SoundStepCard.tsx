@@ -202,10 +202,12 @@ function DraftCard({
   card,
   actions,
   keys,
+  figure,
 }: {
   card: ISoundDraftCard;
   actions: boolean;
   keys?: ReactNode;
+  figure?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { kept } = useSoundChat();
@@ -227,6 +229,7 @@ function DraftCard({
         )}
         <SoundBasis basis={card.basis} />
       </div>
+      {figure}
       <ul className="sound-card__rows">
         {card.rows.map((row) => (
           <li key={`${row.what}/${row.detail ?? ''}`}>
@@ -283,6 +286,7 @@ export default function SoundStepCard({
   card,
   actions = true,
   keys,
+  figure,
 }: {
   card: TSoundCard;
   /**
@@ -292,13 +296,17 @@ export default function SoundStepCard({
   actions?: boolean;
   /** Keys drawn in their place, by What's New's picture of a draft. */
   keys?: ReactNode;
+  /** Drawn under a draft's head: the pane for an AI of the member's own draws its Curve. */
+  figure?: ReactNode;
 }) {
   const { t } = useTranslation();
   if (card.card === 'measure') {
     return <MeasureCard card={card} />;
   }
   if (card.card === 'draft') {
-    return <DraftCard card={card} actions={actions} keys={keys} />;
+    return (
+      <DraftCard card={card} actions={actions} keys={keys} figure={figure} />
+    );
   }
   return (
     <p className="sound-card is-kept" role="status">

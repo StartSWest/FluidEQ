@@ -23,6 +23,7 @@ const SOUND_BRIEF = [
   '- one voice, never over 0.5: more is an effect, not a tuning. Its three ranges (bass, mid, treble, each with gainDb, frequencyHz and focus, where 0 is the whole end of the spectrum and 1 one spot in it) are broad tone knobs: leave them flat unless the member asks for the Knob EQ by name.',
   'Where read_sound carries knobEqNote the Knob EQ is not heard on this computer yet: say so, and do not build a sound that depends on it.',
   "You cannot change, and must not promise to change: the member's own bands, the Tone dials and cuts, the headphone correction, the Normalizer, the Room, Crossfade, Game mode, the surround switch, Auto normalize, the preamp, the output or the volume.",
+  'read_sound lists the member\'s own layers that play beside the Curve in yourSound, named as FluidEQ\'s EQ page names them, each with whether it is heard. When you tell the member what they hear, name each as written there. "The Curve" is only your tuning curve, which the DSP page shows as its Curve row: never the headphone correction, never their own bands. An empty Curve means none of your tone plays yet, not that nothing shapes their sound: say what does.',
   '',
   '# How you work',
   '1. read_sound first, every conversation: the output, the engine, the profile playing and every value you can change.',

@@ -1,0 +1,103 @@
+/*
+Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later
+
+@jest-environment node
+*/
+
+/**
+ * FluidEQ in every AI assistant on the computer, following the door: added
+ * where installed, taken out on the switch, each one's state pushed, and one
+ * pass at a time so a quick on-off ends off.
+ */
+import type { TAgentProviderStates } from 'common/soundChat/agentProviders';
+import type {
+  IAgentProvider,
+  TProviderDone,
+} from 'main/soundChat/agentProviders/agentProvider';
+import { createAgentRegistry } from 'main/soundChat/agentProviders/agentRegistry';
+
+const AT = { url: 'http://127.0.0.1:1/mcp', key: 'KEY' };
+
+const provider = (
+  id: IAgentProvider['id'],
+  installed: boolean,
+  done: TProviderDone = { ok: true },
+) => {
+  const calls: string[] = [];
+  const it: IAgentProvider = {
+    id,
+    installed: () => installed,
+    put: async ({ key }) => {
+      calls.push(`put ${key}`);
+      return done;
+    },
+    take: async () => {
+      calls.push('take');
+      return done;
+    },
+  };
+  return { it, calls };
+};
+
+describe('the AI assistants following the door', () => {
+  it('adds itself to each installed one and says where it stands', async () => {
+    const claude = provider('claude-code', true);
+    const codex = provider('codex', true, { ok: false, why: 'busy' });
+    const cursor = provider('cursor', false);
+    const sent: TAgentProviderStates[] = [];
+    const registry = createAgentRegistry({
+      providers: [claude.it, codex.it, cursor.it],
+      send: (states) => sent.push(states),
+    });
+    expect(registry.read()['claude-code']).toEqual({ state: 'off' });
+    expect(registry.read().cursor).toEqual({ state: 'missing' });
+    await registry.follow(AT);
+    expect(claude.calls).toEqual(['put KEY']);
+    expect(cursor.calls).toEqual([]);
+    expect(registry.read()['claude-code']).toEqual({ state: 'connected' });
+    expect(registry.read().codex).toEqual({ state: 'failed', why: 'busy' });
+    expect(registry.read().cursor).toEqual({ state: 'missing' });
+    // Pushed as it went: working first, then the answer.
+    expect(
+      sent.some((states) => states['claude-code'].state === 'working'),
+    ).toBe(true);
+    await registry.retry('codex');
+    expect(codex.calls).toEqual(['put KEY', 'put KEY']);
+  });
+
+  it('ends where the switch ended, however quickly it was pressed', async () => {
+    const claude = provider('claude-code', true);
+    const registry = createAgentRegistry({
+      providers: [claude.it],
+      send: () => undefined,
+    });
+    registry.follow(AT).catch(() => undefined);
+    await registry.follow(undefined);
+    // Each pass does what the switch says when it runs: off, both times.
+    expect(claude.calls).toEqual(['take', 'take']);
+    expect(registry.read()['claude-code']).toEqual({ state: 'off' });
+    // The control: a switch left on ends on.
+    registry.follow(undefined).catch(() => undefined);
+    await registry.follow(AT);
+    expect(claude.calls.slice(-1)).toEqual(['put KEY']);
+    expect(registry.read()['claude-code']).toEqual({ state: 'connected' });
+  });
+
+  it('says it failed when an assistant throws, without its words', async () => {
+    const warn = jest.fn();
+    const broken: IAgentProvider = {
+      ...provider('codex', true).it,
+      put: async () => {
+        throw new Error('claude mcp add ... Bearer SECRET');
+      },
+    };
+    const registry = createAgentRegistry({
+      providers: [broken],
+      send: () => undefined,
+      logger: { warn },
+    });
+    await registry.follow(AT);
+    expect(registry.read().codex).toEqual({ state: 'failed', why: 'command' });
+    expect(warn.mock.calls.join(' ')).not.toContain('SECRET');
+  });
+});

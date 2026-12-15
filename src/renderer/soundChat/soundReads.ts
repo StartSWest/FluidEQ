@@ -39,7 +39,11 @@ import {
 
 type TTranslate = Translate;
 
-const nameOf = (id: string, t: TTranslate): string | undefined => {
+/** A preset's name as the member reads it, theirs or FluidEQ's, by its id. */
+export const soundPresetName = (
+  id: string,
+  t: TTranslate,
+): string | undefined => {
   const own = findUserDspPreset(id);
   if (own) {
     return own.name;
@@ -48,10 +52,50 @@ const nameOf = (id: string, t: TTranslate): string | undefined => {
   return factory ? dspPresetName(factory, t) : undefined;
 };
 
+/**
+ * One of the member's own layers that plays beside the Curve - the
+ * headphone correction, their own bands, the Tone - as the EQ page's chip
+ * names it (`useActiveLayers`).
+ */
+export interface ISoundOwnLayer {
+  /** The chip's label: "Headphone", "EQ", "Tone"... */
+  what: string;
+  /** The chip's name: the headphone, "10 bands", "Bass +2.0"... */
+  name: string;
+  strengthPercent?: number;
+  heard: boolean;
+}
+
+/** What the assistant is told of the Curve when it plays nothing. */
+const curveNoteOf = (
+  layers: ISoundLayers,
+  curve: ReturnType<typeof heardCurve>,
+): { curveNote?: string } => {
+  if (layers.bypassed.includes('voicing')) {
+    return {
+      curveNote: 'The Curve is switched off by the member: it is not heard.',
+    };
+  }
+  return curveInWords(curve).length === 0
+    ? {
+        curveNote:
+          'The Curve is empty: no preset or draft tone plays. What shapes the sound now is yourSound.',
+      }
+    : {};
+};
+
 export const readSound = (
   layers: ISoundLayers,
   engine: TAudioEngine | null | undefined,
   t: TTranslate,
+  /**
+   * What else shapes the sound. Without it the assistant knew only the
+   * Curve and the rack, and with the rack off and no preset told the member
+   * "only the Curve is heard" while their headphone correction played: they
+   * took "the Curve" for the correction (Ivan, 2026-12-15: "tell user which
+   * curve").
+   */
+  own: readonly ISoundOwnLayer[],
   /** The FluidEQ Engine in use is older than the knob EQ and plays without it. */
   isKnobEqUnheard = false,
 ) => {
@@ -59,22 +103,27 @@ export const readSound = (
   const { editor, main } = readOutputEditor();
   const output = editor?.device.name ?? main?.name;
   const curve = heardCurve(layers);
+  const curveName = t('dsp.curve.title');
   return {
     ...(output ? { output } : {}),
     engine:
       engine === 'apo'
-        ? 'Equalizer APO: the Curve plays for the whole system; the filters play in the Library player alone'
-        : 'FluidEQ Engine: the Curve and the filters play for the whole system',
+        ? "Equalizer APO: the Curve and the member's own layers play for the whole system; the filters play in the Library player alone"
+        : "FluidEQ Engine: the Curve, the filters and the member's own layers play for the whole system",
     rackOn: settings.enabled,
     ...(settings.enabled
       ? {}
       : {
           rackNote:
-            'The rack is switched off by the member: only the Curve is heard. Say so before changing a filter.',
+            "The rack is switched off by the member: its filters are not heard. The Curve and the member's own layers (yourSound) still play. Say so before changing a filter.",
         }),
+    yourSound: {
+      note: `The member's own layers, as FluidEQ's EQ page names them. You cannot change them. When you say what the member hears, name these as written, and call the Curve "${curveName}", the name the DSP page gives it: it is never the headphone correction.`,
+      layers: own,
+    },
     playing: {
       id: settings.presetId,
-      name: nameOf(settings.presetId, t) ?? '',
+      name: soundPresetName(settings.presetId, t) ?? '',
       isDraft: playsSoundDraft(settings),
       ...(isSoundDraftChanged(settings)
         ? {
@@ -83,16 +132,11 @@ export const readSound = (
           }
         : {}),
       ...(settings.modifiedFrom
-        ? { changedSince: nameOf(settings.modifiedFrom, t) }
+        ? { changedSince: soundPresetName(settings.modifiedFrom, t) }
         : {}),
     },
     curve: curveInWords(curve),
-    ...(layers.bypassed.includes('voicing')
-      ? {
-          curveNote:
-            'The Curve is switched off by the member: it is not heard.',
-        }
-      : {}),
+    ...curveNoteOf(layers, curve),
     filters: filtersInWords(settings),
     ...(isKnobEqUnheard
       ? {
@@ -121,7 +165,7 @@ export const readPresets = (t: TTranslate) => ({
 
 export const readPreset = (id: string, t: TTranslate) => {
   const settings = resolveDspPreset(id, readDspSettings());
-  const name = nameOf(id, t);
+  const name = soundPresetName(id, t);
   if (!settings || name === undefined || isSoundDraftId(id)) {
     return undefined;
   }

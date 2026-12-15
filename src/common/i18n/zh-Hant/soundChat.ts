@@ -139,8 +139,132 @@ const soundChat = {
   'soundChat.own.title': '使用你自己的 AI',
   'soundChat.own.body':
     '把 FluidEQ 的聲音工具開放給你自己的 AI 助理：它會像這個聊天一樣讀取你的聲音、測量你的歌曲、套用草稿並保留預設組。僅限這台電腦，並需要你的金鑰；傳遞的只有關於音樂的數值，絕不是音訊。',
-  'soundChat.own.paste':
-    '把這段內容貼到與你的 AI 的對話中。它說明了這些工具的用途和連線方法；連線完成後請開始新的工作階段。',
+  'soundChat.own.bodyOn':
+    'FluidEQ 已自動把自己加入這台電腦上的 AI 助理：',
+  'soundChat.own.connected':
+    '{name} 已連線',
+  'soundChat.own.connectedAnyone':
+    '你的 AI 已連線',
+  'soundChat.own.since':
+    '自 {time} 起',
+  'soundChat.own.connection':
+    '連線',
+  'soundChat.own.providers':
+    '這台電腦上的 AI 助理',
+  'soundChat.own.state.connected':
+    '已連線',
+  'soundChat.own.state.working':
+    '正在連線…',
+  'soundChat.own.state.missing':
+    '未安裝',
+  'soundChat.own.state.off':
+    '未連線',
+  'soundChat.own.why.busy':
+    '未能完成：它的設定檔被占用',
+  'soundChat.own.why.format':
+    '未能完成：它的設定檔包含註解或 FluidEQ 不會改寫的格式',
+  'soundChat.own.why.unreadable':
+    '無法讀取或寫入它的設定檔',
+  'soundChat.own.why.command':
+    '未能完成：它自己的指令沒有完成',
+  'soundChat.own.retry':
+    '重試',
+  'soundChat.own.other':
+    '其他 AI',
+  'soundChat.own.otherHint':
+    '手動加入用的位址和鑰匙',
+  'soundChat.own.copyOther':
+    '複製資訊',
+  'soundChat.own.next':
+    '在你的 AI 中開始新的工作階段，請它調整你的聲音。',
+  'soundChat.own.oldKey':
+    '在新鑰匙之前開啟的 AI 工作階段仍在使用舊鑰匙：請在其中開始新的工作階段。',
+  'soundChat.own.keyHint':
+    '此鑰匙只開啟這些工具，且只在這台電腦上。',
+  'soundChat.own.yourAi':
+    '你的 AI',
+  'soundChat.own.watch':
+    '查看',
+  'soundChat.feed.title':
+    '你的 AI 在做什麼',
+  'soundChat.feed.note':
+    '你的 AI 寫給你的內容留在它自己的視窗裡。這裡顯示它向 FluidEQ 要求了什麼，以及得到了什麼。',
+  'soundChat.feed.now':
+    '現在',
+  'soundChat.feed.someSong':
+    '一首歌',
+  'soundChat.feed.someAlbum':
+    '一張專輯',
+  'soundChat.feed.somePreset':
+    '一個預設組',
+  'soundChat.feed.curveBands':
+    '曲線頻段：{count}',
+  'soundChat.feed.curveEmpty':
+    '曲線為空',
+  'soundChat.feed.rackOff':
+    '濾鏡已關閉',
+  'soundChat.feed.found':
+    '找到的歌曲：{count}',
+  'soundChat.feed.presetsListed':
+    '預設組：{count}',
+  'soundChat.feed.curve':
+    '草稿的曲線（頻段：{count}）',
+  'soundChat.feed.why.refused':
+    'FluidEQ 自己的檢查拒絕了它：更響或超過峰值。你的 AI 會修正。',
+  'soundChat.feed.why.cancelled':
+    '你取消了。',
+  'soundChat.feed.why.unreadable':
+    '無法開啟這首歌的檔案。',
+  'soundChat.feed.why.other':
+    'FluidEQ 無法完成。',
+  'soundChat.feed.read_sound.done':
+    '讀取了正在播放的聲音',
+  'soundChat.feed.read_sound.doing':
+    '正在讀取正在播放的聲音',
+  'soundChat.feed.list_presets.done':
+    '讀取了預設組清單',
+  'soundChat.feed.list_presets.doing':
+    '正在讀取預設組清單',
+  'soundChat.feed.read_preset.done':
+    '讀取了預設組 {subject}',
+  'soundChat.feed.read_preset.doing':
+    '正在讀取預設組 {subject}',
+  'soundChat.feed.read_genre_notes.done':
+    '讀取了 {subject} 的說明',
+  'soundChat.feed.read_genre_notes.doing':
+    '正在讀取 {subject} 的說明',
+  'soundChat.feed.find_tracks.done':
+    '在你的媒體庫中搜尋了「{subject}」',
+  'soundChat.feed.find_tracks.doing':
+    '正在你的媒體庫中搜尋「{subject}」',
+  'soundChat.feed.measure_track.done':
+    '測量了 {subject}',
+  'soundChat.feed.measure_track.doing':
+    '正在測量 {subject}',
+  'soundChat.feed.measure_album.done':
+    '測量了專輯 {subject}',
+  'soundChat.feed.measure_album.doing':
+    '正在測量專輯 {subject}',
+  'soundChat.feed.listen_live.done':
+    '聽了正在播放的內容',
+  'soundChat.feed.listen_live.doing':
+    '正在聽正在播放的內容',
+  'soundChat.feed.check_draft.done':
+    '用 {subject} 檢查了草稿',
+  'soundChat.feed.check_draft.doing':
+    '正在用 {subject} 檢查草稿',
+  'soundChat.feed.try_draft.done':
+    '套用了草稿：{subject}',
+  'soundChat.feed.try_draft.doing':
+    '正在套用草稿：{subject}',
+  'soundChat.feed.keep_as_preset.done':
+    '儲存了預設組 {subject}',
+  'soundChat.feed.keep_as_preset.doing':
+    '正在儲存預設組 {subject}',
+  'soundChat.feed.bring_back.done':
+    '恢復了你之前的聲音',
+  'soundChat.feed.bring_back.doing':
+    '正在恢復你之前的聲音',
   // The first message, sent by itself when Tune with AI is pressed on a
   // record in the Library.
   'soundChat.start.album':

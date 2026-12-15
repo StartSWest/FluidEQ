@@ -107,12 +107,18 @@ export interface IAgentServerDeps {
   /** The member's key; read on every request, so a new one applies at once. */
   key: () => string;
   handle: (message: unknown) => Promise<IMcpReply>;
+  /**
+   * A key was offered and it is not the member's: an assistant that holds
+   * the setup from before a new key was made.
+   */
+  wrongKey?(): void;
   logger?: { warn(message: string): void };
 }
 
 export const createAgentServer = ({
   key,
   handle,
+  wrongKey,
   logger,
 }: IAgentServerDeps) => {
   let inFlight = 0;
@@ -134,6 +140,9 @@ export const createAgentServer = ({
     }
     const offered = bearerOf(request.headers.authorization);
     if (!offered || !sameKey(offered, key())) {
+      if (offered) {
+        wrongKey?.();
+      }
       refuse(response, 401, 'The Studio key is missing or wrong.', {
         'WWW-Authenticate': 'Bearer',
       });

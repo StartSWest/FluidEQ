@@ -385,6 +385,13 @@ const NOT_SETTING_FILES = [
   // The gallery's public catalog as last downloaded (`sceneCatalog.ts`): a
   // copy of what the server publishes, fetched again when it changes.
   'scene-catalog.json',
+  // Other AI assistants' own settings, in their own folders, where FluidEQ
+  // keeps only its sound server's entry (`agentProviders/fileProviders.ts`):
+  // never FluidEQ's to reset, and taken out by the member's own switch.
+  'mcp-config.json',
+  'mcp.json',
+  'settings.json',
+  'mcp_config.json',
   // Exports and project files the listener saves where they choose.
   'fluideq.json',
   'fluideq-dsp.json',

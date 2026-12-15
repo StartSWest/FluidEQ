@@ -14,15 +14,40 @@ import os from 'os';
 import path from 'path';
 import { createSoundAgentDoor } from 'main/soundChat/soundAgentDoor';
 import type { IStudioAgentDoor } from 'common/studioAgent';
+import type { TSoundAgentChange } from 'common/soundChat/soundAgentActivity';
+import { createSoundAgentLog } from 'main/soundChat/soundAgentLog';
+import { createAgentRegistry } from 'main/soundChat/agentProviders/agentRegistry';
+import type { IAgentProvider } from 'main/soundChat/agentProviders/agentProvider';
 
 type TListener = (arg: unknown) => unknown;
 
 const open = async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feq-sound-door-'));
   const handlers = new Map<string, TListener>();
+  const changes: TSoundAgentChange[] = [];
+  // One AI assistant on the computer, which says what FluidEQ asked of it.
+  const asked: string[] = [];
+  const assistant: IAgentProvider = {
+    id: 'codex',
+    installed: () => true,
+    put: async ({ url, key }) => {
+      asked.push(`put ${url} ${key}`);
+      return { ok: true };
+    },
+    take: async () => {
+      asked.push('take');
+      return { ok: true };
+    },
+  };
   const door = createSoundAgentDoor({
     userDataDir: dir,
     version: '0.0.0',
+    log: createSoundAgentLog((change) => changes.push(change)),
+    about: () => ({}),
+    registry: createAgentRegistry({
+      providers: [assistant],
+      send: () => undefined,
+    }),
     tools: [
       {
         name: 'read_sound',
@@ -38,7 +63,7 @@ const open = async () => {
   });
   const call = (channel: string, arg?: unknown) =>
     handlers.get(channel)?.(arg) as Promise<IStudioAgentDoor>;
-  return { dir, door, call };
+  return { dir, door, call, changes, asked };
 };
 
 const rpc = (url: string, key: string, body: unknown) =>
@@ -129,5 +154,77 @@ describe("the sound door for the member's own AI", () => {
       rpc(state.url ?? '', state.key ?? '', hello),
     ).rejects.toThrow();
     await door.dispose();
+  });
+
+  it('writes down who said hello and each call, for the window to read whole', async () => {
+    const { door, call, changes } = await open();
+    const { url = '', key = '' } = await call('sound-agent-door-set', true);
+    await rpc(url, key, hello);
+    await rpc(url, key, {
+      jsonrpc: '2.0',
+      id: 2,
+      method: 'tools/call',
+      params: { name: 'read_sound', arguments: {} },
+    });
+    const activity = (await call('sound-agent-activity')) as unknown as {
+      client?: { name: string };
+      steps: { tool: string; state: string; answer?: string }[];
+    };
+    expect(activity.client?.name).toBe('test');
+    expect(activity.steps).toEqual([
+      expect.objectContaining({
+        tool: 'read_sound',
+        state: 'done',
+        answer: '{"ok":1}',
+      }),
+    ]);
+    expect(changes.map((change) => change.kind)).toEqual([
+      'door',
+      'step',
+      'step',
+    ]);
+    await door.dispose();
+  });
+
+  it('tells of a knock with an old key once, however often it knocks', async () => {
+    const { door, call, changes } = await open();
+    const before = await call('sound-agent-door-set', true);
+    const after = await call('sound-agent-new-key');
+    await rpc(after.url ?? '', before.key ?? '', hello);
+    await rpc(after.url ?? '', before.key ?? '', hello);
+    const knocks = changes.filter(
+      (change) => change.kind === 'door' && change.oldKeyAt !== undefined,
+    );
+    expect(knocks).toHaveLength(1);
+    await door.dispose();
+  });
+
+  it('adds itself to the assistants when switched on, and stays when FluidEQ quits', async () => {
+    const { door, call, asked } = await open();
+    const on = await call('sound-agent-door-set', true);
+    // Quitting waits for the assistants it was bringing up to date.
+    await door.dispose();
+    expect(asked).toEqual([`put ${on.url} ${on.key}`]);
+  });
+
+  it('brings the assistants to a new key', async () => {
+    const { door, call, asked } = await open();
+    await call('sound-agent-door-set', true);
+    const renewed = await call('sound-agent-new-key');
+    await door.dispose();
+    expect(asked[asked.length - 1]).toBe(`put ${renewed.url} ${renewed.key}`);
+    expect(asked).not.toContain('take');
+  });
+
+  it('leaves the assistants when the member switches it off, and only then', async () => {
+    const { door, call, asked } = await open();
+    await call('sound-agent-door-set', true);
+    await call('sound-agent-door-set', false);
+    await door.dispose();
+    expect(asked[asked.length - 1]).toBe('take');
+    // The control: a door that was never opened asks nothing of anybody.
+    const shut = await open();
+    await shut.door.dispose();
+    expect(shut.asked).toEqual([]);
   });
 });

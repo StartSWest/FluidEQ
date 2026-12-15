@@ -11,6 +11,10 @@ import type {
   TSoundAskWhat,
   TSoundKept,
 } from '../../common/soundChat/soundChat';
+import {
+  SOUND_LISTENING_STOPPED,
+  type TSoundAgentWhy,
+} from '../../common/soundChat/soundAgentActivity';
 import type { IMcpTool, IMcpToolResult } from '../studioAgent/mcpProtocol';
 import createMeasureAlbum, { type ISoundAlbum } from './soundAlbumTool';
 import soundToolList from './soundToolList';
@@ -94,6 +98,27 @@ const WHY_NOT: Record<Exclude<TSoundRendered, { ok: true }>['reason'], string> =
     failed:
       'The measurement did not finish. Try once more; if it fails again, say the song was not measured.',
   };
+
+/** How a refusal of try_draft's own check begins. */
+const REFUSED = 'The draft was not put on: ';
+
+/**
+ * Why a call failed, from the words it answered with, for the pane that
+ * shows the member's own AI at work: those words are written for the
+ * assistant, in English, and the pane says it in the member's language.
+ */
+export const soundFailureWhy = (reason: string): TSoundAgentWhy => {
+  if (reason.startsWith(REFUSED)) {
+    return 'refused';
+  }
+  if (
+    reason.includes(WHY_NOT.cancelled) ||
+    reason.startsWith(SOUND_LISTENING_STOPPED)
+  ) {
+    return 'cancelled';
+  }
+  return reason.includes(WHY_NOT.unreadable) ? 'unreadable' : 'other';
+};
 
 /** What a draft checked on a song may do to it, either way. */
 const PEAK_MOST_DBTP = -1;
@@ -373,7 +398,7 @@ const createSoundTools = ({
         ) {
           refused += 1;
           return failed(
-            `The draft was not put on: ${is}, which peaks at ${beforeDbtp} dBTP itself. Keep the peak at or under -1.0 dBTP and the loudness between ${least.toFixed(1)} and +${LEVEL_MOST_LU.toFixed(1)} LU, then call try_draft again.`,
+            `${REFUSED}${is}, which peaks at ${beforeDbtp} dBTP itself. Keep the peak at or under -1.0 dBTP and the loudness between ${least.toFixed(1)} and +${LEVEL_MOST_LU.toFixed(1)} LU, then call try_draft again.`,
           );
         }
         unmet = ` Not all of the check was met: ${is}. Tell the member in one sentence, and leave it on.`;

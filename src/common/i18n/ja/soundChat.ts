@@ -142,8 +142,132 @@ const soundChat = {
   'soundChat.own.title': '自分の AI を使う',
   'soundChat.own.body':
     'FluidEQ のサウンドツールを自分の AI アシスタントに開きます。このチャットと同じように、音を読み取り、曲を測定し、下書きをかけ、プリセットを保存します。このコンピューター上だけで、あなたのキーが必要です。届くのは音楽に関する数値だけで、音声は届きません。',
-  'soundChat.own.paste':
-    'これを自分の AI とのチャットに貼り付けてください。ツールの用途と接続方法が書かれています。接続が済んだら新しいセッションを始めてください。',
+  'soundChat.own.bodyOn':
+    'FluidEQ はこのコンピューターの AI アシスタントに自分自身を追加しました:',
+  'soundChat.own.connected':
+    '{name} が接続中',
+  'soundChat.own.connectedAnyone':
+    'あなたの AI が接続中',
+  'soundChat.own.since':
+    '{time} から',
+  'soundChat.own.connection':
+    '接続',
+  'soundChat.own.providers':
+    'このコンピューターの AI アシスタント',
+  'soundChat.own.state.connected':
+    '接続済み',
+  'soundChat.own.state.working':
+    '接続中…',
+  'soundChat.own.state.missing':
+    '未インストール',
+  'soundChat.own.state.off':
+    '未接続',
+  'soundChat.own.why.busy':
+    'できませんでした: 設定ファイルが使用中でした',
+  'soundChat.own.why.format':
+    'できませんでした: 設定ファイルにコメントがあるか、FluidEQ が書き直さない形式です',
+  'soundChat.own.why.unreadable':
+    '設定ファイルを読み書きできませんでした',
+  'soundChat.own.why.command':
+    'できませんでした: アシスタント自身のコマンドが実行されませんでした',
+  'soundChat.own.retry':
+    '再試行',
+  'soundChat.own.other':
+    'その他の AI',
+  'soundChat.own.otherHint':
+    '手動で追加するためのアドレスとキー',
+  'soundChat.own.copyOther':
+    '情報をコピー',
+  'soundChat.own.next':
+    'AI で新しいセッションを始めて、サウンドの調整を頼んでください。',
+  'soundChat.own.oldKey':
+    '新しいキーより前に開いた AI のセッションは古いキーのままです: そこで新しいセッションを始めてください。',
+  'soundChat.own.keyHint':
+    'このキーが開くのはこのツールだけ、このコンピューター上だけです。',
+  'soundChat.own.yourAi':
+    'あなたの AI',
+  'soundChat.own.watch':
+    '見る',
+  'soundChat.feed.title':
+    'あなたの AI がしていること',
+  'soundChat.feed.note':
+    'AI があなたに書いた内容は AI 自身のウィンドウに残ります。ここには FluidEQ に頼んだことと、その結果が表示されます。',
+  'soundChat.feed.now':
+    '今',
+  'soundChat.feed.someSong':
+    '曲',
+  'soundChat.feed.someAlbum':
+    'アルバム',
+  'soundChat.feed.somePreset':
+    'プリセット',
+  'soundChat.feed.curveBands':
+    'カーブのバンド: {count}',
+  'soundChat.feed.curveEmpty':
+    'カーブは空',
+  'soundChat.feed.rackOff':
+    'フィルターはオフ',
+  'soundChat.feed.found':
+    '見つかった曲: {count}',
+  'soundChat.feed.presetsListed':
+    'プリセット: {count}',
+  'soundChat.feed.curve':
+    '下書きのカーブ (バンド: {count})',
+  'soundChat.feed.why.refused':
+    'FluidEQ 自身のチェックが拒否しました: 音量が上がったか、ピークを超えました。AI が修正します。',
+  'soundChat.feed.why.cancelled':
+    'キャンセルしました。',
+  'soundChat.feed.why.unreadable':
+    '曲のファイルを開けませんでした。',
+  'soundChat.feed.why.other':
+    'FluidEQ では実行できませんでした。',
+  'soundChat.feed.read_sound.done':
+    '再生中のサウンドを読み取りました',
+  'soundChat.feed.read_sound.doing':
+    '再生中のサウンドを読み取り中',
+  'soundChat.feed.list_presets.done':
+    'プリセットの一覧を読み取りました',
+  'soundChat.feed.list_presets.doing':
+    'プリセットの一覧を読み取り中',
+  'soundChat.feed.read_preset.done':
+    'プリセット {subject} を読み取りました',
+  'soundChat.feed.read_preset.doing':
+    'プリセット {subject} を読み取り中',
+  'soundChat.feed.read_genre_notes.done':
+    '{subject} のノートを読み取りました',
+  'soundChat.feed.read_genre_notes.doing':
+    '{subject} のノートを読み取り中',
+  'soundChat.feed.find_tracks.done':
+    'ライブラリで「{subject}」を検索しました',
+  'soundChat.feed.find_tracks.doing':
+    'ライブラリで「{subject}」を検索中',
+  'soundChat.feed.measure_track.done':
+    '{subject} を測定しました',
+  'soundChat.feed.measure_track.doing':
+    '{subject} を測定中',
+  'soundChat.feed.measure_album.done':
+    'アルバム {subject} を測定しました',
+  'soundChat.feed.measure_album.doing':
+    'アルバム {subject} を測定中',
+  'soundChat.feed.listen_live.done':
+    '再生中の音を聴きました',
+  'soundChat.feed.listen_live.doing':
+    '再生中の音を聴いています',
+  'soundChat.feed.check_draft.done':
+    '{subject} で下書きを確認しました',
+  'soundChat.feed.check_draft.doing':
+    '{subject} で下書きを確認中',
+  'soundChat.feed.try_draft.done':
+    '下書きを適用しました: {subject}',
+  'soundChat.feed.try_draft.doing':
+    '下書きを適用中: {subject}',
+  'soundChat.feed.keep_as_preset.done':
+    'プリセット {subject} を保存しました',
+  'soundChat.feed.keep_as_preset.doing':
+    'プリセット {subject} を保存中',
+  'soundChat.feed.bring_back.done':
+    '以前のサウンドに戻しました',
+  'soundChat.feed.bring_back.doing':
+    '以前のサウンドに戻しています',
   // The first message, sent by itself when Tune with AI is pressed on a
   // record in the Library.
   'soundChat.start.album':
