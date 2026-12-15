@@ -420,6 +420,16 @@ export const ENGINE_KNOB_EQ_SINCE: readonly [number, number] = [1, 35];
 export const engineRunsKnobEq = (dllVersion: string | undefined): boolean =>
   engineAtLeast(dllVersion, ENGINE_KNOB_EQ_SINCE);
 
+/**
+ * Each band's own Saturation, from its DRIV trailer, and the stage's dial
+ * played as Saturation rather than the Fuzz. An older engine refuses a line
+ * carrying the trailer and bypasses the whole rack, so the app takes it off
+ * for one (`withoutBandDrive`); its stage dial plays the Fuzz it had.
+ */
+export const ENGINE_BAND_DRIVE_SINCE: readonly [number, number] = [1, 37];
+export const engineRunsBandDrive = (dllVersion: string | undefined): boolean =>
+  engineAtLeast(dllVersion, ENGINE_BAND_DRIVE_SINCE);
+
 /** Versioned Room commands and truthful comparison telemetry. */
 export const ENGINE_ROOM_SINCE: readonly [number, number] = [1, 11];
 export const engineSupportsRoomUpgrade = (

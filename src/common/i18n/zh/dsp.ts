@@ -409,7 +409,7 @@ const dsp = {
   'dsp.eq.gain': '增益',
   'dsp.eq.character': '音色量',
   'dsp.eq.subsonic': '超低频',
-  'dsp.eq.fuzz': '失真',
+  'dsp.eq.saturation': '饱和',
   'dsp.eq.monoBelow': '以下单声道',
   'dsp.eq.phase': '相位',
   'dsp.eq.phaseOff': '关闭',

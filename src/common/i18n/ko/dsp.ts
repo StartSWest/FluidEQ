@@ -404,7 +404,7 @@ const dsp = {
   'dsp.eq.gain': '게인',
   'dsp.eq.character': '캐릭터',
   'dsp.eq.subsonic': '아음속',
-  'dsp.eq.fuzz': '퍼즈',
+  'dsp.eq.saturation': '새추레이션',
   'dsp.eq.monoBelow': '아래 모노',
   'dsp.eq.phase': '위상',
   'dsp.eq.phaseOff': '끔',

@@ -36,13 +36,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/phase_align.h"
 #include "fluideq/post_filter_normalizer.h"
 #include "fluideq/primitives.h"
-#include "fluideq/saturate.h"
+#include "fluideq/drive.h"
 
 #include <algorithm>
 #include <array>
 #include <atomic>
 #include <cmath>
 #include <iterator>
+#include <memory>
 #include <vector>
 
 /** One exciter path per channel (own histories each), plus Mid and Side. */
@@ -144,13 +145,30 @@ constexpr double kMaximizerOffReleaseMs = 50.0;
 constexpr double kMaximizerOffSettledGain = 0.99999;
 constexpr double kMaximizerOffSettledDb = -0.0001;
 
+/**
+ * One channel's Saturation (`chain_eq_drive.cpp`): the round trip it runs
+ * in, the stage's path and each band's, by the band's place in the
+ * settings. `generation` is the EQ set the paths were last seated on.
+ */
+struct ChainDriveBus {
+  FeqOversampler oversampler{};
+  FeqDrivePath stage{};
+  FeqDrivePath bands[FEQ_CHAIN_MAX_EQ_BANDS] = {};
+  uint64_t generation = 0;
+};
+
 /** Per-domain buffers and single-channel filter state. */
 struct ChainEqSlot {
   FeqBiquadState subsonic{};
   FeqOversampler eq_oversampler{};
   FeqOversampler isolate_oversampler{};
   FeqOversampler isolate_colour_oversampler{};
-  FeqSaturator fuzz{};
+  /**
+   * Behind a pointer: sixty-four bands of paths are some 25 KB a channel,
+   * and a handover swaps the slots on the audio thread, which should move a
+   * pointer rather than copy that three times over. Made with the slot.
+   */
+  std::unique_ptr<ChainDriveBus> drive;
   FeqDelayLine bypass_delay{};
   FeqDelayLine isolate_delay{};
   std::vector<float> bypass_line;
@@ -413,6 +431,15 @@ struct FeqChain {
     FeqChainToneSettings tone{};
     uint64_t tone_generation = 0;
     /**
+     * Saturation, built for the rate the drive runs at inside its round
+     * trip: the stage's, and each band's by its place in the settings with
+     * the ear it is heard on (`chain_band_ear`). A band switched off, or
+     * past the rack, has a set that is off, which its path glides out on.
+     */
+    FeqDriveSet drive_stage{};
+    FeqDriveSet drive_bands[FEQ_CHAIN_MAX_EQ_BANDS] = {};
+    int drive_ears[FEQ_CHAIN_MAX_EQ_BANDS] = {};
+    /**
      * What the audio thread needs to cross from the rack before to this one
      * (`chain_eq_fade.cpp`): each live band's identity, in `bands` order, to
      * find its history by, and how the cascade was set to run. Numbered, from
@@ -596,8 +623,9 @@ struct FeqChain {
   std::vector<float> linked_dry_doubled[FEQ_CHAIN_MAX_CHANNELS];
   std::vector<float> linked_wet_doubled[FEQ_CHAIN_MAX_CHANNELS];
   std::vector<float> linked_middle[FEQ_CHAIN_MAX_CHANNELS];
-  std::vector<float> fuzz_oversampled;
-  std::vector<float> fuzz_middle;
+  /** Saturation's oversampled block and the round trip's middle stage. */
+  std::vector<float> drive_oversampled;
+  std::vector<float> drive_middle;
 
   /* ------------------------------------------------------ linear phase -- */
   ChainEqKernel* kernel = nullptr;
@@ -980,8 +1008,28 @@ void chain_process_eq(FeqChain* chain, float* const* channels,
 /** How late the EQ stage brings the sound back (`FeqChainLatencyParts::eq`). */
 uint32_t chain_eq_latency_frames(const FeqChain* chain);
 
-/** The factor the EQ's Colour stage runs at on this rate. */
+/** The factor the EQ's Saturation runs at on this rate. */
 uint32_t chain_eq_colour_factor(const FeqChain* chain);
+
+/**
+ * Whether Saturation runs: the stage's dial, or any band switched on with a
+ * dial of its own. It decides the round trip and the delay it costs, as the
+ * Fuzz's dial did, so it is read from the settings and not from a glide.
+ */
+bool chain_eq_drive_running(const FeqChain* chain);
+
+/**
+ * Saturation on one channel's block, in place: up into its round trip, the
+ * stage's drive and every band's added to the same sound there, and down
+ * again (`chain_eq_drive.cpp`). `channel` decides which bands kept to
+ * one ear are heard.
+ */
+void chain_eq_drive(FeqChain* chain, float* target, uint32_t frames,
+                    uint32_t slot_index, uint32_t channel);
+
+/** Build the published set's Saturation from the settings (control thread). */
+void chain_eq_build_drive(const FeqChain* chain,
+                          FeqChain::ChainCoefficients& built);
 
 /**
  * `target` up by `factor` and back through `state`, in place: the delay and

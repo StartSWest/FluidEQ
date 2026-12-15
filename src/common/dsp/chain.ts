@@ -254,6 +254,10 @@ export const clampEqBand = (
     ),
     // Kept only as one of the two ears; anything else is both, and absent.
     ...(isBandChannel(value.ear) ? { ear: value.ear } : {}),
+    // Kept only when there is some: none is absent, as on every rack before.
+    ...(typeof value.drive === 'number' && value.drive > 0
+      ? { drive: clampNumber(value.drive, { min: 0, max: 1 }, 0) }
+      : {}),
   };
 };
 

@@ -104,6 +104,14 @@ int main() {
   max.insert(max.end(), {FEQ_CHAIN_REVERB_TAG, FEQ_CHAIN_REVERB_SCHEMA,
                         FEQ_CHAIN_REVERB_FIELDS, 1, 0, -20, 1.5, 20, 8000,
                         120, 0.5, 1, 6});
+  // The knob EQ and every band's Saturation: in the bound since each came,
+  // and missing from this line until the second did, so it fell 16 short.
+  max.insert(max.end(), {FEQ_CHAIN_KNOB_EQ_TAG, FEQ_CHAIN_KNOB_EQ_SCHEMA,
+                        FEQ_CHAIN_KNOB_EQ_FIELDS, 1, 0, 3, 80, 0.2, -2, 1000,
+                        0.5, 1, 9000, 0.2, 0.3, 0});
+  max.insert(max.end(), {FEQ_CHAIN_BAND_DRIVE_TAG, FEQ_CHAIN_BAND_DRIVE_SCHEMA,
+                        static_cast<double>(FEQ_CHAIN_MAX_EQ_BANDS)});
+  max.insert(max.end(), FEQ_CHAIN_MAX_EQ_BANDS, 0.5);
   max.push_back(FEQ_CHAIN_TONE_TAG);
   max.push_back(FEQ_CHAIN_TONE_SCHEMA);
   max.push_back(FEQ_CHAIN_MAX_TONE_BANDS);
@@ -122,9 +130,12 @@ int main() {
             settings.voice.enabled == 1 && settings.voice.low_cut_hz == 100 &&
             settings.voice.level_enabled == 1 &&
             settings.voice.level_target_db == -18 &&
-            settings.reverb.enabled == 1 && settings.reverb.duck_db == 6,
+            settings.reverb.enabled == 1 && settings.reverb.duck_db == 6 &&
+            settings.knob_eq.enabled == 1 && settings.knob_eq.texture == 0.3 &&
+            settings.eq.bands[FEQ_CHAIN_MAX_EQ_BANDS - 1].drive == 0.5,
         "the longest payload, 64 bands, Room, Footsteps, Dynamics, Voice level, "
-        "Reverb and a curve, fits the shared host/APO bound");
+        "Reverb, the knob EQ, every band's Saturation and a curve, fits the "
+        "shared host/APO bound");
   max.push_back(0);
   check(!decode(max, &settings), "a value beyond the complete rack bound is refused");
   return feq_test::finish();

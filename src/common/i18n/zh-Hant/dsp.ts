@@ -391,7 +391,7 @@ const dsp = {
   'dsp.eq.gain': '增益',
   'dsp.eq.character': '性格',
   'dsp.eq.subsonic': '亞音速',
-  'dsp.eq.fuzz': '法茲',
+  'dsp.eq.saturation': '飽和',
   'dsp.eq.monoBelow': '下面是單聲道',
   'dsp.eq.phase': '相位',
   'dsp.eq.phaseOff': '關閉',

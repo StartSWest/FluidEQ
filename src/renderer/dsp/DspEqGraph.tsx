@@ -31,6 +31,7 @@ import {
 import { spectrumInk } from './dspInks';
 import curveInkRgba from './curveInk';
 import { drawEarTag, isHeardOn, rackPlaysEars } from './dspEqEars';
+import { driveGrainAt, isDriven } from './driveGrain';
 import {
   GRAB_RADIUS,
   GRID_DB,
@@ -885,7 +886,8 @@ const DspEqGraph = ({
         }
 
         /**
-         * The fuzz, as grain along the curve.
+         * Saturation, as grain along the curve: the stage's over the body of
+         * the mix, each band's over its own range (`driveGrain.ts`).
          *
          * Harmonic colour has no magnitude response to plot — it adds frequencies
          * rather than shaping the ones present — so the honest picture is a
@@ -895,12 +897,16 @@ const DspEqGraph = ({
          * `Math.random`: this repaints on every animation frame while audio is
          * playing, and random grain would strobe rather than sit still.
          */
-        if (liveEq.fuzzAmount > 0) {
+        if (isDriven(liveEq)) {
           // Enough to read as texture on the line, and no more. A first attempt
           // at twice this was a separate scribble beside the curve rather than a
           // property of it. In the curve's own colours: an orange pass read as a
-          // second, unrelated trace.
-          const grain = 1 + liveEq.fuzzAmount * 2.5;
+          // second, unrelated trace. Where nothing drives, the line is still:
+          // the grain eases in over the first twentieth of a drive.
+          const grain = plotHz.map((hz) => {
+            const amount = driveGrainAt(liveEq, hz);
+            return amount > 0 ? Math.min(1, amount * 20) + amount * 2.5 : 0;
+          });
           [
             {
               phase: 0.6,
@@ -918,7 +924,7 @@ const DspEqGraph = ({
               const hz = plotHz[i];
               const wobble =
                 Math.sin(i * 1.9 + phase * 7) * Math.sin(i * 0.47 + phase);
-              const y = Y(plotTotal[i]) + wobble * grain;
+              const y = Y(plotTotal[i]) + wobble * grain[i];
               if (i === 0) {
                 pen.moveTo(X(hz), y);
               } else {

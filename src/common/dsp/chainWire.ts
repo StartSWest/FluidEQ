@@ -72,6 +72,13 @@ import {
   isKnobEqTrailer,
   knobEqTrailer,
 } from './knobEqWire';
+import {
+  bandDriveTrailer,
+  bandDriveTrailerLength,
+  CHAIN_BAND_DRIVE_TAG,
+  hasDrivenBand,
+  isBandDriveTrailer,
+} from './bandDriveWire';
 import { roomMuteWire } from './roomSpeakers';
 
 /**
@@ -488,6 +495,14 @@ export const encodeChainSettings = (settings: IDspSettings): number[] => {
     }
     values.push(...knobEqTrailer(settings.knobEq));
   }
+  // Every band's own Saturation after the knob EQ, on the same terms
+  // (`bandDriveWire.ts`): only while a band that is on is driven.
+  if (hasDrivenBand(eq.bands)) {
+    if (values.length === gameWord) {
+      values.push(0);
+    }
+    values.push(...bandDriveTrailer(eq.bands));
+  }
   return values;
 };
 
@@ -655,6 +670,12 @@ export const isChainWirePayload = (value: unknown): value is number[] => {
       return false;
     }
     at += CHAIN_KNOB_EQ_TRAILER;
+  }
+  if (value[at] === CHAIN_BAND_DRIVE_TAG) {
+    if (!isBandDriveTrailer(value, at, bands)) {
+      return false;
+    }
+    at += bandDriveTrailerLength(value, at);
   }
   if (value.length > at && !isToneTrailer(value, at)) {
     return false;
@@ -832,10 +853,40 @@ export const withoutKnobEq = (values: number[]): number[] => {
     : line;
 };
 
+/** Where every band's Saturation would start: after the knob EQ's. */
+const bandDriveSlot = (values: readonly number[]): number =>
+  knobEqSlot(values) + (hasKnobEq(values) ? CHAIN_KNOB_EQ_TRAILER : 0);
+
+/** Call only after isChainWirePayload at the IPC boundary. */
+export const hasBandDrive = (values: readonly number[]): boolean =>
+  values[bandDriveSlot(values)] === CHAIN_BAND_DRIVE_TAG;
+
+/**
+ * The line without the bands' Saturation, the preset's curve after it kept,
+ * for an engine older than it (`ENGINE_BAND_DRIVE_SINCE`), which refuses a
+ * line longer than it knows: the bands play there undriven. The game word
+ * goes too where it was written, off, only for the trailer to stand after.
+ */
+export const withoutBandDrive = (values: number[]): number[] => {
+  if (!hasBandDrive(values)) {
+    return values;
+  }
+  const at = bandDriveSlot(values);
+  const line = [
+    ...values.slice(0, at),
+    ...values.slice(at + bandDriveTrailerLength(values, at)),
+  ];
+  const gameWord = gameWordAt(line);
+  return line.length === gameWord + 1 && line[gameWord] === 0
+    ? line.slice(0, -1)
+    : line;
+};
+
 /** Where the preset's curve starts on a line, or -1 for none. */
 const toneAt = (values: readonly number[]): number => {
-  const slot = knobEqSlot(values);
-  const at = slot + (hasKnobEq(values) ? CHAIN_KNOB_EQ_TRAILER : 0);
+  const slot = bandDriveSlot(values);
+  const at =
+    slot + (hasBandDrive(values) ? bandDriveTrailerLength(values, slot) : 0);
   return values.length > at && values[at] === CHAIN_TONE_TAG ? at : -1;
 };
 
@@ -918,14 +969,16 @@ export const gameModeOnWire = (values: readonly number[]): boolean =>
 /**
  * With Room disabled its extended settings are inaudible, so older racks
  * remain usable. An engine that cannot read the Room's trailer is older than
- * the preset's curve, Footsteps, Dynamics and the knob EQ on the wire too,
- * so all of them go with it.
+ * the preset's curve, Footsteps, Dynamics, the knob EQ and the bands'
+ * Saturation on the wire too, so all of them go with it.
  */
 export const legacyChainWithoutInactiveRoom = (
   values: number[],
 ): number[] | undefined => {
   const line = withoutFootsteps(
-    withoutDynamics(withoutVoice(withoutKnobEq(withoutPresetTone(values)))),
+    withoutDynamics(
+      withoutVoice(withoutKnobEq(withoutBandDrive(withoutPresetTone(values)))),
+    ),
   );
   if (!hasRoomTrailer(line)) {
     return line;

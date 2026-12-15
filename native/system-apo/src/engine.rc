@@ -144,6 +144,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *        (`OutputGuard::set_punch`). An older engine reads the line as a
  *        comment and plays Auto normalize as it was, so the app's dial waits
  *        for this one (ENGINE_PUNCH_SINCE).
+ *   1.37 plays the Equaliser's Saturation (`drive.h`): the stage's dial, the
+ *        Fuzz's word on the wire, drives the body of the mix level-matched
+ *        instead of bending the whole of it, and each band drives its own
+ *        range from a DRIV trailer an older engine refuses, so the app takes
+ *        it off for one (ENGINE_BAND_DRIVE_SINCE); there the bands play
+ *        undriven and the stage's dial plays the Fuzz it had.
  * ENGINE_STATUS_SINCE stays at 1.1: older status-capable engines still report
  * their health even when the new display connection is unavailable.
  */
@@ -155,8 +161,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #endif
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1, 36, 0, 0
-PRODUCTVERSION 1, 36, 0, 0
+FILEVERSION 1, 37, 0, 0
+PRODUCTVERSION 1, 37, 0, 0
 FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 FILEFLAGS 0
 FILEOS VOS_NT_WINDOWS32

@@ -428,7 +428,7 @@ const dsp = {
   'dsp.eq.gain': 'Gain',
   'dsp.eq.character': 'Caractère',
   'dsp.eq.subsonic': 'Subsonique',
-  'dsp.eq.fuzz': 'Fuzz',
+  'dsp.eq.saturation': 'Saturation',
   'dsp.eq.monoBelow': 'Mono sous',
   'dsp.eq.phase': 'Phase',
   'dsp.eq.phaseOff': 'Désactivé',

@@ -136,6 +136,15 @@ export interface IEqBandSettings {
    * band on both ears.
    */
   ear?: TBandChannel;
+  /**
+   * The band's own Saturation, 0 to 1: what the band shapes, driven alone,
+   * beside the stage's dial (Ivan, 2026-12-15: "a fuzz per band too so I
+   * select a band and set its own fuzz"). Absent is none, which is every
+   * rack before it. It travels in a DRIV trailer of its own
+   * (`bandDriveWire.ts`), which an engine before 1.37 refuses, so the app
+   * takes it off for one.
+   */
+  drive?: number;
 }
 
 /**
@@ -298,6 +307,10 @@ export interface IEqSettings {
    *
    * Asymmetric, so it makes EVEN harmonics as well as odd. Even ones read as
    * warmth; odd alone reads as edge.
+   *
+   * Saturation on screen since engine 1.37 (`drive.h`): the body of the mix
+   * driven, level-matched, the field keeping the Fuzz's name and wire word,
+   * so an older engine plays the Fuzz from it.
    */
   fuzzAmount: number;
   /**

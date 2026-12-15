@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
+  engineRunsBandDrive,
   engineRunsDynamics,
   engineRunsFootsteps,
   engineRunsGame,
@@ -18,6 +19,7 @@ import {
   withoutDynamics,
   withoutFootsteps,
   voiceWithoutLevel,
+  withoutBandDrive,
   withoutKnobEq,
   withoutReverb,
   withoutVoice,
@@ -42,6 +44,8 @@ export interface IEngineReads {
   reverb: boolean;
   /** The knob EQ (1.35). */
   knobEq: boolean;
+  /** Each band's own Saturation (1.37). */
+  bandDrive: boolean;
 }
 
 /** An engine as new as the app: the line as written. */
@@ -52,6 +56,7 @@ export const ENGINE_READS_ALL: IEngineReads = {
   voiceLevel: true,
   reverb: true,
   knobEq: true,
+  bandDrive: true,
 };
 
 /** Nothing known about the engine: the line every engine reads. */
@@ -62,6 +67,7 @@ export const ENGINE_READS_NONE: IEngineReads = {
   voiceLevel: false,
   reverb: false,
   knobEq: false,
+  bandDrive: false,
 };
 
 export const engineReadsOf = (dllVersion: string | undefined): IEngineReads => {
@@ -78,6 +84,7 @@ export const engineReadsOf = (dllVersion: string | undefined): IEngineReads => {
     voiceLevel: engineRunsVoiceLevel(dllVersion),
     reverb: engineRunsReverb(dllVersion),
     knobEq: engineRunsKnobEq(dllVersion),
+    bandDrive: engineRunsBandDrive(dllVersion),
   };
 };
 
@@ -86,9 +93,11 @@ export const lineForEngine = (
   values: number[],
   reads: IEngineReads,
 ): number[] => {
-  // The knob EQ first, then the Reverb, then Voice: each stands after the
-  // ones before it, and each strip finds its own trailer from those.
-  const knobbed = reads.knobEq ? values : withoutKnobEq(values);
+  // The bands' Saturation first, then the knob EQ, the Reverb and Voice:
+  // each stands after the ones before it, and each strip finds its own
+  // trailer from those.
+  const driven = reads.bandDrive ? values : withoutBandDrive(values);
+  const knobbed = reads.knobEq ? driven : withoutKnobEq(driven);
   const reverbed = reads.reverb ? knobbed : withoutReverb(knobbed);
   let voiced = withoutVoice(reverbed);
   if (reads.voice) {

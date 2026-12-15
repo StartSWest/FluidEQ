@@ -101,6 +101,14 @@ typedef struct FeqChainEqBand {
    * stream, every band is on both (`chain_band_ear`).
    */
   int ear;
+  /**
+   * The band's own Saturation, 0 to 1 (`drive.h`): what it shapes, driven
+   * alone, in parallel with the stage's (Ivan, 2026-12-15). On the wire in a
+   * tagged trailer of its own (`FEQ_CHAIN_BAND_DRIVE_TAG`), written only
+   * while a band has some, so no band's offset moves; 0 on any line
+   * without it.
+   */
+  double drive;
 } FeqChainEqBand;
 
 typedef struct FeqChainExciterBand {
@@ -178,6 +186,11 @@ typedef struct FeqChainEqSettings {
   /** 1, 2 or 4. Structural: changing it rebuilds the oversampler's views. */
   uint32_t oversample;
   double subsonic_hz;
+  /**
+   * The stage's Saturation, 0 to 1 (`drive.h`): the body of the mix driven
+   * and level-matched. Named for the Fuzz it was until engine 1.37, whose
+   * wire word it keeps: an older engine plays the Fuzz from it.
+   */
   double fuzz_amount;
   /**
    * The Treble choice: non-zero builds the bands analog-matched (Precise),
@@ -543,6 +556,16 @@ typedef struct FeqChainSettings {
 #define FEQ_CHAIN_KNOB_EQ_FIELDS 13
 #define FEQ_CHAIN_KNOB_EQ_TRAILER 16
 /**
+ * DRIV tag, schema version, band count, then each band's own Saturation, 0
+ * to 1, in the order of the line's bands. After the knob EQ's trailer when
+ * there is one, before the tone; written only while a band has some
+ * (`bandDriveTrailer` in `bandDriveWire.ts`). An engine before 1.37
+ * refuses the line, so the app takes the trailer off for one.
+ */
+#define FEQ_CHAIN_BAND_DRIVE_TAG 1146243414
+#define FEQ_CHAIN_BAND_DRIVE_SCHEMA 1
+#define FEQ_CHAIN_BAND_DRIVE_HEADER 3
+/**
  * TONE tag, schema version, band count and design, then each band's type,
  * frequency, gain and Q. Last on the line, after the low-latency word, the
  * Room's trailer and Footsteps' when there are those: `appendPresetTone` in
@@ -555,12 +578,13 @@ typedef struct FeqChainSettings {
 /**
  * Normalizer (3), explicit low latency (1), tagged Room (11), tagged
  * Footsteps at its longest (11), Dynamics (23), a mic's Voice and Reverb,
- * the knob EQ (16), and the tone at its longest.
+ * the knob EQ (16), every band's Saturation, and the tone at its longest.
  */
 #define FEQ_CHAIN_MAX_TRAILER                                        \
   (15 + FEQ_CHAIN_GAME_TRAILER + FEQ_CHAIN_DYNAMICS_TRAILER +        \
    FEQ_CHAIN_VOICE_LEVEL_TRAILER + FEQ_CHAIN_REVERB_TRAILER +        \
-   FEQ_CHAIN_KNOB_EQ_TRAILER + FEQ_CHAIN_TONE_HEADER +               \
+   FEQ_CHAIN_KNOB_EQ_TRAILER + FEQ_CHAIN_BAND_DRIVE_HEADER +         \
+   FEQ_CHAIN_MAX_EQ_BANDS + FEQ_CHAIN_TONE_HEADER +                  \
    FEQ_CHAIN_MAX_TONE_BANDS * FEQ_CHAIN_TONE_BAND_PARAMS)
 #define FEQ_CHAIN_MAX_PARAMS (FEQ_CHAIN_PARAM_LEAD + FEQ_CHAIN_MAX_EQ_BANDS * FEQ_CHAIN_BAND_PARAMS + FEQ_CHAIN_MAX_TRAILER)
 

@@ -42,19 +42,21 @@ bool prepare_eq_channel(FeqChain* chain,
   return true;
 }
 
-/** Fuzz, and the latency-matched isolate subtraction after all EQ bands. */
+/**
+ * Saturation, and the latency-matched isolate subtraction after all EQ
+ * bands. `channel` is the stream's channel this slot carries, which decides
+ * the bands kept to one ear.
+ */
 void finish_eq_channel(FeqChain* chain,
                        float* target,
                        uint32_t frames,
-                       uint32_t slot_index) {
+                       uint32_t slot_index,
+                       uint32_t channel) {
   ChainEqSlot& slot = chain->slots[slot_index];
   const FeqChainEqSettings& eq = chain->settings.eq;
-  if (eq.fuzz_amount > 0.0) {
-    feq_saturate_block(&slot.fuzz, target, frames,
-                       feq_fuzz_drive(eq.fuzz_amount),
-                       feq_fuzz_blend(eq.fuzz_amount), chain->sample_rate,
-                       chain->fuzz_oversampled.data(),
-                       chain->fuzz_middle.data());
+  const bool driven = chain_eq_drive_running(chain);
+  if (driven) {
+    chain_eq_drive(chain, target, frames, slot_index, channel);
   }
 
   if (eq.phase == FEQ_PHASE_MINIMUM && eq.isolate != 0 &&
@@ -81,7 +83,7 @@ void finish_eq_channel(FeqChain* chain,
     chain_eq_round_trip(chain, reference, frames, &slot.isolate_oversampler,
                         eq.oversample, slot.isolate_oversampled.data());
   }
-  if (eq.fuzz_amount > 0.0) {
+  if (driven) {
     chain_eq_round_trip(chain, reference, frames,
                         &slot.isolate_colour_oversampler,
                         chain_eq_colour_factor(chain),
@@ -144,7 +146,9 @@ void process_eq_channel(FeqChain* chain,
     }
     chain_eq_fade_mix(chain, slot_index, target, frames);
   }
-  finish_eq_channel(chain, target, frames, slot_index);
+  // Each slot is its channel here: a stream of one, or Mid and Sides, where
+  // no band is kept to one ear.
+  finish_eq_channel(chain, target, frames, slot_index, slot_index);
 }
 
 /**
@@ -261,7 +265,7 @@ void process_eq_stereo(FeqChain* chain, float* const* channels,
     }
   }
   for (uint32_t channel = 0; channel < channel_count; ++channel) {
-    finish_eq_channel(chain, channels[channel], frames, channel);
+    finish_eq_channel(chain, channels[channel], frames, channel, channel);
   }
 }
 
@@ -388,6 +392,7 @@ void chain_refresh_eq(FeqChain* chain) {
   // glides to (`chain_tone.cpp`); numbered, so the audio thread sees it came.
   built.tone = chain->settings.tone;
   built.tone_generation = ++chain->tone_built;
+  chain_eq_build_drive(chain, built);
 
   /**
    * The detectors are refreshed in place, and that is safe where the

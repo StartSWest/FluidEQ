@@ -251,6 +251,28 @@ int feq_chain_settings_decode(const double* values,
     }
     trailer_at += FEQ_CHAIN_KNOB_EQ_TRAILER;
   }
+  const bool has_band_drive =
+      has_low_latency && count > trailer_at &&
+      values[trailer_at] == FEQ_CHAIN_BAND_DRIVE_TAG;
+  if (has_band_drive) {
+    // The length first: nothing past the line is read. Then one amount for
+    // each of the line's bands, each from none to all: anything else is a
+    // Saturation this engine does not know.
+    const double* d = values + trailer_at;
+    if (count < trailer_at + FEQ_CHAIN_BAND_DRIVE_HEADER ||
+        d[1] != FEQ_CHAIN_BAND_DRIVE_SCHEMA ||
+        d[2] != static_cast<double>(band_count) ||
+        count < trailer_at + FEQ_CHAIN_BAND_DRIVE_HEADER + band_count) {
+      return 0;
+    }
+    for (uint32_t band = 0; band < band_count; ++band) {
+      const double amount = d[FEQ_CHAIN_BAND_DRIVE_HEADER + band];
+      if (amount < 0 || amount > 1) {
+        return 0;
+      }
+    }
+    trailer_at += FEQ_CHAIN_BAND_DRIVE_HEADER + band_count;
+  }
   const bool has_tone = has_low_latency && count > trailer_at;
   uint32_t tone_bands = 0;
   if (has_tone) {
@@ -520,6 +542,8 @@ int feq_chain_settings_decode(const double* values,
     out->eq.bands[band].quality = next();
     out->eq.bands[band].dynamic = flag();
     out->eq.bands[band].threshold_db = next();
+    // A line without the DRIV trailer drives no band.
+    out->eq.bands[band].drive = 0.0;
   }
   if (has_normalizer) {
     const double mode = next();
@@ -614,6 +638,12 @@ int feq_chain_settings_decode(const double* values,
     }
     out->knob_eq.texture = next();
     out->knob_eq.voice = static_cast<int>(next());
+  }
+  if (has_band_drive) {
+    at += 3;  // validated tag, schema and band count
+    for (uint32_t band = 0; band < out->eq.band_count; ++band) {
+      out->eq.bands[band].drive = next();
+    }
   }
   if (has_tone) {
     at += 3; // validated tag, schema and band count

@@ -424,7 +424,7 @@ const dsp = {
   'dsp.eq.gain': 'गेन',
   'dsp.eq.character': 'चरित्र',
   'dsp.eq.subsonic': 'सबसोनिक',
-  'dsp.eq.fuzz': 'फ़ज़',
+  'dsp.eq.saturation': 'सैचुरेशन',
   'dsp.eq.monoBelow': 'मोनो नीचे',
   'dsp.eq.phase': 'फेज़',
   'dsp.eq.phaseOff': 'बंद',

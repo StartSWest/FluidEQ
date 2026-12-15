@@ -425,7 +425,7 @@ const dsp = {
   'dsp.eq.gain': 'Усиление',
   'dsp.eq.character': 'Характер',
   'dsp.eq.subsonic': 'Инфраниз.',
-  'dsp.eq.fuzz': 'Фузз',
+  'dsp.eq.saturation': 'Сатурация',
   'dsp.eq.monoBelow': 'Моно ниже',
   'dsp.eq.phase': 'Фаза',
   'dsp.eq.phaseOff': 'Выкл',

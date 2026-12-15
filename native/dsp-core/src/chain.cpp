@@ -36,7 +36,7 @@ void resize_slot(ChainEqSlot& slot, uint32_t frames, uint32_t latency) {
   feq_oversampler_reset(&slot.eq_oversampler);
   feq_oversampler_reset(&slot.isolate_oversampler);
   feq_oversampler_reset(&slot.isolate_colour_oversampler);
-  feq_saturator_reset(&slot.fuzz);
+  slot.drive = std::make_unique<ChainDriveBus>();
 }
 
 /** The look-ahead the dial is asking for, in samples, inside the ring. */
@@ -253,8 +253,8 @@ FeqChain* feq_chain_create(double sample_rate,
   chain->eq_dry_doubled.assign(wide, 0.0f);
   chain->eq_wet_doubled.assign(wide, 0.0f);
   chain->eq_middle.assign(static_cast<size_t>(frames) * 2, 0.0f);
-  chain->fuzz_oversampled.assign(wide, 0.0f);
-  chain->fuzz_middle.assign(static_cast<size_t>(frames) * 2, 0.0f);
+  chain->drive_oversampled.assign(wide, 0.0f);
+  chain->drive_middle.assign(static_cast<size_t>(frames) * 2, 0.0f);
   chain->convolver_scratch.assign(frames, 0.0f);
   for (uint32_t channel = 0; channel < channels; ++channel) {
     chain->linked_dry[channel].assign(frames, 0.0f);
@@ -742,7 +742,9 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
     feq_oversampler_reset(&slot.eq_oversampler);
     feq_oversampler_reset(&slot.isolate_oversampler);
     feq_oversampler_reset(&slot.isolate_colour_oversampler);
-    feq_saturator_reset(&slot.fuzz);
+    if (slot.drive) {
+      *slot.drive = ChainDriveBus{};
+    }
     std::fill(slot.bypass_line.begin(), slot.bypass_line.end(), 0.0f);
     std::fill(slot.isolate_line.begin(), slot.isolate_line.end(), 0.0f);
   }

@@ -139,6 +139,7 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/voice_level.cpp
   dsp-core/src/reverb.cpp
   dsp-core/src/knob_eq.cpp
+  dsp-core/src/drive.cpp
   dsp-core/src/meters.cpp
   dsp-core/src/meters_deesser.cpp
   dsp-core/src/meters_footsteps.cpp
@@ -149,6 +150,7 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/chain_process.cpp
   dsp-core/src/chain_eq.cpp
   dsp-core/src/chain_eq_delay.cpp
+  dsp-core/src/chain_eq_drive.cpp
   dsp-core/src/chain_eq_fade.cpp
   dsp-core/src/chain_mono_maker.cpp
   dsp-core/src/chain_eq_linear.cpp
@@ -292,6 +294,14 @@ add_test(NAME knob-eq-change COMMAND fluideq-knob-eq-change-test)
 add_executable(fluideq-knob-eq-chain-test dsp-core/tests/knob_eq_chain_test.cpp)
 target_link_libraries(fluideq-knob-eq-chain-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME knob-eq-chain COMMAND fluideq-knob-eq-chain-test)
+# Saturation's drive on its own: none exact, its taper, its glides.
+add_executable(fluideq-drive-test dsp-core/tests/drive_test.cpp)
+target_link_libraries(fluideq-drive-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME drive COMMAND fluideq-drive-test)
+# The Equaliser's Saturation, the stage's and each band's, through the rack.
+add_executable(fluideq-drive-chain-test dsp-core/tests/drive_chain_test.cpp)
+target_link_libraries(fluideq-drive-chain-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME drive-chain COMMAND fluideq-drive-chain-test)
 
 
 # The Game filter's other two parts: a voice brought forward and the rest

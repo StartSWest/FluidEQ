@@ -422,7 +422,7 @@ const dsp = {
   'dsp.eq.gain': 'ゲイン',
   'dsp.eq.character': 'キャラ量',
   'dsp.eq.subsonic': 'サブソニック',
-  'dsp.eq.fuzz': 'ファズ',
+  'dsp.eq.saturation': 'サチュレーション',
   'dsp.eq.monoBelow': 'モノ化',
   'dsp.eq.phase': '位相',
   'dsp.eq.phaseOff': 'オフ',
