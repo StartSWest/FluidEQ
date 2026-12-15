@@ -464,3 +464,33 @@ describe('the sliders’ face in the graph’s card, off the plate', () => {
       );
   });
 });
+
+describe('the sliders’ face on the EQ page under a scene', () => {
+  // Under a Plus scene the page leaves the plate, and the face fell back to
+  // the bands' own box, 10px in from a card whose graph runs to its edge
+  // (Ivan, 2026-12-14: "it needs to fill like when using standard viz").
+  const card = rulesOf('GraphCard.scss');
+  const PAGE =
+    ':root[data-slider-cap].is-scene-column:not([data-slider-pane=app]) .app-workspace > .center-workspace:not(.is-graph-full) > .middle-content > .workspace-tab-panel.workspace-tab-panel--eq:has(> .workspace-tab-panel__scroll > .main-content)';
+
+  it('lays the face across the page’s scroll, its air inside it', () => {
+    const [scroll] = having(card, `${PAGE} > .workspace-tab-panel__scroll`);
+    expect(scroll.declarations.get('background')).toContain(
+      'var(--slider-pane-layers',
+    );
+    expect(scroll.declarations.get('padding-top')).toBe('10px');
+    expect(scroll.declarations.get('padding-bottom')).toBe('12px');
+    expect(valueOf(card, PAGE, 'gap')).toEqual(['0']);
+    expect(valueOf(card, PAGE, 'padding-bottom')).toEqual(['0']);
+  });
+
+  it('takes the face off the bands’ own box there', () => {
+    expect(
+      valueOf(
+        card,
+        `${PAGE} > .workspace-tab-panel__scroll > .main-content`,
+        'background',
+      ),
+    ).toEqual(['none']);
+  });
+});

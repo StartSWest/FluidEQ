@@ -123,3 +123,34 @@ SPDX-License-Identifier: GPL-3.0-or-later
     align-items: safe center;
   }
 }
+
+// UNDER A SCENE THE FACE FILLS THE EQ PAGE'S PANEL TOO (Ivan, 2026-12-14,
+// circling the gap at the bands' right under a Plus scene: "it needs to fill
+// like when using standard viz"). Off a scene the plate lays a Store slider's
+// face across the page's scroll, side to side and down to the foot
+// (`DevicePlate.scss`); a scene running up the column takes the page off the
+// plate, and the face fell back to the bands' own box, 10px in from each side
+// of a card whose graph is drawn to its edge. The same face on the same box
+// here, the bands where they were: the panel's foot and its gap under the
+// tabs move inside the scroll, as on the plate.
+:root[data-slider-cap].is-scene-column:not([data-slider-pane='app'])
+  .app-workspace
+  > .center-workspace:not(.is-graph-full)
+  > .middle-content
+  > .workspace-tab-panel.workspace-tab-panel--eq:has(
+    > .workspace-tab-panel__scroll > .main-content
+  ) {
+  gap: 0;
+  padding-bottom: 0;
+
+  > .workspace-tab-panel__scroll {
+    @include slider-pane(var(--surface-base));
+    padding-top: 10px;
+    padding-bottom: 12px;
+    border-radius: 0 0 calc(#{$radius-m} - 1px) calc(#{$radius-m} - 1px);
+
+    > .main-content {
+      background: none;
+    }
+  }
+}
