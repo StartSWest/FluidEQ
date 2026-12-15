@@ -98,6 +98,10 @@ const KEPT = [
   // (`plusNavigation.ts`): reset away, the next sign-in would move the tab
   // off the place the member chose, as if they had never been in.
   'fluideq.storeFrontShown',
+  // That the first launch's Features step was answered, or is not owed
+  // (`FeaturesWelcome.tsx`): a reset turns every part on, and asking the
+  // first-run question again would treat a long-time user as new.
+  'fluideq.featuresChosen',
   // The beat game's best run: the launch forgets it since the game went
   // (`euphoriaMode.ts`), so a reset has nothing of its own to do with it.
   'fluideq-rhythm-best-multiplier',

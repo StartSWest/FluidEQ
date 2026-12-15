@@ -74,12 +74,15 @@ const isPlusPlace = (value: unknown): value is TPlusPlace =>
   (PLUS_PLACES as readonly string[]).includes(value);
 
 /**
- * The place last opened, or the gallery when none was or it is not a place:
- * an admin place remembered from a development build before 2.6 among them.
+ * The place last opened, or Featured when none was or it is not a place (an
+ * admin place remembered from a development build before 2.6 among them).
+ * Featured, not the gallery: a first start and a start after Reset all
+ * settings open the Store's front (Ivan, 2026-12-15: "it needs to stand at
+ * featured", after a reset left the tab on Scenes).
  */
 const storedPlace = (): TPlusPlace => {
   const stored = readStored(PLACE_KEY);
-  return isPlusPlace(stored) ? stored : 'visualizers';
+  return isPlusPlace(stored) ? stored : 'featured';
 };
 
 export interface IMakerRef {

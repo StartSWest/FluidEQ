@@ -261,6 +261,10 @@ export const SETTING_STEMS: readonly string[] = [
   // (`graphCardTab.ts`).
   'fluideq.graphCardTab',
   'fluideq.plusPlace',
+  // The window's copy of which parts are switched off (`features.ts`): main
+  // turns every part back on at a reset, and a copy left behind would hide
+  // their tabs until main answered.
+  'fluideq.featuresOff',
   'fluideq.studio.workTab',
   // Which files the Code tab has open in each project: where a page was
   // left, like the tab itself.
