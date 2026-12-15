@@ -187,7 +187,7 @@ describe('the accent on a light plate, as the stylesheets take it', () => {
     expect(ceiling).toContain('var(--rack-ink-ceiling, 1)');
   });
 
-  it('does the same for a theme’s plate, from the workspace to its column', () => {
+  it('does the same for a theme’s plate, from the workspace to where its material is the ground', () => {
     const rules = styleRules(compileStylesheet('DevicePlate.scss'));
     const outside = rules.filter((rule: IRule) =>
       rule.selectors.includes(
@@ -200,9 +200,11 @@ describe('the accent on a light plate, as the stylesheets take it', () => {
     const plates = rules.filter(
       (rule: IRule) =>
         rule.declarations.has('--accent-light') &&
+        // The EQ page's column and, under the rack's page, the graph's
+        // card (`themeSurfaceInk.test.ts` holds which).
         rule.selectors.every((selector) =>
           selector.startsWith(
-            ':root[data-theme-plate][data-window-ink=dark]:not(.is-scene-column) .app-workspace > .center-workspace',
+            ':root[data-theme-plate][data-window-ink=dark]:not(.is-scene-column) :is(.app-workspace > .center-workspace',
           ),
         ),
     );

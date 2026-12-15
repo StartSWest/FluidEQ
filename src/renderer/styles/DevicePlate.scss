@@ -273,8 +273,16 @@ $plate-inner-radius: calc(#{$card-radius} - 1px);
   pointer-events: none;
 }
 
-// A worn theme's own inks for the quiet words on its plate.
-:root[data-theme-plate]:not(.is-scene-column) #{$column} {
+// A worn theme's own inks for the quiet words on its plate: where the
+// plate's MATERIAL is the ground, and nowhere else. That is the whole EQ
+// page, and under the rack's page the graph's card alone: the chain's bar
+// and the list of stages stand on the pane's calm face there
+// (`ThemeFrame.scss`), as the Mic page's do, and are written in the
+// window's inks as the Mic page's are. In the plate's they were a light
+// plate's greys on a pane a third darker, 3.4:1 in the list of stages.
+$material: '.app-workspace > .center-workspace:not(.is-graph-full)#{$eq-page}, .app-workspace > .center-workspace:not(.is-graph-full)#{$rack-page} > .graph-wrapper';
+
+:root[data-theme-plate]:not(.is-scene-column) :is(#{$material}) {
   --text-muted: var(--plate-ink-muted);
   --text-faint: var(--plate-ink-faint);
 }
@@ -285,6 +293,7 @@ $plate-inner-radius: calc(#{$card-radius} - 1px);
   @include plate-ink-outside;
 }
 
-:root[data-theme-plate][data-window-ink='dark']:not(.is-scene-column) #{$column} {
+:root[data-theme-plate][data-window-ink='dark']:not(.is-scene-column)
+  :is(#{$material}) {
   @include plate-ink(plate);
 }

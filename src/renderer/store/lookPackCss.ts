@@ -18,7 +18,7 @@ import {
   type TSurfaceLayer,
 } from '../../common/lookPack';
 import { HEX_COLOUR, lookColourCss } from '../../common/lookPackColour';
-import { luminance, parseCssColour, toLinear } from '../utils/oklab';
+import { luminance, parseCssColour, toGamma, toLinear } from '../utils/oklab';
 import {
   PLATE_VARS,
   STAGE_VARS,
@@ -156,6 +156,40 @@ const inkCeilingCss = (plate: IPlate, prefix: IPlateVars['prefix']): string => {
 };
 
 /**
+ * How light a word in the accent may be on a themed surface of a light
+ * window (`--theme-ink-ceiling`, `ThemeSurfaceInk.scss`), as the plates'
+ * ceilings above.
+ *
+ * A theme lays its layers under each surface at up to its strength, and the
+ * surface's own colour back over them at the rest. On a dark window that
+ * can only lift the ground under light words by a third. On a light window
+ * it darkens the ground under words the window deepened to stand 4.5:1 on
+ * near white, and nothing took them further: a navy side pane at 0.3 is a
+ * mid grey, and the level readout, the site's link, the transport bar's
+ * source and the titlebar's lit glyph measured 1.7 to 2.3:1 on it in
+ * eighteen of the Store's themes (Ivan, 2026-12-14: "some themes don't look
+ * good, text vs bg").
+ *
+ * The ceiling is what stands `SURFACE_INK_CONTRAST` on the darkest ground
+ * the theme's strongest surface can make: its layers black, mixed into the
+ * light ground in sRGB as `color-mix` lays the veil. A pack's pictures are
+ * not read for it, so it holds whatever they are; on a pale texture the
+ * accent's words are a little deeper than they had to be, and read.
+ *
+ * The light ground is the panes' at the Brightness's light end, measured in
+ * the window: rgb 236, a luminance of 0.84. At 0.9 the ceiling came out a
+ * step too light and the list of stages still stood 3.7:1.
+ */
+const LIGHT_WINDOW_GROUND = 0.84;
+const SURFACE_INK_CONTRAST = 4.5;
+
+const surfaceInkCeiling = (strength: number): number => {
+  const ground = toLinear(toGamma(LIGHT_WINDOW_GROUND) * (1 - strength));
+  const ink = (ground + 0.05) / SURFACE_INK_CONTRAST - 0.05;
+  return Math.min(LIGHT_WINDOW_INK_CEILING, Math.cbrt(Math.max(0, ink)));
+};
+
+/**
  * The room a plate's seam takes inside every pane that carries it
  * (`--plate-seam-room`, `ThemeFrame.scss`): the seam is stitched 7px inside a
  * pane's edge and a pixel wide, and what is written or drawn on the pane
@@ -267,15 +301,36 @@ export const windowSurfacesCss = (
       : [`--theme-side-${name}-edge: ${lookColourCss(side.edge)};`];
   });
   const sides = surfaceLines('theme-side', SIDE_NAMES, theme.sides, pictures);
+  const window = surfaceLines('theme', SURFACE_NAMES, theme.surfaces, pictures);
   const lines = [
-    ...surfaceLines('theme', SURFACE_NAMES, theme.surfaces, pictures),
+    ...window,
     ...surfaceLines('theme-amp', AMP_SURFACE_NAMES, theme.amp, pictures),
     ...sides,
     ...(sides.length > 0 ? edges : []),
   ];
-  return lines.length > 0
-    ? `:root[data-theme-surfaces] { ${lines.join(' ')} }`
-    : '';
+  if (lines.length === 0) {
+    return '';
+  }
+  // The strongest of the surfaces the window's words stand on, where it is
+  // drawn at all (a surface whose pictures are missing writes nothing).
+  const strongest = Math.max(
+    0,
+    ...(window.length > 0
+      ? SURFACE_NAMES.map((name) => theme.surfaces?.[name]?.strength ?? 0)
+      : []),
+    ...(sides.length > 0
+      ? SIDE_NAMES.map((name) => theme.sides?.[name]?.strength ?? 0)
+      : []),
+  );
+  const ceiling = Math.round(surfaceInkCeiling(strongest) * 1000) / 1000;
+  return [
+    `:root[data-theme-surfaces] { ${lines.join(' ')} }`,
+    ...(ceiling < LIGHT_WINDOW_INK_CEILING
+      ? [
+          `:root[data-theme-surfaces][data-window-ink='dark'] { --theme-ink-ceiling: ${ceiling}; }`,
+        ]
+      : []),
+  ].join('\n');
 };
 
 /** The whole sheet for one worn rack skin. */
@@ -311,6 +366,14 @@ export const rackSkinCss = (
  * plate's parts (`PLATE_VARS`), as `--plate-*`, while the root carries
  * `data-theme-plate`: the window is the theme's, and a DSP skin is a
  * stage's own device on it (`rackSkinCss`).
+ *
+ * NO FITTINGS ON THE PLATE (Ivan, 2026-12-14, a framed theme's slot circled
+ * beside "Bands" and beside "Your EQ": "make sure some themes don't put
+ * lines under elements"). A frame's fittings (slots, screws, a rail's line)
+ * stand in a card's side margins, which a framed skin reserves on a stage's
+ * card (`_rackSkin.scss`). The plate reserves none: fitted to it they stood
+ * in its corners under the first tab of a band and ran down behind the list
+ * of stages. They stay the stage's own.
  */
 export const themePlateCss = (
   recipe: IRackRecipe,
@@ -324,12 +387,6 @@ export const themePlateCss = (
   const bezel = recipe.stage?.bezelWidth;
   if (bezel !== undefined) {
     shape.push(`--plate-bezel-width: ${px(bezel)};`);
-  }
-  const fittings = (recipe.frame?.fittings ?? [])
-    .map((fitting) => fittingCss(fitting, pictures))
-    .filter((fitting): fitting is string => fitting !== undefined);
-  if (fittings.length > 0) {
-    shape.push(`--plate-frame: ${fittings.join(', ')};`);
   }
   if (shape.length > 0) {
     rules.push(`:root[data-theme-plate] { ${shape.join(' ')} }`);

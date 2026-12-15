@@ -322,6 +322,7 @@ import './ControlsPicker.scss';
 // `App.tsx`, after this whole list; it is listed where that put it.
 import './ThemeSides.scss';
 import './ThemeFrame.scss';
+import './ThemeSurfaceInk.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.

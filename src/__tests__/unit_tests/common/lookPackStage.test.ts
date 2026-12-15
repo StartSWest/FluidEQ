@@ -423,7 +423,9 @@ describe("a window theme's plate, drawn", () => {
     expect(light).not.toContain('--plate-lamp');
   });
 
-  it("stands the frame's fittings on the plate, and writes no shape for a theme that has none", () => {
+  // Ivan, 2026-12-14, a framed theme's slot circled beside "Bands": the
+  // plate reserves no margin for fittings, so they stood under its bands.
+  it("keeps a frame's fittings off the plate, and writes no shape for a theme that has none", () => {
     const framed = plateOf(
       packOf({
         dark: plate('#101010'),
@@ -445,8 +447,10 @@ describe("a window theme's plate, drawn", () => {
         },
       }),
     );
-    expect(framed).toContain('--plate-frame: url("data:image/png;base64,');
-    expect(framed).toContain('left 3px top 3px / 8px 8px no-repeat');
+    // Positive control: the plate itself is written.
+    expect(framed).toContain('--plate-base: #101010;');
+    expect(framed).not.toContain('--plate-frame');
+    expect(framed).not.toContain('no-repeat');
 
     const bare = plateOf(
       packOf({ dark: plate('#101010'), light: plate('#f0f0f0') }),

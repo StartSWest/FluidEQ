@@ -1,0 +1,50 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'plateTokens' as *;
+
+// THE ACCENT AS WORDS ON A THEME'S SURFACES, IN A LIGHT WINDOW (Ivan,
+// 2026-12-14: "some themes don't look good, text vs bg"; the ink has to
+// follow the ground it stands on, not the window's).
+//
+// A light window deepens its accent until it reads on the window's own
+// ground, near white (`windowLight.ts`). A worn theme lays its layers under
+// the bars, the panes and the two side columns, and on a light window that
+// makes each of them darker than the ground the accent was deepened for:
+// the level readout in the side bar, the site's link, the transport bar's
+// source and the titlebar's lit glyph stood 1.7 to 2.3:1 in eighteen of the
+// Store's themes. The app works out how light a word may be on the darkest
+// ground the theme's strongest surface can make (`--theme-ink-ceiling`,
+// `lookPackCss.ts`), and the whole window under the theme takes the accent
+// and the window's own ceiling down to it.
+//
+// AND THE QUIET WORDS WITH IT. The window's second and third inks are greys
+// made for that same near-white ground (`--text-muted`, `--text-faint`):
+// on a themed pane's mid grey the names in the list of stages stood 3.4:1,
+// a song's artist in the transport bar 2.4:1. Both are held under the same
+// ceiling. The first ink is already darker than any ceiling and stays.
+//
+// Two elements, as on a plate (`_plateTokens.scss`), because a property
+// cannot be made from itself: the root, where the window writes both, names
+// them as they are; the body takes them down, and with it everything the
+// app draws, the bars it puts beside `#root` too. A plate's own ceiling is
+// then taken from these (`DevicePlate.scss`). With no ceiling written, as on
+// a dark window or under a theme of colours alone, nothing moves.
+:root[data-theme-surfaces][data-window-ink='dark'] {
+  @include plate-ink-outside;
+  --outside-text-muted: var(--text-muted);
+  --outside-text-faint: var(--text-faint);
+}
+
+:root[data-theme-surfaces][data-window-ink='dark'] body {
+  @include plate-ink(theme);
+  --text-muted: oklch(
+    from var(--outside-text-muted) min(l, var(--theme-ink-ceiling, 1)) c h
+  );
+  --text-faint: oklch(
+    from var(--outside-text-faint) min(l, var(--theme-ink-ceiling, 1)) c h
+  );
+}
