@@ -85,7 +85,6 @@ export function TourPresetTab({ playing }: { playing: string }) {
                 design={design}
                 onToggleStar={nothing}
                 onApply={nothing}
-                onPoint={nothing}
                 onEditCopy={nothing}
               />
             ))}

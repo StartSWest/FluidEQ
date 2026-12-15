@@ -115,7 +115,6 @@ describe('a factory preset card', () => {
         design={{} as IPresetCurveDesign}
         onToggleStar={jest.fn()}
         onApply={jest.fn()}
-        onPoint={jest.fn()}
         onEditCopy={onEditCopy}
       />,
     );
@@ -178,7 +177,6 @@ describe('one of the listener’s own presets', () => {
         starLabel={t('library.playlist.addToFavorites')}
         onToggleStar={jest.fn()}
         onApply={jest.fn()}
-        onPoint={jest.fn()}
         onEdit={jest.fn()}
         onRenameStart={jest.fn()}
         onRenameEnd={jest.fn()}

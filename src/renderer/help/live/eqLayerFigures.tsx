@@ -320,7 +320,6 @@ const PresetPage = () => {
                   design={CURVE_DESIGN}
                   onToggleStar={nothing}
                   onApply={nothing}
-                  onPoint={nothing}
                   onEditCopy={nothing}
                 />
               ))}

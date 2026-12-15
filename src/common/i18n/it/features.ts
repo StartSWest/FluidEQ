@@ -35,9 +35,19 @@ export default {
   'features.welcome.title': 'Per cosa lo userai?',
   'features.welcome.body':
     'Ciò che lasci disattivato non occupa schede, memoria né tempo del processore. L’EQ e il motore audio sono sempre attivi. Puoi cambiarlo quando vuoi dal menu principale.',
-  'features.welcome.says.everything': 'Tutte le parti, come arriva',
-  'features.welcome.says.audio': 'EQ, DSP, Microfono e Laboratorio gaming',
-  'features.welcome.says.headphone': 'L’EQ e la correzione delle tue cuffie',
   'features.welcome.each': 'Scegli una per una',
   'features.welcome.start': 'Inizia',
+  'features.preset.player': 'Suono e lettore',
+  'features.presetFor.everything': 'Per tutto FluidEQ: ogni parte attiva',
+  'features.presetFor.player':
+    'Per ascoltare la tua musica: tutto il suono, la Libreria e il Karaoke',
+  'features.presetFor.audio':
+    'Per regolare il suono di ogni programma: EQ, DSP, Microfono e Laboratorio gaming',
+  'features.presetFor.headphone': 'Solo per cuffie corrette: l’EQ e basta',
+  'features.dspOff.hint': 'DSP disattivato: {rack}',
+  'features.dspOff.notes':
+    'Il DSP è disattivato, quindi il rack di questo preset non suona. La sua curva suona ancora nell’EQ principale.',
+  'features.dspOff.turnOn': 'Attiva il DSP per il suono completo',
+  'features.dspOff.editing':
+    'Il DSP è disattivato: modifichi solo la curva. Il rack resta com’è, per quando il DSP sarà attivo.',
 };

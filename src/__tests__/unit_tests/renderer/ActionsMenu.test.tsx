@@ -524,6 +524,7 @@ describe('opening and closing the actions menu', () => {
     [
       en['features.preset.headphone'],
       en['features.preset.audio'],
+      en['features.preset.player'],
       en['features.preset.everything'],
     ].forEach((preset) => {
       expect(screen.getByRole('menuitemradio', { name: preset })).toHaveFocus();

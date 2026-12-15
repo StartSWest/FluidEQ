@@ -59,7 +59,6 @@ interface IPresetMenuProps {
   onOpenChange: (isOpen: boolean) => void;
   /** The ⋯ button's class: each card places it its own way. */
   buttonClassName: string;
-  onPoint?: () => void;
   /** What the button shows instead of the ⋯: a word and a caret, say. */
   buttonContent?: ReactNode;
   /** The menu's own class beside the shared ones. */
@@ -80,7 +79,6 @@ const PresetMenu = ({
   isOpen,
   onOpenChange,
   buttonClassName,
-  onPoint,
   buttonContent,
   menuClassName,
 }: IPresetMenuProps) => {
@@ -146,7 +144,6 @@ const PresetMenu = ({
         title={label}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        onPointerEnter={onPoint}
         onClick={() => onOpenChange(!isOpen)}
       >
         {buttonContent ?? <MenuIcon name="menu" />}

@@ -31,9 +31,19 @@ export default {
   'features.welcome.title': 'आप इसका उपयोग किसलिए करेंगे?',
   'features.welcome.body':
     'जो आप बंद छोड़ते हैं, वह न कोई टैब लेता है, न मेमोरी, न प्रोसेसर का समय। EQ और ऑडियो इंजन हमेशा चालू रहते हैं। आप इसे कभी भी मुख्य मेनू से बदल सकते हैं।',
-  'features.welcome.says.everything': 'सभी हिस्से, जैसे यह आता है',
-  'features.welcome.says.audio': 'EQ, DSP, माइक और गेमिंग लैब',
-  'features.welcome.says.headphone': 'EQ और आपके हेडफ़ोन का सुधार',
   'features.welcome.each': 'एक-एक करके चुनें',
   'features.welcome.start': 'शुरू करें',
+  'features.preset.player': 'ध्वनि और प्लेयर',
+  'features.presetFor.everything': 'पूरे FluidEQ के लिए: सभी हिस्से चालू',
+  'features.presetFor.player':
+    'अपना संगीत सुनने के लिए: पूरी ध्वनि, लाइब्रेरी और कराओके',
+  'features.presetFor.audio':
+    'हर प्रोग्राम की ध्वनि ट्यून करने के लिए: EQ, DSP, माइक और गेमिंग लैब',
+  'features.presetFor.headphone': 'केवल सुधरे हुए हेडफ़ोन के लिए: सिर्फ़ EQ',
+  'features.dspOff.hint': 'DSP बंद: {rack}',
+  'features.dspOff.notes':
+    'DSP बंद है, इसलिए इस प्रीसेट का रैक नहीं चल रहा। इसका कर्व मुख्य EQ में चलता रहता है।',
+  'features.dspOff.turnOn': 'पूरी ध्वनि के लिए DSP चालू करें',
+  'features.dspOff.editing':
+    'DSP बंद है: आप केवल कर्व संपादित कर रहे हैं। रैक जैसा है वैसा रहता है, DSP चालू होने के लिए।',
 };

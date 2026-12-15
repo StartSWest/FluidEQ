@@ -51,6 +51,9 @@ import {
   peopleGroupLabel,
 } from './people/PeopleRail';
 import { takePeopleTry, usePeopleTryAsked } from './people/peopleTrialState';
+import DspCurveStage from '../dsp/DspCurveStage';
+import { usePresetEditSession } from './ownPresets/presetEditSession';
+import { useFeatureOn } from '../utils/features';
 import usePeopleTab, {
   isPeopleGroup,
   type TPeopleGroup,
@@ -143,7 +146,6 @@ const EqPresetTab = () => {
     shownId === undefined
       ? undefined
       : groups.find((one) => members[one].some((p) => p.id === shownId));
-  const [pointedAt, setPointedAt] = useState<string | undefined>(undefined);
   const [renamingId, setRenamingId] = useState<string | undefined>(undefined);
   const [askingId, setAskingId] = useState<string | undefined>(undefined);
   const [exporting, setExporting] = useState<IDspCatalogEntry | undefined>(
@@ -151,6 +153,10 @@ const EqPresetTab = () => {
   );
   const [isImporting, setImporting] = useState(false);
   const own = useOwnPresetActions();
+  const editSession = usePresetEditSession();
+  const isDspOn = useFeatureOn('dsp');
+  const isEditingCurveHere =
+    editSession !== undefined && !editSession.gaming && !isDspOn;
   const curveDesign = usePresetCurveDesign();
   const gridRef = useRef<HTMLDivElement>(null);
   // Not while a preset is being put on: disabling every tile for that half
@@ -163,7 +169,6 @@ const EqPresetTab = () => {
     query,
     isDisabled,
     curveDesign,
-    onPoint: setPointedAt,
   });
   const peopleGroups: readonly string[] = people.groups;
   // A people group the server no longer offers falls back like any other.
@@ -189,7 +194,6 @@ const EqPresetTab = () => {
     }
     takePeopleTry();
     setPicked(askedPreset.featured ? 'featured' : 'community');
-    setPointedAt(undefined);
     people.press(askedPreset);
     gridRef.current
       ?.querySelector(`[data-preset-id="${CSS.escape(askedPreset.id)}"]`)
@@ -214,7 +218,6 @@ const EqPresetTab = () => {
     }
     setHeld({ id: toShow, whilePlaying: activeId });
     setPicked(undefined);
-    setPointedAt(undefined);
     takeEqPresetToShow();
     gridRef.current
       ?.querySelector(`[data-preset-id="${CSS.escape(toShow)}"]`)
@@ -254,9 +257,12 @@ const EqPresetTab = () => {
     ? shown.length + peopleShown.length
     : (peopleGroup && people.listOf(peopleGroup).total) || shown.length;
 
-  // A preset whose deletion is being asked holds the notes until answered;
-  // a shared preset pointed at, or the one on trial, holds them next.
-  const notedId = askingId ?? pointedAt ?? shownId;
+  // The notes are the selected preset's, never the one under the pointer
+  // (Ivan, 2026-12-15: "that detail pane only should show when user clicks
+  // it, not on hover"): a preset whose deletion is being asked holds them
+  // until answered, then one the tab was asked to show, then the shared
+  // preset on trial, then the one playing.
+  const notedId = askingId ?? shownId;
   const focusedPeople = people.find(
     notedId === undefined ? people.trying : notedId,
   );
@@ -265,10 +271,7 @@ const EqPresetTab = () => {
     : catalog.find((preset) => preset.id === (notedId ?? activeId));
   const isOwnFocused = focused?.group === 'saved';
   const showsEmptyYours =
-    !query &&
-    group === 'saved' &&
-    members.saved.length === 0 &&
-    pointedAt === undefined;
+    !query && group === 'saved' && members.saved.length === 0;
   // Nothing in the catalogue: no preset at all, or a curve that is none of
   // them, which the tab's chip calls Custom (`EqLayerTabs`) and so does this.
   const isCustom = activeId !== 'none';
@@ -306,121 +309,122 @@ const EqPresetTab = () => {
         />
       </nav>
 
-      <div className="eq-preset-tab__list">
-        <div className="eq-preset-tab__head">
-          <strong>
-            {query && t('eq.preset.results')}
-            {!query &&
-              t(
-                isPeopleGroup(group)
-                  ? peopleGroupLabel(group)
-                  : GROUP_LABEL[group],
-              )}
-          </strong>
-          {/* A shared list still on its way, or that did not come, has no
-              count to give: its grid says why. */}
-          {(!peopleGroup || people.listOf(peopleGroup).state === 'ready') && (
-            <span>{t('eq.preset.count', { count: shownCount })}</span>
-          )}
-          {peopleGroup === 'community' && (
-            <CommunitySort sort={people.sort} onSort={people.setSort} />
-          )}
-          {/* A preset somebody shared comes in where the listener's own
-              live: a forum post, a link or a file. */}
-          {isYours && (
-            <button
-              type="button"
-              className="button small subtle eq-preset-tab__import"
-              onClick={() => setImporting(true)}
-            >
-              <MenuIcon name="download" />
-              {t('presetShare.import.button')}
-            </button>
-          )}
+      {isEditingCurveHere ? (
+        // A preset's copy opened with the DSP part switched off: its curve is
+        // edited here, under the strip's Save and Discard, and its rack is
+        // kept as it is (`usePresetEditActions`).
+        <div className="eq-preset-tab__list eq-preset-tab__curve-edit">
+          <p className="eq-preset-tab__curve-note" role="note">
+            <MenuIcon name="info" />
+            <span>{t('features.dspOff.editing')}</span>
+          </p>
+          <DspCurveStage id="eq-preset-curve" />
         </div>
-        {shown.length === 0 &&
-        peopleShown.length === 0 &&
-        !isYours &&
-        !peopleGroup ? (
-          <p className="eq-preset-tab__empty">{t('eq.preset.empty')}</p>
-        ) : (
-          <div
-            className={`eq-preset-tab__grid${
-              isYours ? ' eq-preset-tab__grid--own' : ''
-            }`}
-            ref={gridRef}
-            onPointerLeave={() => setPointedAt(undefined)}
-          >
-            {isYours && <NewPresetTile isDisabled={isDisabled} />}
-            {/* Off is a preset of its own, first in the classics, where the
-                pick lists it first. */}
-            {!query && group === 'classic' && (
+      ) : (
+        <div className="eq-preset-tab__list">
+          <div className="eq-preset-tab__head">
+            <strong>
+              {query && t('eq.preset.results')}
+              {!query &&
+                t(
+                  isPeopleGroup(group)
+                    ? peopleGroupLabel(group)
+                    : GROUP_LABEL[group],
+                )}
+            </strong>
+            {/* A shared list still on its way, or that did not come, has no
+              count to give: its grid says why. */}
+            {(!peopleGroup || people.listOf(peopleGroup).state === 'ready') && (
+              <span>{t('eq.preset.count', { count: shownCount })}</span>
+            )}
+            {peopleGroup === 'community' && (
+              <CommunitySort sort={people.sort} onSort={people.setSort} />
+            )}
+            {/* A preset somebody shared comes in where the listener's own
+              live: a forum post, a link or a file. */}
+            {isYours && (
               <button
                 type="button"
-                className="eq-preset-tab__tile"
-                aria-pressed={activeId === 'none'}
-                disabled={isDisabled}
-                onClick={() => {
-                  play('none');
-                }}
+                className="button small subtle eq-preset-tab__import"
+                onClick={() => setImporting(true)}
               >
-                <VoicingIcon className="eq-preset-tab__glyph" />
-                <span className="eq-preset-tab__words">
-                  <strong>{t('voicing.none')}</strong>
-                  <span>{t('voicing.none.hint')}</span>
-                </span>
+                <MenuIcon name="download" />
+                {t('presetShare.import.button')}
               </button>
             )}
-            <EqPresetTiles
-              presets={shown}
-              catalog={catalog}
-              favourites={favourites}
-              activeId={activeId}
-              isApo={isApo}
-              isDisabled={isDisabled}
-              curveDesign={curveDesign}
-              renamingId={renamingId}
-              own={own}
-              onPlay={play}
-              onPoint={setPointedAt}
-              onRenamingChange={setRenamingId}
-              onAskDelete={setAskingId}
-              onExport={setExporting}
-            />
-            {/* Shared presets the search found, after the tab's own. */}
-            {query && people.searched.map(people.tile)}
-            {peopleGroup && (
-              <PeopleListBody
-                group={peopleGroup}
-                list={people.listOf(peopleGroup)}
-                sort={people.sort}
-                onRetry={people.retry}
-                onMore={people.more}
-              >
-                {people.listOf(peopleGroup).presets.map(people.tile)}
-              </PeopleListBody>
-            )}
           </div>
-        )}
-      </div>
+          {shown.length === 0 &&
+          peopleShown.length === 0 &&
+          !isYours &&
+          !peopleGroup ? (
+            <p className="eq-preset-tab__empty">{t('eq.preset.empty')}</p>
+          ) : (
+            <div
+              className={`eq-preset-tab__grid${
+                isYours ? ' eq-preset-tab__grid--own' : ''
+              }`}
+              ref={gridRef}
+            >
+              {isYours && <NewPresetTile isDisabled={isDisabled} />}
+              {/* Off is a preset of its own, first in the classics, where the
+                pick lists it first. */}
+              {!query && group === 'classic' && (
+                <button
+                  type="button"
+                  className="eq-preset-tab__tile"
+                  aria-pressed={activeId === 'none'}
+                  disabled={isDisabled}
+                  onClick={() => {
+                    play('none');
+                  }}
+                >
+                  <VoicingIcon className="eq-preset-tab__glyph" />
+                  <span className="eq-preset-tab__words">
+                    <strong>{t('voicing.none')}</strong>
+                    <span>{t('voicing.none.hint')}</span>
+                  </span>
+                </button>
+              )}
+              <EqPresetTiles
+                presets={shown}
+                catalog={catalog}
+                favourites={favourites}
+                activeId={activeId}
+                isApo={isApo}
+                isDisabled={isDisabled}
+                curveDesign={curveDesign}
+                renamingId={renamingId}
+                own={own}
+                onPlay={play}
+                onRenamingChange={setRenamingId}
+                onAskDelete={setAskingId}
+                onExport={setExporting}
+              />
+              {/* Shared presets the search found, after the tab's own. */}
+              {query && people.searched.map(people.tile)}
+              {peopleGroup && (
+                <PeopleListBody
+                  group={peopleGroup}
+                  list={people.listOf(peopleGroup)}
+                  sort={people.sort}
+                  onRetry={people.retry}
+                  onMore={people.more}
+                >
+                  {people.listOf(peopleGroup).presets.map(people.tile)}
+                </PeopleListBody>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       <aside className="eq-preset-tab__detail" aria-live="polite">
         {/* Keyed by the preset it describes, so each one comes in on its
           own short fade rather than the words swapping in place (Ivan,
           2026-11-17: "a smooth transition between one and the other, nicely
           but fast"). */}
-        {/* A preset only pointed at waits half a second before its notes
-          show (`is-pointed`): running the pointer down the grid flashed a
-          new panel at every tile, which a reader sensitive to flashing
-          should not be shown (Ivan, 2026-11-18). The panel keeps its place
-          all the while. */}
-        {/* Not while a deletion is asked: the question comes at once. */}
         <div
-          className={`eq-preset-tab__detail-body${
-            pointedAt === undefined || askingId !== undefined
-              ? ''
-              : ' is-pointed'
-          }`}
+          className="eq-preset-tab__detail-body"
           key={
             showsEmptyYours
               ? 'yours-empty'
@@ -447,7 +451,6 @@ const EqPresetTab = () => {
               onKeep={() => setAskingId(undefined)}
               onDelete={() => {
                 setAskingId(undefined);
-                setPointedAt(undefined);
                 own.remove(focused.id);
               }}
             />

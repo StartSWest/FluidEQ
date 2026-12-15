@@ -12,7 +12,9 @@ import { GenreFigures, GenreWhys } from '../../dsp/GenreNotesParts';
 import { genreNoteKey, genreNotesFor } from '../../dsp/genreNotesModel';
 import { openGenreNotes } from '../../dsp/genreNotesStore';
 import { presetStageRows } from '../../dsp/presetStageRows';
+import { useFeatureOn } from '../../utils/features';
 import { useTranslation } from '../../utils/I18nContext';
+import DspOffNotice from './DspOffNotice';
 import PresetCurveSpark from '../ownPresets/PresetCurveSpark';
 import '../../styles/GenreNotes.scss';
 import { asRecordName } from '../../../common/recordName';
@@ -39,8 +41,14 @@ export const PresetNotesBody = ({ preset }: IPresetNotesProps) => {
   const notes = genreNotesFor(preset.id);
   const rows = presetStageRows(preset, t);
   const genreName = notes ? t(notes.labelKey as TranslationKey) : '';
+  // The DSP part switched off: the rack is listed as it is, marked as not
+  // heard, and the way to switch it back on heads the notes.
+  const isRackHeard = useFeatureOn('dsp');
   return (
     <>
+      {/* First, where it is read before anything under it: the rack listed
+          below is not playing. */}
+      {!isRackHeard && <DspOffNotice />}
       {notes?.curve && (
         <div className="preset-notes__genre-curve">
           <GenreCurve
@@ -58,7 +66,9 @@ export const PresetNotesBody = ({ preset }: IPresetNotesProps) => {
         </div>
       )}
       {(rows.length > 0 || notes) && (
-        <section className="preset-notes__rack">
+        <section
+          className={`preset-notes__rack${isRackHeard ? '' : ' is-unheard'}`}
+        >
           <span className="eq-preset-tab__eyebrow">{t('eq.preset.rack')}</span>
           <ul className="preset-notes__stages">
             {rows.map((row) => {

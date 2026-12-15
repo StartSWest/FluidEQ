@@ -31,9 +31,20 @@ export default {
   'features.welcome.title': 'Wofür werden Sie es nutzen?',
   'features.welcome.body':
     'Was Sie ausgeschaltet lassen, belegt keinen Tab, keinen Speicher und keine Rechenzeit. EQ und Audio-Engine sind immer an. Sie können das jederzeit im Hauptmenü ändern.',
-  'features.welcome.says.everything': 'Alle Teile, wie geliefert',
-  'features.welcome.says.audio': 'EQ, DSP, Mikrofon und Gaming-Labor',
-  'features.welcome.says.headphone': 'Der EQ und Ihre Kopfhörerkorrektur',
   'features.welcome.each': 'Einzeln auswählen',
   'features.welcome.start': 'Los geht’s',
+  'features.preset.player': 'Klang und Player',
+  'features.presetFor.everything': 'Für ganz FluidEQ: alle Teile an',
+  'features.presetFor.player':
+    'Zum Musikhören: der ganze Klang, die Bibliothek und Karaoke',
+  'features.presetFor.audio':
+    'Für den Klang jedes Programms: EQ, DSP, Mikrofon und Gaming-Labor',
+  'features.presetFor.headphone':
+    'Nur für einen korrigierten Kopfhörer: der EQ allein',
+  'features.dspOff.hint': 'DSP aus: {rack}',
+  'features.dspOff.notes':
+    'DSP ist ausgeschaltet, deshalb spielt das Rack dieses Presets nicht. Seine Kurve spielt weiter im Haupt-EQ.',
+  'features.dspOff.turnOn': 'DSP für den vollen Klang einschalten',
+  'features.dspOff.editing':
+    'DSP ist aus: Sie bearbeiten nur die Kurve. Das Rack bleibt, wie es ist, für wenn DSP an ist.',
 };

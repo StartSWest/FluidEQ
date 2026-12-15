@@ -29,9 +29,18 @@ export default {
   'features.welcome.title': '你打算用它做什么？',
   'features.welcome.body':
     '关闭的部分不占用标签页、内存或处理器时间。均衡器和音频引擎始终开启。你可以随时在主菜单中更改。',
-  'features.welcome.says.everything': '所有部分，保持原样',
-  'features.welcome.says.audio': '均衡器、DSP、麦克风和游戏实验室',
-  'features.welcome.says.headphone': '均衡器和你的耳机校正',
   'features.welcome.each': '逐个选择',
   'features.welcome.start': '开始',
+  'features.preset.player': '声音和播放器',
+  'features.presetFor.everything': '完整的 FluidEQ：所有部分开启',
+  'features.presetFor.player': '用于听音乐：全部声音、媒体库和卡拉OK',
+  'features.presetFor.audio':
+    '用于调整每个程序的声音：均衡器、DSP、麦克风和游戏实验室',
+  'features.presetFor.headphone': '只为校正耳机：仅均衡器',
+  'features.dspOff.hint': 'DSP 已关闭：{rack}',
+  'features.dspOff.notes':
+    'DSP 已关闭，所以此预设的效果架没有播放。它的曲线仍在主均衡器中播放。',
+  'features.dspOff.turnOn': '开启 DSP 获得完整声音',
+  'features.dspOff.editing':
+    'DSP 已关闭：你只在编辑曲线。效果架保持不变，留待 DSP 开启时使用。',
 };

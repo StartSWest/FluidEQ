@@ -33,11 +33,21 @@ export default {
   'features.welcome.title': 'À quoi allez-vous l’utiliser ?',
   'features.welcome.body':
     'Ce que vous laissez désactivé n’occupe ni onglet, ni mémoire, ni temps processeur. L’égaliseur et le moteur audio sont toujours actifs. Vous pouvez changer cela à tout moment depuis le menu principal.',
-  'features.welcome.says.everything':
-    'Toutes les parties, comme à l’installation',
-  'features.welcome.says.audio': 'Égaliseur, DSP, Micro et Labo gaming',
-  'features.welcome.says.headphone':
-    'L’égaliseur et la correction de votre casque',
   'features.welcome.each': 'Choisir une par une',
   'features.welcome.start': 'Commencer',
+  'features.preset.player': 'Son et lecteur',
+  'features.presetFor.everything':
+    'Pour tout FluidEQ : toutes les parties actives',
+  'features.presetFor.player':
+    'Pour écouter votre musique : tout le son, la Bibliothèque et le Karaoké',
+  'features.presetFor.audio':
+    'Pour régler le son de chaque programme : Égaliseur, DSP, Micro et Labo gaming',
+  'features.presetFor.headphone':
+    'Pour un casque corrigé, rien de plus : l’égaliseur seul',
+  'features.dspOff.hint': 'DSP désactivé : {rack}',
+  'features.dspOff.notes':
+    'Le DSP est désactivé : le rack de ce preset ne joue pas. Sa courbe joue toujours dans l’égaliseur principal.',
+  'features.dspOff.turnOn': 'Activer le DSP pour le son complet',
+  'features.dspOff.editing':
+    'Le DSP est désactivé : vous modifiez seulement la courbe. Le rack reste tel quel, pour quand le DSP sera actif.',
 };

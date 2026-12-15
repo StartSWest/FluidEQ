@@ -27,7 +27,6 @@ interface IPresetTileProps {
   design: IPresetCurveDesign;
   onToggleStar: () => void;
   onApply: () => void;
-  onPoint: () => void;
   /** A preset of the listener's own made from this one, opened to edit. */
   onEditCopy: () => void;
 }
@@ -55,7 +54,6 @@ const PresetTile = ({
   design,
   onToggleStar,
   onApply,
-  onPoint,
   onEditCopy,
 }: IPresetTileProps) => {
   const { t } = useTranslation();
@@ -92,8 +90,6 @@ const PresetTile = ({
         className="eq-preset-tab__tile"
         aria-pressed={isPlaying}
         disabled={isDisabled}
-        onPointerEnter={onPoint}
-        onFocus={onPoint}
         onClick={onApply}
       >
         <VoicingIcon profileId={preset.id} className="eq-preset-tab__glyph" />
@@ -115,7 +111,6 @@ const PresetTile = ({
         aria-pressed={isFavourite}
         aria-label={`${starLabel}: ${preset.name}`}
         title={starLabel}
-        onPointerEnter={onPoint}
         onClick={onToggleStar}
       >
         <MenuIcon name="star" />
@@ -127,7 +122,6 @@ const PresetTile = ({
         isOpen={menu.isOpen}
         onOpenChange={menu.setOpen}
         buttonClassName="own-preset-tile__more eq-preset-tab__more"
-        onPoint={onPoint}
       />
     </div>
   );

@@ -17,7 +17,6 @@ interface IPeoplePresetTileProps {
   isPlaying: boolean;
   isDisabled: boolean;
   onPress: () => void;
-  onPoint: () => void;
   onAdd: () => void;
   onOpenPost: () => void;
   onReport: () => void;
@@ -40,7 +39,6 @@ const PeoplePresetTile = ({
   isPlaying,
   isDisabled,
   onPress,
-  onPoint,
   onAdd,
   onOpenPost,
   onReport,
@@ -80,8 +78,6 @@ const PeoplePresetTile = ({
         className="eq-preset-tab__tile"
         aria-pressed={isPlaying}
         disabled={isDisabled}
-        onPointerEnter={onPoint}
-        onFocus={onPoint}
         onClick={onPress}
       >
         <VoicingIcon profileId="ownCurve" className="eq-preset-tab__glyph" />
@@ -116,7 +112,6 @@ const PeoplePresetTile = ({
         isOpen={menu.isOpen}
         onOpenChange={menu.setOpen}
         buttonClassName="own-preset-tile__more eq-preset-tab__more"
-        onPoint={onPoint}
       />
     </div>
   );

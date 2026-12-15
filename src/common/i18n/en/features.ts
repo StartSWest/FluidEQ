@@ -29,9 +29,20 @@ export default {
   'features.welcome.title': 'What will you use it for?',
   'features.welcome.body':
     'What you leave off takes no tab, no memory and no processor time. The EQ and the audio engine are always on. You can change this any time in the main menu.',
-  'features.welcome.says.everything': 'Every part, as it comes',
-  'features.welcome.says.audio': 'EQ, DSP, Mic and Gaming Lab',
-  'features.welcome.says.headphone': 'The EQ and your headphone correction',
   'features.welcome.each': 'Choose each one',
   'features.welcome.start': 'Start',
+  'features.preset.player': 'Sound and player',
+  'features.presetFor.everything': 'For all of FluidEQ: every part on',
+  'features.presetFor.player':
+    'For listening to your music: all the sound, the Library and Karaoke',
+  'features.presetFor.audio':
+    'For tuning every program’s sound: EQ, DSP, Mic and Gaming Lab',
+  'features.presetFor.headphone':
+    'For a corrected headphone and nothing else: the EQ alone',
+  'features.dspOff.hint': 'DSP off: {rack}',
+  'features.dspOff.notes':
+    'DSP is switched off, so this preset’s rack is not playing. Its curve still plays in the main EQ.',
+  'features.dspOff.turnOn': 'Turn on DSP for the full sound',
+  'features.dspOff.editing':
+    'DSP is off: you are editing the curve only. The rack stays as it is, for when DSP is on.',
 };

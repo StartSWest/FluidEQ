@@ -50,7 +50,6 @@ const open = (copyLink: () => Promise<TCopyLinkResult>) => {
       starLabel="Star"
       onToggleStar={jest.fn()}
       onApply={jest.fn()}
-      onPoint={jest.fn()}
       onEdit={jest.fn()}
       onRenameStart={jest.fn()}
       onRenameEnd={jest.fn()}

@@ -27,6 +27,8 @@ import PlayerBlurSlider from './PlayerBlurSlider';
 import PlayerIcon from './PlayerIcon';
 import { setPlayerPetShown, usePlayerPetShown } from './playerPet';
 import useMenuDismiss from './useMenuDismiss';
+import { isFeature } from '../../common/features';
+import { useFeaturesOff } from '../utils/features';
 import {
   setWindowMode,
   setWindowPinned,
@@ -136,6 +138,12 @@ export const PlayerMarkMenuItems = ({
 }: IPlayerMarkMenuItemsProps) => {
   const { t } = useTranslation();
   const isSceneLook = useIsSceneLook();
+  // The pages of parts switched off in the main menu are not offered, as
+  // they are not on the title bar (`common/features.ts`).
+  const featuresOff = useFeaturesOff();
+  const pages = PAGES.filter(
+    ({ page }) => !isFeature(page) || !featuresOff.includes(page),
+  );
   // Controls pressed: the menu's rows give their place to the picker of the
   // sliders' handles and the dials (`ControlsPicker`) until its key back is
   // pressed, and the keyboard returns to the row it was opened from.
@@ -183,7 +191,7 @@ export const PlayerMarkMenuItems = ({
         role="group"
         aria-label={t('player.menu.openIn')}
       >
-        {PAGES.map(({ page, labelKey, icon }) => (
+        {pages.map(({ page, labelKey, icon }) => (
           <button
             key={page}
             type="button"

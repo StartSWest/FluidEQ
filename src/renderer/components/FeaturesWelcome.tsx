@@ -11,7 +11,6 @@ import {
   type TFeature,
   type TFeaturePreset,
 } from 'common/features';
-import type { TranslationKey } from 'common/i18n/en';
 import Chevron from '../icons/Chevron';
 import MenuIcon from '../icons/MenuIcon';
 import { WORKSPACE_PLACES } from '../shell/workspacePlaces';
@@ -22,7 +21,7 @@ import Switch from '../widgets/Switch';
 import DialogFrame from './DialogFrame';
 import { isDisclaimerAccepted } from './DisclaimerGate';
 import { WORKSPACE_TAB_KEY } from '../workspaceTabs';
-import { FEATURE_STOPS, PRESET_NAMES } from './FeaturesSection';
+import { FEATURE_STOPS, PRESET_FOR, PRESET_NAMES } from './FeaturesSection';
 import '../styles/Button.scss';
 import '../styles/FeaturesWelcome.scss';
 
@@ -69,12 +68,6 @@ const markChosen = () => {
   }
 };
 
-const PRESET_SAYS: Record<TFeaturePreset, TranslationKey> = {
-  everything: 'features.welcome.says.everything',
-  audio: 'features.welcome.says.audio',
-  headphone: 'features.welcome.says.headphone',
-};
-
 /**
  * A preset as a card: its name, what it keeps in words, and the bar's own
  * glyphs for every part, lit where it stays and faint where it goes, so the
@@ -98,7 +91,7 @@ const PresetCard = ({ preset }: { preset: TFeaturePreset }) => {
         {t(PRESET_NAMES[preset])}
       </span>
       <span className="features-welcome__card-says">
-        {t(PRESET_SAYS[preset])}
+        {t(PRESET_FOR[preset])}
       </span>
       <span className="features-welcome__glyphs" aria-hidden="true">
         <span className="features-welcome__glyph is-fixed">

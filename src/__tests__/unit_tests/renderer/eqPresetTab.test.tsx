@@ -11,16 +11,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * opacity dimmed the whole grid at each press and brought it back (Ivan,
  * 2026-11-17); `apply` counts its presses and only the last one lands, so no
  * guard is needed. And the notes beside the grid swapped at every tile a
- * pointer ran over (2026-11-18): a preset only pointed at now waits half a
- * second in its body's own animation delay (`is-pointed`), and moving on
- * keys a new body, which starts the wait again.
+ * pointer ran over (2026-11-18): since 2026-12-15 they follow the preset
+ * selected and nothing the pointer passes over.
  */
 
 import '@testing-library/jest-dom';
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import en from 'common/i18n/en';
+import { DSP_PRESETS } from 'common/dsp/presets';
 import EqPresetTab from 'renderer/eq/EqPresetTab';
-import { setEqPresetQuery } from 'renderer/eq/eqLayerTab';
-import { compileStylesheet, styleRules } from '__tests__/utils/stylesheetRules';
+import { setEqPresetQuery, showEqPreset } from 'renderer/eq/eqLayerTab';
+import { isFeatureOn, setFeaturesOff } from 'renderer/utils/features';
+import {
+  endPresetEditSession,
+  startPresetEditSession,
+} from 'renderer/eq/ownPresets/presetEditSession';
+import { flatCurve } from 'renderer/eq/ownPresets/presetEditBands';
+import { readDspSettings } from 'renderer/dsp/store';
 
 const mockApply = jest.fn(() => Promise.resolve());
 const mockShell = { isEnabled: true, isBlockingError: false };
@@ -58,6 +65,21 @@ const tiles = () =>
   );
 const body = () => document.querySelector('.eq-preset-tab__detail-body');
 
+/** A genre preset with a rack, to be shown in the notes. */
+const PRESET = (() => {
+  const found = DSP_PRESETS.find((preset) => preset.group === 'genre');
+  if (!found) {
+    throw new Error('no genre preset to show');
+  }
+  return found;
+})();
+
+// jsdom lays nothing out, so it has no scrolling: a preset shown is brought
+// into view (`EqPresetTab`), which here is a call that does nothing.
+beforeAll(() => {
+  Element.prototype.scrollIntoView = jest.fn();
+});
+
 beforeEach(() => {
   mockApply.mockClear();
   mockShell.isEnabled = true;
@@ -85,57 +107,91 @@ describe('the tiles while a preset is being put on', () => {
   });
 });
 
-describe('the notes of a preset pointed at', () => {
-  it('wait while it is only pointed at, and start again on the next one', () => {
+describe('the notes beside the grid', () => {
+  // Ivan, 2026-12-15: "that detail pane only should show when user clicks
+  // it, not on hover, so only for selected preset".
+  it('stay on the selected preset while the pointer or the keyboard runs over the others', () => {
     render(<EqPresetTab />);
-    // Nothing pointed at: the playing preset's notes, not held.
-    expect(body()).not.toHaveClass('is-pointed');
-    const [first, second] = tiles();
+    const shown = body();
+    const words = shown?.textContent;
+    const [first, second, third] = tiles();
     fireEvent.pointerEnter(first);
-    const held = body();
-    expect(held).toHaveClass('is-pointed');
-    // Moving on is a new body, so its animation, and the wait, start again.
     fireEvent.pointerEnter(second);
-    expect(body()).toHaveClass('is-pointed');
-    expect(body()).not.toBe(held);
-    // The pointer gone from the grid: back to the playing one, not held.
+    fireEvent.focus(third);
+    expect(body()).toBe(shown);
+    expect(body()?.textContent).toBe(words);
     const grid = document.querySelector('.eq-preset-tab__grid');
     if (!grid) {
       throw new Error('the Preset tab drew no grid');
     }
     fireEvent.pointerLeave(grid);
-    expect(body()).not.toHaveClass('is-pointed');
+    expect(body()).toBe(shown);
   });
 
-  it('hold back by half a second in the stylesheet, the wait kept under reduced motion', () => {
-    const rules = styleRules(compileStylesheet('EqLayers.scss'));
-    const pointed = (inReducedMotion: boolean) =>
-      rules.filter(
-        ({ selectors, within }) =>
-          selectors.includes('.eq-preset-tab__detail-body.is-pointed') &&
-          within.some((query) => query.includes('reduced-motion')) ===
-            inReducedMotion,
-      );
-    expect(
-      pointed(false).map(({ declarations }) =>
-        declarations.get('animation-delay'),
-      ),
-    ).toContain('500ms');
-    // Under reduced motion the fade goes and the wait stays.
-    const reduced = pointed(true).map(({ declarations }) =>
-      declarations.get('animation'),
+  it('POSITIVE CONTROL: follow a preset the tab is asked to show', () => {
+    render(<EqPresetTab />);
+    const before = body()?.textContent;
+    act(() => showEqPreset(PRESET.id));
+    expect(body()?.textContent).not.toBe(before);
+    expect(body()?.textContent).toContain(en['eq.preset.rack']);
+  });
+});
+
+describe('a preset while the DSP part is switched off', () => {
+  afterEach(() => act(() => setFeaturesOff([])));
+
+  it('says its rack is not playing, and one press switches DSP back on', () => {
+    act(() => setFeaturesOff(['dsp']));
+    render(<EqPresetTab />);
+    act(() => showEqPreset(PRESET.id));
+    expect(screen.getByText(en['features.dspOff.notes'])).toBeInTheDocument();
+    expect(document.querySelector('.preset-notes__rack')).toHaveClass(
+      'is-unheard',
     );
-    expect(reduced.some((animation) => animation?.includes('500ms'))).toBe(
+    fireEvent.click(
+      screen.getByRole('button', { name: en['features.dspOff.turnOn'] }),
+    );
+    expect(isFeatureOn('dsp')).toBe(true);
+    expect(
+      screen.queryByText(en['features.dspOff.notes']),
+    ).not.toBeInTheDocument();
+    expect(document.querySelector('.preset-notes__rack')).not.toHaveClass(
+      'is-unheard',
+    );
+  });
+
+  it("edits a copy's curve here, with the rack kept, and the DSP page's way when DSP is on", () => {
+    act(() => setFeaturesOff(['dsp']));
+    act(() =>
+      startPresetEditSession(
+        { presetId: 'mine', name: 'Mine', isNew: true, curve: flatCurve() },
+        { dsp: readDspSettings(), voicing: undefined },
+      ),
+    );
+    render(<EqPresetTab />);
+    expect(screen.getByText(en['features.dspOff.editing'])).toBeInTheDocument();
+    expect(tiles()).toHaveLength(0);
+    // POSITIVE CONTROL: with DSP on, the grid stays and the copy is the DSP
+    // page's to edit.
+    act(() => setFeaturesOff([]));
+    expect(
+      screen.queryByText(en['features.dspOff.editing']),
+    ).not.toBeInTheDocument();
+    expect(tiles().length).toBeGreaterThan(1);
+    act(() => endPresetEditSession());
+  });
+
+  it('says so on its card, in the line that lists its rack', () => {
+    act(() => setFeaturesOff(['dsp']));
+    render(<EqPresetTab />);
+    const offPrefix = en['features.dspOff.hint'].replace('{rack}', '');
+    expect(tiles().some((tile) => tile.textContent?.includes(offPrefix))).toBe(
       true,
     );
-    // POSITIVE CONTROL: the body itself fades in at once, with no wait.
-    const plain = rules.find(
-      ({ selectors, within }) =>
-        selectors.includes('.eq-preset-tab__detail-body') &&
-        within.length === 0 &&
-        selectors.length === 1,
+    act(() => setFeaturesOff([]));
+    // POSITIVE CONTROL: with DSP on, no card says it.
+    expect(tiles().some((tile) => tile.textContent?.includes(offPrefix))).toBe(
+      false,
     );
-    expect(plain?.declarations.get('animation')).toMatch(/eq-preset-detail-in/);
-    expect(plain?.declarations.get('animation')).not.toContain('500ms');
   });
 });

@@ -21,6 +21,7 @@ import {
   updateUserDspPreset,
 } from '../../dsp/userDspPresets';
 import { useFluidEqLayers } from '../../utils/FluidEqContext';
+import { isFeatureOn } from '../../utils/features';
 import openPresetTab from '../openPresetTab';
 import { flatCurve } from './presetEditBands';
 import { settleDraftCurve } from './draftCurveSend';
@@ -65,6 +66,13 @@ const usePresetEditActions = () => {
       presetId: start.presetId,
     });
     persistDspSettings();
+    // With the DSP part switched off there is no DSP page: the curve is
+    // edited on the EQ page's Preset tab, where it plays, and the rack put on
+    // above is only what Save keeps again, untouched (`EqPresetTab`).
+    if (!isFeatureOn('dsp')) {
+      openPresetTab();
+      return;
+    }
     openDspSection('curve');
     openPresetEditPage('dsp');
   };

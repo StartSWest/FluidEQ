@@ -29,9 +29,18 @@ export default {
   'features.welcome.title': '어디에 사용하시겠어요?',
   'features.welcome.body':
     '꺼 둔 것은 탭도, 메모리도, 프로세서 시간도 쓰지 않습니다. EQ와 오디오 엔진은 항상 켜져 있습니다. 언제든지 메인 메뉴에서 바꿀 수 있습니다.',
-  'features.welcome.says.everything': '모든 부분, 처음 그대로',
-  'features.welcome.says.audio': 'EQ, DSP, 마이크, 게이밍 랩',
-  'features.welcome.says.headphone': 'EQ와 헤드폰 보정',
   'features.welcome.each': '하나씩 선택',
   'features.welcome.start': '시작',
+  'features.preset.player': '사운드와 플레이어',
+  'features.presetFor.everything': 'FluidEQ 전체: 모든 기능 켜짐',
+  'features.presetFor.player': '음악 감상용: 모든 사운드, 라이브러리와 노래방',
+  'features.presetFor.audio':
+    '모든 프로그램의 소리 조정용: EQ, DSP, 마이크, 게이밍 랩',
+  'features.presetFor.headphone': '보정된 헤드폰만: EQ 하나',
+  'features.dspOff.hint': 'DSP 꺼짐: {rack}',
+  'features.dspOff.notes':
+    'DSP가 꺼져 있어 이 프리셋의 랙은 재생되지 않습니다. 커브는 메인 EQ에서 계속 재생됩니다.',
+  'features.dspOff.turnOn': '완전한 사운드를 위해 DSP 켜기',
+  'features.dspOff.editing':
+    'DSP가 꺼져 있습니다: 커브만 편집합니다. 랙은 DSP를 켤 때를 위해 그대로 둡니다.',
 };

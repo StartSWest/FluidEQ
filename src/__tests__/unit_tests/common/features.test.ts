@@ -43,6 +43,8 @@ describe('the parts of FluidEQ that can be switched off', () => {
       'audio',
     );
     expect(presetOfFeatures([...FEATURES])).toBe('headphone');
+    // The sound with the music player: only Online Media and Share Audio go.
+    expect(presetOfFeatures(['share', 'video'])).toBe('player');
     expect(presetOfFeatures(['library'])).toBeUndefined();
   });
 

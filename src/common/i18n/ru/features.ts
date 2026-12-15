@@ -31,10 +31,20 @@ export default {
   'features.welcome.title': 'Для чего вы будете его использовать?',
   'features.welcome.body':
     'То, что вы оставите выключенным, не занимает ни вкладку, ни память, ни время процессора. Эквалайзер и аудиодвижок всегда включены. Это можно изменить в любой момент в главном меню.',
-  'features.welcome.says.everything': 'Все части, как есть',
-  'features.welcome.says.audio':
-    'Эквалайзер, DSP, Микрофон и Игровая лаборатория',
-  'features.welcome.says.headphone': 'Эквалайзер и коррекция ваших наушников',
   'features.welcome.each': 'Выбрать по одной',
   'features.welcome.start': 'Начать',
+  'features.preset.player': 'Звук и плеер',
+  'features.presetFor.everything': 'Для всего FluidEQ: все части включены',
+  'features.presetFor.player':
+    'Для прослушивания музыки: весь звук, Библиотека и Караоке',
+  'features.presetFor.audio':
+    'Для настройки звука любой программы: эквалайзер, DSP, Микрофон и Игровая лаборатория',
+  'features.presetFor.headphone':
+    'Только для исправленных наушников: один эквалайзер',
+  'features.dspOff.hint': 'DSP выключен: {rack}',
+  'features.dspOff.notes':
+    'DSP выключен, поэтому рэк этого пресета не звучит. Его кривая по-прежнему звучит в основном эквалайзере.',
+  'features.dspOff.turnOn': 'Включить DSP для полного звука',
+  'features.dspOff.editing':
+    'DSP выключен: вы редактируете только кривую. Рэк остаётся как есть — до включения DSP.',
 };

@@ -29,9 +29,18 @@ export default {
   'features.welcome.title': '你打算用它做什麼？',
   'features.welcome.body':
     '關閉的部分不佔用分頁、記憶體或處理器時間。EQ 與音訊引擎永遠開啟。你可以隨時在主選單中更改。',
-  'features.welcome.says.everything': '所有部分，維持原樣',
-  'features.welcome.says.audio': 'EQ、DSP、麥克風和遊戲實驗室',
-  'features.welcome.says.headphone': 'EQ 與你的耳機校正',
   'features.welcome.each': '逐一選擇',
   'features.welcome.start': '開始',
+  'features.preset.player': '聲音與播放器',
+  'features.presetFor.everything': '完整的 FluidEQ：所有部分開啟',
+  'features.presetFor.player': '用於聽音樂：全部聲音、媒體庫和卡拉 OK',
+  'features.presetFor.audio':
+    '用於調整每個程式的聲音：EQ、DSP、麥克風和遊戲實驗室',
+  'features.presetFor.headphone': '只為校正耳機：僅 EQ',
+  'features.dspOff.hint': 'DSP 已關閉：{rack}',
+  'features.dspOff.notes':
+    'DSP 已關閉，所以此預設的效果架沒有播放。它的曲線仍在主 EQ 中播放。',
+  'features.dspOff.turnOn': '開啟 DSP 以獲得完整聲音',
+  'features.dspOff.editing':
+    'DSP 已關閉：你只在編輯曲線。效果架保持不變，留待 DSP 開啟時使用。',
 };

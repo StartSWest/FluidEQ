@@ -77,7 +77,6 @@ interface IOwnPresetTileProps {
   starLabel: string;
   onToggleStar: () => void;
   onApply: () => void;
-  onPoint: () => void;
   onEdit: () => void;
   onRenameStart: () => void;
   /** Undefined for a rename let go of: Escape, or the name left as it was. */
@@ -111,7 +110,6 @@ const OwnPresetTile = ({
   starLabel,
   onToggleStar,
   onApply,
-  onPoint,
   onEdit,
   onRenameStart,
   onRenameEnd,
@@ -278,8 +276,6 @@ const OwnPresetTile = ({
           className="own-preset-tile__main"
           aria-pressed={isPlaying}
           disabled={isDisabled}
-          onPointerEnter={onPoint}
-          onFocus={onPoint}
           onClick={onApply}
         >
           <VoicingIcon className="eq-preset-tab__glyph" />
@@ -313,7 +309,6 @@ const OwnPresetTile = ({
         aria-pressed={isFavourite}
         aria-label={`${starLabel}: ${preset.name}`}
         title={starLabel}
-        onPointerEnter={onPoint}
         onClick={onToggleStar}
       >
         <MenuIcon name="star" />
@@ -325,7 +320,6 @@ const OwnPresetTile = ({
         className="own-preset-tile__share"
         aria-label={shareLabel}
         title={shareLabel}
-        onPointerEnter={onPoint}
         onClick={onShare}
       >
         <MenuIcon name="upload" />
@@ -337,7 +331,6 @@ const OwnPresetTile = ({
         isOpen={menu.isOpen}
         onOpenChange={menu.setOpen}
         buttonClassName="own-preset-tile__more"
-        onPoint={onPoint}
       />
     </div>
   );

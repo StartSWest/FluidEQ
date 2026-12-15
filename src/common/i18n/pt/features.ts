@@ -31,9 +31,20 @@ export default {
   'features.welcome.title': 'Para que você vai usar?',
   'features.welcome.body':
     'O que você deixar desligado não ocupa aba, memória nem tempo de processador. O EQ e o motor de áudio estão sempre ligados. Você pode mudar isso quando quiser no menu principal.',
-  'features.welcome.says.everything': 'Todas as partes, como vem',
-  'features.welcome.says.audio': 'EQ, DSP, Microfone e Laboratório gamer',
-  'features.welcome.says.headphone': 'O EQ e a correção dos seus fones',
   'features.welcome.each': 'Escolher uma por uma',
   'features.welcome.start': 'Começar',
+  'features.preset.player': 'Som e player',
+  'features.presetFor.everything':
+    'Para todo o FluidEQ: todas as partes ligadas',
+  'features.presetFor.player':
+    'Para ouvir suas músicas: todo o som, a Biblioteca e o Karaokê',
+  'features.presetFor.audio':
+    'Para ajustar o som de cada programa: EQ, DSP, Microfone e Laboratório gamer',
+  'features.presetFor.headphone': 'Só para fones corrigidos: apenas o EQ',
+  'features.dspOff.hint': 'DSP desligado: {rack}',
+  'features.dspOff.notes':
+    'O DSP está desligado, então o rack deste preset não está tocando. A curva dele continua tocando no EQ principal.',
+  'features.dspOff.turnOn': 'Ligar o DSP para o som completo',
+  'features.dspOff.editing':
+    'O DSP está desligado: você está editando só a curva. O rack fica como está, para quando o DSP estiver ligado.',
 };

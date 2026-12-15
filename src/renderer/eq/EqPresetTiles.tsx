@@ -19,6 +19,7 @@ import {
 } from './ownPresets/share/presetShareActions';
 import type useOwnPresetActions from './ownPresets/useOwnPresetActions';
 import PresetTile from './presetCard/PresetTile';
+import { useFeatureOn } from '../utils/features';
 import type { IPresetCurveDesign } from './presetCard/presetCardDrawing';
 
 interface IEqPresetTilesProps {
@@ -33,7 +34,6 @@ interface IEqPresetTilesProps {
   renamingId: string | undefined;
   own: ReturnType<typeof useOwnPresetActions>;
   onPlay: (presetId: string) => void;
-  onPoint: (presetId: string) => void;
   onRenamingChange: (presetId: string | undefined) => void;
   onAskDelete: (presetId: string) => void;
   onExport: (preset: IDspCatalogEntry) => void;
@@ -55,13 +55,15 @@ const EqPresetTiles = ({
   renamingId,
   own,
   onPlay,
-  onPoint,
   onRenamingChange,
   onAskDelete,
   onExport,
 }: IEqPresetTilesProps) => {
   const { t } = useTranslation();
   const { setGlobalError } = useFluidEqLayers();
+  // With the DSP part switched off, a card's rack is said as not playing:
+  // the same line, in the same place, cut short like any long one.
+  const isRackHeard = useFeatureOn('dsp');
   return (
     <>
       {presets.map((preset) => {
@@ -76,7 +78,13 @@ const EqPresetTiles = ({
             preset.id,
             catalog.map((one) => one.id),
           );
-        const hint = isApo ? t('dsp.quick.apo') : dspPresetRowHint(preset, t);
+        const rack = dspPresetRowHint(preset, t);
+        let hint = rack;
+        if (isApo) {
+          hint = t('dsp.quick.apo');
+        } else if (!isRackHeard) {
+          hint = t('features.dspOff.hint', { rack });
+        }
         if (preset.group === 'saved') {
           return (
             <OwnPresetTile
@@ -91,7 +99,6 @@ const EqPresetTiles = ({
               starLabel={starLabel}
               onToggleStar={toggleStar}
               onApply={() => onPlay(preset.id)}
-              onPoint={() => onPoint(preset.id)}
               onEdit={() => own.edit(preset.id)}
               onRenameStart={() => onRenamingChange(preset.id)}
               onRenameEnd={(name) => {
@@ -124,7 +131,6 @@ const EqPresetTiles = ({
             design={curveDesign}
             onToggleStar={toggleStar}
             onApply={() => onPlay(preset.id)}
-            onPoint={() => onPoint(preset.id)}
             onEditCopy={() => own.editCopy(preset.id)}
           />
         );

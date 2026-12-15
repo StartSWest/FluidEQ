@@ -21,8 +21,17 @@ import '../styles/FeaturesSection.scss';
 
 export const PRESET_NAMES: Record<TFeaturePreset, TranslationKey> = {
   everything: 'features.preset.everything',
+  player: 'features.preset.player',
   audio: 'features.preset.audio',
   headphone: 'features.preset.headphone',
+};
+
+/** Who each preset is for, in one line: under its card, over its row. */
+export const PRESET_FOR: Record<TFeaturePreset, TranslationKey> = {
+  everything: 'features.presetFor.everything',
+  player: 'features.presetFor.player',
+  audio: 'features.presetFor.audio',
+  headphone: 'features.presetFor.headphone',
 };
 
 /** What each part stops when it is off, said under its name or over it. */
@@ -97,6 +106,7 @@ const FeaturesSection = () => {
             type="button"
             role="menuitemradio"
             aria-checked={chosen === preset}
+            title={t(PRESET_FOR[preset])}
             className={`features-menu__preset${chosen === preset ? ' is-chosen' : ''}`}
             onClick={() => setFeaturesOff(PRESET_FEATURES_OFF[preset])}
           >

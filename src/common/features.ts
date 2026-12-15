@@ -60,13 +60,26 @@ export const readFeaturesOff = (value: unknown): TFeaturesOff => {
   return FEATURES.filter((feature) => value.includes(feature));
 };
 
-export const FEATURE_PRESETS = ['everything', 'audio', 'headphone'] as const;
+/**
+ * From the most to the least: everything; the sound with the music player
+ * (Ivan, 2026-12-15: "everything audio processing, player etc"); the
+ * sound alone; the equaliser alone.
+ */
+export const FEATURE_PRESETS = [
+  'everything',
+  'player',
+  'audio',
+  'headphone',
+] as const;
 
 export type TFeaturePreset = (typeof FEATURE_PRESETS)[number];
 
 /** What each preset switches off. */
 export const PRESET_FEATURES_OFF: Record<TFeaturePreset, TFeaturesOff> = {
   everything: [],
+  // Every sound part and the music player, with Karaoke as part of it:
+  // only Online Media and Share Audio go.
+  player: ['video', 'share'],
   // Everything that shapes the sound stays; the players and Share Audio go.
   audio: ['library', 'karaoke', 'video', 'share'],
   // The equaliser alone, with its headphone corrections, which live on the

@@ -30,9 +30,19 @@ export default {
   'features.welcome.title': '何に使いますか？',
   'features.welcome.body':
     'オフにしたものは、タブもメモリーもプロセッサー時間も使いません。EQ とオーディオエンジンは常にオンです。メインメニューからいつでも変更できます。',
-  'features.welcome.says.everything': 'すべての部分をそのまま',
-  'features.welcome.says.audio': 'EQ、DSP、マイク、ゲーミングラボ',
-  'features.welcome.says.headphone': 'EQ とヘッドホンの補正',
   'features.welcome.each': '一つずつ選ぶ',
   'features.welcome.start': '始める',
+  'features.preset.player': 'サウンドとプレーヤー',
+  'features.presetFor.everything': 'FluidEQ のすべて：全部の機能をオン',
+  'features.presetFor.player':
+    '音楽を聴くために：すべてのサウンド、ライブラリ、カラオケ',
+  'features.presetFor.audio':
+    'すべてのプログラムの音を調整するために：EQ、DSP、マイク、ゲーミングラボ',
+  'features.presetFor.headphone': 'ヘッドホンの補正だけに：EQ のみ',
+  'features.dspOff.hint': 'DSP オフ：{rack}',
+  'features.dspOff.notes':
+    'DSP がオフなので、このプリセットのラックは鳴っていません。カーブはメイン EQ で鳴り続けます。',
+  'features.dspOff.turnOn': 'DSP をオンにして完全なサウンドに',
+  'features.dspOff.editing':
+    'DSP はオフです：カーブだけを編集しています。ラックは DSP をオンにするときのためにそのまま残ります。',
 };
