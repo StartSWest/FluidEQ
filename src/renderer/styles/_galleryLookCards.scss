@@ -92,10 +92,15 @@ $face-deep: color-mix(in srgb, $black 24%, transparent);
 // THEME: every theme picture the Store shows is laid out alike, 1920 x 1080:
 // the window (1340 x 804 at 48, 138) and the player (452 x 884 at 1420, 98) on
 // the theme's own blurred ground. Each is cut out of it on its own; the
-// player stands over the window's corner with an edge of the card's ground
-// round it (Ivan: "add a separation between the amp and main ui").
+// player stands over the window's corner on a strip of that ground, its own
+// window edge showing inside it as the picture has it (Ivan: "add a
+// separation between the amp and main ui", then "make sure the capture also
+// have the winamp border": a ring of the card's own colour round it hid the
+// player's edge and read as a phone's bezel, black round a white theme).
 $hero-width: 1920;
 $hero-height: 1080;
+// The ground left round the player when it is cut out, in the picture's pixels.
+$player-ground: 14;
 
 @mixin hero-cut($left, $top, $width, $height) {
   position: absolute;
@@ -130,15 +135,19 @@ $hero-height: 1080;
   }
 
   .look-face__player {
-    top: 6%;
-    right: 7px;
-    height: 88%;
-    aspect-ratio: 452 / 884;
-    border: 3px solid $surface-base;
-    border-radius: $radius-l;
+    top: 4%;
+    right: 4px;
+    height: 92%;
+    aspect-ratio: #{452 + 2 * $player-ground} / #{884 + 2 * $player-ground};
+    border-radius: $radius-2xs;
 
     img {
-      @include hero-cut(1420, 98, 452, 884);
+      @include hero-cut(
+        1420 - $player-ground,
+        98 - $player-ground,
+        452 + 2 * $player-ground,
+        884 + 2 * $player-ground
+      );
     }
   }
 }
