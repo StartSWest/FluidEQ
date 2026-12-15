@@ -38,6 +38,7 @@ const mockAccount: IAccountState = {
 };
 
 jest.mock('../../../renderer/account/accountStore', () => ({
+  getAccountSignIns: () => 0,
   getAccountSnapshot: () => mockAccount,
   useAccount: () => mockAccount,
   subscribeAccount: () => () => undefined,

@@ -12,7 +12,11 @@ import {
   removeStored,
   writeStored,
 } from '../utils/graphStorage';
-import { getAccountSnapshot, subscribeAccount } from '../account/accountStore';
+import {
+  getAccountSignIns,
+  getAccountSnapshot,
+  subscribeAccount,
+} from '../account/accountStore';
 
 /**
  * Where the member is inside the Plus tab: which place in its rail — the
@@ -52,11 +56,14 @@ export type TPlusPlace = (typeof PLUS_PLACES)[number];
 const PLACE_KEY = 'fluideq.plusPlace';
 
 /**
- * The Store opens on Featured the first time it has an account (Ivan's
- * Featured, 2026-12-14): a member signing in, or one updating to the 2.7
- * Store, lands on its front once, and after that where they left it. One
- * working in the Studio or on the lighting stays there; the front waits for
- * the next account the window binds.
+ * The Store opens on Featured at every sign-in (Ivan, 2026-12-14: "after
+ * login" it kept opening on Scenes, because the front was shown once per
+ * install and his had been spent). A sign-in is an account arriving after
+ * this window knew it was signed out; a session restored at start-up is not
+ * one, and reopens where it was left. A member updating to the 2.7 Store
+ * with a restored session still lands on the front once, kept by this flag.
+ * One working in the Studio or on the lighting stays there; the front waits
+ * for the next account the window binds.
  */
 const FRONT_SHOWN_KEY = 'fluideq.storeFrontShown';
 
@@ -159,6 +166,8 @@ let navigation: IPlusNavigation = { ...INITIAL, place: storedPlace() };
 const listeners = new Set<() => void>();
 // Reading the account at import time couples otherwise independent startup stores.
 let owner: string | undefined;
+/** The sign-ins already answered: `getAccountSignIns` at the last bind. */
+let signInsSeen = 0;
 let stopAccount = () => {};
 
 const publish = (next: IPlusNavigation) => {
@@ -171,8 +180,13 @@ const publish = (next: IPlusNavigation) => {
 
 const bindAccount = () => {
   const next = getAccountSnapshot().identity?.id;
-  if (next !== owner) {
+  const signIns = getAccountSignIns();
+  // The same account signing out and back in while the Store was not on
+  // screen leaves `owner` as it was: the count is what says it happened.
+  if (next !== owner || signIns !== signInsSeen) {
+    const signedIn = signIns !== signInsSeen;
     owner = next;
+    signInsSeen = signIns;
     // A saved scene page carries the previous account's likes and actions.
     // Keep the chosen workspace (including a guest's Studio destination),
     // but open a fresh gallery page for the next account. "Not mine yet" was
@@ -186,7 +200,7 @@ const bindAccount = () => {
       next !== undefined &&
       getAccountSnapshot().status === 'signed-in' &&
       !working &&
-      !readStoredFlag(FRONT_SHOWN_KEY);
+      (signedIn || !readStoredFlag(FRONT_SHOWN_KEY));
     if (front) {
       writeStored(FRONT_SHOWN_KEY, 'true');
     }
@@ -333,6 +347,7 @@ export const resetPlusNavigation = () => {
   stopAccount();
   stopAccount = () => {};
   owner = getAccountSnapshot().identity?.id;
+  signInsSeen = getAccountSignIns();
   removeStored(PLACE_KEY);
   removeStored(FRONT_SHOWN_KEY);
   navigation = INITIAL;
