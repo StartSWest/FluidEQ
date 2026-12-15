@@ -11,7 +11,7 @@ import type { ILookListing } from '../../common/lookStore';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import type { TPlusPlace } from '../plus/plusNavigation';
 import { LookPicture } from '../store/LookParts';
-import { useShownPreviews } from '../store/lookPictureSide';
+import useShownPreviews from '../store/lookPictureSide';
 import { ownedLookPack, useLookStore } from '../store/lookStoreState';
 import { shelfOfKind } from '../store/StoreLooks';
 import {
@@ -50,7 +50,6 @@ function WornPicture({ look }: { look: ILookListing }) {
     <LookPicture
       pack={look.id}
       preview={preview}
-      kind={look.kind}
       className="worn-looks__thumb"
     />
   );

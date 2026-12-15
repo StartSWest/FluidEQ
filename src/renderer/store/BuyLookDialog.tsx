@@ -18,7 +18,7 @@ import { refreshSceneStore, useSceneStore } from '../plus/sceneStore';
 import { useTranslation } from '../utils/I18nContext';
 import useModalKeys from '../utils/useModalKeys';
 import { LookPicture, kindKeyOf } from './LookParts';
-import { useShownPreviews } from './lookPictureSide';
+import useShownPreviews from './lookPictureSide';
 import '../styles/Gallery.scss';
 
 /** What a refused buy says, in the scene store's words where they are the same. */
@@ -117,12 +117,7 @@ export default function BuyLookDialog({
       <>
         <div className="dialog-frame__group store-receipt">
           <span className="store-receipt__picture look-receipt__picture">
-            <LookPicture
-              pack={look.id}
-              preview={picture}
-              kind={look.kind}
-              fill
-            />
+            <LookPicture pack={look.id} preview={picture} fill />
           </span>
           <span className="store-receipt__what">
             <span className="store-receipt__top">

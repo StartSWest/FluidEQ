@@ -295,7 +295,6 @@ export default function LookPage({
             <LookPicture
               pack={look.id}
               preview={picture}
-              kind={look.kind}
               className={`look-page__picture${groundClass(picture, side)}`}
             />
           </div>

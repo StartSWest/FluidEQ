@@ -94,12 +94,7 @@ export default function LookSides({
               aria-label={name}
               onClick={() => onShow(index)}
             >
-              <LookPicture
-                pack={look.id}
-                preview={preview}
-                kind={look.kind}
-                fill
-              />
+              <LookPicture pack={look.id} preview={preview} fill />
               {preview.side && (
                 <span className="look-sides__label" aria-hidden="true">
                   {name}

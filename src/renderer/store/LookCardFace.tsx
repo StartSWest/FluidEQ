@@ -11,7 +11,7 @@ import {
   DEFAULT_GRAPH_FREQUENCY_RANGE,
   GRAPH_FREQUENCY_SPANS,
 } from '../graph/graphFrequencyRanges';
-import { useShownPreviews } from './lookPictureSide';
+import useShownPreviews from './lookPictureSide';
 import { LookPicture } from './LookParts';
 
 /*
@@ -116,7 +116,7 @@ function KnobFace({ look }: IFaceProps) {
     <span className="look-face look-face--knob">
       <span className="look-face__dial">
         <span className="look-face__round">
-          <LookPicture pack={look.id} preview={picture} kind={look.kind} fill />
+          <LookPicture pack={look.id} preview={picture} fill />
         </span>
       </span>
     </span>
@@ -128,7 +128,7 @@ function SliderFace({ look }: IFaceProps) {
   const [picture] = useShownPreviews(look);
   return (
     <span className="look-face look-face--slider">
-      <LookPicture pack={look.id} preview={picture} kind={look.kind} fill />
+      <LookPicture pack={look.id} preview={picture} fill />
     </span>
   );
 }

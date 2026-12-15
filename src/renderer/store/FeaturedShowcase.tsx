@@ -120,7 +120,6 @@ function Slide({
           <LookPicture
             pack={look.id}
             preview={previewsForSide(look.previews, side)[0]}
-            kind={look.kind}
             fill
           />
         )}

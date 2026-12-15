@@ -3,21 +3,17 @@
 /**
  * The Store's pictures as in the theme the person has (Ivan, 2026-12-13): a
  * knob's or slider's picture drawn for a dark and for a light window, the
- * one for the window shown, turned to the window's accent; a look whose
+ * one for the window shown, in its own colours; a look whose
  * pictures say nothing of a window shows them all, as before.
  */
 
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import {
   parseLookListing,
   previewsForSide,
   type ILookPreviewRef,
 } from 'common/lookStore';
-import {
-  PICTURE_ACCENT,
-  accentTurn,
-  followsAccent,
-  hueOf,
-} from 'renderer/store/lookPictureSide';
 
 const preview = (sha12: string, side?: 'dark' | 'light'): ILookPreviewRef => ({
   sha12,
@@ -77,40 +73,20 @@ describe('pictures for the window they are on', () => {
   });
 });
 
-describe('the window’s accent on a knob’s or slider’s picture', () => {
-  it('turns nothing for the accent the pictures were drawn in', () => {
-    expect(accentTurn(PICTURE_ACCENT)).toBe(0);
+// The Store shows a look as the window will wear it (Ivan, 2026-12-14: "so
+// the store matches the realtime"): a walnut slider's wood came out blue when
+// its picture was turned to the window's accent.
+describe('a look’s picture in the Store', () => {
+  const source = (file: string) =>
+    readFileSync(join(process.cwd(), 'src/renderer', file), 'utf8');
+
+  it('is shown in its own colours, never turned to the window’s accent', () => {
+    expect(source('styles/_galleryLooks.scss')).not.toMatch(/hue-rotate/);
+    expect(source('store/LookParts.tsx')).not.toMatch(/--look-turn|is-tinted/);
   });
 
-  it('turns the short way round to another accent', () => {
-    const from = hueOf(PICTURE_ACCENT)?.hue ?? 0;
-    // A magenta accent, about 300 degrees: forward 117 from ~183.
-    expect(accentTurn('#ff00ff')).toBe(Math.round(300 - from));
-    // An orange, about 30 degrees: back, never the long way forward.
-    expect(accentTurn('#ff8000')).toBeLessThan(0);
-    expect(accentTurn('#ff8000')).toBeGreaterThanOrEqual(-180);
-  });
-
-  it('turns nothing for an accent too grey to have a hue, or one it cannot read', () => {
-    expect(accentTurn('#808284')).toBe(0);
-    expect(accentTurn('rgb(1, 2, 3)')).toBe(0);
-    expect(accentTurn(undefined)).toBe(0);
-  });
-
-  it('is worn by knobs and sliders only: the other kinds bring their own colours', () => {
-    const drawn = preview('aaaaaaaaaaaa', 'dark');
-    expect(followsAccent('knob', drawn)).toBe(true);
-    expect(followsAccent('slider', preview('aaaaaaaaaaaa', 'light'))).toBe(
-      true,
-    );
-    expect(followsAccent('theme', drawn)).toBe(false);
-    expect(followsAccent('rack', drawn)).toBe(false);
-    expect(followsAccent('graph', drawn)).toBe(false);
-    expect(followsAccent(undefined, drawn)).toBe(false);
-  });
-
-  it('leaves a picture that says no window as it was photographed', () => {
-    expect(followsAccent('knob', preview('aaaaaaaaaaaa'))).toBe(false);
-    expect(followsAccent('slider', undefined)).toBe(false);
+  // The control: the scan reads the files it names.
+  it('reads the picture’s own rule', () => {
+    expect(source('styles/_galleryLooks.scss')).toMatch(/\.look-picture--fill/);
   });
 });

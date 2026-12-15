@@ -18,7 +18,6 @@ import { creditsText } from '../plus/credits';
 import PlusMark from '../plus/PlusMark';
 import { useTranslation } from '../utils/I18nContext';
 import { useLookStore } from './lookStoreState';
-import { followsAccent, useAccentTurn } from './lookPictureSide';
 import { useLookPreview } from './useLookPreview';
 
 /** What each kind of look is called on its card and its page. */
@@ -42,30 +41,23 @@ export const kindKeyOf = (kind: TLookListingKind): TranslationKey =>
 export function LookPicture({
   pack,
   preview,
-  kind,
   className,
   fill = false,
 }: {
   pack: string;
   preview: ILookPreviewRef | undefined;
-  /** The look's kind: a knob's or a slider's picture wears the window's accent. */
-  kind?: TLookListingKind;
   className?: string;
   /** Cover the box it is given instead of keeping its own shape. */
   fill?: boolean;
 }) {
   const url = useLookPreview(pack, preview);
-  const turn = useAccentTurn();
-  const tinted = followsAccent(kind, preview) && turn !== 0;
-  const style: CSSProperties = {
-    ...(preview && !fill
+  const style: CSSProperties =
+    preview && !fill
       ? { aspectRatio: `${preview.width} / ${preview.height}` }
-      : {}),
-    ...(tinted ? ({ '--look-turn': `${turn}deg` } as CSSProperties) : {}),
-  };
+      : {};
   return (
     <span
-      className={`look-picture${fill ? ' look-picture--fill' : ''}${tinted ? ' is-tinted' : ''}${className ? ` ${className}` : ''}`}
+      className={`look-picture${fill ? ' look-picture--fill' : ''}${className ? ` ${className}` : ''}`}
       style={style}
     >
       {url ? (
