@@ -79,6 +79,18 @@ const lookStore = {
   'lookStore.page.photos':
     '이 룩을 입힌 FluidEQ 자체 창의 사진입니다. 룩은 내 것이 된 뒤에 컴퓨터로 옵니다.',
   'lookStore.page.photo': '사진 {number}/{count}',
+  'lookStore.page.what.theme':
+    '창 전체를 한 번에: 색, 질감, 그리고 테마에 담긴 모든 것.',
+  'lookStore.page.what.rack': 'DSP의 모든 카드를 꾸밉니다: 테두리와 재질.',
+  'lookStore.page.what.knob': '모든 노브를 바꿉니다: EQ, 앰프, 각 효과의 노브.',
+  'lookStore.page.what.slider':
+    '모든 슬라이더의 손잡이를 바꿉니다: EQ와 각 효과의 슬라이더.',
+  'lookStore.page.what.graph':
+    'EQ 그래프를 그리는 방식을 바꿉니다: 막대, 색, 빛.',
+  'lookStore.page.sides': '내 창에서',
+  'lookStore.page.pictures': '이미지',
+  'lookStore.page.side.dark': '어두운 창',
+  'lookStore.page.side.light': '밝은 창',
   'lookStore.page.buy': '구매 · {credits}',
   'lookStore.page.wear': '입히기',
   'lookStore.page.worn': '지금 입힘',

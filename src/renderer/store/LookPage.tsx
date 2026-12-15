@@ -6,7 +6,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useState } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
-import { lookPackName, type TLookPackPart } from '../../common/lookPack';
+import {
+  lookPackName,
+  type TLookPackKind,
+  type TLookPackPart,
+} from '../../common/lookPack';
 import {
   lookInPlus,
   lookIsNew,
@@ -21,7 +25,11 @@ import { setGraphLook } from '../utils/graphStyle';
 import { storeLookId, useStoreGraphLooks } from '../utils/storeGraphLooks';
 import BuyLookDialog from './BuyLookDialog';
 import { LookPicture, LookTerms, kindKeyOf, plusDateText } from './LookParts';
-import { useShownPreviews } from './lookPictureSide';
+import LookSides, {
+  firstForSide,
+  groundClass,
+  useWindowSide,
+} from './LookSides';
 import { refreshLookStore, useLookStore } from './lookStoreState';
 import { useLookWorn, useWornControls } from './lookWorn';
 import { wearRackSkin, wearWindowTheme } from './wornLooks';
@@ -53,6 +61,15 @@ const PART: Record<
   slider: { glyph: 'slider', name: 'lookStore.part.slider' },
   pane: { glyph: 'image', name: 'lookStore.part.pane' },
   graph: { glyph: 'graph-style', name: 'lookStore.part.graph' },
+};
+
+/** What a look of each kind changes in the window, said under its name. */
+const WHAT: Record<TLookPackKind, TranslationKey> = {
+  theme: 'lookStore.page.what.theme',
+  rack: 'lookStore.page.what.rack',
+  knob: 'lookStore.page.what.knob',
+  slider: 'lookStore.page.what.slider',
+  graph: 'lookStore.page.what.graph',
 };
 
 /** What comes in a look of several parts, such as a window theme. */
@@ -226,13 +243,15 @@ function LookKeys({ look, onBuy }: { look: ILookListing; onBuy: () => void }) {
 }
 
 /**
- * A look's page in the Store: its pictures, FluidEQ's own window wearing
- * it, on a stage; beside them a card with what it is, what it brings and,
- * under a rule, its price and the one thing to press: Buy until it is the
- * account's, then Wear. No trying
- * it on: the look's file reaches the computer only once it is the
- * account's (Ivan, 2026-12-12; FluidEQ is GPL, and a file sent to try is a
- * file anybody keeps).
+ * A look's page in the Store (Ivan, 2026-12-14, option A: "the picture and a
+ * card of the same height, with the key at its foot"): the picture in one
+ * frame across most of the pane, and beside it a card as tall as it, with
+ * what the look is and changes, what it brings, its pictures (the window's
+ * two sides for a control or a graph style) and, at the card's foot under a
+ * rule, its price and the one thing to press: Buy until it is the account's,
+ * then Wear. No trying it on: the look's file reaches the computer only once
+ * it is the account's (Ivan, 2026-12-12; FluidEQ is GPL, and a file sent to
+ * try is a file anybody keeps).
  */
 export default function LookPage({
   look,
@@ -242,13 +261,18 @@ export default function LookPage({
   onBack: () => void;
 }) {
   const { t, locale } = useTranslation();
-  const [shown, setShown] = useState(0);
+  const [picked, setPicked] = useState<number>();
   const [buying, setBuying] = useState(false);
   const name = lookPackName(look.names, locale);
   const kindKey = kindKeyOf(look.kind);
-  // The pictures drawn for this window's side (`lookPictureSide.ts`).
-  const previews = useShownPreviews(look);
-  const picture = previews[Math.min(shown, Math.max(0, previews.length - 1))];
+  const side = useWindowSide();
+  const { previews } = look;
+  // The picture drawn for this window's side first, until another is picked.
+  const shown = Math.min(
+    picked ?? firstForSide(previews, side),
+    Math.max(0, previews.length - 1),
+  );
+  const picture = previews[shown];
 
   return (
     <div className="look-page">
@@ -272,33 +296,9 @@ export default function LookPage({
               pack={look.id}
               preview={picture}
               kind={look.kind}
-              className="look-page__picture"
+              className={`look-page__picture${groundClass(picture, side)}`}
             />
           </div>
-          {previews.length > 1 && (
-            <div className="look-page__thumbs" role="group" aria-label={name}>
-              {previews.map((preview, index) => (
-                <button
-                  key={preview.sha12}
-                  type="button"
-                  className={`look-page__thumb${index === shown ? ' is-on' : ''}`}
-                  aria-pressed={index === shown}
-                  aria-label={t('lookStore.page.photo', {
-                    number: String(index + 1),
-                    count: String(previews.length),
-                  })}
-                  onClick={() => setShown(index)}
-                >
-                  <LookPicture
-                    pack={look.id}
-                    preview={preview}
-                    kind={look.kind}
-                    fill
-                  />
-                </button>
-              ))}
-            </div>
-          )}
         </div>
         <aside className="look-page__side">
           <div className="look-page__head">
@@ -308,12 +308,18 @@ export default function LookPage({
             )}
           </div>
           <h3 className="look-page__name">{name}</h3>
-          <p className="look-page__about">{t('lookStore.page.photos')}</p>
+          {look.kind !== 'newer' && (
+            <p className="look-page__what">{t(WHAT[look.kind])}</p>
+          )}
           {/* Only a look of several parts lists them: a knob's or a slider's
               one part only said again what the kind above already says
               (Ivan, 2026-12-14: "fix the repeated knob ... just remove that
               ui for the knobs and sliders"). */}
           {look.parts.length > 1 && <LookBrings parts={look.parts} />}
+          {previews.length > 1 && (
+            <LookSides look={look} shown={shown} onShow={setPicked} />
+          )}
+          <p className="look-page__about">{t('lookStore.page.photos')}</p>
           <div className="look-page__deal">
             <div className="look-page__price">
               <LookTerms look={look} />

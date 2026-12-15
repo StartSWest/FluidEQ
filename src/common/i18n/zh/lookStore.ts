@@ -73,6 +73,16 @@ const lookStore = {
   'lookStore.page.photos':
     'FluidEQ 自己的窗口穿上它的图片。外观在归你之后才会来到你的电脑。',
   'lookStore.page.photo': '图片 {number}/{count}',
+  'lookStore.page.what.theme':
+    '一次改变整个窗口：它的颜色、表面，以及主题带来的一切。',
+  'lookStore.page.what.rack': '装扮 DSP 的每张卡片：边框和材质。',
+  'lookStore.page.what.knob': '改变所有旋钮：EQ、功放和每个效果的旋钮。',
+  'lookStore.page.what.slider': '改变每个滑块的手柄：EQ 和每个效果的滑块。',
+  'lookStore.page.what.graph': '改变 EQ 图表的绘制方式：柱条、颜色和光晕。',
+  'lookStore.page.sides': '在你的窗口中',
+  'lookStore.page.pictures': '图片',
+  'lookStore.page.side.dark': '深色窗口',
+  'lookStore.page.side.light': '浅色窗口',
   'lookStore.page.buy': '购买 · {credits}',
   'lookStore.page.wear': '换上',
   'lookStore.page.worn': '正在使用',

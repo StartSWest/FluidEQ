@@ -10,20 +10,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'spacing' as *;
 @use 'theme' as *;
 
-// A LOOK'S PAGE (`store/LookPage.tsx`): its pictures on a stage, and beside
-// them a card that says what it is, what it brings and what it costs, with
-// the one thing to press as wide as the card. Under both, more of its kind.
-// It was a picture the width of the Store with five lines of small words
-// loose beside it and nothing under either (Ivan, 2026-12-13: "this is too
-// basic I want something nicer", "it doesn't have border").
+// A LOOK'S PAGE (`store/LookPage.tsx`): its picture in one frame, and beside
+// it a card as tall as it that says what it is, what it changes, what it
+// brings and its pictures, with the price and the one thing to press at its
+// foot (Ivan, 2026-12-14, option A: "the picture and a card of the same
+// height, with the key at its foot"). Under both, more of its kind. It was a
+// picture framed twice, a stage round a frame, beside a card that ended
+// halfway down it.
 
 .look-page__body {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 2fr) minmax(340px, 1fr);
+  align-items: stretch;
   gap: $spacing-l;
-  // A picture wider than this is a wall, not a product.
-  max-width: 1480px;
   margin-top: $spacing-m;
 
   @container plus (max-width: #{$bp-lg}) {
@@ -31,64 +30,54 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// Side by side, the card can be the taller of the two: the picture's frame
+// then grows to its height (its own shape is its least), so the two always
+// end together, and the picture stands whole in the middle of it: cropped to
+// fill, a theme's window lost its name at the edge.
 .look-page__pictures {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: $spacing-s;
   min-width: 0;
 }
 
-// The picture's frame: the card surface with the picture set into it, so a
-// dark picture on a dark window still has an edge to stand in.
+// The picture's one frame: a hairline at its own edge, so a dark picture on
+// a dark window still has an edge to stand in, and no second frame round it.
 .look-page__stage {
-  padding: $spacing-s;
-  border: 1px solid $card-edge;
-  border-radius: $radius-l;
-  background: $surface-card;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .look-page__picture {
-  border-radius: $radius-s;
-}
-
-.look-page__thumbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $spacing-s;
-}
-
-.look-page__thumb {
-  position: relative;
-  width: 132px;
-  max-width: 100%;
-  aspect-ratio: 16 / 9;
-  padding: 0;
-  overflow: hidden;
+  flex: 1 0 auto;
   border: 1px solid $card-edge;
-  border-radius: $radius-s;
-  background: none;
-  cursor: pointer;
-  opacity: 0.7;
-  transition:
-    opacity $motion-fast ease,
-    border-color $motion-fast ease;
+  border-radius: $radius-l;
 
-  &:hover,
-  &:focus-visible {
-    outline: none;
-    opacity: 1;
-  }
-
-  &.is-on {
-    border-color: $secondary-default;
-    opacity: 1;
+  img {
+    object-fit: contain;
   }
 }
 
-// What it is, as a card of its own.
+// A picture drawn for the other side of the window stands on that side's
+// ground (`LookSides.groundClass`): a light window's handle is dark ink.
+.is-ground-dark .look-picture,
+.look-picture.is-ground-dark {
+  background: color-mix(in srgb, #{$black} 86%, #{$secondary-default});
+}
+
+.is-ground-light .look-picture,
+.look-picture.is-ground-light {
+  background: color-mix(in srgb, #{$white} 95%, #{$secondary-default});
+}
+
+// What it is, as a card of its own, as tall as the picture: the deal sits at
+// its foot however little is said above it.
 .look-page__side {
-  display: grid;
-  align-content: start;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   min-width: 0;
   padding: $spacing-l;
   border: 1px solid $card-edge;
@@ -125,6 +114,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   font-size: 1.6rem;
   font-weight: $weight-bold;
   line-height: 1.1;
+}
+
+// What the look changes in the window, under its name.
+.look-page__what {
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-body;
+  line-height: 1.55;
 }
 
 .look-page__about,
@@ -186,7 +183,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .look-page__deal {
   display: grid;
   gap: 10px;
-  margin-top: 2px;
+  margin-top: auto;
   padding-top: 14px;
   border-top: 1px solid $card-edge;
 
@@ -204,7 +201,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   .look-page__keys > .button:only-child {
     flex: 1 1 100%;
     justify-content: center;
-    min-height: 34px;
+    min-height: 44px;
+    font-size: $text-body;
   }
 }
 
@@ -220,7 +218,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .look-more {
   display: grid;
   gap: $spacing-s;
-  max-width: 1480px;
   margin-top: $spacing-l;
   padding-top: $spacing-m;
   border-top: 1px solid $card-edge;
@@ -231,4 +228,70 @@ SPDX-License-Identifier: GPL-3.0-or-later
   color: $text-primary;
   font-size: $text-title;
   font-weight: $weight-bold;
+}
+
+// A look's pictures in its card (`LookSides`): the window's two sides, or the
+// pictures of a theme or a skin, the one on the stage ringed.
+.look-sides {
+  display: grid;
+  gap: 8px;
+}
+
+.look-sides__title {
+  color: $text-faint;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+}
+
+// Two sides share the card's width, up to a size a thumbnail still reads as
+// one; a theme's several pictures wrap.
+.look-sides__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+  max-width: 480px;
+}
+
+.look-sides__tile {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-m;
+  background: none;
+  cursor: pointer;
+  transition: border-color $motion-fast ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, $secondary-default 55%, transparent);
+  }
+
+  &:focus-visible {
+    @include focus-outline(-2px);
+  }
+
+  // The one on the stage: the accent's edge, doubled inside it.
+  &.is-on {
+    border-color: $secondary-default;
+    outline: 1px solid $secondary-default;
+    outline-offset: -2px;
+  }
+}
+
+// The side's name on its picture: white on a dark pill, on either ground.
+.look-sides__label {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  max-width: calc(100% - 12px);
+  padding: 1px 8px;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  color: $white;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: color-mix(in srgb, #{$black} 62%, transparent);
 }

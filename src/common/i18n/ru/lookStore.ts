@@ -79,6 +79,20 @@ const lookStore = {
   'lookStore.page.photos':
     'Снимки собственного окна FluidEQ с этим стилем. Стиль приходит на ваш компьютер, когда становится вашим.',
   'lookStore.page.photo': 'Снимок {number} из {count}',
+  'lookStore.page.what.theme':
+    'Всё окно сразу: его цвета, поверхности и всё, что входит в тему.',
+  'lookStore.page.what.rack':
+    'Оформляет каждую карточку DSP: её рамку и материал.',
+  'lookStore.page.what.knob':
+    'Меняет все регуляторы: эквалайзера, усилителя и каждого эффекта.',
+  'lookStore.page.what.slider':
+    'Меняет ручку каждого ползунка: эквалайзера и каждого эффекта.',
+  'lookStore.page.what.graph':
+    'Меняет то, как рисуется график эквалайзера: его полосы, цвет и свечение.',
+  'lookStore.page.sides': 'В вашем окне',
+  'lookStore.page.pictures': 'Изображения',
+  'lookStore.page.side.dark': 'Тёмное окно',
+  'lookStore.page.side.light': 'Светлое окно',
   'lookStore.page.buy': 'Купить · {credits}',
   'lookStore.page.wear': 'Надеть',
   'lookStore.page.worn': 'Надето сейчас',

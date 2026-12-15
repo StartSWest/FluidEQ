@@ -367,7 +367,7 @@ describe("a look's page", () => {
     await show('sliders');
     openFirstSlider();
     fireEvent.click(
-      document.querySelectorAll('.look-page__thumb')[0] ?? document.body,
+      document.querySelectorAll('.look-sides__tile')[0] ?? document.body,
     );
     expect(document.querySelector('.look-page')).not.toBeNull();
   });

@@ -82,6 +82,20 @@ const lookStore = {
   'lookStore.page.photos':
     'Pictures of FluidEQ’s own window wearing it. The look comes to your computer once it is yours.',
   'lookStore.page.photo': 'Picture {number} of {count}',
+  'lookStore.page.what.theme':
+    'The whole window at once: its colours, its surfaces and everything it brings.',
+  'lookStore.page.what.rack':
+    'Dresses every card of the DSP: its frame and its material.',
+  'lookStore.page.what.knob':
+    'Changes every knob: the EQ’s, the amp’s and each effect’s.',
+  'lookStore.page.what.slider':
+    'Changes the handle of every slider: the EQ’s and each effect’s.',
+  'lookStore.page.what.graph':
+    'Changes how the EQ graph is drawn: its bars, its colour and its glow.',
+  'lookStore.page.sides': 'On your window',
+  'lookStore.page.pictures': 'Pictures',
+  'lookStore.page.side.dark': 'Dark window',
+  'lookStore.page.side.light': 'Light window',
   'lookStore.page.buy': 'Buy · {credits}',
   'lookStore.page.wear': 'Wear it',
   'lookStore.page.worn': 'Worn now',

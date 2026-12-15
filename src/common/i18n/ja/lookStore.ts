@@ -78,6 +78,18 @@ const lookStore = {
   'lookStore.page.photos':
     'このルックを付けた FluidEQ 自身のウィンドウの画像です。ルックはあなたのものになってからコンピューターに届きます。',
   'lookStore.page.photo': '画像 {number} / {count}',
+  'lookStore.page.what.theme':
+    'ウィンドウ全体を一度に：色、質感、そしてテーマに含まれるすべて。',
+  'lookStore.page.what.rack': 'DSP のすべてのカードを装います：枠と素材。',
+  'lookStore.page.what.knob':
+    'すべてのノブを変えます：EQ、アンプ、各エフェクトのノブ。',
+  'lookStore.page.what.slider':
+    'すべてのスライダーのつまみを変えます：EQ と各エフェクトのスライダー。',
+  'lookStore.page.what.graph': 'EQ グラフの描き方を変えます：バー、色、光。',
+  'lookStore.page.sides': 'あなたのウィンドウで',
+  'lookStore.page.pictures': '画像',
+  'lookStore.page.side.dark': 'ダークウィンドウ',
+  'lookStore.page.side.light': 'ライトウィンドウ',
   'lookStore.page.buy': '購入 · {credits}',
   'lookStore.page.wear': '付ける',
   'lookStore.page.worn': '付けています',

@@ -78,6 +78,19 @@ const lookStore = {
   'lookStore.page.photos':
     'FluidEQ की अपनी विंडो की तस्वीरें, यह लुक पहने हुए। लुक आपका होते ही आपके कंप्यूटर पर आ जाता है।',
   'lookStore.page.photo': 'तस्वीर {number} / {count}',
+  'lookStore.page.what.theme':
+    'पूरी विंडो एक साथ: उसके रंग, उसकी सतहें और थीम में शामिल सब कुछ।',
+  'lookStore.page.what.rack':
+    'DSP के हर कार्ड को सजाता है: उसका फ़्रेम और उसकी सामग्री।',
+  'lookStore.page.what.knob': 'हर नॉब बदलता है: EQ, ऐम्प और हर इफ़ेक्ट के।',
+  'lookStore.page.what.slider':
+    'हर स्लाइडर का हैंडल बदलता है: EQ और हर इफ़ेक्ट के।',
+  'lookStore.page.what.graph':
+    'EQ ग्राफ़ कैसे बनता है, यह बदलता है: उसके बार, रंग और चमक।',
+  'lookStore.page.sides': 'आपकी विंडो में',
+  'lookStore.page.pictures': 'तस्वीरें',
+  'lookStore.page.side.dark': 'डार्क विंडो',
+  'lookStore.page.side.light': 'लाइट विंडो',
   'lookStore.page.buy': 'खरीदें · {credits}',
   'lookStore.page.wear': 'लगाएँ',
   'lookStore.page.worn': 'अभी लगा है',
