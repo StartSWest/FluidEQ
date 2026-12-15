@@ -364,7 +364,15 @@ export const subscribeRoot = (listener: () => void) => {
     });
     rootObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['style', 'class', SHADE_ATTRIBUTE, 'data-scene-tint'],
+      attributeFilter: [
+        'style',
+        'class',
+        SHADE_ATTRIBUTE,
+        'data-scene-tint',
+        // A Store slider worn, and whether its pane is kept (`sliderPane.ts`).
+        'data-slider-cap',
+        'data-slider-pane',
+      ],
     });
   }
   return () => {

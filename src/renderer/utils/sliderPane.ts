@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useSyncExternalStore } from 'react';
 import { readStored, writeStored } from './graphStorage';
+import { subscribeRoot } from './theme';
 
 /**
  * Whose pane the sliders stand in (Ivan, 2026-12-13: "the slider pane brings
@@ -85,6 +86,20 @@ const subscribe = (listener: () => void) => {
     listeners.delete(listener);
   };
 };
+
+/**
+ * Whether a worn Store slider lays its own face on the window's bands: one is
+ * worn (`data-slider-cap`, set only while the account has it) and its pane
+ * is kept rather than given up for the app's. Read off the root, which says
+ * what the stylesheets draw.
+ */
+const sliderFaceShown = () => {
+  const { dataset } = document.documentElement;
+  return dataset.sliderCap !== undefined && dataset.sliderPane !== 'app';
+};
+
+export const useSliderFaceShown = () =>
+  useSyncExternalStore(subscribeRoot, sliderFaceShown, () => false);
 
 export const useSliderPane = () =>
   useSyncExternalStore(

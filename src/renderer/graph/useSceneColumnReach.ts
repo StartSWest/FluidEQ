@@ -5,8 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useLayoutEffect, useReducer } from 'react';
+import { useEqLayerTab } from '../eq/eqLayerTab';
 import { prefersReducedMotion } from '../utils/bandReveal';
 import { useScenePanelsSeeThrough } from '../utils/scenePanels';
+import { useSliderFaceShown } from '../utils/sliderPane';
 import { SCENE_SETTLED_EVENT } from './sceneCanvasHold';
 
 /**
@@ -98,7 +100,16 @@ const ROUNDING_PX = 1;
 export default function useSceneColumnReach(
   layer: HTMLElement | null,
 ): TSceneColumnReach {
-  const through = useScenePanelsSeeThrough() > 0;
+  // Not under a Store slider's face either: it lies opaque across the bands'
+  // page, side to side (`GraphCard.scss`), and a scene drawn under it was
+  // work for pixels nobody sees (Ivan, 2026-12-14: "if I am not drawing the
+  // scene below the sliders ... that the scene doesn't render there so it
+  // frees resources"). The Preset and Tone tabs stand on no face, so there
+  // the scene still comes through.
+  const faceShown = useSliderFaceShown();
+  const eqTab = useEqLayerTab();
+  const isFaced = faceShown && eqTab === 'bands';
+  const through = useScenePanelsSeeThrough() > 0 && !isFaced;
   // Already through at the start, there is nothing to bring in: the scene's
   // own first picture fades in over the whole layer.
   const [reach, dispatch] = useReducer(

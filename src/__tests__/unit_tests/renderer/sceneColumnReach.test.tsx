@@ -10,6 +10,7 @@ import useSceneColumnReach, {
   nextSceneColumnReach,
 } from '../../../renderer/graph/useSceneColumnReach';
 import { SCENE_SETTLED_EVENT } from '../../../renderer/graph/sceneCanvasHold';
+import { setEqLayerTab } from '../../../renderer/eq/eqLayerTab';
 import { setScenePanelsSeeThrough } from '../../../renderer/utils/scenePanels';
 
 let reduced = false;
@@ -74,6 +75,9 @@ const through = (value: number) =>
 beforeEach(() => {
   reduced = false;
   setScenePanelsSeeThrough(0);
+  setEqLayerTab('bands');
+  delete document.documentElement.dataset.sliderCap;
+  delete document.documentElement.dataset.sliderPane;
 });
 
 it('hides the strip under the card until a frame for the taller box is on the canvas, then fades it in', () => {
@@ -149,4 +153,54 @@ it('lets a strip never shown go at once', () => {
   expect(nextSceneColumnReach('off', { kind: 'settled', still: false })).toBe(
     'off',
   );
+});
+
+/**
+ * A Store slider worn, its pane kept, as `sliderHandle.ts` marks the root;
+ * awaited, since the root is watched by a MutationObserver, which answers
+ * after the change.
+ */
+const wearSliderFace = (worn: boolean) =>
+  act(async () => {
+    if (worn) {
+      document.documentElement.dataset.sliderCap = 'pk-handle-walnut';
+    } else {
+      delete document.documentElement.dataset.sliderCap;
+    }
+  });
+
+// Under a worn slider's face the bands' page is opaque side to side, so a
+// scene drawn there is work for pixels nobody sees (Ivan, 2026-12-14: "if I
+// am not drawing the scene below the sliders ... that the scene doesn't
+// render there so it frees resources").
+it('stops at the row under a worn slider’s face, and comes back where there is none', async () => {
+  reduced = true;
+  setScenePanelsSeeThrough(30);
+  const { getByTestId } = render(<Layer />);
+  const layer = getByTestId('layer');
+  expect(layer.dataset.reach).toBe('on');
+
+  await wearSliderFace(true);
+  expect(layer.dataset.reach).toBeUndefined();
+
+  // The Tone and Preset tabs stand on no face: the scene comes through.
+  act(() => setEqLayerTab('tone'));
+  expect(layer.dataset.reach).not.toBeUndefined();
+  act(() => setEqLayerTab('bands'));
+  expect(layer.dataset.reach).toBeUndefined();
+
+  // The pane given up for the app's lays no face either.
+  await act(async () => {
+    document.documentElement.dataset.sliderPane = 'app';
+  });
+  expect(layer.dataset.reach).not.toBeUndefined();
+});
+
+// The control: with no slider worn See through reaches as it always did.
+it('reaches under the card with no slider worn', async () => {
+  reduced = true;
+  setScenePanelsSeeThrough(30);
+  const { getByTestId } = render(<Layer />);
+  await wearSliderFace(false);
+  expect(getByTestId('layer').dataset.reach).toBe('on');
 });
