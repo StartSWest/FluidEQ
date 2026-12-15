@@ -919,6 +919,10 @@ select option {
   }
 }
 
+// The title bar tab's side padding, which its lit bar and its hover bar are
+// inset by (less 2px) so both stand under the glyph and the word.
+$titlebar-tab-inline: 20px;
+
 // Read at a glance, not squinted at.
 //
 // These were sized for a capsule sitting on the workspace card, where they
@@ -928,15 +932,31 @@ select option {
 // colours, same lit pill measured against whichever one is chosen.
 .window-titlebar .workspace-tab {
   min-height: 38px;
-  padding: 9px 20px 10px;
+  padding: 9px $titlebar-tab-inline 10px;
   font-size: $text-lead;
   @include tracking(0.012em);
+
+  &:hover:not(.is-active)::after {
+    right: $titlebar-tab-inline - 2px;
+    left: $titlebar-tab-inline - 2px;
+  }
 }
 
 // The bar, up here where the row is taller. Flat, as every tab's line (it
 // glowed 16px).
+//
+// Under the glyph and the word only, 2px past them at either end, in the
+// plain accent: the EQ row's line (Ivan, 2026-12-14: "main underline same as
+// EQ"). Across the whole padded tab it ran 20px past the word at each side
+// and read as a rule under a box rather than a mark under a name. The inset
+// is the tab's own side padding less those 2px, and the hover bar keeps it.
 .window-titlebar .workspace-tabs__pill {
+  left: $titlebar-tab-inline - 2px;
+  width: calc(
+    var(--tab-pill-width, 0px) - #{($titlebar-tab-inline - 2px) * 2}
+  );
   height: 2px;
+  background: $secondary-default;
   box-shadow: none;
 
   // Nothing rises off it. There used to be a radial glow fading up behind the
