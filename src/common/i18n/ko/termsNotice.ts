@@ -39,7 +39,7 @@ const termsNotice = {
   'termsNotice.change.17':
     'FluidEQ는 더 이상 바탕 화면 배경을 설정하지 않으므로 컴퓨터에 배경을 기억하지 않습니다. 배경화면은 같은 계정으로 FluidWallpapers에서 사용할 수 있습니다.',
   'termsNotice.change.18':
-    '스토어에서 DSP 스킨, 창 테마 같은 FluidEQ 룩을 크레딧으로 판매합니다. 룩은 들리는 소리를 절대 바꾸지 않으며, FluidEQ에 원래 있던 모든 것은 계속 무료입니다.',
+    '스토어에서 DSP 스킨, 창 테마 같은 FluidEQ 룩을 크레딧으로 판매합니다. 룩은 들리는 소리를 절대 바꾸지 않으며, FluidEQ에 원래 있던 모든 것은 계속 무료입니다. 각 룩은 표시된 날짜에 Plus에 추가될 수도 있으며, 창 테마의 룩은 테마와 함께 추가됩니다.',
 } satisfies Partial<Dictionary>;
 
 export default termsNotice;

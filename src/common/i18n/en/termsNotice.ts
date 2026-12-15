@@ -46,7 +46,7 @@ const termsNotice = {
   'termsNotice.change.17':
     'FluidEQ no longer sets desktop backgrounds, so it keeps none on your computer. Wallpapers live in FluidWallpapers, with the same account.',
   'termsNotice.change.18':
-    'The Store sells looks for FluidEQ, such as DSP skins and window themes, for credits. A look never changes what you hear, and everything FluidEQ had before stays free.',
+    'The Store sells looks for FluidEQ, such as DSP skins and window themes, for credits. A look never changes what you hear, and everything FluidEQ had before stays free. Each look may also join Plus on a date shown on it, and a window theme’s looks join with it.',
 } as const;
 
 export default termsNotice;

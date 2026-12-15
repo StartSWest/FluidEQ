@@ -36,7 +36,7 @@ const termsNotice = {
   'termsNotice.change.17':
     'FluidEQ legt keine Desktophintergründe mehr an und merkt sich daher keine auf Ihrem Computer. Hintergrundbilder gibt es in FluidWallpapers, mit demselben Konto.',
   'termsNotice.change.18':
-    'Der Shop verkauft Looks für FluidEQ, etwa DSP-Skins und Fensterthemen, für Credits. Ein Look ändert nie, was Sie hören, und alles, was FluidEQ vorher hatte, bleibt kostenlos.',
+    'Der Shop verkauft Looks für FluidEQ, etwa DSP-Skins und Fensterthemen, für Credits. Ein Look ändert nie, was Sie hören, und alles, was FluidEQ vorher hatte, bleibt kostenlos. Jeder Look kann außerdem an einem angezeigten Datum zu Plus kommen, und die Looks eines Fensterthemas kommen mit ihm.',
 } as const;
 
 export default termsNotice;

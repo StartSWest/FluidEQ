@@ -36,7 +36,7 @@ const termsNotice = {
   'termsNotice.change.17':
     'FluidEQ 不再设置桌面背景，因此不会在你的电脑上记住任何桌面背景。壁纸在 FluidWallpapers 里，使用同一个账户。',
   'termsNotice.change.18':
-    '商店用点数出售 FluidEQ 的外观，例如 DSP 皮肤和窗口主题。外观绝不会改变你听到的声音，FluidEQ 以前已有的一切仍然免费。',
+    '商店用点数出售 FluidEQ 的外观，例如 DSP 皮肤和窗口主题。外观绝不会改变你听到的声音，FluidEQ 以前已有的一切仍然免费。每个外观也可能在其标示的日期加入 Plus，窗口主题的外观随主题一起加入。',
 } as const;
 
 export default termsNotice;

@@ -36,7 +36,7 @@ const termsNotice = {
   'termsNotice.change.17':
     'FluidEQ ne pose plus d’arrière-plans du Bureau et n’en mémorise donc aucun sur votre ordinateur. Les fonds d’écran vivent dans FluidWallpapers, avec le même compte.',
   'termsNotice.change.18':
-    'La Boutique vend des looks pour FluidEQ, comme des habillages DSP et des thèmes de fenêtre, contre des crédits. Un look ne change jamais ce que vous entendez, et tout ce que FluidEQ avait avant reste gratuit.',
+    'La Boutique vend des looks pour FluidEQ, comme des habillages DSP et des thèmes de fenêtre, contre des crédits. Un look ne change jamais ce que vous entendez, et tout ce que FluidEQ avait avant reste gratuit. Chaque look peut aussi rejoindre Plus à une date indiquée dessus, et les looks d’un thème de fenêtre le rejoignent avec lui.',
 } as const;
 
 export default termsNotice;

@@ -38,7 +38,7 @@ const termsNotice = {
   'termsNotice.change.17':
     'FluidEQ 不再設定桌面背景，因此不會在您的電腦上記住任何桌面背景。桌布在 FluidWallpapers 裡，使用同一個帳戶。',
   'termsNotice.change.18':
-    '商店以點數販售 FluidEQ 的外觀，例如 DSP 外觀和視窗主題。外觀絕不會改變您聽到的聲音，FluidEQ 以前已有的一切仍然免費。',
+    '商店以點數販售 FluidEQ 的外觀，例如 DSP 外觀和視窗主題。外觀絕不會改變您聽到的聲音，FluidEQ 以前已有的一切仍然免費。每個外觀也可能在其標示的日期加入 Plus，視窗主題的外觀隨主題一起加入。',
 } satisfies Partial<Dictionary>;
 
 export default termsNotice;

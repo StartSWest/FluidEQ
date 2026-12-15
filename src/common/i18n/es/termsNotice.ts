@@ -36,7 +36,7 @@ const termsNotice = {
   'termsNotice.change.17':
     'FluidEQ ya no pone fondos de escritorio, así que no guarda ninguno en tu ordenador. Los fondos animados viven en FluidWallpapers, con la misma cuenta.',
   'termsNotice.change.18':
-    'La Tienda vende looks para FluidEQ, como pieles del DSP y temas de ventana, por créditos. Un look nunca cambia lo que oyes, y todo lo que FluidEQ tenía antes sigue siendo gratis.',
+    'La Tienda vende looks para FluidEQ, como pieles del DSP y temas de ventana, por créditos. Un look nunca cambia lo que oyes, y todo lo que FluidEQ tenía antes sigue siendo gratis. Cada look también puede entrar en Plus en una fecha que muestra, y los looks de un tema de ventana entran con él.',
 } as const;
 
 export default termsNotice;
