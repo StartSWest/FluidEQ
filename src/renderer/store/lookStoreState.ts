@@ -117,6 +117,29 @@ export const openLookStore = (): void => {
   askOnce();
 };
 
+/**
+ * While the Store is open, it asks again each time the window comes back to
+ * the front (Ivan, 2026-12-15: "I choose cathedral to enter now and still
+ * saying enters in plus on jan 13"). It asked only on opening, so a look set
+ * in Fluid Admin, or bought on another computer, kept its old terms in a
+ * Store left open behind it until it was closed and opened again. Returns
+ * what stops it.
+ */
+export const askWhenWindowReturns = (): (() => void) => {
+  const onFocus = () => askOnce();
+  const onVisible = () => {
+    if (document.visibilityState === 'visible') {
+      askOnce();
+    }
+  };
+  window.addEventListener('focus', onFocus);
+  document.addEventListener('visibilitychange', onVisible);
+  return () => {
+    window.removeEventListener('focus', onFocus);
+    document.removeEventListener('visibilitychange', onVisible);
+  };
+};
+
 const subscribe = (listener: () => void) => {
   start();
   listeners.add(listener);

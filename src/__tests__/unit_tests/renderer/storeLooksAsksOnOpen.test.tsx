@@ -5,11 +5,13 @@
  * over shelves that said "Looks are on their way" while the server was
  * selling seventeen knobs and sliders: "y nada que nada"). The listing used
  * to be asked once in the window's life, so a look put on sale while FluidEQ
- * was open stayed unlisted until a restart.
+ * was open stayed unlisted until a restart. And while they stay open they
+ * ask again as the window comes back to the front (2026-12-15: "I choose
+ * cathedral to enter now and still saying enters in plus on jan 13").
  */
 
 import '@testing-library/jest-dom';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import en from 'common/i18n/en';
 import type { ILookListing, TLookStoreOutcome } from 'common/lookStore';
 import StoreLooks from 'renderer/store/StoreLooks';
@@ -81,5 +83,31 @@ describe("the Store's shelves", () => {
       await screen.findByText(en['lookStore.coming.title']),
     ).toBeInTheDocument();
     expect(getLookStore).toHaveBeenCalledTimes(1);
+  });
+
+  it('ask again while open when the window comes back, and stop once closed', async () => {
+    getLookStore.mockClear();
+    getLookStore.mockResolvedValue(answer([]));
+    const shelves = render(<StoreLooks place="knobs" />);
+    await screen.findByText(en['lookStore.coming.title']);
+    expect(getLookStore).toHaveBeenCalledTimes(1);
+
+    // Set elsewhere, in Fluid Admin: a knob goes on sale; back to FluidEQ.
+    getLookStore.mockResolvedValue(answer([knob]));
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'));
+    });
+    expect(
+      (await screen.findAllByRole('button', { name: /Brass/ })).length,
+    ).toBeGreaterThan(0);
+    expect(getLookStore).toHaveBeenCalledTimes(2);
+
+    // The Store closed: coming back asks nothing.
+    shelves.unmount();
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'));
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(getLookStore).toHaveBeenCalledTimes(2);
   });
 });

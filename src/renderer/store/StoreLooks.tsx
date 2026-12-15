@@ -18,6 +18,7 @@ import FeaturedFront, { type IFeaturedShelf } from './FeaturedFront';
 import LookPage from './LookPage';
 import LookCard from './LookCard';
 import {
+  askWhenWindowReturns,
   clearLookPageRequest,
   openLookStore,
   refreshLookStore,
@@ -168,8 +169,12 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
   useLayoutEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
   }, [open]);
-  // Mounted once for all the shelves, so this is the Store being opened.
-  useEffect(openLookStore, []);
+  // Mounted once for all the shelves, so this is the Store being opened;
+  // while it stays open it asks again as the window comes back.
+  useEffect(() => {
+    openLookStore();
+    return askWhenWindowReturns();
+  }, []);
   const requested = useRequestedLook();
   // A page asked for from elsewhere (a new look's notice) opens once the
   // listing holds it.
