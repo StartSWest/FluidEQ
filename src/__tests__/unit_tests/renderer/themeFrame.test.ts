@@ -232,7 +232,7 @@ describe('the frame, as the stylesheets draw it', () => {
   // "fix DSP, it should be like in the mic one, with the card inside only".
   // The rack's page wore the theme's whole picture under its bar, its rail
   // and its stage at once.
-  it('gives the plate under the rack’s page the calm face the other pages’ pane wears, and only the face', () => {
+  it('gives the plate under the rack’s page no face of its own, as the other pages’ pane has none, and changes nothing else', () => {
     const RACK =
       ':has(> .middle-content > .workspace-tab-panel--dsp > .workspace-tab-panel__scroll > .dsp-studio)';
     const faces = frame.filter((rule) =>
@@ -251,11 +251,13 @@ describe('the frame, as the stylesheets draw it', () => {
     // The EQ page, which has no stage, keeps the theme's material.
     expect(selector).not.toContain('workspace-tab-panel--eq');
     // Its place, its edge and its seam stay the plate's own.
-    expect([...faces[0].declarations.keys()].sort()).toEqual([
-      'background',
-      'background-blend-mode',
-    ]);
-    // One face for every page off the theme's material: the pane's.
+    expect([...faces[0].declarations.keys()]).toEqual(['background']);
+    expect(faces[0].declarations.get('background')).toBe('none');
+    // Ivan, 2026-12-15, the Store's page in a leather theme: "I can see there
+    // is a color below the center pane, that's the one I would prefer". The
+    // pane off the plate is its rim and seam round the window's ground: no
+    // background, where it had the plate's material under the window's
+    // colour.
     const pane = frame.find(
       (rule) =>
         rule.declarations.has('position') &&
@@ -264,10 +266,15 @@ describe('the frame, as the stylesheets draw it', () => {
             other.includes('> .center-workspace') && other.endsWith('::before'),
         ),
     );
-    const ground = faces[0].declarations.get('background') ?? '';
-    expect(ground).toContain('var(--theme-side-left-layers');
-    expect(ground).toContain('var(--theme-side-left-veil, 72%)');
-    expect(ground).toBe(pane?.declarations.get('background'));
+    expect(pane?.declarations.get('outline')).toBe(
+      '1px dashed var(--plate-stitch, transparent)',
+    );
+    expect(pane?.declarations.has('background')).toBe(false);
+    // Positive control: the side panes keep their faces.
+    const [left] = having(frame, `${SHELL}::before`);
+    expect(left.declarations.get('background')).toContain(
+      'var(--theme-side-left-layers',
+    );
   });
 
   // Ivan, the same day, the bands under the rack's page ticked and the bands

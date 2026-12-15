@@ -87,6 +87,8 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ का अपना',
   'lookStore.worn.choose': 'चुनें',
   'lookStore.worn.takeOff': '{name} हटाएँ',
+  'lookStore.worn.themeBrightness': '{name} की चमक पर लौटें',
+  'lookStore.worn.themeTint': '{name} की रंगत पर लौटें',
   'lookStore.page.back': 'वापस',
   'lookStore.page.photos':
     'FluidEQ की अपनी विंडो की तस्वीरें, यह लुक पहने हुए। लुक आपका होते ही आपके कंप्यूटर पर आ जाता है।',

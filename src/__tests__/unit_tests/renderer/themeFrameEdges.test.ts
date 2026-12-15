@@ -24,16 +24,16 @@ const having = (rules: IRule[], selector: string) =>
 
 describe('the sound panel’s own surface under a theme', () => {
   const sides = rulesOf('ThemeSides.scss');
-  const PANEL = '> .right-content > .right-content__panel';
+  const PANEL = '> .right-content__panel';
 
-  it('is drawn while the panel is open, and while it slides, and never folded', () => {
+  it('is drawn while the panel is shown, beside the page or over it, and while it slides; never folded or shut', () => {
     const drawn = sides.filter((rule) =>
       rule.declarations.get('background')?.includes('--theme-side-right'),
     );
     expect(drawn).toHaveLength(1);
     expect(drawn[0].selectors).toEqual([
-      `:root[data-theme-sides~=right] .app-workspace:not(.is-sound-pane-folded) ${PANEL}`,
-      ':root[data-theme-sides~=right] .app-workspace > .right-content.is-sliding > .right-content__panel',
+      `:root[data-theme-sides~=right] .app-workspace > .right-content.is-shown ${PANEL}`,
+      `:root[data-theme-sides~=right] .app-workspace > .right-content.is-sliding ${PANEL}`,
     ]);
     // Its edge goes with it.
     expect(drawn[0].declarations.get('box-shadow')).toContain(

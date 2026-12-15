@@ -12,6 +12,8 @@ import SceneWindowColours from '../graph/SceneWindowColours';
 import WindowBrightnessSlider from '../graph/WindowBrightnessSlider';
 import WindowColourChoice from '../graph/WindowColourChoice';
 import WindowTintSlider from '../graph/WindowTintSlider';
+import ThemeColourReset from './ThemeColourReset';
+import useThemeOwnColours from '../store/themeOwnColours';
 import { useTranslation } from '../utils/I18nContext';
 import { useSceneTintMode, useStudioTintSource } from '../utils/sceneTintStore';
 import useIsSceneLook from '../utils/useIsSceneLook';
@@ -39,6 +41,9 @@ import useIsSceneLook from '../utils/useIsSceneLook';
  * root menu, because I am painting the window with Ambient in the Studio";
  * on Theme the Studio paints nothing and they stay live). Brightness, the
  * time of day and the switches are the Studio's too and stay live.
+ *
+ * While a window theme is worn, Brightness and Tint each have a way back to
+ * the theme's own beside their name (`ThemeColourReset`).
  */
 const WindowLookSection = () => {
   const { t } = useTranslation();
@@ -46,6 +51,7 @@ const WindowLookSection = () => {
   const mode = useSceneTintMode();
   const isHeldByStudio = useStudioTintSource() !== undefined;
   const heldClass = `window-look__held${isHeldByStudio ? ' is-held' : ''}`;
+  const own = useThemeOwnColours();
   return (
     <>
       {isHeldByStudio && (
@@ -57,9 +63,31 @@ const WindowLookSection = () => {
         <div className={heldClass} inert={isHeldByStudio}>
           {isSceneLook && <WindowColourChoice />}
         </div>
-        <WindowBrightnessSlider />
+        <WindowBrightnessSlider
+          reset={
+            own && (
+              <ThemeColourReset
+                isOwn={own.isOwnShade}
+                label={t('lookStore.worn.themeBrightness', { name: own.name })}
+                onRestore={own.restoreShade}
+              />
+            )
+          }
+        />
         <div className={heldClass} inert={isHeldByStudio}>
-          {(!isSceneLook || mode === 'off') && <WindowTintSlider />}
+          {(!isSceneLook || mode === 'off') && (
+            <WindowTintSlider
+              reset={
+                own && (
+                  <ThemeColourReset
+                    isOwn={own.isOwnTint}
+                    label={t('lookStore.worn.themeTint', { name: own.name })}
+                    onRestore={own.restoreTint}
+                  />
+                )
+              }
+            />
+          )}
         </div>
         {isSceneLook && (
           <>

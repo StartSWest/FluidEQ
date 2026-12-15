@@ -90,6 +90,8 @@ const lookStore = {
   'lookStore.worn.own': 'Свой у FluidEQ',
   'lookStore.worn.choose': 'Выбрать',
   'lookStore.worn.takeOff': 'Снять {name}',
+  'lookStore.worn.themeBrightness': 'Вернуть яркость темы {name}',
+  'lookStore.worn.themeTint': 'Вернуть оттенок темы {name}',
   'lookStore.page.back': 'Назад',
   'lookStore.page.photos':
     'Снимки собственного окна FluidEQ с этим стилем. Стиль приходит на ваш компьютер, когда становится вашим.',

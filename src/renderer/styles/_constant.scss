@@ -131,6 +131,10 @@ $side-bar-width-compact: 132px;
 // tab that rides on its edge while it is open.
 $sound-panel-width: min(340px, 90vw);
 
+// The sound panel's width docked beside the page (`App.scss`), and as
+// much again as a worn theme's frame takes round it (`ThemeFrame.scss`).
+$sound-pane-docked: 330px;
+
 // The rail a folded or closed sound panel keeps, its fold button, and how
 // far in from the panel's left edge that button stands (`App.scss`).
 $sound-pane-rail: 36px;

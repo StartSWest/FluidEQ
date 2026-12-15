@@ -84,6 +84,8 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ 標準',
   'lookStore.worn.choose': '選ぶ',
   'lookStore.worn.takeOff': '{name} を外す',
+  'lookStore.worn.themeBrightness': '{name} の明るさに戻す',
+  'lookStore.worn.themeTint': '{name} の色合いに戻す',
   'lookStore.page.back': '戻る',
   'lookStore.page.photos':
     'このルックを付けた FluidEQ 自身のウィンドウの画像です。ルックはあなたのものになってからコンピューターに届きます。',

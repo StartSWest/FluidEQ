@@ -92,6 +92,8 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ’s own',
   'lookStore.worn.choose': 'Choose',
   'lookStore.worn.takeOff': 'Take off {name}',
+  'lookStore.worn.themeBrightness': 'Back to {name}’s brightness',
+  'lookStore.worn.themeTint': 'Back to {name}’s tint',
   'lookStore.page.back': 'Back',
   'lookStore.page.photos':
     'Pictures of FluidEQ’s own window wearing it. The look comes to your computer once it is yours.',

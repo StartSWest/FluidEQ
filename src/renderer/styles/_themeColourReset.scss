@@ -1,0 +1,58 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// The way back to a worn theme's own Brightness or Tint, after the slider's
+// name in the main menu's look column (`ThemeColourReset`). A turning arrow
+// in the accent, as small as the Tint's own ×, in the name's line: the name
+// column is the row's one free width, so nothing the row lines up with moves.
+// While the window wears the theme's own value it keeps its place unseen, so
+// the name never shifts as it comes and goes; a name too long for the column
+// wraps as it always did, the arrow with its last word.
+.theme-colour-reset {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  padding: 0;
+  place-items: center;
+  vertical-align: middle;
+  color: $secondary-default;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, $secondary-default 12%, transparent);
+  cursor: pointer;
+  transition:
+    color $motion-fast $ease-out,
+    background $motion-fast $ease-out,
+    opacity $motion-fast $ease-out;
+
+  svg {
+    width: 11px;
+    height: 11px;
+    opacity: 1;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: $secondary-light;
+    outline: none;
+    background: color-mix(in srgb, $secondary-default 24%, transparent);
+  }
+
+  &.is-own {
+    visibility: hidden;
+    opacity: 0;
+  }
+}

@@ -103,16 +103,15 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
   padding-left: var(--frame-half);
 }
 
-// A pane's face off the plate: the theme's own surface for that side where
-// it gives one (a calm one, off its texture: `ThemeSides.scss`), and where
-// it gives none the plate's material under `$veil` of the window's colour,
-// so the three panes are one gear.
-@mixin pane-face($name, $veil: 0%) {
+// A side pane's face: the theme's own surface for that side where it gives
+// one (a calm one, off its texture: `ThemeSides.scss`), and where it gives
+// none the plate's material, so the panes are one gear with the plate.
+@mixin pane-face($name) {
   background:
     linear-gradient(
       color-mix(
           in srgb,
-          #{$surface-base} var(--theme-side-#{$name}-veil, #{$veil}),
+          #{$surface-base} var(--theme-side-#{$name}-veil, 0%),
           transparent
         )
         0 0
@@ -125,20 +124,65 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
   background-blend-mode: normal, var(--theme-side-#{$name}-blend, normal);
 }
 
-@mixin pane($name, $veil: 0%) {
+// A pane's place, rim, corners and seam: the side panes add their face; the
+// centre has none of its own (below).
+@mixin pane-box {
   position: absolute;
   top: $pane-top;
   bottom: $pane-foot;
   box-sizing: border-box;
   @include pane-rim(var(--plate-edge, #{$card-edge}));
   border-radius: $card-radius;
-  @include pane-face($name, $veil);
   // The theme's seam, inside the pane's edge as it is inside the plate's;
   // transparent draws nothing.
   outline: 1px dashed var(--plate-stitch, transparent);
   outline-offset: -7px;
   content: '';
   pointer-events: none;
+}
+
+@mixin pane($name) {
+  @include pane-box;
+  @include pane-face($name);
+}
+
+// What the sound panel's pane takes round it, beside the page or over it:
+// a gap and a half, the rim's lines on both sides, and the seam's border
+// (`panel-in-pane`).
+#{$shell} {
+  --sound-pane-frame: calc(
+    var(--frame-gap) + var(--frame-half) + 2 * #{$pane-rim-room} + 1.4 *
+      var(--plate-seam-room, 0px)
+  );
+}
+
+// The sound panel's rows inside its pane: inside the seam's border, clear of
+// the rim's lines at the sides and the foot, at the width they have with no
+// theme (the panel is wider by `--sound-pane-frame`).
+@mixin panel-in-pane {
+  border: calc(var(--plate-seam-room, 0px) * 0.7) solid transparent;
+  box-shadow: none;
+
+  > .right-content__scroll,
+  > .right-content__footer {
+    width: calc(var(--sound-pane-open) - 1px - var(--sound-pane-frame));
+    margin-right: calc(var(--frame-gap) + #{$pane-rim-room});
+    margin-left: calc(var(--frame-half) + #{$pane-rim-room});
+  }
+
+  > .right-content__footer {
+    margin-bottom: calc(#{$pane-foot} + #{$pane-rim-room});
+  }
+}
+
+// The sound panel's pane where it is drawn on the panel (opened over the
+// page): the side panes' places, measured from inside the panel's border.
+@mixin drawer-pane-place {
+  $border: calc(var(--plate-seam-room, 0px) * 0.7);
+  top: calc(#{$pane-top} - #{$border});
+  right: calc(var(--frame-gap) - #{$border});
+  bottom: calc(#{$pane-foot} - #{$border});
+  left: calc(var(--frame-half) - #{$border});
 }
 
 // A theme's fittings over a pane, at the pane's own place (`pane-fittings`,
@@ -186,12 +230,15 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
   // The column gives up the face it wore from edge to edge, and stands its
   // controls inside the seam: a border of no colour, so the padding it has at
   // every size is left as it is. The column itself is that much wider
-  // (`App.scss`), which keeps the controls the width they were.
+  // (`App.scss`), which keeps the controls the width they were. At its foot
+  // it stands clear of the rim's two lines too (the edge and a bevel's inner
+  // one): the meter ran down onto them, the pane's foot being where the
+  // column's own padding ends.
   #{$shell} > .side-bar {
     border: solid transparent;
     border-width: calc(var(--plate-seam-room, 0px) * 0.7)
       calc(var(--plate-seam-room, 0px) / 2)
-      calc(var(--plate-seam-room, 0px) * 0.9);
+      calc(2px + var(--plate-seam-room, 0px) * 0.9);
     background: none;
     box-shadow: none;
   }
@@ -220,12 +267,77 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
     left: var(--frame-half);
   }
 
+  // WHAT THE PANEL SHOWS STANDS INSIDE ITS PANE (Ivan, 2026-12-15, the
+  // panel open in a stitched theme, its right side circled: "make sure to
+  // fix some of them so those panes get inside"). The pane stands half a gap
+  // in from the page and a whole gap in from the window's edge, but the
+  // panel's rows are laid out at the panel's whole width
+  // (`.right-content__scroll`, `App.scss`), so the seam's border pushed
+  // them out past its far side: every section ran on under the pane's rim
+  // and its stitch to the window's edge, in every theme, and over the stitch
+  // in a stitched one.
+  //
+  // So the rows stand inside the pane's box, clear of its rim's two lines
+  // (the edge and a bevel's inner one), at the sides and at its foot, and
+  // inside the seam's border as before. The column and the panel are wider
+  // by what that takes, as the side bar's column is wider by its seam's
+  // room, so the controls keep the width they have with no theme: narrower,
+  // a choice of three wrapped "Proportional" over two lines. The panel keeps
+  // that width folded too, as it keeps its open width with no theme, so the
+  // fold slides it and never lays it out again.
+  #{$shell}:not(.is-sound-pane-narrow) {
+    --sound-pane-width: calc(#{$sound-pane-docked} + var(--sound-pane-frame));
+  }
+
+  #{$shell} > .right-content > .right-content__panel {
+    --sound-pane-open: calc(#{$sound-pane-docked} + var(--sound-pane-frame));
+  }
+
   #{$shell}:not(.is-sound-pane-narrow) > .right-content.is-shown {
     > .right-content__panel {
-      border: calc(var(--plate-seam-room, 0px) * 0.7) solid transparent;
       background: none;
-      box-shadow: none;
+      @include panel-in-pane;
     }
+  }
+}
+
+// OPENED OVER THE PAGE IT IS A PANE TOO (Ivan, 2026-12-15, a window under
+// the three-column width in Jade temple, the panel's top and foot circled:
+// "not good"). There it was the open floor's drawer: a flat sheet from the
+// title bar to the transport bar and out to the window's edge, square,
+// against the frame's floating panes and the bars made panes over and under
+// it. Open, or crossing the page, it is the sound panel's pane, at the
+// side panes' places with their rim, corners, seam and fittings, on the
+// window's ground, which it lays over the page it covers so the gaps round
+// it read as the frame's gaps; its rows stand inside it as beside the page.
+// The panel itself still slides from the window's edge, and shut it is its
+// button alone (`ThemeSides.scss`).
+@media (max-width: $bp-three-column) {
+  #{$shell} > .right-content > .right-content__panel {
+    --sound-pane-open: calc(#{$sound-panel-width} + var(--sound-pane-frame));
+  }
+
+  #{$shell} > .right-content:is(.is-open, .is-sliding) > .right-content__panel {
+    // The pane under its contents, over its own ground.
+    isolation: isolate;
+    @include window-floor;
+    @include panel-in-pane;
+
+    // On the panel itself, which slides: placed from inside its border (the
+    // seam's, `panel-in-pane`), so each place gives the border back.
+    &::before {
+      @include pane(right);
+      @include drawer-pane-place;
+      z-index: -1;
+    }
+  }
+
+  :root[data-theme-plate][data-frame-fitting]
+    .app-workspace:not(.is-app-full)
+    > .right-content:is(.is-open, .is-sliding)
+    > .right-content__panel::after {
+    @include pane-fittings-layer;
+    @include drawer-pane-place;
   }
 }
 
@@ -236,12 +348,20 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
 // the end of this sheet). Every other page stands on the open
 // floor, which was right between two edge-to-edge columns; between two
 // floating panes it was a page with no pane of its own, and the frame was
-// two panes and a hole. It gets one: the same edge, radius and seam, and a
-// calm face, the theme's surface for a side where it gives one and the
-// plate's material well under the window's colour where it gives none,
-// since these pages are lists and forms written for the floor. Not under a
-// scene running up the column, nor with the graph full screen: the picture
-// is the face there.
+// two panes and a hole. It gets one: the same edge, radius and seam.
+//
+// AND NO FACE OF ITS OWN (Ivan, 2026-12-15, the Store's page in a leather
+// theme: "shall we get rid of the bg color at least on the center pane so
+// the theme shows its original intended bg? the right side I think is fine
+// since those are floating panes", then "I can see there is a color below
+// the center pane, that's the one I would prefer to have"). Its face was the
+// plate's material under 72% of the window's colour: a flat sheet of that
+// colour over the whole centre, with the theme's own ground showing only in
+// the gaps round it. The pane is its rim, its seam and its fittings round
+// the window's ground, the theme's ground under its own veil, which is what
+// these pages, lists and forms written for the open floor, were always read
+// on. The page's cards keep their own faces. Not under a scene running up
+// the column, nor with the graph full screen: the picture is the face there.
 //
 // Two `:has()` side by side, each in its own `:not()`, as the plate's own
 // selector has them (`DevicePlate.scss`): never one inside another.
@@ -258,7 +378,7 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
   // The column is its own stacking context (`contain: layout`): this lies
   // under the page and over nothing outside it.
   &::before {
-    @include pane(left, 72%);
+    @include pane-box;
     z-index: -1;
     right: var(--frame-half);
     left: var(--frame-half);
@@ -310,13 +430,14 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
 // picture, and every name on the page was read over stars.
 //
 // So the plate under the rack's page keeps its place, its edge and its seam,
-// and wears the face every other page's pane wears; the stage on it is a
-// card in the skin (`_dspStageCard.scss`). The EQ page, which has no stage,
-// keeps the theme's material.
+// and is what every other page's pane is: no face of its own, the window's
+// ground through it (above); the stage on it is a card in the skin
+// (`_dspStageCard.scss`). The EQ page, which has no stage, keeps the
+// theme's material.
 #{$framed}:not(.is-scene-column)
   .app-workspace
   > .center-workspace:not(.is-graph-full)#{$rack-page}::before {
-  @include pane-face(left, 72%);
+  background: none;
 }
 
 // THE GRAPH'S CARD UNDER IT KEEPS THE THEME'S MATERIAL (Ivan, the same day,

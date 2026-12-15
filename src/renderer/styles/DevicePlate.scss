@@ -263,9 +263,45 @@ $plate-inner-radius: calc(#{$card-radius} - 1px);
     margin-left: var(--plate-seam-room, 0px);
   }
 
-  > .middle-content:last-child > .workspace-tab-panel.workspace-tab-panel--dsp {
+  // No graph under it is no graph after it: Tune with AI's pane hangs from
+  // the column after the page too (`SoundChatColumn`), and `:last-child`
+  // lost the room at the foot the moment it opened, so the pane ran down
+  // over the seam to the plate's edge.
+  > .middle-content:not(:has(~ .graph-wrapper))
+    > .workspace-tab-panel.workspace-tab-panel--dsp {
     margin-bottom: var(--plate-seam-room, 0px);
   }
+}
+
+// Under a worn theme the rack's page stands inside the rim's lines at its
+// side as well: Tune with AI's pane stands at the page's side (below).
+:root[data-theme-plate]:not(.is-scene-column)
+  #{$column}
+  > .middle-content
+  > .workspace-tab-panel.workspace-tab-panel--dsp {
+  margin-right: calc(#{$pane-rim-room} + var(--plate-seam-room, 0px));
+}
+
+// TUNE WITH AI'S PANE STANDS INSIDE THE PLATE'S RIM (Ivan, 2026-12-15, the
+// rack's page in a stitched theme with the pane open, both ends of the line
+// between them circled). The pane is the one box on the plate with a face
+// of its own that reaches the plate's side and foot: it covered the rim's
+// lines there and, over a graph's card, the seam too, so the rim stopped
+// short at its corner. Under a worn theme it ends inside them both, the
+// graph's foot or not, and gives up its own edge at the side and the foot
+// to the plate's, as the plate's other boxes do, turning its corner inside
+// the plate's.
+:root[data-theme-plate]:not(.is-scene-column)
+  .app-workspace
+  > .center-workspace:not(.is-graph-full)#{$rack-page}[data-sound-chat='beside']
+  > .sound-chat-column {
+  bottom: max(
+    var(--sound-chat-bottom, 0px),
+    calc(#{$pane-foot} + #{$pane-rim-room} + var(--plate-seam-room, 0px))
+  );
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-bottom-right-radius: calc(#{$card-radius} - #{$pane-rim-room});
 }
 
 // The seam itself, over every ground on the plate and under no pointer.

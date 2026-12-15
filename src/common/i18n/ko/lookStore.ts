@@ -86,6 +86,8 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ 기본',
   'lookStore.worn.choose': '고르기',
   'lookStore.worn.takeOff': '{name} 벗기기',
+  'lookStore.worn.themeBrightness': '{name}의 밝기로 되돌리기',
+  'lookStore.worn.themeTint': '{name}의 색조로 되돌리기',
   'lookStore.page.back': '뒤로',
   'lookStore.page.photos':
     '이 룩을 입힌 FluidEQ 자체 창의 사진입니다. 룩은 내 것이 된 뒤에 컴퓨터로 옵니다.',

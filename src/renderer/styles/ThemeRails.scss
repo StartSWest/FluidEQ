@@ -98,24 +98,6 @@ $window-controls: 3 * 46px;
   --text-faint: var(--frame-#{$name}-ink-muted, var(--frame-text-faint));
 }
 
-// The window's floor under a rail made a pane: the ground from the window's
-// corner, as the floor is laid, so it runs on unbroken round the pane.
-@mixin floor {
-  background:
-    linear-gradient(
-        color-mix(
-            in srgb,
-            #{$surface-base} var(--theme-ground-veil, 100%),
-            transparent
-          )
-          0 0
-      )
-      fixed,
-    var(--theme-ground-layers, linear-gradient(transparent 0 0)) fixed,
-    $surface-base;
-  background-blend-mode: normal, var(--theme-ground-blend, normal);
-}
-
 @mixin rail-pane($name) {
   position: absolute;
   z-index: -1;
@@ -141,7 +123,7 @@ $window-controls: 3 * 46px;
 }
 
 :root[data-frame-header='pane'] #{$header} {
-  @include floor;
+  @include window-floor;
   box-shadow: none;
 
   // One gap in from the window's top and side, and one gap over the panes
@@ -152,6 +134,34 @@ $window-controls: 3 * 46px;
     right: calc(#{$window-controls} + var(--frame-gap, 6px));
     bottom: calc(var(--frame-gap, 6px) - #{$pane-top});
     left: var(--frame-gap, 6px);
+  }
+
+  // WHAT STANDS IN IT STANDS INSIDE IT, AND IN ITS MIDDLE (Ivan, 2026-12-15,
+  // Jade temple, the name at the left and the tools at the right circled:
+  // "fix no padding not good"). The bar's contents kept the bar's own insets,
+  // measured from the window's edges: the name stood 4px in from the pane's
+  // rim and the tools 4px short of its end. So the insets grow by the gap on
+  // both sides, which keeps the middle track on the window's middle; the
+  // window's three buttons reach back across the larger inset to stay in the
+  // corner, and stand a gap off the tools in their own box, which the bar's
+  // room is measured with (`useTitlebarRoom`).
+  padding-right: calc(var(--titlebar-inset) + var(--frame-gap, 6px));
+  padding-left: calc(var(--titlebar-inset) + var(--frame-gap, 6px));
+
+  .window-titlebar__controls {
+    margin-right: calc(-1 * (var(--titlebar-inset) + var(--frame-gap, 6px)));
+    padding-left: var(--frame-gap, 6px);
+  }
+
+  // And on the pane's middle line: a gap in at the top and reaching
+  // `$pane-top` less a gap under the bar, the pane's middle is
+  // `$pane-top` / 2 under the bar's. Moved, not laid out again, so a bar
+  // of any height keeps its contents where it lays them; the window's
+  // buttons stay in the corner.
+  > .window-titlebar__left,
+  > .titlebar-nav,
+  > .window-titlebar__right > :not(.window-titlebar__controls) {
+    translate: 0 calc(#{$pane-top} / 2);
   }
 }
 
@@ -167,7 +177,7 @@ $window-controls: 3 * 46px;
 }
 
 :root[data-frame-bar='pane'] #{$bar} {
-  @include floor;
+  @include window-floor;
   box-shadow: none;
 
   // One gap under the panes over it, which end `$pane-foot` over the bar.
@@ -177,6 +187,16 @@ $window-controls: 3 * 46px;
     right: var(--frame-gap, 6px);
     bottom: var(--frame-gap, 6px);
     left: var(--frame-gap, 6px);
+  }
+
+  // Its contents on the pane's middle line (Ivan, the same day: "bottom bar
+  // elements not centred, need to have same top and bottom padding"): the
+  // pane reaches `$pane-foot` less a gap over the bar and stops a gap over
+  // its foot, so its middle is `$pane-foot` / 2 over the bar's, where the
+  // bar's even padding left the play key low. Moved, not laid out again: the
+  // bar is shorter in a narrow window, with no padding to give.
+  > * {
+    translate: 0 calc(-1 * #{$pane-foot} / 2);
   }
 }
 

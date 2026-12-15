@@ -79,6 +79,8 @@ const lookStore = {
   'lookStore.worn.own': 'FluidEQ 原本的',
   'lookStore.worn.choose': '选择',
   'lookStore.worn.takeOff': '卸下{name}',
+  'lookStore.worn.themeBrightness': '恢复为{name}的亮度',
+  'lookStore.worn.themeTint': '恢复为{name}的色调',
   'lookStore.page.back': '返回',
   'lookStore.page.photos':
     'FluidEQ 自己的窗口穿上它的图片。外观在归你之后才会来到你的电脑。',

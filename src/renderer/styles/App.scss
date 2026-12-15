@@ -2031,7 +2031,6 @@ $sound-pane-strip-shift: calc(
   #{$sound-pane-fold-inset} -
     (#{$sound-pane-rail} - #{$sound-pane-fold} - #{$sound-pane-page-inset}) / 2
 );
-$sound-pane-docked: 330px;
 // The fold's ease, the one the Studio's groups open with: quick off the mark
 // and settling, so the column reads as sliding rather than jumping.
 $sound-pane-ease: 300ms cubic-bezier(0.32, 0.72, 0, 1);

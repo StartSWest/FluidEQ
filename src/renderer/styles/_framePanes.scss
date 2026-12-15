@@ -17,6 +17,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 $pane-top: 8px;
 $pane-foot: 10px;
 
+// What a pane's rim takes inside its edge: its line and a bevel's inner
+// line (`pane-rim`). A box with a face of its own that reaches a pane's
+// side stands this far in, or it covers them.
+$pane-rim-room: 2px;
+
 // The rim a theme gives every pane is `--pane-rim` and `--pane-rim-inner`,
 // set on the root by `ThemeRails.scss`; with no frame worn a pane keeps its
 // own edge.
@@ -38,4 +43,23 @@ $pane-foot: 10px;
     var(--frame-fitting) right $at top $at / $size no-repeat,
     var(--frame-fitting) left $at bottom $at / $size no-repeat,
     var(--frame-fitting) right $at bottom $at / $size no-repeat;
+}
+
+// The window's floor under a pane laid over something (a rail made a pane,
+// the sound panel opened over the page): the ground from the window's
+// corner, as the floor is laid, so it runs on unbroken round the pane.
+@mixin window-floor {
+  background:
+    linear-gradient(
+        color-mix(
+            in srgb,
+            #{$surface-base} var(--theme-ground-veil, 100%),
+            transparent
+          )
+          0 0
+      )
+      fixed,
+    var(--theme-ground-layers, linear-gradient(transparent 0 0)) fixed,
+    $surface-base;
+  background-blend-mode: normal, var(--theme-ground-blend, normal);
 }

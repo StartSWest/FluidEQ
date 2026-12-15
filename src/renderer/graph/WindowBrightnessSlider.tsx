@@ -6,7 +6,7 @@ This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License version 3 or later.
 */
 
-import { useId, type CSSProperties } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from '../utils/I18nContext';
 import {
   PERCENT_SNAPS,
@@ -42,9 +42,12 @@ const BRIGHTNESS_REST_FRAMES = 3;
  * cut painted its track in the colours it walks, thickened to carry them, and
  * the two rows read as two different kinds of control (Ivan: "I dont like
  * that bring slider").
+ *
+ * `reset` stands after the name: the way back to a worn theme's own
+ * Brightness in the main menu (`ThemeColourReset`).
  */
 
-const WindowBrightnessSlider = () => {
+const WindowBrightnessSlider = ({ reset }: { reset?: ReactNode }) => {
   const { t } = useTranslation();
   // The thumb under the pointer, the window's restyle a frame behind it
   // (`useLiveSlider`).
@@ -64,7 +67,10 @@ const WindowBrightnessSlider = () => {
         <circle cx="8" cy="8" r="3" />
         <path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3" />
       </svg>
-      <span>{t('graph.sceneTint.brightness')}</span>
+      <span>
+        {t('graph.sceneTint.brightness')}
+        {reset}
+      </span>
       {/* The quarters, marked and fallen into (`percentSnaps.ts`; Ivan,
           2026-09-26: "25 50 75 for both"). 75 is Ocean as it shipped. */}
       <span className="graph-view-menu__track">

@@ -55,9 +55,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // it, round a button that is the whole rail. The rail is its button on the
 // floor, as it is with no theme. While it slides it keeps the surface, so
 // what crosses the page is the pane that was open.
+//
+// SHUT OVER THE PAGE TOO (Ivan, the same day, a narrower window in Jade
+// temple, the rail circled again: "the side pane still showing bg when
+// closed"). Under the three-column width the panel opens over the page and
+// shuts to its rail, which is not folding: the window has no fold there, so
+// the rule above drew the surface on the shut panel's end. Shown is the one
+// state both ways have in common (`isSoundPaneShown`, `App.tsx`).
 :root[data-theme-sides~='right']
-  .app-workspace:not(.is-sound-pane-folded)
-  > .right-content
+  .app-workspace
+  > .right-content.is-shown
   > .right-content__panel,
 :root[data-theme-sides~='right']
   .app-workspace
