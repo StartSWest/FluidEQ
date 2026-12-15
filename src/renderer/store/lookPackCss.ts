@@ -30,7 +30,8 @@ import {
 /**
  * A rack skin's CSS, written by the app from a pack's checked recipe
  * (`lookPack.ts`): colours the app spells itself, numbers in bounds, and
- * pictures as data URLs that matched `data:image/(webp|png);base64,…`. Nothing
+ * pictures by the addresses the app made for the data the reader let
+ * through (`data:image/(webp|png);base64,…`, `packPictureUrls.ts`). Nothing
  * of the pack reaches the stylesheet as text of its own.
  *
  * It sets the variables every card of dials reads (`_rackSkin.scss`, through
@@ -42,7 +43,7 @@ import {
 
 const px = (value: number) => `${Math.round(value * 100) / 100}px`;
 
-/** A picture is quoted as the app writes it; the parser let only base64 data through. */
+/** A picture is quoted as the app writes it: its own address for data the parser let through. */
 const url = (data: string) => `url("${data}")`;
 
 const layerCss = (

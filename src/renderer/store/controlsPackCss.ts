@@ -21,8 +21,9 @@ import { surfaceLines } from './lookPackCss';
 /**
  * A KNOBS-AND-SLIDERS PACK'S CSS, written by the app from the pack's
  * checked recipe (`controlsPack.ts`): colours the app spells itself, numbers
- * in bounds, pictures as data URLs that matched
- * `data:image/(webp|png);base64,…`. Nothing of the pack reaches the
+ * in bounds, pictures by the addresses the app made for the data the
+ * reader let through (`data:image/(webp|png);base64,…`,
+ * `packPictureUrls.ts`). Nothing of the pack reaches the
  * stylesheet as text of its own, and its id is the Store's checked
  * `[a-z][a-z0-9-]` one.
  *
@@ -40,7 +41,7 @@ const num = (value: number) => String(Math.round(value * 1000) / 1000);
 const pct = (share: number) => `${num(share * 100)}%`;
 const px = (value: number) => `${num(value)}px`;
 
-/** A picture is quoted as the app writes it; the parser let only base64 data through. */
+/** A picture is quoted as the app writes it: its own address for data the parser let through. */
 const url = (data: string) => `url("${data}")`;
 
 /** Where a control's own colours come from on each kind of host. */

@@ -205,12 +205,6 @@ body {
   // its neighbours on every frame, in an app whose numbers move while a band is
   // dragged. Nothing in the test suite can see that.
   font-variant-numeric: tabular-nums;
-
-  // Soft bloom behind the whole shell: one blurred disc in the middle of the
-  // window, weighted to the cyan/teal end of the spectrum palette. It was
-  // taken out during the flattening and put back by request — the one piece
-  // of light the floor keeps. It is the original, unchanged; the panes over
-  // it are opaque, so it shows only in the gutters between them.
 }
 
 // Full screen is `data-app-full` on `<html>` (`useAppFullMark`), published
@@ -236,12 +230,6 @@ body {
 // window any more — it only puts the panes away — so a lighter floor in it
 // was the same window painted two different colours depending on which panes
 // were showing, which is what shows at the corners.
-//
-// The bloom stays off, and only that. It is a 90px blur across most of the
-// window, so with the plot filling the window it became a screen-sized layer
-// between the drawing and the system's backdrop, and it flickered. Nothing of
-// it was visible anyway: it only ever showed in the gutters between panes,
-// and this is the view with no gutters.
 :root[data-app-full] #root {
   // Solid, and only here.
   //
@@ -253,10 +241,6 @@ body {
   // them: the "two tone gradient". With nothing to let through, the floor
   // has no reason to be see-through.
   background: $surface-base;
-
-  &::before {
-    display: none;
-  }
 }
 
 button,
@@ -952,9 +936,7 @@ $titlebar-tab-inline: 20px;
 // is the tab's own side padding less those 2px, and the hover bar keeps it.
 .window-titlebar .workspace-tabs__pill {
   left: $titlebar-tab-inline - 2px;
-  width: calc(
-    var(--tab-pill-width, 0px) - #{($titlebar-tab-inline - 2px) * 2}
-  );
+  width: calc(var(--tab-pill-width, 0px) - #{($titlebar-tab-inline - 2px) * 2});
   height: 2px;
   background: $secondary-default;
   box-shadow: none;
@@ -1639,33 +1621,13 @@ $titlebar-tab-inline: 20px;
     var(--theme-ground-layers, linear-gradient(transparent 0 0)), $surface-base;
   background-blend-mode: normal, var(--theme-ground-blend, normal);
 
-  // Soft bloom behind the whole shell: one blurred disc in the middle of the
-  // window, weighted to the cyan/teal end of the spectrum palette. It was
-  // taken out during the flattening and put back by request — the one piece
-  // of light the floor keeps. The panes over it are opaque, so it shows only
-  // in the gutters between them.
-  //
-  // Absolute rather than fixed, so the shell's own overflow clips it to the
-  // rounded corner instead of it painting over the corner.
-  &::before {
-    position: absolute;
-    z-index: -1;
-    inset: 8% 18% 10%;
-    border-radius: 50%;
-    background: conic-gradient(
-      from 140deg,
-      rgba($neon-cyan, 0.1),
-      color-mix(in srgb, $secondary-default 9%, transparent),
-      rgba($neon-lime, 0.05),
-      color-mix(in srgb, $secondary-dark 8%, transparent),
-      rgba($neon-pink, 0.035),
-      rgba($neon-cyan, 0.1)
-    );
-    filter: blur(90px);
-    opacity: 0.9;
-    pointer-events: none;
-    content: '';
-  }
+  // NO BLOOM UNDER THE FLOOR. A blurred disc (`blur(90px)` over two thirds
+  // of the window) stood here as `::before` at `z-index: -1`. This box makes
+  // no stacking context, so the disc was painted under its own opaque
+  // ground above and never reached a pixel, while the browser blurred it
+  // again in every frame something over it moved: the pane gutters it was
+  // meant for are this same floor. Taken out 2026-12-15 with screenshots
+  // equal to the pixel before and after.
 }
 
 // ===================================================== the window's edge ====

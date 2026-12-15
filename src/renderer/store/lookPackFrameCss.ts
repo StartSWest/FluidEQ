@@ -18,7 +18,8 @@ import { surfaceLayerCss } from './lookPackCss';
  * A worn theme's frame as the variables `ThemeRails.scss` reads
  * (`--frame-*`), written by the app from the pack's checked recipe
  * (`common/lookPackFrame.ts`): colours the app spells itself, numbers in
- * bounds, pictures as data URLs the reader let through. Nothing of the pack
+ * bounds, pictures by the addresses the app made for the data the reader
+ * let through (`packPictureUrls.ts`). Nothing of the pack
  * reaches the sheet as text of its own.
  *
  * The shapes are written once; the colours for a dark window, and under

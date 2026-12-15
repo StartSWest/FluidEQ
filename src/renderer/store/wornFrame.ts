@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { ILookPack } from '../../common/lookPack';
 import { themeFrameAttributes, themeFrameCss } from './lookPackFrameCss';
+import { takePackPictures } from './packPictureUrls';
 
 /**
  * The worn theme's frame on the document (`ThemeRails.scss`, read through
@@ -29,6 +30,11 @@ const ATTRIBUTES = [
 ] as const;
 
 let drawn: string | undefined;
+/**
+ * Gives back the pictures the sheet points at, which the theme's name in the
+ * title bar reads too (`wornThemeName.ts`): held for as long as the frame is drawn.
+ */
+let release: (() => void) | undefined;
 
 export default function drawThemeFrame(pack: ILookPack | undefined) {
   if (typeof document === 'undefined') {
@@ -47,6 +53,8 @@ export default function drawThemeFrame(pack: ILookPack | undefined) {
   let sheet = document.getElementById(SHEET_ID);
   if (!pack || !frame) {
     sheet?.remove();
+    release?.();
+    release = undefined;
     return;
   }
   if (!sheet) {
@@ -56,7 +64,10 @@ export default function drawThemeFrame(pack: ILookPack | undefined) {
   }
   // The variables before the root names any shape, so no part is seen
   // half dressed.
-  sheet.textContent = themeFrameCss(frame, pack.pictures);
+  const pictures = takePackPictures(pack);
+  sheet.textContent = themeFrameCss(frame, pictures.urls);
+  release?.();
+  release = pictures.release;
   Object.entries(themeFrameAttributes(frame)).forEach(([name, value]) => {
     root.dataset[name] = value;
   });

@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useLayoutEffect } from 'react';
 import type { ILookPack } from '../../common/lookPack';
 import { controlsPackCss } from './controlsPackCss';
+import { takePackPictures } from './packPictureUrls';
 
 /**
  * ONE SHEET FOR EACH KNOBS-AND-SLIDERS PACK THAT IS DRAWN, on the document
@@ -23,6 +24,8 @@ interface ISheet {
   element: HTMLStyleElement;
   version: number;
   users: number;
+  /** Gives back the pictures the sheet points at (`packPictureUrls.ts`). */
+  release: () => void;
 }
 
 const sheets = new Map<string, ISheet>();
@@ -35,20 +38,29 @@ const take = (pack: ILookPack) => {
   if (held) {
     held.users += 1;
     if (held.version !== pack.version) {
+      const pictures = takePackPictures(pack);
       held.version = pack.version;
       held.element.textContent = controlsPackCss(
         pack.id,
         pack.controls,
-        pack.pictures,
+        pictures.urls,
       );
+      held.release();
+      held.release = pictures.release;
     }
     return;
   }
   const element = document.createElement('style');
   element.dataset.controlsPack = pack.id;
-  element.textContent = controlsPackCss(pack.id, pack.controls, pack.pictures);
+  const pictures = takePackPictures(pack);
+  element.textContent = controlsPackCss(pack.id, pack.controls, pictures.urls);
   document.head.append(element);
-  sheets.set(pack.id, { element, version: pack.version, users: 1 });
+  sheets.set(pack.id, {
+    element,
+    version: pack.version,
+    users: 1,
+    release: pictures.release,
+  });
 };
 
 const give = (id: string) => {
@@ -59,6 +71,7 @@ const give = (id: string) => {
   held.users -= 1;
   if (held.users === 0) {
     held.element.remove();
+    held.release();
     sheets.delete(id);
   }
 };

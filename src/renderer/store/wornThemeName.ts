@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { INameSkin } from '../../common/lookPackFrame';
 import { ownedLookPack, useLookStore } from './lookStoreState';
+import { heldPackPictures } from './packPictureUrls';
 import { useWornLooks } from './wornLooks';
 
 /** The worn theme's name in the title bar, for each window ink it dresses. */
@@ -14,7 +15,7 @@ export interface IWornThemeName {
   angle: number;
   dark?: INameSkin;
   light?: INameSkin;
-  /** The pack's pictures, which a texture names. */
+  /** The pack's pictures by name, as the frame's sheet holds them (`packPictureUrls.ts`). */
   pictures: Record<string, string>;
 }
 
@@ -45,6 +46,8 @@ export const useWornThemeName = (): IWornThemeName | undefined => {
     angle: frame.name?.angle ?? ALONG_THE_WORD,
     ...(drawn(dark) ? { dark } : {}),
     ...(drawn(light) ? { light } : {}),
-    pictures: pack.pictures,
+    // The frame's sheet, drawn before the window hears of the theme
+    // (`wornFrame.ts`), holds them; none held yet is a name with no picture.
+    pictures: heldPackPictures(pack) ?? {},
   };
 };

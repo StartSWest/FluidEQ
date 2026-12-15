@@ -39,6 +39,7 @@ import {
 import { takeOffInstrumentWhereWorn, wearInstrument } from './wornInstruments';
 import { rackSkinCss, themePlateCss, windowSurfacesCss } from './lookPackCss';
 import drawThemeFrame from './wornFrame';
+import { takePackPictures } from './packPictureUrls';
 import {
   isLookStorePlusMember,
   isLookStoreSettled,
@@ -81,6 +82,8 @@ const PLATE_ID = 'look-pack-theme-plate';
 let rack = readStored(RACK_KEY) ?? undefined;
 let theme = readStored(THEME_KEY) ?? undefined;
 let drawn: string | undefined;
+/** Gives back the pictures the rack skin's sheet points at. */
+let releaseRack: (() => void) | undefined;
 const listeners = new Set<() => void>();
 
 const announce = () => listeners.forEach((listener) => listener());
@@ -101,6 +104,7 @@ const drawRack = () => {
   let sheet = document.getElementById(STYLE_ID);
   if (!pack || !recipe) {
     sheet?.remove();
+    releaseRack?.();
     delete root.dataset.rackSkin;
     delete root.dataset.rackFrame;
     return;
@@ -111,7 +115,10 @@ const drawRack = () => {
     document.head.append(sheet);
   }
   // Before the root names it, so a card is never seen with half a skin.
-  sheet.textContent = rackSkinCss(recipe, pack.pictures);
+  const pictures = takePackPictures(pack);
+  sheet.textContent = rackSkinCss(recipe, pictures.urls);
+  releaseRack?.();
+  releaseRack = pictures.release;
   root.dataset.rackSkin = pack.id;
   // Its fittings take the card's side margins only when it has a frame.
   if (recipe.frame) {
@@ -122,6 +129,7 @@ const drawRack = () => {
 };
 
 let drawnSurfaces: string | undefined;
+let releaseSurfaces: (() => void) | undefined;
 
 /**
  * The worn theme's surfaces on the document while the account has it, and
@@ -147,6 +155,7 @@ const drawThemeSurfaces = () => {
   let sheet = document.getElementById(SURFACES_ID);
   if (!pack || !surfaces) {
     sheet?.remove();
+    releaseSurfaces?.();
     delete root.dataset.themeSurfaces;
     delete root.dataset.themeSides;
     return;
@@ -157,7 +166,10 @@ const drawThemeSurfaces = () => {
     document.head.append(sheet);
   }
   // Before the root names it, so no surface is seen with half a theme.
-  sheet.textContent = windowSurfacesCss(surfaces, pack.pictures);
+  const pictures = takePackPictures(pack);
+  sheet.textContent = windowSurfacesCss(surfaces, pictures.urls);
+  releaseSurfaces?.();
+  releaseSurfaces = pictures.release;
   root.dataset.themeSurfaces = pack.id;
   // Which side columns stand on a surface of their own (`ThemeSides.scss`):
   // one the theme leaves out stays on the ground, as it always has.
@@ -170,6 +182,7 @@ const drawThemeSurfaces = () => {
 };
 
 let drawnPlate: string | undefined;
+let releasePlate: (() => void) | undefined;
 
 /**
  * The worn theme's plate on the document while the account has the theme and
@@ -191,6 +204,7 @@ const drawPlate = () => {
   let sheet = document.getElementById(PLATE_ID);
   if (!pack || !recipe) {
     sheet?.remove();
+    releasePlate?.();
     delete root.dataset.themePlate;
     return;
   }
@@ -200,7 +214,10 @@ const drawPlate = () => {
     document.head.append(sheet);
   }
   // Before the root names it, so the plate is never seen half dressed.
-  sheet.textContent = themePlateCss(recipe, pack.pictures);
+  const pictures = takePackPictures(pack);
+  sheet.textContent = themePlateCss(recipe, pictures.urls);
+  releasePlate?.();
+  releasePlate = pictures.release;
   root.dataset.themePlate = pack.id;
 };
 
