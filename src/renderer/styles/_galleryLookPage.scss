@@ -54,6 +54,35 @@ SPDX-License-Identifier: GPL-3.0-or-later
   min-width: 0;
 }
 
+// A meter is a tall column and a wave a long strip: each stands whole, at a
+// size it reads at, centred on a plate as tall as the card beside it. At its
+// own shape across the stage a meter's 320-pixel picture came out 860 wide
+// and over 2000 tall, blurred and cut at its foot.
+.look-page__stage--meter,
+.look-page__stage--wave {
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+  padding: $spacing-l;
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+  background: color-mix(in srgb, $text-primary 4%, transparent);
+
+  .look-page__picture {
+    flex: none;
+  }
+}
+
+.look-page__stage--meter .look-page__picture {
+  width: auto;
+  height: 480px;
+  max-height: 100%;
+}
+
+.look-page__stage--wave .look-page__picture {
+  max-width: 720px;
+}
+
 .look-page__picture {
   flex: 1 0 auto;
   border: 1px solid $card-edge;

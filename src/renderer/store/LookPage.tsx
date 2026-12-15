@@ -306,7 +306,7 @@ export default function LookPage({
       </div>
       <div className="look-page__body">
         <div className="look-page__pictures">
-          <div className="look-page__stage">
+          <div className={`look-page__stage look-page__stage--${look.kind}`}>
             <LookPicture
               pack={look.id}
               preview={picture}
