@@ -123,6 +123,8 @@ describe('the Plus tab', () => {
       'lookStore.place.graphslookStore.place.graphs.blurb',
       'lookStore.place.knobslookStore.place.knobs.blurb',
       'lookStore.place.sliderslookStore.place.sliders.blurb',
+      'lookStore.place.waveslookStore.place.waves.blurb',
+      'lookStore.place.meterslookStore.place.meters.blurb',
       'lookStore.place.racklookStore.place.rack.blurb',
       'lookStore.place.themelookStore.place.theme.blurb',
       'lookStore.place.yourslookStore.place.yours.blurb',

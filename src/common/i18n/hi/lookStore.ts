@@ -15,6 +15,19 @@ const lookStore = {
   'lookStore.place.knobs.blurb': 'EQ, एम्प और DSP के लिए डायल',
   'lookStore.place.sliders': 'स्लाइडर',
   'lookStore.place.sliders.blurb': 'हर स्लाइडर के हैंडल',
+  'lookStore.place.waves': 'ऊपरी तरंगें',
+  'lookStore.place.waves.blurb': 'टाइटल बार संगीत से क्या बनाता है',
+  'lookStore.place.meters': 'मीटर',
+  'lookStore.place.meters.blurb': 'EQ के पास आउटपुट मीटर',
+  'lookStore.waves.lead':
+    'जो चल रहा है उससे टाइटल बार जो तरंग बनाता है, उसके अपने रंगों में',
+  'lookStore.meters.lead':
+    'साइड बार का आउटपुट मीटर, उसके अपने आकार और रंगों में',
+  'lookStore.part.wave': 'ऊपरी तरंग',
+  'lookStore.part.meter': 'मीटर',
+  'lookStore.page.what.wave':
+    'टाइटल बार संगीत से जो तरंग बनाता है, उसे बदलता है।',
+  'lookStore.page.what.meter': 'साइड बार का आउटपुट मीटर बदलता है।',
   'lookStore.place.rack': 'DSP स्किन',
   'lookStore.place.rack.blurb': 'हर DSP कार्ड का फ़्रेम और मटीरियल',
   'lookStore.place.theme': 'विंडो थीम',

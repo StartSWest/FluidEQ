@@ -178,9 +178,9 @@ describe('the Scenes rail', () => {
     // to open it over the place.
     expect(screen.getByTitle('account.menu')).toBeInTheDocument();
     // The Store's places (Featured, Scenes, Graph styles, Knobs, Sliders,
-    // DSP skins, Window themes), then Yours and Dynamic lighting, and under
-    // them What's New.
-    expect(container.querySelectorAll('.community__channel')).toHaveLength(10);
+    // Top waves, Meters, DSP skins, Window themes), then Yours and Dynamic
+    // lighting, and under them What's New.
+    expect(container.querySelectorAll('.community__channel')).toHaveLength(12);
   });
 
   // Desktop backgrounds are FluidWallpapers'. It is pointed to where every

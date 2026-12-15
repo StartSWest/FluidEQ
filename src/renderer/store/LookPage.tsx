@@ -32,6 +32,7 @@ import LookSides, {
 } from './LookSides';
 import { refreshLookStore, useLookStore } from './lookStoreState';
 import { useLookWorn, useWornControls } from './lookWorn';
+import { wearInstrument } from './wornInstruments';
 import { wearRackSkin, wearWindowTheme } from './wornLooks';
 
 const buyLook = async (
@@ -61,6 +62,8 @@ const PART: Record<
   slider: { glyph: 'slider', name: 'lookStore.part.slider' },
   pane: { glyph: 'image', name: 'lookStore.part.pane' },
   graph: { glyph: 'graph-style', name: 'lookStore.part.graph' },
+  wave: { glyph: 'wave', name: 'lookStore.part.wave' },
+  meter: { glyph: 'meter', name: 'lookStore.part.meter' },
 };
 
 /** What a look of each kind changes in the window, said under its name. */
@@ -70,6 +73,8 @@ const WHAT: Record<TLookPackKind, TranslationKey> = {
   knob: 'lookStore.page.what.knob',
   slider: 'lookStore.page.what.slider',
   graph: 'lookStore.page.what.graph',
+  wave: 'lookStore.page.what.wave',
+  meter: 'lookStore.page.what.meter',
 };
 
 /** What comes in a look of several parts, such as a window theme. */
@@ -121,6 +126,8 @@ function WearKeys({ look }: { look: ILookListing }) {
     );
   }
   const isControls = look.kind === 'knob' || look.kind === 'slider';
+  const instrument =
+    look.kind === 'wave' || look.kind === 'meter' ? look.kind : undefined;
   if (isWorn) {
     return (
       <div className="look-page__keys">
@@ -133,9 +140,15 @@ function WearKeys({ look }: { look: ILookListing }) {
           <button
             type="button"
             className="button small subtle"
-            onClick={() =>
-              isControls ? controls.takeOff() : wearRackSkin(undefined)
-            }
+            onClick={() => {
+              if (instrument) {
+                wearInstrument(instrument, undefined);
+              } else if (isControls) {
+                controls.takeOff();
+              } else {
+                wearRackSkin(undefined);
+              }
+            }}
           >
             {t('lookStore.page.takeOff')}
           </button>
@@ -155,6 +168,8 @@ function WearKeys({ look }: { look: ILookListing }) {
             setGraphLook(graphId);
           } else if (isControls) {
             controls.wear();
+          } else if (instrument) {
+            wearInstrument(instrument, look.id);
           } else {
             wearRackSkin(look.id);
           }

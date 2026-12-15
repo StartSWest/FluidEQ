@@ -86,7 +86,14 @@ import useMomentaryHold from './utils/useMomentaryHold';
 import useMeterLabelFit from './useMeterLabelFit';
 import { getTitlebarWaveHidden } from './utils/graphStyle';
 import { useTranslation } from './utils/I18nContext';
+import type { IWaveInks } from '../common/instrumentPack';
+import { lookPackName } from '../common/lookPack';
+import {
+  useWornInstrumentRecipes,
+  wearInstrument,
+} from './store/wornInstruments';
 import { readSurface } from './utils/theme';
+import { getWindowLocale } from './utils/windowLocale';
 import { rainbowGradientStops, useRainbowStops } from './utils/rainbowPalette';
 import paintFlatMeter from './waveformFlatPaint';
 import { BODY_TINT, LIGHT_BODY_TINT } from './waveformFlatKit';
@@ -167,13 +174,19 @@ const isWaveformCycleStyle = (
 
 /**
  * The stops in use across the pane, left to right and pinned to it rather
- * than to the figure, so a frequency is the same colour loud or quiet.
+ * than to the figure, so a frequency is the same colour loud or quiet: a
+ * worn wave pack's own (`own`), or the window's.
  */
 const paneRamp = (
   context: CanvasRenderingContext2D,
   pane: { x: number; width: number },
+  own?: IWaveInks,
 ): CanvasGradient => {
   const ramp = context.createLinearGradient(pane.x, 0, pane.x + pane.width, 0);
+  if (own) {
+    own.stops.forEach((stop) => ramp.addColorStop(stop.at, stop.colour));
+    return ramp;
+  }
   rainbowGradientStops().forEach((stop) => {
     ramp.addColorStop(stop.offset, stop.colour);
   });
@@ -285,8 +298,14 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
       return DEFAULT_TITLEBAR_STYLE;
     }
   });
-  const isOff = style === 'off';
-  const drawableStyle: WaveformStyle = isOff ? 'fluid' : style;
+  // A worn wave pack draws its own form in its own inks (Ivan, 2026-12-14:
+  // "put the ... top wave in the store"); without one, the style chosen here.
+  const { wave: wornWave } = useWornInstrumentRecipes();
+  const wornWaveRef = useRef(wornWave);
+  wornWaveRef.current = wornWave;
+  const shownStyle: TWaveformCycleStyle = wornWave?.recipe.style ?? style;
+  const isOff = shownStyle === 'off';
+  const drawableStyle: WaveformStyle = isOff ? 'fluid' : shownStyle;
   const styleRef = useRef<WaveformStyle>(drawableStyle);
   styleRef.current = drawableStyle;
   const isOffRef = useRef(isOff);
@@ -321,6 +340,15 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
       // Ctrl (or the platform meta key) walks the cycle backwards, so a
       // click that overshoots does not have to loop through the rest of
       // the styles to come back one step.
+      // A click on a worn pack is a choice of the wave's own styles: the pack
+      // comes off and the style chosen here before it shows again. It stays
+      // the account's, worn again from the menu or the Store.
+      if (wornWaveRef.current) {
+        wearInstrument('wave', undefined);
+        setAnnouncedStyle(style);
+        showAnnouncement();
+        return;
+      }
       const goingBack = event.ctrlKey || event.metaKey;
       setStyle((current) => {
         const at = WAVEFORM_CYCLE.indexOf(current);
@@ -340,7 +368,7 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
       // Outside the updater, which React may run twice: once per click.
       showAnnouncement();
     },
-    [showAnnouncement],
+    [showAnnouncement, style],
   );
 
   // The shape drawn, in the pane's units, chasing the gate's target.
@@ -514,7 +542,16 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
       width: boxWidth,
       height: boxHeight,
     };
-    const unlit = readSurface('--meter-unlit', 'rgba(200, 240, 245, 0.08)');
+    // A white window takes a deeper body and a dark peak: the dark window's
+    // faint wash and white peaks vanished on it (Ivan, 2026-11-18). A worn
+    // pack brings inks for each side of the Brightness.
+    const isLightWindow =
+      document.documentElement.getAttribute('data-window-ink') === 'dark';
+    const own = wornWaveRef.current?.recipe;
+    const ownInks = own && (isLightWindow ? own.light : own.dark);
+    const unlit =
+      ownInks?.unlit ??
+      readSurface('--meter-unlit', 'rgba(200, 240, 245, 0.08)');
     if (isOffRef.current) {
       // Centred in the meter under the label row, where every live style's
       // centre is, not in the whole stage: Off's stage runs to the top of the
@@ -571,7 +608,7 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
           box: pane,
           ratio,
           palette: {
-            fill: paneRamp(context, pane),
+            fill: paneRamp(context, pane, ownInks),
             paused: PAUSED_STROKE,
           },
           isPaused: isPausedRef.current,
@@ -611,14 +648,10 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
     // or a scene's palette. One rule for every style; the whole pane changes
     // together. Clipping outranks paused, as it always did: a paused
     // analyser that was clipping when it stopped keeps the warning.
-    let ink: string | CanvasGradient = paneRamp(context, pane);
-    // A white window takes a deeper body and a dark peak: the dark window's
-    // faint wash and white peaks vanished on it (Ivan, 2026-11-18).
-    const isLightWindow =
-      document.documentElement.getAttribute('data-window-ink') === 'dark';
-    let light = isLightWindow
-      ? 'rgba(20, 26, 34, 0.72)'
-      : 'rgba(255, 255, 255, 0.85)';
+    let ink: string | CanvasGradient = paneRamp(context, pane, ownInks);
+    let light =
+      ownInks?.light ??
+      (isLightWindow ? 'rgba(20, 26, 34, 0.72)' : 'rgba(255, 255, 255, 0.85)');
     if (isOverloadingRef.current) {
       ink = CLIP_STROKE;
       light = CLIP_STROKE;
@@ -627,6 +660,18 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
       light = PAUSED_STROKE;
     }
 
+    // The pack's glow, round the figure alone and never round a warning: a
+    // clip or a pause is said flat. A shadow's blur is in device pixels.
+    const glows =
+      own !== undefined &&
+      own.glow > 0 &&
+      !isOverloadingRef.current &&
+      !isPausedRef.current;
+    if (glows) {
+      context.save();
+      context.shadowColor = light;
+      context.shadowBlur = own.glow * ratio;
+    }
     paintFlatMeter(context, {
       style: styleRef.current as Exclude<WaveformStyle, 'recorder'>,
       box: pane,
@@ -637,11 +682,14 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
       ink,
       light,
       unlit,
-      body: isLightWindow ? LIGHT_BODY_TINT : BODY_TINT,
+      body: ownInks?.body ?? (isLightWindow ? LIGHT_BODY_TINT : BODY_TINT),
       meterTop: FULL_HEIGHT_STYLES.has(styleRef.current)
         ? pane.y + sizeRef.current.meterOffset
         : pane.y,
     });
+    if (glows) {
+      context.restore();
+    }
     return moving;
   }, []);
 
@@ -802,7 +850,7 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
   // cannot depend on a value declared below it.
   useEffect(() => {
     kickFrames();
-  }, [isOverloading, isPaused, kickFrames, stops, style]);
+  }, [isOverloading, isPaused, kickFrames, stops, shownStyle, wornWave]);
 
   // LIVE OUTPUT steps aside where it would run into the readouts, in
   // whatever language it is in (`useMeterLabelFit`).
@@ -813,9 +861,10 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
 
   // The recorder says how to read it: which half is which channel, what the
   // red is, what the new figure measures.
-  const styleLabel = `${t('waveform.style')} — ${style}${
-    style === 'recorder' ? `: ${t('waveform.recorderHint')}` : ''
-  }`;
+  // A worn pack is named by its own name, as the Store names it.
+  const styleLabel = `${t('waveform.style')} — ${
+    wornWave ? lookPackName(wornWave.names, getWindowLocale()) : shownStyle
+  }${shownStyle === 'recorder' ? `: ${t('waveform.recorderHint')}` : ''}`;
 
   return (
     // A wrapper, so the preset plate can be a real button.
@@ -866,7 +915,7 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
                   {t('waveform.clip')}
                 </span>
               )}
-              {style === 'recorder' && (
+              {shownStyle === 'recorder' && (
                 <LiveFigure
                   className="waveform-visualizer__loudness"
                   widest={LOUDNESS_WIDEST}
@@ -932,7 +981,7 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
           aria-hidden={!isOff && !isAnnouncementVisible}
           onAnimationEnd={onAnnouncementAnimationEnd}
         >
-          {isOff ? style : announcedStyle}
+          {isOff ? shownStyle : announcedStyle}
         </span>
       </button>
       {/* The playing preset, over the label row and beside the meter's own

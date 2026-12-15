@@ -47,6 +47,8 @@ export const PLUS_PLACES = [
   'graphs',
   'knobs',
   'sliders',
+  'waves',
+  'meters',
   'rack',
   'theme',
   'yours',

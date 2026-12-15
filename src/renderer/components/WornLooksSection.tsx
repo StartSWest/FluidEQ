@@ -14,6 +14,7 @@ import { LookPicture } from '../store/LookParts';
 import useShownPreviews from '../store/lookPictureSide';
 import { ownedLookPack, useLookStore } from '../store/lookStoreState';
 import { shelfOfKind } from '../store/StoreLooks';
+import { useWornInstruments, wearInstrument } from '../store/wornInstruments';
 import {
   takeOffWindowTheme,
   useWornLooks,
@@ -30,7 +31,7 @@ import SliderArt from './controls/SliderArt';
 import SliderMenuChoices from './controls/SliderMenuChoices';
 
 interface IWornRow {
-  key: 'theme' | 'rack' | 'graph' | 'sliders' | 'knobs';
+  key: 'theme' | 'rack' | 'graph' | 'wave' | 'meter' | 'sliders' | 'knobs';
   glyph: TCommunityGlyph;
   label: TranslationKey;
   /** The Store pack worn for it, by id; none when the app's own is worn. */
@@ -129,6 +130,7 @@ const WornLooksSection = ({
   const handle = useSliderHandle();
   const design = useKnobDesign();
   const lookId = useSelectedLookId();
+  const instruments = useWornInstruments();
 
   const rows: IWornRow[] = [
     {
@@ -156,6 +158,24 @@ const WornLooksSection = ({
         : undefined,
       place: 'graphs',
       takeOff: takeOffStoreGraphLook,
+    },
+    // The top wave and the output meter, worn from their own shelves or
+    // brought by a theme (Ivan, 2026-12-14).
+    {
+      key: 'wave',
+      glyph: 'wave',
+      label: 'lookStore.part.wave',
+      packId: instruments.wave,
+      place: 'waves',
+      takeOff: () => wearInstrument('wave', undefined),
+    },
+    {
+      key: 'meter',
+      glyph: 'meter',
+      label: 'lookStore.part.meter',
+      packId: instruments.meter,
+      place: 'meters',
+      takeOff: () => wearInstrument('meter', undefined),
     },
     {
       key: 'sliders',

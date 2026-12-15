@@ -12,6 +12,13 @@ import type {
 } from './controlsPack';
 import readControlsRecipe from './controlsPackRead';
 import { readGraphRecipe, type IGraphRecipe } from './graphPack';
+import {
+  readMeterRecipe,
+  readWaveRecipe,
+  type IMeterRecipe,
+  type IWaveRecipe,
+  type TInstrumentRefusal,
+} from './instrumentPack';
 import { parseLookColour, type TLookColour } from './lookPackColour';
 import {
   parseStagePlate,
@@ -53,6 +60,8 @@ export const LOOK_PACK_KINDS = [
   'knob',
   'slider',
   'graph',
+  'wave',
+  'meter',
 ] as const;
 export type TLookPackKind = (typeof LOOK_PACK_KINDS)[number];
 
@@ -256,6 +265,10 @@ export interface ILookPack {
    * a graph pack's whole recipe or the look a theme brings with it.
    */
   graph?: IGraphRecipe;
+  /** The title bar's wave: one of its forms in the pack's inks (`instrumentPack.ts`). */
+  wave?: IWaveRecipe;
+  /** The side bar's output meter, the same way. */
+  meter?: IMeterRecipe;
 }
 
 export type TLookPackRead =
@@ -731,6 +744,16 @@ const parseTheme = (
   return theme;
 };
 
+/** Why a wave or meter pack cannot be drawn: too new for this app, or broken. */
+const instrumentRefusal = (
+  reason: TInstrumentRefusal,
+  kind: 'wave' | 'meter',
+  id: string,
+): TLookPackRead =>
+  reason === 'schema'
+    ? { ok: false, reason: 'too-new', id }
+    : { ok: false, reason: reason === 'inks' ? kind : reason };
+
 /**
  * A pack's file, as the app reads it once its signature has been checked:
  * the pack, or why it cannot be drawn at all. A rack skin needs its rack, a
@@ -826,6 +849,23 @@ export const readLookPack = (text: string): TLookPackRead => {
     }
     pack.graph = graph.recipe;
   }
+  // The top wave or the output meter, each its own shelf of the Store
+  // (`instrumentPack.ts`); its own schema, so a newer recipe or a form drawn
+  // after this app is too new without every other look being.
+  if (kind === 'wave') {
+    const wave = readWaveRecipe(value.wave);
+    if (!wave.ok) {
+      return instrumentRefusal(wave.reason, kind, id);
+    }
+    pack.wave = wave.recipe;
+  }
+  if (kind === 'meter') {
+    const meter = readMeterRecipe(value.meter);
+    if (!meter.ok) {
+      return instrumentRefusal(meter.reason, kind, id);
+    }
+    pack.meter = meter.recipe;
+  }
   if (kind === 'theme' && value.controls !== undefined) {
     // A theme may bring its own knob and slider, in the knob and slider
     // packs' own recipe (Ivan, 2026-12-12: a theme is the whole look). A
@@ -851,6 +891,19 @@ export const readLookPack = (text: string): TLookPackRead => {
       pack.graph = graph.recipe;
     }
   }
+  if (kind === 'theme') {
+    // A theme may bring its own wave and meter too (Ivan, 2026-12-14: the
+    // whole look comes with it), in their packs' own recipes; one this app
+    // cannot read is dropped and the theme wears the rest.
+    const wave = readWaveRecipe(value.wave);
+    if (wave.ok) {
+      pack.wave = wave.recipe;
+    }
+    const meter = readMeterRecipe(value.meter);
+    if (meter.ok) {
+      pack.meter = meter.recipe;
+    }
+  }
   return { ok: true, pack };
 };
 
@@ -873,6 +926,8 @@ export const LOOK_PACK_PARTS = [
   'slider',
   'pane',
   'graph',
+  'wave',
+  'meter',
 ] as const;
 export type TLookPackPart = (typeof LOOK_PACK_PARTS)[number];
 
@@ -895,6 +950,8 @@ export const lookPackParts = (pack: ILookPack): TLookPackPart[] => [
     : []),
   ...(pack.controls?.slider?.pane ? (['pane'] as const) : []),
   ...(pack.graph ? (['graph'] as const) : []),
+  ...(pack.wave ? (['wave'] as const) : []),
+  ...(pack.meter ? (['meter'] as const) : []),
 ];
 
 /** A pack's name in `locale`, or its English one. */

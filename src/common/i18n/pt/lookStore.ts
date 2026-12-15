@@ -15,6 +15,19 @@ const lookStore = {
   'lookStore.place.knobs.blurb': 'Botões para o EQ, o amplificador e o DSP',
   'lookStore.place.sliders': 'Controles deslizantes',
   'lookStore.place.sliders.blurb': 'Puxadores para cada controle deslizante',
+  'lookStore.place.waves': 'Ondas do topo',
+  'lookStore.place.waves.blurb': 'O que a barra de título desenha da música',
+  'lookStore.place.meters': 'Medidores',
+  'lookStore.place.meters.blurb': 'O medidor de saída ao lado do EQ',
+  'lookStore.waves.lead':
+    'A onda que a barra de título desenha do que está tocando, nas suas próprias cores',
+  'lookStore.meters.lead':
+    'O medidor de saída da barra lateral, na sua própria forma e cores',
+  'lookStore.part.wave': 'Onda do topo',
+  'lookStore.part.meter': 'Medidor',
+  'lookStore.page.what.wave':
+    'Muda a onda que a barra de título desenha da música.',
+  'lookStore.page.what.meter': 'Muda o medidor de saída da barra lateral.',
   'lookStore.place.rack': 'Skins do DSP',
   'lookStore.place.rack.blurb': 'A moldura e o material de cada cartão do DSP',
   'lookStore.place.theme': 'Temas de janela',

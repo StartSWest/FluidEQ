@@ -24,6 +24,8 @@ export const KIND_GLYPH: Record<TLookListingKind, TCommunityGlyph> = {
   graph: 'graph-style',
   knob: 'knob',
   slider: 'slider',
+  wave: 'wave',
+  meter: 'meter',
   rack: 'rack',
   newer: 'looks',
 };

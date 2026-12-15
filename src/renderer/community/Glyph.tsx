@@ -68,6 +68,8 @@ export type TCommunityGlyph =
   | 'graph-style'
   | 'knob'
   | 'slider'
+  | 'wave'
+  | 'meter'
   | 'theme'
   | 'player'
   | 'star';
@@ -153,6 +155,20 @@ export default function Glyph({ name, className }: IGlyphProps) {
             <path d="M7 3.5v13M13 3.5v13" opacity="0.55" />
             <rect x="4.8" y="10" width="4.4" height="3" rx="1" />
             <rect x="10.8" y="5.5" width="4.4" height="3" rx="1" />
+          </>
+        );
+      case 'wave':
+        // The title bar's trace: a wave across.
+        return (
+          <path d="M2.5 10c1.6-5 3.2-5 4.8 0s3.2 5 4.8 0 2.4-3.6 3.6-1.8" />
+        );
+      case 'meter':
+        // Two channels, each lit to its level.
+        return (
+          <>
+            <path d="M7 3.5v13M13 3.5v13" opacity="0.4" />
+            <rect x="5.4" y="9.5" width="3.2" height="7" rx="0.8" />
+            <rect x="11.4" y="6" width="3.2" height="10.5" rx="0.8" />
           </>
         );
       case 'star':

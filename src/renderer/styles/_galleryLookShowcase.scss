@@ -48,6 +48,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --look-kind: #{cards.$look-kind-rack};
 }
 
+.look-showcase__slide--wave {
+  --look-kind: #{cards.$look-kind-wave};
+}
+
+.look-showcase__slide--meter {
+  --look-kind: #{cards.$look-kind-meter};
+}
+
 // --- The showcase -----------------------------------------------------------
 
 .look-showcase {

@@ -39,6 +39,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --look-kind: #{$look-kind-rack};
 }
 
+.look-card--wave {
+  --look-kind: #{$look-kind-wave};
+}
+
+.look-card--meter {
+  --look-kind: #{$look-kind-meter};
+}
+
 .look-card--newer {
   --look-kind: #{$text-muted};
 }
@@ -286,6 +294,53 @@ $knob-picture-ratio: 1.6;
       height: math.div(100%, $knob-span * $knob-picture-ratio);
       object-fit: fill;
     }
+  }
+}
+
+// WAVE: the title bar's pane across the card's middle, a strip four times as
+// wide as tall (the shape its pictures are shot at), on the bar's own plate.
+.look-face--wave {
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--look-kind) 7%, transparent),
+      transparent 60%
+    ),
+    $face-plate;
+
+  .look-face__pane {
+    position: relative;
+    width: 88%;
+    aspect-ratio: 4;
+    overflow: hidden;
+    border: 1px solid $face-edge;
+    border-radius: $radius-xs;
+    background: $black;
+  }
+}
+
+// METER: the side bar's column, the meter upright in it at its own shape,
+// two and a half times as tall as wide, its ground the column's plate.
+.look-face--meter {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(
+      circle at 50% 30%,
+      color-mix(in srgb, var(--look-kind) 10%, transparent),
+      transparent 70%
+    ),
+    $face-plate;
+
+  .look-face__column {
+    position: relative;
+    height: 88%;
+    aspect-ratio: 0.4;
+    overflow: hidden;
+    border: 1px solid $face-edge;
+    border-radius: $radius-xs;
+    background: $black;
   }
 }
 

@@ -6,6 +6,7 @@ This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License version 3 or later.
 */
 
+import type { IMeterInksRecipe } from 'common/instrumentPack';
 import type { MeterStyle } from 'common/meterStyles';
 import {
   drawBar,
@@ -26,6 +27,8 @@ import {
   lampStops,
   levelRamp,
   litStops,
+  ownBodyStops,
+  ownLampStops,
   travellingStops,
 } from './meterPaint';
 import { edgeInk, type IStrip, SLOT_ALPHA, UNLIT_ALPHA } from './meterStrip';
@@ -158,7 +161,20 @@ export const drawClipCap = (
   pen.context.globalAlpha = 1;
 };
 
-/** One channel's reading in one of the ten styles, inside its slot. */
+/**
+ * A worn meter pack (`wornInstruments.ts`): its inks, and how far its
+ * reading glows, in CSS pixels.
+ */
+export interface IMeterOwn {
+  inks: IMeterInksRecipe;
+  glow: number;
+}
+
+/**
+ * One channel's reading in one of the ten styles, inside its slot; in a worn
+ * meter pack's colours (`own`) instead of the window's, Rainbow mode
+ * included, since the pack is the colour that was chosen.
+ */
 export const drawChannel = (
   pen: IMeterPen,
   rect: IChannelRect,
@@ -166,30 +182,39 @@ export const drawChannel = (
   style: MeterStyle,
   isRainbow: boolean,
   unlit: string,
+  own?: IMeterOwn,
 ) => {
   const inner = innerOf(pen, rect);
-  const stops = litStops(pen.inks, bodyStops(isRainbow));
+  const rainbow = isRainbow && own === undefined;
+  const stops = litStops(
+    pen.inks,
+    own ? ownBodyStops(own.inks) : bodyStops(rainbow),
+  );
   // The two ladders carry one travelling colour in Rainbow mode rather than
   // the whole rainbow up an eighteen-pixel strip.
-  const travels = isRainbow && (style === 'segments' || style === 'leds');
+  const travels = rainbow && (style === 'segments' || style === 'leds');
+  let lampSource = travels ? travellingStops(pen.now) : lampStops(rainbow);
+  if (own) {
+    lampSource = ownLampStops(own.inks);
+  }
   pen.context.save();
+  if (own && own.glow > 0) {
+    // The reading's own light, on the reading alone: the slot and its frame
+    // are drawn before, outside this save. A shadow's blur is in device
+    // pixels, untouched by the context's scale.
+    pen.context.shadowColor = pen.inks.safe;
+    pen.context.shadowBlur = own.glow / pen.hair;
+  }
   DRAW[style]({
     pen,
     rect,
     inner,
     channel,
-    isRainbow,
+    isRainbow: rainbow,
     unlit: faded(unlit, UNLIT_ALPHA),
     body: levelRamp(pen, inner, stops),
     bodyStops: stops,
-    lamps: levelRamp(
-      pen,
-      inner,
-      litStops(
-        pen.inks,
-        travels ? travellingStops(pen.now) : lampStops(isRainbow),
-      ),
-    ),
+    lamps: levelRamp(pen, inner, litStops(pen.inks, lampSource)),
   });
   pen.context.restore();
 };

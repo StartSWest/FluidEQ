@@ -59,6 +59,21 @@ export const PLACES: readonly IPlace[] = [
     name: 'lookStore.place.sliders',
     blurb: 'lookStore.place.sliders.blurb',
   },
+  // The top wave and the output meter, each a shelf of its own (Ivan,
+  // 2026-12-14, the shelves' option A: "put the meter and top wave in the
+  // store"), after the controls, which are the other instruments one wears.
+  {
+    place: 'waves',
+    glyph: 'wave',
+    name: 'lookStore.place.waves',
+    blurb: 'lookStore.place.waves.blurb',
+  },
+  {
+    place: 'meters',
+    glyph: 'meter',
+    name: 'lookStore.place.meters',
+    blurb: 'lookStore.place.meters.blurb',
+  },
   {
     place: 'rack',
     glyph: 'rack',

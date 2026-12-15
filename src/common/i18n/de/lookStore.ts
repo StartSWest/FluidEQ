@@ -16,6 +16,20 @@ const lookStore = {
   'lookStore.place.knobs.blurb': 'Regler für EQ, Verstärker und DSP',
   'lookStore.place.sliders': 'Schieberegler',
   'lookStore.place.sliders.blurb': 'Griffe für jeden Schieberegler',
+  'lookStore.place.waves': 'Obere Wellen',
+  'lookStore.place.waves.blurb': 'Was die Titelleiste von der Musik zeichnet',
+  'lookStore.place.meters': 'Pegelanzeigen',
+  'lookStore.place.meters.blurb': 'Die Ausgangspegelanzeige neben dem EQ',
+  'lookStore.waves.lead':
+    'Die Welle, die die Titelleiste von der laufenden Musik zeichnet, in eigenen Farben',
+  'lookStore.meters.lead':
+    'Die Ausgangspegelanzeige in der Seitenleiste, in eigener Form und Farbe',
+  'lookStore.part.wave': 'Obere Welle',
+  'lookStore.part.meter': 'Pegelanzeige',
+  'lookStore.page.what.wave':
+    'Ändert die Welle, die die Titelleiste von der Musik zeichnet.',
+  'lookStore.page.what.meter':
+    'Ändert die Ausgangspegelanzeige in der Seitenleiste.',
   'lookStore.place.rack': 'DSP-Skins',
   'lookStore.place.rack.blurb': 'Rahmen und Material jeder DSP-Karte',
   'lookStore.place.theme': 'Fensterthemen',

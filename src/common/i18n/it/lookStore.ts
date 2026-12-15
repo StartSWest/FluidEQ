@@ -15,6 +15,21 @@ const lookStore = {
   'lookStore.place.knobs.blurb': 'Manopole per l’EQ, l’amplificatore e il DSP',
   'lookStore.place.sliders': 'Cursori',
   'lookStore.place.sliders.blurb': 'Impugnature per ogni cursore',
+  'lookStore.place.waves': 'Onde in alto',
+  'lookStore.place.waves.blurb':
+    'Ciò che la barra del titolo disegna della musica',
+  'lookStore.place.meters': 'Misuratori',
+  'lookStore.place.meters.blurb': 'Il misuratore di uscita accanto all’EQ',
+  'lookStore.waves.lead':
+    'L’onda che la barra del titolo disegna di ciò che suona, nei suoi colori',
+  'lookStore.meters.lead':
+    'Il misuratore di uscita della barra laterale, nella sua forma e nei suoi colori',
+  'lookStore.part.wave': 'Onda in alto',
+  'lookStore.part.meter': 'Misuratore',
+  'lookStore.page.what.wave':
+    'Cambia l’onda che la barra del titolo disegna della musica.',
+  'lookStore.page.what.meter':
+    'Cambia il misuratore di uscita della barra laterale.',
   'lookStore.place.rack': 'Skin DSP',
   'lookStore.place.rack.blurb': 'La cornice e il materiale di ogni scheda DSP',
   'lookStore.place.theme': 'Temi della finestra',

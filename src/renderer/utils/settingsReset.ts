@@ -93,6 +93,8 @@ export const SETTING_STEMS: readonly string[] = [
   // the packs stay the account's, on the server and on the computer.
   'fluideq.rackSkin',
   'fluideq.windowTheme',
+  'fluideq.wornWave',
+  'fluideq.wornMeter',
   'fluideq.backdropVeil',
   'fluideq.playerBlur',
   // The grid over a picture in the amp (`playerGrid.ts`).

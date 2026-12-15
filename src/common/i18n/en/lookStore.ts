@@ -19,6 +19,19 @@ const lookStore = {
   'lookStore.place.knobs.blurb': 'Dials for the EQ, the amp and the DSP',
   'lookStore.place.sliders': 'Sliders',
   'lookStore.place.sliders.blurb': 'Handles for every slider',
+  'lookStore.place.waves': 'Top waves',
+  'lookStore.place.waves.blurb': 'What the title bar draws of the music',
+  'lookStore.place.meters': 'Meters',
+  'lookStore.place.meters.blurb': 'The output meter beside the EQ',
+  'lookStore.waves.lead':
+    'The wave the title bar draws of what is playing, in its own colours',
+  'lookStore.meters.lead':
+    'The output meter in the side bar, in its own form and colours',
+  'lookStore.part.wave': 'Top wave',
+  'lookStore.part.meter': 'Meter',
+  'lookStore.page.what.wave':
+    'Changes the wave the title bar draws of the music.',
+  'lookStore.page.what.meter': 'Changes the output meter in the side bar.',
   'lookStore.place.rack': 'DSP skins',
   'lookStore.place.rack.blurb': 'The frame and material of every DSP card',
   'lookStore.place.theme': 'Window themes',

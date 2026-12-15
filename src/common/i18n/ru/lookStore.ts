@@ -15,6 +15,21 @@ const lookStore = {
   'lookStore.place.knobs.blurb': 'Ручки для эквалайзера, усилителя и DSP',
   'lookStore.place.sliders': 'Ползунки',
   'lookStore.place.sliders.blurb': 'Ручки для каждого ползунка',
+  'lookStore.place.waves': 'Верхние волны',
+  'lookStore.place.waves.blurb': 'Что строка заголовка рисует из музыки',
+  'lookStore.place.meters': 'Индикаторы уровня',
+  'lookStore.place.meters.blurb':
+    'Индикатор выходного уровня рядом с эквалайзером',
+  'lookStore.waves.lead':
+    'Волна, которую строка заголовка рисует из того, что играет, в собственных цветах',
+  'lookStore.meters.lead':
+    'Индикатор выходного уровня на боковой панели, в собственной форме и цветах',
+  'lookStore.part.wave': 'Верхняя волна',
+  'lookStore.part.meter': 'Индикатор уровня',
+  'lookStore.page.what.wave':
+    'Меняет волну, которую строка заголовка рисует из музыки.',
+  'lookStore.page.what.meter':
+    'Меняет индикатор выходного уровня на боковой панели.',
   'lookStore.place.rack': 'Скины DSP',
   'lookStore.place.rack.blurb': 'Рамка и материал каждой карточки DSP',
   'lookStore.place.theme': 'Темы окна',

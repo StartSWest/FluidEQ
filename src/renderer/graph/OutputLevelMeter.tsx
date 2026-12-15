@@ -50,7 +50,13 @@ import {
   METER_STYLE_KEY,
   METER_STYLE_LIGHT_KEY,
 } from 'common/meterStyles';
+import { lookPackName } from '../../common/lookPack';
+import {
+  useWornInstrumentRecipes,
+  wearInstrument,
+} from '../store/wornInstruments';
 import { useTranslation } from '../utils/I18nContext';
+import { getWindowLocale } from '../utils/windowLocale';
 import {
   useLiveAudioCapture,
   useLiveAudioControl,
@@ -250,7 +256,12 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       return LIGHT_WINDOW_METER_STYLE;
     }
   });
-  const style = isLight ? lightStyle : darkStyle;
+  // A worn meter pack draws its own form in its own inks (Ivan, 2026-12-14:
+  // "put the meter ... in the store"); without one, the style chosen here.
+  const { meter: wornMeter } = useWornInstrumentRecipes();
+  const wornMeterRef = useRef(wornMeter);
+  wornMeterRef.current = wornMeter;
+  const style = wornMeter?.recipe.style ?? (isLight ? lightStyle : darkStyle);
   const isOff = style === 'off';
   const drawableStyle: MeterStyle = isOff ? 'fluid' : style;
   const styleRef = useRef<MeterStyle>(drawableStyle);
@@ -276,6 +287,13 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
   // state — see the label at the end of the frame loop.
   const cycleStyle = useCallback(
     (event: ReactMouseEvent<HTMLButtonElement>) => {
+      // A click on a worn pack is a choice of the meter's own styles: the
+      // pack comes off and the style chosen here before it shows again. It
+      // stays the account's, worn again from the menu or the Store.
+      if (wornMeterRef.current) {
+        wearInstrument('meter', undefined);
+        return;
+      }
       const goingBack = event.ctrlKey || event.metaKey;
       const setSide = isLight ? setLightStyle : setDarkStyle;
       const key = isLight ? METER_STYLE_LIGHT_KEY : METER_STYLE_KEY;
@@ -417,11 +435,16 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       // once were went stale every time the palette moved. `readSurface`
       // follows a theme or tint change without forcing a style recalculation
       // on every frame.
-      const wellColour = readSurface(
-        styleRef.current === 'pulse' ? '--meter-well-pulse' : '--meter-well',
-        '#2e4f63',
-      );
-      const unlitColour = readSurface('--meter-unlit', '#1a3a4e');
+      const own = wornMeterRef.current?.recipe;
+      const ownInks = own && (isLightWindow() ? own.light : own.dark);
+      const wellColour =
+        ownInks?.well ??
+        readSurface(
+          styleRef.current === 'pulse' ? '--meter-well-pulse' : '--meter-well',
+          '#2e4f63',
+        );
+      const unlitColour =
+        ownInks?.unlit ?? readSurface('--meter-unlit', '#1a3a4e');
       // Every lit colour is held to read against an unlit lamp as this rail
       // paints it (`meterInks`); the rail is the window's floor.
       const inks = meterInks(
@@ -431,6 +454,7 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
           unlitColour,
         ),
         isLightWindow(),
+        ownInks,
       );
       const fall = getEaseFactor(deltaMs, LEVEL_RELEASE_MS);
       const peakFall = getEaseFactor(deltaMs, PEAK_RELEASE_MS);
@@ -559,6 +583,7 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
             styleRef.current,
             isEuphoricRef.current,
             unlitColour,
+            own && ownInks ? { inks: ownInks, glow: own.glow } : undefined,
           );
         }
         drawClipCap(pen, rect, warnLevel);
@@ -578,9 +603,13 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
           ? { rows: ladderRows(styleRef.current, rectHeight) }
           : undefined,
         letters: easedRef.current.map((_, i) => t(channelNameKey(i, isStereo))),
+        // A worn pack is named by its own name, as the Store names it.
         styleName: isOff
           ? undefined
-          : t(METER_STYLE_NAME_KEYS[styleRef.current]).toUpperCase(),
+          : (wornMeterRef.current
+              ? lookPackName(wornMeterRef.current.names, getWindowLocale())
+              : t(METER_STYLE_NAME_KEYS[styleRef.current])
+            ).toUpperCase(),
         ink: textInk,
         ceiling: inks.zones.over,
       };
@@ -717,13 +746,16 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
     wellInk,
     unlitInk,
     scaleInk,
+    wornMeter,
   ]);
 
   if (isHidden) {
     return null;
   }
 
-  const styleName = t(METER_STYLE_NAME_KEYS[style]);
+  const styleName = wornMeter
+    ? lookPackName(wornMeter.names, getWindowLocale())
+    : t(METER_STYLE_NAME_KEYS[style]);
   return (
     <button
       type="button"

@@ -36,6 +36,7 @@ import {
   writePutOn,
   type TPutOn,
 } from './themePutOn';
+import { takeOffInstrumentWhereWorn, wearInstrument } from './wornInstruments';
 import { rackSkinCss, themePlateCss, windowSurfacesCss } from './lookPackCss';
 import {
   isLookStorePlusMember,
@@ -267,6 +268,14 @@ const applyTheme = (pack: ILookPack, parts: readonly TPutOn[]) => {
   if (parts.includes('graph') && storeGraphLookOf(pack, getWindowLocale())) {
     setGraphLook(storeLookId(pack.id));
   }
+  // Its wave and meter, worn as their packs are, by the theme's id: when the
+  // theme is gone, or not the account's, they draw their own styles again.
+  if (parts.includes('wave') && pack.wave) {
+    wearInstrument('wave', pack.id);
+  }
+  if (parts.includes('meter') && pack.meter) {
+    wearInstrument('meter', pack.id);
+  }
 };
 
 /** Keeps whether a theme is the account's for good, while the listing says. */
@@ -366,6 +375,8 @@ export const takeOffWindowTheme = () => {
   if (getGraphLookId() === storeLookId(id)) {
     takeOffStoreGraphLook();
   }
+  takeOffInstrumentWhereWorn('wave', id);
+  takeOffInstrumentWhereWorn('meter', id);
 };
 
 /**

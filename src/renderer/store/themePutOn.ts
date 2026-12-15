@@ -28,6 +28,8 @@ const PUT_ON: readonly TLookPackPart[] = [
   'slider',
   'graph',
   'rack',
+  'wave',
+  'meter',
 ];
 
 /**

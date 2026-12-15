@@ -6,6 +6,7 @@ This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License version 3 or later.
 */
 
+import type { IMeterInksRecipe } from 'common/instrumentPack';
 import type { MeterStyle } from 'common/meterStyles';
 import { LEVEL_HOT_DB, LEVEL_OVER_DB, levelFraction } from '../outputLevel';
 import { readSurface, type TSurfaceName } from '../../utils/theme';
@@ -122,11 +123,24 @@ const asWritten = (colour: string) => colour;
 /**
  * `ground` is the unlit lamp's relative luminance (undefined where it
  * cannot be read, and nothing moves), `isLight` the window's side.
+ *
+ * A worn meter pack's inks (`own`) are drawn as written: its maker chose
+ * them for this side of the Brightness against its own well and unlit
+ * lamps, and an LCD's black segments moved to read on a dark window would
+ * not be that meter any more.
  */
 export const meterInks = (
   ground: number | undefined,
   isLight: boolean,
+  own?: IMeterInksRecipe,
 ): IMeterInks => {
+  if (own) {
+    return {
+      lit: asWritten,
+      zones: { hot: own.hot, over: own.over, clip: own.clip },
+      safe: own.safe,
+    };
+  }
   const safe = readSurface('--accent-light', '#c8fff8');
   const written = isLight ? LIGHT_ZONE_COLOURS : ZONE_COLOURS;
   if (ground === undefined) {
@@ -204,6 +218,23 @@ export const bodyStops = (isRainbow: boolean): readonly IRampStop[] =>
 
 export const lampStops = (isRainbow: boolean): readonly IRampStop[] =>
   isRainbow ? rainbowGradientStops() : walkStops(LAMP_WALK);
+
+/**
+ * A worn meter pack's ramp: its safe colour from a deeper foot to itself,
+ * the window's walk in the pack's own colour, so the body still reads as a
+ * column rising rather than one flat slab (`WALK`). Its lamps are lit or
+ * not, so they take the colour alone (`LAMP_WALK`).
+ */
+export const ownBodyStops = (own: IMeterInksRecipe): readonly IRampStop[] => [
+  { offset: 0, colour: `color-mix(in srgb, ${own.safe} 70%, ${own.well})` },
+  { offset: 0.4, colour: own.safe },
+  { offset: 1, colour: own.safe },
+];
+
+export const ownLampStops = (own: IMeterInksRecipe): readonly IRampStop[] => [
+  { offset: 0, colour: own.safe },
+  { offset: 1, colour: own.safe },
+];
 
 /**
  * One colour, walked round Rainbow mode's palette by the clock, for the two

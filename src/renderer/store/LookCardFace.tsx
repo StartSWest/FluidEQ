@@ -133,6 +133,39 @@ function SliderFace({ look }: IFaceProps) {
   );
 }
 
+/**
+ * A top wave in the title bar's own pane: a strip across the card's middle,
+ * its scale's two rules above and below, as the wave stands between the
+ * window's tabs. The Store's wave pictures are shot at the pane's shape, four
+ * times as wide as tall, and fill the strip.
+ */
+function WaveFace({ look }: IFaceProps) {
+  const [picture] = useShownPreviews(look);
+  return (
+    <span className="look-face look-face--wave">
+      <span className="look-face__pane">
+        <LookPicture pack={look.id} preview={picture} fill />
+      </span>
+    </span>
+  );
+}
+
+/**
+ * An output meter standing in the side bar's column: the meter's picture
+ * upright in the card's middle, on the column's plate. Its pictures are shot
+ * at the meter's own shape, two and a half times as tall as wide.
+ */
+function MeterFace({ look }: IFaceProps) {
+  const [picture] = useShownPreviews(look);
+  return (
+    <span className="look-face look-face--meter">
+      <span className="look-face__column">
+        <LookPicture pack={look.id} preview={picture} fill />
+      </span>
+    </span>
+  );
+}
+
 /** A rack ear: the unit's metal tab and its two screws. */
 function RackEar() {
   return (
@@ -219,6 +252,10 @@ export default function LookCardFace({ look }: { look: ILookListing }) {
       return <KnobFace look={look} />;
     case 'slider':
       return <SliderFace look={look} />;
+    case 'wave':
+      return <WaveFace look={look} />;
+    case 'meter':
+      return <MeterFace look={look} />;
     case 'rack':
       return <RackFace look={look} />;
     default:

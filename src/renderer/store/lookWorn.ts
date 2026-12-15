@@ -12,6 +12,7 @@ import { useSelectedLookId } from '../utils/graphStyle';
 import { storeLookId } from '../utils/storeGraphLooks';
 import { useLookStore } from './lookStoreState';
 import { useWornLooks } from './wornLooks';
+import { useWornInstruments } from './wornInstruments';
 
 /**
  * Wearing a knob's or a slider's pack: its knob and its handle, whichever it
@@ -57,6 +58,7 @@ export const useLookWorn = (look: ILookListing): boolean => {
   const worn = useWornLooks();
   const controls = useWornControls(look.id);
   const selectedLookId = useSelectedLookId();
+  const instruments = useWornInstruments();
   switch (look.kind) {
     case 'theme':
       return worn.theme === look.id;
@@ -67,6 +69,9 @@ export const useLookWorn = (look: ILookListing): boolean => {
     case 'knob':
     case 'slider':
       return controls.isWorn;
+    case 'wave':
+    case 'meter':
+      return instruments[look.kind] === look.id;
     default:
       return false;
   }
