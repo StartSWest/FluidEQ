@@ -39,6 +39,7 @@ import {
 } from './tagSetModel';
 import type { ISheetGroup } from './tagGroups';
 import type { IFileRename } from './tagFileNames';
+import { groupAlbumAfter } from './tagFolderAlbum';
 
 interface ILibraryTagSheetProps {
   groups: readonly ISheetGroup[];
@@ -271,6 +272,8 @@ const LibraryTagSheet = ({
         <tbody>
           {groups.map((group) => {
             const isFolded = folded.has(group.key);
+            // The album this group is about to be named, after its label.
+            const albumAfter = groupAlbumAfter(state, group.sheets);
             return [
               group.label !== undefined && (
                 <tr
@@ -295,6 +298,11 @@ const LibraryTagSheet = ({
                     >
                       <CaretGlyph isOpen={!isFolded} />
                       <span>{group.label}</span>
+                      {albumAfter !== undefined && (
+                        <span className="library-tags-sheet__group-album">
+                          → {albumAfter}
+                        </span>
+                      )}
                       <span className="library-tags-sheet__group-count">
                         {t('library.tags.set.groupSongs', {
                           count: group.sheets.length,

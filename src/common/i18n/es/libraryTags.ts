@@ -318,6 +318,50 @@ const libraryTags = {
     '¿Devolver las etiquetas y el nombre anteriores a 1 archivo?',
   'library.tags.write.undoKeep': 'No',
   'library.tags.write.undoConfirm': 'Deshacer',
+  'library.tags.albumFrom.title': 'Nombre del álbum',
+  'library.tags.albumFrom.tags': 'De las etiquetas',
+  'library.tags.albumFrom.folder': 'Nombre de la carpeta',
+  'library.tags.albumFrom.parent': 'La carpeta de arriba',
+  'library.tags.albumFrom.none': 'La carpeta no lo dice',
+  'library.tags.albumFrom.names': '{count} nombres distintos',
+  'library.tags.albumFrom.songs': '{count} canciones cambian de álbum',
+  'library.tags.albumFrom.songsOne': '1 canción cambia de álbum',
+  'library.tags.albumFrom.albums': '{count} álbumes cambian de nombre',
+  'library.tags.albumFrom.same': 'Ya se llaman así',
+  'library.tags.albumFrom.nothing': 'La carpeta no dice el nombre del álbum',
+  'library.tags.albumFrom.from': 'De la carpeta',
+  'library.tags.albumFrom.doubt':
+    'Revísalo: FluidEQ quitó algo que quizá era parte del nombre.',
+  'library.tags.albumNames.menu': 'Nombrar álbumes por su carpeta…',
+  'library.tags.albumNames.title': 'Nombres de álbum desde su carpeta',
+  'library.tags.albumNames.lead':
+    'FluidEQ lee el nombre de cada carpeta y lo limpia; lo que quita está tachado. Escribe encima de cualquier nombre o deja un álbum como está. Nada se escribe hasta Guardar, y Deshacer lo devuelve todo.',
+  'library.tags.albumNames.scope.missing':
+    'Sin álbum o «desconocido» · {count}',
+  'library.tags.albumNames.scope.other': 'Con otro nombre · {count}',
+  'library.tags.albumNames.scope.all': 'Todos · {count}',
+  'library.tags.albumNames.same':
+    '{count} carpetas ya coinciden con su álbum y no salen',
+  'library.tags.albumNames.col.folder': 'Carpeta',
+  'library.tags.albumNames.col.now': 'Álbum ahora',
+  'library.tags.albumNames.col.next': 'Álbum nuevo',
+  'library.tags.albumNames.col.songs': 'Canciones',
+  'library.tags.albumNames.nowMany': '{album} y {count} más',
+  'library.tags.albumNames.leave': 'Dejar este álbum como está',
+  'library.tags.albumNames.putBack': 'Devolver la propuesta',
+  'library.tags.albumNames.left': 'Se queda como está',
+  'library.tags.albumNames.page': '{from}–{to} de {total}',
+  'library.tags.albumNames.previous': 'Anteriores',
+  'library.tags.albumNames.next': 'Siguientes',
+  'library.tags.albumNames.none':
+    'Ninguna carpeta de aquí propone otro nombre.',
+  'library.tags.albumNames.count': '{count} álbumes cambian de nombre',
+  'library.tags.albumNames.countOne': '1 álbum cambia de nombre',
+  'library.tags.albumNames.save': 'Guardar {count} álbumes',
+  'library.tags.albumNames.saveOne': 'Guardar 1 álbum',
+  'library.tags.albumNames.more':
+    'Quedan {count} álbumes más para el siguiente Guardar.',
+  'library.tags.albumNames.check': 'Revísalo: quizá quitó parte del nombre',
 };
 
 export default libraryTags;

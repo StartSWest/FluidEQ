@@ -50,6 +50,7 @@ import { useLibraryAnswer, useShelfCounts } from './useLibraryAnswer';
 import { useTagEditor } from './tags/TagEditorContext';
 import LibraryTagSongPanel from './tags/LibraryTagSongPanel';
 import LibraryTagChangesPanel from './tags/LibraryTagChangesPanel';
+import LibraryTagAlbumNamesPage from './tags/LibraryTagAlbumNamesPage';
 import LibraryTagFoldersPage from './tags/LibraryTagFoldersPage';
 import LibraryTagProblemsPanel from './tags/LibraryTagProblemsPanel';
 import LibraryTagWriteCard from './tags/LibraryTagWriteCard';
@@ -194,7 +195,9 @@ const LibraryWorkspaceView = ({
     tagEditor.isProblemsOpen || tagEditor.view?.kind === 'song';
   /** An album, folder or selection being edited: the page is the editor. */
   const isTagPage =
-    tagEditor.view?.kind === 'set' || tagEditor.view?.kind === 'folders';
+    tagEditor.view?.kind === 'set' ||
+    tagEditor.view?.kind === 'folders' ||
+    tagEditor.view?.kind === 'albumNames';
   /** Beside that page, what a Save would do — in Up Next's place. */
   const isChangesPanelOpen =
     tagEditor.view?.kind === 'set' && !tagEditor.isProblemsOpen;
@@ -541,6 +544,9 @@ const LibraryWorkspaceView = ({
             )}
             {/* An album, a folder or a selection being edited: the page is
                 the editor until it is saved or left. */}
+            {tagEditor.view?.kind === 'albumNames' && (
+              <LibraryTagAlbumNamesPage key={tagEditor.view.folderId ?? ''} />
+            )}
             {tagEditor.view?.kind === 'folders' && (
               <LibraryTagFoldersPage key={tagEditor.view.folderId} />
             )}

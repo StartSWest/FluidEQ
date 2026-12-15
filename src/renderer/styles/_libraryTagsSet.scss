@@ -427,6 +427,30 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// Album name: from the folder. The folder's name under the title, what
+// the album keeps of it lit and what was taken out struck, so nothing is
+// cleaned out of sight.
+.library-tags-album__from {
+  margin: 0;
+  color: $studio-t3;
+  font-size: $studio-text-meta;
+  @include truncate;
+
+  b {
+    color: $text-primary;
+    font-weight: $weight-semibold;
+  }
+
+  del {
+    text-decoration-color: color-mix(in srgb, $ink-removed 70%, transparent);
+  }
+}
+
+.library-tags-album__doubt {
+  margin: 0;
+  color: $ink-caution;
+}
+
 .library-tags-album__title.is-edited .library-tags-album__title-box input {
   color: $secondary-light;
 }

@@ -308,6 +308,51 @@ const libraryTags = {
     '파일 1개를 이전 태그와 이름으로 되돌릴까요?',
   'library.tags.write.undoKeep': '아니요',
   'library.tags.write.undoConfirm': '되돌리기',
+  'library.tags.albumFrom.title': '앨범 이름',
+  'library.tags.albumFrom.tags': '태그에서',
+  'library.tags.albumFrom.folder': '폴더 이름',
+  'library.tags.albumFrom.parent': '상위 폴더',
+  'library.tags.albumFrom.none': '폴더에 이름이 없습니다',
+  'library.tags.albumFrom.names': '서로 다른 이름 {count}개',
+  'library.tags.albumFrom.songs': '{count}곡의 앨범이 바뀝니다',
+  'library.tags.albumFrom.songsOne': '1곡의 앨범이 바뀝니다',
+  'library.tags.albumFrom.albums': '앨범 {count}개의 이름이 바뀝니다',
+  'library.tags.albumFrom.same': '이미 이 이름입니다',
+  'library.tags.albumFrom.nothing': '폴더 이름에 앨범 이름이 없습니다',
+  'library.tags.albumFrom.from': '폴더에서',
+  'library.tags.albumFrom.doubt':
+    '확인하세요: 이름의 일부였을 수도 있는 부분을 FluidEQ가 뺐습니다.',
+  'library.tags.albumNames.menu': '폴더 이름으로 앨범 이름 짓기…',
+  'library.tags.albumNames.title': '폴더에서 가져온 앨범 이름',
+  'library.tags.albumNames.lead':
+    'FluidEQ가 각 폴더의 이름을 읽고 다듬습니다. 뺀 부분에는 취소선이 그어집니다. 어떤 이름이든 위에 직접 입력하거나 앨범을 그대로 둘 수 있습니다. 저장하기 전에는 아무것도 쓰지 않으며, 실행 취소로 모두 되돌릴 수 있습니다.',
+  'library.tags.albumNames.scope.missing':
+    "앨범 없음 또는 '알 수 없음' · {count}",
+  'library.tags.albumNames.scope.other': '다른 이름 · {count}',
+  'library.tags.albumNames.scope.all': '전체 · {count}',
+  'library.tags.albumNames.same':
+    '폴더 {count}개는 이미 앨범과 같아서 표시하지 않습니다',
+  'library.tags.albumNames.col.folder': '폴더',
+  'library.tags.albumNames.col.now': '현재 앨범',
+  'library.tags.albumNames.col.next': '새 앨범',
+  'library.tags.albumNames.col.songs': '곡',
+  'library.tags.albumNames.nowMany': '{album} 외 {count}개',
+  'library.tags.albumNames.leave': '이 앨범은 그대로 두기',
+  'library.tags.albumNames.putBack': '제안으로 되돌리기',
+  'library.tags.albumNames.left': '그대로 둡니다',
+  'library.tags.albumNames.page': '{from}–{to} / {total}',
+  'library.tags.albumNames.previous': '이전',
+  'library.tags.albumNames.next': '다음',
+  'library.tags.albumNames.none':
+    '여기에는 다른 이름을 제안하는 폴더가 없습니다.',
+  'library.tags.albumNames.count': '앨범 {count}개의 이름이 바뀝니다',
+  'library.tags.albumNames.countOne': '앨범 1개의 이름이 바뀝니다',
+  'library.tags.albumNames.save': '앨범 {count}개 저장',
+  'library.tags.albumNames.saveOne': '앨범 1개 저장',
+  'library.tags.albumNames.more':
+    '나머지 앨범 {count}개는 다음 저장 때 씁니다.',
+  'library.tags.albumNames.check':
+    '확인하세요: 이름의 일부가 빠졌을 수 있습니다',
 };
 
 export default libraryTags;

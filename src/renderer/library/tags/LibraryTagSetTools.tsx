@@ -16,10 +16,13 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import type { ReactNode } from 'react';
 import type { ITrackTagSheet } from '../../../common/library/tagFields';
 import { useTranslation } from '../../utils/I18nContext';
+import LibraryTagAlbumFrom from './LibraryTagAlbumFrom';
 import { LibraryTagInput } from './LibraryTagField';
+import LibraryTagFileNames from './LibraryTagFileNames';
+import { exampleNameOf, type IFileRename } from './tagFileNames';
+import { albumFromOf } from './tagFolderAlbum';
 import type { ISheetGroup } from './tagGroups';
 import { type ISetState, renumbered, titlesReplaced } from './tagSetModel';
 
@@ -36,14 +39,17 @@ interface ILibraryTagSetToolsProps {
   /** Songs whose title holds what is searched for. */
   found: number;
   onState: (update: (state: ISetState) => ISetState) => void;
-  /** The file names' choice (`LibraryTagFileNames`), between the two. */
-  fileNames: ReactNode;
+  state: ISetState;
+  renames: readonly IFileRename[];
+  /** Every song read: a folder's album is told from all of its songs. */
+  isComplete: boolean;
 }
 
 /**
  * The songs' tools, one toolbar over the table (Ivan, 2026-11-18: "to be
  * responsive and in the same line"): find and replace across the titles
- * with how many songs it found, the file names' choice, and Renumber at the
+ * with how many songs it found, the album name's and the file names'
+ * choices, and Renumber at the
  * far end. It wraps whole groups, the boxes giving way first. The titles
  * show what is found, and what replaces it, as it is typed
  * (`LibraryTagSheet`). Everything here is undone by Discard.
@@ -55,7 +61,9 @@ const LibraryTagSetTools = ({
   onFinding,
   found,
   onState,
-  fileNames,
+  state,
+  renames,
+  isComplete,
 }: ILibraryTagSetToolsProps) => {
   const { t } = useTranslation();
   let foundText = '';
@@ -128,7 +136,6 @@ const LibraryTagSetTools = ({
           {foundText}
         </span>
       </div>
-      {fileNames}
       <button
         type="button"
         className="button small subtle library-tags-set__renumber"
@@ -143,6 +150,34 @@ const LibraryTagSetTools = ({
       >
         {t('library.tags.set.renumber')}
       </button>
+      {/* The two names on a line of their own, each in a fixed half, so a
+          choice that brings its count never moves the other. */}
+      <div className="library-tags-set__naming">
+        <LibraryTagAlbumFrom
+          sheets={ordered}
+          state={state}
+          isDisabled={!isComplete}
+          onLevel={(level) =>
+            onState((current) => ({
+              ...current,
+              albumFrom:
+                level === undefined ? undefined : albumFromOf(ordered, level),
+            }))
+          }
+        />
+        <LibraryTagFileNames
+          pattern={state.fileNames}
+          onPattern={(fileNames) =>
+            onState((current) => ({ ...current, fileNames }))
+          }
+          renames={renames}
+          exampleOf={(pattern) =>
+            ordered[0] === undefined
+              ? undefined
+              : exampleNameOf(state, ordered[0], pattern)
+          }
+        />
+      </div>
     </div>
   );
 };

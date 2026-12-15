@@ -12,18 +12,35 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'color' as *;
 @use 'constant' as *;
 @use 'theme' as *;
+@use 'themeMixins' as *;
 @use 'libraryTokens' as *;
 
-// A group in the songs' toolbar (`.library-tags-set__tools`): its name in
-// small quiet words before the choice, since "Keep as they are" alone does
-// not say what it keeps, and what the choice will do after it.
+// The album's name and the files' names, a line of their own under find
+// and replace (`LibraryTagSetTools`): two fixed halves, so the count one
+// choice brings never moves the other; one over the other on a narrow page.
+.library-tags-set__naming {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px 16px;
+}
+
+@container tag-page (max-width: #{$bp-md}) {
+  .library-tags-set__naming {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// One choice: its name in small quiet words before it, since "Keep as they
+// are" alone does not say what it keeps, and what it will do after it, on
+// one line: the box gives way before its name or its count does.
 .library-tags-files {
   display: flex;
   min-width: 0;
-  flex: 0 1 auto;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: 8px;
 }
 
 .library-tags-files__label {
@@ -34,7 +51,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .library-tags-files__pick {
   width: 200px;
-  min-width: 150px;
+  min-width: 120px;
   max-width: 100%;
   flex: 0 1 200px;
 
@@ -68,13 +85,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// The pattern typed by hand: a line of its own under the whole toolbar
-// (`order`), never between the choice and Renumber.
+// The pattern typed by hand: a line of its own under both choices.
 .library-tags-files__custom {
   display: flex;
   min-width: 0;
-  flex: 1 1 100%;
-  order: 1;
+  grid-column: 1 / -1;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
@@ -93,11 +108,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .library-tags-files__status {
+  // Whole, never cut: German's "4 Songs wechseln das Album" was cut on a
+  // narrow page while the box beside it had room to spare.
+  flex-shrink: 0;
   color: $secondary-light;
   font-size: $studio-text-meta;
+  white-space: nowrap;
 
+  // A clash says what to do in a sentence: it wraps in its own box.
   &.is-clash {
+    min-width: 0;
+    flex-shrink: 1;
     color: $ink-removed;
+    white-space: normal;
   }
 }
 

@@ -317,6 +317,51 @@ const libraryTags = {
   'library.tags.write.undoAskOneNamed': 'Вернуть прежние теги и имя 1 файлу?',
   'library.tags.write.undoKeep': 'Нет',
   'library.tags.write.undoConfirm': 'Отменить',
+  'library.tags.albumFrom.title': 'Название альбома',
+  'library.tags.albumFrom.tags': 'Из тегов',
+  'library.tags.albumFrom.folder': 'Имя папки',
+  'library.tags.albumFrom.parent': 'Папка выше',
+  'library.tags.albumFrom.none': 'Папка этого не говорит',
+  'library.tags.albumFrom.names': 'Разных названий: {count}',
+  'library.tags.albumFrom.songs': 'Сменят альбом песен: {count}',
+  'library.tags.albumFrom.songsOne': 'Сменит альбом 1 песня',
+  'library.tags.albumFrom.albums': 'Новое название получат альбомов: {count}',
+  'library.tags.albumFrom.same': 'Уже так называются',
+  'library.tags.albumFrom.nothing': 'Папка не называет альбом',
+  'library.tags.albumFrom.from': 'Из папки',
+  'library.tags.albumFrom.doubt':
+    'Проверьте: FluidEQ убрал то, что, возможно, было частью названия.',
+  'library.tags.albumNames.menu': 'Назвать альбомы по их папкам…',
+  'library.tags.albumNames.title': 'Названия альбомов по их папкам',
+  'library.tags.albumNames.lead':
+    'FluidEQ читает имя каждой папки и очищает его; то, что он убирает, зачёркнуто. Впишите поверх любое название или оставьте альбом как есть. Ничего не записывается до «Сохранить», а «Отменить» всё вернёт.',
+  'library.tags.albumNames.scope.missing':
+    'Без альбома или «неизвестный» · {count}',
+  'library.tags.albumNames.scope.other': 'Другое название · {count}',
+  'library.tags.albumNames.scope.all': 'Все · {count}',
+  'library.tags.albumNames.same':
+    'Папок, уже совпадающих со своим альбомом (не показаны): {count}',
+  'library.tags.albumNames.col.folder': 'Папка',
+  'library.tags.albumNames.col.now': 'Альбом сейчас',
+  'library.tags.albumNames.col.next': 'Новый альбом',
+  'library.tags.albumNames.col.songs': 'Песни',
+  'library.tags.albumNames.nowMany': '{album} и ещё {count}',
+  'library.tags.albumNames.leave': 'Оставить этот альбом как есть',
+  'library.tags.albumNames.putBack': 'Вернуть предложение',
+  'library.tags.albumNames.left': 'Остаётся как есть',
+  'library.tags.albumNames.page': '{from}–{to} из {total}',
+  'library.tags.albumNames.previous': 'Предыдущие',
+  'library.tags.albumNames.next': 'Следующие',
+  'library.tags.albumNames.none':
+    'Ни одна папка здесь не предлагает другого названия.',
+  'library.tags.albumNames.count': 'Новое название получат альбомов: {count}',
+  'library.tags.albumNames.countOne': 'Новое название получит 1 альбом',
+  'library.tags.albumNames.save': 'Сохранить альбомы ({count})',
+  'library.tags.albumNames.saveOne': 'Сохранить 1 альбом',
+  'library.tags.albumNames.more':
+    'Ещё альбомов ждут следующего сохранения: {count}.',
+  'library.tags.albumNames.check':
+    'Проверьте: возможно, пропала часть названия',
 };
 
 export default libraryTags;

@@ -217,11 +217,21 @@ const PLACEHOLDER_FIELDS: readonly TTagFieldKey[] = [
   'composer',
 ];
 
+/**
+ * The date and time Windows Media Player stamps after its placeholder when
+ * it rips a CD it cannot name: "Álbum desconocido (28/09/2010 09:14:02
+ * p.m.)", "Unknown Album (9/28/2010 9:14:02 PM)". Ivan's William Vivanco
+ * songs carried one, so Fix never saw the album as empty (2026-12-15).
+ */
+const RIP_STAMP =
+  /\s*[([]\s*\d{1,4}[./-]\d{1,2}[./-]\d{1,4}(?:\s+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s*[ap]\.?\s?m\.?)?)?\s*[)\]]\s*$/i;
+
 export const isPlaceholderName = (value: string): boolean =>
   PLACEHOLDER_NAMES.has(
     value
       .normalize('NFD')
       .replace(/\p{M}/gu, '')
+      .replace(RIP_STAMP, '')
       .replace(/^[\s<[(]+|[\s>\])]+$/g, '')
       .toLocaleLowerCase(),
   );
@@ -519,7 +529,15 @@ export const proposeFixes = (
   const isOneFolder =
     folders.size === 1 && folder !== undefined && folder !== '';
   if (isOneFolder || cue) {
-    const read = isOneFolder ? readFolderTags(folder) : {};
+    // The names the songs credit tell an artist at the start of the
+    // folder's name from the album: "William Vivanco ( Lo tengo to pensao )".
+    const credited = songs.flatMap((song) =>
+      (['artist', 'albumArtist'] as const).flatMap((field) => {
+        const value = current.get(song.trackId)?.[field] ?? '';
+        return value === '' || isVariousArtists(value) ? [] : [value];
+      }),
+    );
+    const read = isOneFolder ? readFolderTags(folder, credited) : {};
     const fromCue = (value: string | undefined): IFixValue | undefined =>
       value ? { value, source: 'cue' } : undefined;
     const cueYear = /\b(?:19|20)\d\d\b/.exec(cue?.date ?? '')?.[0];

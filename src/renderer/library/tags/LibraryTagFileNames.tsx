@@ -112,7 +112,7 @@ const LibraryTagFileNames = ({
           {t('library.tags.files.title')}
         </span>
         <Dropdown
-          name="library-tags-file-names"
+          name={t('library.tags.files.title')}
           className="library-tags-files__pick"
           menuClassName="library-tags-files__menu"
           isDisabled={false}

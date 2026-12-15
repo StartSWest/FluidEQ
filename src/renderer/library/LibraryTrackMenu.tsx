@@ -27,6 +27,7 @@ import LibraryPlaylistPicker from './LibraryPlaylistPicker';
 import LibrarySoundMenu from './LibrarySoundMenu';
 import LibrarySmartRow from './LibrarySmartRow';
 import LibraryTuneRow from './LibraryTuneRow';
+import LibraryTrackMenuTags from './LibraryTrackMenuTags';
 import { canSendTrackToKaraoke, trackAsKaraokeFile } from './libraryToKaraoke';
 import { sendFilesToKaraoke } from './karaokeHandoff';
 import { countText } from './libraryFormat';
@@ -96,6 +97,9 @@ interface ILibraryTrackMenuProps {
   onFixTags?: (trackIds: readonly string[]) => void;
   /** The record header's "Fix this album…". */
   fixTagsLabel?: string;
+  /** A folder's "Name albums by their folder…": every album under it named
+   * after its own folder, on one page. */
+  onNameAlbums?: () => void;
   /**
    * The album the menu is about, when it is a whole album's (the record
    * header): its Sound page sets the album's sound rather than each song's.
@@ -136,6 +140,7 @@ const LibraryTrackMenu = ({
   onChangeCover,
   onFixTags,
   fixTagsLabel,
+  onNameAlbums,
   album,
   onClose,
 }: ILibraryTrackMenuProps) => {
@@ -362,54 +367,18 @@ const LibraryTrackMenu = ({
       {/* The song's own words: its tags, edited in the side panel for one,
           on the editor page for a set. Ctrl+I opens the same from a row. */}
       {onEditTags && (
-        <>
-          <div className="library-list__menu-rule" role="none" />
-          <button
-            type="button"
-            onClick={() => {
-              onEditTags(trackIds);
-              onClose();
-            }}
-          >
-            <MenuIcon name="pencil" className="library-list__menu-icon" />
-            <span>
-              {editTagsLabel ??
-                (isOne
-                  ? t('library.tags.menu.edit')
-                  : t('library.tags.menu.editMany', { count }))}
-            </span>
-            <span className="library-list__menu-key" aria-hidden="true">
-              {t('library.tags.menu.shortcut')}
-            </span>
-          </button>
-          {onFixTags && (
-            <button
-              type="button"
-              onClick={() => {
-                onFixTags(trackIds);
-                onClose();
-              }}
-            >
-              <MenuIcon name="checkAll" className="library-list__menu-icon" />
-              <span>{fixTagsLabel ?? t('library.tags.menu.fix')}</span>
-              <span className="library-list__menu-key" aria-hidden="true">
-                {t('library.tags.menu.fixShortcut')}
-              </span>
-            </button>
-          )}
-          {onChangeCover && (
-            <button
-              type="button"
-              onClick={() => {
-                onChangeCover();
-                onClose();
-              }}
-            >
-              <MenuIcon name="image" className="library-list__menu-icon" />
-              <span>{t('library.tags.menu.cover')}</span>
-            </button>
-          )}
-        </>
+        <LibraryTrackMenuTags
+          trackIds={trackIds}
+          isOne={isOne}
+          count={count}
+          onEditTags={onEditTags}
+          editTagsLabel={editTagsLabel}
+          onFixTags={onFixTags}
+          fixTagsLabel={fixTagsLabel}
+          onChangeCover={onChangeCover}
+          onNameAlbums={onNameAlbums}
+          onClose={onClose}
+        />
       )}
       {/* Filing done; what follows leaves the library — and neither of them
           means anything for a set, so for a set there is nothing below the

@@ -187,6 +187,9 @@ const LibraryFolderMenu = ({
           ? (trackIds) => editor.openFix('folder', trackIds, label, folder.id)
           : undefined
       }
+      onNameAlbums={
+        editor ? () => editor.openAlbumNames(folder.id, label) : undefined
+      }
       onClose={onClose}
     />
   );
