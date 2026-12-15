@@ -11,11 +11,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   'mic.tab': 'マイク',
   'mic.label': 'マイク',
-  'mic.pickHint': '調整するマイクを選択',
+  'mic.pickHint':
+    'Windows のマイクを選択: エフェクトがすべてのアプリに届きます',
   'mic.list.heading': 'この PC のマイク',
   'mic.list.on': 'オン',
   'mic.list.off': '未設定',
-  'mic.live': 'すべてのアプリに適用中',
+  'mic.live': '適用中',
+  'mic.live.both': 'Windows のマイク · アプリと通話に適用中',
+  'mic.live.apps': 'Windows のマイク · アプリに適用中',
+  'mic.live.calls': 'Windows の通話用マイク · 通話のみに適用中',
+  'mic.live.here': 'ここでのみ適用中 · アプリは別のマイクを録音しています',
+  'mic.windows.apps': 'アプリは別のマイクを録音しています: {name}',
+  'mic.windows.calls':
+    '通話 (WhatsApp、Discord、Teams) は別のマイクを使っています: {name}',
+  'mic.windows.callsBare':
+    '通話 (WhatsApp、Discord、Teams) は {name} を使っていますが、FluidEQ が入っていません',
+  'mic.windows.body': '録音される音声には {mic} のエフェクトがかかりません。',
+  'mic.windows.failed':
+    'Windows が変更を受け付けませんでした。もう一度試すか、Windows のサウンド設定でマイクを選んでください。',
+  'mic.windows.use': 'このマイクを Windows で使う',
+  'mic.windows.useForCalls': '通話にもこのマイクを使う',
+  'mic.windows.working': '変更中…',
+  'mic.windows.appsUnnamed': 'アプリは別のマイクを録音しています',
+  'mic.windows.callsUnnamed':
+    '通話 (WhatsApp、Discord、Teams) は別のマイクを使っています',
   'mic.notSetUp': 'このマイクはまだ設定されていません',
   'mic.state.opening': 'マイクを開いています…',
   'mic.state.noInput': '現在、Windows にこのマイクの入力が見つかりません',
@@ -244,12 +263,6 @@ export default {
   'mic.around.listen': '「このデバイスを聴く」がオン',
   'mic.around.listen.body':
     'Windows がこのマイクをスピーカーやヘッドホンから再生しているため、自分の声が遅れて聞こえます。',
-  'mic.around.notDefault': 'Windows の既定のマイクではありません',
-  'mic.around.notDefault.body':
-    'マイクを選べないアプリは、このマイクではなく {name} を録音します。',
-  'mic.around.notDefaultForCalls': '通話用の既定のマイクではありません',
-  'mic.around.notDefaultForCalls.body':
-    '「既定」のままの通話アプリは、このマイクではなく {name} を録音します。',
   'mic.around.boost': 'マイク ブースト：+{db} dB',
   'mic.around.boost.body':
     'ドライバーが何よりも先に加え、声と一緒に部屋のノイズも持ち上げます。マイクがサーッと鳴るなら下げてください。',

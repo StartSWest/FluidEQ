@@ -11,11 +11,32 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   'mic.tab': 'Micro',
   'mic.label': 'Microphone',
-  'mic.pickHint': 'Choisissez le micro dont vous voulez façonner le son',
+  'mic.pickHint':
+    'Choisissez le micro de Windows : ses effets vont à toutes les applis',
   'mic.list.heading': 'Micros de ce PC',
   'mic.list.on': 'Activé',
   'mic.list.off': 'Non configuré',
-  'mic.live': 'En direct dans toutes les applis',
+  'mic.live': 'En direct',
+  'mic.live.both': 'Micro de Windows · en direct dans les applis et les appels',
+  'mic.live.apps': 'Micro de Windows · en direct dans les applis',
+  'mic.live.calls':
+    'Micro d’appel de Windows · en direct dans les appels seulement',
+  'mic.live.here':
+    'En direct ici seulement · les applis enregistrent un autre micro',
+  'mic.windows.apps': 'Les applis enregistrent un autre micro : {name}',
+  'mic.windows.calls':
+    'Les appels (WhatsApp, Discord, Teams) utilisent un autre micro : {name}',
+  'mic.windows.callsBare':
+    'Les appels (WhatsApp, Discord, Teams) utilisent {name}, qui n’a pas FluidEQ',
+  'mic.windows.body': 'Ce qu’elles enregistrent n’a pas les effets de {mic}.',
+  'mic.windows.failed':
+    'Windows n’a pas pris la modification. Réessayez, ou choisissez le micro dans les paramètres de son de Windows.',
+  'mic.windows.use': 'Utiliser ce micro dans Windows',
+  'mic.windows.useForCalls': 'L’utiliser aussi pour les appels',
+  'mic.windows.working': 'Modification…',
+  'mic.windows.appsUnnamed': 'Les applis enregistrent un autre micro',
+  'mic.windows.callsUnnamed':
+    'Les appels (WhatsApp, Discord, Teams) utilisent un autre micro',
   'mic.notSetUp': 'Pas encore configuré sur ce micro',
   'mic.state.opening': 'Ouverture du micro…',
   'mic.state.noInput':
@@ -256,12 +277,6 @@ export default {
   'mic.around.listen': '« Écouter ce périphérique » est activé',
   'mic.around.listen.body':
     'Windows diffuse ce micro dans vos haut-parleurs ou votre casque : vous vous entendez, en retard.',
-  'mic.around.notDefault': 'Pas le micro par défaut de Windows',
-  'mic.around.notDefault.body':
-    'Les applis qui ne vous laissent pas choisir enregistrent {name}, pas celui-ci.',
-  'mic.around.notDefaultForCalls': 'Pas le micro par défaut pour les appels',
-  'mic.around.notDefaultForCalls.body':
-    'Les applis d’appel laissées sur « Par défaut » enregistrent {name}, pas celui-ci.',
   'mic.around.boost': 'Amplification du micro : +{db} dB',
   'mic.around.boost.body':
     'Le pilote l’ajoute avant tout le reste, et elle monte le bruit de la pièce avec votre voix. Baissez-la si le micro souffle.',

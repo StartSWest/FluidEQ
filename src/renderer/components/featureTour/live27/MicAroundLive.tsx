@@ -81,17 +81,13 @@ const MIC: IFluidEngineMicrophone = {
 
 /** Windows once the listener has put right what spoiled the voice. */
 const RIGHT: IMicFacts = {
-  isDefault: true,
-  isDefaultForCalls: true,
   exclusiveAllowed: true,
   callsTurnOthersDown: 1,
   apps: [{ name: 'Discord' }, { name: 'OBS Studio' }],
 };
-/** And before: the mic played back, boosted, and not the one for calls. */
+/** And before: the mic played back and boosted. */
 const WRONG: IMicFacts = {
   ...RIGHT,
-  isDefaultForCalls: false,
-  defaultForCallsName: 'Headset Microphone',
   boostDb: 20,
   listen: true,
 };

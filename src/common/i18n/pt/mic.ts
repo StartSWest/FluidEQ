@@ -11,11 +11,31 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   'mic.tab': 'Microfone',
   'mic.label': 'Microfone',
-  'mic.pickHint': 'Escolha o microfone cujo som você quer moldar',
+  'mic.pickHint':
+    'Escolha o microfone do Windows: os efeitos dele vão para todos os apps',
   'mic.list.heading': 'Microfones neste PC',
   'mic.list.on': 'Ativo',
   'mic.list.off': 'Não configurado',
-  'mic.live': 'Ao vivo em todos os apps',
+  'mic.live': 'Ao vivo',
+  'mic.live.both': 'Microfone do Windows · ao vivo em apps e chamadas',
+  'mic.live.apps': 'Microfone do Windows · ao vivo nos apps',
+  'mic.live.calls':
+    'Microfone de chamadas do Windows · ao vivo só nas chamadas',
+  'mic.live.here': 'Ao vivo só aqui · os apps gravam outro microfone',
+  'mic.windows.apps': 'Os apps gravam outro microfone: {name}',
+  'mic.windows.calls':
+    'As chamadas (WhatsApp, Discord, Teams) usam outro microfone: {name}',
+  'mic.windows.callsBare':
+    'As chamadas (WhatsApp, Discord, Teams) usam {name}, que não tem o FluidEQ',
+  'mic.windows.body': 'O que eles gravam não tem os efeitos de {mic}.',
+  'mic.windows.failed':
+    'O Windows não aceitou a mudança. Tente de novo ou escolha o microfone nas configurações de som do Windows.',
+  'mic.windows.use': 'Usar este microfone no Windows',
+  'mic.windows.useForCalls': 'Usar este também nas chamadas',
+  'mic.windows.working': 'Mudando…',
+  'mic.windows.appsUnnamed': 'Os apps gravam outro microfone',
+  'mic.windows.callsUnnamed':
+    'As chamadas (WhatsApp, Discord, Teams) usam outro microfone',
   'mic.notSetUp': 'Ainda não configurado neste microfone',
   'mic.state.opening': 'Abrindo o microfone…',
   'mic.state.noInput':
@@ -253,12 +273,6 @@ export default {
   'mic.around.listen': '“Escutar este dispositivo” está ativado',
   'mic.around.listen.body':
     'O Windows reproduz este microfone nos seus alto-falantes ou fones, então você se ouve, com atraso.',
-  'mic.around.notDefault': 'Não é o microfone padrão do Windows',
-  'mic.around.notDefault.body':
-    'Os apps que não deixam você escolher gravam {name}, não este.',
-  'mic.around.notDefaultForCalls': 'Não é o microfone padrão para chamadas',
-  'mic.around.notDefaultForCalls.body':
-    'Os apps de chamada deixados em “Padrão” gravam {name}, não este.',
   'mic.around.boost': 'Aumento do microfone: +{db} dB',
   'mic.around.boost.body':
     'O driver o adiciona antes de tudo, e ele sobe o ruído da sala junto com sua voz. Diminua-o se o microfone chiar.',

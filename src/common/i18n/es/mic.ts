@@ -11,11 +11,31 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   'mic.tab': 'Micrófono',
   'mic.label': 'Micrófono',
-  'mic.pickHint': 'Elige el micrófono que quieres ajustar',
+  'mic.pickHint':
+    'Elige el micrófono de Windows: sus efectos llegan a todas las apps',
   'mic.list.heading': 'Micrófonos en este equipo',
   'mic.list.on': 'Activo',
   'mic.list.off': 'Sin configurar',
-  'mic.live': 'En vivo en todas las apps',
+  'mic.live': 'En vivo',
+  'mic.live.both': 'Micrófono de Windows · en vivo en apps y llamadas',
+  'mic.live.apps': 'Micrófono de Windows · en vivo en apps',
+  'mic.live.calls':
+    'Micrófono de llamadas de Windows · en vivo solo en llamadas',
+  'mic.live.here': 'En vivo solo aquí · las apps graban de otro micrófono',
+  'mic.windows.apps': 'Las apps graban de otro micrófono: {name}',
+  'mic.windows.calls':
+    'Las llamadas (WhatsApp, Discord, Teams) usan otro micrófono: {name}',
+  'mic.windows.callsBare':
+    'Las llamadas (WhatsApp, Discord, Teams) usan {name}, que no tiene FluidEQ',
+  'mic.windows.body': 'Lo que graban no lleva los efectos de {mic}.',
+  'mic.windows.failed':
+    'Windows no aceptó el cambio. Inténtalo otra vez o elige el micrófono en la configuración de sonido de Windows.',
+  'mic.windows.use': 'Usar este micrófono en Windows',
+  'mic.windows.useForCalls': 'Usar este también para llamadas',
+  'mic.windows.working': 'Cambiando…',
+  'mic.windows.appsUnnamed': 'Las apps graban de otro micrófono',
+  'mic.windows.callsUnnamed':
+    'Las llamadas (WhatsApp, Discord, Teams) usan otro micrófono',
   'mic.notSetUp': 'Aún no está configurado en este micrófono',
   'mic.state.opening': 'Abriendo el micrófono…',
   'mic.state.noInput':
@@ -254,13 +274,6 @@ export default {
   'mic.around.listen': '«Escuchar este dispositivo» está activado',
   'mic.around.listen.body':
     'Windows reproduce este micro por tus altavoces o auriculares, así que te oyes a ti mismo, con retraso.',
-  'mic.around.notDefault': 'No es el micro predeterminado de Windows',
-  'mic.around.notDefault.body':
-    'Las apps que no te dejan elegir graban {name}, no este.',
-  'mic.around.notDefaultForCalls':
-    'No es el micro predeterminado para llamadas',
-  'mic.around.notDefaultForCalls.body':
-    'Las apps de llamadas que siguen en «Predeterminado» graban {name}, no este.',
   'mic.around.boost': 'Amplificación del micro: +{db} dB',
   'mic.around.boost.body':
     'El controlador la añade antes que nada, y sube el ruido de la sala junto con tu voz. Bájala si el micro sisea.',

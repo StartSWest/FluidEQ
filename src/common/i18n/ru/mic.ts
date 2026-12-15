@@ -11,11 +11,31 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   'mic.tab': 'Микрофон',
   'mic.label': 'Микрофон',
-  'mic.pickHint': 'Выберите микрофон для настройки',
+  'mic.pickHint':
+    'Выберите микрофон Windows: его эффекты получат все приложения',
   'mic.list.heading': 'Микрофоны на этом компьютере',
   'mic.list.on': 'Включён',
   'mic.list.off': 'Не настроен',
-  'mic.live': 'Работает во всех приложениях',
+  'mic.live': 'Работает',
+  'mic.live.both': 'Микрофон Windows · работает в приложениях и звонках',
+  'mic.live.apps': 'Микрофон Windows · работает в приложениях',
+  'mic.live.calls': 'Микрофон Windows для звонков · работает только в звонках',
+  'mic.live.here':
+    'Работает только здесь · приложения записывают другой микрофон',
+  'mic.windows.apps': 'Приложения записывают другой микрофон: {name}',
+  'mic.windows.calls':
+    'Звонки (WhatsApp, Discord, Teams) идут через другой микрофон: {name}',
+  'mic.windows.callsBare':
+    'Звонки (WhatsApp, Discord, Teams) идут через {name}, где нет FluidEQ',
+  'mic.windows.body': 'В их записи нет эффектов {mic}.',
+  'mic.windows.failed':
+    'Windows не принял изменение. Попробуйте ещё раз или выберите микрофон в параметрах звука Windows.',
+  'mic.windows.use': 'Использовать этот микрофон в Windows',
+  'mic.windows.useForCalls': 'Использовать и для звонков',
+  'mic.windows.working': 'Меняем…',
+  'mic.windows.appsUnnamed': 'Приложения записывают другой микрофон',
+  'mic.windows.callsUnnamed':
+    'Звонки (WhatsApp, Discord, Teams) идут через другой микрофон',
   'mic.notSetUp': 'Для этого микрофона ещё не настроено',
   'mic.state.opening': 'Открываем микрофон…',
   'mic.state.noInput': 'Windows сейчас не показывает вход для этого микрофона',
@@ -251,12 +271,6 @@ export default {
   'mic.around.listen': '«Прослушивать с данного устройства» включено',
   'mic.around.listen.body':
     'Windows воспроизводит этот микрофон через ваши динамики или наушники, и вы слышите себя с задержкой.',
-  'mic.around.notDefault': 'Не микрофон Windows по умолчанию',
-  'mic.around.notDefault.body':
-    'Приложения, которые не дают выбрать, записывают {name}, а не этот.',
-  'mic.around.notDefaultForCalls': 'Не микрофон по умолчанию для звонков',
-  'mic.around.notDefaultForCalls.body':
-    'Приложения для звонков, оставленные на «По умолчанию», записывают {name}, а не этот.',
   'mic.around.boost': 'Усиление микрофона: +{db} дБ',
   'mic.around.boost.body':
     'Драйвер добавляет его раньше всего остального, и оно поднимает шум комнаты вместе с голосом. Убавьте его, если микрофон шипит.',

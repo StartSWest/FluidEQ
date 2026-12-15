@@ -11,11 +11,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   'mic.tab': '마이크',
   'mic.label': '마이크',
-  'mic.pickHint': '조정할 마이크 선택',
+  'mic.pickHint': 'Windows 마이크 선택: 효과가 모든 앱에 적용됩니다',
   'mic.list.heading': '이 PC의 마이크',
   'mic.list.on': '켜짐',
   'mic.list.off': '설정 안 됨',
-  'mic.live': '모든 앱에 적용 중',
+  'mic.live': '적용 중',
+  'mic.live.both': 'Windows 마이크 · 앱과 통화에 적용 중',
+  'mic.live.apps': 'Windows 마이크 · 앱에 적용 중',
+  'mic.live.calls': 'Windows 통화용 마이크 · 통화에만 적용 중',
+  'mic.live.here': '여기서만 적용 중 · 앱은 다른 마이크를 녹음합니다',
+  'mic.windows.apps': '앱이 다른 마이크를 녹음합니다: {name}',
+  'mic.windows.calls':
+    '통화(WhatsApp, Discord, Teams)는 다른 마이크를 사용합니다: {name}',
+  'mic.windows.callsBare':
+    '통화(WhatsApp, Discord, Teams)는 FluidEQ가 없는 {name}을(를) 사용합니다',
+  'mic.windows.body': '녹음되는 소리에는 {mic}의 효과가 없습니다.',
+  'mic.windows.failed':
+    'Windows가 변경을 받아들이지 않았습니다. 다시 시도하거나 Windows 소리 설정에서 마이크를 선택하세요.',
+  'mic.windows.use': 'Windows에서 이 마이크 사용',
+  'mic.windows.useForCalls': '통화에도 이 마이크 사용',
+  'mic.windows.working': '변경 중…',
+  'mic.windows.appsUnnamed': '앱이 다른 마이크를 녹음합니다',
+  'mic.windows.callsUnnamed':
+    '통화(WhatsApp, Discord, Teams)는 다른 마이크를 사용합니다',
   'mic.notSetUp': '이 마이크는 아직 설정되지 않았습니다',
   'mic.state.opening': '마이크를 여는 중…',
   'mic.state.noInput': '지금 Windows에 이 마이크의 입력이 보이지 않습니다',
@@ -244,12 +262,6 @@ export default {
   'mic.around.listen': '“이 장치로 듣기”가 켜져 있음',
   'mic.around.listen.body':
     'Windows가 이 마이크를 스피커나 헤드폰으로 재생해서 내 목소리가 늦게 들립니다.',
-  'mic.around.notDefault': 'Windows의 기본 마이크가 아님',
-  'mic.around.notDefault.body':
-    '마이크를 고를 수 없는 앱은 이 마이크가 아니라 {name}을(를) 녹음합니다.',
-  'mic.around.notDefaultForCalls': '통화용 기본 마이크가 아님',
-  'mic.around.notDefaultForCalls.body':
-    '“기본값”으로 둔 통화 앱은 이 마이크가 아니라 {name}을(를) 녹음합니다.',
   'mic.around.boost': '마이크 증폭: +{db} dB',
   'mic.around.boost.body':
     '드라이버가 무엇보다 먼저 더하며, 목소리와 함께 방의 소음도 끌어올립니다. 마이크에서 쉬 소리가 나면 낮추세요.',

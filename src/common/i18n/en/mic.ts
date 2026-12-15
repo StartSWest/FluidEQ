@@ -11,11 +11,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   'mic.tab': 'Mic',
   'mic.label': 'Microphone',
-  'mic.pickHint': 'Choose the microphone to shape',
+  'mic.pickHint': 'Choose Windows’ microphone: its effects go to every app',
   'mic.list.heading': 'Microphones on this PC',
   'mic.list.on': 'On',
   'mic.list.off': 'Not set up',
-  'mic.live': 'Live in every app',
+  'mic.live': 'Live',
+  'mic.live.both': 'Windows’ mic · live in apps and calls',
+  'mic.live.apps': 'Windows’ mic · live in apps',
+  'mic.live.calls': 'Windows’ mic for calls · live in calls only',
+  'mic.live.here': 'Live only here · apps record another mic',
+  'mic.windows.apps': 'Apps record another mic: {name}',
+  'mic.windows.calls':
+    'Calls (WhatsApp, Discord, Teams) use another mic: {name}',
+  'mic.windows.callsBare':
+    'Calls (WhatsApp, Discord, Teams) use {name}, which has no FluidEQ',
+  'mic.windows.body': 'What they record does not have the effects of {mic}.',
+  'mic.windows.failed':
+    'Windows did not take the change. Try again, or choose the mic in Windows’ sound settings.',
+  'mic.windows.use': 'Use this mic in Windows',
+  'mic.windows.useForCalls': 'Use this one for calls too',
+  'mic.windows.working': 'Changing…',
+  'mic.windows.appsUnnamed': 'Apps record another mic',
+  'mic.windows.callsUnnamed':
+    'Calls (WhatsApp, Discord, Teams) use another mic',
   'mic.notSetUp': 'Not set up on this mic yet',
   'mic.state.opening': 'Opening the mic…',
   'mic.state.noInput': 'Windows lists no input for this mic right now',
@@ -243,12 +261,6 @@ export default {
   'mic.around.listen': '“Listen to this device” is on',
   'mic.around.listen.body':
     'Windows plays this mic through your speakers or headphones, so you hear yourself, late.',
-  'mic.around.notDefault': 'Not Windows’ default mic',
-  'mic.around.notDefault.body':
-    'Apps that do not let you choose record {name}, not this one.',
-  'mic.around.notDefaultForCalls': 'Not the default mic for calls',
-  'mic.around.notDefaultForCalls.body':
-    'Call apps left on “Default” record {name}, not this one.',
   'mic.around.boost': 'Mic boost: +{db} dB',
   'mic.around.boost.body':
     'The driver adds it before anything else, and it lifts the room’s noise with your voice. Lower it if the mic hisses.',

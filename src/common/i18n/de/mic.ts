@@ -11,11 +11,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   'mic.tab': 'Mikrofon',
   'mic.label': 'Mikrofon',
-  'mic.pickHint': 'Wählen Sie das Mikrofon, dessen Klang Sie formen möchten',
+  'mic.pickHint':
+    'Wählen Sie das Mikrofon von Windows: seine Effekte gehen an jede App',
   'mic.list.heading': 'Mikrofone an diesem PC',
   'mic.list.on': 'An',
   'mic.list.off': 'Nicht eingerichtet',
-  'mic.live': 'Live in jeder App',
+  'mic.live': 'Live',
+  'mic.live.both': 'Windows-Mikrofon · live in Apps und Anrufen',
+  'mic.live.apps': 'Windows-Mikrofon · live in Apps',
+  'mic.live.calls': 'Windows-Mikrofon für Anrufe · nur in Anrufen live',
+  'mic.live.here': 'Nur hier live · Apps nehmen ein anderes Mikrofon auf',
+  'mic.windows.apps': 'Apps nehmen ein anderes Mikrofon auf: {name}',
+  'mic.windows.calls':
+    'Anrufe (WhatsApp, Discord, Teams) nutzen ein anderes Mikrofon: {name}',
+  'mic.windows.callsBare':
+    'Anrufe (WhatsApp, Discord, Teams) nutzen {name}, das kein FluidEQ hat',
+  'mic.windows.body': 'Was sie aufnehmen, hat nicht die Effekte von {mic}.',
+  'mic.windows.failed':
+    'Windows hat die Änderung nicht übernommen. Versuchen Sie es erneut oder wählen Sie das Mikrofon in den Soundeinstellungen von Windows.',
+  'mic.windows.use': 'Dieses Mikrofon in Windows verwenden',
+  'mic.windows.useForCalls': 'Auch für Anrufe verwenden',
+  'mic.windows.working': 'Wird geändert…',
+  'mic.windows.appsUnnamed': 'Apps nehmen ein anderes Mikrofon auf',
+  'mic.windows.callsUnnamed':
+    'Anrufe (WhatsApp, Discord, Teams) nutzen ein anderes Mikrofon',
   'mic.notSetUp': 'Auf diesem Mikrofon noch nicht eingerichtet',
   'mic.state.opening': 'Mikrofon wird geöffnet …',
   'mic.state.noInput':
@@ -257,12 +276,6 @@ export default {
   'mic.around.listen': '„Dieses Gerät als Wiedergabequelle verwenden“ ist an',
   'mic.around.listen.body':
     'Windows gibt dieses Mikrofon über Ihre Lautsprecher oder Kopfhörer wieder, Sie hören sich also selbst, verzögert.',
-  'mic.around.notDefault': 'Nicht das Standardmikrofon von Windows',
-  'mic.around.notDefault.body':
-    'Apps, die Ihnen keine Wahl lassen, nehmen {name} auf, nicht dieses.',
-  'mic.around.notDefaultForCalls': 'Nicht das Standardmikrofon für Anrufe',
-  'mic.around.notDefaultForCalls.body':
-    'Anruf-Apps, die auf „Standard“ stehen, nehmen {name} auf, nicht dieses.',
   'mic.around.boost': 'Mikrofonverstärkung: +{db} dB',
   'mic.around.boost.body':
     'Der Treiber fügt sie vor allem anderen hinzu, und sie hebt das Raumrauschen mit Ihrer Stimme an. Senken Sie sie, wenn das Mikrofon rauscht.',

@@ -339,6 +339,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
   background: color-mix(in srgb, $edge-tint 6%, transparent);
 }
 
+// An app records another mic than this one: the effects are not in what it
+// records, so the step of light turns the header lamp's caution colour.
+.mic-notice--windows {
+  background: color-mix(in srgb, $ink-caution 9%, transparent);
+
+  .mic-notice__text > strong {
+    color: $ink-caution;
+  }
+}
+
 // At the rail's and the cards' sizes: a bare paragraph took the document's
 // own 16px and stood twice the height of everything round it.
 .mic-notice__text {

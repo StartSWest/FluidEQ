@@ -142,7 +142,7 @@ export default function MicPageDrawing() {
             />
             <span className="mic-head__live is-live" role="status">
               <span className="mic-head__lamp" aria-hidden="true" />
-              {t('mic.live')}
+              {t('mic.live.both')}
             </span>
           </div>
           <MicVoicePicture history={HISTORY} gateDb={-48} />

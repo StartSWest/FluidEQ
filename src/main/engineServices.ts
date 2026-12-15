@@ -42,6 +42,8 @@ import { registerAudioEngineIpc, TReflushResult } from './ipc/audioEngine';
 import { registerCurveComparisonIpc } from './ipc/curveComparison';
 import { registerMicSoundIpc } from './ipc/micSound';
 import { createMicFacts } from './micFacts';
+import { registerWindowsMicIpc } from './ipc/windowsMic';
+import { createWindowsMic } from './windowsMic';
 import { registerTrebleDesignIpc } from './ipc/trebleDesign';
 import type { IMainSession } from './mainSession';
 import {
@@ -316,6 +318,7 @@ export const registerEngineServices = ({
   session.installedEngineVersion = engineIpc.installedEngineVersion;
 
   const micFacts = createMicFacts();
+  registerWindowsMicIpc(createWindowsMic());
   const micSound = registerMicSoundIpc({
     userDataDir,
     getEngine: () => session.audioEngine,

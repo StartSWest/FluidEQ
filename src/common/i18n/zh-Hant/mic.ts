@@ -11,11 +11,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   'mic.tab': '麥克風',
   'mic.label': '麥克風',
-  'mic.pickHint': '選擇要調整的麥克風',
+  'mic.pickHint': '選擇 Windows 的麥克風：它的效果會進入所有應用程式',
   'mic.list.heading': '這台電腦上的麥克風',
   'mic.list.on': '已開啟',
   'mic.list.off': '尚未設定',
-  'mic.live': '所有應用程式即時套用',
+  'mic.live': '即時套用',
+  'mic.live.both': 'Windows 麥克風 · 在應用程式和通話中即時套用',
+  'mic.live.apps': 'Windows 麥克風 · 在應用程式中即時套用',
+  'mic.live.calls': 'Windows 通話麥克風 · 只在通話中即時套用',
+  'mic.live.here': '只在這裡套用 · 應用程式錄的是另一支麥克風',
+  'mic.windows.apps': '應用程式錄的是另一支麥克風：{name}',
+  'mic.windows.calls':
+    '通話（WhatsApp、Discord、Teams）用的是另一支麥克風：{name}',
+  'mic.windows.callsBare':
+    '通話（WhatsApp、Discord、Teams）用的是 {name}，上面沒有 FluidEQ',
+  'mic.windows.body': '它們錄到的聲音沒有 {mic} 的效果。',
+  'mic.windows.failed':
+    'Windows 沒有接受這次變更。請再試一次，或在 Windows 的音效設定中選擇麥克風。',
+  'mic.windows.use': '在 Windows 中使用這支麥克風',
+  'mic.windows.useForCalls': '通話也用這支',
+  'mic.windows.working': '正在變更…',
+  'mic.windows.appsUnnamed': '應用程式錄的是另一支麥克風',
+  'mic.windows.callsUnnamed':
+    '通話（WhatsApp、Discord、Teams）用的是另一支麥克風',
   'mic.notSetUp': '這支麥克風尚未設定',
   'mic.state.opening': '正在開啟麥克風…',
   'mic.state.noInput': 'Windows 目前沒有列出這支麥克風的輸入',
@@ -227,12 +245,6 @@ export default {
   'mic.around.listen': '「聆聽此裝置」已開啟',
   'mic.around.listen.body':
     'Windows 正透過你的喇叭或耳機播放這支麥克風，所以你會延遲聽到自己的聲音。',
-  'mic.around.notDefault': '不是 Windows 的預設麥克風',
-  'mic.around.notDefault.body':
-    '不讓你選擇麥克風的應用程式錄的是 {name}，而不是這支。',
-  'mic.around.notDefaultForCalls': '不是通話的預設麥克風',
-  'mic.around.notDefaultForCalls.body':
-    '停留在「預設」的通話應用程式錄的是 {name}，而不是這支。',
   'mic.around.boost': '麥克風增量：+{db} dB',
   'mic.around.boost.body':
     '驅動程式最先加上它，它會把房間雜訊和你的聲音一起抬高。如果麥克風有嘶嘶聲，請調低。',

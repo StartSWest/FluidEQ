@@ -6,7 +6,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
  * The Mic tab (Ivan, 2026-11-20): each microphone's own sound, played by the
- * FluidEQ Engine on the microphone itself so every app hears it.
+ * FluidEQ Engine on the microphone itself so every app hears it. The mic on
+ * the tab is Windows' mic for apps and calls (`common/windowsMic.ts`): the
+ * effects are only in what an app records when it records this one.
  *
  * The header says only three things — which mic and whether it is live, a
  * picture of the voice, and the profile — and the stages sit on the DSP
@@ -14,7 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * mode, so the line under its name says what it adds.
  */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   isMicProfileId,
   micProfileGroup,
@@ -57,53 +59,14 @@ import useMicSound from './useMicSound';
 import MicOwnEffectsCard from './MicOwnEffectsCard';
 import useMicOwnEffects from './useMicOwnEffects';
 import useWindowSeesMic from './useWindowSeesMic';
-
-/**
- * Each profile's name and line, spelled out: the guard that finds keys no
- * code reads cannot see a key put together from an id.
- */
-const PROFILE_WORDS: Record<
-  TMicProfileId,
-  { name: TranslationKey; hint: TranslationKey }
-> = {
-  stream: { name: 'mic.profile.stream', hint: 'mic.profile.stream.hint' },
-  podcast: { name: 'mic.profile.podcast', hint: 'mic.profile.podcast.hint' },
-  chat: { name: 'mic.profile.chat', hint: 'mic.profile.chat.hint' },
-  sing: { name: 'mic.profile.sing', hint: 'mic.profile.sing.hint' },
-  broadcast: {
-    name: 'mic.profile.broadcast',
-    hint: 'mic.profile.broadcast.hint',
-  },
-  noisy: { name: 'mic.profile.noisy', hint: 'mic.profile.noisy.hint' },
-  meet: { name: 'mic.profile.meet', hint: 'mic.profile.meet.hint' },
-  laptop: { name: 'mic.profile.laptop', hint: 'mic.profile.laptop.hint' },
-  headset: { name: 'mic.profile.headset', hint: 'mic.profile.headset.hint' },
-  singPlate: {
-    name: 'mic.profile.singPlate',
-    hint: 'mic.profile.singPlate.hint',
-  },
-  singHall: { name: 'mic.profile.singHall', hint: 'mic.profile.singHall.hint' },
-  singRoom: { name: 'mic.profile.singRoom', hint: 'mic.profile.singRoom.hint' },
-  streamAir: {
-    name: 'mic.profile.streamAir',
-    hint: 'mic.profile.streamAir.hint',
-  },
-  radio: { name: 'mic.profile.radio', hint: 'mic.profile.radio.hint' },
-  phone: { name: 'mic.profile.phone', hint: 'mic.profile.phone.hint' },
-  whisper: { name: 'mic.profile.whisper', hint: 'mic.profile.whisper.hint' },
-  megaphone: {
-    name: 'mic.profile.megaphone',
-    hint: 'mic.profile.megaphone.hint',
-  },
-};
-
-/** The profile picker's headings, by group. */
-const PROFILE_GROUP_WORDS: Record<TMicProfileGroup, TranslationKey> = {
-  use: 'mic.profile.group.use',
-  mic: 'mic.profile.group.mic',
-  singing: 'mic.profile.group.singing',
-  fx: 'mic.profile.group.fx',
-};
+import {
+  IWindowsMic,
+  windowsMicPlace,
+  windowsMicToFollow,
+} from '../../common/windowsMic';
+import { LIVE_WORDS, PROFILE_GROUP_WORDS, PROFILE_WORDS } from './micWords';
+import MicWindowsNotice from './MicWindowsNotice';
+import useWindowsMic from './useWindowsMic';
 
 const MicGlyph = () => (
   <MenuIcon name="microphoneSettings" className="rich-pick__glyph" />
@@ -175,6 +138,30 @@ const MicPage = () => {
   const gateDb =
     voice?.enabled && voice.gateEnabled ? voice.gateThresholdDb : undefined;
 
+  // The tab's mic IS Windows' mic (`common/windowsMic.ts`): picking one makes
+  // it Windows' for apps and calls, and a change made in Windows moves the tab.
+  const windowsMic = useWindowsMic();
+  const place = windowsMicPlace(mic?.guid, windowsMic.windows);
+  const seenWindows = useRef<IWindowsMic | null | undefined>(undefined);
+  const { select } = sound;
+  useEffect(() => {
+    // Weighed only once the helper has listed the mics: before that, the
+    // answer is kept unread rather than spent on an empty list.
+    if (windowsMic.windows === undefined || microphones.length === 0) {
+      return;
+    }
+    const follow = windowsMicToFollow(
+      seenWindows.current,
+      windowsMic.windows,
+      mic?.guid,
+      microphones.map((each) => each.guid),
+    );
+    seenWindows.current = windowsMic.windows;
+    if (follow) {
+      select(follow);
+    }
+  }, [windowsMic.windows, microphones, mic?.guid, select]);
+
   if (!mic) {
     return (
       <div className="mic-page mic-page--empty">
@@ -229,11 +216,15 @@ const MicPage = () => {
       return t('mic.effectsOff.short');
     }
     if (levels.state === 'live') {
-      return t('mic.live');
+      return t(LIVE_WORDS[place]);
     }
     return t(LISTEN_WORDS[levels.state]);
   })();
   const lineTone = (() => {
+    // Live, and no app records it: heard here alone, which is not fine.
+    if (live && (place === 'none' || place === 'calls')) {
+      return ' is-warn';
+    }
     if (live) {
       return ' is-live';
     }
@@ -338,7 +329,10 @@ const MicPage = () => {
               }))}
               groupLabel={() => t('mic.list.heading')}
               activeId={mic.guid}
-              onPick={sound.select}
+              onPick={(guid) => {
+                sound.select(guid);
+                windowsMic.use(guid);
+              }}
               placeholder={mic.name}
               placeholderIcon={<MicGlyph />}
               triggerAriaLabel={t('mic.label')}
@@ -413,6 +407,16 @@ const MicPage = () => {
           >
             <MicMonitor key={mic.guid} stream={levels.stream} />
           </MicLiveBar>
+        )}
+        {isFluid && (
+          <MicWindowsNotice
+            mic={mic}
+            place={place}
+            windows={windowsMic.windows}
+            microphones={microphones}
+            setting={windowsMic.setting}
+            onUse={windowsMic.use}
+          />
         )}
         {attached && effects === 'off' && (
           <div className="mic-notice" role="status">

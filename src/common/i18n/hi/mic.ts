@@ -11,11 +11,31 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   'mic.tab': 'माइक',
   'mic.label': 'माइक्रोफ़ोन',
-  'mic.pickHint': 'जिस माइक्रोफ़ोन की आवाज़ सँवारनी है, उसे चुनें',
+  'mic.pickHint':
+    'Windows का माइक्रोफ़ोन चुनें: उसके इफ़ेक्ट हर ऐप तक पहुँचते हैं',
   'mic.list.heading': 'इस कंप्यूटर के माइक्रोफ़ोन',
   'mic.list.on': 'चालू',
   'mic.list.off': 'सेट अप नहीं',
-  'mic.live': 'हर ऐप में लाइव',
+  'mic.live': 'लाइव',
+  'mic.live.both': 'Windows का माइक · ऐप और कॉल में लाइव',
+  'mic.live.apps': 'Windows का माइक · ऐप में लाइव',
+  'mic.live.calls': 'कॉल के लिए Windows का माइक · सिर्फ़ कॉल में लाइव',
+  'mic.live.here': 'सिर्फ़ यहाँ लाइव · ऐप दूसरा माइक रिकॉर्ड करते हैं',
+  'mic.windows.apps': 'ऐप दूसरा माइक रिकॉर्ड करते हैं: {name}',
+  'mic.windows.calls':
+    'कॉल (WhatsApp, Discord, Teams) दूसरा माइक इस्तेमाल करते हैं: {name}',
+  'mic.windows.callsBare':
+    'कॉल (WhatsApp, Discord, Teams) {name} इस्तेमाल करते हैं, जिस पर FluidEQ नहीं है',
+  'mic.windows.body':
+    'वे जो रिकॉर्ड करते हैं, उसमें {mic} के इफ़ेक्ट नहीं होते।',
+  'mic.windows.failed':
+    'Windows ने बदलाव नहीं माना। फिर से कोशिश करें, या Windows की साउंड सेटिंग में माइक चुनें।',
+  'mic.windows.use': 'Windows में यही माइक इस्तेमाल करें',
+  'mic.windows.useForCalls': 'कॉल के लिए भी यही इस्तेमाल करें',
+  'mic.windows.working': 'बदल रहे हैं…',
+  'mic.windows.appsUnnamed': 'ऐप दूसरा माइक रिकॉर्ड करते हैं',
+  'mic.windows.callsUnnamed':
+    'कॉल (WhatsApp, Discord, Teams) दूसरा माइक इस्तेमाल करते हैं',
   'mic.notSetUp': 'इस माइक पर अभी सेट अप नहीं हुआ',
   'mic.state.opening': 'माइक खोला जा रहा है…',
   'mic.state.noInput': 'Windows अभी इस माइक के लिए कोई इनपुट नहीं दिखा रहा',
@@ -245,12 +265,6 @@ export default {
   'mic.around.listen': '“इस डिवाइस को सुनें” चालू है',
   'mic.around.listen.body':
     'Windows इस माइक को आपके स्पीकर या हेडफ़ोन पर बजा रहा है, इसलिए आप खुद को देर से सुनते हैं।',
-  'mic.around.notDefault': 'Windows का डिफ़ॉल्ट माइक नहीं है',
-  'mic.around.notDefault.body':
-    'जो ऐप आपको चुनने नहीं देते, वे इसे नहीं, {name} को रिकॉर्ड करते हैं।',
-  'mic.around.notDefaultForCalls': 'कॉल के लिए डिफ़ॉल्ट माइक नहीं है',
-  'mic.around.notDefaultForCalls.body':
-    '“डिफ़ॉल्ट” पर छोड़े गए कॉल ऐप इसे नहीं, {name} को रिकॉर्ड करते हैं।',
   'mic.around.boost': 'माइक बूस्ट: +{db} dB',
   'mic.around.boost.body':
     'ड्राइवर इसे सबसे पहले जोड़ता है, और यह आपकी आवाज़ के साथ कमरे का शोर भी उठाता है। माइक में सरसराहट हो तो इसे घटाएँ।',

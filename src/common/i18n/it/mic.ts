@@ -11,11 +11,31 @@ SPDX-License-Identifier: GPL-3.0-or-later
 export default {
   'mic.tab': 'Microfono',
   'mic.label': 'Microfono',
-  'mic.pickHint': 'Scegli il microfono di cui modellare il suono',
+  'mic.pickHint':
+    'Scegli il microfono di Windows: i suoi effetti arrivano a ogni app',
   'mic.list.heading': 'Microfoni su questo PC',
   'mic.list.on': 'Attivo',
   'mic.list.off': 'Non configurato',
-  'mic.live': 'Live in ogni app',
+  'mic.live': 'Live',
+  'mic.live.both': 'Microfono di Windows · live in app e chiamate',
+  'mic.live.apps': 'Microfono di Windows · live nelle app',
+  'mic.live.calls':
+    'Microfono per le chiamate di Windows · live solo nelle chiamate',
+  'mic.live.here': 'Live solo qui · le app registrano un altro microfono',
+  'mic.windows.apps': 'Le app registrano un altro microfono: {name}',
+  'mic.windows.calls':
+    'Le chiamate (WhatsApp, Discord, Teams) usano un altro microfono: {name}',
+  'mic.windows.callsBare':
+    'Le chiamate (WhatsApp, Discord, Teams) usano {name}, che non ha FluidEQ',
+  'mic.windows.body': 'Quello che registrano non ha gli effetti di {mic}.',
+  'mic.windows.failed':
+    'Windows non ha accettato la modifica. Riprova, oppure scegli il microfono nelle impostazioni audio di Windows.',
+  'mic.windows.use': 'Usa questo microfono in Windows',
+  'mic.windows.useForCalls': 'Usalo anche per le chiamate',
+  'mic.windows.working': 'Modifica in corso…',
+  'mic.windows.appsUnnamed': 'Le app registrano un altro microfono',
+  'mic.windows.callsUnnamed':
+    'Le chiamate (WhatsApp, Discord, Teams) usano un altro microfono',
   'mic.notSetUp': 'Non ancora configurato su questo microfono',
   'mic.state.opening': 'Apertura del microfono…',
   'mic.state.noInput':
@@ -254,13 +274,6 @@ export default {
   'mic.around.listen': '«Ascolta il dispositivo» è attivo',
   'mic.around.listen.body':
     'Windows riproduce questo microfono dai tuoi altoparlanti o dalle cuffie, quindi ti senti, in ritardo.',
-  'mic.around.notDefault': 'Non è il microfono predefinito di Windows',
-  'mic.around.notDefault.body':
-    'Le app che non ti fanno scegliere registrano {name}, non questo.',
-  'mic.around.notDefaultForCalls':
-    'Non è il microfono predefinito per le chiamate',
-  'mic.around.notDefaultForCalls.body':
-    'Le app di chiamata lasciate su «Predefinito» registrano {name}, non questo.',
   'mic.around.boost': 'Preamplificazione microfono: +{db} dB',
   'mic.around.boost.body':
     'Il driver la aggiunge prima di tutto il resto, e alza il rumore della stanza insieme alla tua voce. Abbassala se il microfono fruscia.',
