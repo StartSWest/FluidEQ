@@ -119,7 +119,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.account.ends': '{date} को समाप्त · FluidWallpapers में भी',
   'subscription.welcome.title': 'या Plus के साथ हर सीन',
   'subscription.welcome.body':
-    'सदस्य रहने तक गैलरी का हर सीन, नए भी। FluidEQ और FluidWallpapers के लिए एक ही सदस्यता।',
+    'गैलरी का हर सीन, नए भी, FluidEQ और FluidWallpapers में। लुक क्रेडिट से मिलते हैं, और हर एक स्टोर में दिखाई गई तारीख़ को Plus में शामिल होता है।',
   'subscription.welcome.signIn': 'Plus लेने के लिए साइन इन करें',
   'subscription.renew': 'Plus नवीनीकृत करें',
   'subscription.pass.member': 'सदस्य',

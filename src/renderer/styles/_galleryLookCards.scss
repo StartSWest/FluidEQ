@@ -4,7 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+@forward 'lookKinds';
 @use 'sass:math';
+@use 'lookKinds' as *;
 @use 'color' as *;
 @use 'constant' as *;
 @use 'theme' as *;
@@ -15,12 +17,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // takes its size from the card, never from its picture. Flat: edges, plates
 // and metal, no shadow.
 
-// The kinds' colours, apart from each other and from Plus's lilac, which
-// says Plus everywhere: the knob's pink was lilac in the first drawing.
-$look-kind-graph: #5cc8ff;
-$look-kind-knob: #f77fd0;
-$look-kind-slider: #5fe0a0;
-$look-kind-rack: #ff7a6b;
+// The kinds' colours live in `_lookKinds.scss`, forwarded from here.
 
 .look-card--theme {
   --look-kind: #{$amber};

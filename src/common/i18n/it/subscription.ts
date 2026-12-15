@@ -120,7 +120,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.account.ends': 'Termina il {date} · anche in FluidWallpapers',
   'subscription.welcome.title': 'Oppure tutte le scene, con Plus',
   'subscription.welcome.body':
-    'Tutte le scene della galleria, anche le nuove, finché sei membro. Un solo abbonamento per FluidEQ e FluidWallpapers.',
+    'Tutte le scene della galleria, anche le nuove, in FluidEQ e FluidWallpapers. I look si ottengono con i crediti, e ognuno entra in Plus alla data indicata nel Negozio.',
   'subscription.welcome.signIn': 'Accedi per passare a Plus',
   'subscription.renew': 'Rinnova Plus',
   'subscription.pass.member': 'Membro',

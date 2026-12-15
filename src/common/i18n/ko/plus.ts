@@ -186,20 +186,22 @@ const plus = {
   'plus.welcome.scene.reefLight': '리프 라이트',
   'plus.welcome.scene.lanternLake': '랜턴 레이크',
   'plus.welcome.scene.prismBloom': '프리즘 블룸',
+  'plus.welcome.look.jadeTemple': '비취 사원',
+  'plus.welcome.look.walnutValves': '월넛과 진공관',
+  'plus.welcome.look.chronograph': '크로노그래프',
+  'plus.welcome.look.jadeHandle': '비취',
+  'plus.welcome.look.sakura': '벚꽃',
 
   // The tab before signing in (`VisualizersSignedOut`).
-  'plus.signedOut.title.one': '장면 {count}개를 무료로 드립니다.',
-  'plus.signedOut.title.few': '장면 {count}개를 무료로 드립니다.',
-  'plus.signedOut.title.many': '장면 {count}개를 무료로 드립니다.',
-  'plus.signedOut.title.other': '장면 {count}개를 무료로 드립니다.',
+  'plus.signedOut.storeTitle': 'FluidEQ를 위한 장면과 룩.',
   'plus.signedOut.line':
-    '무료 계정을 만들고 시작 크레딧을 받으세요. 크레딧 하나로 영원히 간직할 장면 하나를 받을 수 있습니다.',
+    '무료 계정을 만드세요. 시작 크레딧으로 영원히 간직할 장면 하나를 받을 수 있습니다. 크레딧으로 창 테마, DSP 스킨, 노브, 슬라이더, 그래프 스타일도 받을 수 있습니다.',
   'plus.signedOut.free.title': '무료, 계정 없이',
   'plus.signedOut.free.body':
     'FluidEQ의 이퀄라이저, 오디오 효과, 음악 재생, 그래프의 기본 스타일. 가입하지 않아도 쓸 수 있습니다.',
   'plus.signedOut.account.title': '무료 계정이 있으면',
   'plus.signedOut.account.body':
-    '갤러리에서 장면을 받고(첫 장면은 무료), 스튜디오에서 나만의 장면을 만들 수 있습니다.',
+    '스토어에서 장면과 룩을 받고(첫 장면은 무료), 스튜디오에서 나만의 장면을 만들 수 있습니다.',
   'plus.signedOut.create': '무료 계정 만들기',
   'plus.signedOut.createSub.one': '장면 {count}개 받기',
   'plus.signedOut.createSub.few': '장면 {count}개 받기',
@@ -207,13 +209,10 @@ const plus = {
   'plus.signedOut.createSub.other': '장면 {count}개 받기',
   'plus.signedOut.haveAccount': '이미 계정이 있나요?',
   'plus.signedOut.sceneGet': '{name}: 받으려면 계정을 만드세요',
-  'plus.signedOut.places': '장면은 음악에 맞춰 움직입니다',
-  'plus.signedOut.place.graph': 'EQ 그래프 위에서',
-  'plus.signedOut.place.desktop': 'FluidWallpapers로 바탕 화면에',
-  'plus.signedOut.place.lights': 'RGB 조명에서',
+  'plus.signedOut.storeKinds': '스토어의 모든 것',
   'plus.signedOut.gallery.title': 'FluidEQ와 제작자들이 만든 장면',
   'plus.signedOut.gallery.body':
-    '매주 새로운 장면. 받기 전에 어떤 장면이든 몇 초 동안 볼 수 있습니다.',
+    '매주 새로운 장면, 그리고 스토어에는 새 테마, 스킨, 컨트롤.',
   'plus.signedOut.studio.title': '스튜디오에서 직접 만들기',
   'plus.signedOut.studio.body':
     '게시하면 누군가 유료 크레딧으로 받을 때마다 크레딧 반 개를 받습니다. 마켓플레이스가 열릴 때까지 장면당 최대 3크레딧입니다.',
@@ -225,7 +224,7 @@ const plus = {
   'plus.signedOut.offerTitle.many': '장면 {count}개 무료',
   'plus.signedOut.offerTitle.other': '장면 {count}개 무료',
   'plus.signedOut.offerBody':
-    '무료 계정은 크레딧 하나로 시작하며, 받은 장면은 영원히 내 것입니다.',
+    '무료 계정은 크레딧 하나로 시작합니다. 크레딧으로 받은 것은 장면이든 룩이든 영원히 내 것입니다.',
   'plus.signedOut.step.create': '계정 만들기',
   'plus.signedOut.step.confirm': '이메일 확인',
   'plus.signedOut.step.pick': '간직할 장면 고르기',

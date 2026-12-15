@@ -203,20 +203,22 @@ const plus = {
   'plus.welcome.scene.reefLight': 'Rifflicht',
   'plus.welcome.scene.lanternLake': 'Laternensee',
   'plus.welcome.scene.prismBloom': 'Prismenblüte',
+  'plus.welcome.look.jadeTemple': 'Jadetempel',
+  'plus.welcome.look.walnutValves': 'Nussbaum und Röhren',
+  'plus.welcome.look.chronograph': 'Chronograph',
+  'plus.welcome.look.jadeHandle': 'Jade',
+  'plus.welcome.look.sakura': 'Kirschblüte',
 
   // The tab before signing in (`VisualizersSignedOut`).
-  'plus.signedOut.title.one': 'Ihre erste Szene geht auf uns.',
-  'plus.signedOut.title.few': 'Ihre ersten {count} Szenen gehen auf uns.',
-  'plus.signedOut.title.many': 'Ihre ersten {count} Szenen gehen auf uns.',
-  'plus.signedOut.title.other': 'Ihre ersten {count} Szenen gehen auf uns.',
+  'plus.signedOut.storeTitle': 'Szenen und Looks für Ihr FluidEQ.',
   'plus.signedOut.line':
-    'Erstellen Sie ein kostenloses Konto und holen Sie sich Ihren Start-Credit. Er bringt Ihnen eine Szene, die Sie für immer behalten.',
+    'Erstellen Sie ein kostenloses Konto: Ihr Start-Credit bringt Ihnen eine Szene, die Sie für immer behalten. Mit Credits holen Sie sich auch Fensterthemen, DSP-Skins, Drehregler, Schieberegler und Diagrammstile.',
   'plus.signedOut.free.title': 'Kostenlos, ohne Konto',
   'plus.signedOut.free.body':
     'Der Equalizer, die Audioeffekte, die Musikwiedergabe und die Standardstile des Diagramms von FluidEQ. Ganz ohne Anmeldung.',
   'plus.signedOut.account.title': 'Mit einem kostenlosen Konto',
   'plus.signedOut.account.body':
-    'Szenen aus der Galerie holen, die erste gratis, und im Studio eigene Szenen bauen.',
+    'Szenen und Looks im Shop holen, die erste Szene gratis, und im Studio eigene Szenen bauen.',
   'plus.signedOut.create': 'Kostenloses Konto erstellen',
   'plus.signedOut.createSub.one': 'und {count} Szene holen',
   'plus.signedOut.createSub.few': 'und {count} Szenen holen',
@@ -225,13 +227,10 @@ const plus = {
   'plus.signedOut.haveAccount': 'Sie haben schon ein Konto?',
   'plus.signedOut.sceneGet':
     '{name}: Erstellen Sie ein Konto, um sie zu bekommen',
-  'plus.signedOut.places': 'Eine Szene bewegt sich mit Ihrer Musik',
-  'plus.signedOut.place.graph': 'Auf dem EQ-Graphen',
-  'plus.signedOut.place.desktop': 'Auf Ihrem Desktop, mit FluidWallpapers',
-  'plus.signedOut.place.lights': 'Auf Ihren RGB-Lichtern',
+  'plus.signedOut.storeKinds': 'Alles im Shop',
   'plus.signedOut.gallery.title': 'Von FluidEQ und seinen Machern',
   'plus.signedOut.gallery.body':
-    'Jede Woche neue Szenen. Jede können Sie ein paar Sekunden ansehen, bevor Sie sie holen.',
+    'Jede Woche neue Szenen, dazu neue Themen, Skins und Regler im Shop.',
   'plus.signedOut.studio.title': 'Bauen Sie Ihre eigene im Studio',
   'plus.signedOut.studio.body':
     'Veröffentlichen Sie sie und erhalten Sie einen halben Credit, wann immer jemand sie mit einem bezahlten Credit holt, bis zu 3 Credits pro Szene, bis der Marktplatz öffnet.',
@@ -243,7 +242,7 @@ const plus = {
   'plus.signedOut.offerTitle.many': '{count} Szenen gratis',
   'plus.signedOut.offerTitle.other': '{count} Szenen gratis',
   'plus.signedOut.offerBody':
-    'Ein kostenloses Konto startet mit einem Credit, und jede Szene, die Sie holen, gehört für immer Ihnen.',
+    'Ein kostenloses Konto startet mit einem Credit. Was Sie mit Credits holen, Szenen oder Looks, gehört für immer Ihnen.',
   'plus.signedOut.step.create': 'Konto erstellen',
   'plus.signedOut.step.confirm': 'E-Mail bestätigen',
   'plus.signedOut.step.pick': 'Ihre Szene zum Behalten wählen',

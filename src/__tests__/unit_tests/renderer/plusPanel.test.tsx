@@ -67,6 +67,10 @@ beforeEach(() => {
   resetEntitlementStore();
   resetProfileStore();
   resetPlusNavigation();
+  // An account's first opening of the Store shows Featured, once (Ivan,
+  // 2026-12-14; `storeFirstSignIn.test.ts` holds it): here the tab opens as on
+  // every later visit.
+  window.localStorage.setItem('fluideq.storeFrontShown', 'true');
   bridge.getAccountState.mockResolvedValue(signedIn);
   bridge.getEntitlementStatus.mockResolvedValue({ state: 'active' });
   bridge.plusProfile.mockResolvedValue({ ok: true, value: null });
@@ -101,8 +105,9 @@ describe('the Plus tab', () => {
    * every kind of look (graph styles, knobs, sliders, DSP skins, window
    * themes), there with or without looks, then the looks the account has and
    * Dynamic lighting. The
-   * Studio left the rail: Scenes' Create scene opens it. The tab still opens
-   * on Scenes, the place that has something in it before any look is sold.
+   * Studio left the rail: Scenes' Create scene opens it. After an account's
+   * first visit the tab opens on Scenes, the place that has something in it
+   * before any look is sold.
    */
   it('holds the Store places, Yours and Dynamic lighting, and opens on Scenes', async () => {
     await renderPanel();
@@ -245,7 +250,7 @@ describe('the Plus tab', () => {
     // 2026-11-24 — in the form English counts that many in.
     const plural = pluralCategory(STARTER_CREDITS, 'en');
     expect(
-      screen.getByRole('heading', { name: `plus.signedOut.title.${plural}` }),
+      screen.getByRole('heading', { name: 'plus.signedOut.storeTitle' }),
     ).toBeInTheDocument();
     expect(screen.getByText('plus.signedOut.free.title')).toBeInTheDocument();
     expect(

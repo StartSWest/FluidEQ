@@ -37,8 +37,9 @@ $signed-out-face: color-mix(in srgb, $surface-panel 85%, $surface-base);
   border-left: 1px solid $studio-hair;
 }
 
-// Three scene pictures fanned behind the coin, the middle one raised. Its
-// height is set, so nothing moves while the pictures decode.
+// Three pictures fanned behind the coin, the middle one raised: a window
+// theme, a scene and a knob, what credits get. Its height is set, so nothing
+// moves while the pictures decode.
 .signed-out__fan {
   position: relative;
   display: grid;
@@ -75,6 +76,15 @@ $signed-out-face: color-mix(in srgb, $surface-panel 85%, $surface-base);
   img:nth-child(3) {
     transform: translateX(8%) rotate(12deg);
     opacity: 0.8;
+  }
+
+  // The theme shows its rail, the knob its knob (right of centre).
+  img.is-theme {
+    object-position: 8% 50%;
+  }
+
+  img.is-knob {
+    object-position: 78% 50%;
   }
 
   .credit-coin {

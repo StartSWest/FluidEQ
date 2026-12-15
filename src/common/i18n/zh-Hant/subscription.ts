@@ -111,7 +111,7 @@ const subscription = {
   'subscription.account.ends': '{date} 結束 · FluidWallpapers 中同樣可用',
   'subscription.welcome.title': '或者用 Plus 取得所有場景',
   'subscription.welcome.body':
-    '會員期間，畫廊中的所有場景，新的也包括。FluidEQ 和 FluidWallpapers 共用一個訂閱。',
+    '畫廊中的所有場景，新的也包括，在 FluidEQ 和 FluidWallpapers 中。外觀用點數取得，並會在商店顯示的日期加入 Plus。',
   'subscription.welcome.signIn': '登入以開通 Plus',
   'subscription.renew': '續訂 Plus',
   'subscription.pass.member': '會員',

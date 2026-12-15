@@ -111,7 +111,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.account.ends': '{date} 结束 · FluidWallpapers 中同样可用',
   'subscription.welcome.title': '或者用 Plus 获取所有场景',
   'subscription.welcome.body':
-    '会员期间，图库中的所有场景，新的也包括。FluidEQ 和 FluidWallpapers 共用一个订阅。',
+    '图库中的所有场景，新的也包括，在 FluidEQ 和 FluidWallpapers 中。外观用点数获取，并会在商店显示的日期加入 Plus。',
   'subscription.welcome.signIn': '登录以开通 Plus',
   'subscription.renew': '续订 Plus',
   'subscription.pass.member': '会员',

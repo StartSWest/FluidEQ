@@ -191,20 +191,22 @@ const plus = {
   'plus.welcome.scene.reefLight': 'रीफ़ की रोशनी',
   'plus.welcome.scene.lanternLake': 'लालटेनों की झील',
   'plus.welcome.scene.prismBloom': 'प्रिज़्म का फूल',
+  'plus.welcome.look.jadeTemple': 'जेड मंदिर',
+  'plus.welcome.look.walnutValves': 'अखरोट और वाल्व',
+  'plus.welcome.look.chronograph': 'क्रोनोग्राफ़',
+  'plus.welcome.look.jadeHandle': 'जेड',
+  'plus.welcome.look.sakura': 'चेरी ब्लॉसम',
 
   // The tab before signing in (`VisualizersSignedOut`).
-  'plus.signedOut.title.one': 'आपका पहला सीन हमारी ओर से।',
-  'plus.signedOut.title.few': 'आपके पहले {count} सीन हमारी ओर से।',
-  'plus.signedOut.title.many': 'आपके पहले {count} सीन हमारी ओर से।',
-  'plus.signedOut.title.other': 'आपके पहले {count} सीन हमारी ओर से।',
+  'plus.signedOut.storeTitle': 'आपके FluidEQ के लिए सीन और लुक।',
   'plus.signedOut.line':
-    'मुफ़्त खाता बनाएँ और अपना शुरुआती क्रेडिट लें। इससे आपको एक सीन मिलता है, जो हमेशा आपका रहता है।',
+    'मुफ़्त खाता बनाएँ: आपके शुरुआती क्रेडिट से एक सीन मिलता है, जो हमेशा आपका रहता है। क्रेडिट से आप विंडो थीम, DSP स्किन, नॉब, स्लाइडर और ग्राफ़ स्टाइल भी पा सकते हैं।',
   'plus.signedOut.free.title': 'मुफ़्त, खाते की ज़रूरत नहीं',
   'plus.signedOut.free.body':
     'FluidEQ का इक्वलाइज़र, ऑडियो इफ़ेक्ट, संगीत चलाना और ग्राफ़ की सामान्य स्टाइल। बिना साइन अप किए इस्तेमाल करें।',
   'plus.signedOut.account.title': 'मुफ़्त खाते के साथ',
   'plus.signedOut.account.body':
-    'गैलरी से सीन पाएँ (पहला मुफ़्त), और स्टूडियो में अपने सीन बनाएँ।',
+    'स्टोर से सीन और लुक पाएँ (पहला सीन मुफ़्त), और स्टूडियो में अपने सीन बनाएँ।',
   'plus.signedOut.create': 'अपना मुफ़्त खाता बनाएँ',
   'plus.signedOut.createSub.one': 'और {count} सीन पाएँ',
   'plus.signedOut.createSub.few': 'और {count} सीन पाएँ',
@@ -212,13 +214,10 @@ const plus = {
   'plus.signedOut.createSub.other': 'और {count} सीन पाएँ',
   'plus.signedOut.haveAccount': 'पहले से खाता है?',
   'plus.signedOut.sceneGet': '{name}: इसे पाने के लिए खाता बनाएँ',
-  'plus.signedOut.places': 'सीन आपके संगीत के साथ चलता है',
-  'plus.signedOut.place.graph': 'EQ ग्राफ़ पर',
-  'plus.signedOut.place.desktop': 'आपके डेस्कटॉप पर, FluidWallpapers के साथ',
-  'plus.signedOut.place.lights': 'आपकी RGB लाइटों पर',
+  'plus.signedOut.storeKinds': 'स्टोर में सब कुछ',
   'plus.signedOut.gallery.title': 'FluidEQ और उसके रचनाकारों के बनाए',
   'plus.signedOut.gallery.body':
-    'हर हफ़्ते नए सीन। पाने से पहले किसी भी सीन को कुछ सेकंड देख सकते हैं।',
+    'हर हफ़्ते नए सीन, और स्टोर में नई थीम, स्किन और कंट्रोल।',
   'plus.signedOut.studio.title': 'स्टूडियो में अपना बनाएँ',
   'plus.signedOut.studio.body':
     'उसे प्रकाशित करें, और जब भी कोई उसे भुगतान वाले क्रेडिट से पाए, आपको आधा क्रेडिट मिलेगा — मार्केटप्लेस खुलने तक हर सीन पर ज़्यादा से ज़्यादा 3 क्रेडिट।',
@@ -230,7 +229,7 @@ const plus = {
   'plus.signedOut.offerTitle.many': '{count} सीन मुफ़्त',
   'plus.signedOut.offerTitle.other': '{count} सीन मुफ़्त',
   'plus.signedOut.offerBody':
-    'मुफ़्त खाता एक क्रेडिट से शुरू होता है, और आप जो भी सीन पाते हैं वह हमेशा आपका रहता है।',
+    'मुफ़्त खाता एक क्रेडिट से शुरू होता है। क्रेडिट से जो भी पाएँ, सीन हो या लुक, वह हमेशा आपका रहता है।',
   'plus.signedOut.step.create': 'अपना खाता बनाएँ',
   'plus.signedOut.step.confirm': 'अपना ईमेल पक्का करें',
   'plus.signedOut.step.pick': 'रखने के लिए अपना सीन चुनें',

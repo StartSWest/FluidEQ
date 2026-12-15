@@ -192,20 +192,22 @@ const plus = {
   'plus.welcome.scene.reefLight': 'Свет рифа',
   'plus.welcome.scene.lanternLake': 'Озеро фонариков',
   'plus.welcome.scene.prismBloom': 'Цветок-призма',
+  'plus.welcome.look.jadeTemple': 'Нефритовый храм',
+  'plus.welcome.look.walnutValves': 'Орех и лампы',
+  'plus.welcome.look.chronograph': 'Хронограф',
+  'plus.welcome.look.jadeHandle': 'Нефрит',
+  'plus.welcome.look.sakura': 'Сакура',
 
   // The tab before signing in (`VisualizersSignedOut`).
-  'plus.signedOut.title.one': 'Ваша первая сцена — за наш счёт.',
-  'plus.signedOut.title.few': 'Ваши первые {count} сцены — за наш счёт.',
-  'plus.signedOut.title.many': 'Ваши первые {count} сцен — за наш счёт.',
-  'plus.signedOut.title.other': 'Ваши первые {count} сцены — за наш счёт.',
+  'plus.signedOut.storeTitle': 'Сцены и стили для вашего FluidEQ.',
   'plus.signedOut.line':
-    'Создайте бесплатный аккаунт и получите стартовый кредит. Это сцена, которая останется у вас навсегда.',
+    'Создайте бесплатный аккаунт: стартовый кредит даёт сцену, которая останется у вас навсегда. За кредиты можно получить и темы окна, скины DSP, регуляторы, ползунки и стили графика.',
   'plus.signedOut.free.title': 'Бесплатно, без аккаунта',
   'plus.signedOut.free.body':
     'Эквалайзер, аудиоэффекты, воспроизведение музыки и стандартные стили графика FluidEQ. Пользуйтесь ими, вообще не регистрируясь.',
   'plus.signedOut.account.title': 'С бесплатным аккаунтом',
   'plus.signedOut.account.body':
-    'Получайте сцены из галереи (первую — бесплатно) и создавайте свои сцены в «Студии».',
+    'Получайте сцены и стили в Магазине (первую сцену — бесплатно) и создавайте свои сцены в «Студии».',
   'plus.signedOut.create': 'Создать бесплатный аккаунт',
   'plus.signedOut.createSub.one': 'и получить {count} сцену',
   'plus.signedOut.createSub.few': 'и получить {count} сцены',
@@ -213,13 +215,10 @@ const plus = {
   'plus.signedOut.createSub.other': 'и получить {count} сцены',
   'plus.signedOut.haveAccount': 'Уже есть аккаунт?',
   'plus.signedOut.sceneGet': '{name}: создайте аккаунт, чтобы получить её',
-  'plus.signedOut.places': 'Сцена движется под вашу музыку',
-  'plus.signedOut.place.graph': 'На графике эквалайзера',
-  'plus.signedOut.place.desktop': 'На рабочем столе, с FluidWallpapers',
-  'plus.signedOut.place.lights': 'На вашей RGB-подсветке',
+  'plus.signedOut.storeKinds': 'Всё в Магазине',
   'plus.signedOut.gallery.title': 'От FluidEQ и его авторов',
   'plus.signedOut.gallery.body':
-    'Новые сцены каждую неделю. Любую можно посмотреть несколько секунд, прежде чем получить.',
+    'Новые сцены каждую неделю, а в Магазине — новые темы, скины и регуляторы.',
   'plus.signedOut.studio.title': 'Создайте свою в «Студии»',
   'plus.signedOut.studio.body':
     'Опубликуйте её и получайте полкредита каждый раз, когда кто-то получает её за платный кредит, — до 3 кредитов за сцену, пока не откроется маркетплейс.',
@@ -231,7 +230,7 @@ const plus = {
   'plus.signedOut.offerTitle.many': '{count} сцен бесплатно',
   'plus.signedOut.offerTitle.other': '{count} сцены бесплатно',
   'plus.signedOut.offerBody':
-    'Бесплатный аккаунт начинается с одного кредита, и каждая полученная сцена остаётся вашей навсегда.',
+    'Бесплатный аккаунт начинается с одного кредита. Всё, что вы получаете за кредиты, сцены или стили, остаётся вашим навсегда.',
   'plus.signedOut.step.create': 'Создайте аккаунт',
   'plus.signedOut.step.confirm': 'Подтвердите почту',
   'plus.signedOut.step.pick': 'Выберите сцену, которую оставите себе',

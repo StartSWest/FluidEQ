@@ -194,20 +194,22 @@ const plus = {
   'plus.welcome.scene.reefLight': 'リーフの光',
   'plus.welcome.scene.lanternLake': 'ランタンの湖',
   'plus.welcome.scene.prismBloom': 'プリズムの花',
+  'plus.welcome.look.jadeTemple': '翡翠の寺',
+  'plus.welcome.look.walnutValves': 'ウォルナットと真空管',
+  'plus.welcome.look.chronograph': 'クロノグラフ',
+  'plus.welcome.look.jadeHandle': '翡翠',
+  'plus.welcome.look.sakura': '桜',
 
   // The tab before signing in (`VisualizersSignedOut`).
-  'plus.signedOut.title.one': 'シーンを{count}つ無料で差し上げます。',
-  'plus.signedOut.title.few': 'シーンを{count}つ無料で差し上げます。',
-  'plus.signedOut.title.many': 'シーンを{count}つ無料で差し上げます。',
-  'plus.signedOut.title.other': 'シーンを{count}つ無料で差し上げます。',
+  'plus.signedOut.storeTitle': 'FluidEQ のためのシーンとルック。',
   'plus.signedOut.line':
-    '無料アカウントを作成して、スタート用のクレジットを受け取りましょう。1クレジットで、ずっと使えるシーンを1つ入手できます。',
+    '無料アカウントを作成しましょう。スタート用のクレジットで、ずっと使えるシーンを1つ入手できます。クレジットでは、ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイルも入手できます。',
   'plus.signedOut.free.title': '無料・アカウント不要',
   'plus.signedOut.free.body':
     'FluidEQ のイコライザー、オーディオエフェクト、音楽再生、グラフの標準の見た目。登録しなくても使えます。',
   'plus.signedOut.account.title': '無料アカウントがあれば',
   'plus.signedOut.account.body':
-    'ギャラリーでシーンを入手（最初の分は無料）、スタジオで自分のシーンを作成できます。',
+    'ストアでシーンとルックを入手（最初のシーンは無料）、スタジオで自分のシーンを作成できます。',
   'plus.signedOut.create': '無料アカウントを作成',
   'plus.signedOut.createSub.one': 'シーンを{count}つ入手',
   'plus.signedOut.createSub.few': 'シーンを{count}つ入手',
@@ -215,13 +217,10 @@ const plus = {
   'plus.signedOut.createSub.other': 'シーンを{count}つ入手',
   'plus.signedOut.haveAccount': 'アカウントをお持ちですか？',
   'plus.signedOut.sceneGet': '{name}：入手するにはアカウントを作成してください',
-  'plus.signedOut.places': 'シーンは音楽に合わせて動きます',
-  'plus.signedOut.place.graph': 'EQ グラフの上で',
-  'plus.signedOut.place.desktop': 'FluidWallpapers でデスクトップに',
-  'plus.signedOut.place.lights': 'RGB ライトで',
+  'plus.signedOut.storeKinds': 'ストアにあるもの',
   'plus.signedOut.gallery.title': 'FluidEQ とクリエイターによるシーン',
   'plus.signedOut.gallery.body':
-    '毎週新しいシーンが登場。入手する前に、どれでも数秒間見られます。',
+    '毎週新しいシーンが登場。ストアには新しいテーマ、スキン、コントロールも。',
   'plus.signedOut.studio.title': 'スタジオで自分のシーンを',
   'plus.signedOut.studio.body':
     '公開すると、誰かが有料クレジットで入手するたびに 0.5 クレジットを受け取れます。マーケットプレイスが始まるまでは 1 シーンにつき最大 3 クレジットです。',
@@ -233,7 +232,7 @@ const plus = {
   'plus.signedOut.offerTitle.many': 'シーン{count}つが無料',
   'plus.signedOut.offerTitle.other': 'シーン{count}つが無料',
   'plus.signedOut.offerBody':
-    '無料アカウントには1クレジットが付いていて、入手したシーンはずっとあなたのものです。',
+    '無料アカウントには1クレジットが付いています。クレジットで入手したもの（シーンもルックも）はずっとあなたのものです。',
   'plus.signedOut.step.create': 'アカウントを作成',
   'plus.signedOut.step.confirm': 'メールを確認',
   'plus.signedOut.step.pick': '残しておくシーンを選ぶ',

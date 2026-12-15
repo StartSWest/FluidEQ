@@ -124,7 +124,7 @@ const subscription = {
   'subscription.account.ends': 'Ends on {date} · works in FluidWallpapers too',
   'subscription.welcome.title': 'Or every scene, with Plus',
   'subscription.welcome.body':
-    "Every scene in the gallery, new ones too, while you're a member. One subscription for FluidEQ and FluidWallpapers.",
+    'Every scene in the gallery, new ones too, in FluidEQ and FluidWallpapers. Looks are got with credits, and each one joins Plus on the date the Store shows.',
   'subscription.welcome.signIn': 'Sign in to get Plus',
   'subscription.renew': 'Renew Plus',
   'subscription.pass.member': 'Member',

@@ -1,0 +1,14 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// The kinds' colours, apart from each other and from Plus's lilac, which
+// says Plus everywhere: the knob's pink was lilac in the first drawing. A
+// window theme is amber (`$amber`) and a scene the accent. Variables only:
+// any stylesheet may use them without its own copy of a card's rules.
+$look-kind-graph: #5cc8ff;
+$look-kind-knob: #f77fd0;
+$look-kind-slider: #5fe0a0;
+$look-kind-rack: #ff7a6b;

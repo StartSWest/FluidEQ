@@ -1,4 +1,5 @@
 import type { TranslationKey } from 'common/i18n/en';
+import type { TLookPackKind } from 'common/lookPack';
 import { STARTER_CREDITS } from 'common/sceneStore';
 import { requestAccountPanel } from '../account/accountPanel';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
@@ -12,8 +13,14 @@ import nebulaHeart from '../../../assets/plus/nebula-heart.jpg';
 import neonHorizon from '../../../assets/plus/neon-horizon.jpg';
 import prismBloom from '../../../assets/plus/prism-bloom.jpg';
 import reefLight from '../../../assets/plus/reef-light.jpg';
+import sakura from '../../../assets/store/graph-sakura.jpg';
+import jadeHandle from '../../../assets/store/handle-jade.jpg';
+import jadeTemple from '../../../assets/store/jade-temple.jpg';
+import chronograph from '../../../assets/store/knob-chrono.jpg';
+import walnutValves from '../../../assets/store/walnut-valves.jpg';
+import { KIND_GLYPH } from '../store/LookCard';
 import CreditCoin from './CreditCoin';
-import PublicSceneWall from './PublicSceneWall';
+import PublicSceneWall, { type TWallPlace } from './PublicSceneWall';
 import { landInGalleryOnSignIn } from './signedOutLanding';
 import SignedOutPlus from './SignedOutPlus';
 import '../styles/VisualizersSignedOutOffer.scss';
@@ -21,10 +28,11 @@ import '../styles/VisualizersSignedOut.scss';
 
 /**
  * Six of FluidEQ's scenes, as pictures: frames of the real scenes, shipped
- * as images, so the page needs no GPU and no server. The wall shows the
- * gallery's own public posters and clips over them when it can
- * (`PublicSceneWall`); these fill in where it cannot, and lead the offer's
- * fan. Each is named by its pack id, so the wall never shows one twice.
+ * as images, so the page needs no GPU and no server. The wall's scene place
+ * shows the gallery's own public poster and clip when it can
+ * (`PublicSceneWall`); these fill in where it cannot, and one stands in the
+ * offer's fan. Each is named by its pack id, so the wall never shows one
+ * twice.
  */
 const WALL: readonly {
   id: string;
@@ -59,13 +67,80 @@ const WALL: readonly {
   },
 ];
 
-/** Three of the wall's scenes for the offer's fan, left to right. */
-const FAN = [WALL[1], WALL[0], WALL[4]];
+/**
+ * Looks from the Store, one of each kind, as pictures shipped with the app
+ * (their Store previews, never a pack): the wall is whole offline and from
+ * its first frame.
+ */
+const LOOKS = {
+  theme: {
+    id: 'jade-temple',
+    kind: 'theme',
+    key: 'plus.welcome.look.jadeTemple',
+    picture: jadeTemple,
+  },
+  rack: {
+    id: 'walnut-valves',
+    kind: 'rack',
+    key: 'plus.welcome.look.walnutValves',
+    picture: walnutValves,
+  },
+  knob: {
+    id: 'knob-chrono',
+    kind: 'knob',
+    key: 'plus.welcome.look.chronograph',
+    picture: chronograph,
+  },
+  slider: {
+    id: 'handle-jade',
+    kind: 'slider',
+    key: 'plus.welcome.look.jadeHandle',
+    picture: jadeHandle,
+  },
+  graph: {
+    id: 'graph-sakura',
+    kind: 'graph',
+    key: 'plus.welcome.look.sakura',
+    picture: sakura,
+  },
+} as const;
 
-const PLACES: readonly { glyph: TCommunityGlyph; key: TranslationKey }[] = [
-  { glyph: 'graph-play', key: 'plus.signedOut.place.graph' },
-  { glyph: 'monitor', key: 'plus.signedOut.place.desktop' },
-  { glyph: 'lighting', key: 'plus.signedOut.place.lights' },
+/**
+ * The wall in reading order (Ivan, 2026-12-14, option A: "the mixed mosaic
+ * with each picture naming its kind"): a window theme leads, then a scene,
+ * a DSP skin, a knob, a slider and a graph style.
+ */
+const MOSAIC = [
+  LOOKS.theme,
+  'scene',
+  LOOKS.rack,
+  LOOKS.knob,
+  LOOKS.slider,
+  LOOKS.graph,
+] as const;
+
+/** The offer's fan, left to right: a theme, a scene, a knob. */
+const FAN = [
+  { key: 'theme', picture: jadeTemple, className: 'is-theme' },
+  { key: 'scene', picture: WALL[0].picture, className: undefined },
+  { key: 'knob', picture: chronograph, className: 'is-knob' },
+] as const;
+
+/**
+ * Every kind the Store holds, by its shelf's name and glyph, in the colour
+ * its pictures on the wall are named in.
+ */
+const STORE_KINDS: readonly {
+  kind: TLookPackKind | 'scene';
+  glyph: TCommunityGlyph;
+  key: TranslationKey;
+}[] = [
+  { kind: 'scene', glyph: 'looks', key: 'lookStore.place.scenes' },
+  { kind: 'theme', glyph: KIND_GLYPH.theme, key: 'lookStore.place.theme' },
+  { kind: 'rack', glyph: KIND_GLYPH.rack, key: 'lookStore.place.rack' },
+  { kind: 'knob', glyph: KIND_GLYPH.knob, key: 'lookStore.place.knobs' },
+  { kind: 'slider', glyph: KIND_GLYPH.slider, key: 'lookStore.place.sliders' },
+  { kind: 'graph', glyph: KIND_GLYPH.graph, key: 'lookStore.place.graphs' },
 ];
 
 const POINTS: readonly {
@@ -182,7 +257,7 @@ export default function VisualizersSignedOut({
               {t('tabs.plus')}
             </span>
             <h2 className="signed-out__title" id="signed-out-title">
-              {t(`plus.signedOut.title.${plural}` as TranslationKey, count)}
+              {t('plus.signedOut.storeTitle')}
             </h2>
             <p className="signed-out__line">{t('plus.signedOut.line')}</p>
 
@@ -208,6 +283,16 @@ export default function VisualizersSignedOut({
             </div>
 
             <PublicSceneWall
+              places={MOSAIC.map((place): TWallPlace =>
+                place === 'scene'
+                  ? place
+                  : {
+                      id: place.id,
+                      kind: place.kind,
+                      name: t(place.key),
+                      picture: place.picture,
+                    },
+              )}
               stills={WALL.map((still) => ({
                 id: still.id,
                 name: t(still.key),
@@ -220,13 +305,13 @@ export default function VisualizersSignedOut({
 
             <div className="signed-out__places">
               <span className="signed-out__places-title">
-                {t('plus.signedOut.places')}
+                {t('plus.signedOut.storeKinds')}
               </span>
               <ul className="signed-out__place-list">
-                {PLACES.map((place) => (
-                  <li key={place.key}>
-                    <Glyph name={place.glyph} className="signed-out__glyph" />
-                    {t(place.key)}
+                {STORE_KINDS.map((kind) => (
+                  <li key={kind.key} className={`is-${kind.kind}`}>
+                    <Glyph name={kind.glyph} className="signed-out__glyph" />
+                    {t(kind.key)}
                   </li>
                 ))}
               </ul>
@@ -237,14 +322,19 @@ export default function VisualizersSignedOut({
             className="signed-out__offer"
             aria-labelledby="signed-out-offer"
           >
-            {/* The three scenes the credit is for, fanned like a hand of
-                cards behind the coin. */}
+            {/* What credits are for, fanned like a hand of cards behind
+                the coin: a theme, a scene, a knob. */}
             <div
               ref={fanRef}
               className={`signed-out__fan${fanShown ? '' : ' is-still'}`}
             >
-              {FAN.map((scene) => (
-                <img key={scene.key} src={scene.picture} alt="" />
+              {FAN.map((card) => (
+                <img
+                  key={card.key}
+                  className={card.className}
+                  src={card.picture}
+                  alt=""
+                />
               ))}
               <CreditCoin size="l" badge={STARTER_CREDITS} />
             </div>

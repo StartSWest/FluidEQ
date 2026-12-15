@@ -216,7 +216,6 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
     ],
   ],
   'src/renderer/plus/VisualizersSignedOut.tsx': [
-    ['plus.signedOut.title.{one,few,many,other}', 'plus.signedOut.title.*'],
     [
       'plus.signedOut.createSub.{one,few,many,other}',
       'plus.signedOut.createSub.*',

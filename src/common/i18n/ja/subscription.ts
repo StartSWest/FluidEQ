@@ -124,7 +124,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.account.ends': '{date} に終了 · FluidWallpapers でも有効',
   'subscription.welcome.title': 'または Plus ですべてのシーン',
   'subscription.welcome.body':
-    'メンバーの間、新作も含めてギャラリーのすべてのシーン。FluidEQ と FluidWallpapers で共通のサブスクリプションです。',
+    '新作も含めてギャラリーのすべてのシーンを、FluidEQ と FluidWallpapers で。ルックはクレジットで入手でき、それぞれストアに表示される日に Plus に追加されます。',
   'subscription.welcome.signIn': 'サインインして Plus に登録',
   'subscription.renew': 'Plus を再開',
   'subscription.pass.member': 'メンバー',

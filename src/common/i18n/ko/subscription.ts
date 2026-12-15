@@ -119,7 +119,7 @@ const subscription = {
   'subscription.account.ends': '{date}에 종료 · FluidWallpapers에서도 사용',
   'subscription.welcome.title': '또는 Plus로 모든 장면',
   'subscription.welcome.body':
-    '회원인 동안 새 장면까지 갤러리의 모든 장면. FluidEQ와 FluidWallpapers에서 하나의 구독입니다.',
+    '새 장면까지 갤러리의 모든 장면을 FluidEQ와 FluidWallpapers에서. 룩은 크레딧으로 받을 수 있으며, 각각 스토어에 표시된 날짜에 Plus에 추가됩니다.',
   'subscription.welcome.signIn': '로그인하고 Plus 가입',
   'subscription.renew': 'Plus 갱신',
   'subscription.pass.member': '회원',

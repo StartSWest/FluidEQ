@@ -11,6 +11,7 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'spacing' as *;
 @use 'theme' as *;
 @use 'libraryTokens' as *;
+@use 'lookKinds' as kinds;
 
 // The Scenes tab before signing in (`VisualizersSignedOut`): the gallery's
 // own cards behind (`assets/plus/gallery-ground.jpg`, remade each release by
@@ -239,19 +240,37 @@ it under the terms of the GNU General Public License version 3 or later.
     object-fit: cover;
   }
 
-  // The name on a soft fall of shade along the picture's foot rather than a
-  // black pill over it: the pill was a box on every picture.
+  // The kind and the name on a soft fall of shade along the picture's foot
+  // rather than a black pill over it: the pill was a box on every picture.
   figcaption {
     position: absolute;
     inset: auto 0 0;
-    padding: 18px 10px 7px;
-    overflow: hidden;
+    display: grid;
+    gap: 1px;
+    padding: 22px 10px 7px;
     color: $white;
     font-size: $text-small;
     font-weight: $weight-semibold;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    background: linear-gradient(180deg, transparent, rgba($black, 0.62));
+    // Darker than a scene's name alone needed: the kind's colour must read on
+    // a pale picture too (the cherry-blossom graph is pink to its foot), and
+    // the name over a slider's own readouts. At 0.55 under the kind line the
+    // graph style's blue was lost on Sakura's pink.
+    background: linear-gradient(
+      180deg,
+      transparent,
+      rgba($black, 0.74) 34%,
+      rgba($black, 0.9)
+    );
+  }
+
+  // A window theme shows its rail and its first pane; a knob's picture has
+  // the knob right of centre.
+  &.is-theme img {
+    object-position: 0% 50%;
+  }
+
+  &.is-knob img {
+    object-position: 78% 50%;
   }
 
   // The lead scene, larger, its picture drifting the way the scene moves -
@@ -266,7 +285,7 @@ it under the terms of the GNU General Public License version 3 or later.
     }
 
     figcaption {
-      padding: 30px 14px 11px;
+      padding: 34px 14px 11px;
       font-size: $text-body;
     }
   }
@@ -343,6 +362,69 @@ it under the terms of the GNU General Public License version 3 or later.
   pointer-events: none;
 }
 
+// What each picture is, over its name, in the colour the Store's cards give
+// its kind, so a theme or a knob is never taken for a scene. Over the shade
+// at the picture's foot, light or dark window alike.
+// On a narrow tile a long kind ("Estilo de gráfica") wraps rather than
+// losing its end: the kind is the point of the line.
+.signed-out__kind {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 5px;
+  color: var(--wall-kind);
+  font-size: $text-micro;
+  line-height: 1.3;
+  @include tracking(0.04em);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+
+  svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
+    margin-top: 0.05em;
+  }
+}
+
+// A long name in a narrow tile ("Неоновый горизонт" at the narrowest
+// window) takes a second line before it is cut.
+.signed-out__name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+// Each kind's colour, as the Store's cards wear it (`_lookKinds.scss`):
+// on the wall's captions and on the kinds listed under it.
+.signed-out {
+  .is-scene {
+    --wall-kind: #{$secondary-default};
+  }
+
+  .is-theme {
+    --wall-kind: #{$amber};
+  }
+
+  .is-rack {
+    --wall-kind: #{kinds.$look-kind-rack};
+  }
+
+  .is-knob {
+    --wall-kind: #{kinds.$look-kind-knob};
+  }
+
+  .is-slider {
+    --wall-kind: #{kinds.$look-kind-slider};
+  }
+
+  .is-graph {
+    --wall-kind: #{kinds.$look-kind-graph};
+  }
+}
+
 @keyframes signed-out-shimmer {
   to {
     background-position: -200% 0;
@@ -371,7 +453,8 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-// Where a scene plays: a glyph and a few words each, no chip.
+// Every kind the Store holds: a glyph in the kind's colour and its shelf's
+// name, no chip.
 .signed-out__places {
   display: grid;
   gap: 9px;
@@ -397,6 +480,16 @@ it under the terms of the GNU General Public License version 3 or later.
     gap: 8px;
     color: $text-muted;
     font-size: $text-small;
+  }
+
+  .signed-out__glyph {
+    color: var(--wall-kind, $secondary-default);
+
+    // On a white window the kind's colour is darkened towards the ink, as on
+    // the Store's cards, so the amber and the mint still read.
+    :root[data-window-ink='dark'] & {
+      color: color-mix(in srgb, var(--wall-kind) 55%, #{$text-primary});
+    }
   }
 }
 

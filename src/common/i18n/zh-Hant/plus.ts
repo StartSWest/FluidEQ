@@ -173,20 +173,22 @@ const plus = {
   'plus.welcome.scene.reefLight': '礁石燈',
   'plus.welcome.scene.lanternLake': '燈籠湖',
   'plus.welcome.scene.prismBloom': '稜鏡綻放',
+  'plus.welcome.look.jadeTemple': '翡翠殿',
+  'plus.welcome.look.walnutValves': '胡桃木與真空管',
+  'plus.welcome.look.chronograph': '計時碼錶',
+  'plus.welcome.look.jadeHandle': '翡翠',
+  'plus.welcome.look.sakura': '櫻花',
 
   // The tab before signing in (`VisualizersSignedOut`).
-  'plus.signedOut.title.one': '{count} 個場景由我們買單。',
-  'plus.signedOut.title.few': '{count} 個場景由我們買單。',
-  'plus.signedOut.title.many': '{count} 個場景由我們買單。',
-  'plus.signedOut.title.other': '{count} 個場景由我們買單。',
+  'plus.signedOut.storeTitle': '為您的 FluidEQ 準備的場景和外觀。',
   'plus.signedOut.line':
-    '建立免費帳戶並領取起步點數。每個點數可換一個永久屬於您的場景。',
+    '建立免費帳戶：起步點數可換一個永久屬於您的場景。用點數還能取得視窗主題、DSP 外觀、旋鈕、滑桿和圖表樣式。',
   'plus.signedOut.free.title': '免費，無需帳戶',
   'plus.signedOut.free.body':
     'FluidEQ 的等化器、音訊效果、音樂播放和圖表的標準樣式。無需註冊即可使用。',
   'plus.signedOut.account.title': '有了免費帳戶',
   'plus.signedOut.account.body':
-    '從畫廊取得場景（第一個免費），並在「工作室」中製作自己的場景。',
+    '從商店取得場景和外觀（第一個場景免費），並在「工作室」中製作自己的場景。',
   'plus.signedOut.create': '建立免費帳戶',
   'plus.signedOut.createSub.one': '並取得 {count} 個場景',
   'plus.signedOut.createSub.few': '並取得 {count} 個場景',
@@ -194,13 +196,10 @@ const plus = {
   'plus.signedOut.createSub.other': '並取得 {count} 個場景',
   'plus.signedOut.haveAccount': '已經有帳戶？',
   'plus.signedOut.sceneGet': '{name}：建立帳戶即可取得',
-  'plus.signedOut.places': '場景隨您的音樂而動',
-  'plus.signedOut.place.graph': '在 EQ 曲線圖上',
-  'plus.signedOut.place.desktop': '用 FluidWallpapers 放到桌面上',
-  'plus.signedOut.place.lights': '在您的 RGB 燈光上',
+  'plus.signedOut.storeKinds': '商店裡的一切',
   'plus.signedOut.gallery.title': '由 FluidEQ 及其創作者製作',
   'plus.signedOut.gallery.body':
-    '每週都有新場景。取得之前，任何場景都可以先看幾秒。',
+    '每週都有新場景，商店裡還有新的主題、外觀和控制項。',
   'plus.signedOut.studio.title': '在工作室製作您自己的',
   'plus.signedOut.studio.body':
     '發布後，每當有人用付費點數取得它，您就能賺到半個點數；在市集開放之前，每個場景最多 3 點數。',
@@ -212,7 +211,7 @@ const plus = {
   'plus.signedOut.offerTitle.many': '{count} 個場景，免費',
   'plus.signedOut.offerTitle.other': '{count} 個場景，免費',
   'plus.signedOut.offerBody':
-    '免費帳戶附帶一個點數，您取得的每個場景都永久屬於您。',
+    '免費帳戶附帶一個點數。用點數取得的場景或外觀，都永久屬於您。',
   'plus.signedOut.step.create': '建立帳戶',
   'plus.signedOut.step.confirm': '確認電子郵件',
   'plus.signedOut.step.pick': '挑選要保留的場景',
