@@ -41,6 +41,26 @@ it under the terms of the GNU General Public License version 3 or later.
   @include dialog.backdrop(1425);
 }
 
+// No scrollbar in a picture. The pages a slide draws (`TourLiveFigure`, the
+// walks' `WalkFigure`) are the app's own, with its scrolling columns, and
+// inert: no hand ever scrolls them, so a bar there is never a control, only
+// width taken from the page. Where a column's content stood near its
+// height, the bar an overflow brought took its width, the column's plots
+// and lines grew shorter, the overflow went and the bar with it, and back,
+// over and over (Ivan, 2026-12-15: "the what new flickers due the scroll
+// showing and hiding", and "only inside whats new"). Measured in the help
+// harness at 1500 x 900 and 2000 x 1125, the Library's, the Gaming Lab's
+// and Auto EQ's columns came and went, and the side column's and the rail's
+// stood in the picture throughout. In these pictures no bar is drawn and
+// none takes room; what overflows is still clipped where the app clips it.
+// The app's own pages and the slide's scroller keep theirs.
+:is(.tour-walk__drawing, .tour-live__drawing) {
+  &,
+  * {
+    scrollbar-width: none;
+  }
+}
+
 // Two thirds of the window wide, and two thirds tall wherever that is 780px
 // or more. The panel is a presentation, not a form: it is sized to the screen
 // rather than to its content, and the content is sized to the panel — every
