@@ -68,11 +68,7 @@ const lookStore = {
   'lookStore.notice.see': '見る',
   'lookStore.open': '{name} を見る',
   'lookStore.kind.scene': 'シーン',
-  'lookStore.featured.scene': 'グラフの上で音楽に合わせて動きます',
   'lookStore.featured.seeAll': 'すべて見る',
-  'lookStore.featured.previous': '前へ',
-  'lookStore.featured.next': '次へ',
-  'lookStore.featured.slide': '{number} / {count}：{name}',
   'lookStore.coming.title': 'ルックは準備中です',
   'lookStore.coming.body':
     'この棚は、ストアが開き次第いっぱいになります。シーンはもう並んでいます。',

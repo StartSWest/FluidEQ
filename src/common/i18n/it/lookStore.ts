@@ -75,11 +75,7 @@ const lookStore = {
   'lookStore.notice.see': 'Vedilo',
   'lookStore.open': 'Vedi {name}',
   'lookStore.kind.scene': 'Scena',
-  'lookStore.featured.scene': 'Si muove sul grafico insieme alla musica',
   'lookStore.featured.seeAll': 'Vedi tutti',
-  'lookStore.featured.previous': 'Precedente',
-  'lookStore.featured.next': 'Successivo',
-  'lookStore.featured.slide': '{number} di {count}: {name}',
   'lookStore.coming.title': 'I look stanno arrivando',
   'lookStore.coming.body':
     'Questo scaffale si riempie appena il Negozio lo apre. Le scene ci sono già.',

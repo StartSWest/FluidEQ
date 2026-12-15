@@ -74,11 +74,7 @@ const lookStore = {
   'lookStore.notice.see': 'Посмотреть',
   'lookStore.open': 'Открыть {name}',
   'lookStore.kind.scene': 'Сцена',
-  'lookStore.featured.scene': 'Играет на графике и движется под музыку',
   'lookStore.featured.seeAll': 'Смотреть все',
-  'lookStore.featured.previous': 'Назад',
-  'lookStore.featured.next': 'Далее',
-  'lookStore.featured.slide': '{number} из {count}: {name}',
   'lookStore.coming.title': 'Стили уже в пути',
   'lookStore.coming.body':
     'Эта полка заполнится, как только «Магазин» её откроет. Сцены уже здесь.',

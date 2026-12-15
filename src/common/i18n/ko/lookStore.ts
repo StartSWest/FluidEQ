@@ -70,11 +70,7 @@ const lookStore = {
   'lookStore.notice.see': '보기',
   'lookStore.open': '{name} 보기',
   'lookStore.kind.scene': '장면',
-  'lookStore.featured.scene': '그래프 위에서 음악에 맞춰 움직입니다',
   'lookStore.featured.seeAll': '모두 보기',
-  'lookStore.featured.previous': '이전',
-  'lookStore.featured.next': '다음',
-  'lookStore.featured.slide': '{number}/{count}: {name}',
   'lookStore.coming.title': '룩이 곧 도착합니다',
   'lookStore.coming.body':
     '이 선반은 스토어가 여는 대로 채워집니다. 장면은 이미 준비되어 있습니다.',

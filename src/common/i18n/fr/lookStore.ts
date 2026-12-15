@@ -80,12 +80,7 @@ const lookStore = {
   'lookStore.notice.see': 'Le voir',
   'lookStore.open': 'Voir {name}',
   'lookStore.kind.scene': 'Scène',
-  'lookStore.featured.scene':
-    'S’anime sur le graphique au rythme de la musique',
   'lookStore.featured.seeAll': 'Tout voir',
-  'lookStore.featured.previous': 'Précédent',
-  'lookStore.featured.next': 'Suivant',
-  'lookStore.featured.slide': '{number} sur {count} : {name}',
   'lookStore.coming.title': 'Les looks arrivent',
   'lookStore.coming.body':
     'Ce rayon se remplit dès que la Boutique l’ouvre. Les scènes sont déjà là.',

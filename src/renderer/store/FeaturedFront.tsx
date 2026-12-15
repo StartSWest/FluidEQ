@@ -20,7 +20,10 @@ import {
 } from '../plus/plusNavigation';
 import useGalleryLocalScenes from '../plus/useGalleryLocalScenes';
 import { useTranslation } from '../utils/I18nContext';
-import FeaturedShowcase, { type TFeaturedPiece } from './FeaturedShowcase';
+import FeaturedShowcase, {
+  SHOWCASE_PIECES,
+  showcasePieces,
+} from './FeaturedShowcase';
 import LookCard, { KIND_GLYPH } from './LookCard';
 
 /** A shelf of looks as Featured shows it: a row of its newest. */
@@ -28,8 +31,6 @@ export interface IFeaturedShelf {
   place: TPlusPlace;
   kind: TLookListingKind;
   title: TranslationKey;
-  /** What its looks change, said under a piece of it in the showcase. */
-  lead: TranslationKey;
   looks: ILookListing[];
 }
 
@@ -84,15 +85,16 @@ function Row({
 
 /**
  * The Store's Featured (Ivan, 2026-12-14: "dude this is not what you
- * promised for the destacado"): what the mockups he was shown promised,
- * showcase 1 and grouping A. On top, one newest piece of every kind, a scene
- * among them, one at a time across the shelf (`FeaturedShowcase`); under it
- * a row for each kind, scenes first, with its newest four, how many it has
- * and the way to its whole shelf.
+ * promised for the destacado"): grouping A of the mockups he was shown. On
+ * top, three pieces side by side, the newest scene and the newest looks
+ * (`FeaturedShowcase`; it was one piece at a time across the shelf until he
+ * found it "to much space and waste"); under them a row for each kind,
+ * scenes first, with its newest four after the header's, how many it has and
+ * the way to its whole shelf.
  *
  * The scenes come from the gallery's own newest list. Until it has answered
- * the showcase stands as a waiting stage of its own size and the scenes'
- * row as placeholder cards, so nothing moves when they come.
+ * the showcase stands as three waiting tiles of their own size and the
+ * scenes' row as placeholder cards, so nothing moves when they come.
  */
 export default function FeaturedFront({
   shelves,
@@ -113,15 +115,31 @@ export default function FeaturedFront({
 
   const openScene = (scene: IGalleryScene) =>
     openGalleryPage({ kind: 'scene', scene, from: NEWEST });
-  const scenes = list.scenes.slice(0, ROW);
-  const [newestScene] = scenes;
-  const pieces: TFeaturedPiece[] = [
-    ...(newestScene ? [{ kind: 'scene' as const, scene: newestScene }] : []),
-    ...shelves.flatMap(({ looks, lead }) => {
+  const [newestScene] = list.scenes;
+  const pieces = showcasePieces(
+    newestScene,
+    shelves.flatMap(({ looks }) => {
       const look = looks.find(({ onSale }) => onSale);
-      return look ? [{ kind: 'look' as const, look, lead }] : [];
+      return look ? [look] : [];
     }),
-  ];
+  );
+  // What the header shows is not shown again right under it: its scene and
+  // its looks leave their rows, which go on with the next newest. Until the
+  // gallery answers, a scene is counted on for the header's first place, so
+  // a row loses a look then only if the gallery has none.
+  const headerLooks = pieces.flatMap((piece) =>
+    piece.kind === 'look' ? [piece.look.id] : [],
+  );
+  const inHeader = new Set(
+    list.loaded ? headerLooks : headerLooks.slice(0, SHOWCASE_PIECES - 1),
+  );
+  const scenes = list.scenes
+    .filter((scene) => scene !== newestScene)
+    .slice(0, ROW);
+  const rows = shelves.map((shelf) => ({
+    ...shelf,
+    shown: shelf.looks.filter(({ id }) => !inHeader.has(id)).slice(0, ROW),
+  }));
 
   return (
     <div className="look-front">
@@ -137,8 +155,9 @@ export default function FeaturedFront({
           role="status"
           aria-label={t('store.loading')}
         >
-          <div className="look-showcase__stage" />
-          <div className="look-showcase__nav" />
+          {Array.from({ length: SHOWCASE_PIECES }, (_, at) => (
+            <div key={at} className="look-showcase__tile" />
+          ))}
         </div>
       )}
 
@@ -163,9 +182,9 @@ export default function FeaturedFront({
         </Row>
       )}
 
-      {shelves
-        .filter(({ looks }) => looks.length > 0)
-        .map(({ place, kind, title, looks }) => (
+      {rows
+        .filter(({ shown }) => shown.length > 0)
+        .map(({ place, kind, title, looks, shown }) => (
           <Row
             key={place}
             glyph={KIND_GLYPH[kind]}
@@ -173,7 +192,7 @@ export default function FeaturedFront({
             count={looks.length}
             place={place}
           >
-            {looks.slice(0, ROW).map((look) => (
+            {shown.map((look) => (
               <LookCard key={look.id} look={look} onOpen={onOpen} />
             ))}
           </Row>

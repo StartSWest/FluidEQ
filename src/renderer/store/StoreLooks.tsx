@@ -116,7 +116,17 @@ const MORE = 4;
  * Featured's rows of looks, in the order of the mockup Ivan was shown: the
  * whole window first, then the controls, the graph and the DSP's cards.
  */
-const FRONT_SHELVES = ['theme', 'knobs', 'sliders', 'graphs', 'rack'] as const;
+// Every kind the Store sells has its row on Featured, the top wave and the
+// meter too (2026-12-14), after the controls they stand beside in the window.
+const FRONT_SHELVES = [
+  'theme',
+  'knobs',
+  'sliders',
+  'waves',
+  'meters',
+  'graphs',
+  'rack',
+] as const;
 
 /** Before the Store sells a look: said plainly, with the way to the scenes it has now. */
 function Coming() {
@@ -237,7 +247,6 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
       place: shelf,
       kind: SHELF_KIND[shelf],
       title: HEAD[shelf].title,
-      lead: HEAD[shelf].lead,
       looks: shownIn(shelf, listing, plusMember),
     }));
     content = <FeaturedFront shelves={shelves} onOpen={setOpen} />;

@@ -74,11 +74,7 @@ const lookStore = {
   'lookStore.notice.see': 'Ver',
   'lookStore.open': 'Ver {name}',
   'lookStore.kind.scene': 'Cena',
-  'lookStore.featured.scene': 'Toca no gráfico e se move com a música',
   'lookStore.featured.seeAll': 'Ver todos',
-  'lookStore.featured.previous': 'Anterior',
-  'lookStore.featured.next': 'Próximo',
-  'lookStore.featured.slide': '{number} de {count}: {name}',
   'lookStore.coming.title': 'Os looks estão a caminho',
   'lookStore.coming.body':
     'Esta prateleira se enche assim que a Loja a abrir. As cenas já estão aqui.',

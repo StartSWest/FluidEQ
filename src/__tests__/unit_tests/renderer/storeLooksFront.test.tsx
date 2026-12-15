@@ -2,9 +2,9 @@
  * @jest-environment jsdom
  *
  * The Store's front and a look's page. Featured (Ivan, 2026-12-14: "this is
- * not what you promised for the destacado"): a showcase of one newest piece
- * of each kind, a scene among them, turned only by a hand, and a row of the
- * newest four of each kind under it. A look's page (2026-12-13) has more of
+ * not what you promised for the destacado"): three pieces side by side on
+ * top, the newest scene and the newest looks ("perhaps we can put 3 things in
+ * the header"), and a row of the newest four of each kind under them. A look's page (2026-12-13) has more of
  * its kind under it ("I want something nicer") and gives way to the rail
  * ("when switching to another menu item it needs to go there").
  */
@@ -16,11 +16,12 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from '@testing-library/react';
 import type { ILookListing, TLookStoreOutcome } from 'common/lookStore';
 import type { IGalleryScene } from 'common/plusGallery';
 import { openGalleryPage, openPlusPlace } from 'renderer/plus/plusNavigation';
-import { showcaseStep } from 'renderer/store/FeaturedShowcase';
+import { showcasePieces } from 'renderer/store/FeaturedShowcase';
 import StoreLooks from 'renderer/store/StoreLooks';
 import {
   noteStoreRailPress,
@@ -135,17 +136,11 @@ const show = async (place: 'featured' | 'sliders' | 'knobs') => {
   return shelves;
 };
 
-const said = () => document.querySelector('.look-showcase__said')?.textContent;
-const reachable = () =>
-  [...document.querySelectorAll<HTMLElement>('.look-showcase__slide')]
-    // jsdom has no `inert` property; the attribute is what React writes.
-    .filter((slide) => !slide.hasAttribute('inert'))
-    .map((slide) => slide.querySelector('.look-showcase__name')?.textContent);
-// A dot of the showcase: named for its piece, as the piece's card in its row is.
-const dot = (name: string) =>
-  document.querySelector(
-    `.look-showcase__dot[aria-label="${name}"]`,
-  ) as HTMLElement;
+/** The names over the showcase's tiles, in order. */
+const tiles = () =>
+  [...document.querySelectorAll('.look-showcase__name')].map(
+    (name) => name.textContent,
+  );
 const rowNames = (title: string) =>
   [
     ...(screen
@@ -153,84 +148,87 @@ const rowNames = (title: string) =>
       .querySelectorAll('.look-card__name, .gallery-card__name') ?? []),
   ].map((name) => name.textContent);
 
-describe('where the showcase turns to', () => {
-  it('steps one either way and goes round from both ends', () => {
-    expect(showcaseStep(0, 1, 3)).toBe(1);
-    expect(showcaseStep(2, 1, 3)).toBe(0);
-    expect(showcaseStep(0, -1, 3)).toBe(2);
-    expect(showcaseStep(1, -1, 3)).toBe(0);
-    // One piece: every step stays on it.
-    expect(showcaseStep(0, 1, 1)).toBe(0);
-    expect(showcaseStep(0, -1, 1)).toBe(0);
+describe('what the showcase shows', () => {
+  const at = (day: number) => Date.UTC(2026, 11, day);
+  const sold = (id: string, kind: ILookListing['kind'], day?: number) => ({
+    ...look(id, id, kind),
+    soldSince: day === undefined ? undefined : at(day),
+  });
+
+  it('the newest scene, then the two looks put on sale last', () => {
+    const pieces = showcasePieces(SCENES[0], [
+      sold('knob', 'knob', 2),
+      sold('slider', 'slider', 9),
+      sold('theme', 'theme', 5),
+      sold('graph', 'graph', 1),
+    ]);
+    expect(
+      pieces.map((piece) =>
+        piece.kind === 'look' ? piece.look.id : piece.scene.sceneId,
+      ),
+    ).toEqual(['neon', 'slider', 'theme']);
+  });
+
+  it('keeps the shelves order for looks put on sale together, an undated one last', () => {
+    const pieces = showcasePieces(undefined, [
+      sold('graph', 'graph'),
+      sold('knob', 'knob', 4),
+      sold('slider', 'slider', 4),
+      sold('theme', 'theme', 4),
+    ]);
+    // No scene: a third look takes its place.
+    expect(
+      pieces.map((piece) => (piece.kind === 'look' ? piece.look.id : '')),
+    ).toEqual(['knob', 'slider', 'theme']);
+  });
+
+  it('shows what there is when there are fewer than three', () => {
+    expect(showcasePieces(undefined, [sold('knob', 'knob', 1)])).toHaveLength(
+      1,
+    );
+    expect(showcasePieces(undefined, [])).toEqual([]);
   });
 });
 
 describe("the Store's front", () => {
-  it('shows the newest scene, then the newest look of each kind, one at a time', async () => {
+  it('shows the newest scene and the newest looks side by side, each a way in', async () => {
     gallery.scenes = SCENES;
     await sell(LISTING);
     await show('featured');
+    expect(tiles()).toEqual(['Neon', 'Alu knob', 'Alu handle']);
+    const showcase = screen.getByRole('region', { name: 'Featured' });
+    // Each tile says what it is: its kind over its name.
     expect(
-      [...document.querySelectorAll('.look-showcase__name')].map(
-        (name) => name.textContent,
+      [...showcase.querySelectorAll('.look-showcase__eyebrow')].map(
+        (kind) => kind.textContent,
       ),
-    ).toEqual(['Neon', 'Alu knob', 'Alu handle']);
-    // Only the slide in view can be reached; the others wait off the stage.
-    expect(reachable()).toEqual(['Neon']);
-    expect(said()).toBe('1 of 3: Neon');
-  });
-
-  it('turns only under a hand: the arrows, a dot, the keyboard', async () => {
-    gallery.scenes = SCENES;
-    await sell(LISTING);
-    await show('featured');
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(said()).toBe('2 of 3: Alu knob');
-    expect(reachable()).toEqual(['Alu knob']);
-    expect(dot('Alu knob')).toHaveAttribute('aria-pressed', 'true');
-
-    // Back past the first goes round to the last.
-    fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
-    expect(said()).toBe('3 of 3: Alu handle');
-
-    fireEvent.click(dot('Neon'));
-    expect(said()).toBe('1 of 3: Neon');
-    fireEvent.keyDown(dot('Neon'), {
-      key: 'ArrowLeft',
-    });
-    expect(said()).toBe('3 of 3: Alu handle');
-    fireEvent.keyDown(dot('Neon'), {
-      key: 'ArrowRight',
-    });
-    expect(said()).toBe('1 of 3: Neon');
+    ).toEqual(['Scene', 'Knob', 'Slider']);
+    // Nothing to turn: no arrows, no dots.
+    expect(within(showcase).queryByRole('button', { name: 'Next' })).toBeNull();
+    expect(within(showcase).getAllByRole('button')).toHaveLength(3);
   });
 
   it("opens a look's page, and a scene's page in the gallery", async () => {
     gallery.scenes = SCENES;
     await sell(LISTING);
     await show('featured');
-    fireEvent.click(screen.getByRole('button', { name: 'See Neon' }));
+    const showcase = screen.getByRole('region', { name: 'Featured' });
+    fireEvent.click(within(showcase).getByRole('button', { name: 'See Neon' }));
     expect(openGalleryPage).toHaveBeenCalledWith({
       kind: 'scene',
       scene: SCENES[0],
       from: { sort: 'new' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    // The look's own button in the showcase, not its card in the row.
-    const showcase = document.querySelector('.look-showcase') as HTMLElement;
     fireEvent.click(
-      [...showcase.querySelectorAll('button')].find(
-        (button) => button.textContent === 'See Alu knob',
-      ) as HTMLElement,
+      within(showcase).getByRole('button', { name: 'See Alu knob' }),
     );
     expect(document.querySelector('.look-page__name')).toHaveTextContent(
       'Alu knob',
     );
   });
 
-  it('has a row of the newest four of each kind, scenes first, each with the way to all', async () => {
+  it('has a row of the newest four of each kind after the header, scenes first, each with the way to all', async () => {
     gallery.scenes = SCENES;
     await sell(LISTING);
     await show('featured');
@@ -238,13 +236,15 @@ describe("the Store's front", () => {
       [...document.querySelectorAll('.look-row__title')].map(
         (title) => title.textContent,
       ),
-    ).toEqual(['Scenes', 'Knobs', 'Sliders']);
-    expect(rowNames('Scenes')).toEqual(['Neon', 'Reef', 'Nebula', 'Prism']);
+    ).toEqual(['Scenes', 'Sliders']);
+    // What the header shows is not shown again under it: its scene and its
+    // looks leave their rows, and a row left with none (the one knob) goes.
+    expect(rowNames('Scenes')).toEqual(['Reef', 'Nebula', 'Prism', 'Lantern']);
     expect(rowNames('Sliders')).toEqual([
-      'Alu handle',
       'Console handle',
       'Glass handle',
       'Hifi handle',
+      'Wood handle',
     ]);
     // How many the kind has, not how many the row shows.
     expect(
@@ -265,12 +265,13 @@ describe("the Store's front", () => {
     expect(openPlusPlace).toHaveBeenLastCalledWith('visualizers');
   });
 
-  it('holds the showcase and the scenes row at their size until the gallery answers', async () => {
+  it('holds three tiles and the scenes row at their size until the gallery answers', async () => {
     gallery.loaded = false;
     await sell(LISTING);
     const shelves = await show('featured');
-    expect(document.querySelector('.look-showcase--waiting')).not.toBeNull();
-    expect(document.querySelector('.look-showcase__slide')).toBeNull();
+    const waiting = document.querySelector('.look-showcase--waiting');
+    expect(waiting?.querySelectorAll('.look-showcase__tile')).toHaveLength(3);
+    expect(tiles()).toEqual([]);
     expect(
       screen
         .getByRole('region', { name: 'Scenes' })
@@ -281,17 +282,45 @@ describe("the Store's front", () => {
     gallery.scenes = SCENES.slice(0, 1);
     shelves.rerender(<StoreLooks place="featured" />);
     expect(document.querySelector('.look-showcase--waiting')).toBeNull();
-    expect(said()).toBe('1 of 3: Neon');
+    expect(tiles()).toEqual(['Neon', 'Alu knob', 'Alu handle']);
   });
 
   it('leaves the scenes out when the gallery has none, and stands on its looks', async () => {
     await sell(LISTING.slice(0, 1));
     await show('featured');
     expect(screen.queryByRole('region', { name: 'Scenes' })).toBeNull();
-    expect(said()).toBe('1 of 1: Alu handle');
-    // One piece: nothing to turn.
-    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
-    expect(document.querySelector('.look-showcase__dots')).toBeNull();
+    expect(tiles()).toEqual(['Alu handle']);
+  });
+
+  // The top waves and meters (2026-12-14) are kinds like the rest: each has
+  // its row, and the newest of them are what the header shows.
+  it('gives the top waves and the meters their rows, and its header their newest', async () => {
+    gallery.scenes = SCENES;
+    const today = Date.now() - 60_000;
+    await sell([
+      ...LISTING,
+      { ...look('wave-a', 'Aurora wave', 'wave'), soldSince: today },
+      { ...look('meter-a', 'LED meter', 'meter'), soldSince: today },
+    ]);
+    await show('featured');
+    expect(tiles()).toEqual(['Neon', 'Aurora wave', 'LED meter']);
+    expect(
+      [...document.querySelectorAll('.look-row__title')].map(
+        (title) => title.textContent,
+      ),
+    ).toEqual(['Scenes', 'Knobs', 'Sliders']);
+    // Both in the header, so their rows, left with none, are not drawn.
+    expect(screen.queryByRole('region', { name: 'Top waves' })).toBeNull();
+
+    cleanup();
+    await sell([
+      ...LISTING,
+      { ...look('wave-a', 'Aurora wave', 'wave'), soldSince: today },
+      { ...look('wave-b', 'Ink wave', 'wave'), soldSince: today - 1000 },
+      { ...look('meter-a', 'LED meter', 'meter'), soldSince: today },
+    ]);
+    await show('featured');
+    expect(rowNames('Top waves')).toEqual(['Ink wave']);
   });
 
   it('is never drawn on another shelf', async () => {

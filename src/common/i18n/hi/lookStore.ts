@@ -71,11 +71,7 @@ const lookStore = {
   'lookStore.notice.see': 'देखें',
   'lookStore.open': '{name} देखें',
   'lookStore.kind.scene': 'सीन',
-  'lookStore.featured.scene': 'ग्राफ़ पर चलता है और संगीत के साथ थिरकता है',
   'lookStore.featured.seeAll': 'सभी देखें',
-  'lookStore.featured.previous': 'पिछला',
-  'lookStore.featured.next': 'अगला',
-  'lookStore.featured.slide': '{count} में से {number}: {name}',
   'lookStore.coming.title': 'लुक आ रहे हैं',
   'lookStore.coming.body':
     'स्टोर के खुलते ही यह शेल्फ़ भर जाएगी। सीन अभी तैयार हैं।',
