@@ -289,6 +289,9 @@ import './ScenePointerLayer.scss';
 import './SceneColumn.scss';
 import './EngineTroubleNotice.scss';
 import './EngineUpdateNotice.scss';
+// A new look's notice (its pictures, several looks in one), before the stack
+// that places it.
+import './NewLookNotice.scss';
 // The stack every notice above is drawn in, after the sheets of the notices
 // it places.
 import './NoticeDock.scss';
