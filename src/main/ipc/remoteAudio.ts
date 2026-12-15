@@ -61,6 +61,9 @@ const activityReaders = new Set<() => boolean>();
 export const isRemoteAudioActive = (): boolean =>
   [...activityReaders].some((read) => read());
 
+/** Ends Share Audio for good (a quit), with `stopSharing` for its switch. */
+export type IRemoteAudioIpc = (() => void) & { stopSharing: () => void };
+
 export interface IRemoteAudioIpcDeps {
   getMainWindow: () => BrowserWindow | null;
   userDataDir: string;
@@ -69,10 +72,13 @@ export interface IRemoteAudioIpcDeps {
 export const registerRemoteAudioIpc = ({
   getMainWindow,
   userDataDir,
-}: IRemoteAudioIpcDeps): (() => void) => {
-  if (process.platform === 'win32' && typeof app?.isPackaged === 'boolean') {
-    enableAudioWorker();
-  }
+}: IRemoteAudioIpcDeps): IRemoteAudioIpc => {
+  const enableWorker = () => {
+    if (process.platform === 'win32' && typeof app?.isPackaged === 'boolean') {
+      enableAudioWorker();
+    }
+  };
+  enableWorker();
   const sendToWindow = (channel: string, value: unknown) => {
     const mainWindow = getMainWindow();
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -740,7 +746,27 @@ export const registerRemoteAudioIpc = ({
     return rawSourceOpening;
   });
 
-  return () => {
+  /**
+   * Share Audio switched off in the main menu (`common/features.ts`): the
+   * network closed, this computer's capture stopped and the Share Audio
+   * service ended, while every handler stays registered, so switching it on
+   * again starts from nothing the way a launch does. The link is dropped
+   * rather than kept stopped: the next start builds it afresh, with its
+   * worker listeners.
+   */
+  const stopSharing = () => {
+    started = undefined;
+    stopNetworkCapture();
+    resetSession();
+    link?.stop();
+    link = undefined;
+    stopWorkerEvents?.();
+    stopWorkerEvents = undefined;
+    stopAudioWorker();
+    enableWorker();
+  };
+
+  const dispose = () => {
     stopLatencyReports();
     activityReaders.delete(readActivity);
     powerMonitor.removeListener('resume', wake);
@@ -757,4 +783,5 @@ export const registerRemoteAudioIpc = ({
     stopWorkerEvents?.();
     stopAudioWorker();
   };
+  return Object.assign(dispose, { stopSharing });
 };

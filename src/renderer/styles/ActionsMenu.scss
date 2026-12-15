@@ -52,11 +52,36 @@
   column-rule: 1px solid $menu-rule;
 }
 
+// The look and the Features column (`FeaturesSection`), as one item of the row
+// above: it starts at one column's width, so beside the commands it takes
+// whatever room is left, and the Features column wraps under the look when
+// that room holds only one of them.
+// The commands keep their own width; the room left over is the side's, so
+// the look and the Features column stand beside each other whenever the
+// window holds them both.
+.actions-menu__columns > .actions-menu__column {
+  flex-grow: 0;
+}
+
+.actions-menu__side {
+  display: flex;
+  min-width: 280px;
+  flex: 1 1 280px;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px 16px;
+  column-rule: 1px solid $menu-rule;
+}
+
 .actions-menu__column {
   display: grid;
   min-width: 280px;
   flex: 1 1 auto;
   gap: 2px;
+  // Packed at the top: with the look and the Features column stacked beside
+  // it, the commands' column is the shorter, and stretched rows stood the
+  // commands apart by a hundred pixels each (Russian, 1500 wide).
+  align-content: start;
 
   // The look's tray heads its column, level with the engine card beside it,
   // and runs down to the foot of the other column, where its last row (Set

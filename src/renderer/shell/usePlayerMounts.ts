@@ -28,6 +28,7 @@ import {
   useLastTransportOwner,
   useTransportIdentitySources,
 } from '../audio/transportSource';
+import { useFeatureOn } from '../utils/features';
 import { useHasPendingKaraokeHandoff } from '../library/karaokeHandoff';
 import { useSceneLook } from '../utils/graphStyle';
 import type { TWorkspaceTab } from '../workspaceTabs';
@@ -60,6 +61,9 @@ const usePlayerMounts = ({
   const isVideoTab = activeWorkspaceTab === 'video';
   const isLibraryTab = activeWorkspaceTab === 'library';
   const isKaraokeTab = activeWorkspaceTab === 'karaoke';
+  const isVideoOn = useFeatureOn('video');
+  const isLibraryOn = useFeatureOn('library');
+  const isKaraokeOn = useFeatureOn('karaoke');
   const playingOwner = usePlaybackOwner();
   const transportIdentities = useTransportIdentitySources();
 
@@ -224,12 +228,12 @@ const usePlayerMounts = ({
    */
   const hasPendingKaraokeHandoff = useHasPendingKaraokeHandoff();
   useEffect(() => {
-    if (!hasPendingKaraokeHandoff) {
+    if (!hasPendingKaraokeHandoff || !isKaraokeOn) {
       return;
     }
     setHasOpenedKaraoke(true);
     selectTopWorkspaceTab('karaoke');
-  }, [hasPendingKaraokeHandoff, selectTopWorkspaceTab]);
+  }, [hasPendingKaraokeHandoff, isKaraokeOn, selectTopWorkspaceTab]);
 
   useEffect(() => {
     if (!isVideoTab) {
@@ -258,17 +262,20 @@ const usePlayerMounts = ({
     return undefined;
   }, [isKaraokeTab]);
 
+  // A part switched off in the main menu mounts no player at all, whatever
+  // played last or asked for it: the Library's player is the one that
+  // starts the audio host, Online Media's the guest browser.
   return {
     isSceneOnGraph,
-    showsMediaGraphBackdrop,
-    showsLibraryGraphBackdrop,
-    showsKaraokeGraphBackdrop,
-    keepVideoMounted,
-    keepLibraryMounted,
-    keepKaraokeMounted,
-    hasOpenedVideo,
-    hasOpenedLibrary,
-    hasOpenedKaraoke,
+    showsMediaGraphBackdrop: isVideoOn && showsMediaGraphBackdrop,
+    showsLibraryGraphBackdrop: isLibraryOn && showsLibraryGraphBackdrop,
+    showsKaraokeGraphBackdrop: isKaraokeOn && showsKaraokeGraphBackdrop,
+    keepVideoMounted: isVideoOn && keepVideoMounted,
+    keepLibraryMounted: isLibraryOn && keepLibraryMounted,
+    keepKaraokeMounted: isKaraokeOn && keepKaraokeMounted,
+    hasOpenedVideo: isVideoOn && hasOpenedVideo,
+    hasOpenedLibrary: isLibraryOn && hasOpenedLibrary,
+    hasOpenedKaraoke: isKaraokeOn && hasOpenedKaraoke,
     libraryReveal,
     revealPlayingTrack,
   };

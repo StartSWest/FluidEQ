@@ -111,6 +111,7 @@ import troubleshoot from './troubleshoot';
 import files from './files';
 import gaming from './gaming';
 import mic from './mic';
+import features from './features';
 import libraryTags from './libraryTags';
 import edit from './edit';
 import scene from './scene';
@@ -190,6 +191,7 @@ const en = {
   ...files,
   ...gaming,
   ...mic,
+  ...features,
   ...libraryTags,
   ...edit,
   ...scene,

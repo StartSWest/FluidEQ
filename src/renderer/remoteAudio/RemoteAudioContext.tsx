@@ -52,6 +52,7 @@ import createLinkSwitchWrites from './linkSwitchWrites';
 import useRemoteAudioRecovery from './useRemoteAudioRecovery';
 import GroupMediaTransportHost from './GroupMediaTransportHost';
 import { createLinkedSoundBook } from './linkedSoundBook';
+import { useFeatureOn } from '../utils/features';
 import acceptNowPlaying from './nowPlayingSignal';
 
 /**
@@ -268,9 +269,31 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
 
   // Whatever was linked last time is linked again at launch, under the same
   // code, from either side.
+  // Not while the Share Audio part is switched off in the main menu: then
+  // nothing reaches the network at all, and switching it on again links them
+  // the way a launch would.
+  const isShareOn = useFeatureOn('share');
   const restoreAttemptedRef = useRef(false);
   useEffect(() => {
-    if (restoreAttemptedRef.current || !bridge?.hasSavedRemoteAudioLan) {
+    if (isShareOn) {
+      return;
+    }
+    // Main has closed the network and ended the service
+    // (`registerRemoteAudioIpc`'s `stopSharing`); every link drawn here goes
+    // with them, and a start still on its way is forgotten.
+    generationRef.current += 1;
+    heardLinksRef.current = false;
+    restoreAttemptedRef.current = false;
+    clearLinks();
+    setError(undefined);
+    setPhase('idle');
+  }, [clearLinks, isShareOn, setPhase]);
+  useEffect(() => {
+    if (
+      !isShareOn ||
+      restoreAttemptedRef.current ||
+      !bridge?.hasSavedRemoteAudioLan
+    ) {
       return;
     }
     restoreAttemptedRef.current = true;
@@ -278,7 +301,7 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
       .hasSavedRemoteAudioLan()
       .then((saved) => (saved ? start() : undefined))
       .catch(() => undefined);
-  }, [bridge, start]);
+  }, [bridge, isShareOn, start]);
 
   useRemoteAudioRecovery(
     phase,

@@ -449,8 +449,13 @@ describe('the settings tray', () => {
     );
     expect(sliders.previousElementSibling).toHaveClass('worn-looks__rule');
     expect(size.nextElementSibling).toHaveClass('worn-looks__rule');
-    // Only the sliders are set apart: the graph style and the knobs are not.
-    expect(document.querySelectorAll('.worn-looks__rule')).toHaveLength(2);
+    // Only the sliders are set apart in the look's column: the graph style
+    // and the knobs are not. (The Features column beside it draws its own.)
+    expect(
+      document.querySelectorAll(
+        '.actions-menu__column.is-look:not(.is-features) .worn-looks__rule',
+      ),
+    ).toHaveLength(2);
   });
 
   // Any colour for the window with a standard look, beside Brightness (Ivan,
@@ -501,7 +506,29 @@ describe('opening and closing the actions menu', () => {
       screen.getByRole('menuitem', {
         name: `${label}: ${en['lookStore.worn.choose']}`,
       });
+    // Last of all, the Features column (2026-12-15): each part's switch,
+    // walked back to the presets, then the look's last key.
     fireEvent.keyDown(menu, { key: 'End' });
+    [
+      en['tabs.share'],
+      en['tabs.media'],
+      en['tabs.karaoke'],
+      en['tabs.library'],
+      en['gaming.tab'],
+      en['mic.tab'],
+      en['tabs.dsp'],
+    ].forEach((part) => {
+      expect(screen.getByRole('checkbox', { name: part })).toHaveFocus();
+      fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    });
+    [
+      en['features.preset.headphone'],
+      en['features.preset.audio'],
+      en['features.preset.everything'],
+    ].forEach((preset) => {
+      expect(screen.getByRole('menuitemradio', { name: preset })).toHaveFocus();
+      fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    });
     expect(choose(en['lookStore.place.knobs'])).toHaveFocus();
     ['xl', 'l', 'm', 's'].forEach((size) => {
       fireEvent.keyDown(menu, { key: 'ArrowUp' });
@@ -514,6 +541,9 @@ describe('opening and closing the actions menu', () => {
     fireEvent.keyDown(menu, { key: 'ArrowUp' });
     [
       en['lookStore.place.sliders'],
+      // The top wave's and the meter's looks, under the graph style's.
+      en['lookStore.part.meter'],
+      en['lookStore.part.wave'],
       en['lookStore.part.graph'],
       en['lookStore.part.rack'],
     ].forEach((label) => {
@@ -558,11 +588,11 @@ describe('opening and closing the actions menu', () => {
     fireEvent.keyDown(menu, { key: 'ArrowDown' });
     expect(card).toHaveFocus();
 
+    // Up from the head wraps to the last thing in the menu: the Features
+    // column's last switch.
     fireEvent.keyDown(menu, { key: 'ArrowUp' });
     expect(
-      screen.getByRole('menuitem', {
-        name: `${en['lookStore.place.knobs']}: ${en['lookStore.worn.choose']}`,
-      }),
+      screen.getByRole('checkbox', { name: en['tabs.share'] }),
     ).toHaveFocus();
 
     fireEvent.keyDown(menu, { key: 'Home' });

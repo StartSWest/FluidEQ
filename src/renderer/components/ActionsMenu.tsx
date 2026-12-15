@@ -28,6 +28,7 @@ import { requestLookPage } from '../store/lookStoreState';
 import { requestPlusTab } from '../plus/plusTabRequest';
 import ActionsMenuLook from './ActionsMenuLook';
 import ActionsMenuPlaces from './ActionsMenuPlaces';
+import FeaturesSection from './FeaturesSection';
 import ForumNewsBadge, {
   forumNewsText,
   useForumNewsCount,
@@ -532,17 +533,24 @@ const ActionsMenu = ({
                 <LanguagePicker />
               </div>
             </div>
-            <ActionsMenuLook
-              onStorePlace={(place, packId) =>
-                run(() => {
-                  if (packId !== undefined) {
-                    requestLookPage(packId);
-                  }
-                  openPlusPlace(place);
-                  requestPlusTab();
-                })()
-              }
-            />
+            {/* How it looks, then which parts of FluidEQ run: side by side
+                where there is room, the parts under the look where there is
+                not, so a narrow window stacks them under each other rather
+                than under the commands with a hole beside them. */}
+            <div className="actions-menu__side">
+              <ActionsMenuLook
+                onStorePlace={(place, packId) =>
+                  run(() => {
+                    if (packId !== undefined) {
+                      requestLookPage(packId);
+                    }
+                    openPlusPlace(place);
+                    requestPlusTab();
+                  })()
+                }
+              />
+              <FeaturesSection />
+            </div>
           </div>
         </div>
       )}

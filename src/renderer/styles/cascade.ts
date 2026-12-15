@@ -252,11 +252,15 @@ import './LabelledKnob.scss';
 import './DspRoom.scss';
 import './LanguagePicker.scss';
 import './ActionsMenu.scss';
+// The menu's Features column, after the menu it sits in.
+import './FeaturesSection.scss';
 import './SongEqNotice.scss';
 import './PlusTermsNotice.scss';
 import './SceneReviewNotice.scss';
 import './MemberNotice.scss';
 import './StarterWelcome.scss';
+// The first launch's Features step, beside the other first-run welcome.
+import './FeaturesWelcome.scss';
 import './SceneReviewMark.scss';
 import './ProfileRecoveredNotice.scss';
 import './SceneAnnouncement.scss';

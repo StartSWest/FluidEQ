@@ -118,6 +118,8 @@ export interface IEngineServicesDeps {
   reflush: () => Promise<TReflushResult>;
   /** A switch of engine finished — `IAudioEngineIpcDeps.onSwitched`. */
   onEngineSwitched: () => void;
+  /** Whether the Mic part is switched on (`common/features.ts`). */
+  isMicOn: () => boolean;
 }
 
 /**
@@ -132,6 +134,7 @@ export const registerEngineServices = ({
   presetDirForDevice,
   reflush,
   onEngineSwitched,
+  isMicOn,
 }: IEngineServicesDeps) => {
   const outputSound = createOutputSoundStore(
     state,
@@ -326,6 +329,7 @@ export const registerEngineServices = ({
     isEngineInstalled,
     getConfigPath,
     readMicEffects: readMicEffectsEnabled,
+    isMicOn,
     readMicFacts: micFacts.read,
     engineReads: async () => {
       try {

@@ -30,6 +30,9 @@ import BugReportDialog from '../components/BugReportDialog';
 import DisclaimerGate, {
   isDisclaimerAccepted,
 } from '../components/DisclaimerGate';
+import FeaturesWelcome, {
+  isFeaturesChoiceDue,
+} from '../components/FeaturesWelcome';
 import EngineTroubleNotice from '../components/EngineTroubleNotice';
 import EngineUpdateNotice from '../components/EngineUpdateNotice';
 import FeatureTour from '../components/featureTour/FeatureTour';
@@ -66,6 +69,7 @@ import {
   type TShellDialogs,
 } from './useShellDialogs';
 import type useShellEngine from './useShellEngine';
+import { useFeatureOn } from '../utils/features';
 
 /** What this version brought, then the standing slides. */
 const TOUR_SLIDES = featureTourFor(PRODUCT_VERSION);
@@ -102,10 +106,19 @@ const ShellDialogs = ({
   const { globalError, isBlockingError, isLoading, setGlobalError } =
     useFluidEqShell();
   const { t } = useTranslation();
+  // The Store's own news waits while the Store part is switched off in the
+  // main menu; what the terms promise a member (their change, a refund, a
+  // takedown) still reaches them.
+  const isStoreOn = useFeatureOn('community');
   // The licence gate is in front of everything at a first launch: What's New
   // and the notices that open by themselves take their turn once it closes.
   const [gateOpen, setGateOpen] = useState(() => !isDisclaimerAccepted());
   const closeGate = useCallback(() => setGateOpen(false), []);
+  // Then, on a first launch only, which parts of FluidEQ to run
+  // (`FeaturesWelcome`): the rest waits for it as it waits for the gate.
+  const [isChoosingFeatures, setChoosingFeatures] =
+    useState(isFeaturesChoiceDue);
+  const isFirstRunOpen = gateOpen || isChoosingFeatures;
   const { engineStatus } = engine;
   const {
     showBugReport,
@@ -129,7 +142,7 @@ const ShellDialogs = ({
   // licence gate and the welcome tour rather than landing on top of them.
   const isSupportNoteBlocked =
     isSupportNoteHeld ||
-    gateOpen ||
+    isFirstRunOpen ||
     isLoading ||
     isEngineUnchosen ||
     Boolean(globalError && isBlockingError) ||
@@ -293,7 +306,7 @@ const ShellDialogs = ({
       <PlusTermsNotice />
       {/* Here for the same reason: a maker's scene approved or not is news
           on whichever tab is open. */}
-      <SceneReviewNotice />
+      {isStoreOn && <SceneReviewNotice />}
       {/* What the server tells an account about its scenes: a scene gone
           and its credit back, a takedown, a restore, a refunded buy. */}
       <MemberNotice />
@@ -302,18 +315,18 @@ const ShellDialogs = ({
       <DesktopMovedNotice />
       {/* The starter credits, offered once a new member is in, then once
           more if put away (`StarterWelcome`). */}
-      <StarterWelcome />
+      {isStoreOn && <StarterWelcome />}
       {/* A scene reported from the looks: the menu it was asked from
           closes under the dialog, so the dialog lives here. */}
       <SceneReportHost />
       {/* New scenes announced, once, on whichever tab is open: the set's
           first scene plays on the graph from its button. */}
-      <SceneAnnouncementDialog />
+      {isStoreOn && <SceneAnnouncementDialog />}
       <AppNewsNotice obscured={isNewsObscured} />
       <AppNewsHost />
       {/* A look new in the Store, once each, one a run, quietest of all. */}
-      <NewLookNotice />
-      {showFeatureTour && !gateOpen && (
+      {isStoreOn && <NewLookNotice />}
+      {showFeatureTour && !isFirstRunOpen && (
         <FeatureTour
           // The other What's New starts afresh, on its first slide.
           key={featureTourPart}
@@ -354,7 +367,7 @@ const ShellDialogs = ({
           }}
         />
       )}
-      {whatsNewScope && !gateOpen && (
+      {whatsNewScope && !isFirstRunOpen && (
         <WhatsNewDialog
           scope={whatsNewScope}
           onClose={() => setWhatsNewScope(null)}
@@ -403,6 +416,9 @@ const ShellDialogs = ({
       <MandatoryUpdateModal />
       {/* A suspended account, while it is signed in (premium 0105). */}
       <SuspensionScreen />
+      {!gateOpen && isChoosingFeatures && (
+        <FeaturesWelcome onDone={() => setChoosingFeatures(false)} />
+      )}
       <DisclaimerGate onAccepted={closeGate} />
     </>
   );

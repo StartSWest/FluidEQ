@@ -20,6 +20,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { ipcRenderer, IpcRendererEvent, webUtils } from 'electron';
 import type { IMotionPreferenceState } from './ipc/motionPreference';
 import type { TMotionPreference } from './motionPreference';
+import {
+  FEATURES_GET_CHANNEL,
+  FEATURES_SET_CHANNEL,
+  type TFeaturesOff,
+} from '../common/features';
 import type { IStartWithWindows } from './startWithWindows';
 import type { IWindowState, TWindowMode } from '../common/windowMode';
 // Type only, so the preload bundle does not pull `child_process` in behind it.
@@ -191,6 +196,13 @@ const setMotionPreference = (motion: TMotionPreference) =>
     'motion-preference-set',
     motion,
   ) as Promise<IMotionPreferenceState>;
+
+/** Which parts of FluidEQ are switched off, as main keeps them. */
+const featuresOff = () =>
+  ipcRenderer.invoke(FEATURES_GET_CHANNEL) as Promise<TFeaturesOff>;
+
+const setFeaturesOff = (off: TFeaturesOff) =>
+  ipcRenderer.invoke(FEATURES_SET_CHANNEL, off) as Promise<TFeaturesOff>;
 
 /** Whether Windows starts FluidEQ when this person signs in. */
 const startWithWindows = () =>
@@ -463,6 +475,8 @@ export default {
     setWindowFloor,
     motionPreference,
     setMotionPreference,
+    featuresOff,
+    setFeaturesOff,
     startWithWindows,
     setStartWithWindows,
     resetSettings,

@@ -46,6 +46,12 @@ export interface IMicSoundIpcDeps {
   readMicEffects: (guid: string) => Promise<boolean | undefined>;
   /** What Windows does with one mic (`micFacts.ts`); undefined if unasked. */
   readMicFacts: (guid: string) => Promise<IMicFacts | undefined>;
+  /**
+   * Whether the Mic part is switched on in the main menu. Off, every mic's
+   * rack is written switched off, so the engine passes the voice through
+   * untouched; the settings stay, for when it is switched on again.
+   */
+  isMicOn: () => boolean;
   /** Which of the rack's newer trailers the installed engine reads. */
   engineReads: () => Promise<IEngineReads>;
   writeSystemDspChain: (
@@ -65,6 +71,7 @@ export const registerMicSoundIpc = ({
   getConfigPath,
   readMicEffects,
   readMicFacts,
+  isMicOn,
   engineReads,
   writeSystemDspChain,
 }: IMicSoundIpcDeps) => {
@@ -108,7 +115,9 @@ export const registerMicSoundIpc = ({
     const configDirPath = await getConfigPath('fluid');
     await writeSystemDspChain(
       configDirPath,
-      encodeChainSettings(entry.settings),
+      encodeChainSettings(
+        isMicOn() ? entry.settings : { ...entry.settings, enabled: false },
+      ),
       guid,
       undefined,
       engineReads,

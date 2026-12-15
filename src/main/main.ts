@@ -117,6 +117,7 @@ import { registerLightingIpc } from './ipc/lighting';
 import { registerRemoteAudioIpc } from './ipc/remoteAudio';
 import { registerForumIpc } from './ipc/forum';
 import { registerMotionPreferenceIpc } from './ipc/motionPreference';
+import { registerFeatureSwitches, turned } from './featureSwitches';
 import registerClipboardTextIpc from './ipc/clipboardText';
 import registerWindowCaptureIpc from './ipc/windowCapture';
 import registerRecordPresetsIpc from './recordPresets';
@@ -245,6 +246,11 @@ const userDataDir = app.getPath('userData');
 // effects" happens to be set (`motionPreference.ts`): with that off, every
 // motion in the app stood down and came back only when the setting did.
 const motionAtLaunch = readMotionPreference(userDataDir);
+
+// Which parts of FluidEQ are switched off in the main menu
+// (`common/features.ts`), read before anything that costs is started: a part
+// switched off starts nothing at all.
+const features = registerFeatureSwitches({ userDataDir, logger: log });
 app.commandLine.appendSwitch(MOTION_SWITCHES[motionAtLaunch]);
 
 // On the fast graphics card of a computer with two, always
@@ -466,6 +472,7 @@ const { apoGuard, republishMicRacks, stageOutputDsp } = registerEngineServices({
   deviceProfileSettings,
   presetDirForDevice: profiles.presetDirForDevice,
   reflush: reflushCurrentState,
+  isMicOn: () => features.isOn('mic'),
   onEngineSwitched: () => {
     Promise.all([
       secondOutputs.reroute(),
@@ -843,6 +850,11 @@ const sourceAnalysis = createSourceAnalysisPublisher({
   },
 });
 session.systemRackEnabled = (deviceId) => {
+  // The DSP part switched off: no output runs the rack, whatever each one's
+  // own settings say, and they are kept for when it is switched on again.
+  if (!features.isOn('dsp')) {
+    return false;
+  }
   const device = session.secondOutputDevices?.find(
     (one) => one.id === deviceId,
   );
@@ -888,6 +900,7 @@ registerSettingsResetIpc({
       ? mainWindow.webContents
       : undefined,
   resetLighting: () => lighting.setSettings(DEFAULT_LIGHTING_SETTINGS),
+  resetFeatures: () => features.reset(),
   resetEngineKey,
   unpinWindow: () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -990,6 +1003,13 @@ const resetActiveEngineAtSessionEnd = (): void => {
 };
 
 // Somebody coming back to the computer, and the app getting out of their way.
+/** The come-back steps that are the Store's alone (`accountComeBackSteps`). */
+const STORE_STEPS = new Set([
+  'gallery scenes',
+  'scene reviews',
+  'scene announcements',
+]);
+
 // The account and Plus refresh on every build; updates only while there is an
 // updater, which development, macOS and Linux never have.
 const comeBack = createComeBackWatch({
@@ -1004,7 +1024,21 @@ const comeBack = createComeBackWatch({
     plusTermsNotice: members.plusTermsNoticeIpc,
     engineCount: members.engineCount,
     sceneAnnouncements: members.sceneAnnouncementsIpc,
-  }),
+  }).map((step) =>
+    // The Store's own news stops with the Store part switched off; the
+    // membership and the scenes a member owns keep theirs, because a scene
+    // worn on the graph still plays.
+    STORE_STEPS.has(step.name)
+      ? {
+          ...step,
+          run: async (reason: string) => {
+            if (features.isOn('community')) {
+              await step.run(reason);
+            }
+          },
+        }
+      : step,
+  ),
   getActiveAutoUpdater: updates.getActiveAutoUpdater,
   applyUpdateIfUnattended: updates.applyUpdateIfUnattended,
   logger: log,
@@ -1027,7 +1061,10 @@ const createMainWindow = createMainWindowFactory({
     next?.on('session-end', resetActiveEngineAtSessionEnd);
     if (next) {
       comeBack.watchWindow(next);
-      libraryIpc.watchWindow(next);
+      // The Library's rescan of every folder waits for the part to be on.
+      if (features.isOn('library')) {
+        libraryIpc.watchWindow(next);
+      }
     }
   },
   setUpAutoUpdates: updates.setUpAutoUpdates,
@@ -1035,6 +1072,42 @@ const createMainWindow = createMainWindowFactory({
   startMemoryProbe: memoryTrace.startMemoryProbe,
   startsHidden: () => didRestartForUnattendedUpdate || startedInTray,
   syncDatabasesOnStartup,
+});
+
+/**
+ * Online Media's own browser session, built the first time the part is on:
+ * at launch, or when it is switched on later. Never twice — it hooks every
+ * web contents the app makes.
+ */
+let isVideoBrowserReady = false;
+const readyVideoBrowser = () => {
+  if (!isVideoBrowserReady && features.isOn('video')) {
+    isVideoBrowserReady = true;
+    setUpVideoBrowser();
+  }
+};
+
+// Each part follows its switch at once, with no restart: what it runs stops
+// when it goes off, and what a launch would have started starts when it
+// comes back.
+features.onChange((off, before) => {
+  if (turned('dsp', off, before)) {
+    reflushCurrentState().catch((error: unknown) =>
+      log.error('Could not write the racks after the DSP switch', error),
+    );
+  }
+  if (turned('mic', off, before)) {
+    republishMicRacks();
+  }
+  if (turned('share', off, before) === 'off') {
+    stopRemoteAudioLan.stopSharing();
+  }
+  if (turned('library', off, before) === 'on' && mainWindow) {
+    libraryIpc.watchWindow(mainWindow);
+  }
+  if (turned('video', off, before) === 'on' && app.isReady()) {
+    readyVideoBrowser();
+  }
 });
 
 // At module scope rather than inside `whenReady`: the window that never opens
@@ -1142,6 +1215,7 @@ app.on('will-quit', () => {
   members.dispose();
   forumIpc.dispose();
   motionPreferenceIpc.dispose();
+  features.dispose();
   clipboardTextIpc.dispose();
   windowCaptureIpc.dispose();
   recordPresetsIpc.dispose();
@@ -1199,7 +1273,7 @@ const onAppReady = async () => {
   }
   // Before any window exists, so the player's session and the rules its web
   // contents run under are in place by the time one can be attached.
-  setUpVideoBrowser();
+  readyVideoBrowser();
   // Before any window too: every page it opens, the window's own and the
   // Media tab's, gets a text field's right-click menu as it is created.
   installEditContextMenus({ canInspect: hasDevelopmentMenu() });
@@ -1245,6 +1319,7 @@ const onAppReady = async () => {
             ? windowModes.setMode(mainWindow, mode)
             : Promise.resolve(),
         version: appVersion(),
+        hasStore: () => features.isOn('community'),
       },
       // The full app, in the middle of the screen. Both halves matter: a
       // player that cannot be reached cannot be switched back from its own

@@ -28,10 +28,12 @@ import { exitGraphFullScreen, getGraphView } from '../utils/graphStyle';
 import { reportError } from '../utils/logger';
 import { isTabReady, preloadTab } from '../workspacePages';
 import {
+  isTabSwitchedOn,
   readWorkspaceTab,
   WORKSPACE_TAB_KEY,
   type TWorkspaceTab,
 } from '../workspaceTabs';
+import { useFeaturesOff } from '../utils/features';
 import { OPEN_HEADPHONE_CORRECTIONS_EVENT } from '../eq/headphoneCorrectionsOpen';
 import { EQ_GROUP_TABS, isEqGroupTab } from './workspaceGroups';
 
@@ -58,6 +60,11 @@ const useWorkspaceNavigation = () => {
   activeTabRef.current = activeWorkspaceTab;
   const requestedTabRef = useRef<TWorkspaceTab | undefined>(undefined);
   const selectTopWorkspaceTab = useCallback((next: TWorkspaceTab) => {
+    // A part switched off in the main menu has no page: every way to it (a
+    // tray row, Help, a link, the amp) leaves the window where it is.
+    if (!isTabSwitchedOn(next)) {
+      return;
+    }
     requestedTabRef.current = next;
     const show = () => {
       if (requestedTabRef.current !== next) {
@@ -122,6 +129,16 @@ const useWorkspaceNavigation = () => {
       setLastEqTab(activeWorkspaceTab);
     }
   }, [activeWorkspaceTab]);
+
+  // The page on screen switched off from the main menu: back to the
+  // equaliser, where it was last left.
+  const featuresOff = useFeaturesOff();
+  useEffect(() => {
+    if (!isTabSwitchedOn(activeWorkspaceTab)) {
+      requestedTabRef.current = lastEqTab;
+      setActiveWorkspaceTab(lastEqTab);
+    }
+  }, [activeWorkspaceTab, featuresOff, lastEqTab]);
 
   // Asked for by the Curves menu's way to a headphone correction: the page
   // that holds OPRA's library and your own curves.

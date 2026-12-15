@@ -44,6 +44,7 @@ import presetCommunity from './presetCommunity';
 import wavePreset from './wavePreset';
 import gaming from './gaming';
 import mic from './mic';
+import features from './features';
 import remoteAudio from './remoteAudio';
 import tour from './tour';
 import tour24 from './tour24';
@@ -123,6 +124,7 @@ const it: Partial<Dictionary> = {
   ...wavePreset,
   ...gaming,
   ...mic,
+  ...features,
   ...remoteAudio,
   ...tour,
   ...tour24,

@@ -4,6 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { isFeature } from 'common/features';
+import { isFeatureOn } from './utils/features';
+
 /**
  * The window's places, by name, and which one it was left on.
  *
@@ -71,6 +74,13 @@ export const WORKSPACE_TABS: TWorkspaceTab[] = [
   'config',
 ];
 
+/**
+ * Whether a tab's part is switched on (`common/features.ts`): the tabs that
+ * are a part switchable off, by the same name, and every other tab always.
+ */
+export const isTabSwitchedOn = (tab: TWorkspaceTab): boolean =>
+  !isFeature(tab) || isFeatureOn(tab);
+
 /** A stored tab name, under whatever name that tab had when it was written. */
 export const resolveWorkspaceTab = (
   stored: unknown,
@@ -100,7 +110,9 @@ export const resolveWorkspaceTab = (
 export const readWorkspaceTab = (): TWorkspaceTab => {
   try {
     const stored = window.localStorage.getItem(WORKSPACE_TAB_KEY);
-    return resolveWorkspaceTab(stored) ?? 'eq';
+    const tab = resolveWorkspaceTab(stored) ?? 'eq';
+    // Never a part switched off in the main menu: its page is not drawn.
+    return isTabSwitchedOn(tab) ? tab : 'eq';
   } catch {
     // Storage can be unavailable, and the EQ is the right place to land.
     return 'eq';

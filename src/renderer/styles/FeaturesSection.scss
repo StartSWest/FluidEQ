@@ -1,0 +1,113 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'color' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// The main menu's Features column (`FeaturesSection`): rows of the tray's own
+// grid (`ActionsMenu.scss`), a glyph, a name and a switch, under the three
+// presets drawn as radio rows in the same three columns.
+
+// A preset: the dot stands in the glyph's column, the name across the rest.
+// A row of the tray's own columns (subgrid), so it lines up with every row
+// under it and still has a box for the keyboard's ring.
+.features-menu__preset {
+  display: grid;
+  align-items: center;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-xs;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &.is-own {
+    cursor: default;
+  }
+}
+
+.features-menu__preset-name {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  grid-column: 2 / -1;
+  color: $text-muted;
+  font-size: $text-body;
+  transition: $transition-control;
+}
+
+button.features-menu__preset:hover .features-menu__preset-name {
+  color: $text-primary;
+}
+
+button.features-menu__preset:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px $focus-edge;
+
+  .features-menu__preset-name {
+    color: $text-primary;
+  }
+}
+
+.features-menu__radio {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  box-sizing: border-box;
+  border: 1.4px solid color-mix(in srgb, $text-muted 75%, transparent);
+  border-radius: 50%;
+}
+
+.features-menu__preset.is-chosen {
+  .features-menu__radio {
+    border-color: $secondary-default;
+
+    &::after {
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      background: $secondary-default;
+      content: '';
+    }
+  }
+
+  .features-menu__preset-name {
+    color: $text-primary;
+    font-weight: $weight-semibold;
+  }
+}
+
+// "Your own choice" is arrived at, never pressed: quiet until it is the one.
+.features-menu__preset.is-own:not(.is-chosen) {
+  .features-menu__radio {
+    opacity: 0.45;
+  }
+
+  .features-menu__preset-name {
+    color: $text-faint;
+  }
+}
+
+// A part switched off: its glyph and name stand back, the switch says it.
+.features-menu__glyph.is-off {
+  opacity: 0.3;
+}
+
+.features-menu__off {
+  color: $text-faint;
+}
+
+.features-menu__fixed .menu-preference__label {
+  color: $text-faint;
+}
+
+.features-menu__always {
+  justify-self: end;
+  color: $text-faint;
+  font-size: $text-small;
+}

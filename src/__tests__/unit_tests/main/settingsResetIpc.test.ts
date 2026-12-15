@@ -82,6 +82,7 @@ describe('resetting the settings main keeps', () => {
       ownerContents: () => owner,
       resetLighting: jest.fn(),
       resetEngineKey: jest.fn(() => Promise.resolve()),
+      resetFeatures: jest.fn(),
       unpinWindow: jest.fn(),
       showGraph: jest.fn(),
       logger: { error: jest.fn() },
@@ -100,6 +101,8 @@ describe('resetting the settings main keeps', () => {
     expect(mockLogin.openAtLogin).toBe(false);
     expect(deps.resetLighting).toHaveBeenCalledTimes(1);
     expect(deps.resetEngineKey).toHaveBeenCalledTimes(1);
+    // Every part of FluidEQ on again, as a new install has them.
+    expect(deps.resetFeatures).toHaveBeenCalledTimes(1);
     expect(deps.unpinWindow).toHaveBeenCalledTimes(1);
     // The graph's on/off switch, from the checklist (Ivan, 2026-10-26).
     expect(deps.showGraph).toHaveBeenCalledTimes(1);
@@ -212,7 +215,13 @@ describe('resetting the settings main keeps', () => {
 const REPO = path.resolve(__dirname, '../../../..');
 
 /** Put back by "Reset all settings" (`main/ipc/settingsReset.ts`). */
-const RESET_FILES = ['motion.json', 'lighting.json', 'engine-key.json'];
+const RESET_FILES = [
+  'motion.json',
+  'lighting.json',
+  'engine-key.json',
+  // Which parts of FluidEQ are switched off: all on again, as a new install.
+  'features.json',
+];
 
 /** Kept on purpose, with why. */
 const KEPT_FILES = [

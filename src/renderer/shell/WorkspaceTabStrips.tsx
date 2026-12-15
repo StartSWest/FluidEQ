@@ -23,6 +23,7 @@ import WorkspaceTabStrip from '../components/WorkspaceTabStrip';
 import { useSoundingGame } from '../games/useGameSound';
 import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
+import { useFeatureOn } from '../utils/features';
 import type { TTitlebarPlace } from '../utils/titlebarPlaces';
 import useMediaQuery from '../utils/useMediaQuery';
 import type { TWorkspaceTab } from '../workspaceTabs';
@@ -72,6 +73,11 @@ const PlaceTab = ({ place, nav, shown, children }: IPlaceTabProps) => {
   const { activeTab, onSelect, onApproach } = nav;
   const { icon, label } = WORKSPACE_PLACES[place];
   const active = activeTab === place;
+  const isOn = useFeatureOn(place);
+  // Switched off in the main menu: no tab, and the bar closes up around it.
+  if (!isOn) {
+    return null;
+  }
   return (
     <button
       type="button"
