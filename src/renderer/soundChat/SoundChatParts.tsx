@@ -14,12 +14,9 @@ import {
 } from '../../common/soundChat/soundPins';
 import { SOUND_PIN_KIND_ROWS } from './soundPinKinds';
 import { cancelSoundListening } from './SoundChatResponder';
+import { useSoundProgress } from './soundProgressStore';
 import { songsOfKept, type TSoundKeepFor } from './soundKeepFor';
-import {
-  cancelSoundMeasure,
-  dismissSoundPartOff,
-  useSoundChat,
-} from './soundChatStore';
+import { cancelSoundMeasure, dismissSoundPartOff } from './soundChatStore';
 import {
   readSongSoundParts,
   setSongSoundParts,
@@ -245,11 +242,10 @@ const LISTENING = {
 
 export function SoundProgressLine() {
   const { t } = useTranslation();
-  const { progress } = useSoundChat();
+  const progress = useSoundProgress();
   if (!progress) {
     return null;
   }
-  const share = Math.min(1, progress.done / Math.max(progress.total, 1));
   return (
     <div className="sound-chat__progress" role="status">
       <span className="sound-chat__progress-words">
@@ -273,7 +269,7 @@ export function SoundProgressLine() {
         {t('soundChat.progress.cancel')}
       </button>
       <span className="sound-chat__progress-bar" aria-hidden="true">
-        <i style={{ width: `${Math.round(share * 100)}%` }} />
+        <i style={{ width: `${progress.percent}%` }} />
       </span>
       {!progress.live && <small>{t('soundChat.progress.note')}</small>}
     </div>

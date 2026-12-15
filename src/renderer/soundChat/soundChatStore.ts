@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from 'react';
 import type { TSoundKeepFor } from './soundKeepFor';
-import type { TSoundWaiting } from './soundLive';
 import type {
   ISoundProgress,
   TSoundAnswer,
@@ -18,8 +17,10 @@ import {
 /**
  * What the window knows of the sound chat besides its conversation, which
  * is the Studio chat's store: whether its pane is in the sound panel, the
- * draft playing, which side of Before / Draft is being heard, and how far a
- * measurement has got.
+ * draft playing and which side of Before / Draft is being heard. How far a
+ * measurement has got is a store of its own (`soundProgressStore.ts`): it
+ * changes every painted frame, and every reader of this one would render
+ * with it.
  */
 
 /** A record the pane was asked for, and whether its chat is to work again. */
@@ -60,8 +61,6 @@ interface ISoundChatState {
   asked?: ISoundAsked;
   /** The references pinned to the message being written. */
   pins: readonly ISoundPin[];
-  /** A song being measured, or the output being listened to. */
-  progress?: ISoundProgress & { live?: boolean; waiting?: TSoundWaiting };
 }
 
 let state: ISoundChatState = {
@@ -190,15 +189,6 @@ export const setSoundKeepFor = (keepFor: TSoundKeepFor | undefined) => {
 
 export const setSoundHearing = (hearing: 'draft' | 'before') =>
   set({ hearing });
-
-export const setSoundProgress = (
-  progress:
-    (ISoundProgress & { live?: boolean; waiting?: TSoundWaiting }) | undefined,
-) => {
-  const { progress: _was, ...rest } = state;
-  state = progress && progress.total > 0 ? { ...rest, progress } : { ...rest };
-  listeners.forEach((listener) => listener());
-};
 
 /** One more reference on the message being written. */
 export const pinSoundReference = (pin: ISoundPin) =>

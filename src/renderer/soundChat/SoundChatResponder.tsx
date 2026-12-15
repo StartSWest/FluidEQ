@@ -48,9 +48,9 @@ import {
   onSoundProgress,
   readSoundChat,
   setSoundHearing,
-  setSoundProgress,
   soundDraftOrigin,
 } from './soundChatStore';
+import { setSoundProgress } from './soundProgressStore';
 import { readStudioChat } from '../studio/chat/studioChatStore';
 import soundDraftWords from './soundDraftWords';
 import { answeredPins, soundChatRecord } from './soundKeep';
