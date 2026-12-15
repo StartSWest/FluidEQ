@@ -93,16 +93,10 @@ export const LiveAudioProvider = ({ children }: { children: ReactNode }) => {
   const [frames] = useState(() => createVisibleFrameStore(localFrames));
   // Laid over the local frames before anything reads them in an effect.
   useLayoutEffect(() => frames.setSender(senderFrame), [frames, senderFrame]);
-  // A remote sender's frame replaces the local capture's everywhere, so a
-  // drawing reading the local analyser directly would show the wrong music.
-  // Undefined sends it back to the visible frame, which is the sender's.
-  const senderFrameRef = useRef(senderFrame);
-  senderFrameRef.current = senderFrame;
   const { readFrame: readLocalFrame } = control;
-  const readFrame = useCallback(
-    () => (senderFrameRef.current ? undefined : readLocalFrame()),
-    [readLocalFrame],
-  );
+  // The meter's and the title bar wave's reading at draw time: this
+  // computer's final output, sharing or not, as the levels above are.
+  const readFrame = readLocalFrame;
   const readBackgroundFrame = useCallback(
     async () => (sharingAudio ? readSenderFrame() : readLocalFrame()),
     [sharingAudio, readSenderFrame, readLocalFrame],

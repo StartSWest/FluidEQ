@@ -82,7 +82,8 @@ export const createLiveFrameStore = (
 /**
  * The local capture's frames with a remote sender's laid over them while one
  * is sending: its spectrum and waveform replace this computer's everywhere,
- * so nothing draws the wrong music.
+ * so nothing draws the wrong music. Its levels never do: the meter reads
+ * this computer's final output (`outputLevels`, `isClipping`).
  */
 export interface IVisibleFrameStore extends ILiveFrameStore {
   /** What the sender sent last; undefined while nobody is sending. */
@@ -113,7 +114,21 @@ export const createVisibleFrameStore = (
         return frame;
       }
       if (merged?.local !== frame || merged.sender !== sender) {
-        merged = { local: frame, sender, frame: { ...frame, ...sender } };
+        // Every level stays this computer's own final output, read after the
+        // engine, its preamp and every stage (Ivan, 2026-12-14: "meter needs
+        // to show the final output after everything so is real"). The sound
+        // being shared is measured before the engine, so laid over the levels
+        // it pinned the meter at the top with the preamp at -31.6 dB.
+        merged = {
+          local: frame,
+          sender,
+          frame: {
+            ...frame,
+            ...sender,
+            outputLevels: frame.outputLevels,
+            isClipping: frame.isClipping,
+          },
+        };
       }
       return merged.frame;
     },
