@@ -288,7 +288,7 @@ const tour27 = {
   'tour.v27.trial.title': 'Plus を {days} 日間無料、カード不要で',
   'tour.v27.trial.lead': '1 週間、すべて試せます。そのあと決めてください。',
   'tour.v27.trial.firstDay': '1 日目',
-  'tour.v27.trial.firstDayLine': 'すべてのシーンが開きます。',
+  'tour.v27.trial.firstDayLine': 'すべてのシーンと Plus のルックが使えます。',
   'tour.v27.trial.beforeEnd': '終わる前に',
   'tour.v27.trial.beforeEndLine': 'お知らせします。',
   'tour.v27.trial.lastDay': '{days} 日目',
@@ -298,14 +298,14 @@ const tour27 = {
     '無料の 1 週間はアカウントごとに 1 回。請求はありません。',
   'tour.v27.trialCard.title': 'Plus を {days} 日間無料で',
   'tour.v27.trialCard.line':
-    'カード不要。すべてのシーンを 1 週間、そのあと決められます。',
+    'カード不要。すべてのシーンと Plus のルックを 1 週間、それから決めてください。',
   'tour.v27.trialCard.open': '詳しく見る',
   'tour.v27.getPlus.name': 'Plus に登録',
-  'tour.v27.getPlus.subtitle': 'すべてのシーンと、加わっていくルック',
+  'tour.v27.getPlus.subtitle': 'シーンもルックも、ひとつのサブスクリプションで',
   'tour.v27.getPlus.kicker': 'シーン · PLUS',
   'tour.v27.getPlus.title': 'Plus で、すばらしいものを手に入れよう',
   'tour.v27.getPlus.lead':
-    'Plus はシーンのサブスクリプションです。ストアが育つほど、メンバーでいる間に楽しめるものが増えていきます。',
+    'Plus はシーンとルックのためのひとつのサブスクリプション。ストアが育つほど、メンバーでいる間に手に入るものが増えます。',
   'tour.v27.getPlus.scenes': 'すべてのシーン',
   'tour.v27.getPlus.scenesLine':
     'FluidEQ のシーンもメンバーのシーンも、新作は届いたそばから。グラフでも、ライトでも、デスクトップでも。',
@@ -317,7 +317,7 @@ const tour27 = {
     '同じ Plus が FluidEQ でも FluidWallpapers でも、サインインしたどのコンピューターでも使えます。',
   'tour.v27.getPlus.joins': '日付が来たら Plus に追加',
   'tour.v27.getPlus.note':
-    'Plus はサブスクリプションです。クレジットなら、シーンやルックをひとつずつずっと持てます。',
+    'Plus は初めてですか？{days} 日間無料、カード不要。クレジットならシーンやルックを 1 つずっと残せます。',
 } as const;
 
 export default tour27;

@@ -287,7 +287,7 @@ const tour27 = {
   'tour.v27.trial.title': 'Plus бесплатно на {days} дн., без карты',
   'tour.v27.trial.lead': 'Попробуйте всё в течение недели. Потом решите.',
   'tour.v27.trial.firstDay': 'День 1',
-  'tour.v27.trial.firstDayLine': 'Открыты все сцены.',
+  'tour.v27.trial.firstDayLine': 'Все сцены и стили из Plus открыты.',
   'tour.v27.trial.beforeEnd': 'Перед концом',
   'tour.v27.trial.beforeEndLine': 'Мы вас предупредим.',
   'tour.v27.trial.lastDay': 'День {days}',
@@ -298,14 +298,14 @@ const tour27 = {
     'Одна бесплатная неделя на аккаунт. Ничего не списывается.',
   'tour.v27.trialCard.title': 'Plus бесплатно на {days} дн.',
   'tour.v27.trialCard.line':
-    'Без карты. Все сцены на неделю, а потом решаете вы.',
+    'Без карты. Все сцены и стили из Plus на неделю, а потом решаете вы.',
   'tour.v27.trialCard.open': 'Подробнее',
   'tour.v27.getPlus.name': 'Оформить Plus',
-  'tour.v27.getPlus.subtitle': 'Все сцены и стили, которые к ним добавляются',
+  'tour.v27.getPlus.subtitle': 'Сцены и стили, одна подписка',
   'tour.v27.getPlus.kicker': 'СЦЕНЫ · PLUS',
   'tour.v27.getPlus.title': 'Оформите Plus и получите потрясающие вещи',
   'tour.v27.getPlus.lead':
-    'Plus — это подписка на сцены. Чем больше растёт «Магазин», тем больше вы получаете, пока вы участник.',
+    'Plus — одна подписка на сцены и стили. Чем больше растёт Магазин, тем больше вы получаете, пока вы участник.',
   'tour.v27.getPlus.scenes': 'Все сцены',
   'tour.v27.getPlus.scenesLine':
     'Сцены FluidEQ и участников, каждая новая — сразу, как выйдет: на графике, в подсветке и на рабочем столе.',
@@ -317,7 +317,7 @@ const tour27 = {
     'Один и тот же Plus работает в FluidEQ и FluidWallpapers, на каждом компьютере, где вы входите в аккаунт.',
   'tour.v27.getPlus.joins': 'Войдёт в Plus в свой день',
   'tour.v27.getPlus.note':
-    'Plus — это подписка. За кредиты сцена или стиль остаются вашими навсегда.',
+    'Ещё не пробовали Plus? {days} дней бесплатно, без карты. Кредиты оставляют сцену или стиль навсегда.',
 } as const;
 
 export default tour27;

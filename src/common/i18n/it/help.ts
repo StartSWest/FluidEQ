@@ -672,18 +672,18 @@ const help: Record<keyof typeof en, string> = {
 
   'help.plus.title': 'Il tuo account, Plus e i crediti',
   'help.plus.intro':
-    'L’account è facoltativo: tutto ciò che era gratuito funziona su questo computer anche senza. Con l’accesso, il Negozio raccoglie la Galleria delle scene, dove Crea scena apre lo Studio, i look per FluidEQ stesso e l’Illuminazione dinamica. Plus, l’abbonamento alle scene, riproduce ogni scena della Galleria finché sei membro, sia in FluidEQ sia in FluidWallpapers. Un credito tiene una scena per sempre, con o senza Plus; un account confermato riceve 1 credito gratis, e i pacchetti di crediti si pagano una sola volta.',
+    'L’account è facoltativo: tutto ciò che era gratuito funziona su questo computer anche senza. Con l’accesso, il Negozio raccoglie la Galleria delle scene, dove Crea scena apre lo Studio, i look per FluidEQ stesso e l’Illuminazione dinamica. Plus, l’abbonamento, riproduce ogni scena della Galleria finché sei membro, sia in FluidEQ sia in FluidWallpapers, e ti dà ogni look dello Store dal giorno in cui entra in Plus. Un credito tiene una scena per sempre, con o senza Plus; un account confermato riceve 1 credito gratis, e i pacchetti di crediti si pagano una sola volta.',
   'help.plus.steps':
     'Apri Plus e premi Accedi, oppure Crea il tuo account gratuito e inserisci il codice di sei cifre inviato alla tua email. Dopo l’accesso, il tuo account è il riquadro in fondo alla colonna di sinistra.\nScegli Scene. Apri una scena, guardala e premi Ottieni per tenerla per sempre con un credito, oppure passa a Plus per averle tutte.\nPer Plus, premi Passa a Plus in cima alla Galleria e scegli mensile o annuale; si paga su Stripe, nel browser. Gestisci Plus, nel tuo account, lo cambia o lo annulla, e Rinnova Plus riprende un abbonamento annullato.\nPer avere altri crediti, apri il tuo account da quel riquadro e scegli un pacchetto. Si paga una sola volta su Stripe, nel browser.\nMai avuto Plus? Prova Plus gratis, nella stessa pagina, te ne dà una settimana intera senza carta. Finisce da sola.\nSkin DSP e Temi della finestra, nel Negozio, sono look per FluidEQ stesso. Aprine uno per vederlo in immagini della finestra, premi Compra per tenerlo per sempre con i crediti, poi Indossalo dalla sua pagina o da Tuoi. Un look non cambia mai il suono.',
   'help.plus.tip':
-    'L’app non vede mai la tua carta. I pacchetti di crediti si pagano una sola volta; Plus si rinnova finché non lo annulli, e una volta annullato ogni scena continua a suonare fino alla data indicata. Quando Plus finisce, le scene che riproduceva si fermano e lasciano questo computer, e una scena tenuta con un credito resta tua. Un account resta connesso su un massimo di cinque computer.',
+    'L’app non vede mai la tua carta. I pacchetti di crediti si pagano una sola volta; Plus si rinnova finché non lo annulli, e una volta annullato ogni scena continua a suonare fino alla data indicata. Quando Plus finisce, le scene e i look che dava si fermano e lasciano questo computer, e ciò che hai tenuto con i crediti resta tuo. Un account resta connesso su un massimo di cinque computer.',
   'help.plus.keywords':
     'account, accedi, accesso, login, registrati, registrazione, crediti, credito, pacchetto, comprare, prezzo, prezzi, costo, pagamento, pagare, premium, a pagamento, scena, abbonamento, disdire, membro, codice email, plus, passa a plus, gestisci plus, rinnova plus, abbonamento, mensile, annuale, fluidwallpapers',
   'help.plus.visualizers':
     'Scene di FluidEQ e dei membri, pronte per la tua musica.',
   'help.plus.lighting': 'I tuoi dispositivi RGB seguono la scena.',
   'help.plus.looks':
-    'Look per FluidEQ stesso, comprati una volta con i crediti.',
+    'Look per FluidEQ stesso, con i crediti, o con Plus dal giorno in cui ognuno vi entra.',
   'help.plus.fold':
     'Riduce la barra laterale alle sole immagini; si riapre passandoci sopra con il mouse.',
   'help.plus.offerCaption': 'Plus, in cima alla galleria',

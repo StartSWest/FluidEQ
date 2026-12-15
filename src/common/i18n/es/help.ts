@@ -676,18 +676,18 @@ const help: Record<keyof typeof en, string> = {
 
   'help.plus.title': 'Tu cuenta, Plus y los créditos',
   'help.plus.intro':
-    'La cuenta es opcional: todo lo que era gratis funciona en este equipo sin ella. Con la sesión iniciada, la Tienda reúne la Galería de escenas, donde Crear escena abre el Estudio, looks para el propio FluidEQ y la Iluminación dinámica. Plus, la suscripción de escenas, reproduce todas las escenas de la Galería mientras seas miembro, tanto en FluidEQ como en FluidWallpapers. Un crédito conserva una escena para siempre, con o sin Plus; una cuenta confirmada recibe 1 crédito gratis, y los paquetes de créditos se pagan una sola vez.',
+    'La cuenta es opcional: todo lo que era gratis funciona en este equipo sin ella. Con la sesión iniciada, la Tienda reúne la Galería de escenas, donde Crear escena abre el Estudio, looks para el propio FluidEQ y la Iluminación dinámica. Plus, la suscripción, reproduce todas las escenas de la Galería mientras seas miembro, tanto en FluidEQ como en FluidWallpapers, y te da cada look de la Tienda desde el día en que entra en Plus. Un crédito conserva una escena para siempre, con o sin Plus; una cuenta confirmada recibe 1 crédito gratis, y los paquetes de créditos se pagan una sola vez.',
   'help.plus.steps':
     'Abre Plus y pulsa Iniciar sesión, o Crea tu cuenta gratis y escribe el código de seis dígitos que llega a tu correo. Una vez dentro, tu cuenta es la tarjeta al pie de la columna izquierda de la pestaña.\nElige Escenas. Abre una escena, mírala y pulsa Conseguir para conservarla para siempre con un crédito, o hazte Plus para tenerlas todas.\nPara Plus, pulsa Hazte Plus en la cabecera de la Galería y elige mensual o anual; se paga en Stripe, en tu navegador. Gestionar Plus, en tu cuenta, lo cambia o lo cancela, y Renovar Plus retoma uno cancelado.\nPara tener más créditos, abre tu cuenta desde esa tarjeta y elige un paquete. Se paga una sola vez en Stripe, en tu navegador.\n¿Nunca has tenido Plus? Prueba Plus gratis, en la misma página, te da una semana entera sin tarjeta. Termina sola.\nPieles del DSP y Temas de ventana, en la Tienda, son looks para el propio FluidEQ. Abre uno para verlo en fotos de la ventana, pulsa Comprar para quedártelo para siempre con créditos y luego Ponerlo desde su página o desde Tuyos. Un look nunca cambia el sonido.',
   'help.plus.tip':
-    'La app nunca ve tu tarjeta. Los paquetes de créditos se pagan una sola vez; Plus se renueva hasta que lo canceles, y una vez cancelado todas las escenas siguen sonando hasta la fecha indicada. Cuando Plus termina, las escenas que reproducía se detienen y salen de este equipo, y una escena que conservaste con un crédito sigue siendo tuya. Una cuenta puede tener la sesión abierta en hasta cinco equipos.',
+    'La app nunca ve tu tarjeta. Los paquetes de créditos se pagan una sola vez; Plus se renueva hasta que lo canceles, y una vez cancelado todas las escenas siguen sonando hasta la fecha indicada. Cuando Plus termina, las escenas y los looks que daba se detienen y salen de este equipo, y lo que conservaste con créditos sigue siendo tuyo. Una cuenta puede tener la sesión abierta en hasta cinco equipos.',
   'help.plus.keywords':
     'cuenta, iniciar sesión, entrar, registrarse, crear cuenta, créditos, crédito, paquete, comprar, precio, precios, coste, pago, pagar, premium, de pago, escena, suscripción, cancelar, membresía, miembro, código de correo, plus, hazte plus, gestionar plus, renovar plus, suscripción, mensual, anual, fluidwallpapers',
   'help.plus.visualizers':
     'Escenas de FluidEQ y de los miembros, listas para tu música.',
   'help.plus.lighting': 'Tus dispositivos RGB siguen la escena.',
   'help.plus.looks':
-    'Looks para el propio FluidEQ, comprados una vez con créditos.',
+    'Looks para el propio FluidEQ, con créditos, o con Plus desde el día en que cada uno entra.',
   'help.plus.fold':
     'Contrae la barra dejando solo sus iconos; se vuelve a abrir al pasar el ratón por encima.',
   'help.plus.offerCaption': 'Plus, en la cabecera de la galería',

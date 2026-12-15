@@ -669,17 +669,18 @@ const help = {
 
   'help.plus.title': 'Your account, Plus and credits',
   'help.plus.intro':
-    'An account is optional: everything that was free runs on this computer without one. Signed in, the Store holds the Gallery of scenes, where Create scene opens the Studio, looks for FluidEQ itself, and Dynamic lighting. Plus, the scene subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.',
+    'An account is optional: everything that was free runs on this computer without one. Signed in, the Store holds the Gallery of scenes, where Create scene opens the Studio, looks for FluidEQ itself, and Dynamic lighting. Plus, the subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike, and gives you each look in the Store from the day it joins Plus. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.',
   'help.plus.steps':
     'Open Plus and press Sign in, or Create your free account and type the six-digit code sent to your email. Once you are in, your account is the card at the foot of the tab’s left rail.\nChoose Scenes. Open a scene, watch it, and press Get to keep it for good with a credit, or take Plus for every scene.\nFor Plus, press Get Plus at the head of the Gallery and choose monthly or yearly; it is paid on Stripe, in your browser. Manage Plus, in your account, changes or cancels it, and Renew Plus takes a cancelled one up again.\nFor more credits, open your account from that card and choose a pack. It is paid once on Stripe, in your browser.\nNever had Plus? Try Plus free, on the same page, gives you a whole week of it with no card. It simply ends.\nDSP skins and Window themes, in the Store, are looks for FluidEQ itself. Open one to see it in pictures of the window, press Buy to keep it for good with credits, then Wear it from its page or from Yours. A look never changes the sound.',
   'help.plus.tip':
-    'The app never sees your card. Packs of credits are paid once; Plus renews until you cancel it, and once cancelled every scene still plays until the date shown. When Plus ends, the scenes it played stop and leave this computer, and a scene you kept with a credit stays yours. An account stays signed in on up to five computers.',
+    'The app never sees your card. Packs of credits are paid once; Plus renews until you cancel it, and once cancelled every scene still plays until the date shown. When Plus ends, the scenes and looks it gave stop and leave this computer, and what you kept with credits stays yours. An account stays signed in on up to five computers.',
   'help.plus.keywords':
     'account, sign in, login, log in, sign up, register, credits, credit, pack, buy, price, pricing, cost, payment, pay, premium, paid, scene, subscription, cancel, membership, member, email code, plus, get plus, manage plus, renew plus, monthly, yearly, fluidwallpapers',
   'help.plus.visualizers':
     'Scenes by FluidEQ and members, ready for your music.',
   'help.plus.lighting': 'Your RGB devices follow the scene.',
-  'help.plus.looks': 'Looks for FluidEQ itself, bought once with credits.',
+  'help.plus.looks':
+    'Looks for FluidEQ itself, got with credits, or with Plus from the day each joins it.',
   'help.plus.fold': 'Folds the rail to its pictures; it opens again on hover.',
   'help.plus.offerCaption': 'Plus, at the head of the gallery',
   'help.plus.offer':

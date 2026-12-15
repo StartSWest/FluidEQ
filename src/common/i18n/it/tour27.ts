@@ -288,7 +288,7 @@ const tour27 = {
   'tour.v27.trial.title': 'Plus, {days} giorni gratis e senza carta',
   'tour.v27.trial.lead': 'Prova tutto per una settimana. Poi decidi tu.',
   'tour.v27.trial.firstDay': 'Giorno 1',
-  'tour.v27.trial.firstDayLine': 'Tutte le scene aperte.',
+  'tour.v27.trial.firstDayLine': 'Tutte le scene e i look di Plus sono aperti.',
   'tour.v27.trial.beforeEnd': 'Prima della fine',
   'tour.v27.trial.beforeEndLine': 'Ti avvisiamo.',
   'tour.v27.trial.lastDay': 'Giorno {days}',
@@ -297,14 +297,14 @@ const tour27 = {
   'tour.v27.trial.note': 'Una settimana gratis per account. Non si paga nulla.',
   'tour.v27.trialCard.title': 'Plus, gratis per {days} giorni',
   'tour.v27.trialCard.line':
-    'Senza carta. Tutte le scene per una settimana, poi decidi tu.',
+    'Nessuna carta. Tutte le scene e i look di Plus per una settimana, poi decidi tu.',
   'tour.v27.trialCard.open': 'Scopri come',
   'tour.v27.getPlus.name': 'Passa a Plus',
-  'tour.v27.getPlus.subtitle': 'Ogni scena, e look che si aggiungono',
+  'tour.v27.getPlus.subtitle': 'Scene e look, un abbonamento',
   'tour.v27.getPlus.kicker': 'SCENE · PLUS',
   'tour.v27.getPlus.title': 'Passa a Plus e ottieni cose fantastiche',
   'tour.v27.getPlus.lead':
-    'Plus è l’abbonamento alle scene. Più il Negozio cresce, più ottieni, finché sei membro.',
+    'Plus è un abbonamento per scene e look. Più lo Store cresce, più ottieni, finché sei membro.',
   'tour.v27.getPlus.scenes': 'Ogni scena',
   'tour.v27.getPlus.scenesLine':
     'Quelle di FluidEQ e quelle dei membri, ogni nuova appena arriva: sul grafico, sulle tue luci e sul desktop.',
@@ -316,7 +316,7 @@ const tour27 = {
     'Lo stesso Plus funziona in FluidEQ e in FluidWallpapers, su ogni computer in cui accedi.',
   'tour.v27.getPlus.joins': 'Entra in Plus alla sua data',
   'tour.v27.getPlus.note':
-    'Plus è un abbonamento. Con i crediti tieni una scena o un look per sempre.',
+    'Nuovo su Plus? Provalo gratis per {days} giorni, senza carta. I crediti tengono una scena o un look per sempre.',
 } as const;
 
 export default tour27;

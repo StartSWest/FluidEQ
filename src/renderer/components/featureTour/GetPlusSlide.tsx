@@ -1,5 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { TRIAL_DAYS_DEFAULT } from '../../../common/plusTrial';
+import { usePlusTrial } from '../../plus/plusTrialStore';
 import type { TranslationKey } from '../../../common/i18n';
 import type { TLookPackKind } from '../../../common/lookPack';
 import type { ILookListing } from '../../../common/lookStore';
@@ -190,6 +192,9 @@ function TwoApps() {
  */
 export default function GetPlusSlide({ actions }: { actions: ISlideActions }) {
   const { t } = useTranslation();
+  // The free week, said beside the button (2026-12-15: "make sure to mention
+  // get plus free trial 7 days no card"), its length the server's once known.
+  const days = usePlusTrial()?.days ?? TRIAL_DAYS_DEFAULT;
   return (
     <div className="tour-slide tour-getplus">
       <header className="tour-lit__name">
@@ -232,7 +237,9 @@ export default function GetPlusSlide({ actions }: { actions: ISlideActions }) {
         >
           {t('tour.v27.store.open')}
         </button>
-        <span className="tour-getplus__note">{t('tour.v27.getPlus.note')}</span>
+        <span className="tour-getplus__note">
+          {t('tour.v27.getPlus.note', { days })}
+        </span>
       </div>
     </div>
   );

@@ -680,17 +680,18 @@ const help: Record<keyof typeof en, string> = {
 
   'help.plus.title': 'Ihr Konto, Plus und Credits',
   'help.plus.intro':
-    'Ein Konto ist optional: Alles, was kostenlos war, läuft auf diesem Computer auch ohne. Angemeldet bündelt der Shop die Galerie der Szenen, in der „Szene erstellen“ das Studio öffnet, Looks für FluidEQ selbst und die dynamische Beleuchtung. Plus, das Szenen-Abo, spielt jede Szene der Galerie, solange Sie Mitglied sind, in FluidEQ wie in FluidWallpapers. Ein Credit behält eine Szene für immer, mit oder ohne Plus; ein bestätigtes Konto erhält 1 Credit gratis, und Credit-Pakete werden einmalig bezahlt.',
+    'Ein Konto ist optional: Alles, was kostenlos war, läuft auf diesem Computer auch ohne. Angemeldet bündelt der Shop die Galerie der Szenen, in der „Szene erstellen“ das Studio öffnet, Looks für FluidEQ selbst und die dynamische Beleuchtung. Plus, das Abo, spielt jede Szene der Galerie, solange Sie Mitglied sind, in FluidEQ wie in FluidWallpapers, und gibt Ihnen jeden Look im Store ab dem Tag, an dem er in Plus kommt. Ein Credit behält eine Szene für immer, mit oder ohne Plus; ein bestätigtes Konto erhält 1 Credit gratis, und Credit-Pakete werden einmalig bezahlt.',
   'help.plus.steps':
     'Öffnen Sie Plus und drücken Sie Anmelden oder Kostenloses Konto erstellen, und geben Sie den sechsstelligen Code ein, der an Ihre E-Mail-Adresse geschickt wurde. Danach ist Ihr Konto die Karte unten in der linken Leiste des Tabs.\nWählen Sie Szenen. Öffnen Sie eine Szene, sehen Sie sie an, und drücken Sie Holen, um sie mit einem Credit für immer zu behalten, oder nehmen Sie Plus für jede Szene.\nFür Plus drücken Sie oben in der Galerie Plus holen und wählen monatlich oder jährlich; bezahlt wird über Stripe in Ihrem Browser. Mit Plus verwalten in Ihrem Konto ändern oder kündigen Sie es, und Plus verlängern nimmt ein gekündigtes wieder auf.\nFür weitere Credits öffnen Sie Ihr Konto über diese Karte und wählen ein Paket. Es wird einmalig über Stripe in Ihrem Browser bezahlt.\nNoch nie Plus gehabt? Plus gratis testen, auf derselben Seite, gibt Ihnen eine ganze Woche ohne Karte. Sie endet von selbst.\nDSP-Skins und Fensterthemen im Shop sind Looks für FluidEQ selbst. Öffnen Sie einen, um ihn auf Bildern des Fensters zu sehen, drücken Sie Kaufen, um ihn mit Credits für immer zu behalten, und dann Anlegen auf seiner Seite oder unter Ihre. Ein Look ändert nie den Klang.',
   'help.plus.tip':
-    'Die App sieht Ihre Karte nie. Credit-Pakete werden einmalig bezahlt; Plus verlängert sich, bis Sie kündigen, und nach der Kündigung läuft jede Szene bis zum angezeigten Datum weiter. Endet Plus, hören die Szenen, die es gespielt hat, auf und verlassen diesen Computer; eine Szene, die Sie mit einem Credit behalten haben, bleibt Ihre. Ein Konto bleibt auf bis zu fünf Computern angemeldet.',
+    'Die App sieht Ihre Karte nie. Credit-Pakete werden einmalig bezahlt; Plus verlängert sich, bis Sie kündigen, und nach der Kündigung läuft jede Szene bis zum angezeigten Datum weiter. Endet Plus, hören die Szenen und Looks, die es gegeben hat, auf und verlassen diesen Computer; was Sie mit Credits behalten haben, bleibt Ihres. Ein Konto bleibt auf bis zu fünf Computern angemeldet.',
   'help.plus.keywords':
     'Konto, anmelden, Anmeldung, Login, registrieren, Credits, Credit, Paket, kaufen, Preis, Preise, Kosten, Zahlung, bezahlen, Premium, kostenpflichtig, Szene, Abo, Abonnement, kündigen, Mitgliedschaft, Mitglied, E-Mail-Code, plus, plus holen, plus verwalten, plus verlängern, abo, monatlich, jährlich, fluidwallpapers',
   'help.plus.visualizers':
     'Szenen von FluidEQ und Mitgliedern, bereit für Ihre Musik.',
   'help.plus.lighting': 'Ihre RGB-Geräte folgen der Szene.',
-  'help.plus.looks': 'Looks für FluidEQ selbst, einmal mit Credits gekauft.',
+  'help.plus.looks':
+    'Looks für FluidEQ selbst, mit Credits, oder mit Plus ab dem Tag, an dem jeder hineinkommt.',
   'help.plus.fold':
     'Klappt die Leiste auf ihre Bilder zusammen; beim Überfahren mit der Maus öffnet sie sich wieder.',
   'help.plus.offerCaption': 'Plus, oben in der Galerie',

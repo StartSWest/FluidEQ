@@ -208,11 +208,13 @@ const plus = {
   'plus.welcome.look.chronograph': 'Chronograph',
   'plus.welcome.look.jadeHandle': 'Jade',
   'plus.welcome.look.sakura': 'Kirschblüte',
+  'plus.welcome.look.aurora': 'Polarlicht',
+  'plus.welcome.look.studioLed': 'Studio-LED',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': 'Szenen und Looks für Ihr FluidEQ.',
   'plus.signedOut.line':
-    'Erstellen Sie ein kostenloses Konto: Ihr Start-Credit bringt Ihnen eine Szene, die Sie für immer behalten. Mit Credits holen Sie sich auch Fensterthemen, DSP-Skins, Drehregler, Schieberegler und Diagrammstile.',
+    'Erstellen Sie ein kostenloses Konto: Ihr Start-Credit bringt Ihnen eine Szene, die Sie für immer behalten. Mit Credits holen Sie sich auch Fensterthemen, DSP-Skins, Drehregler, Schieberegler, Diagrammstile, obere Wellen und Pegelanzeigen.',
   'plus.signedOut.free.title': 'Kostenlos, ohne Konto',
   'plus.signedOut.free.body':
     'Der Equalizer, die Audioeffekte, die Musikwiedergabe und die Standardstile des Diagramms von FluidEQ. Ganz ohne Anmeldung.',
@@ -230,7 +232,7 @@ const plus = {
   'plus.signedOut.storeKinds': 'Alles im Shop',
   'plus.signedOut.gallery.title': 'Von FluidEQ und seinen Machern',
   'plus.signedOut.gallery.body':
-    'Jede Woche neue Szenen, dazu neue Themen, Skins und Regler im Shop.',
+    'Jede Woche neue Szenen, dazu neue Themen, Skins, Regler, Wellen und Pegelanzeigen im Shop.',
   'plus.signedOut.studio.title': 'Bauen Sie Ihre eigene im Studio',
   'plus.signedOut.studio.body':
     'Veröffentlichen Sie sie und erhalten Sie einen halben Credit, wann immer jemand sie mit einem bezahlten Credit holt, bis zu 3 Credits pro Szene, bis der Marktplatz öffnet.',

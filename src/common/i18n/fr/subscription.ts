@@ -31,15 +31,14 @@ const subscription: Partial<Dictionary> = {
   'subscription.ways.title': 'Plus ou crédits ?',
   'subscription.ways.credits.each': 'Une scène à la fois, {credits} chacune',
   'subscription.ways.credits.keep': 'À vous pour toujours, même sans Plus',
-  'subscription.ways.plus.every':
-    'Toutes les scènes de Scènes, les nouvelles aussi',
+  'subscription.ways.plus.every': 'Toutes les scènes et les looks de Plus',
   'subscription.ways.plus.while': 'Tant que vous êtes membre',
 
   'subscription.scene.twoWays': 'Deux façons de l’avoir',
   'subscription.scene.keep.title': 'Garder cette scène',
   'subscription.scene.keep.body':
     'À vous pour toujours, avec chaque mise à jour. {credits}.',
-  'subscription.scene.plus.title': 'Toutes les scènes avec Plus',
+  'subscription.scene.plus.title': 'Toutes les scènes et les looks de Plus',
   'subscription.scene.plus.body':
     'Celle-ci et toutes les autres, tant que vous êtes membre. {prices}.',
   'subscription.scene.member.note':
@@ -55,17 +54,18 @@ const subscription: Partial<Dictionary> = {
   'subscription.lapse.find': 'La chercher',
   'subscription.lapse.notNow': 'Pas maintenant',
 
-  'subscription.sheet.eyebrow': 'Scènes',
+  'subscription.sheet.eyebrow': 'Scènes et looks',
   'subscription.sheet.description':
-    'Toutes les scènes de Scènes, celles de FluidEQ et celles de la communauté.',
-  'subscription.sheet.heading': 'Toutes les scènes, tant que vous avez Plus',
+    'Toutes les scènes de Scènes, celles de FluidEQ et celles de la communauté, et les looks de la Boutique (thèmes de fenêtre, habillages DSP, boutons rotatifs, curseurs, styles de graphique, ondes du haut et vumètres), chacun dès son jour dans Plus.',
+  'subscription.sheet.heading':
+    'Toutes les scènes et les looks de Plus, tant que vous l’avez',
   'subscription.sheet.lead':
-    'Elles jouent ici sur votre graphique et vos lumières, et sur votre Bureau avec FluidWallpapers, sur chaque ordinateur où vous vous connectez.',
+    'Les scènes jouent ici sur votre graphique et vos lumières, et sur votre bureau dans FluidWallpapers ; les looks habillent FluidEQ lui-même. Sur chaque ordinateur où vous vous connectez.',
   'subscription.sheet.choose': 'Mode de paiement',
   'subscription.sheet.renews':
     'Plus se renouvelle jusqu’à ce que vous le résiliiez. Résiliez à tout moment sur la page de Stripe.',
   'subscription.sheet.ends':
-    'Quand Plus se termine, les scènes qu’il faisait jouer s’arrêtent et leurs téléchargements sont supprimés de cet ordinateur.',
+    'Quand Plus prend fin, les scènes et les looks qu’il donnait s’arrêtent, et leurs téléchargements sont retirés de cet ordinateur.',
   'subscription.sheet.pay': 'Continuer vers le paiement · {price}',
   'subscription.sheet.again': 'Rouvrir la page de Stripe',
   'subscription.sheet.waiting':
@@ -75,7 +75,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.sheet.notNow': 'Pas maintenant',
   'subscription.sheet.done.title': 'Plus est actif',
   'subscription.sheet.done.body':
-    'Toutes les scènes de Scènes jouent désormais pour vous.',
+    'Toutes les scènes et les looks de Plus sont à vous maintenant.',
   'subscription.sheet.done.see': 'Voir les scènes',
 
   'subscription.error.termsChanged':
@@ -100,32 +100,37 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.cardGet': 'Obtenir',
   'subscription.makeScenes': 'Créez vos propres scènes dans FluidWallpapers',
-  'subscription.banner.title': 'Plus : toutes les scènes de la galerie',
+  'subscription.banner.title': 'Plus : scènes et looks, un abonnement',
   'subscription.banner.body':
-    'Lancez-les et ajoutez-les toutes, les nouvelles aussi. Un seul abonnement pour FluidEQ et FluidWallpapers.',
+    'Un abonnement pour FluidEQ et FluidWallpapers : toutes les scènes, les nouvelles aussi, et les looks (thèmes de fenêtre, habillages DSP, boutons rotatifs, curseurs, styles de graphique, ondes du haut et vumètres), chacun dès son jour dans Plus.',
   'subscription.banner.credit':
-    'Vous voulez une scène même sans Plus ? Obtenez-la avec un crédit, elle reste à vous pour toujours.',
+    'Vous voulez une scène ou un look même sans Plus ? Obtenez-le avec des crédits et il reste à vous pour de bon.',
   'subscription.banner.or': 'ou {price}',
   'subscription.line.renews':
-    'Toutes les scènes sont à vous · renouvelé le {date} · aussi dans FluidWallpapers',
+    'Toutes les scènes et les looks de Plus sont à vous · renouvellement le {date} · fonctionne aussi dans FluidWallpapers',
   'subscription.line.ends':
-    'Toutes les scènes sont à vous jusqu’au {date} · aussi dans FluidWallpapers',
+    'Toutes les scènes et les looks de Plus sont à vous jusqu’au {date} · fonctionne aussi dans FluidWallpapers',
   'subscription.line.plain':
-    'Toutes les scènes sont à vous · aussi dans FluidWallpapers',
+    'Toutes les scènes et les looks de Plus sont à vous · fonctionne aussi dans FluidWallpapers',
   'subscription.sheet.both':
     'Un seul abonnement pour FluidEQ et FluidWallpapers : prenez-le dans l’une ou l’autre, il compte dans les deux.',
   'subscription.sheet.keepOne':
     'Ou gardez seulement {name} pour toujours, même sans Plus :',
 
-  'subscription.account.yours': 'Toutes les scènes de la galerie sont à vous',
+  'subscription.account.yours':
+    'Toutes les scènes et les looks de Plus sont à vous',
+  'subscription.includes':
+    'Scènes, thèmes de fenêtre, habillages DSP, boutons rotatifs, curseurs, styles de graphique, ondes du haut et vumètres : chaque look dès son jour dans Plus.',
   'subscription.account.renews':
     'Renouvelé le {date} · aussi dans FluidWallpapers',
   'subscription.account.ends':
     'Se termine le {date} · aussi dans FluidWallpapers',
-  'subscription.welcome.title': 'Ou toutes les scènes, avec Plus',
+  'subscription.welcome.title': 'Ou tout, avec Plus',
   'subscription.welcome.body':
-    'Toutes les scènes de la galerie, les nouvelles aussi, dans FluidEQ et FluidWallpapers. Les looks s’obtiennent avec des crédits, et chacun rejoint Plus à la date indiquée dans la Boutique.',
+    'Un abonnement, dans FluidEQ et FluidWallpapers : toutes les scènes, les nouvelles aussi, et les looks (thèmes de fenêtre, habillages DSP, boutons rotatifs, curseurs, styles de graphique, ondes du haut et vumètres), chacun dès son jour dans Plus.',
   'subscription.welcome.signIn': 'Connectez-vous pour passer à Plus',
+  'subscription.welcome.trial':
+    'Nouveau sur Plus ? Essayez-le gratuitement {days} jours, sans carte.',
   'subscription.renew': 'Renouveler Plus',
   'subscription.pass.member': 'Membre',
   'subscription.pass.ending': 'Résilié · toujours à vous jusque-là',
@@ -137,15 +142,15 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.dialFree': 'jours offerts',
   'subscription.trial.title': 'Plus, gratuit {days} jours',
   'subscription.trial.lead':
-    'Toutes les scènes de Scènes, dans FluidEQ et dans FluidWallpapers, pendant une semaine entière.',
+    'Toutes les scènes et les looks de Plus, dans FluidEQ et dans FluidWallpapers, pendant une semaine entière.',
   'subscription.trial.noCard': 'Sans carte',
   'subscription.trial.noCardDetail': 'Rien à saisir, rien n’est débité.',
   'subscription.trial.ends': 'Elle se termine, simplement',
   'subscription.trial.endsDetail':
     'Le {date}, sauf si vous choisissez Plus avant.',
-  'subscription.trial.kept': 'Vos scènes restent',
+  'subscription.trial.kept': 'Ce que vous avez acheté reste',
   'subscription.trial.keptDetail':
-    'Les scènes achetées avec des crédits sont à vous pour toujours.',
+    'Les scènes et les looks achetés avec des crédits sont à vous pour de bon.',
   'subscription.trial.start': 'Commencer ma semaine gratuite',
   'subscription.trial.starting': 'Démarrage…',
   'subscription.trial.plans': 'Voir plutôt les formules',
@@ -153,7 +158,7 @@ const subscription: Partial<Dictionary> = {
     'Une semaine gratuite par compte. En la commençant, vous acceptez les',
   'subscription.trial.startedTitle': 'Votre semaine gratuite a commencé',
   'subscription.trial.startedBody':
-    'Toutes les scènes sont lues jusqu’au {date}. Rien ne sera débité.',
+    'Toutes les scènes et les looks de Plus sont à vous jusqu’au {date}. Rien ne sera facturé.',
   'subscription.trial.explore': 'Explorer les scènes',
   'subscription.trial.daysLeft': 'Semaine gratuite · encore {count} jours',
   'subscription.trial.lastDay': 'Semaine gratuite · dernier jour',
@@ -164,11 +169,11 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.reminderTitle':
     'Votre semaine gratuite se termine le {date}',
   'subscription.trial.reminderBody':
-    'Choisissez Plus pour garder toutes les scènes. Sinon, elle se termine simplement et rien n’est débité.',
+    'Choisissez Plus pour garder toutes les scènes et les looks de Plus. Sinon, il prend simplement fin, et rien n’est facturé.',
   'subscription.trial.reminderDismiss': 'Masquer',
   'subscription.trial.endedTitle': 'Votre semaine gratuite est terminée',
   'subscription.trial.endedBody':
-    'Rien n’a été débité. Les scènes achetées avec des crédits restent à vous.',
+    'Rien n’a été facturé. Les scènes et les looks achetés avec des crédits restent à vous.',
   'subscription.trial.endedDismiss': 'Pas maintenant',
   'subscription.trial.exitTitle':
     'Qu’est-ce qui vous a retenu de prendre Plus ?',
@@ -187,9 +192,9 @@ const subscription: Partial<Dictionary> = {
   // A gift of Plus (premium 0144).
   'subscription.pass.gift': 'Un cadeau',
   'subscription.gift.lineUntil':
-    'Toutes les scènes sont à vous, un cadeau jusqu’au {date} · aussi dans FluidWallpapers',
+    'Toutes les scènes et les looks de Plus sont à vous, un cadeau jusqu’au {date} · fonctionne aussi dans FluidWallpapers',
   'subscription.gift.line':
-    'Toutes les scènes sont à vous, un cadeau · aussi dans FluidWallpapers',
+    'Toutes les scènes et les looks de Plus sont à vous, un cadeau · fonctionne aussi dans FluidWallpapers',
   'subscription.gift.accountUntil':
     'Un cadeau jusqu’au {date} · aussi dans FluidWallpapers',
   'subscription.gift.account':

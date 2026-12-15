@@ -84,6 +84,8 @@ describe('Plus in the account panel', () => {
     await settle();
     expect(screen.getByText('subscription.pass.member')).toBeInTheDocument();
     expect(screen.getByText('subscription.account.yours')).toBeInTheDocument();
+    // Everything one subscription gives, scenes and looks (2026-12-15).
+    expect(screen.getByText('subscription.includes')).toBeInTheDocument();
     expect(
       screen.getByText(
         /^subscription\.plan\.yearly · subscription\.account\.renews:/,
@@ -232,6 +234,11 @@ describe('Plus on the signed-out welcome', () => {
     await settle();
     expect(screen.getByText('subscription.welcome.title')).toBeInTheDocument();
     expect(screen.getByText('subscription.welcome.body')).toBeInTheDocument();
+    // The free week, said before sign-in, its length the app's own until
+    // the server says one.
+    expect(
+      screen.getByText('subscription.welcome.trial:7'),
+    ).toBeInTheDocument();
     expect(
       document.querySelectorAll('.signed-out__plus-stills img'),
     ).toHaveLength(4);

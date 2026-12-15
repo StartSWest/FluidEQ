@@ -273,6 +273,12 @@ it under the terms of the GNU General Public License version 3 or later.
     object-position: 78% 50%;
   }
 
+  // A top wave is a long strip: it takes two places across, so the wall's
+  // eight pictures close into whole rows at three columns and at two.
+  &.is-wave {
+    grid-column: span 2;
+  }
+
   // The lead scene, larger, its picture drifting the way the scene moves -
   // and standing still while nobody can see it (`is-still`, `useShown`).
   // The app's Animations switch stops it with every other animation.
@@ -423,6 +429,14 @@ it under the terms of the GNU General Public License version 3 or later.
   .is-graph {
     --wall-kind: #{kinds.$look-kind-graph};
   }
+
+  .is-wave {
+    --wall-kind: #{kinds.$look-kind-wave};
+  }
+
+  .is-meter {
+    --wall-kind: #{kinds.$look-kind-meter};
+  }
 }
 
 @keyframes signed-out-shimmer {
@@ -541,9 +555,4 @@ it under the terms of the GNU General Public License version 3 or later.
     --wall-columns: 2;
   }
 
-  // Five pictures under the lead in two columns leave one alone: it takes
-  // the whole row rather than a hole beside it.
-  .signed-out__scene:last-child {
-    grid-column: span 2;
-  }
 }

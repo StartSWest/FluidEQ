@@ -201,11 +201,13 @@ const plus = {
   'plus.welcome.look.chronograph': 'Chronograph',
   'plus.welcome.look.jadeHandle': 'Jade',
   'plus.welcome.look.sakura': 'Cherry blossom',
+  'plus.welcome.look.aurora': 'Aurora',
+  'plus.welcome.look.studioLed': 'Studio LED',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': 'Scenes and looks for your FluidEQ.',
   'plus.signedOut.line':
-    'Create a free account: your starting credit gets you a scene to keep for good. With credits you also get window themes, DSP skins, knobs, sliders and graph styles.',
+    'Create a free account: your starting credit gets you a scene to keep for good. With credits you also get window themes, DSP skins, knobs, sliders, graph styles, top waves and meters.',
   'plus.signedOut.free.title': 'Free, no account needed',
   'plus.signedOut.free.body':
     'FluidEQ’s equaliser, audio effects, music playback and the graph’s standard looks. Use them without ever signing up.',
@@ -222,7 +224,7 @@ const plus = {
   'plus.signedOut.storeKinds': 'Everything in the Store',
   'plus.signedOut.gallery.title': 'Made by FluidEQ and its makers',
   'plus.signedOut.gallery.body':
-    'New scenes every week, and new themes, skins and controls in the Store.',
+    'New scenes every week, and new themes, skins, controls, waves and meters in the Store.',
   'plus.signedOut.studio.title': 'Make your own in the Studio',
   'plus.signedOut.studio.body':
     'Publish it, and earn half a credit each time someone gets it with a paid credit, up to 3 credits per scene until the marketplace opens.',

@@ -279,7 +279,7 @@ const tour27 = {
   'tour.v27.trial.title': 'Plus 免費 {days} 天，不需信用卡',
   'tour.v27.trial.lead': '一整週，什麼都可以試。之後由你決定。',
   'tour.v27.trial.firstDay': '第 1 天',
-  'tour.v27.trial.firstDayLine': '所有場景都已開放。',
+  'tour.v27.trial.firstDayLine': '所有場景和 Plus 中的外觀都已開放。',
   'tour.v27.trial.beforeEnd': '結束之前',
   'tour.v27.trial.beforeEndLine': '我們會提醒你。',
   'tour.v27.trial.lastDay': '第 {days} 天',
@@ -287,14 +287,15 @@ const tour27 = {
   'tour.v27.trial.scenes': 'Plus 包含什麼',
   'tour.v27.trial.note': '每個帳號一次免費週。不會收取任何費用。',
   'tour.v27.trialCard.title': 'Plus 免費 {days} 天',
-  'tour.v27.trialCard.line': '不需信用卡。所有場景用一週，之後由你決定。',
+  'tour.v27.trialCard.line':
+    '無需信用卡。所有場景和 Plus 中的外觀暢享一週，然後由您決定。',
   'tour.v27.trialCard.open': '看看怎麼用',
   'tour.v27.getPlus.name': '開通 Plus',
-  'tour.v27.getPlus.subtitle': '所有場景，以及陸續加入的外觀',
+  'tour.v27.getPlus.subtitle': '場景和外觀，一個訂閱',
   'tour.v27.getPlus.kicker': '場景 · PLUS',
   'tour.v27.getPlus.title': '開通 Plus，收穫精彩',
   'tour.v27.getPlus.lead':
-    'Plus 是場景訂閱。商店越豐富，你在會員期間得到的就越多。',
+    'Plus 是場景和外觀的一個訂閱。商店越大，您身為會員期間得到的就越多。',
   'tour.v27.getPlus.scenes': '所有場景',
   'tour.v27.getPlus.scenesLine':
     'FluidEQ 自己的和會員的，每個新場景一上線就有：在圖表上、燈光上和桌面上。',
@@ -305,7 +306,8 @@ const tour27 = {
   'tour.v27.getPlus.appsLine':
     '同一個 Plus 可在 FluidEQ 和 FluidWallpapers 中使用，在你登入的每台電腦上都可以。',
   'tour.v27.getPlus.joins': '到日期即加入 Plus',
-  'tour.v27.getPlus.note': 'Plus 是訂閱。用點數可永久保留一個場景或外觀。',
+  'tour.v27.getPlus.note':
+    '第一次用 Plus？免費試用 {days} 天，無需信用卡。點數可以永久保留一個場景或外觀。',
 } as const;
 
 export default tour27;

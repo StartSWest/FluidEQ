@@ -201,11 +201,13 @@ const plus = {
   'plus.welcome.look.chronograph': 'Chronographe',
   'plus.welcome.look.jadeHandle': 'Jade',
   'plus.welcome.look.sakura': 'Fleurs de cerisier',
+  'plus.welcome.look.aurora': 'Aurore',
+  'plus.welcome.look.studioLed': 'LED de studio',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': 'Des scènes et des looks pour votre FluidEQ.',
   'plus.signedOut.line':
-    'Créez un compte gratuit : votre crédit de départ vous donne une scène à garder pour toujours. Avec des crédits, vous obtenez aussi des thèmes de fenêtre, des habillages DSP, des boutons rotatifs, des curseurs et des styles de graphique.',
+    'Créez un compte gratuit : votre crédit de départ vous donne une scène à garder pour toujours. Avec des crédits, vous obtenez aussi des thèmes de fenêtre, des habillages DSP, des boutons rotatifs, des curseurs, des styles de graphique, des ondes du haut et des vumètres.',
   'plus.signedOut.free.title': 'Gratuit, sans compte',
   'plus.signedOut.free.body':
     'L’égaliseur, les effets audio, la lecture de musique et les styles standard du graphique de FluidEQ. Sans jamais vous inscrire.',
@@ -222,7 +224,7 @@ const plus = {
   'plus.signedOut.storeKinds': 'Tout dans la Boutique',
   'plus.signedOut.gallery.title': 'Créées par FluidEQ et ses créateurs',
   'plus.signedOut.gallery.body':
-    'De nouvelles scènes chaque semaine, et de nouveaux thèmes, habillages et commandes dans la Boutique.',
+    'De nouvelles scènes chaque semaine, et de nouveaux thèmes, habillages, commandes, ondes et vumètres dans la Boutique.',
   'plus.signedOut.studio.title': 'Créez la vôtre dans le Studio',
   'plus.signedOut.studio.body':
     'Publiez-la et gagnez un demi-crédit chaque fois que quelqu’un l’obtient avec un crédit payé, jusqu’à 3 crédits par scène tant que la place de marché n’est pas ouverte.',

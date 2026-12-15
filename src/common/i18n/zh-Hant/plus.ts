@@ -178,11 +178,13 @@ const plus = {
   'plus.welcome.look.chronograph': '計時碼錶',
   'plus.welcome.look.jadeHandle': '翡翠',
   'plus.welcome.look.sakura': '櫻花',
+  'plus.welcome.look.aurora': '極光',
+  'plus.welcome.look.studioLed': '錄音室 LED',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': '為您的 FluidEQ 準備的場景和外觀。',
   'plus.signedOut.line':
-    '建立免費帳戶：起步點數可換一個永久屬於您的場景。用點數還能取得視窗主題、DSP 外觀、旋鈕、滑桿和圖表樣式。',
+    '建立免費帳戶：起步點數可換一個永久屬於您的場景。用點數還能取得視窗主題、DSP 外觀、旋鈕、滑桿、圖表樣式、頂部波形和音量表。',
   'plus.signedOut.free.title': '免費，無需帳戶',
   'plus.signedOut.free.body':
     'FluidEQ 的等化器、音訊效果、音樂播放和圖表的標準樣式。無需註冊即可使用。',
@@ -199,7 +201,7 @@ const plus = {
   'plus.signedOut.storeKinds': '商店裡的一切',
   'plus.signedOut.gallery.title': '由 FluidEQ 及其創作者製作',
   'plus.signedOut.gallery.body':
-    '每週都有新場景，商店裡還有新的主題、外觀和控制項。',
+    '每週都有新場景，商店裡還有新的主題、外觀、控制項、波形和音量表。',
   'plus.signedOut.studio.title': '在工作室製作您自己的',
   'plus.signedOut.studio.body':
     '發布後，每當有人用付費點數取得它，您就能賺到半個點數；在市集開放之前，每個場景最多 3 點數。',

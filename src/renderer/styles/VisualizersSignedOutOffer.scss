@@ -347,6 +347,14 @@ $signed-out-face: color-mix(in srgb, $surface-panel 85%, $surface-base);
   line-height: 1.45;
 }
 
+// The free week, said where Plus is offered ("mention get plus free trial 7
+// days no card"): the accent, so it is read before the price.
+.signed-out__plus-trial {
+  color: $text-accent;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+}
+
 .signed-out__plus-foot {
   display: flex;
   flex-wrap: wrap;

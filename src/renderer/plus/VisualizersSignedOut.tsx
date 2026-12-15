@@ -17,7 +17,9 @@ import sakura from '../../../assets/store/graph-sakura.jpg';
 import jadeHandle from '../../../assets/store/handle-jade.jpg';
 import jadeTemple from '../../../assets/store/jade-temple.jpg';
 import chronograph from '../../../assets/store/knob-chrono.jpg';
+import meterStudioLed from '../../../assets/store/meter-studio-led.jpg';
 import walnutValves from '../../../assets/store/walnut-valves.jpg';
+import waveAurora from '../../../assets/store/wave-aurora.jpg';
 import { KIND_GLYPH } from '../store/LookCard';
 import CreditCoin from './CreditCoin';
 import PublicSceneWall, { type TWallPlace } from './PublicSceneWall';
@@ -103,12 +105,26 @@ const LOOKS = {
     key: 'plus.welcome.look.sakura',
     picture: sakura,
   },
+  wave: {
+    id: 'wave-aurora',
+    kind: 'wave',
+    key: 'plus.welcome.look.aurora',
+    picture: waveAurora,
+  },
+  meter: {
+    id: 'meter-studio-led',
+    kind: 'meter',
+    key: 'plus.welcome.look.studioLed',
+    picture: meterStudioLed,
+  },
 } as const;
 
 /**
  * The wall in reading order (Ivan, 2026-12-14, option A: "the mixed mosaic
  * with each picture naming its kind"): a window theme leads, then a scene,
- * a DSP skin, a knob, a slider and a graph style.
+ * a DSP skin, a knob, a slider and a graph style; then a top wave and a
+ * meter (2026-12-15: "also mention meters and waves"), eight on four
+ * columns.
  */
 const MOSAIC = [
   LOOKS.theme,
@@ -117,6 +133,8 @@ const MOSAIC = [
   LOOKS.knob,
   LOOKS.slider,
   LOOKS.graph,
+  LOOKS.wave,
+  LOOKS.meter,
 ] as const;
 
 /** The offer's fan, left to right: a theme, a scene, a knob. */
@@ -141,6 +159,8 @@ const STORE_KINDS: readonly {
   { kind: 'knob', glyph: KIND_GLYPH.knob, key: 'lookStore.place.knobs' },
   { kind: 'slider', glyph: KIND_GLYPH.slider, key: 'lookStore.place.sliders' },
   { kind: 'graph', glyph: KIND_GLYPH.graph, key: 'lookStore.place.graphs' },
+  { kind: 'wave', glyph: KIND_GLYPH.wave, key: 'lookStore.place.waves' },
+  { kind: 'meter', glyph: KIND_GLYPH.meter, key: 'lookStore.place.meters' },
 ];
 
 const POINTS: readonly {

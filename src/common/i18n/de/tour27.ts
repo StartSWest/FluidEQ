@@ -289,7 +289,8 @@ const tour27 = {
   'tour.v27.trial.lead':
     'Probieren Sie eine Woche lang alles aus. Dann entscheiden Sie.',
   'tour.v27.trial.firstDay': 'Tag 1',
-  'tour.v27.trial.firstDayLine': 'Alle Szenen offen.',
+  'tour.v27.trial.firstDayLine':
+    'Alle Szenen und die Looks in Plus sind offen.',
   'tour.v27.trial.beforeEnd': 'Vor dem Ende',
   'tour.v27.trial.beforeEndLine': 'Wir sagen Ihnen Bescheid.',
   'tour.v27.trial.lastDay': 'Tag {days}',
@@ -299,14 +300,14 @@ const tour27 = {
     'Eine Gratiswoche pro Konto. Es wird nichts berechnet.',
   'tour.v27.trialCard.title': 'Plus, {days} Tage gratis',
   'tour.v27.trialCard.line':
-    'Ohne Karte. Alle Szenen eine Woche lang, dann entscheiden Sie.',
+    'Keine Karte. Alle Szenen und die Looks in Plus eine Woche lang, dann entscheiden Sie.',
   'tour.v27.trialCard.open': 'So geht’s',
   'tour.v27.getPlus.name': 'Plus holen',
-  'tour.v27.getPlus.subtitle': 'Jede Szene, und Looks, die dazukommen',
+  'tour.v27.getPlus.subtitle': 'Szenen und Looks, ein Abo',
   'tour.v27.getPlus.kicker': 'SZENEN · PLUS',
   'tour.v27.getPlus.title': 'Plus holen, Großartiges bekommen',
   'tour.v27.getPlus.lead':
-    'Plus ist das Szenen-Abo. Je mehr der Shop wächst, desto mehr bekommen Sie, solange Sie Mitglied sind.',
+    'Plus ist ein Abo für Szenen und Looks. Je mehr der Store wächst, desto mehr bekommen Sie, solange Sie Mitglied sind.',
   'tour.v27.getPlus.scenes': 'Jede Szene',
   'tour.v27.getPlus.scenesLine':
     'Die von FluidEQ und die der Mitglieder, jede neue, sobald sie erscheint: im Diagramm, an Ihren Lichtern und auf Ihrem Desktop.',
@@ -318,7 +319,7 @@ const tour27 = {
     'Dasselbe Plus spielt in FluidEQ und FluidWallpapers, auf jedem Computer, an dem Sie sich anmelden.',
   'tour.v27.getPlus.joins': 'Ab seinem Datum in Plus',
   'tour.v27.getPlus.note':
-    'Plus ist ein Abo. Mit Credits behalten Sie eine Szene oder einen Look für immer.',
+    'Neu bei Plus? {days} Tage kostenlos testen, ohne Karte. Credits behalten eine Szene oder einen Look für immer.',
 } as const;
 
 export default tour27;

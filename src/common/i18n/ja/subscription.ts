@@ -31,14 +31,14 @@ const subscription: Partial<Dictionary> = {
   'subscription.ways.title': 'Plus とクレジット、どちら?',
   'subscription.ways.credits.each': '1 回に 1 シーン、各 {credits}',
   'subscription.ways.credits.keep': 'Plus がなくてもずっとあなたのもの',
-  'subscription.ways.plus.every': 'シーンのすべてのシーン、新作も',
+  'subscription.ways.plus.every': 'すべてのシーンと Plus のルック',
   'subscription.ways.plus.while': 'メンバーの間',
 
   'subscription.scene.twoWays': '手に入れる 2 つの方法',
   'subscription.scene.keep.title': 'このシーンを持つ',
   'subscription.scene.keep.body':
     'すべてのアップデート込みで、ずっとあなたのもの。{credits}。',
-  'subscription.scene.plus.title': 'Plus ですべてのシーン',
+  'subscription.scene.plus.title': 'すべてのシーンと Plus のルック',
   'subscription.scene.plus.body':
     'このシーンもほかのシーンも、メンバーの間すべて。{prices}。',
   'subscription.scene.member.note':
@@ -54,17 +54,17 @@ const subscription: Partial<Dictionary> = {
   'subscription.lapse.find': '探す',
   'subscription.lapse.notNow': '今はしない',
 
-  'subscription.sheet.eyebrow': 'シーン',
+  'subscription.sheet.eyebrow': 'シーンとルック',
   'subscription.sheet.description':
-    'シーンのすべてのシーン。FluidEQ のものも、コミュニティのものも。',
-  'subscription.sheet.heading': 'Plus がある間、すべてのシーン',
+    'シーンにあるすべてのシーン（FluidEQ のものもコミュニティのものも）と、ストアのルック（ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイル、上部の波形、メーター）を、それぞれ Plus に入った日から。',
+  'subscription.sheet.heading': 'Plus がある間、すべてのシーンと Plus のルック',
   'subscription.sheet.lead':
-    'ここではグラフとライトで、FluidWallpapers ならデスクトップで、サインインしたどのコンピューターでも再生されます。',
+    'シーンはここでグラフとライトに、FluidWallpapers ではデスクトップに流れます。ルックは FluidEQ そのものを飾ります。サインインするどのコンピューターでも。',
   'subscription.sheet.choose': '支払い方法',
   'subscription.sheet.renews':
     'Plus は解約するまで更新されます。Stripe のページでいつでも解約できます。',
   'subscription.sheet.ends':
-    'Plus が終了すると、Plus で再生していたシーンは止まり、そのダウンロードはこのコンピューターから削除されます。',
+    'Plus が終わると、それで使えていたシーンとルックは止まり、ダウンロードはこのコンピューターから削除されます。',
   'subscription.sheet.pay': '支払いへ進む · {price}',
   'subscription.sheet.again': 'Stripe のページをもう一度開く',
   'subscription.sheet.waiting':
@@ -74,7 +74,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.sheet.notNow': '今はしない',
   'subscription.sheet.done.title': 'Plus が有効になりました',
   'subscription.sheet.done.body':
-    'シーンのすべてのシーンが使えるようになりました。',
+    'すべてのシーンと Plus のルックが使えるようになりました。',
   'subscription.sheet.done.see': 'シーンを見る',
 
   'subscription.error.termsChanged':
@@ -102,30 +102,34 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.cardGet': '入手',
   'subscription.makeScenes': 'FluidWallpapers で自分のシーンを作る',
-  'subscription.banner.title': 'Plus: ギャラリーのすべてのシーン',
+  'subscription.banner.title': 'Plus: シーンもルックも、ひとつのサブスクリプションで',
   'subscription.banner.body':
-    '新作も含めて、すべて再生・追加できます。FluidEQ と FluidWallpapers で共通のサブスクリプションです。',
+    'FluidEQ と FluidWallpapers でひとつのサブスクリプション。新しいものも含むすべてのシーンと、ルック（ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイル、上部の波形、メーター）を、それぞれ Plus に入った日から。',
   'subscription.banner.credit':
-    'Plus がなくてもシーンを使いたいですか? クレジットで入手すれば、ずっとあなたのものです。',
+    'Plus がなくてもシーンやルックがほしいですか？クレジットで手に入れれば、ずっとあなたのものです。',
   'subscription.banner.or': 'または {price}',
   'subscription.line.renews':
-    'すべてのシーンが使えます · {date} に更新 · FluidWallpapers でも有効',
+    'すべてのシーンと Plus のルックが使えます · {date} に更新 · FluidWallpapers でも使えます',
   'subscription.line.ends':
-    '{date} まですべてのシーンが使えます · FluidWallpapers でも有効',
+    '{date} まですべてのシーンと Plus のルックが使えます · FluidWallpapers でも使えます',
   'subscription.line.plain':
-    'すべてのシーンが使えます · FluidWallpapers でも有効',
+    'すべてのシーンと Plus のルックが使えます · FluidWallpapers でも使えます',
   'subscription.sheet.both':
     'FluidEQ と FluidWallpapers で共通のサブスクリプションです。どちらで登録しても両方で使えます。',
   'subscription.sheet.keepOne':
     'または、{name} だけを Plus がなくてもずっと持つ:',
 
-  'subscription.account.yours': 'ギャラリーのすべてのシーンが使えます',
+  'subscription.account.yours': 'すべてのシーンと Plus のルックが使えます',
+  'subscription.includes':
+    'シーン、ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイル、上部の波形、メーター。各ルックは Plus に入った日から。',
   'subscription.account.renews': '{date} に更新 · FluidWallpapers でも有効',
   'subscription.account.ends': '{date} に終了 · FluidWallpapers でも有効',
-  'subscription.welcome.title': 'または Plus ですべてのシーン',
+  'subscription.welcome.title': 'または Plus で、すべてを',
   'subscription.welcome.body':
-    '新作も含めてギャラリーのすべてのシーンを、FluidEQ と FluidWallpapers で。ルックはクレジットで入手でき、それぞれストアに表示される日に Plus に追加されます。',
+    'FluidEQ と FluidWallpapers でひとつのサブスクリプション。新しいものも含むすべてのシーンと、ルック（ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイル、上部の波形、メーター）を、それぞれ Plus に入った日から。',
   'subscription.welcome.signIn': 'サインインして Plus に登録',
+  'subscription.welcome.trial':
+    'Plus は初めてですか？{days} 日間無料で試せます。カード不要。',
   'subscription.renew': 'Plus を再開',
   'subscription.pass.member': 'メンバー',
   'subscription.pass.ending': '解約済み · その日までは使えます',
@@ -137,15 +141,15 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.dialFree': '日間無料',
   'subscription.trial.title': 'Plus を {days} 日間無料で',
   'subscription.trial.lead':
-    'シーンのすべてのシーンを、FluidEQ でも FluidWallpapers でも、まる 1 週間。',
+    'すべてのシーンと Plus のルックを、FluidEQ でも FluidWallpapers でも、まる 1 週間。',
   'subscription.trial.noCard': 'カード不要',
   'subscription.trial.noCardDetail': '入力するものはなく、請求もありません。',
   'subscription.trial.ends': 'そのまま終わります',
   'subscription.trial.endsDetail':
     '{date} に終わります。それまでに Plus を選ばなければ。',
-  'subscription.trial.kept': 'シーンは残ります',
+  'subscription.trial.kept': '買ったものは残ります',
   'subscription.trial.keptDetail':
-    'クレジットで購入したシーンはずっとあなたのものです。',
+    'クレジットで買ったシーンとルックはずっとあなたのものです。',
   'subscription.trial.start': '無料の 1 週間を始める',
   'subscription.trial.starting': '開始しています…',
   'subscription.trial.plans': 'プランを見る',
@@ -153,7 +157,7 @@ const subscription: Partial<Dictionary> = {
     '無料の 1 週間はアカウントごとに 1 回です。始めると、次に同意したことになります:',
   'subscription.trial.startedTitle': '無料の 1 週間が始まりました',
   'subscription.trial.startedBody':
-    '{date} まですべてのシーンが再生できます。請求はありません。',
+    '{date} まで、すべてのシーンと Plus のルックが使えます。料金はかかりません。',
   'subscription.trial.explore': 'シーンを見る',
   'subscription.trial.daysLeft': '無料期間 · 残り {count} 日',
   'subscription.trial.lastDay': '無料期間 · 最終日',
@@ -163,11 +167,11 @@ const subscription: Partial<Dictionary> = {
     '無料の 1 週間を利用中です。{date} 以降も Plus を続けるにはプランを選んでください。',
   'subscription.trial.reminderTitle': '無料の 1 週間は {date} に終わります',
   'subscription.trial.reminderBody':
-    'すべてのシーンを残すには Plus を選んでください。選ばなければそのまま終わり、請求はありません。',
+    'すべてのシーンと Plus のルックを続けるには Plus を選んでください。選ばなければそのまま終わり、料金はかかりません。',
   'subscription.trial.reminderDismiss': '閉じる',
   'subscription.trial.endedTitle': '無料の 1 週間が終わりました',
   'subscription.trial.endedBody':
-    '請求はありませんでした。クレジットで購入したシーンはあなたのものです。',
+    '料金はかかっていません。クレジットで買ったシーンとルックはあなたのものです。',
   'subscription.trial.endedDismiss': '今はしない',
   'subscription.trial.exitTitle': 'Plus にしなかった理由は?',
   'subscription.trial.exitHint': '任意、ワンタップ。',
@@ -185,9 +189,9 @@ const subscription: Partial<Dictionary> = {
   // A gift of Plus (premium 0144).
   'subscription.pass.gift': 'ギフト',
   'subscription.gift.lineUntil':
-    'すべてのシーンが使えます · ギフト（{date} まで） · FluidWallpapers でも有効',
+    'すべてのシーンと Plus のルックが使えます。{date} までのギフト · FluidWallpapers でも使えます',
   'subscription.gift.line':
-    'すべてのシーンが使えます · ギフト · FluidWallpapers でも有効',
+    'すべてのシーンと Plus のルックが使えます。ギフト · FluidWallpapers でも使えます',
   'subscription.gift.accountUntil':
     'ギフト（{date} まで） · FluidWallpapers でも有効',
   'subscription.gift.account': '終了日のないギフト · FluidWallpapers でも有効',

@@ -196,11 +196,13 @@ const plus = {
   'plus.welcome.look.chronograph': 'क्रोनोग्राफ़',
   'plus.welcome.look.jadeHandle': 'जेड',
   'plus.welcome.look.sakura': 'चेरी ब्लॉसम',
+  'plus.welcome.look.aurora': 'ऑरोरा',
+  'plus.welcome.look.studioLed': 'स्टूडियो LED',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': 'आपके FluidEQ के लिए सीन और लुक।',
   'plus.signedOut.line':
-    'मुफ़्त खाता बनाएँ: आपके शुरुआती क्रेडिट से एक सीन मिलता है, जो हमेशा आपका रहता है। क्रेडिट से आप विंडो थीम, DSP स्किन, नॉब, स्लाइडर और ग्राफ़ स्टाइल भी पा सकते हैं।',
+    'मुफ़्त खाता बनाएँ: आपके शुरुआती क्रेडिट से एक सीन मिलता है, जो हमेशा आपका रहता है। क्रेडिट से आप विंडो थीम, DSP स्किन, नॉब, स्लाइडर, ग्राफ़ स्टाइल, ऊपरी तरंगें और मीटर भी पा सकते हैं।',
   'plus.signedOut.free.title': 'मुफ़्त, खाते की ज़रूरत नहीं',
   'plus.signedOut.free.body':
     'FluidEQ का इक्वलाइज़र, ऑडियो इफ़ेक्ट, संगीत चलाना और ग्राफ़ की सामान्य स्टाइल। बिना साइन अप किए इस्तेमाल करें।',
@@ -217,7 +219,7 @@ const plus = {
   'plus.signedOut.storeKinds': 'स्टोर में सब कुछ',
   'plus.signedOut.gallery.title': 'FluidEQ और उसके रचनाकारों के बनाए',
   'plus.signedOut.gallery.body':
-    'हर हफ़्ते नए सीन, और स्टोर में नई थीम, स्किन और कंट्रोल।',
+    'हर हफ़्ते नए सीन, और स्टोर में नई थीम, स्किन, कंट्रोल, तरंगें और मीटर।',
   'plus.signedOut.studio.title': 'स्टूडियो में अपना बनाएँ',
   'plus.signedOut.studio.body':
     'उसे प्रकाशित करें, और जब भी कोई उसे भुगतान वाले क्रेडिट से पाए, आपको आधा क्रेडिट मिलेगा — मार्केटप्लेस खुलने तक हर सीन पर ज़्यादा से ज़्यादा 3 क्रेडिट।',

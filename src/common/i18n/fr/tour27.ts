@@ -290,7 +290,8 @@ const tour27 = {
   'tour.v27.trial.lead':
     'Essayez tout pendant une semaine. Ensuite, vous décidez.',
   'tour.v27.trial.firstDay': 'Jour 1',
-  'tour.v27.trial.firstDayLine': 'Toutes les scènes ouvertes.',
+  'tour.v27.trial.firstDayLine':
+    'Toutes les scènes et les looks de Plus sont ouverts.',
   'tour.v27.trial.beforeEnd': 'Avant la fin',
   'tour.v27.trial.beforeEndLine': 'Nous vous prévenons.',
   'tour.v27.trial.lastDay': 'Jour {days}',
@@ -300,15 +301,14 @@ const tour27 = {
   'tour.v27.trial.note': 'Une semaine offerte par compte. Rien n’est débité.',
   'tour.v27.trialCard.title': 'Plus, gratuit {days} jours',
   'tour.v27.trialCard.line':
-    'Sans carte. Toutes les scènes pendant une semaine, puis vous décidez.',
+    'Sans carte. Toutes les scènes et les looks de Plus pendant une semaine, puis vous décidez.',
   'tour.v27.trialCard.open': 'Voir comment',
   'tour.v27.getPlus.name': 'Passer à Plus',
-  'tour.v27.getPlus.subtitle':
-    'Toutes les scènes, et des looks qui s’y ajoutent',
+  'tour.v27.getPlus.subtitle': 'Scènes et looks, un abonnement',
   'tour.v27.getPlus.kicker': 'SCÈNES · PLUS',
   'tour.v27.getPlus.title': 'Passez à Plus et profitez de merveilles',
   'tour.v27.getPlus.lead':
-    'Plus est l’abonnement aux scènes : à mesure que la Boutique grandit, vous en profitez davantage, tant que vous êtes membre.',
+    'Plus est un abonnement pour les scènes et les looks. Plus la Boutique grandit, plus vous en avez, tant que vous êtes membre.',
   'tour.v27.getPlus.scenes': 'Toutes les scènes',
   'tour.v27.getPlus.scenesLine':
     'Celles de FluidEQ et celles des membres, chaque nouvelle dès qu’elle arrive : sur le graphique, vos lumières et votre Bureau.',
@@ -320,7 +320,7 @@ const tour27 = {
     'Le même Plus joue dans FluidEQ et FluidWallpapers, sur chaque ordinateur où vous vous connectez.',
   'tour.v27.getPlus.joins': 'Rejoint Plus à sa date',
   'tour.v27.getPlus.note':
-    'Plus est un abonnement. Les crédits gardent une scène ou un look pour toujours.',
+    'Nouveau sur Plus ? Essayez-le gratuitement {days} jours, sans carte. Les crédits gardent une scène ou un look pour de bon.',
 } as const;
 
 export default tour27;

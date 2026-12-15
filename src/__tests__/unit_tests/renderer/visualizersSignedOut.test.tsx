@@ -67,7 +67,8 @@ it('signs in quietly, and lands in the gallery afterwards too', async () => {
 });
 
 // Ivan, 2026-12-14 (the signed-out welcome's option A, "the mixed mosaic
-// with each picture naming its kind"): the wall is what the Store holds, one
+// with each picture naming its kind"; 2026-12-15 "also mention meters and
+// waves"): the wall is what the Store holds, one
 // picture of each kind, the kind over the name, and every kind is listed
 // under it by its shelf's name.
 it('names each picture on the wall by its kind, and lists every kind', async () => {
@@ -90,6 +91,8 @@ it('names each picture on the wall by its kind, and lists every kind', async () 
     [en['lookStore.part.knob'], en['plus.welcome.look.chronograph']],
     [en['lookStore.part.slider'], en['plus.welcome.look.jadeHandle']],
     [en['lookStore.part.graph'], en['plus.welcome.look.sakura']],
+    [en['lookStore.part.wave'], en['plus.welcome.look.aurora']],
+    [en['lookStore.part.meter'], en['plus.welcome.look.studioLed']],
   ]);
   const kinds = screen.getByText(en['plus.signedOut.storeKinds'])
     .nextElementSibling as HTMLElement;
@@ -104,5 +107,7 @@ it('names each picture on the wall by its kind, and lists every kind', async () 
     en['lookStore.place.knobs'],
     en['lookStore.place.sliders'],
     en['lookStore.place.graphs'],
+    en['lookStore.place.waves'],
+    en['lookStore.place.meters'],
   ]);
 });

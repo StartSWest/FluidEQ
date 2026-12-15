@@ -31,13 +31,13 @@ const subscription: Partial<Dictionary> = {
   'subscription.ways.title': 'Plus 还是点数？',
   'subscription.ways.credits.each': '一次一个场景，每个 {credits}',
   'subscription.ways.credits.keep': '永久归你，即使没有 Plus',
-  'subscription.ways.plus.every': '场景中的所有场景，新的也包括',
+  'subscription.ways.plus.every': '所有场景和 Plus 中的外观',
   'subscription.ways.plus.while': '会员期间',
 
   'subscription.scene.twoWays': '两种获取方式',
   'subscription.scene.keep.title': '保留这个场景',
   'subscription.scene.keep.body': '永久归你，包含每次更新。{credits}。',
-  'subscription.scene.plus.title': '用 Plus 获取所有场景',
+  'subscription.scene.plus.title': '所有场景和 Plus 中的外观',
   'subscription.scene.plus.body':
     '这个和其他所有场景，会员期间都可以。{prices}。',
   'subscription.scene.member.note':
@@ -53,17 +53,17 @@ const subscription: Partial<Dictionary> = {
   'subscription.lapse.find': '查找',
   'subscription.lapse.notNow': '暂不',
 
-  'subscription.sheet.eyebrow': '场景',
+  'subscription.sheet.eyebrow': '场景和外观',
   'subscription.sheet.description':
-    '场景中的所有场景，包括 FluidEQ 的和社区的。',
-  'subscription.sheet.heading': '只要有 Plus，所有场景都归你用',
+    '“场景”中的所有场景，包括 FluidEQ 自己的和社区的，以及商店中的外观（窗口主题、DSP 皮肤、旋钮、滑块、图表样式、顶部波形和电平表），每个从其加入 Plus 的那天起。',
+  'subscription.sheet.heading': '只要你有 Plus，所有场景和 Plus 中的外观都归你',
   'subscription.sheet.lead':
-    '它们在这里于图表和灯光上播放，在 FluidWallpapers 中于桌面播放，在你登录的每台电脑上都可以。',
+    '场景在这里的图形和灯光上播放，也在 FluidWallpapers 的桌面上播放；外观装扮 FluidEQ 本身。在你登录的每台电脑上都可以。',
   'subscription.sheet.choose': '付款方式',
   'subscription.sheet.renews':
     'Plus 会一直续订，直到你取消。随时可在 Stripe 页面上取消。',
   'subscription.sheet.ends':
-    'Plus 结束时，它播放的场景会停止，其下载内容会从这台电脑上删除。',
+    'Plus 结束后，它提供的场景和外观会停止，下载的内容也会从这台电脑上移除。',
   'subscription.sheet.pay': '继续付款 · {price}',
   'subscription.sheet.again': '再次打开 Stripe 页面',
   'subscription.sheet.waiting':
@@ -72,7 +72,7 @@ const subscription: Partial<Dictionary> = {
     '继续即记录你同意条款。你在 Stripe 页面上付款；FluidEQ 永远看不到你的银行卡。',
   'subscription.sheet.notNow': '暂不',
   'subscription.sheet.done.title': 'Plus 已开启',
-  'subscription.sheet.done.body': '现在你可以使用场景中的所有场景。',
+  'subscription.sheet.done.body': '所有场景和 Plus 中的外观现在都归你了。',
   'subscription.sheet.done.see': '查看场景',
 
   'subscription.error.termsChanged': '条款已更新。请阅读后再继续。',
@@ -91,28 +91,33 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.cardGet': '获取',
   'subscription.makeScenes': '在 FluidWallpapers 中制作你自己的场景',
-  'subscription.banner.title': 'Plus：图库中的所有场景',
+  'subscription.banner.title': 'Plus：场景和外观，一个订阅',
   'subscription.banner.body':
-    '播放并添加所有场景，新的也包括。FluidEQ 和 FluidWallpapers 共用一个订阅。',
+    'FluidEQ 和 FluidWallpapers 共用一个订阅：所有场景，包括新场景，以及各种外观（窗口主题、DSP 皮肤、旋钮、滑块、图表样式、顶部波形和电平表），每个从其加入 Plus 的那天起。',
   'subscription.banner.credit':
-    '没有 Plus 也想要某个场景？用点数获取，它就永久归你。',
+    '没有 Plus 也想要某个场景或外观？用点数获取，它就永远归你。',
   'subscription.banner.or': '或 {price}',
   'subscription.line.renews':
-    '所有场景都可播放 · {date} 续订 · FluidWallpapers 中同样可用',
+    '所有场景和 Plus 中的外观都可使用 · {date} 续订 · 也适用于 FluidWallpapers',
   'subscription.line.ends':
-    '所有场景可播放至 {date} · FluidWallpapers 中同样可用',
-  'subscription.line.plain': '所有场景都可播放 · FluidWallpapers 中同样可用',
+    '{date} 前所有场景和 Plus 中的外观都可使用 · 也适用于 FluidWallpapers',
+  'subscription.line.plain':
+    '所有场景和 Plus 中的外观都可使用 · 也适用于 FluidWallpapers',
   'subscription.sheet.both':
     'FluidEQ 和 FluidWallpapers 共用一个订阅：在任一应用中开通，两个应用都有效。',
   'subscription.sheet.keepOne': '或者只永久保留 {name}，即使没有 Plus：',
 
-  'subscription.account.yours': '图库中的所有场景都可播放',
+  'subscription.account.yours': '所有场景和 Plus 中的外观都可使用',
+  'subscription.includes':
+    '场景、窗口主题、DSP 皮肤、旋钮、滑块、图表样式、顶部波形和电平表：每个外观从其加入 Plus 的那天起。',
   'subscription.account.renews': '{date} 续订 · FluidWallpapers 中同样可用',
   'subscription.account.ends': '{date} 结束 · FluidWallpapers 中同样可用',
-  'subscription.welcome.title': '或者用 Plus 获取所有场景',
+  'subscription.welcome.title': '或者用 Plus，全部拥有',
   'subscription.welcome.body':
-    '图库中的所有场景，新的也包括，在 FluidEQ 和 FluidWallpapers 中。外观用点数获取，并会在商店显示的日期加入 Plus。',
+    '一个订阅，适用于 FluidEQ 和 FluidWallpapers：所有场景，包括新场景，以及各种外观（窗口主题、DSP 皮肤、旋钮、滑块、图表样式、顶部波形和电平表），每个从其加入 Plus 的那天起。',
   'subscription.welcome.signIn': '登录以开通 Plus',
+  'subscription.welcome.trial':
+    '第一次用 Plus？免费试用 {days} 天，无需银行卡。',
   'subscription.renew': '续订 Plus',
   'subscription.pass.member': '会员',
   'subscription.pass.ending': '已取消 · 到期前仍可使用',
@@ -124,20 +129,20 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.dialFree': '天免费',
   'subscription.trial.title': 'Plus 免费 {days} 天',
   'subscription.trial.lead':
-    '“场景”中的每个场景，在 FluidEQ 和 FluidWallpapers 中，整整一周。',
+    '所有场景和 Plus 中的外观，在 FluidEQ 和 FluidWallpapers 中，整整一周。',
   'subscription.trial.noCard': '无需银行卡',
   'subscription.trial.noCardDetail': '无需填写，不会扣费。',
   'subscription.trial.ends': '到期即结束',
   'subscription.trial.endsDetail': '{date} 结束，除非你在此之前选择 Plus。',
-  'subscription.trial.kept': '你的场景会保留',
-  'subscription.trial.keptDetail': '用积分购买的场景永久属于你。',
+  'subscription.trial.kept': '你买的会保留',
+  'subscription.trial.keptDetail': '用点数购买的场景和外观永远归你。',
   'subscription.trial.start': '开始免费一周',
   'subscription.trial.starting': '正在开始…',
   'subscription.trial.plans': '改为查看方案',
   'subscription.trial.once': '每个账户可免费试用一周。开始即表示你同意',
   'subscription.trial.startedTitle': '你的免费一周已开始',
   'subscription.trial.startedBody':
-    '在 {date} 之前所有场景都可播放。不会扣费。',
+    '在 {date} 前，所有场景和 Plus 中的外观都归你。不会收取任何费用。',
   'subscription.trial.explore': '浏览场景',
   'subscription.trial.daysLeft': '免费试用 · 还剩 {count} 天',
   'subscription.trial.lastDay': '免费试用 · 最后一天',
@@ -147,10 +152,11 @@ const subscription: Partial<Dictionary> = {
     '你正在免费试用中。选择一个方案，{date} 之后继续使用 Plus。',
   'subscription.trial.reminderTitle': '你的免费一周将于 {date} 结束',
   'subscription.trial.reminderBody':
-    '选择 Plus 以保留所有场景。否则到期即结束，不会扣费。',
+    '选择 Plus 即可保留所有场景和 Plus 中的外观。否则它会直接结束，不会收取任何费用。',
   'subscription.trial.reminderDismiss': '收起',
   'subscription.trial.endedTitle': '你的免费一周已结束',
-  'subscription.trial.endedBody': '没有扣费。用积分购买的场景仍归你所有。',
+  'subscription.trial.endedBody':
+    '没有收取任何费用。用点数购买的场景和外观仍归你。',
   'subscription.trial.endedDismiss': '以后再说',
   'subscription.trial.exitTitle': '是什么让你没有选择 Plus？',
   'subscription.trial.exitHint': '可选，点一下即可。',
@@ -167,9 +173,9 @@ const subscription: Partial<Dictionary> = {
   // A gift of Plus (premium 0144).
   'subscription.pass.gift': '赠礼',
   'subscription.gift.lineUntil':
-    '所有场景任你播放，赠礼至 {date} · 在 FluidWallpapers 中同样有效',
+    '所有场景和 Plus 中的外观都可使用，{date} 前的礼物 · 也适用于 FluidWallpapers',
   'subscription.gift.line':
-    '所有场景任你播放，赠礼 · 在 FluidWallpapers 中同样有效',
+    '所有场景和 Plus 中的外观都可使用，礼物 · 也适用于 FluidWallpapers',
   'subscription.gift.accountUntil':
     '赠礼至 {date} · 在 FluidWallpapers 中同样有效',
   'subscription.gift.account':

@@ -286,7 +286,7 @@ const tour27 = {
   'tour.v27.trial.title': 'Plus, {days} दिन मुफ़्त, कार्ड के बिना',
   'tour.v27.trial.lead': 'एक हफ़्ते सब कुछ आज़माएँ। फिर आप तय करें।',
   'tour.v27.trial.firstDay': 'दिन 1',
-  'tour.v27.trial.firstDayLine': 'हर सीन खुला।',
+  'tour.v27.trial.firstDayLine': 'हर सीन और Plus के लुक खुले हैं।',
   'tour.v27.trial.beforeEnd': 'ख़त्म होने से पहले',
   'tour.v27.trial.beforeEndLine': 'हम आपको बताएँगे।',
   'tour.v27.trial.lastDay': 'दिन {days}',
@@ -294,14 +294,15 @@ const tour27 = {
   'tour.v27.trial.scenes': 'Plus में क्या है',
   'tour.v27.trial.note': 'हर खाते के लिए एक मुफ़्त हफ़्ता। कोई शुल्क नहीं।',
   'tour.v27.trialCard.title': 'Plus, {days} दिन मुफ़्त',
-  'tour.v27.trialCard.line': 'कार्ड नहीं। हर सीन एक हफ़्ते, फिर आप तय करें।',
+  'tour.v27.trialCard.line':
+    'कोई कार्ड नहीं। हर सीन और Plus के लुक एक हफ़्ते के लिए, फिर आप तय करें।',
   'tour.v27.trialCard.open': 'कैसे, देखें',
   'tour.v27.getPlus.name': 'Plus लें',
-  'tour.v27.getPlus.subtitle': 'हर सीन, और जुड़ते हुए लुक',
+  'tour.v27.getPlus.subtitle': 'सीन और लुक, एक सदस्यता',
   'tour.v27.getPlus.kicker': 'सीन · PLUS',
   'tour.v27.getPlus.title': 'Plus लें, शानदार चीज़ें पाएँ',
   'tour.v27.getPlus.lead':
-    'Plus सीन की सदस्यता है। स्टोर जितना बढ़ता है, आपको उतना ज़्यादा मिलता है, जब तक आप सदस्य हैं।',
+    'Plus सीन और लुक के लिए एक सदस्यता है। स्टोर जितना बढ़ता है, सदस्य रहते हुए आपको उतना ज़्यादा मिलता है।',
   'tour.v27.getPlus.scenes': 'हर सीन',
   'tour.v27.getPlus.scenesLine':
     'FluidEQ के अपने और सदस्यों के, हर नया आते ही: ग्राफ़ पर, आपकी लाइटों पर और आपके डेस्कटॉप पर।',
@@ -313,7 +314,7 @@ const tour27 = {
     'वही Plus FluidEQ और FluidWallpapers में चलता है, हर उस कंप्यूटर पर जहाँ आप साइन इन करते हैं।',
   'tour.v27.getPlus.joins': 'अपनी तारीख़ पर Plus में शामिल',
   'tour.v27.getPlus.note':
-    'Plus एक सदस्यता है। क्रेडिट से कोई एक सीन या लुक हमेशा के लिए आपका रहता है।',
+    'Plus पहली बार? {days} दिन मुफ़्त, कोई कार्ड नहीं। क्रेडिट एक सीन या लुक हमेशा के लिए रखता है।',
 } as const;
 
 export default tour27;

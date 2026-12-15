@@ -199,11 +199,13 @@ const plus = {
   'plus.welcome.look.chronograph': 'クロノグラフ',
   'plus.welcome.look.jadeHandle': '翡翠',
   'plus.welcome.look.sakura': '桜',
+  'plus.welcome.look.aurora': 'オーロラ',
+  'plus.welcome.look.studioLed': 'スタジオ LED',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': 'FluidEQ のためのシーンとルック。',
   'plus.signedOut.line':
-    '無料アカウントを作成しましょう。スタート用のクレジットで、ずっと使えるシーンを1つ入手できます。クレジットでは、ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイルも入手できます。',
+    '無料アカウントを作成しましょう。スタート用のクレジットで、ずっと使えるシーンを1つ入手できます。クレジットでは、ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイル、上部の波形、メーターも入手できます。',
   'plus.signedOut.free.title': '無料・アカウント不要',
   'plus.signedOut.free.body':
     'FluidEQ のイコライザー、オーディオエフェクト、音楽再生、グラフの標準の見た目。登録しなくても使えます。',
@@ -220,7 +222,7 @@ const plus = {
   'plus.signedOut.storeKinds': 'ストアにあるもの',
   'plus.signedOut.gallery.title': 'FluidEQ とクリエイターによるシーン',
   'plus.signedOut.gallery.body':
-    '毎週新しいシーンが登場。ストアには新しいテーマ、スキン、コントロールも。',
+    '毎週新しいシーンが登場。ストアには新しいテーマ、スキン、コントロール、波形、メーターも。',
   'plus.signedOut.studio.title': 'スタジオで自分のシーンを',
   'plus.signedOut.studio.body':
     '公開すると、誰かが有料クレジットで入手するたびに 0.5 クレジットを受け取れます。マーケットプレイスが始まるまでは 1 シーンにつき最大 3 クレジットです。',

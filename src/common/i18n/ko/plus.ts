@@ -191,11 +191,13 @@ const plus = {
   'plus.welcome.look.chronograph': '크로노그래프',
   'plus.welcome.look.jadeHandle': '비취',
   'plus.welcome.look.sakura': '벚꽃',
+  'plus.welcome.look.aurora': '오로라',
+  'plus.welcome.look.studioLed': '스튜디오 LED',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': 'FluidEQ를 위한 장면과 룩.',
   'plus.signedOut.line':
-    '무료 계정을 만드세요. 시작 크레딧으로 영원히 간직할 장면 하나를 받을 수 있습니다. 크레딧으로 창 테마, DSP 스킨, 노브, 슬라이더, 그래프 스타일도 받을 수 있습니다.',
+    '무료 계정을 만드세요. 시작 크레딧으로 영원히 간직할 장면 하나를 받을 수 있습니다. 크레딧으로 창 테마, DSP 스킨, 노브, 슬라이더, 그래프 스타일, 상단 파형, 미터도 받을 수 있습니다.',
   'plus.signedOut.free.title': '무료, 계정 없이',
   'plus.signedOut.free.body':
     'FluidEQ의 이퀄라이저, 오디오 효과, 음악 재생, 그래프의 기본 스타일. 가입하지 않아도 쓸 수 있습니다.',
@@ -212,7 +214,7 @@ const plus = {
   'plus.signedOut.storeKinds': '스토어의 모든 것',
   'plus.signedOut.gallery.title': 'FluidEQ와 제작자들이 만든 장면',
   'plus.signedOut.gallery.body':
-    '매주 새로운 장면, 그리고 스토어에는 새 테마, 스킨, 컨트롤.',
+    '매주 새로운 장면, 그리고 스토어에는 새 테마, 스킨, 컨트롤, 파형, 미터.',
   'plus.signedOut.studio.title': '스튜디오에서 직접 만들기',
   'plus.signedOut.studio.body':
     '게시하면 누군가 유료 크레딧으로 받을 때마다 크레딧 반 개를 받습니다. 마켓플레이스가 열릴 때까지 장면당 최대 3크레딧입니다.',

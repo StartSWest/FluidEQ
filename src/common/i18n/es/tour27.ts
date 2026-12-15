@@ -290,7 +290,8 @@ const tour27 = {
   'tour.v27.trial.title': 'Plus, {days} días gratis y sin tarjeta',
   'tour.v27.trial.lead': 'Pruébalo todo una semana. Luego decides.',
   'tour.v27.trial.firstDay': 'Día 1',
-  'tour.v27.trial.firstDayLine': 'Todas las escenas abiertas.',
+  'tour.v27.trial.firstDayLine':
+    'Todas las escenas y los looks de Plus están abiertos.',
   'tour.v27.trial.beforeEnd': 'Antes del final',
   'tour.v27.trial.beforeEndLine': 'Te avisamos.',
   'tour.v27.trial.lastDay': 'Día {days}',
@@ -299,14 +300,14 @@ const tour27 = {
   'tour.v27.trial.note': 'Una semana gratis por cuenta. No se cobra nada.',
   'tour.v27.trialCard.title': 'Plus, gratis {days} días',
   'tour.v27.trialCard.line':
-    'Sin tarjeta. Todas las escenas una semana, y luego decides.',
+    'Sin tarjeta. Todas las escenas y los looks de Plus durante una semana, y luego decides.',
   'tour.v27.trialCard.open': 'Ver cómo',
   'tour.v27.getPlus.name': 'Hazte Plus',
-  'tour.v27.getPlus.subtitle': 'Todas las escenas, y looks que se suman',
+  'tour.v27.getPlus.subtitle': 'Escenas y looks, una suscripción',
   'tour.v27.getPlus.kicker': 'ESCENAS · PLUS',
   'tour.v27.getPlus.title': 'Hazte Plus y consigue cosas increíbles',
   'tour.v27.getPlus.lead':
-    'Plus es la suscripción de escenas. Cuanto más crece la Tienda, más tienes, mientras seas miembro.',
+    'Plus es una suscripción para escenas y looks. Cuanto más crece la Tienda, más tienes, mientras seas miembro.',
   'tour.v27.getPlus.scenes': 'Todas las escenas',
   'tour.v27.getPlus.scenesLine':
     'Las de FluidEQ y las de los miembros, cada nueva en cuanto llega: en la gráfica, en tus luces y en tu escritorio.',
@@ -318,7 +319,7 @@ const tour27 = {
     'El mismo Plus funciona en FluidEQ y en FluidWallpapers, en cada ordenador donde inicies sesión.',
   'tour.v27.getPlus.joins': 'Entra en Plus en su fecha',
   'tour.v27.getPlus.note':
-    'Plus es una suscripción. Con créditos te quedas una escena o un look para siempre.',
+    '¿Nuevo en Plus? Pruébalo gratis {days} días, sin tarjeta. Los créditos guardan una escena o un look para siempre.',
 } as const;
 
 export default tour27;

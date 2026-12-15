@@ -31,14 +31,14 @@ const subscription: Partial<Dictionary> = {
   'subscription.ways.title': 'Plus या क्रेडिट?',
   'subscription.ways.credits.each': 'एक बार में एक सीन, हर एक {credits}',
   'subscription.ways.credits.keep': 'हमेशा के लिए आपका, Plus के बिना भी',
-  'subscription.ways.plus.every': 'सीन का हर सीन, नए भी',
+  'subscription.ways.plus.every': 'हर सीन और Plus के लुक',
   'subscription.ways.plus.while': 'सदस्य रहने तक',
 
   'subscription.scene.twoWays': 'इसे पाने के दो तरीके',
   'subscription.scene.keep.title': 'यह सीन रखें',
   'subscription.scene.keep.body':
     'हर अपडेट के साथ, हमेशा के लिए आपका। {credits}।',
-  'subscription.scene.plus.title': 'Plus के साथ हर सीन',
+  'subscription.scene.plus.title': 'हर सीन और Plus के लुक',
   'subscription.scene.plus.body':
     'यह और बाकी सब, जब तक आप सदस्य हैं। {prices}।',
   'subscription.scene.member.note':
@@ -54,17 +54,17 @@ const subscription: Partial<Dictionary> = {
   'subscription.lapse.find': 'खोजें',
   'subscription.lapse.notNow': 'अभी नहीं',
 
-  'subscription.sheet.eyebrow': 'सीन',
+  'subscription.sheet.eyebrow': 'सीन और लुक',
   'subscription.sheet.description':
-    'सीन का हर सीन, FluidEQ के अपने और समुदाय के।',
-  'subscription.sheet.heading': 'जब तक आपके पास Plus है, हर सीन',
+    'सीन में हर सीन, FluidEQ के अपने और समुदाय के, और स्टोर के लुक (विंडो थीम, DSP स्किन, नॉब, स्लाइडर, ग्राफ़ स्टाइल, ऊपरी तरंगें और मीटर), हर एक Plus में अपने दिन से।',
+  'subscription.sheet.heading': 'जब तक Plus आपके पास है, हर सीन और Plus के लुक',
   'subscription.sheet.lead':
-    'ये यहाँ आपके ग्राफ़ और आपकी लाइटों पर चलते हैं, और FluidWallpapers में आपके डेस्कटॉप पर, हर उस कंप्यूटर पर जिसमें आप साइन इन करते हैं।',
+    'सीन यहाँ आपके ग्राफ़ और लाइटों पर, और FluidWallpapers में आपके डेस्कटॉप पर चलते हैं; लुक खुद FluidEQ को सजाते हैं। हर उस कंप्यूटर पर जहाँ आप साइन इन करते हैं।',
   'subscription.sheet.choose': 'भुगतान कैसे करें',
   'subscription.sheet.renews':
     'Plus रद्द करने तक नवीनीकृत होता रहता है। Stripe के पेज पर कभी भी रद्द करें।',
   'subscription.sheet.ends':
-    'Plus समाप्त होने पर इससे चलने वाले सीन रुक जाते हैं, और उनके डाउनलोड इस कंप्यूटर से हटा दिए जाते हैं।',
+    'Plus ख़त्म होने पर उसके दिए सीन और लुक रुक जाते हैं, और उनके डाउनलोड इस कंप्यूटर से हटा दिए जाते हैं।',
   'subscription.sheet.pay': 'भुगतान पर जाएँ · {price}',
   'subscription.sheet.again': 'Stripe का पेज फिर से खोलें',
   'subscription.sheet.waiting':
@@ -73,7 +73,7 @@ const subscription: Partial<Dictionary> = {
     'जारी रखने पर शर्तों के प्रति आपकी सहमति दर्ज होती है। भुगतान Stripe के पेज पर होता है; FluidEQ आपका कार्ड कभी नहीं देखता।',
   'subscription.sheet.notNow': 'अभी नहीं',
   'subscription.sheet.done.title': 'Plus चालू है',
-  'subscription.sheet.done.body': 'अब सीन का हर सीन आपके लिए चलता है।',
+  'subscription.sheet.done.body': 'हर सीन और Plus के लुक अब आपके हैं।',
   'subscription.sheet.done.see': 'सीन देखें',
 
   'subscription.error.termsChanged':
@@ -98,29 +98,34 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.cardGet': 'पाएँ',
   'subscription.makeScenes': 'FluidWallpapers में अपने सीन बनाएँ',
-  'subscription.banner.title': 'Plus: गैलरी का हर सीन',
+  'subscription.banner.title': 'Plus: सीन और लुक, एक सदस्यता',
   'subscription.banner.body':
-    'सब चलाएँ और जोड़ें, नए भी। FluidEQ और FluidWallpapers के लिए एक ही सदस्यता।',
+    'FluidEQ और FluidWallpapers के लिए एक सदस्यता: हर सीन, नए भी, और लुक (विंडो थीम, DSP स्किन, नॉब, स्लाइडर, ग्राफ़ स्टाइल, ऊपरी तरंगें और मीटर), हर एक Plus में अपने दिन से।',
   'subscription.banner.credit':
-    'Plus के बिना भी कोई सीन चाहिए? उसे क्रेडिट से लें, वह हमेशा आपका रहेगा।',
+    'Plus के बिना भी कोई सीन या लुक चाहिए? उसे क्रेडिट से लें और वह हमेशा के लिए आपका रहेगा।',
   'subscription.banner.or': 'या {price}',
   'subscription.line.renews':
-    'हर सीन आपके लिए · {date} को नवीनीकरण · FluidWallpapers में भी',
+    'हर सीन और Plus के लुक आपके हैं · {date} को रिन्यू होगा · FluidWallpapers में भी चलता है',
   'subscription.line.ends':
-    '{date} तक हर सीन आपके लिए · FluidWallpapers में भी',
-  'subscription.line.plain': 'हर सीन आपके लिए · FluidWallpapers में भी',
+    'हर सीन और Plus के लुक {date} तक आपके हैं · FluidWallpapers में भी चलता है',
+  'subscription.line.plain':
+    'हर सीन और Plus के लुक आपके हैं · FluidWallpapers में भी चलता है',
   'subscription.sheet.both':
     'FluidEQ और FluidWallpapers के लिए एक ही सदस्यता: किसी भी ऐप में लें, दोनों में चलेगी।',
   'subscription.sheet.keepOne':
     'या Plus के बिना भी सिर्फ़ {name} को हमेशा के लिए रखें:',
 
-  'subscription.account.yours': 'गैलरी का हर सीन आपके लिए',
+  'subscription.account.yours': 'हर सीन और Plus के लुक आपके हैं',
+  'subscription.includes':
+    'सीन, विंडो थीम, DSP स्किन, नॉब, स्लाइडर, ग्राफ़ स्टाइल, ऊपरी तरंगें और मीटर: हर लुक Plus में अपने दिन से।',
   'subscription.account.renews': '{date} को नवीनीकरण · FluidWallpapers में भी',
   'subscription.account.ends': '{date} को समाप्त · FluidWallpapers में भी',
-  'subscription.welcome.title': 'या Plus के साथ हर सीन',
+  'subscription.welcome.title': 'या Plus के साथ, सब कुछ',
   'subscription.welcome.body':
-    'गैलरी का हर सीन, नए भी, FluidEQ और FluidWallpapers में। लुक क्रेडिट से मिलते हैं, और हर एक स्टोर में दिखाई गई तारीख़ को Plus में शामिल होता है।',
+    'एक सदस्यता, FluidEQ और FluidWallpapers में: हर सीन, नए भी, और लुक (विंडो थीम, DSP स्किन, नॉब, स्लाइडर, ग्राफ़ स्टाइल, ऊपरी तरंगें और मीटर), हर एक Plus में अपने दिन से।',
   'subscription.welcome.signIn': 'Plus लेने के लिए साइन इन करें',
+  'subscription.welcome.trial':
+    'Plus पहली बार? {days} दिन मुफ़्त आज़माएँ, कोई कार्ड नहीं।',
   'subscription.renew': 'Plus नवीनीकृत करें',
   'subscription.pass.member': 'सदस्य',
   'subscription.pass.ending': 'रद्द · तब तक आपका ही',
@@ -132,14 +137,15 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.dialFree': 'दिन मुफ़्त',
   'subscription.trial.title': 'Plus, {days} दिन मुफ़्त',
   'subscription.trial.lead':
-    'दृश्य का हर दृश्य, FluidEQ और FluidWallpapers में, पूरे एक हफ़्ते।',
+    'हर सीन और Plus के लुक, FluidEQ और FluidWallpapers में, पूरे एक हफ़्ते।',
   'subscription.trial.noCard': 'कार्ड नहीं',
   'subscription.trial.noCardDetail': 'कुछ भरना नहीं, कोई शुल्क नहीं।',
   'subscription.trial.ends': 'यह बस ख़त्म हो जाता है',
   'subscription.trial.endsDetail':
     '{date} को, अगर आप उससे पहले Plus नहीं चुनते।',
-  'subscription.trial.kept': 'आपके दृश्य रहते हैं',
-  'subscription.trial.keptDetail': 'क्रेडिट से ख़रीदे गए दृश्य हमेशा आपके हैं।',
+  'subscription.trial.kept': 'जो आपने ख़रीदा वह रहता है',
+  'subscription.trial.keptDetail':
+    'क्रेडिट से ख़रीदे गए सीन और लुक हमेशा के लिए आपके हैं।',
   'subscription.trial.start': 'मेरा मुफ़्त हफ़्ता शुरू करें',
   'subscription.trial.starting': 'शुरू हो रहा है…',
   'subscription.trial.plans': 'इसके बजाय प्लान देखें',
@@ -147,7 +153,7 @@ const subscription: Partial<Dictionary> = {
     'हर खाते के लिए एक मुफ़्त हफ़्ता। शुरू करके आप इनसे सहमत होते हैं:',
   'subscription.trial.startedTitle': 'आपका मुफ़्त हफ़्ता शुरू हो गया',
   'subscription.trial.startedBody':
-    '{date} तक हर दृश्य चलेगा। कोई शुल्क नहीं लगेगा।',
+    '{date} तक हर सीन और Plus के लुक आपके हैं। कुछ भी नहीं लिया जाएगा।',
   'subscription.trial.explore': 'दृश्य देखें',
   'subscription.trial.daysLeft': 'मुफ़्त हफ़्ता · {count} दिन बाकी',
   'subscription.trial.lastDay': 'मुफ़्त हफ़्ता · आख़िरी दिन',
@@ -157,11 +163,11 @@ const subscription: Partial<Dictionary> = {
     'आपका मुफ़्त हफ़्ता चल रहा है। {date} के बाद Plus रखने के लिए एक प्लान चुनें।',
   'subscription.trial.reminderTitle': 'आपका मुफ़्त हफ़्ता {date} को ख़त्म होगा',
   'subscription.trial.reminderBody':
-    'हर दृश्य रखने के लिए Plus चुनें। वरना यह बस ख़त्म हो जाएगा और कोई शुल्क नहीं लगेगा।',
+    'हर सीन और Plus के लुक रखने के लिए Plus चुनें। नहीं तो यह बस ख़त्म हो जाता है, और कुछ भी नहीं लिया जाता।',
   'subscription.trial.reminderDismiss': 'छिपाएँ',
   'subscription.trial.endedTitle': 'आपका मुफ़्त हफ़्ता ख़त्म हो गया',
   'subscription.trial.endedBody':
-    'कोई शुल्क नहीं लगा। क्रेडिट से ख़रीदे गए दृश्य आपके ही रहेंगे।',
+    'कुछ भी नहीं लिया गया। क्रेडिट से ख़रीदे गए सीन और लुक आपके ही रहते हैं।',
   'subscription.trial.endedDismiss': 'अभी नहीं',
   'subscription.trial.exitTitle': 'Plus लेने से आपको किसने रोका?',
   'subscription.trial.exitHint': 'वैकल्पिक, एक टैप।',
@@ -178,9 +184,9 @@ const subscription: Partial<Dictionary> = {
   // A gift of Plus (premium 0144).
   'subscription.pass.gift': 'उपहार',
   'subscription.gift.lineUntil':
-    'हर दृश्य आपका है, {date} तक उपहार · FluidWallpapers में भी काम करता है',
+    'हर सीन और Plus के लुक आपके हैं, {date} तक का उपहार · FluidWallpapers में भी चलता है',
   'subscription.gift.line':
-    'हर दृश्य आपका है, उपहार · FluidWallpapers में भी काम करता है',
+    'हर सीन और Plus के लुक आपके हैं, एक उपहार · FluidWallpapers में भी चलता है',
   'subscription.gift.accountUntil':
     '{date} तक उपहार · FluidWallpapers में भी काम करता है',
   'subscription.gift.account':

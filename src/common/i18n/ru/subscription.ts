@@ -31,14 +31,14 @@ const subscription: Partial<Dictionary> = {
   'subscription.ways.title': 'Plus или кредиты?',
   'subscription.ways.credits.each': 'По одной сцене, {credits} за каждую',
   'subscription.ways.credits.keep': 'Ваша навсегда, даже без Plus',
-  'subscription.ways.plus.every': 'Все сцены из раздела «Сцены», и новые тоже',
+  'subscription.ways.plus.every': 'Все сцены и стили из Plus',
   'subscription.ways.plus.while': 'Пока вы участник',
 
   'subscription.scene.twoWays': 'Два способа получить её',
   'subscription.scene.keep.title': 'Оставить эту сцену',
   'subscription.scene.keep.body':
     'Ваша навсегда, со всеми обновлениями. {credits}.',
-  'subscription.scene.plus.title': 'Все сцены с Plus',
+  'subscription.scene.plus.title': 'Все сцены и стили из Plus',
   'subscription.scene.plus.body':
     'Эта и все остальные, пока вы участник. {prices}.',
   'subscription.scene.member.note':
@@ -54,17 +54,17 @@ const subscription: Partial<Dictionary> = {
   'subscription.lapse.find': 'Найти',
   'subscription.lapse.notNow': 'Не сейчас',
 
-  'subscription.sheet.eyebrow': 'Сцены',
+  'subscription.sheet.eyebrow': 'Сцены и стили',
   'subscription.sheet.description':
-    'Все сцены из раздела «Сцены»: от FluidEQ и от сообщества.',
-  'subscription.sheet.heading': 'Все сцены, пока у вас есть Plus',
+    'Все сцены раздела «Сцены», от FluidEQ и от сообщества, и стили Магазина (темы окна, скины DSP, регуляторы, ползунки, стили графика, верхние волны и индикаторы уровня), каждый — с его дня в Plus.',
+  'subscription.sheet.heading': 'Все сцены и стили из Plus, пока он у вас есть',
   'subscription.sheet.lead':
-    'Они играют здесь на графике и в подсветке, а на рабочем столе — в FluidWallpapers, на каждом компьютере, где вы входите в аккаунт.',
+    'Сцены играют здесь на вашем графике и подсветке, а на рабочем столе — в FluidWallpapers; стили оформляют сам FluidEQ. На каждом компьютере, где вы входите в аккаунт.',
   'subscription.sheet.choose': 'Как платить',
   'subscription.sheet.renews':
     'Plus продлевается, пока вы его не отмените. Отменить можно в любой момент на странице Stripe.',
   'subscription.sheet.ends':
-    'Когда Plus заканчивается, сцены, которые он открывал, останавливаются, а их загрузки удаляются с этого компьютера.',
+    'Когда Plus заканчивается, сцены и стили, которые он давал, останавливаются, а их загрузки удаляются с этого компьютера.',
   'subscription.sheet.pay': 'Перейти к оплате · {price}',
   'subscription.sheet.again': 'Снова открыть страницу Stripe',
   'subscription.sheet.waiting':
@@ -74,7 +74,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.sheet.notNow': 'Не сейчас',
   'subscription.sheet.done.title': 'Plus включён',
   'subscription.sheet.done.body':
-    'Теперь вам доступны все сцены из раздела «Сцены».',
+    'Все сцены и стили из Plus теперь доступны вам.',
   'subscription.sheet.done.see': 'К сценам',
 
   'subscription.error.termsChanged':
@@ -98,32 +98,36 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.cardGet': 'Получить',
   'subscription.makeScenes': 'Создавайте свои сцены в FluidWallpapers',
-  'subscription.banner.title': 'Plus: все сцены галереи',
+  'subscription.banner.title': 'Plus: сцены и стили, одна подписка',
   'subscription.banner.body':
-    'Запускайте и добавляйте их все, и новые тоже. Одна подписка для FluidEQ и FluidWallpapers.',
+    'Одна подписка для FluidEQ и FluidWallpapers: все сцены, и новые тоже, и стили (темы окна, скины DSP, регуляторы, ползунки, стили графика, верхние волны и индикаторы уровня), каждый — с его дня в Plus.',
   'subscription.banner.credit':
-    'Хотите сцену и без Plus? Получите её за кредит, и она останется вашей навсегда.',
+    'Нужна сцена или стиль и без Plus? Получите их за кредиты — и они останутся вашими навсегда.',
   'subscription.banner.or': 'или {price}',
   'subscription.line.renews':
-    'Все сцены доступны вам · продлится {date} · работает и в FluidWallpapers',
+    'Все сцены и стили из Plus доступны вам · продлится {date} · работает и в FluidWallpapers',
   'subscription.line.ends':
-    'Все сцены доступны вам до {date} · работает и в FluidWallpapers',
+    'Все сцены и стили из Plus доступны вам до {date} · работает и в FluidWallpapers',
   'subscription.line.plain':
-    'Все сцены доступны вам · работает и в FluidWallpapers',
+    'Все сцены и стили из Plus доступны вам · работает и в FluidWallpapers',
   'subscription.sheet.both':
     'Одна подписка для FluidEQ и FluidWallpapers: оформите её в любом из приложений, она действует в обоих.',
   'subscription.sheet.keepOne':
     'Или оставьте себе только «{name}» навсегда, даже без Plus:',
 
-  'subscription.account.yours': 'Все сцены галереи доступны вам',
+  'subscription.account.yours': 'Все сцены и стили из Plus доступны вам',
+  'subscription.includes':
+    'Сцены, темы окна, скины DSP, регуляторы, ползунки, стили графика, верхние волны и индикаторы уровня: каждый стиль — с его дня в Plus.',
   'subscription.account.renews':
     'Продлится {date} · работает и в FluidWallpapers',
   'subscription.account.ends':
     'Закончится {date} · работает и в FluidWallpapers',
-  'subscription.welcome.title': 'Или все сцены, с Plus',
+  'subscription.welcome.title': 'Или всё сразу, с Plus',
   'subscription.welcome.body':
-    'Все сцены галереи, и новые тоже, в FluidEQ и FluidWallpapers. Стили получают за кредиты, и каждый входит в Plus в день, указанный в Магазине.',
+    'Одна подписка, в FluidEQ и FluidWallpapers: все сцены, и новые тоже, и стили (темы окна, скины DSP, регуляторы, ползунки, стили графика, верхние волны и индикаторы уровня), каждый — с его дня в Plus.',
   'subscription.welcome.signIn': 'Войдите, чтобы оформить Plus',
+  'subscription.welcome.trial':
+    'Ещё не пробовали Plus? {days} дней бесплатно, без карты.',
   'subscription.renew': 'Продлить Plus',
   'subscription.pass.member': 'Участник',
   'subscription.pass.ending': 'Отменено · действует до этой даты',
@@ -135,15 +139,15 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.dialFree': 'дн. бесплатно',
   'subscription.trial.title': 'Plus бесплатно на {days} дн.',
   'subscription.trial.lead':
-    'Каждая сцена в разделе «Сцены», в FluidEQ и FluidWallpapers, целую неделю.',
+    'Все сцены и стили из Plus, в FluidEQ и в FluidWallpapers, целую неделю.',
   'subscription.trial.noCard': 'Без карты',
   'subscription.trial.noCardDetail':
     'Ничего не нужно вводить, ничего не списывается.',
   'subscription.trial.ends': 'Она просто закончится',
   'subscription.trial.endsDetail': '{date}, если вы не выберете Plus раньше.',
-  'subscription.trial.kept': 'Ваши сцены останутся',
+  'subscription.trial.kept': 'Купленное останется',
   'subscription.trial.keptDetail':
-    'Сцены, купленные за кредиты, остаются вашими навсегда.',
+    'Сцены и стили, купленные за кредиты, остаются вашими навсегда.',
   'subscription.trial.start': 'Начать бесплатную неделю',
   'subscription.trial.starting': 'Запуск…',
   'subscription.trial.plans': 'Посмотреть тарифы',
@@ -151,7 +155,7 @@ const subscription: Partial<Dictionary> = {
     'Одна бесплатная неделя на аккаунт. Начиная её, вы принимаете',
   'subscription.trial.startedTitle': 'Ваша бесплатная неделя началась',
   'subscription.trial.startedBody':
-    'Все сцены доступны до {date}. Ничего не будет списано.',
+    'Все сцены и стили из Plus доступны вам до {date}. Ничего не будет списано.',
   'subscription.trial.explore': 'Смотреть сцены',
   'subscription.trial.daysLeft': 'Бесплатная неделя · осталось дней: {count}',
   'subscription.trial.lastDay': 'Бесплатная неделя · последний день',
@@ -162,11 +166,11 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.reminderTitle':
     'Ваша бесплатная неделя закончится {date}',
   'subscription.trial.reminderBody':
-    'Выберите Plus, чтобы сохранить все сцены. Иначе она просто закончится, и ничего не будет списано.',
+    'Выберите Plus, чтобы оставить все сцены и стили из Plus. Иначе он просто закончится, и ничего не будет списано.',
   'subscription.trial.reminderDismiss': 'Скрыть',
   'subscription.trial.endedTitle': 'Ваша бесплатная неделя закончилась',
   'subscription.trial.endedBody':
-    'Ничего не было списано. Сцены, купленные за кредиты, остаются вашими.',
+    'Ничего не было списано. Сцены и стили, купленные за кредиты, остаются вашими.',
   'subscription.trial.endedDismiss': 'Не сейчас',
   'subscription.trial.exitTitle': 'Что помешало вам выбрать Plus?',
   'subscription.trial.exitHint': 'Необязательно, одно касание.',
@@ -184,9 +188,9 @@ const subscription: Partial<Dictionary> = {
   // A gift of Plus (premium 0144).
   'subscription.pass.gift': 'Подарок',
   'subscription.gift.lineUntil':
-    'Все сцены доступны вам, подарок до {date} · работает и в FluidWallpapers',
+    'Все сцены и стили из Plus доступны вам, подарок до {date} · работает и в FluidWallpapers',
   'subscription.gift.line':
-    'Все сцены доступны вам, подарок · работает и в FluidWallpapers',
+    'Все сцены и стили из Plus доступны вам, подарок · работает и в FluidWallpapers',
   'subscription.gift.accountUntil':
     'Подарок до {date} · работает и в FluidWallpapers',
   'subscription.gift.account':

@@ -66,6 +66,9 @@ function PlusPass({ plus }: { plus: ISubscriptionState }) {
         <span id="plus-pass-title" className="plus-pass__title">
           {t('subscription.account.yours')}
         </span>
+        {/* Everything one subscription gives (Ivan, 2026-12-15: "make sure plus
+            for all things is everywhere"). */}
+        <span className="plus-pass__line">{t('subscription.includes')}</span>
         <span className="plus-pass__line">{line}</span>
         {status?.graceUntil && (
           <span className="plus-pass__line">

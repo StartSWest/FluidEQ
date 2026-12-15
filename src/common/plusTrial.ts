@@ -100,6 +100,12 @@ export const parseTrialOffer = (value: unknown): ITrialOffer | undefined => {
   };
 };
 
+/**
+ * The trial's length until the server has said its own (`library_trial_days`,
+ * 7 since premium 0141): the welcome says it before anyone has signed in.
+ */
+export const TRIAL_DAYS_DEFAULT = 7;
+
 export const HOUR_MS = 60 * 60 * 1000;
 export const DAY_MS = 24 * HOUR_MS;
 
@@ -183,7 +189,7 @@ export const trialOfferable = (facts: ITrialFacts): boolean => {
 /** Everything the window is told, from the facts. */
 export const trialView = (facts: ITrialFacts): ITrialState => {
   const { offer, memory, now } = facts;
-  const days = offer?.days ?? 7;
+  const days = offer?.days ?? TRIAL_DAYS_DEFAULT;
   const base: ITrialState = {
     signedIn: facts.signedIn,
     offerable: trialOfferable(facts),

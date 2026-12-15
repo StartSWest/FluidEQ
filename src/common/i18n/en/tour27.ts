@@ -291,7 +291,7 @@ const tour27 = {
   'tour.v27.trial.title': 'Plus, {days} days free, no card',
   'tour.v27.trial.lead': 'Try everything for a week. Then you decide.',
   'tour.v27.trial.firstDay': 'Day 1',
-  'tour.v27.trial.firstDayLine': 'Every scene is open.',
+  'tour.v27.trial.firstDayLine': 'Every scene and the looks in Plus are open.',
   'tour.v27.trial.beforeEnd': 'Before the end',
   'tour.v27.trial.beforeEndLine': 'We remind you.',
   'tour.v27.trial.lastDay': 'Day {days}',
@@ -300,14 +300,14 @@ const tour27 = {
   'tour.v27.trial.note': 'One free week per account. Nothing is charged.',
   'tour.v27.trialCard.title': 'Plus, free for {days} days',
   'tour.v27.trialCard.line':
-    'No card. Every scene for a week, then you decide.',
+    'No card. Every scene and the looks in Plus for a week, then you decide.',
   'tour.v27.trialCard.open': 'See how',
   'tour.v27.getPlus.name': 'Get Plus',
-  'tour.v27.getPlus.subtitle': 'Every scene, and looks joining it',
+  'tour.v27.getPlus.subtitle': 'Scenes and looks, one subscription',
   'tour.v27.getPlus.kicker': 'SCENES · PLUS',
   'tour.v27.getPlus.title': 'Get Plus, get amazing things',
   'tour.v27.getPlus.lead':
-    'Plus is the scene subscription. The more the Store grows, the more you get, for as long as you are a member.',
+    'Plus is one subscription for scenes and looks. The more the Store grows, the more you get, for as long as you are a member.',
   'tour.v27.getPlus.scenes': 'Every scene',
   'tour.v27.getPlus.scenesLine':
     'FluidEQ’s own and the members’, each new one as it comes: on the graph, your lights and your desktop.',
@@ -319,7 +319,7 @@ const tour27 = {
     'The same Plus plays in FluidEQ and FluidWallpapers, on every computer you sign in to.',
   'tour.v27.getPlus.joins': 'Joins Plus on its date',
   'tour.v27.getPlus.note':
-    'Plus is a subscription. Credits keep one scene or look for good.',
+    'New to Plus? Try it free for {days} days, no card. Credits keep one scene or look for good.',
 } as const;
 
 export default tour27;

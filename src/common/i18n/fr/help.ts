@@ -677,18 +677,18 @@ const help: Record<keyof typeof en, string> = {
 
   'help.plus.title': 'Votre compte, Plus et les crédits',
   'help.plus.intro':
-    'Le compte est facultatif : tout ce qui était gratuit fonctionne sur cet ordinateur sans compte. Une fois connecté, la Boutique réunit la Galerie des scènes, où Créer une scène ouvre le Studio, des looks pour FluidEQ lui-même et l’Éclairage dynamique. Plus, l’abonnement aux scènes, joue chaque scène de la Galerie tant que vous êtes membre, dans FluidEQ comme dans FluidWallpapers. Un crédit garde une scène pour de bon, avec ou sans Plus ; un compte confirmé reçoit 1 crédit gratuit, et les packs de crédits se paient une seule fois.',
+    'Le compte est facultatif : tout ce qui était gratuit fonctionne sur cet ordinateur sans compte. Une fois connecté, la Boutique réunit la Galerie des scènes, où Créer une scène ouvre le Studio, des looks pour FluidEQ lui-même et l’Éclairage dynamique. Plus, l’abonnement, joue chaque scène de la Galerie tant que vous êtes membre, dans FluidEQ comme dans FluidWallpapers, et vous donne chaque look de la Boutique dès le jour où il entre dans Plus. Un crédit garde une scène pour de bon, avec ou sans Plus ; un compte confirmé reçoit 1 crédit gratuit, et les packs de crédits se paient une seule fois.',
   'help.plus.steps':
     'Ouvrez Plus et appuyez sur Se connecter ou sur Créer votre compte gratuit, puis saisissez le code à six chiffres envoyé à votre adresse e-mail. Une fois la connexion faite, votre compte est la carte au bas de la colonne de gauche de l’onglet.\nChoisissez Scènes. Ouvrez une scène, regardez-la, et appuyez sur Obtenir pour la garder pour de bon avec un crédit, ou passez à Plus pour toutes les scènes.\nPour Plus, appuyez sur Passer à Plus en tête de la Galerie et choisissez au mois ou à l’année ; le paiement se fait sur Stripe, dans votre navigateur. Gérer Plus, dans votre compte, le modifie ou l’annule, et Renouveler Plus reprend un abonnement annulé.\nPour plus de crédits, ouvrez votre compte depuis cette carte et choisissez un pack. Il se paie une seule fois sur Stripe, dans votre navigateur.\nJamais eu Plus ? Essayer Plus gratuitement, sur la même page, vous en donne une semaine entière sans carte. Elle s’arrête d’elle-même.\nLes habillages DSP et les thèmes de fenêtre, dans la Boutique, sont des looks pour FluidEQ lui-même. Ouvrez-en un pour le voir en images de la fenêtre, appuyez sur Acheter pour le garder pour toujours avec des crédits, puis sur Le porter depuis sa page ou depuis Les vôtres. Un look ne change jamais le son.',
   'help.plus.tip':
-    'L’application ne voit jamais votre carte. Les packs de crédits se paient une seule fois ; Plus se renouvelle jusqu’à ce que vous l’annuliez, et une fois annulé, chaque scène joue encore jusqu’à la date indiquée. Quand Plus prend fin, les scènes qu’il jouait s’arrêtent et quittent cet ordinateur, et une scène gardée avec un crédit reste à vous. Un compte reste connecté sur cinq ordinateurs au plus.',
+    'L’application ne voit jamais votre carte. Les packs de crédits se paient une seule fois ; Plus se renouvelle jusqu’à ce que vous l’annuliez, et une fois annulé, chaque scène joue encore jusqu’à la date indiquée. Quand Plus prend fin, les scènes et les looks qu’il donnait s’arrêtent et quittent cet ordinateur, et ce que vous avez gardé avec des crédits reste à vous. Un compte reste connecté sur cinq ordinateurs au plus.',
   'help.plus.keywords':
     'compte, se connecter, connexion, s’inscrire, inscription, crédits, crédit, pack, acheter, prix, tarif, coût, paiement, payer, premium, payant, scène, abonnement, résilier, membre, code e-mail, plus, passer à plus, gérer plus, renouveler plus, abonnement, mensuel, annuel, fluidwallpapers',
   'help.plus.visualizers':
     'Des scènes de FluidEQ et des membres, prêtes pour votre musique.',
   'help.plus.lighting': 'Vos appareils RVB suivent la scène.',
   'help.plus.looks':
-    'Des looks pour FluidEQ lui-même, achetés une fois avec des crédits.',
+    'Des looks pour FluidEQ lui-même, avec des crédits, ou avec Plus dès le jour où chacun y entre.',
   'help.plus.fold':
     'Replie la barre latérale sur ses images ; elle se rouvre au survol.',
   'help.plus.offerCaption': 'Plus, en tête de la galerie',

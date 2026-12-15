@@ -6,8 +6,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
  * The Store (Ivan, 2026-12-11/12): the tab where Scenes stood, with the
- * scenes and the looks that are sold, DSP skins and window themes. Looks are
- * got with credits and are never part of Plus; nothing that sounds is sold.
+ * scenes and the looks that are sold, DSP skins and window themes. A look is
+ * got with credits, and is in Plus from its own day (a theme's parts from its
+ * theme's, premium 0164); nothing that sounds is sold.
  */
 const lookStore = {
   'lookStore.place.featured': 'Featured',

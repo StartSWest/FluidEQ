@@ -5,11 +5,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * Plus, the scene subscription, inside Scenes (`renderer/plus/PlusGalleryHead.tsx`
- * and the sheet, strip, card and scene parts beside it). The `plus.` keys are
+ * Plus, the subscription of scenes and the looks in it, inside Scenes
+ * (`renderer/plus/PlusGalleryHead.tsx` and the sheet, strip, card and scene parts beside it). The `plus.` keys are
  * the Scenes gallery's, from when the whole tab was called Plus; these are
  * the subscription's own. Credits and Plus are always said the same two ways:
- * a credit keeps one scene forever, Plus plays every scene while it lasts.
+ * a credit keeps one scene or look forever, Plus gives every scene, and each
+ * look from its own day in Plus, while it lasts (Ivan, 2026-12-15: "make sure
+ * plus for all things is everywhere").
  */
 const subscription = {
   'subscription.name': 'Plus',
@@ -36,14 +38,14 @@ const subscription = {
   'subscription.ways.title': 'Plus or credits?',
   'subscription.ways.credits.each': 'One scene at a time, {credits} each',
   'subscription.ways.credits.keep': 'Yours forever, even without Plus',
-  'subscription.ways.plus.every': 'Every scene in Scenes, new ones too',
+  'subscription.ways.plus.every': 'Every scene, and the looks in Plus',
   'subscription.ways.plus.while': "While you're a member",
 
   'subscription.scene.twoWays': 'Two ways to play it',
   'subscription.scene.keep.title': 'Keep this scene',
   'subscription.scene.keep.body':
     'Yours forever, with every update. {credits}.',
-  'subscription.scene.plus.title': 'Every scene with Plus',
+  'subscription.scene.plus.title': 'Every scene, and the looks in Plus',
   'subscription.scene.plus.body':
     "This one and all the others, while you're a member. {prices}.",
   'subscription.scene.member.note':
@@ -59,17 +61,18 @@ const subscription = {
   'subscription.lapse.find': 'Find it',
   'subscription.lapse.notNow': 'Not now',
 
-  'subscription.sheet.eyebrow': 'Scenes',
+  'subscription.sheet.eyebrow': 'Scenes and looks',
   'subscription.sheet.description':
-    "Every scene in Scenes, FluidEQ's own and the community's.",
-  'subscription.sheet.heading': 'Every scene, for as long as you have Plus',
+    "Every scene in Scenes, FluidEQ's own and the community's, and the looks in the Store (window themes, DSP skins, knobs, sliders, graph styles, top waves and meters), each from its day in Plus.",
+  'subscription.sheet.heading':
+    'Every scene, and the looks in Plus, while you have it',
   'subscription.sheet.lead':
-    'They play on your graph and your lights here, and on your desktop in FluidWallpapers, on every computer you sign in to.',
+    'Scenes play on your graph and your lights here, and on your desktop in FluidWallpapers; looks dress FluidEQ itself. On every computer you sign in to.',
   'subscription.sheet.choose': 'How to pay',
   'subscription.sheet.renews':
     "Plus renews until you cancel. Cancel anytime on Stripe's page.",
   'subscription.sheet.ends':
-    'When Plus ends, the scenes it played stop, and their downloads are removed from this computer.',
+    'When Plus ends, the scenes and looks it gave stop, and their downloads are removed from this computer.',
   'subscription.sheet.pay': 'Continue to payment · {price}',
   'subscription.sheet.again': "Open Stripe's page again",
   'subscription.sheet.waiting':
@@ -78,7 +81,8 @@ const subscription = {
     "Continuing records your agreement to the terms. You pay on Stripe's page; FluidEQ never sees your card.",
   'subscription.sheet.notNow': 'Not now',
   'subscription.sheet.done.title': 'Plus is on',
-  'subscription.sheet.done.body': 'Every scene in Scenes plays for you now.',
+  'subscription.sheet.done.body':
+    'Every scene and the looks in Plus are yours now.',
   'subscription.sheet.done.see': 'See the scenes',
 
   'subscription.error.termsChanged':
@@ -101,31 +105,35 @@ const subscription = {
 
   'subscription.cardGet': 'Get',
   'subscription.makeScenes': 'Make your own scenes in FluidWallpapers',
-  'subscription.banner.title': 'Plus: every scene in the gallery',
+  'subscription.banner.title': 'Plus: scenes and looks, one subscription',
   'subscription.banner.body':
-    'Play and add all of them, new ones too. One subscription for FluidEQ and FluidWallpapers.',
+    'One subscription for FluidEQ and FluidWallpapers: every scene, new ones too, and the looks (window themes, DSP skins, knobs, sliders, graph styles, top waves and meters), each from its day in Plus.',
   'subscription.banner.credit':
-    'Want a scene even without Plus? Get it with a credit and it stays yours for good.',
+    'Want a scene or a look even without Plus? Get it with credits and it stays yours for good.',
   'subscription.banner.or': 'or {price}',
   'subscription.line.renews':
-    'Every scene is yours to play · renews on {date} · works in FluidWallpapers too',
+    'Every scene and the looks in Plus are yours · renews on {date} · works in FluidWallpapers too',
   'subscription.line.ends':
-    'Every scene is yours to play until {date} · works in FluidWallpapers too',
+    'Every scene and the looks in Plus are yours until {date} · works in FluidWallpapers too',
   'subscription.line.plain':
-    'Every scene is yours to play · works in FluidWallpapers too',
+    'Every scene and the looks in Plus are yours · works in FluidWallpapers too',
   'subscription.sheet.both':
     'One subscription for FluidEQ and FluidWallpapers: get it in either app and it counts in both.',
   'subscription.sheet.keepOne':
     'Or keep just {name} for good, even without Plus:',
 
-  'subscription.account.yours': 'Every scene in the gallery is yours to play',
+  'subscription.account.yours': 'Every scene and the looks in Plus are yours',
+  'subscription.includes':
+    'Scenes, window themes, DSP skins, knobs, sliders, graph styles, top waves and meters: each look from its day in Plus.',
   'subscription.account.renews':
     'Renews on {date} · works in FluidWallpapers too',
   'subscription.account.ends': 'Ends on {date} · works in FluidWallpapers too',
-  'subscription.welcome.title': 'Or every scene, with Plus',
+  'subscription.welcome.title': 'Or all of it, with Plus',
   'subscription.welcome.body':
-    'Every scene in the gallery, new ones too, in FluidEQ and FluidWallpapers. Looks are got with credits, and each one joins Plus on the date the Store shows.',
+    'One subscription, in FluidEQ and FluidWallpapers: every scene, new ones too, and the looks (window themes, DSP skins, knobs, sliders, graph styles, top waves and meters), each from its day in Plus.',
   'subscription.welcome.signIn': 'Sign in to get Plus',
+  'subscription.welcome.trial':
+    'New to Plus? Try it free for {days} days, no card.',
   'subscription.renew': 'Renew Plus',
   'subscription.pass.member': 'Member',
   'subscription.pass.ending': 'Cancelled · still yours until then',
@@ -137,15 +145,15 @@ const subscription = {
   'subscription.trial.dialFree': 'days free',
   'subscription.trial.title': 'Plus, free for {days} days',
   'subscription.trial.lead':
-    'Every scene in Scenes, in FluidEQ and in FluidWallpapers, for a whole week.',
+    'Every scene and the looks in Plus, in FluidEQ and in FluidWallpapers, for a whole week.',
   'subscription.trial.noCard': 'No card',
   'subscription.trial.noCardDetail': 'Nothing to enter and nothing is charged.',
   'subscription.trial.ends': 'It simply ends',
   'subscription.trial.endsDetail':
     'On {date}, unless you choose Plus before then.',
-  'subscription.trial.kept': 'Your scenes stay',
+  'subscription.trial.kept': 'What you bought stays',
   'subscription.trial.keptDetail':
-    'Scenes you bought with credits are yours for good.',
+    'Scenes and looks you bought with credits are yours for good.',
   'subscription.trial.start': 'Start my free week',
   'subscription.trial.starting': 'Starting…',
   'subscription.trial.plans': 'See the plans instead',
@@ -153,7 +161,7 @@ const subscription = {
     'One free week per account. Starting it, you agree to the',
   'subscription.trial.startedTitle': 'Your free week has started',
   'subscription.trial.startedBody':
-    'Every scene plays until {date}. Nothing will be charged.',
+    'Every scene and the looks in Plus are yours until {date}. Nothing will be charged.',
   'subscription.trial.explore': 'Explore scenes',
   'subscription.trial.daysLeft': 'Free week · {count} days left',
   'subscription.trial.lastDay': 'Free week · last day',
@@ -163,11 +171,11 @@ const subscription = {
     'You are in your free week. Choose a plan to keep Plus after {date}.',
   'subscription.trial.reminderTitle': 'Your free week ends {date}',
   'subscription.trial.reminderBody':
-    'Choose Plus to keep every scene. Otherwise it simply ends, and nothing is charged.',
+    'Choose Plus to keep every scene and the looks in Plus. Otherwise it simply ends, and nothing is charged.',
   'subscription.trial.reminderDismiss': 'Put this away',
   'subscription.trial.endedTitle': 'Your free week has ended',
   'subscription.trial.endedBody':
-    'Nothing was charged. Scenes you bought with credits stay yours.',
+    'Nothing was charged. Scenes and looks you bought with credits stay yours.',
   'subscription.trial.endedDismiss': 'Not now',
   'subscription.trial.exitTitle': 'What kept you from Plus?',
   'subscription.trial.exitHint': 'Optional, one tap.',
@@ -184,9 +192,9 @@ const subscription = {
   // A gift of Plus (premium 0144).
   'subscription.pass.gift': 'A gift',
   'subscription.gift.lineUntil':
-    'Every scene is yours to play, a gift until {date} · works in FluidWallpapers too',
+    'Every scene and the looks in Plus are yours, a gift until {date} · works in FluidWallpapers too',
   'subscription.gift.line':
-    'Every scene is yours to play, a gift · works in FluidWallpapers too',
+    'Every scene and the looks in Plus are yours, a gift · works in FluidWallpapers too',
   'subscription.gift.accountUntil':
     'A gift until {date} · works in FluidWallpapers too',
   'subscription.gift.account':

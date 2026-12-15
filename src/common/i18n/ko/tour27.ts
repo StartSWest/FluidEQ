@@ -285,7 +285,7 @@ const tour27 = {
   'tour.v27.trial.title': 'Plus를 {days}일 무료로, 카드 없이',
   'tour.v27.trial.lead': '일주일 동안 모든 것을 써 보세요. 그다음 결정하세요.',
   'tour.v27.trial.firstDay': '1일째',
-  'tour.v27.trial.firstDayLine': '모든 장면이 열립니다.',
+  'tour.v27.trial.firstDayLine': '모든 장면과 Plus의 룩이 열립니다.',
   'tour.v27.trial.beforeEnd': '끝나기 전에',
   'tour.v27.trial.beforeEndLine': '미리 알려 드립니다.',
   'tour.v27.trial.lastDay': '{days}일째',
@@ -293,14 +293,15 @@ const tour27 = {
   'tour.v27.trial.scenes': 'Plus에 포함된 것',
   'tour.v27.trial.note': '계정당 한 번 무료 일주일. 결제되는 것은 없습니다.',
   'tour.v27.trialCard.title': 'Plus를 {days}일 무료로',
-  'tour.v27.trialCard.line': '카드 없이 모든 장면을 일주일, 그다음 결정하세요.',
+  'tour.v27.trialCard.line':
+    '카드 없이. 모든 장면과 Plus의 룩을 일주일 동안, 그다음에 결정하세요.',
   'tour.v27.trialCard.open': '자세히 보기',
   'tour.v27.getPlus.name': 'Plus 가입',
-  'tour.v27.getPlus.subtitle': '모든 장면, 그리고 더해지는 룩',
+  'tour.v27.getPlus.subtitle': '장면과 룩, 하나의 구독',
   'tour.v27.getPlus.kicker': '장면 · PLUS',
   'tour.v27.getPlus.title': 'Plus 가입하고 멋진 것들을 누리세요',
   'tour.v27.getPlus.lead':
-    'Plus는 장면 구독입니다. 스토어가 커질수록 회원인 동안 누리는 것도 늘어납니다.',
+    'Plus는 장면과 룩을 위한 하나의 구독입니다. 스토어가 커질수록 회원인 동안 더 많이 받습니다.',
   'tour.v27.getPlus.scenes': '모든 장면',
   'tour.v27.getPlus.scenesLine':
     'FluidEQ의 장면과 회원들의 장면, 새 장면은 나오는 대로. 그래프와 조명, 바탕 화면에서.',
@@ -312,7 +313,7 @@ const tour27 = {
     '같은 Plus가 FluidEQ와 FluidWallpapers에서, 로그인하는 모든 컴퓨터에서 통합니다.',
   'tour.v27.getPlus.joins': '정해진 날짜에 Plus에 추가',
   'tour.v27.getPlus.note':
-    'Plus는 구독입니다. 크레딧으로는 장면이나 룩 하나를 영원히 가질 수 있습니다.',
+    'Plus가 처음인가요? {days}일 무료, 카드 없이. 크레딧으로는 장면이나 룩 하나를 영원히 간직합니다.',
 } as const;
 
 export default tour27;

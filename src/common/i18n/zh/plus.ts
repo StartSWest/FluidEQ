@@ -184,11 +184,13 @@ const plus = {
   'plus.welcome.look.chronograph': '计时码表',
   'plus.welcome.look.jadeHandle': '翡翠',
   'plus.welcome.look.sakura': '樱花',
+  'plus.welcome.look.aurora': '极光',
+  'plus.welcome.look.studioLed': '录音室 LED',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': '为你的 FluidEQ 准备的场景和外观。',
   'plus.signedOut.line':
-    '创建免费账户：起步点数可换一个永久归你的场景。用点数还能获取窗口主题、DSP 皮肤、旋钮、滑块和图表样式。',
+    '创建免费账户：起步点数可换一个永久归你的场景。用点数还能获取窗口主题、DSP 皮肤、旋钮、滑块、图表样式、顶部波形和电平表。',
   'plus.signedOut.free.title': '免费，无需账户',
   'plus.signedOut.free.body':
     'FluidEQ 的均衡器、音频效果、音乐播放和图表的标准样式。无需注册即可使用。',
@@ -205,7 +207,7 @@ const plus = {
   'plus.signedOut.storeKinds': '商店里的一切',
   'plus.signedOut.gallery.title': '由 FluidEQ 及其创作者制作',
   'plus.signedOut.gallery.body':
-    '每周都有新场景，商店里还有新的主题、皮肤和控件。',
+    '每周都有新场景，商店里还有新的主题、皮肤、控件、波形和电平表。',
   'plus.signedOut.studio.title': '在工作室制作你自己的',
   'plus.signedOut.studio.body':
     '发布后，每当有人用付费点数获取它，你就能赚到半个点数；在市场开放之前，每个场景最多 3 点数。',

@@ -289,7 +289,8 @@ const tour27 = {
   'tour.v27.trial.title': 'Plus, {days} dias grátis e sem cartão',
   'tour.v27.trial.lead': 'Experimente tudo por uma semana. Depois você decide.',
   'tour.v27.trial.firstDay': 'Dia 1',
-  'tour.v27.trial.firstDayLine': 'Todas as cenas liberadas.',
+  'tour.v27.trial.firstDayLine':
+    'Todas as cenas e os looks do Plus estão abertos.',
   'tour.v27.trial.beforeEnd': 'Antes do fim',
   'tour.v27.trial.beforeEndLine': 'Avisamos você.',
   'tour.v27.trial.lastDay': 'Dia {days}',
@@ -299,14 +300,14 @@ const tour27 = {
   'tour.v27.trial.note': 'Uma semana grátis por conta. Nada é cobrado.',
   'tour.v27.trialCard.title': 'Plus, grátis por {days} dias',
   'tour.v27.trialCard.line':
-    'Sem cartão. Todas as cenas por uma semana, e depois você decide.',
+    'Sem cartão. Todas as cenas e os looks do Plus por uma semana, e depois você decide.',
   'tour.v27.trialCard.open': 'Ver como',
   'tour.v27.getPlus.name': 'Assinar o Plus',
-  'tour.v27.getPlus.subtitle': 'Todas as cenas, e looks que se juntam',
+  'tour.v27.getPlus.subtitle': 'Cenas e looks, uma assinatura',
   'tour.v27.getPlus.kicker': 'CENAS · PLUS',
   'tour.v27.getPlus.title': 'Assine o Plus e ganhe coisas incríveis',
   'tour.v27.getPlus.lead':
-    'O Plus é a assinatura de cenas. Quanto mais a Loja cresce, mais você ganha, enquanto for membro.',
+    'O Plus é uma assinatura para cenas e looks. Quanto mais a Loja cresce, mais você tem, enquanto for membro.',
   'tour.v27.getPlus.scenes': 'Todas as cenas',
   'tour.v27.getPlus.scenesLine':
     'As do FluidEQ e as dos membros, cada nova assim que chega: no gráfico, nas suas luzes e na sua área de trabalho.',
@@ -318,7 +319,7 @@ const tour27 = {
     'O mesmo Plus vale no FluidEQ e no FluidWallpapers, em cada computador em que você entrar.',
   'tour.v27.getPlus.joins': 'Entra no Plus na sua data',
   'tour.v27.getPlus.note':
-    'O Plus é uma assinatura. Com créditos, uma cena ou um look fica com você para sempre.',
+    'Novo no Plus? Experimente grátis por {days} dias, sem cartão. Os créditos guardam uma cena ou um look para sempre.',
 } as const;
 
 export default tour27;
