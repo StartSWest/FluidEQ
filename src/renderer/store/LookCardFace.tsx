@@ -19,7 +19,8 @@ import { LookPicture } from './LookParts';
  * style, a knob, a slider and a DSP skin read apart before a word is read
  * (Ivan, 2026-12-14: "make those cards distinctive ... what is a theme or a
  * slider or a knob"). He chose each shape from drawn options: a knob alone on
- * its round plate and a slider in its channel strip, the theme's player
+ * its round plate and a slider's handles up close (option B, the same day,
+ * over the channel strip that held five too small to see), the theme's player
  * standing over its window, the graph style on an analyser's screen, a DSP
  * skin bolted in a rack bay showing its dark and its light window at once.
  * Every frame's size comes from the card, never from the picture, so nothing
@@ -122,16 +123,12 @@ function KnobFace({ look }: IFaceProps) {
   );
 }
 
-/** A slider in its channel strip, its scale down both sides. */
+/** A slider's handles up close: three, the middle one on the card's centre. */
 function SliderFace({ look }: IFaceProps) {
   const [picture] = useShownPreviews(look);
   return (
     <span className="look-face look-face--slider">
-      <span className="look-face__scale" />
-      <span className="look-face__strip">
-        <LookPicture pack={look.id} preview={picture} kind={look.kind} fill />
-      </span>
-      <span className="look-face__scale" />
+      <LookPicture pack={look.id} preview={picture} kind={look.kind} fill />
     </span>
   );
 }

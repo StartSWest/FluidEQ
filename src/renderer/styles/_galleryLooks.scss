@@ -142,14 +142,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  // Never wider than its card: on a narrow card a long one ("Tuyo para
+  // siempre, en cada ordenador") ran past the edge and was cut. It wraps to
+  // two balanced lines instead, a pill on one line (the radius is half its
+  // least height) and a rounded box on two.
+  max-width: 100%;
   min-height: 22px;
   padding: 2px 9px;
-  border-radius: 999px;
+  border-radius: $radius-xl;
   font-size: $text-micro;
   font-weight: $weight-semibold;
-  white-space: nowrap;
+  text-wrap: balance;
 
   svg {
+    flex: none;
     width: 12px;
     height: 12px;
   }

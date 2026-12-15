@@ -290,44 +290,47 @@ $knob-picture-ratio: 1.6;
 }
 
 // SLIDER: a channel strip, arched at the top, its scale down both sides.
-$slider-picture: 640;
-$slider-from: 38;
-$slider-to: 458;
+// Every slider picture the Store shows is shot on the same 640 x 400 panel,
+// its sliders 85 px apart from x 78, all at 0 dB but the third, 63 Hz at
+// +3.5, whose handle sits at (248, 183).
+$slider-picture-width: 640;
+$slider-picture-height: 400;
+$slider-handle-x: 248;
+$slider-handle-y: 183;
+// 2.8 picture widths per card: three handles across, each large enough to
+// see what it is made of (the strip of five showed handles 12 px wide).
+$slider-zoom: 280%;
 
 .look-face--slider {
-  display: grid;
-  grid-template-columns: 18% 1fr 18%;
   background: color-mix(in srgb, var(--look-kind) 9%, #{$face-plate});
 
-  .look-face__scale {
-    margin: 12% 30%;
-    background: repeating-linear-gradient(
-      0deg,
-      color-mix(in srgb, var(--look-kind) 55%, transparent) 0 1px,
-      transparent 1px 9px
+  // The raised handle on the card's centre at any card's shape: the left and
+  // top place the picture's corner on the centre, and the shift, in the
+  // picture's own size, moves the handle there. Over the picture's own
+  // cover rule, which would stretch it to the card.
+  .look-picture img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: $slider-zoom;
+    max-width: none;
+    height: auto;
+    transform: translate(
+      math.div(-$slider-handle-x, $slider-picture-width) * 100%,
+      math.div(-$slider-handle-y, $slider-picture-height) * 100%
     );
-    opacity: 0.7;
   }
 
-  .look-face__strip {
-    position: relative;
-    margin: 6px 0;
-    overflow: hidden;
-    border: 1px solid $face-edge;
-    border-radius: $radius-pill $radius-pill $radius-l $radius-l;
-
-    // Five whole sliders, cut out of the picture by its columns: every
-    // slider picture the Store shows is shot on the same 640 x 400 panel, its
-    // dB scale in the first 38 px and its sliders 85 px apart from x 78, so 38
-    // to 458 holds the first five with an even margin. Sized by the strip's width and standing on its
-    // foot, so the values stay whole and the arch takes only the top.
-    img {
-      position: absolute;
-      bottom: 0;
-      left: math.div(-$slider-from, $slider-to - $slider-from) * 100%;
-      width: math.div($slider-picture, $slider-to - $slider-from) * 100%;
-      max-width: none;
-      height: auto;
-    }
+  // The neighbours fall soft toward the card's edge, the middle handle lit.
+  &::after {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      60% 75% at 50% 45%,
+      transparent 40%,
+      rgba($black, 0.55) 100%
+    );
+    content: '';
+    pointer-events: none;
   }
 }
