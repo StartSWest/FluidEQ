@@ -13,7 +13,12 @@ import {
 } from '../common/dsp/engineAnalysis';
 import decodeEngineAnalysis from './dspHost/engineAnalysis';
 import { ANALYSIS_MAX_FRAME_BYTES } from '../common/dsp/analysisWire';
-import { ENGINE_PREAMP_CHANNEL, IEnginePreamp } from '../common/enginePreamp';
+import {
+  ENGINE_PREAMP_CHANNEL,
+  ENGINE_PREAMP_MAX_DB,
+  ENGINE_PREAMP_MIN_DB,
+  IEnginePreamp,
+} from '../common/enginePreamp';
 
 const PIPE = '\\\\.\\pipe\\FluidEQ-Engine-Analysis';
 const MAX_FRAME = ANALYSIS_MAX_FRAME_BYTES;
@@ -43,6 +48,8 @@ interface ISource {
   supportsPreamp?: boolean;
   preampPending?: boolean;
   preamp?: IEnginePreamp;
+  /** An out-of-range preamp reading has been logged for this connection. */
+  preampRefused?: boolean;
   /** Said by the handshake: this engine answers the process-stats request. */
   supportsStats?: boolean;
   statsPending?: boolean;
@@ -297,23 +304,37 @@ const startEngineAnalysisPipe = (
           if (buffered.length < 16) {
             return;
           }
-          const gainDb = buffered.readFloatLE(8);
-          const flags = buffered.readUInt32LE(12);
-          if (
-            buffered.readUInt32LE(4) !== 0x50414546 ||
-            !Number.isFinite(gainDb) ||
-            gainDb > 0 ||
-            gainDb < -240 ||
-            flags > 3
-          ) {
+          if (buffered.readUInt32LE(4) !== 0x50414546) {
             socket.destroy();
             return;
           }
-          source.preamp = {
-            gainDb,
-            enabled: flags % 2 === 1,
-            active: flags >= 2,
-          };
+          const gainDb = buffered.readFloatLE(8);
+          const flags = buffered.readUInt32LE(12);
+          // A well-framed reply whose numbers are out of range is left out,
+          // not taken as a broken stream: this connection also carries the
+          // DSP page's readings, and closing it over the preamp blanked every
+          // stage's graph while Punch held the level over 0 dB
+          // (`ENGINE_PREAMP_MAX_DB`). Only a wrong size or magic loses the
+          // framing, and only those close it.
+          if (
+            Number.isFinite(gainDb) &&
+            gainDb >= ENGINE_PREAMP_MIN_DB &&
+            gainDb <= ENGINE_PREAMP_MAX_DB &&
+            flags <= 3
+          ) {
+            source.preamp = {
+              gainDb,
+              enabled: flags % 2 === 1,
+              active: flags >= 2,
+            };
+          } else if (!source.preampRefused) {
+            source.preampRefused = true;
+            log.warn('FluidEQ Engine preamp reading out of range, left out', {
+              endpoint: source.endpoint,
+              gainDb,
+              flags,
+            });
+          }
           source.preampPending = false;
           source.pending = false;
           buffered = buffered.subarray(16);
