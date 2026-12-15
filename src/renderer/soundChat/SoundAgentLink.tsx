@@ -39,7 +39,9 @@ export default function SoundAgentLink() {
   const setupId = useId();
   const [door, setDoor] = useState<IStudioAgentDoor>();
   const [busy, setBusy] = useState(false);
-  const [assistant, setAssistant] = useState<TAgentAssistant>('claude');
+  // Other first (Ivan, 2026-12-15: "make other the default selected"): the
+  // general instructions any assistant can follow, before one named product's.
+  const [assistant, setAssistant] = useState<TAgentAssistant>('other');
   const setupRef = useRef<HTMLPreElement>(null);
 
   // Main's answer, whichever asked last; one that failed leaves what stood.
