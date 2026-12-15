@@ -199,7 +199,7 @@ const tour27 = {
   'tour.v27.grid.point1':
     'Put a graph scene on the graph: each frequency stands on its own grid line, each level on the dB scale.',
   'tour.v27.grid.point2':
-    'Making one? Press Publish in the Studio and it checks eight tones and three levels by itself.',
+    'Making one? Press Publish in the Studio and it checks the frequencies and the levels by itself.',
   'tour.v27.grid.point3':
     'If something is off it says what, in your language, and the chat can fix it before the scene goes out.',
   'tour.v27.grid.open': 'Open the Store',
@@ -274,7 +274,7 @@ const tour27 = {
   'tour.v27.alsoScenes.projects':
     'The projects you worked on last lead the Studio’s list, each with its picture, and a new one can start blank.',
   'tour.v27.alsoScenes.slope':
-    'Scenes hear the whole spectrum the graph draws, from 10 Hz up to the output’s limit, and its slope: the Analyzer slope in the View menu tips what every scene hears.',
+    'Scenes hear the whole spectrum the graph draws, from the deepest bass up to the output’s limit, and its slope: the Analyzer slope in the View menu tips what every scene hears.',
   'tour.v27.alsoScenes.edges':
     'Graph scenes reach the graph’s ends past 20 Hz and 20 kHz and keep their lines with the slope on, and an empty Studio chat suggests audio displays to start from.',
   'tour.v27.alsoScenes.editor':
@@ -302,6 +302,24 @@ const tour27 = {
   'tour.v27.trialCard.line':
     'No card. Every scene for a week, then you decide.',
   'tour.v27.trialCard.open': 'See how',
+  'tour.v27.getPlus.name': 'Get Plus',
+  'tour.v27.getPlus.subtitle': 'Every scene, and looks joining it',
+  'tour.v27.getPlus.kicker': 'SCENES · PLUS',
+  'tour.v27.getPlus.title': 'Get Plus, get amazing things',
+  'tour.v27.getPlus.lead':
+    'Plus is the scene subscription. The more the Store grows, the more you get, for as long as you are a member.',
+  'tour.v27.getPlus.scenes': 'Every scene',
+  'tour.v27.getPlus.scenesLine':
+    'FluidEQ’s own and the members’, each new one as it comes: on the graph, your lights and your desktop.',
+  'tour.v27.getPlus.looks': 'Looks join it',
+  'tour.v27.getPlus.looksLine':
+    'Window themes, DSP skins, knobs, sliders, graph styles, top waves and meters join Plus, each on its own date.',
+  'tour.v27.getPlus.apps': 'One Plus, two apps',
+  'tour.v27.getPlus.appsLine':
+    'The same Plus plays in FluidEQ and FluidWallpapers, on every computer you sign in to.',
+  'tour.v27.getPlus.joins': 'Joins Plus on its date',
+  'tour.v27.getPlus.note':
+    'Plus is a subscription. Credits keep one scene or look for good.',
 } as const;
 
 export default tour27;

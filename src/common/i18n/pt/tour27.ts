@@ -197,7 +197,7 @@ const tour27 = {
   'tour.v27.grid.point1':
     'Ponha uma cena no gráfico: cada frequência fica na sua linha da grade e cada nível na escala de dB.',
   'tour.v27.grid.point2':
-    'Está criando uma? Pressione Publicar no Estúdio e ele confere sozinho oito tons e três níveis.',
+    'Está criando uma? Pressione Publicar no Estúdio e ele confere sozinho as frequências e os níveis.',
   'tour.v27.grid.point3':
     'Se algo estiver fora, ele diz o quê, no seu idioma, e o chat pode corrigir antes de a cena sair.',
   'tour.v27.grid.open': 'Abrir a Loja',
@@ -272,7 +272,7 @@ const tour27 = {
   'tour.v27.alsoScenes.projects':
     'Os últimos projetos em que você trabalhou abrem a lista do Estúdio, cada um com sua imagem, e um novo pode começar em branco.',
   'tour.v27.alsoScenes.slope':
-    'As cenas ouvem todo o espectro que o gráfico desenha, de 10 Hz até o limite da saída, e a sua inclinação: a Inclinação do analisador, no menu Visualização, inclina o que cada cena ouve.',
+    'As cenas ouvem todo o espectro que o gráfico desenha, do grave mais profundo até o limite da saída, e a sua inclinação: a Inclinação do analisador, no menu Visualização, inclina o que cada cena ouve.',
   'tour.v27.alsoScenes.edges':
     'As cenas de gráfico chegam às bordas do gráfico além de 20 Hz e 20 kHz e mantêm suas linhas com a inclinação ligada, e um chat vazio do Estúdio sugere visualizações de áudio para começar.',
   'tour.v27.alsoScenes.editor':
@@ -301,6 +301,24 @@ const tour27 = {
   'tour.v27.trialCard.line':
     'Sem cartão. Todas as cenas por uma semana, e depois você decide.',
   'tour.v27.trialCard.open': 'Ver como',
+  'tour.v27.getPlus.name': 'Assinar o Plus',
+  'tour.v27.getPlus.subtitle': 'Todas as cenas, e looks que se juntam',
+  'tour.v27.getPlus.kicker': 'CENAS · PLUS',
+  'tour.v27.getPlus.title': 'Assine o Plus e ganhe coisas incríveis',
+  'tour.v27.getPlus.lead':
+    'O Plus é a assinatura de cenas. Quanto mais a Loja cresce, mais você ganha, enquanto for membro.',
+  'tour.v27.getPlus.scenes': 'Todas as cenas',
+  'tour.v27.getPlus.scenesLine':
+    'As do FluidEQ e as dos membros, cada nova assim que chega: no gráfico, nas suas luzes e na sua área de trabalho.',
+  'tour.v27.getPlus.looks': 'Os looks se juntam',
+  'tour.v27.getPlus.looksLine':
+    'Temas de janela, skins do DSP, botões giratórios, controles deslizantes, estilos de gráfico, ondas do topo e medidores entram no Plus, cada um na sua data.',
+  'tour.v27.getPlus.apps': 'Um Plus, dois apps',
+  'tour.v27.getPlus.appsLine':
+    'O mesmo Plus vale no FluidEQ e no FluidWallpapers, em cada computador em que você entrar.',
+  'tour.v27.getPlus.joins': 'Entra no Plus na sua data',
+  'tour.v27.getPlus.note':
+    'O Plus é uma assinatura. Com créditos, uma cena ou um look fica com você para sempre.',
 } as const;
 
 export default tour27;

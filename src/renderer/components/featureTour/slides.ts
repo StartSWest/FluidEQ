@@ -105,6 +105,8 @@ import {
   MoreScenesSlide,
   StudioSlide27,
 } from './release27Visuals';
+import GetPlusSlide from './GetPlusSlide';
+import { GET_PLUS_SLIDE } from './getPlusOffer';
 import PlusTrialSlide from './PlusTrialSlide';
 import { PLUS_TRIAL_SLIDE } from './plusTrialOffer';
 
@@ -668,6 +670,13 @@ const RELEASE_27: TSlideEntry[] = [
     titleKey: 'tour.v27.more.name',
     subtitleKey: 'tour.v27.more.subtitle',
     Body: MoreSoundSlide,
+  },
+  {
+    id: GET_PLUS_SLIDE,
+    part: 'visuals',
+    titleKey: 'tour.v27.getPlus.name',
+    subtitleKey: 'tour.v27.getPlus.subtitle',
+    Body: GetPlusSlide,
   },
   {
     id: PLUS_TRIAL_SLIDE,

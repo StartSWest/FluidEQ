@@ -188,7 +188,7 @@ const tour27 = {
   'tour.v27.grid.point1':
     '把图表场景放上图表：每个频率都在自己的网格线上，每个电平都在 dB 刻度上。',
   'tour.v27.grid.point2':
-    '自己做一个？在工作室按“发布”，它会自动检查八个音和三个电平。',
+    '自己做一个？在工作室按“发布”，它会自动检查频率和电平。',
   'tour.v27.grid.point3':
     '如果有偏差，它会用你的语言说明，聊天可以在场景发布前修好。',
   'tour.v27.grid.open': '打开“商店”',
@@ -260,7 +260,7 @@ const tour27 = {
   'tour.v27.alsoScenes.projects':
     '最近编辑的项目排在工作室列表最前，各带图片；新项目也可以从空白开始。',
   'tour.v27.alsoScenes.slope':
-    '场景能听到图表绘制的完整频谱，从 10 Hz 直到输出的上限，还有它的斜率：“视图”菜单中的“分析器斜率”会倾斜每个场景听到的频谱。',
+    '场景能听到图表绘制的完整频谱，从最低的低音直到输出的上限，还有它的斜率：“视图”菜单中的“分析器斜率”会倾斜每个场景听到的频谱。',
   'tour.v27.alsoScenes.edges':
     '图表场景会延伸到 20 Hz 和 20 kHz 之外的图表边缘，打开斜率时也保持在线上；空的工作室聊天会推荐音频可视化作为起点。',
   'tour.v27.alsoScenes.editor':
@@ -287,6 +287,23 @@ const tour27 = {
   'tour.v27.trialCard.title': 'Plus 免费 {days} 天',
   'tour.v27.trialCard.line': '无需银行卡。所有场景用一周，之后你来决定。',
   'tour.v27.trialCard.open': '看看怎么用',
+  'tour.v27.getPlus.name': '开通 Plus',
+  'tour.v27.getPlus.subtitle': '所有场景，以及陆续加入的外观',
+  'tour.v27.getPlus.kicker': '场景 · PLUS',
+  'tour.v27.getPlus.title': '开通 Plus，收获精彩',
+  'tour.v27.getPlus.lead':
+    'Plus 是场景订阅。商店越丰富，你在会员期间得到的就越多。',
+  'tour.v27.getPlus.scenes': '所有场景',
+  'tour.v27.getPlus.scenesLine':
+    'FluidEQ 自己的和会员的，每个新场景一上线就有：在图表上、灯光上和桌面上。',
+  'tour.v27.getPlus.looks': '外观陆续加入',
+  'tour.v27.getPlus.looksLine':
+    '窗口主题、DSP 皮肤、旋钮、滑块、图表样式、顶部波形和电平表会各自在自己的日期加入 Plus。',
+  'tour.v27.getPlus.apps': '一个 Plus，两个应用',
+  'tour.v27.getPlus.appsLine':
+    '同一个 Plus 可在 FluidEQ 和 FluidWallpapers 中使用，在你登录的每台电脑上都可以。',
+  'tour.v27.getPlus.joins': '到日期即加入 Plus',
+  'tour.v27.getPlus.note': 'Plus 是订阅。用点数可永久保留一个场景或外观。',
 } as const;
 
 export default tour27;

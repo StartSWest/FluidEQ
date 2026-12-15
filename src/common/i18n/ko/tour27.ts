@@ -193,7 +193,7 @@ const tour27 = {
   'tour.v27.grid.point1':
     '그래프에 장면을 올리세요. 각 주파수는 격자의 제 선에, 각 레벨은 dB 눈금에 섭니다.',
   'tour.v27.grid.point2':
-    '직접 만드시나요? 스튜디오에서 ‘게시’를 누르면 여덟 음과 세 레벨을 스스로 확인합니다.',
+    '직접 만드시나요? 스튜디오에서 ‘게시’를 누르면 주파수와 레벨을 스스로 확인합니다.',
   'tour.v27.grid.point3':
     '어긋난 것이 있으면 내 언어로 알려 주고, 장면이 나가기 전에 채팅이 고칠 수 있습니다.',
   'tour.v27.grid.open': '스토어 열기',
@@ -268,7 +268,7 @@ const tour27 = {
   'tour.v27.alsoScenes.projects':
     '최근 작업한 프로젝트가 그림과 함께 스튜디오 목록 맨 앞에 오고, 새 프로젝트는 빈 상태로 시작할 수 있습니다.',
   'tour.v27.alsoScenes.slope':
-    '장면이 그래프가 그리는 전체 스펙트럼을 10 Hz부터 출력의 한계까지, 그리고 그 경사까지 듣습니다: 보기 메뉴의 분석기 경사가 모든 장면이 듣는 스펙트럼을 기울입니다.',
+    '장면이 그래프가 그리는 전체 스펙트럼을 가장 깊은 저음부터 출력의 한계까지, 그리고 그 경사까지 듣습니다: 보기 메뉴의 분석기 경사가 모든 장면이 듣는 스펙트럼을 기울입니다.',
   'tour.v27.alsoScenes.edges':
     '그래프 장면이 20 Hz와 20 kHz 너머 그래프 끝까지 닿고 경사를 켜도 선을 지키며, 빈 스튜디오 채팅은 시작할 오디오 디스플레이를 제안합니다.',
   'tour.v27.alsoScenes.editor':
@@ -295,6 +295,24 @@ const tour27 = {
   'tour.v27.trialCard.title': 'Plus를 {days}일 무료로',
   'tour.v27.trialCard.line': '카드 없이 모든 장면을 일주일, 그다음 결정하세요.',
   'tour.v27.trialCard.open': '자세히 보기',
+  'tour.v27.getPlus.name': 'Plus 가입',
+  'tour.v27.getPlus.subtitle': '모든 장면, 그리고 더해지는 룩',
+  'tour.v27.getPlus.kicker': '장면 · PLUS',
+  'tour.v27.getPlus.title': 'Plus 가입하고 멋진 것들을 누리세요',
+  'tour.v27.getPlus.lead':
+    'Plus는 장면 구독입니다. 스토어가 커질수록 회원인 동안 누리는 것도 늘어납니다.',
+  'tour.v27.getPlus.scenes': '모든 장면',
+  'tour.v27.getPlus.scenesLine':
+    'FluidEQ의 장면과 회원들의 장면, 새 장면은 나오는 대로. 그래프와 조명, 바탕 화면에서.',
+  'tour.v27.getPlus.looks': '룩도 더해집니다',
+  'tour.v27.getPlus.looksLine':
+    '창 테마, DSP 스킨, 노브, 슬라이더, 그래프 스타일, 상단 파형, 미터가 각자의 날짜에 Plus에 추가됩니다.',
+  'tour.v27.getPlus.apps': 'Plus 하나로 두 앱',
+  'tour.v27.getPlus.appsLine':
+    '같은 Plus가 FluidEQ와 FluidWallpapers에서, 로그인하는 모든 컴퓨터에서 통합니다.',
+  'tour.v27.getPlus.joins': '정해진 날짜에 Plus에 추가',
+  'tour.v27.getPlus.note':
+    'Plus는 구독입니다. 크레딧으로는 장면이나 룩 하나를 영원히 가질 수 있습니다.',
 } as const;
 
 export default tour27;

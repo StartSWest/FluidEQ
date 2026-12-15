@@ -190,7 +190,7 @@ const tour27 = {
   'tour.v27.grid.point1':
     '把圖表場景放上圖表：每個頻率都在自己的網格線上，每個電平都在 dB 刻度上。',
   'tour.v27.grid.point2':
-    '自己做一個？在工作室按「發布」，它會自動檢查八個音和三個電平。',
+    '自己做一個？在工作室按「發布」，它會自動檢查頻率和電平。',
   'tour.v27.grid.point3':
     '如果有偏差，它會用你的語言說明，聊天可以在場景發布前修好。',
   'tour.v27.grid.open': '開啟商店',
@@ -262,7 +262,7 @@ const tour27 = {
   'tour.v27.alsoScenes.projects':
     '最近編輯的專案排在工作室清單最前，各帶圖片；新專案也可以從空白開始。',
   'tour.v27.alsoScenes.slope':
-    '場景能聽到圖表繪製的完整頻譜，從 10 Hz 直到輸出的上限，還有它的坡度：「檢視」選單中的「分析器坡度」會傾斜每個場景聽到的頻譜。',
+    '場景能聽到圖表繪製的完整頻譜，從最低的低音直到輸出的上限，還有它的坡度：「檢視」選單中的「分析器坡度」會傾斜每個場景聽到的頻譜。',
   'tour.v27.alsoScenes.edges':
     '圖表場景會延伸到 20 Hz 和 20 kHz 之外的圖表邊緣，開啟坡度時也保持在線上；空白的工作室聊天會推薦音訊視覺化作為起點。',
   'tour.v27.alsoScenes.editor':
@@ -289,6 +289,23 @@ const tour27 = {
   'tour.v27.trialCard.title': 'Plus 免費 {days} 天',
   'tour.v27.trialCard.line': '不需信用卡。所有場景用一週，之後由你決定。',
   'tour.v27.trialCard.open': '看看怎麼用',
+  'tour.v27.getPlus.name': '開通 Plus',
+  'tour.v27.getPlus.subtitle': '所有場景，以及陸續加入的外觀',
+  'tour.v27.getPlus.kicker': '場景 · PLUS',
+  'tour.v27.getPlus.title': '開通 Plus，收穫精彩',
+  'tour.v27.getPlus.lead':
+    'Plus 是場景訂閱。商店越豐富，你在會員期間得到的就越多。',
+  'tour.v27.getPlus.scenes': '所有場景',
+  'tour.v27.getPlus.scenesLine':
+    'FluidEQ 自己的和會員的，每個新場景一上線就有：在圖表上、燈光上和桌面上。',
+  'tour.v27.getPlus.looks': '外觀陸續加入',
+  'tour.v27.getPlus.looksLine':
+    '視窗主題、DSP 外觀、旋鈕、滑桿、圖表樣式、頂部波形和音量表會各自在自己的日期加入 Plus。',
+  'tour.v27.getPlus.apps': '一個 Plus，兩個應用程式',
+  'tour.v27.getPlus.appsLine':
+    '同一個 Plus 可在 FluidEQ 和 FluidWallpapers 中使用，在你登入的每台電腦上都可以。',
+  'tour.v27.getPlus.joins': '到日期即加入 Plus',
+  'tour.v27.getPlus.note': 'Plus 是訂閱。用點數可永久保留一個場景或外觀。',
 } as const;
 
 export default tour27;

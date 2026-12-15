@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { lookPreviewItem, type ILookPreviewRef } from '../../common/lookStore';
 
 /**
@@ -40,14 +40,25 @@ const load = (pack: string, sha12: string): Promise<string | undefined> => {
   return asked;
 };
 
+/**
+ * Pictures already in hand, by look id, shown as they are and never fetched:
+ * What's New draws Store cards from the previews the app ships
+ * (`assets/store`), whole offline and from their first frame. Empty
+ * everywhere else, as the gallery's `SceneStillsContext` is.
+ */
+export const LookStillsContext = createContext<ReadonlyMap<string, string>>(
+  new Map(),
+);
+
 export const useLookPreview = (
   pack: string,
   preview: ILookPreviewRef | undefined,
 ): string | undefined => {
+  const still = useContext(LookStillsContext).get(pack);
   const key = preview ? lookPreviewItem(pack, preview.sha12) : undefined;
   const [url, setUrl] = useState(key ? cache.get(key) : undefined);
   useEffect(() => {
-    if (!preview || !key) {
+    if (!preview || !key || still !== undefined) {
       setUrl(undefined);
       return undefined;
     }
@@ -68,6 +79,6 @@ export const useLookPreview = (
     return () => {
       live = false;
     };
-  }, [pack, preview, key]);
-  return url;
+  }, [pack, preview, key, still]);
+  return still ?? url;
 };

@@ -196,7 +196,7 @@ const tour27 = {
   'tour.v27.grid.point1':
     'グラフ用のシーンを表示すると、各周波数はグリッドの線上に、各レベルは dB の目盛りに立ちます。',
   'tour.v27.grid.point2':
-    '自分で作るなら、スタジオで「公開」を押すだけ。8 つの音と 3 つのレベルを自動で確認します。',
+    '自分で作るなら、スタジオで「公開」を押すだけ。周波数とレベルを自動で確認します。',
   'tour.v27.grid.point3':
     'ずれていれば、何が違うかをあなたの言語で伝え、公開前にチャットが直せます。',
   'tour.v27.grid.open': 'ストアを開く',
@@ -271,7 +271,7 @@ const tour27 = {
   'tour.v27.alsoScenes.projects':
     '最近使ったプロジェクトが画像付きでスタジオの一覧の先頭に並び、新規は白紙からも始められます。',
   'tour.v27.alsoScenes.slope':
-    'シーンは、グラフが描くスペクトル全体を 10 Hz から出力の上限まで聞き、その傾きも聞きます。「表示」メニューの「アナライザーの傾き」が、各シーンの聞くスペクトルを傾けます。',
+    'シーンは、グラフが描くスペクトル全体を 最も低い低音から出力の上限まで聞き、その傾きも聞きます。「表示」メニューの「アナライザーの傾き」が、各シーンの聞くスペクトルを傾けます。',
   'tour.v27.alsoScenes.edges':
     'グラフのシーンが 20 Hz と 20 kHz の先、グラフの端まで届き、傾きをオンにしても線の上に保たれます。空のスタジオチャットは、始めるためのオーディオ表示を提案します。',
   'tour.v27.alsoScenes.editor':
@@ -300,6 +300,24 @@ const tour27 = {
   'tour.v27.trialCard.line':
     'カード不要。すべてのシーンを 1 週間、そのあと決められます。',
   'tour.v27.trialCard.open': '詳しく見る',
+  'tour.v27.getPlus.name': 'Plus に登録',
+  'tour.v27.getPlus.subtitle': 'すべてのシーンと、加わっていくルック',
+  'tour.v27.getPlus.kicker': 'シーン · PLUS',
+  'tour.v27.getPlus.title': 'Plus で、すばらしいものを手に入れよう',
+  'tour.v27.getPlus.lead':
+    'Plus はシーンのサブスクリプションです。ストアが育つほど、メンバーでいる間に楽しめるものが増えていきます。',
+  'tour.v27.getPlus.scenes': 'すべてのシーン',
+  'tour.v27.getPlus.scenesLine':
+    'FluidEQ のシーンもメンバーのシーンも、新作は届いたそばから。グラフでも、ライトでも、デスクトップでも。',
+  'tour.v27.getPlus.looks': 'ルックも加わる',
+  'tour.v27.getPlus.looksLine':
+    'ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイル、上部の波形、メーターが、それぞれの日付で Plus に加わります。',
+  'tour.v27.getPlus.apps': 'ひとつの Plus で、ふたつのアプリ',
+  'tour.v27.getPlus.appsLine':
+    '同じ Plus が FluidEQ でも FluidWallpapers でも、サインインしたどのコンピューターでも使えます。',
+  'tour.v27.getPlus.joins': '日付が来たら Plus に追加',
+  'tour.v27.getPlus.note':
+    'Plus はサブスクリプションです。クレジットなら、シーンやルックをひとつずつずっと持てます。',
 } as const;
 
 export default tour27;

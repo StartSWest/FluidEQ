@@ -1,0 +1,327 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+
+// Get Plus in What's New (`GetPlusSlide`): one wall of what Plus brings,
+// scenes on its left and the Store's looks on its right, each naming its
+// kind, Plus said on each side by the Store's own chip; under it the three
+// points, and the Get Plus key. Flat, no shadow: the pictures are the light.
+
+$getplus-narrow: 560px;
+
+.tour-getplus {
+  container: tour-getplus / inline-size;
+  // The wall's row is never less than the wall needs: 170px when its
+  // places share the row's height, and all of its height when it goes two by
+  // two at a narrow panel, where the stage scrolls rather than overlap them.
+  grid-template-rows: auto minmax(min-content, 1fr) auto auto;
+  gap: calc(var(--tour-unit) * 1.2);
+}
+
+.tour-getplus__lead {
+  margin: 0;
+  color: $text-muted;
+  font-size: calc(var(--tour-unit) * 1.15);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+// The lead scene down the first column, two scenes in the second; the window
+// theme across the last two, its knob and slider under it.
+.tour-getplus__wall {
+  display: grid;
+  min-height: 170px;
+  gap: calc(var(--tour-unit) * 0.45);
+  grid-template-columns:
+    minmax(0, 2.3fr) minmax(0, 1fr) minmax(0, 1.05fr)
+    minmax(0, 1.05fr);
+  grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+
+.tour-getplus__place {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: $radius-m;
+  background: $surface-panel;
+
+  > img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+  }
+
+  // A look's card face fills its place, whatever the place's shape.
+  .look-card__thumb {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+
+  &.is-lead {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+
+    // It drifts the way the scene moves, as the signed-out wall's lead
+    // does: the only thing on the page that moves.
+    > img {
+      animation: tour-getplus-drift 14s ease-in-out infinite alternate;
+    }
+  }
+
+  &.is-scene {
+    grid-column: 2;
+  }
+
+  // The looks stand a step apart from the scenes, on their own side.
+  &.is-theme,
+  &.is-knob {
+    margin-inline-start: calc(var(--tour-unit) * 0.35);
+  }
+
+  &.is-theme {
+    grid-column: 3 / span 2;
+    grid-row: 1;
+  }
+
+  &.is-knob {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  &.is-slider {
+    grid-column: 4;
+    grid-row: 2;
+  }
+}
+
+@keyframes tour-getplus-drift {
+  from {
+    transform: scale(1.02) translate(0, 0);
+  }
+
+  to {
+    transform: scale(1.12) translate(-2%, -2%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-getplus__place.is-lead > img {
+    animation: none;
+  }
+}
+
+// The kind, on the picture's corner, on a shade deep enough for its colour:
+// the glyph alone on a small place, the glyph and the kind on a large one.
+.tour-getplus__kind {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  max-width: calc(100% - 12px);
+  padding: 3px 7px;
+  border-radius: $radius-xl;
+  background: rgba($black, 0.62);
+
+  // A scene is Plus's own: named in its purple.
+  .is-lead &,
+  .is-scene & {
+    --look-kind: #{color-mix(in srgb, $active 45%, $white)};
+  }
+
+  .tour-getplus__caption & {
+    position: static;
+    align-self: flex-start;
+  }
+
+  // On its shade over a picture the kind keeps its own bright colour on a
+  // white window too, where a card's kind is darkened for the white ground.
+  :root[data-window-ink='dark'] & {
+    color: var(--look-kind);
+  }
+}
+
+// The lead's name and kind, at its foot on the picture's own shade.
+.tour-getplus__caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--tour-unit) * 2.4) calc(var(--tour-unit) * 0.8)
+    calc(var(--tour-unit) * 0.7);
+  background: linear-gradient(transparent, rgba($black, 0.75));
+  color: $white;
+  gap: 5px;
+
+  b {
+    overflow: hidden;
+    font-size: calc(var(--tour-unit) * 1.15);
+    font-weight: $weight-bold;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// Plus, over a picture: the Store's own chip, white on Plus's purple, as the
+// Featured shelf puts it over its pictures.
+.tour-getplus__chip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  background: color-mix(in srgb, $active 72%, $black);
+  color: $white;
+}
+
+.tour-getplus__points {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: calc(var(--tour-unit) * 0.6) calc(var(--tour-unit) * 1.1);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+
+  li {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    color: $text-muted;
+    font-size: calc(var(--tour-unit) * 0.88);
+    gap: calc(var(--tour-unit) * 0.4);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  strong {
+    color: $text-primary;
+    font-size: calc(var(--tour-unit) * 1);
+    font-weight: $weight-bold;
+  }
+}
+
+.tour-getplus__words {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+$point-mark: calc(var(--tour-unit) * 1.5);
+
+.tour-getplus__glyph {
+  width: $point-mark;
+  height: $point-mark;
+  color: color-mix(in srgb, $active 70%, $text-primary);
+}
+
+// The third point's mark: FluidEQ, the pass, FluidWallpapers, on one thread.
+.tour-getplus__apps {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: calc(var(--tour-unit) * 0.9);
+
+  &::before {
+    position: absolute;
+    top: 50%;
+    right: calc(#{$point-mark} / 2);
+    left: calc(#{$point-mark} / 2);
+    height: 2px;
+    background: linear-gradient(90deg, $secondary-default, $active);
+    content: '';
+    translate: 0 -50%;
+  }
+}
+
+.tour-getplus__app {
+  position: relative;
+  width: $point-mark;
+  height: $point-mark;
+  border-radius: $radius-xs;
+
+  // The app icon's tile keeps its wave inside it at this size.
+  svg {
+    width: 68%;
+    height: 68%;
+  }
+}
+
+.tour-getplus__pass {
+  position: relative;
+  display: grid;
+  width: $point-mark;
+  height: $point-mark;
+  border-radius: 50%;
+  // The chips' own ground and ink: the pass reads white on Plus's purple.
+  background: color-mix(in srgb, $active 72%, $black);
+  color: $white;
+  place-items: center;
+
+  .plus-mark {
+    width: 72%;
+    height: 72%;
+  }
+}
+
+.tour-getplus__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--tour-unit) * 0.7);
+}
+
+.tour-getplus__note {
+  margin-inline-start: auto;
+  color: $text-muted;
+  font-size: calc(var(--tour-unit) * 0.85);
+}
+
+// One column: the wall goes two by two, each place at the card's shape, and
+// the points stack.
+@container tour-getplus (max-width: #{$getplus-narrow}) {
+  .tour-getplus__wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+
+  .tour-getplus__place {
+    min-height: auto;
+    aspect-ratio: 16 / 10;
+
+    &.is-lead,
+    &.is-theme {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      aspect-ratio: 16 / 9;
+    }
+
+    &.is-scene,
+    &.is-knob,
+    &.is-slider {
+      grid-column: auto;
+      grid-row: auto;
+    }
+
+    &.is-theme,
+    &.is-knob {
+      margin-inline-start: 0;
+    }
+  }
+
+  .tour-getplus__points {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tour-getplus__note {
+    margin-inline-start: 0;
+  }
+}
