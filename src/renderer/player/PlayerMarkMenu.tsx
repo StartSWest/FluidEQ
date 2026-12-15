@@ -8,12 +8,6 @@ import { useCallback, useId, useRef, useState } from 'react';
 import MenuIcon, { type MenuIconName } from '../icons/MenuIcon';
 import MenuPreferenceIcon from '../components/MenuPreferenceIcon';
 import SignalBrandMark from '../components/SignalBrandMark';
-import ControlsPicker from '../components/controls/ControlsPicker';
-import ControlsRow from '../components/controls/ControlsRow';
-import {
-  controlsHoldInside,
-  type IControlsHold,
-} from '../components/controls/controlsHold';
 import DaylightSourceChoice from '../graph/DaylightSourceChoice';
 import LookColourSlider from '../graph/LookColourSlider';
 import AppIconTintSwitch from '../graph/AppIconTintSwitch';
@@ -144,27 +138,10 @@ export const PlayerMarkMenuItems = ({
   const pages = PAGES.filter(
     ({ page }) => !isFeature(page) || !featuresOff.includes(page),
   );
-  // Controls pressed: the menu's rows give their place to the picker of the
-  // sliders' handles and the dials (`ControlsPicker`) until its key back is
-  // pressed, and the keyboard returns to the row it was opened from.
-  const [picking, setPicking] = useState<{ hold?: IControlsHold }>();
-  const [wasPicking, setWasPicking] = useState(false);
-  const back = wasPicking ? ' is-back' : '';
   const run = (action: () => void) => () => {
     onClose();
     action();
   };
-  if (picking) {
-    return (
-      <ControlsPicker
-        hold={picking.hold}
-        onBack={() => {
-          setPicking(undefined);
-          setWasPicking(true);
-        }}
-      />
-    );
-  }
   return (
     <>
       {/* The way back to the full app, first and largest: it is the one
@@ -172,7 +149,7 @@ export const PlayerMarkMenuItems = ({
       <button
         type="button"
         role="menuitem"
-        className={`player-menu__home${back}`}
+        className="player-menu__home"
         onClick={run(() => {
           setWindowMode('app').catch(() => undefined);
         })}
@@ -187,7 +164,7 @@ export const PlayerMarkMenuItems = ({
       {/* The app's pages, each behind the glyph the tab strip gives it, four
           to a row: this menu stands in for that strip. */}
       <div
-        className={`player-menu__pages${back}`}
+        className="player-menu__pages"
         role="group"
         aria-label={t('player.menu.openIn')}
       >
@@ -206,7 +183,7 @@ export const PlayerMarkMenuItems = ({
           </button>
         ))}
       </div>
-      <div className={`actions-menu__prefs${back}`}>
+      <div className="actions-menu__prefs">
         <div className="actions-menu__sliders">
           <WindowBrightnessSlider />
           <LookColourSlider />
@@ -223,24 +200,16 @@ export const PlayerMarkMenuItems = ({
           )}
           <AppIconTintSwitch />
         </div>
-        <ControlsRow
-          takesFocus={wasPicking}
-          onOpen={(from) =>
-            setPicking({
-              hold: controlsHoldInside(from.closest('.player-menu')),
-            })
-          }
-        />
         {/* How the amp looks above, how its window behaves below. */}
         <div className="actions-menu__prefs-rule" aria-hidden="true" />
         <PinPreference />
         <PetPreference />
       </div>
-      <hr className={`player-menu__rule${back}`} />
+      <hr className="player-menu__rule" />
       <button
         type="button"
         role="menuitem"
-        className={`player-menu__fold${back}`}
+        className="player-menu__fold"
         onClick={run(onFold)}
       >
         <PlayerIcon name="fold" />
@@ -256,7 +225,8 @@ export const PlayerMarkMenuItems = ({
  * On the Stage's glass (Ivan, 2026-09-27), in the order it is used: the way
  * back to the full app, large; the app's seven pages behind the tab strip's
  * glyphs; the app's own settings tray — Brightness, Transparency or Tint
- * and Controls, the sliders' handles and the dials, the same components
+ * (the sliders' handles and the dials are Look's, in the full app), the same
+ * components
  * writing the same settings (Ivan, 2026-09-26: "add brightness and
  * transparency same as in app"), with Always on top under its hairline,
  * where the app keeps how it behaves; and the fold at the foot.

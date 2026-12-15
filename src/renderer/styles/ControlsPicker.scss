@@ -90,13 +90,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// And left by its key back, the rows it stood in for come from the left:
-// the window's menu's, and the amp's.
-.actions-menu__prefs,
-.player-menu__home,
-.player-menu__pages,
-.player-menu__rule,
-.player-menu__fold {
+// And left by its key back, the rows it stood in for come from the left.
+.actions-menu__prefs {
   @include view-swap;
 }
 

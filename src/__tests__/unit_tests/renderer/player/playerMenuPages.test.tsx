@@ -92,3 +92,14 @@ it('leaves out the pages of the parts switched off, never the EQ or Plus', () =>
   );
   expect(pagesShown()).toEqual([en['tabs.eq'], en['tabs.plusTab']]);
 });
+
+// Ivan, 2026-12-15, of the amp's menu: "que la quites del amp ... quita
+// quita". The sliders' handles and the knobs are Look's in the full app
+// since the main menu dropped its Controls row; the amp has none either.
+it('offers no Controls row', () => {
+  pagesShown();
+  const menu = library?.screen;
+  expect(menu?.queryByText(en['controls.title'])).toBeNull();
+  expect(menu?.queryByLabelText(en['controls.open'])).toBeNull();
+  expect(menu?.queryByText(en['controls.open'])).toBeNull();
+});
