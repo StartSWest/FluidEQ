@@ -56,7 +56,7 @@ const store: Partial<Dictionary> = {
   'store.notice.returnedBody':
     'Votre crédit pour cette scène vous a été rendu.',
   'store.notice.returned': 'Cette scène n’est plus disponible.',
-  'store.pack.each': '{price} la scène',
+  'store.pack.each': '{price} le crédit',
   'store.pack.best': 'Meilleur prix',
   'store.buy.title': 'Garder {name} pour toujours ?',
   'store.buy.lead':

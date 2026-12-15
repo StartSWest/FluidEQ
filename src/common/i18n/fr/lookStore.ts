@@ -128,6 +128,9 @@ const lookStore = {
   'lookStore.buy.keep': 'À vous pour de bon, sur chaque ordinateur',
   'lookStore.buy.notPlus':
     'Ce n’est pas Plus : vous l’achetez une fois, et il est à vous.',
+  'lookStore.packs.title': 'Des crédits pour {name}',
+  'lookStore.packs.lead':
+    '{name} coûte {price} et vous avez {balance}. Un pack de crédits vous l’offre, et il vous en reste beaucoup pour d’autres scènes et looks.',
   'lookStore.buy.use': 'Acheter · {credits}',
   'lookStore.buy.buying': 'Achat…',
   'lookStore.buy.priceChanged':

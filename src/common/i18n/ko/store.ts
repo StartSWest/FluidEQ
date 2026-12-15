@@ -50,7 +50,7 @@ const store = {
   'store.notice.takenDown': '{name}이(가) 갤러리에서 내려갔습니다',
   'store.notice.returnedBody': '이 장면에 쓴 크레딧을 돌려드렸습니다.',
   'store.notice.returned': '이 장면은 더 이상 사용할 수 없습니다.',
-  'store.pack.each': '{price} 장면',
+  'store.pack.each': '크레딧당 {price}',
   'store.pack.best': '최고의 가격',
   'store.buy.title': '{name}를 영원히 유지하시겠습니까?',
   'store.buy.lead':

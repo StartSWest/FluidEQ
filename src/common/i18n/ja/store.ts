@@ -54,7 +54,7 @@ const store: Partial<Dictionary> = {
   'store.notice.takenDown': '{name} はギャラリーから外れました',
   'store.notice.returnedBody': 'このシーンのクレジットは返却されました。',
   'store.notice.returned': 'このシーンは利用できなくなりました。',
-  'store.pack.each': '1 シーンあたり {price}',
+  'store.pack.each': '1 クレジットあたり {price}',
   'store.pack.best': '最安値',
   'store.buy.title': '「{name}」をずっと持ちますか？',
   'store.buy.lead':

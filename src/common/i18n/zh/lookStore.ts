@@ -105,6 +105,9 @@ const lookStore = {
   'lookStore.buy.lead': 'FluidEQ 的外观，在你登录的每台电脑上永久归你。',
   'lookStore.buy.keep': '永久归你，在每台电脑上',
   'lookStore.buy.notPlus': '这不是 Plus：买一次，就是你的。',
+  'lookStore.packs.title': '为 {name} 获取积分',
+  'lookStore.packs.lead':
+    '{name} 需要 {price}，你有 {balance}。一个积分包就能得到它，还剩很多用于更多场景和外观。',
   'lookStore.buy.use': '购买 · {credits}',
   'lookStore.buy.buying': '正在购买…',
   'lookStore.buy.priceChanged': '价格刚刚变了。购买前请再看一眼。',

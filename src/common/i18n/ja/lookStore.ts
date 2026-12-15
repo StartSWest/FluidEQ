@@ -114,6 +114,9 @@ const lookStore = {
   'lookStore.buy.keep': 'ずっとあなたのもの、どのコンピューターでも',
   'lookStore.buy.notPlus':
     'これは Plus ではありません。一度購入すれば、あなたのものです。',
+  'lookStore.packs.title': '{name} のクレジットを入手',
+  'lookStore.packs.lead':
+    '{name} は {price}、お持ちのクレジットは {balance} です。クレジットのパックで手に入り、ほかのシーンやルックに使える分もたっぷり残ります。',
   'lookStore.buy.use': '購入 · {credits}',
   'lookStore.buy.buying': '購入しています…',
   'lookStore.buy.priceChanged':

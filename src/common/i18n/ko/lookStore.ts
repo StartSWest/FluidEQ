@@ -116,6 +116,9 @@ const lookStore = {
     'FluidEQ용 룩. 로그인하는 모든 컴퓨터에서 영원히 내 것입니다.',
   'lookStore.buy.keep': '영원히 내 것, 모든 컴퓨터에서',
   'lookStore.buy.notPlus': 'Plus가 아닙니다. 한 번 사면 내 것입니다.',
+  'lookStore.packs.title': '{name}에 쓸 크레딧 받기',
+  'lookStore.packs.lead':
+    '{name}은(는) {price}이고, 가진 크레딧은 {balance}입니다. 크레딧 팩이면 손에 넣고, 다른 장면과 룩에 쓸 크레딧도 넉넉히 남습니다.',
   'lookStore.buy.use': '구매 · {credits}',
   'lookStore.buy.buying': '구매하는 중…',
   'lookStore.buy.priceChanged':

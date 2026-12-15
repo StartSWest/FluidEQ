@@ -53,7 +53,7 @@ const store: Partial<Dictionary> = {
   'store.notice.takenDown': '«{name}» убрана из галереи',
   'store.notice.returnedBody': 'Кредит за неё вам вернули.',
   'store.notice.returned': 'Эта сцена больше недоступна.',
-  'store.pack.each': '{price} за сцену',
+  'store.pack.each': '{price} за кредит',
   'store.pack.best': 'Лучшая цена',
   'store.buy.title': 'Оставить «{name}» себе навсегда?',
   'store.buy.lead':

@@ -99,6 +99,33 @@ export default function BuyLookDialog({
       });
   };
 
+  // What is being bought, the same with or without the credits for it: so a
+  // look short of credits still shows what it is and what it costs, never a
+  // pack page that reads as buying something else (Ivan, 2026-12-15, a pack
+  // dialog over a 3-credit graph style saying "You need a credit, each credit
+  // keeps a scene": "it needs to clearly say get a package of coins to get
+  // much more and show the price of the thing user is buying").
+  const receipt = (
+    <div className="dialog-frame__group store-receipt">
+      <span className="store-receipt__picture look-receipt__picture">
+        <LookPicture pack={look.id} preview={picture} fill />
+      </span>
+      <span className="store-receipt__what">
+        <span className="store-receipt__top">
+          <span className="store-receipt__name">{name}</span>
+          <span className="store-receipt__price">
+            <Glyph name="credit" />
+            {creditsText(t, locale, look.price)}
+          </span>
+        </span>
+        <span className="store-receipt__keep">
+          {kindKey ? `${t(kindKey)} · ` : ''}
+          {t('lookStore.buy.keep')}
+        </span>
+      </span>
+    </div>
+  );
+
   let title = t('lookStore.buy.title', { name });
   let lead = t('lookStore.buy.lead');
   let body;
@@ -115,24 +142,7 @@ export default function BuyLookDialog({
   } else if (canBuy) {
     body = (
       <>
-        <div className="dialog-frame__group store-receipt">
-          <span className="store-receipt__picture look-receipt__picture">
-            <LookPicture pack={look.id} preview={picture} fill />
-          </span>
-          <span className="store-receipt__what">
-            <span className="store-receipt__top">
-              <span className="store-receipt__name">{name}</span>
-              <span className="store-receipt__price">
-                <Glyph name="credit" />
-                {creditsText(t, locale, look.price)}
-              </span>
-            </span>
-            <span className="store-receipt__keep">
-              {kindKey ? `${t(kindKey)} · ` : ''}
-              {t('lookStore.buy.keep')}
-            </span>
-          </span>
-        </div>
+        {receipt}
         <p className="store-balance">
           <Glyph name="credit" />
           {t('store.buy.balance', {
@@ -152,9 +162,18 @@ export default function BuyLookDialog({
       </>
     );
   } else {
-    title = t('store.packs.title');
-    lead = t('store.packs.lead', { name });
-    body = <PackPurchase store={store} />;
+    title = t('lookStore.packs.title', { name });
+    lead = t('lookStore.packs.lead', {
+      name,
+      price: creditsText(t, locale, look.price),
+      balance: creditsText(t, locale, balance),
+    });
+    body = (
+      <>
+        {receipt}
+        <PackPurchase store={store} />
+      </>
+    );
   }
 
   return createPortal(

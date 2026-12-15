@@ -125,6 +125,9 @@ const lookStore = {
     'Un look para FluidEQ, tuyo para siempre en cada ordenador donde inicies sesión.',
   'lookStore.buy.keep': 'Tuyo para siempre, en cada ordenador',
   'lookStore.buy.notPlus': 'Esto no es Plus: lo compras una vez y es tuyo.',
+  'lookStore.packs.title': 'Consigue créditos para {name}',
+  'lookStore.packs.lead':
+    '{name} cuesta {price} y tienes {balance}. Con un paquete de créditos te lo quedas, y te sobran muchos para más escenas y looks.',
   'lookStore.buy.use': 'Comprar · {credits}',
   'lookStore.buy.buying': 'Comprando…',
   'lookStore.buy.priceChanged':
