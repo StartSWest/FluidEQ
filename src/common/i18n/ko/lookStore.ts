@@ -68,6 +68,9 @@ const lookStore = {
   'lookStore.notice.yours':
     '내 Plus에 포함되어 있습니다. 지금 바로 사용하세요.',
   'lookStore.notice.see': '보기',
+  'lookStore.notice.manyTitle': '스토어 신규 ({count})',
+  'lookStore.notice.manyMore': '{names} 외 {count}개',
+  'lookStore.notice.seeAll': '보기',
   'lookStore.open': '{name} 보기',
   'lookStore.kind.scene': '장면',
   'lookStore.featured.seeAll': '모두 보기',

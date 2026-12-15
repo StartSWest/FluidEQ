@@ -78,6 +78,9 @@ const lookStore = {
   'lookStore.notice.yours':
     'Il est dans votre Plus : portez-le dès maintenant.',
   'lookStore.notice.see': 'Le voir',
+  'lookStore.notice.manyTitle': 'Nouveau dans la Boutique ({count})',
+  'lookStore.notice.manyMore': '{names} et {count} de plus',
+  'lookStore.notice.seeAll': 'Les voir',
   'lookStore.open': 'Voir {name}',
   'lookStore.kind.scene': 'Scène',
   'lookStore.featured.seeAll': 'Tout voir',

@@ -152,24 +152,57 @@ describe("a new look's one notice", () => {
     expect(screen.queryByText(/lookStore\.notice\.title/)).toBeNull();
   });
 
-  it('put away, it is told for good, and no other new look speaks this run', async () => {
+  it('shows its picture', () => {
+    mockState.listing = [look()];
+    const { container } = render(<NewLookNotice />);
+    expect(
+      container.querySelectorAll('.new-look-notice__picture'),
+    ).toHaveLength(1);
+  });
+
+  // Ivan, 2026-12-15: "if there will be a lot of packs perhaps like a
+  // notification all in one thing".
+  it('says several new looks in one notice, with their pictures; See them opens Featured', async () => {
+    mockState.listing = [
+      look(),
+      look({ id: 'paper-linen', names: { en: 'Paper linen' } }),
+    ];
+    const { container } = render(<NewLookNotice />);
+    expect(
+      screen.getByText('lookStore.notice.manyTitle:2'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Copper dusk, Paper linen')).toBeInTheDocument();
+    expect(
+      container.querySelectorAll('.new-look-notice__picture'),
+    ).toHaveLength(2);
+    await userEvent.click(screen.getByText('lookStore.notice.seeAll'));
+    expect(mockPlace).toHaveBeenCalledWith('featured');
+    expect(mockPlusTab).toHaveBeenCalled();
+  });
+
+  it('put away, every look it spoke of is told for good, and nothing else speaks this run', async () => {
     mockState.listing = [
       look(),
       look({ id: 'paper-linen', names: { en: 'Paper linen' } }),
     ];
     const first = render(<NewLookNotice />);
     await userEvent.click(screen.getAllByText('app.dismiss')[0]);
-    expect(screen.queryByText(/lookStore\.notice\.title/)).toBeNull();
+    expect(screen.queryByText(/lookStore\.notice\./)).toBeNull();
     first.unmount();
     // Later this run: still quiet.
     const later = render(<NewLookNotice />);
-    expect(screen.queryByText(/lookStore\.notice\.title/)).toBeNull();
+    expect(screen.queryByText(/lookStore\.notice\.manyTitle/)).toBeNull();
     later.unmount();
-    // The next run tells the next look, never the one put away.
+    // The next run tells a look that came after, never the two put away.
     window.sessionStorage.clear();
+    mockState.listing = [
+      look(),
+      look({ id: 'paper-linen', names: { en: 'Paper linen' } }),
+      look({ id: 'walnut-study', names: { en: 'Walnut study' } }),
+    ];
     render(<NewLookNotice />);
     expect(
-      screen.getByText('lookStore.notice.title:Paper linen'),
+      screen.getByText('lookStore.notice.title:Walnut study'),
     ).toBeInTheDocument();
   });
 

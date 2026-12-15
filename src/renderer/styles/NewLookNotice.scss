@@ -1,0 +1,29 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'constant' as *;
+@use 'theme' as *;
+
+// The new look's Store picture over the words (`NewLookNotice.tsx`): one
+// across the notice's width at the Store cards' 16:10, or several side by
+// side, each its share. Sized by the notice, never by the picture, so nothing
+// moves when a picture arrives.
+.new-look-notice__pictures {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.new-look-notice__picture {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-xs;
+  background: $surface-block;
+}
