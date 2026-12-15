@@ -1,0 +1,83 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+/**
+ * Two edges of a worn theme's frame that showed where they should not (Ivan,
+ * 2026-12-15): the sound panel folded to its button kept a strip of its pane
+ * with a line down it, and the page's top row of tabs marked the open tab
+ * with a drifting strip while the EQ row under the graph marked it with the
+ * plain accent. jsdom paints nothing: the rules as compiled are held, each
+ * beside the case it must leave alone.
+ */
+
+import {
+  compileStylesheet,
+  styleRules,
+  type IRule,
+} from '../../utils/stylesheetRules';
+
+const rulesOf = (sheet: string) =>
+  styleRules(compileStylesheet(sheet)).filter(
+    (rule) => !rule.within.some((at) => at.includes('@keyframes')),
+  );
+const having = (rules: IRule[], selector: string) =>
+  rules.filter((rule) => rule.selectors.includes(selector));
+
+describe('the sound panel’s own surface under a theme', () => {
+  const sides = rulesOf('ThemeSides.scss');
+  const PANEL = '> .right-content > .right-content__panel';
+
+  it('is drawn while the panel is open, and while it slides, and never folded', () => {
+    const drawn = sides.filter((rule) =>
+      rule.declarations.get('background')?.includes('--theme-side-right'),
+    );
+    expect(drawn).toHaveLength(1);
+    expect(drawn[0].selectors).toEqual([
+      `:root[data-theme-sides~=right] .app-workspace:not(.is-sound-pane-folded) ${PANEL}`,
+      ':root[data-theme-sides~=right] .app-workspace > .right-content.is-sliding > .right-content__panel',
+    ]);
+    // Its edge goes with it.
+    expect(drawn[0].declarations.get('box-shadow')).toContain(
+      '--theme-side-right-edge',
+    );
+  });
+
+  it('leaves the side bar’s surface as it was', () => {
+    // Positive control: the left one is drawn with no fold in its selector.
+    expect(
+      having(sides, ':root[data-theme-sides~=left] .app-workspace > .side-bar'),
+    ).toHaveLength(1);
+  });
+});
+
+describe('the open tab’s mark in Colourful mode', () => {
+  const rainbow = rulesOf('Rainbow.scss');
+  const BARE =
+    ':root.is-euphoric:not([data-theme-surfaces]):not([data-theme-plate])';
+  const sweeps = (selector: string) =>
+    having(rainbow, selector).some((rule) =>
+      rule.declarations.get('animation')?.includes('rainbow-drift'),
+    );
+
+  it('sweeps all three rows together with no theme worn', () => {
+    expect(sweeps(`${BARE} .workspace-tab-group__bar::before`)).toBe(true);
+    expect(sweeps(`${BARE} .workspace-tabs__pill::before`)).toBe(true);
+    expect(
+      sweeps(`${BARE} .eq-layer-tabs__tab[aria-selected=true]::after`),
+    ).toBe(true);
+  });
+
+  it('sweeps none of them under a theme that dresses the window', () => {
+    const marks = rainbow.filter((rule) =>
+      rule.selectors.some((selector) =>
+        /workspace-tab-group__bar|workspace-tabs__pill|eq-layer-tabs__tab/.test(
+          selector,
+        ),
+      ),
+    );
+    // Positive control: the marks are in this sheet at all.
+    expect(marks.length).toBeGreaterThan(2);
+    marks.forEach((rule) =>
+      rule.selectors.forEach((selector) => expect(selector).toContain(BARE)),
+    );
+  });
+});

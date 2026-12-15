@@ -230,6 +230,32 @@ $off-plate: '#{$framed}:not(.is-scene-column) .app-workspace:not(.is-app-full) >
     right: var(--frame-half);
     left: var(--frame-half);
   }
+
+  // THE PAGE'S CARDS GIVE THEIR EDGE TO THE PANE (Ivan, 2026-12-15, the EQ
+  // page beside the Mic page in the same theme: "on EQ it has nice borders,
+  // but when I switch to another page it doesn't have the same thing").
+  // A page and the graph's card under it are cards of their own, laid on
+  // exactly the pane's box with the same corners, so their own faint edge
+  // and their ground covered the pane's edge: on the EQ page the centre had
+  // the theme's rim, on every other page the window's. Each keeps its ground
+  // and its place, as the plate's boxes keep theirs (`DevicePlate.scss`),
+  // and gives up its edge: a border of no colour, and the ground inside it,
+  // so the pane's own edge is the line round the centre on every page.
+  > .middle-content > .workspace-tab-panel,
+  > .graph-wrapper {
+    border-color: transparent;
+    background-clip: padding-box;
+  }
+
+  // Between the page and the graph's card under it, the theme's rule, as on
+  // the plate; over a page under it, the card's foot.
+  &:not(.is-graph-first) > .graph-wrapper {
+    border-top-color: var(--plate-rule, #{$card-edge});
+  }
+
+  &.is-graph-first > .graph-wrapper {
+    border-bottom-color: var(--plate-rule, #{$card-edge});
+  }
 }
 
 // *** The rack's page *******************************************************

@@ -132,8 +132,20 @@ html.is-euphoric {
 //
 // The bar keeps its glow and its rounded ends and cuts the strip to them; its
 // own colour goes, so no accent bleeds through the edges of the strip.
-.is-euphoric .workspace-tab-group__bar,
-.is-euphoric .workspace-tabs__pill {
+//
+// AND THE EQ ROW'S LINE WITH THEM, AND NONE OF THEM UNDER A WORN THEME (Ivan,
+// 2026-12-15, "Bandas" circled over "Tu EQ" in a stained-glass theme: "the
+// top main EQ selector needs to be the same as in EQ, and be shaped by
+// themes too"). The row under the graph was left out of the sweep, so in
+// this mode the page's two tab rows marked the open tab two ways: the top
+// one a strip drifting from the accent to olive, the EQ one the plain
+// accent. Now the three marks sweep together, and a theme that dresses the
+// window (its surfaces or its plate) marks them in its own lamp instead,
+// as one row: the sweep is the window's colours, and the theme is.
+$euphoric: ':root.is-euphoric:not([data-theme-surfaces]):not([data-theme-plate])';
+
+#{$euphoric} .workspace-tab-group__bar,
+#{$euphoric} .workspace-tabs__pill {
   overflow: hidden;
   background: transparent;
 
@@ -148,6 +160,14 @@ html.is-euphoric {
     content: '';
     animation: rainbow-drift 12s linear infinite;
   }
+}
+
+// The EQ row's line is the tab's own `::after` (`_eqLayerTabs.scss`): the
+// strip is its background, laid four lines long and drifted as the bars'.
+#{$euphoric} .eq-layer-tabs__tab[aria-selected='true']::after {
+  background: var(--rainbow-sweep);
+  background-size: 400% 100%;
+  animation: rainbow-drift 12s linear infinite;
 }
 
 // The shared menu/dialog mixins cover their families. These semantic surfaces
@@ -211,7 +231,9 @@ html
 // A moving gradient behind text is exactly the thing this setting is for
 // people who cannot have. The colours stay; only the travel stops.
 @media (prefers-reduced-motion: reduce) {
-  .is-euphoric .workspace-tab-group__bar::before {
+  #{$euphoric} .workspace-tab-group__bar::before,
+  #{$euphoric} .workspace-tabs__pill::before,
+  #{$euphoric} .eq-layer-tabs__tab[aria-selected='true']::after {
     animation: none;
   }
 }

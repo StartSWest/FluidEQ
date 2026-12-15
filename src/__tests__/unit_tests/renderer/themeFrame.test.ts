@@ -184,6 +184,50 @@ describe('the frame, as the stylesheets draw it', () => {
     );
   });
 
+  // Ivan, 2026-12-15, the EQ page beside the Mic page: "on EQ it has nice
+  // borders, but when I switch to another page it doesn't have the same
+  // thing". The page's card and the graph's card lay on the pane's box with
+  // their own faint edge and their ground over the pane's.
+  it('has the cards on a page off the plate give their edge to the pane, keeping their ground and their place', () => {
+    const [pane] = frame.filter(
+      (rule) =>
+        rule.declarations.has('position') &&
+        rule.selectors.some(
+          (selector) =>
+            selector.includes('> .center-workspace') &&
+            selector.endsWith('::before'),
+        ),
+    );
+    const offPlate = pane.selectors[0].replace(/::before$/, '');
+    const page = `${offPlate} > .middle-content > .workspace-tab-panel`;
+    const card = `${offPlate} > .graph-wrapper`;
+    [page, card].forEach((selector) => {
+      expect(valueOf(frame, selector, 'border-color')).toEqual(['transparent']);
+      expect(valueOf(frame, selector, 'background-clip')).toEqual([
+        'padding-box',
+      ]);
+      // Their ground and their borders' width stay: nothing moves.
+      expect(valueOf(frame, selector, 'background')).toEqual([]);
+      expect(valueOf(frame, selector, 'border-width')).toEqual([]);
+    });
+    // The line between the page and the card under it is the theme's rule,
+    // on whichever side of the card the page stands.
+    expect(
+      valueOf(
+        frame,
+        `${offPlate}:not(.is-graph-first) > .graph-wrapper`,
+        'border-top-color',
+      ),
+    ).toEqual([expect.stringMatching(/^var\(--plate-rule, /)]);
+    expect(
+      valueOf(
+        frame,
+        `${offPlate}.is-graph-first > .graph-wrapper`,
+        'border-bottom-color',
+      ),
+    ).toEqual([expect.stringMatching(/^var\(--plate-rule, /)]);
+  });
+
   // Ivan, 2026-12-14, the Mic page beside the rack's in a theme of stars:
   // "fix DSP, it should be like in the mic one, with the card inside only".
   // The rack's page wore the theme's whole picture under its bar, its rail

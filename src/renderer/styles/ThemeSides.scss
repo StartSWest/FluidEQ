@@ -20,7 +20,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // The line where it meets the page is an inset rim, never a drop shadow, and
 // takes no room, so nothing moves when a theme is put on.
 @mixin side-surface($name) {
-  background: linear-gradient(
+  background:
+    linear-gradient(
       color-mix(
           in srgb,
           #{$surface-base} var(--theme-side-#{$name}-veil, 100%),
@@ -45,9 +46,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // The panel, not its cell: the cell is only where the panel is laid out,
 // and the panel is what slides over the page.
+//
+// NOT WHILE IT IS FOLDED (Ivan, 2026-12-15, the folded panel circled: "make
+// sure they don't show the pane when collapsed", "it is showing a bg inside
+// the pane"). Folded, the panel is slid out past the window's edge with its
+// left end left in the column, where its button stands (`App.scss`), and the
+// surface and its edge went with that end: a strip of pane with a line down
+// it, round a button that is the whole rail. The rail is its button on the
+// floor, as it is with no theme. While it slides it keeps the surface, so
+// what crosses the page is the pane that was open.
+:root[data-theme-sides~='right']
+  .app-workspace:not(.is-sound-pane-folded)
+  > .right-content
+  > .right-content__panel,
 :root[data-theme-sides~='right']
   .app-workspace
-  > .right-content
+  > .right-content.is-sliding
   > .right-content__panel {
   @include side-surface(right);
   box-shadow: inset 1px 0 0 var(--theme-side-right-edge, transparent);
