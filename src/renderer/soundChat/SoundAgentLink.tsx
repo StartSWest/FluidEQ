@@ -16,6 +16,10 @@ import SoundAgentProviders from './SoundAgentProviders';
 import SoundAgentWho from './SoundAgentWho';
 import { noteSoundAgentDoor, useSoundAgentProviders } from './soundAgentStore';
 import { useSoundChat } from './soundChatStore';
+import {
+  isSoundAgentFoldKeptOpen,
+  keepSoundAgentFoldOpen,
+} from './soundAgentFoldMemory';
 
 /**
  * "Use your own AI", in Tune with AI's pane: the switch that opens
@@ -48,8 +52,11 @@ export default function SoundAgentLink({
   const [door, setDoor] = useState<IStudioAgentDoor>();
   const providers = useSoundAgentProviders();
   const [busy, setBusy] = useState(false);
-  // Unfolded by the member; folded again on its own when an AI connects.
-  const [isUnfolded, setUnfolded] = useState(false);
+  // Unfolded by the member; folded on its own when an AI first says hello,
+  // unless the member opened it by hand this sitting (`soundAgentFoldMemory`).
+  const [isUnfolded, setUnfolded] = useState(() =>
+    isSoundAgentFoldKeptOpen('connection'),
+  );
   const setupRef = useRef<HTMLPreElement>(null);
   // The record Tune with AI was last pressed on, for the request to copy.
   const askedPin = useSoundChat().asked?.pin;
@@ -97,19 +104,39 @@ export default function SoundAgentLink({
   }, [copy.refused, setup]);
 
   const { client, oldKeyAt } = activity;
-  // Folded again whenever an assistant first says hello, even if the member
-  // had unfolded it before (Ivan, 2026-12-16: "collapse the other pane that
-  // says connection too on first ai reply").
   const helloSince = client?.since;
-  useEffect(() => {
-    if (helloSince !== undefined) {
-      setUnfolded(false);
-    }
-  }, [helloSince]);
-  const isFolded = Boolean(url && client && !isUnfolded);
   // A knock with a key from before the newest: a session of the member's
   // AI that was open before it, which a new session of it fixes.
   const isOldKey = oldKeyAt !== undefined && oldKeyAt > (client?.since ?? 0);
+  // What only the member can fix: an old key's knock, or an assistant whose
+  // settings could not be written or were changed by hand, each with its line
+  // and its Retry or key inside the fold.
+  const needsMember =
+    isOldKey ||
+    Object.values(providers ?? {}).some(
+      ({ state }) => state === 'failed' || state === 'edited',
+    );
+  // Folded whenever an assistant first says hello (Ivan, 2026-12-16:
+  // "collapse the other pane that says connection too on first ai reply"),
+  // unless the member opened it by hand this sitting, or something in it
+  // needs them.
+  useEffect(() => {
+    if (
+      helloSince !== undefined &&
+      !needsMember &&
+      !isSoundAgentFoldKeptOpen('connection')
+    ) {
+      setUnfolded(false);
+    }
+  }, [helloSince, needsMember]);
+  // Opened again the moment something needs the member; they can still fold
+  // it from its line once they have seen it.
+  useEffect(() => {
+    if (needsMember) {
+      setUnfolded(true);
+    }
+  }, [needsMember]);
+  const isFolded = Boolean(url && client && !isUnfolded);
 
   const head = (
     <div className="studio-agent__head">
@@ -154,7 +181,12 @@ export default function SoundAgentLink({
           className="button small subtle sound-agent__fold"
           aria-expanded={!isFolded}
           aria-controls={setupId}
-          onClick={() => setUnfolded((was) => !was)}
+          onClick={() => {
+            if (isFolded) {
+              keepSoundAgentFoldOpen('connection');
+            }
+            setUnfolded(isFolded);
+          }}
         >
           <span>{t('soundChat.own.connection')}</span>
           <Glyph name="chevron-right" />

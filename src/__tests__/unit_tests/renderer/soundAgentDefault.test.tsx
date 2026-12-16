@@ -28,6 +28,13 @@ jest.mock('renderer/utils/I18nContext', () => ({
 }));
 
 const copied: string[] = [];
+const WITH_FAILURE = {
+  'claude-code': { state: 'connected', canOpen: true },
+  copilot: { state: 'connected' },
+  codex: { state: 'failed', why: 'busy' },
+  cursor: { state: 'missing' },
+};
+let providerStates: Record<string, unknown> = WITH_FAILURE;
 const opened: string[] = [];
 
 beforeAll(() => {
@@ -41,13 +48,7 @@ beforeAll(() => {
             url: 'http://127.0.0.1:47392/mcp',
             key: 'test-key',
           }),
-        getSoundAgentProviders: () =>
-          Promise.resolve({
-            'claude-code': { state: 'connected', canOpen: true },
-            copilot: { state: 'connected' },
-            codex: { state: 'failed', why: 'busy' },
-            cursor: { state: 'missing' },
-          }),
+        getSoundAgentProviders: () => Promise.resolve(providerStates),
         onSoundAgentProviders: () => () => undefined,
         openSoundAgentProvider: (id: string) => {
           opened.push(id);
@@ -96,7 +97,12 @@ it('copies the general setup for an AI it does not know', async () => {
   expect(message).not.toContain('claude mcp add');
 });
 
+afterEach(() => {
+  providerStates = WITH_FAILURE;
+});
+
 it('folds to how many are connected once an assistant says hello', async () => {
+  providerStates = { ...WITH_FAILURE, codex: { state: 'off' } };
   render(
     <SoundAgentLink
       activity={{
@@ -107,7 +113,7 @@ it('folds to how many are connected once an assistant says hello', async () => {
     />,
   );
   await act(async () => undefined);
-  // Claude Code and Copilot are in; Codex failed: two, never "Codex is
+  // Claude Code and Copilot are in; Codex is not: two, never "Codex is
   // connected" for the one that said hello last.
   expect(
     screen.getByText('soundChat.own.connectedCount {"count":2}'),
@@ -162,6 +168,7 @@ it('writes the request for the record Tune with AI was pressed on, one press to 
 });
 
 it('keeps the request a press away once the card has folded', async () => {
+  providerStates = { ...WITH_FAILURE, codex: { state: 'off' } };
   askSoundChatFor(undefined);
   render(
     <SoundAgentLink
@@ -218,4 +225,48 @@ it('names the assistant only while it is at work', async () => {
   expect(
     screen.queryByText(/soundChat.own.connectedCount/),
   ).not.toBeInTheDocument();
+});
+
+it('stands open, hello or not, while an assistant needs the member', async () => {
+  render(
+    <SoundAgentLink
+      activity={{
+        rev: 1,
+        steps: [],
+        client: { name: 'codex-mcp-client', since: 0 },
+      }}
+    />,
+  );
+  await act(async () => undefined);
+  // Codex's settings could not be written: its Retry is in sight, not
+  // folded away under the hello.
+  const fold = screen.getByRole('button', { name: /soundChat.own.connection/ });
+  expect(fold).toHaveAttribute('aria-expanded', 'true');
+  expect(
+    screen.getByRole('button', { name: 'soundChat.own.retry' }),
+  ).toBeVisible();
+  // Seen, it folds from its line like any other time.
+  fireEvent.click(fold);
+  expect(fold).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('stays open at the next hello once the member opened it', async () => {
+  providerStates = { ...WITH_FAILURE, codex: { state: 'off' } };
+  const { rerender } = render(
+    <SoundAgentLink
+      activity={{ rev: 1, steps: [], client: { name: 'codex', since: 1 } }}
+    />,
+  );
+  await act(async () => undefined);
+  const fold = screen.getByRole('button', { name: /soundChat.own.connection/ });
+  // The control: folded by the first hello.
+  expect(fold).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(fold);
+  expect(fold).toHaveAttribute('aria-expanded', 'true');
+  rerender(
+    <SoundAgentLink
+      activity={{ rev: 2, steps: [], client: { name: 'codex', since: 2 } }}
+    />,
+  );
+  expect(fold).toHaveAttribute('aria-expanded', 'true');
 });

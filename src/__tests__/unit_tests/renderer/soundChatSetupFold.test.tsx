@@ -62,3 +62,23 @@ it('stands open until the AI says hello, then folds, and opens again from its li
   expect(line).toHaveAttribute('aria-expanded', 'true');
   expect(screen.getByText('sign in')).toBeVisible();
 });
+
+it('stays open at the next hello once the member opened it by hand', async () => {
+  render(
+    <SoundChatSetupFold>
+      <p>sign in again</p>
+    </SoundChatSetupFold>,
+  );
+  await act(async () => undefined);
+  const line = screen.getByRole('button', { name: 'studio.agent.claude' });
+  // Opened by hand in the case above: a new hello leaves it open.
+  await act(async () => {
+    push?.({
+      kind: 'door',
+      rev: 2,
+      client: { name: 'codex-mcp-client', since: 9 },
+    });
+  });
+  expect(line).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByText('sign in again')).toBeVisible();
+});
