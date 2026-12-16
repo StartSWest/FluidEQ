@@ -363,6 +363,8 @@ const terms = {
     'La Boutique vend aussi des looks : des packs de boutons et de curseurs, des habillages pour le rack DSP, des thèmes de fenêtre, des packs de styles de graphique, des ondes du haut et des vumètres. Un look change la façon dont FluidEQ est dessiné, jamais ce que vous entendez : aucun son, préréglage, chaîne, égaliseur ou pièce n’est jamais vendu ni verrouillé.',
   'terms.store.p2':
     'Un look coûte le nombre de crédits indiqué dessus. L’obtenir le rend à vous pour toujours, sur chaque ordinateur où vous vous connectez, avec chacune de ses nouvelles versions. FluidEQ vous demande avant de dépenser vos crédits, et les crédits dépensés pour un look ne peuvent pas être repris. Vos crédits sont les mêmes dans FluidEQ et dans FluidWallpapers : un crédit dépensé pour un look l’est dans les deux.',
+  'terms.store.early':
+    'Un look peut être montré dans la Boutique avant sa sortie, avec son jour de sortie. Si vous l’obtenez avant ce jour, les crédits sont dépensés tout de suite et le look est à vous ; il arrive sur votre ordinateur le jour de sa sortie. Si son jour change, il arrive le nouveau jour. S’il est retiré de la vente avant son jour, les crédits que vous y avez dépensés vous sont rendus et il n’est plus à vous.',
   'terms.store.p3':
     'Avant que vous obteniez un look, la Boutique le montre en images de la fenêtre même de FluidEQ qui le porte. Le look lui-même n’est envoyé à votre ordinateur qu’une fois qu’il est à vous.',
   'terms.store.p4':
@@ -370,7 +372,7 @@ const terms = {
   'terms.store.p5':
     'Un look est destiné à votre usage dans FluidEQ. Vous ne pouvez pas le copier hors de FluidEQ pour l’utiliser ailleurs, ni le partager ou le vendre, modifié ou non.',
   'terms.store.p6':
-    'Un look qui n’est plus vendu reste à vous. Si le paiement de vos crédits est remboursé en totalité ou contesté, les crédits sont repris comme pour les scènes, et les looks restent à vous.',
+    'Un look qui n’est plus vendu reste à vous, sauf un look retiré avant son jour de sortie, dont les crédits sont rendus. Si le paiement de vos crédits est remboursé en totalité ou contesté, les crédits sont repris comme pour les scènes, et les looks restent à vous.',
   'terms.store.p7':
     'Tout ce que FluidEQ avait déjà avant la Boutique — ses curseurs, ses boutons et ses touches d’alimentation, son rack et les couleurs de sa fenêtre — reste gratuit.',
   'terms.sent.lookStore.what':

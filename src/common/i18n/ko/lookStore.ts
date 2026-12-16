@@ -85,6 +85,12 @@ const lookStore = {
     '카드 없이 시작합니다. 저절로 끝나며 요금은 청구되지 않습니다.',
   'lookStore.arrival.title': '{name} 사용 중',
   'lookStore.arrival.back': '스토어로 돌아가기',
+  'lookStore.soon.title': '곧 출시',
+  'lookStore.soon.on': '{date} 출시',
+  'lookStore.soon.yours': '내 것 · {date}에 도착',
+  'lookStore.soon.note':
+    '{date} 출시. 지금 얻으면 내 것이 되고 그날 도착합니다.',
+  'lookStore.soon.mine': '내 것입니다. {date}에 도착합니다.',
   'lookStore.plus.soon':
     '지금 구매하면 영원히 내 것이 됩니다. 아니면 {date}에 Plus에 추가됩니다.',
   'lookStore.new': '새 항목',

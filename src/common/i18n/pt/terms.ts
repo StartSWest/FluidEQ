@@ -360,6 +360,8 @@ const terms = {
     'A Loja também vende looks: pacotes de botões e controles deslizantes, skins para o rack do DSP, temas de janela, pacotes de estilos de gráfico, ondas do topo e medidores. Um look muda como o FluidEQ é desenhado e nunca o que você ouve: nenhum som, preset, cadeia, equalizador ou sala é vendido ou bloqueado, nunca.',
   'terms.store.p2':
     'Um look custa o número de créditos mostrado nele. Ao obtê-lo, ele é seu para sempre, em todo computador em que você entrar, com cada nova versão dele. O FluidEQ pergunta antes de gastar seus créditos, e créditos gastos num look não podem ser recuperados. Seus créditos são os mesmos no FluidEQ e no FluidWallpapers, então um crédito gasto num look é gasto nos dois.',
+  'terms.store.early':
+    'Um look pode aparecer na Loja antes de sair, com o dia em que sai. Se você pegar antes desse dia, os créditos são gastos na hora e o look é seu, e chega ao seu computador no dia em que sai. Se o dia mudar, ele chega no novo dia. Se for retirado da venda antes do seu dia, devolvemos os créditos que você gastou nele e ele deixa de ser seu.',
   'terms.store.p3':
     'Antes de você obter um look, a Loja o mostra em imagens da própria janela do FluidEQ usando-o. O look em si só é enviado ao seu computador quando já é seu.',
   'terms.store.p4':
@@ -367,7 +369,7 @@ const terms = {
   'terms.store.p5':
     'Um look é para você usar no FluidEQ. Você não pode copiá-lo para fora do FluidEQ para usá-lo em outro lugar, nem compartilhá-lo ou vendê-lo, alterado ou não.',
   'terms.store.p6':
-    'Um look que deixa de ser vendido continua sendo seu. Se o pagamento dos seus créditos for reembolsado por inteiro ou contestado, os créditos são retirados como acontece com as cenas, e os looks continuam sendo seus.',
+    'Um look que deixa de ser vendido continua sendo seu, exceto um retirado antes do seu dia, cujos créditos são devolvidos. Se o pagamento dos seus créditos for reembolsado por inteiro ou contestado, os créditos são retirados como acontece com as cenas, e os looks continuam sendo seus.',
   'terms.store.p7':
     'Tudo o que o FluidEQ já tinha antes da Loja — seus controles deslizantes, botões e teclas de ligar, seu rack e as cores da janela — continua grátis.',
   'terms.sent.lookStore.what':
