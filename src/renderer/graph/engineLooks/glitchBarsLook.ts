@@ -10,8 +10,8 @@ import {
   GHOST_RIGHT,
   MIN_PITCH,
   ghostLight,
-  glitchSplit,
   glitchStand,
+  stepGlitchSplit,
   tearSignal,
   type IGlitchBarsState,
 } from '../sceneViews/glitchBars';
@@ -162,7 +162,14 @@ const step = (
     data[tearRow + index * 4 + 2] = tear.shift;
   });
   setLookVector(input, 6, row.pitch, row.body, row.count, tears.length);
-  setLookVector(input, 7, glitchSplit(music), ghostLight(reading.glow), 0, 0);
+  setLookVector(
+    input,
+    7,
+    stepGlitchSplit(state, music, reading.deltaMs),
+    ghostLight(reading.glow),
+    0,
+    0,
+  );
   setLookStands(input, bands, glitchStand);
   setLookVector(
     input,
