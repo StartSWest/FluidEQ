@@ -12,7 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * a line (1.25 to 1.75 px), one quiet tint where there is a body (14 to 18%),
  * pieces on whole device pixels with even gaps and softly rounded ends, and
  * the pale accent only where something peaks — a held tick, the top cell, a
- * bead. Nothing is drawn twice, nothing glows.
+ * bead. Nothing is drawn twice, and nothing glows but a worn pack's figure.
  *
  * Painted straight onto the canvas at the pane's real size rather than built
  * as path data in the shape module's fixed box: a gap is only even when it is
@@ -32,13 +32,26 @@ const PAINTERS: Record<TFlatWaveformStyle, TPainter> = {
   ...NEW_PAINTERS,
 };
 
-/** One frame of the meter in its style. Leaves the context's alpha at 1. */
+/**
+ * One frame of the meter in its style, with a worn pack's glow round the
+ * figure (never round its unlit grid: `paintUnlit`). Leaves the context's
+ * alpha at 1 and its shadow as it found it.
+ */
 const paintFlatMeter = (
   context: CanvasRenderingContext2D,
   input: IFlatMeterInput,
 ): void => {
+  const glow = input.glow ?? 0;
   context.globalAlpha = 1;
-  PAINTERS[input.style](context, input);
+  if (glow > 0) {
+    context.save();
+    context.shadowColor = input.light;
+    context.shadowBlur = glow;
+    PAINTERS[input.style](context, input);
+    context.restore();
+  } else {
+    PAINTERS[input.style](context, input);
+  }
   context.globalAlpha = 1;
 };
 

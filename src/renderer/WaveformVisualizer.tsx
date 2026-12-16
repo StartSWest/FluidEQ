@@ -667,11 +667,6 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
       own.glow > 0 &&
       !isOverloadingRef.current &&
       !isPausedRef.current;
-    if (glows) {
-      context.save();
-      context.shadowColor = light;
-      context.shadowBlur = own.glow * ratio;
-    }
     paintFlatMeter(context, {
       style: styleRef.current as Exclude<WaveformStyle, 'recorder'>,
       box: pane,
@@ -686,10 +681,8 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
       meterTop: FULL_HEIGHT_STYLES.has(styleRef.current)
         ? pane.y + sizeRef.current.meterOffset
         : pane.y,
+      glow: glows ? own.glow * ratio : 0,
     });
-    if (glows) {
-      context.restore();
-    }
     return moving;
   }, []);
 

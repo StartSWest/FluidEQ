@@ -7,7 +7,13 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 import { fillBetween, zoneColour } from './meterPaint';
-import { type IStrip, drawPeakRule, drawTip, heightAt } from './meterStrip';
+import {
+  type IStrip,
+  drawPeakRule,
+  drawTip,
+  heightAt,
+  withoutGlow,
+} from './meterStrip';
 import { readEdge } from '../../utils/theme';
 
 /**
@@ -95,9 +101,9 @@ export const drawPulse = (strip: IStrip) => {
     const lineBottom = pen.px(floor - row * pitch);
     const lineTop = lineBottom - thickness;
     const isLit = lineTop >= top;
-    context.fillStyle = isLit ? body : unlit;
-    fillBetween(pen, inner.x, lineTop, right, lineBottom);
     if (isLit) {
+      context.fillStyle = body;
+      fillBetween(pen, inner.x, lineTop, right, lineBottom);
       const nearness = 1 - Math.abs(lineTop - pulse) / PULSE_REACH;
       if (nearness > 0) {
         context.globalAlpha = 0.85 * nearness;
@@ -105,6 +111,11 @@ export const drawPulse = (strip: IStrip) => {
         fillBetween(pen, inner.x, lineTop, right, lineBottom);
         context.globalAlpha = 1;
       }
+    } else {
+      withoutGlow(context, () => {
+        context.fillStyle = unlit;
+        fillBetween(pen, inner.x, lineTop, right, lineBottom);
+      });
     }
   }
   drawTip(strip, top);

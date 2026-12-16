@@ -200,8 +200,9 @@ export const drawChannel = (
   pen.context.save();
   if (own && own.glow > 0) {
     // The reading's own light, on the reading alone: the slot and its frame
-    // are drawn before, outside this save. A shadow's blur is in device
-    // pixels, untouched by the context's scale.
+    // are drawn before, outside this save, and each style paints its unlit
+    // lamps out of it (`withoutGlow`). A shadow's blur is in device pixels,
+    // untouched by the context's scale.
     pen.context.shadowColor = pen.inks.safe;
     pen.context.shadowBlur = own.glow / pen.hair;
   }
