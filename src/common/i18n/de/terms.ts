@@ -360,8 +360,6 @@ const terms = {
     'Der Shop verkauft auch Looks: Regler- und Schieberpakete, Skins für das DSP-Rack, Fensterthemen, Diagrammstil-Pakete, obere Wellen und Pegelanzeigen. Ein Look ändert, wie FluidEQ gezeichnet wird, und nie, was Sie hören: Kein Klang, kein Preset, keine Kette, kein EQ und kein Raum wird je verkauft oder gesperrt.',
   'terms.store.p2':
     'Ein Look kostet die Zahl an Credits, die darauf steht. Holen Sie ihn, gehört er Ihnen für immer, auf jedem Computer, an dem Sie sich anmelden, mit jeder neuen Version. FluidEQ fragt, bevor es Ihre Credits ausgibt, und für einen Look ausgegebene Credits lassen sich nicht zurücknehmen. Ihre Credits sind in FluidEQ und in FluidWallpapers dieselben, ein für einen Look ausgegebener Credit ist also in beiden ausgegeben.',
-  'terms.store.early':
-    'Ein Look kann im Shop gezeigt werden, bevor er erscheint, mit seinem Erscheinungstag. Holen Sie ihn vor diesem Tag, werden die Credits sofort ausgegeben und der Look gehört Ihnen; er erreicht Ihren Computer an seinem Tag. Verschiebt sich sein Tag, kommt er am neuen Tag. Wird er vor seinem Tag aus dem Verkauf genommen, erhalten Sie die dafür ausgegebenen Credits zurück, und er gehört Ihnen nicht mehr.',
   'terms.store.p3':
     'Bevor Sie einen Look holen, zeigt der Shop ihn auf Bildern von FluidEQs eigenem Fenster, das ihn trägt. Der Look selbst wird erst an Ihren Computer gesendet, wenn er Ihnen gehört.',
   'terms.store.p4':
@@ -369,7 +367,7 @@ const terms = {
   'terms.store.p5':
     'Ein Look ist für Ihre Nutzung in FluidEQ. Sie dürfen ihn nicht aus FluidEQ kopieren, um ihn anderswo zu nutzen, und ihn weder teilen noch verkaufen, ob verändert oder nicht.',
   'terms.store.p6':
-    'Ein Look, der nicht mehr verkauft wird, bleibt Ihrer, außer einer, der vor seinem Tag zurückgezogen wird: Dessen Credits gehen zurück. Wird die Zahlung für Ihre Credits vollständig erstattet oder angefochten, werden die Credits zurückgenommen wie bei Szenen, und die Looks bleiben Ihre.',
+    'Ein Look, der nicht mehr verkauft wird, bleibt Ihrer. Wird die Zahlung für Ihre Credits vollständig erstattet oder angefochten, werden die Credits zurückgenommen wie bei Szenen, und die Looks bleiben Ihre.',
   'terms.store.p7':
     'Alles, was FluidEQ vor dem Shop schon hatte — seine Schieber, Regler und Einschalttasten, sein Rack und seine Fensterfarben —, bleibt kostenlos.',
   'terms.sent.lookStore.what':

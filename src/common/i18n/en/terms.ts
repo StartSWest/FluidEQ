@@ -384,8 +384,6 @@ const terms = {
     'The Store also sells looks: knob and slider packs, skins for the DSP rack, window themes, graph style packs, top waves and meters. A look changes how FluidEQ is drawn and never what you hear: no sound, preset, chain, EQ or room is ever sold or locked.',
   'terms.store.p2':
     'A look costs the number of credits shown on it. Getting it makes it yours for good, on every computer you sign in to, with every new version of it. FluidEQ asks before it spends your credits, and credits spent on a look cannot be taken back. Your credits are the same ones in FluidEQ and in FluidWallpapers, so a credit spent on a look is spent in both.',
-  'terms.store.early':
-    'A look can be shown in the Store before it comes out, with the day it comes out. Got before that day, the credits are spent at once and the look is yours, and it reaches your computer on its day. If its day moves, it comes on the new day. If it is taken off sale before its day, the credits you spent on it come back and it is no longer yours.',
   'terms.store.p3':
     'Before you get a look, the Store shows it in pictures of FluidEQ’s own window wearing it. The look itself is sent to your computer only once it is yours.',
   'terms.store.p4':
@@ -393,7 +391,7 @@ const terms = {
   'terms.store.p5':
     'A look is for you to use in FluidEQ. You may not copy one out of FluidEQ to use it elsewhere, or share or sell it, changed or not.',
   'terms.store.p6':
-    'A look that is no longer sold stays yours, except one taken off sale before its day, whose credits come back. If the payment for your credits is refunded in full or disputed, the credits are taken back as they are for scenes, and the looks stay yours.',
+    'A look that is no longer sold stays yours. If the payment for your credits is refunded in full or disputed, the credits are taken back as they are for scenes, and the looks stay yours.',
   'terms.store.p7':
     'Everything FluidEQ already had before the Store — its sliders, knobs and power keys, its rack and its window colours — stays free.',
   'terms.sent.lookStore.what':

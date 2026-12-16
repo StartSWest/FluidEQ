@@ -359,8 +359,6 @@ const terms = {
     'Il Negozio vende anche look: pacchetti di manopole e cursori, skin per il rack DSP, temi della finestra, pacchetti di stili del grafico, onde in alto e misuratori. Un look cambia come viene disegnato FluidEQ e mai ciò che senti: nessun suono, preset, catena, equalizzatore o stanza viene mai venduto o bloccato.',
   'terms.store.p2':
     'Un look costa i crediti indicati su di esso. Ottenerlo lo rende tuo per sempre, su ogni computer in cui accedi, con ogni sua nuova versione. FluidEQ ti chiede prima di spendere i tuoi crediti, e i crediti spesi per un look non si possono riavere. I tuoi crediti sono gli stessi in FluidEQ e in FluidWallpapers, quindi un credito speso per un look è speso in entrambe.',
-  'terms.store.early':
-    'Un look può essere mostrato nel Negozio prima di uscire, con il giorno in cui esce. Se lo prendi prima di quel giorno, i crediti vengono spesi subito e il look è tuo, e arriva sul tuo computer il giorno in cui esce. Se il suo giorno cambia, arriva il nuovo giorno. Se viene ritirato dalla vendita prima del suo giorno, ti restituiamo i crediti che hai speso e non è più tuo.',
   'terms.store.p3':
     'Prima che tu ottenga un look, il Negozio lo mostra in immagini della finestra stessa di FluidEQ che lo indossa. Il look vero e proprio viene inviato al tuo computer solo quando è tuo.',
   'terms.store.p4':
@@ -368,7 +366,7 @@ const terms = {
   'terms.store.p5':
     'Un look è per il tuo uso in FluidEQ. Non puoi copiarlo fuori da FluidEQ per usarlo altrove, né condividerlo o venderlo, modificato o no.',
   'terms.store.p6':
-    'Un look che non è più in vendita resta tuo, tranne uno ritirato prima del suo giorno, i cui crediti vengono restituiti. Se il pagamento dei tuoi crediti viene rimborsato per intero o contestato, i crediti vengono ripresi come per le scene, e i look restano tuoi.',
+    'Un look che non è più in vendita resta tuo. Se il pagamento dei tuoi crediti viene rimborsato per intero o contestato, i crediti vengono ripresi come per le scene, e i look restano tuoi.',
   'terms.store.p7':
     'Tutto ciò che FluidEQ aveva già prima del Negozio — i suoi cursori, le manopole e i tasti di accensione, il suo rack e i colori della finestra — resta gratuito.',
   'terms.sent.lookStore.what':

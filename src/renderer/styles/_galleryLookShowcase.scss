@@ -301,10 +301,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     background: color-mix(in srgb, $active 50%, transparent);
   }
 
-  .look-chip--coming {
-    background: color-mix(in srgb, $amber 46%, transparent);
-  }
-
   // "Yours for good, on every computer" is the card's and the page's to say:
   // on a tile it took a third line over the picture. The price says it is
   // credits; a Plus chip, when there is one, stays.

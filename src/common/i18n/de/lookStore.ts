@@ -93,12 +93,6 @@ const lookStore = {
     'Ohne Karte. Sie endet von selbst und es wird nichts berechnet.',
   'lookStore.arrival.title': 'Sie tragen {name}',
   'lookStore.arrival.back': 'Zurück zum Shop',
-  'lookStore.soon.title': 'Demnächst',
-  'lookStore.soon.on': 'Erscheint am {date}',
-  'lookStore.soon.yours': 'Ihrer · kommt am {date}',
-  'lookStore.soon.note':
-    'Erscheint am {date}. Holen Sie es jetzt, gehört es Ihnen und kommt an diesem Tag.',
-  'lookStore.soon.mine': 'Es gehört Ihnen. Es kommt am {date}.',
   'lookStore.plus.soon':
     'Kaufen Sie es jetzt, um es für immer zu behalten, oder es kommt am {date} zu Plus.',
   'lookStore.new': 'Neu',

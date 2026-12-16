@@ -87,12 +87,6 @@ const lookStore = {
     'कार्ड की ज़रूरत नहीं। यह अपने आप खत्म होता है और कुछ नहीं लिया जाता।',
   'lookStore.arrival.title': 'आप {name} पहने हुए हैं',
   'lookStore.arrival.back': 'स्टोर पर वापस जाएँ',
-  'lookStore.soon.title': 'जल्द आ रहा है',
-  'lookStore.soon.on': '{date} को आएगा',
-  'lookStore.soon.yours': 'आपका · {date} को आएगा',
-  'lookStore.soon.note':
-    '{date} को आएगा। अभी लें, तो यह आपका है और उसी दिन आएगा।',
-  'lookStore.soon.mine': 'यह आपका है। {date} को आएगा।',
   'lookStore.plus.soon':
     'इसे हमेशा के लिए रखने के लिए अभी खरीदें, या यह {date} को Plus में शामिल होगा।',
   'lookStore.new': 'नया',

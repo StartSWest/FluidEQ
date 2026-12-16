@@ -209,13 +209,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// A look still to come: its day, in the amber of a date to wait for, apart
-// from Plus's purple and the credits' coin (premium 0166).
-.look-chip--coming {
-  background: color-mix(in srgb, $amber 16%, transparent);
-  color: color-mix(in srgb, $amber 70%, $text-primary);
-}
-
 // One of the account's looks that a newer FluidEQ draws: kept, and said plainly.
 .look-chip--newer {
   background: color-mix(in srgb, $text-muted 16%, transparent);

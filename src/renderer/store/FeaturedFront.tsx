@@ -7,11 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useEffect, type ReactNode } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
 import type { IGalleryScene } from 'common/plusGallery';
-import {
-  lookIsComing,
-  type ILookListing,
-  type TLookListingKind,
-} from '../../common/lookStore';
+import type { ILookListing, TLookListingKind } from '../../common/lookStore';
 import { useAccount } from '../account/accountStore';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import GalleryCard from '../plus/GalleryCard';
@@ -111,7 +107,7 @@ export default function FeaturedFront({
   shelves: IFeaturedShelf[];
   onOpen: (id: string) => void;
 }) {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const me = useAccount().identity?.id;
   const { list } = useGalleryList(NEWEST);
   const localById = useGalleryLocalScenes();
@@ -124,18 +120,10 @@ export default function FeaturedFront({
   const openScene = (scene: IGalleryScene) =>
     openGalleryPage({ kind: 'scene', scene, from: NEWEST });
   const [newestScene] = list.scenes;
-  const now = Date.now();
-  // Looks still to come stand in a row of their own, soonest first, and in
-  // no other row or tile, so none is shown twice (premium 0166).
-  const coming = shelves
-    .flatMap(({ looks }) => looks)
-    .filter((look) => lookIsComing(look, now) && (look.onSale || look.owned))
-    .sort((a, b) => (a.opensAt ?? 0) - (b.opensAt ?? 0));
-  const isComing = new Set(coming.map(({ id }) => id));
   const pieces = showcasePieces(
     newestScene,
     shelves.flatMap(({ looks }) => {
-      const look = looks.find(({ id, onSale }) => onSale && !isComing.has(id));
+      const look = looks.find(({ onSale }) => onSale);
       return look ? [look] : [];
     }),
   );
@@ -154,9 +142,7 @@ export default function FeaturedFront({
     .slice(0, ROW);
   const rows = shelves.map((shelf) => ({
     ...shelf,
-    shown: shelf.looks
-      .filter(({ id }) => !inHeader.has(id) && !isComing.has(id))
-      .slice(0, ROW),
+    shown: shelf.looks.filter(({ id }) => !inHeader.has(id)).slice(0, ROW),
   }));
 
   const themes = shelves.find(({ kind }) => kind === 'theme')?.looks ?? [];
@@ -164,27 +150,6 @@ export default function FeaturedFront({
   return (
     <div className="look-front">
       <ThemesPlusBand themes={themes} onOpen={onOpen} />
-      {coming.length > 0 && (
-        <section
-          className="look-row look-row--coming"
-          aria-label={t('lookStore.soon.title')}
-        >
-          <div className="look-row__head">
-            <h3 className="look-row__title">
-              <Glyph name="looks" />
-              {t('lookStore.soon.title')}
-            </h3>
-            <span className="look-row__count">
-              {new Intl.NumberFormat(locale).format(coming.length)}
-            </span>
-          </div>
-          <div className="gallery-grid gallery-grid--row look-row__cards">
-            {coming.slice(0, ROW).map((look) => (
-              <LookCard key={look.id} look={look} onOpen={onOpen} />
-            ))}
-          </div>
-        </section>
-      )}
       {list.loaded ? (
         <FeaturedShowcase
           pieces={pieces}

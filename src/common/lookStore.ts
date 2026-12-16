@@ -60,13 +60,6 @@ export interface ILookListing {
    * it to keep (`lookInPlus`).
    */
   plusFrom?: number;
-  /**
-   * The day it comes out, when that is still to come or was set (premium
-   * 0166). Before it, it is shown with its pictures and its day and can be
-   * bought, but its file reaches nobody: bought, it is the account's from
-   * that day (`lookIsOut`).
-   */
-  opensAt?: number;
 }
 
 /** What the window is told: the listing, and the packs it has, ready to draw. */
@@ -87,45 +80,24 @@ export interface ILookStore {
 export const lookInPlus = (look: ILookListing, now: number): boolean =>
   look.plusFrom !== undefined && look.plusFrom <= now;
 
-/** Whether a look is out: it has no day, or its day has come. */
-export const lookIsOut = (look: ILookListing, now: number): boolean =>
-  look.opensAt === undefined || look.opensAt <= now;
-
-/** On sale or bought, with its day still to come. */
-export const lookIsComing = (look: ILookListing, now: number): boolean =>
-  !lookIsOut(look, now);
-
-/**
- * A look the account may wear now: out, and bought or given, or in the Plus
- * it has. One bought before its day is not yet: its file comes on the day.
- */
+/** A look the account may wear now: bought or given, or in the Plus it has. */
 export const lookIsTheirs = (
   look: ILookListing,
   plusMember: boolean,
   now: number,
-): boolean =>
-  lookIsOut(look, now) && (look.owned || (plusMember && lookInPlus(look, now)));
+): boolean => look.owned || (plusMember && lookInPlus(look, now));
 
 /** How long a look first sold is new: the Store's badge and its one notice. */
 export const LOOK_NEW_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * On sale and out, out less than `LOOK_NEW_DAYS` ago (its first sale, or its
- * day when it came later), and not the account's yet. A look still to come
- * is not new: it is coming, and its day is when it is new.
- */
-export const lookIsNew = (look: ILookListing, now: number): boolean => {
-  const since = Math.max(look.soldSince ?? Infinity, look.opensAt ?? 0);
-  return (
-    look.onSale &&
-    !look.owned &&
-    look.soldSince !== undefined &&
-    // Its day, when it has one, is the later of the two: not yet come, not new.
-    since <= now &&
-    now - since < LOOK_NEW_DAYS * DAY_MS
-  );
-};
+/** On sale, first sold less than `LOOK_NEW_DAYS` ago, and not the account's yet. */
+export const lookIsNew = (look: ILookListing, now: number): boolean =>
+  look.onSale &&
+  !look.owned &&
+  look.soldSince !== undefined &&
+  look.soldSince <= now &&
+  now - look.soldSince < LOOK_NEW_DAYS * DAY_MS;
 
 /**
  * How near a Plus day is said as days left rather than as a date (Ivan,
@@ -285,7 +257,6 @@ export const parseLookListing = (value: unknown): ILookListing[] => {
         onSale: item.onSale === true,
         soldSince: momentOf(item.soldSince),
         plusFrom: momentOf(item.plusFrom),
-        opensAt: momentOf(item.opensAt),
       },
     ];
   });

@@ -109,7 +109,7 @@ export default function LookCard({
               {t('lookStore.page.wear')}
             </button>
           )}
-          {!theirs && !look.owned && look.onSale && (
+          {!theirs && look.onSale && (
             <button
               type="button"
               className="button small subtle coin-action look-card__key"

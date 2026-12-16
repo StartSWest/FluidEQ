@@ -92,12 +92,6 @@ const lookStore = {
   'lookStore.band.trialNote': 'No card. It simply ends and nothing is charged.',
   'lookStore.arrival.title': 'You are wearing {name}',
   'lookStore.arrival.back': 'Back to the Store',
-  'lookStore.soon.title': 'Coming soon',
-  'lookStore.soon.on': 'Out on {date}',
-  'lookStore.soon.yours': 'Yours · arrives on {date}',
-  'lookStore.soon.note':
-    'Out on {date}. Get it now and it is yours, arriving that day.',
-  'lookStore.soon.mine': 'It is yours. It arrives on {date}.',
   'lookStore.plus.soon':
     'Get it now to keep it for good, or it joins Plus on {date}.',
   'lookStore.new': 'New',
