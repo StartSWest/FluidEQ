@@ -1,11 +1,26 @@
 // Neu in 2.7 (`renderer/components/featureTour/release27.tsx`).
 const tour27 = {
+  'tour.v27.autoNormalize.name': 'Automatisch normalisieren und Druck',
+  'tour.v27.autoNormalize.subtitle': 'Gleichmäßige Lautstärke, mehr Druck',
+  'tour.v27.autoNormalize.kicker': 'SEITENLEISTE · AUTOMATISCH NORMALISIEREN',
+  'tour.v27.autoNormalize.title':
+    'Druck, und eine Lautstärke, die sich einmal bewegt und bleibt',
+  'tour.v27.autoNormalize.lead':
+    'Mit „Automatisch normalisieren“ an der FluidEQ Engine drückt Druck die Musik stärker in den Limiter: voller zwischen den Schlägen, nie über der Obergrenze.',
+  'tour.v27.autoNormalize.point1':
+    'Drehen Sie in der Seitenleiste unter „Automatisch normalisieren“ Druck auf, bis zu 9 dB.',
+  'tour.v27.autoNormalize.point2':
+    'Wählen Sie, wie er nach jedem Schlag zurückkommt: Straff, sofort, oder Atmend, über den Takt.',
+  'tour.v27.autoNormalize.point3':
+    'Die Lautstärke bewegt sich einmal und bleibt: Ein Preset landet bei seinem Pegel, eine Änderung bewegt sie, während Sie sie machen, und ein Titel wird nur einmal leiser gestellt.',
+  'tour.v27.autoNormalize.open': 'EQ öffnen',
+
   'tour.v27.tune.name': 'Mit KI abstimmen',
   'tour.v27.tune.subtitle': 'Einen Klang nennen, ein Profil dafür hören',
   'tour.v27.tune.kicker': 'DSP · MIT KI ABSTIMMEN',
   'tour.v27.tune.title': 'Klang nennen, Profil hören',
   'tour.v27.tune.lead':
-    'Nennen Sie einen Titel, ein Album oder einen Künstler, oder sagen Sie, wie es klingen soll. Der Assistent stellt Kurve und Filter ein, kostenlos, mit Ihrem eigenen Claude Code.',
+    'Nennen Sie einen Titel, ein Album oder einen Künstler, oder sagen Sie, wie es klingen soll. Der Assistent stellt Kurve und Filter ein, kostenlos, mit Ihrem eigenen Claude Code oder aus der KI, die Sie schon nutzen, etwa Codex oder Copilot.',
   'tour.v27.tune.point1':
     'Drücken Sie auf der DSP-Seite „Mit KI abstimmen“. Der Chat öffnet sich neben der Seite.',
   'tour.v27.tune.point2':
@@ -44,20 +59,6 @@ const tour27 = {
   'tour.v27.smart.point3':
     'Mit einem Klick nachbessern, lesen, was sich warum geändert hat, und für Titel oder Album behalten.',
   'tour.v27.smart.open': 'Bibliothek öffnen',
-  'tour.v27.ownAi.name': 'Eigene KI verwenden',
-  'tour.v27.ownAi.subtitle': 'Abstimmen mit der KI, die Sie schon nutzen',
-  'tour.v27.ownAi.kicker': 'MIT KI ABSTIMMEN · EIGENE KI',
-  'tour.v27.ownAi.title':
-    'Stimmen Sie Ihren Klang mit der KI ab, die Sie schon nutzen',
-  'tour.v27.ownAi.lead':
-    'Schalten Sie es ein, und FluidEQ trägt sich selbst bei den KI-Assistenten auf diesem Computer ein, etwa Claude Code, Codex und Copilot, und hält jede Verbindung aktuell.',
-  'tour.v27.ownAi.point1':
-    'Öffnen Sie in „Mit KI abstimmen“ das Menü ⋯ und schalten Sie „Eigene KI verwenden“ ein: Jeder gefundene Assistent wird aufgelistet.',
-  'tour.v27.ownAi.point2':
-    'Drücken Sie neben einem „Öffnen“ und bitten Sie ihn in Ihren eigenen Worten, oder kopieren Sie eine der Beispielanfragen.',
-  'tour.v27.ownAi.point3':
-    'Sehen Sie ihm hier bei der Arbeit zu: was er liest, misst und ausprobiert. Behalten oder zurückholen, wie in „Mit KI abstimmen“.',
-  'tour.v27.ownAi.open': 'DSP öffnen',
 
   'tour.v27.pages.name': 'Ihr EQ auf jeder Seite',
   'tour.v27.pages.subtitle': 'Grafik, Ihr EQ, Preset und Klang',
@@ -175,8 +176,6 @@ const tour27 = {
   'tour.v27.more.title': 'Alles, was sonst noch neu ist',
 
   'tour.v27.also': 'Außerdem in 2.7',
-  'tour.v27.also.presetVolume':
-    'Ein Preset-Wechsel landet bei seiner Lautstärke: Mit „Automatisch normalisieren“ ändert sich der Pegel einmal, dorthin, wo er hingehört.',
   'tour.v27.also.screen':
     'Auf einem Laptop oder kleinen Bildschirm passt mehr in FluidEQ, und die Schrift bleibt so groß.',
   'tour.v27.also.songEnd':
@@ -185,8 +184,6 @@ const tour27 = {
     'Der Pfeil neben „Überraschen lassen“ bringt Sie zur vorigen Liste zurück, zum selben Titel und zur selben Sekunde.',
   'tour.v27.also.camera':
     'Die Kamera oben im Fenster macht ein Bild von FluidEQ, bereit zum Einfügen im Forum.',
-  'tour.v27.also.punch':
-    'Druck, unter „Automatisch normalisieren“, drückt die Musik stärker in den Limiter: voller zwischen den Schlägen, nie über die Grenze.',
   'tour.v27.also.albumFolder':
     'Ein Album kann den Namen seines Ordners bekommen: Albumname im Album-Editor, oder „Alben nach ihrem Ordner benennen…“ an einem Ordner.',
   'tour.v27.also.meter':
@@ -332,29 +329,9 @@ const tour27 = {
     'Aussehen im Hauptmenü listet jeden Teil, den Sie tragen, mit seinem Bild: Drücken Sie einen, um in Plus einen anderen zu wählen. Unter Schieberegler ihre Größe von S bis XL.',
   'tour.v27.alsoScenes.notice':
     'Ein neuer Look in Plus wird mit seinem Bild angekündigt, und mehrere kommen in einer Meldung.',
-  'tour.v27.trial.name': 'Plus, eine Woche gratis',
-  'tour.v27.trial.subtitle': 'Ohne Karte, dann entscheiden Sie',
-  'tour.v27.trial.kicker': 'SZENEN · PLUS',
-  'tour.v27.trial.title': 'Plus, {days} Tage gratis, ohne Karte',
-  'tour.v27.trial.lead':
-    'Probieren Sie eine Woche lang alles aus. Dann entscheiden Sie.',
-  'tour.v27.trial.firstDay': 'Tag 1',
-  'tour.v27.trial.firstDayLine':
-    'Alle Szenen und die Looks in Plus sind offen.',
-  'tour.v27.trial.beforeEnd': 'Vor dem Ende',
-  'tour.v27.trial.beforeEndLine': 'Wir sagen Ihnen Bescheid.',
-  'tour.v27.trial.lastDay': 'Tag {days}',
-  'tour.v27.trial.lastDayLine': 'Sie behalten Plus, oder sie endet einfach.',
-  'tour.v27.trial.scenes': 'Was Plus enthält',
-  'tour.v27.trial.note':
-    'Eine Gratiswoche pro Konto. Es wird nichts berechnet.',
-  'tour.v27.trialCard.title': 'Plus, {days} Tage gratis',
-  'tour.v27.trialCard.line':
-    'Keine Karte. Alle Szenen und die Looks in Plus eine Woche lang, dann entscheiden Sie.',
-  'tour.v27.trialCard.open': 'So geht’s',
   'tour.v27.getPlus.name': 'Plus holen',
   'tour.v27.getPlus.subtitle': 'Szenen und Looks, ein Abo',
-  'tour.v27.getPlus.kicker': 'SZENEN · PLUS',
+  'tour.v27.getPlus.kicker': 'PLUS',
   'tour.v27.getPlus.title': 'Plus holen, Großartiges bekommen',
   'tour.v27.getPlus.lead':
     'Plus ist ein Abo für Szenen und Looks. Je mehr es wächst, desto mehr bekommen Sie, solange Sie Mitglied sind.',

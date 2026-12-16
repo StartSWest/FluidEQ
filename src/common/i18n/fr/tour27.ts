@@ -1,11 +1,26 @@
 // Nouveautés de la 2.7 (`renderer/components/featureTour/release27.tsx`).
 const tour27 = {
+  'tour.v27.autoNormalize.name': 'Normalisation auto et Punch',
+  'tour.v27.autoNormalize.subtitle': 'Un volume stable, plus de punch',
+  'tour.v27.autoNormalize.kicker': 'BARRE LATÉRALE · NORMALISATION AUTO',
+  'tour.v27.autoNormalize.title':
+    'Le Punch, et un volume qui bouge une fois puis reste',
+  'tour.v27.autoNormalize.lead':
+    'Avec Normalisation auto activée sur le FluidEQ Engine, Punch pousse la musique plus fort dans le limiteur : plus pleine entre les frappes, jamais au-dessus du plafond.',
+  'tour.v27.autoNormalize.point1':
+    'Dans la barre latérale, sous Normalisation auto, montez Punch, jusqu’à 9 dB.',
+  'tour.v27.autoNormalize.point2':
+    'Choisissez comment il revient après chaque frappe : Serré, aussitôt, ou Respire, sur le temps.',
+  'tour.v27.autoNormalize.point3':
+    'Le volume bouge une fois puis reste : un préréglage arrive à son niveau, une modification le déplace pendant que vous la faites, et un morceau n’est baissé qu’une fois.',
+  'tour.v27.autoNormalize.open': 'Ouvrir l’Égaliseur',
+
   'tour.v27.tune.name': 'Régler avec l’IA',
   'tour.v27.tune.subtitle': 'Nommez un son, écoutez son profil',
   'tour.v27.tune.kicker': 'DSP · RÉGLER AVEC L’IA',
   'tour.v27.tune.title': 'Nommez un son et écoutez un profil fait pour lui',
   'tour.v27.tune.lead':
-    'Nommez un morceau, un album ou un artiste, ou dites le son voulu. L’assistant règle la courbe et les filtres, gratuitement, avec votre propre Claude Code.',
+    'Nommez un morceau, un album ou un artiste, ou dites le son voulu. L’assistant règle la courbe et les filtres, gratuitement, avec votre propre Claude Code ou depuis l’IA que vous utilisez déjà, comme Codex ou Copilot.',
   'tour.v27.tune.point1':
     'Sur la page DSP, appuyez sur Régler avec l’IA. Son chat s’ouvre à côté de la page.',
   'tour.v27.tune.point2':
@@ -45,19 +60,6 @@ const tour27 = {
   'tour.v27.smart.point3':
     'Retouchez-le d’un clic, lisez ce qui a changé et pourquoi, et gardez-le pour le morceau ou l’album.',
   'tour.v27.smart.open': 'Ouvrir la Bibliothèque',
-  'tour.v27.ownAi.name': 'Utiliser votre propre IA',
-  'tour.v27.ownAi.subtitle': 'Réglez depuis l’IA que vous utilisez déjà',
-  'tour.v27.ownAi.kicker': 'RÉGLER AVEC L’IA · VOTRE IA',
-  'tour.v27.ownAi.title': 'Réglez votre son depuis l’IA que vous utilisez déjà',
-  'tour.v27.ownAi.lead':
-    'Activez-la et FluidEQ s’ajoute de lui-même aux assistants d’IA de cet ordinateur, comme Claude Code, Codex et Copilot, et garde chaque connexion à jour.',
-  'tour.v27.ownAi.point1':
-    'Dans Régler avec l’IA, ouvrez le menu ⋯ et activez Utiliser votre propre IA : chaque assistant trouvé est listé.',
-  'tour.v27.ownAi.point2':
-    'Appuyez sur Ouvrir à côté de l’un d’eux et demandez avec vos propres mots, ou copiez l’une des demandes d’exemple.',
-  'tour.v27.ownAi.point3':
-    'Regardez-le travailler ici : ce qu’il lit, mesure et essaie. Gardez ou rétablissez, comme dans Régler avec l’IA.',
-  'tour.v27.ownAi.open': 'Ouvrir le DSP',
 
   'tour.v27.pages.name': 'Votre égaliseur partout',
   'tour.v27.pages.subtitle': 'Graphique, Votre égaliseur, Préréglage, Tonalité',
@@ -175,8 +177,6 @@ const tour27 = {
   'tour.v27.more.title': 'Tout ce qui est nouveau aussi',
 
   'tour.v27.also': 'Aussi dans la 2.7',
-  'tour.v27.also.presetVolume':
-    'Un changement de préréglage arrive à son propre volume : avec Normalisation auto, le niveau bouge une seule fois, là où il faut.',
   'tour.v27.also.screen':
     'Sur un portable ou un petit écran, FluidEQ en montre plus et ses textes restent aussi grands.',
   'tour.v27.also.songEnd':
@@ -185,8 +185,6 @@ const tour27 = {
     'La flèche près de Surprenez-moi vous ramène à la liste que vous écoutiez, sur le même morceau, à la même seconde.',
   'tour.v27.also.camera':
     'L’appareil photo en haut de la fenêtre prend une image de FluidEQ, prête à coller sur le forum.',
-  'tour.v27.also.punch':
-    'Punch, sous Normalisation auto, pousse la musique plus fort dans le limiteur : plus pleine entre les coups, jamais au-dessus du plafond.',
   'tour.v27.also.albumFolder':
     'Un album peut prendre le nom de son dossier : Nom de l’album dans l’éditeur d’album, ou Nommer les albums d’après leur dossier… sur un dossier.',
   'tour.v27.also.meter':
@@ -332,29 +330,9 @@ const tour27 = {
     'Apparence, dans le menu principal, liste chaque élément que vous portez, avec son image : appuyez sur l’un d’eux pour en choisir un autre dans Plus. Sous Curseurs, leur taille de S à XL.',
   'tour.v27.alsoScenes.notice':
     'Un nouveau look dans Plus s’annonce avec son image, et plusieurs arrivent en une seule notification.',
-  'tour.v27.trial.name': 'Plus, une semaine offerte',
-  'tour.v27.trial.subtitle': 'Sans carte, puis vous décidez',
-  'tour.v27.trial.kicker': 'SCÈNES · PLUS',
-  'tour.v27.trial.title': 'Plus, {days} jours offerts, sans carte',
-  'tour.v27.trial.lead':
-    'Essayez tout pendant une semaine. Ensuite, vous décidez.',
-  'tour.v27.trial.firstDay': 'Jour 1',
-  'tour.v27.trial.firstDayLine':
-    'Toutes les scènes et les looks de Plus sont ouverts.',
-  'tour.v27.trial.beforeEnd': 'Avant la fin',
-  'tour.v27.trial.beforeEndLine': 'Nous vous prévenons.',
-  'tour.v27.trial.lastDay': 'Jour {days}',
-  'tour.v27.trial.lastDayLine':
-    'Vous gardez Plus, ou elle se termine, simplement.',
-  'tour.v27.trial.scenes': 'Ce que comprend Plus',
-  'tour.v27.trial.note': 'Une semaine offerte par compte. Rien n’est débité.',
-  'tour.v27.trialCard.title': 'Plus, gratuit {days} jours',
-  'tour.v27.trialCard.line':
-    'Sans carte. Toutes les scènes et les looks de Plus pendant une semaine, puis vous décidez.',
-  'tour.v27.trialCard.open': 'Voir comment',
   'tour.v27.getPlus.name': 'Passer à Plus',
   'tour.v27.getPlus.subtitle': 'Scènes et looks, un abonnement',
-  'tour.v27.getPlus.kicker': 'SCÈNES · PLUS',
+  'tour.v27.getPlus.kicker': 'PLUS',
   'tour.v27.getPlus.title': 'Passez à Plus et profitez de merveilles',
   'tour.v27.getPlus.lead':
     'Plus est un abonnement pour les scènes et les looks. Plus il grandit, plus vous en avez, tant que vous êtes membre.',

@@ -4,12 +4,27 @@
 // frequency zoom and the upright 3D camera of 12-06 and 12-07 were taken
 // back out before the release, so nothing here names them.
 const tour27 = {
+  'tour.v27.autoNormalize.name': 'Auto normalize and Punch',
+  'tour.v27.autoNormalize.subtitle': 'A steady volume, and more punch',
+  'tour.v27.autoNormalize.kicker': 'SIDE BAR · AUTO NORMALIZE',
+  'tour.v27.autoNormalize.title':
+    'Punch, and a volume that moves once and stays',
+  'tour.v27.autoNormalize.lead':
+    'With Auto normalize on under the FluidEQ Engine, Punch pushes the music harder into the limiter: fuller between the hits, never over the ceiling.',
+  'tour.v27.autoNormalize.point1':
+    'Under Auto normalize in the side bar, turn Punch up, as far as 9 dB.',
+  'tour.v27.autoNormalize.point2':
+    'Pick how it comes back after each hit: Tight, at once, or Breathe, over the beat.',
+  'tour.v27.autoNormalize.point3':
+    'The volume moves once and stays: a preset lands at its own level, an edit moves it as you make it, and a song is turned down only once.',
+  'tour.v27.autoNormalize.open': 'Open the EQ',
+
   'tour.v27.tune.name': 'Tune with AI',
   'tour.v27.tune.subtitle': 'Name a sound, hear a profile for it',
   'tour.v27.tune.kicker': 'DSP · TUNE WITH AI',
   'tour.v27.tune.title': 'Name a sound, and hear a profile made for it',
   'tour.v27.tune.lead':
-    'Name a song, an album, an artist, or say how it should sound. The assistant sets the curve and the filters for it, free, on your own Claude Code.',
+    'Name a song, an album, an artist, or say how it should sound. The assistant sets the curve and the filters for it, free, on your own Claude Code, or from the AI you already use, such as Codex or Copilot.',
   'tour.v27.tune.point1':
     'On the DSP page, press Tune with AI. Its chat opens beside the page.',
   'tour.v27.tune.point2':
@@ -48,19 +63,6 @@ const tour27 = {
   'tour.v27.smart.point3':
     'Retouch it with one press, read what changed and why, and keep it for the song or the album.',
   'tour.v27.smart.open': 'Open the Library',
-  'tour.v27.ownAi.name': 'Use your own AI',
-  'tour.v27.ownAi.subtitle': 'Tune from the AI you already use',
-  'tour.v27.ownAi.kicker': 'TUNE WITH AI · YOUR OWN AI',
-  'tour.v27.ownAi.title': 'Tune your sound from the AI you already use',
-  'tour.v27.ownAi.lead':
-    'Switch it on and FluidEQ adds itself to the AI assistants on this computer, such as Claude Code, Codex and Copilot, and keeps each connection up to date.',
-  'tour.v27.ownAi.point1':
-    'In Tune with AI, open the ⋯ menu and turn Use your own AI on: every assistant it found is listed.',
-  'tour.v27.ownAi.point2':
-    'Press Open beside one and ask in your own words, or copy one of the example requests.',
-  'tour.v27.ownAi.point3':
-    'Watch it work here: what it reads, measures and tries. Keep it or bring it back, as in Tune with AI.',
-  'tour.v27.ownAi.open': 'Open DSP',
 
   'tour.v27.pages.name': 'Your EQ on every page',
   'tour.v27.pages.subtitle': 'Graph, Your EQ, Preset and Tone',
@@ -177,8 +179,6 @@ const tour27 = {
   'tour.v27.more.title': 'Everything else that is new',
 
   'tour.v27.also': 'Also in 2.7',
-  'tour.v27.also.presetVolume':
-    'A preset switch lands at its own volume: with Auto normalize on, the level moves once, to where it belongs.',
   'tour.v27.also.screen':
     'On a laptop or any smaller screen FluidEQ fits more, and its words stay as large.',
   'tour.v27.also.songEnd':
@@ -187,8 +187,6 @@ const tour27 = {
     'The arrow beside Surprise me takes you back to the list you were playing, on the same song at the same second.',
   'tour.v27.also.camera':
     'The camera at the top of the window takes a picture of FluidEQ, ready to paste on the forum.',
-  'tour.v27.also.punch':
-    'Punch, under Auto normalize, pushes the music harder into the limiter: fuller between the hits, never over the ceiling.',
   'tour.v27.also.albumFolder':
     'An album can take its folder’s name: Album name in the album editor, or Name albums by their folder… on a folder.',
   'tour.v27.also.meter':
@@ -333,26 +331,9 @@ const tour27 = {
     'Look, in the main menu, lists every part you wear, each with its picture: press one to choose another in Plus. Under Sliders, their size from S to XL.',
   'tour.v27.alsoScenes.notice':
     'A new look in Plus is announced with its picture, and several come in one notice.',
-  'tour.v27.trial.name': 'Plus, free for a week',
-  'tour.v27.trial.subtitle': 'No card, then you decide',
-  'tour.v27.trial.kicker': 'SCENES · PLUS',
-  'tour.v27.trial.title': 'Plus, {days} days free, no card',
-  'tour.v27.trial.lead': 'Try everything for a week. Then you decide.',
-  'tour.v27.trial.firstDay': 'Day 1',
-  'tour.v27.trial.firstDayLine': 'Every scene and the looks in Plus are open.',
-  'tour.v27.trial.beforeEnd': 'Before the end',
-  'tour.v27.trial.beforeEndLine': 'We remind you.',
-  'tour.v27.trial.lastDay': 'Day {days}',
-  'tour.v27.trial.lastDayLine': 'Keep Plus, or it simply ends.',
-  'tour.v27.trial.scenes': 'What Plus includes',
-  'tour.v27.trial.note': 'One free week per account. Nothing is charged.',
-  'tour.v27.trialCard.title': 'Plus, free for {days} days',
-  'tour.v27.trialCard.line':
-    'No card. Every scene and the looks in Plus for a week, then you decide.',
-  'tour.v27.trialCard.open': 'See how',
   'tour.v27.getPlus.name': 'Get Plus',
   'tour.v27.getPlus.subtitle': 'Scenes and looks, one subscription',
-  'tour.v27.getPlus.kicker': 'SCENES · PLUS',
+  'tour.v27.getPlus.kicker': 'PLUS',
   'tour.v27.getPlus.title': 'Get Plus, get amazing things',
   'tour.v27.getPlus.lead':
     'Plus is one subscription for scenes and looks. The more it grows, the more you get, for as long as you are a member.',

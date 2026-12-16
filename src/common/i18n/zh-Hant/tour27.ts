@@ -1,11 +1,22 @@
 // 2.7 新功能（`renderer/components/featureTour/release27.tsx`）。
 const tour27 = {
+  'tour.v27.autoNormalize.name': '自動正規化與衝擊力',
+  'tour.v27.autoNormalize.subtitle': '音量穩定，衝擊力更強',
+  'tour.v27.autoNormalize.kicker': '側邊欄 · 自動正規化',
+  'tour.v27.autoNormalize.title': '衝擊力，以及動一次就穩住的音量',
+  'tour.v27.autoNormalize.lead':
+    '在 FluidEQ Engine 上開啟自動正規化後，衝擊力會把音樂更用力地推進限幅器：擊打之間更飽滿，永遠不超過上限。',
+  'tour.v27.autoNormalize.point1': '在側邊欄的自動正規化下方，調高衝擊力，最多 9 dB。',
+  'tour.v27.autoNormalize.point2': '選擇每次擊打後如何回來：緊實，立刻回來；呼吸，隨節拍回來。',
+  'tour.v27.autoNormalize.point3': '音量動一次就穩住：預設落在自己的音量上，編輯時音量隨之移動，一首歌只調低一次。',
+  'tour.v27.autoNormalize.open': '開啟等化器',
+
   'tour.v27.tune.name': '用人工智慧調音',
   'tour.v27.tune.subtitle': '說出聲音，聽為它做的設定檔',
   'tour.v27.tune.kicker': 'DSP · 用人工智慧調音',
   'tour.v27.tune.title': '說出想要的聲音，聽一個為它做的設定檔',
   'tour.v27.tune.lead':
-    '說出一首歌、一張專輯、一位藝人，或想要怎樣的聲音。助理會為它設好曲線和濾波器，免費，用你自己的 Claude Code。',
+    '說出一首歌、一張專輯、一位藝人，或想要怎樣的聲音。助理會為它設好曲線和濾波器，免費，用你自己的 Claude Code，或你已經在用的 AI，例如 Codex 或 Copilot。',
   'tour.v27.tune.point1':
     '在 DSP 頁面上按「用人工智慧調音」，聊天會在頁面旁邊開啟。',
   'tour.v27.tune.point2':
@@ -43,19 +54,6 @@ const tour27 = {
   'tour.v27.smart.point3':
     '一鍵微調，看看改了什麼、為什麼改，再為這首歌或專輯保留。',
   'tour.v27.smart.open': '開啟媒體庫',
-  'tour.v27.ownAi.name': '使用你自己的 AI',
-  'tour.v27.ownAi.subtitle': '用你已在用的 AI 調音',
-  'tour.v27.ownAi.kicker': '用人工智慧調音 · 你自己的 AI',
-  'tour.v27.ownAi.title': '用你已經在用的 AI 調整聲音',
-  'tour.v27.ownAi.lead':
-    '開啟後，FluidEQ 會把自己加入這台電腦上的 AI 助理，例如 Claude Code、Codex 和 Copilot，並讓每個連線保持最新。',
-  'tour.v27.ownAi.point1':
-    '在「用人工智慧調音」中開啟 ⋯ 選單，開啟「使用你自己的 AI」：找到的每個助理都會列出來。',
-  'tour.v27.ownAi.point2':
-    '按其中一個旁邊的「開啟」，用你自己的話提出要求，或複製一則範例請求。',
-  'tour.v27.ownAi.point3':
-    '在這裡看它工作：它讀取、測量和嘗試的內容。和「用人工智慧調音」一樣，保留或帶回來。',
-  'tour.v27.ownAi.open': '開啟 DSP',
 
   'tour.v27.pages.name': '每個頁面都有你的 EQ',
   'tour.v27.pages.subtitle': '圖表、你的 EQ、預設組和音色',
@@ -169,8 +167,6 @@ const tour27 = {
   'tour.v27.more.title': '其他所有新功能',
 
   'tour.v27.also': '2.7 的其他新功能',
-  'tour.v27.also.presetVolume':
-    '切換預設組會直接落在它自己的音量上：開啟自動正規化時，音量只動一次，就到該在的位置。',
   'tour.v27.also.screen':
     '在筆電或較小的螢幕上，FluidEQ 能顯示更多內容，文字依然一樣大。',
   'tour.v27.also.songEnd':
@@ -178,8 +174,6 @@ const tour27 = {
   'tour.v27.also.surprise':
     '「給我驚喜」旁的箭頭會帶你回到剛才的清單，同一首歌、同一秒。',
   'tour.v27.also.camera': '視窗頂部的相機會為 FluidEQ 拍張照，可直接貼到論壇。',
-  'tour.v27.also.punch':
-    '「自動正規化」下方的「衝擊力」把音樂更用力推進限制器：擊打之間更飽滿，絕不超過上限。',
   'tour.v27.also.albumFolder':
     '專輯可以用資料夾的名稱命名：專輯編輯器裡的「專輯名稱」，或資料夾上的「依資料夾為專輯命名…」。',
   'tour.v27.also.meter':
@@ -319,26 +313,9 @@ const tour27 = {
     '主選單裡的「外觀」列出你正在用的每一部分，附上圖片：按一個就能在 Plus 裡換成別的。「滑桿」下方可以選大小，從 S 到 XL。',
   'tour.v27.alsoScenes.notice':
     'Plus 裡的新外觀會附圖片通知，多個新外觀合在一則通知裡。',
-  'tour.v27.trial.name': 'Plus，免費一週',
-  'tour.v27.trial.subtitle': '不需信用卡，之後由你決定',
-  'tour.v27.trial.kicker': '場景 · PLUS',
-  'tour.v27.trial.title': 'Plus 免費 {days} 天，不需信用卡',
-  'tour.v27.trial.lead': '一整週，什麼都可以試。之後由你決定。',
-  'tour.v27.trial.firstDay': '第 1 天',
-  'tour.v27.trial.firstDayLine': '所有場景和 Plus 中的外觀都已開放。',
-  'tour.v27.trial.beforeEnd': '結束之前',
-  'tour.v27.trial.beforeEndLine': '我們會提醒你。',
-  'tour.v27.trial.lastDay': '第 {days} 天',
-  'tour.v27.trial.lastDayLine': '繼續使用 Plus，或者它自行結束。',
-  'tour.v27.trial.scenes': 'Plus 包含什麼',
-  'tour.v27.trial.note': '每個帳號一次免費週。不會收取任何費用。',
-  'tour.v27.trialCard.title': 'Plus 免費 {days} 天',
-  'tour.v27.trialCard.line':
-    '無需信用卡。所有場景和 Plus 中的外觀暢享一週，然後由您決定。',
-  'tour.v27.trialCard.open': '看看怎麼用',
   'tour.v27.getPlus.name': '開通 Plus',
   'tour.v27.getPlus.subtitle': '場景和外觀，一個訂閱',
-  'tour.v27.getPlus.kicker': '場景 · PLUS',
+  'tour.v27.getPlus.kicker': 'PLUS',
   'tour.v27.getPlus.title': '開通 Plus，收穫精彩',
   'tour.v27.getPlus.lead':
     'Plus 是場景和外觀的一個訂閱。Plus 越豐富，您身為會員期間得到的就越多。',

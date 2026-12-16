@@ -1,11 +1,24 @@
 // 2.7의 새 기능(`renderer/components/featureTour/release27.tsx`).
 const tour27 = {
+  'tour.v27.autoNormalize.name': '자동 정규화와 펀치',
+  'tour.v27.autoNormalize.subtitle': '안정된 음량, 더 큰 펀치',
+  'tour.v27.autoNormalize.kicker': '사이드 바 · 자동 정규화',
+  'tour.v27.autoNormalize.title': '펀치, 그리고 한 번 움직이고 머무는 음량',
+  'tour.v27.autoNormalize.lead':
+    'FluidEQ Engine에서 자동 정규화를 켜면 펀치가 음악을 리미터 쪽으로 더 세게 밀어 넣습니다. 타격 사이는 더 꽉 차고, 천장은 절대 넘지 않습니다.',
+  'tour.v27.autoNormalize.point1': '사이드 바의 자동 정규화 아래에서 펀치를 최대 9 dB까지 올리세요.',
+  'tour.v27.autoNormalize.point2':
+    '타격 뒤 돌아오는 방식을 고르세요. 타이트는 곧바로, 브리드는 박자에 맞춰 돌아옵니다.',
+  'tour.v27.autoNormalize.point3':
+    '음량은 한 번 움직이고 머뭅니다. 프리셋은 제 음량에 도착하고, 편집하는 동안 함께 움직이며, 곡은 한 번만 낮춰집니다.',
+  'tour.v27.autoNormalize.open': 'EQ 열기',
+
   'tour.v27.tune.name': 'AI로 조율하기',
   'tour.v27.tune.subtitle': '소리를 말하면 프로필을 들려줍니다',
   'tour.v27.tune.kicker': 'DSP · AI로 조율하기',
   'tour.v27.tune.title': '원하는 소리를 말하고, 그에 맞춘 프로필을 들어 보세요',
   'tour.v27.tune.lead':
-    '곡, 앨범, 아티스트를 말하거나 원하는 소리를 말하세요. 어시스턴트가 커브와 필터를 맞춥니다. 무료이며 내 Claude Code로 작동합니다.',
+    '곡, 앨범, 아티스트를 말하거나 원하는 소리를 말하세요. 어시스턴트가 커브와 필터를 맞춥니다. 무료이며 내 Claude Code로, 또는 Codex나 Copilot처럼 이미 쓰는 AI에서 작동합니다.',
   'tour.v27.tune.point1':
     'DSP 페이지에서 ‘AI로 조율하기’를 누르면 페이지 옆에 채팅이 열립니다.',
   'tour.v27.tune.point2':
@@ -44,19 +57,6 @@ const tour27 = {
   'tour.v27.smart.point3':
     '한 번 눌러 다듬고, 무엇이 왜 바뀌었는지 읽고, 곡이나 앨범용으로 보관하세요.',
   'tour.v27.smart.open': '라이브러리 열기',
-  'tour.v27.ownAi.name': '내 AI 사용',
-  'tour.v27.ownAi.subtitle': '이미 쓰는 AI로 조율하기',
-  'tour.v27.ownAi.kicker': 'AI로 조율하기 · 내 AI',
-  'tour.v27.ownAi.title': '이미 쓰는 AI로 사운드를 조율하세요',
-  'tour.v27.ownAi.lead':
-    '켜면 FluidEQ가 이 컴퓨터의 AI 어시스턴트(Claude Code, Codex, Copilot 등)에 스스로 추가되고, 각 연결을 최신으로 유지합니다.',
-  'tour.v27.ownAi.point1':
-    '‘AI로 조율하기’에서 ⋯ 메뉴를 열고 ‘내 AI 사용’을 켜면 찾은 어시스턴트가 모두 나열됩니다.',
-  'tour.v27.ownAi.point2':
-    '하나 옆의 ‘열기’를 누르고 내 말로 부탁하거나, 예시 요청 하나를 복사하세요.',
-  'tour.v27.ownAi.point3':
-    '여기서 일하는 모습을 보세요. 무엇을 읽고, 재고, 시도하는지 보입니다. ‘AI로 조율하기’처럼 유지하거나 되돌릴 수 있습니다.',
-  'tour.v27.ownAi.open': 'DSP 열기',
 
   'tour.v27.pages.name': '모든 페이지에 내 EQ',
   'tour.v27.pages.subtitle': '그래프, 내 EQ, 프리셋, 톤',
@@ -173,8 +173,6 @@ const tour27 = {
   'tour.v27.more.title': '그 밖의 모든 새 기능',
 
   'tour.v27.also': '2.7의 다른 새 기능',
-  'tour.v27.also.presetVolume':
-    '프리셋을 바꾸면 제 음량에 바로 도착합니다. 자동 정규화를 켜면 음량이 한 번만, 있어야 할 곳으로 움직입니다.',
   'tour.v27.also.screen':
     '노트북이나 작은 화면에서도 FluidEQ에 더 많이 담기고 글자 크기는 그대로입니다.',
   'tour.v27.also.songEnd':
@@ -183,8 +181,6 @@ const tour27 = {
     '깜짝 선곡 옆의 화살표가 듣던 목록의 같은 곡, 같은 초로 돌려보냅니다.',
   'tour.v27.also.camera':
     '창 위쪽의 카메라가 FluidEQ 사진을 찍어 포럼에 바로 붙여넣을 수 있습니다.',
-  'tour.v27.also.punch':
-    '‘자동 정규화’ 아래의 ‘펀치’는 음악을 리미터 쪽으로 더 세게 밀어 줍니다. 타격 사이는 더 꽉 차고, 천장은 절대 넘지 않습니다.',
   'tour.v27.also.albumFolder':
     '앨범이 폴더 이름을 가질 수 있습니다. 앨범 편집기의 ‘앨범 이름’이나 폴더의 ‘폴더 이름으로 앨범 이름 짓기…’를 쓰세요.',
   'tour.v27.also.meter':
@@ -328,26 +324,9 @@ const tour27 = {
     '메인 메뉴의 ‘모양’에 적용 중인 모든 부분이 그림과 함께 나열됩니다. 하나를 누르면 Plus에서 다른 것을 고를 수 있습니다. ‘슬라이더’ 아래에서 크기를 S부터 XL까지 고릅니다.',
   'tour.v27.alsoScenes.notice':
     'Plus의 새 룩은 그림과 함께 알려 주며, 여러 개는 알림 하나로 옵니다.',
-  'tour.v27.trial.name': 'Plus 일주일 무료',
-  'tour.v27.trial.subtitle': '카드 없이, 그다음 결정하세요',
-  'tour.v27.trial.kicker': '장면 · PLUS',
-  'tour.v27.trial.title': 'Plus를 {days}일 무료로, 카드 없이',
-  'tour.v27.trial.lead': '일주일 동안 모든 것을 써 보세요. 그다음 결정하세요.',
-  'tour.v27.trial.firstDay': '1일째',
-  'tour.v27.trial.firstDayLine': '모든 장면과 Plus의 룩이 열립니다.',
-  'tour.v27.trial.beforeEnd': '끝나기 전에',
-  'tour.v27.trial.beforeEndLine': '미리 알려 드립니다.',
-  'tour.v27.trial.lastDay': '{days}일째',
-  'tour.v27.trial.lastDayLine': 'Plus를 계속 쓰거나, 그냥 끝납니다.',
-  'tour.v27.trial.scenes': 'Plus에 포함된 것',
-  'tour.v27.trial.note': '계정당 한 번 무료 일주일. 결제되는 것은 없습니다.',
-  'tour.v27.trialCard.title': 'Plus를 {days}일 무료로',
-  'tour.v27.trialCard.line':
-    '카드 없이. 모든 장면과 Plus의 룩을 일주일 동안, 그다음에 결정하세요.',
-  'tour.v27.trialCard.open': '자세히 보기',
   'tour.v27.getPlus.name': 'Plus 가입',
   'tour.v27.getPlus.subtitle': '장면과 룩, 하나의 구독',
-  'tour.v27.getPlus.kicker': '장면 · PLUS',
+  'tour.v27.getPlus.kicker': 'PLUS',
   'tour.v27.getPlus.title': 'Plus 가입하고 멋진 것들을 누리세요',
   'tour.v27.getPlus.lead':
     'Plus는 장면과 룩을 위한 하나의 구독입니다. Plus가 커질수록 회원인 동안 더 많이 받습니다.',

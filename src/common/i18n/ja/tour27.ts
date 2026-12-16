@@ -1,11 +1,23 @@
 // 2.7 の新機能（`renderer/components/featureTour/release27.tsx`）。
 const tour27 = {
+  'tour.v27.autoNormalize.name': '自動ノーマライズとパンチ',
+  'tour.v27.autoNormalize.subtitle': '安定した音量に、パンチを',
+  'tour.v27.autoNormalize.kicker': 'サイドバー · 自動ノーマライズ',
+  'tour.v27.autoNormalize.title': 'パンチと、一度動いたら落ち着く音量',
+  'tour.v27.autoNormalize.lead':
+    'FluidEQ Engine で自動ノーマライズがオンなら、パンチが音楽をリミッターへより強く押し込みます。打音の間はより厚く、天井は決して超えません。',
+  'tour.v27.autoNormalize.point1': 'サイドバーの自動ノーマライズの下で、パンチを上げます。最大 9 dB。',
+  'tour.v27.autoNormalize.point2': '打音のあとの戻り方を選びます。タイトはすぐに、ブリーズは拍に沿って。',
+  'tour.v27.autoNormalize.point3':
+    '音量は一度動いたら落ち着きます。プリセットはその音量に着き、編集中は操作に合わせて動き、曲は一度だけ下げられます。',
+  'tour.v27.autoNormalize.open': 'EQ を開く',
+
   'tour.v27.tune.name': 'AI で調整',
   'tour.v27.tune.subtitle': '音を伝えると、そのプロファイルが鳴る',
   'tour.v27.tune.kicker': 'DSP · AI で調整',
   'tour.v27.tune.title': '音を伝えるだけで、そのためのプロファイルが聞ける',
   'tour.v27.tune.lead':
-    '曲、アルバム、アーティスト、あるいはどう鳴らしたいかを伝えるだけ。アシスタントがカーブとフィルターを決めます。無料で、ご自身の Claude Code で動きます。',
+    '曲、アルバム、アーティスト、あるいはどう鳴らしたいかを伝えるだけ。アシスタントがカーブとフィルターを決めます。無料で、ご自身の Claude Code でも、Codex や Copilot などいつもの AI からでも動きます。',
   'tour.v27.tune.point1':
     'DSP ページで「AI で調整」を押すと、ページの隣にチャットが開きます。',
   'tour.v27.tune.point2':
@@ -44,19 +56,6 @@ const tour27 = {
   'tour.v27.smart.point3':
     'ワンクリックで手直しし、何がなぜ変わったかを読み、曲やアルバム用に保存します。',
   'tour.v27.smart.open': 'ライブラリを開く',
-  'tour.v27.ownAi.name': '自分の AI を使う',
-  'tour.v27.ownAi.subtitle': 'いつもの AI から調整',
-  'tour.v27.ownAi.kicker': 'AI で調整 · 自分の AI',
-  'tour.v27.ownAi.title': 'いつも使っている AI からサウンドを調整',
-  'tour.v27.ownAi.lead':
-    'オンにすると、FluidEQ はこのコンピューターの AI アシスタント（Claude Code、Codex、Copilot など）に自分自身を追加し、それぞれの接続を最新に保ちます。',
-  'tour.v27.ownAi.point1':
-    '「AI で調整」で ⋯ メニューを開き、「自分の AI を使う」をオンにすると、見つかったアシスタントが一覧になります。',
-  'tour.v27.ownAi.point2':
-    'どれかの横の「開く」を押して自分の言葉で頼むか、例のリクエストをコピーします。',
-  'tour.v27.ownAi.point3':
-    '何を読み、測り、試しているか、作業の様子をここで見られます。「AI で調整」と同じく、残すか元に戻すかを選べます。',
-  'tour.v27.ownAi.open': 'DSP を開く',
 
   'tour.v27.pages.name': 'どのページでもあなたの EQ',
   'tour.v27.pages.subtitle': 'グラフ、あなたの EQ、プリセット、トーン',
@@ -173,8 +172,6 @@ const tour27 = {
   'tour.v27.more.title': 'そのほかの新機能',
 
   'tour.v27.also': '2.7 のその他の新機能',
-  'tour.v27.also.presetVolume':
-    'プリセットの切り替えはその音量に一度で届きます。自動ノーマライズがオンなら、音量は一度だけ、あるべき位置へ動きます。',
   'tour.v27.also.screen':
     'ノートパソコンや小さな画面でも、より多くが収まり、文字の大きさはそのままです。',
   'tour.v27.also.songEnd':
@@ -183,8 +180,6 @@ const tour27 = {
     '「おまかせ再生」の横の矢印で、さっきのリストの同じ曲、同じ秒に戻れます。',
   'tour.v27.also.camera':
     'ウィンドウ上部のカメラで FluidEQ を撮影し、フォーラムにそのまま貼れます。',
-  'tour.v27.also.punch':
-    '「自動ノーマライズ」の下の「パンチ」は、音楽をリミッターへ強めに押し込みます。打音の間は厚く、天井は決して超えません。',
   'tour.v27.also.albumFolder':
     'アルバムにフォルダー名を付けられます。アルバム編集の「アルバム名」か、フォルダーの「フォルダー名でアルバムに名前を付ける…」を使います。',
   'tour.v27.also.meter':
@@ -330,27 +325,9 @@ const tour27 = {
     'メインメニューの「外観」に、着けているすべてのパーツが画像付きで並びます。押すと Plus で別のものを選べます。「スライダー」の下でサイズを S から XL まで選べます。',
   'tour.v27.alsoScenes.notice':
     'Plus の新しいルックは画像付きでお知らせされ、複数あるときはひとつの通知にまとまります。',
-  'tour.v27.trial.name': 'Plus を 1 週間無料で',
-  'tour.v27.trial.subtitle': 'カード不要、そのあと決める',
-  'tour.v27.trial.kicker': 'シーン · PLUS',
-  'tour.v27.trial.title': 'Plus を {days} 日間無料、カード不要で',
-  'tour.v27.trial.lead': '1 週間、すべて試せます。そのあと決めてください。',
-  'tour.v27.trial.firstDay': '1 日目',
-  'tour.v27.trial.firstDayLine': 'すべてのシーンと Plus のルックが使えます。',
-  'tour.v27.trial.beforeEnd': '終わる前に',
-  'tour.v27.trial.beforeEndLine': 'お知らせします。',
-  'tour.v27.trial.lastDay': '{days} 日目',
-  'tour.v27.trial.lastDayLine': 'Plus を続けるか、そのまま終わります。',
-  'tour.v27.trial.scenes': 'Plus に含まれるもの',
-  'tour.v27.trial.note':
-    '無料の 1 週間はアカウントごとに 1 回。請求はありません。',
-  'tour.v27.trialCard.title': 'Plus を {days} 日間無料で',
-  'tour.v27.trialCard.line':
-    'カード不要。すべてのシーンと Plus のルックを 1 週間、それから決めてください。',
-  'tour.v27.trialCard.open': '詳しく見る',
   'tour.v27.getPlus.name': 'Plus に登録',
   'tour.v27.getPlus.subtitle': 'シーンもルックも、ひとつのサブスクリプションで',
-  'tour.v27.getPlus.kicker': 'シーン · PLUS',
+  'tour.v27.getPlus.kicker': 'PLUS',
   'tour.v27.getPlus.title': 'Plus で、すばらしいものを手に入れよう',
   'tour.v27.getPlus.lead':
     'Plus はシーンとルックのためのひとつのサブスクリプション。Plus が育つほど、メンバーでいる間に手に入るものが増えます。',

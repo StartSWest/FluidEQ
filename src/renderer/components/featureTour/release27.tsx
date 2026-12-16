@@ -1,10 +1,11 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import OwnAiDrawing from '../../help/live/ownAiFigure';
 import LitSlide from './LitSlide';
 import MoreSlide from './MoreSlide';
-import PlusTrialCard from './PlusTrialCard';
 import TourLiveFigure from './TourLiveFigure';
+import AutoNormalizeLive, {
+  AUTO_NORMALIZE_STRIP,
+} from './live27/AutoNormalizeLive';
 import FeaturesMenu, { FEATURES_MENU } from './live27/FeaturesMenu';
 import EveryPageLive, {
   PAGES_SHOTS,
@@ -33,10 +34,11 @@ import WalkSlide from './walk/WalkSlide';
 import type { ISlideActions } from './slides';
 
 /**
- * 2.7's sound, in the sound's What's New, in 2.6's look A: Tune with AI
- * first, the release's headline, with what it leads to - a preset kept with
- * its own song or album - and Smart EQ, which makes one with no AI, then
- * the same tools from the listener's own AI; then the EQ on every page, the
+ * 2.7 in the What's New that opens after an update, in 2.6's look A (the
+ * order is `slides.ts`'s): Plus and Auto normalize with Punch first, then
+ * Tune with AI, which works from the listener's own AI too, with what it
+ * leads to - a preset kept with its own song or album - and Smart EQ, which
+ * makes one with no AI; then the EQ on every page, the
  * knob EQ, Saturation on the Equaliser's bands, Gaming profiles shared from
  * the Lab, what else shapes an output and a mic beside FluidEQ, the
  * Library's menus and columns, the parts of FluidEQ that can be switched
@@ -45,6 +47,35 @@ import type { ISlideActions } from './slides';
  * listener's. The sliders and knobs left for the Scenes part on 2026-12-15:
  * the menu's Controls row they walked is gone, and they are Store looks.
  */
+
+/**
+ * Auto normalize and Punch, the side bar's strip down the slide's height, on
+ * made-up values (`AutoNormalizeLive`): Punch first, then how the volume now
+ * moves once and stays (Ivan, 2026-12-16: "the sec one more important is the
+ * punch feature in the auto normalizer", "and what ever new is on
+ * autonormalizer behavior").
+ */
+export function AutoNormalizeSlide({ actions }: { actions: ISlideActions }) {
+  return (
+    <LitSlide
+      prefix="tour.v27.autoNormalize"
+      isTall
+      onOpen={() => actions.openTab('eq')}
+      figure={
+        <TourLiveFigure
+          Drawing={AutoNormalizeLive}
+          width={AUTO_NORMALIZE_STRIP.width}
+          height={AUTO_NORMALIZE_STRIP.height}
+          marks={[
+            { target: '.side-bar__punch .knob' },
+            { target: '.side-bar__punch-returns' },
+            { target: '.side-bar__preamp .switch' },
+          ]}
+        />
+      }
+    />
+  );
+}
 
 export function TuneSlide({ actions }: { actions: ISlideActions }) {
   return (
@@ -84,35 +115,6 @@ export function SmartEqSlide({ actions }: { actions: ISlideActions }) {
       still={SMART_STILL}
       width={TOUR_WINDOW.width}
       height={TOUR_WINDOW.height}
-    />
-  );
-}
-
-/**
- * "Use your own AI", drawn by Help's own figure of its card (three made-up
- * assistants connected, one brought up to date), never the listener's.
- */
-export function OwnAiSlide({ actions }: { actions: ISlideActions }) {
-  return (
-    <LitSlide
-      prefix="tour.v27.ownAi"
-      isTall
-      onOpen={() => actions.openTab('dsp')}
-      figure={
-        <TourLiveFigure
-          Drawing={OwnAiDrawing}
-          width={420}
-          height={900}
-          marks={[
-            { target: '.studio-agent__head .switch' },
-            {
-              target:
-                '.sound-agent__providers > :nth-child(2) .sound-agent__open',
-            },
-            { target: '.sound-agent__step:nth-child(3)' },
-          ]}
-        />
-      }
     />
   );
 }
@@ -246,7 +248,6 @@ export function MoreSoundSlide() {
     <MoreSlide
       kicker="tour.v27.also"
       lines={[
-        ['volume', 'tour.v27.also.presetVolume'],
         ['monitor', 'tour.v27.also.screen'],
         ['next', 'tour.v27.also.songEnd'],
         ['graph', 'tour.v27.also.curve'],
@@ -257,12 +258,17 @@ export function MoreSoundSlide() {
         ['genre', 'tour.v27.also.presetKept'],
         ['shuffle', 'tour.v27.also.surprise'],
         ['camera', 'tour.v27.also.camera'],
-        ['motion', 'tour.v27.also.punch'],
         ['folder', 'tour.v27.also.albumFolder'],
         ['eqBars', 'tour.v27.also.meter'],
         ['menu', 'tour.v27.also.tray'],
+        ['graph', 'tour.v27.alsoScenes.slope'],
+        ['eqBars', 'tour.v27.alsoScenes.city'],
+        ['image', 'tour.v27.alsoScenes.editor'],
+        ['theme', 'tour.v27.alsoScenes.lookMenu'],
+        ['bell', 'tour.v27.alsoScenes.notice'],
+        ['plus', 'tour.v27.alsoScenes.plus'],
+        ['monitor', 'tour.v27.alsoScenes.wallpapers'],
       ]}
-      after={<PlusTrialCard />}
     />
   );
 }

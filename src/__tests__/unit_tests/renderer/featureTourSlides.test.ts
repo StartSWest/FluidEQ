@@ -8,33 +8,33 @@ const idsOf = (version: string, release?: string) =>
     .map((slide) => slide.id);
 
 describe("What's new in 2.7", () => {
-  it('opens on Tune with AI, then keeps 2.6 as new under its number', () => {
+  it('opens on Plus and Punch, then keeps 2.6 as new under its number', () => {
     expect(idsOf('2.7.0', '2.7')).toEqual([
+      'get-plus-27',
+      'store-27',
+      'auto-normalize-27',
+      'themes-27',
       'tune-27',
       'record-27',
       'smart-eq-27',
-      'own-ai-27',
       'pages-27',
       'knob-eq-27',
       'saturation-27',
+      'edit-look-27',
+      'favourites-27',
       'gaming-share-27',
       'output-27',
       'mic-27',
       'library-27',
       'features-27',
       'more-27',
-      'get-plus-27',
-      'plus-trial-27',
-      'store-27',
-      'themes-27',
       'grid-27',
-      'edit-look-27',
       'ideas-27',
-      'favourites-27',
       'studio-27',
       'more-scenes-27',
     ]);
-    expect(featureTourFor('2.7.0')[0].id).toBe('tune-27');
+    // Plus first (Ivan, 2026-12-16: "number 1 is plus"), Punch second.
+    expect(featureTourFor('2.7.0')[0].id).toBe('get-plus-27');
     expect(idsOf('2.7.0', '2.6')).toEqual(idsOf('2.6.0', '2.6'));
     // 2.5 is no longer announced once 2.7 is out, as 2.4 was not in 2.6.
     expect(idsOf('2.7.0', '2.5')).toEqual([]);

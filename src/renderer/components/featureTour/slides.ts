@@ -93,8 +93,8 @@ import {
   LibraryMenusSlide,
   MicAroundSlide,
   MoreSoundSlide,
+  AutoNormalizeSlide,
   OutputSlide,
-  OwnAiSlide,
   SaturationSlide,
   TuneSlide,
 } from './release27';
@@ -109,9 +109,7 @@ import {
   StudioSlide27,
 } from './release27Visuals';
 import GetPlusSlide from './GetPlusSlide';
-import { GET_PLUS_SLIDE } from './getPlusOffer';
-import PlusTrialSlide from './PlusTrialSlide';
-import { PLUS_TRIAL_SLIDE } from './plusTrialOffer';
+import { GET_PLUS_SLIDE, PLUS_TAB_SLIDE } from './getPlusOffer';
 
 /**
  * The workspace tabs a slide can send the user to. `community` is Plus;
@@ -223,21 +221,18 @@ const RELEASE_17: TSlideEntry[] = [
   ROOM,
   {
     id: 'fluideq-plus',
-    part: 'visuals',
     titleKey: 'tour.plus.title',
     subtitleKey: 'tour.plus.subtitle',
     Body: PlusSlide,
   },
   {
     id: 'visualizers',
-    part: 'visuals',
     titleKey: 'tour.visualizers.title',
     subtitleKey: 'tour.visualizers.subtitle',
     Body: VisualizersSlide,
   },
   {
     id: 'dynamic-lighting',
-    part: 'visuals',
     titleKey: 'tour.lighting.title',
     subtitleKey: 'tour.lighting.subtitle',
     Body: DynamicLightingSlide,
@@ -265,14 +260,12 @@ const RELEASE_20: TSlideEntry[] = [
   },
   {
     id: 'visualizer-engine',
-    part: 'visuals',
     titleKey: 'tour.gpu.title',
     subtitleKey: 'tour.gpu.subtitle',
     Body: VisualizerEngineSlide,
   },
   {
     id: 'pointer-sparks',
-    part: 'visuals',
     titleKey: 'tour.sparks.title',
     subtitleKey: 'tour.sparks.subtitle',
     Body: SparksSlide,
@@ -388,7 +381,6 @@ const RELEASE_22: TSlideEntry[] = [
   },
   {
     id: 'karaoke-background',
-    part: 'visuals',
     titleKey: 'tour.karaokeBackground.title',
     subtitleKey: 'tour.karaokeBackground.subtitle',
     Body: KaraokeBackgroundSlide,
@@ -448,7 +440,6 @@ const RELEASE_24: TSlideEntry[] = [
   },
   {
     id: 'scene-controls',
-    part: 'visuals',
     titleKey: 'tour.controls.title',
     subtitleKey: 'tour.controls.subtitle',
     Body: SceneControlsSlide,
@@ -570,14 +561,12 @@ const RELEASE_26: TSlideEntry[] = [
   // The Scenes tab's own What's New, in the same look, Plus first.
   {
     id: 'plus-26',
-    part: 'visuals',
     titleKey: 'tour.v26.plus.name',
     subtitleKey: 'tour.v26.plus.subtitle',
     Body: PlusSlide26,
   },
   {
     id: 'looks-26',
-    part: 'visuals',
     titleKey: 'tour.v26.looks.name',
     subtitleKey: 'tour.v26.looks.subtitle',
     Body: LooksSlide,
@@ -591,7 +580,6 @@ const RELEASE_26: TSlideEntry[] = [
   },
   {
     id: 'colours-26',
-    part: 'visuals',
     titleKey: 'tour.v26.colours.name',
     subtitleKey: 'tour.v26.colours.subtitle',
     Body: ColoursSlide,
@@ -599,19 +587,48 @@ const RELEASE_26: TSlideEntry[] = [
 ];
 
 /**
- * 2.7's sound (look A, as 2.6's): Tune with AI, a record's own preset, Smart
- * EQ and the listener's own AI; the EQ on every page, the knob EQ and
- * Saturation on the Equaliser's bands; Gaming profiles shared from the Lab,
- * an output's own effects and Windows' spatial sound, the Mic tab's mic as
- * Windows' and what Windows does around it, the Library's right-click menus
- * and columns, and the parts of FluidEQ that can be switched off (a song
- * shared over Share Audio bringing its sound is in their "Also"); and in the
- * Scenes tab's own, Plus and its free week, the Store and a window theme
- * dressing the whole window, graph scenes on the EQ's grid with Publish's
- * check, Edit look, the Studio's ideas, Favourites in the look picker, and
- * the simpler Studio.
+ * 2.7, in the order Ivan gave on 2026-12-16 ("number 1 is plus", "the sec
+ * one more important is the punch feature in the auto normalizer"): Plus
+ * first, one page of it for each person, because what matters is that people
+ * try it ("I just need user to try plus"): what Plus brings, with the free
+ * week on its button, to whoever could get it, and the Plus tab itself to a
+ * member ("you have two get plus and plus what are they for?"); then Auto normalize with
+ * Punch and what changed in how it keeps the volume; then a window theme
+ * dressing the whole window; then Tune with AI (from the listener's own AI
+ * too, said there and not on a page of its own: "if I have tune with ai no
+ * need for showing use another ai"), a record's own preset and Smart EQ; the
+ * EQ on every page, the knob EQ and Saturation; Edit look and Favourites;
+ * Gaming profiles shared, an output's own effects, the Mic in Windows, the
+ * Library's menus, the parts that can be switched off, and the rest. Only
+ * the Studio's news stays in the Scenes tab's own ("only studio stuffs stay
+ * there"): graph scenes checked on the grid as they are published, the
+ * Studio's ideas, the simpler Studio and the rest of its changes.
  */
 const RELEASE_27: TSlideEntry[] = [
+  {
+    id: GET_PLUS_SLIDE,
+    titleKey: 'tour.v27.getPlus.name',
+    subtitleKey: 'tour.v27.getPlus.subtitle',
+    Body: GetPlusSlide,
+  },
+  {
+    id: PLUS_TAB_SLIDE,
+    titleKey: 'tour.v27.store.name',
+    subtitleKey: 'tour.v27.store.subtitle',
+    Body: StoreSlide,
+  },
+  {
+    id: 'auto-normalize-27',
+    titleKey: 'tour.v27.autoNormalize.name',
+    subtitleKey: 'tour.v27.autoNormalize.subtitle',
+    Body: AutoNormalizeSlide,
+  },
+  {
+    id: 'themes-27',
+    titleKey: 'tour.v27.themes.name',
+    subtitleKey: 'tour.v27.themes.subtitle',
+    Body: ThemesSlide,
+  },
   {
     id: 'tune-27',
     titleKey: 'tour.v27.tune.name',
@@ -631,12 +648,6 @@ const RELEASE_27: TSlideEntry[] = [
     Body: SmartEqSlide,
   },
   {
-    id: 'own-ai-27',
-    titleKey: 'tour.v27.ownAi.name',
-    subtitleKey: 'tour.v27.ownAi.subtitle',
-    Body: OwnAiSlide,
-  },
-  {
     id: 'pages-27',
     titleKey: 'tour.v27.pages.name',
     subtitleKey: 'tour.v27.pages.subtitle',
@@ -653,6 +664,18 @@ const RELEASE_27: TSlideEntry[] = [
     titleKey: 'tour.v27.saturation.name',
     subtitleKey: 'tour.v27.saturation.subtitle',
     Body: SaturationSlide,
+  },
+  {
+    id: 'edit-look-27',
+    titleKey: 'tour.v27.editLook.name',
+    subtitleKey: 'tour.v27.editLook.subtitle',
+    Body: EditLookSlide,
+  },
+  {
+    id: 'favourites-27',
+    titleKey: 'tour.v27.favourites.name',
+    subtitleKey: 'tour.v27.favourites.subtitle',
+    Body: FavouritesSlide,
   },
   {
     id: 'gaming-share-27',
@@ -691,34 +714,6 @@ const RELEASE_27: TSlideEntry[] = [
     Body: MoreSoundSlide,
   },
   {
-    id: GET_PLUS_SLIDE,
-    part: 'visuals',
-    titleKey: 'tour.v27.getPlus.name',
-    subtitleKey: 'tour.v27.getPlus.subtitle',
-    Body: GetPlusSlide,
-  },
-  {
-    id: PLUS_TRIAL_SLIDE,
-    part: 'visuals',
-    titleKey: 'tour.v27.trial.name',
-    subtitleKey: 'tour.v27.trial.subtitle',
-    Body: PlusTrialSlide,
-  },
-  {
-    id: 'store-27',
-    part: 'visuals',
-    titleKey: 'tour.v27.store.name',
-    subtitleKey: 'tour.v27.store.subtitle',
-    Body: StoreSlide,
-  },
-  {
-    id: 'themes-27',
-    part: 'visuals',
-    titleKey: 'tour.v27.themes.name',
-    subtitleKey: 'tour.v27.themes.subtitle',
-    Body: ThemesSlide,
-  },
-  {
     id: 'grid-27',
     part: 'visuals',
     titleKey: 'tour.v27.grid.name',
@@ -726,25 +721,11 @@ const RELEASE_27: TSlideEntry[] = [
     Body: GridSlide,
   },
   {
-    id: 'edit-look-27',
-    part: 'visuals',
-    titleKey: 'tour.v27.editLook.name',
-    subtitleKey: 'tour.v27.editLook.subtitle',
-    Body: EditLookSlide,
-  },
-  {
     id: 'ideas-27',
     part: 'visuals',
     titleKey: 'tour.v27.ideas.name',
     subtitleKey: 'tour.v27.ideas.subtitle',
     Body: IdeasSlide,
-  },
-  {
-    id: 'favourites-27',
-    part: 'visuals',
-    titleKey: 'tour.v27.favourites.name',
-    subtitleKey: 'tour.v27.favourites.subtitle',
-    Body: FavouritesSlide,
   },
   {
     id: 'studio-27',
@@ -909,7 +890,6 @@ const ALWAYS: TSlideEntry[] = [
   },
   {
     id: 'custom-looks',
-    part: 'visuals',
     titleKey: 'tour.looks.title',
     subtitleKey: 'tour.looks.subtitle',
     Body: CustomLooksSlide,

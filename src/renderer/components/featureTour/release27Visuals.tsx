@@ -163,17 +163,10 @@ export function MoreScenesSlide() {
     <MoreSlide
       kicker="tour.v27.alsoScenes"
       lines={[
-        ['graph', 'tour.v27.alsoScenes.slope'],
         ['layout', 'tour.v27.alsoScenes.edges'],
-        ['eqBars', 'tour.v27.alsoScenes.city'],
         ['theme', 'tour.v27.alsoScenes.colours'],
-        ['image', 'tour.v27.alsoScenes.editor'],
         ['reset', 'tour.v27.alsoScenes.undo'],
         ['folder', 'tour.v27.alsoScenes.projects'],
-        ['monitor', 'tour.v27.alsoScenes.wallpapers'],
-        ['plus', 'tour.v27.alsoScenes.plus'],
-        ['theme', 'tour.v27.alsoScenes.lookMenu'],
-        ['bell', 'tour.v27.alsoScenes.notice'],
       ]}
     />
   );

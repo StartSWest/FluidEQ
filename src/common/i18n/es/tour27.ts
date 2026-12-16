@@ -1,11 +1,26 @@
 // Novedades de la 2.7 (`renderer/components/featureTour/release27.tsx`).
 const tour27 = {
+  'tour.v27.autoNormalize.name': 'Normalizar automáticamente y Fuerza',
+  'tour.v27.autoNormalize.subtitle': 'Volumen estable y más fuerza',
+  'tour.v27.autoNormalize.kicker': 'BARRA LATERAL · NORMALIZAR AUTOMÁTICAMENTE',
+  'tour.v27.autoNormalize.title':
+    'Fuerza, y un volumen que se mueve una vez y se queda',
+  'tour.v27.autoNormalize.lead':
+    'Con Normalizar automáticamente encendido en el FluidEQ Engine, Fuerza empuja la música más fuerte contra el limitador: más cuerpo entre golpe y golpe, sin pasar nunca del techo.',
+  'tour.v27.autoNormalize.point1':
+    'En la barra lateral, bajo Normalizar automáticamente, sube Fuerza, hasta 9 dB.',
+  'tour.v27.autoNormalize.point2':
+    'Elige cómo vuelve tras cada golpe: Firme, al instante, o Respira, a lo largo del compás.',
+  'tour.v27.autoNormalize.point3':
+    'El volumen se mueve una vez y se queda: un preset llega a su nivel, una edición lo mueve mientras la haces y una canción se baja una sola vez.',
+  'tour.v27.autoNormalize.open': 'Abrir EQ',
+
   'tour.v27.tune.name': 'Afinar con IA',
   'tour.v27.tune.subtitle': 'Nombra un sonido y escucha un perfil',
   'tour.v27.tune.kicker': 'DSP · AFINAR CON IA',
   'tour.v27.tune.title': 'Nombra un sonido y escucha un perfil hecho para él',
   'tour.v27.tune.lead':
-    'Nombra una canción, un álbum o un artista, o di cómo debe sonar. El asistente ajusta la curva y los filtros, gratis, con tu propio Claude Code.',
+    'Nombra una canción, un álbum o un artista, o di cómo debe sonar. El asistente ajusta la curva y los filtros, gratis, con tu propio Claude Code o desde la IA que ya usas, como Codex o Copilot.',
   'tour.v27.tune.point1':
     'En la página DSP, pulsa Afinar con IA. Su chat se abre junto a la página.',
   'tour.v27.tune.point2':
@@ -44,19 +59,6 @@ const tour27 = {
   'tour.v27.smart.point3':
     'Retócalo con un clic, lee qué cambió y por qué, y guárdalo para la canción o el álbum.',
   'tour.v27.smart.open': 'Abrir Biblioteca',
-  'tour.v27.ownAi.name': 'Usa tu propia IA',
-  'tour.v27.ownAi.subtitle': 'Afina desde la IA que ya usas',
-  'tour.v27.ownAi.kicker': 'AFINAR CON IA · TU PROPIA IA',
-  'tour.v27.ownAi.title': 'Afina tu sonido desde la IA que ya usas',
-  'tour.v27.ownAi.lead':
-    'Actívalo y FluidEQ se añade solo a los asistentes de IA de este equipo, como Claude Code, Codex y Copilot, y mantiene cada conexión al día.',
-  'tour.v27.ownAi.point1':
-    'En Afinar con IA, abre el menú ⋯ y activa Usa tu propia IA: verás cada asistente que encontró.',
-  'tour.v27.ownAi.point2':
-    'Pulsa Abrir junto a uno y pídele lo que quieras con tus palabras, o copia uno de los ejemplos.',
-  'tour.v27.ownAi.point3':
-    'Míralo trabajar aquí: lo que lee, mide y prueba. Consérvalo o recupera lo de antes, como en Afinar con IA.',
-  'tour.v27.ownAi.open': 'Abrir DSP',
 
   'tour.v27.pages.name': 'Tu EQ en todas las páginas',
   'tour.v27.pages.subtitle': 'Gráfica, Tu EQ, Preset y Tono',
@@ -173,8 +175,6 @@ const tour27 = {
   'tour.v27.more.title': 'Todo lo demás que es nuevo',
 
   'tour.v27.also': 'También en la 2.7',
-  'tour.v27.also.presetVolume':
-    'Un cambio de preset llega a su volumen: con Normalizar automáticamente, el nivel se mueve una sola vez, hasta donde le toca.',
   'tour.v27.also.screen':
     'En un portátil o una pantalla pequeña cabe más FluidEQ, y las letras siguen igual de grandes.',
   'tour.v27.also.songEnd':
@@ -183,8 +183,6 @@ const tour27 = {
     'La flecha junto a Sorpréndeme te devuelve a la lista que sonaba, en la misma canción y el mismo segundo.',
   'tour.v27.also.camera':
     'La cámara de lo alto de la ventana hace una foto de FluidEQ, lista para pegarla en el foro.',
-  'tour.v27.also.punch':
-    'Fuerza, bajo Normalizar automáticamente, empuja la música más fuerte contra el limitador: más cuerpo entre golpe y golpe, sin pasar nunca del techo.',
   'tour.v27.also.albumFolder':
     'Un álbum puede tomar el nombre de su carpeta: Nombre del álbum en el editor del álbum, o Nombrar álbumes por su carpeta… en una carpeta.',
   'tour.v27.also.meter':
@@ -332,27 +330,9 @@ const tour27 = {
     'Aspecto, en el menú principal, lista cada pieza que llevas, con su foto: pulsa una para elegir otra en Plus. Bajo Deslizadores, su tamaño de S a XL.',
   'tour.v27.alsoScenes.notice':
     'Un look nuevo en Plus se anuncia con su foto, y varios llegan en un solo aviso.',
-  'tour.v27.trial.name': 'Plus, una semana gratis',
-  'tour.v27.trial.subtitle': 'Sin tarjeta, y luego decides',
-  'tour.v27.trial.kicker': 'ESCENAS · PLUS',
-  'tour.v27.trial.title': 'Plus, {days} días gratis y sin tarjeta',
-  'tour.v27.trial.lead': 'Pruébalo todo una semana. Luego decides.',
-  'tour.v27.trial.firstDay': 'Día 1',
-  'tour.v27.trial.firstDayLine':
-    'Todas las escenas y los looks de Plus están abiertos.',
-  'tour.v27.trial.beforeEnd': 'Antes del final',
-  'tour.v27.trial.beforeEndLine': 'Te avisamos.',
-  'tour.v27.trial.lastDay': 'Día {days}',
-  'tour.v27.trial.lastDayLine': 'Sigues con Plus, o termina sola.',
-  'tour.v27.trial.scenes': 'Qué incluye Plus',
-  'tour.v27.trial.note': 'Una semana gratis por cuenta. No se cobra nada.',
-  'tour.v27.trialCard.title': 'Plus, gratis {days} días',
-  'tour.v27.trialCard.line':
-    'Sin tarjeta. Todas las escenas y los looks de Plus durante una semana, y luego decides.',
-  'tour.v27.trialCard.open': 'Ver cómo',
   'tour.v27.getPlus.name': 'Hazte Plus',
   'tour.v27.getPlus.subtitle': 'Escenas y looks, una suscripción',
-  'tour.v27.getPlus.kicker': 'ESCENAS · PLUS',
+  'tour.v27.getPlus.kicker': 'PLUS',
   'tour.v27.getPlus.title': 'Hazte Plus y consigue cosas increíbles',
   'tour.v27.getPlus.lead':
     'Plus es una suscripción para escenas y looks. Cuanto más crece, más tienes, mientras seas miembro.',

@@ -68,7 +68,6 @@ const RETURNS: ReadonlyArray<{
  * asked for is written next (`EqCutKnob` has the same shape, and why).
  */
 export default function SideBarPunch() {
-  const { t } = useTranslation();
   const { isAutoPreAmpOn, isBlockingError, refreshState, setGlobalError } =
     useFluidEqShell();
   const saved = useSavedPunch();
@@ -120,7 +119,39 @@ export default function SideBarPunch() {
     }
   };
 
-  const isDisabled = !isHeard || isBlockingError;
+  return (
+    <PunchControls
+      shown={shown}
+      isHeard={isHeard}
+      isDisabled={!isHeard || isBlockingError}
+      hint={hint}
+      onWrite={write}
+    />
+  );
+}
+
+interface IPunchControlsProps {
+  shown: IPunch;
+  isHeard: boolean;
+  isDisabled: boolean;
+  hint: TranslationKey;
+  onWrite: (punch: IPunch) => Promise<void>;
+}
+
+/**
+ * Punch as it is drawn, on the values it is given: the side bar's own
+ * control passes this computer's, What's New's picture of the side bar
+ * passes made-up ones (`AutoNormalizeLive`), so the picture is always the
+ * real control and never a copy of its markup.
+ */
+export function PunchControls({
+  shown,
+  isHeard,
+  isDisabled,
+  hint,
+  onWrite,
+}: IPunchControlsProps) {
+  const { t } = useTranslation();
   return (
     <div
       className={`side-bar__punch${isHeard ? '' : ' is-unheard'}`}
@@ -138,7 +169,7 @@ export default function SideBarPunch() {
         unit="dB"
         defaultValue={0}
         isDisabled={isDisabled}
-        handleChange={(db) => write({ ...shown, db })}
+        handleChange={(db) => onWrite({ ...shown, db })}
       />
       <div
         className="side-bar__punch-returns"
@@ -156,7 +187,7 @@ export default function SideBarPunch() {
             disabled={isDisabled || shown.db === 0}
             className={shown.character === value ? 'is-selected' : undefined}
             onClick={() => {
-              write({ ...shown, character: value }).catch(() => undefined);
+              onWrite({ ...shown, character: value }).catch(() => undefined);
             }}
           >
             <svg viewBox="0 0 24 19" aria-hidden="true">

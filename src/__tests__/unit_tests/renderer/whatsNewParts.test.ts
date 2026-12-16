@@ -12,43 +12,29 @@ import {
 
 /**
  * What's New in two that never meet (Ivan, 2026-11-11: "for EQ only, and
- * nothing to do with the visualizer, never. So anything related to
- * visualizers and studio and keyboard lighting should be a completely
- * separate what's new").
+ * nothing to do with the visualizer, never"), narrowed on 2026-12-16 to the
+ * Studio alone: Plus, window themes, looks, scenes on the graph and lighting
+ * are all in the What's New that opens after an update, and the Scenes tab's
+ * own keeps what is made in the Studio ("move all those other whats new
+ * that are inside the gallery to main whats new, only studio stuffs stay
+ * there").
  */
 
-/** Every slide about scenes, the Gallery, the Studio or lighting. */
+/** Every slide about the Studio: making, publishing and checking scenes. */
 const VISUALS = [
-  'fluideq-plus',
-  'visualizers',
-  'dynamic-lighting',
-  'visualizer-engine',
-  'pointer-sparks',
   'studio',
   'studio-chat',
-  'karaoke-background',
-  'custom-looks',
   'studio-animations',
   'studio-pictures',
   'studio-stage',
   'studio-ai',
-  'scene-controls',
   'studio-fullscreen',
   'studio-watch',
   'studio-makers',
   'studio-code',
   // 2.6's and 2.7's, in the Scenes tab's own.
-  'plus-26',
-  'looks-26',
   'publish-26',
-  'colours-26',
-  'get-plus-27',
-  'plus-trial-27',
-  'store-27',
-  'themes-27',
   'grid-27',
-  'edit-look-27',
-  'favourites-27',
   'ideas-27',
   'studio-27',
   'more-scenes-27',
@@ -96,15 +82,20 @@ describe("What's New: the sound's and the visualizers'", () => {
     expect([...parts].sort()).toEqual(all.map((slide) => slide.id).sort());
   });
 
-  it('opens 2.5 on its signing, then 2.4’s sound, then the standing slides', () => {
+  it('opens 2.5 on its signing, then 2.4’s, then the standing slides', () => {
     const sound = slidesOfPart(featureTourFor('2.5.0'), 'sound');
-    expect(sound.slice(0, 2).map((slide) => [slide.id, slide.release])).toEqual(
-      [
-        ['signed', '2.5'],
-        ['song-level', '2.4'],
-      ],
-    );
-    expect(sound.slice(2).every((slide) => slide.release === undefined)).toBe(
+    // A scene's own controls left the Studio's What's New for this one on
+    // 2026-12-16 ("only studio stuffs stay there").
+    expect(
+      sound
+        .filter((slide) => slide.release !== undefined)
+        .map((slide) => [slide.id, slide.release]),
+    ).toEqual([
+      ['signed', '2.5'],
+      ['song-level', '2.4'],
+      ['scene-controls', '2.4'],
+    ]);
+    expect(sound.slice(3).every((slide) => slide.release === undefined)).toBe(
       true,
     );
     expect(featureTourFor('2.5.3')).toEqual(featureTourFor('2.5.0'));
@@ -124,7 +115,7 @@ describe("What's New: the sound's and the visualizers'", () => {
     expect(visuals[0].id).toBe('studio-fullscreen');
   });
 
-  it('keeps 2.4’s visualizers as new in the Visualizers’ own', () => {
+  it('keeps 2.4’s Studio as new in the Visualizers’ own', () => {
     const visuals = slidesOfPart(featureTourFor('2.5.0'), 'visuals');
     expect(
       visuals.filter((slide) => slide.release === '2.4').map((s) => s.id),
@@ -133,13 +124,12 @@ describe("What's New: the sound's and the visualizers'", () => {
       'studio-pictures',
       'studio-stage',
       'studio-ai',
-      'scene-controls',
     ]);
   });
 
   it('marks the Visualizers’ news only for a release that brought some', () => {
     expect(newInPart(featureTourFor('2.4.0'), 'visuals', '2.4.0')).toHaveLength(
-      5,
+      4,
     );
     expect(
       newInPart(featureTourFor('2.5.0'), 'visuals', '2.5.0').map((s) => s.id),

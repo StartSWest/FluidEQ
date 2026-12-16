@@ -29,8 +29,11 @@ import {
   type ITourSlide,
   type TTourTab,
 } from './slides';
-import { GET_PLUS_SLIDE, useGetPlusOffered } from './getPlusOffer';
-import { PLUS_TRIAL_SLIDE, usePlusTrialOffered } from './plusTrialOffer';
+import {
+  GET_PLUS_SLIDE,
+  PLUS_TAB_SLIDE,
+  useGetPlusOffered,
+} from './getPlusOffer';
 import '../../styles/FeatureTour.scss';
 
 interface IFeatureTourProps {
@@ -75,16 +78,15 @@ export default function FeatureTour({
 }: IFeatureTourProps) {
   const { t } = useTranslation();
   const hasCoffee = getSupportMethods().includes('coffee');
-  const trialOffered = usePlusTrialOffered();
   const plusOffered = useGetPlusOffered();
   const slides = useMemo(
     () =>
       slidesOfPart(allSlides, part).filter(
         (slide) =>
-          (slide.id !== PLUS_TRIAL_SLIDE || trialOffered) &&
-          (slide.id !== GET_PLUS_SLIDE || plusOffered),
+          (slide.id !== GET_PLUS_SLIDE || plusOffered) &&
+          (slide.id !== PLUS_TAB_SLIDE || !plusOffered),
       ),
-    [allSlides, part, trialOffered, plusOffered],
+    [allSlides, part, plusOffered],
   );
   const isVisuals = part === 'visuals';
   const [index, setIndex] = useState(0);
