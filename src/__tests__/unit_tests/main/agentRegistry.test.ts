@@ -40,6 +40,34 @@ const provider = (
   return { it, calls };
 };
 
+describe('an assistant FluidEQ no longer joins', () => {
+  it('is taken out of once a sitting, whatever the switch says, and has no line', async () => {
+    const claude = provider('claude-code', true);
+    const takes: string[] = [];
+    const retired = (installed: boolean) => ({
+      id: 'gemini',
+      installed: () => installed,
+      take: async (): Promise<TProviderDone> => {
+        takes.push(installed ? 'there' : 'missing');
+        return { ok: true };
+      },
+    });
+    const registry = createAgentRegistry({
+      providers: [claude.it],
+      retired: [retired(true), retired(false)],
+      send: () => undefined,
+    });
+    await registry.follow(AT);
+    await registry.follow(undefined);
+    await registry.follow(AT);
+    // The control: the live assistant followed every pass.
+    expect(claude.calls).toEqual(['put KEY', 'take', 'put KEY']);
+    // The retired one: once, and only where it is.
+    expect(takes).toEqual(['there']);
+    expect(Object.keys(registry.read())).not.toContain('gemini');
+  });
+});
+
 describe('the AI assistants following the door', () => {
   it('adds itself to each installed one and says where it stands', async () => {
     const claude = provider('claude-code', true);

@@ -64,7 +64,7 @@ const helpDetails = {
   'help.ownai.tip':
     '켠 뒤에는 AI에서 새 대화를 시작하세요. 이미 열려 있던 대화에는 FluidEQ의 도구가 없습니다.',
   'help.ownai.keywords':
-    '내 ai, 나의 ai, codex, claude code, copilot, vs code, cursor, gemini, antigravity, windsurf, mcp, 어시스턴트, 에이전트, 열기, 내 ai용으로 복사, 프롬프트, 연결됨, 업데이트, 키, 지금 앨범',
+    '내 ai, 나의 ai, codex, claude code, copilot, vs code, cursor, antigravity, agy, windsurf, mcp, 어시스턴트, 에이전트, 열기, 내 ai용으로 복사, 프롬프트, 연결됨, 업데이트, 키, 지금 앨범',
   'help.ownai.switch':
     '이 컴퓨터의 모든 AI에 FluidEQ를 추가합니다. 끄면 다시 뺍니다.',
   'help.ownai.list':

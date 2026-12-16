@@ -89,28 +89,29 @@ describe('how each assistant is started', () => {
     );
     expect(agentOpener('cursor', everything)).toBeUndefined();
     expect(agentOpener('windsurf', everything)).toBeUndefined();
+    // Antigravity opens by its command line, agy, and there is none here.
     expect(agentOpener('antigravity', everything)).toBeUndefined();
   });
 
   it('starts a terminal program on Windows only, and never from an odd path', () => {
     expect(
       agentOpener(
-        'gemini',
-        places(['/usr/local/bin/gemini'], [], 'linux', '/usr/local/bin'),
+        'antigravity',
+        places(['/usr/local/bin/agy'], [], 'linux', '/usr/local/bin'),
       ),
     ).toBeUndefined();
     // The control: the same program on Windows has its Open.
-    const gemini = path.join(BIN, 'gemini.cmd');
-    expect(agentOpener('gemini', places([gemini]))).toEqual({
+    const agy = path.join(BIN, 'agy.cmd');
+    expect(agentOpener('antigravity', places([agy]))).toEqual({
       kind: 'terminal',
-      program: gemini,
+      program: agy,
     });
     // A % would be read by the command processor as a variable.
     const odd = 'C:\\100%\\bin';
     expect(
       agentOpener(
-        'gemini',
-        places([path.join(odd, 'gemini.cmd')], [], 'win32', odd),
+        'antigravity',
+        places([path.join(odd, 'agy.cmd')], [], 'win32', odd),
       ),
     ).toBeUndefined();
   });

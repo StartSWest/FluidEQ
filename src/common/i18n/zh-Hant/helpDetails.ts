@@ -63,7 +63,7 @@ const helpDetails = {
   'help.ownai.tip':
     '開啟開關後，請在您的 AI 中開始新對話：已經開啟的對話沒有 FluidEQ 的工具。',
   'help.ownai.keywords':
-    '自己的 ai, 你的 ai, codex, claude code, copilot, vs code, cursor, gemini, antigravity, windsurf, mcp, 助理, 代理, 開啟, 為你的 ai 複製, 提示詞, 已連線, 更新, 金鑰, 目前專輯',
+    '自己的 ai, 你的 ai, codex, claude code, copilot, vs code, cursor, antigravity, agy, windsurf, mcp, 助理, 代理, 開啟, 為你的 ai 複製, 提示詞, 已連線, 更新, 金鑰, 目前專輯',
   'help.ownai.switch': '把 FluidEQ 加入這台電腦上的每個 AI；關閉則再移除。',
   'help.ownai.list':
     'FluidEQ 在每個 AI 中的狀態：已連線、已更新、未安裝，或出了什麼問題，附「重試」或「更新」。',

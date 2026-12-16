@@ -252,23 +252,7 @@ const JSON_KINDS: readonly IJsonKind[] = [
     owned: ['url', 'headers'],
   },
   {
-    // geminicli.com/docs/tools/mcp-server: httpUrl is streamable HTTP.
-    id: 'gemini',
-    files: (places) =>
-      places.isDir(path.join(places.home, '.gemini')) &&
-      fs.existsSync(path.join(places.home, '.gemini', 'settings.json'))
-        ? [path.join(places.home, '.gemini', 'settings.json')]
-        : [],
-    list: 'mcpServers',
-    urlKey: 'httpUrl',
-    entry: ({ url, key }) => ({
-      httpUrl: url,
-      headers: setupHeaders(key),
-    }),
-    owned: ['httpUrl', 'url', 'headers'],
-  },
-  {
-    // antigravity.google/docs/cli/mcp: the CLI and the IDE share it.
+    // antigravity.google/docs/cli/mcp: the CLI (agy) and the IDE share it.
     id: 'antigravity',
     files: inFolder('.gemini', 'config', 'mcp_config.json'),
     list: 'mcpServers',
@@ -347,6 +331,59 @@ const codexProvider = (
       ),
   };
 };
+
+/**
+ * Assistants FluidEQ no longer adds itself to, whose settings an earlier
+ * version wrote its server into: taken out of them once, so a server that
+ * nothing keeps up to date is not left behind. Gemini CLI went on 2026-12-16
+ * (Ivan: "remove gemini cli from both fluideq and wallpapers and add agy").
+ * Its line is gone from the card; its id stays only here.
+ */
+const RETIRED_JSON_KINDS: readonly (Omit<IJsonKind, 'id'> & { id: string })[] =
+  [
+    {
+      // geminicli.com/docs/tools/mcp-server: httpUrl is streamable HTTP.
+      id: 'gemini',
+      files: (places) =>
+        places.isDir(path.join(places.home, '.gemini')) &&
+        fs.existsSync(path.join(places.home, '.gemini', 'settings.json'))
+          ? [path.join(places.home, '.gemini', 'settings.json')]
+          : [],
+      list: 'mcpServers',
+      urlKey: 'httpUrl',
+      entry: ({ url, key }) => ({
+        httpUrl: url,
+        headers: setupHeaders(key),
+      }),
+      owned: ['httpUrl', 'url', 'headers'],
+    },
+  ];
+
+/** What taking FluidEQ out of a retired assistant needs, and nothing more. */
+export interface IRetiredProvider {
+  id: string;
+  installed(): boolean;
+  take(): Promise<TProviderDone>;
+}
+
+export const createRetiredProviders = (
+  name: string,
+  where: () => IFilePlaces = systemPlaces,
+): IRetiredProvider[] =>
+  RETIRED_JSON_KINDS.map((kind) => ({
+    id: kind.id,
+    installed: () => kind.files(where()).length > 0,
+    take: async () =>
+      each(kind.files(where()), (file) =>
+        taken(
+          editConfigFile(
+            file,
+            (text) => withoutJsonServer(text, kind.list, name),
+            name,
+          ),
+        ),
+      ),
+  }));
 
 export const createFileProviders = (
   name: string,

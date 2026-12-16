@@ -64,7 +64,7 @@ const helpDetails = {
   'help.ownai.tip':
     'Beginnen Sie nach dem Einschalten eine neue Unterhaltung in Ihrer KI: Eine, die schon offen war, hat die Werkzeuge von FluidEQ nicht.',
   'help.ownai.keywords':
-    'eigene ki, ihre ki, codex, claude code, copilot, vs code, cursor, gemini, antigravity, windsurf, mcp, assistent, agent, öffnen, für ihre ki kopieren, prompt, verbunden, aktualisieren, schlüssel, aktuelles album',
+    'eigene ki, ihre ki, codex, claude code, copilot, vs code, cursor, antigravity, agy, windsurf, mcp, assistent, agent, öffnen, für ihre ki kopieren, prompt, verbunden, aktualisieren, schlüssel, aktuelles album',
   'help.ownai.switch':
     'Trägt FluidEQ bei jeder KI auf diesem Computer ein; ausgeschaltet wieder aus.',
   'help.ownai.list':

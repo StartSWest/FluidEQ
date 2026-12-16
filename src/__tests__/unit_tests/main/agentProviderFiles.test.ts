@@ -21,7 +21,10 @@ import {
   withJsonServer,
   withoutJsonServer,
 } from 'main/soundChat/agentProviders/jsonSection';
-import { createFileProviders } from 'main/soundChat/agentProviders/fileProviders';
+import {
+  createFileProviders,
+  createRetiredProviders,
+} from 'main/soundChat/agentProviders/fileProviders';
 
 const NAME = 'fluideq-sound';
 const TABLE = [
@@ -220,5 +223,32 @@ describe('the assistants with a settings file', () => {
     expect(fs.readFileSync(`${cursor}.fluideq-backup`, 'utf8')).toBe(
       '{"mcpServers":{"other":{"url":"x"}}}',
     );
+  });
+
+  it('takes itself out of Gemini CLI, which it no longer joins, and leaves the member’s', async () => {
+    const dir = home();
+    fs.mkdirSync(path.join(dir, '.gemini'));
+    const settings = path.join(dir, '.gemini', 'settings.json');
+    fs.writeFileSync(
+      settings,
+      JSON.stringify({
+        theme: 'dark',
+        mcpServers: {
+          other: { httpUrl: 'x' },
+          [NAME]: { httpUrl: 'http://127.0.0.1:2/mcp', headers: {} },
+        },
+      }),
+    );
+    // Gemini has no line any more: its folder makes no assistant installed.
+    expect(
+      createFileProviders(NAME, places(dir)).map(({ id }) => id),
+    ).not.toContain('gemini');
+    const [gemini] = createRetiredProviders(NAME, places(dir));
+    expect(gemini.installed()).toBe(true);
+    expect(await gemini.take()).toEqual({ ok: true });
+    expect(JSON.parse(fs.readFileSync(settings, 'utf8'))).toEqual({
+      theme: 'dark',
+      mcpServers: { other: { httpUrl: 'x' } },
+    });
   });
 });

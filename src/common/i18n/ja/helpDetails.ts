@@ -64,7 +64,7 @@ const helpDetails = {
   'help.ownai.tip':
     'オンにしたら AI で新しい会話を始めてください。すでに開いていた会話には FluidEQ のツールがありません。',
   'help.ownai.keywords':
-    '自分の ai, あなたの ai, codex, claude code, copilot, vs code, cursor, gemini, antigravity, windsurf, mcp, アシスタント, エージェント, 開く, ai 用にコピー, プロンプト, 接続, 更新, キー, 今のアルバム',
+    '自分の ai, あなたの ai, codex, claude code, copilot, vs code, cursor, antigravity, agy, windsurf, mcp, アシスタント, エージェント, 開く, ai 用にコピー, プロンプト, 接続, 更新, キー, 今のアルバム',
   'help.ownai.switch':
     'このコンピューターのすべての AI に FluidEQ を追加します。オフで外します。',
   'help.ownai.list':

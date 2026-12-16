@@ -64,7 +64,7 @@ const helpDetails = {
   'help.ownai.tip':
     'चालू करने के बाद अपने AI में नई बातचीत शुरू कीजिए: पहले से खुली बातचीत में FluidEQ के टूल नहीं होते।',
   'help.ownai.keywords':
-    'अपना ai, आपका ai, codex, claude code, copilot, vs code, cursor, gemini, antigravity, windsurf, mcp, सहायक, एजेंट, खोलें, अपने ai के लिए कॉपी करें, प्रॉम्प्ट, जुड़ा, अपडेट, कुंजी, मौजूदा एल्बम',
+    'अपना ai, आपका ai, codex, claude code, copilot, vs code, cursor, antigravity, agy, windsurf, mcp, सहायक, एजेंट, खोलें, अपने ai के लिए कॉपी करें, प्रॉम्प्ट, जुड़ा, अपडेट, कुंजी, मौजूदा एल्बम',
   'help.ownai.switch':
     'इस कंप्यूटर के हर AI में FluidEQ जोड़ता है; बंद करने पर फिर हटा देता है।',
   'help.ownai.list':

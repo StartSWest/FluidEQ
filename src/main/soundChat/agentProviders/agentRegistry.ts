@@ -8,6 +8,7 @@ import {
 } from '../../../common/soundChat/agentProviders';
 import type { TAgentOpener } from './agentOpen';
 import type { IAgentProvider, TProviderDone } from './agentProvider';
+import type { IRetiredProvider } from './fileProviders';
 
 /**
  * FluidEQ's sound server in every AI assistant on the computer, kept the
@@ -23,6 +24,12 @@ import type { IAgentProvider, TProviderDone } from './agentProvider';
 
 export interface IAgentRegistryDeps {
   providers: readonly IAgentProvider[];
+  /**
+   * Assistants FluidEQ no longer adds itself to: taken out of each, once a
+   * sitting, with the first pass, whatever the switch says. They have no
+   * line on the card.
+   */
+  retired?: readonly IRetiredProvider[];
   send(states: TAgentProviderStates): void;
   /**
    * How an assistant is started on a new conversation, read when its line
@@ -35,6 +42,7 @@ export interface IAgentRegistryDeps {
 
 export const createAgentRegistry = ({
   providers,
+  retired = [],
   send,
   openerOf = () => undefined,
   launch = async () => false,
@@ -100,6 +108,33 @@ export const createAgentRegistry = ({
     }
   };
 
+  // Once a sitting: a server an earlier version left in an assistant FluidEQ
+  // has left is taken out, and nothing touches that file again.
+  let isRetiredDone = false;
+  const takeRetired = async () => {
+    if (isRetiredDone) {
+      return;
+    }
+    isRetiredDone = true;
+    await Promise.all(
+      retired.map(async (provider) => {
+        if (!provider.installed()) {
+          return;
+        }
+        try {
+          const taken = await provider.take();
+          if (!taken.ok) {
+            logger?.warn(
+              `Could not take the sound door out of ${provider.id}.`,
+            );
+          }
+        } catch {
+          logger?.warn(`Could not take the sound door out of ${provider.id}.`);
+        }
+      }),
+    );
+  };
+
   const queue = (work: () => Promise<void>) => {
     pass = pass.then(work, work);
     return pass;
@@ -111,7 +146,10 @@ export const createAgentRegistry = ({
     follow: (next: { url: string; key: string } | undefined) => {
       at = next;
       return queue(async () => {
-        await Promise.all(providers.map((provider) => follow(provider)));
+        await Promise.all([
+          takeRetired(),
+          ...providers.map((provider) => follow(provider)),
+        ]);
       });
     },
     /** The member's Retry on one assistant's line. */

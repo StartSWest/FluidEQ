@@ -31,7 +31,6 @@ const STATES: TAgentProviderStates = {
   codex: { state: 'connected', canOpen: true, updated: true },
   copilot: { state: 'connected', canOpen: true },
   cursor: { state: 'missing' },
-  gemini: { state: 'missing' },
   antigravity: { state: 'missing' },
   windsurf: { state: 'missing' },
 };

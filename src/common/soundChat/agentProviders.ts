@@ -18,7 +18,6 @@ export const AGENT_PROVIDERS = [
   'codex',
   'copilot',
   'cursor',
-  'gemini',
   'antigravity',
   'windsurf',
 ] as const;

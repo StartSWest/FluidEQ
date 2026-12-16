@@ -64,7 +64,7 @@ const helpDetails = {
   'help.ownai.tip':
     'Start a new conversation in your assistant after switching on: one that was already open does not have FluidEQ’s tools.',
   'help.ownai.keywords':
-    'own ai, your ai, codex, claude code, copilot, vs code, cursor, gemini, antigravity, windsurf, mcp, assistant, agent, open, copy for your ai, prompt, connected, update, key, current album',
+    'own ai, your ai, codex, claude code, copilot, vs code, cursor, antigravity, agy, windsurf, mcp, assistant, agent, open, copy for your ai, prompt, connected, update, key, current album',
   'help.ownai.switch':
     'Adds FluidEQ to every AI assistant on this computer; off takes it out again.',
   'help.ownai.list':

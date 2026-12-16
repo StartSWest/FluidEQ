@@ -24,9 +24,9 @@ import {
  * - Copilot: `code chat --mode agent`, VS Code's own command for its chat
  *   in agent mode (code.visualstudio.com/docs/configure/command-line).
  *   Without VS Code, the Copilot CLI's `copilot` in a terminal.
- * - Gemini CLI: `gemini` in a terminal.
+ * - Antigravity: its command line, `agy`, in a terminal.
  *
- * Cursor, Antigravity and Windsurf document no way to open their chat from
+ * Cursor and Windsurf document no way to open their chat from
  * outside, so their lines have no Open: a button that does nothing is worse
  * than none. Neither does a program that lives in a terminal off Windows,
  * where no terminal is the system's own to start.
@@ -131,8 +131,8 @@ export const agentOpener = (
         ? { kind: 'program', program: code, args: ['chat', '--mode', 'agent'] }
         : inTerminal(places, findProgram(places, 'copilot'));
     }
-    case 'gemini':
-      return inTerminal(places, findProgram(places, 'gemini'));
+    case 'antigravity':
+      return inTerminal(places, findProgram(places, 'agy'));
     default:
       return undefined;
   }

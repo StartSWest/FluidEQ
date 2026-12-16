@@ -65,7 +65,7 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Use your own AI.** In the chat's ⋯ menu, Use your own AI opens the
   same tools to an AI assistant of your own. Switched on, FluidEQ adds
   itself to the assistants installed on this computer (Claude Code, Codex,
-  Copilot, Cursor, Gemini CLI, Antigravity and Windsurf), keeps each
+  Copilot, Cursor, Antigravity and Windsurf), keeps each
   connection up to date by itself, and takes itself out when switched off;
   Other copies the setup for any other assistant that speaks MCP. Open,
   beside an assistant FluidEQ can start, opens it on a new conversation.

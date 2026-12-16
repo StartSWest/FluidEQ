@@ -10,7 +10,6 @@ export const AGENT_PROVIDER_NAMES: Record<TAgentProviderId, string> = {
   codex: 'Codex',
   copilot: 'VS Code · Copilot',
   cursor: 'Cursor',
-  gemini: 'Gemini CLI',
   antigravity: 'Antigravity',
   windsurf: 'Windsurf',
 };
@@ -26,8 +25,7 @@ const KNOWN: readonly [RegExp, string][] = [
   [/^claude-code/i, 'Claude Code'],
   [/copilot|visual studio code|vscode/i, 'VS Code · Copilot'],
   [/cursor/i, 'Cursor'],
-  [/antigravity/i, 'Antigravity'],
-  [/gemini/i, 'Gemini CLI'],
+  [/antigravity|^agy\b/i, 'Antigravity'],
   [/windsurf|devin/i, 'Windsurf'],
 ];
 

@@ -36,7 +36,10 @@ import {
 } from './agentProviders/agentOpen';
 import { systemEnv } from '../studioChat/claudeCode';
 import createClaudeCodeProvider from './agentProviders/claudeCodeProvider';
-import { createFileProviders } from './agentProviders/fileProviders';
+import {
+  createFileProviders,
+  createRetiredProviders,
+} from './agentProviders/fileProviders';
 import { SOUND_DOOR_SERVER } from '../../common/soundChat/agentProviders';
 import { recordName } from '../../common/recordName';
 
@@ -296,6 +299,7 @@ export const createSoundChat = ({
         createClaudeCodeProvider(SOUND_DOOR_SERVER),
         ...createFileProviders(SOUND_DOOR_SERVER),
       ],
+      retired: createRetiredProviders(SOUND_DOOR_SERVER),
       send: (states) => pageOf()?.send('sound-agent-providers-change', states),
       // Each assistant started on a new conversation from its line, as its
       // maker documents (`agentOpen.ts`).

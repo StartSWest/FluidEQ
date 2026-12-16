@@ -64,7 +64,7 @@ const helpDetails = {
   'help.ownai.tip':
     'Abra uma conversa nova na sua IA depois de ligar: uma que já estava aberta não tem as ferramentas do FluidEQ.',
   'help.ownai.keywords':
-    'própria ia, sua ia, codex, claude code, copilot, vs code, cursor, gemini, antigravity, windsurf, mcp, assistente, agente, abrir, copiar para a sua ia, prompt, conectado, atualizar, chave, álbum atual',
+    'própria ia, sua ia, codex, claude code, copilot, vs code, cursor, antigravity, agy, windsurf, mcp, assistente, agente, abrir, copiar para a sua ia, prompt, conectado, atualizar, chave, álbum atual',
   'help.ownai.switch':
     'Adiciona o FluidEQ a cada IA deste computador; desligado, retira de novo.',
   'help.ownai.list':

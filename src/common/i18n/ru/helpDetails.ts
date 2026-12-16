@@ -64,7 +64,7 @@ const helpDetails = {
   'help.ownai.tip':
     'После включения начните новый разговор в своём ИИ: в уже открытом разговоре нет инструментов FluidEQ.',
   'help.ownai.keywords':
-    'свой ии, ваш ии, codex, claude code, copilot, vs code, cursor, gemini, antigravity, windsurf, mcp, помощник, агент, открыть, скопировать для вашего ии, промпт, подключён, обновить, ключ, текущий альбом',
+    'свой ии, ваш ии, codex, claude code, copilot, vs code, cursor, antigravity, agy, windsurf, mcp, помощник, агент, открыть, скопировать для вашего ии, промпт, подключён, обновить, ключ, текущий альбом',
   'help.ownai.switch':
     'Добавляет FluidEQ в каждый ИИ на этом компьютере; выключенный – убирает.',
   'help.ownai.list':

@@ -63,7 +63,7 @@ const helpDetails = {
   'help.ownai.tip':
     '打开开关后，请在你的 AI 中开始新对话：已经打开的对话没有 FluidEQ 的工具。',
   'help.ownai.keywords':
-    '自己的 ai, 你的 ai, codex, claude code, copilot, vs code, cursor, gemini, antigravity, windsurf, mcp, 助手, 智能体, 打开, 为你的 ai 复制, 提示词, 已连接, 更新, 密钥, 当前专辑',
+    '自己的 ai, 你的 ai, codex, claude code, copilot, vs code, cursor, antigravity, agy, windsurf, mcp, 助手, 智能体, 打开, 为你的 ai 复制, 提示词, 已连接, 更新, 密钥, 当前专辑',
   'help.ownai.switch': '把 FluidEQ 加入这台电脑上的每个 AI；关闭则再移除。',
   'help.ownai.list':
     'FluidEQ 在每个 AI 中的状态：已连接、已更新、未安装，或出了什么问题，附“重试”或“更新”。',
