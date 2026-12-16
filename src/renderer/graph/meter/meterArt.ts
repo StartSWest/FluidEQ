@@ -15,6 +15,7 @@ import {
   patternOf,
   roundRect,
   segmentPath,
+  tileOrigin,
   yOf,
   zoneInk,
   type IMeterArtChannel,
@@ -70,6 +71,16 @@ export const artChipPlace = (
   ...(ground === undefined ? {} : { ground }),
 });
 
+/** Where the plate's picture has a tile's corner: on the plate's foot, centred across it. */
+export const plateTileOrigin = (
+  boxWidth: number,
+  boxHeight: number,
+  tile: number,
+) => {
+  const rect = artPlateRect(boxWidth, boxHeight);
+  return tileOrigin(rect.x, rect.width, rect.y + rect.height, tile);
+};
+
 /** The band the name takes at the foot of the box, which a dial keeps clear of. */
 const ART_CHIP_ROOM = 18;
 
@@ -84,7 +95,12 @@ const drawPlate = (frame: IMeterArtFrame) => {
   context.fillStyle = ink(frame, plate.fill);
   context.fill();
   const pattern = plate.picture
-    ? patternOf(frame, plate.picture, plate.tile)
+    ? patternOf(
+        frame,
+        plate.picture,
+        plate.tile,
+        plateTileOrigin(frame.boxWidth, frame.boxHeight, plate.tile),
+      )
     : undefined;
   if (pattern) {
     context.fillStyle = pattern;
@@ -197,8 +213,14 @@ const drawLevel = (
   if (level.kind !== 'bar' || top >= bottom) {
     return;
   }
+  // From the foot of the well, as the reading rises from it.
   const pattern = level.texture
-    ? patternOf(frame, level.texture, level.tile)
+    ? patternOf(
+        frame,
+        level.texture,
+        level.tile,
+        tileOrigin(left, width, bottom, level.tile),
+      )
     : undefined;
   if (pattern) {
     context.fillStyle = pattern;

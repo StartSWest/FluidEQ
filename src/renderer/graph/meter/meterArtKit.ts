@@ -121,6 +121,7 @@ export const patternOf = (
   frame: IMeterArtFrame,
   name: string,
   tile: number,
+  origin: { x: number; y: number },
 ): CanvasPattern | undefined => {
   const image = artImage(frame.worn.pack, name, frame.worn.pictures[name]);
   const pattern = image
@@ -130,9 +131,26 @@ export const patternOf = (
     return undefined;
   }
   const scale = tile / Math.max(1, image.naturalWidth);
-  pattern.setTransform(new DOMMatrix().scale(scale, scale));
+  pattern.setTransform(
+    new DOMMatrix().translate(origin.x, origin.y).scale(scale, scale),
+  );
   return pattern;
 };
+
+/**
+ * Where a picture laid as a fill has a tile's corner: on the foot of what it
+ * fills (`bottom`), and centred across it (`left` to `left + width`), so
+ * the pattern ends on that foot whatever the height and is cut the same on
+ * both sides. Laid from the canvas's corner, Blueprint's grid ended
+ * wherever the side bar's height left it and read as a misplaced fill
+ * (Ivan, 2026-12-16: "unless it gets aligned at the bottom").
+ */
+export const tileOrigin = (
+  left: number,
+  width: number,
+  bottom: number,
+  tile: number,
+) => ({ x: left + width / 2 - tile / 2, y: bottom });
 
 export const drawLamp = (
   frame: IMeterArtFrame,
