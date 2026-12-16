@@ -95,8 +95,13 @@ import {
   ladderRows,
 } from './meter/meterPaint';
 import { watchArtImages } from '../store/artImages';
-import { drawMeterArt } from './meter/meterArt';
-import { type IMeterPrint, drawMeterPrint } from './meter/meterPrint';
+import { ART_FOOT_BAND, artChipPlace, drawMeterArt } from './meter/meterArt';
+import { artColourFor } from '../../common/instrumentArt';
+import {
+  type IMeterPrint,
+  METER_FOOT_BAND,
+  drawMeterPrint,
+} from './meter/meterPrint';
 
 type TMeterCycleStyle = MeterStyle | 'off';
 
@@ -542,11 +547,15 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       // from, and not while the meter is off and there is nothing to read.
       const hasScale = !isOff && styleRef.current !== 'center';
       // Room at the top for the channel letters, and at the foot for the
-      // style's name: twenty-eight, because at twenty the chip sat three
-      // pixels under the strips' feet and read as part of the reading (Ivan,
-      // 2026-09-22).
+      // style's name. At twenty the chip sat three pixels under the strips'
+      // feet and read as part of the reading (Ivan, 2026-09-22); thirty-two
+      // holds a long name on two lines clear of the scale's -60. A pack that
+      // draws its own meter has its channel letters at the foot too
+      // (`artLetterCentre`), so its foot is `ART_FOOT_BAND`.
+      const worn = wornMeterRef.current;
+      const art = worn?.recipe.art;
       const labelBand = 12;
-      const footBand = 28;
+      const footBand = art ? ART_FOOT_BAND : METER_FOOT_BAND;
       const rectY = labelBand;
       const rectHeight = Math.max(1, boxHeight - labelBand - footBand);
       // The style's name under the strips: a worn pack's own, as the Store names it.
@@ -556,10 +565,9 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
             ? lookPackName(wornMeterRef.current.names, getWindowLocale())
             : t(METER_STYLE_NAME_KEYS[styleRef.current])
           ).toUpperCase();
-      const worn = wornMeterRef.current;
-      const art = worn?.recipe.art;
       let print: IMeterPrint;
       if (worn && art) {
+        const isLight = isLightWindow();
         // A pack that draws the meter its own way (`meterArt.ts`): the same
         // channels, readings and clip envelope, in its drawing, and only the
         // chip printed on the sheet below.
@@ -577,7 +585,7 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
           context,
           worn,
           art,
-          isLight: isLightWindow(),
+          isLight,
           isOff,
           boxWidth,
           boxHeight,
@@ -603,6 +611,14 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
           styleName: chipName,
           ink: textInk,
           ceiling: inks.zones.over,
+          // Inside the pack's plate, in its scale's ink: in the window's
+          // text ink it stood half off the plate (`artChipPlace`).
+          chip: artChipPlace(
+            boxWidth,
+            boxHeight,
+            art.scale ? artColourFor(art.scale.ink, isLight) : textInk,
+            art.plate ? artColourFor(art.plate.fill, isLight) : undefined,
+          ),
         };
       } else {
         const pen = createPen(context, ratio, performance.now(), inks);

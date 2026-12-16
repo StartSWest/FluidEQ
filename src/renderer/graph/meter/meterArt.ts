@@ -20,6 +20,7 @@ import {
   type IMeterArtChannel,
   type IMeterArtFrame,
 } from './meterArtKit';
+import type { IChipPlace } from './meterPrint';
 import { drawLetters, drawScale, withScaleRoom } from './meterArtScale';
 
 export type { IMeterArtChannel, IMeterArtFrame } from './meterArtKit';
@@ -32,14 +33,54 @@ export type { IMeterArtChannel, IMeterArtFrame } from './meterArtKit';
  * scale in the pack's lettering, the held peak and the clip lamps.
  */
 
+/**
+ * The plate: the whole box, so the channel letters and the style's name
+ * under the wells stand inside it. It stopped 14 px above the foot, and the
+ * name printed below it sat half on its edge and half off (Ivan, 2026-12-16:
+ * "put the name always inside the card").
+ */
+export const artPlateRect = (boxWidth: number, boxHeight: number) => ({
+  x: 1,
+  y: 1,
+  width: boxWidth - 2,
+  height: boxHeight - 2,
+});
+
+/**
+ * A pack-drawn meter's foot under its wells: the channel letters
+ * (`artLetterCentre`), then the style's name on one line or two.
+ */
+export const ART_FOOT_BAND = 36;
+
+/**
+ * Where a pack-drawn meter prints the style's name: a chip 11 px tall a line
+ * whose foot is 3 px inside the plate's, no wider than the plate less 3 px a
+ * side, under the channel letters, in `ink` on the plate's own colour.
+ */
+export const artChipPlace = (
+  boxWidth: number,
+  boxHeight: number,
+  ink: string,
+  ground?: string,
+): IChipPlace => ({
+  bottom: boxHeight - 4,
+  maxWidth: boxWidth - 8,
+  height: 11,
+  ink,
+  ...(ground === undefined ? {} : { ground }),
+});
+
+/** The band the name takes at the foot of the box, which a dial keeps clear of. */
+const ART_CHIP_ROOM = 18;
+
 const drawPlate = (frame: IMeterArtFrame) => {
   const { plate } = frame.art;
   if (!plate) {
     return;
   }
   const { context } = frame;
-  const height = frame.rectY + frame.rectHeight + 14;
-  roundRect(context, 1, 1, frame.boxWidth - 2, height, plate.radius);
+  const rect = artPlateRect(frame.boxWidth, frame.boxHeight);
+  roundRect(context, rect.x, rect.y, rect.width, rect.height, plate.radius);
   context.fillStyle = ink(frame, plate.fill);
   context.fill();
   const pattern = plate.picture
@@ -266,17 +307,19 @@ export const drawMeterArt = (given: IMeterArtFrame) => {
     // The dials stand together in the middle of the box, one over the other,
     // as wide as the box lets them: a share of the height each left two
     // small dials a long way apart in a tall side bar.
+    // The name's band at the foot is left to the name.
     const count = Math.max(1, given.channels.length);
     const gap = 6;
+    const room = given.boxHeight - ART_CHIP_ROOM;
     const width = Math.max(
       1,
       Math.min(
         given.boxWidth - 4,
-        ((given.boxHeight - 4 - gap * (count - 1)) / count) * level.aspect,
+        ((room - 4 - gap * (count - 1)) / count) * level.aspect,
       ),
     );
     const height = width / level.aspect;
-    const top = (given.boxHeight - (height * count + gap * (count - 1))) / 2;
+    const top = (room - (height * count + gap * (count - 1))) / 2;
     given.channels.forEach((channel, index) => {
       drawDial(
         given,

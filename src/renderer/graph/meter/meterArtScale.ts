@@ -81,6 +81,13 @@ export const drawScale = (frame: IMeterArtFrame) => {
 };
 
 /**
+ * The middle of the channel letters' row, under the wells and over the
+ * style's name (`artChipPlace`): letters up to 9 px tall stand clear of both.
+ */
+export const artLetterCentre = (rectY: number, rectHeight: number) =>
+  rectY + rectHeight + 7;
+
+/**
  * The channel letters under the wells, in the pack's lettering. A pack that
  * brings none prints none: its lamps stand over the channels, and lettering
  * set on the canvas every frame is what the meter's print sheet avoids.
@@ -90,7 +97,7 @@ export const drawLetters = (frame: IMeterArtFrame) => {
   if (!scale?.letters) {
     return;
   }
-  const y = frame.rectY + frame.rectHeight + 9;
+  const y = artLetterCentre(frame.rectY, frame.rectHeight);
   const colour = ink(frame, scale.ink);
   frame.centres.forEach((centre, index) => {
     const label = scale.letters?.[index];
