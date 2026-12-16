@@ -425,7 +425,10 @@ describe("a window theme's compact player", () => {
       themeFile({ amp: { floor: { ...WOOD, strength: 0.3 } } }),
     );
     const css = windowSurfacesCss(pack.theme ?? {}, pack.pictures);
-    expect(css).toContain('--theme-amp-floor-veil: 70%;');
+    // At home 70%, rising as the surfaces give (`themeSurfaceGive.ts`).
+    expect(css).toContain(
+      '--theme-amp-floor-veil: calc(100% - 30% * (1 - 0.75 * var(--theme-surface-give, 0)));',
+    );
     expect(css).toContain('--theme-amp-floor-blend: multiply;');
     expect(css).not.toContain('--theme-amp-panes');
     expect(css).not.toContain('--theme-ground');

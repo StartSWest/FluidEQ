@@ -370,7 +370,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   border: 0;
   border-radius: $radius-s;
   background: none;
-  color: $secondary-default;
+  // The accent as words are written in it (`$text-accent`), which a light
+  // window deepens until it reads: the accent's own fill stood 2.1:1 under
+  // Walnut workshop's gold and 2.3:1 under Slate studio's on a light window,
+  // the one word in the Store that did not read once a theme was slid light.
+  color: $text-accent;
   cursor: pointer;
   font-size: $text-small;
   font-weight: $weight-semibold;

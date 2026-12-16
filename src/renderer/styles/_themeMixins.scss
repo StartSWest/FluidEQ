@@ -484,12 +484,13 @@ $picture-accent-light: color-mix(
   box-shadow: none;
 }
 
-// The window's own base under a worn theme's cards, at the share the theme
-// leaves to the card, once the Brightness has taken the window to the other
-// side of the theme (`--theme-cards-ground`, `crossedCardsCss`). There
-// the card's translucent colour alone left a dark theme's cards a dark slab
-// under dark words; the base follows the Brightness as the panes' opaque
-// colour does. Unset at the theme's own side and with no theme: clear.
+// The window's own base under a worn theme's cards, rising as the theme's
+// surfaces give way to a window the Brightness took away from the theme's
+// own (`--theme-cards-ground`, `themeSurfaceGive.ts`). The card's
+// translucent colour alone left a dark theme's cards a dark slab under a
+// light window's dark words; the base follows the Brightness as the panes'
+// opaque colour does. None at the theme's own Brightness and with no theme:
+// clear.
 $card-theme-ground: linear-gradient(
   color-mix(in srgb, #{$surface-base} var(--theme-cards-ground, 0%), transparent)
     0 0

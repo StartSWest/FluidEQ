@@ -80,7 +80,11 @@ describe("a window theme's side columns", () => {
       }),
     );
     const css = windowSurfacesCss(pack.theme ?? {}, pack.pictures);
-    expect(css).toContain('--theme-side-left-veil: 70%;');
+    // Its veil, as the theme's own Brightness has it: 70%, rising as the
+    // surfaces give (`themeSurfaceGive.ts`).
+    expect(css).toContain(
+      '--theme-side-left-veil: calc(100% - 30% * (1 - 0.75 * var(--theme-surface-give, 0)));',
+    );
     expect(css).toContain('--theme-side-left-blend: multiply;');
     expect(css).toContain('--theme-side-left-edge: #c8a050;');
     expect(css).not.toContain('--theme-side-right');

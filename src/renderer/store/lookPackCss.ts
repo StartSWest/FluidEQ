@@ -19,7 +19,6 @@ import {
 } from '../../common/lookPack';
 import { HEX_COLOUR, lookColourCss } from '../../common/lookPackColour';
 import { luminance, parseCssColour, toGamma, toLinear } from '../utils/oklab';
-import { isLightShade } from '../utils/themeShade';
 import {
   PLATE_VARS,
   STAGE_VARS,
@@ -27,6 +26,14 @@ import {
   stageShapeCss,
   type IPlateVars,
 } from './lookPackStageCss';
+import {
+  cardGroundCss,
+  giveCss,
+  givingVeilCss,
+  leastLightGive,
+  lightnessAt,
+  strengthAfter,
+} from './themeSurfaceGive';
 
 /**
  * A rack skin's CSS, written by the app from a pack's checked recipe
@@ -252,16 +259,21 @@ export const surfaceLayerCss = (
   return radialCss(layer);
 };
 
+const fixedVeil = (strength: number) =>
+  `${Math.round((1 - strength) * 1000) / 10}%`;
+
 /**
  * One set of surfaces as the variables named `--<prefix>-<surface>-*`: each
  * surface's layers, its veil (its own colour laid back over them, at what is
- * left of the strength) and how each layer blends.
+ * left of the strength; a theme's rises as its surfaces give,
+ * `themeSurfaceGive.ts`) and how each layer blends.
  */
 export const surfaceLines = <TName extends string>(
   prefix: string,
   names: readonly TName[],
   surfaces: Partial<Record<TName, ISurface>> | undefined,
   pictures: Record<string, string>,
+  veilOf: (strength: number) => string = fixedVeil,
 ): string[] =>
   names.flatMap((name) => {
     const surface = surfaces?.[name];
@@ -275,50 +287,12 @@ export const surfaceLines = <TName extends string>(
     if (drawn.length === 0) {
       return [];
     }
-    const veil = Math.round((1 - surface.strength) * 1000) / 10;
     return [
       `--${prefix}-${name}-layers: ${drawn.map(({ css }) => css).join(', ')};`,
-      `--${prefix}-${name}-veil: ${veil}%;`,
+      `--${prefix}-${name}-veil: ${veilOf(surface.strength)};`,
       `--${prefix}-${name}-blend: ${drawn.map(({ blend }) => blend).join(', ')};`,
     ];
   });
-
-/**
- * The window's base under a theme's cards once the Brightness has taken the
- * window to the other side of the theme (`--theme-cards-ground`,
- * `card-surface`): a dark theme made light, or a light one made dark. A
- * card's own colour is translucent, so laid back alone over a theme's cards
- * it covered them at a third of the share the theme leaves it; at the
- * theme's own side that is the look its cards were drawn and approved with,
- * but across it Arcade's near-black cards stood under dark words on a light
- * window (Ivan, 2026-12-16: "this was a dark theme but I increased the
- * brightness to 100% making it light, all things in UI need to adapt
- * properly"). There the base, which follows the Brightness, is laid at that
- * share, as the panes' opaque colour is.
- */
-const crossedCardsCss = (
-  theme: Pick<IThemeRecipe, 'surfaces'> & Partial<Pick<IThemeRecipe, 'shade'>>,
-  drawn: boolean,
-): string[] => {
-  const cards = theme.surfaces?.cards;
-  // With no shade, which side the theme is on is not known: nothing crosses.
-  if (
-    !drawn ||
-    theme.shade === undefined ||
-    cards === undefined ||
-    cards.layers.length === 0
-  ) {
-    return [];
-  }
-  const share = Math.round((1 - cards.strength) * 1000) / 10;
-  // `data-window-ink='dark'` is a light window: dark words on light surfaces.
-  const across = isLightShade(theme.shade)
-    ? ":not([data-window-ink='dark'])"
-    : "[data-window-ink='dark']";
-  return [
-    `:root[data-theme-surfaces]${across} { --theme-cards-ground: ${share}%; }`,
-  ];
-};
 
 /**
  * A window theme's surfaces, as the variables the window's own surfaces
@@ -326,12 +300,17 @@ const crossedCardsCss = (
  * compact player's, as its floor and panes read them (`_miniPlayerTheme.scss`),
  * and the two side columns' (`ThemeSides.scss`).
  * Still pictures and gradients: nothing here moves or repaints by itself.
+ *
+ * With the theme's own Brightness, every surface gives way to a window the
+ * member has taken away from it (`themeSurfaceGive.ts`).
  */
 export const windowSurfacesCss = (
   theme: Pick<IThemeRecipe, 'surfaces' | 'amp' | 'sides'> &
     Partial<Pick<IThemeRecipe, 'shade'>>,
   pictures: Record<string, string>,
 ): string => {
+  const own = theme.shade === undefined ? undefined : lightnessAt(theme.shade);
+  const veilOf = own === undefined ? fixedVeil : givingVeilCss;
   // A side's edge is written only with its surface: a line where nothing
   // stands off the page would draw a border round the ground itself.
   const edges = SIDE_NAMES.flatMap((name) => {
@@ -340,11 +319,29 @@ export const windowSurfacesCss = (
       ? []
       : [`--theme-side-${name}-edge: ${lookColourCss(side.edge)};`];
   });
-  const sides = surfaceLines('theme-side', SIDE_NAMES, theme.sides, pictures);
-  const window = surfaceLines('theme', SURFACE_NAMES, theme.surfaces, pictures);
+  const sides = surfaceLines(
+    'theme-side',
+    SIDE_NAMES,
+    theme.sides,
+    pictures,
+    veilOf,
+  );
+  const window = surfaceLines(
+    'theme',
+    SURFACE_NAMES,
+    theme.surfaces,
+    pictures,
+    veilOf,
+  );
   const lines = [
     ...window,
-    ...surfaceLines('theme-amp', AMP_SURFACE_NAMES, theme.amp, pictures),
+    ...surfaceLines(
+      'theme-amp',
+      AMP_SURFACE_NAMES,
+      theme.amp,
+      pictures,
+      veilOf,
+    ),
     ...sides,
     ...(sides.length > 0 ? edges : []),
   ];
@@ -362,10 +359,25 @@ export const windowSurfacesCss = (
       ? SIDE_NAMES.map((name) => theme.sides?.[name]?.strength ?? 0)
       : []),
   );
-  const ceiling = Math.round(surfaceInkCeiling(strongest) * 1000) / 1000;
+  // On a light window a theme made for a dark one keeps only what is left
+  // of its strength where it has given least.
+  const lightStrength =
+    own === undefined
+      ? strongest
+      : strengthAfter(strongest, leastLightGive(own));
+  const ceiling = Math.round(surfaceInkCeiling(lightStrength) * 1000) / 1000;
+  const cards = theme.surfaces?.cards;
+  const give =
+    own === undefined
+      ? []
+      : [
+          giveCss(own),
+          ...(cards && window.length > 0
+            ? [cardGroundCss(cards.strength)]
+            : []),
+        ];
   return [
-    `:root[data-theme-surfaces] { ${lines.join(' ')} }`,
-    ...crossedCardsCss(theme, window.length > 0),
+    `:root[data-theme-surfaces] { ${[...give, ...lines].join(' ')} }`,
     ...(ceiling < LIGHT_WINDOW_INK_CEILING
       ? [
           `:root[data-theme-surfaces][data-window-ink='dark'] { --theme-ink-ceiling: ${ceiling}; }`,

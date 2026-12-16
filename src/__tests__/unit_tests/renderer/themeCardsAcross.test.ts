@@ -1,21 +1,26 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 /**
- * A worn theme's cards once the Brightness takes the window to the other
- * side of the theme (Ivan, 2026-12-16: "this was a dark theme but I increased
- * the brightness to 100% making it light, all things in UI need to adapt
+ * A worn theme's cards as the Brightness takes the window away from the
+ * theme's own (Ivan, 2026-12-16: "this was a dark theme but I increased the
+ * brightness to 100% making it light, all things in UI need to adapt
  * properly"). A card's own colour is translucent, so laid back alone over
  * Arcade's near-black cards it left them a dark slab under the light
- * window's dark words. Across the theme's side the window's base, which
- * follows the Brightness, is laid under the card at the share the theme
- * leaves it; at the theme's own side nothing is added and its cards look as
- * they were drawn. jsdom paints nothing: the rules as the app writes them
- * and the card's layers as compiled are what is held.
+ * window's dark words. The window's base, which follows the Brightness, is
+ * laid under the card as the theme's surfaces give way
+ * (`themeSurfaceGive.ts`): none at the theme's own Brightness, where its
+ * cards look as they were drawn. jsdom paints nothing: the rules as the app
+ * writes them and the card's layers as compiled are what is held.
  */
 
 import type { IThemeRecipe } from 'common/lookPack';
 import { windowSurfacesCss } from 'renderer/store/lookPackCss';
-import { DARK_END_SHADE } from 'renderer/utils/themeShade';
+import {
+  cardGroundGiven,
+  giveOf,
+  lightnessAt,
+} from 'renderer/store/themeSurfaceGive';
+import { DARK_END_SHADE, THEME_SHADE_MAX } from 'renderer/utils/themeShade';
 import { compileStylesheet, styleRules } from '../../utils/stylesheetRules';
 
 const GRADIENT = {
@@ -34,44 +39,39 @@ const theme = (
 ): Parameters<typeof windowSurfacesCss>[0] =>
   shade === undefined ? { surfaces } : { shade, surfaces };
 
-const LIGHT_WINDOW = ":root[data-theme-surfaces][data-window-ink='dark']";
-const DARK_WINDOW = ":root[data-theme-surfaces]:not([data-window-ink='dark'])";
 const groundOf = (css: string): string[] =>
-  css.split('\n').filter((line) => line.includes('--theme-cards-ground'));
+  [...css.matchAll(/--theme-cards-ground: [^;]+;/g)].map(([line]) => line);
+const ground = (strength: number) =>
+  `--theme-cards-ground: calc(var(--theme-surface-give) * ${Math.round(cardGroundGiven(strength) * 100000) / 1000}%);`;
 
-describe('the window’s base under a theme’s cards, across the theme’s side', () => {
-  it('lays it on a light window under a dark theme, at the share the theme leaves the card', () => {
+describe('the window’s base under a theme’s cards, as the Brightness leaves the theme’s own', () => {
+  it('rises under a dark theme to what leaves the card its kept share, by the light end', () => {
     // Arcade: shade 2, cards at 0.18.
     const css = windowSurfacesCss(
       theme(2, { cards: { strength: 0.18, layers: [GRADIENT] } }),
       {},
     );
-    expect(groundOf(css)).toEqual([
-      `${LIGHT_WINDOW} { --theme-cards-ground: 82%; }`,
-    ]);
+    expect(groundOf(css)).toEqual([ground(0.18)]);
+    expect(giveOf(lightnessAt(THEME_SHADE_MAX), lightnessAt(2))).toBe(1);
   });
 
-  it('lays it on a dark window under a light theme', () => {
+  it('rises under a light theme by the dark end', () => {
     // Paper studio: shade 92, cards at 0.1.
     const css = windowSurfacesCss(
       theme(92, { cards: { strength: 0.1, layers: [GRADIENT] } }),
       {},
     );
-    expect(groundOf(css)).toEqual([
-      `${DARK_WINDOW} { --theme-cards-ground: 90%; }`,
-    ]);
+    expect(groundOf(css)).toEqual([ground(0.1)]);
+    expect(giveOf(lightnessAt(0), lightnessAt(92))).toBe(1);
   });
 
-  it('takes the theme’s side where the window turns light: the dark walk’s end is dark', () => {
-    const at = (shade: number) =>
-      groundOf(
-        windowSurfacesCss(
-          theme(shade, { cards: { strength: 0.2, layers: [GRADIENT] } }),
-          {},
-        ),
-      )[0];
-    expect(at(DARK_END_SHADE)).toContain(LIGHT_WINDOW);
-    expect(at(DARK_END_SHADE + 1)).toContain(DARK_WINDOW);
+  it('is none at the theme’s own Brightness, some on the way, all once the window turns', () => {
+    const own = lightnessAt(2);
+    expect(giveOf(own, own)).toBe(0);
+    const late = giveOf(lightnessAt(DARK_END_SHADE), own);
+    expect(late).toBeGreaterThan(0);
+    expect(late).toBeLessThan(1);
+    expect(giveOf(lightnessAt(DARK_END_SHADE + 1), own)).toBe(1);
   });
 
   it('adds nothing when the theme draws no cards, or its side is not known', () => {
