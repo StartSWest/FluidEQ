@@ -137,3 +137,34 @@ describe('the page in the centre’s pane, off the plate', () => {
     expect(one(`${OFF}::after`, 'pointer-events')).toBe('none');
   });
 });
+
+// Ivan, 2026-12-16: "themes that also have centre pane only and the side
+// panes flat as the bg, like our original ones".
+describe('a theme with the centre pane only', () => {
+  const frame = rulesOf('ThemeFrame.scss');
+  const FLAT = ':root[data-theme-plate][data-frame-sides=flat]';
+  const hidden = frame.filter(
+    (rule) =>
+      rule.declarations.get('display') === 'none' &&
+      rule.selectors.some((selector) => selector.startsWith(FLAT)),
+  );
+  const selectors = hidden.flatMap((rule) => rule.selectors);
+
+  it('draws no side pane, face, rim or fittings, on either side', () => {
+    expect(selectors).toEqual(
+      expect.arrayContaining([
+        `${FLAT} .app-workspace:not(.is-app-full)::before`,
+        `${FLAT} .app-workspace:not(.is-app-full)::after`,
+        `${FLAT} .app-workspace:not(.is-app-full) > .right-content:is(.is-shown, .is-sliding) > .right-content__panel::before`,
+        `${FLAT} .app-workspace:not(.is-app-full) > .right-content:is(.is-shown, .is-sliding) > .right-content__panel::after`,
+      ]),
+    );
+  });
+
+  it('keeps the centre’s pane', () => {
+    // Positive control: nothing of the centre is hidden.
+    expect(
+      selectors.some((selector) => selector.includes('center-workspace')),
+    ).toBe(false);
+  });
+});

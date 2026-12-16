@@ -234,8 +234,8 @@ export const themeFrameAttributes = (
   if (frame.layout?.gap === 0) {
     attributes.frameJoined = '';
   }
-  if (frame.layout?.sides === 'ground') {
-    attributes.frameSides = 'ground';
+  if (frame.layout?.sides === 'ground' || frame.layout?.sides === 'flat') {
+    attributes.frameSides = frame.layout.sides;
   }
   if (frame.rim || frame.dark?.rim || frame.light?.rim) {
     attributes.frameRim = frame.rim?.style ?? 'line';

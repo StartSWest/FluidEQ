@@ -243,6 +243,8 @@ describe('how a theme lays out its panes', () => {
       sides: 'ground',
     });
     expect(layoutOf({ gap: 0 })).toEqual({ gap: 0 });
+    // Centre pane only: the side columns flat on the ground.
+    expect(layoutOf({ sides: 'flat' })).toEqual({ sides: 'flat' });
   });
 
   it('drops a gap or a corner out of bounds, and a face it does not know, and draws the rest', () => {
@@ -271,6 +273,9 @@ describe('how a theme lays out its panes', () => {
         frameOf({ layout: { gap: 0, sides: 'ground' } }) ?? {},
       ),
     ).toEqual({ frameJoined: '', frameSides: 'ground' });
+    expect(
+      themeFrameAttributes(frameOf({ layout: { sides: 'flat' } }) ?? {}),
+    ).toEqual({ frameSides: 'flat' });
     expect(
       themeFrameAttributes(frameOf({ layout: { gap: 8, sides: 'own' } }) ?? {}),
     ).toEqual({});

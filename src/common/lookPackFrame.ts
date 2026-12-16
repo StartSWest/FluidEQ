@@ -32,7 +32,9 @@ import { parseLookColour, type TLookColour } from './lookPackColour';
  *     floating, like a single UI or islands"): the gap between them and
  *     round them, none for one joined window, their corners' radius, and
  *     whether the side panes wear their own face or the theme's ground, so
- *     the window reads as one surface.
+ *     the window reads as one surface, or are no panes at all ("themes that
+ *     also have centre pane only and the side panes flat as the bg, like our
+ *     original ones").
  * Shapes are the same on either window ink; colours and grounds come for a
  * dark window and a light one, as a plate's do (`IRackRecipe`).
  *
@@ -54,8 +56,12 @@ export type TNameRelief = (typeof NAME_RELIEFS)[number];
 export const RIM_STYLES = ['line', 'bevel', 'none'] as const;
 export type TRimStyle = (typeof RIM_STYLES)[number];
 
-/** What the side panes wear: their own face, or the theme's ground (one surface). */
-export const SIDE_FACES = ['own', 'ground'] as const;
+/**
+ * What the side panes are: panes with their own face, panes of the theme's
+ * ground (one surface), or no panes at all, the side columns flat on the
+ * ground with only the centre framed, as the window is with no theme.
+ */
+export const SIDE_FACES = ['own', 'ground', 'flat'] as const;
 export type TSideFace = (typeof SIDE_FACES)[number];
 
 /**

@@ -525,6 +525,31 @@ $off-plate-joined: '#{$joined}:not(.is-scene-column) .app-workspace:not(.is-app-
   box-shadow: none;
 }
 
+// CENTRE PANE ONLY (`layout.sides: 'flat'`; Ivan, 2026-12-16: "themes that
+// also have centre pane only and the side panes flat as the bg, like our
+// original ones"): no side panes at all, neither face nor rim nor fittings;
+// the side columns stand on the theme's ground as they do with no theme,
+// and the sound panel, open, lays that ground under it and nothing more. A
+// theme that chooses this keeps its ground calm enough for the columns'
+// words (`ten-per-kind/README.md`).
+:root[data-theme-plate][data-frame-sides='flat'] {
+  @media (min-width: ($bp-two-column + 1px)) {
+    .app-workspace:not(.is-app-full)::before,
+    .app-workspace:not(.is-app-full)::after {
+      display: none;
+    }
+  }
+
+  .app-workspace:not(.is-app-full)
+    > .right-content:is(.is-shown, .is-sliding)
+    > .right-content__panel {
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+}
+
 // ONE SURFACE (`layout.sides: 'ground'`, `data-frame-sides`): the side panes
 // give up their own faces and the theme's ground runs on under the whole
 // window, the centre's included, which has none of its own (above); with
