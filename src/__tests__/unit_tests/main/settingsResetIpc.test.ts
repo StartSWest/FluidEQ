@@ -359,6 +359,10 @@ const NOT_SETTING_FILES = [
   // (`soundChat/soundChat.ts`): what its versions keep and bring back, part
   // of the conversation as a scene's files are part of a scene's.
   'profile.json',
+  // What the member's own AI did in its last sitting, shown again in Tune
+  // with AI's pane after a restart (`soundChat/soundChat.ts`): the record of
+  // a conversation, like a chat's own file, never a choice of the app's.
+  'own-ai-sitting.json',
   // A chat shared with FluidWallpapers marks which apps it has been used in
   // and its project's folder (`sharedChats.ts`): the chat's own record,
   // inside its folder, never a choice of the app's.
