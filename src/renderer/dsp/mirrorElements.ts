@@ -71,10 +71,26 @@ export const muteForMirror = (
      * still say no source, the event would get through, and `isPlaying` would
      * go false on a track that had just started — disengaging the engine it
      * had just engaged.
+     *
+     * MUTED AGAIN, NOT ONLY PAUSED. The mute taken when the mirror was built
+     * is given away by every `handBack`, and a song the host refused (a
+     * corrupt file) hands the sound to the elements in the middle of a
+     * queue. The next song the host could read came back here and was only
+     * paused — and an element is not always playing yet when the host has
+     * the song: the player starts its deck once the element has read the
+     * file's header, which can be after a host with the song already primed
+     * has answered. That deck then played out loud on top of the host, and
+     * on the next change the player ran its own overlap on two audible
+     * elements beside the host's: two songs, or one song twice (Ivan,
+     * 2026-12-15: "the lib, when next something plays, 2 times the sound at
+     * the time"). So the host holding the track means quiet elements,
+     * whatever started them and whenever.
      */
     standDown: (positionSeconds) => {
       claimSource(positionSeconds);
       elements.forEach((element) => {
+        // eslint-disable-next-line no-param-reassign -- the element IS the subject.
+        element.muted = true;
         if (!element.paused) {
           stoodDown.add(element);
           element.pause();
