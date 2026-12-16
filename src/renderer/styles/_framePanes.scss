@@ -13,9 +13,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // pane the theme adds is the same gear as the others.
 
 // Where a pane stands in its column: 8px under the title bar, 10px over the
-// transport bar (the section cards' own places, `App.scss`).
-$pane-top: 8px;
-$pane-foot: 10px;
+// transport bar (the section cards' own places, `App.scss`), at the frame's
+// whatever its gap, and on the bars themselves when a theme joins the panes
+// (`--frame-top`, `--frame-foot`, `ThemeFrame.scss`).
+$pane-top: var(--frame-top, 8px);
+$pane-foot: var(--frame-foot, 10px);
+
+// A pane's corners: the theme's (`layout.radius`, square when it joins the
+// panes), else a card's. What stands on a pane at its edge turns with it.
+$frame-radius: var(--frame-radius, #{$card-radius});
+$frame-inner-radius: max(0px, calc(var(--frame-radius, #{$card-radius}) - 1px));
 
 // What a pane's rim takes inside its edge: its line and a bevel's inner
 // line (`pane-rim`). A box with a face of its own that reaches a pane's

@@ -55,7 +55,7 @@ $on-plate: ':root:not(.is-scene-column) #{$column}';
 
 // A card's corner less its edge: what stands inside the plate's edge and
 // reaches it turns with it.
-$plate-inner-radius: calc(#{$card-radius} - 1px);
+$plate-inner-radius: $frame-inner-radius;
 
 #{$on-plate} {
   @include plate-tokens(plate);
@@ -74,7 +74,7 @@ $plate-inner-radius: calc(#{$card-radius} - 1px);
     // The theme's rim where it names one, the same as its side panes'
     // (`_framePanes.scss`), and the plate's edge where it does not.
     @include pane-rim(var(--stage-edge));
-    border-radius: $card-radius;
+    border-radius: $frame-radius;
     @include plate-ground(plate);
     content: '';
     pointer-events: none;
@@ -301,7 +301,18 @@ $plate-inner-radius: calc(#{$card-radius} - 1px);
   );
   border-right-color: transparent;
   border-bottom-color: transparent;
-  border-bottom-right-radius: calc(#{$card-radius} - #{$pane-rim-room});
+  border-bottom-right-radius: max(
+    0px,
+    calc(var(--frame-radius, #{$card-radius}) - #{$pane-rim-room})
+  );
+}
+
+// Joined (`ThemeFrame.scss`), the plate gives up its rim as every pane does:
+// the side panes draw the seams.
+:root[data-theme-plate][data-frame-joined]:not(.is-scene-column)
+  #{$column}::before {
+  border-color: transparent;
+  box-shadow: none;
 }
 
 // The seam itself, over every ground on the plate and under no pointer.
@@ -310,7 +321,7 @@ $plate-inner-radius: calc(#{$card-radius} - 1px);
   position: absolute;
   z-index: 2;
   inset: $pane-top var(--frame-half, 0px) $pane-foot;
-  border-radius: $card-radius;
+  border-radius: $frame-radius;
   outline: 1px dashed var(--plate-stitch, transparent);
   outline-offset: -7px;
   content: '';

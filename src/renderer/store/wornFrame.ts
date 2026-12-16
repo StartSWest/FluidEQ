@@ -27,6 +27,8 @@ const ATTRIBUTES = [
   'frameName',
   'frameRim',
   'frameFitting',
+  'frameJoined',
+  'frameSides',
 ] as const;
 
 let drawn: string | undefined;

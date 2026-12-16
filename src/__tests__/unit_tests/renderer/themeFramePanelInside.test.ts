@@ -147,8 +147,8 @@ describe.each([
   const clear = seam === '0px' ? RIM : STITCH;
 
   it('draws its pane on the panel, at the side panes’ places, while it is shown and while it slides', () => {
-    expect(declared(frame, pane, 'top')).toBe('8px');
-    expect(declared(frame, pane, 'bottom')).toBe('10px');
+    expect(declared(frame, pane, 'top')).toBe('var(--frame-top, 8px)');
+    expect(declared(frame, pane, 'bottom')).toBe('var(--frame-foot, 10px)');
     expect(declared(frame, pane, 'right')).toBe('var(--frame-gap)');
     expect(declared(frame, pane, 'left')).toBe('var(--frame-half)');
     // On the window's ground from the first frame: the panel lays it under
@@ -222,5 +222,37 @@ describe('the sound panel’s column beside the page', () => {
       vars,
     );
     expect(panel).toBe(column);
+  });
+});
+
+// A theme's own gap (`layout.gap`, Ivan 2026-12-15: "joined or floating ...
+// a single UI or having islands"): the rows stand inside at every gap, and
+// keep their width.
+describe.each([0, 12])('the sound panel under a gap of %ipx', (gap) => {
+  const vars: Record<string, string> = {
+    '--frame-gap': `${gap}px`,
+    '--frame-half': `${gap / 2}px`,
+    '--plate-seam-room': '13px',
+    '--sound-pane-frame': declared(frame, SHELL, '--sound-pane-frame'),
+  };
+  const length = (selector: string, property: string) =>
+    lengthOf(declared(frame, selector, property), vars);
+  const panelWidth = lengthOf(
+    declared(frame, PANEL, '--sound-pane-open', BESIDE),
+    vars,
+  );
+  vars['--sound-pane-open'] = `${panelWidth}px`;
+  const rows = `${PANEL} > .right-content__scroll`;
+
+  it('stands its rows inside the stitch, at the width they have with no theme', () => {
+    const rowLeft = length(rows, 'margin-left');
+    const rowRight = rowLeft + length(rows, 'width');
+    expect(rowLeft).toBeGreaterThanOrEqual(
+      length(`${MOVING}::before`, 'left') + STITCH,
+    );
+    expect(rowRight).toBeLessThanOrEqual(
+      panelWidth - length(`${MOVING}::before`, 'right') - STITCH,
+    );
+    expect(rowRight - rowLeft).toBe(329);
   });
 });

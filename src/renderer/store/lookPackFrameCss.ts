@@ -139,6 +139,38 @@ const shapeLines = (
   return lines;
 };
 
+/**
+ * How the panes stand: the gap the frame's sheets read (`ThemeFrame.scss`,
+ * the side panes' places, the centre's, the bars made panes, the panes'
+ * feet and heads, `_framePanes.scss`) and the panes' corners. Joined (no
+ * gap) the panes meet at square corners, a rounded corner at a seam would
+ * cut a notch into its neighbour, and they run to the bars themselves.
+ */
+const layoutLines = (frame: IThemeFrame): TLine[] => {
+  const { layout } = frame;
+  if (!layout) {
+    return [];
+  }
+  const lines: TLine[] = [];
+  if (layout.gap !== undefined) {
+    lines.push(
+      ['--frame-gap', px(layout.gap)],
+      ['--frame-half', px(layout.gap / 2)],
+    );
+  }
+  if (layout.gap === 0) {
+    lines.push(
+      ['--frame-radius', '0px'],
+      ['--frame-top', '0px'],
+      ['--frame-foot', '0px'],
+      ['--frame-rail-gap', '0px'],
+    );
+  } else if (layout.radius !== undefined) {
+    lines.push(['--frame-radius', px(layout.radius)]);
+  }
+  return lines;
+};
+
 const block = (selector: string, lines: TLine[]): string[] =>
   lines.length === 0
     ? []
@@ -166,6 +198,9 @@ export const themeFrameCss = (
       ...light,
       ...takenBack,
     ]),
+    // Over the frame's own defaults, which stand on the same root
+    // (`ThemeFrame.scss`), whatever order the sheets come in.
+    ...block(':root[data-theme-frame][data-theme-plate]', layoutLines(frame)),
   ].join('\n');
 };
 
@@ -195,6 +230,12 @@ export const themeFrameAttributes = (
   }
   if (frame.name || frame.dark?.name || frame.light?.name) {
     attributes.frameName = frame.name?.relief ?? 'flat';
+  }
+  if (frame.layout?.gap === 0) {
+    attributes.frameJoined = '';
+  }
+  if (frame.layout?.sides === 'ground') {
+    attributes.frameSides = 'ground';
   }
   if (frame.rim || frame.dark?.rim || frame.light?.rim) {
     attributes.frameRim = frame.rim?.style ?? 'line';

@@ -228,3 +228,53 @@ describe('a theme’s frame, as the app draws it', () => {
     expect(written).not.toContain('--frame-tabs-lamp');
   });
 });
+
+// Ivan, 2026-12-15: "themes choose pane border corner rounded or not, or more
+// or less, and joined or floating, like a single UI or having islands".
+describe('how a theme lays out its panes', () => {
+  const layoutOf = (layout: unknown) => frameOf({ layout })?.layout;
+  const sheetOf = (layout: unknown) =>
+    themeFrameCss(frameOf({ layout }) ?? {}, {});
+
+  it('reads the gap, the corners and the side panes’ face', () => {
+    expect(layoutOf({ gap: 12, radius: 16, sides: 'ground' })).toEqual({
+      gap: 12,
+      radius: 16,
+      sides: 'ground',
+    });
+    expect(layoutOf({ gap: 0 })).toEqual({ gap: 0 });
+  });
+
+  it('drops a gap or a corner out of bounds, and a face it does not know, and draws the rest', () => {
+    expect(
+      layoutOf({ gap: 13, radius: -1, sides: 'glass', future: true }),
+    ).toBeUndefined();
+    expect(layoutOf({ gap: 13, radius: 6 })).toEqual({ radius: 6 });
+  });
+
+  it('writes the gap and the corners over the frame’s own, on the root', () => {
+    const [line] = sheetOf({ gap: 12, radius: 16 }).split('\n');
+    expect(line).toBe(
+      ':root[data-theme-frame][data-theme-plate] { --frame-gap: 12px; --frame-half: 6px; --frame-radius: 16px; }',
+    );
+  });
+
+  it('squares the corners of joined panes, whatever radius it names, and runs them to the bars', () => {
+    expect(sheetOf({ gap: 0, radius: 16 })).toBe(
+      ':root[data-theme-frame][data-theme-plate] { --frame-gap: 0px; --frame-half: 0px; --frame-radius: 0px; --frame-top: 0px; --frame-foot: 0px; --frame-rail-gap: 0px; }',
+    );
+  });
+
+  it('names joined panes and one surface on the root, and nothing with no layout', () => {
+    expect(
+      themeFrameAttributes(
+        frameOf({ layout: { gap: 0, sides: 'ground' } }) ?? {},
+      ),
+    ).toEqual({ frameJoined: '', frameSides: 'ground' });
+    expect(
+      themeFrameAttributes(frameOf({ layout: { gap: 8, sides: 'own' } }) ?? {}),
+    ).toEqual({});
+    // Positive control: a frame with no layout writes no layout either.
+    expect(sheetOf(undefined)).toBe('');
+  });
+});

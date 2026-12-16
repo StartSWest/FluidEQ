@@ -45,9 +45,18 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
 
 #{$framed} {
   // One gap: between two panes, and between a pane and the window's side.
-  // Each of two neighbours gives half of it.
+  // Each of two neighbours gives half of it. A theme chooses its own
+  // (`layout.gap`, `lookPackFrameCss.ts`): 0 joins the panes.
   --frame-gap: 6px;
   --frame-half: 3px;
+  // The panes' heads and feet: where the cards on them stand (8px under the
+  // title bar, 10px over the transport bar, `App.scss`), whatever the gap,
+  // since the cards do not move with it; on the bars themselves when the
+  // panes are joined (`lookPackFrameCss.ts`).
+  --frame-top: 8px;
+  --frame-foot: 10px;
+  // A bar made a pane: its gap to the window's top or foot and the panes.
+  --frame-rail-gap: 6px;
 }
 
 // *** The two rails *********************************************************
@@ -132,7 +141,7 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
   bottom: $pane-foot;
   box-sizing: border-box;
   @include pane-rim(var(--plate-edge, #{$card-edge}));
-  border-radius: $card-radius;
+  border-radius: $frame-radius;
   // The theme's seam, inside the pane's edge as it is inside the plate's;
   // transparent draws nothing.
   outline: 1px dashed var(--plate-stitch, transparent);
@@ -367,7 +376,7 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
     @include pane-fittings-layer;
     right: var(--frame-half);
     left: var(--frame-half);
-    border-radius: $card-radius;
+    border-radius: $frame-radius;
     background: none;
     outline: 1px dashed var(--plate-stitch, transparent);
     outline-offset: -7px;
@@ -387,6 +396,34 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
   > .graph-wrapper {
     border-color: transparent;
     background-clip: padding-box;
+  }
+
+  // And turns its corners with the pane's, which are the theme's
+  // (`layout.radius`): a card's own 8px stood square out of a rounder pane,
+  // or round inside a square one. A page with the graph's card under it (or
+  // over it) shares the pane's corners with it.
+  > .middle-content > .workspace-tab-panel {
+    border-radius: $frame-radius;
+  }
+
+  &:has(> .graph-wrapper):not(.is-graph-first)
+    > .middle-content
+    > .workspace-tab-panel {
+    border-radius: $frame-radius $frame-radius 0 0;
+  }
+
+  &.is-graph-first:has(> .graph-wrapper)
+    > .middle-content
+    > .workspace-tab-panel {
+    border-radius: 0 0 $frame-radius $frame-radius;
+  }
+
+  &:not(.is-graph-first) > .graph-wrapper {
+    border-radius: 0 0 $frame-radius $frame-radius;
+  }
+
+  &.is-graph-first > .graph-wrapper {
+    border-radius: $frame-radius $frame-radius 0 0;
   }
 
   // Between the page and the graph's card under it, the theme's rule, as on
@@ -445,7 +482,7 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
   > .center-workspace:not(.is-graph-full)#{$rack-page}
   > .graph-wrapper {
   background: var(--plate-skin, none), var(--plate-base, #{$surface-base});
-  border-radius: 0 0 $card-radius $card-radius;
+  border-radius: 0 0 $frame-radius $frame-radius;
   background-clip: padding-box;
 }
 
@@ -453,5 +490,55 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
   .app-workspace
   > .center-workspace.is-graph-first:not(.is-graph-full)#{$rack-page}
   > .graph-wrapper {
-  border-radius: $card-radius $card-radius 0 0;
+  border-radius: $frame-radius $frame-radius 0 0;
+}
+
+// *** Joined, and one surface ***********************************************
+
+// JOINED, A SINGLE WINDOW (Ivan, 2026-12-15: "themes choose ... joined or
+// floating, like for example a single UI or having islands"). A theme with
+// no gap (`layout.gap: 0`, `data-frame-joined`) has its panes meet the bars
+// and the window's sides, at square corners (`lookPackFrameCss.ts`): two
+// rims side by side would be a double line, so the panes give up their rims
+// and the side panes draw one hairline where they meet the centre, in the
+// rim's colour. The seam and the fittings stay the theme's to draw.
+$joined: ':root[data-theme-plate][data-frame-joined]';
+$off-plate-joined: '#{$joined}:not(.is-scene-column) .app-workspace:not(.is-app-full) > .center-workspace:not(.is-graph-full):not(#{$eq-page}):not(#{$rack-page})';
+
+@media (min-width: ($bp-two-column + 1px)) {
+  #{$joined} .app-workspace:not(.is-app-full)::before {
+    border-color: transparent;
+    box-shadow: inset -1px 0 0 var(--pane-rim, #{$card-edge});
+  }
+}
+
+#{$joined}
+  .app-workspace:not(.is-app-full)
+  > .right-content:is(.is-shown, .is-sliding)
+  > .right-content__panel::before {
+  border-color: transparent;
+  box-shadow: inset 1px 0 0 var(--pane-rim, #{$card-edge});
+}
+
+#{$off-plate-joined}::before {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+// ONE SURFACE (`layout.sides: 'ground'`, `data-frame-sides`): the side panes
+// give up their own faces and the theme's ground runs on under the whole
+// window, the centre's included, which has none of its own (above); with
+// no gap, the window reads as one piece of the theme's material.
+:root[data-theme-plate][data-frame-sides='ground'] {
+  @media (min-width: ($bp-two-column + 1px)) {
+    .app-workspace:not(.is-app-full)::before {
+      background: none;
+    }
+  }
+
+  .app-workspace:not(.is-app-full)
+    > .right-content:is(.is-shown, .is-sliding)
+    > .right-content__panel::before {
+    background: none;
+  }
 }

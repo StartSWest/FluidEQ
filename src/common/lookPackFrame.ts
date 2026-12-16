@@ -26,7 +26,13 @@ import { parseLookColour, type TLookColour } from './lookPackColour';
  *   - the name in the title bar: its colours as a run of stops in any
  *     direction, a picture laid into the letters, and relief, raised or sunk;
  *   - the panes' rim, the centre's with the side panes': a line, a bevel or
- *     none, and a fitting (a screw, a rivet) in each corner.
+ *     none, and a fitting (a screw, a rivet) in each corner;
+ *   - how the panes stand in the window (Ivan, the same day: "themes choose
+ *     pane border corner rounded or not, or more or less, and joined or
+ *     floating, like a single UI or islands"): the gap between them and
+ *     round them, none for one joined window, their corners' radius, and
+ *     whether the side panes wear their own face or the theme's ground, so
+ *     the window reads as one surface.
  * Shapes are the same on either window ink; colours and grounds come for a
  * dark window and a light one, as a plate's do (`IRackRecipe`).
  *
@@ -47,6 +53,18 @@ export type TNameRelief = (typeof NAME_RELIEFS)[number];
 
 export const RIM_STYLES = ['line', 'bevel', 'none'] as const;
 export type TRimStyle = (typeof RIM_STYLES)[number];
+
+/** What the side panes wear: their own face, or the theme's ground (one surface). */
+export const SIDE_FACES = ['own', 'ground'] as const;
+export type TSideFace = (typeof SIDE_FACES)[number];
+
+/**
+ * The gap between the panes and round them, px: 0 joins them into one
+ * window. At most what the title bar made a pane keeps room for.
+ */
+export const FRAME_GAP_MAX = 12;
+/** A pane's corners, px: square to round. */
+export const FRAME_RADIUS_MAX = 16;
 
 /**
  * How much of a rail's ground shows over the window's colour when the theme
@@ -138,6 +156,7 @@ export interface IThemeFrame {
   tabs?: { mark?: TTabMark; thickness?: number; radius?: number };
   name?: { relief?: TNameRelief; depth?: number; angle?: number };
   rim?: { style?: TRimStyle; fitting?: IRimFitting };
+  layout?: { gap?: number; radius?: number; sides?: TSideFace };
   dark?: IFrameSkin;
   light?: IFrameSkin;
 }
@@ -334,7 +353,7 @@ export const parseThemeFrame = (
   if (!isRecord(value)) {
     return undefined;
   }
-  const { header, bar, tabs, name, rim } = value;
+  const { header, bar, tabs, name, rim, layout } = value;
   return kept<IThemeFrame>({
     header: isRecord(header)
       ? kept({
@@ -366,6 +385,13 @@ export const parseThemeFrame = (
       ? kept({
           style: choiceOf(RIM_STYLES, rim.style),
           fitting: parseFitting(rim.fitting, pictures),
+        })
+      : undefined,
+    layout: isRecord(layout)
+      ? kept({
+          gap: numberIn(layout.gap, 0, FRAME_GAP_MAX),
+          radius: numberIn(layout.radius, 0, FRAME_RADIUS_MAX),
+          sides: choiceOf(SIDE_FACES, layout.sides),
         })
       : undefined,
     dark: parseSkin(value.dark, pictures, parseLayer),

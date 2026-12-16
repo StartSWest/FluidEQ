@@ -120,8 +120,8 @@ describe('the frame, as the stylesheets draw it', () => {
     const [pane] = having(frame, `${SHELL}::before`);
     expect(pane.within.join(' ')).toContain('min-width: 941px');
     expect(pane.declarations.get('position')).toBe('absolute');
-    expect(pane.declarations.get('top')).toBe('8px');
-    expect(pane.declarations.get('bottom')).toBe('10px');
+    expect(pane.declarations.get('top')).toBe('var(--frame-top, 8px)');
+    expect(pane.declarations.get('bottom')).toBe('var(--frame-foot, 10px)');
     expect(pane.declarations.get('left')).toBe('var(--frame-gap)');
     expect(pane.declarations.get('width')).toContain(
       'var(--plate-seam-room, 0px)',
@@ -179,8 +179,8 @@ describe('the frame, as the stylesheets draw it', () => {
     // Behind the page, the same edge as the side panes; its seam is drawn
     // over the page (`themeFrameEdges.test.ts`).
     expect(panes[0].declarations.get('z-index')).toBe('-1');
-    expect(panes[0].declarations.get('top')).toBe('8px');
-    expect(panes[0].declarations.get('bottom')).toBe('10px');
+    expect(panes[0].declarations.get('top')).toBe('var(--frame-top, 8px)');
+    expect(panes[0].declarations.get('bottom')).toBe('var(--frame-foot, 10px)');
     expect(panes[0].declarations.get('outline')).toBe('none');
   });
 
@@ -266,7 +266,9 @@ describe('the frame, as the stylesheets draw it', () => {
             other.includes('> .center-workspace') && other.endsWith('::before'),
         ),
     );
-    expect(pane?.declarations.get('border-radius')).toBe('8px');
+    expect(pane?.declarations.get('border-radius')).toBe(
+      'var(--frame-radius, 8px)',
+    );
     expect(pane?.declarations.has('background')).toBe(false);
     // Positive control: the side panes keep their faces.
     const [left] = having(frame, `${SHELL}::before`);
@@ -293,7 +295,9 @@ describe('the frame, as the stylesheets draw it', () => {
     expect(ground).not.toContain('theme-side-left');
     expect(ground).not.toContain('--plate-frame');
     expect(card.declarations.get('background-clip')).toBe('padding-box');
-    expect(card.declarations.get('border-radius')).toBe('0 0 8px 8px');
+    expect(card.declarations.get('border-radius')).toBe(
+      '0 0 var(--frame-radius, 8px) var(--frame-radius, 8px)',
+    );
     // Over its page the card stands at the pane's head instead.
     expect(
       valueOf(
@@ -301,7 +305,7 @@ describe('the frame, as the stylesheets draw it', () => {
         `:root[data-theme-plate]:not(.is-scene-column) .app-workspace > .center-workspace.is-graph-first:not(.is-graph-full)${RACK} > .graph-wrapper`,
         'border-radius',
       ),
-    ).toEqual(['8px 8px 0 0']);
+    ).toEqual(['var(--frame-radius, 8px) var(--frame-radius, 8px) 0 0']);
   });
 
   it('makes the transport bar the rail at the foot, in the theme’s bars and still opaque', () => {

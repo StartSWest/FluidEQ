@@ -103,7 +103,7 @@ $window-controls: 3 * 46px;
   z-index: -1;
   box-sizing: border-box;
   @include pane-rim(var(--plate-edge, #{$card-edge}));
-  border-radius: $card-radius;
+  border-radius: $frame-radius;
   @include rail-ground($name);
   outline: 1px dashed var(--plate-stitch, transparent);
   outline-offset: -7px;
@@ -122,6 +122,11 @@ $window-controls: 3 * 46px;
     0 1px 0 var(--frame-header-relief, transparent);
 }
 
+// A bar made a pane stands the theme's gap in from the window's sides, but
+// the frame's own 6px from the window's top or foot and the panes beside
+// it, whatever the theme's gap (`--frame-rail-gap`): the bars are as tall as
+// their contents, and a wider gap there left the song no room inside the
+// rim in a narrow window. Joined, none at all.
 :root[data-frame-header='pane'] #{$header} {
   @include window-floor;
   box-shadow: none;
@@ -130,9 +135,9 @@ $window-controls: 3 * 46px;
   // under it, which stand `$pane-top` under the bar.
   &::before {
     @include rail-pane(header);
-    top: var(--frame-gap, 6px);
+    top: var(--frame-rail-gap, 6px);
     right: calc(#{$window-controls} + var(--frame-gap, 6px));
-    bottom: calc(var(--frame-gap, 6px) - #{$pane-top});
+    bottom: calc(var(--frame-rail-gap, 6px) - #{$pane-top});
     left: var(--frame-gap, 6px);
   }
 
@@ -183,9 +188,9 @@ $window-controls: 3 * 46px;
   // One gap under the panes over it, which end `$pane-foot` over the bar.
   &::before {
     @include rail-pane(bar);
-    top: calc(var(--frame-gap, 6px) - #{$pane-foot});
+    top: calc(var(--frame-rail-gap, 6px) - #{$pane-foot});
     right: var(--frame-gap, 6px);
-    bottom: var(--frame-gap, 6px);
+    bottom: var(--frame-rail-gap, 6px);
     left: var(--frame-gap, 6px);
   }
 
@@ -197,6 +202,17 @@ $window-controls: 3 * 46px;
   // bar is shorter in a narrow window, with no padding to give.
   > * {
     translate: 0 calc(-1 * #{$pane-foot} / 2);
+  }
+
+  // And a gap further in at its ends than the bar's own padding, which is
+  // measured from the window's edges, where the pane stands a gap in: at
+  // the narrowest the song stood on the pane's rim.
+  > :first-child {
+    margin-left: calc(var(--frame-gap, 6px) + #{$pane-rim-room});
+  }
+
+  > :last-child {
+    margin-right: calc(var(--frame-gap, 6px) + #{$pane-rim-room});
   }
 }
 
@@ -210,16 +226,16 @@ $window-controls: 3 * 46px;
 }
 
 :root[data-frame-fitting][data-frame-header='pane'] #{$header}::after {
-  top: var(--frame-gap, 6px);
+  top: var(--frame-rail-gap, 6px);
   right: calc(#{$window-controls} + var(--frame-gap, 6px));
-  bottom: calc(var(--frame-gap, 6px) - #{$pane-top});
+  bottom: calc(var(--frame-rail-gap, 6px) - #{$pane-top});
   left: var(--frame-gap, 6px);
 }
 
 :root[data-frame-fitting][data-frame-bar='pane'] #{$bar}::after {
-  top: calc(var(--frame-gap, 6px) - #{$pane-foot});
+  top: calc(var(--frame-rail-gap, 6px) - #{$pane-foot});
   right: var(--frame-gap, 6px);
-  bottom: var(--frame-gap, 6px);
+  bottom: var(--frame-rail-gap, 6px);
   left: var(--frame-gap, 6px);
 }
 
