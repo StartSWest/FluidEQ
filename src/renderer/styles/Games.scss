@@ -249,6 +249,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// The page fills its stage card. 660941d97 put it in the card's body, a
+// wrapping row whose children take only what their content asks: the whole
+// correction library stood in a column about 380px wide with the rest of the
+// card empty (Ivan, 2026-12-16: "WHT happened with my headset corretion page
+// insed dps").
+.dsp-card-body > .gaming-headset {
+  flex: 1 1 100%;
+  width: 100%;
+}
+
 .gaming-headset__chip {
   display: flex;
   flex-wrap: wrap;
