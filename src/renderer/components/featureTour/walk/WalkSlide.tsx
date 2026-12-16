@@ -22,6 +22,27 @@ import {
 
 const POINTS: readonly TWalkPoint[] = [1, 2, 3];
 
+/**
+ * Plays to their end the picture's motions that end - a card fading in, the
+ * camera on its way, a press - before the pause holds what is left. The
+ * pause stops every motion where it is, and a card the walk had just
+ * brought in was held at the first frame of its fade: the picture went
+ * blank but for the step's line (2026-12-16, pausing right after pressing a
+ * step). What loops - the needles, the music - stands where it is.
+ */
+const finishEntrances = (figure: HTMLElement | null) => {
+  (figure?.getAnimations?.({ subtree: true }) ?? []).forEach((motion) => {
+    const timing = motion.effect?.getComputedTiming();
+    if (
+      timing &&
+      timing.iterations !== Infinity &&
+      motion.playState === 'running'
+    ) {
+      motion.finish();
+    }
+  });
+};
+
 interface IWalkSlideProps {
   prefix: TLitPrefix;
   /** Closes the tour where the feature is. */
@@ -94,7 +115,12 @@ export default function WalkSlide({
             className="tour-walk__pause"
             aria-label={t(isPaused ? 'library.play' : 'library.pause')}
             title={t(isPaused ? 'library.play' : 'library.pause')}
-            onClick={() => setPaused((paused) => !paused)}
+            onClick={(event) => {
+              if (!isPaused) {
+                finishEntrances(event.currentTarget.parentElement);
+              }
+              setPaused((paused) => !paused);
+            }}
           >
             <span>
               <MenuIcon name={isPaused ? 'play' : 'pause'} />

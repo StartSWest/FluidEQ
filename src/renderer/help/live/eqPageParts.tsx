@@ -265,13 +265,16 @@ const SORTED = Object.values(HELP_EQ_FILTERS).sort(
 /**
  * Your EQ's page: the bands' sliders, each the page's own `FrequencyBand`,
  * and the dB scale beside the first. `children` stands in the panel before
- * the rail, where the band popover does.
+ * the rail, where the band popover does. `gains` moves a band by its id,
+ * for a picture that shows a slider being dragged.
  */
 export const HelpEqBands = ({
   selected = [],
+  gains = {},
   children,
 }: {
   selected?: readonly string[];
+  gains?: Readonly<Record<string, number>>;
   children?: ReactNode;
 }) => (
   <div className="main-content main-content--compact">
@@ -285,7 +288,11 @@ export const HelpEqBands = ({
           {SORTED.map((filter, index) => (
             <FrequencyBand
               key={filter.id}
-              filter={filter}
+              filter={
+                gains[filter.id] === undefined
+                  ? filter
+                  : { ...filter, gain: gains[filter.id] }
+              }
               colorProgress={index / (SORTED.length - 1)}
               density="compact"
               flatLayout

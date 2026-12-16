@@ -18,6 +18,7 @@ import { prefersReducedMotion } from '../../../utils/bandReveal';
 import { TourClock } from '../useTourFrames';
 import type { IWalkDrawingProps } from '../walk/WalkFigure';
 import type { IWalkShot } from '../walk/walkShots';
+import useTurning from '../walk/useTurning';
 import TourDspPage from './window/TourDspPage';
 
 /**
@@ -66,11 +67,20 @@ const ISOLATED_DB = -9;
 /** The stage open, its knobs turned, Tape lit and the needles over it. */
 export const KNOB_EQ_STILL = ON_TAPE;
 
-/** The knobs as the walk has left them at a moment. */
-const settingsAt = (shot: number): IKnobEqSettings => {
+/** Texture once step 2 has turned it up, and once Tape is lit. */
+const TEXTURE_UP = 0.45;
+const TEXTURE_ON_TAPE = 0.6;
+
+/**
+ * The knobs as the walk has left them at a moment, Texture this far turned
+ * up (0 to 1) while its moment plays.
+ */
+const settingsAt = (shot: number, textureTurn: number): IKnobEqSettings => {
   let texture = 0;
-  if (shot >= TEXTURED) {
-    texture = shot >= ON_TAPE ? 0.6 : 0.45;
+  if (shot === TEXTURED) {
+    texture = TEXTURE_UP * textureTurn;
+  } else if (shot > TEXTURED) {
+    texture = shot >= ON_TAPE ? TEXTURE_ON_TAPE : TEXTURE_UP;
   }
   return {
     ...KNOB_EQ_DEFAULTS,
@@ -169,6 +179,8 @@ function KnobEqCard({ knobEq }: { knobEq: IKnobEqSettings }) {
 }
 
 export default function KnobEqLive({ shot }: IWalkDrawingProps) {
+  // Step 2 says to turn Texture up: its knob goes round while it is lit.
+  const textureTurn = useTurning(shot === TEXTURED);
   return (
     <TourDspPage
       graph={230}
@@ -177,7 +189,7 @@ export default function KnobEqLive({ shot }: IWalkDrawingProps) {
           ? {
               section: 'knobEq',
               isOn: true,
-              card: <KnobEqCard knobEq={settingsAt(shot)} />,
+              card: <KnobEqCard knobEq={settingsAt(shot, textureTurn)} />,
             }
           : undefined
       }

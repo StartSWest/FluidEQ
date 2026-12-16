@@ -5,9 +5,9 @@ import { usePlusTrial } from '../../plus/plusTrialStore';
 import type { TranslationKey } from '../../../common/i18n';
 import type { TLookPackKind } from '../../../common/lookPack';
 import type { ILookListing } from '../../../common/lookStore';
-import nebulaHeart from '../../../../assets/plus/nebula-heart.jpg';
-import neonHorizon from '../../../../assets/plus/neon-horizon.jpg';
-import prismBloom from '../../../../assets/plus/prism-bloom.jpg';
+import hanami from '../../../../assets/tour27/scene-hanami.jpg';
+import jellyfish from '../../../../assets/tour27/scene-jellyfish.jpg';
+import neonHorizon from '../../../../assets/tour27/scene-neon-horizon.jpg';
 import jadeHandle from '../../../../assets/store/handle-jade.jpg';
 import jadeTemple from '../../../../assets/store/jade-temple.jpg';
 import chronograph from '../../../../assets/store/knob-chrono.jpg';
@@ -25,12 +25,19 @@ import type { ISlideActions } from './slides';
 import '../../styles/Gallery.scss';
 
 /**
- * Three of FluidEQ's scenes, as the stills the app ships for Plus's offer
- * (`plusStills.ts`): none of the four the free week's page beside this one
- * shows.
+ * Three of FluidEQ's own scenes as they play today, each drawn by FluidEQ's
+ * scene engine on the GPU at full screen (1280 by 720) under the Studio's
+ * test music, at the first kick after its warm-up, the moment the gallery
+ * pictures every scene at (Ivan, 2026-12-16: "take pic of real scenes and
+ * put there neon horizon and others too"). Neon Horizon at Daylight 50, its
+ * sun on the city; Hanami and Jellyfish as they open. The stills Plus's
+ * other pages ship (`plusStills.ts`) were drawn before Neon Horizon became
+ * a 3D world and no longer looked like it. Redrawn with the Studio's
+ * `look_at_scene` on each scene's project; never fetched, so the page is
+ * whole offline and from its first frame.
  */
 const LEAD_SCENE = neonHorizon;
-const MORE_SCENES = [nebulaHeart, prismBloom] as const;
+const MORE_SCENES = [hanami, jellyfish] as const;
 
 interface IShippedLook {
   id: string;
@@ -186,8 +193,8 @@ function TwoApps() {
  * first, and the note beside it says what credits are instead.
  *
  * The picture is the Store's own pieces on the pictures the app ships: the
- * looks in the Store's card faces and chips, the scenes as the gallery's
- * stills, the two apps by their own marks. Only the lead scene moves, the
+ * looks in the Store's card faces and chips, the scenes as FluidEQ's engine
+ * draws them, the two apps by their own marks. Only the lead scene moves, the
  * way the signed-out wall's does, and it stands still with reduced motion.
  */
 export default function GetPlusSlide({ actions }: { actions: ISlideActions }) {

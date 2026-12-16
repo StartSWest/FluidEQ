@@ -9,14 +9,16 @@ import { ProcessorCard } from '../../../dsp/DspControls';
 import DspEqCard from '../../../dsp/DspEqCard';
 import type { IWalkDrawingProps } from '../walk/WalkFigure';
 import type { IWalkShot } from '../walk/walkShots';
+import useTurning from '../walk/useTurning';
 import TourDspPage from './window/TourDspPage';
 
 /**
  * Saturation, walked on the DSP page's Equaliser: its row in the rail, the
  * first band picked (a low shelf, where the kick and the bass are), that
  * band's own Saturation turned up and the curve roughened where it drives,
- * then the stage's Saturation beside the Equaliser's dials, which drives the
- * whole mix.
+ * then the Equaliser's own dials under its bands, and among them the stage's
+ * Saturation turned up, which drives the whole mix. Each dial turns while
+ * its step's line is on it.
  *
  * The card is the app's own (`ProcessorCard`, `DspEqCard`) on a rack made
  * up here. Not the stage's bar (`DspEqBar`): it lists the listener's own
@@ -27,8 +29,10 @@ const CARD = '#dsp-eq';
 const PICKED = '.dsp-eq-pick.is-active';
 const BAND_DRIVE = '.dsp-eq-band-drive';
 const PLOT = '#dsp-eq .dsp-eq-plot';
-// The Equaliser's character, Subsonic, then Saturation (`DspEqCard`).
-const STAGE_DRIVE = '.dsp-eq-global-controls > :nth-child(3)';
+/** The Equaliser's own dials: Character, Subsonic, Saturation, Mono below. */
+const DIALS = '.dsp-eq-global-controls';
+// The third of them (`DspEqCard`).
+const STAGE_DRIVE = `${DIALS} > :nth-child(3)`;
 const GLOBAL = '.dsp-eq-global-row';
 
 export const SATURATION_SHOTS: readonly IWalkShot[] = [
@@ -36,12 +40,17 @@ export const SATURATION_SHOTS: readonly IWalkShot[] = [
   { point: 1, seconds: 2.6, focus: CARD, spot: PICKED },
   { point: 2, seconds: 2.6, focus: CARD, spot: BAND_DRIVE },
   { point: 2, seconds: 3.4, focus: CARD, spot: PLOT },
-  { point: 3, seconds: 2.6, focus: GLOBAL, spot: STAGE_DRIVE },
-  { point: 3, seconds: 3.2, focus: CARD, spot: PLOT },
+  { point: 3, seconds: 2.4, focus: GLOBAL, spot: DIALS },
+  { point: 3, seconds: 3.4, focus: GLOBAL, spot: STAGE_DRIVE },
 ];
 const OPEN = 1;
+/** The band's own Saturation, lit and turned up as the moment plays. */
+const BAND_TURNING = 2;
 const BAND_DRIVEN = 3;
-const STAGE_DRIVEN = 5;
+/** The stage's Saturation, lit and turned up as the moment plays. */
+const STAGE_TURNING = 5;
+const BAND_DRIVE_TO = 0.85;
+const STAGE_DRIVE_TO = 0.3;
 /** The band driven and its curve roughened. */
 export const SATURATION_STILL = BAND_DRIVEN;
 
@@ -64,11 +73,14 @@ const BANDS: readonly (readonly [string, number, number])[] = [
 
 const nothing = () => undefined;
 
-/** The Equaliser as the walk has left it at a moment. */
-const eqAt = (shot: number): IEqSettings => ({
+/**
+ * The Equaliser as the walk has left it at a moment, its two Saturations
+ * each this far turned (0 to 1).
+ */
+const eqAt = (bandDrive: number, stageDrive: number): IEqSettings => ({
   ...DSP_DEFAULTS.eq,
   enabled: true,
-  fuzzAmount: shot >= STAGE_DRIVEN ? 0.3 : 0,
+  fuzzAmount: STAGE_DRIVE_TO * stageDrive,
   bands: BANDS.map(([type, frequency, gainDb], index) => ({
     enabled: true,
     type,
@@ -77,7 +89,9 @@ const eqAt = (shot: number): IEqSettings => ({
     quality: type === 'PK' ? 1.2 : 0.7,
     dynamic: false,
     thresholdDb: -24,
-    ...(index === 0 && shot >= BAND_DRIVEN ? { drive: 0.85 } : {}),
+    ...(index === 0 && bandDrive > 0
+      ? { drive: BAND_DRIVE_TO * bandDrive }
+      : {}),
   })),
 });
 
@@ -93,7 +107,10 @@ export default function SaturationLive({ shot }: IWalkDrawingProps) {
       waveform: [],
     }),
   );
-  const eq = eqAt(shot);
+  // Each dial goes round while its step's line is on it, then stays.
+  const bandTurn = useTurning(shot === BAND_TURNING);
+  const stageTurn = useTurning(shot === STAGE_TURNING);
+  const eq = eqAt(shot >= BAND_DRIVEN ? 1 : bandTurn, stageTurn);
   return (
     <TourDspPage
       // The Equaliser's dials stand under its own graph: the page needs the

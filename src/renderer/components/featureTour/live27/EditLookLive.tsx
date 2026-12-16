@@ -32,7 +32,10 @@ const EDIT = '[data-tour="edit-look"]';
 const BAR = '.graph-gallery-credit';
 const PANEL = '.scene-look-menu';
 const EDITOR = '.look-designer';
-const KEYS = '.look-designer__keys, .look-designer__actions';
+/** Step 3's three keys, in its words' order: Save, Save as copy, Restore. */
+const SAVE = `${EDITOR} .look-designer__save`;
+const SAVE_COPY = `${EDITOR} [data-tour="copy"]`;
+const RESTORE = `${EDITOR} [data-tour="restore"]`;
 const STYLE = 'neonbars';
 const PICKED = 'vaporwave';
 /** The gradient's place among the chips, the window's own colours first. */
@@ -64,19 +67,20 @@ export const EDIT_LOOK_SHOTS: readonly IWalkShot[] = [
   },
   {
     point: 3,
-    seconds: 3.4,
+    seconds: 2.8,
     focus: `${EDITOR}, ${EDIT}`,
-    spot: `${EDITOR} .look-designer__save`,
+    spot: SAVE,
     press: 'left',
   },
-  { point: 3, seconds: 3.4, focus: `${EDITOR}, ${EDIT}`, spot: KEYS },
+  { point: 3, seconds: 2.6, focus: `${EDITOR}, ${EDIT}`, spot: SAVE_COPY },
+  { point: 3, seconds: 2.8, focus: `${EDITOR}, ${EDIT}`, spot: RESTORE },
 ];
 const PANEL_OPEN = 2;
 const RECOLOURED = 4;
 const ON_STYLE = 5;
 const PICKED_AT = 7;
-/** A style changed in its editor, its Save and its way back in view. */
-export const EDIT_LOOK_STILL = 8;
+/** A style changed in its editor, its Save lit. */
+export const EDIT_LOOK_STILL = 7;
 
 /** The scene's colours as it was made, and as the listener makes them. */
 const OWN = { stops: ['#0d3b2e', '#1fbf74', '#8f3f8f'] };

@@ -44,12 +44,43 @@ const MARK_AIR = 6;
  * poster's, and nobody would take the page for the one in their window.
  */
 const CLOSEST = 1.05;
+/**
+ * The least air kept between the lit part and the picture's edge, in the
+ * room's pixels: its line and the number standing out of its corner.
+ */
+const LIT_AIR = SPOT_AIR - MARK_OUT + MARK_AIR;
 
 /** The camera over one axis: centred on what it frames, never past an edge. */
 const along = (room: number, size: number, middle: number) =>
   size <= room
     ? (room - size) / 2
     : Math.min(0, Math.max(room - size, room / 2 - middle));
+
+/**
+ * The camera over one axis moved the least that brings the lit part into the
+ * picture whole, with room for its line and its number, never past the
+ * window's edge. Centred on a large frame, the camera left the part a step
+ * names out of the picture: the Equaliser's card is taller than the slide,
+ * and its Saturation dial, at the card's foot, was never seen or lit
+ * (2026-12-16, "the part the step names is never shown or marked").
+ */
+const toSight = (
+  room: number,
+  size: number,
+  offset: number,
+  litStart: number,
+  litSize: number,
+) => {
+  const from = offset + litStart;
+  const to = from + litSize;
+  const moved =
+    litSize + 2 * LIT_AIR > room
+      ? room / 2 - (litStart + litSize / 2)
+      : offset +
+        Math.max(0, LIT_AIR - from) -
+        Math.max(0, to - (room - LIT_AIR));
+  return size <= room ? offset : Math.min(0, Math.max(room - size, moved));
+};
 
 /** What of `box` is inside the picture, its line drawn whole: a part that
  * runs off an edge is lit up to it, and one out of the picture not at all. */
@@ -98,6 +129,49 @@ const boxOf = (
     width: (right - left) / scale,
     height: (bottom - top) / scale,
   };
+};
+
+/** Air kept round a part scrolled into its list's view, in CSS pixels. */
+const SCROLL_AIR = 8;
+
+/**
+ * Scrolls every list inside the drawing that holds the part `selector`
+ * names until the part is in its view, as a person scrolls to what they are
+ * about to press. Edit look's Save, Save as copy and Restore stand at the
+ * foot of the editor's own scrolling body: the camera framed them and lit
+ * them, and they were under the body's edge, never seen (2026-12-16). Only
+ * what scrolls by itself is moved, and only as far as the part needs.
+ */
+const scrollToSight = (drawing: HTMLElement, selector: string) => {
+  const part = drawing.querySelector(selector);
+  for (
+    let list = part?.parentElement;
+    part && list && list !== drawing;
+    list = list.parentElement
+  ) {
+    const { overflowX, overflowY } = getComputedStyle(list);
+    const scrolls = (overflow: string) =>
+      overflow === 'auto' || overflow === 'scroll';
+    const view = list.getBoundingClientRect();
+    const box = part.getBoundingClientRect();
+    // The rectangles are the camera's, scaled; a scroll is the list's own.
+    const scale = list.offsetHeight > 0 ? view.height / list.offsetHeight : 1;
+    const by = (pixels: number) => pixels / (scale > 0 ? scale : 1);
+    if (scrolls(overflowY) && list.scrollHeight > list.clientHeight) {
+      if (box.bottom + SCROLL_AIR * scale > view.bottom) {
+        list.scrollTop += by(box.bottom - view.bottom) + SCROLL_AIR;
+      } else if (box.top - SCROLL_AIR * scale < view.top) {
+        list.scrollTop -= by(view.top - box.top) + SCROLL_AIR;
+      }
+    }
+    if (scrolls(overflowX) && list.scrollWidth > list.clientWidth) {
+      if (box.right + SCROLL_AIR * scale > view.right) {
+        list.scrollLeft += by(box.right - view.right) + SCROLL_AIR;
+      } else if (box.left - SCROLL_AIR * scale < view.left) {
+        list.scrollLeft -= by(view.left - box.left) + SCROLL_AIR;
+      }
+    }
+  }
 };
 
 interface IWalkFigureProps {
@@ -151,6 +225,9 @@ export default function WalkFigure({
     // As far back as it goes the window fills the room, edge to edge: its
     // height runs past the picture's, and the camera stands on the part lit.
     const back = Math.max(clientWidth / width, clientHeight / height);
+    if (spot) {
+      scrollToSight(drawing, spot);
+    }
     const near = focus ? boxOf(drawing, width, focus) : undefined;
     const lit = spot ? boxOf(drawing, width, spot) : undefined;
     const framed = near ?? lit ?? { left: 0, top: 0, width, height: 0 };
@@ -164,16 +241,34 @@ export default function WalkFigure({
           ),
         )
       : back;
-    const left = along(
+    const centredLeft = along(
       clientWidth,
       width * scale,
       (framed.left + framed.width / 2) * scale,
     );
-    const top = along(
+    const centredTop = along(
       clientHeight,
       height * scale,
       (framed.top + framed.height / 2) * scale,
     );
+    const left = lit
+      ? toSight(
+          clientWidth,
+          width * scale,
+          centredLeft,
+          lit.left * scale,
+          lit.width * scale,
+        )
+      : centredLeft;
+    const top = lit
+      ? toSight(
+          clientHeight,
+          height * scale,
+          centredTop,
+          lit.top * scale,
+          lit.height * scale,
+        )
+      : centredTop;
     const next: IView = {
       scale,
       left,

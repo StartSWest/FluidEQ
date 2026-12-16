@@ -1,9 +1,11 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { HelpEqBands } from '../../../help/live/eqPageParts';
+import { HELP_EQ_FILTERS } from '../../../help/live/helpEqState';
 import { useTranslation } from '../../../utils/I18nContext';
 import type { IWalkDrawingProps } from '../walk/WalkFigure';
 import type { IWalkShot } from '../walk/walkShots';
+import useTurning from '../walk/useTurning';
 import TourDspPage from './window/TourDspPage';
 import { TourPresetTab, TourToneTab } from './window/TourEqTabs';
 import type { TCardTab } from './window/TourGraphCard';
@@ -55,6 +57,11 @@ export const PAGES_SHOTS: readonly IWalkShot[] = [
   { point: 3, seconds: 3.6, spot: CARD },
 ];
 const BANDS = 2;
+/** The third band, lit and dragged up while its moment plays. */
+const DRAGGED_AT = 2;
+const DRAGGED = 2;
+/** How far the third band is dragged up, in dB over where it stood. */
+const DRAGGED_BY_DB = 6;
 const PRESET = 4;
 const JAZZ = 5;
 const TONE = 6;
@@ -72,8 +79,19 @@ const tabOf = (shot: number): TCardTab => {
   return shot < TONE ? 'preset' : 'tone';
 };
 
+/** The third band from the bottom, the one step 1 moves (`HelpEqBands`). */
+const DRAGGED_BAND = Object.values(HELP_EQ_FILTERS).sort(
+  (a, b) => a.frequency - b.frequency,
+)[DRAGGED];
+
 export default function EveryPageLive({ shot }: IWalkDrawingProps) {
   const { t } = useTranslation();
+  // Step 1 says to move a band right there: its slider goes up while lit.
+  const dragged = useTurning(shot === DRAGGED_AT);
+  const gains =
+    DRAGGED_BAND && shot === DRAGGED_AT
+      ? { [DRAGGED_BAND.id]: DRAGGED_BAND.gain + DRAGGED_BY_DB * dragged }
+      : {};
   const tab = tabOf(shot);
   const playing = shot >= JAZZ ? 'jazz' : 'pop';
   const preset = t(`dsp.eqPreset.${playing}`);
@@ -88,7 +106,7 @@ export default function EveryPageLive({ shot }: IWalkDrawingProps) {
   }
   const body = {
     graph: undefined,
-    bands: <HelpEqBands />,
+    bands: <HelpEqBands gains={gains} />,
     preset: <TourPresetTab playing={playing} />,
     tone: <TourToneTab />,
   }[tab];

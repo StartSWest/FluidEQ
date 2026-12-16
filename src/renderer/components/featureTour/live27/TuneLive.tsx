@@ -40,7 +40,13 @@ export const TUNE_SHOTS: readonly IWalkShot[] = [
     spot: '.dsp-tune-key',
     press: 'left',
   },
-  { point: 2, seconds: 2.4, focus: '.sound-chat-column' },
+  // The box a song is pinned in with @, or a sound written.
+  {
+    point: 2,
+    seconds: 2.4,
+    focus: '.sound-chat-column',
+    spot: '.studio-chat__composer',
+  },
   {
     point: 2,
     seconds: 3.4,

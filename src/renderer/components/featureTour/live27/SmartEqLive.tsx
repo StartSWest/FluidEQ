@@ -46,8 +46,19 @@ export const SMART_SHOTS: readonly IWalkShot[] = [
     focus: '.tour-window__graph',
     spot: '.tour-window__graph .graph-plot',
   },
-  { point: 2, seconds: 1.2, focus: '.tour-window__graph' },
-  { point: 2, seconds: 3.2, focus: '.tour-window__graph' },
+  // The points closing into the curve, the graph lit while they do.
+  {
+    point: 2,
+    seconds: 1.2,
+    focus: '.tour-window__graph',
+    spot: '.tour-window__graph .graph-plot',
+  },
+  {
+    point: 2,
+    seconds: 3.2,
+    focus: '.tour-window__graph',
+    spot: '.tour-window__graph .graph-plot',
+  },
   {
     point: 3,
     seconds: 3,

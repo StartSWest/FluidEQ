@@ -27,7 +27,8 @@ export const LIBRARY_SHOTS: readonly IWalkShot[] = [
   {
     point: 1,
     seconds: 3.4,
-    focus: `.library-rail, .library-list__menu`,
+    // The menu alone, so the camera comes close enough to read it.
+    focus: '.library-list__menu',
     spot: '.library-list__menu',
   },
   {
