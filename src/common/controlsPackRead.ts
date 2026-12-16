@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import {
   CONTROLS_SCHEMA,
+  LAMP_FACES,
   LAYER_WHEN,
   POWER_WHEN,
   type IKnobLayer,
@@ -13,6 +14,7 @@ import {
   type IKnobRecipe,
   type IKnobRing,
   type IKnobStroke,
+  type ILampShape,
   type IPowerRecipe,
   type ISliderFill,
   type ISliderRail,
@@ -73,7 +75,33 @@ const parseKnobLayer = (
   };
 };
 
-const parseStroke = (value: unknown): IKnobStroke | undefined => {
+/**
+ * A lamp's picture: dropped when its picture is not in the pack or its size
+ * is out of bounds, and the lamps are drawn as stretches of the line.
+ */
+const parseLampShape = (
+  value: unknown,
+  pictures: Record<string, string>,
+): ILampShape | undefined => {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const picture =
+    typeof value.picture === 'string' && pictures[value.picture] !== undefined
+      ? value.picture
+      : undefined;
+  // From a speck to a third of the dial: wider would cover the body.
+  const size = numberIn(value.size, 0.4, 24);
+  const face = oneOf(value.face, LAMP_FACES, 'out');
+  return picture === undefined || size === undefined || face === undefined
+    ? undefined
+    : { picture, size, face };
+};
+
+const parseStroke = (
+  value: unknown,
+  pictures: Record<string, string>,
+): IKnobStroke | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }
@@ -127,6 +155,7 @@ const parseStroke = (value: unknown): IKnobStroke | undefined => {
     value.lamps.lift === undefined
       ? undefined
       : numberIn(value.lamps.lift, 0, 1);
+  const shape = parseLampShape(value.lamps.shape, pictures);
   return {
     ...stroke,
     lamps: {
@@ -134,25 +163,32 @@ const parseStroke = (value: unknown): IKnobStroke | undefined => {
       fill,
       ...(to === undefined ? {} : { to }),
       ...(lift === undefined ? {} : { lift }),
+      ...(shape === undefined ? {} : { shape }),
     },
   };
 };
 
-const strokesOf = (value: unknown): IKnobStroke[] =>
+const strokesOf = (
+  value: unknown,
+  pictures: Record<string, string>,
+): IKnobStroke[] =>
   Array.isArray(value)
     ? value
         .slice(0, MAX_STROKES)
-        .map(parseStroke)
+        .map((stroke) => parseStroke(stroke, pictures))
         .filter((stroke): stroke is IKnobStroke => stroke !== undefined)
     : [];
 
-const parseRing = (value: unknown): IKnobRing | undefined => {
+const parseRing = (
+  value: unknown,
+  pictures: Record<string, string>,
+): IKnobRing | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }
   const r = numberIn(value.r, 4, 36);
-  const track = strokesOf(value.track);
-  const strokes = strokesOf(value.value);
+  const track = strokesOf(value.track, pictures);
+  const strokes = strokesOf(value.value, pictures);
   return r === undefined || (track.length === 0 && strokes.length === 0)
     ? undefined
     : { r, track, value: strokes };
@@ -183,7 +219,7 @@ const parseKnob = (
         .map((layer) => parseKnobLayer(layer, pictures))
         .filter((layer): layer is IKnobLayer => layer !== undefined)
     : [];
-  const ring = parseRing(value.ring);
+  const ring = parseRing(value.ring, pictures);
   const marks = parseMarks(value.marks);
   // A knob with nothing to turn is not a knob: dropped, and the app's own drawn.
   if (layers.length === 0 && ring === undefined) {

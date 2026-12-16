@@ -10,6 +10,7 @@ import '@testing-library/jest-dom';
 import { cleanup, render } from '@testing-library/react';
 import type { IKnobRecipe } from 'common/controlsPack';
 import PackDial, { litLamps } from 'renderer/widgets/PackDial';
+import { litLampColour } from 'renderer/widgets/packDialLamps';
 import { controlsPack } from '../../utils/controlsPackKit';
 
 const draw = (progress: number, overrides: Record<string, unknown> = {}) => {
@@ -208,5 +209,65 @@ describe('a Store knob', () => {
       circle.getAttribute('r'),
     );
     expect(radii).toEqual(expect.arrayContaining(['28.6', '32']));
+  });
+
+  it('draws a ring’s lamps as the pack’s picture where it brings one: every lamp of the track, the lit ones of the value', () => {
+    const shape = { picture: 'pointer', size: 3.6 };
+    const container = draw(100, {
+      knob: {
+        layers: [{ picture: 'body' }],
+        ring: {
+          r: 30,
+          track: [
+            {
+              width: 2,
+              colour: 'text-faint',
+              lamps: { count: 3, fill: 0.3, shape },
+            },
+          ],
+          value: [
+            {
+              width: 2,
+              colour: 'accent',
+              lamps: { count: 3, fill: 0.3, shape: { ...shape, face: 'up' } },
+            },
+          ],
+        },
+      },
+    });
+    // No stretch of the line is drawn for either.
+    expect(container.querySelectorAll('svg circle')).toHaveLength(0);
+    const track = [
+      ...container.querySelectorAll('.ctl-test-brass-kst0'),
+    ] as HTMLElement[];
+    expect(track).toHaveLength(3);
+    expect(track[0]).toHaveStyle({ width: '5%', height: '5%' });
+    // The first lamp stands at the sweep's start, low on the left, its top
+    // turned out along the radius; the middle one straight up.
+    expect(track[0].style.left).toBe('20.537%');
+    expect(track[0].style.top).toBe('79.463%');
+    expect(track[0].style.transform).toBe(
+      'translate(-50%, -50%) rotate(225deg)',
+    );
+    expect(track[1].style.transform).toBe(
+      'translate(-50%, -50%) rotate(360deg)',
+    );
+    // The value from the middle to the end lights the middle lamp and the
+    // last, standing upright as the pack says.
+    const lit = [
+      ...container.querySelectorAll('.ctl-test-brass-ksv0'),
+    ] as HTMLElement[];
+    expect(lit).toHaveLength(2);
+    expect(lit[0].style.transform).toBe('translate(-50%, -50%) rotate(0deg)');
+  });
+
+  it('colours a lit lamp by its place along the run, and lifts the one the dial points at', () => {
+    const lamps = { count: 3, fill: 0.3, lift: 0.5 };
+    expect(litLampColour(lamps, 1, '--ctl-v0', false)).toBe(
+      'color-mix(in oklab, var(--ctl-v0), var(--ctl-v0-to) 50%)',
+    );
+    expect(litLampColour(lamps, 2, '--ctl-v0', true)).toBe(
+      'color-mix(in oklab, color-mix(in oklab, var(--ctl-v0), var(--ctl-v0-to) 100%), white 50%)',
+    );
   });
 });

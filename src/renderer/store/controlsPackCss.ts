@@ -8,6 +8,7 @@ import {
   PANEL_SIDES,
   type IControlLayer,
   type IControlsRecipe,
+  type IKnobStroke,
   type IPanelLegend,
   type ISliderPanel,
   type ISliderRecipe,
@@ -355,6 +356,37 @@ const sliderPaneRule = (
   ].join(' ');
 };
 
+/** The class a ring stroke's lamp pictures are cut by: its pack, track or value, and its place. */
+export const lampShapeClass = (id: string, run: 't' | 'v', index: number) =>
+  `ctl-${id}-ks${run}${index}`;
+
+/** The pictures a knob's lamps are cut out of, one class for each stroke that has one. */
+const lampShapeRules = (
+  id: string,
+  recipe: IControlsRecipe,
+  pictures: Record<string, string>,
+): string[] => {
+  const ring = recipe.knob?.ring;
+  if (!ring) {
+    return [];
+  }
+  const runs: ['t' | 'v', IKnobStroke[]][] = [
+    ['t', ring.track],
+    ['v', ring.value],
+  ];
+  return runs.flatMap(([run, strokes]) =>
+    strokes.flatMap((stroke, index) => {
+      const shape = stroke.lamps?.shape;
+      const data = shape === undefined ? undefined : pictures[shape.picture];
+      return data === undefined
+        ? []
+        : [
+            `.${lampShapeClass(id, run, index)} { -webkit-mask-image: ${url(data)}; mask-image: ${url(data)}; }`,
+          ];
+    }),
+  );
+};
+
 /** The colours a knob's ring and marks are stroked in, by their place in the recipe. */
 const knobColours = (recipe: IControlsRecipe): string[] => {
   const { knob } = recipe;
@@ -405,6 +437,7 @@ export const controlsPackCss = (
     if (colours.length > 0) {
       rules.push(`.knob--pk-${id} { ${colours.join(' ')} }`);
     }
+    rules.push(...lampShapeRules(id, recipe, pictures));
   }
   if (recipe.power) {
     add('p', recipe.power.layers);

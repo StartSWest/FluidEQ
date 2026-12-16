@@ -109,7 +109,7 @@ function GraphFace({ look }: IFaceProps) {
   );
 }
 
-/** A knob alone, cut round out of its picture, inside its scale. */
+/** A knob alone, cut round out of its picture with its own ring and scale. */
 function KnobFace({ look }: IFaceProps) {
   const [picture] = useShownPreviews(look);
   return (

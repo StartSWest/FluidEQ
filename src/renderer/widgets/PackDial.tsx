@@ -9,23 +9,20 @@ import type { IKnobRecipe, IKnobStroke } from '../../common/controlsPack';
 import type { ILookPack } from '../../common/lookPack';
 import ControlLayers from '../store/ControlLayers';
 import type { IKnobDialProps } from './KnobDial';
+import PackLampShapes from './PackLampShapes';
+import {
+  CENTRE,
+  SWEEP_DEG,
+  SWEEP_START_DEG,
+  TRAVEL,
+  headLamp,
+  litLampColour,
+  litLamps,
+  pointAt,
+  round,
+} from './packDialLamps';
 
-/** The sweep runs 270° from the lower left, as the app's own knob's does. */
-const SWEEP_START_DEG = 135;
-const SWEEP_DEG = 270;
-const CENTRE = 36;
-/** A ring's length is 100; its travel is the first 75 of it. */
-const TRAVEL = 75;
-
-const pointAt = (share: number, radius: number) => {
-  const angle = ((SWEEP_START_DEG + (share / 100) * SWEEP_DEG) * Math.PI) / 180;
-  return {
-    x: CENTRE + radius * Math.cos(angle),
-    y: CENTRE + radius * Math.sin(angle),
-  };
-};
-
-const round = (value: number) => Math.round(value * 1000) / 1000;
+export { litLamps } from './packDialLamps';
 
 /** How long a stroke's lamp is, along the ring's hundred. */
 const lampLength = ({ count, fill }: NonNullable<IKnobStroke['lamps']>) =>
@@ -75,34 +72,6 @@ const Stroke = ({ stroke, r, colour, dash }: IStrokeProps) => (
   />
 );
 
-/**
- * The lamps a lamp ring's value lights, whole: each the value's stretch
- * reaches, so a lamp lights as a printed mark under a lit stretch would and
- * is never cut in half where the stretch ends. The one the dial points at
- * lights too on a dial showing no stretch, to say where it stands, and on a
- * ring that lifts its head (`lift`), which is where the dial stands.
- */
-export const litLamps = (
-  { count, fill, lift }: NonNullable<IKnobStroke['lamps']>,
-  progress: number,
-  from: number,
-  length: number,
-  showsArc: boolean,
-) => {
-  const step = 100 / (count - 1);
-  // Half a lamp, along the travel's hundred.
-  const half = (step * fill) / 2;
-  const head = Math.round((progress / 100) * (count - 1));
-  if (!showsArc) {
-    return [head];
-  }
-  return Array.from({ length: count }, (_, index) => index).filter(
-    (index) =>
-      (lift !== undefined && index === head) ||
-      (index * step + half >= from && index * step - half <= from + length),
-  );
-};
-
 interface ILampProps {
   stroke: IKnobStroke;
   lamps: NonNullable<IKnobStroke['lamps']>;
@@ -117,14 +86,11 @@ interface ILampProps {
 /**
  * One lit lamp of a lamp stroke, at its place along the travel, centred on
  * it: in the colour its place along the run gives it, lifted towards white
- * where the dial points at it and the pack says so.
+ * where the dial points at it and the pack says so (`litLampColour`).
  */
 const Lamp = ({ stroke, lamps, index, r, colour, isHead }: ILampProps) => {
   const lamp = lampLength(lamps);
-  const along = index / (lamps.count - 1);
-  const at = along * TRAVEL - lamp / 2;
-  const own = `color-mix(in oklab, var(${colour}), var(${colour}-to) ${round(along * 100)}%)`;
-  const lift = isHead ? (lamps.lift ?? 0) : 0;
+  const at = (index / (lamps.count - 1)) * TRAVEL - lamp / 2;
   return (
     <circle
       cx={CENTRE}
@@ -136,12 +102,7 @@ const Lamp = ({ stroke, lamps, index, r, colour, isHead }: ILampProps) => {
       strokeOpacity={stroke.opacity}
       strokeLinecap={stroke.ends}
       strokeDasharray={`${lamp} 100`}
-      style={{
-        stroke:
-          lift > 0
-            ? `color-mix(in oklab, ${own}, white ${round(lift * 100)}%)`
-            : own,
-      }}
+      style={{ stroke: litLampColour(lamps, index, colour, isHead) }}
       transform={`rotate(${round(SWEEP_START_DEG + at * 3.6)} ${CENTRE} ${CENTRE})`}
     />
   );
@@ -211,17 +172,19 @@ const PackDial = ({
               />
             );
           })}
-        {ring?.track.map((stroke, index) => (
-          <Stroke
-            // A stroke is its place in the pack's own list, which never reorders.
-            // eslint-disable-next-line react/no-array-index-key -- see above
-            key={`t${index}`}
-            stroke={stroke}
-            r={ring.r}
-            colour={`var(--ctl-t${index})`}
-            dash={`${TRAVEL} ${100 - TRAVEL}`}
-          />
-        ))}
+        {ring?.track.map((stroke, index) =>
+          stroke.lamps?.shape ? null : (
+            <Stroke
+              // A stroke is its place in the pack's own list, which never reorders.
+              // eslint-disable-next-line react/no-array-index-key -- see above
+              key={`t${index}`}
+              stroke={stroke}
+              r={ring.r}
+              colour={`var(--ctl-t${index})`}
+              dash={`${TRAVEL} ${100 - TRAVEL}`}
+            />
+          ),
+        )}
         {showsArc && ring && (
           <g strokeDasharray={dash} strokeDashoffset={offset}>
             {ring.value
@@ -240,6 +203,7 @@ const PackDial = ({
           const { lamps } = stroke;
           return (
             lamps &&
+            !lamps.shape &&
             litLamps(lamps, progress, arcStart, arcLength, showsArc).map(
               (index) => (
                 <Lamp
@@ -251,15 +215,23 @@ const PackDial = ({
                   index={index}
                   r={ring.r}
                   colour={`--ctl-v${place}`}
-                  isHead={
-                    index === Math.round((progress / 100) * (lamps.count - 1))
-                  }
+                  isHead={index === headLamp(lamps, progress)}
                 />
               ),
             )
           );
         })}
       </svg>
+      {ring && (
+        <PackLampShapes
+          id={pack.id}
+          ring={ring}
+          progress={progress}
+          arcStart={arcStart}
+          arcLength={arcLength}
+          showsArc={showsArc}
+        />
+      )}
       <span className="knob__layers" style={layersStyle}>
         <ControlLayers pack={pack} part="k" layers={knob.layers} place="over" />
       </span>

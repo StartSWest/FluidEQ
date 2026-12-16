@@ -106,6 +106,18 @@ export interface IKnobLayer extends IControlLayer {
   shade?: string;
 }
 
+/** How a lamp's picture faces: its top out from the knob's centre, or upright as printed words are. */
+export const LAMP_FACES = ['out', 'up'] as const;
+export type TLampFace = (typeof LAMP_FACES)[number];
+
+/** A lamp drawn as a picture: which, how big, and which way it faces. */
+export interface ILampShape {
+  picture: string;
+  /** Its square's side, in the knob's 72-unit box. */
+  size: number;
+  face: TLampFace;
+}
+
 /** A line round the knob's travel or along its value. */
 export interface IKnobStroke {
   width: number;
@@ -124,6 +136,15 @@ export interface IKnobStroke {
     to?: TControlColour;
     /** How far towards white the lamp the dial points at is lifted, 0 to 1. */
     lift?: number;
+    /**
+     * Each lamp drawn as a picture of the pack's instead of a stretch of
+     * the line (Ivan, 2026-12-16: "can be dots and any thing ... I don't
+     * want it to be limited"): a pip, a hexagon, a suit, a rivet, a pixel,
+     * filled with the stroke's colour as a stencil, centred on its step.
+     * An app that reads no shapes draws the stretches, so `fill` still says
+     * how long those are.
+     */
+    shape?: ILampShape;
   };
   /** Its own radius, in the knob's 72-unit box; unset, the ring's. */
   r?: number;

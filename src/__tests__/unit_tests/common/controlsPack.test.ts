@@ -291,6 +291,60 @@ describe('a knobs-and-sliders pack', () => {
     });
   });
 
+  it('draws a ring’s lamps as one of its pictures, and as stretches where that picture cannot be drawn', () => {
+    const shaped = (shape: unknown) =>
+      readControlsRecipe(
+        {
+          knob: {
+            ring: {
+              r: 30,
+              track: [
+                {
+                  width: 2,
+                  colour: 'accent',
+                  lamps: { count: 11, fill: 0.3, shape },
+                },
+              ],
+              value: [],
+            },
+          },
+        },
+        { body: PIXEL, pip: PIXEL },
+      );
+    expect(shaped({ picture: 'pip', size: 4 })).toMatchObject({
+      recipe: {
+        knob: {
+          ring: {
+            track: [
+              { lamps: { shape: { picture: 'pip', size: 4, face: 'out' } } },
+            ],
+          },
+        },
+      },
+    });
+    expect(shaped({ picture: 'pip', size: 4, face: 'up' })).toMatchObject({
+      recipe: {
+        knob: { ring: { track: [{ lamps: { shape: { face: 'up' } } }] } },
+      },
+    });
+    // A picture the pack does not bring, a size past a third of the dial, or
+    // a way of facing this app does not know: the lamps light as stretches.
+    [
+      { picture: 'gone', size: 4 },
+      { picture: 'pip', size: 30 },
+      { picture: 'pip', size: 4, face: 'sideways' },
+      'pip',
+    ].forEach((shape) => {
+      const read = shaped(shape);
+      expect(read).toMatchObject({
+        recipe: {
+          knob: { ring: { track: [{ lamps: { count: 11, fill: 0.3 } }] } },
+        },
+      });
+      expect(JSON.stringify(read)).not.toMatch(/"shape"/);
+    });
+  });
+
   it('draws a stroke at its own radius when it says one the knob’s box holds', () => {
     const stroke = (value: Record<string, unknown>) =>
       readControlsRecipe(

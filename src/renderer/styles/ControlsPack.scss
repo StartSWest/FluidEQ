@@ -92,6 +92,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
   pointer-events: none;
 }
 
+// A ring's lamps drawn as the pack's pictures (`PackLampShapes`): each a
+// stencil in its lamp's colour, placed and turned by the drawer, over the
+// ring's drawing and under the layers over it.
+.knob__lamps {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.knob__lamp {
+  position: absolute;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+}
+
 // A pack's layers under its ring (`place: 'under'`) come before the ring's
 // drawing; the drawing is positioned so it paints over them, as a static
 // one would paint under any positioned box.

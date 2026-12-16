@@ -103,6 +103,46 @@ describe('a knobs-and-sliders pack’s sheet', () => {
     expect(lamps()).toContain('--ctl-v0-to: var(--accent);');
   });
 
+  it('cuts a ring’s lamp pictures by a class for each stroke that draws them', () => {
+    const sheet = sheetOf({
+      knob: {
+        layers: [{ picture: 'body' }],
+        ring: {
+          r: 30,
+          track: [
+            { width: 2, colour: 'accent' },
+            {
+              width: 2,
+              colour: 'accent',
+              lamps: {
+                count: 5,
+                fill: 0.3,
+                shape: { picture: 'pointer', size: 3 },
+              },
+            },
+          ],
+          value: [
+            {
+              width: 2,
+              colour: 'accent',
+              lamps: {
+                count: 5,
+                fill: 0.3,
+                shape: { picture: 'pointer', size: 3 },
+              },
+            },
+          ],
+        },
+      },
+    });
+    expect(sheet).toMatch(
+      /\.ctl-test-brass-kst1 \{ -webkit-mask-image: url\("[^"]+"\); mask-image: url\("[^"]+"\); \}/,
+    );
+    expect(sheet).toContain('.ctl-test-brass-ksv0 {');
+    // A stroke drawn as a line has no picture to cut.
+    expect(sheet).not.toContain('ctl-test-brass-kst0');
+  });
+
   it('says the handle’s rail, fill and scale in the names the sliders read, on its three hosts', () => {
     const sheet = sheetOf();
     expect(sheet).toContain(

@@ -235,13 +235,16 @@ $graph-foot: 20px;
   }
 }
 
-// KNOB: the knob alone, cut round. Every knob picture is the power key and
-// the knob side by side on 640 x 400, the knob's centre two thirds across and
-// halfway down; the round shows the middle 28% of the picture's width round
-// that centre.
+// KNOB: the knob alone, cut round, with its own ring and scale. Every knob
+// picture is the power key and the knob side by side on 640 x 400, the
+// knob's centre two thirds across and halfway down; the round shows the
+// middle 36% of the picture's width round that centre, the whole 72-unit box
+// the knob is drawn in, so its ring, its lamps and its marks are on the card
+// (Ivan, 2026-12-16: every card had the same ticks drawn round it, hiding
+// each knob's own: "all knobs have same lines markers style").
 $knob-centre-x: 0.665;
 $knob-centre-y: 0.5;
-$knob-span: 0.284;
+$knob-span: 0.36;
 $knob-picture-ratio: 1.6;
 
 .look-face--knob {
@@ -261,33 +264,11 @@ $knob-picture-ratio: 1.6;
     height: 80%;
     aspect-ratio: 1;
     place-items: center;
-
-    // Its scale: ticks round three quarters of a turn, open at the foot.
-    &::before {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: repeating-conic-gradient(
-        from -135deg,
-        var(--look-kind) 0 1.2deg,
-        transparent 1.2deg 13.5deg
-      );
-      clip-path: polygon(50% 50%, 0 100%, 0 0, 100% 0, 100% 100%);
-      content: '';
-      mask: radial-gradient(
-        circle,
-        transparent 62%,
-        $black 63%,
-        $black 70%,
-        transparent 71%
-      );
-      opacity: 0.8;
-    }
   }
 
   .look-face__round {
     position: relative;
-    width: 76%;
+    width: 96%;
     aspect-ratio: 1;
     overflow: hidden;
     border: 1px solid $face-edge;
