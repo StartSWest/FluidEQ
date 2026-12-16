@@ -10,6 +10,7 @@ import useNotMineList from './useNotMineList';
 import { markGallerySeen } from './gallerySeen';
 import {
   openGalleryPage,
+  OPENING_SORT,
   openPlusPlace,
   setBrowseFilters,
   usePlusNavigation,
@@ -72,18 +73,20 @@ export default function GalleryView({ me }: IGalleryViewProps) {
     title: 'plus.gallery.empty.title',
     body: 'plus.gallery.empty.body',
   };
+  // Every empty page a filter made has the way back to every scene on it
+  // (Ivan, 2026-12-16: "we need to add a clear filter if nothing shows").
   if (asked) {
-    empty = { title: 'plus.gallery.empty.search' };
+    empty = { title: 'plus.gallery.empty.search', showAll: true };
   } else if (filters.category) {
-    empty = { title: 'plus.gallery.empty.category' };
+    empty = { title: 'plus.gallery.empty.category', showAll: true };
   } else if (filters.notMine && me) {
     // Nothing left that is not theirs: the way back to every scene, on the
     // page that is empty, never only the chip up in the toolbar.
     empty = { title: 'plus.gallery.empty.allMine', showAll: true };
   } else if (filters.sort === 'week-new') {
-    empty = { title: 'plus.gallery.empty.weekNew' };
+    empty = { title: 'plus.gallery.empty.weekNew', showAll: true };
   } else if (filters.sort === 'week-updated') {
-    empty = { title: 'plus.gallery.empty.weekUpdated' };
+    empty = { title: 'plus.gallery.empty.weekUpdated', showAll: true };
   }
 
   return (
@@ -108,7 +111,16 @@ export default function GalleryView({ me }: IGalleryViewProps) {
               <button
                 type="button"
                 className="button small"
-                onClick={() => setBrowseFilters({ ...filters, notMine: false })}
+                onClick={() =>
+                  // Every scene: no search, no category, not only the
+                  // ones not theirs, and the week's orders back to Newest.
+                  setBrowseFilters({
+                    sort: filters.sort.startsWith('week')
+                      ? OPENING_SORT
+                      : filters.sort,
+                    text: '',
+                  })
+                }
               >
                 {t('plus.gallery.empty.showAll')}
               </button>
