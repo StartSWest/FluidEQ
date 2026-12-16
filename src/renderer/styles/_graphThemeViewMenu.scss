@@ -391,6 +391,21 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
+// The window's zoom sizes (`WindowZoomChoice`): four equal segments, each as
+// wide as the widest ("100 %" in German), so the chosen one is a highlight
+// that moves and never a width that changes, in any language's percent sign.
+.window-zoom__steps.segmented {
+  display: inline-grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  .segmented__option {
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+
 // The Tint's two colours, where the other rows put a number: the window's
 // colour and the other end of its gradient. Both in the value's column, so
 // the track keeps the place and length every other row gives it.

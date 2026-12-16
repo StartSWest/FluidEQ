@@ -321,6 +321,7 @@ export const createWindowPlacement = ({
       mode: modes.mode,
       isPinned: modes.isPinned,
       zoom: isLive ? window.webContents.getZoomFactor() : 1,
+      zoomStep: windowZoom.step(),
       contentSize:
         contentWidth !== undefined && contentHeight !== undefined
           ? { width: contentWidth, height: contentHeight }

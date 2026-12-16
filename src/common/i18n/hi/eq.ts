@@ -222,6 +222,10 @@ const eq: Partial<Dictionary> = {
   'graph.sceneColours.pick': '{role} का रंग बदलें',
   'graph.windowLook.heldByStudio':
     'स्टूडियो अपनी सीन से विंडो को रंग रहा है। इन्हें यहाँ बदलने के लिए उसे थीम पर रखें।',
+  'graph.windowLook.zoom': 'ज़ूम',
+  'graph.windowLook.zoomStep': '{percent}%',
+  'graph.windowLook.zoomHint':
+    'पूरी विंडो का आकार। Ctrl + और Ctrl − इन आकारों के बीच बदलते हैं, Ctrl 0 वापस 100% पर लाता है।',
   'graph.sceneColours.surfaceUnused':
     'विंडो सफ़ेद रहने तक इसका उपयोग नहीं होता',
   'graph.sceneColours.glowUnused':

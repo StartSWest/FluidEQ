@@ -26,6 +26,12 @@ jest.mock('electron', () => ({
 import { createWindowZoom } from '../../../main/windowZoom';
 // eslint-disable-next-line import/first -- after the mock, like the rest
 import {
+  levelOfZoomStep,
+  nearestZoomStep,
+  ZOOM_STEPS,
+} from '../../../common/windowZoomSteps';
+// eslint-disable-next-line import/first -- after the mock, like the rest
+import {
   ROOMY_SCREEN_WIDTH,
   screenScaleFor,
   SMALLEST_SCREEN_SCALE,
@@ -86,12 +92,13 @@ describe('the window on its screen', () => {
     expect(setZoomLevel).not.toHaveBeenCalled();
   });
 
-  it('keeps a zoom left from before, on a 2K screen', () => {
-    const { win, setZoomLevel } = windowAt(1);
+  it('keeps a zoom left from before, on a 2K screen, at its nearest size', () => {
+    // Level 1 of Chromium's ramp is 120%: the nearest named size is 125%.
+    const { win, factor } = windowAt(1);
     const zoom = createWindowZoom(() => mode);
     zoom.apply(win);
-    expect(setZoomLevel).not.toHaveBeenCalled();
-    expect(zoom.own()).toBe(1);
+    expect(factor()).toBeCloseTo(1.25);
+    expect(zoom.step()).toBe(125);
   });
 
   it('scales the app on a laptop, and not twice over a zoom left there', () => {
@@ -122,10 +129,10 @@ describe('the window on its screen', () => {
     const zoom = createWindowZoom(() => mode);
     zoom.apply(win);
     expect(zoom.press(win, 'in')).toBe(true);
-    expect(factor()).toBeCloseTo((1440 / ROOMY_SCREEN_WIDTH) * 1.2 ** 0.5);
+    expect(factor()).toBeCloseTo((1440 / ROOMY_SCREEN_WIDTH) * 1.25);
     mockDisplayWidth = 2560;
     zoom.apply(win);
-    expect(factor()).toBeCloseTo(1.2 ** 0.5);
+    expect(factor()).toBeCloseTo(1.25);
     mockDisplayWidth = 1440;
     expect(zoom.press(win, 'reset')).toBe(true);
     expect(factor()).toBeCloseTo(1440 / ROOMY_SCREEN_WIDTH);
@@ -136,9 +143,9 @@ describe('the window on its screen', () => {
     mockDisplayWidth = 1440;
     const { win, factor } = windowAt();
     const zoom = createWindowZoom(() => mode);
-    zoom.restore(0.5);
+    zoom.restore(levelOfZoomStep(150));
     zoom.apply(win);
-    expect(factor()).toBeCloseTo((1440 / ROOMY_SCREEN_WIDTH) * 1.2 ** 0.5);
+    expect(factor()).toBeCloseTo((1440 / ROOMY_SCREEN_WIDTH) * 1.5);
   });
 
   it('leaves the Compact player at its own size on any screen', () => {
@@ -151,5 +158,62 @@ describe('the window on its screen', () => {
     mode = 'app';
     expect(zoom.apply(win)).toBe(true);
     expect(factor()).toBeCloseTo(1440 / ROOMY_SCREEN_WIDTH);
+  });
+});
+
+/**
+ * The listener's own zoom is one of four named sizes (Ivan, 2026-12-16:
+ * "never continuely zoom ... 75% 100% 125% 150%"): the keys move between
+ * them, the main menu's Look column chooses one, and a zoom from before lands
+ * on the nearest.
+ */
+describe('the window zoom on its named sizes', () => {
+  const at2K = () => {
+    mockDisplayWidth = 2560;
+    const made = windowAt();
+    const zoom = createWindowZoom(() => 'app');
+    zoom.apply(made.win);
+    return { ...made, zoom };
+  };
+
+  it('walks the keys through 75, 100, 125 and 150%, and stops at both ends', () => {
+    const { win, factor, zoom } = at2K();
+    const seen: number[] = [];
+    zoom.press(win, 'out');
+    seen.push(zoom.step());
+    expect(zoom.press(win, 'out')).toBe(false);
+    [1, 2, 3].forEach(() => {
+      zoom.press(win, 'in');
+      seen.push(zoom.step());
+    });
+    expect(seen).toEqual([...ZOOM_STEPS]);
+    expect(factor()).toBeCloseTo(1.5);
+    expect(zoom.press(win, 'in')).toBe(false);
+    zoom.press(win, 'reset');
+    expect(zoom.step()).toBe(100);
+    expect(factor()).toBeCloseTo(1);
+  });
+
+  it('takes a size chosen in the menu, on the same zoom the keys move', () => {
+    const { win, factor, zoom } = at2K();
+    expect(zoom.choose(win, 75)).toBe(true);
+    expect(factor()).toBeCloseTo(0.75);
+    expect(zoom.choose(win, 75)).toBe(false);
+    zoom.press(win, 'in');
+    expect(zoom.step()).toBe(100);
+  });
+
+  it('lands a zoom from before on the nearest size', () => {
+    // The old ramp's ends and a half step between: 58%, 207% and 110%.
+    expect(nearestZoomStep(-3)).toBe(75);
+    expect(nearestZoomStep(4)).toBe(150);
+    expect(nearestZoomStep(0.5)).toBe(100);
+    expect(nearestZoomStep(Number.NaN)).toBe(100);
+    const { win, factor } = windowAt();
+    const zoom = createWindowZoom(() => 'app');
+    zoom.restore(1.5);
+    zoom.apply(win);
+    expect(zoom.step()).toBe(125);
+    expect(factor()).toBeCloseTo(1.25);
   });
 });

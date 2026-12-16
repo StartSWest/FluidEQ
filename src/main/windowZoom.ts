@@ -7,35 +7,25 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { screen, type BrowserWindow } from 'electron';
 import type { TZoomKey } from '../common/readingZoom';
 import { screenScaleFor, zoomLevelOf } from '../common/screenScale';
+import {
+  DEFAULT_ZOOM_STEP,
+  levelOfZoomStep,
+  nearestZoomStep,
+  zoomStepAfter,
+  type TZoomStep,
+} from '../common/windowZoomSteps';
 import type { TWindowMode } from '../common/windowMode';
-
-/*
- * How far one press moves, and it is half a browser step.
- *
- * Chromium's own ramp is a factor of 1.2 per level, which is right for a page:
- * a browser zoom is usually reached for once, to make text readable, and the
- * next stop wants to be visibly different. This is an instrument panel, and the
- * thing people do with it is settle — find the size at which the graph and the
- * band row both fit the screen they have. A 20% jump steps straight over that
- * size, and the way back is another 20% jump to somewhere else.
- *
- * A half level puts a stop between each pair of browser sizes: about 9.5% a
- * press instead of 20%, twice as many stops across the same range. The range
- * itself is unchanged, so the smallest and largest the interface can get are
- * exactly what they were — this only adds places to stop on the way.
- *
- * Chromium takes a fractional level perfectly well; the integers are a
- * convention of the zoom menu, not a constraint of the API.
- */
-const ZOOM_STEP = 0.5;
-const ZOOM_MIN_LEVEL = -3;
-const ZOOM_MAX_LEVEL = 4;
 
 /** Two levels nobody could tell apart. */
 const SAME = 0.001;
 
-const held = (level: number) =>
-  Math.min(ZOOM_MAX_LEVEL, Math.max(ZOOM_MIN_LEVEL, level));
+/**
+ * The listener's own zoom is always one of the four named sizes (Ivan,
+ * 2026-12-16: "never continuely zoom ... 75% 100% 125% 150%"; the sizes are
+ * in `windowZoomSteps.ts`). It used to move in half levels of about 9.5%
+ * between -3 and +4; a level kept from then lands on the nearest size.
+ */
+const stepLevel = (level: number) => levelOfZoomStep(nearestZoomStep(level));
 
 /**
  * The window's zoom: what its screen calls for (`screenScale.ts`), and the
@@ -72,7 +62,7 @@ export const createWindowZoom = (mode: () => TWindowMode) => {
     }
     const now = win.webContents.getZoomLevel();
     const called = zoomLevelOf(scaleOf(win));
-    own ??= called < 0 ? 0 : held(now);
+    own ??= called < 0 ? 0 : stepLevel(now);
     const level = called + own;
     if (Math.abs(level - now) < SAME) {
       return false;
@@ -85,10 +75,20 @@ export const createWindowZoom = (mode: () => TWindowMode) => {
     scaleOf,
     apply,
 
+    /** The listener's own size, as the Look column shows it. */
+    step: (): TZoomStep =>
+      own === undefined ? DEFAULT_ZOOM_STEP : nearestZoomStep(own),
+
+    /** One of the sizes, chosen in the Look column; whether it moved the window. */
+    choose: (win: BrowserWindow, step: TZoomStep): boolean => {
+      own = levelOfZoomStep(step);
+      return apply(win);
+    },
+
     /** The listener's own, as it was last written down. */
     restore: (saved: number | undefined) => {
       if (saved !== undefined && Number.isFinite(saved)) {
-        own = held(saved);
+        own = stepLevel(saved);
       }
     },
 
@@ -97,11 +97,8 @@ export const createWindowZoom = (mode: () => TWindowMode) => {
 
     /** A zoom key; whether it moved the window. */
     press: (win: BrowserWindow, key: TZoomKey): boolean => {
-      if (key === 'reset') {
-        own = 0;
-      } else {
-        own = held((own ?? 0) + (key === 'in' ? ZOOM_STEP : -ZOOM_STEP));
-      }
+      const from = own === undefined ? DEFAULT_ZOOM_STEP : nearestZoomStep(own);
+      own = levelOfZoomStep(zoomStepAfter(from, key));
       return apply(win);
     },
   };

@@ -236,6 +236,10 @@ const eq = {
   'graph.sceneColours.pick': 'Change the {role} colour',
   'graph.windowLook.heldByStudio':
     'The Studio is colouring the window with its scene. Set it to Theme to change these here.',
+  'graph.windowLook.zoom': 'Zoom',
+  'graph.windowLook.zoomStep': '{percent}%',
+  'graph.windowLook.zoomHint':
+    'The size of the whole window. Ctrl + and Ctrl − move between these sizes, Ctrl 0 goes back to 100%.',
   'graph.sceneColours.surfaceUnused': 'Not used while the window is white',
   'graph.sceneColours.glowUnused':
     'Too close to red: FluidEQ keeps its own “on”',

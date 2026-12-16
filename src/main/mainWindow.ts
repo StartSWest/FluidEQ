@@ -36,6 +36,7 @@ import { READING_ZOOM_KEYS_CHANNEL } from '../common/readingZoom';
 import type { IRect, TWindowMode } from '../common/windowMode';
 import type { TWindowModes } from './windowMode';
 import type { TWindowZoom } from './windowZoom';
+import listenForZoomChoice from './windowZoomChoice';
 import { resolveHtmlPath } from './util';
 import openExternalIfSafe from './safeExternal';
 import contentSecurityPolicy from './contentSecurityPolicy';
@@ -769,12 +770,16 @@ export const createMainWindowFactory = ({
     // Zoom moves the player's floor, and it moves the radius the page draws
     // the window's edge at — everything in the page is measured in the zoom's
     // pixels and Windows clips the corner in the system's.
-    const menuBuilder = new MenuBuilder(created, windowZoom, () => {
+    const afterZoom = () => {
       keepFloor();
       sendWindowState();
       saveWindowState();
-    });
+    };
+    const menuBuilder = new MenuBuilder(created, windowZoom, afterZoom);
     menuBuilder.buildMenu();
+    // The main menu's Look column chooses one of the sizes the keys move
+    // between (`windowZoomChoice.ts`).
+    created.once('closed', listenForZoomChoice(created, windowZoom, afterZoom));
     // The Forum says when it has the keyboard, and only this window's own
     // page is listened to: nothing else may take the window's zoom keys.
     const stopReadingKeys = onWindowMessage(

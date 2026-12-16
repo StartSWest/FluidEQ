@@ -202,6 +202,10 @@ const eq = {
   'graph.sceneColours.pick': '{role} 색 바꾸기',
   'graph.windowLook.heldByStudio':
     'Studio가 장면 색으로 창을 칠하고 있습니다. 여기서 바꾸려면 Studio를 테마로 두세요.',
+  'graph.windowLook.zoom': '확대/축소',
+  'graph.windowLook.zoomStep': '{percent}%',
+  'graph.windowLook.zoomHint':
+    '창 전체의 크기입니다. Ctrl + 와 Ctrl − 로 이 크기들 사이를 이동하고, Ctrl 0 으로 100%로 돌아갑니다.',
   'graph.sceneColours.surfaceUnused': '창이 흰색인 동안에는 쓰이지 않습니다',
   'graph.sceneColours.glowUnused':
     "빨간색에 너무 가까움: '켜짐'은 FluidEQ 색을 씁니다",

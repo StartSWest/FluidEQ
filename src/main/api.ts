@@ -27,6 +27,10 @@ import {
 } from '../common/features';
 import type { IStartWithWindows } from './startWithWindows';
 import type { IWindowState, TWindowMode } from '../common/windowMode';
+import {
+  WINDOW_ZOOM_SET_CHANNEL,
+  type TZoomStep,
+} from '../common/windowZoomSteps';
 // Type only, so the preload bundle does not pull `child_process` in behind it.
 import type { TMediaTransportAction } from './mediaKeys';
 import type { ISystemMediaSnapshot } from './systemMedia';
@@ -200,6 +204,10 @@ const setMotionPreference = (motion: TMotionPreference) =>
 /** Which parts of FluidEQ are switched off, as main keeps them. */
 const featuresOff = () =>
   ipcRenderer.invoke(FEATURES_GET_CHANNEL) as Promise<TFeaturesOff>;
+
+/** One of the listener's zoom sizes, chosen in the main menu's Look column. */
+const setWindowZoom = (step: TZoomStep) =>
+  ipcRenderer.invoke(WINDOW_ZOOM_SET_CHANNEL, step) as Promise<boolean>;
 
 const setFeaturesOff = (off: TFeaturesOff) =>
   ipcRenderer.invoke(FEATURES_SET_CHANNEL, off) as Promise<TFeaturesOff>;
@@ -477,6 +485,7 @@ export default {
     setMotionPreference,
     featuresOff,
     setFeaturesOff,
+    setWindowZoom,
     startWithWindows,
     setStartWithWindows,
     resetSettings,

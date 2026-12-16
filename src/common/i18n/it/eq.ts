@@ -226,6 +226,10 @@ const eq: Partial<Dictionary> = {
   'graph.sceneColours.pick': 'Cambia il colore {role}',
   'graph.windowLook.heldByStudio':
     'Lo Studio sta colorando la finestra con la sua scena. Impostalo su Tema per cambiare questi valori qui.',
+  'graph.windowLook.zoom': 'Zoom',
+  'graph.windowLook.zoomStep': '{percent}%',
+  'graph.windowLook.zoomHint':
+    'La dimensione di tutta la finestra. Ctrl + e Ctrl − passano da una dimensione all’altra, Ctrl 0 torna al 100%.',
   'graph.sceneColours.surfaceUnused': 'Non usato finché la finestra è bianca',
   'graph.sceneColours.glowUnused':
     'Troppo vicino al rosso: FluidEQ tiene il suo «attivo»',

@@ -223,6 +223,10 @@ const eq: Partial<Dictionary> = {
   'graph.sceneColours.pick': '{role} の色を変える',
   'graph.windowLook.heldByStudio':
     'Studio がシーンの色でウィンドウを塗っています。ここで変えるには Studio をテーマにしてください。',
+  'graph.windowLook.zoom': 'ズーム',
+  'graph.windowLook.zoomStep': '{percent}%',
+  'graph.windowLook.zoomHint':
+    'ウィンドウ全体のサイズです。Ctrl + と Ctrl − でこれらのサイズを切り替え、Ctrl 0 で 100% に戻ります。',
   'graph.sceneColours.surfaceUnused': 'ウィンドウが白いあいだは使われません',
   'graph.sceneColours.glowUnused':
     '赤に近すぎます：「オン」には FluidEQ の色を使います',

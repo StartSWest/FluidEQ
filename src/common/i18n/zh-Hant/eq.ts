@@ -191,6 +191,10 @@ const eq = {
   'graph.sceneColours.pick': '更改{role}',
   'graph.windowLook.heldByStudio':
     'Studio 正在用其場景為視窗著色。將其設為「主題」即可在此更改。',
+  'graph.windowLook.zoom': '縮放',
+  'graph.windowLook.zoomStep': '{percent}%',
+  'graph.windowLook.zoomHint':
+    '整個視窗的大小。Ctrl + 和 Ctrl − 在這些大小之間切換，Ctrl 0 回到 100%。',
   'graph.sceneColours.surfaceUnused': '視窗為白色時不使用',
   'graph.sceneColours.glowUnused':
     '太接近紅色：「開啟」會使用 FluidEQ 自己的顏色',

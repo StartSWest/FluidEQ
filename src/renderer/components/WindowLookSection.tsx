@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import AppIconTintSwitch from '../graph/AppIconTintSwitch';
+import WindowZoomChoice from '../graph/WindowZoomChoice';
 import DaylightSourceChoice from '../graph/DaylightSourceChoice';
 import PointerSparksSwitch from '../graph/PointerSparksSwitch';
 import SceneDaylightSlider from '../graph/SceneDaylightSlider';
@@ -97,6 +98,8 @@ const WindowLookSection = () => {
         )}
         {isSceneLook && <PointerSparksSwitch />}
         <AppIconTintSwitch />
+        {/* The window's size, the same zoom Ctrl and +, − and 0 move. */}
+        <WindowZoomChoice />
       </div>
       {isSceneLook && mode !== 'off' && (
         <div className={heldClass} inert={isHeldByStudio}>

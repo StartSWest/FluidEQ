@@ -208,6 +208,10 @@ const eq: Partial<Dictionary> = {
   'graph.sceneColours.pick': '更改{role}',
   'graph.windowLook.heldByStudio':
     'Studio 正在用其场景为窗口着色。将其设为“主题”即可在此更改。',
+  'graph.windowLook.zoom': '缩放',
+  'graph.windowLook.zoomStep': '{percent}%',
+  'graph.windowLook.zoomHint':
+    '整个窗口的大小。Ctrl + 和 Ctrl − 在这些大小之间切换，Ctrl 0 回到 100%。',
   'graph.sceneColours.surfaceUnused': '窗口为白色时不使用',
   'graph.sceneColours.glowUnused':
     '太接近红色：“开启”将使用 FluidEQ 自己的颜色',

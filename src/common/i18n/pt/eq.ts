@@ -227,6 +227,10 @@ const eq: Partial<Dictionary> = {
   'graph.sceneColours.pick': 'Mudar a cor de {role}',
   'graph.windowLook.heldByStudio':
     'O Studio está colorindo a janela com a cena dele. Coloque-o em Tema para mudar isso aqui.',
+  'graph.windowLook.zoom': 'Zoom',
+  'graph.windowLook.zoomStep': '{percent}%',
+  'graph.windowLook.zoomHint':
+    'O tamanho da janela inteira. Ctrl + e Ctrl − passam de um tamanho para outro, Ctrl 0 volta a 100%.',
   'graph.sceneColours.surfaceUnused':
     'Não é usada enquanto a janela está branca',
   'graph.sceneColours.glowUnused':
