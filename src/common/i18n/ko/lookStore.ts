@@ -78,8 +78,6 @@ const lookStore = {
   'lookStore.band.title': '모든 테마를 Plus로',
   'lookStore.band.body':
     '헤더, 바, 패널, 노브, 슬라이더, 상단 파형, 미터까지 창 전체를 꾸밉니다. Plus로 모두 사용할 수 있습니다.',
-  'lookStore.band.yours': '내 Plus에 있습니다. 원하는 테마를 사용해 보세요.',
-  'lookStore.band.see': '테마 보기',
   'lookStore.band.credits': '또는 크레딧으로 하나를 영원히 소장',
   'lookStore.band.trialNote':
     '카드 없이 시작합니다. 저절로 끝나며 요금은 청구되지 않습니다.',

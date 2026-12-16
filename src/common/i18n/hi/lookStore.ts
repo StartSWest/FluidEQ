@@ -80,8 +80,6 @@ const lookStore = {
   'lookStore.band.title': 'हर थीम, Plus के साथ',
   'lookStore.band.body':
     'ये पूरी विंडो सजाती हैं: हेडर, बार, पैनल, नॉब, स्लाइडर, ऊपरी तरंग और मीटर। Plus के साथ आप सभी पहन सकते हैं।',
-  'lookStore.band.yours': 'ये आपके Plus में हैं: जो चाहें पहनें।',
-  'lookStore.band.see': 'थीम देखें',
   'lookStore.band.credits': 'या क्रेडिट से एक हमेशा के लिए रखें',
   'lookStore.band.trialNote':
     'कार्ड की ज़रूरत नहीं। यह अपने आप खत्म होता है और कुछ नहीं लिया जाता।',

@@ -83,8 +83,6 @@ const lookStore = {
   'lookStore.band.title': 'Todos os temas, com o Plus',
   'lookStore.band.body':
     'Vestem a janela inteira: cabeçalho, barra, painéis, botões, controles deslizantes, a onda do topo e o medidor. Com o Plus você usa todos.',
-  'lookStore.band.yours': 'Estão no seu Plus: use o que quiser.',
-  'lookStore.band.see': 'Ver os temas',
   'lookStore.band.credits': 'Ou fique com um para sempre, com créditos',
   'lookStore.band.trialNote': 'Sem cartão. Termina sozinha e nada é cobrado.',
   'lookStore.band.previous': 'Tema anterior',

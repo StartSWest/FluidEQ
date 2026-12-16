@@ -11,18 +11,47 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'theme' as *;
 
 // The window themes in Plus, at the top of Featured (`ThemesPlusBand.tsx`):
-// its words and keys beside four of the themes' own pictures, two by two.
-// The pictures keep the Store's 16:9 from the first frame, so nothing moves
-// when they arrive; on a narrow Store the pictures go under the words.
+// its words and keys beside the cover flow of every theme in Plus, for
+// somebody without Plus; a member sees none. On a narrow Store the flow goes
+// under the words.
+// The band's night: black, neutral greys, and a purple light (Ivan,
+// 2026-12-16: "I want full black gray tonning purple").
+$band-night-floor: #060607;
+$band-night-block: #18181b;
+$band-night-violet: #9a7bff;
+$band-night-edge: rgb(255 255 255 / 10%);
+$band-night-ink: #f2f2f4;
+$band-night-muted: #c2c2c8;
+$band-night-faint: #8d8d96;
+
 .themes-band {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: $spacing-l;
   min-width: 0;
   padding: $spacing-l;
-  border: 1px solid $card-edge;
+  border: 1px solid $band-night-edge;
   border-radius: $radius-xl;
-  background: $surface-card;
+  // A night stage of its own, whatever the window's Brightness: the themes'
+  // pictures are dark windows, and on a light window's card they read as
+  // holes (Ivan, 2026-12-16: "that top car needs a nice dark bg becasue it
+  // doent look right on ligfht theme", in 3.0's new default: "full black
+  // gray tonning purple"). The window's own inks are said
+  // again here at night values, so every word and key inside reads on it.
+  --text-primary: #{$band-night-ink};
+  --text-muted: #{$band-night-muted};
+  --text-faint: #{$band-night-faint};
+  --edge-tint: #{$band-night-muted};
+  --surface-base: #{$band-night-floor};
+  --surface-block: #{$band-night-block};
+  color-scheme: dark;
+  background:
+    radial-gradient(
+      ellipse 60% 85% at 72% 10%,
+      color-mix(in srgb, $band-night-violet 22%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(180deg, $band-night-block, $band-night-floor 70%);
 
   @container plus (max-width: #{$bp-md}) {
     grid-template-columns: minmax(0, 1fr);
@@ -74,56 +103,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: $spacing-s;
   margin-top: auto;
   padding-top: $spacing-s;
-}
-
-.themes-band__pictures {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: $spacing-s;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.themes-band__theme {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid $card-edge;
-  border-radius: $radius-l;
-  background: $surface-block;
-  cursor: pointer;
-  transition: border-color $motion-fast ease;
-
-  &:hover,
-  &:focus-visible {
-    border-color: $active;
-  }
-}
-
-.themes-band__picture {
-  position: absolute;
-  inset: 0;
-}
-
-.themes-band__name {
-  position: absolute;
-  left: $spacing-s;
-  bottom: $spacing-s;
-  max-width: calc(100% - #{$spacing-m});
-  padding: 3px 9px;
-  overflow: hidden;
-  border-radius: $radius-pill;
-  background: color-mix(in srgb, $surface-base 82%, transparent);
-  color: $text-primary;
-  font-size: $text-small;
-  font-weight: $weight-semibold;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 // *** The cover flow, for somebody without Plus (`ThemesCoverFlow.tsx`) ******

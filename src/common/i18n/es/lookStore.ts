@@ -87,8 +87,6 @@ const lookStore = {
   'lookStore.band.title': 'Todos los temas, con Plus',
   'lookStore.band.body':
     'Visten toda la ventana: cabecera, barra, paneles, perillas, deslizadores, la onda de arriba y el medidor. Con Plus te los pones todos.',
-  'lookStore.band.yours': 'Están en tu Plus: ponte el que quieras.',
-  'lookStore.band.see': 'Ver los temas',
   'lookStore.band.credits': 'O quédate uno para siempre, con créditos',
   'lookStore.band.trialNote': 'Sin tarjeta. Se acaba sola y no se cobra nada.',
   'lookStore.band.previous': 'Tema anterior',

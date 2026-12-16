@@ -78,9 +78,6 @@ const lookStore = {
   'lookStore.band.title': 'すべてのテーマを Plus で',
   'lookStore.band.body':
     'ヘッダー、バー、パネル、ノブ、スライダー、上部の波形、メーターまで、ウィンドウ全体を彩ります。Plus ならすべて使えます。',
-  'lookStore.band.yours':
-    'あなたの Plus に含まれています。好きなものを使ってください。',
-  'lookStore.band.see': 'テーマを見る',
   'lookStore.band.credits': 'または、クレジットで 1 つをずっと自分のものに',
   'lookStore.band.trialNote':
     'カード不要。期間が終われば自動で終わり、料金はかかりません。',

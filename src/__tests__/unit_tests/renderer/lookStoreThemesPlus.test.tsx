@@ -134,9 +134,8 @@ describe('the themes band at the top of Featured', () => {
     expect(keys[0]).toHaveTextContent('subscription.get');
     expect(keys[1]).toHaveTextContent('lookStore.band.credits');
     expect(screen.getByText('lookStore.band.trialNote')).toBeInTheDocument();
-    // Somebody without Plus sees them all in the flow, not four of them.
+    // Somebody without Plus sees them all in the flow.
     expect(document.querySelectorAll('.themes-flow__card')).toHaveLength(5);
-    expect(document.querySelectorAll('.themes-band__theme')).toHaveLength(0);
     // A theme at the side comes to the front; the front one opens its page.
     const c = screen.getByRole('button', { name: 'c' });
     await userEvent.click(c);
@@ -154,21 +153,18 @@ describe('the themes band at the top of Featured', () => {
     expect(screen.queryByText('lookStore.band.trialNote')).toBeNull();
   });
 
-  it('tells a member the themes are theirs, four of them as before, and takes them to the shelf', async () => {
+  it('is not there at all for a member, an admin included: Featured starts with its own pieces', () => {
     mockState.plusMember = true;
-    render(
+    const { container } = render(
       <ThemesPlusBand
         themes={['a', 'b', 'c', 'd', 'e'].map((id) => theme(id))}
         onOpen={jest.fn()}
       />,
     );
-    expect(screen.getByText('lookStore.band.yours')).toBeInTheDocument();
-    // Featured as it was for a member (Ivan, 2026-12-16): no flow.
-    expect(document.querySelectorAll('.themes-band__theme')).toHaveLength(4);
-    expect(document.querySelector('.themes-flow')).toBeNull();
-    expect(document.querySelector('[data-plus-key]')).toBeNull();
-    await userEvent.click(screen.getByText('lookStore.band.see'));
-    expect(mockPlace).toHaveBeenCalledWith('theme');
+    // Ivan, 2026-12-16: "if user is plus or admin dont show then the other
+    // crap and show destacados". The same themes without Plus draw the flow
+    // (the case above is the positive control).
+    expect(container).toBeEmptyDOMElement();
   });
 
   // Never a promise Plus does not hold yet: only themes in Plus today.

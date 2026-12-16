@@ -86,8 +86,6 @@ const lookStore = {
   'lookStore.band.title': 'Alle Themen, mit Plus',
   'lookStore.band.body':
     'Sie kleiden das ganze Fenster: Kopfzeile, Leiste, Bereiche, Regler, Schieber, die obere Welle und die Pegelanzeige. Mit Plus tragen Sie sie alle.',
-  'lookStore.band.yours': 'Sie sind in Ihrem Plus: Legen Sie eines an.',
-  'lookStore.band.see': 'Themen ansehen',
   'lookStore.band.credits': 'Oder behalten Sie eines für immer, mit Credits',
   'lookStore.band.trialNote':
     'Ohne Karte. Sie endet von selbst und es wird nichts berechnet.',

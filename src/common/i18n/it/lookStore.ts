@@ -85,8 +85,6 @@ const lookStore = {
   'lookStore.band.title': 'Tutti i temi, con Plus',
   'lookStore.band.body':
     'Vestono tutta la finestra: intestazione, barra, pannelli, manopole, cursori, l’onda in alto e il misuratore. Con Plus li indossi tutti.',
-  'lookStore.band.yours': 'Sono nel tuo Plus: indossa quello che vuoi.',
-  'lookStore.band.see': 'Vedi i temi',
   'lookStore.band.credits': 'Oppure tienine uno per sempre, con i crediti',
   'lookStore.band.trialNote':
     'Senza carta. Finisce da sola e non si paga nulla.',

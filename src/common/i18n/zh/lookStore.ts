@@ -76,8 +76,6 @@ const lookStore = {
   'lookStore.band.title': '所有主题，尽在 Plus',
   'lookStore.band.body':
     '它们装扮整个窗口：标题栏、播放栏、面板、旋钮、推子、顶部波形和电平表。有 Plus 你就能全部使用。',
-  'lookStore.band.yours': '它们都在你的 Plus 里：随便挑一个用吧。',
-  'lookStore.band.see': '查看主题',
   'lookStore.band.credits': '或者用点数永久保留一个',
   'lookStore.band.trialNote': '无需银行卡。到期自动结束，不收任何费用。',
   'lookStore.band.previous': '上一个主题',

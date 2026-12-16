@@ -86,8 +86,6 @@ const lookStore = {
   'lookStore.band.title': 'Every theme, with Plus',
   'lookStore.band.body':
     'They dress the whole window: header, play bar, panes, knobs, sliders, the top wave and the meter. With Plus you wear them all.',
-  'lookStore.band.yours': 'They are in your Plus: wear any of them.',
-  'lookStore.band.see': 'See the themes',
   'lookStore.band.credits': 'Or keep one for good, with credits',
   'lookStore.band.trialNote': 'No card. It simply ends and nothing is charged.',
   'lookStore.band.previous': 'Previous theme',

@@ -84,8 +84,6 @@ const lookStore = {
   'lookStore.band.title': 'Все темы — с Plus',
   'lookStore.band.body':
     'Они одевают всё окно: заголовок, панель, области, ручки, ползунки, верхнюю волну и индикатор уровня. С Plus вы носите их все.',
-  'lookStore.band.yours': 'Они в вашем Plus: наденьте любую.',
-  'lookStore.band.see': 'Смотреть темы',
   'lookStore.band.credits': 'Или оставьте одну навсегда, за кредиты',
   'lookStore.band.trialNote':
     'Без карты. Она заканчивается сама, и ничего не списывается.',

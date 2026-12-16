@@ -88,9 +88,6 @@ const lookStore = {
   'lookStore.band.title': 'Tous les thèmes, avec Plus',
   'lookStore.band.body':
     'Ils habillent toute la fenêtre : en-tête, barre, panneaux, boutons, curseurs, l’onde du haut et le vumètre. Avec Plus, vous les portez tous.',
-  'lookStore.band.yours':
-    'Ils sont dans votre Plus : portez celui que vous voulez.',
-  'lookStore.band.see': 'Voir les thèmes',
   'lookStore.band.credits': 'Ou gardez-en un pour toujours, avec des crédits',
   'lookStore.band.trialNote':
     'Sans carte. Elle se termine d’elle-même et rien n’est facturé.',
