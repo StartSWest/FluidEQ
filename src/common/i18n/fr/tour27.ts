@@ -173,10 +173,10 @@ const tour27 = {
   'tour.v27.features.open': 'Ouvrir l’Égaliseur',
 
   'tour.v27.more.name': 'Et bien plus',
-  'tour.v27.more.subtitle': 'Tout le reste de la 2.7',
+  'tour.v27.more.subtitle': 'Tout le reste de la 3.0',
   'tour.v27.more.title': 'Tout ce qui est nouveau aussi',
 
-  'tour.v27.also': 'Aussi dans la 2.7',
+  'tour.v27.also': 'Aussi dans la 3.0',
   'tour.v27.also.screen':
     'Sur un portable ou un petit écran, FluidEQ en montre plus et ses textes restent aussi grands.',
   'tour.v27.also.songEnd':
@@ -307,7 +307,7 @@ const tour27 = {
     'Demandez au chat à côté de la scène, ou travaillez à la main dans Réglages et Code, dessous.',
   'tour.v27.studio.open': 'Ouvrir Plus',
 
-  'tour.v27.alsoScenes': 'Aussi dans la 2.7',
+  'tour.v27.alsoScenes': 'Aussi dans la 3.0',
   'tour.v27.alsoScenes.city':
     'Neon City est de nouveau une ville entière, d’un bord à l’autre, chaque tour bougeant avec sa bande sur l’échelle en dB.',
   'tour.v27.alsoScenes.colours':

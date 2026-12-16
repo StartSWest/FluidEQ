@@ -6,7 +6,7 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 ---
 
-## 2.7.0
+## 3.0.0
 
 ### FluidEQ
 

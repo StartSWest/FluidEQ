@@ -171,10 +171,10 @@ const tour27 = {
   'tour.v27.features.open': 'EQ खोलें',
 
   'tour.v27.more.name': 'और भी बहुत कुछ',
-  'tour.v27.more.subtitle': '2.7 में बाकी सब',
+  'tour.v27.more.subtitle': '3.0 में बाकी सब',
   'tour.v27.more.title': 'बाकी सब जो नया है',
 
-  'tour.v27.also': '2.7 में यह भी',
+  'tour.v27.also': '3.0 में यह भी',
   'tour.v27.also.screen':
     'लैपटॉप या छोटी स्क्रीन पर FluidEQ में ज़्यादा समाता है, और अक्षर उतने ही बड़े रहते हैं।',
   'tour.v27.also.songEnd':
@@ -302,7 +302,7 @@ const tour27 = {
     'स्टेज के बगल की चैट से कहें, या नीचे “ट्यून” और “कोड” में खुद काम करें।',
   'tour.v27.studio.open': 'Plus खोलें',
 
-  'tour.v27.alsoScenes': '2.7 में यह भी',
+  'tour.v27.alsoScenes': '3.0 में यह भी',
   'tour.v27.alsoScenes.city':
     'Neon City फिर से पूरा शहर है, एक किनारे से दूसरे तक, हर इमारत अपने बैंड के साथ dB पैमाने पर चलती है।',
   'tour.v27.alsoScenes.colours':

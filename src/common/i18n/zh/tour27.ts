@@ -160,10 +160,10 @@ const tour27 = {
   'tour.v27.features.open': '打开均衡器',
 
   'tour.v27.more.name': '还有更多',
-  'tour.v27.more.subtitle': '2.7 的其他一切',
+  'tour.v27.more.subtitle': '3.0 的其他一切',
   'tour.v27.more.title': '其他所有新功能',
 
-  'tour.v27.also': '2.7 的其他新功能',
+  'tour.v27.also': '3.0 的其他新功能',
   'tour.v27.also.screen':
     '在笔记本或较小的屏幕上，FluidEQ 能显示更多内容，文字依然一样大。',
   'tour.v27.also.songEnd':
@@ -288,7 +288,7 @@ const tour27 = {
     '让舞台旁的聊天来做，或在下方的“调整”和“代码”里自己动手。',
   'tour.v27.studio.open': '打开 Plus',
 
-  'tour.v27.alsoScenes': '2.7 的其他新功能',
+  'tour.v27.alsoScenes': '3.0 的其他新功能',
   'tour.v27.alsoScenes.city':
     'Neon City 又是一座完整的城市，从一边到另一边，每座楼都随自己的频段在 dB 刻度上起落。',
   'tour.v27.alsoScenes.colours':

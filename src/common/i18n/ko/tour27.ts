@@ -169,10 +169,10 @@ const tour27 = {
   'tour.v27.features.open': 'EQ 열기',
 
   'tour.v27.more.name': '그리고 더 많이',
-  'tour.v27.more.subtitle': '2.7의 나머지 모두',
+  'tour.v27.more.subtitle': '3.0의 나머지 모두',
   'tour.v27.more.title': '그 밖의 모든 새 기능',
 
-  'tour.v27.also': '2.7의 다른 새 기능',
+  'tour.v27.also': '3.0의 다른 새 기능',
   'tour.v27.also.screen':
     '노트북이나 작은 화면에서도 FluidEQ에 더 많이 담기고 글자 크기는 그대로입니다.',
   'tour.v27.also.songEnd':
@@ -301,7 +301,7 @@ const tour27 = {
     '무대 옆 채팅에 부탁하거나, 그 아래 ‘튜닝’과 ‘코드’에서 직접 작업하세요.',
   'tour.v27.studio.open': 'Plus 열기',
 
-  'tour.v27.alsoScenes': '2.7의 다른 새 기능',
+  'tour.v27.alsoScenes': '3.0의 다른 새 기능',
   'tour.v27.alsoScenes.city':
     'Neon City가 다시 끝에서 끝까지 이어진 도시가 되었고, 건물마다 자기 대역에 맞춰 dB 눈금 위에서 움직입니다.',
   'tour.v27.alsoScenes.colours':

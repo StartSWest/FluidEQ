@@ -168,10 +168,10 @@ const tour27 = {
   'tour.v27.features.open': 'EQ を開く',
 
   'tour.v27.more.name': 'ほかにもたくさん',
-  'tour.v27.more.subtitle': '2.7 のその他すべて',
+  'tour.v27.more.subtitle': '3.0 のその他すべて',
   'tour.v27.more.title': 'そのほかの新機能',
 
-  'tour.v27.also': '2.7 のその他の新機能',
+  'tour.v27.also': '3.0 のその他の新機能',
   'tour.v27.also.screen':
     'ノートパソコンや小さな画面でも、より多くが収まり、文字の大きさはそのままです。',
   'tour.v27.also.songEnd':
@@ -302,7 +302,7 @@ const tour27 = {
     'ステージの隣のチャットに頼むか、その下の「調整」と「コード」で手を動かします。',
   'tour.v27.studio.open': 'Plus を開く',
 
-  'tour.v27.alsoScenes': '2.7 のその他の新機能',
+  'tour.v27.alsoScenes': '3.0 のその他の新機能',
   'tour.v27.alsoScenes.city':
     'Neon City が端から端まで続く街に戻り、どのビルも自分の帯域に合わせて dB 目盛りの上を動きます。',
   'tour.v27.alsoScenes.colours':

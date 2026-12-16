@@ -759,10 +759,10 @@ const announced = (release: string, entries: TSlideEntry[]): ITourSlide[] =>
  * from decides what is new to them, not the version they are going to.
  */
 const NEW_BY_RELEASE: Record<string, ITourSlide[]> = {
-  // 2.7 first, then 2.6 still new under its number for whoever skipped it,
+  // 3.0 first, then 2.6 still new under its number for whoever skipped it,
   // then everything before, no longer announced.
-  '2.7': [
-    ...announced('2.7', RELEASE_27),
+  '3.0': [
+    ...announced('3.0', RELEASE_27),
     ...announced('2.6', RELEASE_26),
     SIGNED,
     ...RELEASE_25,

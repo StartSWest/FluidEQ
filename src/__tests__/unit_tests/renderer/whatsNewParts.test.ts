@@ -32,7 +32,7 @@ const VISUALS = [
   'studio-watch',
   'studio-makers',
   'studio-code',
-  // 2.6's and 2.7's, in the Scenes tab's own.
+  // 2.6's and 3.0's, in the Scenes tab's own.
   'publish-26',
   'grid-27',
   'ideas-27',
@@ -53,7 +53,7 @@ const VERSIONS = [
   '2.4.0',
   '2.5.0',
   '2.6.0',
-  '2.7.0',
+  '3.0.0',
 ];
 
 describe("What's New: the sound's and the visualizers'", () => {

@@ -172,10 +172,10 @@ const tour27 = {
   'tour.v27.features.open': 'Открыть Эквалайзер',
 
   'tour.v27.more.name': 'И многое другое',
-  'tour.v27.more.subtitle': 'Всё остальное в 2.7',
+  'tour.v27.more.subtitle': 'Всё остальное в 3.0',
   'tour.v27.more.title': 'Всё остальное новое',
 
-  'tour.v27.also': 'Также в 2.7',
+  'tour.v27.also': 'Также в 3.0',
   'tour.v27.also.screen':
     'На ноутбуке или небольшом экране помещается больше, а буквы остаются такими же крупными.',
   'tour.v27.also.songEnd':
@@ -305,7 +305,7 @@ const tour27 = {
     'Попросите чат рядом со сценой или работайте вручную в «Настройке» и «Коде» под ней.',
   'tour.v27.studio.open': 'Открыть Plus',
 
-  'tour.v27.alsoScenes': 'Также в 2.7',
+  'tour.v27.alsoScenes': 'Также в 3.0',
   'tour.v27.alsoScenes.city':
     'Neon City снова целый город, от края до края, и каждая башня движется со своей полосой по шкале дБ.',
   'tour.v27.alsoScenes.colours':

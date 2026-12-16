@@ -171,10 +171,10 @@ const tour27 = {
   'tour.v27.features.open': 'Abrir EQ',
 
   'tour.v27.more.name': 'Y mucho más',
-  'tour.v27.more.subtitle': 'Todo lo demás de la 2.7',
+  'tour.v27.more.subtitle': 'Todo lo demás de la 3.0',
   'tour.v27.more.title': 'Todo lo demás que es nuevo',
 
-  'tour.v27.also': 'También en la 2.7',
+  'tour.v27.also': 'También en la 3.0',
   'tour.v27.also.screen':
     'En un portátil o una pantalla pequeña cabe más FluidEQ, y las letras siguen igual de grandes.',
   'tour.v27.also.songEnd':
@@ -307,7 +307,7 @@ const tour27 = {
     'Pídeselo al chat junto al escenario, o trabaja a mano en Ajustar y Código, debajo.',
   'tour.v27.studio.open': 'Abrir Plus',
 
-  'tour.v27.alsoScenes': 'También en la 2.7',
+  'tour.v27.alsoScenes': 'También en la 3.0',
   'tour.v27.alsoScenes.city':
     'Neon City vuelve a ser una ciudad entera, de borde a borde, y cada torre se mueve con su banda en la escala de dB.',
   'tour.v27.alsoScenes.colours':
