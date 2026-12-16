@@ -104,7 +104,7 @@ export default function LookCard({
               className="button small subtle look-card__key"
               aria-label={t('lookStore.card.wear', { name })}
               disabled={wear.state !== 'ready'}
-              onClick={wear.state === 'ready' ? wear.wear : undefined}
+              onClick={wear.state === 'ready' ? wear.wearHere : undefined}
             >
               {t('lookStore.page.wear')}
             </button>

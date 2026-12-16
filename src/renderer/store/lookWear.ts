@@ -36,7 +36,17 @@ export type TLookWear =
    * off to nothing, so those have no `takeOff`.
    */
   | { state: 'worn'; takeOff?: () => void }
-  | { state: 'ready'; wear: () => void };
+  | {
+      state: 'ready';
+      /** Puts it on, then opens the page it is seen on (the look's page). */
+      wear: () => void;
+      /**
+       * Puts it on and stays: a card on a shelf (Ivan, 2026-12-16: "wear it
+       * button should wear it right there instead of opening the details"),
+       * which then reads "Worn now" where it stands.
+       */
+      wearHere: () => void;
+    };
 
 export const useLookWear = (look: ILookListing): TLookWear => {
   const { locale } = useTranslation();
@@ -77,23 +87,27 @@ export const useLookWear = (look: ILookListing): TLookWear => {
       },
     };
   }
+  const putOn = () => {
+    if (look.kind === 'theme') {
+      wearWindowTheme(look.id);
+    } else if (look.kind === 'graph') {
+      chooseGraphLook(graphId);
+    } else if (isControls) {
+      controls.wear();
+    } else if (instrument) {
+      wearInstrument(instrument, look.id);
+    } else {
+      wearRackSkin(look.id);
+    }
+  };
   return {
     state: 'ready',
     wear: () => {
-      if (look.kind === 'theme') {
-        wearWindowTheme(look.id);
-      } else if (look.kind === 'graph') {
-        chooseGraphLook(graphId);
-      } else if (isControls) {
-        controls.wear();
-      } else if (instrument) {
-        wearInstrument(instrument, look.id);
-      } else {
-        wearRackSkin(look.id);
-      }
+      putOn();
       // Then the page where it is seen, with the way back (`wornArrival.ts`).
       announceWorn(look, lookPackName(look.names, locale));
     },
+    wearHere: putOn,
   };
 };
 
