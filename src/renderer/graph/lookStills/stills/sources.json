@@ -1473,7 +1473,7 @@
     "src/renderer/store/lookStoreState.ts watchLookStore 36bb2750564b3aecfbdf6897 -",
     "src/renderer/studio/publishDemoAudio.ts connectDemoReader 18d1086032dc98f2ab6cfe4e -",
     "src/renderer/studio/publishDemoAudio.ts readDemoMusic 2ca07d3e702f9eb4be386048 -",
-    "src/renderer/styles/cascade.ts effects 712fe05d0670793d6994c3a8 -",
+    "src/renderer/styles/cascade.ts effects bda56fc8cbd097b222352fd0 -",
     "src/renderer/styles/color.ts ColorEnum 77097148a0fc0381ffbc906e -",
     "src/renderer/styles/color.ts GrayScaleEnum 122956af6a21a6602951ffb7 -",
     "src/renderer/styles/color.ts PrimaryColorEnum 5e019151c44ef527fe466db3 -",
