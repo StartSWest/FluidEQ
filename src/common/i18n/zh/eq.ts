@@ -118,6 +118,8 @@ const eq: Partial<Dictionary> = {
   'graph.show': '显示{item}',
   'graph.hide': '隐藏{item}',
   'graph.item.wave': '波形',
+  'graph.lookHidden': '外观已隐藏',
+  'graph.lookHidden.show': '显示',
   // The View menu's switches name the drawing itself.
   'graph.switch.eqLabels': 'EQ 标签',
   'graph.switch.legend': '图例',

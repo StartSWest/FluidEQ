@@ -54,6 +54,7 @@ import CoverageOverlay from './CoverageOverlay';
 import SmartEqDust from './SmartEqDust';
 import SmartEqChip from './SmartEqChip';
 import TuneDustChip from './TuneDustChip';
+import LookHiddenChip from './LookHiddenChip';
 import { tuneDustOnGraph, type ITuneDustSource } from '../soundChat/tuneDust';
 import SlopeLine from './SlopeLine';
 import Curve from './Curve';
@@ -155,6 +156,11 @@ interface IChartProps {
    * draws none: the listener's own, or their Smart correction's, is theirs.
    */
   dustPicture?: ITuneDustSource;
+  /**
+   * The look is switched off on this plot (the wave hidden by its own
+   * switch): a word over it that puts it back (`LookHiddenChip`).
+   */
+  onShowLook?: () => void;
 }
 
 const Chart = ({
@@ -170,6 +176,7 @@ const Chart = ({
   onPlotDoubleClick,
   livePicture,
   dustPicture,
+  onShowLook,
 }: IChartProps) => {
   const { width, height, margins } = dimensions;
   // This chart's own ids for its clips and its spectrum (`chartIds.ts`).
@@ -544,6 +551,9 @@ const Chart = ({
         <>
           {dustOf()}
           <SmartEqChip left={wordLeft} top={wordTop} />
+          {onShowLook && (
+            <LookHiddenChip left={wordLeft} top={wordTop} onShow={onShowLook} />
+          )}
           {/* A record measured for a preset - Smart EQ, Tune with AI - on
               the same plot with the same points, while Smart correction is
               not measuring on it (`soundChat/tuneDust.ts`). */}

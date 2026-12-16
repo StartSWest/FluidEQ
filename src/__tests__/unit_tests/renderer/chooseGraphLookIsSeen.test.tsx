@@ -28,6 +28,8 @@ import {
 } from 'renderer/utils/graphStorage';
 import {
   chooseGraphLook,
+  cycleGraphLook,
+  cycleGraphLookUnattended,
   getGraphContents,
   getGraphLookId,
   getGraphWaveHidden,
@@ -214,6 +216,21 @@ describe('a look chosen is seen, wave and all', () => {
     expect(getGraphLookFamily()).toBe('plus');
     expect(getGraphWaveHidden()).toBe(false);
     setGraphLookFamily('standard');
+    expect(getGraphWaveHidden()).toBe(true);
+  });
+
+  // The arrows, Space and the View menu's Next: a step by hand is a choice.
+  it('a look stepped to by hand shows itself', () => {
+    curvesOnly();
+    cycleGraphLook(1);
+    expect(getGraphLookId()).not.toBe('analyzer-auto');
+    expect(getGraphWaveHidden()).toBe(false);
+  });
+
+  it('Auto’s step, with nobody choosing, leaves the wave as it was', () => {
+    curvesOnly();
+    cycleGraphLookUnattended(1);
+    expect(getGraphLookId()).not.toBe('analyzer-auto');
     expect(getGraphWaveHidden()).toBe(true);
   });
 

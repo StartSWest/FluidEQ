@@ -145,8 +145,6 @@ const dotForPlace = (index: number, count: number, dots: number) =>
 interface IGraphGalleryProps {
   /** The selection, not the resolved look: a draft's id is in no list. */
   selectedLookId: string;
-  /** No stepping or choosing: the wave is off, so there is no look shown. */
-  isDisabled: boolean;
   /** Away with the rest of the chrome. */
   isIdle: boolean;
   onStep: (direction: 1 | -1) => void;
@@ -157,7 +155,6 @@ interface IGraphGalleryProps {
 
 const GraphGallery = ({
   selectedLookId,
-  isDisabled,
   isIdle,
   onStep,
   onChoose,
@@ -207,7 +204,7 @@ const GraphGallery = ({
         }
       }}
     >
-      {previous && !isDisabled && (
+      {previous && (
         <GalleryEdge
           side="previous"
           entry={previous}
@@ -225,7 +222,10 @@ const GraphGallery = ({
               list of every look opens from the name of the one on show. */}
           <LookPicker
             value={selectedLookId}
-            disabled={isDisabled}
+            // Never shut, the wave off included: choosing or stepping is how
+            // a look comes back on (`chooseGraphLook`; Ivan, 2026-12-15: "I
+            // can't even choose a viz").
+            disabled={false}
             onChoose={onChoose}
             host={galleryMenu}
             trigger={
@@ -307,7 +307,7 @@ const GraphGallery = ({
           </span>
         </span>
       </div>
-      {next && !isDisabled && (
+      {next && (
         <GalleryEdge
           side="next"
           entry={next}

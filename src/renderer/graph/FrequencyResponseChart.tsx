@@ -88,7 +88,8 @@ import {
   getGraphView,
   setGraphWaveHeight,
   setGraphWavePosition,
-  setGraphLook,
+  chooseGraphLook,
+  showGraphWave,
   setGraphPalette,
   setGraphView,
   toggleGraphFullScreen,
@@ -573,12 +574,12 @@ const FrequencyResponseChart = ({
    * the dropdown closes on its own and its trigger keeps showing the current
    * look, because a locked id never matches the selection.
    */
-  const chooseGraphLook = useCallback((lookId: string) => {
+  const chooseLook = useCallback((lookId: string) => {
     if (isLockedLookId(lookId)) {
       requestAccountPanel();
       return;
     }
-    setGraphLook(lookId);
+    chooseGraphLook(lookId);
   }, []);
   const isFullScreen = useGraphFullScreen();
   const isChromeIdle = useIsGraphChromeIdle();
@@ -1237,6 +1238,17 @@ const FrequencyResponseChart = ({
           // nothing to save here and closing the window is the titlebar's
           // business, so both are taken.
           event.preventDefault();
+          // Taken and nothing more in a text field: there Ctrl+S is a habit
+          // of saving what was typed, and it walked the graph a stop back,
+          // "wave only" then "curves only", the wave and the look gone with
+          // nobody having touched the graph (2026-12-15).
+          const typing = event.target as HTMLElement | null;
+          if (
+            typing?.isContentEditable ||
+            typing?.closest?.('input, textarea, [contenteditable]')
+          ) {
+            return;
+          }
           if (key === 'f') {
             toggleGraphFullScreen();
           } else if (key === 'g') {
@@ -1583,10 +1595,9 @@ const FrequencyResponseChart = ({
           // The selection, not the resolved look: while the designer is open
           // the chart draws an unsaved draft whose id is in no list.
           selectedLookId={selectedLookId}
-          isDisabled={isDisplayedWaveHidden}
           isIdle={isChromeIdle}
           onStep={cycleGraphLook}
-          onChoose={chooseGraphLook}
+          onChoose={chooseLook}
           tools={
             <>
               {/* How the chosen form is coloured: one control cycling the
@@ -1835,6 +1846,13 @@ const FrequencyResponseChart = ({
             liveCurves={liveCurves}
             isLiveOutputForeground={isLiveOutputForeground}
             isPlotPartOfWindow={isPlotPartOfWindow}
+            // The look switched off by the wave's own switch, said on the
+            // plot with the way back (`LookHiddenChip`). Clean leaves that
+            // switch on (`setGraphContents`): it takes every drawing off on
+            // purpose, and the plot says nothing over it.
+            onShowLook={
+              isEngineUsable && isWaveHidden ? showGraphWave : undefined
+            }
             topClearance={optionsFoot}
             // This plot fills the screen on a double-click (see `Chart`).
             onPlotDoubleClick={() =>

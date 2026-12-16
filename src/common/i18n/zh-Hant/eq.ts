@@ -101,6 +101,8 @@ const eq = {
   'graph.show': '顯示 {item}',
   'graph.hide': '隱藏 {item}',
   'graph.item.wave': '波形',
+  'graph.lookHidden': '外觀已隱藏',
+  'graph.lookHidden.show': '顯示',
   // The View menu's switches name the drawing itself.
   'graph.switch.eqLabels': 'EQ 標籤',
   'graph.switch.legend': '圖例',

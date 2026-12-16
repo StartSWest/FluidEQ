@@ -123,6 +123,8 @@ const eq: Partial<Dictionary> = {
   'graph.show': 'Mostrar {item}',
   'graph.hide': 'Ocultar {item}',
   'graph.item.wave': 'a onda',
+  'graph.lookHidden': 'Visual oculto',
+  'graph.lookHidden.show': 'Mostrar',
   // The View menu's switches name the drawing itself.
   'graph.switch.eqLabels': 'Rótulos do EQ',
   'graph.switch.legend': 'Legenda',

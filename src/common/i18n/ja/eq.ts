@@ -124,6 +124,8 @@ const eq: Partial<Dictionary> = {
   'graph.show': '{item}を表示',
   'graph.hide': '{item}を非表示',
   'graph.item.wave': '波形',
+  'graph.lookHidden': 'スタイル非表示',
+  'graph.lookHidden.show': '表示',
   // The View menu's switches name the drawing itself.
   'graph.switch.eqLabels': 'EQラベル',
   'graph.switch.legend': '凡例',

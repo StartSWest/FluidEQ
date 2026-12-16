@@ -120,6 +120,8 @@ const eq = {
   'graph.show': 'Show {item}',
   'graph.hide': 'Hide {item}',
   'graph.item.wave': 'the wave',
+  'graph.lookHidden': 'Look hidden',
+  'graph.lookHidden.show': 'Show',
   // The View menu's switches name the drawing itself.
   'graph.switch.eqLabels': 'EQ labels',
   'graph.switch.legend': 'Legend',

@@ -105,6 +105,8 @@ const eq = {
   'graph.show': '{item} 표시',
   'graph.hide': '{item} 숨기기',
   'graph.item.wave': '파형',
+  'graph.lookHidden': '스타일 숨김',
+  'graph.lookHidden.show': '표시',
   // The View menu's switches name the drawing itself.
   'graph.switch.eqLabels': 'EQ 레이블',
   'graph.switch.legend': '범례',

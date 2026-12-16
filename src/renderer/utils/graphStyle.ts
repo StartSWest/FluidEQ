@@ -610,6 +610,8 @@ export const cycleGraphLook = (direction: 1 | -1 = 1) => {
   // is one control doing one job rather than a second form picker inside the
   // panel duplicating the one already in the header.
   stepLook(direction, () => true);
+  // A step by hand is a choice, and a choice is seen (`chooseGraphLook`).
+  showGraphWave();
 };
 
 export const setGraphLook = (id: string) => {
@@ -621,10 +623,10 @@ export const setGraphLook = (id: string) => {
 };
 
 /**
- * A look the listener chose, on the graph and seen there: a window theme or
- * a Store graph style put on, a scene played from the Account panel, a row
- * of the Karaoke stage's picker. (The graph's own picker is shut while the
- * wave is off, `GraphGallery`.)
+ * A look the listener chose, on the graph and seen there: a row of the
+ * graph's picker or the Karaoke stage's, a window theme or a Store graph
+ * style put on, a scene played from the Account panel. A step by hand
+ * (`cycleGraphLook`) is one too.
  *
  * Every look IS its wave: with the wave off (the Ctrl+W stop "curves
  * only", Clean, the legend's Live output) a look went on without one pixel
