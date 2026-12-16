@@ -80,6 +80,8 @@ const lookStore = {
   'lookStore.band.see': '查看主題',
   'lookStore.band.credits': '或者用點數永久保留一個',
   'lookStore.band.trialNote': '無需信用卡。到期自動結束，不收任何費用。',
+  'lookStore.band.previous': '上一個主題',
+  'lookStore.band.next': '下一個主題',
   'lookStore.arrival.title': '正在使用 {name}',
   'lookStore.arrival.back': '返回商店',
   'lookStore.soon.title': '即將推出',

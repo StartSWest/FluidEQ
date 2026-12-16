@@ -118,7 +118,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('the themes band at the top of Featured', () => {
-  it('leads with Plus and its free week, credits beside it, and shows four themes in Plus', async () => {
+  it('leads with Plus and its free week, credits beside it, and every theme in Plus in a cover flow', async () => {
     const onOpen = jest.fn();
     render(
       <ThemesPlusBand
@@ -134,8 +134,15 @@ describe('the themes band at the top of Featured', () => {
     expect(keys[0]).toHaveTextContent('subscription.get');
     expect(keys[1]).toHaveTextContent('lookStore.band.credits');
     expect(screen.getByText('lookStore.band.trialNote')).toBeInTheDocument();
-    expect(document.querySelectorAll('.themes-band__theme')).toHaveLength(4);
-    await userEvent.click(screen.getByText('c'));
+    // Somebody without Plus sees them all in the flow, not four of them.
+    expect(document.querySelectorAll('.themes-flow__card')).toHaveLength(5);
+    expect(document.querySelectorAll('.themes-band__theme')).toHaveLength(0);
+    // A theme at the side comes to the front; the front one opens its page.
+    const c = screen.getByRole('button', { name: 'c' });
+    await userEvent.click(c);
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(c).toHaveAttribute('aria-current', 'true');
+    await userEvent.click(c);
     expect(onOpen).toHaveBeenCalledWith('c');
     await userEvent.click(keys[1]);
     expect(mockPlace).toHaveBeenCalledWith('theme');
@@ -147,10 +154,18 @@ describe('the themes band at the top of Featured', () => {
     expect(screen.queryByText('lookStore.band.trialNote')).toBeNull();
   });
 
-  it('tells a member the themes are theirs, and takes them to the shelf', async () => {
+  it('tells a member the themes are theirs, four of them as before, and takes them to the shelf', async () => {
     mockState.plusMember = true;
-    render(<ThemesPlusBand themes={[theme('a')]} onOpen={jest.fn()} />);
+    render(
+      <ThemesPlusBand
+        themes={['a', 'b', 'c', 'd', 'e'].map((id) => theme(id))}
+        onOpen={jest.fn()}
+      />,
+    );
     expect(screen.getByText('lookStore.band.yours')).toBeInTheDocument();
+    // Featured as it was for a member (Ivan, 2026-12-16): no flow.
+    expect(document.querySelectorAll('.themes-band__theme')).toHaveLength(4);
+    expect(document.querySelector('.themes-flow')).toBeNull();
     expect(document.querySelector('[data-plus-key]')).toBeNull();
     await userEvent.click(screen.getByText('lookStore.band.see'));
     expect(mockPlace).toHaveBeenCalledWith('theme');

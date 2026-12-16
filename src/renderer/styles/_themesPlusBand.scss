@@ -125,3 +125,195 @@ SPDX-License-Identifier: GPL-3.0-or-later
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+// *** The cover flow, for somebody without Plus (`ThemesCoverFlow.tsx`) ******
+
+// The flow takes more of the band than four pictures did.
+.themes-band--flow {
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  padding-right: 0;
+}
+
+// Its own width is what every place is measured in (`cqi`), so the flow keeps
+// its shape from the narrowest Store to fullscreen. The edges fade rather
+// than cut the outer themes off.
+.themes-flow {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: $spacing-s;
+  container-type: inline-size;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 9%,
+    #000 94%,
+    transparent 100%
+  );
+}
+
+.themes-flow__stage {
+  position: relative;
+  // The front theme (46% of the width, 16:9) and the floor that mirrors it.
+  height: 36cqi;
+  perspective: 150cqi;
+  perspective-origin: 50% 40%;
+}
+
+.themes-flow__card {
+  position: absolute;
+  top: 2cqi;
+  left: 27cqi;
+  width: 46cqi;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+  background: $surface-block;
+  cursor: pointer;
+  transition:
+    transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.75s ease;
+  // The floor: each theme mirrored under itself, fading into the band.
+  -webkit-box-reflect: below 6px
+    linear-gradient(transparent 62%, rgb(0 0 0 / 28%));
+
+  &.is-front:hover,
+  &:focus-visible {
+    border-color: $active;
+  }
+
+  &[aria-hidden='true'] {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.themes-flow__picture {
+  position: absolute;
+  inset: 0;
+}
+
+.themes-flow__name {
+  position: absolute;
+  left: $spacing-s;
+  bottom: $spacing-s;
+  max-width: calc(100% - #{$spacing-m});
+  padding: 3px 10px;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  background: color-mix(in srgb, $surface-base 82%, transparent);
+  color: $text-primary;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.themes-flow__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-m;
+}
+
+.themes-flow__arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid $card-edge;
+  border-radius: 50%;
+  background: transparent;
+  color: $text-muted;
+  cursor: pointer;
+  transition:
+    border-color $motion-fast ease,
+    color $motion-fast ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $active;
+    color: $text-primary;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+  }
+}
+
+.themes-flow__dots {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+// A dot per theme; the one in front grows into the bar its turn fills.
+.themes-flow__dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: $radius-pill;
+  background: color-mix(in srgb, $text-muted 35%, transparent);
+  cursor: pointer;
+  transition: width $motion-base ease;
+
+  &.is-front {
+    width: 26px;
+    background: color-mix(in srgb, $active 35%, transparent);
+  }
+}
+
+@keyframes themes-flow-wait {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+// The front dot's fill: its end brings the next theme forward. Held while
+// someone is on the flow or the window is out of sight; none under reduced
+// motion, so nothing turns by itself there.
+.themes-flow__wait {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: $active;
+  transform-origin: left center;
+  animation: themes-flow-wait 4.5s linear both;
+
+  .themes-flow.is-held & {
+    animation-play-state: paused;
+  }
+
+  :root[data-window-hidden] & {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+
+  :root[data-motion='reduced'] & {
+    display: none;
+  }
+}

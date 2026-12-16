@@ -90,6 +90,8 @@ const lookStore = {
   'lookStore.band.credits': 'Oppure tienine uno per sempre, con i crediti',
   'lookStore.band.trialNote':
     'Senza carta. Finisce da sola e non si paga nulla.',
+  'lookStore.band.previous': 'Tema precedente',
+  'lookStore.band.next': 'Tema successivo',
   'lookStore.arrival.title': 'Stai usando {name}',
   'lookStore.arrival.back': 'Torna al Negozio',
   'lookStore.soon.title': 'Presto in arrivo',

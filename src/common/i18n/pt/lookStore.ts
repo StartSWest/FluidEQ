@@ -87,6 +87,8 @@ const lookStore = {
   'lookStore.band.see': 'Ver os temas',
   'lookStore.band.credits': 'Ou fique com um para sempre, com créditos',
   'lookStore.band.trialNote': 'Sem cartão. Termina sozinha e nada é cobrado.',
+  'lookStore.band.previous': 'Tema anterior',
+  'lookStore.band.next': 'Próximo tema',
   'lookStore.arrival.title': 'Você está usando {name}',
   'lookStore.arrival.back': 'Voltar à Loja',
   'lookStore.soon.title': 'Em breve',

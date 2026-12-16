@@ -12,6 +12,7 @@ import { openPlusPlace } from '../plus/plusNavigation';
 import { usePlusTrial } from '../plus/plusTrialStore';
 import { useTranslation } from '../utils/I18nContext';
 import { LookPicture } from './LookParts';
+import ThemesCoverFlow from './ThemesCoverFlow';
 import { useLookStore } from './lookStoreState';
 
 /** How many of the themes in Plus the band shows, two by two. */
@@ -24,6 +25,11 @@ const SHOWN = 4;
  * the free week while that is on offer (`GetPlusButton`), and credits, to
  * keep one for good, are the quieter way beside it. To a member it says the
  * themes are theirs and takes them to the shelf.
+ *
+ * Somebody without Plus sees every theme in Plus in a cover flow
+ * (`ThemesCoverFlow`; Ivan, 2026-12-16); a member sees Featured as it was,
+ * four of them two by two ("once they got plus it shows the destacados as
+ * normal").
  *
  * Shown only when at least one theme is in Plus today, so it never promises
  * what Plus does not hold yet; the pictures are those themes' own.
@@ -45,7 +51,10 @@ export default function ThemesPlusBand({
   }
   const shown = inPlus.slice(0, SHOWN);
   return (
-    <section className="themes-band" aria-labelledby="themes-band-title">
+    <section
+      className={`themes-band${plusMember ? '' : ' themes-band--flow'}`}
+      aria-labelledby="themes-band-title"
+    >
       <div className="themes-band__words">
         <span className="themes-band__eyebrow">
           <PlusMark />
@@ -86,27 +95,31 @@ export default function ThemesPlusBand({
           <p className="themes-band__note">{t('lookStore.band.trialNote')}</p>
         )}
       </div>
-      <ul className="themes-band__pictures">
-        {shown.map((look) => (
-          <li key={look.id}>
-            <button
-              type="button"
-              className="themes-band__theme"
-              onClick={() => onOpen(look.id)}
-            >
-              <LookPicture
-                pack={look.id}
-                preview={look.previews[0]}
-                className="themes-band__picture"
-                fill
-              />
-              <span className="themes-band__name">
-                {lookPackName(look.names, locale)}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {plusMember ? (
+        <ul className="themes-band__pictures">
+          {shown.map((look) => (
+            <li key={look.id}>
+              <button
+                type="button"
+                className="themes-band__theme"
+                onClick={() => onOpen(look.id)}
+              >
+                <LookPicture
+                  pack={look.id}
+                  preview={look.previews[0]}
+                  className="themes-band__picture"
+                  fill
+                />
+                <span className="themes-band__name">
+                  {lookPackName(look.names, locale)}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ThemesCoverFlow themes={inPlus} onOpen={onOpen} />
+      )}
     </section>
   );
 }

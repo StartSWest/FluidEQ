@@ -85,6 +85,8 @@ const lookStore = {
   'lookStore.band.credits': 'या क्रेडिट से एक हमेशा के लिए रखें',
   'lookStore.band.trialNote':
     'कार्ड की ज़रूरत नहीं। यह अपने आप खत्म होता है और कुछ नहीं लिया जाता।',
+  'lookStore.band.previous': 'पिछली थीम',
+  'lookStore.band.next': 'अगली थीम',
   'lookStore.arrival.title': 'आप {name} पहने हुए हैं',
   'lookStore.arrival.back': 'स्टोर पर वापस जाएँ',
   'lookStore.soon.title': 'जल्द आ रहा है',

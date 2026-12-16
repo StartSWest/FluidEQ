@@ -84,6 +84,8 @@ const lookStore = {
   'lookStore.band.credits': 'または、クレジットで 1 つをずっと自分のものに',
   'lookStore.band.trialNote':
     'カード不要。期間が終われば自動で終わり、料金はかかりません。',
+  'lookStore.band.previous': '前のテーマ',
+  'lookStore.band.next': '次のテーマ',
   'lookStore.arrival.title': '{name} を使用中',
   'lookStore.arrival.back': 'ストアに戻る',
   'lookStore.soon.title': '近日公開',

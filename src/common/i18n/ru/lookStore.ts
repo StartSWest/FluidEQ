@@ -89,6 +89,8 @@ const lookStore = {
   'lookStore.band.credits': 'Или оставьте одну навсегда, за кредиты',
   'lookStore.band.trialNote':
     'Без карты. Она заканчивается сама, и ничего не списывается.',
+  'lookStore.band.previous': 'Предыдущая тема',
+  'lookStore.band.next': 'Следующая тема',
   'lookStore.arrival.title': 'Сейчас на вас: {name}',
   'lookStore.arrival.back': 'Назад в «Магазин»',
   'lookStore.soon.title': 'Скоро',

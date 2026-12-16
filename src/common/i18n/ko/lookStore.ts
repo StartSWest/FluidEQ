@@ -83,6 +83,8 @@ const lookStore = {
   'lookStore.band.credits': '또는 크레딧으로 하나를 영원히 소장',
   'lookStore.band.trialNote':
     '카드 없이 시작합니다. 저절로 끝나며 요금은 청구되지 않습니다.',
+  'lookStore.band.previous': '이전 테마',
+  'lookStore.band.next': '다음 테마',
   'lookStore.arrival.title': '{name} 사용 중',
   'lookStore.arrival.back': '스토어로 돌아가기',
   'lookStore.soon.title': '곧 출시',

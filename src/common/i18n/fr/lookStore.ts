@@ -94,6 +94,8 @@ const lookStore = {
   'lookStore.band.credits': 'Ou gardez-en un pour toujours, avec des crédits',
   'lookStore.band.trialNote':
     'Sans carte. Elle se termine d’elle-même et rien n’est facturé.',
+  'lookStore.band.previous': 'Thème précédent',
+  'lookStore.band.next': 'Thème suivant',
   'lookStore.arrival.title': 'Vous portez {name}',
   'lookStore.arrival.back': 'Retour à la Boutique',
   'lookStore.soon.title': 'Bientôt',
