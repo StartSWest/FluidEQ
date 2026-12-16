@@ -59,8 +59,33 @@ const lookStore = {
   'lookStore.plus.yours': 'あなたの Plus に含まれています',
   'lookStore.plus.while':
     'Plus が有効な間はあなたのものです。購入すると、ずっとあなたのものになります。',
-  'lookStore.plus.members': 'Plus メンバーは、Plus が有効な間使えます。',
   'lookStore.plus.joins': '{date}に Plus に追加',
+  'lookStore.plus.joinsIn.one': 'あと {count} 日で Plus に追加',
+  'lookStore.plus.joinsIn.few': 'あと {count} 日で Plus に追加',
+  'lookStore.plus.joinsIn.many': 'あと {count} 日で Plus に追加',
+  'lookStore.plus.joinsIn.other': 'あと {count} 日で Plus に追加',
+  'lookStore.plus.soonIn.one':
+    '今手に入れればずっとあなたのもの。あと {count} 日で Plus にも追加されます。',
+  'lookStore.plus.soonIn.few':
+    '今手に入れればずっとあなたのもの。あと {count} 日で Plus にも追加されます。',
+  'lookStore.plus.soonIn.many':
+    '今手に入れればずっとあなたのもの。あと {count} 日で Plus にも追加されます。',
+  'lookStore.plus.soonIn.other':
+    '今手に入れればずっとあなたのもの。あと {count} 日で Plus にも追加されます。',
+  'lookStore.page.plusNote':
+    'Plus に含まれています。Plus か無料の 1 週間ならすぐに使えます。クレジットで手に入れればずっとあなたのものです。',
+  'lookStore.band.eyebrow': 'ウィンドウテーマ · Plus',
+  'lookStore.band.title': 'すべてのテーマを Plus で',
+  'lookStore.band.body':
+    'ヘッダー、バー、パネル、ノブ、スライダー、上部の波形、メーターまで、ウィンドウ全体を彩ります。Plus ならすべて使えます。',
+  'lookStore.band.yours':
+    'あなたの Plus に含まれています。好きなものを使ってください。',
+  'lookStore.band.see': 'テーマを見る',
+  'lookStore.band.credits': 'または、クレジットで 1 つをずっと自分のものに',
+  'lookStore.band.trialNote':
+    'カード不要。期間が終われば自動で終わり、料金はかかりません。',
+  'lookStore.arrival.title': '{name} を使用中',
+  'lookStore.arrival.back': 'ストアに戻る',
   'lookStore.plus.soon':
     '今すぐ購入すればずっとあなたのものです。購入しなくても {date}に Plus に追加されます。',
   'lookStore.new': '新着',

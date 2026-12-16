@@ -21,14 +21,20 @@ import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import { creditsText } from '../plus/credits';
 import { useTranslation } from '../utils/I18nContext';
 import BuyLookDialog from './BuyLookDialog';
-import { LookPicture, LookTerms, kindKeyOf, plusDateText } from './LookParts';
+import GetPlusButton from '../plus/GetPlusButton';
+import { LookPicture, LookTerms, kindKeyOf, plusSoonText } from './LookParts';
 import LookSides, {
   firstForSide,
   groundClass,
   useWindowSide,
 } from './LookSides';
 import { useLookStore } from './lookStoreState';
-import { buyLook, useLookWear } from './lookWear';
+import {
+  buyLook,
+  useLookWear,
+  useWearOnceTheirs,
+  wearWhenTheirs,
+} from './lookWear';
 
 /** Each part a look brings: its mark and its name. */
 const PART: Record<
@@ -152,7 +158,8 @@ function BuyKey({
 /**
  * What a look's page offers. Bought or given: Wear, for good. In the
  * account's Plus: Wear while Plus lasts, and Buy, quieter, to keep it.
- * Neither: Buy, and when it joins Plus, or that Plus members have it.
+ * In Plus but not theirs: Plus first (its free week while on offer), Buy
+ * second. Neither: Buy, and when it joins Plus, as days left once near.
  */
 function LookKeys({ look, onBuy }: { look: ILookListing; onBuy: () => void }) {
   const { t, locale } = useTranslation();
@@ -181,21 +188,35 @@ function LookKeys({ look, onBuy }: { look: ILookListing; onBuy: () => void }) {
       </>
     );
   }
+  // In Plus and not theirs: Plus is the way to wear it today, so its key
+  // leads (it says the free week while that is on offer, and opens the Plus
+  // sheet, where the week starts under the terms it shows), and credits, to
+  // keep it for good, come second. The file still reaches the computer only
+  // once the look is the account's, by Plus or by credits.
+  if (lookInPlus(look, now)) {
+    return (
+      <>
+        <div className="look-page__keys">
+          {/* The look is put on once the Plus this key opens makes it the
+              account's. */}
+          <GetPlusButton
+            label={t('subscription.get')}
+            className="button small"
+            onPress={() => wearWhenTheirs(look.id)}
+          />
+          <BuyKey look={look} quiet onBuy={onBuy} />
+        </div>
+        <p className="look-page__note">{t('lookStore.page.plusNote')}</p>
+      </>
+    );
+  }
+  const soon = plusSoonText(t, locale, look, now);
   return (
     <>
       <div className="look-page__keys">
         <BuyKey look={look} quiet={false} onBuy={onBuy} />
       </div>
-      {lookInPlus(look, now) && (
-        <p className="look-page__note">{t('lookStore.plus.members')}</p>
-      )}
-      {!lookInPlus(look, now) && look.plusFrom !== undefined && (
-        <p className="look-page__note">
-          {t('lookStore.plus.soon', {
-            date: plusDateText(locale, look.plusFrom),
-          })}
-        </p>
-      )}
+      {soon !== undefined && <p className="look-page__note">{soon}</p>}
     </>
   );
 }
@@ -231,6 +252,7 @@ export default function LookPage({
     Math.max(0, previews.length - 1),
   );
   const picture = previews[shown];
+  useWearOnceTheirs(look);
 
   return (
     <div className="look-page">

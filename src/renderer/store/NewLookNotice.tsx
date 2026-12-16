@@ -7,7 +7,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useState } from 'react';
 import { lookPackName } from '../../common/lookPack';
 import {
-  lookInPlus,
   lookIsNew,
   lookIsTheirs,
   type ILookListing,
@@ -20,7 +19,7 @@ import { openPlusPlace } from '../plus/plusNavigation';
 import { requestPlusTab } from '../plus/plusTabRequest';
 import { useTranslation } from '../utils/I18nContext';
 import { useNoticeTurn } from '../utils/noticeTurn';
-import { LookPicture, plusDateText } from './LookParts';
+import { LookPicture, plusSoonText } from './LookParts';
 import useShownPreviews from './lookPictureSide';
 import { requestLookPage, useLookStore } from './lookStoreState';
 import { shelfOfKind } from './StoreLooks';
@@ -99,14 +98,9 @@ function Line({ look }: { look: ILookListing }) {
   if (lookIsTheirs(look, plusMember, now)) {
     return <p>{t('lookStore.notice.yours')}</p>;
   }
-  if (!lookInPlus(look, now) && look.plusFrom !== undefined) {
-    return (
-      <p>
-        {t('lookStore.plus.soon', {
-          date: plusDateText(locale, look.plusFrom),
-        })}
-      </p>
-    );
+  const soon = plusSoonText(t, locale, look, now);
+  if (soon !== undefined) {
+    return <p>{soon}</p>;
   }
   return (
     <p>

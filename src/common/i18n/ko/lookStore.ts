@@ -59,9 +59,32 @@ const lookStore = {
   'lookStore.plus.yours': '내 Plus에 포함',
   'lookStore.plus.while':
     'Plus가 유지되는 동안 내 것입니다. 구매하면 영원히 내 것이 됩니다.',
-  'lookStore.plus.members':
-    'Plus 회원은 Plus가 유지되는 동안 사용할 수 있습니다.',
   'lookStore.plus.joins': '{date}에 Plus에 추가',
+  'lookStore.plus.joinsIn.one': '{count}일 후 Plus에 추가',
+  'lookStore.plus.joinsIn.few': '{count}일 후 Plus에 추가',
+  'lookStore.plus.joinsIn.many': '{count}일 후 Plus에 추가',
+  'lookStore.plus.joinsIn.other': '{count}일 후 Plus에 추가',
+  'lookStore.plus.soonIn.one':
+    '지금 얻으면 영원히 내 것이 되고, {count}일 후에는 Plus에도 추가됩니다.',
+  'lookStore.plus.soonIn.few':
+    '지금 얻으면 영원히 내 것이 되고, {count}일 후에는 Plus에도 추가됩니다.',
+  'lookStore.plus.soonIn.many':
+    '지금 얻으면 영원히 내 것이 되고, {count}일 후에는 Plus에도 추가됩니다.',
+  'lookStore.plus.soonIn.other':
+    '지금 얻으면 영원히 내 것이 되고, {count}일 후에는 Plus에도 추가됩니다.',
+  'lookStore.page.plusNote':
+    'Plus에 포함되어 있습니다. Plus나 무료 1주일로 바로 사용할 수 있습니다. 크레딧으로 얻으면 영원히 내 것입니다.',
+  'lookStore.band.eyebrow': '창 테마 · Plus',
+  'lookStore.band.title': '모든 테마를 Plus로',
+  'lookStore.band.body':
+    '헤더, 바, 패널, 노브, 슬라이더, 상단 파형, 미터까지 창 전체를 꾸밉니다. Plus로 모두 사용할 수 있습니다.',
+  'lookStore.band.yours': '내 Plus에 있습니다. 원하는 테마를 사용해 보세요.',
+  'lookStore.band.see': '테마 보기',
+  'lookStore.band.credits': '또는 크레딧으로 하나를 영원히 소장',
+  'lookStore.band.trialNote':
+    '카드 없이 시작합니다. 저절로 끝나며 요금은 청구되지 않습니다.',
+  'lookStore.arrival.title': '{name} 사용 중',
+  'lookStore.arrival.back': '스토어로 돌아가기',
   'lookStore.plus.soon':
     '지금 구매하면 영원히 내 것이 됩니다. 아니면 {date}에 Plus에 추가됩니다.',
   'lookStore.new': '새 항목',

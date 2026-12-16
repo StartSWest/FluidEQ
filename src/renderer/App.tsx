@@ -920,6 +920,7 @@ const AppContent = () => {
             isAppFullScreen
           }
           selectTopWorkspaceTab={selectTopWorkspaceTab}
+          activeWorkspaceTab={activeWorkspaceTab}
         />
         {/* The on/off key: here, outside every page and the amp, because it
             is pressed while FluidEQ is behind a game. Renders nothing. */}

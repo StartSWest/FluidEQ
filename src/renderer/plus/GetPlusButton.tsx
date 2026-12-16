@@ -20,6 +20,8 @@ interface IGetPlusButtonProps {
   className: string;
   /** The plan the sheet starts on, for a press on one plan's price. */
   plan?: TLibraryPlanId;
+  /** Told of the press, as the sheet opens: a look's page wears it once Plus has it. */
+  onPress?: () => void;
 }
 
 /**
@@ -31,6 +33,7 @@ export default function GetPlusButton({
   label,
   className,
   plan,
+  onPress,
 }: IGetPlusButtonProps) {
   const { t } = useTranslation();
   const plus = usePlusSubscription();
@@ -49,7 +52,10 @@ export default function GetPlusButton({
         <button
           type="button"
           className={`${className} plus-get`}
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            onPress?.();
+            setOpen(true);
+          }}
         >
           <PlusMark />
           {said}

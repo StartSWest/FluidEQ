@@ -199,6 +199,11 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
   'src/renderer/account/CreatorPayoutsCard.tsx': [
     ['creator.sales.{one,few,many,other}', 'creator.sales.*'],
   ],
+  // The days left until a look joins Plus, in the language's own plural forms.
+  'src/renderer/store/LookParts.tsx': [
+    ['lookStore.plus.joinsIn.{one,few,many,other}', 'lookStore.plus.joinsIn.*'],
+    ['lookStore.plus.soonIn.{one,few,many,other}', 'lookStore.plus.soonIn.*'],
+  ],
   'src/renderer/plus/GalleryParts.tsx': ['plus.category.*'],
   // The sign-in rail's counts, in each language's own plural forms.
   'src/renderer/account/AccountWelcome.tsx': [

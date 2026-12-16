@@ -14,10 +14,14 @@ import {
   type ILookListing,
 } from '../../common/lookStore';
 import Glyph from '../community/Glyph';
+import { useAccount } from '../account/accountStore';
+import { useKnownWithoutClip, useSceneClip } from '../plus/cardClip';
 import { ScenePicture } from '../plus/GalleryParts';
+import SceneClip from '../plus/SceneClip';
 import PlusMark from '../plus/PlusMark';
 import { useKeepsLook } from '../plus/sceneStore';
 import { useTranslation } from '../utils/I18nContext';
+import { useOnePlaying, useTileAttention } from '../utils/onePlaying';
 import { useLightWindow } from '../utils/windowSide';
 import { KIND_GLYPH } from './LookCard';
 import { LookPicture, LookTerms, kindKeyOf } from './LookParts';
@@ -94,10 +98,18 @@ function Tile({
       ? lookPackName(piece.look.names, locale)
       : resolveSceneName(piece.scene, locale);
   const isNew = look ? lookIsNew(look, now) : scene && isNewScene(scene, now);
+  // A scene tile answers the pointer and the keyboard as a scene card does,
+  // on the whole tile (Ivan, 2026-12-15: "if there is a scene there it needs
+  // to preview like when we hover on scenes").
+  const { attention, handlers } = useTileAttention();
   return (
     <article
       className={`look-showcase__tile look-showcase__tile--${look?.kind ?? 'scene'}`}
       aria-label={name}
+      onPointerEnter={scene ? handlers.onPointerEnter : undefined}
+      onPointerLeave={scene ? handlers.onPointerLeave : undefined}
+      onFocus={scene ? handlers.onFocus : undefined}
+      onBlur={scene ? handlers.onBlur : undefined}
     >
       <button
         type="button"
@@ -112,9 +124,7 @@ function Tile({
             fill
           />
         )}
-        {scene && (
-          <ScenePicture scene={scene} className="look-showcase__scene" />
-        )}
+        {scene && <ShowcaseScene scene={scene} attention={attention} />}
       </button>
       <div className="look-showcase__words">
         <div className="look-showcase__kind">
@@ -133,6 +143,32 @@ function Tile({
         </div>
       </div>
     </article>
+  );
+}
+
+/**
+ * A scene's picture in its tile, and over it the scene's published clip
+ * while this is the one tile in the window that plays: the same turn and the
+ * same clip a scene card in the Scenes shelf has (`onePlaying.ts`,
+ * `cardClip.ts`), so the two never play at once, reduced motion keeps the
+ * still, and the picture holds the tile's size until the clip's first frame.
+ */
+function ShowcaseScene({
+  scene,
+  attention,
+}: {
+  scene: IGalleryScene;
+  attention: boolean;
+}) {
+  const me = useAccount().identity?.id;
+  const withoutClip = useKnownWithoutClip(scene, me);
+  const playing = useOnePlaying(attention && !withoutClip);
+  const clip = useSceneClip(scene, me, playing);
+  return (
+    <>
+      <ScenePicture scene={scene} className="look-showcase__scene" />
+      {clip && <SceneClip url={clip} className="gallery-card__clip" />}
+    </>
   );
 }
 

@@ -61,9 +61,32 @@ const lookStore = {
   'lookStore.plus.yours': 'आपके Plus में',
   'lookStore.plus.while':
     'जब तक आपका Plus चलता है, यह आपका है। इसे हमेशा के लिए रखने के लिए खरीदें।',
-  'lookStore.plus.members':
-    'Plus सदस्य इसे तब तक इस्तेमाल करते हैं जब तक उनका Plus चलता है।',
   'lookStore.plus.joins': '{date} को Plus में शामिल',
+  'lookStore.plus.joinsIn.one': '{count} दिन में Plus में शामिल',
+  'lookStore.plus.joinsIn.few': '{count} दिन में Plus में शामिल',
+  'lookStore.plus.joinsIn.many': '{count} दिन में Plus में शामिल',
+  'lookStore.plus.joinsIn.other': '{count} दिन में Plus में शामिल',
+  'lookStore.plus.soonIn.one':
+    'इसे अभी पाएँ और यह हमेशा के लिए आपका है, या यह {count} दिन में Plus में शामिल होगा।',
+  'lookStore.plus.soonIn.few':
+    'इसे अभी पाएँ और यह हमेशा के लिए आपका है, या यह {count} दिन में Plus में शामिल होगा।',
+  'lookStore.plus.soonIn.many':
+    'इसे अभी पाएँ और यह हमेशा के लिए आपका है, या यह {count} दिन में Plus में शामिल होगा।',
+  'lookStore.plus.soonIn.other':
+    'इसे अभी पाएँ और यह हमेशा के लिए आपका है, या यह {count} दिन में Plus में शामिल होगा।',
+  'lookStore.page.plusNote':
+    'यह Plus में है: Plus या उसके मुफ़्त हफ़्ते के साथ आप इसे अभी पहन सकते हैं। क्रेडिट से यह हमेशा के लिए आपका है।',
+  'lookStore.band.eyebrow': 'विंडो थीम · Plus',
+  'lookStore.band.title': 'हर थीम, Plus के साथ',
+  'lookStore.band.body':
+    'ये पूरी विंडो सजाती हैं: हेडर, बार, पैनल, नॉब, स्लाइडर, ऊपरी तरंग और मीटर। Plus के साथ आप सभी पहन सकते हैं।',
+  'lookStore.band.yours': 'ये आपके Plus में हैं: जो चाहें पहनें।',
+  'lookStore.band.see': 'थीम देखें',
+  'lookStore.band.credits': 'या क्रेडिट से एक हमेशा के लिए रखें',
+  'lookStore.band.trialNote':
+    'कार्ड की ज़रूरत नहीं। यह अपने आप खत्म होता है और कुछ नहीं लिया जाता।',
+  'lookStore.arrival.title': 'आप {name} पहने हुए हैं',
+  'lookStore.arrival.back': 'स्टोर पर वापस जाएँ',
   'lookStore.plus.soon':
     'इसे हमेशा के लिए रखने के लिए अभी खरीदें, या यह {date} को Plus में शामिल होगा।',
   'lookStore.new': 'नया',

@@ -99,6 +99,30 @@ export const lookIsNew = (look: ILookListing, now: number): boolean =>
   look.soldSince <= now &&
   now - look.soldSince < LOOK_NEW_DAYS * DAY_MS;
 
+/**
+ * How near a Plus day is said as days left rather than as a date (Ivan,
+ * 2026-12-15: a new window theme joins Plus 15 days after it goes on sale,
+ * and those days are said plainly, so buying it now is a choice made with
+ * the real date in view).
+ */
+export const PLUS_COUNTDOWN_DAYS = 30;
+
+/**
+ * The whole days left until a look joins Plus, counting a day begun as one
+ * ("in 1 day" on its last day), or undefined when it is in Plus already, has
+ * no Plus day, or the day is further than `PLUS_COUNTDOWN_DAYS` away.
+ */
+export const lookPlusDaysLeft = (
+  look: ILookListing,
+  now: number,
+): number | undefined => {
+  if (look.plusFrom === undefined || look.plusFrom <= now) {
+    return undefined;
+  }
+  const days = Math.ceil((look.plusFrom - now) / DAY_MS);
+  return days <= PLUS_COUNTDOWN_DAYS ? days : undefined;
+};
+
 /** A moment the server wrote as ISO text, or absent. */
 const momentOf = (value: unknown): number | undefined => {
   if (typeof value !== 'string') {

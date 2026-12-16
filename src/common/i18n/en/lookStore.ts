@@ -67,8 +67,31 @@ const lookStore = {
   'lookStore.plus.yours': 'In your Plus',
   'lookStore.plus.while':
     'Yours while your Plus lasts. Buy it to keep it for good.',
-  'lookStore.plus.members': 'Plus members wear it while their Plus lasts.',
   'lookStore.plus.joins': 'Joins Plus on {date}',
+  'lookStore.plus.joinsIn.one': 'Joins Plus in {count} day',
+  'lookStore.plus.joinsIn.few': 'Joins Plus in {count} days',
+  'lookStore.plus.joinsIn.many': 'Joins Plus in {count} days',
+  'lookStore.plus.joinsIn.other': 'Joins Plus in {count} days',
+  'lookStore.plus.soonIn.one':
+    'Get it now to keep it for good, or it joins Plus in {count} day.',
+  'lookStore.plus.soonIn.few':
+    'Get it now to keep it for good, or it joins Plus in {count} days.',
+  'lookStore.plus.soonIn.many':
+    'Get it now to keep it for good, or it joins Plus in {count} days.',
+  'lookStore.plus.soonIn.other':
+    'Get it now to keep it for good, or it joins Plus in {count} days.',
+  'lookStore.page.plusNote':
+    'It is in Plus: with Plus, or its free week, you wear it now. With credits it is yours for good.',
+  'lookStore.band.eyebrow': 'Window themes · Plus',
+  'lookStore.band.title': 'Every theme, with Plus',
+  'lookStore.band.body':
+    'They dress the whole window: header, play bar, panes, knobs, sliders, the top wave and the meter. With Plus you wear them all.',
+  'lookStore.band.yours': 'They are in your Plus: wear any of them.',
+  'lookStore.band.see': 'See the themes',
+  'lookStore.band.credits': 'Or keep one for good, with credits',
+  'lookStore.band.trialNote': 'No card. It simply ends and nothing is charged.',
+  'lookStore.arrival.title': 'You are wearing {name}',
+  'lookStore.arrival.back': 'Back to the Store',
   'lookStore.plus.soon':
     'Get it now to keep it for good, or it joins Plus on {date}.',
   'lookStore.new': 'New',

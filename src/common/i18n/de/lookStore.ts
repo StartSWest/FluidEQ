@@ -67,9 +67,32 @@ const lookStore = {
   'lookStore.plus.yours': 'In Ihrem Plus',
   'lookStore.plus.while':
     'Ihres, solange Ihr Plus läuft. Kaufen Sie es, um es für immer zu behalten.',
-  'lookStore.plus.members':
-    'Plus-Mitglieder tragen es, solange ihr Plus läuft.',
   'lookStore.plus.joins': 'Ab {date} in Plus',
+  'lookStore.plus.joinsIn.one': 'In {count} Tag in Plus',
+  'lookStore.plus.joinsIn.few': 'In {count} Tagen in Plus',
+  'lookStore.plus.joinsIn.many': 'In {count} Tagen in Plus',
+  'lookStore.plus.joinsIn.other': 'In {count} Tagen in Plus',
+  'lookStore.plus.soonIn.one':
+    'Holen Sie es jetzt und es gehört Ihnen für immer, oder es kommt in {count} Tag zu Plus.',
+  'lookStore.plus.soonIn.few':
+    'Holen Sie es jetzt und es gehört Ihnen für immer, oder es kommt in {count} Tagen zu Plus.',
+  'lookStore.plus.soonIn.many':
+    'Holen Sie es jetzt und es gehört Ihnen für immer, oder es kommt in {count} Tagen zu Plus.',
+  'lookStore.plus.soonIn.other':
+    'Holen Sie es jetzt und es gehört Ihnen für immer, oder es kommt in {count} Tagen zu Plus.',
+  'lookStore.page.plusNote':
+    'Es ist in Plus: Mit Plus oder seiner kostenlosen Woche tragen Sie es sofort. Mit Credits gehört es Ihnen für immer.',
+  'lookStore.band.eyebrow': 'Fensterthemen · Plus',
+  'lookStore.band.title': 'Alle Themen, mit Plus',
+  'lookStore.band.body':
+    'Sie kleiden das ganze Fenster: Kopfzeile, Leiste, Bereiche, Regler, Schieber, die obere Welle und die Pegelanzeige. Mit Plus tragen Sie sie alle.',
+  'lookStore.band.yours': 'Sie sind in Ihrem Plus: Legen Sie eines an.',
+  'lookStore.band.see': 'Themen ansehen',
+  'lookStore.band.credits': 'Oder behalten Sie eines für immer, mit Credits',
+  'lookStore.band.trialNote':
+    'Ohne Karte. Sie endet von selbst und es wird nichts berechnet.',
+  'lookStore.arrival.title': 'Sie tragen {name}',
+  'lookStore.arrival.back': 'Zurück zum Shop',
   'lookStore.plus.soon':
     'Kaufen Sie es jetzt, um es für immer zu behalten, oder es kommt am {date} zu Plus.',
   'lookStore.new': 'Neu',

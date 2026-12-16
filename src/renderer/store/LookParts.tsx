@@ -5,10 +5,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { CSSProperties, ReactElement } from 'react';
+import type { Translate } from 'common/i18n';
 import type { TranslationKey } from 'common/i18n/en';
 import {
   lookInPlus,
   lookIsTheirs,
+  lookPlusDaysLeft,
   type ILookListing,
   type ILookPreviewRef,
   type TLookListingKind,
@@ -17,6 +19,7 @@ import Glyph from '../community/Glyph';
 import { creditsText } from '../plus/credits';
 import PlusMark from '../plus/PlusMark';
 import { useTranslation } from '../utils/I18nContext';
+import { pluralCategory } from '../utils/pluralCategory';
 import { useLookStore } from './lookStoreState';
 import { useLookPreview } from './useLookPreview';
 
@@ -77,6 +80,51 @@ export const plusDateText = (locale: string, at: number): string =>
     at,
   );
 
+/**
+ * When a look joins Plus, for its chip: the days left once it is near
+ * (`lookPlusDaysLeft`), the date further off. Undefined for a look with no
+ * Plus day to come.
+ */
+export const plusJoinsText = (
+  t: Translate,
+  locale: string,
+  look: ILookListing,
+  now: number,
+): string | undefined => {
+  const days = lookPlusDaysLeft(look, now);
+  if (days !== undefined) {
+    return t(
+      `lookStore.plus.joinsIn.${pluralCategory(days, locale)}` as TranslationKey,
+      { count: new Intl.NumberFormat(locale).format(days) },
+    );
+  }
+  return look.plusFrom !== undefined && !lookInPlus(look, now)
+    ? t('lookStore.plus.joins', { date: plusDateText(locale, look.plusFrom) })
+    : undefined;
+};
+
+/**
+ * The same, as the sentence that puts the choice in view: keep it for good
+ * now, or have it in Plus from its day.
+ */
+export const plusSoonText = (
+  t: Translate,
+  locale: string,
+  look: ILookListing,
+  now: number,
+): string | undefined => {
+  const days = lookPlusDaysLeft(look, now);
+  if (days !== undefined) {
+    return t(
+      `lookStore.plus.soonIn.${pluralCategory(days, locale)}` as TranslationKey,
+      { count: new Intl.NumberFormat(locale).format(days) },
+    );
+  }
+  return look.plusFrom !== undefined && !lookInPlus(look, now)
+    ? t('lookStore.plus.soon', { date: plusDateText(locale, look.plusFrom) })
+    : undefined;
+};
+
 /** A look's price, or the word that it is the account's, and how. */
 export function LookPrice({ look }: { look: ILookListing }) {
   const { t, locale } = useTranslation();
@@ -134,13 +182,11 @@ export function LookTerms({ look }: { look: ILookListing }) {
         {t('lookStore.plus.included')}
       </span>
     );
-  } else if (look.plusFrom !== undefined) {
+  } else if (plusJoinsText(t, locale, look, now) !== undefined) {
     beside = (
       <span className="look-chip look-chip--plus">
         <PlusMark />
-        {t('lookStore.plus.joins', {
-          date: plusDateText(locale, look.plusFrom),
-        })}
+        {plusJoinsText(t, locale, look, now)}
       </span>
     );
   } else {

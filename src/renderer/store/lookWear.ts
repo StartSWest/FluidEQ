@@ -4,12 +4,20 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import type { ILookListing, TLookBuyFailure } from '../../common/lookStore';
+import { useEffect } from 'react';
+import { lookPackName } from '../../common/lookPack';
+import {
+  lookIsTheirs,
+  type ILookListing,
+  type TLookBuyFailure,
+} from '../../common/lookStore';
+import { useTranslation } from '../utils/I18nContext';
 import { chooseGraphLook } from '../utils/graphStyle';
 import { storeLookId, useStoreGraphLooks } from '../utils/storeGraphLooks';
 import { refreshLookStore, useLookStore } from './lookStoreState';
 import { useLookWorn, useWornControls } from './lookWorn';
 import { wearInstrument } from './wornInstruments';
+import { announceWorn } from './wornArrival';
 import { wearRackSkin, wearWindowTheme } from './wornLooks';
 
 /**
@@ -31,6 +39,7 @@ export type TLookWear =
   | { state: 'ready'; wear: () => void };
 
 export const useLookWear = (look: ILookListing): TLookWear => {
+  const { locale } = useTranslation();
   const { packs, newer } = useLookStore();
   const controls = useWornControls(look.id);
   const isWorn = useLookWorn(look);
@@ -82,8 +91,42 @@ export const useLookWear = (look: ILookListing): TLookWear => {
       } else {
         wearRackSkin(look.id);
       }
+      // Then the page where it is seen, with the way back (`wornArrival.ts`).
+      announceWorn(look, lookPackName(look.names, locale));
     },
   };
+};
+
+/**
+ * The look whose page asked for Plus to wear it (its key opens the Plus
+ * sheet, where the free week starts under the terms it shows): once the
+ * look is the account's and its file is here, it is put on, as Wear does.
+ * One at a time, and forgotten when its page closes.
+ */
+let wearOnceTheirs: string | undefined;
+
+export const wearWhenTheirs = (id: string) => {
+  wearOnceTheirs = id;
+};
+
+export const useWearOnceTheirs = (look: ILookListing) => {
+  const wear = useLookWear(look);
+  const { plusMember } = useLookStore();
+  const theirs = lookIsTheirs(look, plusMember, Date.now());
+  useEffect(() => {
+    if (wearOnceTheirs === look.id && theirs && wear.state === 'ready') {
+      wearOnceTheirs = undefined;
+      wear.wear();
+    }
+  }, [look.id, theirs, wear]);
+  useEffect(
+    () => () => {
+      if (wearOnceTheirs === look.id) {
+        wearOnceTheirs = undefined;
+      }
+    },
+    [look.id],
+  );
 };
 
 /** Buys a look with the account's credits, and asks the Store again once it is theirs. */

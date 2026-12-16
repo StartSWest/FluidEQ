@@ -96,12 +96,29 @@ beforeEach(() => {
 });
 
 describe('what a look says beside its price', () => {
-  it('before its date: the credits, and the day it joins Plus, to members too', () => {
+  it('before its date: the credits, and the days left until it joins Plus, to members too', () => {
     const waiting = look();
     expect(termsOf(waiting, false)).toMatch(/store\.credit\.other:5/);
-    expect(termsOf(waiting, false)).toMatch(/lookStore\.plus\.joins:/);
-    expect(termsOf(waiting, true)).toMatch(/lookStore\.plus\.joins:/);
+    expect(termsOf(waiting, false)).toMatch(
+      /lookStore\.plus\.joinsIn\.other:20/,
+    );
+    expect(termsOf(waiting, true)).toMatch(
+      /lookStore\.plus\.joinsIn\.other:20/,
+    );
     expect(termsOf(waiting, true)).not.toMatch(/lookStore\.plus\.yours/);
+  });
+
+  // A day begun counts as one: on its last day it says "in 1 day", never 0.
+  it('counts the days left whole, one on the last day, and the date when further than thirty days off', () => {
+    expect(termsOf(look({ plusFrom: NOW + 15 * DAY - 60_000 }), false)).toMatch(
+      /lookStore\.plus\.joinsIn\.other:15/,
+    );
+    expect(termsOf(look({ plusFrom: NOW + 3_600_000 }), false)).toMatch(
+      /lookStore\.plus\.joinsIn\.one:1/,
+    );
+    const far = termsOf(look({ plusFrom: NOW + 40 * DAY }), false);
+    expect(far).toMatch(/lookStore\.plus\.joins:/);
+    expect(far).not.toMatch(/joinsIn/);
   });
 
   it('from its date: in a member’s Plus with no price; included in Plus to others', () => {
@@ -138,13 +155,15 @@ describe('the New badge', () => {
 });
 
 describe("a new look's one notice", () => {
-  it('says its name and the day it joins Plus; See it opens its page on its shelf', async () => {
+  it('says its name and the days left until it joins Plus; See it opens its page on its shelf', async () => {
     mockState.listing = [look()];
     render(<NewLookNotice />);
     expect(
       screen.getByText('lookStore.notice.title:Copper dusk'),
     ).toBeInTheDocument();
-    expect(screen.getByText(/lookStore\.plus\.soon:/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/lookStore\.plus\.soonIn\.other:20/),
+    ).toBeInTheDocument();
     await userEvent.click(screen.getByText('lookStore.notice.see'));
     expect(mockRequest).toHaveBeenCalledWith('copper-dusk');
     expect(mockPlace).toHaveBeenCalledWith('theme');

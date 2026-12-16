@@ -66,8 +66,32 @@ const lookStore = {
   'lookStore.plus.yours': 'Nel tuo Plus',
   'lookStore.plus.while':
     'Tuo finché dura il tuo Plus. Compralo per tenerlo per sempre.',
-  'lookStore.plus.members': 'I membri Plus lo usano finché dura il loro Plus.',
   'lookStore.plus.joins': 'Entra in Plus il {date}',
+  'lookStore.plus.joinsIn.one': 'Entra in Plus tra {count} giorno',
+  'lookStore.plus.joinsIn.few': 'Entra in Plus tra {count} giorni',
+  'lookStore.plus.joinsIn.many': 'Entra in Plus tra {count} giorni',
+  'lookStore.plus.joinsIn.other': 'Entra in Plus tra {count} giorni',
+  'lookStore.plus.soonIn.one':
+    'Prendilo ora ed è tuo per sempre, oppure entra in Plus tra {count} giorno.',
+  'lookStore.plus.soonIn.few':
+    'Prendilo ora ed è tuo per sempre, oppure entra in Plus tra {count} giorni.',
+  'lookStore.plus.soonIn.many':
+    'Prendilo ora ed è tuo per sempre, oppure entra in Plus tra {count} giorni.',
+  'lookStore.plus.soonIn.other':
+    'Prendilo ora ed è tuo per sempre, oppure entra in Plus tra {count} giorni.',
+  'lookStore.page.plusNote':
+    'È in Plus: con Plus, o con la sua settimana gratuita, lo indossi subito. Con i crediti è tuo per sempre.',
+  'lookStore.band.eyebrow': 'Temi della finestra · Plus',
+  'lookStore.band.title': 'Tutti i temi, con Plus',
+  'lookStore.band.body':
+    'Vestono tutta la finestra: intestazione, barra, pannelli, manopole, cursori, l’onda in alto e il misuratore. Con Plus li indossi tutti.',
+  'lookStore.band.yours': 'Sono nel tuo Plus: indossa quello che vuoi.',
+  'lookStore.band.see': 'Vedi i temi',
+  'lookStore.band.credits': 'Oppure tienine uno per sempre, con i crediti',
+  'lookStore.band.trialNote':
+    'Senza carta. Finisce da sola e non si paga nulla.',
+  'lookStore.arrival.title': 'Stai usando {name}',
+  'lookStore.arrival.back': 'Torna al Negozio',
   'lookStore.plus.soon':
     'Compralo ora per tenerlo per sempre, oppure entra in Plus il {date}.',
   'lookStore.new': 'Nuovo',

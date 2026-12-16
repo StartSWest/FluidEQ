@@ -50,6 +50,7 @@ import ProcessesDialog from '../components/ProcessesDialog';
 import RestartAudioDialog from '../components/RestartAudioDialog';
 import SceneReviewNotice from '../components/SceneReviewNotice';
 import NewLookNotice from '../store/NewLookNotice';
+import WornArrivalNotice from '../store/WornArrivalNotice';
 import SongEqNotice from '../components/SongEqNotice';
 import SongSoundNotice from '../components/SongSoundNotice';
 import SongSoundHost from '../audio/SongSoundHost';
@@ -88,6 +89,8 @@ export interface IShellDialogsProps {
    */
   isSupportNoteHeld?: boolean;
   selectTopWorkspaceTab: (tab: TWorkspaceTab) => void;
+  /** The page open now: the way back from a worn look shows only on its page. */
+  activeWorkspaceTab: TWorkspaceTab;
 }
 
 /**
@@ -101,6 +104,7 @@ const ShellDialogs = ({
   isNewsObscured = false,
   isSupportNoteHeld = false,
   selectTopWorkspaceTab,
+  activeWorkspaceTab,
 }: IShellDialogsProps) => {
   const { globalError, isBlockingError, isLoading, setGlobalError } =
     useFluidEqShell();
@@ -321,6 +325,8 @@ const ShellDialogs = ({
       <AppNewsHost />
       {/* A look new in the Store, once each, one a run, quietest of all. */}
       <NewLookNotice />
+      {/* The way back to the Store from the page a look was worn for. */}
+      <WornArrivalNotice activeTab={activeWorkspaceTab} />
       {showFeatureTour && !isFirstRunOpen && (
         <FeatureTour
           // The other What's New starts afresh, on its first slide.

@@ -24,6 +24,7 @@ import FeaturedShowcase, {
   SHOWCASE_PIECES,
   showcasePieces,
 } from './FeaturedShowcase';
+import ThemesPlusBand from './ThemesPlusBand';
 import LookCard, { KIND_GLYPH } from './LookCard';
 
 /** A shelf of looks as Featured shows it: a row of its newest. */
@@ -92,6 +93,9 @@ function Row({
  * scenes first, with its newest four after the header's, how many it has and
  * the way to its whole shelf.
  *
+ * Above them all, the window themes Plus includes (`ThemesPlusBand`), shown
+ * only once a theme is in Plus.
+ *
  * The scenes come from the gallery's own newest list. Until it has answered
  * the showcase stands as three waiting tiles of their own size and the
  * scenes' row as placeholder cards, so nothing moves when they come.
@@ -141,8 +145,11 @@ export default function FeaturedFront({
     shown: shelf.looks.filter(({ id }) => !inHeader.has(id)).slice(0, ROW),
   }));
 
+  const themes = shelves.find(({ kind }) => kind === 'theme')?.looks ?? [];
+
   return (
     <div className="look-front">
+      <ThemesPlusBand themes={themes} onOpen={onOpen} />
       {list.loaded ? (
         <FeaturedShowcase
           pieces={pieces}

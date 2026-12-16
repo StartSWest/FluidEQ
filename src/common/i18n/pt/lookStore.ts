@@ -64,9 +64,31 @@ const lookStore = {
   'lookStore.plus.yours': 'No seu Plus',
   'lookStore.plus.while':
     'Seu enquanto o seu Plus durar. Compre para ficar com ele para sempre.',
-  'lookStore.plus.members':
-    'Membros do Plus o usam enquanto o Plus deles durar.',
   'lookStore.plus.joins': 'Entra no Plus em {date}',
+  'lookStore.plus.joinsIn.one': 'Entra no Plus em {count} dia',
+  'lookStore.plus.joinsIn.few': 'Entra no Plus em {count} dias',
+  'lookStore.plus.joinsIn.many': 'Entra no Plus em {count} dias',
+  'lookStore.plus.joinsIn.other': 'Entra no Plus em {count} dias',
+  'lookStore.plus.soonIn.one':
+    'Pegue agora e é seu para sempre, ou ele entra no Plus em {count} dia.',
+  'lookStore.plus.soonIn.few':
+    'Pegue agora e é seu para sempre, ou ele entra no Plus em {count} dias.',
+  'lookStore.plus.soonIn.many':
+    'Pegue agora e é seu para sempre, ou ele entra no Plus em {count} dias.',
+  'lookStore.plus.soonIn.other':
+    'Pegue agora e é seu para sempre, ou ele entra no Plus em {count} dias.',
+  'lookStore.page.plusNote':
+    'Está no Plus: com o Plus, ou com a semana grátis dele, você usa agora. Com créditos é seu para sempre.',
+  'lookStore.band.eyebrow': 'Temas de janela · Plus',
+  'lookStore.band.title': 'Todos os temas, com o Plus',
+  'lookStore.band.body':
+    'Vestem a janela inteira: cabeçalho, barra, painéis, botões, controles deslizantes, a onda do topo e o medidor. Com o Plus você usa todos.',
+  'lookStore.band.yours': 'Estão no seu Plus: use o que quiser.',
+  'lookStore.band.see': 'Ver os temas',
+  'lookStore.band.credits': 'Ou fique com um para sempre, com créditos',
+  'lookStore.band.trialNote': 'Sem cartão. Termina sozinha e nada é cobrado.',
+  'lookStore.arrival.title': 'Você está usando {name}',
+  'lookStore.arrival.back': 'Voltar à Loja',
   'lookStore.plus.soon':
     'Compre agora para ficar com ele para sempre, ou ele entra no Plus em {date}.',
   'lookStore.new': 'Novo',

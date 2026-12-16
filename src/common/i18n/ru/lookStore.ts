@@ -65,8 +65,32 @@ const lookStore = {
   'lookStore.plus.yours': 'В вашем Plus',
   'lookStore.plus.while':
     'Ваш, пока действует ваш Plus. Купите, чтобы он остался у вас навсегда.',
-  'lookStore.plus.members': 'Участники Plus носят его, пока действует их Plus.',
   'lookStore.plus.joins': 'Войдёт в Plus {date}',
+  'lookStore.plus.joinsIn.one': 'Войдёт в Plus через {count} день',
+  'lookStore.plus.joinsIn.few': 'Войдёт в Plus через {count} дня',
+  'lookStore.plus.joinsIn.many': 'Войдёт в Plus через {count} дней',
+  'lookStore.plus.joinsIn.other': 'Войдёт в Plus через {count} дня',
+  'lookStore.plus.soonIn.one':
+    'Получите его сейчас, и он ваш навсегда, или он войдёт в Plus через {count} день.',
+  'lookStore.plus.soonIn.few':
+    'Получите его сейчас, и он ваш навсегда, или он войдёт в Plus через {count} дня.',
+  'lookStore.plus.soonIn.many':
+    'Получите его сейчас, и он ваш навсегда, или он войдёт в Plus через {count} дней.',
+  'lookStore.plus.soonIn.other':
+    'Получите его сейчас, и он ваш навсегда, или он войдёт в Plus через {count} дня.',
+  'lookStore.page.plusNote':
+    'Он в Plus: с Plus или его бесплатной неделей вы надеваете его сразу. За кредиты он ваш навсегда.',
+  'lookStore.band.eyebrow': 'Темы окна · Plus',
+  'lookStore.band.title': 'Все темы — с Plus',
+  'lookStore.band.body':
+    'Они одевают всё окно: заголовок, панель, области, ручки, ползунки, верхнюю волну и индикатор уровня. С Plus вы носите их все.',
+  'lookStore.band.yours': 'Они в вашем Plus: наденьте любую.',
+  'lookStore.band.see': 'Смотреть темы',
+  'lookStore.band.credits': 'Или оставьте одну навсегда, за кредиты',
+  'lookStore.band.trialNote':
+    'Без карты. Она заканчивается сама, и ничего не списывается.',
+  'lookStore.arrival.title': 'Сейчас на вас: {name}',
+  'lookStore.arrival.back': 'Назад в «Магазин»',
   'lookStore.plus.soon':
     'Купите сейчас, чтобы он остался у вас навсегда, или он войдёт в Plus {date}.',
   'lookStore.new': 'Новое',

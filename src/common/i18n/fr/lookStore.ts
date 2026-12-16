@@ -69,9 +69,33 @@ const lookStore = {
   'lookStore.plus.yours': 'Dans votre Plus',
   'lookStore.plus.while':
     'À vous tant que votre Plus dure. Achetez-le pour le garder pour toujours.',
-  'lookStore.plus.members':
-    'Les membres Plus le portent tant que leur Plus dure.',
   'lookStore.plus.joins': 'Rejoint Plus le {date}',
+  'lookStore.plus.joinsIn.one': 'Rejoint Plus dans {count} jour',
+  'lookStore.plus.joinsIn.few': 'Rejoint Plus dans {count} jours',
+  'lookStore.plus.joinsIn.many': 'Rejoint Plus dans {count} jours',
+  'lookStore.plus.joinsIn.other': 'Rejoint Plus dans {count} jours',
+  'lookStore.plus.soonIn.one':
+    'Obtenez-le maintenant pour le garder pour toujours, ou il rejoint Plus dans {count} jour.',
+  'lookStore.plus.soonIn.few':
+    'Obtenez-le maintenant pour le garder pour toujours, ou il rejoint Plus dans {count} jours.',
+  'lookStore.plus.soonIn.many':
+    'Obtenez-le maintenant pour le garder pour toujours, ou il rejoint Plus dans {count} jours.',
+  'lookStore.plus.soonIn.other':
+    'Obtenez-le maintenant pour le garder pour toujours, ou il rejoint Plus dans {count} jours.',
+  'lookStore.page.plusNote':
+    'Il est dans Plus : avec Plus, ou sa semaine gratuite, vous le portez tout de suite. Avec des crédits, il est à vous pour toujours.',
+  'lookStore.band.eyebrow': 'Thèmes de fenêtre · Plus',
+  'lookStore.band.title': 'Tous les thèmes, avec Plus',
+  'lookStore.band.body':
+    'Ils habillent toute la fenêtre : en-tête, barre, panneaux, boutons, curseurs, l’onde du haut et le vumètre. Avec Plus, vous les portez tous.',
+  'lookStore.band.yours':
+    'Ils sont dans votre Plus : portez celui que vous voulez.',
+  'lookStore.band.see': 'Voir les thèmes',
+  'lookStore.band.credits': 'Ou gardez-en un pour toujours, avec des crédits',
+  'lookStore.band.trialNote':
+    'Sans carte. Elle se termine d’elle-même et rien n’est facturé.',
+  'lookStore.arrival.title': 'Vous portez {name}',
+  'lookStore.arrival.back': 'Retour à la Boutique',
   'lookStore.plus.soon':
     'Achetez-le maintenant pour le garder pour toujours, ou il rejoint Plus le {date}.',
   'lookStore.new': 'Nouveau',

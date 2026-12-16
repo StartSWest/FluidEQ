@@ -57,8 +57,31 @@ const lookStore = {
   'lookStore.plus.included': '包含在 Plus 中',
   'lookStore.plus.yours': '在你的 Plus 中',
   'lookStore.plus.while': '在你的 Plus 有效期间归你所有。购买即可永久保留。',
-  'lookStore.plus.members': 'Plus 会员在 Plus 有效期间都能使用。',
   'lookStore.plus.joins': '{date} 加入 Plus',
+  'lookStore.plus.joinsIn.one': '{count} 天后加入 Plus',
+  'lookStore.plus.joinsIn.few': '{count} 天后加入 Plus',
+  'lookStore.plus.joinsIn.many': '{count} 天后加入 Plus',
+  'lookStore.plus.joinsIn.other': '{count} 天后加入 Plus',
+  'lookStore.plus.soonIn.one':
+    '现在获取就永远归你，或者 {count} 天后它会加入 Plus。',
+  'lookStore.plus.soonIn.few':
+    '现在获取就永远归你，或者 {count} 天后它会加入 Plus。',
+  'lookStore.plus.soonIn.many':
+    '现在获取就永远归你，或者 {count} 天后它会加入 Plus。',
+  'lookStore.plus.soonIn.other':
+    '现在获取就永远归你，或者 {count} 天后它会加入 Plus。',
+  'lookStore.page.plusNote':
+    '它已在 Plus 中：有 Plus 或它的免费一周，你现在就能用。用点数获取则永远归你。',
+  'lookStore.band.eyebrow': '窗口主题 · Plus',
+  'lookStore.band.title': '所有主题，尽在 Plus',
+  'lookStore.band.body':
+    '它们装扮整个窗口：标题栏、播放栏、面板、旋钮、推子、顶部波形和电平表。有 Plus 你就能全部使用。',
+  'lookStore.band.yours': '它们都在你的 Plus 里：随便挑一个用吧。',
+  'lookStore.band.see': '查看主题',
+  'lookStore.band.credits': '或者用点数永久保留一个',
+  'lookStore.band.trialNote': '无需银行卡。到期自动结束，不收任何费用。',
+  'lookStore.arrival.title': '正在使用 {name}',
+  'lookStore.arrival.back': '返回商店',
   'lookStore.plus.soon': '现在购买即可永久保留，或在 {date} 加入 Plus。',
   'lookStore.new': '新',
   'lookStore.notice.title': '商店新品：{name}',
