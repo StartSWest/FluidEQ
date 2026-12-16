@@ -31,6 +31,8 @@ const SHEETS = [
   'DevicePlate.scss',
   'ThemeRails.scss',
   'ThemeSides.scss',
+  // The pages' cards, which stand where the frame's panes stand.
+  'App.scss',
 ];
 const sheets = SHEETS.map((name) => ({
   name,
@@ -85,6 +87,45 @@ describe('the window’s layout, with no theme and with a theme that sets none',
       const allowed =
         name === '--frame-half' ? [TODAY[name], '0px'] : [TODAY[name]];
       expect(allowed).toContain(fallback);
+    });
+  });
+
+  it('stands the page’s cards where the frame’s panes stand, top and foot', () => {
+    // Joined panes stand on the bars (`--frame-top` and `--frame-foot`
+    // 0px), and the page's cards kept their own 8 and 10: a strip of the
+    // theme's ground ran between the page and both bars (Ivan, 2026-12-16,
+    // Card table and Cork board: "there is a wrong gap").
+    const app = sheets.find(({ name }) => name === 'App.scss');
+    if (!app) {
+      throw new Error('no App.scss');
+    }
+    const margins = styleRules(app.css).flatMap((rule) =>
+      ['margin', 'margin-top', 'margin-bottom']
+        .filter((name) => rule.declarations.has(name))
+        .map((name) => ({
+          name,
+          value: rule.declarations.get(name) ?? '',
+          selectors: rule.selectors.join(', '),
+        })),
+    );
+    const cardsOf = (selector: string, page: string) =>
+      margins.filter(
+        (each) =>
+          each.selectors.includes(selector) &&
+          each.selectors.includes(page) &&
+          /\b(8|10)px\b|--frame-(top|foot)/.test(each.value),
+      );
+    const pageCards = cardsOf('.workspace-tab-panel--library', '');
+    const head = cardsOf('> .center-head', '');
+    const graphBelow = cardsOf('> .graph-wrapper', ':not(.is-graph-first');
+    // Positive control: each of the three has its margin rules found.
+    expect(pageCards.length).toBeGreaterThan(0);
+    expect(head.length).toBeGreaterThan(0);
+    expect(graphBelow.length).toBeGreaterThan(0);
+    [...pageCards, ...head, ...graphBelow].forEach(({ value }) => {
+      // No fixed 8 or 10 left beside the frame's place.
+      expect(value.replace(/var\([^()]*\)/g, '')).not.toMatch(/\b(8|10)px/);
+      expect(value).toMatch(/var\(--frame-(top|foot), (8|10)px\)/);
     });
   });
 

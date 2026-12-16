@@ -2881,14 +2881,23 @@ $graph-card-pages: list.join(
 // the card's edge.
 #{$section-card-pages} {
   @include section-card;
-  margin: 0 0 10px;
+  // 10px over the transport bar, and 8px under the titlebar below. A worn
+  // theme's frame says where its panes' heads and feet stand (`--frame-top`,
+  // `--frame-foot`, `ThemeFrame.scss`): the same 8 and 10, unless its panes
+  // are joined, when they stand on the bars, and the cards stand there with
+  // them. They kept 8 and 10 under a joined theme, and a strip of the
+  // theme's ground ran between the page and both bars, under its fittings
+  // (Ivan, 2026-12-16, Card table and Cork board: "there is a wrong gap").
+  // With no theme the two are unset, and the cards stand where they always
+  // did.
+  margin: 0 0 var(--frame-foot, 10px);
 
   // At the head of the column, with no graph above it, the card stands 8px
   // under the titlebar, the gutter the sound panel keeps between its cards:
   // flush, its top edge lay against the titlebar's and doubled it. Under a
   // graph the divider's strip below is its gap.
   .center-workspace:not(.is-graph-first) > .middle-content > & {
-    margin-top: 8px;
+    margin-top: var(--frame-top, 8px);
   }
 }
 
@@ -2950,7 +2959,8 @@ $graph-card-pages: list.join(
   // strip of floor between the graph and the sound panel; the plot itself
   // already ran to the card's border (measured in the running window).
   > .center-head {
-    margin: 8px 0 0;
+    // Under the titlebar as the page's card is (`#{$section-card-pages}`).
+    margin: var(--frame-top, 8px) 0 0;
     border-bottom: 0;
     border-bottom-right-radius: 0;
     border-bottom-left-radius: 0;
@@ -3258,7 +3268,8 @@ $graph-card-pages: list.join(
   > .graph-wrapper {
   @include section-card;
   width: auto;
-  margin: 0 0 10px;
+  // Over the transport bar as the page's card is (`#{$section-card-pages}`).
+  margin: 0 0 var(--frame-foot, 10px);
 }
 
 // THE PAGE AND ITS GRAPH ARE ONE CARD (Ivan's pick A, 2026-12-05: "show it
