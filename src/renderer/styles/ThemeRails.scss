@@ -358,6 +358,18 @@ $eq-tab: '.app-workspace .eq-layer-tabs__tab';
     pointer-events: none;
     translate: 0 -50%;
   }
+
+  // The EQ page's head band is its top edge (1px), the pills' row, the row's
+  // rule (1px), the row's own 4px below and the band's 1px: built for a line
+  // under the row, it put a shape 6px under the band's top and 11px over its
+  // foot (Ivan, 2026-12-16: "the top options for main eq doesn't look centre
+  // vertically, specially when they are buttons"). The row's 4px is shared
+  // out so the shape stands 8.5px from both: the band keeps its height and
+  // nothing under it moves.
+  .center-head--eq > .workspace-section-header {
+    margin-top: 2.5px;
+    margin-bottom: 1.5px;
+  }
 }
 
 $shapes: '.window-titlebar .workspace-tabs__pill, #{$page-tab}.is-active::before, #{$eq-tab}[aria-selected="true"]::before';
