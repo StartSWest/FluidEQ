@@ -219,7 +219,11 @@ describe('the assistants with a settings file', () => {
     const again = await Promise.all(
       providers.filter((p) => p.installed()).map((p) => p.put(at)),
     );
-    expect(again).toEqual([{ ok: true }, { ok: true }]);
+    // Copilot asks by its own rule; Cursor keeps its allowlist in its app.
+    expect(again).toEqual([
+      { ok: true, allow: 'asks' },
+      { ok: true, allow: 'not-set' },
+    ]);
     expect(fs.readFileSync(`${cursor}.fluideq-backup`, 'utf8')).toBe(
       '{"mcpServers":{"other":{"url":"x"}}}',
     );

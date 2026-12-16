@@ -7,6 +7,7 @@ import {
   type TAgentProviderId,
   type TAgentProviderState,
   type TAgentProviderStates,
+  type TAgentAllow,
   type TAgentProviderWhy,
 } from '../../common/soundChat/agentProviders';
 import Glyph from '../community/Glyph';
@@ -31,6 +32,14 @@ import {
  * The states share one column across the lines (a subgrid), so they stay
  * in a row whether or not a line has a button.
  */
+
+/** Whether it runs FluidEQ's tools without asking (`agentAllow.ts`). */
+const ALLOW: Record<TAgentAllow, TranslationKey> = {
+  yes: 'soundChat.own.allow.yes',
+  cli: 'soundChat.own.allow.cli',
+  asks: 'soundChat.own.allow.asks',
+  'not-set': 'soundChat.own.allow.not-set',
+};
 
 const WHY: Record<TAgentProviderWhy, TranslationKey> = {
   busy: 'soundChat.own.why.busy',
@@ -167,6 +176,12 @@ export function SoundAgentProviderList({
             {state?.state === 'edited' && (
               <small className="sound-agent__provider-why">
                 {t('soundChat.own.why.edited')}
+              </small>
+            )}
+            {/* Whether it asks before each of FluidEQ's tools, and why. */}
+            {state?.state === 'connected' && state.allow && (
+              <small className="sound-agent__provider-why is-allow">
+                {t(ALLOW[state.allow], { name: AGENT_PROVIDER_NAMES[id] })}
               </small>
             )}
           </li>

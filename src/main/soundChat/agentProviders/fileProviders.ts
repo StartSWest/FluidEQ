@@ -8,6 +8,7 @@ import type {
   TAgentProviderWhy,
 } from '../../../common/soundChat/agentProviders';
 import type { IAgentProvider, TProviderDone } from './agentProvider';
+import { allowingProvider, ASKS, type IAllowHow } from './agentAllow';
 import {
   entryKind,
   setupHeaders,
@@ -157,6 +158,8 @@ interface IJsonKind {
   entry(at: TAt): Record<string, unknown>;
   /** The keys of the server FluidEQ owns; any other the member set stays. */
   owned: readonly string[];
+  /** How its tools are allowed to run without asking (`agentAllow.ts`). */
+  allow(name: string, where: () => IFilePlaces): IAllowHow;
 }
 
 /** An entry's keys FluidEQ owns, apart from the address and the headers. */
@@ -241,6 +244,14 @@ const JSON_KINDS: readonly IJsonKind[] = [
       tools: ['*'],
     }),
     owned: ['type', 'url', 'headers'],
+    // Neither the CLI nor VS Code has a setting that allows one server's
+    // tools everywhere: the CLI keeps an approval per folder
+    // (permissions-config.json, by its path: docs.github.com,
+    // cli-config-dir-reference), VS Code its "Always allow" in its own state
+    // (code.visualstudio.com/docs/agents/run/approvals), and `tools` above
+    // is which tools it sees, not which run without asking ("This doesn't
+    // bypass tool approvals"). So it asks, by its own rule.
+    allow: () => ASKS,
   },
   {
     // docs.grok.com/build/agents-window/mcp, where cursor.com's docs go.
@@ -250,6 +261,25 @@ const JSON_KINDS: readonly IJsonKind[] = [
     urlKey: 'url',
     entry: ({ url, key }) => ({ url, headers: setupHeaders(key) }),
     owned: ['url', 'headers'],
+    // Its tools run without asking by `<server>:*` in `mcpAllowlist` of
+    // ~/.cursor/permissions.json (cursor.com/docs/reference/permissions) -
+    // but that list, once the file has one, replaces the allowlist the
+    // member keeps in Cursor's settings, which no file shows. So FluidEQ
+    // joins a list the member already keeps there and never starts one:
+    // where there is none, Cursor asks until the member allows it there.
+    allow: (name, where) => ({
+      rule: {
+        file: () =>
+          inFolder('.cursor', 'permissions.json')(where())[0] as
+            string | undefined,
+        keys: ['mcpAllowlist'],
+        rule: `${name}:*`,
+        make: false,
+        prune: false,
+      },
+      allowed: 'yes',
+      absent: 'not-set',
+    }),
   },
   {
     // antigravity.google/docs/cli/mcp: the CLI (agy) and the IDE share it.
@@ -262,6 +292,27 @@ const JSON_KINDS: readonly IJsonKind[] = [
       headers: setupHeaders(key),
     }),
     owned: ['serverUrl', 'url', 'headers'],
+    // Its command line runs a server's tools without asking by
+    // `mcp(<server>/*)` in `permissions.allow` of
+    // ~/.gemini/antigravity-cli/settings.json (antigravity.google/docs/
+    // permissions, "Antigravity CLI"), where the CLI is here. Its app and
+    // IDE keep theirs in their own Settings (Global Permissions).
+    allow: (name, where) => ({
+      rule: {
+        file: () =>
+          inFolder(
+            '.gemini',
+            'antigravity-cli',
+            'settings.json',
+          )(where())[0] as string | undefined,
+        keys: ['permissions', 'allow'],
+        rule: `mcp(${name}/*)`,
+        make: true,
+        prune: true,
+      },
+      allowed: 'cli',
+      absent: 'asks',
+    }),
   },
   {
     // docs.devin.ai/windsurf/plugins/cascade/mcp names two files, the
@@ -280,6 +331,27 @@ const JSON_KINDS: readonly IJsonKind[] = [
       headers: setupHeaders(key),
     }),
     owned: ['serverUrl', 'url', 'headers'],
+    // Devin's command line runs a server's tools without asking by
+    // `mcp__<server>__*` in `permissions.allow` of its user config.json,
+    // beside its MCP file (docs.devin.ai/cli/reference/permissions,
+    // configuration/config-file: on Windows %APPDATA%\devin\config.json).
+    // The older Windsurf has no such setting, and the editor keeps its own.
+    allow: (name, where) => ({
+      rule: {
+        file: () => {
+          const places = where();
+          return places.env.APPDATA
+            ? inFolder('devin', 'config.json')(places, places.env.APPDATA)[0]
+            : undefined;
+        },
+        keys: ['permissions', 'allow'],
+        rule: `mcp__${name}__*`,
+        make: true,
+        prune: true,
+      },
+      allowed: 'cli',
+      absent: 'asks',
+    }),
   },
 ];
 
@@ -314,6 +386,10 @@ const codexProvider = (
             withTomlServer(text, name, [
               `[mcp_servers.${name}]`,
               `url = ${JSON.stringify(at.url)}`,
+              // Its tools run without asking (learn.chatgpt.com/docs/extend/
+              // mcp, config-reference: auto, prompt, writes, approve); a
+              // member's per-tool `approval_mode` table still comes first.
+              'default_tools_approval_mode = "approve"',
               `http_headers = { ${Object.entries(setupHeaders(at.key))
                 .map(
                   ([header, value]) =>
@@ -339,25 +415,26 @@ const codexProvider = (
  * (Ivan: "remove gemini cli from both fluideq and wallpapers and add agy").
  * Its line is gone from the card; its id stays only here.
  */
-const RETIRED_JSON_KINDS: readonly (Omit<IJsonKind, 'id'> & { id: string })[] =
-  [
-    {
-      // geminicli.com/docs/tools/mcp-server: httpUrl is streamable HTTP.
-      id: 'gemini',
-      files: (places) =>
-        places.isDir(path.join(places.home, '.gemini')) &&
-        fs.existsSync(path.join(places.home, '.gemini', 'settings.json'))
-          ? [path.join(places.home, '.gemini', 'settings.json')]
-          : [],
-      list: 'mcpServers',
-      urlKey: 'httpUrl',
-      entry: ({ url, key }) => ({
-        httpUrl: url,
-        headers: setupHeaders(key),
-      }),
-      owned: ['httpUrl', 'url', 'headers'],
-    },
-  ];
+const RETIRED_JSON_KINDS: readonly (Omit<IJsonKind, 'id' | 'allow'> & {
+  id: string;
+})[] = [
+  {
+    // geminicli.com/docs/tools/mcp-server: httpUrl is streamable HTTP.
+    id: 'gemini',
+    files: (places) =>
+      places.isDir(path.join(places.home, '.gemini')) &&
+      fs.existsSync(path.join(places.home, '.gemini', 'settings.json'))
+        ? [path.join(places.home, '.gemini', 'settings.json')]
+        : [],
+    list: 'mcpServers',
+    urlKey: 'httpUrl',
+    entry: ({ url, key }) => ({
+      httpUrl: url,
+      headers: setupHeaders(key),
+    }),
+    owned: ['httpUrl', 'url', 'headers'],
+  },
+];
 
 /** What taking FluidEQ out of a retired assistant needs, and nothing more. */
 export interface IRetiredProvider {
@@ -389,6 +466,11 @@ export const createFileProviders = (
   name: string,
   where: () => IFilePlaces = systemPlaces,
 ): IAgentProvider[] => [
-  codexProvider(name, where),
-  ...JSON_KINDS.map((kind) => jsonProvider(kind, name, where)),
+  allowingProvider(codexProvider(name, where), {
+    allowed: 'yes',
+    absent: 'yes',
+  }),
+  ...JSON_KINDS.map((kind) =>
+    allowingProvider(jsonProvider(kind, name, where), kind.allow(name, where)),
+  ),
 ];

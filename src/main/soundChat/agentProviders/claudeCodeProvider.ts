@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { ChildProcess } from 'child_process';
+import path from 'path';
 import {
   findClaudeCode,
   startClaudeCode,
@@ -9,13 +10,20 @@ import {
 } from '../../studioChat/claudeCode';
 import type { IAgentProvider, TProviderDone } from './agentProvider';
 import { entryKind, setupHeaders, type IEntrySeen } from './agentSetup';
+import { allowingProvider } from './agentAllow';
 
 /**
  * Claude Code, through its own documented commands, as the Studio adds
  * Higgsfield (`higgsfieldMcp.ts`): `claude mcp add --transport http --scope
  * user` puts the server in every session the member starts from now on,
  * `claude mcp remove --scope user` takes it out. Claude Code writes its own
- * settings; FluidEQ never edits them.
+ * server list; FluidEQ never edits it.
+ *
+ * Its tools are allowed by one rule in the member's user settings
+ * (`agentAllow.ts`): `mcp__<server>__*` in `permissions.allow` of
+ * settings.json in Claude Code's folder, `$CLAUDE_CONFIG_DIR` or ~/.claude
+ * (code.claude.com/docs/en/permissions, "MCP"; /settings). No command adds
+ * one. A deny or ask rule of the member's at any scope still comes first.
  *
  * The key is on the command line of a process of the member's own, as
  * Claude Code's documentation passes a header; nothing it prints is kept
@@ -85,7 +93,7 @@ export const seenInGet = (out: string): IEntrySeen | undefined => {
 /** "No MCP server found with name ..." - already out. */
 const isAbsent = ({ out }: IRun) => /not found|no mcp server/i.test(out);
 
-const createClaudeCodeProvider = (
+const claudeCodeEntry = (
   name: string,
   where: () => IClaudeCodeEnv = systemEnv,
 ): IAgentProvider => {
@@ -163,5 +171,27 @@ const createClaudeCodeProvider = (
     },
   };
 };
+
+/** Claude Code's own folder: `$CLAUDE_CONFIG_DIR`, or .claude in the home. */
+const claudeFolder = (where: IClaudeCodeEnv): string =>
+  where.env.CLAUDE_CONFIG_DIR ?? path.join(where.home, '.claude');
+
+const createClaudeCodeProvider = (
+  name: string,
+  where: () => IClaudeCodeEnv = systemEnv,
+): IAgentProvider =>
+  allowingProvider(claudeCodeEntry(name, where), {
+    rule: {
+      file: () => path.join(claudeFolder(where()), 'settings.json'),
+      keys: ['permissions', 'allow'],
+      rule: `mcp__${name}__*`,
+      make: true,
+      makeFolder: true,
+      prune: true,
+    },
+    allowed: 'yes',
+    // Its settings are always its own to make: never absent.
+    absent: 'not-set',
+  });
 
 export default createClaudeCodeProvider;

@@ -36,6 +36,21 @@ export const AGENT_PROVIDER_WHYS = [
 ] as const;
 export type TAgentProviderWhy = (typeof AGENT_PROVIDER_WHYS)[number];
 
+/**
+ * Whether the assistant runs FluidEQ's sound tools without asking the
+ * member each time (Ivan, 2026-12-16, for both apps: "this needs to be done
+ * properly and the app needs to ship it"), by its own documented setting
+ * (`main/soundChat/agentProviders/agentAllow.ts`):
+ * - `yes`: allowed where it runs;
+ * - `cli`: allowed in its command line; its editor keeps its own setting;
+ * - `asks`: it has no setting that allows one server's tools: it asks;
+ * - `not-set`: it could be allowed, but FluidEQ would not write it (a file
+ *   it will not rewrite, or Cursor's allowlist kept in its app, which a file
+ *   of FluidEQ's would replace): the member can allow it there.
+ */
+export const AGENT_ALLOWS = ['yes', 'cli', 'asks', 'not-set'] as const;
+export type TAgentAllow = (typeof AGENT_ALLOWS)[number];
+
 export type TAgentProviderState =
   | { state: 'missing' }
   | { state: 'working' }
@@ -45,7 +60,12 @@ export type TAgentProviderState =
    * `updated` where FluidEQ just rewrote an entry of an older setup
    * (`main/soundChat/agentProviders/agentSetup.ts`).
    */
-  | { state: 'connected'; canOpen?: true; updated?: true }
+  | {
+      state: 'connected';
+      canOpen?: true;
+      updated?: true;
+      allow?: TAgentAllow;
+    }
   /** Its entry was changed by hand: left alone until the member's Update. */
   | { state: 'edited' }
   /** The door is shut: the server is not in it. */
@@ -77,6 +97,9 @@ const readState = (raw: unknown): TAgentProviderState => {
       state: 'connected',
       ...(raw.canOpen === true ? { canOpen: true } : {}),
       ...(raw.updated === true ? { updated: true } : {}),
+      ...((AGENT_ALLOWS as readonly unknown[]).includes(raw.allow)
+        ? { allow: raw.allow as TAgentAllow }
+        : {}),
     };
   }
   return raw.state === 'working' ||

@@ -182,6 +182,11 @@ const soundChat = {
   'soundChat.own.lastSeen': '最近连接：{name}，{time}',
   'soundChat.own.state.updated': '已更新',
   'soundChat.own.why.edited': '已手动修改：FluidEQ 保持原样',
+  'soundChat.own.allow.yes': '无需询问即可运行 FluidEQ 的工具',
+  'soundChat.own.allow.cli': '它的命令行无需询问即可运行；编辑器按它自己的设置',
+  'soundChat.own.allow.asks': '每一步之前都会询问：这是 {name} 自己的规则',
+  'soundChat.own.allow.not-set':
+    '每一步之前都会询问。你可以在 {name} 的设置里允许 FluidEQ',
   'soundChat.own.update': '更新',
   'soundChat.own.live':
     '无需手动更新：FluidEQ 会让每个连接保持最新，你的 AI 在下一次新对话中就会拿到 FluidEQ 最新的工具和说明。',

@@ -187,6 +187,12 @@ const soundChat = {
   'soundChat.own.lastSeen': '마지막 연결: {name}, {time}',
   'soundChat.own.state.updated': '업데이트됨',
   'soundChat.own.why.edited': '직접 변경됨: FluidEQ는 그대로 둡니다',
+  'soundChat.own.allow.yes': 'FluidEQ 도구를 묻지 않고 실행합니다',
+  'soundChat.own.allow.cli':
+    '명령줄에서는 묻지 않고 실행합니다. 편집기는 자체 설정을 따릅니다',
+  'soundChat.own.allow.asks': '단계마다 먼저 묻습니다. {name} 자체 규칙입니다',
+  'soundChat.own.allow.not-set':
+    '단계마다 먼저 묻습니다. {name} 설정에서 FluidEQ를 허용할 수 있습니다',
   'soundChat.own.update': '업데이트',
   'soundChat.own.live':
     '직접 업데이트할 것은 없습니다. FluidEQ가 모든 연결을 최신으로 유지하며, AI는 다음 새 대화에서 FluidEQ의 최신 도구와 지침을 받습니다.',

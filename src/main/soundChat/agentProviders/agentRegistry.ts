@@ -98,6 +98,7 @@ export const createAgentRegistry = ({
               state: 'connected',
               ...(openerOf(provider.id) ? { canOpen: true } : {}),
               ...(done.updated ? { updated: true } : {}),
+              ...(done.allow ? { allow: done.allow } : {}),
             }
           : failedState(done),
       );

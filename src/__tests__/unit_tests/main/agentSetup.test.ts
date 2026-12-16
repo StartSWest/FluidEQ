@@ -128,7 +128,11 @@ describe("the assistants' settings files", () => {
       headers: { Authorization: 'Bearer KEY' },
     });
     const before = fs.readFileSync(file, 'utf8');
-    expect(await cursorOf(dir).put(AT)).toEqual({ ok: true, updated: true });
+    expect(await cursorOf(dir).put(AT)).toEqual({
+      ok: true,
+      updated: true,
+      allow: 'not-set',
+    });
     const now = JSON.parse(fs.readFileSync(file, 'utf8'));
     expect(now.mcpServers[NAME].headers).toEqual(CURRENT_HEADERS);
     expect(now.mcpServers.other).toEqual({ url: 'x' });
@@ -137,7 +141,7 @@ describe("the assistants' settings files", () => {
     );
     // Put again: current, nothing written, nothing said.
     const written = fs.readFileSync(file, 'utf8');
-    expect(await cursorOf(dir).put(AT)).toEqual({ ok: true });
+    expect(await cursorOf(dir).put(AT)).toEqual({ ok: true, allow: 'not-set' });
     expect(fs.readFileSync(file, 'utf8')).toBe(written);
   });
 
@@ -145,7 +149,7 @@ describe("the assistants' settings files", () => {
     const dir = home();
     const file = cursorWith(dir, { url: AT.url, headers: CURRENT_HEADERS });
     const before = fs.readFileSync(file, 'utf8');
-    expect(await cursorOf(dir).put(AT)).toEqual({ ok: true });
+    expect(await cursorOf(dir).put(AT)).toEqual({ ok: true, allow: 'not-set' });
     expect(fs.readFileSync(file, 'utf8')).toBe(before);
     expect(fs.existsSync(`${file}${UPDATE_BACKUP_SUFFIX}`)).toBe(false);
   });
@@ -163,6 +167,7 @@ describe("the assistants' settings files", () => {
     expect(await cursorOf(dir).put(AT, { force: true })).toEqual({
       ok: true,
       updated: true,
+      allow: 'not-set',
     });
     expect(
       JSON.parse(fs.readFileSync(file, 'utf8')).mcpServers[NAME].headers,
@@ -195,14 +200,18 @@ describe("the assistants' settings files", () => {
     const codex = createFileProviders(NAME, places(dir)).find(
       ({ id }) => id === 'codex',
     );
-    expect(await codex?.put(AT)).toEqual({ ok: true, updated: true });
+    expect(await codex?.put(AT)).toEqual({
+      ok: true,
+      updated: true,
+      allow: 'yes',
+    });
     const text = fs.readFileSync(file, 'utf8');
     expect(readTomlServer(text, NAME)).toMatchObject({
       url: AT.url,
       headers: CURRENT_HEADERS,
     });
     expect(text).toContain('enabled = true');
-    expect(await codex?.put(AT)).toEqual({ ok: true });
+    expect(await codex?.put(AT)).toEqual({ ok: true, allow: 'yes' });
   });
 });
 

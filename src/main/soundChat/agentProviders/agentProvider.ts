@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type {
+  TAgentAllow,
   TAgentProviderId,
   TAgentProviderWhy,
 } from '../../../common/soundChat/agentProviders';
@@ -13,8 +14,11 @@ import type {
  */
 
 export type TProviderDone =
-  /** `updated`: an entry of an older FluidEQ setup was rewritten. */
-  | { ok: true; updated?: true }
+  /**
+   * `updated`: an entry of an older FluidEQ setup was rewritten; `allow`:
+   * whether it now runs FluidEQ's tools without asking (`agentAllow.ts`).
+   */
+  | { ok: true; updated?: true; allow?: TAgentAllow }
   /** `edited`: an entry changed by hand, left as it is. */
   | { ok: false; why: TAgentProviderWhy | 'edited' };
 

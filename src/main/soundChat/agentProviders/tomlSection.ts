@@ -20,7 +20,8 @@ import type { IEntrySeen } from './agentSetup';
 const HEADER = /^\s*\[/;
 const BLANK_OR_COMMENT = /^\s*(?:#.*)?$/;
 /** The keys FluidEQ writes, and the one that would fight its header. */
-const OURS = /^\s*(?:url|http_headers|bearer_token_env_var)\s*=/;
+const OURS =
+  /^\s*(?:url|http_headers|bearer_token_env_var|default_tools_approval_mode)\s*=/;
 
 const escaped = (name: string) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

@@ -190,6 +190,13 @@ const soundChat = {
   'soundChat.own.state.updated': '更新済み',
   'soundChat.own.why.edited':
     '手動で変更されています。FluidEQ はそのままにします',
+  'soundChat.own.allow.yes': 'FluidEQ のツールを確認なしで実行します',
+  'soundChat.own.allow.cli':
+    'コマンドラインでは確認なしで実行します。エディターは自身の設定に従います',
+  'soundChat.own.allow.asks':
+    '各ステップの前に確認します。これは {name} 自身のルールです',
+  'soundChat.own.allow.not-set':
+    '各ステップの前に確認します。{name} の設定で FluidEQ を許可できます',
   'soundChat.own.update': '更新',
   'soundChat.own.live':
     '手動で更新するものはありません。FluidEQ が各接続を最新に保ち、AI は次の新しい会話で FluidEQ の最新のツールと指示を受け取ります。',

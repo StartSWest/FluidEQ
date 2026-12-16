@@ -189,6 +189,13 @@ const soundChat = {
   'soundChat.own.lastSeen': 'La última en conectarse: {name}, a las {time}',
   'soundChat.own.state.updated': 'Actualizado',
   'soundChat.own.why.edited': 'Cambiado a mano: FluidEQ lo deja como está',
+  'soundChat.own.allow.yes': 'Usa las herramientas de FluidEQ sin preguntar',
+  'soundChat.own.allow.cli':
+    'Su línea de comandos las usa sin preguntar; su editor sigue su propio ajuste',
+  'soundChat.own.allow.asks':
+    'Pregunta antes de cada paso: es una regla propia de {name}',
+  'soundChat.own.allow.not-set':
+    'Pregunta antes de cada paso. Puedes permitir FluidEQ en los ajustes de {name}',
   'soundChat.own.update': 'Actualizar',
   'soundChat.own.live':
     'No hay nada que actualizar a mano: FluidEQ mantiene al día cada conexión, y tu IA recibe las herramientas e instrucciones más nuevas de FluidEQ en su próxima conversación nueva.',
