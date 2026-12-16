@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'color' as *;
 @use 'constant' as *;
 @use 'frameMarks' as *;
+@use 'frameRails' as *;
 @use 'framePanes' as *;
 @use 'theme' as *;
 
@@ -57,47 +58,6 @@ $window-controls: 3 * 46px;
 }
 
 // *** The rails ************************************************************
-
-// A rail's ground: the theme's layers for it under the window's colour laid
-// back over them at what is left of its strength; with none, the theme's
-// bars, as the rail wore before.
-@mixin rail-ground($name) {
-  background:
-    linear-gradient(
-      color-mix(
-          in srgb,
-          #{$surface-base}
-            var(
-              --frame-#{$name}-veil,
-              var(--theme-bars-veil, var(--theme-ground-veil, 100%))
-            ),
-          transparent
-        )
-        0 0
-    ),
-    var(
-      --frame-#{$name}-layers,
-      var(
-        --theme-bars-layers,
-        var(--theme-ground-layers, linear-gradient(transparent 0 0))
-      )
-    ),
-    $surface-base;
-  background-blend-mode:
-    normal,
-    var(
-      --frame-#{$name}-blend,
-      var(--theme-bars-blend, var(--theme-ground-blend, normal))
-    );
-}
-
-// Its words: everything in it written in the window's inks writes in the
-// rail's, which the theme made for its ground.
-@mixin rail-inks($name) {
-  --text-primary: var(--frame-#{$name}-ink, var(--frame-text-primary));
-  --text-muted: var(--frame-#{$name}-ink-muted, var(--frame-text-muted));
-  --text-faint: var(--frame-#{$name}-ink-muted, var(--frame-text-faint));
-}
 
 @mixin rail-pane($name) {
   position: absolute;
@@ -174,6 +134,16 @@ $window-controls: 3 * 46px;
 :root[data-frame-bar] #{$bar} {
   @include rail-ground(bar);
   @include rail-inks(bar);
+}
+
+// THE PLAY BAR IN THE THEME'S WHOLE MATERIAL (Ivan, 2026-12-16, of the
+// mockups' option C: "go with c"): its wood, metal or fibre under a thin
+// veil of the window's colour, not laid back as a surface is. The Compact
+// player's transport wears the same (`_miniPlayerTheme.scss`). Its words
+// keep the rail's inks, which the theme made for that ground.
+:root[data-theme-frame] #{$bar} {
+  --frame-bar-veil: 12%;
+  --theme-bars-veil: 20%;
 }
 
 :root[data-frame-bar='rail'] #{$bar} {

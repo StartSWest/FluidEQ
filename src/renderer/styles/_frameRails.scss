@@ -1,0 +1,56 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'theme' as *;
+
+// A WORN THEME'S RAILS, ONE RECIPE FOR EVERY PLACE THAT WEARS ONE: the
+// window's title bar and play bar (`ThemeRails.scss`), and the Compact
+// player's strip and transport, which wear the same material (Ivan,
+// 2026-12-16, option C: "go with c"; `_miniPlayerTheme.scss`). A place that
+// wants the material stronger names a smaller veil on itself
+// (`--frame-<name>-veil`, `--theme-bars-veil`), which this reads before the
+// root's.
+
+// A rail's ground: the theme's layers for it under the window's colour laid
+// back over them at what is left of its strength; with none, the theme's
+// bars, as the rail wore before.
+@mixin rail-ground($name) {
+  background:
+    linear-gradient(
+      color-mix(
+          in srgb,
+          #{$surface-base}
+            var(
+              --frame-#{$name}-veil,
+              var(--theme-bars-veil, var(--theme-ground-veil, 100%))
+            ),
+          transparent
+        )
+        0 0
+    ),
+    var(
+      --frame-#{$name}-layers,
+      var(
+        --theme-bars-layers,
+        var(--theme-ground-layers, linear-gradient(transparent 0 0))
+      )
+    ),
+    $surface-base;
+  background-blend-mode:
+    normal,
+    var(
+      --frame-#{$name}-blend,
+      var(--theme-bars-blend, var(--theme-ground-blend, normal))
+    );
+}
+
+// Its words: everything in it written in the window's inks writes in the
+// rail's, which the theme made for its ground.
+@mixin rail-inks($name) {
+  --text-primary: var(--frame-#{$name}-ink, var(--frame-text-primary));
+  --text-muted: var(--frame-#{$name}-ink-muted, var(--frame-text-muted));
+  --text-faint: var(--frame-#{$name}-ink-muted, var(--frame-text-faint));
+}

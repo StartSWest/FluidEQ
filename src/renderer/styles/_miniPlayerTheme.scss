@@ -4,7 +4,11 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+@use 'framePanes' as *;
+@use 'frameRails' as *;
+@use 'plateTokens' as *;
 @use 'sliderPaneFace' as *;
+@use 'theme' as *;
 
 // THE AMP WEARS THE WINDOW THEME TOO (Ivan, 2026-12-13: "each look need to
 // come with the amp version too"). A theme's compact-player part paints the
@@ -62,4 +66,95 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .mini-player:not(.is-backdrop, .has-scene) .player-dock {
   @include amp-theme-surface(panes, var(--player-pane));
+}
+
+// THE THEME'S WHOLE MATERIAL ON THE AMP (Ivan, 2026-12-16, of the mockups'
+// option C: "go with c"). Under a theme that dresses the window's frame the
+// amp is dressed as the window is, not laid back under the surfaces' veil:
+// its strip is the title bar's rail, its transport the play bar's, its
+// sound and queue panes the theme's plate with its rim and fittings, and the
+// floor under the picture and the foot the theme's ground, stronger than a
+// surface may be. A theme with no frame keeps the surfaces above, and the
+// Backdrop and a scene keep their glass, as there.
+//
+// The words on each part follow that part's inks (`rail-inks`,
+// `plate-ink`), which the theme made for that ground.
+//
+// `:scope`, never `:root`: this sheet is inside the amp's `@scope`
+// (`MiniPlayer.scss`), where a selector that names no `:scope` is read as
+// under the scope's root, and the root is never under itself - written with
+// `:root` these rules matched in the CSSOM and never applied.
+:scope[data-theme-plate] .mini-player:not(.is-backdrop) {
+  @include plate-ink-outside;
+
+  .player-title {
+    @include rail-ground(header);
+    @include rail-inks(header);
+    box-shadow: inset 0 -1px 0
+      var(--frame-header-edge, var(--plate-rule, #{$card-edge}));
+  }
+
+  > .player-stage:not(.has-scene),
+  .player-foot {
+    // The ground under 30% of the window's colour: the surfaces' cap (a
+    // veil of 65% at least, 35% of the texture showing) is what left the
+    // amp plain.
+    --theme-ground-veil: 30%;
+    @include window-floor;
+  }
+
+  .player-sound,
+  .player-shelf {
+    @include plate-tokens(plate);
+    @include plate-ink(plate);
+    // The theme's own inks for quiet words on its plate, as the window's
+    // plate takes them (`DevicePlate.scss`): the window's greys, made for a
+    // near-white ground, came to 3.8:1 on a light theme's darker gold or
+    // cork, and its quiet buttons to 2.9.
+    --text-muted: var(--plate-ink-muted, #{$text-muted});
+    --text-faint: var(--plate-ink-faint, #{$text-faint});
+    // And the amp's own inks (`_miniPlayerShell.scss`), which are set once
+    // at its root and so never saw the plate: its quiet words (the shelf's
+    // tabs, the empty queue's line, the bands' scale) take the plate's quiet
+    // ink, and its accent words (Library, Auto) the accent as the plate
+    // holds it (`plate-ink` above), named again here so it is read here.
+    --player-text-muted: var(--plate-ink-muted, var(--text-muted));
+    --player-text-soft: var(--plate-ink-muted, var(--text-muted));
+    --player-ink-bright: var(--accent-light);
+    background:
+      var(--frame-fitting, none) left var(--frame-fitting-inset, 5px) top
+        var(--frame-fitting-inset, 5px) / var(--frame-fitting-size, 9px)
+        no-repeat,
+      var(--frame-fitting, none) right var(--frame-fitting-inset, 5px) top
+        var(--frame-fitting-inset, 5px) / var(--frame-fitting-size, 9px)
+        no-repeat,
+      var(--frame-fitting, none) left var(--frame-fitting-inset, 5px) bottom
+        var(--frame-fitting-inset, 5px) / var(--frame-fitting-size, 9px)
+        no-repeat,
+      var(--frame-fitting, none) right var(--frame-fitting-inset, 5px) bottom
+        var(--frame-fitting-inset, 5px) / var(--frame-fitting-size, 9px)
+        no-repeat,
+      // Not the plate's frame (`--plate-frame`): its slots are placed for
+      // the whole plate's corners, and a theme that names it empty left an
+      // empty layer here that made the whole list invalid.
+      var(--plate-skin, none),
+      var(--plate-base, var(--player-pane));
+    background-blend-mode: normal;
+    box-shadow: inset 0 0 0 1px var(--stage-edge);
+  }
+}
+
+// The transport, the play bar's rail, unless a scene plays behind it.
+:scope[data-theme-plate] .mini-player:not(.is-backdrop, .has-scene) .player-dock {
+  // As strong as the window's play bar wears it (`ThemeRails.scss`).
+  --frame-bar-veil: 12%;
+  --theme-bars-veil: 20%;
+  @include rail-ground(bar);
+  @include rail-inks(bar);
+  // The amp's own quiet inks follow the rail's, as on the panes above: the
+  // times either side of the seek came to 3.9:1 on a light theme's rail.
+  --player-text-muted: var(--text-muted);
+  --player-text-soft: var(--text-muted);
+  --player-ink-bright: var(--accent-light);
+  box-shadow: inset 0 1px 0 var(--frame-bar-edge, var(--plate-rule, #{$card-edge}));
 }
