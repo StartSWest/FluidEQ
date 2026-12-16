@@ -131,6 +131,11 @@ export interface ITrialMemory {
   endedDismissed?: string;
   /** The trial (its end, ISO) whose "why not Plus" was answered here. */
   exitAnswered?: string;
+  /**
+   * That answer, while the server has not yet kept it: sent again the next
+   * time the trial is read, so a tap made offline is not lost.
+   */
+  exitPending?: TTrialExitReason;
 }
 
 export const emptyTrialMemory = (): ITrialMemory => ({});

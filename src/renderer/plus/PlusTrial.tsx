@@ -93,7 +93,6 @@ const EXIT_REASON: Readonly<Record<TTrialExitReason, TranslationKey>> = {
 function TrialExitQuestion({ answered }: { answered: boolean }) {
   const { t } = useTranslation();
   const titleId = useId();
-  const [sending, setSending] = useState<TTrialExitReason>();
   const [thanked, setThanked] = useState(answered);
   if (thanked) {
     return (
@@ -115,20 +114,12 @@ function TrialExitQuestion({ answered }: { answered: boolean }) {
             key={reason}
             type="button"
             className="gallery-chip"
-            disabled={sending !== undefined}
-            aria-busy={sending === reason || undefined}
             onClick={() => {
-              setSending(reason);
-              reportPlusTrialExit(reason)
-                .catch(() => false)
-                .then((kept) => {
-                  setSending(undefined);
-                  if (kept) {
-                    setThanked(true);
-                  }
-                  return undefined;
-                })
-                .catch(() => undefined);
+              // Thanked at once: main keeps the answer and tells the server,
+              // again later if it does not arrive. The chips never come back
+              // (Ivan, 2026-12-16: "say thanks and hide this line").
+              setThanked(true);
+              reportPlusTrialExit(reason).catch(() => false);
             }}
           >
             {t(EXIT_REASON[reason])}

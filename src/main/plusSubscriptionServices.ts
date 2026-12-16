@@ -29,6 +29,7 @@ import {
   TRIAL_FILE,
 } from './account/trialRecord';
 import { createTrialService } from './account/trialService';
+import { appVersion } from './appVersion';
 import { createEncryptedJsonStore } from './encryptedJsonStore';
 import registerPlusSubscriptionIpc from './ipc/plusSubscription';
 import registerPlusTrialIpc from './ipc/plusTrial';
@@ -135,6 +136,7 @@ export const registerPlusSubscription = ({
       ),
       logger,
     }),
+    version: appVersion,
     logger,
   });
   const service = createSubscriptionService({

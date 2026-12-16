@@ -6,6 +6,7 @@ import {
   isTrialDismissal,
   isTrialExitReason,
   parseTrialOffer,
+  type TTrialExitReason,
   trialView,
   type ITrialOffer,
   type ITrialState,
@@ -46,7 +47,11 @@ export interface ITrialService {
   state(): ITrialState;
   start(locale: unknown, termsShown: unknown): Promise<TTrialStartResult>;
   dismiss(what: unknown): void;
-  /** The one-tap "what kept you from Plus?" after the trial ended. Never throws. */
+  /**
+   * The one-tap "what kept you from Plus?" after the trial ended: answered
+   * here at once, so it is thanked and never asked again, and sent to the
+   * server, again on the next read if it did not arrive. Never throws.
+   */
   reportExit(reason: unknown): Promise<boolean>;
   /** The account's Plus is its trial now (Get Plus then sells, not manages). */
   trialPlaying(): { endsAt: string } | undefined;
@@ -67,6 +72,8 @@ export interface ITrialServiceDeps {
   /** The token for the signed-in account, or nothing. */
   auth: () => Promise<IGalleryAuth | undefined>;
   records: ITrialRecords;
+  /** This build's version, sent with the answer. */
+  version?: () => string;
   now?: () => number;
   logger?: { info(message: string): void; warn(message: string): void };
 }
@@ -102,6 +109,7 @@ export const createTrialService = ({
   ownership,
   auth,
   records,
+  version,
   now = Date.now,
   logger,
 }: ITrialServiceDeps): ITrialService => {
@@ -134,6 +142,67 @@ export const createTrialService = ({
       return token && accountId() === id ? token : undefined;
     } catch {
       return undefined;
+    }
+  };
+
+  /**
+   * Sends an answer kept here. `kept` once the server has it, or once it
+   * refused it for good (a 4xx but a lapsed sign-in: not asked, or a word
+   * it does not take);
+   * `again` when it did not arrive, to be sent on the next read. A server
+   * before the answer's app and version (0167) does not know those
+   * arguments: the answer goes again without them.
+   */
+  const deliver = async (
+    id: string,
+    reason: TTrialExitReason,
+  ): Promise<'kept' | 'again'> => {
+    const token = await authFor(id);
+    if (!token) {
+      return 'again';
+    }
+    try {
+      const said = version?.();
+      let response = await rpc(token, 'report_trial_exit', {
+        p_reason: reason,
+        p_note: null,
+        p_app: TRIAL_APP,
+        p_version:
+          said && /^[0-9A-Za-z][0-9A-Za-z.+-]{0,31}$/.test(said) ? said : null,
+      });
+      if (response.status === 404) {
+        response = await rpc(token, 'report_trial_exit', {
+          p_reason: reason,
+          p_note: null,
+        });
+      }
+      if (response.ok) {
+        logger?.info(`The trial's answer was kept: ${reason}`);
+        return 'kept';
+      }
+      if (
+        response.status >= 400 &&
+        response.status < 500 &&
+        response.status !== 401
+      ) {
+        logger?.warn(`The trial's answer was refused: ${response.status}`);
+        return 'kept';
+      }
+      logger?.warn(`The trial's answer did not arrive: ${response.status}`);
+    } catch (error) {
+      logger?.warn(`The trial's answer could not be sent: ${String(error)}`);
+    }
+    return 'again';
+  };
+
+  /** An answer this computer still holds goes to the server. Never throws. */
+  const sendPending = async (id: string): Promise<void> => {
+    const pending = records.memory(id).exitPending;
+    if (!pending) {
+      return;
+    }
+    if ((await deliver(id, pending)) === 'kept') {
+      records.update(id, ({ exitPending: _sent, ...rest }) => rest);
     }
   };
 
@@ -175,6 +244,7 @@ export const createTrialService = ({
           }
           if (accountId() === id) {
             offer = { accountId: id, offer: parsed };
+            await sendPending(id);
           }
         }
         emit();
@@ -361,26 +431,20 @@ export const createTrialService = ({
       if (!id || !isTrialExitReason(reason) || !endsAt) {
         return false;
       }
-      try {
-        const token = await authFor(id);
-        if (!token) {
-          return false;
-        }
-        const response = await rpc(token, 'report_trial_exit', {
-          p_reason: reason,
-          p_note: null,
-        });
-        if (!response.ok) {
-          logger?.warn(`The trial's answer was refused: ${response.status}`);
-          return false;
-        }
-      } catch (error) {
-        logger?.warn(`The trial's answer could not be sent: ${String(error)}`);
-        return false;
+      if (records.memory(id).exitAnswered === endsAt) {
+        // Asked once: a second tap changes nothing.
+        return true;
       }
-      records.update(id, (was) => ({ ...was, exitAnswered: endsAt }));
-      logger?.info(`The trial's answer was kept: ${reason}`);
+      // Answered here first: the window thanks at once and never asks again,
+      // whatever the network does (Ivan, 2026-12-16: "say thanks and hide
+      // this line"). The server is told after, until it has it.
+      records.update(id, (was) => ({
+        ...was,
+        exitAnswered: endsAt,
+        exitPending: reason,
+      }));
       emit();
+      await sendPending(id);
       return true;
     },
     trialPlaying: () => {
