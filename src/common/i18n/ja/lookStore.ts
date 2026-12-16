@@ -86,6 +86,12 @@ const lookStore = {
     'カード不要。期間が終われば自動で終わり、料金はかかりません。',
   'lookStore.arrival.title': '{name} を使用中',
   'lookStore.arrival.back': 'ストアに戻る',
+  'lookStore.soon.title': '近日公開',
+  'lookStore.soon.on': '{date}に発売',
+  'lookStore.soon.yours': 'あなたのもの · {date}に届きます',
+  'lookStore.soon.note':
+    '{date}に発売。今手に入れればあなたのものになり、その日に届きます。',
+  'lookStore.soon.mine': 'あなたのものです。{date}に届きます。',
   'lookStore.plus.soon':
     '今すぐ購入すればずっとあなたのものです。購入しなくても {date}に Plus に追加されます。',
   'lookStore.new': '新着',

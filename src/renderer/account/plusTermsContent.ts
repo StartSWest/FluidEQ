@@ -330,6 +330,8 @@ const sections = (payoutsOpen: boolean): readonly ITermsSection[] => [
     lines: [
       'terms.store.p1',
       'terms.store.p2',
+      // A look bought before its day (premium 0166), beside buying.
+      'terms.store.early',
       'terms.store.p3',
       'terms.store.p4',
       'terms.store.p5',

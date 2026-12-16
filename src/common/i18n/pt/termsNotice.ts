@@ -36,7 +36,7 @@ const termsNotice = {
   'termsNotice.change.17':
     'O FluidEQ não define mais fundos da área de trabalho, então não guarda nenhum no seu computador. Os papéis de parede vivem no FluidWallpapers, com a mesma conta.',
   'termsNotice.change.18':
-    'A Loja vende looks para o FluidEQ, como skins do DSP e temas de janela, por créditos. Um look nunca muda o que você ouve, e tudo o que o FluidEQ tinha antes continua grátis. Cada look também pode entrar no Plus em uma data mostrada nele, e os looks de um tema de janela entram com ele.',
+    'A Loja vende looks para o FluidEQ, como skins do DSP e temas de janela, por créditos. Um look nunca muda o que você ouve, e tudo o que o FluidEQ tinha antes continua grátis. Cada look também pode entrar no Plus em uma data mostrada nele, e os looks de um tema de janela entram com ele. Um look pode ser pego antes do dia em que sai e chega nesse dia; se for retirado antes, os créditos voltam.',
 } as const;
 
 export default termsNotice;

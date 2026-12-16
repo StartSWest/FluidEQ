@@ -9,6 +9,7 @@ import type { Translate } from 'common/i18n';
 import type { TranslationKey } from 'common/i18n/en';
 import {
   lookInPlus,
+  lookIsComing,
   lookIsTheirs,
   lookPlusDaysLeft,
   type ILookListing,
@@ -173,6 +174,22 @@ export function LookTerms({ look }: { look: ILookListing }) {
   const { plusMember } = useLookStore();
   const now = Date.now();
   let beside: ReactElement | null = null;
+  // Still to come: its day, and whether it is the account's already.
+  if (lookIsComing(look, now) && look.opensAt !== undefined) {
+    const day = plusDateText(locale, look.opensAt);
+    return look.owned ? (
+      <span className="look-chip look-chip--owned">
+        {t('lookStore.soon.yours', { date: day })}
+      </span>
+    ) : (
+      <>
+        <LookPrice look={look} />
+        <span className="look-chip look-chip--coming">
+          {t('lookStore.soon.on', { date: day })}
+        </span>
+      </>
+    );
+  }
   if (lookIsTheirs(look, plusMember, now)) {
     beside = null;
   } else if (lookInPlus(look, now)) {

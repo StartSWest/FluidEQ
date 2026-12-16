@@ -13,6 +13,7 @@ import {
 } from '../../common/lookPack';
 import {
   lookInPlus,
+  lookIsComing,
   lookIsNew,
   lookIsTheirs,
   type ILookListing,
@@ -22,7 +23,13 @@ import { creditsText } from '../plus/credits';
 import { useTranslation } from '../utils/I18nContext';
 import BuyLookDialog from './BuyLookDialog';
 import GetPlusButton from '../plus/GetPlusButton';
-import { LookPicture, LookTerms, kindKeyOf, plusSoonText } from './LookParts';
+import {
+  LookPicture,
+  LookTerms,
+  kindKeyOf,
+  plusDateText,
+  plusSoonText,
+} from './LookParts';
 import LookSides, {
   firstForSide,
   groundClass,
@@ -165,6 +172,22 @@ function LookKeys({ look, onBuy }: { look: ILookListing; onBuy: () => void }) {
   const { t, locale } = useTranslation();
   const { plusMember } = useLookStore();
   const now = Date.now();
+  // Before its day: bought, it comes that day; not yet, buying is the way.
+  if (lookIsComing(look, now) && look.opensAt !== undefined) {
+    const date = plusDateText(locale, look.opensAt);
+    return look.owned ? (
+      <p className="look-page__note" role="status">
+        {t('lookStore.soon.mine', { date })}
+      </p>
+    ) : (
+      <>
+        <div className="look-page__keys">
+          <BuyKey look={look} quiet={false} onBuy={onBuy} />
+        </div>
+        <p className="look-page__note">{t('lookStore.soon.note', { date })}</p>
+      </>
+    );
+  }
   if (look.owned) {
     return (
       <>
