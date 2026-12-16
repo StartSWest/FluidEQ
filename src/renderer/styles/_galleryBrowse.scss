@@ -823,10 +823,14 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 // The name's stretched target covers gaps; these controls retain their actions.
+// A look card's Wear and Buy too: under the target, Wear it opened the look's
+// page instead of putting it on, whatever its own handler said (Ivan,
+// 2026-12-16: "the wear it button ... still sending me inside").
 .gallery-card__by:not(.gallery-card__by--plain),
 .gallery-card .gallery-like,
 .gallery-card__add,
-.gallery-card__get {
+.gallery-card__get,
+.look-card__key {
   position: relative;
   z-index: 2;
 }
