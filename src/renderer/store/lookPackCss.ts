@@ -19,6 +19,7 @@ import {
 } from '../../common/lookPack';
 import { HEX_COLOUR, lookColourCss } from '../../common/lookPackColour';
 import { luminance, parseCssColour, toGamma, toLinear } from '../utils/oklab';
+import { isLightShade } from '../utils/themeShade';
 import {
   PLATE_VARS,
   STAGE_VARS,
@@ -283,6 +284,43 @@ export const surfaceLines = <TName extends string>(
   });
 
 /**
+ * The window's base under a theme's cards once the Brightness has taken the
+ * window to the other side of the theme (`--theme-cards-ground`,
+ * `card-surface`): a dark theme made light, or a light one made dark. A
+ * card's own colour is translucent, so laid back alone over a theme's cards
+ * it covered them at a third of the share the theme leaves it; at the
+ * theme's own side that is the look its cards were drawn and approved with,
+ * but across it Arcade's near-black cards stood under dark words on a light
+ * window (Ivan, 2026-12-16: "this was a dark theme but I increased the
+ * brightness to 100% making it light, all things in UI need to adapt
+ * properly"). There the base, which follows the Brightness, is laid at that
+ * share, as the panes' opaque colour is.
+ */
+const crossedCardsCss = (
+  theme: Pick<IThemeRecipe, 'surfaces'> & Partial<Pick<IThemeRecipe, 'shade'>>,
+  drawn: boolean,
+): string[] => {
+  const cards = theme.surfaces?.cards;
+  // With no shade, which side the theme is on is not known: nothing crosses.
+  if (
+    !drawn ||
+    theme.shade === undefined ||
+    cards === undefined ||
+    cards.layers.length === 0
+  ) {
+    return [];
+  }
+  const share = Math.round((1 - cards.strength) * 1000) / 10;
+  // `data-window-ink='dark'` is a light window: dark words on light surfaces.
+  const across = isLightShade(theme.shade)
+    ? ":not([data-window-ink='dark'])"
+    : "[data-window-ink='dark']";
+  return [
+    `:root[data-theme-surfaces]${across} { --theme-cards-ground: ${share}%; }`,
+  ];
+};
+
+/**
  * A window theme's surfaces, as the variables the window's own surfaces
  * read (`#root`, the title bar, `panel-surface`, `card-surface`), the
  * compact player's, as its floor and panes read them (`_miniPlayerTheme.scss`),
@@ -290,7 +328,8 @@ export const surfaceLines = <TName extends string>(
  * Still pictures and gradients: nothing here moves or repaints by itself.
  */
 export const windowSurfacesCss = (
-  theme: Pick<IThemeRecipe, 'surfaces' | 'amp' | 'sides'>,
+  theme: Pick<IThemeRecipe, 'surfaces' | 'amp' | 'sides'> &
+    Partial<Pick<IThemeRecipe, 'shade'>>,
   pictures: Record<string, string>,
 ): string => {
   // A side's edge is written only with its surface: a line where nothing
@@ -326,6 +365,7 @@ export const windowSurfacesCss = (
   const ceiling = Math.round(surfaceInkCeiling(strongest) * 1000) / 1000;
   return [
     `:root[data-theme-surfaces] { ${lines.join(' ')} }`,
+    ...crossedCardsCss(theme, window.length > 0),
     ...(ceiling < LIGHT_WINDOW_INK_CEILING
       ? [
           `:root[data-theme-surfaces][data-window-ink='dark'] { --theme-ink-ceiling: ${ceiling}; }`,

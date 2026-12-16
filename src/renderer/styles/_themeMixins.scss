@@ -484,21 +484,34 @@ $picture-accent-light: color-mix(
   box-shadow: none;
 }
 
+// The window's own base under a worn theme's cards, at the share the theme
+// leaves to the card, once the Brightness has taken the window to the other
+// side of the theme (`--theme-cards-ground`, `crossedCardsCss`). There
+// the card's translucent colour alone left a dark theme's cards a dark slab
+// under dark words; the base follows the Brightness as the panes' opaque
+// colour does. Unset at the theme's own side and with no theme: clear.
+$card-theme-ground: linear-gradient(
+  color-mix(in srgb, #{$surface-base} var(--theme-cards-ground, 0%), transparent)
+    0 0
+);
+
 // A card's face: `$surface-card` and `$card-glow`, with the block above, and
 // the card's edge.
 @mixin card-surface {
   border: 1px solid $card-edge;
   border-radius: $radius-m;
   // The glow on top; under it a worn theme's cards beneath the card's colour
-  // laid back over them (`windowSurfacesCss`); with no theme, the colour.
+  // laid back over them on the window's base (`windowSurfacesCss`,
+  // `$card-theme-ground`); with no theme, the colour.
   background: $card-glow,
     linear-gradient(
       color-mix(in srgb, #{$surface-card} var(--theme-cards-veil, 100%), transparent)
         0 0
     ),
+    $card-theme-ground,
     var(--theme-cards-layers, linear-gradient(transparent 0 0)),
     $surface-card;
-  background-blend-mode: normal, normal, var(--theme-cards-blend, normal);
+  background-blend-mode: normal, normal, normal, var(--theme-cards-blend, normal);
   box-shadow: none;
 }
 
@@ -511,9 +524,10 @@ $picture-accent-light: color-mix(
       color-mix(in srgb, #{$surface-card} var(--theme-cards-veil, 100%), transparent)
         0 0
     ),
+    $card-theme-ground,
     var(--theme-cards-layers, linear-gradient(transparent 0 0)),
     $surface-card;
-  background-blend-mode: normal, normal, normal,
+  background-blend-mode: normal, normal, normal, normal,
     var(--theme-cards-blend, normal);
 }
 
