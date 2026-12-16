@@ -5,9 +5,9 @@ import { usePlusTrial } from '../../plus/plusTrialStore';
 import type { TranslationKey } from '../../../common/i18n';
 import type { TLookPackKind } from '../../../common/lookPack';
 import type { ILookListing } from '../../../common/lookStore';
-import hanami from '../../../../assets/tour27/scene-hanami.jpg';
-import jellyfish from '../../../../assets/tour27/scene-jellyfish.jpg';
-import neonHorizon from '../../../../assets/tour27/scene-neon-horizon.jpg';
+import hanami from '../../../../assets/plus/hanami.jpg';
+import jellyfish from '../../../../assets/plus/jellyfish.jpg';
+import neonHorizon from '../../../../assets/plus/neon-horizon.jpg';
 import jadeHandle from '../../../../assets/store/handle-jade.jpg';
 import jadeTemple from '../../../../assets/store/jade-temple.jpg';
 import chronograph from '../../../../assets/store/knob-chrono.jpg';
@@ -30,11 +30,9 @@ import '../../styles/Gallery.scss';
  * test music, at the first kick after its warm-up, the moment the gallery
  * pictures every scene at (Ivan, 2026-12-16: "take pic of real scenes and
  * put there neon horizon and others too"). Neon Horizon at Daylight 50, its
- * sun on the city; Hanami and Jellyfish as they open. The stills Plus's
- * other pages ship (`plusStills.ts`) were drawn before Neon Horizon became
- * a 3D world and no longer looked like it. Redrawn with the Studio's
- * `look_at_scene` on each scene's project; never fetched, so the page is
- * whole offline and from its first frame.
+ * sun on the city; Hanami and Jellyfish as they open, drawn the same way
+ * as every still Plus ships (`plusStills.ts`). Never fetched, so the page
+ * is whole offline and from its first frame.
  */
 const LEAD_SCENE = neonHorizon;
 const MORE_SCENES = [hanami, jellyfish] as const;
