@@ -59,6 +59,9 @@ const chrome = spawn(
   chromePath,
   [
     '--headless=new',
+    // A headless Chrome still plays sound out of the user's speakers, so a
+    // harness page playing its demo song would be heard over his music.
+    '--mute-audio',
     '--use-angle=swiftshader',
     '--enable-unsafe-swiftshader',
     `--user-data-dir=${profile}`,

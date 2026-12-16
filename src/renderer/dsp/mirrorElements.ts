@@ -57,6 +57,40 @@ export const muteForMirror = (
   };
 
   const stoodDown = new Set<HTMLMediaElement>();
+  /**
+   * Set from a stand-down to the next hand-back: the host holds the track, so
+   * an element the player starts meanwhile is stood down as it starts.
+   *
+   * The player starts its deck once the element has read the file's header,
+   * and a host with the song primed on its spare deck often has the song
+   * before that. Stood down before it was playing, the element was left
+   * alone and then decoded the whole song a second time, muted, for nothing;
+   * and the next change of song, finding it playing, ran the player's own
+   * two-element overlap beside the host's. Remembered with the others, so a
+   * hand-back resumes it like any element stood down.
+   */
+  let holding: AbortController | undefined;
+  const hold = () => {
+    if (holding !== undefined) {
+      return;
+    }
+    const held = new AbortController();
+    holding = held;
+    elements.forEach((element) => {
+      element.addEventListener(
+        'play',
+        () => {
+          stoodDown.add(element);
+          element.pause();
+        },
+        { signal: held.signal },
+      );
+    });
+  };
+  const letGo = () => {
+    holding?.abort();
+    holding = undefined;
+  };
 
   return {
     /**
@@ -88,6 +122,7 @@ export const muteForMirror = (
      */
     standDown: (positionSeconds) => {
       claimSource(positionSeconds);
+      hold();
       elements.forEach((element) => {
         // eslint-disable-next-line no-param-reassign -- the element IS the subject.
         element.muted = true;
@@ -121,6 +156,7 @@ export const muteForMirror = (
      * incoming track's and the outgoing element is the player's to let go.
      */
     handBack: (resume, positionSeconds) => {
+      letGo();
       unmute();
       const holding = elements.filter((element) => element.currentSrc !== '');
       if (positionSeconds !== undefined && holding.length === 1) {

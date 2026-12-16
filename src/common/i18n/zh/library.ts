@@ -286,6 +286,8 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': '更多操作',
 
   'library.unplayable': 'FluidEQ 无法播放此格式',
+  'library.unplayableSkipped': '无法播放“{title}”，已跳过',
+  'library.unplayableStopped': '无法播放“{title}”：文件已损坏或不存在',
   'library.metadataError': 'FluidEQ 无法读取此文件的标签。',
   'library.pending': '已找到此文件，其详细信息仍在读取中。',
   'library.indexReset': '媒体库索引无法读取，已重新建立。',

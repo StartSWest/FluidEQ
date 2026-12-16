@@ -259,6 +259,8 @@ const library = {
   'library.reveal': '在檔案總管中顯示',
   'library.trackMenu': '更多動作',
   'library.unplayable': 'FluidEQ 無法播放此格式',
+  'library.unplayableSkipped': '無法播放「{title}」，已略過',
+  'library.unplayableStopped': '無法播放「{title}」：檔案已損毀或不存在',
   'library.metadataError': 'FluidEQ 無法讀取此檔案的標籤。',
   'library.pending': '該檔案已被發現，其詳細資訊仍在讀取中。',
   'library.indexReset': '無法讀取庫索引並已重建。',

@@ -85,6 +85,30 @@ describe('the now playing bar', () => {
     expect(screen.getByText('Miles')).toBeInTheDocument();
   });
 
+  it('names a song it passed over, in place of the format message', () => {
+    bar({
+      isUnplayable: true,
+      unplayableNotice: { title: 'El mundo', skipped: true },
+    });
+    const said = screen.getByText('Can’t play “El mundo”: skipped');
+    expect(said).toHaveAttribute('role', 'status');
+    // The whole of it on hover, as the bar may cut a long title short.
+    expect(said).toHaveAttribute('title', 'Can’t play “El mundo”: skipped');
+    expect(
+      screen.queryByText('FluidEQ cannot play this format'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('says where the list stopped on a song that would not open', () => {
+    bar({
+      isUnplayable: true,
+      unplayableNotice: { title: 'El mundo', skipped: false },
+    });
+    expect(
+      screen.getByText('Can’t play “El mundo”: the file is damaged or missing'),
+    ).toBeInTheDocument();
+  });
+
   it('offers pause while playing and play while paused', async () => {
     const onToggle = jest.fn();
     bar({ onToggle });

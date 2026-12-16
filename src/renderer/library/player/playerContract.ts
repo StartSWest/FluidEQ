@@ -81,6 +81,12 @@ export interface ILibraryPlayerContextValue {
    * media element in this state — there is no `error` event to swallow,
    * because nothing was ever attempted. */
   isUnplayable: boolean;
+  /**
+   * A song whose file would not open, said on the bar while the song it led
+   * to plays: passed over (`skipped`), or where the list stopped
+   * (`useUnplayableSkip`). Optional, so a player without one says nothing.
+   */
+  unplayableNotice?: { title: string; skipped: boolean };
   /** The queue is whatever list the caller was looking at — a double click
    * inside an album hands the album's own track ids, a filtered search hands
    * the filtered list. */

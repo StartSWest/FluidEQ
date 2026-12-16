@@ -299,6 +299,10 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'その他の操作',
 
   'library.unplayable': 'FluidEQ はこの形式を再生できません',
+  'library.unplayableSkipped':
+    '「{title}」を再生できないため、スキップしました',
+  'library.unplayableStopped':
+    '「{title}」を再生できません: ファイルが壊れているか見つかりません',
   'library.metadataError':
     'FluidEQ はこのファイルのタグを読み取れませんでした。',
   'library.pending':

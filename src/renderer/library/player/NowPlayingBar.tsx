@@ -86,6 +86,9 @@ export interface INowPlayingBarProps {
   /** True for a format Chromium has no demuxer for — see `isLibraryPlayable`
    * and `LibraryPlayerContext`'s `isUnplayable`. */
   isUnplayable?: boolean;
+  /** A song whose file would not open: passed over, or where the list
+   * stopped (`useUnplayableSkip`). Said in the slot `isUnplayable` uses. */
+  unplayableNotice?: { title: string; skipped: boolean };
   /**
    * Surprise me, beside shuffle, where the bar plays the Library
    * (`NowPlayingSurprise`): handed in so this view stays free of the player's
@@ -394,6 +397,7 @@ const NowPlayingBar = ({
   onFavorite,
   onReveal,
   isUnplayable = false,
+  unplayableNotice,
   surprise,
 }: INowPlayingBarProps) => {
   const { t } = useTranslation();
@@ -551,6 +555,15 @@ const NowPlayingBar = ({
     </div>
   );
 
+  const unplayableText =
+    unplayableNotice === undefined
+      ? undefined
+      : t(
+          unplayableNotice.skipped
+            ? 'library.unplayableSkipped'
+            : 'library.unplayableStopped',
+          { title: unplayableNotice.title },
+        );
   const favoriteLabel = t(
     isFavorite
       ? 'library.playlist.removeFromFavorites'
@@ -700,7 +713,16 @@ const NowPlayingBar = ({
           </span>
         </button>
         <SongSoundChip className="now-playing-bar__sound" />
-        {isUnplayable && (
+        {unplayableNotice !== undefined && (
+          <span
+            className="now-playing-bar__unplayable now-playing-bar__unplayable--song"
+            role="status"
+            title={unplayableText}
+          >
+            {unplayableText}
+          </span>
+        )}
+        {isUnplayable && unplayableNotice === undefined && (
           <span className="now-playing-bar__unplayable" role="status">
             {t('library.unplayable')}
           </span>

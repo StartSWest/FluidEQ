@@ -269,6 +269,9 @@ const library = {
   'library.reveal': '탐색기에 표시',
   'library.trackMenu': '추가 작업',
   'library.unplayable': 'FluidEQ는 이 형식을 재생할 수 없습니다.',
+  'library.unplayableSkipped': '“{title}”을(를) 재생할 수 없어 건너뛰었습니다',
+  'library.unplayableStopped':
+    '“{title}”을(를) 재생할 수 없습니다: 파일이 손상되었거나 없습니다',
   'library.metadataError': 'FluidEQ가 이 파일의 태그를 읽을 수 없습니다.',
   'library.pending': '이 파일을 찾았으며 해당 세부정보를 아직 읽는 중입니다.',
   'library.indexReset': '라이브러리 인덱스를 읽을 수 없어 다시 작성되었습니다.',

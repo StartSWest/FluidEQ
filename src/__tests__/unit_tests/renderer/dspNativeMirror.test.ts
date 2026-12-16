@@ -63,17 +63,20 @@ const controllerSpy = (overrides: Record<string, unknown> = {}) => {
  * enough to hide the behaviour under test is worse than no stub.
  */
 const fakeElement = (): HTMLMediaElement => {
-  const element = {
+  // An event target too: the mirror holds a deck started while the host has
+  // the song down, from the deck's own `play` event.
+  const element = Object.assign(new EventTarget(), {
     muted: false,
     paused: false,
     play: () => {
       element.paused = false;
+      element.dispatchEvent(new Event('play'));
       return Promise.resolve();
     },
     pause: () => {
       element.paused = true;
     },
-  };
+  });
   return element as unknown as HTMLMediaElement;
 };
 

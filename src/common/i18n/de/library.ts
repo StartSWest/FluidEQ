@@ -305,6 +305,10 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'Weitere Aktionen',
 
   'library.unplayable': 'FluidEQ kann dieses Format nicht wiedergeben',
+  'library.unplayableSkipped':
+    '„{title}“ kann nicht abgespielt werden – übersprungen',
+  'library.unplayableStopped':
+    '„{title}“ kann nicht abgespielt werden: Die Datei ist beschädigt oder fehlt',
   'library.metadataError': 'FluidEQ konnte die Tags dieser Datei nicht lesen.',
   'library.pending':
     'Diese Datei wurde gefunden, ihre Details werden noch gelesen.',

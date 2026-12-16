@@ -297,6 +297,9 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'Altre azioni',
 
   'library.unplayable': 'FluidEQ non può riprodurre questo formato',
+  'library.unplayableSkipped': 'Impossibile riprodurre «{title}»: saltato',
+  'library.unplayableStopped':
+    'Impossibile riprodurre «{title}»: il file è danneggiato o mancante',
   'library.metadataError':
     'FluidEQ non è riuscito a leggere i tag di questo file.',
   'library.pending':

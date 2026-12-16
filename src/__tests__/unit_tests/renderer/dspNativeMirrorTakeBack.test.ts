@@ -47,19 +47,23 @@ const host = (): INativeBackendController => {
   } as unknown as INativeBackendController;
 };
 
-/** Enough of an element to be muted, paused and started. */
+/**
+ * Enough of an element to be muted, paused and started, and to say it
+ * started: a real one fires `play` as it does.
+ */
 const fakeElement = (): HTMLMediaElement => {
-  const element = {
+  const element = Object.assign(new EventTarget(), {
     muted: false,
     paused: true,
     play: () => {
       element.paused = false;
+      element.dispatchEvent(new Event('play'));
       return Promise.resolve();
     },
     pause: () => {
       element.paused = true;
     },
-  };
+  });
   return element as unknown as HTMLMediaElement;
 };
 
@@ -166,5 +170,59 @@ describe.each([
     await refused;
 
     expect(elements.map((element) => element.muted)).toEqual([false, false]);
+  });
+});
+
+/**
+ * And not decoding: an element the player starts after the host has the song
+ * is stood down as it starts, then given back like the others.
+ */
+describe('the native mirror, while the host holds the song', () => {
+  const play = (
+    mirror: ReturnType<typeof createNativeMirror>,
+    mediaPath: string,
+  ) => mirror.sync({ mediaPath, isPlaying: true, positionMs: 0 });
+
+  it('stands down an element started after it took the song', async () => {
+    const watch = watched();
+    const element = fakeElement();
+    const mirror = createNativeMirror(
+      host(),
+      [element],
+      undefined,
+      watch.options,
+    );
+    const named = watch.named('C:/music/one.mp3');
+    play(mirror, 'C:/music/one.mp3');
+    await named;
+
+    await element.play();
+
+    expect(element.paused).toBe(true);
+  });
+
+  it('lets the elements play again once it hands the sound back', async () => {
+    const watch = watched();
+    const element = fakeElement();
+    const mirror = createNativeMirror(
+      host(),
+      [element],
+      undefined,
+      watch.options,
+    );
+    const named = watch.named('C:/music/one.mp3');
+    play(mirror, 'C:/music/one.mp3');
+    await named;
+    // Started late and stood down: the hand-back resumes it with the rest.
+    await element.play();
+    const refused = watch.refused();
+    play(mirror, UNREADABLE);
+    await refused;
+    expect(element.paused).toBe(false);
+
+    // Positive control on the hold itself: let go, a start is a start.
+    element.pause();
+    await element.play();
+    expect(element.paused).toBe(false);
   });
 });

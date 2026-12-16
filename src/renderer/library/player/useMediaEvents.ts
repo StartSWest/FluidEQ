@@ -44,6 +44,10 @@ export interface IMediaEventDeps {
   setIsPlaying: (value: boolean) => void;
   setRetainWhenHidden: (value: boolean) => void;
   setIsUnplayable: (value: boolean) => void;
+  /** The element could not open this song's file (`useUnplayableSkip`). */
+  onUnplayable: (trackId: string) => void;
+  /** The element opened the song shown: its file is readable. */
+  onTrackOpened: () => void;
 }
 
 export const useMediaEvents = (
@@ -65,6 +69,8 @@ export const useMediaEvents = (
     setIsPlaying,
     setRetainWhenHidden,
     setIsUnplayable,
+    onUnplayable,
+    onTrackOpened,
   } = deps;
 
   const bindMediaEvents = useCallback(
@@ -138,6 +144,9 @@ export const useMediaEvents = (
       const onDuration = () => {
         if (!isActive()) {
           return;
+        }
+        if (elementTrackRef.current.get(element) === trackIdRef.current) {
+          onTrackOpened();
         }
         // A length is only ever learned, never unlearned.
         //
@@ -267,6 +276,19 @@ export const useMediaEvents = (
         if (!isActive()) {
           return;
         }
+        /**
+         * A song of the list whose file will not open is passed over, and the
+         * bar says so (`unplayableSkip.ts`): the list stopping dead on one
+         * broken file in a folder of good ones was the old answer. An error
+         * from a song the element held before is not this one's.
+         */
+        const failed = elementTrackRef.current.get(element);
+        if (failed !== undefined) {
+          if (failed === trackIdRef.current) {
+            onUnplayable(failed);
+          }
+          return;
+        }
         setIsUnplayable(true);
         setRetainWhenHidden(false);
         releasePlayback('library');
@@ -291,12 +313,15 @@ export const useMediaEvents = (
         element.removeEventListener('error', onError);
       };
     },
-    // Every entry but `handleEnded` is a ref or a state setter, so this list
-    // never actually changes — it is spelled out because the rule cannot see
-    // that through a parameter object, and a listener bound once for the life
-    // of an element must not be rebuilt on a dependency that only looks new.
+    // Every entry but the three callbacks is a ref or a state setter, and the
+    // callbacks are built from nothing else, so this list never actually
+    // changes — it is spelled out because the rule cannot see that through a
+    // parameter object, and a listener bound once for the life of an element
+    // must not be rebuilt on a dependency that only looks new.
     [
       handleEnded,
+      onUnplayable,
+      onTrackOpened,
       audioElementRef,
       videoElementRef,
       elementTrackRef,

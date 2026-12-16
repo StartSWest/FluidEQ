@@ -307,6 +307,10 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'Plus d’actions',
 
   'library.unplayable': 'FluidEQ ne peut pas lire ce format',
+  'library.unplayableSkipped':
+    'Impossible de lire « {title} » : morceau ignoré',
+  'library.unplayableStopped':
+    'Impossible de lire « {title} » : le fichier est endommagé ou introuvable',
   'library.metadataError': 'FluidEQ n’a pas pu lire les tags de ce fichier.',
   'library.pending':
     'Ce fichier a été trouvé et ses informations sont encore en cours de lecture.',

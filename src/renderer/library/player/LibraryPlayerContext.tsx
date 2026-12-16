@@ -91,6 +91,7 @@ import { useVideoElement } from './useVideoElement';
 import useTrackEnd from './useTrackEnd';
 import usePlayCounter from './usePlayCounter';
 import { useTrackLoader } from './useTrackLoader';
+import { useUnplayableSkip } from './useUnplayableSkip';
 import { readPlaybackMemory } from './playbackMemory';
 
 // Re-exported so every existing importer keeps working: the contract moved,
@@ -376,6 +377,33 @@ export const LibraryPlayerProvider = ({
    * which is also where the reasoning about which of those statements
    * still counts now that the host owns the transport lives.
    */
+  /**
+   * A song whose file will not open: the list moves on past it, and the bar
+   * says which (`useUnplayableSkip`). Named by the element's own track, and
+   * acted on only while it is still the song shown.
+   */
+  const {
+    skipUnplayable,
+    noteTrackOpened,
+    notice: unplayableNoticeState,
+  } = useUnplayableSkip({
+    queueRef,
+    setQueue,
+    setIsPlaying,
+    setIsUnplayable,
+    setRetainWhenHidden,
+  });
+  const failingTrackRef = useRef(track);
+  failingTrackRef.current = track;
+  const onUnplayable = useCallback(
+    (failedTrackId: string) => {
+      const failed = failingTrackRef.current;
+      if (failed?.id === failedTrackId) {
+        skipUnplayable(failedTrackId, failed.title);
+      }
+    },
+    [skipUnplayable],
+  );
   const bindMediaEvents = useMediaEvents({
     audioElementRef,
     videoElementRef,
@@ -392,6 +420,8 @@ export const LibraryPlayerProvider = ({
     setIsPlaying,
     setRetainWhenHidden,
     setIsUnplayable,
+    onUnplayable,
+    onTrackOpened: noteTrackOpened,
   });
 
   /**
@@ -456,6 +486,7 @@ export const LibraryPlayerProvider = ({
     setDurationMs,
     setIsPlaying,
     setIsUnplayable,
+    onUnplayable,
   });
   /**
    * Measuring tracks in the background — the one coming next, and the one
@@ -781,6 +812,19 @@ export const LibraryPlayerProvider = ({
     lastShown.track?.id === pendingId
       ? lastShown.track
       : undefined);
+  // Said only while the song it landed on is the one shown: the next change
+  // of song takes it away.
+  const unplayableNotice = useMemo(
+    () =>
+      unplayableNoticeState !== undefined &&
+      unplayableNoticeState.landedOn === trackId
+        ? {
+            title: unplayableNoticeState.title,
+            skipped: unplayableNoticeState.skipped,
+          }
+        : undefined,
+    [trackId, unplayableNoticeState],
+  );
   const value = useMemo<ILibraryPlayerSession>(
     () => ({
       queue,
@@ -790,6 +834,7 @@ export const LibraryPlayerProvider = ({
       repeat: queue?.repeat ?? 'off',
       videoTrackId,
       isUnplayable,
+      unplayableNotice,
       playTracks,
       stop,
       closeVideo,
@@ -822,6 +867,7 @@ export const LibraryPlayerProvider = ({
       isPlaying,
       videoTrackId,
       isUnplayable,
+      unplayableNotice,
       playTracks,
       stop,
       closeVideo,

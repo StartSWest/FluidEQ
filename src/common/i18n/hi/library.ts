@@ -295,6 +295,9 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'और क्रियाएँ',
 
   'library.unplayable': 'FluidEQ यह प्रारूप नहीं चला सकता',
+  'library.unplayableSkipped': '“{title}” नहीं चल सका, इसलिए छोड़ दिया गया',
+  'library.unplayableStopped':
+    '“{title}” नहीं चल सकता: फ़ाइल खराब है या मौजूद नहीं है',
   'library.metadataError': 'FluidEQ इस फ़ाइल के टैग नहीं पढ़ सका।',
   'library.pending': 'यह फ़ाइल मिल गई है और उसका विवरण अभी भी पढ़ा जा रहा है।',
   'library.indexReset':

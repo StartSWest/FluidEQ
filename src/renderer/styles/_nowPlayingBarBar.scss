@@ -414,6 +414,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   white-space: nowrap;
 }
 
+// It names a song, and a song's name can be any length: it never takes more
+// than a share of the row from the title of the song playing, and ends in an
+// ellipsis, the whole of it in its tooltip.
+.now-playing-bar__unplayable--song {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 // The song's sound on the bar (`SongSoundChip`, its own sheet for what it
 // is anywhere): a pill right after the song, its tint its own ink, so the
 // song's green, the album's amber and the listener's quiet grey read apart on

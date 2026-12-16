@@ -303,6 +303,10 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'Mais ações',
 
   'library.unplayable': 'O FluidEQ não consegue reproduzir este formato',
+  'library.unplayableSkipped':
+    'Não é possível reproduzir “{title}”: faixa pulada',
+  'library.unplayableStopped':
+    'Não é possível reproduzir “{title}”: o arquivo está danificado ou não existe',
   'library.metadataError': 'O FluidEQ não conseguiu ler as tags deste arquivo.',
   'library.pending':
     'Este arquivo foi encontrado e seus dados ainda estão sendo lidos.',

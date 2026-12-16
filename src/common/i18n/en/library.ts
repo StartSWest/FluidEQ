@@ -293,6 +293,9 @@ const library = {
   'library.trackMenu': 'More actions',
 
   'library.unplayable': 'FluidEQ cannot play this format',
+  'library.unplayableSkipped': 'Can’t play “{title}”: skipped',
+  'library.unplayableStopped':
+    'Can’t play “{title}”: the file is damaged or missing',
   'library.metadataError': "FluidEQ could not read this file's tags.",
   'library.pending':
     'This file has been found and its details are still being read.',

@@ -154,4 +154,16 @@ describe('the plugin', () => {
       output: '',
     });
   });
+
+  it('starts every headless browser of its scripts muted (its own test)', () => {
+    const { status, stdout, stderr } = spawnSync(
+      process.execPath,
+      ['--test', path.join(BOX, 'hooks', 'headless-muted.test.cjs')],
+      { encoding: 'utf8' },
+    );
+    expect({ status, output: status === 0 ? '' : stdout + stderr }).toEqual({
+      status: 0,
+      output: '',
+    });
+  });
 });
