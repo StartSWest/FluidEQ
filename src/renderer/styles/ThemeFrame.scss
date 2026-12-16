@@ -567,3 +567,23 @@ $off-plate-joined: '#{$joined}:not(.is-scene-column) .app-workspace:not(.is-app-
     background: none;
   }
 }
+
+// *** Words on the theme's ground *******************************************
+
+// THE RACK'S LIST READS ON THE THEME'S GROUND (measured 2026-12-16, the
+// twenty themes in a dark and a light window). Since the centre lost its
+// flat face (above) the list of stages stands on the theme's ground, whose
+// texture is darker in a light window and brighter in a dark one than the
+// window's own floor its inks were weighed on: the quiet ones, a share of
+// the reader's ink over what lies under it (`$studio-t2`, `$studio-t3`,
+// `_libraryTokens.scss`) and the muted one, fell to 3.6:1 and under in most
+// themes. On a worn theme they take more of the reader's ink, and still
+// step down from it.
+#{$framed}:not(.is-scene-column)
+  .app-workspace
+  > .center-workspace:not(.is-graph-full)#{$rack-page}
+  .studio-rail {
+  --studio-t2-share: 92%;
+  --studio-t3-share: 76%;
+  --text-muted: color-mix(in srgb, var(--text-primary) 80%, var(--text-faint));
+}

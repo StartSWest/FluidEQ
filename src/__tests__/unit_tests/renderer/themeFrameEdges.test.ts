@@ -168,3 +168,22 @@ describe('a theme with the centre pane only', () => {
     ).toBe(false);
   });
 });
+
+// Measured 2026-12-16: on a worn theme's ground the rack's list of stages
+// fell to 3.6:1 and under in a light window in most of the twenty themes.
+describe('the rack’s list on a worn theme’s ground', () => {
+  const frame = rulesOf('ThemeFrame.scss');
+  const [rail] = frame.filter((rule) =>
+    rule.selectors.some((selector) => selector.endsWith(' .studio-rail')),
+  );
+
+  it('takes more of the reader’s ink for its quiet words, and still steps down', () => {
+    expect(rail.selectors[0]).toContain(':root[data-theme-plate]');
+    expect(rail.selectors[0]).toContain('workspace-tab-panel--dsp');
+    expect(rail.declarations.get('--studio-t2-share')).toBe('92%');
+    expect(rail.declarations.get('--studio-t3-share')).toBe('76%');
+    expect(rail.declarations.get('--text-muted')).toContain(
+      'var(--text-primary) 80%',
+    );
+  });
+});
