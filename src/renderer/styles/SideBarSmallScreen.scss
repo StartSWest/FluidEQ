@@ -115,6 +115,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
     // came 10px short at 1024x800 when every other theme fitted.
     .side-bar {
       padding-block: max(2px, calc(10px - var(--plate-seam-room, 0px)));
+      // The strip's names on a tighter leading: in French, Spanish,
+      // Portuguese and Russian three of them take two lines ("Égaliseur
+      // système", "Normalisation auto", "Courbe de réponse"), 60px more
+      // than in English, and the strip came 48px short at 1024x800.
+      line-height: 1.15;
     }
 
     .side-bar__rule {
@@ -122,26 +127,27 @@ SPDX-License-Identifier: GPL-3.0-or-later
     }
 
     // The meter's floor is what it holds: its name and reading, wrapped
-    // under it as they are in a narrow strip (39), the gap, and the well,
-    // whose own floor of 136 still parts 0, -6 and -12 by 14px. Written
-    // out: left to its contents, the meter's floor is the meter's whole
-    // drawing, and the strip was 795px tall instead of 722.
+    // under it as they are in a narrow strip (33 on this leading), the gap,
+    // and the well at 110, the least that keeps the scale's 0, -6 and -12
+    // apart (a tenth of it each, in 8px figures). Written out: left to its
+    // contents, the meter's floor is its whole drawing, and the strip was
+    // 795px tall instead of 722.
     .side-bar__meter {
-      min-height: 185px;
+      min-height: 153px;
       gap: 10px;
     }
 
     .side-bar__well {
-      min-height: 136px;
+      min-height: 110px;
     }
   }
 }
 
 // The shortest window there is (a 1280x720 or 1366x768 laptop, maximised,
 // with the play bar): the dials a step smaller, the power key with them, the
-// strip's own padding halved and the well at 110, the least that keeps the
-// meter's scale apart (0, -6 and -12 are 10% of it apart, 11px; under that
-// the figures touch).
+// strip's own padding and the hairlines' air down to a couple of pixels, the
+// meter's gap narrower over the same well. Measured with the longest
+// languages' names on two lines.
 @media (max-height: $bp-short-height) {
   :root,
   :root[data-small-screen] {
@@ -159,8 +165,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     }
 
     .side-bar__power-button {
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
       margin-block: 3px 5px;
     }
 
@@ -173,9 +179,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
       gap: 3px;
 
       .knob {
-        width: 54px;
-        height: 54px;
-        flex-basis: 54px;
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
       }
     }
 
@@ -183,19 +189,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
       gap: 3px;
 
       .knob {
-        width: 40px;
-        height: 40px;
-        flex-basis: 40px;
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
       }
     }
 
     .side-bar__meter {
-      min-height: 157px;
+      min-height: 151px;
       gap: 8px;
-    }
-
-    .side-bar__well {
-      min-height: 110px;
     }
   }
 }

@@ -37,8 +37,9 @@ const value = (height: number, selector: string, name: string) =>
     .filter((v) => v !== undefined)
     .pop();
 
-// The meter's name and its reading, wrapped under it in the strip, measured.
-const HEAD = 39;
+// The meter's name and its reading, wrapped under it in the strip, on the
+// short steps' tighter leading: measured.
+const HEAD = 33;
 
 describe('the side bar in a short window', () => {
   it('has a step under a laptop height and one under the shortest window', () => {
@@ -49,7 +50,7 @@ describe('the side bar in a short window', () => {
       ),
     ).toBe(true);
     expect(at(900, '.side-bar__well').length).toBeGreaterThan(0);
-    expect(at(760, '.side-bar__well').length).toBeGreaterThan(0);
+    expect(at(760, '.side-bar__power-button').length).toBeGreaterThan(0);
   });
 
   it('outranks the small screen’s rules, which carry an attribute more', () => {
@@ -67,7 +68,12 @@ describe('the side bar in a short window', () => {
     [900, 760].forEach((height) => {
       const meter = px(value(height, '.side-bar__meter', 'min-height'));
       const gap = px(value(height, '.side-bar__meter', 'gap'));
-      const well = px(value(height, '.side-bar__well', 'min-height'));
+      // Under 760 both steps hold, so the well's floor is the nearer
+      // step's, or the laptop step's where the nearer sets none.
+      const well = px(
+        value(height, '.side-bar__well', 'min-height') ??
+          value(900, '.side-bar__well', 'min-height'),
+      );
       expect(meter).toBe(HEAD + gap + well);
       // 0, -6 and -12 stand a tenth of the well apart: under 110 they touch.
       expect(well).toBeGreaterThanOrEqual(110);
@@ -76,10 +82,12 @@ describe('the side bar in a short window', () => {
 
   it('takes the air before the controls, and keeps every control', () => {
     expect(px(value(900, '.side-bar__rule', 'margin'))).toBe(3);
+    // Long languages' names on two lines, on a tighter leading.
+    expect(value(900, '.side-bar', 'line-height')).toBe('1.15');
     // The dials come down a step under the shortest height, and only there.
     expect(value(900, '.side-bar__preamp .knob', 'width')).toBe('64px');
-    expect(value(760, '.side-bar__preamp .knob', 'width')).toBe('54px');
-    expect(value(760, '.side-bar__punch .knob', 'width')).toBe('40px');
+    expect(value(760, '.side-bar__preamp .knob', 'width')).toBe('48px');
+    expect(value(760, '.side-bar__punch .knob', 'width')).toBe('36px');
     strip.forEach((rule) =>
       expect([...rule.declarations.keys()]).not.toContain('display'),
     );
