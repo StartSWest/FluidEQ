@@ -319,10 +319,13 @@ $dynamics-high: $neon-yellow;
   color: $text-faint;
 }
 
-// The five numbers, under the curve and no wider than it.
+// The five numbers, under the curve and no wider than it. Each column at
+// least as wide as its name: at a third of a 1280 window the columns shrank
+// under their names and the Russian ones ran into each other ("Начало" and
+// "Соотношение" read as one word); a name breaks only at its spaces.
 .dsp-dynamics-values {
   display: grid;
-  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  grid-template-columns: auto repeat(3, minmax(min-content, 1fr));
   align-items: center;
   gap: 4px;
   width: 100%;
@@ -355,6 +358,10 @@ $dynamics-high: $neon-yellow;
 .dsp-dynamics-cell {
   width: 100%;
   min-width: 0;
+  // Its column is as wide as its name and never as its figure: a value typed
+  // into it grows with each key (`field-sizing`), and would widen the column
+  // under the pointer (`.dsp-dynamics-values`).
+  contain: inline-size;
   padding-inline: 2px;
   color: $text-primary;
   border-color: color-mix(
