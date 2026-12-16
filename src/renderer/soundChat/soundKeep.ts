@@ -100,6 +100,22 @@ export const soundChatRecord = (
   chat: IStudioChat | undefined,
 ): TSoundKeepFor | undefined => soundKeepTarget(answeredPins(chat));
 
+/**
+ * The record a draft just put on was made for. FluidEQ's own chat answers a
+ * message, and that message's pins say. A draft from the member's own AI
+ * answers no message of FluidEQ's: it was made for the record Tune with AI
+ * was pressed on, the one its request was written for (`ownAiPrompt`).
+ * Left to the box, Keep took the pins a conversation of FluidEQ's own chat
+ * had put back there: an album tuned days before was given the draft, and
+ * the album it was made for kept nothing (Ivan, 2026-12-16: "it sets to no
+ * preset ... and not album sound is set").
+ */
+export const soundDraftRecord = (
+  chat: IStudioChat | undefined,
+  askedPin: ISoundPin | undefined,
+): TSoundKeepFor | undefined =>
+  soundChatRecord(chat) ?? (askedPin ? keepForPin(askedPin) : undefined);
+
 /** What a draft was saved as, and the record it plays for, if it does. */
 interface ISoundKept {
   name: string;

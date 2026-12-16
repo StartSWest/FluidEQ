@@ -54,7 +54,7 @@ import {
 import { setSoundProgress } from './soundProgressStore';
 import { readStudioChat } from '../studio/chat/studioChatStore';
 import soundDraftWords from './soundDraftWords';
-import { answeredPins, soundChatRecord } from './soundKeep';
+import { answeredPins, soundDraftRecord } from './soundKeep';
 import { recordNameOfPins, soundDraftNaming } from './soundDraftName';
 import { listenToOutput } from './soundLive';
 import {
@@ -244,8 +244,11 @@ const SoundChatResponder = () => {
     const next: TSoundKept = { kind: 'draft', profile: made.profile, before };
     await playSoundDraft(made.profile, layers);
     keepSoundPlaying(next, false);
-    // The chat's own draft is for the record it is answering about.
-    setSoundKeepFor(soundChatRecord(readStudioChat()));
+    // The chat's own draft is for the record it is answering about; one
+    // from the member's own AI, for the record it was asked about.
+    setSoundKeepFor(
+      soundDraftRecord(readStudioChat(), readSoundChat().asked?.pin),
+    );
     // The card of a draft that played carries the sound itself, so this
     // very draft can be put on again later, from its card.
     return yes({ card: { ...card, profile: made.profile }, kept: next });

@@ -7,7 +7,11 @@
 import { SOUND_CHAT_KEY } from 'common/soundChat/soundChat';
 import { albumPinId, withPins } from 'common/soundChat/soundPins';
 import type { IStudioChat } from 'common/studioChat';
-import { soundChatRecord, soundKeepTarget } from 'renderer/soundChat/soundKeep';
+import {
+  soundChatRecord,
+  soundDraftRecord,
+  soundKeepTarget,
+} from 'renderer/soundChat/soundKeep';
 
 jest.mock('renderer/soundChat/soundSound', () => ({}));
 jest.mock('renderer/audio/songSoundSession', () => ({}));
@@ -70,5 +74,48 @@ describe('the record a draft is made for', () => {
     expect(soundChatRecord(chat({ busy: false }))).toBeUndefined();
     expect(soundChatRecord(chat({ projectId: 'a-scene' }))).toBeUndefined();
     expect(soundChatRecord(undefined)).toBeUndefined();
+  });
+});
+
+describe("the record a draft from the member's own AI is kept for", () => {
+  const asked = {
+    kind: 'album' as const,
+    name: 'The Best Of Within Temptation - Within Temptation',
+    id: albumPinId('the best of within temptation\u001fwithin temptation'),
+  };
+  const idle: IStudioChat = {
+    projectId: SOUND_CHAT_KEY,
+    busy: false,
+    entries: [
+      {
+        kind: 'me',
+        id: 'a',
+        text: withPins(
+          [{ kind: 'album', name: 'Aquarius - Aqua', id: albumPinId('aq') }],
+          'tune this album',
+        ),
+      },
+    ],
+  };
+
+  it('is the record Tune with AI was pressed on, not an old chat of its own', () => {
+    expect(soundDraftRecord(idle, asked)).toEqual({
+      kind: 'album',
+      key: 'the best of within temptation\u001fwithin temptation',
+      name: 'The Best Of Within Temptation - Within Temptation',
+    });
+  });
+
+  it("gives way to the record FluidEQ's own chat is answering about", () => {
+    const busy: IStudioChat = { ...idle, busy: true };
+    expect(soundDraftRecord(busy, asked)).toEqual({
+      kind: 'album',
+      key: 'aq',
+      name: 'Aquarius - Aqua',
+    });
+  });
+
+  it('is left to the box when nothing was asked and no reply runs', () => {
+    expect(soundDraftRecord(idle, undefined)).toBeUndefined();
   });
 });
