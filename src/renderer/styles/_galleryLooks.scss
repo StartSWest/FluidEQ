@@ -255,16 +255,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// Scenes' Create scene, beside the gallery's own bar: the way to the Studio.
+// Scenes' Create scene, at the right end of the gallery's search row (Ivan,
+// 2026-12-16: "move to top right inside galery"): the free room after the
+// sorts pushes it there, so it never wraps under them.
 .gallery-create {
   display: inline-flex;
   flex: none;
-  // Its own width in any column it stands in: the Help's drawing puts it
-  // in the gallery's grid, where a stretched button ran the page wide.
-  align-self: start;
-  justify-self: start;
   align-items: center;
   gap: 6px;
+  margin-left: auto;
 
   svg {
     width: 15px;

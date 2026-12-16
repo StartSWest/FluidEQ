@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { TranslationKey } from 'common/i18n';
 import {
   MAX_GALLERY_QUERY,
@@ -36,6 +37,12 @@ interface IGalleryToolbarProps {
   mineCount?: number | null;
   /** "Not mine yet" is offered only to somebody signed in. */
   signedIn?: boolean;
+  /**
+   * What stands at the end of the search's row: Create scene (Ivan,
+   * 2026-12-16: "move to top right inside galery"), on the row's right, never
+   * under it.
+   */
+  action?: ReactNode;
 }
 
 /**
@@ -51,6 +58,7 @@ export default function GalleryToolbar({
   onMine,
   mineCount,
   signedIn = false,
+  action,
 }: IGalleryToolbarProps) {
   const { t } = useTranslation();
   // The week's new and updated scenes, Most used and "Not mine yet" are
@@ -157,6 +165,7 @@ export default function GalleryToolbar({
             BASIC_SORTS.map(plain)
           )}
         </div>
+        {action}
       </div>
 
       {/* The categories scroll sideways in their track where the bar is too

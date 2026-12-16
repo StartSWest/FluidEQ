@@ -7,6 +7,7 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 @use 'color' as *;
+@use 'constant' as *;
 @use 'dialog' as dialog;
 @use 'motion' as *;
 @use 'spacing' as *;
@@ -73,6 +74,10 @@ it under the terms of the GNU General Public License version 3 or later.
 // own side insets (`Community.scss`), so the search stands over the cards'
 // left edge.
 .gallery-pinned {
+  // Its own width is what the search's row has to fit in (`.gallery-toolbar`
+  // below). Its parent is a column, so the width is the page's, not its own
+  // content's; the sort menus are portalled out, so nothing fixed is held in it.
+  container: gallery-bar / inline-size;
   position: relative;
   z-index: 3;
   display: flex;
@@ -153,6 +158,43 @@ it under the terms of the GNU General Public License version 3 or later.
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+// The search, the orders and Create scene on ONE row at the page's top (Ivan,
+// 2026-12-16: Create scene "top right inside galery"). It never wraps: the
+// search gives up its room first, then Create scene keeps only its glyph,
+// then the orders close up. French is the longest (its three orders alone
+// are 381px), and with both of those steps it still holds one row in the
+// narrowest gallery a 1024px window leaves beside an open side pane. Help's
+// drawing has no such bar around it, so it wraps as it always did.
+.gallery-pinned > .gallery-toolbar {
+  flex-wrap: nowrap;
+  // The bar's width, never its content's: a flex item's automatic minimum is
+  // its content, and the search's field alone held the row 160px past a
+  // narrow gallery's edge instead of giving up its room.
+  min-width: 0;
+
+  .gallery-search {
+    min-width: 96px;
+  }
+
+  @container gallery-bar (max-width: #{$bp-md}) {
+    .gallery-create {
+      gap: 0;
+      padding-inline: 8px;
+      // The word goes and the glyph stays; the button keeps its name for
+      // screen readers, and its title says where it goes.
+      font-size: 0;
+    }
+  }
+
+  @container gallery-bar (max-width: #{$bp-sm}) {
+    gap: 6px;
+
+    .segmented.gallery-sorts .segmented__option {
+      padding-inline: 6px;
+    }
+  }
 }
 
 // `.library-top__search .library-search__field`, to the pixel.

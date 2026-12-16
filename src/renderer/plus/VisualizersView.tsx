@@ -133,16 +133,16 @@ export default function VisualizersView({
       <div className="gallery-pinned">
         <h2 className="gallery-place-name">{t('plus.visualizers.title')}</h2>
         {page.kind === 'browse' ? (
-          <>
-            <GalleryToolbar
-              filters={filters}
-              onFilters={setBrowseFilters}
-              onMine={() => openGalleryPage({ kind: 'mine' })}
-              mineCount={me === undefined ? undefined : (mineCount ?? null)}
-              signedIn={me !== undefined}
-            />
-            <CreateSceneButton onCreate={() => openPlusPlace('studio')} />
-          </>
+          <GalleryToolbar
+            filters={filters}
+            onFilters={setBrowseFilters}
+            onMine={() => openGalleryPage({ kind: 'mine' })}
+            mineCount={me === undefined ? undefined : (mineCount ?? null)}
+            signedIn={me !== undefined}
+            action={
+              <CreateSceneButton onCreate={() => openPlusPlace('studio')} />
+            }
+          />
         ) : (
           <PageBar page={page} />
         )}

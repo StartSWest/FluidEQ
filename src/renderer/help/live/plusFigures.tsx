@@ -283,8 +283,8 @@ export const VisualizersDrawing = () => {
               filters={{ sort: 'liked', text: '' }}
               onFilters={nothing}
               onMine={nothing}
+              action={<CreateSceneButton onCreate={nothing} />}
             />
-            <CreateSceneButton onCreate={nothing} />
             <GalleryList
               list={{ scenes, more: false, loading: false, loaded: true }}
               onMore={nothing}
