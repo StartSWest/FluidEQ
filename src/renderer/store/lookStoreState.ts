@@ -47,18 +47,14 @@ const set = (next: ILookStoreState) => {
   listeners.forEach((listener) => listener());
 };
 
-const adopt = (store: ILookStore | null) => {
-  set(
-    store
-      ? {
-          known: true,
-          listing: store.listing,
-          packs: store.packs,
-          newer: store.newer,
-          plusMember: store.plusMember,
-        }
-      : { known: true, listing: [], packs: [], newer: [], plusMember: false },
-  );
+const adopt = (store: ILookStore) => {
+  set({
+    known: true,
+    listing: store.listing,
+    packs: store.packs,
+    newer: store.newer,
+    plusMember: store.plusMember,
+  });
 };
 
 const bridge = () => window.electron?.ipcRenderer;
@@ -97,12 +93,31 @@ const askOnce = (): Promise<void> => {
   return asking;
 };
 
+/**
+ * What main pushes: the account's looks, or nothing known for the account
+ * that is now signed in. Nothing known is not an empty Store: it was drawn
+ * as one, so somebody just signed in saw every shelf say the looks were "on
+ * their way" and Featured without a single look row until main's answer
+ * came (Ivan, 2026-12-16: "urgen bug when new users enters ... it was
+ * becasue they were loading"). It is the Store loading again, and the
+ * window asks for itself, so a question main lost still ends in the looks
+ * or in a failure the Store can show.
+ */
+const adoptPushed = (store: ILookStore | null) => {
+  if (store) {
+    adopt(store);
+    return;
+  }
+  set(EMPTY);
+  askOnce();
+};
+
 const start = () => {
   if (started) {
     return;
   }
   started = true;
-  bridge()?.onLookStoreChanged?.(adopt);
+  bridge()?.onLookStoreChanged?.(adoptPushed);
   askOnce();
 };
 

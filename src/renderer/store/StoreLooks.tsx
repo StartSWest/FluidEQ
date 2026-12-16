@@ -15,6 +15,7 @@ import Glyph from '../community/Glyph';
 import { openPlusPlace } from '../plus/plusNavigation';
 import { useTranslation } from '../utils/I18nContext';
 import FeaturedFront, { type IFeaturedShelf } from './FeaturedFront';
+import { GhostCard } from '../plus/GallerySkeleton';
 import LookPage from './LookPage';
 import LookCard from './LookCard';
 import {
@@ -109,6 +110,9 @@ const shownIn = (
       (look.onSale || lookIsTheirs(look, plusMember, Date.now())),
   );
 };
+
+/** Placeholder cards a shelf shows while its looks are on their way. */
+const LOADING_CARDS = 8;
 
 /** How many more of its kind a look's page shows under it. */
 const MORE = 4;
@@ -223,11 +227,18 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
 
   let content;
   if (!known) {
+    // Cards still on their way, in the shape of the cards that replace them,
+    // so a shelf reads as filling and not as empty.
     content = (
-      <p className="store-status look-store__status" role="status">
-        <span className="store-status__spinner" aria-hidden="true" />
-        {t('store.loading')}
-      </p>
+      <div
+        className="gallery-grid look-store__grid"
+        role="status"
+        aria-label={t('store.loading')}
+      >
+        {Array.from({ length: LOADING_CARDS }, (_, at) => (
+          <GhostCard key={at} />
+        ))}
+      </div>
     );
   } else if (
     failure !== undefined &&
