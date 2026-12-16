@@ -50,4 +50,5 @@ export default {
   'features.dspOff.turnOn': 'Attiva il DSP per il suono completo',
   'features.dspOff.editing':
     'Il DSP è disattivato: modifichi solo la curva. Il rack resta com’è, per quando il DSP sarà attivo.',
+  'features.dspOff.browse': 'Sfoglia i preset',
 };

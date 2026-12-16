@@ -421,6 +421,23 @@ $own-edge: color-mix(in srgb, var(--ink-preset) 55%, transparent);
   flex: none;
 }
 
+// A kept draft's bar (`KeptDraftBar`): whether the draft plays, after its
+// name, and the line asking for it to be kept or dropped before another
+// preset is edited, on a row of its own under the bar's.
+.own-preset-strip__state {
+  color: $text-muted;
+  font-size: $text-small;
+  white-space: nowrap;
+}
+
+.own-preset-strip__first {
+  flex: 1 0 100%;
+  margin: 0;
+  color: $own-ink;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+}
+
 .own-preset-strip__unsaved {
   margin-right: 4px;
   color: $own-ink;

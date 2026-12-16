@@ -39,4 +39,10 @@ export default {
   'eq.own.emptyTitle': 'Noch nichts Eigenes',
   'eq.own.emptyHint':
     '„Neues Preset“ erstellt eines: eine Kurve für den Haupt-EQ und ein Rack für die DSP-Seite.',
+  'eq.own.draft': 'Ungespeicherte Kurve',
+  'eq.own.draftPlaying': 'Läuft',
+  'eq.own.draftParked': 'Behalten, läuft nicht',
+  'eq.own.backTo': 'Zurück dazu',
+  'eq.own.draftFirst':
+    'Speichern oder verwerfen Sie sie, bevor Sie ein anderes Preset bearbeiten.',
 } as const;

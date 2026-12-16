@@ -45,4 +45,5 @@ export default {
   'features.dspOff.turnOn': 'DSP をオンにして完全なサウンドに',
   'features.dspOff.editing':
     'DSP はオフです：カーブだけを編集しています。ラックは DSP をオンにするときのためにそのまま残ります。',
+  'features.dspOff.browse': 'プリセットを見る',
 };

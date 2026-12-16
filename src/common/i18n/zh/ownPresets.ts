@@ -38,4 +38,9 @@ export default {
   'eq.own.emptyTitle': '还没有你自己的预设',
   'eq.own.emptyHint':
     '“新建预设”会创建一个：用于主均衡的曲线和用于 DSP 页面的效果架。',
+  'eq.own.draft': '未保存的曲线',
+  'eq.own.draftPlaying': '正在播放',
+  'eq.own.draftParked': '已保留，未播放',
+  'eq.own.backTo': '回到曲线',
+  'eq.own.draftFirst': '编辑其他预设前，请先保存或放弃它。',
 } as const;

@@ -39,4 +39,9 @@ export default {
   'eq.own.emptyTitle': 'Nada seu ainda',
   'eq.own.emptyHint':
     'Novo preset cria um: uma curva para o EQ principal e um rack para a página DSP.',
+  'eq.own.draft': 'Curva não salva',
+  'eq.own.draftPlaying': 'Tocando',
+  'eq.own.draftParked': 'Guardada, sem tocar',
+  'eq.own.backTo': 'Voltar a ela',
+  'eq.own.draftFirst': 'Salve ou descarte antes de editar outro preset.',
 } as const;

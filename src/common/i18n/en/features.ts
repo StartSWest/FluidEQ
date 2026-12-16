@@ -45,4 +45,5 @@ export default {
   'features.dspOff.turnOn': 'Turn on DSP for the full sound',
   'features.dspOff.editing':
     'DSP is off: you are editing the curve only. The rack stays as it is, for when DSP is on.',
+  'features.dspOff.browse': 'Browse presets',
 };

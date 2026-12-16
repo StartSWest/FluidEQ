@@ -43,4 +43,9 @@ export default {
   'eq.own.emptyTitle': 'Nothing of yours yet',
   'eq.own.emptyHint':
     'New preset makes one: a curve for the main EQ and a rack for the DSP page.',
+  'eq.own.draft': 'Unsaved curve',
+  'eq.own.draftPlaying': 'Playing',
+  'eq.own.draftParked': 'Kept, not playing',
+  'eq.own.backTo': 'Back to it',
+  'eq.own.draftFirst': 'Save or discard it before editing another preset.',
 } as const;

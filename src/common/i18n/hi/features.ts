@@ -46,4 +46,5 @@ export default {
   'features.dspOff.turnOn': 'पूरी ध्वनि के लिए DSP चालू करें',
   'features.dspOff.editing':
     'DSP बंद है: आप केवल कर्व संपादित कर रहे हैं। रैक जैसा है वैसा रहता है, DSP चालू होने के लिए।',
+  'features.dspOff.browse': 'प्रीसेट देखें',
 };

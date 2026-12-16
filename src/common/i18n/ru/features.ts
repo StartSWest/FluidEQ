@@ -47,4 +47,5 @@ export default {
   'features.dspOff.turnOn': 'Включить DSP для полного звука',
   'features.dspOff.editing':
     'DSP выключен: вы редактируете только кривую. Рэк остаётся как есть — до включения DSP.',
+  'features.dspOff.browse': 'К пресетам',
 };

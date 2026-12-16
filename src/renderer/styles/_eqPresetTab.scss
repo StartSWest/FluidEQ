@@ -409,20 +409,52 @@ $eq-preset-scrollbar: 8px;
 }
 
 // A copy's curve edited here while the DSP part is switched off
-// (`EqPresetTab`): the note over the Curve card, as the DSP-off note in the
-// notes is drawn.
+// (`PresetCurveEdit`): the violet bar the DSP page wears while a preset is
+// open, here a band of its own in the tab's flow, then the note over the
+// Curve card, as the DSP-off note in the notes is drawn.
+// The violet's hairline, as the bar's own (`_ownPresets.scss`).
+$preset-edit-edge: color-mix(in srgb, var(--ink-preset) 55%, transparent);
+
+// The whole tab, in place of the groups, the presets and the notes, at
+// every width; the editor scrolls inside it as the presets did.
+.eq-preset-tab--editing {
+  display: flex;
+  flex-direction: column;
+}
+
 .eq-preset-tab__curve-edit {
+  @extend %eq-preset-tab-scroller;
   display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
   align-content: start;
   gap: 12px;
   min-width: 0;
+  // The bar on the card's edge, as the notes' (`.eq-preset-tab__detail`).
+  margin-right: -10px;
+  padding-right: 10px - $eq-preset-scrollbar;
+
+  .own-preset-strip {
+    border: 1px solid $preset-edit-edge;
+    border-radius: $radius-s;
+  }
 }
 
+// A draft kept over the presets (`KeptDraftBar`): the editing bar's band,
+// first in the list, before its head.
+.eq-preset-tab__list > .own-preset-strip {
+  flex: none;
+  border: 1px solid $preset-edit-edge;
+  border-radius: $radius-s;
+}
+
+// The line, and at its end the way back to the presets with the draft
+// kept; under a narrow tab the key drops under the words.
 .eq-preset-tab__curve-note {
   display: grid;
-  align-items: start;
-  gap: 8px;
-  grid-template-columns: 15px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 12px;
+  grid-template-columns: 15px minmax(0, 1fr) auto;
   margin: 0;
   padding: 10px 12px;
   border-radius: $radius-s;
@@ -434,8 +466,22 @@ $eq-preset-scrollbar: 8px;
   .menu-icon {
     width: 15px;
     height: 15px;
-    margin-top: 1px;
     color: $text-accent;
+  }
+
+  .button {
+    white-space: nowrap;
+  }
+}
+
+@container eq-panel (max-width: #{$bp-md}) {
+  .eq-preset-tab__curve-note {
+    grid-template-columns: 15px minmax(0, 1fr);
+
+    .button {
+      justify-self: start;
+      grid-column: 2;
+    }
   }
 }
 

@@ -16,21 +16,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import '@testing-library/jest-dom';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import en from 'common/i18n/en';
 import { DSP_PRESETS } from 'common/dsp/presets';
 import EqPresetTab from 'renderer/eq/EqPresetTab';
 import { setEqPresetQuery, showEqPreset } from 'renderer/eq/eqLayerTab';
 import { isFeatureOn, setFeaturesOff } from 'renderer/utils/features';
 import {
+  askToFinishDraftFirst,
   endPresetEditSession,
+  parkPresetEdit,
+  readPresetEditSession,
+  setPresetEditAside,
   startPresetEditSession,
 } from 'renderer/eq/ownPresets/presetEditSession';
 import { flatCurve } from 'renderer/eq/ownPresets/presetEditBands';
 import { readDspSettings } from 'renderer/dsp/store';
 
 const mockApply = jest.fn(() => Promise.resolve());
-const mockShell = { isEnabled: true, isBlockingError: false };
+const mockShell = {
+  isEnabled: true,
+  isBlockingError: false,
+  setVoicing: jest.fn(),
+  setGlobalError: jest.fn(),
+};
 
 // A preset forever being put on: the state that used to disable every tile.
 jest.mock('renderer/dsp/useDspPresetSelection', () => ({
@@ -58,6 +67,21 @@ jest.mock('renderer/utils/useTrebleDesigns', () => ({
   useTrebleDesigns: () => undefined,
 }));
 jest.mock('renderer/utils/useOutputRate', () => () => undefined);
+// Discard puts the sound from before back through main; here it is a call
+// that answers at once, and the rack's write to the engine a call that does
+// nothing.
+jest.mock('renderer/utils/equalizerApi', () => ({
+  ...jest.requireActual('renderer/utils/equalizerApi'),
+  setVoicing: jest.fn(() => Promise.resolve()),
+}));
+jest.mock('renderer/eq/ownPresets/draftCurveSend', () => ({
+  queueDraftCurve: jest.fn(),
+  settleDraftCurve: jest.fn(() => Promise.resolve()),
+}));
+jest.mock('renderer/dsp/store', () => ({
+  ...jest.requireActual('renderer/dsp/store'),
+  persistDspSettings: jest.fn(),
+}));
 
 const tiles = () =>
   Array.from(
@@ -193,5 +217,104 @@ describe('a preset while the DSP part is switched off', () => {
     expect(tiles().some((tile) => tile.textContent?.includes(offPrefix))).toBe(
       false,
     );
+  });
+});
+
+describe('a curve edited here with the DSP part switched off', () => {
+  /** A copy open with DSP off; a new one counts as changed from the start. */
+  const open = (isChanged: boolean) => {
+    act(() => setFeaturesOff(['dsp']));
+    act(() =>
+      startPresetEditSession(
+        {
+          presetId: 'mine',
+          name: 'Mine',
+          isNew: isChanged,
+          curve: flatCurve(),
+        },
+        { dsp: readDspSettings(), voicing: undefined },
+      ),
+    );
+  };
+  const editing = () => screen.queryByText(en['features.dspOff.editing']);
+  const kept = () => screen.queryByRole('region', { name: en['eq.own.draft'] });
+
+  afterEach(() => {
+    act(() => endPresetEditSession());
+    act(() => setFeaturesOff([]));
+  });
+
+  it('has its own Save and Discard, and Discard closes it back into the presets', async () => {
+    open(true);
+    render(<EqPresetTab />);
+    expect(editing()).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: en['eq.own.save'] }),
+    ).toBeInTheDocument();
+    expect(tiles()).toHaveLength(0);
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole('button', { name: en['eq.own.discard'] }),
+      );
+    });
+    expect(readPresetEditSession()).toBeUndefined();
+    expect(editing()).not.toBeInTheDocument();
+    expect(tiles().length).toBeGreaterThan(1);
+  });
+
+  it('Browse presets puts it aside, still playing, under its bar; Back to it brings it back', () => {
+    open(true);
+    render(<EqPresetTab />);
+    fireEvent.click(
+      screen.getByRole('button', { name: en['features.dspOff.browse'] }),
+    );
+    expect(editing()).not.toBeInTheDocument();
+    expect(tiles().length).toBeGreaterThan(1);
+    const bar = kept();
+    expect(bar).toHaveTextContent('Mine');
+    expect(bar).toHaveTextContent(en['eq.own.draftPlaying']);
+    expect(readPresetEditSession()?.name).toBe('Mine');
+    fireEvent.click(
+      within(bar as HTMLElement).getByRole('button', {
+        name: en['eq.own.backTo'],
+      }),
+    );
+    expect(editing()).toBeInTheDocument();
+    expect(kept()).not.toBeInTheDocument();
+  });
+
+  it('shows a parked draft over the presets, not playing, and drops it on Discard', async () => {
+    open(true);
+    act(() => parkPresetEdit(readDspSettings()));
+    render(<EqPresetTab />);
+    expect(editing()).not.toBeInTheDocument();
+    expect(tiles().length).toBeGreaterThan(1);
+    const bar = kept();
+    expect(bar).toHaveTextContent(en['eq.own.draftParked']);
+    await act(async () => {
+      fireEvent.click(
+        within(bar as HTMLElement).getByRole('button', {
+          name: en['eq.own.discard'],
+        }),
+      );
+    });
+    expect(readPresetEditSession()).toBeUndefined();
+    expect(kept()).not.toBeInTheDocument();
+  });
+
+  it('says to finish the draft first when another preset is edited over it', () => {
+    open(true);
+    act(() => setPresetEditAside(true));
+    render(<EqPresetTab />);
+    expect(screen.queryByText(en['eq.own.draftFirst'])).not.toBeInTheDocument();
+    act(() => askToFinishDraftFirst());
+    expect(screen.getByText(en['eq.own.draftFirst'])).toBeInTheDocument();
+  });
+
+  it('POSITIVE CONTROL: no draft, no bar', () => {
+    act(() => setFeaturesOff(['dsp']));
+    render(<EqPresetTab />);
+    expect(kept()).not.toBeInTheDocument();
+    expect(tiles().length).toBeGreaterThan(1);
   });
 });

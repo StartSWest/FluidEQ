@@ -43,4 +43,5 @@ export default {
   'features.dspOff.turnOn': '開啟 DSP 以獲得完整聲音',
   'features.dspOff.editing':
     'DSP 已關閉：你只在編輯曲線。效果架保持不變，留待 DSP 開啟時使用。',
+  'features.dspOff.browse': '瀏覽預設',
 };

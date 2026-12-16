@@ -56,6 +56,23 @@ export interface IPresetEditSession {
   isDirty: boolean;
   /** Set when the session is a Gaming profile's, edited in the Lab. */
   gaming?: IGamingProfileEdit;
+  /**
+   * Kept, not playing: another preset was picked while the copy was open
+   * (Ivan, 2026-12-15: "we need something there to keep the draft but be
+   * able to navigate"). What plays is the pick; the draft waits, with the
+   * rack it was edited with, for Back to it, Save or Discard.
+   */
+  parked?: { rack: IDspSettings };
+  /**
+   * With DSP off, the editor put aside on the Preset tab to browse the
+   * presets; the draft still plays until another one is picked.
+   */
+  isAside?: boolean;
+  /**
+   * Edit was pressed on another preset over this draft, changed: its bar
+   * says to keep or drop it first, rather than losing it unasked.
+   */
+  isAskedFirst?: boolean;
 }
 
 /** What played before the session, put back by Discard. */
@@ -82,9 +99,17 @@ const subscribe = (listener: TListener) => {
 };
 
 const readSession = () => session;
+const readLiveSession = () => (session?.parked ? undefined : session);
 
 export const usePresetEditSession = (): IPresetEditSession | undefined =>
   useSyncExternalStore(subscribe, readSession, readSession);
+
+/**
+ * The session while its draft is what plays: none while it is parked, so
+ * the curve drawn, the Curve card and the layer sent are the pick's then.
+ */
+export const useLivePresetEditSession = (): IPresetEditSession | undefined =>
+  useSyncExternalStore(subscribe, readLiveSession, readLiveSession);
 
 export const readPresetEditSession = (): IPresetEditSession | undefined =>
   session;
@@ -101,7 +126,7 @@ export const sessionCurve = (one: IPresetEditSession): IEqSettings =>
  * list yet, and "Custom" would be wrong about it.
  */
 export const editedPresetName = (presetId: string): string | undefined =>
-  session?.presetId === presetId ? session.name : undefined;
+  session?.presetId === presetId && !session.parked ? session.name : undefined;
 
 export const startPresetEditSession = (
   start: Pick<IPresetEditSession, 'presetId' | 'name' | 'isNew' | 'gaming'> & {
@@ -153,6 +178,41 @@ export const setDraftCurve = (curve: IEqSettings) =>
     })),
     isDirty: true,
   }));
+
+/**
+ * Another preset picked over the draft: kept with `rack`, the last it was
+ * heard with, and no longer playing. What played before the session is no
+ * longer what to put back: the pick is what plays now.
+ */
+export const parkPresetEdit = (rack: IDspSettings) => {
+  restore = undefined;
+  update(() => ({ parked: { rack }, isAside: true, isAskedFirst: undefined }));
+};
+
+/**
+ * Back to the draft: playing again over `before`, which Discard now puts
+ * back, and its editor shown.
+ */
+export const resumePresetEdit = (before: IPresetEditRestore) => {
+  restore = before;
+  update(() => ({
+    parked: undefined,
+    isAside: false,
+    isAskedFirst: undefined,
+  }));
+};
+
+/** The editor put aside, or brought back, while the draft plays. */
+export const setPresetEditAside = (isAside: boolean) =>
+  update((one) =>
+    Boolean(one.isAside) === isAside
+      ? undefined
+      : { isAside, isAskedFirst: undefined },
+  );
+
+/** Edit pressed on another preset over this changed draft. */
+export const askToFinishDraftFirst = () =>
+  update((one) => (one.isAskedFirst ? undefined : { isAskedFirst: true }));
 
 /** The rack moved on the DSP page: the session has something to keep. */
 export const markPresetEditDirty = () =>

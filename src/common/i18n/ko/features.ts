@@ -43,4 +43,5 @@ export default {
   'features.dspOff.turnOn': '완전한 사운드를 위해 DSP 켜기',
   'features.dspOff.editing':
     'DSP가 꺼져 있습니다: 커브만 편집합니다. 랙은 DSP를 켤 때를 위해 그대로 둡니다.',
+  'features.dspOff.browse': '프리셋 둘러보기',
 };

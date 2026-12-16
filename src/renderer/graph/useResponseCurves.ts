@@ -11,7 +11,7 @@ import { useEnginePreampAudible } from '../utils/enginePreamp';
 import { useFluidEqContext } from '../utils/FluidEqContext';
 import { useFluidEqSmartEq } from '../utils/fluidEqSmartEq';
 import { dspPresetVoicing } from '../../common/dsp/presetVoicing';
-import { usePresetEditSession } from '../eq/ownPresets/presetEditSession';
+import { useLivePresetEditSession } from '../eq/ownPresets/presetEditSession';
 import { draftCurveOf } from '../eq/ownPresets/presetEditBands';
 import { useGraphEqQuiet } from '../utils/graphViewSettings';
 import { useTranslation } from '../utils/I18nContext';
@@ -81,7 +81,7 @@ const useResponseCurves = (): IResponseCurves => {
   // switches the layer on (`applyingLayer` in main).
   // Keyed on what the curve is made of, so a hover or a selection over its
   // handles redraws no line.
-  const presetEdit = usePresetEditSession();
+  const presetEdit = useLivePresetEditSession();
   const editedId = presetEdit?.presetId;
   const editedBase = presetEdit?.base;
   const editedBands = presetEdit?.bands;
