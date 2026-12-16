@@ -14,9 +14,8 @@ import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import useModalKeys from '../utils/useModalKeys';
 import { creditsText } from './credits';
-import { ScenePicture } from './GalleryParts';
-import { useGalleryList } from './galleryStore';
-import { OPENING_SORT, openPlusPlace } from './plusNavigation';
+import { openPlusPlace } from './plusNavigation';
+import PlusShowcase from './PlusShowcase';
 import PlusConfirming from './PlusConfirming';
 import PlusMark from './PlusMark';
 import { holdPlusSheet, usePlusSubscription } from './plusSubscriptionStore';
@@ -38,41 +37,6 @@ import {
 } from './PlusTrialOffer';
 import { usePlusTrial } from './plusTrialStore';
 import '../styles/Gallery.scss';
-
-/** How many of the newest scenes stand behind the sheet's rail. */
-const RAIL_PICTURES = 10;
-
-/**
- * The newest scenes in Scenes, tilted behind the rail: what Plus is, said
- * with the scenes themselves. Pictures only, never a scene running. A
- * gallery with fewer than the wall holds goes round again, so the rail is
- * covered whatever the count.
- */
-function PlusRailPictures() {
-  const { list } = useGalleryList({ sort: OPENING_SORT });
-  const { scenes } = list;
-  const wall =
-    scenes.length === 0
-      ? []
-      : Array.from(
-          { length: RAIL_PICTURES },
-          (_, index) => scenes[index % scenes.length],
-        );
-  return (
-    <div
-      className="dialog-frame__scene plus-sheet__pictures"
-      aria-hidden="true"
-    >
-      <div className="plus-sheet__mosaic">
-        {wall.map((scene, index) => (
-          // A place on the wall is what it is; the wall never reorders.
-          // eslint-disable-next-line react/no-array-index-key -- see above
-          <ScenePicture key={`${scene.lookId}-${index}`} scene={scene} />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /** Plus beside credits, in two columns: the question this sheet must answer. */
 function PlusOrCredits() {
@@ -117,8 +81,9 @@ interface IPlanRowsProps {
 }
 
 /**
- * The plans on sale, one row each, as the credit packs are: the same rows,
- * so choosing what to pay for looks the same everywhere in the app.
+ * The plans on sale, side by side as cards (Ivan, 2026-12-16, "B
+ * escaparate"): the name and the year's saving, the price large, what it
+ * comes to, and a tick on the one chosen. Still a radio group, one press each.
  */
 function PlanRows({
   plans,
@@ -129,42 +94,38 @@ function PlanRows({
 }: IPlanRowsProps) {
   const { t, locale } = useTranslation();
   return (
-    <div
-      className="dialog-frame__group gallery-report-dialog__reasons store-packs"
-      role="radiogroup"
-      aria-labelledby={labelledBy}
-    >
+    <div className="plus-plans" role="radiogroup" aria-labelledby={labelledBy}>
       {plans.map((plan) => {
         const id = `plus-plan-${plan.id}`;
         const saving = planSaving(t, plans, plan);
+        const chosen = selected === plan.id;
         return (
           <label
             key={plan.id}
-            className="gallery-report-dialog__reason store-pack plus-plan"
+            className={`plus-plan${chosen ? ' is-chosen' : ''}`}
             htmlFor={id}
           >
             <input
               id={id}
+              className="plus-plan__input"
               type="radio"
               name="plus-plan"
               value={plan.id}
-              checked={selected === plan.id}
+              checked={chosen}
               disabled={disabled}
               onChange={() => onSelect(plan.id)}
             />
-            <span className="gallery-report-dialog__radio" aria-hidden="true" />
-            <span className="store-pack__what">
-              <span className="store-pack__credits">
-                {planName(t, plan.id)}
-              </span>
-              <span className="store-pack__each">
-                {planNote(t, plan, locale)}
-              </span>
+            <span className="plus-plan__top">
+              <span className="plus-plan__name">{planName(t, plan.id)}</span>
+              {saving && <span className="plus-plan__save">{saving}</span>}
             </span>
-            <span className="store-pack__price">
+            <span className="plus-plan__price">
               {planPriceText(t, plan, locale)}
             </span>
-            {saving && <span className="store-pack__best">{saving}</span>}
+            <span className="plus-plan__note">{planNote(t, plan, locale)}</span>
+            <span className="plus-plan__tick" aria-hidden="true">
+              <Glyph name="check" />
+            </span>
           </label>
         );
       })}
@@ -267,7 +228,7 @@ export default function GetPlusDialog({
         title={t('subscription.get')}
         titleId={`${ids}-title`}
         description={t('subscription.sheet.description')}
-        rail={<PlusRailPictures />}
+        rail={<PlusShowcase />}
         closeLabel={t('support.close')}
         onClose={close}
         footer={

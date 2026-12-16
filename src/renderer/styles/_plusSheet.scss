@@ -1,0 +1,277 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dialog' as dialog;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// Get Plus, "B escaparate" (Ivan, 2026-12-16): what Plus brings in pictures
+// down a wider rail (`PlusShowcase.tsx`), the plans as cards beside each other,
+// and the way to pay as the sheet's one loud key.
+
+.dialog-frame.plus-sheet {
+  @include dialog.size(1000px, 820px);
+  grid-template-columns: 22rem minmax(0, 1fr);
+}
+
+// ------------------------------------------------------------- the showcase
+
+.plus-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.plus-showcase__kind {
+  display: grid;
+  gap: 8px;
+}
+
+.plus-showcase__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  margin: 0;
+
+  span:first-child {
+    color: $text-primary;
+    font-size: $text-body;
+    font-weight: $weight-bold;
+  }
+
+  span:last-child {
+    color: $text-faint;
+    font-size: $text-small;
+  }
+}
+
+.plus-showcase__scenes,
+.plus-showcase__looks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+// Every place keeps its shape from the first frame: the pictures fill it.
+.plus-showcase__tile,
+.plus-showcase__look,
+.plus-showcase__theme {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-m;
+  background: $surface-block;
+}
+
+.plus-showcase__tile {
+  aspect-ratio: 16 / 9;
+
+  .gallery-picture {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+}
+
+.plus-showcase__look {
+  aspect-ratio: 16 / 10;
+}
+
+// The meter is a tall column: it stands down the third column, two rows high.
+.plus-showcase__look--meter {
+  grid-row: span 2;
+  aspect-ratio: auto;
+}
+
+// The top wave is wide and low: it takes the whole row.
+.plus-showcase__look--wave {
+  grid-column: 1 / -1;
+  aspect-ratio: 4 / 1;
+}
+
+// Two themes, the second laid over the first's corner, each a little turned:
+// the whole window, twice.
+// Its height is the turned pictures' own, so no empty band follows them.
+.plus-showcase__themes {
+  position: relative;
+  aspect-ratio: 2.45;
+}
+
+.plus-showcase__theme {
+  position: absolute;
+  width: 68%;
+  aspect-ratio: 16 / 9;
+
+  &:first-child {
+    top: 0.6rem;
+    left: 0;
+    transform: rotate(-3deg);
+  }
+
+  &:last-child:not(:first-child) {
+    top: 0;
+    right: 0;
+    transform: rotate(4deg);
+  }
+}
+
+.plus-showcase__picture {
+  position: absolute;
+  inset: 0;
+}
+
+.plus-showcase__name {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  max-width: calc(100% - 12px);
+  padding: 2px 8px;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  background: color-mix(in srgb, $surface-base 82%, transparent);
+  color: $text-primary;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The rail is the dialog's head on a narrow window (`DialogFrame.scss`): the
+// showcase would push the plans off the first screen.
+@media (max-width: $bp-md) {
+  .plus-showcase {
+    display: none;
+  }
+}
+
+// ---------------------------------------------------------------- the plans
+
+.plus-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 10px;
+}
+
+.plus-plan {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 14px 44px 14px 16px;
+  border: 1.5px solid $card-edge;
+  border-radius: $radius-l;
+  background: color-mix(in srgb, $surface-block 60%, transparent);
+  cursor: pointer;
+  transition:
+    border-color $motion-fast ease,
+    background $motion-fast ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, $active 55%, transparent);
+  }
+
+  &:has(.plus-plan__input:focus-visible) {
+    outline: 2px solid $active;
+    outline-offset: 2px;
+  }
+
+  &:has(.plus-plan__input:disabled) {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  &.is-chosen {
+    border-color: $active;
+    background: color-mix(in srgb, $active 12%, $surface-block);
+  }
+}
+
+// The radio stays, unseen, for the keyboard and screen readers.
+.plus-plan__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.plus-plan__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.plus-plan__name {
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+}
+
+.plus-plan__save {
+  padding: 1px 8px;
+  border-radius: $radius-pill;
+  background: $active;
+  color: $on-active;
+  font-size: $text-micro;
+  font-weight: $weight-bold;
+}
+
+.plus-plan__price {
+  color: $text-primary;
+  font-size: calc(#{$text-title} * 1.35);
+  font-weight: $weight-bold;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.plus-plan__note {
+  color: $text-muted;
+  font-size: $text-small;
+
+  .is-chosen & {
+    color: $text-accent;
+  }
+}
+
+.plus-plan__tick {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid $card-edge;
+  border-radius: 50%;
+  color: transparent;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .is-chosen & {
+    border-color: $active;
+    background: $active;
+    color: $on-active;
+  }
+}
+
+// ------------------------------------------------------------------ paying
+
+// The way to pay, the sheet's one loud key, a little taller than a dialog's
+// own keys: it is what the sheet is for.
+.button.store-pay__button.plus-pay:not(.subtle) {
+  min-height: 46px;
+  font-size: $text-body;
+}
