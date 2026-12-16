@@ -33,41 +33,42 @@ Every picture is drawn by FluidEQ's own interface, in English and its default co
 16. [Explore the DSP rack](#dsp)
 17. [Smart EQ: a preset with no AI](#smarteq)
 18. [Tune with AI](#tune)
-19. [Normalizer and live level control](#normalizer)
-20. [Denoise & source analysis](#denoise)
-21. [De-esser: soften sharp voices](#deesser)
-22. [Knob EQ: shape the sound by ear](#knobeq)
-23. [Dynamics: quiet and loud passages](#dynamics)
-24. [The Room: surround on headphones](#room)
-25. [Crossfade and custom fade curves](#crossfade)
-26. [Your microphone’s sound](#mic)
+19. [Use your own AI](#ownai)
+20. [Normalizer and live level control](#normalizer)
+21. [Denoise & source analysis](#denoise)
+22. [De-esser: soften sharp voices](#deesser)
+23. [Knob EQ: shape the sound by ear](#knobeq)
+24. [Dynamics: quiet and loud passages](#dynamics)
+25. [The Room: surround on headphones](#room)
+26. [Crossfade and custom fade curves](#crossfade)
+27. [Your microphone’s sound](#mic)
 
 **See your music**
 
-27. [The graph and its controls](#graph)
-28. [Styles and scenes](#looks)
+28. [The graph and its controls](#graph)
+29. [Styles and scenes](#looks)
 
 **Scenes and your account**
 
-29. [Your account, Plus and credits](#plus)
-30. [The Scenes gallery](#gallery)
-31. [Make scenes in the Studio](#studio)
-32. [Desktop backgrounds](#desktop)
-33. [Dynamic lighting (beta)](#lighting)
+30. [Your account, Plus and credits](#plus)
+31. [The Scenes gallery](#gallery)
+32. [Make scenes in the Studio](#studio)
+33. [Desktop backgrounds](#desktop)
+34. [Dynamic lighting (beta)](#lighting)
 
 **Listen, sing and share**
 
-34. [Listen with Online Media](#online)
-35. [Browse and tidy your Library](#library)
-36. [Records, Up next and lyrics](#queue)
-37. [Sing with Karaoke](#karaoke)
-38. [Create in Karaoke Maker](#maker)
-39. [Share audio between computers](#share)
+35. [Listen with Online Media](#online)
+36. [Browse and tidy your Library](#library)
+37. [Records, Up next and lyrics](#queue)
+38. [Sing with Karaoke](#karaoke)
+39. [Create in Karaoke Maker](#maker)
+40. [Share audio between computers](#share)
 
 **When you need help**
 
-40. [When something sounds wrong](#trouble)
-41. [Ask in the Forum](#forum)
+41. [When something sounds wrong](#trouble)
+42. [Ask in the Forum](#forum)
 
 <a id="start"></a>
 
@@ -644,7 +645,7 @@ The DSP rack is a chain of studio stages. Under the FluidEQ Engine it processes 
 5. Save keeps the whole rack as a chain of your own; Export and Import carry it to another computer, and Reset puts the chain back as it was.
 6. All channels runs the rack on every channel of a surround output; the switch beside it turns the whole rack on or off, and the preset’s Curve with it.
 7. Dynamics, De-esser, Denoise, the Knob EQ, the Room and Crossfade have chapters of their own. The Game filter is on the Gaming Lab; while a game’s own sound is on, this page rests so nothing here can overwrite it.
-8. The Curve, just before the Equaliser, is the preset’s tone: drag its dots, Add band, Start from another curve, or set its Strength. A dot on the rail marks each stage changed since the chain was picked. The Normalizer, Crossfade and Master stay as you set them, even while a song or an album lends its own rack.
+8. The Curve, first of the filters, is the preset’s tone: drag its dots, Add band, Start from another curve, or set its Strength. A dot on the rail marks each stage changed since the chain was picked. The Normalizer, Crossfade and Master stay as you set them, even while a song or an album lends its own rack.
 
 > **Good to know:** Louder often sounds better simply because it is louder, so compare at matched levels. Ctrl-click a dial to return it to its default.
 
@@ -695,10 +696,37 @@ Tune with AI builds a sound profile from a reference you name, in a chat beside 
 4. A draft changes the Curve and the rack’s stages, never the Normalizer, the Room or Crossfade. Before it goes on it can be checked on one of your songs, and is refused if it would peak over −1 dBTP or move the loudness too far. If three in a row are refused, the assistant plays the closest it has and says what it does not meet.
 5. While a draft plays, Before and Draft on its card let you compare. Keep for this song or Keep for this album makes it that record’s own sound: it plays whenever the record does, your own sound comes back after, and a small file beside the music takes it to another computer. As a preset keeps it among your own. Bring back plays your sound from before the chat, and every earlier draft keeps a Play this one.
 6. A draft that changes a preset plays as that preset, named “Disco (modified)”, and stays on when the next song asks for the same preset. When it changes one of your own, Update, beside Save, puts the sound into the preset itself; FluidEQ’s own presets are never changed.
-7. A conversation follows its record: tune the same song or album again and it comes back. The ⋯ menu at the top holds the size of the text, your Claude accounts, and Use your own AI, which gives an assistant of yours the same tools over a connection you copy once, on this computer only and behind your key.
+7. A conversation follows its record: tune the same song or album again and it comes back. The ⋯ menu at the top holds the size of the text, your Claude accounts, and Use your own AI, which lets an AI assistant you already use tune your sound with the same tools: its own chapter, Use your own AI, follows.
 8. Under Equalizer APO only the Curve is heard across the system; the rest of the draft plays in the Library player.
 
 > **Good to know:** After a draft, say what to change in your own words, “less bass” or “brighter voices”, or name another reference. A draft left playing when FluidEQ closes is still playing at the next start.
+
+<a id="ownai"></a>
+
+## Use your own AI
+
+Let an AI assistant you already use – Codex, Claude Code, VS Code’s Copilot and others – tune your sound with the same tools as Tune with AI. It works on this computer only, behind your key, and the assistant gets numbers about your music, never the audio.
+
+![Use your own AI](help/own-ai.png)
+
+1. **Use your own AI** — Adds FluidEQ to every AI assistant on this computer; off takes it out again.
+2. **AI assistants on this computer** — Where FluidEQ stands in each assistant: Connected, Updated, Not installed, or what went wrong, with Retry or Update.
+3. **Open** — Starts that assistant on a new conversation.
+4. **Other AI** — The address and key, for an assistant FluidEQ does not know.
+5. **Example requests** — Press one to copy it, then paste it into your assistant.
+6. **New key** — A new key stops every copy of the old one at once.
+
+### Try it
+
+1. In Tune with AI, open the ⋯ menu, choose Use your own AI and turn its switch on. FluidEQ adds itself to every AI assistant on this computer and lists where it stands in each.
+2. Press Open beside an assistant to start it on a new conversation: the Codex app, Claude Code in a terminal, VS Code’s chat. A conversation that was already open does not see FluidEQ.
+3. Ask in your own words, or press one of the sentences under How to use it to copy it. With music playing, “tune the current album” is enough: the assistant knows what is playing.
+4. Wherever Tune with AI is offered – a song’s or an album’s menu in the Library, the DSP bar, Auto EQ – Copy for your AI copies the same request for that record, ready to paste into your assistant.
+5. Watch it work in the pane: everything it reads, measures and tries, as it does it, but never its chat. The title says how many assistants are connected, and names one only while it works. Keep or Bring back over the pane, as in Tune with AI.
+6. FluidEQ keeps every connection up to date by itself. An older one is rewritten, with a copy of the settings file kept beside it, and its line says Updated; one you changed by hand is left alone, with Update. New tools and instructions reach your assistant in its next new conversation.
+7. Switched off, FluidEQ takes itself out of every assistant.
+
+> **Good to know:** Start a new conversation in your assistant after switching on: one that was already open does not have FluidEQ’s tools.
 
 <a id="normalizer"></a>
 
@@ -991,12 +1019,12 @@ Standard styles are free drawings of the live sound that you can colour and desi
 
 ## Your account, Plus and credits
 
-An account is optional: everything that was free runs on this computer without one. Signed in, the Store holds the Gallery of scenes, where Create scene opens the Studio, looks for FluidEQ itself, and Dynamic lighting. Plus, the scene subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.
+An account is optional: everything that was free runs on this computer without one. Signed in, the Store holds the Gallery of scenes, where Create scene opens the Studio, looks for FluidEQ itself, and Dynamic lighting. Plus, the subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike, and gives you each look in the Store from the day it joins Plus. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.
 
 ![Your account, Plus and credits](help/visualizers-rail.png)
 
 1. **Scenes** — Scenes by FluidEQ and members, ready for your music.
-2. **DSP skins** — Looks for FluidEQ itself, bought once with credits.
+2. **DSP skins** — Looks for FluidEQ itself, got with credits, or with Plus from the day each joins it.
 3. **Dynamic lighting** — Your RGB devices follow the scene.
 4. **Collapse the sidebar** — Folds the rail to its pictures; it opens again on hover.
 
@@ -1010,14 +1038,14 @@ An account is optional: everything that was free runs on this computer without o
 
 ### Try it
 
-1. Open the Store and press Sign in, or Create your free account and type the six-digit code sent to your email. Once you are in, your account is the card at the foot of the tab’s left rail.
+1. Open Plus and press Sign in, or Create your free account and type the six-digit code sent to your email. Once you are in, your account is the card at the foot of the tab’s left rail.
 2. Choose Scenes. Open a scene, watch it, and press Get to keep it for good with a credit, or take Plus for every scene.
 3. For Plus, press Get Plus at the head of the Gallery and choose monthly or yearly; it is paid on Stripe, in your browser. Manage Plus, in your account, changes or cancels it, and Renew Plus takes a cancelled one up again.
 4. For more credits, open your account from that card and choose a pack. It is paid once on Stripe, in your browser.
 5. Never had Plus? Try Plus free, on the same page, gives you a whole week of it with no card. It simply ends.
 6. DSP skins and Window themes, in the Store, are looks for FluidEQ itself. Open one to see it in pictures of the window, press Buy to keep it for good with credits, then Wear it from its page or from Yours. A look never changes the sound.
 
-> **Good to know:** The app never sees your card. Packs of credits are paid once; Plus renews until you cancel it, and once cancelled every scene still plays until the date shown. When Plus ends, the scenes it played stop and leave this computer, and a scene you kept with a credit stays yours. An account stays signed in on up to five computers.
+> **Good to know:** The app never sees your card. Packs of credits are paid once; Plus renews until you cancel it, and once cancelled every scene still plays until the date shown. When Plus ends, the scenes and looks it gave stop and leave this computer, and what you kept with credits stays yours. An account stays signed in on up to five computers.
 
 <a id="gallery"></a>
 
@@ -1043,7 +1071,7 @@ The gallery brings together FluidEQ’s own scenes and scenes published by membe
 
 ### Try it
 
-1. Open the Store → Scenes. Search, sort by Most liked, This week or Newest, or pick a category.
+1. Open Plus → Scenes. Search, sort by Most liked, This week or Newest, or pick a category.
 2. Open a scene and press Get to keep it with a credit, then Play on the graph. The arrows, or ← and →, step between scenes.
 3. Like the scenes you have with the heart, and report one that should not be there.
 
@@ -1067,7 +1095,7 @@ The Studio turns a description into a scene. Your own AI assistant writes the sc
 
 ### Try it
 
-1. Open the Store → Scenes, press Create scene, then New project…. Give it a name; FluidEQ makes its folder with a scene that already moves.
+1. Open Plus → Scenes, press Create scene, then New project…. Give it a name; FluidEQ makes its folder with a scene that already moves.
 2. Describe your idea, open the folder in your AI assistant, and paste the prompt from Copy AI prompt.
 3. Or type what should change in the chat beside the stage: Claude Code on this computer, signed in with your own plan, edits the scene and plays each version. Every reply keeps its version, with Bring back. An empty chat offers ideas to start from, mostly audio displays, and on an open scene, changes to try. The + in its message box adds a picture, shows four ideas that move with your music so you can pick or mix them, or picks a skill for that message, such as LED meters or glass. Ask for something open and it asks which way to go first.
 4. Watch the stage as files are saved and try the test signals. Then Add to my looks, Publish… or Export….
@@ -1111,7 +1139,7 @@ Dynamic lighting lights your keyboard, mouse, mousepad, headset and stand with t
 
 ### Try it
 
-1. Open the Store → Dynamic lighting and switch it on, or press the lighting button beside a scene on the graph.
+1. Open Plus → Dynamic lighting and switch it on, or press the lighting button beside a scene on the graph.
 2. Choose this scene’s lighting style — Scene, Colour wave, Spectrum or Beat ripple — and set its brightness and what it responds to.
 3. Click a device under Your devices to tune it alone; All devices goes back to every device.
 

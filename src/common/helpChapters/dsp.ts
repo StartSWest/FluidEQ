@@ -203,6 +203,54 @@ const DSP_CHAPTERS = [
     ],
   },
   {
+    // Tune with AI's tools for an AI assistant of the member's own
+    // (`soundChat/SoundAgentLink.tsx`).
+    id: 'ownai',
+    group: 'sound',
+    figures: [
+      {
+        live: 'own-ai',
+        width: 420,
+        height: 900,
+        still: 'help/own-ai.png',
+        controls: [
+          {
+            target: '.studio-agent__head .switch',
+            name: 'soundChat.own.title',
+            text: 'help.ownai.switch',
+          },
+          {
+            target:
+              '.sound-agent__providers > :first-child .sound-agent__provider-name',
+            name: 'soundChat.own.providers',
+            text: 'help.ownai.list',
+          },
+          {
+            target:
+              '.sound-agent__providers > :nth-child(2) .sound-agent__open',
+            name: 'soundChat.own.open',
+            text: 'help.ownai.open',
+          },
+          {
+            target: '.sound-agent__provider.is-other .button',
+            name: 'soundChat.own.other',
+            text: 'help.ownai.other',
+          },
+          {
+            target: '.sound-agent__examples',
+            name: 'help.ownai.examplesName',
+            text: 'help.ownai.examples',
+          },
+          {
+            target: '.sound-agent__key .button',
+            name: 'studio.agent.newKey',
+            text: 'help.ownai.key',
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: 'normalizer',
     group: 'sound',
     figures: [

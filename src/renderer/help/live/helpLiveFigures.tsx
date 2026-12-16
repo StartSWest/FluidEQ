@@ -52,6 +52,7 @@ import LookPickerDrawing from './lookFigures';
 import RailDrawing from './railFigures';
 import MicPageDrawing from './micFigures';
 import OnlineMediaDrawing from './onlineFigure';
+import OwnAiDrawing from './ownAiFigure';
 import {
   PlusOfferDrawing,
   SceneDrawing,
@@ -134,6 +135,7 @@ const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
   'maker-tools': MakerToolsDrawing,
   'mic-page': MicPageDrawing,
   'online-page': OnlineMediaDrawing,
+  'own-ai': OwnAiDrawing,
   'player-folded': PlayerFoldDrawing,
   'player-menu': PlayerMenuDrawing,
   'player-queue': PlayerDrawing,

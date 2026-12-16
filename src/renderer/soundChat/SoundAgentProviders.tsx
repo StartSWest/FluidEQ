@@ -6,6 +6,7 @@ import {
   AGENT_PROVIDERS,
   type TAgentProviderId,
   type TAgentProviderState,
+  type TAgentProviderStates,
   type TAgentProviderWhy,
 } from '../../common/soundChat/agentProviders';
 import Glyph from '../community/Glyph';
@@ -123,14 +124,19 @@ function SoundAgentProviderEnd({
   return <span className="sound-agent__provider-state">{words}</span>;
 }
 
-export default function SoundAgentProviders({
+/**
+ * The list itself, for whatever states it is handed: the card's, from main,
+ * and the Help's made-up ones (`help/live/ownAiFigure.tsx`).
+ */
+export function SoundAgentProviderList({
+  states,
   otherAi,
 }: {
+  states: TAgentProviderStates | undefined;
   /** The last line: an AI FluidEQ does not know, set up by hand. */
   otherAi: ReactNode;
 }) {
   const { t } = useTranslation();
-  const states = useSoundAgentProviders();
   return (
     <ul
       className="sound-agent__providers"
@@ -168,5 +174,18 @@ export default function SoundAgentProviders({
       })}
       <li className="sound-agent__provider is-other">{otherAi}</li>
     </ul>
+  );
+}
+
+export default function SoundAgentProviders({
+  otherAi,
+}: {
+  otherAi: ReactNode;
+}) {
+  return (
+    <SoundAgentProviderList
+      states={useSoundAgentProviders()}
+      otherAi={otherAi}
+    />
   );
 }
