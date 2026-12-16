@@ -102,6 +102,7 @@ import {
   STORAGE_KEY,
   writeStored,
 } from './graphStorage';
+import { showGraphWave } from './graphViewSettings';
 
 const listeners = new Set<() => void>();
 
@@ -617,6 +618,28 @@ export const setGraphLook = (id: string) => {
     return;
   }
   select(next);
+};
+
+/**
+ * A look the listener chose, on the graph and seen there: a window theme or
+ * a Store graph style put on, a scene played from the Account panel, a row
+ * of the Karaoke stage's picker. (The graph's own picker is shut while the
+ * wave is off, `GraphGallery`.)
+ *
+ * Every look IS its wave: with the wave off (the Ctrl+W stop "curves
+ * only", Clean, the legend's Live output) a look went on without one pixel
+ * of it showing. Ivan wore four themes in a row on 2026-12-15 (Marble gold,
+ * Saddle leather, Deep sea, Carbon racing) over a wave hidden before the
+ * first, and saw the grid and the curves each time: "not working the
+ * graph". A choice shows what it chose, as Play does (`showGalleryGraph`).
+ * What the app puts on by itself (a look coming back, a pack's update, the
+ * Auto walk) leaves the wave as it was.
+ */
+export const chooseGraphLook = (id: string) => {
+  setGraphLook(id);
+  // After the look is on: the wave is hidden or shown per family of look
+  // (`lookFamilyOf`), and it is the chosen look's family that has to show it.
+  showGraphWave();
 };
 
 /**

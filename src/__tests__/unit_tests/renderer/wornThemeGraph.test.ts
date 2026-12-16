@@ -9,7 +9,7 @@
  */
 
 import type { ILookPack } from 'common/lookPack';
-import { setGraphLook } from 'renderer/utils/graphStyle';
+import { chooseGraphLook, setGraphLook } from 'renderer/utils/graphStyle';
 import { takeOffKnobDesignWhereWorn } from 'renderer/utils/knobDesign';
 import {
   setSliderHandleInBothWindows,
@@ -24,6 +24,7 @@ const storeChanged = () =>
   jest.mocked(watchLookStore).mock.calls.forEach(([listener]) => listener());
 
 jest.mock('renderer/utils/graphStyle', () => ({
+  chooseGraphLook: jest.fn(),
   getGraphLookId: jest.fn(),
   setGraphLook: jest.fn(),
   takeOffStoreGraphLook: jest.fn(),
@@ -86,22 +87,23 @@ const wear = (pack: ILookPack) => {
 
 describe('a window theme worn with the graph look it brings', () => {
   beforeEach(() => {
-    jest.mocked(setGraphLook).mockClear();
+    jest.mocked(chooseGraphLook).mockClear();
   });
 
+  // Chosen with the theme, so seen: wave and all (`chooseGraphLookIsSeen`).
   it('puts its graph look on, under the theme’s Store id', () => {
     wear(theme(AFTERGLOW));
-    expect(setGraphLook).toHaveBeenCalledWith('store-look:walnut-study');
+    expect(chooseGraphLook).toHaveBeenCalledWith('store-look:walnut-study');
   });
 
   it('leaves the graph as it is when the form is one this app does not draw', () => {
     wear(theme({ ...AFTERGLOW, style: 'a-form-from-later' }));
-    expect(setGraphLook).not.toHaveBeenCalled();
+    expect(chooseGraphLook).not.toHaveBeenCalled();
   });
 
   it('leaves the graph as it is when the theme brings none', () => {
     wear(theme());
-    expect(setGraphLook).not.toHaveBeenCalled();
+    expect(chooseGraphLook).not.toHaveBeenCalled();
   });
 
   // The compact player too (Ivan, 2026-12-13: "each look need to come with
@@ -145,6 +147,7 @@ describe('a worn theme whose pack comes back with a graph look', () => {
   beforeEach(() => {
     window.localStorage.clear();
     jest.mocked(setGraphLook).mockClear();
+    jest.mocked(chooseGraphLook).mockClear();
     jest.mocked(setThemeShadeInBothWindows).mockClear();
   });
 
@@ -153,6 +156,8 @@ describe('a worn theme whose pack comes back with a graph look', () => {
     jest.mocked(setThemeShadeInBothWindows).mockClear();
     arrives(theme(AFTERGLOW));
     expect(setGraphLook).toHaveBeenCalledWith('store-look:walnut-study');
+    // Nobody chose it now: the wave stays as the listener left it.
+    expect(chooseGraphLook).not.toHaveBeenCalled();
     // Its Brightness was set when it was worn and may have been moved since.
     expect(setThemeShadeInBothWindows).not.toHaveBeenCalled();
   });

@@ -20,6 +20,7 @@ import {
 } from '../utils/sliderHandle';
 import { packChoice } from '../utils/controlPack';
 import {
+  chooseGraphLook,
   getGraphLookId,
   setGraphLook,
   takeOffStoreGraphLook,
@@ -247,7 +248,16 @@ export const wearRackSkin = (id: string | undefined) => {
   announce();
 };
 
-const applyTheme = (pack: ILookPack, parts: readonly TPutOn[]) => {
+/**
+ * `putGraphOn` is how its graph look goes on: chosen with the theme it is
+ * seen, wave and all (`chooseGraphLook`); arriving with a pack's update, it
+ * changes the look and leaves the wave as the listener set it.
+ */
+const applyTheme = (
+  pack: ILookPack,
+  parts: readonly TPutOn[],
+  putGraphOn: (lookId: string) => void,
+) => {
   const recipe = pack.theme;
   if (!recipe) {
     return;
@@ -285,7 +295,7 @@ const applyTheme = (pack: ILookPack, parts: readonly TPutOn[]) => {
   // back) the graph goes back to the look played before it (`graphStyle.ts`).
   // One this app does not draw leaves the graph as it is.
   if (parts.includes('graph') && storeGraphLookOf(pack, getWindowLocale())) {
-    setGraphLook(storeLookId(pack.id));
+    putGraphOn(storeLookId(pack.id));
   }
   // Its wave and meter, worn as their packs are, by the theme's id: when the
   // theme is gone, or not the account's, they draw their own styles again.
@@ -312,7 +322,7 @@ export const wearWindowTheme = (id: string) => {
     return;
   }
   const parts = partsToPutOn(pack);
-  applyTheme(pack, parts);
+  applyTheme(pack, parts, chooseGraphLook);
   theme = id;
   writeStored(THEME_KEY, id);
   writePutOn(parts);
@@ -346,7 +356,7 @@ const catchUpTheme = () => {
   if (added.length === 0) {
     return;
   }
-  applyTheme(pack, added);
+  applyTheme(pack, added, setGraphLook);
   writePutOn([...done, ...added]);
   if (added.includes('rack')) {
     wearRackSkin(pack.id);

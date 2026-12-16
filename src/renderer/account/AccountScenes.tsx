@@ -10,7 +10,7 @@ import { resolveSceneName } from 'common/scenePacks';
 import { ScenePicture } from '../plus/GalleryParts';
 import { openGalleryPage, openPlusPlace } from '../plus/plusNavigation';
 import { requestPlusTab } from '../plus/plusTabRequest';
-import { setGraphLook, useSelectedLookId } from '../utils/graphStyle';
+import { chooseGraphLook, useSelectedLookId } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import { useUsableMemberScenes } from '../utils/memberScenes';
 import { useUsableScenes } from '../utils/scenePacks';
@@ -126,7 +126,7 @@ export default function AccountScenes({
                   className={`account-tile${playing ? ' is-playing' : ''}`}
                   aria-pressed={playing}
                   aria-label={t('account.scenes.play', { name: tile.name })}
-                  onClick={() => setGraphLook(tile.lookId)}
+                  onClick={() => chooseGraphLook(tile.lookId)}
                 >
                   <span className="account-tile__art">
                     <ScenePicture

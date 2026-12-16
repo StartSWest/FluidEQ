@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { ILookListing, TLookBuyFailure } from '../../common/lookStore';
-import { setGraphLook } from '../utils/graphStyle';
+import { chooseGraphLook } from '../utils/graphStyle';
 import { storeLookId, useStoreGraphLooks } from '../utils/storeGraphLooks';
 import { refreshLookStore, useLookStore } from './lookStoreState';
 import { useLookWorn, useWornControls } from './lookWorn';
@@ -74,7 +74,7 @@ export const useLookWear = (look: ILookListing): TLookWear => {
       if (look.kind === 'theme') {
         wearWindowTheme(look.id);
       } else if (look.kind === 'graph') {
-        setGraphLook(graphId);
+        chooseGraphLook(graphId);
       } else if (isControls) {
         controls.wear();
       } else if (instrument) {

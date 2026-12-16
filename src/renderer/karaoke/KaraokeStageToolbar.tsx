@@ -15,7 +15,7 @@ import { isLockedLookId } from 'common/scenePacks';
 import { requestAccountPanel } from '../account/accountPanel';
 import LookPicker from '../graph/LookPicker';
 import MenuIcon from '../icons/MenuIcon';
-import { setGraphLook, useSelectedLookId } from '../utils/graphStyle';
+import { chooseGraphLook, useSelectedLookId } from '../utils/graphStyle';
 import AnchoredMenu from '../widgets/AnchoredMenu';
 import FullScreenToggles from '../widgets/FullScreenToggles';
 import ViewBar from '../widgets/ViewBar';
@@ -257,7 +257,7 @@ const KaraokeStageToolbar = ({
                     requestAccountPanel();
                     return;
                   }
-                  setGraphLook(lookId);
+                  chooseGraphLook(lookId);
                 }}
               />
             </span>
