@@ -135,10 +135,11 @@ describe('the frame, as the stylesheets draw it', () => {
     ]);
   });
 
-  it('draws the sound panel’s pane behind the panel, only while it has a column of its own and is open', () => {
-    const selector = `${SHELL}:not(.is-sound-pane-narrow) > .right-content.is-shown::before`;
+  it('draws the sound panel’s pane on the panel, while it is shown and while it slides, never folded or shut', () => {
+    const selector = `${SHELL} > .right-content:is(.is-shown, .is-sliding) > .right-content__panel::before`;
     const [pane] = having(frame, selector);
-    expect(pane.within.join(' ')).toContain('min-width: 1561px');
+    // At every width: beside the page and opened over it.
+    expect(pane.within).toEqual([]);
     expect(pane.declarations.get('z-index')).toBe('-1');
     expect(pane.declarations.get('right')).toBe('var(--frame-gap)');
     expect(pane.declarations.get('left')).toBe('var(--frame-half)');
@@ -175,13 +176,12 @@ describe('the frame, as the stylesheets draw it', () => {
     );
     expect(selector).toContain(':root[data-theme-plate]:not(.is-scene-column)');
     expect(selector).toContain(':not(.is-graph-full)');
-    // Behind the page, the same edge and seam as the side panes.
+    // Behind the page, the same edge as the side panes; its seam is drawn
+    // over the page (`themeFrameEdges.test.ts`).
     expect(panes[0].declarations.get('z-index')).toBe('-1');
     expect(panes[0].declarations.get('top')).toBe('8px');
     expect(panes[0].declarations.get('bottom')).toBe('10px');
-    expect(panes[0].declarations.get('outline')).toBe(
-      '1px dashed var(--plate-stitch, transparent)',
-    );
+    expect(panes[0].declarations.get('outline')).toBe('none');
   });
 
   // Ivan, 2026-12-15, the EQ page beside the Mic page: "on EQ it has nice
@@ -266,9 +266,7 @@ describe('the frame, as the stylesheets draw it', () => {
             other.includes('> .center-workspace') && other.endsWith('::before'),
         ),
     );
-    expect(pane?.declarations.get('outline')).toBe(
-      '1px dashed var(--plate-stitch, transparent)',
-    );
+    expect(pane?.declarations.get('border-radius')).toBe('8px');
     expect(pane?.declarations.has('background')).toBe(false);
     // Positive control: the side panes keep their faces.
     const [left] = having(frame, `${SHELL}::before`);

@@ -146,45 +146,6 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
   @include pane-face($name);
 }
 
-// What the sound panel's pane takes round it, beside the page or over it:
-// a gap and a half, the rim's lines on both sides, and the seam's border
-// (`panel-in-pane`).
-#{$shell} {
-  --sound-pane-frame: calc(
-    var(--frame-gap) + var(--frame-half) + 2 * #{$pane-rim-room} + 1.4 *
-      var(--plate-seam-room, 0px)
-  );
-}
-
-// The sound panel's rows inside its pane: inside the seam's border, clear of
-// the rim's lines at the sides and the foot, at the width they have with no
-// theme (the panel is wider by `--sound-pane-frame`).
-@mixin panel-in-pane {
-  border: calc(var(--plate-seam-room, 0px) * 0.7) solid transparent;
-  box-shadow: none;
-
-  > .right-content__scroll,
-  > .right-content__footer {
-    width: calc(var(--sound-pane-open) - 1px - var(--sound-pane-frame));
-    margin-right: calc(var(--frame-gap) + #{$pane-rim-room});
-    margin-left: calc(var(--frame-half) + #{$pane-rim-room});
-  }
-
-  > .right-content__footer {
-    margin-bottom: calc(#{$pane-foot} + #{$pane-rim-room});
-  }
-}
-
-// The sound panel's pane where it is drawn on the panel (opened over the
-// page): the side panes' places, measured from inside the panel's border.
-@mixin drawer-pane-place {
-  $border: calc(var(--plate-seam-room, 0px) * 0.7);
-  top: calc(#{$pane-top} - #{$border});
-  right: calc(var(--frame-gap) - #{$border});
-  bottom: calc(#{$pane-foot} - #{$border});
-  left: calc(var(--frame-half) - #{$border});
-}
-
 // A theme's fittings over a pane, at the pane's own place (`pane-fittings`,
 // `_framePanes.scss`): a layer over the column, which its grounds and its
 // words are under, as the plate's seam is (`DevicePlate.scss`).
@@ -244,47 +205,43 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
   }
 }
 
-// The sound panel has a column of its own from the three-column width up,
-// while it is open; folded to its rail, or opened over the page from it, it
-// keeps its own face.
+// *** The sound panel ******************************************************
+
+// WHAT THE PANEL SHOWS STANDS INSIDE ITS PANE (Ivan, 2026-12-15, the panel
+// open in a stitched theme, its right side circled: "make sure to fix some
+// of them so those panes get inside"). The panel's rows are laid out at a
+// fixed width, so the fold only slides them (`.right-content__scroll`,
+// `App.scss`): they stand inside the pane's box, clear of its rim's two
+// lines (the edge and a bevel's inner one) and of the seam's room, and the
+// column and the panel are wider by what that takes, as the side bar's
+// column is wider by its seam's room, so the controls keep the width they
+// have with no theme.
+//
+// THE PANE GOES WITH THE PANEL (Ivan, the same day: "when the side pane is
+// opening it shows no gap, fix it, it needs to feel smooth and nice and with
+// the theme bg from the start"). The pane stood on the column, which is the
+// rail from the start of a fold to the end of an unfold
+// (`.is-sound-pane-narrow`), so all the way across the page the panel was
+// a flat sheet out to the window's edge and the pane, its gaps and its
+// ground came in at the end. It is drawn on the panel now, at the side
+// panes' places, over the window's ground: there from the first frame of
+// an unfold to the last of a fold, opened beside the page or over it
+// ("when side is floating needs to respect same top and bottom gap", a
+// narrower window). Nothing in the panel is laid out again on the way:
+// its rows keep their room in every state, its button its place.
+
+// What the pane takes round the rows: a gap and a half, the rim's lines on
+// both sides, and the seam's room on both sides.
+#{$shell} {
+  --sound-pane-frame: calc(
+    var(--frame-gap) + var(--frame-half) + 2 * #{$pane-rim-room} + 1.4 *
+      var(--plate-seam-room, 0px)
+  );
+}
+
+// Beside the page from the three-column width up, its column as wide as
+// the panel; under it the panel opens over the page from its rail.
 @media (min-width: ($bp-three-column + 1px)) {
-  #{$shell}:not(.is-sound-pane-narrow) > .right-content.is-shown {
-    // Behind the panel, in the column's own stacking context: the column
-    // does not scroll or slide, the panel does.
-    &::before {
-      @include pane(right);
-      z-index: -1;
-      right: var(--frame-gap);
-      left: var(--frame-half);
-    }
-  }
-
-  :root[data-theme-plate][data-frame-fitting]
-    .app-workspace:not(.is-app-full):not(.is-sound-pane-narrow)
-    > .right-content.is-shown::after {
-    @include pane-fittings-layer;
-    right: var(--frame-gap);
-    left: var(--frame-half);
-  }
-
-  // WHAT THE PANEL SHOWS STANDS INSIDE ITS PANE (Ivan, 2026-12-15, the
-  // panel open in a stitched theme, its right side circled: "make sure to
-  // fix some of them so those panes get inside"). The pane stands half a gap
-  // in from the page and a whole gap in from the window's edge, but the
-  // panel's rows are laid out at the panel's whole width
-  // (`.right-content__scroll`, `App.scss`), so the seam's border pushed
-  // them out past its far side: every section ran on under the pane's rim
-  // and its stitch to the window's edge, in every theme, and over the stitch
-  // in a stitched one.
-  //
-  // So the rows stand inside the pane's box, clear of its rim's two lines
-  // (the edge and a bevel's inner one), at the sides and at its foot, and
-  // inside the seam's border as before. The column and the panel are wider
-  // by what that takes, as the side bar's column is wider by its seam's
-  // room, so the controls keep the width they have with no theme: narrower,
-  // a choice of three wrapped "Proportional" over two lines. The panel keeps
-  // that width folded too, as it keeps its open width with no theme, so the
-  // fold slides it and never lays it out again.
   #{$shell}:not(.is-sound-pane-narrow) {
     --sound-pane-width: calc(#{$sound-pane-docked} + var(--sound-pane-frame));
   }
@@ -292,53 +249,65 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
   #{$shell} > .right-content > .right-content__panel {
     --sound-pane-open: calc(#{$sound-pane-docked} + var(--sound-pane-frame));
   }
-
-  #{$shell}:not(.is-sound-pane-narrow) > .right-content.is-shown {
-    > .right-content__panel {
-      background: none;
-      @include panel-in-pane;
-    }
-  }
 }
 
-// OPENED OVER THE PAGE IT IS A PANE TOO (Ivan, 2026-12-15, a window under
-// the three-column width in Jade temple, the panel's top and foot circled:
-// "not good"). There it was the open floor's drawer: a flat sheet from the
-// title bar to the transport bar and out to the window's edge, square,
-// against the frame's floating panes and the bars made panes over and under
-// it. Open, or crossing the page, it is the sound panel's pane, at the
-// side panes' places with their rim, corners, seam and fittings, on the
-// window's ground, which it lays over the page it covers so the gaps round
-// it read as the frame's gaps; its rows stand inside it as beside the page.
-// The panel itself still slides from the window's edge, and shut it is its
-// button alone (`ThemeSides.scss`).
 @media (max-width: $bp-three-column) {
   #{$shell} > .right-content > .right-content__panel {
     --sound-pane-open: calc(#{$sound-panel-width} + var(--sound-pane-frame));
   }
+}
 
-  #{$shell} > .right-content:is(.is-open, .is-sliding) > .right-content__panel {
-    // The pane under its contents, over its own ground.
-    isolation: isolate;
-    @include window-floor;
-    @include panel-in-pane;
-
-    // On the panel itself, which slides: placed from inside its border (the
-    // seam's, `panel-in-pane`), so each place gives the border back.
-    &::before {
-      @include pane(right);
-      @include drawer-pane-place;
-      z-index: -1;
-    }
+// The rows, in every state: margins, never the panel's border, which would
+// move the panel's button between the rail and the open panel. The button
+// keeps the place it has with no theme, inside the rim, its mark inside a
+// seam.
+#{$shell} > .right-content > .right-content__panel {
+  > .right-content__scroll,
+  > .right-content__footer {
+    width: calc(var(--sound-pane-open) - 1px - var(--sound-pane-frame));
+    margin-right: calc(
+      var(--frame-gap) + #{$pane-rim-room} + 0.7 * var(--plate-seam-room, 0px)
+    );
+    margin-left: calc(
+      var(--frame-half) + #{$pane-rim-room} + 0.7 * var(--plate-seam-room, 0px)
+    );
   }
 
-  :root[data-theme-plate][data-frame-fitting]
-    .app-workspace:not(.is-app-full)
-    > .right-content:is(.is-open, .is-sliding)
-    > .right-content__panel::after {
-    @include pane-fittings-layer;
-    @include drawer-pane-place;
+  > .right-content__scroll {
+    margin-top: calc(0.7 * var(--plate-seam-room, 0px));
   }
+
+  > .right-content__footer {
+    margin-bottom: calc(
+      #{$pane-foot} + #{$pane-rim-room} + 0.7 * var(--plate-seam-room, 0px)
+    );
+  }
+}
+
+// Shown, and on the way in or out: the pane, over the window's ground, which
+// the panel lays over whatever it crosses so the gaps round it read as the
+// frame's gaps; shut, its button alone (`ThemeSides.scss`).
+#{$shell} > .right-content:is(.is-shown, .is-sliding) > .right-content__panel {
+  // The pane under its contents, over its own ground.
+  isolation: isolate;
+  @include window-floor;
+  box-shadow: none;
+
+  &::before {
+    @include pane(right);
+    z-index: -1;
+    right: var(--frame-gap);
+    left: var(--frame-half);
+  }
+}
+
+:root[data-theme-plate][data-frame-fitting]
+  .app-workspace:not(.is-app-full)
+  > .right-content:is(.is-shown, .is-sliding)
+  > .right-content__panel::after {
+  @include pane-fittings-layer;
+  right: var(--frame-gap);
+  left: var(--frame-half);
 }
 
 // *** The centre, off the plate *********************************************
@@ -371,17 +340,37 @@ $off-plate: '#{$framed}:not(.is-scene-column) .app-workspace:not(.is-app-full) >
 $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-column) .app-workspace:not(.is-app-full) > .center-workspace:not(.is-graph-full):not(#{$eq-page}):not(#{$rack-page})';
 
 #{$off-plate} {
-  // Inside the seam's room all round, where the theme has a seam.
-  padding: var(--plate-seam-room, 0px)
-    calc(var(--frame-half) + var(--plate-seam-room, 0px));
+  // THE PAGE FILLS ITS PANE, AND THE SEAM IS STITCHED OVER IT (Ivan,
+  // 2026-12-15, the Library in Velvet lounge: "inside the centre pane there
+  // is a gap since the pink is not filling, it needs to fill the entire pane,
+  // and the seam on top"). The page stood inside the seam's room, a band of
+  // the window's ground round it inside the pane's rim, with the seam drawn
+  // under it in that band. It lies on the pane's whole box now, as the
+  // plate's boxes do (`DevicePlate.scss`), and the seam is a layer over it
+  // with the fittings (below).
+  padding: 0 var(--frame-half);
 
   // The column is its own stacking context (`contain: layout`): this lies
-  // under the page and over nothing outside it.
+  // under the page and over nothing outside it. Its seam is drawn over the
+  // page (below).
   &::before {
     @include pane-box;
     z-index: -1;
     right: var(--frame-half);
     left: var(--frame-half);
+    outline: none;
+  }
+
+  // The seam, over the page's cards and under no pointer; a theme's
+  // fittings on the same layer where it has them.
+  &::after {
+    @include pane-fittings-layer;
+    right: var(--frame-half);
+    left: var(--frame-half);
+    border-radius: $card-radius;
+    background: none;
+    outline: 1px dashed var(--plate-stitch, transparent);
+    outline-offset: -7px;
   }
 
   // THE PAGE'S CARDS GIVE THEIR EDGE TO THE PANE (Ivan, 2026-12-15, the EQ
@@ -411,11 +400,10 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
   }
 }
 
-// A theme's fittings over the centre's pane, over the page's cards.
+// A theme's fittings over the centre's pane, over the page's cards, with
+// its seam.
 #{$off-plate-fitted}::after {
-  @include pane-fittings-layer;
-  right: var(--frame-half);
-  left: var(--frame-half);
+  @include pane-fittings;
 }
 
 // *** The rack's page *******************************************************

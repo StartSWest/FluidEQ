@@ -108,3 +108,32 @@ describe('the frame a theme makes of the rails, the tabs and the name', () => {
     ).toBe('inline');
   });
 });
+
+// Ivan, 2026-12-15, the Library in Velvet lounge: "inside the centre pane
+// there is a gap since the pink is not filling, it needs to fill the entire
+// pane, and the seam on top".
+describe('the page in the centre’s pane, off the plate', () => {
+  const frame = rulesOf('ThemeFrame.scss');
+  const OFF =
+    ':root[data-theme-plate]:not(.is-scene-column) .app-workspace:not(.is-app-full) > .center-workspace:not(.is-graph-full):not(:has(> .middle-content > .workspace-tab-panel--eq)):not(:has(> .middle-content > .workspace-tab-panel--dsp > .workspace-tab-panel__scroll > .dsp-studio))';
+  const one = (selector: string, property: string) => {
+    const values = having(frame, selector)
+      .map((rule) => rule.declarations.get(property))
+      .filter((value) => value !== undefined);
+    expect(values).toHaveLength(1);
+    return values[0];
+  };
+
+  it('lies on the pane’s whole box, with no band of ground round it', () => {
+    expect(one(OFF, 'padding')).toBe('0 var(--frame-half)');
+  });
+
+  it('has the seam stitched over it, not under it', () => {
+    expect(one(`${OFF}::before`, 'outline')).toBe('none');
+    expect(one(`${OFF}::after`, 'outline')).toBe(
+      '1px dashed var(--plate-stitch, transparent)',
+    );
+    expect(one(`${OFF}::after`, 'z-index')).toBe('2');
+    expect(one(`${OFF}::after`, 'pointer-events')).toBe('none');
+  });
+});

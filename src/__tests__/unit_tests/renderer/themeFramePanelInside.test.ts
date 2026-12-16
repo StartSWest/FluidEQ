@@ -11,7 +11,10 @@
  * jsdom lays nothing out, so the lengths the sheet writes are worked out here
  * as the browser would, for a theme with a seam and one without, and the rows
  * are held inside the rim's lines and the stitch, at the width they have with
- * no theme.
+ * no theme. Beside the page and opened over it alike, and in every state of
+ * the fold: the pane is drawn on the panel, which only slides (Ivan, the same
+ * day: "when the side pane is opening it shows no gap ... with the theme bg
+ * from the start").
  */
 
 import {
@@ -21,8 +24,9 @@ import {
 } from '../../utils/stylesheetRules';
 
 const SHELL = ':root[data-theme-plate] .app-workspace:not(.is-app-full)';
-const OPEN = `${SHELL}:not(.is-sound-pane-narrow) > .right-content.is-shown`;
-const PANEL = `${OPEN} > .right-content__panel`;
+const PANEL = `${SHELL} > .right-content > .right-content__panel`;
+// Shown, or on its way in or out: the pane goes with the panel.
+const MOVING = `${SHELL} > .right-content:is(.is-shown, .is-sliding) > .right-content__panel`;
 const RIM = 2; // the rim's edge and a bevel's inner line
 const STITCH = 7; // the seam's line, `outline-offset: -7px`
 
@@ -112,48 +116,46 @@ const declared = (
 };
 
 describe.each([
-  ['a theme with a seam', '13px'],
-  ['a theme with none', '0px'],
-])('the sound panel under %s', (_name, seam) => {
+  ['beside the page', 'a theme with a seam', BESIDE, '13px'],
+  ['beside the page', 'a theme with none', BESIDE, '0px'],
+  ['opened over the page', 'a theme with a seam', OVER, '13px'],
+  ['opened over the page', 'a theme with none', OVER, '0px'],
+])('the sound panel %s under %s', (_where, _name, at, seam) => {
   const vars: Record<string, string> = {
     '--frame-gap': '6px',
     '--frame-half': '3px',
     '--plate-seam-room': seam,
+    '--sound-pane-frame': declared(frame, SHELL, '--sound-pane-frame'),
   };
-  const length = (rules: IRule[], selector: string, property: string) =>
-    lengthOf(declared(rules, selector, property), vars);
-  vars['--sound-pane-frame'] = declared(frame, SHELL, '--sound-pane-frame');
-
-  const column = length(
-    frame,
-    `${SHELL}:not(.is-sound-pane-narrow)`,
-    '--sound-pane-width',
-  );
+  const length = (selector: string, property: string, media?: string) =>
+    lengthOf(declared(frame, selector, property, media), vars);
+  // The drawer's own width at a window wider than its 90vw.
   const panelWidth = lengthOf(
-    declared(
-      frame,
-      `${SHELL} > .right-content > .right-content__panel`,
-      '--sound-pane-open',
-      BESIDE,
+    declared(frame, PANEL, '--sound-pane-open', at).replace(
+      /min\(([\d.]+px),\s*[\d.]+vw\)/,
+      '$1',
     ),
     vars,
   );
   vars['--sound-pane-open'] = `${panelWidth}px`;
-  const border = lengthOf(
-    declared(frame, PANEL, 'border').replace(/\s+solid.*$/, ''),
-    vars,
-  );
   const rows = `${PANEL} > .right-content__scroll`;
-  const rowLeft = border + length(frame, rows, 'margin-left');
-  const rowRight = rowLeft + length(frame, rows, 'width');
-  // The pane, in the column's own lengths (the panel is the column's width,
-  // standing at its right).
-  const paneLeft = length(frame, `${OPEN}::before`, 'left');
-  const paneRight = column - length(frame, `${OPEN}::before`, 'right');
+  const rowLeft = length(rows, 'margin-left');
+  const rowRight = rowLeft + length(rows, 'width');
+  const pane = `${MOVING}::before`;
+  const paneLeft = length(pane, 'left');
+  const paneRight = panelWidth - length(pane, 'right');
   const clear = seam === '0px' ? RIM : STITCH;
 
-  it('fills its column, and no more: it reaches over no page', () => {
-    expect(panelWidth).toBe(column);
+  it('draws its pane on the panel, at the side panes’ places, while it is shown and while it slides', () => {
+    expect(declared(frame, pane, 'top')).toBe('8px');
+    expect(declared(frame, pane, 'bottom')).toBe('10px');
+    expect(declared(frame, pane, 'right')).toBe('var(--frame-gap)');
+    expect(declared(frame, pane, 'left')).toBe('var(--frame-half)');
+    // On the window's ground from the first frame: the panel lays it under
+    // its pane, whatever it crosses.
+    expect(declared(frame, MOVING, 'background')).toContain(
+      '--theme-ground-layers',
+    );
   });
 
   it('stands its rows inside the rim, and inside the stitch where there is one', () => {
@@ -172,73 +174,53 @@ describe.each([
         rule.declarations.has('width'),
     );
     const bare = lengthOf(rowsBare.declarations.get('width') ?? '', {
-      '--sound-pane-open': '330px',
+      '--sound-pane-open': at === BESIDE ? '330px' : '340px',
     });
-    expect(bare).toBe(329);
+    expect(bare).toBe(at === BESIDE ? 329 : 339);
     expect(rowRight - rowLeft).toBe(bare);
   });
 
   it('stands the footer over the rim at the pane’s foot', () => {
-    const foot =
-      border +
-      length(frame, `${PANEL} > .right-content__footer`, 'margin-bottom');
-    const paneFoot = length(frame, `${OPEN}::before`, 'bottom');
-    expect(foot).toBeGreaterThanOrEqual(paneFoot + clear);
+    const foot = length(`${PANEL} > .right-content__footer`, 'margin-bottom');
+    expect(foot).toBeGreaterThanOrEqual(10 + clear);
+  });
+
+  it('gives the panel no border: its button keeps one place, folded or open', () => {
+    const borders = frame.filter(
+      (rule) =>
+        // The panel's own box, not the pane drawn on it.
+        rule.selectors.some(
+          (selector) =>
+            selector.includes('.right-content__panel') &&
+            !selector.includes('::'),
+        ) &&
+        [...rule.declarations.keys()].some((key) => key.startsWith('border')),
+    );
+    expect(borders).toEqual([]);
   });
 });
 
-// Under the three-column width the panel opens over the page from its rail
-// (Ivan, 2026-12-15, Jade temple and a walnut theme, the panel's top and foot
-// circled: "when side is floating needs to respect same top and bottom gap").
-describe.each([
-  ['a theme with a seam', '13px'],
-  ['a theme with none', '0px'],
-])('the sound panel opened over the page under %s', (_name, seam) => {
-  const vars: Record<string, string> = {
-    '--frame-gap': '6px',
-    '--frame-half': '3px',
-    '--plate-seam-room': seam,
-    '--sound-pane-frame': declared(frame, SHELL, '--sound-pane-frame'),
-  };
-  const OPENED = `${SHELL} > .right-content:is(.is-open, .is-sliding) > .right-content__panel`;
-  const length = (selector: string, property: string) =>
-    lengthOf(declared(frame, selector, property, OVER), vars);
-  // The drawer's own width at a window wider than its 90vw.
-  const panelWidth = lengthOf(
-    declared(
-      frame,
-      `${SHELL} > .right-content > .right-content__panel`,
-      '--sound-pane-open',
-      OVER,
-    ).replace(/min\(([\d.]+px),\s*[\d.]+vw\)/, '$1'),
-    vars,
-  );
-  vars['--sound-pane-open'] = `${panelWidth}px`;
-  const border = lengthOf(
-    declared(frame, OPENED, 'border', OVER).replace(/\s+solid.*$/, ''),
-    vars,
-  );
-  const rows = `${OPENED} > .right-content__scroll`;
-  const rowLeft = border + length(rows, 'margin-left');
-  const rowRight = rowLeft + length(rows, 'width');
-  const clear = seam === '0px' ? RIM : STITCH;
-
-  // A pane on the panel is placed from inside the panel's border.
-  const place = (side: string) => border + length(`${OPENED}::before`, side);
-
-  it('is a pane at the side panes’ places, a gap off the bars and the window’s edge', () => {
-    expect(place('top')).toBe(8);
-    expect(place('bottom')).toBe(10);
-    expect(place('right')).toBe(6);
-    expect(place('left')).toBe(3);
-  });
-
-  it('stands its rows inside the pane’s rim, and inside the stitch where there is one', () => {
-    const paneLeft = place('left');
-    const paneRight = panelWidth - place('right');
-    expect(rowLeft).toBeGreaterThanOrEqual(paneLeft + clear);
-    expect(rowRight).toBeLessThanOrEqual(paneRight - clear);
-    // At the width they have with no theme: the drawer's 340px, less 1.
-    expect(rowRight - rowLeft).toBe(339);
+describe('the sound panel’s column beside the page', () => {
+  it('is as wide as the panel, and no wider: the panel reaches over no page', () => {
+    const vars = {
+      '--frame-gap': '6px',
+      '--frame-half': '3px',
+      '--plate-seam-room': '13px',
+      '--sound-pane-frame': declared(frame, SHELL, '--sound-pane-frame'),
+    };
+    const column = lengthOf(
+      declared(
+        frame,
+        `${SHELL}:not(.is-sound-pane-narrow)`,
+        '--sound-pane-width',
+        BESIDE,
+      ),
+      vars,
+    );
+    const panel = lengthOf(
+      declared(frame, PANEL, '--sound-pane-open', BESIDE),
+      vars,
+    );
+    expect(panel).toBe(column);
   });
 });
