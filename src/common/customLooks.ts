@@ -54,6 +54,11 @@ import {
 } from './graphTextures';
 import { type TGraphChannels, isGraphChannels } from './graphChannels';
 import {
+  DEFAULT_GRAPH_FINISH,
+  type IGraphFinish,
+  readGraphFinish,
+} from './graphFinish';
+import {
   REMOVED_STYLE_FALLBACK,
   isRemovedGraphStyle,
 } from './removedGraphStyles';
@@ -83,7 +88,11 @@ import {
  * A stored base plus seven numbers cannot outlive the form it names, and if the
  * form is ever removed the look simply falls back like any unknown id.
  */
-export interface ILookTuning {
+/**
+ * The form's settings, and how its figure is built up and answers the music
+ * (`IGraphFinish`, `graphFinish.ts`).
+ */
+export interface ILookTuning extends IGraphFinish {
   /** How many pieces a discrete form is broken into. Ignored by the rest. */
   columns: number;
   /** Join discrete marks with a thin line. */
@@ -459,6 +468,8 @@ export const getDefaultTuning = (style: GraphStyle): ILookTuning => {
     // Still unless asked for: a texture is a background to the reading.
     textureMotion: false,
     channels: 'joined',
+    // Off, every one, so a look made before them draws as it did.
+    ...DEFAULT_GRAPH_FINISH,
   };
 };
 
@@ -574,6 +585,7 @@ export const normalizeTuning = (
     channels: isGraphChannels(source.channels)
       ? source.channels
       : defaults.channels,
+    ...readGraphFinish(source),
   };
 };
 

@@ -420,6 +420,8 @@ const LiveTraceCanvas = ({
   // Where the music has carried the look's texture, kept per graph like the
   // peaks: a new look picks the travel up where the last one left it.
   const textureMotionRef = useRef(scenes.textureMotion);
+  // The finish's flare and the particles in the air, kept per graph too.
+  const finishStateRef = useRef(scenes.finish);
   // How hard the halo is being driven, carried between frames.
   const pumpRef = useRef(0);
   // The trace coming forward and going back — see the constant above. Opacity
@@ -507,6 +509,7 @@ const LiveTraceCanvas = ({
             pumpRef,
             accentStateRef,
             textureMotionRef,
+            finishStateRef,
             shownOpacityRef,
             shownStrokeWidthRef,
             nightRef,

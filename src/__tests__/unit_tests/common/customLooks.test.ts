@@ -83,6 +83,7 @@ import {
   withLookStops,
   serializeCustomLooks,
 } from 'common/customLooks';
+import { DEFAULT_GRAPH_FINISH } from 'common/graphFinish';
 
 const draftOf = (style: GraphStyle = 'bars'): ICustomLook =>
   createDraftLook(style, 'signal', 'A look');
@@ -165,6 +166,8 @@ describe('normalizeTuning', () => {
       patternSize: 16,
       textureMotion: false,
       channels: 'joined',
+      // The finish, off: a look saved before it (graphFinish.test.ts).
+      ...DEFAULT_GRAPH_FINISH,
     });
   });
 
@@ -861,6 +864,9 @@ describe('every stored setting is validated', () => {
       // How a picture lies (customLooksTextureFit.test.ts).
       'textureFit',
       'channels',
+      // The finish's six, read and held in range by `readGraphFinish`
+      // (graphFinish.test.ts).
+      ...Object.keys(DEFAULT_GRAPH_FINISH),
     ]);
     Object.keys(getDefaultTuning('bars')).forEach((key) => {
       expect(covered.has(key)).toBe(true);

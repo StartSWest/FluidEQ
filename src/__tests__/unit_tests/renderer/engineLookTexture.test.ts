@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * cost several times a plain look.
  */
 
+import { DEFAULT_GRAPH_FINISH } from 'common/graphFinish';
 import { isEngineLookStyle } from 'renderer/graph/engineLooks/engineLooks';
 import { createTextureOnce } from 'renderer/graph/engineLooks/textureOnce';
 import type { ISceneFrame } from 'renderer/graph/sceneGl';
@@ -22,6 +23,7 @@ const plain = {
   accents: false,
   accentBehind: false,
   border: false,
+  ...DEFAULT_GRAPH_FINISH,
 } as const;
 
 describe('which looks the engine draws with a texture', () => {
@@ -43,6 +45,18 @@ describe('which looks the engine draws with a texture', () => {
     expect(isEngineLookStyle('skyline', { ...plain, texture: 'hatch' })).toBe(
       false,
     );
+  });
+
+  it('leaves a designed look wearing a finish on the page, and no other', () => {
+    // Its cut, light, flare and particles are painted on the page's path
+    // of the figure (`graphFinish.ts`); the control is the plain one above.
+    expect(isEngineLookStyle('slope', { ...plain, cut: 'strata' })).toBe(false);
+    expect(isEngineLookStyle('echo', { ...plain, particles: 'sparks' })).toBe(
+      false,
+    );
+    expect(isEngineLookStyle('slope', plain)).toBe(true);
+    // A scene the engine paints whole stays the engine's, finish or none.
+    expect(isEngineLookStyle('ledbars', { ...plain, pulse: 1 })).toBe(true);
   });
 });
 

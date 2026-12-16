@@ -76,6 +76,12 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       'graph.legend.*',
     ],
   ],
+  // A figure's cut, light and particles (`graphFinish.ts`).
+  'src/renderer/components/LookFinishRows.tsx': [
+    ['look.cut.{none,segments,pixels,lamps,strata}', 'look.cut.*'],
+    ['look.finish.{flat,glass,satin,sheen}', 'look.finish.*'],
+    ['look.particles.{none,sparks,motes,flakes}', 'look.particles.*'],
+  ],
   'src/renderer/components/LookTextureRow.tsx': [
     [
       'look.texture.{none,hatch,crosshatch,rules,pinstripe,dots,grid,weave,scales,chevron,static,bricks,honeycomb,waves,speakers,image,tooBig,unreadable}',

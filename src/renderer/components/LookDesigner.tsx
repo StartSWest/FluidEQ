@@ -63,6 +63,7 @@ import {
 } from 'common/customLooks';
 import DialogClose from './DialogClose';
 import LookTextureRow from './LookTextureRow';
+import LookFinishRows from './LookFinishRows';
 import { useWindowColours, windowPrimary } from '../utils/windowInk';
 import { useTranslation } from '../utils/I18nContext';
 
@@ -655,6 +656,15 @@ const LookEditor = ({
             onChange={tune}
           />
         ) : null}
+
+        {/* How the figure is built up and how it answers the music: the
+            body's rows only while there is a body to cut and light. */}
+        <LookFinishRows
+          tuning={tuning}
+          showsBody={settings.finishBody && isFilled}
+          showsMusic={settings.finishMusic}
+          onChange={tune}
+        />
 
         {/* One figure or two. Left above the line and right below it, which
             is the only way a hard-panned mix or a channel that has dropped

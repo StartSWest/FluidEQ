@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { isAnalysisStyle } from './graphAnalysis';
+import { isSceneViewStyle } from './graphSceneViews';
 import { canGraphFill } from './graphStyleForms';
 import type { GraphStyle } from './graphStyles';
 
@@ -56,14 +57,31 @@ export interface ILookSettings {
   texture: boolean;
   channels: boolean;
   litPeaks: boolean;
+  /**
+   * The body's cut and light (`graphFinish.ts`): a form the page paints,
+   * while Filled. The measuring views and the scenes the engine paints have
+   * no body of the page's to cut.
+   */
+  finishBody: boolean;
+  /** The beat's flare and the particles: every form the page paints. */
+  finishMusic: boolean;
 }
 
 export const lookSettingsOf = (style: GraphStyle): ILookSettings => {
   const litPeaks = !isAnalysisStyle(style);
   const figure = FIGURES[style];
   if (figure) {
-    return { drawnAs: false, ...figure, litPeaks };
+    return {
+      drawnAs: false,
+      ...figure,
+      litPeaks,
+      finishBody: false,
+      finishMusic: false,
+    };
   }
+  // The page paints every form that is neither a measuring view nor a
+  // scene the engine draws (`drawLiveTraceFrame`).
+  const finishMusic = !isAnalysisStyle(style) && !isSceneViewStyle(style);
   if (!canGraphFill(style)) {
     return {
       drawnAs: false,
@@ -72,6 +90,8 @@ export const lookSettingsOf = (style: GraphStyle): ILookSettings => {
       texture: false,
       channels: true,
       litPeaks,
+      finishBody: false,
+      finishMusic,
     };
   }
   return {
@@ -81,6 +101,8 @@ export const lookSettingsOf = (style: GraphStyle): ILookSettings => {
     texture: true,
     channels: true,
     litPeaks,
+    finishBody: finishMusic,
+    finishMusic,
   };
 };
 

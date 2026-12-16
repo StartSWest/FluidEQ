@@ -712,3 +712,33 @@ it under the terms of the GNU General Public License version 3 or later.
 .look-designer__save {
   padding: 0 16px 0 12px;
 }
+
+// A finish's choice with a small drawing of itself before its name: the
+// cut, the light and the particles are shapes, and five words in German
+// read slower than five shapes.
+.look-finish__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.look-finish__glyph {
+  flex: none;
+  opacity: 0.75;
+
+  &--fill {
+    fill: currentColor;
+  }
+
+  &--stroke {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+
+  .is-on & {
+    opacity: 1;
+  }
+}

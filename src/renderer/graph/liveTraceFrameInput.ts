@@ -43,6 +43,7 @@ import { type SlopeField } from './slopeField';
 import { type IDashTrails } from './dashTrails';
 import { type IAccentState } from './graphAccents';
 import { type ITextureMotion } from './textureMotion';
+import { type IFinishState } from './graphFinishState';
 import { type NightSurfaces } from './nightSurfaces';
 
 // What a frame of the live graph is drawn from: the component's refs, the
@@ -148,6 +149,8 @@ export interface IDrawLiveTraceFrameInput {
   accentStateRef: RefObject<IAccentState>;
   /** Where the music has carried the look's texture (`textureMotion.ts`). */
   textureMotionRef: RefObject<ITextureMotion>;
+  /** The finish's flare and particles (`graphFinishState.ts`). */
+  finishStateRef: RefObject<IFinishState>;
   shownOpacityRef: RefObject<number>;
   shownStrokeWidthRef: RefObject<number>;
   nightRef: RefObject<NightSurfaces>;

@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { ILookTuning } from 'common/customLooks';
 import { isAnalysisStyle, type TAnalysisStyle } from 'common/graphAnalysis';
+import { hasGraphFinish, type IGraphFinish } from 'common/graphFinish';
 import { GRAPH_STYLE_LABELS, type GraphStyle } from 'common/graphStyles';
 import { SCENE_CONTRACT_VERSION } from 'common/sceneUniformContract';
 import { SCENE_PACK_SCHEMA, type IScenePack } from 'common/scenePacks';
@@ -158,16 +159,24 @@ const shaderOf = (style: GraphStyle): string | undefined => {
  * the scenes print the look's texture in their shaders (`lookTextured`,
  * `lookTexture.ts`); a designed look's texture is still the page's, printed
  * in the figure the page cuts it from, so one wearing a texture stays there.
+ * So is a designed look's finish (`graphFinish.ts`): its flare, light, cut
+ * and particles are painted on the figure's own path.
  */
 export const isEngineLookStyle = (
   style: GraphStyle,
   tuning: Pick<
     ILookTuning,
-    'filled' | 'texture' | 'accents' | 'accentBehind' | 'border'
+    | 'filled'
+    | 'texture'
+    | 'accents'
+    | 'accentBehind'
+    | 'border'
+    | keyof IGraphFinish
   >,
 ): boolean =>
   shaderOf(style) !== undefined &&
   !(tuning.filled && tuning.texture !== 'none' && isDesignedLookStyle(style)) &&
+  !(hasGraphFinish(tuning) && isDesignedLookStyle(style)) &&
   // A designed scene's border, and lit peaks hidden behind its figure, are
   // the page's general painter's, cut against the figure's own path: with
   // either on, the scene stays on the page whole. Lit peaks in front are

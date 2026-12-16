@@ -17,7 +17,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { toColumns } from 'common/graphShapes';
-import { type Projected, type ResolvedGraphPalette } from 'common/graphStyles';
+import { lookSettingsOf } from 'common/lookSettings';
+import {
+  isDiscreteGraphStyle,
+  type Projected,
+  type ResolvedGraphPalette,
+} from 'common/graphStyles';
 import { type RefObject } from 'react';
 import { heatColour } from './lookColours';
 import {
@@ -28,6 +33,8 @@ import {
   TracePaint,
 } from './liveTracePaint';
 import createDotPaths from './dotPaths';
+import { type IFinishFrame } from './graphFinishState';
+import { paintFinishBody, paintFinishParticles } from './graphFinishPaint';
 import { setAlpha, toCanvasPaint } from './liveTraceStyle';
 import {
   type createRainstormPaths,
@@ -188,6 +195,8 @@ interface IPaintCurvesInput {
   stemLayers: { tips: Path2D; lines: Path2D[]; hot: Path2D } | undefined;
   haloCanvasRef: RefObject<HTMLCanvasElement | null>;
   lit: number;
+  /** The look's finish this frame, when it wears one (`graphFinish.ts`). */
+  finishFrame: IFinishFrame | undefined;
   swell: number;
   paintPeaks: (
     canvasPaint: string | CanvasGradient,
@@ -282,6 +291,7 @@ const paintCurves = ({
   stemLayers,
   haloCanvasRef,
   lit,
+  finishFrame,
   swell,
   paintPeaks,
   crystalPaths,
@@ -579,6 +589,37 @@ const paintCurves = ({
       plot,
       texturePose,
     });
+    if (finishFrame) {
+      // Flare, light and cut, over the body and its texture and under its
+      // outline, so the outline stays whole round a cut body.
+      paintFinishBody({
+        context,
+        finish: tuning,
+        frame: finishFrame,
+        figure: curveFigure,
+        // The same answer the editor shows its rows by (`lookSettings.ts`).
+        hasBody: lookSettingsOf(chosen).finishBody,
+        isFilled,
+        paint: canvasPaint,
+        opacity,
+        strokeWidth,
+        plot,
+        base: sceneBase,
+        top: sceneTop,
+        // A form made of columns has its cut centred in each of them, on
+        // the even division `toColumns` lays them on.
+        columns:
+          isDiscreteGraphStyle(chosen) && figurePoints.length > tuning.columns
+            ? {
+                left: figurePoints[0][0],
+                stride:
+                  (figurePoints[figurePoints.length - 1][0] -
+                    figurePoints[0][0]) /
+                  tuning.columns,
+              }
+            : undefined,
+      });
+    }
     outlineTowers({
       cityPaths,
       isFilled,
@@ -684,6 +725,14 @@ const paintCurves = ({
       figure,
       canvasPaint,
     });
+    if (finishFrame) {
+      paintFinishParticles({
+        context,
+        frame: finishFrame,
+        paint: canvasPaint,
+        opacity,
+      });
+    }
     if (!tuning.accentBehind) {
       paintPeaks(canvasPaint, basePaint, paintFor);
     }

@@ -38,6 +38,7 @@ import { createAnalysisState } from './analysis/analysisFrame';
 import { createSceneViewState } from './sceneViews/drawSceneView';
 import { createAccentState } from './graphAccents';
 import { createTextureMotion } from './textureMotion';
+import { createFinishState } from './graphFinishState';
 
 // Every scene's state as the live graph first holds it.
 
@@ -73,6 +74,7 @@ const createSceneStates = () => ({
   legend: legendWords(() => ''),
   accent: createAccentState(),
   textureMotion: createTextureMotion(),
+  finish: createFinishState(),
 });
 
 export default createSceneStates;
