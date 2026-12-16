@@ -158,9 +158,8 @@ const EqPresetTab = () => {
   const isDspOn = useFeatureOn('dsp');
   const isDraftHere = editSession !== undefined && !editSession.gaming;
   // With DSP off a draft is edited here, unless it was put aside to browse
-  // or parked by a pick; then it waits in its bar over the presets.
-  const isEditingCurveHere =
-    isDraftHere && !isDspOn && !editSession.parked && !editSession.isAside;
+  // or by a pick that parked it; then it waits in its bar over the presets.
+  const isEditingCurveHere = isDraftHere && !isDspOn && !editSession.isAside;
   const curveDesign = usePresetCurveDesign();
   const gridRef = useRef<HTMLDivElement>(null);
   // Not while a preset is being put on: disabling every tile for that half

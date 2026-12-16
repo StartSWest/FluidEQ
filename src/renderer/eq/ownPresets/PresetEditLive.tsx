@@ -55,7 +55,9 @@ const PresetEditLive = () => {
     });
   }, [curve, presetId, setGlobalError, setVoicing]);
 
-  // The rack the draft was last heard with: what a parked draft keeps.
+  // The rack the draft was last heard with: what a parked draft keeps. A
+  // pick's rack never lands here: the effect that parks runs first, on the
+  // same render, and the session it parks is no longer live after it.
   const heardRack = useRef<IDspSettings | undefined>(undefined);
 
   // Another preset picked while a copy is open — the presets, the chain's
@@ -92,10 +94,6 @@ const PresetEditLive = () => {
     if (presetId === undefined) {
       startRack.current = undefined;
       heardRack.current = undefined;
-      return;
-    }
-    // A pick's rack is the pick's, never the draft's (the effect above).
-    if (dsp.presetId !== '' && dsp.presetId !== presetId) {
       return;
     }
     heardRack.current = dsp;
