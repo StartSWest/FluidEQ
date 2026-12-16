@@ -171,6 +171,53 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   @include studio-rail-icon;
 }
 
+// The Folders shelf and, over the end of its row where the other shelves
+// say their count, the way to what is playing. Laid over the row, so a song
+// loading or ending takes no room from the name and moves nothing.
+.library-rail__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  // The name ends short of the button in every language, never under it.
+  &:has(> .library-rail__locate) > .library-rail__item {
+    padding-right: 32px;
+  }
+}
+
+.library-rail__locate {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-xs;
+  background: none;
+  color: $secondary-light;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: $transition-control;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover {
+    background: $fill-hover;
+    color: $text-primary;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
+  }
+}
+
 .library-rail__label {
   min-width: 0;
   @include truncate;

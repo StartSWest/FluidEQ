@@ -18,7 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { useCallback, useEffect, useState } from 'react';
-import { albumKey } from '../../common/library/grouping';
+import { albumKey, trackFolderPath } from '../../common/library/grouping';
 import type { ILibraryTrack } from '../../common/library/types';
 import { usePlaybackOwner } from '../audio/playbackOwner';
 import keepsPlayerMounted from '../audio/playerMount';
@@ -30,6 +30,7 @@ import {
 } from '../audio/transportSource';
 import { useFeatureOn } from '../utils/features';
 import { useHasPendingKaraokeHandoff } from '../library/karaokeHandoff';
+import type { ILibraryRevealRequest } from '../library/LibraryWorkspace';
 import { useSceneLook } from '../utils/graphStyle';
 import type { TWorkspaceTab } from '../workspaceTabs';
 
@@ -191,7 +192,7 @@ const usePlayerMounts = ({
   // makes pressing it twice for the same album work: an id alone would look
   // unchanged after the user had navigated away, and do nothing.
   const [libraryReveal, setLibraryReveal] = useState<
-    { albumId: string; trackId: string; nonce: number } | undefined
+    ILibraryRevealRequest | undefined
   >(undefined);
   /** Opening the album was only half of "show me what is playing": it landed
    * the reader on the right page and left them to find the row, which on a
@@ -202,6 +203,7 @@ const usePlayerMounts = ({
       selectTopWorkspaceTab('library');
       setLibraryReveal((current) => ({
         albumId: albumKey(track),
+        folderPath: trackFolderPath(track.path),
         trackId: track.id,
         nonce: (current?.nonce ?? 0) + 1,
       }));

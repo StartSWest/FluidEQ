@@ -42,6 +42,7 @@ import LibraryEmptyState from './LibraryEmptyState';
 import Spinner from '../icons/Spinner';
 import LibraryPlaceBar from './LibraryPlaceBar';
 import KaraokePaneSplitter from '../karaoke/KaraokePaneSplitter';
+import { trackFolderPath } from '../../common/library/grouping';
 import { type ILibraryWorkspaceProps } from './LibraryWorkspace';
 import { type TLibraryWorkspaceShelf } from './useLibraryWorkspaceShelf';
 import { type TLibraryWorkspaceNavigation } from './useLibraryWorkspaceNavigation';
@@ -158,6 +159,8 @@ const LibraryWorkspaceView = ({
     sort,
     query,
     openFolderPath,
+    folderRevealCount,
+    playingTrack,
     openPlaylistId,
     karaokeSkippedCount,
     isSearching,
@@ -183,6 +186,7 @@ const LibraryWorkspaceView = ({
     handleShowPlaylist,
     handleAllMusic,
     handlePlaceFolder,
+    handleShowPlayingFolder,
   } = steps;
   const counts = useShelfCounts();
   const rail = useLibraryRailWidth();
@@ -362,6 +366,19 @@ const LibraryWorkspaceView = ({
             roots={roots}
             playlists={playlists}
             openFolderPath={openFolderPath}
+            folderRevealCount={folderRevealCount}
+            onGoToPlaying={
+              playingTrack
+                ? () => {
+                    leaveFor(() =>
+                      handleShowPlayingFolder(
+                        trackFolderPath(playingTrack.path),
+                        playingTrack.id,
+                      ),
+                    );
+                  }
+                : undefined
+            }
             openPlaylistId={openPlaylistId}
             onBrowseMode={(mode) => {
               leaveFor(() => handleBrowseMode(mode));

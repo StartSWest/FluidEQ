@@ -59,6 +59,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': '管理文件夹',
   'library.rail.resize': '列表宽度',
   'library.tree.more': '还有 {count} 个…',
+  'library.tree.goToPlaying': '转到正在播放的内容',
   'library.history': '后退和前进',
   'library.forward': '前进',
   'library.length.minutes': '{minutes} 分钟',

@@ -61,6 +61,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': 'Le tue cartelle',
   'library.rail.resize': 'Larghezza dell’elenco',
   'library.tree.more': 'Altre {count}…',
+  'library.tree.goToPlaying': 'Vai a ciò che sta suonando',
   'library.history': 'Indietro e avanti',
   'library.forward': 'Avanti',
   'library.length.minutes': '{minutes} min',

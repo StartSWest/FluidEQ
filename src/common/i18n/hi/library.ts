@@ -60,6 +60,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': 'आपके फ़ोल्डर',
   'library.rail.resize': 'सूची की चौड़ाई',
   'library.tree.more': '{count} और…',
+  'library.tree.goToPlaying': 'जो चल रहा है, उस पर जाएँ',
   'library.history': 'पीछे और आगे',
   'library.forward': 'आगे',
   'library.length.minutes': '{minutes} मिनट',

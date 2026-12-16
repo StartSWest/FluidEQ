@@ -58,6 +58,7 @@ const library = {
   'library.roots.manage': 'Your folders',
   'library.rail.resize': 'List width',
   'library.tree.more': '{count} more…',
+  'library.tree.goToPlaying': 'Go to what is playing',
   'library.history': 'Back and forward',
   'library.forward': 'Forward',
   'library.length.minutes': '{minutes} min',

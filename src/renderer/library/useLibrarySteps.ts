@@ -27,12 +27,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  * walk the reader back onto a record that no longer exists.
  */
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import type { TLibraryBrowseMode } from '../../common/library/types';
 import { parentFolderPath } from '../../common/library/grouping';
 import { type ILibraryPlace, useLibraryHistory } from './useLibraryHistory';
 import { type TLibraryWorkspaceShelf } from './useLibraryWorkspaceShelf';
 import { type TLibraryWorkspaceNavigation } from './useLibraryWorkspaceNavigation';
+import { type ILibraryRevealRequest } from './LibraryWorkspace';
 
 /** `fn`, with the place it leaves remembered before it moves. */
 const stepping =
@@ -45,6 +46,8 @@ const stepping =
 const useLibrarySteps = (
   shelf: TLibraryWorkspaceShelf,
   navigation: TLibraryWorkspaceNavigation,
+  /** "Show me what is playing", from the now-playing bar. */
+  revealRequest: ILibraryRevealRequest | undefined,
 ) => {
   const {
     roots,
@@ -62,6 +65,8 @@ const useLibrarySteps = (
     setOpenPlaylistId,
     setIsFolderOpened,
     drillInDrivenMode,
+    revealRow,
+    showPlayingFolder,
   } = shelf;
   const {
     handleBrowseMode,
@@ -216,6 +221,46 @@ const useLibrarySteps = (
     goForward();
   }, [goForward]);
 
+  /**
+   * "Show me what is playing", asked for by the now-playing bar: a move like
+   * any other, so Back returns to where the reader stood. Keyed on the nonce,
+   * so pressing it twice for the same song still moves the reader.
+   *
+   * On Folders it stays on Folders and goes to the song's folder: taken to
+   * Albums, the reader lost the tree and the folder they stood in (Ivan,
+   * 2026-12-15: "if folders was opened it needs to show it and what is
+   * currently playing"). Elsewhere the song's album opens, which only exists
+   * on Albums; the shelf change marks itself as bringing its own drill-in,
+   * or the effect that closes one on every other shelf change would close
+   * the album as it opened.
+   */
+  const revealNonce = revealRequest?.nonce;
+  useEffect(() => {
+    if (revealRequest === undefined) {
+      return;
+    }
+    remember();
+    if (browseMode === 'folder') {
+      showPlayingFolder(revealRequest.folderPath, revealRequest.trackId);
+      return;
+    }
+    drillInDrivenMode.current = 'album';
+    setBrowseMode('album');
+    setOpenArtistId(undefined);
+    setOpenFolderPath(undefined);
+    setOpenAlbumId(revealRequest.albumId);
+    revealRow(revealRequest.trackId);
+    // Once per request, which the nonce names: listing the request, the
+    // shelf or the moves would fire it again for an unrelated render that
+    // happened to change one of them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealNonce]);
+
+  const showPlayingFolderStep = useMemo(
+    () => stepping(remember, showPlayingFolder),
+    [remember, showPlayingFolder],
+  );
+
   // The moves keep their identities while only the arrows' state changes:
   // they reach memoised rows and covers, which should not redraw because a
   // step was taken somewhere else.
@@ -256,6 +301,7 @@ const useLibrarySteps = (
 
   return {
     ...moves,
+    handleShowPlayingFolder: showPlayingFolderStep,
     canGoBack: history.canGoBack || isNarrowed,
     canGoForward: history.canGoForward,
     handleGoBack,

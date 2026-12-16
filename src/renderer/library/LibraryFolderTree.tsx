@@ -60,6 +60,12 @@ import { formatCount } from './libraryFormat';
 import { useLibraryAnswer } from './useLibraryAnswer';
 import { isBeneathRoots } from './libraryPlaces';
 import { TREE_OPEN_KEY } from './libraryWorkspacePrefs';
+import {
+  type ITreeBranch,
+  ROOTS_BRANCH,
+  recallBranch,
+  rememberBranch,
+} from './libraryTreeMemory';
 import LibraryFolderMenu from './LibraryFolderMenu';
 
 /**
@@ -97,6 +103,31 @@ const foldersOf = (
   (items ?? []).filter(
     (item): item is ILibraryFolderItem => item.kind === 'folder',
   );
+
+/**
+ * The folders under `parent` as the store last said, and until it has said
+ * anything since this mounted, as it said last time (`libraryTreeMemory`):
+ * a branch coming back is drawn whole on its first frame.
+ */
+const useTreeBranch = (
+  parent: string,
+  request: Extract<TLibraryRequest, { type: 'page' }>,
+): ITreeBranch | undefined => {
+  const answer = useLibraryAnswer(request);
+  const fresh = useMemo(
+    () =>
+      answer === undefined
+        ? undefined
+        : { folders: foldersOf(answer.items), total: answer.total },
+    [answer],
+  );
+  useEffect(() => {
+    if (fresh !== undefined) {
+      rememberBranch(parent, fresh);
+    }
+  }, [parent, fresh]);
+  return fresh ?? recallBranch(parent);
+};
 
 interface ITreeContext {
   selected: string | undefined;
@@ -251,9 +282,10 @@ const FolderBranch = ({
   context: ITreeContext;
 }) => {
   const { t } = useTranslation();
-  const answer = useLibraryAnswer(branchRequest(parent));
-  const folders = foldersOf(answer?.items);
-  const hidden = (answer?.total ?? 0) - folders.length;
+  const request = useMemo(() => branchRequest(parent), [parent]);
+  const branch = useTreeBranch(parent, request);
+  const folders = branch?.folders ?? [];
+  const hidden = (branch?.total ?? 0) - folders.length;
   return (
     <ul role="group" className="library-tree__group">
       {folders.map((folder) => (
@@ -323,16 +355,23 @@ const writeOpenFolders = (open: ReadonlySet<string>): void => {
 const LibraryFolderTree = ({
   roots,
   openFolderPath,
+  revealCount,
   onOpenFolder,
 }: {
   roots: readonly ILibraryRoot[];
   /** The folder the reader stands in, lit and kept in view. */
   openFolderPath: string | undefined;
+  /**
+   * How many times the reader has asked to be taken to what is playing.
+   * Each ask opens the way down to the lit folder and brings it into view,
+   * even when it is the folder already lit, its branch since shut or
+   * scrolled away.
+   */
+  revealCount: number;
   onOpenFolder: (folderPath: string) => void;
 }) => {
   const { t, locale } = useTranslation();
-  const rootsAnswer = useLibraryAnswer(ROOTS_REQUEST);
-  const rootFolders = foldersOf(rootsAnswer?.items);
+  const rootFolders = useTreeBranch(ROOTS_BRANCH, ROOTS_REQUEST)?.folders ?? [];
   /**
    * Which folders are open, as the reader left them - across a tab switch,
    * which takes the rail down, and a restart (Ivan, 2026-11-18: the Library
@@ -365,7 +404,24 @@ const LibraryFolderTree = ({
       above.forEach((path) => next.add(path));
       return next;
     });
-  }, [openFolderPath, roots]);
+  }, [openFolderPath, roots, revealCount]);
+
+  // Taken to what is playing: the lit row has the keyboard's place and comes
+  // into view. A row still to mount, behind a branch the effect above just
+  // opened, is brought into view as it mounts lit (`revealSelected`).
+  const revealedCount = useRef(revealCount);
+  useEffect(() => {
+    if (revealedCount.current === revealCount) {
+      return;
+    }
+    revealedCount.current = revealCount;
+    setFocused(openFolderPath);
+    revealSelected(
+      treeRef.current?.querySelector<HTMLDivElement>(
+        '[role="treeitem"][aria-selected="true"]',
+      ) ?? null,
+    );
+  }, [revealCount, openFolderPath]);
 
   const player = useLibraryPlayerSessionIfAny();
   const playingPath = player?.track?.path;

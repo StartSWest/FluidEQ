@@ -63,6 +63,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': 'フォルダーの管理',
   'library.rail.resize': 'リストの幅',
   'library.tree.more': 'ほか {count} 件…',
+  'library.tree.goToPlaying': '再生中の曲へ移動',
   'library.history': '戻る・進む',
   'library.forward': '進む',
   'library.length.minutes': '{minutes} 分',

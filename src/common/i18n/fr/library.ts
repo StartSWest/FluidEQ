@@ -63,6 +63,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': 'Vos dossiers',
   'library.rail.resize': 'Largeur de la liste',
   'library.tree.more': '{count} de plus…',
+  'library.tree.goToPlaying': 'Aller à ce qui est en lecture',
   'library.history': 'Précédent et suivant',
   'library.forward': 'Suivant',
   'library.length.minutes': '{minutes} min',

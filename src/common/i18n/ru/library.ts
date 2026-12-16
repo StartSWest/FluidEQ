@@ -63,6 +63,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': 'Ваши папки',
   'library.rail.resize': 'Ширина списка',
   'library.tree.more': 'Ещё {count}…',
+  'library.tree.goToPlaying': 'Перейти к тому, что играет',
   'library.history': 'Назад и вперёд',
   'library.forward': 'Вперёд',
   'library.length.minutes': '{minutes} мин',

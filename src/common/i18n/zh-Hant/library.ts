@@ -39,6 +39,7 @@ const library = {
   'library.roots.manage': '管理資料夾',
   'library.rail.resize': '清單寬度',
   'library.tree.more': '還有 {count} 個…',
+  'library.tree.goToPlaying': '前往正在播放的內容',
   'library.history': '返回與前進',
   'library.forward': '前進',
   'library.length.minutes': '{minutes} 分鐘',

@@ -40,6 +40,7 @@ const library = {
   'library.roots.manage': '폴더 관리',
   'library.rail.resize': '목록 너비',
   'library.tree.more': '{count}개 더…',
+  'library.tree.goToPlaying': '재생 중인 곡으로 이동',
   'library.history': '뒤로 및 앞으로',
   'library.forward': '앞으로',
   'library.length.minutes': '{minutes}분',
