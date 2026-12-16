@@ -47,6 +47,12 @@ Reading it:
   to tell which, then add the case.
 - `mapAs` in the spec overrides the default redirect (by basename) when two
   modules share a name.
+- **The control fails with "Cannot find module 'common/...'"**: a module that
+  imports by the `common/` or `renderer/` alias is resolved from the copy's
+  own folder, and a scratch folder outside the checkout has no `src` above
+  it. Run with `FLUIDEQ_SCRATCH` set to a folder inside the worktree
+  (`<worktree>/.claude/scratch`, git-ignored). Each control run outside it
+  cost two minutes and proved nothing.
 
 ## Refactors: prove nothing changed
 

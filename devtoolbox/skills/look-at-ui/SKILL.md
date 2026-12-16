@@ -63,6 +63,10 @@ clock. Software GL only while the user works (`heavy-jobs`); SwiftShader cannot
 play scenes, so a scene stage needs the GPU briefly or a still. The browser
 pane, when hidden, runs no `requestAnimationFrame` and returns stale or cropped
 screenshots: use it for DOM measurements, `shot.mjs` for pictures.
+Headless Chrome's `--window-size` under about 500 px lays the page out wider
+than the shot and crops it, so a phone width looks broken when it is not: set
+the width with the DevTools device metrics (as `shot.mjs` does) and check
+`scrollWidth` equals `clientWidth`.
 
 ## 4. Measure the extremes, not just the normal size
 
