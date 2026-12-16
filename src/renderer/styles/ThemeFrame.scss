@@ -455,14 +455,25 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
 // picture, and every name on the page was read over stars.
 //
 // So the plate under the rack's page keeps its place, its edge and its seam,
-// and is what every other page's pane is: no face of its own, the window's
-// ground through it (above); the stage on it is a card in the skin
+// and wears what every other page wears: the section's face, which the
+// Mic, Gaming Lab and Share Audio pages' cards lay over the same pane
+// (`section-card`). The stage on it is a card in the skin
 // (`_dspStageCard.scss`). The EQ page, which has no stage, keeps the
 // theme's material.
+//
+// IT HAD NO FACE AT ALL (Ivan, 2026-12-16, Synthwave and Paper studio: "is
+// not the theme is dsp page bg", "each time I open the dsp page it's even
+// worse"). The plate gave up its face here for "the window's ground through
+// it", which was true of the other pages' panes but not of the pages: their
+// cards cover the pane with the section's face, and the rack's page has no
+// such card (`DevicePlate.scss` clears it, for the plate). So the empty page
+// under the stage, and the list of stages beside it, stood on the raw ground
+// - Synthwave's grid and its red gradient, Paper studio's flat tan - where
+// every other page stood on the section's face.
 #{$framed}:not(.is-scene-column)
   .app-workspace
   > .center-workspace:not(.is-graph-full)#{$rack-page}::before {
-  background: none;
+  background: $surface-section;
 }
 
 // THE GRAPH'S CARD UNDER IT KEEPS THE THEME'S MATERIAL (Ivan, the same day,

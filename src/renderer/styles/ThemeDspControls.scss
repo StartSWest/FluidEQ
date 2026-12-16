@@ -270,8 +270,17 @@ $grip: linear-gradient(
 
 // On a light window the capsule switch keeps the window's filled slot, which
 // reads on white where a tint was a pale smudge (`Switch.scss`).
-#{marked(capsule, "[data-window-ink='dark']")} .switch-checkbox:checked + .switch-label {
-  background: $secondary-default;
+//
+// Nested, never written after the interpolation: `marked()` is a list of
+// three selectors, and a selector written after `#{...}` joins only the
+// last of them. The first two then matched the rack and the Gaming and Mic
+// stages themselves, and filled them with the accent: the whole rack page,
+// and the Mic page round its stage, stood on a flat tan under Paper studio
+// (Ivan, 2026-12-16: "some themes not good that bg color is not right").
+#{marked(capsule, "[data-window-ink='dark']")} {
+  .switch-checkbox:checked + .switch-label {
+    background: $secondary-default;
+  }
 }
 
 // *** A line ******************************************************************
@@ -305,8 +314,12 @@ $grip: linear-gradient(
 }
 
 // Over the light window's filled segment too (`_buttonFaces.scss`).
-#{marked(line, "[data-window-ink='dark']")} #{$chosen} {
-  background: none;
+// Nested, as above: written after the list it took the face off the rack
+// and off the Gaming and Mic stages themselves.
+#{marked(line, "[data-window-ink='dark']")} {
+  #{$chosen} {
+    background: none;
+  }
 }
 
 // *** Focus, over every face above ********************************************

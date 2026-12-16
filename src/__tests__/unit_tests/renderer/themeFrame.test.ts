@@ -232,7 +232,7 @@ describe('the frame, as the stylesheets draw it', () => {
   // "fix DSP, it should be like in the mic one, with the card inside only".
   // The rack's page wore the theme's whole picture under its bar, its rail
   // and its stage at once.
-  it('gives the plate under the rack’s page no face of its own, as the other pages’ pane has none, and changes nothing else', () => {
+  it('gives the plate under the rack’s page the face the other pages’ cards lay on their panes, and changes nothing else', () => {
     const RACK =
       ':has(> .middle-content > .workspace-tab-panel--dsp > .workspace-tab-panel__scroll > .dsp-studio)';
     const faces = frame.filter((rule) =>
@@ -250,9 +250,14 @@ describe('the frame, as the stylesheets draw it', () => {
     ).toBe(true);
     // The EQ page, which has no stage, keeps the theme's material.
     expect(selector).not.toContain('workspace-tab-panel--eq');
-    // Its place, its edge and its seam stay the plate's own.
+    // Its place, its edge and its seam stay the plate's own; its face is the
+    // section's, which the other pages' cards lay over their panes (Ivan,
+    // 2026-12-16: with none, the rack's page stood on the window's raw
+    // ground, "is not the theme is dsp page bg"; `dspPageGround.test.ts`).
     expect([...faces[0].declarations.keys()]).toEqual(['background']);
-    expect(faces[0].declarations.get('background')).toBe('none');
+    expect(faces[0].declarations.get('background')).not.toMatch(
+      /^(none|transparent)$/,
+    );
     // Ivan, 2026-12-15, the Store's page in a leather theme: "I can see there
     // is a color below the center pane, that's the one I would prefer". The
     // pane off the plate is its rim and seam round the window's ground: no

@@ -136,6 +136,23 @@ $screens: ':is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph, .dsp-room
   }
 }
 
+// Dimmed once. A stage the whole chain has bypassed dims what is on its
+// card (`.dsp-stage.is-disabled > * > *`, `_dspPanel.scss`), and its
+// picture, switched off with it, dimmed again inside that: the trace, the
+// screen's status and its legend stood at 0.45 of 0.45, a fifth, and read as
+// gone rather than off (2026-12-16).
+#{$stage}.is-disabled
+  :is(
+    .dsp-eq-plot,
+    .dsp-denoise-graph,
+    .dsp-dimension-graph,
+    .dsp-room-graph,
+    .dsp-crossfade-preview
+  ).is-off
+  > * {
+  opacity: 1;
+}
+
 // *** How a screen is set in the plate ****************************************
 
 // Sunk: no bezel, the glass let into the plate, a dark line along its top
