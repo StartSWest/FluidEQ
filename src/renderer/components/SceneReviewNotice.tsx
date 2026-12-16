@@ -16,6 +16,7 @@ import { markSceneReviewSeen, useSceneReview } from '../plus/sceneReviewStore';
 import { useTranslation } from '../utils/I18nContext';
 import { useNoticeTurn } from '../utils/noticeTurn';
 import CompactFrame from './CompactFrame';
+import SceneNoticePicture from './SceneNoticePicture';
 import { DockedNotice } from './NoticeDock';
 import '../styles/SceneReviewNotice.scss';
 
@@ -146,7 +147,12 @@ export default function SceneReviewNotice() {
       <CompactFrame
         className="scene-review-notice"
         tone={notice.kind === 'rejected' ? 'warn' : 'accent'}
-        icon={<MenuIcon name={MARKS[notice.kind]} />}
+        icon={
+          <SceneNoticePicture
+            notice={notice}
+            mark={<MenuIcon name={MARKS[notice.kind]} />}
+          />
+        }
         title={title}
         titleId="scene-review-notice-title"
         role="dialog"

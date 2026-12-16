@@ -31,6 +31,8 @@ export type TSceneReviewNotice =
       swatch: string[];
       /** True when a version of it was out before: an update, not a first. */
       update: boolean;
+      /** One of FluidEQ's own, kept under the reserved creator (server 0165). */
+      official?: true;
       keys: string[];
     }
   | {
@@ -45,6 +47,8 @@ export type TSceneReviewNotice =
       block?: IPublishingBlockChoice;
       /** The version members still have, which a refused update leaves out. */
       liveVersion?: number;
+      /** One of FluidEQ's own, kept under the reserved creator (server 0165). */
+      official?: true;
       keys: string[];
     };
 
@@ -103,6 +107,7 @@ export const sceneReviewNotice = ({
       update:
         latest.firstVersion !== undefined &&
         latest.firstVersion < latest.version,
+      ...(latest.official ? { official: true as const } : {}),
       keys,
     };
   }
@@ -119,6 +124,7 @@ export const sceneReviewNotice = ({
     ...(latest.reasonNotes ? { reasonNotes: latest.reasonNotes } : {}),
     ...(latest.block ? { block: latest.block } : {}),
     ...(latest.liveVersion ? { liveVersion: latest.liveVersion } : {}),
+    ...(latest.official ? { official: true as const } : {}),
     keys,
   };
 };
