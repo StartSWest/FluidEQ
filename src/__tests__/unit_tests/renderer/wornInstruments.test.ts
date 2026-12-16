@@ -93,7 +93,14 @@ describe('the worn wave and meter', () => {
     expect(wornWave()).toBeUndefined();
     wearInstrument('wave', 'neon');
     wearInstrument('meter', 'leds');
-    expect(wornWave()).toEqual({ recipe: WAVE, names: { en: 'neon' } });
+    // Its pictures and its name and version travel with it: the art's
+    // pictures are decoded once per pack (`artImages.ts`).
+    expect(wornWave()).toEqual({
+      recipe: WAVE,
+      names: { en: 'neon' },
+      pictures: {},
+      pack: 'neon@1',
+    });
     expect(wornMeter()?.recipe).toBe(METER);
     wearInstrument('wave', undefined);
     expect(wornWave()).toBeUndefined();

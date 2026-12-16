@@ -4,7 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { readMeterArt, type IMeterArt } from './meterArt';
 import { METER_STYLES, type MeterStyle } from './meterStyles';
+import { readWaveArt, type IWaveArt } from './waveArt';
 import { WAVEFORM_STYLES, type WaveformStyle } from './waveformStyles';
 
 /**
@@ -53,6 +55,8 @@ export interface IWaveRecipe {
   dark: IWaveInks;
   light: IWaveInks;
   glow: number;
+  /** The wave's own drawing (`waveArt.ts`); its form and inks are what an app without it draws. */
+  art?: IWaveArt;
 }
 
 /** The meter's inks on one side of the Brightness. */
@@ -73,6 +77,8 @@ export interface IMeterRecipe {
   dark: IMeterInksRecipe;
   light: IMeterInksRecipe;
   glow: number;
+  /** The meter's own drawing (`meterArt.ts`); its form and inks are what an app without it draws. */
+  art?: IMeterArt;
 }
 
 /** Why a recipe cannot be drawn; `schema` means too new for this app. */
@@ -176,6 +182,7 @@ const parseMeterInks = (value: unknown): IMeterInksRecipe | undefined => {
 
 export const readWaveRecipe = (
   value: unknown,
+  pictures: Record<string, string> = {},
 ): TInstrumentRead<IWaveRecipe> => {
   if (!isRecord(value)) {
     return { ok: false, reason: 'recipe' };
@@ -194,14 +201,22 @@ export const readWaveRecipe = (
   if (!dark || !light) {
     return { ok: false, reason: 'inks' };
   }
+  const art = readWaveArt(value.art, pictures);
   return {
     ok: true,
-    recipe: { style, dark, light, glow: glowOf(value.glow) },
+    recipe: {
+      style,
+      dark,
+      light,
+      glow: glowOf(value.glow),
+      ...(art === undefined ? {} : { art }),
+    },
   };
 };
 
 export const readMeterRecipe = (
   value: unknown,
+  pictures: Record<string, string> = {},
 ): TInstrumentRead<IMeterRecipe> => {
   if (!isRecord(value)) {
     return { ok: false, reason: 'recipe' };
@@ -219,8 +234,15 @@ export const readMeterRecipe = (
   if (!dark || !light) {
     return { ok: false, reason: 'inks' };
   }
+  const art = readMeterArt(value.art, pictures);
   return {
     ok: true,
-    recipe: { style, dark, light, glow: glowOf(value.glow) },
+    recipe: {
+      style,
+      dark,
+      light,
+      glow: glowOf(value.glow),
+      ...(art === undefined ? {} : { art }),
+    },
   };
 };

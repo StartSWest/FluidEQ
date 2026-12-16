@@ -94,6 +94,8 @@ import {
   meterInks,
   ladderRows,
 } from './meter/meterPaint';
+import { watchArtImages } from '../store/artImages';
+import { drawMeterArt } from './meter/meterArt';
 import { type IMeterPrint, drawMeterPrint } from './meter/meterPrint';
 
 type TMeterCycleStyle = MeterStyle | 'off';
@@ -547,72 +549,125 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       const footBand = 28;
       const rectY = labelBand;
       const rectHeight = Math.max(1, boxHeight - labelBand - footBand);
-      const pen = createPen(context, ratio, performance.now(), inks);
-
-      for (let i = 0; i < channelCount; i += 1) {
-        const rect: IChannelRect = {
-          x: startX + i * (channelWidth + channelGap),
-          y: rectY,
-          width: channelWidth,
-          height: rectHeight,
+      // The style's name under the strips: a worn pack's own, as the Store names it.
+      const chipName = isOff
+        ? undefined
+        : (wornMeterRef.current
+            ? lookPackName(wornMeterRef.current.names, getWindowLocale())
+            : t(METER_STYLE_NAME_KEYS[styleRef.current])
+          ).toUpperCase();
+      const worn = wornMeterRef.current;
+      const art = worn?.recipe.art;
+      let print: IMeterPrint;
+      if (worn && art) {
+        // A pack that draws the meter its own way (`meterArt.ts`): the same
+        // channels, readings and clip envelope, in its drawing, and only the
+        // chip printed on the sheet below.
+        const channels = easedRef.current.map((eased, i) => {
+          const clipped = !isOff && eased.peakZone === 'clip';
+          const previous = warnEnvelopeRef.current[i] ?? 0;
+          const warn = clipped ? 1 : Math.max(0, previous - deltaMs / 200);
+          warnEnvelopeRef.current[i] = warn;
+          if (!clipped && warn > 0.001) {
+            moving = true;
+          }
+          return { level: eased.level, peak: eased.peak, warn };
+        });
+        drawMeterArt({
+          context,
+          worn,
+          art,
+          isLight: isLightWindow(),
+          isOff,
+          boxWidth,
+          boxHeight,
+          centres: channels.map(
+            (_, i) =>
+              startX + i * (channelWidth + channelGap) + channelWidth / 2,
+          ),
+          rectY,
+          rectHeight,
+          channels,
+        });
+        print = {
+          boxWidth,
+          boxHeight,
+          startX,
+          totalWidth,
+          channelWidth,
+          channelGap,
+          rectY,
+          rectHeight,
+          scale: undefined,
+          letters: [],
+          styleName: chipName,
+          ink: textInk,
+          ceiling: inks.zones.over,
         };
-        // Railed samples only. The near-ceiling zone was tried as a warning
-        // too, and it read as the meter warning about ordinary loud music —
-        // the zone is already said by the reading's own colour. Full while
-        // it is true, then out over 200 ms, so the lamp goes out rather than
-        // vanishing between one frame and the next.
-        const clipped = !isOff && easedRef.current[i]?.peakZone === 'clip';
-        const previous = warnEnvelopeRef.current[i] ?? 0;
-        const warnLevel = clipped ? 1 : Math.max(0, previous - deltaMs / 200);
-        warnEnvelopeRef.current[i] = warnLevel;
-        if (!clipped && warnLevel > 0.001) {
-          moving = true;
-        }
-        // The slot is the slider tracks' own colour (`--meter-well`), so the
-        // strip is a track with a reading in it, beside the band sliders
-        // that are the same thing; switched off it is the slot and nothing
-        // else.
-        if (isOff || standsInSlot(styleRef.current)) {
-          drawSlot(pen, rect, wellColour, warnLevel);
-        }
-        if (!isOff) {
-          drawChannel(
-            pen,
-            rect,
-            easedRef.current[i],
-            styleRef.current,
-            isEuphoricRef.current,
-            unlitColour,
-            own && ownInks ? { inks: ownInks, glow: own.glow } : undefined,
-          );
-        }
-        drawClipCap(pen, rect, warnLevel);
-      }
+      } else {
+        const pen = createPen(context, ratio, performance.now(), inks);
 
-      const isStereo = channelCount > 1;
-      const print: IMeterPrint = {
-        boxWidth,
-        boxHeight,
-        startX,
-        totalWidth,
-        channelWidth,
-        channelGap,
-        rectY,
-        rectHeight,
-        scale: hasScale
-          ? { rows: ladderRows(styleRef.current, rectHeight) }
-          : undefined,
-        letters: easedRef.current.map((_, i) => t(channelNameKey(i, isStereo))),
-        // A worn pack is named by its own name, as the Store names it.
-        styleName: isOff
-          ? undefined
-          : (wornMeterRef.current
-              ? lookPackName(wornMeterRef.current.names, getWindowLocale())
-              : t(METER_STYLE_NAME_KEYS[styleRef.current])
-            ).toUpperCase(),
-        ink: textInk,
-        ceiling: inks.zones.over,
-      };
+        for (let i = 0; i < channelCount; i += 1) {
+          const rect: IChannelRect = {
+            x: startX + i * (channelWidth + channelGap),
+            y: rectY,
+            width: channelWidth,
+            height: rectHeight,
+          };
+          // Railed samples only. The near-ceiling zone was tried as a warning
+          // too, and it read as the meter warning about ordinary loud music —
+          // the zone is already said by the reading's own colour. Full while
+          // it is true, then out over 200 ms, so the lamp goes out rather than
+          // vanishing between one frame and the next.
+          const clipped = !isOff && easedRef.current[i]?.peakZone === 'clip';
+          const previous = warnEnvelopeRef.current[i] ?? 0;
+          const warnLevel = clipped ? 1 : Math.max(0, previous - deltaMs / 200);
+          warnEnvelopeRef.current[i] = warnLevel;
+          if (!clipped && warnLevel > 0.001) {
+            moving = true;
+          }
+          // The slot is the slider tracks' own colour (`--meter-well`), so the
+          // strip is a track with a reading in it, beside the band sliders
+          // that are the same thing; switched off it is the slot and nothing
+          // else.
+          if (isOff || standsInSlot(styleRef.current)) {
+            drawSlot(pen, rect, wellColour, warnLevel);
+          }
+          if (!isOff) {
+            drawChannel(
+              pen,
+              rect,
+              easedRef.current[i],
+              styleRef.current,
+              isEuphoricRef.current,
+              unlitColour,
+              own && ownInks ? { inks: ownInks, glow: own.glow } : undefined,
+            );
+          }
+          drawClipCap(pen, rect, warnLevel);
+        }
+
+        const isStereo = channelCount > 1;
+        print = {
+          boxWidth,
+          boxHeight,
+          startX,
+          totalWidth,
+          channelWidth,
+          channelGap,
+          rectY,
+          rectHeight,
+          scale: hasScale
+            ? { rows: ladderRows(styleRef.current, rectHeight) }
+            : undefined,
+          letters: easedRef.current.map((_, i) =>
+            t(channelNameKey(i, isStereo)),
+          ),
+          styleName: chipName,
+          ink: textInk,
+          ceiling: inks.zones.over,
+        };
+      }
       const printKey = `${backingWidth}x${backingHeight}@${ratio} ${JSON.stringify(print)}`;
       // The sheet comes back empty from a loss of the GPU (`canvasLoss.ts`).
       const isSheetEmptied =
@@ -733,6 +788,10 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       takeLevels(frames.read().outputLevels);
     }
   }, [frames, isOff, takeLevels]);
+
+  // A worn pack's picture that has finished decoding is drawn on the next
+  // frame (`artImages.ts`): until then that part of its drawing is missing.
+  useEffect(() => watchArtImages(kickFrames), [kickFrames]);
 
   // Kick the loop on state that changes the drawing.
   useEffect(() => {

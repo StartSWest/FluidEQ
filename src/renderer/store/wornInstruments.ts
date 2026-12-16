@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useSyncExternalStore } from 'react';
 import type { IMeterRecipe, IWaveRecipe } from '../../common/instrumentPack';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
+import { keepArtImagesOf } from './artImages';
 import { ownedLookPack, watchLookStore } from './lookStoreState';
 
 /**
@@ -38,6 +39,17 @@ const worn: Record<TInstrument, string | undefined> = {
 export interface IWornInstrument<T> {
   recipe: T;
   names: Record<string, string>;
+  /** Its pack's pictures, for a recipe that brings its own drawing (`art`). */
+  pictures: Record<string, string>;
+  /** Its pack and version, which name its decoded pictures (`artImages.ts`). */
+  pack: string;
+}
+
+interface IPackSource {
+  id: string;
+  version: number;
+  names: Record<string, string>;
+  pictures: Record<string, string>;
 }
 
 let waveRecipe: IWornInstrument<IWaveRecipe> | undefined;
@@ -48,20 +60,32 @@ const listeners = new Set<() => void>();
 const kept = <T>(
   held: IWornInstrument<T> | undefined,
   recipe: T | undefined,
-  names: Record<string, string> | undefined,
+  source: IPackSource | undefined,
 ): IWornInstrument<T> | undefined => {
-  if (recipe === undefined || names === undefined) {
+  if (recipe === undefined || source === undefined) {
     return undefined;
   }
-  return held?.recipe === recipe ? held : { recipe, names };
+  return held?.recipe === recipe
+    ? held
+    : {
+        recipe,
+        names: source.names,
+        pictures: source.pictures,
+        pack: `${source.id}@${source.version}`,
+      };
 };
 
 /** The recipes as the account's packs give them now. */
 const settle = () => {
   const wave = ownedLookPack(worn.wave);
   const meter = ownedLookPack(worn.meter);
-  waveRecipe = kept(waveRecipe, wave?.wave, wave?.names);
-  meterRecipe = kept(meterRecipe, meter?.meter, meter?.names);
+  waveRecipe = kept(waveRecipe, wave?.wave, wave);
+  meterRecipe = kept(meterRecipe, meter?.meter, meter);
+  keepArtImagesOf(
+    [waveRecipe?.pack, meterRecipe?.pack].filter(
+      (pack): pack is string => pack !== undefined,
+    ),
+  );
 };
 
 const announce = () => {

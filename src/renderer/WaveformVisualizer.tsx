@@ -96,6 +96,8 @@ import { readSurface } from './utils/theme';
 import { getWindowLocale } from './utils/windowLocale';
 import { rainbowGradientStops, useRainbowStops } from './utils/rainbowPalette';
 import paintFlatMeter from './waveformFlatPaint';
+import paintWaveArt from './waveformArt';
+import { watchArtImages } from './store/artImages';
 import { BODY_TINT, LIGHT_BODY_TINT } from './waveformFlatKit';
 import { type IRecorderView, createRecorderView } from './waveformRecorderView';
 import { advanceFlatMeter, createFlatMeterState } from './waveformFlatState';
@@ -595,6 +597,35 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
       moving = moving || held !== undefined;
     }
 
+    // A pack that draws the wave its own way (`waveArt.ts`): under the label
+    // row, from the same eased bands and trace every form is drawn from.
+    const wornWaveNow = wornWaveRef.current;
+    if (wornWaveNow?.recipe.art) {
+      const meterTop = pane.y + sizeRef.current.meterOffset;
+      let stateInk: string | undefined;
+      if (isOverloadingRef.current) {
+        stateInk = CLIP_STROKE;
+      } else if (isPausedRef.current) {
+        stateInk = PAUSED_STROKE;
+      }
+      paintWaveArt({
+        context,
+        worn: wornWaveNow,
+        art: wornWaveNow.recipe.art,
+        isLight: isLightWindow,
+        box: {
+          x: pane.x,
+          y: meterTop,
+          width: pane.width,
+          height: Math.max(1, pane.y + pane.height - meterTop),
+        },
+        wave: smoothed,
+        bands,
+        stateInk,
+      });
+      return moving;
+    }
+
     if (isRecorder) {
       recorderRef.current ??= createRecorderView((lufs) =>
         writeLiveText(loudnessTextRef.current, loudnessText(lufs)),
@@ -700,6 +731,10 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
     isEnabled: true,
     target: canvasRef,
   });
+
+  // A worn pack's picture that has finished decoding is drawn on the next
+  // frame (`artImages.ts`).
+  useEffect(() => watchArtImages(kickFrames), [kickFrames]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

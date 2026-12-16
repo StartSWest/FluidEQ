@@ -866,14 +866,14 @@ export const readLookPack = (text: string): TLookPackRead => {
   // (`instrumentPack.ts`); its own schema, so a newer recipe or a form drawn
   // after this app is too new without every other look being.
   if (kind === 'wave') {
-    const wave = readWaveRecipe(value.wave);
+    const wave = readWaveRecipe(value.wave, pictures);
     if (!wave.ok) {
       return instrumentRefusal(wave.reason, kind, id);
     }
     pack.wave = wave.recipe;
   }
   if (kind === 'meter') {
-    const meter = readMeterRecipe(value.meter);
+    const meter = readMeterRecipe(value.meter, pictures);
     if (!meter.ok) {
       return instrumentRefusal(meter.reason, kind, id);
     }
@@ -908,11 +908,11 @@ export const readLookPack = (text: string): TLookPackRead => {
     // A theme may bring its own wave and meter too (Ivan, 2026-12-14: the
     // whole look comes with it), in their packs' own recipes; one this app
     // cannot read is dropped and the theme wears the rest.
-    const wave = readWaveRecipe(value.wave);
+    const wave = readWaveRecipe(value.wave, pictures);
     if (wave.ok) {
       pack.wave = wave.recipe;
     }
-    const meter = readMeterRecipe(value.meter);
+    const meter = readMeterRecipe(value.meter, pictures);
     if (meter.ok) {
       pack.meter = meter.recipe;
     }
