@@ -3,7 +3,6 @@
 import log from 'electron-log/renderer';
 import type { ISoundPin } from '../../common/soundChat/soundPins';
 import MenuIcon from '../icons/MenuIcon';
-import { SoundAgentCopyRow } from '../soundChat/SoundAgentCopy';
 import { albumPinOf, songPinOf, tuneWithPin } from '../soundChat/soundChatOpen';
 import { useTranslation } from '../utils/I18nContext';
 
@@ -27,9 +26,8 @@ const pinOfRecord = async (record: TRecord): Promise<ISoundPin | undefined> => {
  * first level" - it stood a page down, under Sound, and he had to ask
  * where it was), and an album's own Album sound menu in its header. It
  * opens the chat beside the DSP page with the record pinned
- * (`soundChatOpen.ts`). Under it, while "Use your own AI" is on, "Copy for
- * your AI" gives the same request for an AI of the member's own
- * (`SoundAgentCopy.tsx`).
+ * (`soundChatOpen.ts`). With "Use your own AI" on, the pane's request for
+ * the member's own AI is written for the same record (`SoundAgentHowTo`).
  */
 const LibraryTuneRow = ({
   record,
@@ -41,23 +39,20 @@ const LibraryTuneRow = ({
 }) => {
   const { t } = useTranslation();
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => {
-          onClose();
-          pinOfRecord(record)
-            .then((pin) => pin && tuneWithPin(pin))
-            .catch((error: unknown) =>
-              log.error('The song could not be read for Tune with AI', error),
-            );
-        }}
-      >
-        <MenuIcon name="sparkle" className="library-list__menu-icon" />
-        <span>{t('soundChat.title')}</span>
-      </button>
-      <SoundAgentCopyRow pinOf={() => pinOfRecord(record)} />
-    </>
+    <button
+      type="button"
+      onClick={() => {
+        onClose();
+        pinOfRecord(record)
+          .then((pin) => pin && tuneWithPin(pin))
+          .catch((error: unknown) =>
+            log.error('The song could not be read for Tune with AI', error),
+          );
+      }}
+    >
+      <MenuIcon name="sparkle" className="library-list__menu-icon" />
+      <span>{t('soundChat.title')}</span>
+    </button>
   );
 };
 

@@ -11,10 +11,11 @@ import Switch from '../widgets/Switch';
 import '../styles/Button.scss';
 import '../styles/StudioMaker.scss';
 import soundAgentMessage from './soundAgentSetup';
-import SoundAgentHowTo from './SoundAgentHowTo';
+import SoundAgentHowTo, { SoundAgentRequest } from './SoundAgentHowTo';
 import SoundAgentProviders from './SoundAgentProviders';
 import SoundAgentWho from './SoundAgentWho';
 import { noteSoundAgentDoor, useSoundAgentProviders } from './soundAgentStore';
+import { useSoundChat } from './soundChatStore';
 
 /**
  * "Use your own AI", in Tune with AI's pane: the switch that opens
@@ -50,6 +51,8 @@ export default function SoundAgentLink({
   // Unfolded by the member; folded again on its own when an AI connects.
   const [isUnfolded, setUnfolded] = useState(false);
   const setupRef = useRef<HTMLPreElement>(null);
+  // The record Tune with AI was last pressed on, for the request to copy.
+  const askedPin = useSoundChat().asked?.pin;
 
   // Main's answer, whichever asked last; one that failed leaves what stood.
   const adopt = (answer: Promise<IStudioAgentDoor> | undefined) => {
@@ -94,6 +97,15 @@ export default function SoundAgentLink({
   }, [copy.refused, setup]);
 
   const { client, oldKeyAt } = activity;
+  // Folded again whenever an assistant first says hello, even if the member
+  // had unfolded it before (Ivan, 2026-12-16: "collapse the other pane that
+  // says connection too on first ai reply").
+  const helloSince = client?.since;
+  useEffect(() => {
+    if (helloSince !== undefined) {
+      setUnfolded(false);
+    }
+  }, [helloSince]);
   const isFolded = Boolean(url && client && !isUnfolded);
   // A knock with a key from before the newest: a session of the member's
   // AI that was open before it, which a new session of it fixes.
@@ -148,6 +160,12 @@ export default function SoundAgentLink({
           <Glyph name="chevron-right" />
         </button>
       )}
+      {/* With the card folded, the request stays a press away. */}
+      {url && isFolded && (
+        <div className="sound-agent__request">
+          <SoundAgentRequest pin={askedPin} />
+        </div>
+      )}
       {url && key && (
         <div id={setupId} className="sound-agent__setup" hidden={isFolded}>
           <SoundAgentProviders
@@ -192,6 +210,7 @@ export default function SoundAgentLink({
             </>
           )}
           <SoundAgentHowTo
+            pin={askedPin}
             canOpen={Object.values(providers ?? {}).some(
               (state) => state.state === 'connected' && state.canOpen === true,
             )}

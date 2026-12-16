@@ -78,7 +78,7 @@ export default function OwnAiDrawing() {
                 </div>
               }
             />
-            <SoundAgentHowTo canOpen />
+            <SoundAgentHowTo canOpen pin={undefined} />
             <div className="sound-agent__key">
               <span className="studio-agent__key">
                 <Glyph name="shield" />

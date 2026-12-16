@@ -11,8 +11,6 @@ import {
   smartSubjectOfPlaying,
 } from '../../soundChat/smartEqOpen';
 import { tunePlaying } from '../../soundChat/soundChatOpen';
-import { SoundAgentCopyKey } from '../../soundChat/SoundAgentCopy';
-import { playingPinOf } from '../../../common/soundChat/soundPlaying';
 
 /** A Library identity's key is the word and the song's own id. */
 const LIBRARY_KEY = 'library:';
@@ -118,9 +116,6 @@ const AutoEqSmartEqPart = ({ onLeave }: { onLeave: () => void }) => {
             <MenuIcon name="sparkle" />
             {t('soundChat.title')}
           </button>
-          <SoundAgentCopyKey
-            pin={isPlaying && identity ? playingPinOf(identity) : undefined}
-          />
         </div>
       </div>
     </section>

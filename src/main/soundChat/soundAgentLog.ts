@@ -17,9 +17,33 @@ import { soundFailureWhy } from './soundTools';
  * the window change by change as it happens, so the Tune with AI pane draws
  * it at once and never asks again (`soundAgentActivity.ts`).
  *
- * In memory alone: it is what one sitting did, and a list of the member's
- * songs measured is not something to leave on disk.
+ * Kept in the app's own folder too, as Tune with AI's own chats are (Ivan,
+ * 2026-12-16: "can we recover the state of the external chat if we get out
+ * of the chat by accident like we do for claude?"): FluidEQ closed or
+ * restarted half-way through a tuning used to bring back an empty pane. One
+ * sitting only, the last, and the door shut clears it.
  */
+
+/** What the last sitting held, and where to keep each change of it. */
+export interface ISoundAgentKept {
+  initial?: ISoundAgentActivity;
+  save: (activity: ISoundAgentActivity) => void;
+}
+
+/**
+ * A sitting read back after FluidEQ closed: a call still running when it
+ * closed never ends now, so it is shown as failed, not left spinning.
+ */
+export const resumedSoundAgentActivity = (
+  kept: ISoundAgentActivity,
+): ISoundAgentActivity => ({
+  ...kept,
+  steps: kept.steps.map((step) =>
+    step.state === 'running'
+      ? { ...step, state: 'failed', why: 'other' }
+      : step,
+  ),
+});
 
 /** What a call was about, by name, for its line in the pane. */
 export type TSoundAgentAbout = (
@@ -30,12 +54,20 @@ export type TSoundAgentAbout = (
 export const createSoundAgentLog = (
   send: (change: TSoundAgentChange) => void,
   now: () => number = Date.now,
+  kept: ISoundAgentKept | undefined = undefined,
 ) => {
-  let activity: ISoundAgentActivity = { rev: 0, steps: [] };
-  let lastId = 0;
+  let activity: ISoundAgentActivity = kept?.initial
+    ? resumedSoundAgentActivity(kept.initial)
+    : { rev: 0, steps: [] };
+  // Ids go on from the sitting read back, so none is given twice.
+  let lastId = activity.steps.reduce(
+    (most, step) => Math.max(most, step.id),
+    0,
+  );
 
   const apply = (change: TSoundAgentChange) => {
     activity = withSoundAgentChange(activity, change);
+    kept?.save(activity);
     send(change);
   };
   const nextRev = () => activity.rev + 1;

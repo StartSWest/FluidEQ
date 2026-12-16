@@ -68,16 +68,19 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   Copilot, Cursor, Gemini CLI, Antigravity and Windsurf), keeps each
   connection up to date by itself, and takes itself out when switched off;
   Other copies the setup for any other assistant that speaks MCP. Open,
-  beside an assistant FluidEQ can start, opens it on a new conversation,
-  and example requests are copied with one press. The pane shows what your
+  beside an assistant FluidEQ can start, opens it on a new conversation.
+  The pane shows what your
   assistant does as it does it, what it reads, measures and tries, with
   Keep and Bring back, never its chat; with music playing, "tune the
   current album" is enough. It can do all the chat does, on this computer
   only and behind your key.
-- **Copy for your AI.** Wherever Tune with AI is offered (a song's or an
-  album's menu in the Library, the DSP bar, Auto EQ), Copy for your AI
-  copies the same request for that record, ready to paste into your
-  assistant.
+- **The request, written for you.** Press Tune with AI on a song or an
+  album in the Library, on the DSP bar or in Auto EQ, and the pane holds
+  the request for that record, copied with one press, ready to paste into
+  your assistant; opened on nothing, it asks for the sound as it is.
+  Claude Code's own card folds away the first time your assistant says
+  hello, and so does the connection card, and the pane keeps what your
+  assistant did when FluidEQ closes or restarts.
 - **Free, on your own Claude Code.** It runs on your own Claude Code,
   signed in, as the Studio's chat does. Only numbers about your music reach
   the assistant, never the audio. Under Equalizer APO only the curve part

@@ -16,6 +16,8 @@
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import SoundAgentLink from 'renderer/soundChat/SoundAgentLink';
+import { albumPinOf } from 'renderer/soundChat/soundChatOpen';
+import { askSoundChatFor } from 'renderer/soundChat/soundChatStore';
 
 jest.mock('renderer/utils/I18nContext', () => ({
   useTranslation: () => ({
@@ -121,7 +123,8 @@ it('folds to how many are connected once an assistant says hello', async () => {
   ).not.toBeInTheDocument();
 });
 
-it('says how it is used, with sentences that copy in one press', async () => {
+it('writes the request for the record Tune with AI was pressed on, one press to copy', async () => {
+  askSoundChatFor(undefined);
   render(<SoundAgentLink activity={{ rev: 0, steps: [] }} />);
   await act(async () => undefined);
   expect(
@@ -130,16 +133,53 @@ it('says how it is used, with sentences that copy in one press', async () => {
   // A line here has Open, so the first step names it.
   expect(screen.getByText(/soundChat.own.step.openWith/)).toBeInTheDocument();
   expect(screen.getByText(/soundChat.own.step.watch/)).toBeInTheDocument();
+  // Opened on nothing: the sound as it is, and one request only.
+  const requests = () =>
+    screen.getAllByRole('button', { name: /^soundChat.own.copyExample: / });
+  expect(requests()).toHaveLength(1);
   copied.length = 0;
   await act(async () => {
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /soundChat.own.copyExample: soundChat.own.example.harsh/,
-      }),
-    );
+    fireEvent.click(requests()[0]);
   });
-  // The sentence itself, never the quotes it is shown in.
-  expect(copied).toEqual(['soundChat.own.example.harsh']);
+  expect(copied).toEqual(['soundChat.own.prompt.sound']);
+  // Pressed on an album: the same one press copies that album's request.
+  await act(async () => {
+    askSoundChatFor({
+      pin: albumPinOf({ key: 'a1', title: 'Night Drive', artist: 'Nova' }),
+      again: false,
+    });
+  });
+  expect(requests()).toHaveLength(1);
+  await act(async () => {
+    fireEvent.click(requests()[0]);
+  });
+  expect(copied[1]).toContain('Night Drive');
+  expect(copied[1]).toContain('soundChat.start.album');
+  expect(copied[1]).not.toBe(copied[0]);
+  await act(async () => {
+    askSoundChatFor(undefined);
+  });
+});
+
+it('keeps the request a press away once the card has folded', async () => {
+  askSoundChatFor(undefined);
+  render(
+    <SoundAgentLink
+      activity={{
+        rev: 1,
+        steps: [],
+        client: { name: 'codex-mcp-client', since: 0 },
+      }}
+    />,
+  );
+  await act(async () => undefined);
+  // Folded: the steps are hidden, the request is not.
+  expect(
+    screen.queryByRole('heading', { name: 'soundChat.own.howTitle' }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getAllByRole('button', { name: /^soundChat.own.copyExample: / }),
+  ).toHaveLength(1);
 });
 
 it('opens an assistant FluidEQ can start, and only that one', async () => {

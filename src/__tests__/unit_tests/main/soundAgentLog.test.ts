@@ -150,3 +150,52 @@ describe('the own-AI door’s activity log', () => {
     expect(log.read()).toEqual({ rev: 5, steps: [] });
   });
 });
+
+/**
+ * The last sitting kept across FluidEQ closing (Ivan, 2026-12-16: "can we
+ * recover the state of the external chat if we get out of the chat by
+ * accident like we do for claude?").
+ */
+describe('the own-AI sitting, kept', () => {
+  it('starts from the sitting read back, a call left running shown failed, ids going on', async () => {
+    const saved: number[] = [];
+    const log = createSoundAgentLog(
+      () => undefined,
+      () => 5000,
+      {
+        initial: {
+          rev: 7,
+          client: { name: 'codex-mcp-client', since: 10 },
+          steps: [
+            { id: 3, rev: 5, tool: 'read_sound', at: 1, state: 'done' },
+            { id: 4, rev: 7, tool: 'try_draft', at: 2, state: 'running' },
+          ],
+        },
+        save: (activity) => saved.push(activity.rev),
+      },
+    );
+    expect(log.read().client?.name).toBe('codex-mcp-client');
+    expect(log.read().steps.map((step) => step.state)).toEqual([
+      'done',
+      'failed',
+    ]);
+    const [watched] = log.watched(
+      [tool('read_sound', async () => ({ content: [] }))],
+      () => ({}),
+    );
+    await watched.call({});
+    // The next call is number 5, after the sitting's 4, and each change of
+    // it was handed over to be kept.
+    expect(log.read().steps.map((step) => step.id)).toEqual([3, 4, 5]);
+    expect(saved).toEqual([8, 9]);
+  });
+
+  it('starts empty with nothing kept, as it always did', () => {
+    const log = createSoundAgentLog(
+      () => undefined,
+      () => 1,
+      { save: () => undefined },
+    );
+    expect(log.read()).toEqual({ rev: 0, steps: [] });
+  });
+});

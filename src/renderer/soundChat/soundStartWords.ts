@@ -10,10 +10,10 @@ import {
 
 /**
  * What the assistant is asked first, by the kind of reference pinned: the
- * message Tune with AI starts on by itself, and the one "Copy for your AI"
- * gives an AI of the member's own for the same record, so both are asked
- * the same thing (Ivan, 2026-12-15: "prompts to copy depending on the
- * context same as we do with claude").
+ * message Tune with AI starts on by itself, and the request the pane writes
+ * for an AI of the member's own for the same record, so both are asked the
+ * same thing (Ivan, 2026-12-15: "prompts to copy depending on the context
+ * same as we do with claude").
  */
 const START_WORDS: Partial<Record<TSoundPinKind, TranslationKey>> = {
   album: 'soundChat.start.album',

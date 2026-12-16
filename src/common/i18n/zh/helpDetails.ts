@@ -59,16 +59,19 @@ const helpDetails = {
   'help.ownai.intro':
     '让你已经在用的 AI（Codex、Claude Code、VS Code 的 Copilot 等）用与“用 AI 调音”相同的工具调整你的声音。它只在这台电脑上运行，需要你的密钥，AI 收到的只是关于你音乐的数字，从不包括音频。',
   'help.ownai.steps':
-    '在“用 AI 调音”中打开 ⋯ 菜单，选择“使用你自己的 AI”并打开开关。FluidEQ 会自己加入这台电脑上的每个 AI，并列出它在每个 AI 中的状态。\n点 AI 旁边的“打开”，即可在新对话中启动它：Codex 应用、终端里的 Claude Code、VS Code 的聊天。已经打开的对话看不到 FluidEQ。\n用你自己的话提出要求，或点“怎么用”下的一句话来复制。正在放音乐时，说“调一下当前这张专辑”就够了：AI 知道正在播放什么。\n凡是有“用 AI 调音”的地方（资料库里歌曲或专辑的菜单、DSP 栏、Auto EQ），“为你的 AI 复制”都会为那张唱片复制同样的请求，可直接粘贴。\n在面板里看它工作：它读取、测量和尝试的一切都会即时显示，但从不显示它的聊天。标题显示连接了几个 AI，只有在某个 AI 工作时才显示它的名字。面板上方的“保留”和“恢复”与“用 AI 调音”中相同。\nFluidEQ 会自己让每个连接保持最新。旧的连接会被重写，旁边保留一份设置文件的副本，那一行显示“已更新”；你手动改过的会保持原样，并显示“更新”。新的工具和说明会在 AI 的下一次新对话中送达。\n关闭后，FluidEQ 会把自己从每个 AI 中移除。',
-  'help.ownai.tip': '打开开关后，请在你的 AI 中开始新对话：已经打开的对话没有 FluidEQ 的工具。',
+    '在“用 AI 调音”中打开 ⋯ 菜单，选择“使用你自己的 AI”并打开开关。FluidEQ 会自己加入这台电脑上的每个 AI，并列出它在每个 AI 中的状态。\n点 AI 旁边的“打开”，即可在新对话中启动它：Codex 应用、终端里的 Claude Code、VS Code 的聊天。已经打开的对话看不到 FluidEQ。\n“怎么用”下的请求是为你正在调的内容写好的：在歌曲、专辑或 DSP 栏上点“用 AI 调音”，它就会写上那张唱片。点它即可复制，或用你自己的话提出要求。正在放音乐时，说“调一下当前这张专辑”就够了：AI 知道正在播放什么。\n在面板里看它工作：它读取、测量和尝试的一切都会即时显示，但从不显示它的聊天。标题显示连接了几个 AI，只有在某个 AI 工作时才显示它的名字。面板上方的“保留”和“恢复”与“用 AI 调音”中相同。\nFluidEQ 会自己让每个连接保持最新。旧的连接会被重写，旁边保留一份设置文件的副本，那一行显示“已更新”；你手动改过的会保持原样，并显示“更新”。新的工具和说明会在 AI 的下一次新对话中送达。\n关闭后，FluidEQ 会把自己从每个 AI 中移除。',
+  'help.ownai.tip':
+    '打开开关后，请在你的 AI 中开始新对话：已经打开的对话没有 FluidEQ 的工具。',
   'help.ownai.keywords':
     '自己的 ai, 你的 ai, codex, claude code, copilot, vs code, cursor, gemini, antigravity, windsurf, mcp, 助手, 智能体, 打开, 为你的 ai 复制, 提示词, 已连接, 更新, 密钥, 当前专辑',
   'help.ownai.switch': '把 FluidEQ 加入这台电脑上的每个 AI；关闭则再移除。',
-  'help.ownai.list': 'FluidEQ 在每个 AI 中的状态：已连接、已更新、未安装，或出了什么问题，附“重试”或“更新”。',
+  'help.ownai.list':
+    'FluidEQ 在每个 AI 中的状态：已连接、已更新、未安装，或出了什么问题，附“重试”或“更新”。',
   'help.ownai.open': '在新对话中启动那个 AI。',
   'help.ownai.other': '地址和密钥，供 FluidEQ 不认识的 AI 使用。',
-  'help.ownai.examplesName': '请求示例',
-  'help.ownai.examples': '点一句即可复制，再粘贴到你的 AI 中。',
+  'help.ownai.examplesName': '你的请求',
+  'help.ownai.examples':
+    '为你点“用 AI 调音”的那首歌或那张专辑写好。点它即可复制，再粘贴到你的 AI 中。',
   'help.ownai.key': '换一把新密钥，旧密钥的所有副本立即失效。',
   'help.normalizer.title': '标准化 与实时电平控制',
   'help.normalizer.intro':

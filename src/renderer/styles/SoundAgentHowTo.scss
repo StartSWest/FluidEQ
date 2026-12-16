@@ -138,6 +138,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .sound-agent__example-words {
   min-width: 0;
+  // The request names its record on a line of its own over what it asks.
+  white-space: pre-line;
+  overflow-wrap: anywhere;
   overflow-wrap: anywhere;
 }
 
@@ -191,5 +194,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
     flex: 0 0 auto;
     width: 15px;
     height: 15px;
+  }
+}
+
+// The request on its own, under the assistant's line while the card is
+// folded: the step's words over it, at the step's size.
+.sound-agent__request {
+  display: grid;
+  gap: 6px;
+
+  p {
+    margin: 0;
+    color: $text-primary;
+    font-size: $text-small;
+    line-height: 1.45;
   }
 }

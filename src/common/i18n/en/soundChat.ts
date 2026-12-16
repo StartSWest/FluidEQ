@@ -148,61 +148,38 @@ const soundChat = {
     'Open FluidEQ’s sound tools to an AI assistant of your own: it reads your sound, measures your songs, puts drafts on and keeps presets, as this chat does. On this computer only, behind your key; numbers about your music, never the audio.',
   'soundChat.own.bodyOn':
     'FluidEQ has added itself to the AI assistants on this computer:',
-  'soundChat.own.connected':
-    '{name} is connected',
-  'soundChat.own.connectedAnyone':
-    'Your AI is connected',
-  'soundChat.own.since':
-    'since {time}',
-  'soundChat.own.connection':
-    'Connection',
-  'soundChat.own.providers':
-    'AI assistants on this computer',
-  'soundChat.own.state.connected':
-    'Connected',
-  'soundChat.own.state.working':
-    'Connecting…',
-  'soundChat.own.state.missing':
-    'Not installed',
-  'soundChat.own.state.off':
-    'Not connected',
-  'soundChat.own.why.busy':
-    'Could not: its settings file was busy',
+  'soundChat.own.connected': '{name} is connected',
+  'soundChat.own.connectedAnyone': 'Your AI is connected',
+  'soundChat.own.since': 'since {time}',
+  'soundChat.own.connection': 'Connection',
+  'soundChat.own.providers': 'AI assistants on this computer',
+  'soundChat.own.state.connected': 'Connected',
+  'soundChat.own.state.working': 'Connecting…',
+  'soundChat.own.state.missing': 'Not installed',
+  'soundChat.own.state.off': 'Not connected',
+  'soundChat.own.why.busy': 'Could not: its settings file was busy',
   'soundChat.own.why.format':
     'Could not: its settings file has comments or a form FluidEQ will not rewrite',
   'soundChat.own.why.unreadable':
     'Its settings file could not be read or written',
-  'soundChat.own.why.command':
-    'Could not: its own command did not do it',
-  'soundChat.own.retry':
-    'Retry',
-  'soundChat.own.other':
-    'Other AI',
-  'soundChat.own.otherHint':
-    'Address and key, to add it by hand',
-  'soundChat.own.copyOther':
-    'Copy details',
+  'soundChat.own.why.command': 'Could not: its own command did not do it',
+  'soundChat.own.retry': 'Retry',
+  'soundChat.own.other': 'Other AI',
+  'soundChat.own.otherHint': 'Address and key, to add it by hand',
+  'soundChat.own.copyOther': 'Copy details',
   'soundChat.own.oldKey':
     'A session of your AI opened before the new key still has the old one: start a new session in it.',
-  'soundChat.own.keyHint':
-    'The key opens these tools only, on this computer.',
-  'soundChat.own.yourAi':
-    'Your AI',
-  'soundChat.own.watch':
-    'Watch',
+  'soundChat.own.keyHint': 'The key opens these tools only, on this computer.',
+  'soundChat.own.yourAi': 'Your AI',
+  'soundChat.own.watch': 'Watch',
   'soundChat.own.howTitle': 'How to use it',
   'soundChat.own.step.open':
     'Open your AI in a new conversation. One that was already open does not see FluidEQ.',
   'soundChat.own.step.openWith':
     'Open your AI in a new conversation with its {open} button. One that was already open does not see FluidEQ.',
-  'soundChat.own.step.ask': 'Ask it in your own words. For example:',
+  'soundChat.own.step.ask': 'Paste this into it, or ask in your own words:',
   'soundChat.own.step.watch':
     'Watch it work here and listen. Then press {keep}, or {back} for your sound from before.',
-  'soundChat.own.example.concert':
-    'Use FluidEQ to make my sound like a live concert',
-  'soundChat.own.example.harsh':
-    'Tune the song that is playing: less harsh highs',
-  'soundChat.own.example.metal': 'Make a preset for metal, but less harsh',
   'soundChat.own.copyExample': 'Copy',
   'soundChat.own.quoted': '“{text}”',
   'soundChat.own.open': 'Open',
@@ -217,95 +194,52 @@ const soundChat = {
   'soundChat.own.update': 'Update',
   'soundChat.own.live':
     "Nothing to update by hand: FluidEQ keeps every connection up to date, and your AI gets FluidEQ's newest tools and instructions in its next new conversation.",
-  'soundChat.own.copyFor': 'Copy for your AI',
-  'soundChat.own.copiedFor':
-    'Copied: paste it into a new conversation of your AI',
-  'soundChat.own.copyForHint':
-    'Copies this request, to paste into a new conversation of your own AI',
   'soundChat.own.prompt.tools':
     "Use FluidEQ's sound tools (fluideq-sound) for it.",
   'soundChat.own.prompt.sound':
     "Use FluidEQ's sound tools (fluideq-sound) to tune my sound: read it first, then ask me what I want.",
-  'soundChat.feed.title':
-    'What your AI does',
+  'soundChat.feed.title': 'What your AI does',
   'soundChat.feed.note':
     'What your AI writes to you stays in its own window. Here is what it asked of FluidEQ, and what came out.',
-  'soundChat.feed.now':
-    'now',
-  'soundChat.feed.someSong':
-    'a song',
-  'soundChat.feed.someAlbum':
-    'an album',
-  'soundChat.feed.somePreset':
-    'a preset',
-  'soundChat.feed.curveBands':
-    'Curve bands: {count}',
-  'soundChat.feed.curveEmpty':
-    'Curve empty',
-  'soundChat.feed.rackOff':
-    'Filters off',
-  'soundChat.feed.found':
-    'Songs found: {count}',
-  'soundChat.feed.presetsListed':
-    'Presets: {count}',
-  'soundChat.feed.curve':
-    'The draft’s Curve (bands: {count})',
+  'soundChat.feed.now': 'now',
+  'soundChat.feed.someSong': 'a song',
+  'soundChat.feed.someAlbum': 'an album',
+  'soundChat.feed.somePreset': 'a preset',
+  'soundChat.feed.curveBands': 'Curve bands: {count}',
+  'soundChat.feed.curveEmpty': 'Curve empty',
+  'soundChat.feed.rackOff': 'Filters off',
+  'soundChat.feed.found': 'Songs found: {count}',
+  'soundChat.feed.presetsListed': 'Presets: {count}',
+  'soundChat.feed.curve': 'The draft’s Curve (bands: {count})',
   'soundChat.feed.why.refused':
     'FluidEQ’s own check refused it: louder, or over the peak. Your AI corrects it.',
-  'soundChat.feed.why.cancelled':
-    'You cancelled it.',
-  'soundChat.feed.why.unreadable':
-    'The song’s file could not be opened.',
-  'soundChat.feed.why.other':
-    'FluidEQ could not do it.',
-  'soundChat.feed.read_sound.done':
-    'Read the sound playing',
-  'soundChat.feed.read_sound.doing':
-    'Reading the sound playing',
-  'soundChat.feed.list_presets.done':
-    'Read the list of presets',
-  'soundChat.feed.list_presets.doing':
-    'Reading the list of presets',
-  'soundChat.feed.read_preset.done':
-    'Read the preset {subject}',
-  'soundChat.feed.read_preset.doing':
-    'Reading the preset {subject}',
-  'soundChat.feed.read_genre_notes.done':
-    'Read the notes of {subject}',
-  'soundChat.feed.read_genre_notes.doing':
-    'Reading the notes of {subject}',
-  'soundChat.feed.find_tracks.done':
-    'Searched your Library for “{subject}”',
-  'soundChat.feed.find_tracks.doing':
-    'Searching your Library for “{subject}”',
-  'soundChat.feed.measure_track.done':
-    'Measured {subject}',
-  'soundChat.feed.measure_track.doing':
-    'Measuring {subject}',
-  'soundChat.feed.measure_album.done':
-    'Measured the album {subject}',
-  'soundChat.feed.measure_album.doing':
-    'Measuring the album {subject}',
-  'soundChat.feed.listen_live.done':
-    'Listened to what plays',
-  'soundChat.feed.listen_live.doing':
-    'Listening to what plays',
-  'soundChat.feed.check_draft.done':
-    'Checked the draft on {subject}',
-  'soundChat.feed.check_draft.doing':
-    'Checking the draft on {subject}',
-  'soundChat.feed.try_draft.done':
-    'Put a draft on: {subject}',
-  'soundChat.feed.try_draft.doing':
-    'Putting a draft on: {subject}',
-  'soundChat.feed.keep_as_preset.done':
-    'Saved the preset {subject}',
-  'soundChat.feed.keep_as_preset.doing':
-    'Saving the preset {subject}',
-  'soundChat.feed.bring_back.done':
-    'Put your sound from before back',
-  'soundChat.feed.bring_back.doing':
-    'Putting your sound from before back',
+  'soundChat.feed.why.cancelled': 'You cancelled it.',
+  'soundChat.feed.why.unreadable': 'The song’s file could not be opened.',
+  'soundChat.feed.why.other': 'FluidEQ could not do it.',
+  'soundChat.feed.read_sound.done': 'Read the sound playing',
+  'soundChat.feed.read_sound.doing': 'Reading the sound playing',
+  'soundChat.feed.list_presets.done': 'Read the list of presets',
+  'soundChat.feed.list_presets.doing': 'Reading the list of presets',
+  'soundChat.feed.read_preset.done': 'Read the preset {subject}',
+  'soundChat.feed.read_preset.doing': 'Reading the preset {subject}',
+  'soundChat.feed.read_genre_notes.done': 'Read the notes of {subject}',
+  'soundChat.feed.read_genre_notes.doing': 'Reading the notes of {subject}',
+  'soundChat.feed.find_tracks.done': 'Searched your Library for “{subject}”',
+  'soundChat.feed.find_tracks.doing': 'Searching your Library for “{subject}”',
+  'soundChat.feed.measure_track.done': 'Measured {subject}',
+  'soundChat.feed.measure_track.doing': 'Measuring {subject}',
+  'soundChat.feed.measure_album.done': 'Measured the album {subject}',
+  'soundChat.feed.measure_album.doing': 'Measuring the album {subject}',
+  'soundChat.feed.listen_live.done': 'Listened to what plays',
+  'soundChat.feed.listen_live.doing': 'Listening to what plays',
+  'soundChat.feed.check_draft.done': 'Checked the draft on {subject}',
+  'soundChat.feed.check_draft.doing': 'Checking the draft on {subject}',
+  'soundChat.feed.try_draft.done': 'Put a draft on: {subject}',
+  'soundChat.feed.try_draft.doing': 'Putting a draft on: {subject}',
+  'soundChat.feed.keep_as_preset.done': 'Saved the preset {subject}',
+  'soundChat.feed.keep_as_preset.doing': 'Saving the preset {subject}',
+  'soundChat.feed.bring_back.done': 'Put your sound from before back',
+  'soundChat.feed.bring_back.doing': 'Putting your sound from before back',
   // The first message, sent by itself when Tune with AI is pressed on a
   // record in the Library.
   'soundChat.start.album':

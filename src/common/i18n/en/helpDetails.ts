@@ -60,7 +60,7 @@ const helpDetails = {
   'help.ownai.intro':
     'Let an AI assistant you already use – Codex, Claude Code, VS Code’s Copilot and others – tune your sound with the same tools as Tune with AI. It works on this computer only, behind your key, and the assistant gets numbers about your music, never the audio.',
   'help.ownai.steps':
-    'In Tune with AI, open the ⋯ menu, choose Use your own AI and turn its switch on. FluidEQ adds itself to every AI assistant on this computer and lists where it stands in each.\nPress Open beside an assistant to start it on a new conversation: the Codex app, Claude Code in a terminal, VS Code’s chat. A conversation that was already open does not see FluidEQ.\nAsk in your own words, or press one of the sentences under How to use it to copy it. With music playing, “tune the current album” is enough: the assistant knows what is playing.\nWherever Tune with AI is offered – a song’s or an album’s menu in the Library, the DSP bar, Auto EQ – Copy for your AI copies the same request for that record, ready to paste into your assistant.\nWatch it work in the pane: everything it reads, measures and tries, as it does it, but never its chat. The title says how many assistants are connected, and names one only while it works. Keep or Bring back over the pane, as in Tune with AI.\nFluidEQ keeps every connection up to date by itself. An older one is rewritten, with a copy of the settings file kept beside it, and its line says Updated; one you changed by hand is left alone, with Update. New tools and instructions reach your assistant in its next new conversation.\nSwitched off, FluidEQ takes itself out of every assistant.',
+    'In Tune with AI, open the ⋯ menu, choose Use your own AI and turn its switch on. FluidEQ adds itself to every AI assistant on this computer and lists where it stands in each.\nPress Open beside an assistant to start it on a new conversation: the Codex app, Claude Code in a terminal, VS Code’s chat. A conversation that was already open does not see FluidEQ.\nUnder How to use it, the request is written for what you are tuning: press Tune with AI on a song or an album, or on the DSP bar, and it names that record. Press it to copy it, or ask in your own words. With music playing, “tune the current album” is enough: the assistant knows what is playing.\nWatch it work in the pane: everything it reads, measures and tries, as it does it, but never its chat. The title says how many assistants are connected, and names one only while it works. Keep or Bring back over the pane, as in Tune with AI.\nFluidEQ keeps every connection up to date by itself. An older one is rewritten, with a copy of the settings file kept beside it, and its line says Updated; one you changed by hand is left alone, with Update. New tools and instructions reach your assistant in its next new conversation.\nSwitched off, FluidEQ takes itself out of every assistant.',
   'help.ownai.tip':
     'Start a new conversation in your assistant after switching on: one that was already open does not have FluidEQ’s tools.',
   'help.ownai.keywords':
@@ -72,9 +72,9 @@ const helpDetails = {
   'help.ownai.open': 'Starts that assistant on a new conversation.',
   'help.ownai.other':
     'The address and key, for an assistant FluidEQ does not know.',
-  'help.ownai.examplesName': 'Example requests',
+  'help.ownai.examplesName': 'Your request',
   'help.ownai.examples':
-    'Press one to copy it, then paste it into your assistant.',
+    'Written for the song or album you pressed Tune with AI on. Press it to copy it, then paste it into your assistant.',
   'help.ownai.key': 'A new key stops every copy of the old one at once.',
   'help.normalizer.title': 'Normalizer and live level control',
   'help.normalizer.intro':

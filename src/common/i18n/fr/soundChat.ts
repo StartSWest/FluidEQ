@@ -150,62 +150,40 @@ const soundChat = {
     'Ouvre les outils de son de FluidEQ à un assistant IA à vous : il lit votre son, mesure vos morceaux, met des brouillons et conserve des préréglages, comme cette discussion. Sur cet ordinateur seulement, derrière votre clé ; des chiffres sur votre musique, jamais l’audio.',
   'soundChat.own.bodyOn':
     'FluidEQ s’est ajouté lui-même aux assistants IA de cet ordinateur :',
-  'soundChat.own.connected':
-    '{name} est connecté',
-  'soundChat.own.connectedAnyone':
-    'Votre IA est connectée',
-  'soundChat.own.since':
-    'depuis {time}',
-  'soundChat.own.connection':
-    'Connexion',
-  'soundChat.own.providers':
-    'Assistants IA de cet ordinateur',
-  'soundChat.own.state.connected':
-    'Connecté',
-  'soundChat.own.state.working':
-    'Connexion…',
-  'soundChat.own.state.missing':
-    'Non installé',
-  'soundChat.own.state.off':
-    'Non connecté',
-  'soundChat.own.why.busy':
-    'Impossible : son fichier de réglages était occupé',
+  'soundChat.own.connected': '{name} est connecté',
+  'soundChat.own.connectedAnyone': 'Votre IA est connectée',
+  'soundChat.own.since': 'depuis {time}',
+  'soundChat.own.connection': 'Connexion',
+  'soundChat.own.providers': 'Assistants IA de cet ordinateur',
+  'soundChat.own.state.connected': 'Connecté',
+  'soundChat.own.state.working': 'Connexion…',
+  'soundChat.own.state.missing': 'Non installé',
+  'soundChat.own.state.off': 'Non connecté',
+  'soundChat.own.why.busy': 'Impossible : son fichier de réglages était occupé',
   'soundChat.own.why.format':
     'Impossible : son fichier de réglages contient des commentaires ou une forme que FluidEQ ne réécrit pas',
   'soundChat.own.why.unreadable':
     'Son fichier de réglages n’a pas pu être lu ni écrit',
   'soundChat.own.why.command':
     'Impossible : sa propre commande ne l’a pas fait',
-  'soundChat.own.retry':
-    'Réessayer',
-  'soundChat.own.other':
-    'Autre IA',
-  'soundChat.own.otherHint':
-    'Adresse et clé, pour l’ajouter à la main',
-  'soundChat.own.copyOther':
-    'Copier les données',
+  'soundChat.own.retry': 'Réessayer',
+  'soundChat.own.other': 'Autre IA',
+  'soundChat.own.otherHint': 'Adresse et clé, pour l’ajouter à la main',
+  'soundChat.own.copyOther': 'Copier les données',
   'soundChat.own.oldKey':
     'Une session de votre IA ouverte avant la nouvelle clé a encore l’ancienne : ouvrez-y une nouvelle session.',
-  'soundChat.own.keyHint':
-    'La clé n’ouvre que ces outils, sur cet ordinateur.',
-  'soundChat.own.yourAi':
-    'Votre IA',
-  'soundChat.own.watch':
-    'Voir',
+  'soundChat.own.keyHint': 'La clé n’ouvre que ces outils, sur cet ordinateur.',
+  'soundChat.own.yourAi': 'Votre IA',
+  'soundChat.own.watch': 'Voir',
   'soundChat.own.howTitle': 'Comment s’en servir',
   'soundChat.own.step.open':
     'Ouvrez votre IA dans une nouvelle conversation. Une conversation déjà ouverte ne voit pas FluidEQ.',
   'soundChat.own.step.openWith':
     'Ouvrez votre IA dans une nouvelle conversation avec son bouton {open}. Une conversation déjà ouverte ne voit pas FluidEQ.',
-  'soundChat.own.step.ask': 'Demandez-lui avec vos propres mots. Par exemple :',
+  'soundChat.own.step.ask':
+    'Collez ceci dans votre IA, ou demandez-lui avec vos propres mots :',
   'soundChat.own.step.watch':
     'Regardez ici ce qu’elle fait et écoutez. Puis appuyez sur {keep}, ou sur {back} pour retrouver votre son d’avant.',
-  'soundChat.own.example.concert':
-    'Utilisez FluidEQ pour que mon son ressemble à un concert live',
-  'soundChat.own.example.harsh':
-    'Réglez la chanson en cours : des aigus moins agressifs',
-  'soundChat.own.example.metal':
-    'Créez un préréglage pour le metal, mais moins agressif',
   'soundChat.own.copyExample': 'Copier',
   'soundChat.own.quoted': '« {text} »',
   'soundChat.own.open': 'Ouvrir',
@@ -221,95 +199,55 @@ const soundChat = {
   'soundChat.own.update': 'Mettre à jour',
   'soundChat.own.live':
     'Rien à mettre à jour à la main : FluidEQ tient chaque connexion à jour, et votre IA reçoit les outils et instructions les plus récents de FluidEQ dans sa prochaine nouvelle conversation.',
-  'soundChat.own.copyFor': 'Copier pour votre IA',
-  'soundChat.own.copiedFor':
-    'Copié : collez-le dans une nouvelle conversation de votre IA',
-  'soundChat.own.copyForHint':
-    'Copie cette demande, à coller dans une nouvelle conversation de votre propre IA',
   'soundChat.own.prompt.tools':
     'Utilisez pour cela les outils de son de FluidEQ (fluideq-sound).',
   'soundChat.own.prompt.sound':
     'Utilisez les outils de son de FluidEQ (fluideq-sound) pour régler mon son : lisez-le d’abord, puis demandez-moi ce que je veux.',
-  'soundChat.feed.title':
-    'Ce que fait votre IA',
+  'soundChat.feed.title': 'Ce que fait votre IA',
   'soundChat.feed.note':
     'Ce que votre IA vous écrit reste dans sa propre fenêtre. Ici, vous voyez ce qu’elle a demandé à FluidEQ et ce qui en est sorti.',
-  'soundChat.feed.now':
-    'maintenant',
-  'soundChat.feed.someSong':
-    'un morceau',
-  'soundChat.feed.someAlbum':
-    'un album',
-  'soundChat.feed.somePreset':
-    'un préréglage',
-  'soundChat.feed.curveBands':
-    'Bandes de la Courbe : {count}',
-  'soundChat.feed.curveEmpty':
-    'Courbe vide',
-  'soundChat.feed.rackOff':
-    'Filtres coupés',
-  'soundChat.feed.found':
-    'Morceaux trouvés : {count}',
-  'soundChat.feed.presetsListed':
-    'Préréglages : {count}',
-  'soundChat.feed.curve':
-    'La Courbe du brouillon (bandes : {count})',
+  'soundChat.feed.now': 'maintenant',
+  'soundChat.feed.someSong': 'un morceau',
+  'soundChat.feed.someAlbum': 'un album',
+  'soundChat.feed.somePreset': 'un préréglage',
+  'soundChat.feed.curveBands': 'Bandes de la Courbe : {count}',
+  'soundChat.feed.curveEmpty': 'Courbe vide',
+  'soundChat.feed.rackOff': 'Filtres coupés',
+  'soundChat.feed.found': 'Morceaux trouvés : {count}',
+  'soundChat.feed.presetsListed': 'Préréglages : {count}',
+  'soundChat.feed.curve': 'La Courbe du brouillon (bandes : {count})',
   'soundChat.feed.why.refused':
     'Le contrôle de FluidEQ l’a refusé : plus fort, ou au-dessus du pic. Votre IA le corrige.',
-  'soundChat.feed.why.cancelled':
-    'Vous l’avez annulé.',
+  'soundChat.feed.why.cancelled': 'Vous l’avez annulé.',
   'soundChat.feed.why.unreadable':
     'Le fichier du morceau n’a pas pu être ouvert.',
-  'soundChat.feed.why.other':
-    'FluidEQ n’a pas pu le faire.',
-  'soundChat.feed.read_sound.done':
-    'A lu le son en cours',
-  'soundChat.feed.read_sound.doing':
-    'Lit le son en cours',
-  'soundChat.feed.list_presets.done':
-    'A lu la liste des préréglages',
-  'soundChat.feed.list_presets.doing':
-    'Lit la liste des préréglages',
-  'soundChat.feed.read_preset.done':
-    'A lu le préréglage {subject}',
-  'soundChat.feed.read_preset.doing':
-    'Lit le préréglage {subject}',
-  'soundChat.feed.read_genre_notes.done':
-    'A lu les notes de {subject}',
-  'soundChat.feed.read_genre_notes.doing':
-    'Lit les notes de {subject}',
+  'soundChat.feed.why.other': 'FluidEQ n’a pas pu le faire.',
+  'soundChat.feed.read_sound.done': 'A lu le son en cours',
+  'soundChat.feed.read_sound.doing': 'Lit le son en cours',
+  'soundChat.feed.list_presets.done': 'A lu la liste des préréglages',
+  'soundChat.feed.list_presets.doing': 'Lit la liste des préréglages',
+  'soundChat.feed.read_preset.done': 'A lu le préréglage {subject}',
+  'soundChat.feed.read_preset.doing': 'Lit le préréglage {subject}',
+  'soundChat.feed.read_genre_notes.done': 'A lu les notes de {subject}',
+  'soundChat.feed.read_genre_notes.doing': 'Lit les notes de {subject}',
   'soundChat.feed.find_tracks.done':
     'A cherché « {subject} » dans votre Bibliothèque',
   'soundChat.feed.find_tracks.doing':
     'Cherche « {subject} » dans votre Bibliothèque',
-  'soundChat.feed.measure_track.done':
-    'A mesuré {subject}',
-  'soundChat.feed.measure_track.doing':
-    'Mesure {subject}',
-  'soundChat.feed.measure_album.done':
-    'A mesuré l’album {subject}',
-  'soundChat.feed.measure_album.doing':
-    'Mesure l’album {subject}',
-  'soundChat.feed.listen_live.done':
-    'A écouté ce qui joue',
-  'soundChat.feed.listen_live.doing':
-    'Écoute ce qui joue',
-  'soundChat.feed.check_draft.done':
-    'A vérifié le brouillon sur {subject}',
-  'soundChat.feed.check_draft.doing':
-    'Vérifie le brouillon sur {subject}',
-  'soundChat.feed.try_draft.done':
-    'A mis un brouillon : {subject}',
-  'soundChat.feed.try_draft.doing':
-    'Met un brouillon : {subject}',
-  'soundChat.feed.keep_as_preset.done':
-    'A enregistré le préréglage {subject}',
-  'soundChat.feed.keep_as_preset.doing':
-    'Enregistre le préréglage {subject}',
-  'soundChat.feed.bring_back.done':
-    'A remis votre son d’avant',
-  'soundChat.feed.bring_back.doing':
-    'Remet votre son d’avant',
+  'soundChat.feed.measure_track.done': 'A mesuré {subject}',
+  'soundChat.feed.measure_track.doing': 'Mesure {subject}',
+  'soundChat.feed.measure_album.done': 'A mesuré l’album {subject}',
+  'soundChat.feed.measure_album.doing': 'Mesure l’album {subject}',
+  'soundChat.feed.listen_live.done': 'A écouté ce qui joue',
+  'soundChat.feed.listen_live.doing': 'Écoute ce qui joue',
+  'soundChat.feed.check_draft.done': 'A vérifié le brouillon sur {subject}',
+  'soundChat.feed.check_draft.doing': 'Vérifie le brouillon sur {subject}',
+  'soundChat.feed.try_draft.done': 'A mis un brouillon : {subject}',
+  'soundChat.feed.try_draft.doing': 'Met un brouillon : {subject}',
+  'soundChat.feed.keep_as_preset.done': 'A enregistré le préréglage {subject}',
+  'soundChat.feed.keep_as_preset.doing': 'Enregistre le préréglage {subject}',
+  'soundChat.feed.bring_back.done': 'A remis votre son d’avant',
+  'soundChat.feed.bring_back.doing': 'Remet votre son d’avant',
   // The first message, sent by itself when Tune with AI is pressed on a
   // record in the Library.
   'soundChat.start.album':

@@ -60,7 +60,7 @@ const helpDetails = {
   'help.ownai.intro':
     'Lascia che un’IA che usi già – Codex, Claude Code, Copilot di VS Code e altre – regoli il tuo suono con gli stessi strumenti di Regola con l’IA. Funziona solo su questo computer, con la tua chiave, e l’IA riceve numeri sulla tua musica, mai l’audio.',
   'help.ownai.steps':
-    'In Regola con l’IA, apri il menu ⋯, scegli Usa la tua IA e accendi il suo interruttore. FluidEQ si aggiunge da solo a ogni IA di questo computer e mostra com’è in ciascuna.\nPremi Apri accanto a un’IA per avviarla in una nuova conversazione: l’app Codex, Claude Code in un terminale, la chat di VS Code. Una conversazione già aperta non vede FluidEQ.\nChiediglielo con parole tue, o premi una delle frasi di Come si usa per copiarla. Con la musica in riproduzione basta «regola l’album in riproduzione»: l’IA sa cosa suona.\nDovunque c’è Regola con l’IA – il menu di un brano o di un album nella Libreria, la barra del DSP, Auto EQ – Copia per la tua IA copia la stessa richiesta per quel disco, pronta da incollare.\nGuardala lavorare nel pannello: tutto ciò che legge, misura e prova, mentre lo fa, ma mai la sua chat. Il titolo dice quante IA sono collegate e ne nomina una solo mentre lavora. Tieni o Ripristina sopra il pannello, come in Regola con l’IA.\nFluidEQ tiene aggiornato da solo ogni collegamento. Uno vecchio viene riscritto, con una copia del file delle impostazioni accanto, e la sua riga dice Aggiornato; uno che hai cambiato a mano resta com’è, con Aggiorna. Strumenti e istruzioni nuovi arrivano alla tua IA nella sua prossima nuova conversazione.\nSpento, FluidEQ si toglie da ogni IA.',
+    'In Regola con l’IA, apri il menu ⋯, scegli Usa la tua IA e accendi il suo interruttore. FluidEQ si aggiunge da solo a ogni IA di questo computer e mostra com’è in ciascuna.\nPremi Apri accanto a un’IA per avviarla in una nuova conversazione: l’app Codex, Claude Code in un terminale, la chat di VS Code. Una conversazione già aperta non vede FluidEQ.\nIn Come si usa la richiesta è scritta per ciò che stai regolando: premi Regola con l’IA su un brano o un album, o nella barra del DSP, e nomina quel disco. Premila per copiarla, o chiediglielo con parole tue. Con la musica in riproduzione basta «regola l’album in riproduzione»: l’IA sa cosa suona.\nGuardala lavorare nel pannello: tutto ciò che legge, misura e prova, mentre lo fa, ma mai la sua chat. Il titolo dice quante IA sono collegate e ne nomina una solo mentre lavora. Tieni o Ripristina sopra il pannello, come in Regola con l’IA.\nFluidEQ tiene aggiornato da solo ogni collegamento. Uno vecchio viene riscritto, con una copia del file delle impostazioni accanto, e la sua riga dice Aggiornato; uno che hai cambiato a mano resta com’è, con Aggiorna. Strumenti e istruzioni nuovi arrivano alla tua IA nella sua prossima nuova conversazione.\nSpento, FluidEQ si toglie da ogni IA.',
   'help.ownai.tip':
     'Apri una nuova conversazione nella tua IA dopo averlo acceso: una già aperta non ha gli strumenti di FluidEQ.',
   'help.ownai.keywords':
@@ -72,9 +72,9 @@ const helpDetails = {
   'help.ownai.open': 'Avvia quell’IA in una nuova conversazione.',
   'help.ownai.other':
     'L’indirizzo e la chiave, per un’IA che FluidEQ non conosce.',
-  'help.ownai.examplesName': 'Richieste di esempio',
+  'help.ownai.examplesName': 'La tua richiesta',
   'help.ownai.examples':
-    'Premine una per copiarla, poi incollala nella tua IA.',
+    'Scritta per il brano o l’album su cui hai premuto Regola con l’IA. Premila per copiarla, poi incollala nella tua IA.',
   'help.ownai.key': 'Una chiave nuova annulla subito ogni copia della vecchia.',
   'help.normalizer.title': 'Normalizzatore e controllo del livello dal vivo',
   'help.normalizer.intro':

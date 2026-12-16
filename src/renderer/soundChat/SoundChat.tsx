@@ -64,6 +64,7 @@ import {
 import SoundPinPicker, { type ISoundPinPickerHandle } from './SoundPinPicker';
 import SoundAgentPane from './SoundAgentPane';
 import SoundAgentStrip from './SoundAgentStrip';
+import SoundChatSetupFold from './SoundChatSetupFold';
 import SoundPinRow from './SoundPinRow';
 import { setSmartMode } from './smartEqStore';
 import { soundStartWords } from './soundStartWords';
@@ -224,22 +225,24 @@ export default function SoundChat() {
   } else if (!ready) {
     body = (
       <>
-        <StudioChatSetup
-          availability={availability}
-          missingTitle={t('soundChat.missingTitle')}
-          fine={t('soundChat.fine')}
-        />
-        {/* With no AI at all, FluidEQ makes the preset by its own rules.
-            The quiet key: installing is what this screen recommends. */}
-        <p className="sound-chat__no-ai">
-          <button
-            type="button"
-            className="button small subtle"
-            onClick={() => setSmartMode('smart')}
-          >
-            {t('smartPreset.noAi')}
-          </button>
-        </p>
+        <SoundChatSetupFold>
+          <StudioChatSetup
+            availability={availability}
+            missingTitle={t('soundChat.missingTitle')}
+            fine={t('soundChat.fine')}
+          />
+          {/* With no AI at all, FluidEQ makes the preset by its own rules.
+              The quiet key: installing is what this screen recommends. */}
+          <p className="sound-chat__no-ai">
+            <button
+              type="button"
+              className="button small subtle"
+              onClick={() => setSmartMode('smart')}
+            >
+              {t('smartPreset.noAi')}
+            </button>
+          </p>
+        </SoundChatSetupFold>
         {/* Without Claude Code the tools are still there for an AI of the
             member's own. */}
         <SoundAgentPane />

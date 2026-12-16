@@ -60,7 +60,7 @@ const helpDetails = {
   'help.ownai.intro':
     'Deixe uma IA que você já usa – Codex, Claude Code, o Copilot do VS Code e outras – ajustar o seu som com as mesmas ferramentas de Ajustar com IA. Funciona só neste computador, com a sua chave, e a IA recebe números sobre a sua música, nunca o áudio.',
   'help.ownai.steps':
-    'Em Ajustar com IA, abra o menu ⋯, escolha Use a sua própria IA e ligue o interruptor. O FluidEQ se adiciona sozinho a cada IA deste computador e mostra como está em cada uma.\nToque em Abrir ao lado de uma IA para abri-la em uma conversa nova: o app do Codex, o Claude Code em um terminal, o chat do VS Code. Uma conversa que já estava aberta não vê o FluidEQ.\nPeça com as suas palavras, ou toque em uma das frases de Como usar para copiá-la. Com música tocando, basta “ajuste o álbum atual”: a IA sabe o que está tocando.\nOnde houver Ajustar com IA – o menu de uma música ou de um álbum na Biblioteca, a barra do DSP, o Auto EQ –, Copiar para a sua IA copia o mesmo pedido para esse disco, pronto para colar.\nVeja-a trabalhar no painel: tudo o que ela lê, mede e testa, enquanto faz, mas nunca o chat dela. O título diz quantas IAs estão conectadas e só nomeia uma enquanto ela trabalha. Manter ou Trazer de volta acima do painel, como em Ajustar com IA.\nO FluidEQ mantém cada conexão em dia sozinho. Uma antiga é reescrita, com uma cópia do arquivo de configuração ao lado, e a linha dela diz Atualizado; uma que você alterou à mão fica como está, com Atualizar. Ferramentas e instruções novas chegam à sua IA na próxima conversa nova.\nDesligado, o FluidEQ se retira de cada IA.',
+    'Em Ajustar com IA, abra o menu ⋯, escolha Use a sua própria IA e ligue o interruptor. O FluidEQ se adiciona sozinho a cada IA deste computador e mostra como está em cada uma.\nToque em Abrir ao lado de uma IA para abri-la em uma conversa nova: o app do Codex, o Claude Code em um terminal, o chat do VS Code. Uma conversa que já estava aberta não vê o FluidEQ.\nEm Como usar, o pedido é escrito para o que você está ajustando: toque em Ajustar com IA em uma música ou um álbum, ou na barra do DSP, e ele cita esse disco. Toque nele para copiá-lo, ou peça com as suas palavras. Com música tocando, basta “ajuste o álbum atual”: a IA sabe o que está tocando.\nVeja-a trabalhar no painel: tudo o que ela lê, mede e testa, enquanto faz, mas nunca o chat dela. O título diz quantas IAs estão conectadas e só nomeia uma enquanto ela trabalha. Manter ou Trazer de volta acima do painel, como em Ajustar com IA.\nO FluidEQ mantém cada conexão em dia sozinho. Uma antiga é reescrita, com uma cópia do arquivo de configuração ao lado, e a linha dela diz Atualizado; uma que você alterou à mão fica como está, com Atualizar. Ferramentas e instruções novas chegam à sua IA na próxima conversa nova.\nDesligado, o FluidEQ se retira de cada IA.',
   'help.ownai.tip':
     'Abra uma conversa nova na sua IA depois de ligar: uma que já estava aberta não tem as ferramentas do FluidEQ.',
   'help.ownai.keywords':
@@ -72,8 +72,9 @@ const helpDetails = {
   'help.ownai.open': 'Abre essa IA em uma conversa nova.',
   'help.ownai.other':
     'O endereço e a chave, para uma IA que o FluidEQ não conhece.',
-  'help.ownai.examplesName': 'Pedidos de exemplo',
-  'help.ownai.examples': 'Toque em um para copiá-lo e cole na sua IA.',
+  'help.ownai.examplesName': 'Seu pedido',
+  'help.ownai.examples':
+    'Escrito para a música ou o álbum em que você tocou em Ajustar com IA. Toque nele para copiá-lo e cole na sua IA.',
   'help.ownai.key': 'Uma chave nova anula na hora cada cópia da antiga.',
   'help.normalizer.title': 'Normalizador e controle de nível ao vivo',
   'help.normalizer.intro':

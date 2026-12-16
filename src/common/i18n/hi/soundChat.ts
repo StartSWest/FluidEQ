@@ -144,61 +144,39 @@ const soundChat = {
     'FluidEQ के ध्वनि टूल आपके अपने AI सहायक के लिए खोलता है: वह इस चैट की तरह आपकी ध्वनि पढ़ता है, आपके गाने मापता है, ड्राफ़्ट लगाता है और प्रीसेट रखता है। केवल इसी कंप्यूटर पर, आपकी कुंजी के साथ; आपके संगीत के बारे में संख्याएँ, ऑडियो कभी नहीं।',
   'soundChat.own.bodyOn':
     'FluidEQ ने खुद को इस कंप्यूटर के AI असिस्टेंट में जोड़ लिया है:',
-  'soundChat.own.connected':
-    '{name} जुड़ा है',
-  'soundChat.own.connectedAnyone':
-    'आपका AI जुड़ा है',
-  'soundChat.own.since':
-    '{time} से',
-  'soundChat.own.connection':
-    'कनेक्शन',
-  'soundChat.own.providers':
-    'इस कंप्यूटर के AI असिस्टेंट',
-  'soundChat.own.state.connected':
-    'जुड़ा है',
-  'soundChat.own.state.working':
-    'जुड़ रहा है…',
-  'soundChat.own.state.missing':
-    'इंस्टॉल नहीं है',
-  'soundChat.own.state.off':
-    'नहीं जुड़ा',
-  'soundChat.own.why.busy':
-    'नहीं हो सका: उसकी सेटिंग्स फ़ाइल व्यस्त थी',
+  'soundChat.own.connected': '{name} जुड़ा है',
+  'soundChat.own.connectedAnyone': 'आपका AI जुड़ा है',
+  'soundChat.own.since': '{time} से',
+  'soundChat.own.connection': 'कनेक्शन',
+  'soundChat.own.providers': 'इस कंप्यूटर के AI असिस्टेंट',
+  'soundChat.own.state.connected': 'जुड़ा है',
+  'soundChat.own.state.working': 'जुड़ रहा है…',
+  'soundChat.own.state.missing': 'इंस्टॉल नहीं है',
+  'soundChat.own.state.off': 'नहीं जुड़ा',
+  'soundChat.own.why.busy': 'नहीं हो सका: उसकी सेटिंग्स फ़ाइल व्यस्त थी',
   'soundChat.own.why.format':
     'नहीं हो सका: उसकी सेटिंग्स फ़ाइल में टिप्पणियाँ हैं या ऐसा रूप है जिसे FluidEQ दोबारा नहीं लिखता',
   'soundChat.own.why.unreadable':
     'उसकी सेटिंग्स फ़ाइल पढ़ी या लिखी नहीं जा सकी',
-  'soundChat.own.why.command':
-    'नहीं हो सका: उसके अपने कमांड ने यह नहीं किया',
-  'soundChat.own.retry':
-    'फिर से कोशिश करें',
-  'soundChat.own.other':
-    'कोई और AI',
-  'soundChat.own.otherHint':
-    'पता और कुंजी, उसे हाथ से जोड़ने के लिए',
-  'soundChat.own.copyOther':
-    'जानकारी कॉपी करें',
+  'soundChat.own.why.command': 'नहीं हो सका: उसके अपने कमांड ने यह नहीं किया',
+  'soundChat.own.retry': 'फिर से कोशिश करें',
+  'soundChat.own.other': 'कोई और AI',
+  'soundChat.own.otherHint': 'पता और कुंजी, उसे हाथ से जोड़ने के लिए',
+  'soundChat.own.copyOther': 'जानकारी कॉपी करें',
   'soundChat.own.oldKey':
     'नई कुंजी से पहले खुला आपके AI का एक सत्र अब भी पुरानी कुंजी इस्तेमाल कर रहा है: उसमें नया सत्र शुरू कीजिए।',
   'soundChat.own.keyHint':
     'यह कुंजी सिर्फ़ इन्हीं टूल को खोलती है, सिर्फ़ इस कंप्यूटर पर।',
-  'soundChat.own.yourAi':
-    'आपका AI',
-  'soundChat.own.watch':
-    'देखें',
+  'soundChat.own.yourAi': 'आपका AI',
+  'soundChat.own.watch': 'देखें',
   'soundChat.own.howTitle': 'इस्तेमाल कैसे करें',
   'soundChat.own.step.open':
     'अपना AI एक नई बातचीत में खोलिए। पहले से खुली बातचीत FluidEQ को नहीं देखती।',
   'soundChat.own.step.openWith':
     'अपना AI उसकी पंक्ति के {open} बटन से नई बातचीत में खोलिए। पहले से खुली बातचीत FluidEQ को नहीं देखती।',
-  'soundChat.own.step.ask': 'अपने शब्दों में कहिए। उदाहरण के लिए:',
+  'soundChat.own.step.ask': 'इसे उसमें चिपकाइए, या अपने शब्दों में कहिए:',
   'soundChat.own.step.watch':
     'यहाँ देखिए कि वह क्या करता है, और सुनिए। फिर {keep} दबाइए, या पहले वाले साउंड के लिए {back}।',
-  'soundChat.own.example.concert':
-    'FluidEQ से मेरा साउंड लाइव कॉन्सर्ट जैसा बनाइए',
-  'soundChat.own.example.harsh':
-    'जो गाना चल रहा है उसे ट्यून कीजिए: ट्रेबल कम तीखा',
-  'soundChat.own.example.metal': 'मेटल के लिए एक प्रीसेट बनाइए, पर कम तीखा',
   'soundChat.own.copyExample': 'कॉपी करें',
   'soundChat.own.quoted': '“{text}”',
   'soundChat.own.open': 'खोलें',
@@ -213,95 +191,53 @@ const soundChat = {
   'soundChat.own.update': 'अपडेट करें',
   'soundChat.own.live':
     'हाथ से कुछ अपडेट नहीं करना है: FluidEQ हर कनेक्शन को अपने-आप अपडेट रखता है, और आपके AI को अगली नई बातचीत में FluidEQ के सबसे नए टूल और निर्देश मिलते हैं।',
-  'soundChat.own.copyFor': 'अपने AI के लिए कॉपी करें',
-  'soundChat.own.copiedFor':
-    'कॉपी हो गया: इसे अपने AI की नई बातचीत में चिपकाइए',
-  'soundChat.own.copyForHint':
-    'यह अनुरोध कॉपी करता है, ताकि आप इसे अपने AI की नई बातचीत में चिपका सकें',
   'soundChat.own.prompt.tools':
     'इसके लिए FluidEQ के साउंड टूल (fluideq-sound) इस्तेमाल कीजिए।',
   'soundChat.own.prompt.sound':
     'मेरा साउंड ट्यून करने के लिए FluidEQ के साउंड टूल (fluideq-sound) इस्तेमाल कीजिए: पहले उसे पढ़िए, फिर मुझसे पूछिए कि मुझे क्या चाहिए।',
-  'soundChat.feed.title':
-    'आपका AI क्या कर रहा है',
+  'soundChat.feed.title': 'आपका AI क्या कर रहा है',
   'soundChat.feed.note':
     'आपका AI आपको जो लिखता है, वह उसकी अपनी विंडो में रहता है। यहाँ आप देखते हैं कि उसने FluidEQ से क्या माँगा और क्या निकला।',
-  'soundChat.feed.now':
-    'अभी',
-  'soundChat.feed.someSong':
-    'एक गाना',
-  'soundChat.feed.someAlbum':
-    'एक एल्बम',
-  'soundChat.feed.somePreset':
-    'एक प्रीसेट',
-  'soundChat.feed.curveBands':
-    'कर्व के बैंड: {count}',
-  'soundChat.feed.curveEmpty':
-    'कर्व खाली',
-  'soundChat.feed.rackOff':
-    'फ़िल्टर बंद',
-  'soundChat.feed.found':
-    'मिले गाने: {count}',
-  'soundChat.feed.presetsListed':
-    'प्रीसेट: {count}',
-  'soundChat.feed.curve':
-    'ड्राफ़्ट का कर्व (बैंड: {count})',
+  'soundChat.feed.now': 'अभी',
+  'soundChat.feed.someSong': 'एक गाना',
+  'soundChat.feed.someAlbum': 'एक एल्बम',
+  'soundChat.feed.somePreset': 'एक प्रीसेट',
+  'soundChat.feed.curveBands': 'कर्व के बैंड: {count}',
+  'soundChat.feed.curveEmpty': 'कर्व खाली',
+  'soundChat.feed.rackOff': 'फ़िल्टर बंद',
+  'soundChat.feed.found': 'मिले गाने: {count}',
+  'soundChat.feed.presetsListed': 'प्रीसेट: {count}',
+  'soundChat.feed.curve': 'ड्राफ़्ट का कर्व (बैंड: {count})',
   'soundChat.feed.why.refused':
     'FluidEQ की अपनी जाँच ने इसे मना कर दिया: ज़्यादा तेज़ था या पीक से ऊपर गया। आपका AI इसे ठीक करता है।',
-  'soundChat.feed.why.cancelled':
-    'आपने इसे रद्द किया।',
-  'soundChat.feed.why.unreadable':
-    'गाने की फ़ाइल नहीं खुल सकी।',
-  'soundChat.feed.why.other':
-    'FluidEQ यह नहीं कर सका।',
-  'soundChat.feed.read_sound.done':
-    'चल रहा साउंड पढ़ा',
-  'soundChat.feed.read_sound.doing':
-    'चल रहा साउंड पढ़ रहा है',
-  'soundChat.feed.list_presets.done':
-    'प्रीसेट की सूची पढ़ी',
-  'soundChat.feed.list_presets.doing':
-    'प्रीसेट की सूची पढ़ रहा है',
-  'soundChat.feed.read_preset.done':
-    'प्रीसेट {subject} पढ़ा',
-  'soundChat.feed.read_preset.doing':
-    'प्रीसेट {subject} पढ़ रहा है',
-  'soundChat.feed.read_genre_notes.done':
-    '{subject} के नोट्स पढ़े',
-  'soundChat.feed.read_genre_notes.doing':
-    '{subject} के नोट्स पढ़ रहा है',
-  'soundChat.feed.find_tracks.done':
-    'आपकी लाइब्रेरी में “{subject}” खोजा',
+  'soundChat.feed.why.cancelled': 'आपने इसे रद्द किया।',
+  'soundChat.feed.why.unreadable': 'गाने की फ़ाइल नहीं खुल सकी।',
+  'soundChat.feed.why.other': 'FluidEQ यह नहीं कर सका।',
+  'soundChat.feed.read_sound.done': 'चल रहा साउंड पढ़ा',
+  'soundChat.feed.read_sound.doing': 'चल रहा साउंड पढ़ रहा है',
+  'soundChat.feed.list_presets.done': 'प्रीसेट की सूची पढ़ी',
+  'soundChat.feed.list_presets.doing': 'प्रीसेट की सूची पढ़ रहा है',
+  'soundChat.feed.read_preset.done': 'प्रीसेट {subject} पढ़ा',
+  'soundChat.feed.read_preset.doing': 'प्रीसेट {subject} पढ़ रहा है',
+  'soundChat.feed.read_genre_notes.done': '{subject} के नोट्स पढ़े',
+  'soundChat.feed.read_genre_notes.doing': '{subject} के नोट्स पढ़ रहा है',
+  'soundChat.feed.find_tracks.done': 'आपकी लाइब्रेरी में “{subject}” खोजा',
   'soundChat.feed.find_tracks.doing':
     'आपकी लाइब्रेरी में “{subject}” खोज रहा है',
-  'soundChat.feed.measure_track.done':
-    '{subject} को मापा',
-  'soundChat.feed.measure_track.doing':
-    '{subject} को माप रहा है',
-  'soundChat.feed.measure_album.done':
-    'एल्बम {subject} को मापा',
-  'soundChat.feed.measure_album.doing':
-    'एल्बम {subject} को माप रहा है',
-  'soundChat.feed.listen_live.done':
-    'जो बज रहा है उसे सुना',
-  'soundChat.feed.listen_live.doing':
-    'जो बज रहा है उसे सुन रहा है',
-  'soundChat.feed.check_draft.done':
-    '{subject} पर ड्राफ़्ट जाँचा',
-  'soundChat.feed.check_draft.doing':
-    '{subject} पर ड्राफ़्ट जाँच रहा है',
-  'soundChat.feed.try_draft.done':
-    'ड्राफ़्ट लगाया: {subject}',
-  'soundChat.feed.try_draft.doing':
-    'ड्राफ़्ट लगा रहा है: {subject}',
-  'soundChat.feed.keep_as_preset.done':
-    'प्रीसेट {subject} सहेजा',
-  'soundChat.feed.keep_as_preset.doing':
-    'प्रीसेट {subject} सहेज रहा है',
-  'soundChat.feed.bring_back.done':
-    'आपका पहले वाला साउंड वापस लगाया',
-  'soundChat.feed.bring_back.doing':
-    'आपका पहले वाला साउंड वापस लगा रहा है',
+  'soundChat.feed.measure_track.done': '{subject} को मापा',
+  'soundChat.feed.measure_track.doing': '{subject} को माप रहा है',
+  'soundChat.feed.measure_album.done': 'एल्बम {subject} को मापा',
+  'soundChat.feed.measure_album.doing': 'एल्बम {subject} को माप रहा है',
+  'soundChat.feed.listen_live.done': 'जो बज रहा है उसे सुना',
+  'soundChat.feed.listen_live.doing': 'जो बज रहा है उसे सुन रहा है',
+  'soundChat.feed.check_draft.done': '{subject} पर ड्राफ़्ट जाँचा',
+  'soundChat.feed.check_draft.doing': '{subject} पर ड्राफ़्ट जाँच रहा है',
+  'soundChat.feed.try_draft.done': 'ड्राफ़्ट लगाया: {subject}',
+  'soundChat.feed.try_draft.doing': 'ड्राफ़्ट लगा रहा है: {subject}',
+  'soundChat.feed.keep_as_preset.done': 'प्रीसेट {subject} सहेजा',
+  'soundChat.feed.keep_as_preset.doing': 'प्रीसेट {subject} सहेज रहा है',
+  'soundChat.feed.bring_back.done': 'आपका पहले वाला साउंड वापस लगाया',
+  'soundChat.feed.bring_back.doing': 'आपका पहले वाला साउंड वापस लगा रहा है',
   // The first message, sent by itself when Tune with AI is pressed on a
   // record in the Library.
   'soundChat.start.album':

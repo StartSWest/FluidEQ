@@ -25,6 +25,8 @@ import createSmartMeasure from './smartMeasure';
 import createSoundLibrary, { type ISoundLibrary } from './soundLibrary';
 import findKaraokeSongFile from '../karaokeSongFile';
 import createSoundTools from './soundTools';
+import { readSoundAgentActivity } from '../../common/soundChat/soundAgentActivity';
+import { scheduleWrite } from '../asyncWriter';
 import { createSoundAgentLog, type TSoundAgentAbout } from './soundAgentLog';
 import { createAgentRegistry } from './agentProviders/agentRegistry';
 import {
@@ -243,8 +245,44 @@ export const createSoundChat = ({
       ...(presetId ? { presetId } : {}),
     };
   };
-  const ownLog = createSoundAgentLog((change) =>
-    pageOf()?.send('sound-agent-activity-change', change),
+  // The last sitting of the member's own AI, read back so the pane shows it
+  // after FluidEQ closed or restarted (`soundAgentLog.ts` has why).
+  const sittingFile = path.join(
+    userDataDir,
+    'sound-chat',
+    'own-ai-sitting.json',
+  );
+  const readSitting = () => {
+    try {
+      return readSoundAgentActivity(
+        JSON.parse(fs.readFileSync(sittingFile, 'utf8')) as unknown,
+      );
+    } catch {
+      // None kept yet, or unreadable: the pane starts empty, as it always did.
+      return undefined;
+    }
+  };
+  const initialSitting = readSitting();
+  let sittingFolderMade = false;
+  const ownLog = createSoundAgentLog(
+    (change) => pageOf()?.send('sound-agent-activity-change', change),
+    Date.now,
+    {
+      ...(initialSitting ? { initial: initialSitting } : {}),
+      // Atomic and coalescing: a burst of calls ends in a few writes.
+      save: (activity) => {
+        if (!sittingFolderMade) {
+          fs.mkdirSync(path.dirname(sittingFile), { recursive: true });
+          sittingFolderMade = true;
+        }
+        scheduleWrite(sittingFile, JSON.stringify(activity)).catch(
+          (error: unknown) =>
+            logger?.warn(
+              `The own AI sitting could not be kept: ${String(error)}`,
+            ),
+        );
+      },
+    },
   );
   const ownDoor = createSoundAgentDoor({
     userDataDir,

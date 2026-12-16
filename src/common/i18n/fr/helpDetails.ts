@@ -60,7 +60,7 @@ const helpDetails = {
   'help.ownai.intro':
     'Laissez une IA que vous utilisez déjà – Codex, Claude Code, Copilot de VS Code et d’autres – régler votre son avec les mêmes outils que Régler avec l’IA. Cela ne fonctionne que sur cet ordinateur, derrière votre clé, et l’IA reçoit des chiffres sur votre musique, jamais l’audio.',
   'help.ownai.steps':
-    'Dans Régler avec l’IA, ouvrez le menu ⋯, choisissez Utiliser votre propre IA et activez son interrupteur. FluidEQ s’ajoute de lui-même à chaque IA de cet ordinateur et indique où il en est dans chacune.\nAppuyez sur Ouvrir à côté d’une IA pour la lancer dans une nouvelle conversation : l’app Codex, Claude Code dans un terminal, le chat de VS Code. Une conversation déjà ouverte ne voit pas FluidEQ.\nDemandez avec vos propres mots, ou appuyez sur l’une des phrases de Comment s’en servir pour la copier. Avec de la musique en cours, « règle l’album en cours » suffit : l’IA sait ce qui joue.\nPartout où Régler avec l’IA est proposé – le menu d’un morceau ou d’un album dans la Bibliothèque, la barre du DSP, Auto EQ –, Copier pour votre IA copie la même demande pour ce disque, prête à coller.\nRegardez-la travailler dans le panneau : tout ce qu’elle lit, mesure et essaie, au fur et à mesure, mais jamais sa discussion. Le titre indique combien d’IA sont connectées et n’en nomme une que pendant qu’elle travaille. Garder ou Rétablir au-dessus du panneau, comme dans Régler avec l’IA.\nFluidEQ tient chaque connexion à jour de lui-même. Une ancienne est réécrite, avec une copie du fichier de réglages à côté, et sa ligne indique Mis à jour ; une que vous avez modifiée à la main est laissée telle quelle, avec Mettre à jour. Les nouveaux outils et instructions arrivent à votre IA dans sa prochaine nouvelle conversation.\nDésactivé, FluidEQ se retire de chaque IA.',
+    'Dans Régler avec l’IA, ouvrez le menu ⋯, choisissez Utiliser votre propre IA et activez son interrupteur. FluidEQ s’ajoute de lui-même à chaque IA de cet ordinateur et indique où il en est dans chacune.\nAppuyez sur Ouvrir à côté d’une IA pour la lancer dans une nouvelle conversation : l’app Codex, Claude Code dans un terminal, le chat de VS Code. Une conversation déjà ouverte ne voit pas FluidEQ.\nSous Comment s’en servir, la demande est écrite pour ce que vous réglez : appuyez sur Régler avec l’IA sur un morceau ou un album, ou dans la barre du DSP, et elle nomme ce disque. Appuyez dessus pour la copier, ou demandez avec vos propres mots. Avec de la musique en cours, « règle l’album en cours » suffit : l’IA sait ce qui joue.\nRegardez-la travailler dans le panneau : tout ce qu’elle lit, mesure et essaie, au fur et à mesure, mais jamais sa discussion. Le titre indique combien d’IA sont connectées et n’en nomme une que pendant qu’elle travaille. Garder ou Rétablir au-dessus du panneau, comme dans Régler avec l’IA.\nFluidEQ tient chaque connexion à jour de lui-même. Une ancienne est réécrite, avec une copie du fichier de réglages à côté, et sa ligne indique Mis à jour ; une que vous avez modifiée à la main est laissée telle quelle, avec Mettre à jour. Les nouveaux outils et instructions arrivent à votre IA dans sa prochaine nouvelle conversation.\nDésactivé, FluidEQ se retire de chaque IA.',
   'help.ownai.tip':
     'Ouvrez une nouvelle conversation dans votre IA après l’avoir activé : une conversation déjà ouverte n’a pas les outils de FluidEQ.',
   'help.ownai.keywords':
@@ -72,9 +72,9 @@ const helpDetails = {
   'help.ownai.open': 'Lance cette IA dans une nouvelle conversation.',
   'help.ownai.other':
     'L’adresse et la clé, pour une IA que FluidEQ ne connaît pas.',
-  'help.ownai.examplesName': 'Demandes d’exemple',
+  'help.ownai.examplesName': 'Votre demande',
   'help.ownai.examples':
-    'Appuyez sur l’une pour la copier, puis collez-la dans votre IA.',
+    'Écrite pour le morceau ou l’album sur lequel vous avez appuyé sur Régler avec l’IA. Appuyez dessus pour la copier, puis collez-la dans votre IA.',
   'help.ownai.key':
     'Une nouvelle clé annule aussitôt chaque copie de l’ancienne.',
   'help.normalizer.title': 'Normaliseur et contrôle de niveau en direct',

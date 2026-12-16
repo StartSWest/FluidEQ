@@ -6,8 +6,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useState } from 'react';
 import { tunePlaying } from '../soundChat/soundChatOpen';
-import { SoundAgentCopyKey } from '../soundChat/SoundAgentCopy';
-import { playingPinOf } from '../../common/soundChat/soundPlaying';
 import { useNowPlayingIdentity } from '../audio/nowPlayingIdentity';
 import SoundTuneMark, {
   TUNE_WORK_WORDS,
@@ -437,10 +435,6 @@ const DspChainPresetBar = ({
           <SoundTuneMark work={tuneWork} />
           {t('soundChat.title')}
         </button>
-        {/* The same, for the member's own AI (`SoundAgentCopy.tsx`). */}
-        <SoundAgentCopyKey
-          pin={isPlaying && playing ? playingPinOf(playing) : undefined}
-        />
         {/* Kept ones only: a preset still being made has nothing to delete,
             and the sound chat's draft is not one of the listener's yet. */}
         {findUserDspPreset(settings.presetId) && !isDraft && (

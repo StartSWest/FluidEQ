@@ -590,3 +590,12 @@ $sound-chat-page-min: 560px;
   gap: 6px;
   align-items: center;
 }
+
+// Claude Code's card over the pane of the member's own AI, folding to one
+// line (`SoundChatSetupFold`): its line at the own pane's inset, so the two
+// cards' edges stand in one column.
+.sound-chat__setup-fold {
+  display: grid;
+  gap: 8px;
+  padding: 12px 12px 0;
+}

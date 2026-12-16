@@ -60,7 +60,7 @@ const helpDetails = {
   'help.ownai.intro':
     'Deja que una IA que ya usas – Codex, Claude Code, Copilot de VS Code y otras – afine tu sonido con las mismas herramientas que Afinar con IA. Funciona solo en este equipo, con tu clave, y la IA recibe números sobre tu música, nunca el audio.',
   'help.ownai.steps':
-    'En Afinar con IA, abre el menú ⋯, elige Usa tu propia IA y enciende su interruptor. FluidEQ se añade él solo a cada IA de este equipo y muestra cómo está en cada una.\nPulsa Abrir junto a una IA para abrirla en una conversación nueva: la app de Codex, Claude Code en una terminal, el chat de VS Code. Una conversación que ya estaba abierta no ve FluidEQ.\nPídeselo con tus palabras, o pulsa una de las frases de Cómo se usa para copiarla. Con música sonando basta con «afina el álbum actual»: la IA sabe qué suena.\nDonde se ofrece Afinar con IA – el menú de una canción o un álbum en la Biblioteca, la barra del DSP, Auto EQ – Copiar para tu IA copia la misma petición para ese disco, lista para pegar en tu IA.\nMira cómo trabaja en el panel: todo lo que lee, mide y prueba, mientras lo hace, pero nunca su chat. El título dice cuántas IA hay conectadas y nombra una solo mientras trabaja. Conservar o Recuperar, sobre el panel, como en Afinar con IA.\nFluidEQ mantiene al día cada conexión él solo. Una antigua se reescribe, con una copia del archivo de ajustes al lado, y su línea dice Actualizado; una que cambiaste a mano se deja como está, con Actualizar. Las herramientas e instrucciones nuevas llegan a tu IA en su próxima conversación nueva.\nAl apagarlo, FluidEQ se quita de cada IA.',
+    'En Afinar con IA, abre el menú ⋯, elige Usa tu propia IA y enciende su interruptor. FluidEQ se añade él solo a cada IA de este equipo y muestra cómo está en cada una.\nPulsa Abrir junto a una IA para abrirla en una conversación nueva: la app de Codex, Claude Code en una terminal, el chat de VS Code. Una conversación que ya estaba abierta no ve FluidEQ.\nEn Cómo se usa, la petición está escrita para lo que afinas: pulsa Afinar con IA en una canción o un álbum, o en la barra del DSP, y nombra ese disco. Púlsala para copiarla, o pídeselo con tus palabras. Con música sonando basta con «afina el álbum actual»: la IA sabe qué suena.\nMira cómo trabaja en el panel: todo lo que lee, mide y prueba, mientras lo hace, pero nunca su chat. El título dice cuántas IA hay conectadas y nombra una solo mientras trabaja. Conservar o Recuperar, sobre el panel, como en Afinar con IA.\nFluidEQ mantiene al día cada conexión él solo. Una antigua se reescribe, con una copia del archivo de ajustes al lado, y su línea dice Actualizado; una que cambiaste a mano se deja como está, con Actualizar. Las herramientas e instrucciones nuevas llegan a tu IA en su próxima conversación nueva.\nAl apagarlo, FluidEQ se quita de cada IA.',
   'help.ownai.tip':
     'Abre una conversación nueva en tu IA después de encenderlo: una que ya estaba abierta no tiene las herramientas de FluidEQ.',
   'help.ownai.keywords':
@@ -72,8 +72,9 @@ const helpDetails = {
   'help.ownai.open': 'Abre esa IA en una conversación nueva.',
   'help.ownai.other':
     'La dirección y la clave, para una IA que FluidEQ no conoce.',
-  'help.ownai.examplesName': 'Peticiones de ejemplo',
-  'help.ownai.examples': 'Pulsa una para copiarla y pégala en tu IA.',
+  'help.ownai.examplesName': 'Tu petición',
+  'help.ownai.examples':
+    'Escrita para la canción o el álbum en que pulsaste Afinar con IA. Púlsala para copiarla y pégala en tu IA.',
   'help.ownai.key':
     'Una clave nueva anula al momento cada copia de la anterior.',
   'help.normalizer.title': 'Normalizador y control de nivel en directo',

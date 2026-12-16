@@ -1,10 +1,11 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { useId, useRef } from 'react';
-import type { TranslationKey } from '../../common/i18n/en';
+import type { ISoundPin } from '../../common/soundChat/soundPins';
 import Glyph from '../community/Glyph';
 import { useStudioCopy } from '../studio/useStudioCopy';
 import { useTranslation } from '../utils/I18nContext';
+import { ownAiPrompt } from './soundStartWords';
 import '../styles/SoundAgentHowTo.scss';
 
 /**
@@ -14,15 +15,16 @@ import '../styles/SoundAgentHowTo.scss';
  * 2026-12-15: "DUDE WTF you want me to do with this ... how I use codex for
  * example?").
  *
- * The examples are sentences a listener would say, each copied with one
- * press, in the member's language: the assistant reads any.
+ * What to ask is written for the member, one request and one press to copy
+ * it (Ivan, 2026-12-16: "same as with claude when I click tune with AI it
+ * already prefill the prompt in that right pane ... if I right click in a
+ * song it prefills the prompt to tune that song, if I do on album it does
+ * for album", "generic is fine and a single copy button"): the record Tune
+ * with AI was pressed on, from the Library, the DSP bar or Auto EQ, or the
+ * sound as it is when it was opened on none. It replaced three example
+ * sentences and a "Copy for your AI" row in every menu, which made the
+ * member copy from one place and watch in another.
  */
-
-const EXAMPLES: readonly TranslationKey[] = [
-  'soundChat.own.example.concert',
-  'soundChat.own.example.harsh',
-  'soundChat.own.example.metal',
-];
 
 function SoundAgentExample({ text }: { text: string }) {
   const { t } = useTranslation();
@@ -52,11 +54,32 @@ function SoundAgentExample({ text }: { text: string }) {
   );
 }
 
+/**
+ * The request to paste into the member's AI, with what it is for over it:
+ * the second step of the card while the card is unfolded, and on its own
+ * under the assistant's line once the card has folded, so it is always one
+ * press away (`SoundAgentLink`).
+ */
+export function SoundAgentRequest({ pin }: { pin: ISoundPin | undefined }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <p>{t('soundChat.own.step.ask')}</p>
+      <ul className="sound-agent__examples">
+        <SoundAgentExample text={ownAiPrompt(pin, t)} />
+      </ul>
+    </>
+  );
+}
+
 export default function SoundAgentHowTo({
   canOpen,
+  pin,
 }: {
   /** Whether a line above has Open, which the first step then names. */
   canOpen: boolean;
+  /** The record Tune with AI was pressed on; none for the sound as it is. */
+  pin: ISoundPin | undefined;
 }) {
   const { t } = useTranslation();
   const titleId = useId();
@@ -76,12 +99,7 @@ export default function SoundAgentHowTo({
           </p>
         </li>
         <li className="sound-agent__step">
-          <p>{t('soundChat.own.step.ask')}</p>
-          <ul className="sound-agent__examples">
-            {EXAMPLES.map((key) => (
-              <SoundAgentExample key={key} text={t(key)} />
-            ))}
-          </ul>
+          <SoundAgentRequest pin={pin} />
         </li>
         <li className="sound-agent__step">
           <p>
