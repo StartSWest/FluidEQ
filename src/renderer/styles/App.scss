@@ -43,6 +43,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'libraryTokens' as *;
 @use 'mainContentTokens' as *;
 
+// A scene laid inside the centre pane: its corners are the pane's, less the
+// pixel the layer stands in by (`.scene-column-layer`).
+$scene-layer-radius: max(0px, calc(var(--frame-radius, #{$radius-m}) - 1px));
+
 // The window's scrollbars, across and down (`::-webkit-scrollbar`).
 $scrollbar-size: 8px;
 
@@ -3000,7 +3004,11 @@ $graph-card-pages: list.join(
     top: 9px;
     right: 1px;
     left: 1px;
-    border-radius: calc(#{$radius-m} - 1px);
+    // The pane's corners less the pixel it stands in by: the card's 8 with
+    // no theme, a worn theme's own where it names one, and square in a
+    // flush one, whose panes meet at square corners (Ivan, 2026-12-16:
+    // "themes that do no gap cannot have rounded border on those cards").
+    border-radius: #{$scene-layer-radius};
   }
 }
 
@@ -3163,8 +3171,8 @@ $graph-card-pages: list.join(
       --scene-column-full,
       calc(var(--scene-column-height, 0px) + #{$eq-row-height})
     );
-    border-bottom-right-radius: calc(#{$radius-m} - 1px);
-    border-bottom-left-radius: calc(#{$radius-m} - 1px);
+    border-bottom-right-radius: #{$scene-layer-radius};
+    border-bottom-left-radius: #{$scene-layer-radius};
   }
 
   :root.is-scene-column

@@ -93,6 +93,29 @@ $plate-inner-radius: $frame-inner-radius;
     background: none;
   }
 
+  // And turn their corners with the plate's, as every page does with its
+  // pane (`ThemeFrame.scss`): the EQ and rack pages kept the card's own 8px
+  // and clipped to it, so in a theme framed square the bands' ground ended
+  // in a rounded corner on the play bar where every other page met it flat
+  // (Ivan, 2026-12-16: "in the main EQ it has rounded borders"). Where the
+  // graph's card stands over the page, or under it, the corners against it
+  // are square: that side is the graph's, not the plate's edge.
+  > .middle-content > .workspace-tab-panel:is(.workspace-tab-panel--eq, .workspace-tab-panel--dsp) {
+    border-radius: $plate-inner-radius;
+  }
+
+  &.is-graph-first:has(> .graph-wrapper)
+    > .middle-content
+    > .workspace-tab-panel:is(.workspace-tab-panel--eq, .workspace-tab-panel--dsp) {
+    border-radius: 0 0 $plate-inner-radius $plate-inner-radius;
+  }
+
+  &:has(> .graph-wrapper):not(.is-graph-first)
+    > .middle-content
+    > .workspace-tab-panel:is(.workspace-tab-panel--eq, .workspace-tab-panel--dsp) {
+    border-radius: $plate-inner-radius $plate-inner-radius 0 0;
+  }
+
   // *** The screen ********************************************************
 
   // The graph is the plate's screen from side to side: the screen's fill

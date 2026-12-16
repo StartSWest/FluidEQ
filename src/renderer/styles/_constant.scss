@@ -109,6 +109,12 @@ $bp-full-hd-height: 1080px;
 // their controls give the graph less, so the controls start on screen.
 $bp-laptop-height: 900px;
 
+// The shortest window the app is made for, the last step of the same scale:
+// a 1366x768 or 1280x720 laptop's maximised window, 728 or 680 tall less the
+// title bar and the play bar. Under it the strips and dials spend their
+// last spare pixels (`SideBarSmallScreen.scss`).
+$bp-short-height: 760px;
+
 // The left column's width, docked and floating alike.
 //
 // A strip, not a panel (layout A, Ivan 2026-09-25): power, preamp, the two

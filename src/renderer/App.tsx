@@ -56,6 +56,7 @@ import './styles/DevicePlate.scss';
 import './styles/ThemeSides.scss';
 // The frame a worn theme gives the window: three panes between two rails.
 import './styles/ThemeFrame.scss';
+import './styles/ThemeScrollCorners.scss';
 import './styles/ThemeSurfaceInk.scss';
 // After App.scss: these are the accents in their rainbow form, and they have to
 // win against the cyan ones they replace without reaching for `!important`.

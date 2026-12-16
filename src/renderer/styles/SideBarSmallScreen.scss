@@ -16,9 +16,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // better the meters after that new addition". The names stay as they are
 // everywhere: he turned down a strip with shortened labels the same evening.
 //
-// A sheet of its own: `SideBar.scss` is at the 500-line limit, and every
-// rule here is one condition. A 2K screen takes none of it.
-:root[data-small-screen] {
+// A sheet of its own: `SideBar.scss` is at the 500-line limit. A maximised
+// 2K window takes none of it.
+
+@use 'constant' as *;
+
+@mixin compact-strip {
   .side-bar {
     padding-top: 10px;
   }
@@ -77,5 +80,122 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // padding and then off it.
   .side-bar__meter {
     min-height: 211px;
+  }
+}
+
+:root[data-small-screen] {
+  @include compact-strip;
+}
+
+// A SHORT WINDOW, ON ANY SCREEN (Ivan, 2026-12-16: the Output meters "cut by
+// the play bar", "watch on themes for scroller and overflows this cannot
+// happen"). The strip is a column of fixed things over the meter, 722px of
+// them with the meter at its floor, and the window decides how tall the
+// column is, not the screen: measured in the harness with the play bar
+// showing, it came 30px short at the narrowest window (1024x800), 104px on a
+// 1366x768 laptop's maximised window and 112px at 1280x720, with every theme
+// and with none, and the column scrolled with its meter cut. So the height
+// steps of the window's own scale take the air first, then the meter's well
+// down to where its scale still reads, then a little off each dial: every
+// control keeps its place, its name and its order.
+//
+// Under a laptop's height the strip is the laptop's, whatever the screen,
+// with half the hairlines' air and a lower floor under the meter.
+@media (max-height: $bp-laptop-height) {
+  // Both roots: on a laptop's screen the rules above carry its mark, and
+  // the step must outrank them, not lose to them.
+  :root,
+  :root[data-small-screen] {
+    @include compact-strip;
+
+    // A theme that stitches a seam round its panes stands the strip 9px and
+    // 13px inside its edges (`--plate-seam-room`, `ThemeFrame.scss`), and
+    // that border is already the strip's air: its own padding gives way by
+    // as much, down to 2px. Without it Contour map, Denim and Velvet lounge
+    // came 10px short at 1024x800 when every other theme fitted.
+    .side-bar {
+      padding-block: max(2px, calc(10px - var(--plate-seam-room, 0px)));
+    }
+
+    .side-bar__rule {
+      margin: 3px 0;
+    }
+
+    // The meter's floor is what it holds: its name and reading, wrapped
+    // under it as they are in a narrow strip (39), the gap, and the well,
+    // whose own floor of 136 still parts 0, -6 and -12 by 14px. Written
+    // out: left to its contents, the meter's floor is the meter's whole
+    // drawing, and the strip was 795px tall instead of 722.
+    .side-bar__meter {
+      min-height: 185px;
+      gap: 10px;
+    }
+
+    .side-bar__well {
+      min-height: 136px;
+    }
+  }
+}
+
+// The shortest window there is (a 1280x720 or 1366x768 laptop, maximised,
+// with the play bar): the dials a step smaller, the power key with them, the
+// strip's own padding halved and the well at 110, the least that keeps the
+// meter's scale apart (0, -6 and -12 are 10% of it apart, 11px; under that
+// the figures touch).
+@media (max-height: $bp-short-height) {
+  :root,
+  :root[data-small-screen] {
+    .side-bar {
+      padding-block: max(2px, calc(6px - var(--plate-seam-room, 0px)));
+    }
+
+    .side-bar__rule {
+      margin: 2px 0;
+    }
+
+    .side-bar__power {
+      gap: 2px;
+      padding-top: 2px;
+    }
+
+    .side-bar__power-button {
+      width: 42px;
+      height: 42px;
+      margin-block: 3px 5px;
+    }
+
+    .side-bar__power-glyph {
+      width: 18px;
+      height: 18px;
+    }
+
+    .side-bar__preamp {
+      gap: 3px;
+
+      .knob {
+        width: 54px;
+        height: 54px;
+        flex-basis: 54px;
+      }
+    }
+
+    .side-bar__punch {
+      gap: 3px;
+
+      .knob {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+      }
+    }
+
+    .side-bar__meter {
+      min-height: 157px;
+      gap: 8px;
+    }
+
+    .side-bar__well {
+      min-height: 110px;
+    }
   }
 }
