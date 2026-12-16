@@ -198,7 +198,7 @@ describe('Wear it on a card', () => {
     expect(mockWear.theme).toHaveBeenCalledWith('look');
   });
 
-  it('says Buy, never Wear, for a look in Plus that is not the account’s', () => {
+  it('offers Plus, never Wear, for a look in Plus that is not the account’s', () => {
     mockState.ids = ['look'];
     render(
       <LookCard
@@ -209,9 +209,13 @@ describe('Wear it on a card', () => {
     expect(
       screen.queryByRole('button', { name: 'lookStore.card.wear:look' }),
     ).toBeNull();
+    // Plus is the way to wear it today; credits wait on its page.
     expect(
-      screen.getByRole('button', { name: /lookStore\.card\.buyName/ }),
+      screen.getByRole('button', { name: 'subscription.get' }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /lookStore\.card\.buyName/ }),
+    ).toBeNull();
   });
 
   it('offers nothing to wear before its day, bought or not', () => {

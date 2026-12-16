@@ -198,7 +198,10 @@ describe("a theme's page", () => {
     expect(screen.getByText('lookStore.page.plusNote')).toBeInTheDocument();
   });
 
-  it('on its way to Plus: buying first, with the days left until it joins', () => {
+  // Buying wears it today, so Buy leads; Plus, quieter beside it, gives it
+  // from its day (Ivan, 2026-12-16: "las perillas deben decir tambien hazte
+  // plus y todas las cosas").
+  it('on its way to Plus: buying first, Plus beside it, with the days left until it joins', () => {
     render(
       <LookPage
         look={theme('new', { soldSince: NOW - DAY, plusFrom: NOW + 14 * DAY })}
@@ -206,12 +209,13 @@ describe("a theme's page", () => {
       />,
     );
     const keys = document.querySelectorAll('.look-page__keys button');
-    expect(keys).toHaveLength(1);
+    expect(keys).toHaveLength(2);
     expect(keys[0]).not.toHaveClass('subtle');
+    expect(keys[0]).toHaveTextContent('lookStore.page.buy');
+    expect(keys[1]).toHaveAttribute('data-plus-key');
     expect(
       screen.getByText('lookStore.plus.soonIn.other:14'),
     ).toBeInTheDocument();
-    expect(document.querySelector('[data-plus-key]')).toBeNull();
   });
 
   // The free week is the honest try: the theme is put on once Plus makes it

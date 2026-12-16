@@ -85,6 +85,15 @@ const lookStore = {
   'lookStore.band.body':
     'Они одевают всё окно: заголовок, панель, области, ручки, ползунки, верхнюю волну и индикатор уровня. С Plus вы носите их все.',
   'lookStore.band.credits': 'Или оставьте одну навсегда, за кредиты',
+  'lookStore.plusBand.eyebrow': '{kind} · Plus',
+  'lookStore.plusBand.title.knob': 'Все регуляторы — с Plus',
+  'lookStore.plusBand.title.slider': 'Все ползунки — с Plus',
+  'lookStore.plusBand.title.wave': 'Все верхние волны — с Plus',
+  'lookStore.plusBand.title.meter': 'Все индикаторы уровня — с Plus',
+  'lookStore.plusBand.title.rack': 'Все скины DSP — с Plus',
+  'lookStore.plusBand.title.graph': 'Все стили графика — с Plus',
+  'lookStore.plusBand.body': 'С Plus всё ваше, а каждая новинка — с того дня, как она попадает в Plus.',
+  'lookStore.plusBand.credits': 'Или купите навсегда за кредиты, на карточке.',
   'lookStore.band.trialNote':
     'Без карты. Она заканчивается сама, и ничего не списывается.',
   'lookStore.band.previous': 'Предыдущая тема',

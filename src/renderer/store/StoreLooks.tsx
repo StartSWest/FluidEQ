@@ -18,6 +18,7 @@ import FeaturedFront, { type IFeaturedShelf } from './FeaturedFront';
 import { GhostCard } from '../plus/GallerySkeleton';
 import LookPage from './LookPage';
 import LookCard from './LookCard';
+import LooksPlusBand from './LooksPlusBand';
 import {
   askWhenWindowReturns,
   clearLookPageRequest,
@@ -274,12 +275,19 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
         <Coming />
       );
   } else {
+    // A kind's shelf: Plus at its head for somebody without it, then its cards.
+    const kind = place === 'yours' ? undefined : SHELF_KIND[place];
     content = (
-      <div className="gallery-grid look-store__grid">
-        {looks.map((look) => (
-          <LookCard key={look.id} look={look} onOpen={setOpen} />
-        ))}
-      </div>
+      <>
+        {kind !== undefined && kind !== 'newer' && (
+          <LooksPlusBand kind={kind} looks={looks} onOpen={setOpen} />
+        )}
+        <div className="gallery-grid look-store__grid">
+          {looks.map((look) => (
+            <LookCard key={look.id} look={look} onOpen={setOpen} />
+          ))}
+        </div>
+      </>
     );
   }
 

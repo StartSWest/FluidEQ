@@ -16,6 +16,7 @@ import {
   type ILookPreviewRef,
   type TLookListingKind,
 } from '../../common/lookStore';
+import type { TLookPackKind } from '../../common/lookPack';
 import Glyph from '../community/Glyph';
 import { creditsText } from '../plus/credits';
 import PlusMark from '../plus/PlusMark';
@@ -23,6 +24,17 @@ import { useTranslation } from '../utils/I18nContext';
 import { pluralCategory } from '../utils/pluralCategory';
 import { useLookStore } from './lookStoreState';
 import { useLookPreview } from './useLookPreview';
+
+/** What a look of each kind changes, on its page and in its shelf's Plus band. */
+export const LOOK_WHAT: Record<TLookPackKind, TranslationKey> = {
+  theme: 'lookStore.page.what.theme',
+  rack: 'lookStore.page.what.rack',
+  knob: 'lookStore.page.what.knob',
+  slider: 'lookStore.page.what.slider',
+  graph: 'lookStore.page.what.graph',
+  wave: 'lookStore.page.what.wave',
+  meter: 'lookStore.page.what.meter',
+};
 
 /** What each kind of look is called on its card and its page. */
 export const LOOK_KIND_KEY: Record<TLookListingKind, TranslationKey> = {

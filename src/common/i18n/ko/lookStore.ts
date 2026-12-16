@@ -79,6 +79,15 @@ const lookStore = {
   'lookStore.band.body':
     '헤더, 바, 패널, 노브, 슬라이더, 상단 파형, 미터까지 창 전체를 꾸밉니다. Plus로 모두 사용할 수 있습니다.',
   'lookStore.band.credits': '또는 크레딧으로 하나를 영원히 소장',
+  'lookStore.plusBand.eyebrow': '{kind} · Plus',
+  'lookStore.plusBand.title.knob': '모든 노브를 Plus로',
+  'lookStore.plusBand.title.slider': '모든 슬라이더를 Plus로',
+  'lookStore.plusBand.title.wave': '모든 상단 파형을 Plus로',
+  'lookStore.plusBand.title.meter': '모든 미터를 Plus로',
+  'lookStore.plusBand.title.rack': '모든 DSP 스킨을 Plus로',
+  'lookStore.plusBand.title.graph': '모든 그래프 스타일을 Plus로',
+  'lookStore.plusBand.body': 'Plus로 무엇이든 사용할 수 있고, 새로 나온 것도 Plus에 들어오는 날부터 사용할 수 있습니다.',
+  'lookStore.plusBand.credits': '또는 카드에서 크레딧으로 하나를 영원히 소장',
   'lookStore.band.trialNote':
     '카드 없이 시작합니다. 저절로 끝나며 요금은 청구되지 않습니다.',
   'lookStore.band.previous': '이전 테마',

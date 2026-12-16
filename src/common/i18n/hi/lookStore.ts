@@ -81,6 +81,15 @@ const lookStore = {
   'lookStore.band.body':
     'ये पूरी विंडो सजाती हैं: हेडर, बार, पैनल, नॉब, स्लाइडर, ऊपरी तरंग और मीटर। Plus के साथ आप सभी पहन सकते हैं।',
   'lookStore.band.credits': 'या क्रेडिट से एक हमेशा के लिए रखें',
+  'lookStore.plusBand.eyebrow': '{kind} · Plus',
+  'lookStore.plusBand.title.knob': 'हर नॉब, Plus के साथ',
+  'lookStore.plusBand.title.slider': 'हर स्लाइडर, Plus के साथ',
+  'lookStore.plusBand.title.wave': 'हर ऊपरी तरंग, Plus के साथ',
+  'lookStore.plusBand.title.meter': 'हर मीटर, Plus के साथ',
+  'lookStore.plusBand.title.rack': 'हर DSP स्किन, Plus के साथ',
+  'lookStore.plusBand.title.graph': 'हर ग्राफ़ स्टाइल, Plus के साथ',
+  'lookStore.plusBand.body': 'Plus के साथ आप इनमें से कोई भी पहन सकते हैं, और हर नया उस दिन से जब वह Plus में आता है।',
+  'lookStore.plusBand.credits': 'या उसके कार्ड से क्रेडिट देकर कोई एक हमेशा के लिए रखें।',
   'lookStore.band.trialNote':
     'कार्ड की ज़रूरत नहीं। यह अपने आप खत्म होता है और कुछ नहीं लिया जाता।',
   'lookStore.band.previous': 'पिछली थीम',

@@ -79,6 +79,15 @@ const lookStore = {
   'lookStore.band.body':
     'ヘッダー、バー、パネル、ノブ、スライダー、上部の波形、メーターまで、ウィンドウ全体を彩ります。Plus ならすべて使えます。',
   'lookStore.band.credits': 'または、クレジットで 1 つをずっと自分のものに',
+  'lookStore.plusBand.eyebrow': '{kind} · Plus',
+  'lookStore.plusBand.title.knob': 'すべてのノブを Plus で',
+  'lookStore.plusBand.title.slider': 'すべてのスライダーを Plus で',
+  'lookStore.plusBand.title.wave': 'すべての上部の波形を Plus で',
+  'lookStore.plusBand.title.meter': 'すべてのメーターを Plus で',
+  'lookStore.plusBand.title.rack': 'すべての DSP スキンを Plus で',
+  'lookStore.plusBand.title.graph': 'すべてのグラフスタイルを Plus で',
+  'lookStore.plusBand.body': 'Plus ならどれでも使えます。新しいものも Plus に加わった日から使えます。',
+  'lookStore.plusBand.credits': 'または、カードからクレジットで 1 つをずっと自分のものに',
   'lookStore.band.trialNote':
     'カード不要。期間が終われば自動で終わり、料金はかかりません。',
   'lookStore.band.previous': '前のテーマ',

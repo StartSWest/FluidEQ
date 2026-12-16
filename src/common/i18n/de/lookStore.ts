@@ -87,6 +87,15 @@ const lookStore = {
   'lookStore.band.body':
     'Sie kleiden das ganze Fenster: Kopfzeile, Leiste, Bereiche, Regler, Schieber, die obere Welle und die Pegelanzeige. Mit Plus tragen Sie sie alle.',
   'lookStore.band.credits': 'Oder behalten Sie eines für immer, mit Credits',
+  'lookStore.plusBand.eyebrow': '{kind} · Plus',
+  'lookStore.plusBand.title.knob': 'Alle Drehregler, mit Plus',
+  'lookStore.plusBand.title.slider': 'Alle Schieberegler, mit Plus',
+  'lookStore.plusBand.title.wave': 'Alle oberen Wellen, mit Plus',
+  'lookStore.plusBand.title.meter': 'Alle Pegelanzeigen, mit Plus',
+  'lookStore.plusBand.title.rack': 'Alle DSP-Skins, mit Plus',
+  'lookStore.plusBand.title.graph': 'Alle Diagrammstile, mit Plus',
+  'lookStore.plusBand.body': 'Mit Plus gehört Ihnen alles, und jede Neuheit ab dem Tag, an dem sie zu Plus kommt.',
+  'lookStore.plusBand.credits': 'Oder kaufen Sie für immer mit Credits, über die jeweilige Karte.',
   'lookStore.band.trialNote':
     'Ohne Karte. Sie endet von selbst und es wird nichts berechnet.',
   'lookStore.band.previous': 'Vorheriges Thema',

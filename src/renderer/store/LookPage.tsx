@@ -6,11 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useState } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
-import {
-  lookPackName,
-  type TLookPackKind,
-  type TLookPackPart,
-} from '../../common/lookPack';
+import { lookPackName, type TLookPackPart } from '../../common/lookPack';
 import {
   lookInPlus,
   lookIsComing,
@@ -24,6 +20,7 @@ import { useTranslation } from '../utils/I18nContext';
 import BuyLookDialog from './BuyLookDialog';
 import GetPlusButton from '../plus/GetPlusButton';
 import {
+  LOOK_WHAT,
   LookPicture,
   LookTerms,
   kindKeyOf,
@@ -64,15 +61,6 @@ const PART: Record<
 };
 
 /** What a look of each kind changes in the window, said under its name. */
-const WHAT: Record<TLookPackKind, TranslationKey> = {
-  theme: 'lookStore.page.what.theme',
-  rack: 'lookStore.page.what.rack',
-  knob: 'lookStore.page.what.knob',
-  slider: 'lookStore.page.what.slider',
-  graph: 'lookStore.page.what.graph',
-  wave: 'lookStore.page.what.wave',
-  meter: 'lookStore.page.what.meter',
-};
 
 /** What comes in a look of several parts, such as a window theme. */
 function LookBrings({ parts }: { parts: TLookPackPart[] }) {
@@ -270,11 +258,20 @@ function LookKeys({ look, onBuy }: { look: ILookListing; onBuy: () => void }) {
       </>
     );
   }
+  // Joining Plus later: credits are the way to wear it today, so Buy leads;
+  // Plus, beside it and quieter, gives it from its day (Ivan, 2026-12-16:
+  // "las perillas deben decir tambien hazte plus").
   const soon = plusSoonText(t, locale, look, now);
   return (
     <>
       <div className="look-page__keys">
         <BuyKey look={look} quiet={false} onBuy={onBuy} />
+        {soon !== undefined && !plusMember && (
+          <GetPlusButton
+            label={t('subscription.get')}
+            className="button small subtle"
+          />
+        )}
       </div>
       {soon !== undefined && <p className="look-page__note">{soon}</p>}
     </>
@@ -348,7 +345,7 @@ export default function LookPage({
           </div>
           <h3 className="look-page__name">{name}</h3>
           {look.kind !== 'newer' && (
-            <p className="look-page__what">{t(WHAT[look.kind])}</p>
+            <p className="look-page__what">{t(LOOK_WHAT[look.kind])}</p>
           )}
           {/* Only a look of several parts lists them: a knob's or a slider's
               one part only said again what the kind above already says

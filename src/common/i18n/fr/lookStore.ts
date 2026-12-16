@@ -89,6 +89,15 @@ const lookStore = {
   'lookStore.band.body':
     'Ils habillent toute la fenêtre : en-tête, barre, panneaux, boutons, curseurs, l’onde du haut et le vumètre. Avec Plus, vous les portez tous.',
   'lookStore.band.credits': 'Ou gardez-en un pour toujours, avec des crédits',
+  'lookStore.plusBand.eyebrow': '{kind} · Plus',
+  'lookStore.plusBand.title.knob': 'Tous les boutons rotatifs, avec Plus',
+  'lookStore.plusBand.title.slider': 'Tous les curseurs, avec Plus',
+  'lookStore.plusBand.title.wave': 'Toutes les ondes du haut, avec Plus',
+  'lookStore.plusBand.title.meter': 'Tous les vumètres, avec Plus',
+  'lookStore.plusBand.title.rack': 'Tous les habillages DSP, avec Plus',
+  'lookStore.plusBand.title.graph': 'Tous les styles de graphique, avec Plus',
+  'lookStore.plusBand.body': 'Avec Plus, tout est à vous, et chaque nouveauté dès le jour où elle rejoint Plus.',
+  'lookStore.plusBand.credits': 'Ou achetez pour toujours avec des crédits, depuis chaque carte.',
   'lookStore.band.trialNote':
     'Sans carte. Elle se termine d’elle-même et rien n’est facturé.',
   'lookStore.band.previous': 'Thème précédent',

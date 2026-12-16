@@ -296,3 +296,74 @@ $band-night-faint: #8d8d96;
     display: none;
   }
 }
+
+// *** At the head of a kind's shelf (`LooksPlusBand.tsx`) ********************
+
+// The same night stage and words as Featured's band, with three of the
+// shelf's looks in Plus fanned beside them in place of the flow.
+.themes-band--shelf {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+}
+
+// Its own width is what the fan is measured in, so it keeps its shape from
+// the narrowest Store to fullscreen: the first look flat and forward, the
+// next two turned out behind it to either side, dimmer.
+.plus-fan {
+  position: relative;
+  min-width: 0;
+  // As tall as the front card (60% of the width at 16:9) and the turned
+  // ones; its own height in its own width, which `cqi` here would not be.
+  aspect-ratio: 100 / 44;
+  container-type: inline-size;
+}
+
+.plus-fan__card {
+  position: absolute;
+  top: 4cqi;
+  left: 20cqi;
+  width: 60cqi;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+  background: $surface-block;
+  cursor: pointer;
+  transition:
+    transform $motion-base $ease-out,
+    border-color $motion-base ease,
+    filter $motion-base ease;
+
+  &:nth-child(1) {
+    z-index: 3;
+  }
+
+  &:nth-child(2) {
+    z-index: 2;
+    transform: translateX(-23cqi) translateY(2cqi) rotate(-6deg) scale(0.82);
+    filter: brightness(0.86);
+  }
+
+  &:nth-child(3) {
+    z-index: 1;
+    transform: translateX(23cqi) translateY(2cqi) rotate(6deg) scale(0.82);
+    filter: brightness(0.86);
+  }
+
+  &:hover,
+  &:focus-visible {
+    z-index: 4;
+    border-color: $active;
+    filter: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// The card's own picture, in its kind's shape and on its kind's ground.
+.plus-fan__face {
+  display: block;
+  width: 100%;
+}

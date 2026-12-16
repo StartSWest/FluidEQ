@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useState } from 'react';
 import { lookPackName } from '../../common/lookPack';
 import {
+  lookInPlus,
   lookIsNew,
   lookIsTheirs,
   type ILookListing,
@@ -14,6 +15,7 @@ import {
 } from '../../common/lookStore';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import { creditsText } from '../plus/credits';
+import GetPlusButton from '../plus/GetPlusButton';
 import { useTranslation } from '../utils/I18nContext';
 import BuyLookDialog from './BuyLookDialog';
 import LookCardFace from './LookCardFace';
@@ -130,20 +132,34 @@ export default function LookCard({
               {t('lookStore.page.wear')}
             </button>
           )}
-          {!theirs && !look.owned && look.onSale && (
-            <button
-              type="button"
-              className="button small subtle coin-action look-card__key"
-              aria-label={t('lookStore.card.buyName', {
-                name,
-                credits: creditsText(t, locale, look.price),
-              })}
-              onClick={() => setBuying(true)}
-            >
-              <Glyph name="credit" />
-              {t('lookStore.card.buy')}
-            </button>
+          {/* In Plus and not theirs: Plus is the way to wear it today, so
+              the card offers Plus; credits wait on its page, as the quieter
+              way (Ivan, 2026-12-16: "las perillas deben decir tambien hazte
+              plus"). A member has every look in Plus, so never sees this. */}
+          {!theirs && !look.owned && lookInPlus(look, Date.now()) && (
+            <GetPlusButton
+              label={t('subscription.get')}
+              trialLabel={t('subscription.get')}
+              className="button small subtle look-card__key"
+            />
           )}
+          {!theirs &&
+            !look.owned &&
+            look.onSale &&
+            !lookInPlus(look, Date.now()) && (
+              <button
+                type="button"
+                className="button small subtle coin-action look-card__key"
+                aria-label={t('lookStore.card.buyName', {
+                  name,
+                  credits: creditsText(t, locale, look.price),
+                })}
+                onClick={() => setBuying(true)}
+              >
+                <Glyph name="credit" />
+                {t('lookStore.card.buy')}
+              </button>
+            )}
         </div>
       </div>
       {buying && (

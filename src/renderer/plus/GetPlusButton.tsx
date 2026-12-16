@@ -22,6 +22,12 @@ interface IGetPlusButtonProps {
   plan?: TLibraryPlanId;
   /** Told of the press, as the sheet opens: a look's page wears it once Plus has it. */
   onPress?: () => void;
+  /**
+   * What it says while the free week is on offer, where the week's own
+   * words would not fit: a look card's key, beside its price and its chip.
+   * Without it the key names the week.
+   */
+  trialLabel?: string;
 }
 
 /**
@@ -34,6 +40,7 @@ export default function GetPlusButton({
   className,
   plan,
   onPress,
+  trialLabel,
 }: IGetPlusButtonProps) {
   const { t } = useTranslation();
   const plus = usePlusSubscription();
@@ -41,9 +48,10 @@ export default function GetPlusButton({
   const [open, setOpen] = useState(false);
   // The week with no card is what the sheet leads with while it is on offer,
   // so the way into it says so (`common/plusTrial.ts`).
-  const said = trial?.offerable
-    ? t('subscription.trial.button', { days: trial.days })
-    : label;
+  let said = label;
+  if (trial?.offerable) {
+    said = trialLabel ?? t('subscription.trial.button', { days: trial.days });
+  }
   return (
     <>
       {plusConfirming(plus) ? (
