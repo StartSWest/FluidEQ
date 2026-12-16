@@ -34,7 +34,10 @@ export default function TourDspPage({
   presetId?: 'pop' | 'jazz';
   /** The card's open tab and what it shows; the graph where there is none. */
   card?: { tab: TCardTab; body: ReactNode };
-  /** The card's height under the page. */
+  /**
+   * The card's height under the page; none for a stage too tall to share
+   * the column with it (the Equaliser's, its dials under its graph).
+   */
   graph?: number;
   /** What stands beside the page (`TourPane`). */
   pane?: ReactNode;
@@ -62,14 +65,16 @@ export default function TourDspPage({
             }
           />
         </div>
-        <TourGraphCard
-          width={TOUR_COLUMN.width - 2 - (isOpen ? TOUR_PANE : 0)}
-          height={graph}
-          preset={playing ?? t(`dsp.eqPreset.${presetId}`)}
-          tab={card?.tab}
-        >
-          {card?.body}
-        </TourGraphCard>
+        {graph > 0 && (
+          <TourGraphCard
+            width={TOUR_COLUMN.width - 2 - (isOpen ? TOUR_PANE : 0)}
+            height={graph}
+            preset={playing ?? t(`dsp.eqPreset.${presetId}`)}
+            tab={card?.tab}
+          >
+            {card?.body}
+          </TourGraphCard>
+        )}
         {pane}
       </TourWindow>
     </FluidEqProviderWrapper>

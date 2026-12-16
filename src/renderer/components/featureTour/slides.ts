@@ -84,8 +84,8 @@ import {
   PublishSlide,
 } from './release26Visuals';
 import {
-  ControlsSlide,
   EveryPageSlide,
+  FeaturesSlide,
   RecordSlide,
   SmartEqSlide,
   GamingShareSlide,
@@ -94,6 +94,8 @@ import {
   MicAroundSlide,
   MoreSoundSlide,
   OutputSlide,
+  OwnAiSlide,
+  SaturationSlide,
   TuneSlide,
 } from './release27';
 import {
@@ -101,6 +103,7 @@ import {
   FavouritesSlide,
   GridSlide,
   StoreSlide,
+  ThemesSlide,
   IdeasSlide,
   MoreScenesSlide,
   StudioSlide27,
@@ -596,13 +599,17 @@ const RELEASE_26: TSlideEntry[] = [
 ];
 
 /**
- * 2.7's sound (look A, as 2.6's): Gaming profiles shared from the Lab, an
- * output's own effects and Windows' spatial sound, what Windows does around
- * a mic, the Library's right-click menus and columns, and the sliders and
- * knobs to choose from (a song shared over Share Audio bringing its sound is
- * in their "Also"); and in the Scenes
- * tab's own, graph scenes on the EQ's grid with Publish's check, Favourites
- * in the look picker, and the simpler Studio.
+ * 2.7's sound (look A, as 2.6's): Tune with AI, a record's own preset, Smart
+ * EQ and the listener's own AI; the EQ on every page, the knob EQ and
+ * Saturation on the Equaliser's bands; Gaming profiles shared from the Lab,
+ * an output's own effects and Windows' spatial sound, the Mic tab's mic as
+ * Windows' and what Windows does around it, the Library's right-click menus
+ * and columns, and the parts of FluidEQ that can be switched off (a song
+ * shared over Share Audio bringing its sound is in their "Also"); and in the
+ * Scenes tab's own, Plus and its free week, the Store and a window theme
+ * dressing the whole window, graph scenes on the EQ's grid with Publish's
+ * check, Edit look, the Studio's ideas, Favourites in the look picker, and
+ * the simpler Studio.
  */
 const RELEASE_27: TSlideEntry[] = [
   {
@@ -624,6 +631,12 @@ const RELEASE_27: TSlideEntry[] = [
     Body: SmartEqSlide,
   },
   {
+    id: 'own-ai-27',
+    titleKey: 'tour.v27.ownAi.name',
+    subtitleKey: 'tour.v27.ownAi.subtitle',
+    Body: OwnAiSlide,
+  },
+  {
     id: 'pages-27',
     titleKey: 'tour.v27.pages.name',
     subtitleKey: 'tour.v27.pages.subtitle',
@@ -634,6 +647,12 @@ const RELEASE_27: TSlideEntry[] = [
     titleKey: 'tour.v27.knobEq.name',
     subtitleKey: 'tour.v27.knobEq.subtitle',
     Body: KnobEqSlide,
+  },
+  {
+    id: 'saturation-27',
+    titleKey: 'tour.v27.saturation.name',
+    subtitleKey: 'tour.v27.saturation.subtitle',
+    Body: SaturationSlide,
   },
   {
     id: 'gaming-share-27',
@@ -660,10 +679,10 @@ const RELEASE_27: TSlideEntry[] = [
     Body: LibraryMenusSlide,
   },
   {
-    id: 'controls-27',
-    titleKey: 'tour.v27.controls.name',
-    subtitleKey: 'tour.v27.controls.subtitle',
-    Body: ControlsSlide,
+    id: 'features-27',
+    titleKey: 'tour.v27.features.name',
+    subtitleKey: 'tour.v27.features.subtitle',
+    Body: FeaturesSlide,
   },
   {
     id: 'more-27',
@@ -691,6 +710,13 @@ const RELEASE_27: TSlideEntry[] = [
     titleKey: 'tour.v27.store.name',
     subtitleKey: 'tour.v27.store.subtitle',
     Body: StoreSlide,
+  },
+  {
+    id: 'themes-27',
+    part: 'visuals',
+    titleKey: 'tour.v27.themes.name',
+    subtitleKey: 'tour.v27.themes.subtitle',
+    Body: ThemesSlide,
   },
   {
     id: 'grid-27',

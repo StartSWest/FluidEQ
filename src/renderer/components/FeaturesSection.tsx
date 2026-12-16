@@ -10,6 +10,7 @@ import {
   withFeature,
   type TFeature,
   type TFeaturePreset,
+  type TFeaturesOff,
 } from 'common/features';
 import type { TranslationKey } from 'common/i18n/en';
 import MenuIcon from '../icons/MenuIcon';
@@ -45,10 +46,20 @@ export const FEATURE_STOPS: Record<TFeature, TranslationKey> = {
   share: 'features.stops.share',
 };
 
-const FeatureRow = ({ feature }: { feature: TFeature }) => {
+interface IFeaturesFace {
+  /** The parts switched off. */
+  off: TFeaturesOff;
+  /** Asked for another set of parts off. */
+  onChange: (next: TFeaturesOff) => void;
+}
+
+const FeatureRow = ({
+  feature,
+  off,
+  onChange,
+}: IFeaturesFace & { feature: TFeature }) => {
   const { t } = useTranslation();
   const id = useId();
-  const off = useFeaturesOff();
   const isOn = !off.includes(feature);
   const { icon, label } = WORKSPACE_PLACES[feature];
   const name = t(label);
@@ -69,7 +80,7 @@ const FeatureRow = ({ feature }: { feature: TFeature }) => {
           id={id}
           isOn={isOn}
           isDisabled={false}
-          handleToggle={() => setFeaturesOff(withFeature(off, feature, !isOn))}
+          handleToggle={() => onChange(withFeature(off, feature, !isOn))}
           ariaLabel={name}
         />
       </span>
@@ -87,9 +98,8 @@ const FeatureRow = ({ feature }: { feature: TFeature }) => {
  * A switch takes effect as it moves, and the menu stays open: somebody
  * trimming the app flicks several in a row.
  */
-const FeaturesSection = () => {
+export const FeaturesColumn = ({ off, onChange }: IFeaturesFace) => {
   const { t } = useTranslation();
-  const off = useFeaturesOff();
   const chosen = presetOfFeatures(off);
   let group: string | undefined;
   return (
@@ -108,7 +118,7 @@ const FeaturesSection = () => {
             aria-checked={chosen === preset}
             title={t(PRESET_FOR[preset])}
             className={`features-menu__preset${chosen === preset ? ' is-chosen' : ''}`}
-            onClick={() => setFeaturesOff(PRESET_FEATURES_OFF[preset])}
+            onClick={() => onChange(PRESET_FEATURES_OFF[preset])}
           >
             <span className="features-menu__radio" aria-hidden="true" />
             <span className="features-menu__preset-name">
@@ -136,7 +146,7 @@ const FeaturesSection = () => {
               {isNewGroup && (
                 <div className="worn-looks__rule" aria-hidden="true" />
               )}
-              <FeatureRow feature={feature} />
+              <FeatureRow feature={feature} off={off} onChange={onChange} />
             </Fragment>
           );
         })}
@@ -150,5 +160,14 @@ const FeaturesSection = () => {
     </div>
   );
 };
+
+/**
+ * The column on this window's own parts: what is switched off, and the
+ * switches that change it. What's New draws `FeaturesColumn` on parts of its
+ * own choosing, never the listener's.
+ */
+const FeaturesSection = () => (
+  <FeaturesColumn off={useFeaturesOff()} onChange={setFeaturesOff} />
+);
 
 export default FeaturesSection;

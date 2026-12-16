@@ -44,6 +44,19 @@ const tour27 = {
   'tour.v27.smart.point3':
     'ワンクリックで手直しし、何がなぜ変わったかを読み、曲やアルバム用に保存します。',
   'tour.v27.smart.open': 'ライブラリを開く',
+  'tour.v27.ownAi.name': '自分の AI を使う',
+  'tour.v27.ownAi.subtitle': 'いつもの AI から調整',
+  'tour.v27.ownAi.kicker': 'AI で調整 · 自分の AI',
+  'tour.v27.ownAi.title': 'いつも使っている AI からサウンドを調整',
+  'tour.v27.ownAi.lead':
+    'オンにすると、FluidEQ はこのコンピューターの AI アシスタント（Claude Code、Codex、Copilot など）に自分自身を追加し、それぞれの接続を最新に保ちます。',
+  'tour.v27.ownAi.point1':
+    '「AI で調整」で ⋯ メニューを開き、「自分の AI を使う」をオンにすると、見つかったアシスタントが一覧になります。',
+  'tour.v27.ownAi.point2':
+    'どれかの横の「開く」を押して自分の言葉で頼むか、例のリクエストをコピーします。',
+  'tour.v27.ownAi.point3':
+    '何を読み、測り、試しているか、作業の様子をここで見られます。「AI で調整」と同じく、残すか元に戻すかを選べます。',
+  'tour.v27.ownAi.open': 'DSP を開く',
 
   'tour.v27.pages.name': 'どのページでもあなたの EQ',
   'tour.v27.pages.subtitle': 'グラフ、あなたの EQ、プリセット、トーン',
@@ -72,6 +85,19 @@ const tour27 = {
   'tour.v27.knobEq.point3':
     '「アイソレート」をオンにすると、ノブEQ が変えた分だけが聞こえます。ブーストや質感が加えた音と、カットが取り除いた音です。',
   'tour.v27.knobEq.open': 'DSP を開く',
+  'tour.v27.saturation.name': 'サチュレーション',
+  'tour.v27.saturation.subtitle': 'すべてのバンドにドライブ',
+  'tour.v27.saturation.kicker': 'DSP · イコライザー',
+  'tour.v27.saturation.title': 'イコライザーのすべてのバンドにサチュレーション',
+  'tour.v27.saturation.lead':
+    'キック、ボーカル、空気感など、ひとつのバンドだけ、またはミックス全体をドライブできます。Fuzz はサチュレーションになりました。倍音はより豊かに、ジリジリ感はずっと少なく、音量はそのままです。',
+  'tour.v27.saturation.point1':
+    'DSP ページで「イコライザー」を開き、バンドを選びます。',
+  'tour.v27.saturation.point2':
+    'そのバンドの「サチュレーション」を回すと、そのバンドが形づくる部分だけがドライブされ、効いている所のカーブがざらつきます。',
+  'tour.v27.saturation.point3':
+    'イコライザー自体のつまみの中の「サチュレーション」は、ミックス全体をドライブします。',
+  'tour.v27.saturation.open': 'DSP を開く',
 
   'tour.v27.gaming.name': 'ゲーミングプロファイルを共有',
   'tour.v27.gaming.subtitle': 'おすすめ、コミュニティ、共有メニュー',
@@ -102,11 +128,11 @@ const tour27 = {
   'tour.v27.output.open': 'EQ を開く',
 
   'tour.v27.mic.name': 'マイク：Windows 側',
-  'tour.v27.mic.subtitle': 'Windows がマイクにしていること',
+  'tour.v27.mic.subtitle': 'あなたのマイクが Windows のマイクに',
   'tour.v27.mic.kicker': 'マイク · WINDOWS 側',
   'tour.v27.mic.title': 'Windows がマイクにしていることを確認',
   'tour.v27.mic.lead':
-    '「マイク」タブは、ドライバーのブーストから録音中のアプリまで、Windows がマイクのまわりでしていることを読み取り、確認すべき点を伝えます。',
+    '「マイク」タブで選んだマイクが、アプリと通話用の Windows のマイクになりました。タブは、ドライバーのブーストから録音中のアプリまで、Windows がそのまわりでしていることも読み取ります。',
   'tour.v27.mic.point1':
     '「マイク」タブで、Windows 側の何かが声を損なうと、レールの最後の行が光ります。そこを押します。',
   'tour.v27.mic.point2':
@@ -128,20 +154,19 @@ const tour27 = {
   'tour.v27.library.point3':
     '「次に再生」の曲を右クリックすると、サウンド、タグ、プレイリストなど、すべてのメニューが開きます。',
   'tour.v27.library.open': 'ライブラリを開く',
-
-  'tour.v27.controls.name': 'スライダーとノブ',
-  'tour.v27.controls.subtitle': 'サイズと、ストアからもっと',
-  'tour.v27.controls.kicker': 'メニュー · コントロール',
-  'tour.v27.controls.title': 'スライダーとノブを選ぶ',
-  'tour.v27.controls.lead':
-    '好きなサイズの丸型または角型のつまみ、アプリ本来のノブ、そしてストアのノブとスライダー。ウィンドウ上部のメニューで別々に選べます。',
-  'tour.v27.controls.point1':
-    'ウィンドウ上部のメニューを開き、「コントロール」を押します。',
-  'tour.v27.controls.point2':
-    'つまみにポインターを合わせると見本で試せます。押すと付き、S から XL までサイズも選べます。',
-  'tour.v27.controls.point3':
-    'ストアで手に入れたノブとスライダーは、ここでアプリ本来のものの下に並びます。コンパクトプレーヤーは別に選べます。',
-  'tour.v27.controls.open': 'EQ を開く',
+  'tour.v27.features.name': '使わないものはオフに',
+  'tour.v27.features.subtitle': 'FluidEQ の機能を負担なしでオフ',
+  'tour.v27.features.kicker': 'メニュー · 機能',
+  'tour.v27.features.title': '使う機能だけを FluidEQ に残す',
+  'tour.v27.features.lead':
+    'ゲーミングラボ、カラオケ、オンラインメディアなどはオフにできます。オフの機能はタブも、メモリも、プロセッサー時間も使わず、設定はそのまま残ります。',
+  'tour.v27.features.point1':
+    'ウィンドウ上部のメニューを開くと、「外観」の隣の列が「機能」です。',
+  'tour.v27.features.point2':
+    '用途に合わせて「すべて」「サウンドとプレーヤー」「オーディオ処理のみ」「ヘッドホン EQ のみ」から選びます。',
+  'tour.v27.features.point3':
+    'または機能をひとつずつオン・オフできます。すぐに反映され、再起動は不要です。EQ、オーディオエンジン、Plus は常にオンです。',
+  'tour.v27.features.open': 'EQ を開く',
 
   'tour.v27.more.name': 'ほかにもたくさん',
   'tour.v27.more.subtitle': '2.7 のその他すべて',
@@ -150,8 +175,6 @@ const tour27 = {
   'tour.v27.also': '2.7 のその他の新機能',
   'tour.v27.also.presetVolume':
     'プリセットの切り替えはその音量に一度で届きます。自動ノーマライズがオンなら、音量は一度だけ、あるべき位置へ動きます。',
-  'tour.v27.also.ownAi':
-    '「AI で調整」の「自分の AI を使う」で、MCP に対応したお手持ちのアシスタントが同じツールを使えます。',
   'tour.v27.also.screen':
     'ノートパソコンや小さな画面でも、より多くが収まり、文字の大きさはそのままです。',
   'tour.v27.also.songEnd':
@@ -160,6 +183,14 @@ const tour27 = {
     '「おまかせ再生」の横の矢印で、さっきのリストの同じ曲、同じ秒に戻れます。',
   'tour.v27.also.camera':
     'ウィンドウ上部のカメラで FluidEQ を撮影し、フォーラムにそのまま貼れます。',
+  'tour.v27.also.punch':
+    '「自動ノーマライズ」の下の「パンチ」は、音楽をリミッターへ強めに押し込みます。打音の間は厚く、天井は決して超えません。',
+  'tour.v27.also.albumFolder':
+    'アルバムにフォルダー名を付けられます。アルバム編集の「アルバム名」か、フォルダーの「フォルダー名でアルバムに名前を付ける…」を使います。',
+  'tour.v27.also.meter':
+    '出力メーターは、プリアンプとすべての段を通った最終出力を示します。サウンドを共有している間も同じです。',
+  'tour.v27.also.tray':
+    '時計の横の FluidEQ アイコンを右クリックすると、FluidEQ の色の専用メニューが開きます。オン・オフ、自動ノーマライズ、再生中の曲、Plus があります。',
   'tour.v27.also.curve':
     'ひとつにまとまった「カーブ」フィルター：プリセットやゲームの音色に、DSP ページとゲーミングラボで専用のカードができ、すぐに形を変えられます。',
   'tour.v27.also.denoise':
@@ -173,19 +204,32 @@ const tour27 = {
   'tour.v27.also.presetKept':
     '曲のサウンドが貸しているプリセットを編集すると、次の曲が同じプリセットを求めても編集したまま鳴り続けます。',
 
-  'tour.v27.store.name': 'ストア',
+  'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'シーンとルックを 1 つのタブに',
-  'tour.v27.store.kicker': 'ストア',
-  'tour.v27.store.title': '「シーン」の場所に、ストア',
+  'tour.v27.store.kicker': 'PLUS',
+  'tour.v27.store.title': '「シーン」の場所に、Plus',
   'tour.v27.store.lead':
-    '「シーン」はストアの中に入り、FluidEQ 自体のルック（DSP ラックのスキンとウィンドウテーマ）と並びました。ルックが変えるのは FluidEQ の見た目だけで、聞こえる音は変えません。',
+    '「シーン」は Plus の中に入り、FluidEQ 自体のルック（ウィンドウテーマ、DSP スキン、グラフスタイル、ノブ、スライダー、上部の波形、メーター）と並びました。ルックが変えるのは FluidEQ の見た目だけで、聞こえる音は変えません。',
   'tour.v27.store.point1':
-    '「シーン」はストアの中に。ギャラリーも Plus もクレジットもこれまでどおりです。',
+    'タイトルバーの「Plus」を押すと、「おすすめ」に種類ごとの新作が並び、種類ごとに棚があります。',
   'tour.v27.store.point2':
-    'DSP スキンとウィンドウテーマはクレジットで一度手に入れれば、どのパソコンでもあなたのものです。先に画像で確認できます。',
+    '持っているルックはカードから着けられ、持っていないルックはカードから購入できます。クレジットで手に入れたものはずっとあなたのもので、各ルックはそれぞれの日に Plus のサブスクリプションに入ります。',
   'tour.v27.store.point3':
     'ギャラリーのバーの横にある「シーンを作る」でスタジオが開きます。',
-  'tour.v27.store.open': 'ストアを開く',
+  'tour.v27.store.open': 'Plus を開く',
+  'tour.v27.themes.name': 'ウィンドウテーマ',
+  'tour.v27.themes.subtitle': 'ウィンドウ全体をドレスアップ',
+  'tour.v27.themes.kicker': 'PLUS · ウィンドウテーマ',
+  'tour.v27.themes.title': 'テーマがウィンドウ全体を彩る',
+  'tour.v27.themes.lead':
+    'タイトルバー、下のバー、名前、すべてのペイン。Plus のテーマがそれぞれの見た目を決め、専用のスライダー、ノブ、上部の波形、メーターも持ち込めます。',
+  'tour.v27.themes.point1':
+    'タイトルバーと下のバーがテーマをまとい、開いているタブの下のマークも同じです。',
+  'tour.v27.themes.point2':
+    '「FluidEQ」の名前がテーマの色、質感、立体感をまといます。',
+  'tour.v27.themes.point3':
+    'ウィンドウは 3 つのペインに分かれ、それぞれにテーマの縁が付きます。「明るさ」と「色合い」はテーマと一緒に変わり、「外観」の矢印で元に戻せます。',
+  'tour.v27.themes.open': 'Plus を開く',
   'tour.v27.grid.name': 'グリッドに乗るグラフのシーン',
   'tour.v27.grid.subtitle': 'どの周波数も自分の線の上に',
   'tour.v27.grid.kicker': 'シーン · グリッド',
@@ -199,7 +243,7 @@ const tour27 = {
     '自分で作るなら、スタジオで「公開」を押すだけ。周波数とレベルを自動で確認します。',
   'tour.v27.grid.point3':
     'ずれていれば、何が違うかをあなたの言語で伝え、公開前にチャットが直せます。',
-  'tour.v27.grid.open': 'ストアを開く',
+  'tour.v27.grid.open': 'Plus を開く',
 
   'tour.v27.editLook.name': '表示を編集',
   'tour.v27.editLook.subtitle': 'シーンもスタイルも、再生しながら変更',
@@ -227,7 +271,7 @@ const tour27 = {
     'アイデアを指すと音楽に合わせて動きます。作る、似たものを頼む、2 つを混ぜる、どれもできます。',
   'tour.v27.ideas.point3':
     'ざっくり頼むと、どちらへ進むかを押すだけの答え付きで尋ねます。',
-  'tour.v27.ideas.open': 'ストアを開く',
+  'tour.v27.ideas.open': 'Plus を開く',
   'tour.v27.ideas.ask': '私の音楽に合うものを作って。',
   'tour.v27.ideas.question': 'どんな見た目にしますか？',
   'tour.v27.ideas.string': 'はじいた弦',
@@ -261,7 +305,7 @@ const tour27 = {
     'ステージのプレートで目盛りを開きます。周波数範囲と傾きは、グラフと同じ設定です。',
   'tour.v27.studio.point3':
     'ステージの隣のチャットに頼むか、その下の「調整」と「コード」で手を動かします。',
-  'tour.v27.studio.open': 'ストアを開く',
+  'tour.v27.studio.open': 'Plus を開く',
 
   'tour.v27.alsoScenes': '2.7 のその他の新機能',
   'tour.v27.alsoScenes.city':
@@ -282,6 +326,10 @@ const tour27 = {
     'デスクトップの壁紙、3D 壁紙、文字の入ったシーンは、新しいアプリ FluidWallpapers に移りました。「シーンをデスクトップに表示しますか？」でそのシーンを向こうで開きます。',
   'tour.v27.alsoScenes.plus':
     'ひとつの Plus 登録とひとつのクレジット残高が、FluidEQ でも FluidWallpapers でも使えます。',
+  'tour.v27.alsoScenes.lookMenu':
+    'メインメニューの「外観」に、着けているすべてのパーツが画像付きで並びます。押すと Plus で別のものを選べます。「スライダー」の下でサイズを S から XL まで選べます。',
+  'tour.v27.alsoScenes.notice':
+    'Plus の新しいルックは画像付きでお知らせされ、複数あるときはひとつの通知にまとまります。',
   'tour.v27.trial.name': 'Plus を 1 週間無料で',
   'tour.v27.trial.subtitle': 'カード不要、そのあと決める',
   'tour.v27.trial.kicker': 'シーン · PLUS',
@@ -305,7 +353,7 @@ const tour27 = {
   'tour.v27.getPlus.kicker': 'シーン · PLUS',
   'tour.v27.getPlus.title': 'Plus で、すばらしいものを手に入れよう',
   'tour.v27.getPlus.lead':
-    'Plus はシーンとルックのためのひとつのサブスクリプション。ストアが育つほど、メンバーでいる間に手に入るものが増えます。',
+    'Plus はシーンとルックのためのひとつのサブスクリプション。Plus が育つほど、メンバーでいる間に手に入るものが増えます。',
   'tour.v27.getPlus.scenes': 'すべてのシーン',
   'tour.v27.getPlus.scenesLine':
     'FluidEQ のシーンもメンバーのシーンも、新作は届いたそばから。グラフでも、ライトでも、デスクトップでも。',

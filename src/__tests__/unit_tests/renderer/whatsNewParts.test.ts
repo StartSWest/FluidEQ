@@ -45,6 +45,7 @@ const VISUALS = [
   'get-plus-27',
   'plus-trial-27',
   'store-27',
+  'themes-27',
   'grid-27',
   'edit-look-27',
   'favourites-27',
@@ -338,8 +339,16 @@ describe('2.5 says nothing of a paid edition or GPT', () => {
     expect('a per-seat licence key').toMatch(LICENCE_WORDS);
   });
 
+  // Only what FluidEQ itself includes. A member's own assistant is named
+  // where FluidEQ connects to it (Ivan, 2026-11-12: "gpt not in image gen or
+  // any included thing but for other yes"): 2.7's "Use your own AI" lists
+  // the assistants FluidEQ adds itself to, Codex among them.
+  const OWN_AI = /^- \*\*Use your own AI\.\*\*[\s\S]*?(?=^- \*\*)/m;
+
   it('nor any release’s notes, of FluidEQ’s own features', () => {
-    expect(notes).not.toMatch(/\bGPT\b|ChatGPT|Codex/);
+    // The control: the one place a member's own assistant is named is found.
+    expect(notes.match(OWN_AI)?.[0]).toMatch(/Codex/);
+    expect(notes.replace(OWN_AI, '')).not.toMatch(/\bGPT\b|ChatGPT|Codex/);
   });
 });
 

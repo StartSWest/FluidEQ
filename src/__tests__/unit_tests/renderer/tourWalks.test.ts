@@ -1,6 +1,5 @@
 /** @jest-environment jsdom */
 
-import * as controls from '../../../renderer/components/featureTour/live27/ControlsLive';
 import * as editLook from '../../../renderer/components/featureTour/live27/EditLookLive';
 import * as pages from '../../../renderer/components/featureTour/live27/EveryPageLive';
 import * as favourites from '../../../renderer/components/featureTour/live27/FavouritesLive';
@@ -12,6 +11,7 @@ import * as library from '../../../renderer/components/featureTour/live27/Librar
 import * as mic from '../../../renderer/components/featureTour/live27/MicAroundLive';
 import * as output from '../../../renderer/components/featureTour/live27/OutputLive';
 import * as record from '../../../renderer/components/featureTour/live27/RecordLive';
+import * as saturation from '../../../renderer/components/featureTour/live27/SaturationLive';
 import * as smart from '../../../renderer/components/featureTour/live27/SmartEqLive';
 import * as studio from '../../../renderer/components/featureTour/live27/StudioLive';
 import * as tune from '../../../renderer/components/featureTour/live27/TuneLive';
@@ -28,11 +28,11 @@ const WALKS: readonly (readonly [string, readonly IWalkShot[], number])[] = [
   ['smart', smart.SMART_SHOTS, smart.SMART_STILL],
   ['pages', pages.PAGES_SHOTS, pages.PAGES_STILL],
   ['knobEq', knobEq.KNOB_EQ_SHOTS, knobEq.KNOB_EQ_STILL],
+  ['saturation', saturation.SATURATION_SHOTS, saturation.SATURATION_STILL],
   ['gaming', gaming.GAMING_SHOTS, gaming.GAMING_STILL],
   ['output', output.OUTPUT_SHOTS, output.OUTPUT_STILL],
   ['mic', mic.MIC_SHOTS, mic.MIC_STILL],
   ['library', library.LIBRARY_SHOTS, library.LIBRARY_STILL],
-  ['controls', controls.CONTROLS_SHOTS, controls.CONTROLS_STILL],
   ['grid', grid.GRID_SHOTS, grid.GRID_STILL],
   ['editLook', editLook.EDIT_LOOK_SHOTS, editLook.EDIT_LOOK_STILL],
   ['ideas', ideas.IDEAS_SHOTS, ideas.IDEAS_STILL],

@@ -42,6 +42,19 @@ const tour27 = {
   'tour.v27.smart.point3':
     '一键微调，看看改了什么、为什么改，再为这首歌或专辑保留。',
   'tour.v27.smart.open': '打开媒体库',
+  'tour.v27.ownAi.name': '使用你自己的 AI',
+  'tour.v27.ownAi.subtitle': '用你已在用的 AI 调音',
+  'tour.v27.ownAi.kicker': '用 AI 调音 · 你自己的 AI',
+  'tour.v27.ownAi.title': '用你已经在用的 AI 调整声音',
+  'tour.v27.ownAi.lead':
+    '打开后，FluidEQ 会把自己添加到这台电脑上的 AI 助手中，例如 Claude Code、Codex 和 Copilot，并让每个连接保持最新。',
+  'tour.v27.ownAi.point1':
+    '在“用 AI 调音”中打开 ⋯ 菜单，打开“使用你自己的 AI”：找到的每个助手都会列出来。',
+  'tour.v27.ownAi.point2':
+    '按其中一个旁边的“打开”，用你自己的话提出要求，或复制一条示例请求。',
+  'tour.v27.ownAi.point3':
+    '在这里看它工作：它读取、测量和尝试的内容。像在“用 AI 调音”中一样，保留或恢复。',
+  'tour.v27.ownAi.open': '打开 DSP',
 
   'tour.v27.pages.name': '每个页面都有你的均衡',
   'tour.v27.pages.subtitle': '图表、你的均衡、预设和音色',
@@ -69,6 +82,17 @@ const tour27 = {
   'tour.v27.knobEq.point3':
     '打开“独听”，只听旋钮均衡器改变的部分：提升或“质感”加上的，和衰减拿掉的。',
   'tour.v27.knobEq.open': '打开 DSP',
+  'tour.v27.saturation.name': '饱和',
+  'tour.v27.saturation.subtitle': '每个频段都能加驱动',
+  'tour.v27.saturation.kicker': 'DSP · 均衡器',
+  'tour.v27.saturation.title': '均衡器的每个频段都有饱和',
+  'tour.v27.saturation.lead':
+    '只让一个频段饱和，比如底鼓、人声或空气感，也可以是整个混音。Fuzz 现在是“饱和”：谐波更丰富，嘶嘶声少得多，响度不变。',
+  'tour.v27.saturation.point1': '在 DSP 页面打开“均衡器”，选一个频段。',
+  'tour.v27.saturation.point2':
+    '转动它的“饱和”：只驱动这个频段塑造的部分，曲线在起作用的地方变得粗糙。',
+  'tour.v27.saturation.point3': '均衡器自己的旋钮中的“饱和”驱动整个混音。',
+  'tour.v27.saturation.open': '打开 DSP',
 
   'tour.v27.gaming.name': '分享游戏配置',
   'tour.v27.gaming.subtitle': '精选、社区和“分享”菜单',
@@ -99,11 +123,11 @@ const tour27 = {
   'tour.v27.output.open': '打开均衡器',
 
   'tour.v27.mic.name': '麦克风：在 Windows 中',
-  'tour.v27.mic.subtitle': 'Windows 如何处理你的麦克风',
+  'tour.v27.mic.subtitle': '你的麦克风就是 Windows 的麦克风',
   'tour.v27.mic.kicker': '麦克风 · 在 WINDOWS 中',
   'tour.v27.mic.title': '看看 Windows 对你的麦克风做了什么',
   'tour.v27.mic.lead':
-    '“麦克风”标签页现在会读取 Windows 对麦克风做的事，从驱动里的增益到正在录音的应用，并告诉你需要留意什么。',
+    '你在“麦克风”标签页选的麦克风现在就是 Windows 用于应用和通话的麦克风，标签页还会读取 Windows 在它周围做的事，从驱动里的增益到正在录音的应用。',
   'tour.v27.mic.point1':
     '在“麦克风”标签页，当 Windows 里有东西影响你的声音时，侧栏最后一行会亮起。按下它。',
   'tour.v27.mic.point2':
@@ -124,19 +148,18 @@ const tour27 = {
   'tour.v27.library.point3':
     '右键点“接下来播放”里的歌曲，打开完整菜单：声音、标签、你的播放列表等等。',
   'tour.v27.library.open': '打开媒体库',
-
-  'tour.v27.controls.name': '滑块和旋钮',
-  'tour.v27.controls.subtitle': '它们的大小，以及商店里的更多',
-  'tour.v27.controls.kicker': '菜单 · 控件',
-  'tour.v27.controls.title': '挑选你的滑块和旋钮',
-  'tour.v27.controls.lead':
-    '你喜欢的大小的圆形或矩形手柄、应用自带的旋钮，以及商店里更多的旋钮和滑块。在窗口顶部的菜单里分别挑选。',
-  'tour.v27.controls.point1': '打开窗口顶部的菜单，按“控件”。',
-  'tour.v27.controls.point2':
-    '指向一个手柄，在样例上试用；按下它就换上，还能把手柄大小设为 S 到 XL。',
-  'tour.v27.controls.point3':
-    '你在商店买到的旋钮和滑块会出现在这里，排在应用自带的下面。迷你播放器保留自己的选择。',
-  'tour.v27.controls.open': '打开均衡器',
+  'tour.v27.features.name': '关掉不用的部分',
+  'tour.v27.features.subtitle': 'FluidEQ 的各部分，关掉不占资源',
+  'tour.v27.features.kicker': '菜单 · 功能',
+  'tour.v27.features.title': '只保留你用的 FluidEQ 部分',
+  'tour.v27.features.lead':
+    '游戏实验室、卡拉OK、在线媒体等都可以关闭。关闭的部分不占标签页、不占内存、不占处理器时间，设置会一直保留。',
+  'tour.v27.features.point1': '打开窗口顶部的菜单：“功能”是“外观”旁边的一列。',
+  'tour.v27.features.point2':
+    '选你的用途：“全部”、“声音和播放器”、“仅音频处理”或“仅耳机均衡器”。',
+  'tour.v27.features.point3':
+    '也可以逐个开关各部分，立即生效，无需重启。均衡器、音频引擎和 Plus 始终开启。',
+  'tour.v27.features.open': '打开均衡器',
 
   'tour.v27.more.name': '还有更多',
   'tour.v27.more.subtitle': '2.7 的其他一切',
@@ -145,8 +168,6 @@ const tour27 = {
   'tour.v27.also': '2.7 的其他新功能',
   'tour.v27.also.presetVolume':
     '切换预设会直接落在它自己的音量上：开启自动归一化时，音量只动一次，就到该在的位置。',
-  'tour.v27.also.ownAi':
-    '“用 AI 调音”里的“使用你自己的 AI”，让任何支持 MCP 的助手都能用上它的工具。',
   'tour.v27.also.screen':
     '在笔记本或较小的屏幕上，FluidEQ 能显示更多内容，文字依然一样大。',
   'tour.v27.also.songEnd':
@@ -155,6 +176,14 @@ const tour27 = {
     '“给我惊喜”旁的箭头会带你回到刚才的列表，同一首歌、同一秒。',
   'tour.v27.also.camera':
     '窗口顶部的相机会给 FluidEQ 拍张照，可直接粘贴到论坛。',
+  'tour.v27.also.punch':
+    '“自动归一化”下方的“冲击力”把音乐更用力地推进限制器：击打之间更饱满，绝不超过上限。',
+  'tour.v27.also.albumFolder':
+    '专辑可以用文件夹的名字命名：专辑编辑器里的“专辑名称”，或文件夹上的“按文件夹为专辑命名…”。',
+  'tour.v27.also.meter':
+    '输出电平表显示经过前置放大和每一级之后的最终输出，分享声音时也一样。',
+  'tour.v27.also.tray':
+    '右键单击时钟旁的 FluidEQ 图标，会打开它自己的菜单，用它的配色：开关、自动归一化、正在播放的内容和 Plus。',
   'tour.v27.also.curve':
     '统一的“曲线”滤镜：预设或游戏的音色在 DSP 页面和游戏实验室里都有自己的卡片，随时可以重新塑形。',
   'tour.v27.also.denoise':
@@ -168,17 +197,30 @@ const tour27 = {
   'tour.v27.also.presetKept':
     '在歌曲的声音借用某个预设时编辑它，下一首歌要求同一预设时会继续播放你编辑后的版本。',
 
-  'tour.v27.store.name': '商店',
+  'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': '场景和外观，同在一个标签页',
-  'tour.v27.store.kicker': '商店',
-  'tour.v27.store.title': '商店，取代了“场景”标签页',
+  'tour.v27.store.kicker': 'PLUS',
+  'tour.v27.store.title': 'Plus，取代了“场景”标签页',
   'tour.v27.store.lead':
-    '“场景”现在在商店里，旁边是 FluidEQ 本身的外观：DSP 机架皮肤和窗口主题。外观只改变 FluidEQ 的样子，绝不改变你听到的声音。',
-  'tour.v27.store.point1': '“场景”在商店里：同样的图库，Plus 和点数一如既往。',
+    '“场景”现在在 Plus 里，旁边是 FluidEQ 本身的外观：窗口主题、DSP 皮肤、图表样式、旋钮、滑块、顶部波形和电平表。外观只改变 FluidEQ 的样子，绝不改变你听到的声音。',
+  'tour.v27.store.point1':
+    '按标题栏上的 Plus：“精选”展示每一类的新品，每一类都有自己的货架。',
   'tour.v27.store.point2':
-    'DSP 皮肤和窗口主题用点数获取一次，在每台电脑上都归你。获取前先在图片里看到每一个。',
+    '在卡片上直接换上你已有的外观，或购买你还没有的：用积分得到的永远归你，每个外观在各自的日期加入 Plus 订阅。',
   'tour.v27.store.point3': '图库栏旁边的“创建场景”会打开工作室。',
-  'tour.v27.store.open': '打开“商店”',
+  'tour.v27.store.open': '打开 Plus',
+  'tour.v27.themes.name': '窗口主题',
+  'tour.v27.themes.subtitle': '装扮整个窗口',
+  'tour.v27.themes.kicker': 'PLUS · 窗口主题',
+  'tour.v27.themes.title': '窗口主题装扮整个窗口',
+  'tour.v27.themes.lead':
+    '标题栏、底部栏、名称和每个窗格：Plus 里的主题现在决定每一处的样子，还能带来自己的滑块、旋钮、顶部波形和电平表。',
+  'tour.v27.themes.point1':
+    '标题栏和底部栏换上主题，打开的标签页下方的标记也一样。',
+  'tour.v27.themes.point2': 'FluidEQ 这个名字会采用主题的颜色、质感和浮雕。',
+  'tour.v27.themes.point3':
+    '窗口分成三个窗格，每个都有主题的边框。“亮度”和“色调”随主题而来，“外观”里的箭头可以把它们恢复。',
+  'tour.v27.themes.open': '打开 Plus',
   'tour.v27.grid.name': '贴合网格的图表场景',
   'tour.v27.grid.subtitle': '每个频率都在它的线上',
   'tour.v27.grid.kicker': '场景 · 网格',
@@ -191,7 +233,7 @@ const tour27 = {
     '自己做一个？在工作室按“发布”，它会自动检查频率和电平。',
   'tour.v27.grid.point3':
     '如果有偏差，它会用你的语言说明，聊天可以在场景发布前修好。',
-  'tour.v27.grid.open': '打开“商店”',
+  'tour.v27.grid.open': '打开 Plus',
 
   'tour.v27.editLook.name': '编辑外观',
   'tour.v27.editLook.subtitle': '边播放边改任何场景或样式',
@@ -219,7 +261,7 @@ const tour27 = {
     '指向一个点子，它就随你的音乐动起来。做出来、再来几个类似的，或把两个混在一起。',
   'tour.v27.ideas.point3':
     '问得宽泛时，它会先问你想往哪个方向走，答案点一下就好。',
-  'tour.v27.ideas.open': '打开“商店”',
+  'tour.v27.ideas.open': '打开 Plus',
   'tour.v27.ideas.ask': '给我的音乐做点什么。',
   'tour.v27.ideas.question': '它应该是什么样子？',
   'tour.v27.ideas.string': '拨动的弦',
@@ -250,7 +292,7 @@ const tour27 = {
     '在舞台的操作条上打开刻度：频率范围和斜率，与图表的设置相同。',
   'tour.v27.studio.point3':
     '让舞台旁的聊天来做，或在下方的“调整”和“代码”里自己动手。',
-  'tour.v27.studio.open': '打开“商店”',
+  'tour.v27.studio.open': '打开 Plus',
 
   'tour.v27.alsoScenes': '2.7 的其他新功能',
   'tour.v27.alsoScenes.city':
@@ -271,6 +313,10 @@ const tour27 = {
     '桌面背景、3D 壁纸和带文字的场景现在都在 FluidWallpapers 这个新应用里：“想把场景放到桌面上？”会在那里打开这个场景。',
   'tour.v27.alsoScenes.plus':
     '同一个 Plus 订阅和同一份积分余额在 FluidEQ 和 FluidWallpapers 中都可使用。',
+  'tour.v27.alsoScenes.lookMenu':
+    '主菜单里的“外观”列出你正在用的每一部分，附带图片：按一个就能在 Plus 里换成别的。“滑块”下面可以选大小，从 S 到 XL。',
+  'tour.v27.alsoScenes.notice':
+    'Plus 里的新外观会带图片通知，多个新外观合在一条通知里。',
   'tour.v27.trial.name': 'Plus，免费一周',
   'tour.v27.trial.subtitle': '无需银行卡，之后你来决定',
   'tour.v27.trial.kicker': '场景 · PLUS',
@@ -293,7 +339,7 @@ const tour27 = {
   'tour.v27.getPlus.kicker': '场景 · PLUS',
   'tour.v27.getPlus.title': '开通 Plus，收获精彩',
   'tour.v27.getPlus.lead':
-    'Plus 是场景和外观的一个订阅。商店越大，你作为会员期间得到的就越多。',
+    'Plus 是场景和外观的一个订阅。Plus 越丰富，你作为会员期间得到的就越多。',
   'tour.v27.getPlus.scenes': '所有场景',
   'tour.v27.getPlus.scenesLine':
     'FluidEQ 自己的和会员的，每个新场景一上线就有：在图表上、灯光上和桌面上。',

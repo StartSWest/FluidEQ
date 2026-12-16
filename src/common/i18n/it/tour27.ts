@@ -44,6 +44,19 @@ const tour27 = {
   'tour.v27.smart.point3':
     'Ritoccalo con un clic, leggi cosa è cambiato e perché, e tienilo per il brano o l’album.',
   'tour.v27.smart.open': 'Apri la Libreria',
+  'tour.v27.ownAi.name': 'Usa la tua IA',
+  'tour.v27.ownAi.subtitle': 'Regola dall’IA che usi già',
+  'tour.v27.ownAi.kicker': 'REGOLA CON L’IA · LA TUA IA',
+  'tour.v27.ownAi.title': 'Regola il tuo suono dall’IA che usi già',
+  'tour.v27.ownAi.lead':
+    'Attivala e FluidEQ si aggiunge da solo agli assistenti IA di questo computer, come Claude Code, Codex e Copilot, e tiene aggiornata ogni connessione.',
+  'tour.v27.ownAi.point1':
+    'In Regola con l’IA, apri il menu ⋯ e attiva Usa la tua IA: ogni assistente trovato è in elenco.',
+  'tour.v27.ownAi.point2':
+    'Premi Apri accanto a uno e chiedi con parole tue, oppure copia una delle richieste di esempio.',
+  'tour.v27.ownAi.point3':
+    'Guardalo lavorare qui: cosa legge, misura e prova. Tieni o ripristina, come in Regola con l’IA.',
+  'tour.v27.ownAi.open': 'Apri il DSP',
 
   'tour.v27.pages.name': 'Il tuo EQ in ogni pagina',
   'tour.v27.pages.subtitle': 'Grafico, Il tuo EQ, Preset e Tono',
@@ -72,6 +85,20 @@ const tour27 = {
   'tour.v27.knobEq.point3':
     'Attiva Isola per ascoltare solo ciò che l’EQ a manopole cambia: quello che aggiunge un’enfasi o Trama, e quello che toglie un taglio.',
   'tour.v27.knobEq.open': 'Apri il DSP',
+  'tour.v27.saturation.name': 'Saturazione',
+  'tour.v27.saturation.subtitle': 'Un drive su ogni banda',
+  'tour.v27.saturation.kicker': 'DSP · EQUALIZZATORE',
+  'tour.v27.saturation.title':
+    'La saturazione, su ogni banda dell’Equalizzatore',
+  'tour.v27.saturation.lead':
+    'Satura una banda da sola, la cassa, una voce o l’aria, oppure tutto il mix. Il Fuzz ora è Saturazione: armoniche più ricche, molto meno sfrigolio, allo stesso volume.',
+  'tour.v27.saturation.point1':
+    'Nella pagina DSP, apri l’Equalizzatore e scegli una banda.',
+  'tour.v27.saturation.point2':
+    'Gira la sua Saturazione: solo ciò che quella banda modella viene saturato, e la curva si fa ruvida dove agisce.',
+  'tour.v27.saturation.point3':
+    'La Saturazione tra le manopole dell’Equalizzatore stesso satura tutto il mix.',
+  'tour.v27.saturation.open': 'Apri il DSP',
 
   'tour.v27.gaming.name': 'Condividere i profili gaming',
   'tour.v27.gaming.subtitle': 'In evidenza, Community e un menu Condividi',
@@ -102,11 +129,11 @@ const tour27 = {
   'tour.v27.output.open': 'Apri l’EQ',
 
   'tour.v27.mic.name': 'Microfono: in Windows',
-  'tour.v27.mic.subtitle': 'Cosa fa Windows con il tuo microfono',
+  'tour.v27.mic.subtitle': 'Il tuo microfono è quello di Windows',
   'tour.v27.mic.kicker': 'MICROFONO · IN WINDOWS',
   'tour.v27.mic.title': 'Guarda cosa fa Windows con il tuo microfono',
   'tour.v27.mic.lead':
-    'La scheda Microfono ora legge cosa fa Windows attorno al tuo microfono, da un’amplificazione nel driver alle app che lo registrano, e ti dice cosa controllare.',
+    'Il microfono che scegli nella scheda Microfono ora è quello di Windows per app e chiamate, e la scheda legge cosa fa Windows attorno a lui, da un’amplificazione nel driver alle app che lo registrano.',
   'tour.v27.mic.point1':
     'Nella scheda Microfono, l’ultima riga della barra laterale si accende quando qualcosa in Windows rovina la tua voce. Premila.',
   'tour.v27.mic.point2':
@@ -128,20 +155,19 @@ const tour27 = {
   'tour.v27.library.point3':
     'Fai clic destro su un brano In coda per il suo menu completo: il suono, i tag, le tue playlist e altro.',
   'tour.v27.library.open': 'Apri la Libreria',
-
-  'tour.v27.controls.name': 'Cursori e manopole',
-  'tour.v27.controls.subtitle': 'La loro misura, e altri nel Negozio',
-  'tour.v27.controls.kicker': 'MENU · CONTROLLI',
-  'tour.v27.controls.title': 'Scegli i tuoi cursori e le tue manopole',
-  'tour.v27.controls.lead':
-    'Cursori tondi o rettangolari della misura che preferisci, la manopola dell’app, e altre manopole e cursori nel Negozio. Scegli ciascuno a parte, nel menu in alto nella finestra.',
-  'tour.v27.controls.point1':
-    'Apri il menu in alto nella finestra e premi Controlli.',
-  'tour.v27.controls.point2':
-    'Indica un cursore per provarlo sull’esempio, premilo per indossarlo e dai ai cursori una misura da S a XL.',
-  'tour.v27.controls.point3':
-    'Le manopole e i cursori presi nel Negozio compaiono qui, sotto quelli dell’app. Il lettore compatto tiene la propria scelta.',
-  'tour.v27.controls.open': 'Apri l’EQ',
+  'tour.v27.features.name': 'Spegni ciò che non usi',
+  'tour.v27.features.subtitle': 'Parti di FluidEQ, spente senza costi',
+  'tour.v27.features.kicker': 'MENU · FUNZIONI',
+  'tour.v27.features.title': 'Tieni solo le parti di FluidEQ che usi',
+  'tour.v27.features.lead':
+    'Il Laboratorio gaming, il Karaoke, i Media online e il resto si possono spegnere. Spenta, una parte non occupa schede, memoria né tempo di processore, e le sue impostazioni ti aspettano.',
+  'tour.v27.features.point1':
+    'Apri il menu in alto nella finestra: Funzioni è la colonna accanto ad Aspetto.',
+  'tour.v27.features.point2':
+    'Scegli per cosa lo usi: Tutto, Suono e lettore, Solo elaborazione audio o Solo EQ delle cuffie.',
+  'tour.v27.features.point3':
+    'Oppure accendi e spegni ogni parte, subito e senza riavviare. L’EQ, il motore audio e Plus sono sempre attivi.',
+  'tour.v27.features.open': 'Apri l’EQ',
 
   'tour.v27.more.name': 'E molto altro',
   'tour.v27.more.subtitle': 'Tutto il resto della 2.7',
@@ -150,8 +176,6 @@ const tour27 = {
   'tour.v27.also': 'Anche nella 2.7',
   'tour.v27.also.presetVolume':
     'Un cambio di preset arriva al suo volume: con Normalizza automaticamente il livello si sposta una volta sola, dove deve stare.',
-  'tour.v27.also.ownAi':
-    '«Usa la tua IA», in Regola con l’IA, apre i suoi strumenti a un tuo assistente, qualsiasi che parli MCP.',
   'tour.v27.also.screen':
     'Su un portatile o uno schermo piccolo FluidEQ mostra di più e le scritte restano grandi uguali.',
   'tour.v27.also.songEnd':
@@ -160,6 +184,14 @@ const tour27 = {
     'La freccia accanto a Sorprendimi ti riporta all’elenco che ascoltavi, allo stesso brano e allo stesso secondo.',
   'tour.v27.also.camera':
     'La fotocamera in cima alla finestra scatta un’immagine di FluidEQ, pronta da incollare sul forum.',
+  'tour.v27.also.punch':
+    'Impatto, sotto Normalizza automaticamente, spinge la musica più forte nel limitatore: più piena tra un colpo e l’altro, mai oltre il tetto.',
+  'tour.v27.also.albumFolder':
+    'Un album può prendere il nome della sua cartella: Nome dell’album nell’editor dell’album, oppure Dai agli album il nome della loro cartella… su una cartella.',
+  'tour.v27.also.meter':
+    'Il misuratore d’uscita legge l’uscita finale, dopo il preamplificatore e ogni stadio, anche mentre condividi il tuo suono.',
+  'tour.v27.also.tray':
+    'Un clic destro sull’icona di FluidEQ accanto all’orologio apre un menu tutto suo, nei suoi colori: acceso e spento, Normalizza automaticamente, cosa suona e Plus.',
   'tour.v27.also.curve':
     'Un solo filtro Curva: il suono di un preset o di un gioco ha una scheda tutta sua nella pagina DSP e nel Laboratorio gaming, pronta da rimodellare.',
   'tour.v27.also.denoise':
@@ -173,19 +205,32 @@ const tour27 = {
   'tour.v27.also.presetKept':
     'Un preset che modifichi mentre il suono di un brano lo presta continua a suonare modificato quando il brano successivo chiede lo stesso preset.',
 
-  'tour.v27.store.name': 'Il Negozio',
+  'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Scene e look, in una scheda',
-  'tour.v27.store.kicker': 'NEGOZIO',
-  'tour.v27.store.title': 'Il Negozio, dove c’era Scene',
+  'tour.v27.store.kicker': 'PLUS',
+  'tour.v27.store.title': 'Plus, dove c’era Scene',
   'tour.v27.store.lead':
-    'Scene ora sta nel Negozio, accanto ai look per FluidEQ stesso: skin per il rack DSP e temi della finestra. Un look cambia come viene disegnato FluidEQ, mai ciò che senti.',
+    'Scene ora sta in Plus, accanto ai look per FluidEQ stesso: temi della finestra, skin DSP, stili del grafico, manopole, cursori, onde in alto e misuratori. Un look cambia come viene disegnato FluidEQ, mai ciò che senti.',
   'tour.v27.store.point1':
-    'Scene è nel Negozio: la stessa galleria, con Plus e crediti come prima.',
+    'Premi Plus nella barra del titolo: In evidenza mostra le novità di ogni tipo, e ogni tipo ha il suo scaffale.',
   'tour.v27.store.point2':
-    'Skin DSP e temi della finestra si ottengono una volta con i crediti e restano tuoi su ogni computer. Prima li vedi in immagini.',
+    'Indossa un look che hai, o compra uno che non hai, dalla sua scheda: preso con i crediti è tuo per sempre, e ogni look entra nell’abbonamento Plus nella sua data.',
   'tour.v27.store.point3':
     'Crea scena, accanto alla barra della galleria, apre lo Studio.',
-  'tour.v27.store.open': 'Apri il Negozio',
+  'tour.v27.store.open': 'Apri Plus',
+  'tour.v27.themes.name': 'Temi della finestra',
+  'tour.v27.themes.subtitle': 'Tutta la finestra, vestita',
+  'tour.v27.themes.kicker': 'PLUS · TEMI DELLA FINESTRA',
+  'tour.v27.themes.title': 'Un tema della finestra veste tutta la finestra',
+  'tour.v27.themes.lead':
+    'La barra del titolo, la barra in basso, il nome e ogni pannello: un tema di Plus ora sceglie l’aspetto di ciascuno, e può portare i suoi cursori, manopole, onda in alto e misuratore.',
+  'tour.v27.themes.point1':
+    'La barra del titolo e quella in basso indossano il tema, e così il segno sotto la scheda aperta.',
+  'tour.v27.themes.point2':
+    'Il nome FluidEQ prende i colori, la trama e il rilievo del tema.',
+  'tour.v27.themes.point3':
+    'La finestra sta in tre pannelli, ciascuno con il bordo del tema. Luminosità e Tinta arrivano con il tema, e una freccia sotto Aspetto le riporta.',
+  'tour.v27.themes.open': 'Apri Plus',
   'tour.v27.grid.name': 'Scene del grafico sulla griglia',
   'tour.v27.grid.subtitle': 'Ogni frequenza sulla sua linea',
   'tour.v27.grid.kicker': 'SCENE · SULLA GRIGLIA',
@@ -199,7 +244,7 @@ const tour27 = {
     'Ne stai creando una? Premi Pubblica nello Studio e controlla da solo le frequenze e i livelli.',
   'tour.v27.grid.point3':
     'Se qualcosa non torna dice cosa, nella tua lingua, e la chat può correggerlo prima che la scena esca.',
-  'tour.v27.grid.open': 'Apri il Negozio',
+  'tour.v27.grid.open': 'Apri Plus',
 
   'tour.v27.editLook.name': 'Modifica aspetto',
   'tour.v27.editLook.subtitle': 'Cambia qualsiasi scena o stile mentre suona',
@@ -227,7 +272,7 @@ const tour27 = {
     'Indica un’idea e si muove con la tua musica. Creala, chiedine altre simili o mescolane due.',
   'tour.v27.ideas.point3':
     'Chiedi qualcosa di aperto e ti domanda che strada prendere, con le risposte da premere.',
-  'tour.v27.ideas.open': 'Apri il Negozio',
+  'tour.v27.ideas.open': 'Apri Plus',
   'tour.v27.ideas.ask': 'Fammi qualcosa per la mia musica.',
   'tour.v27.ideas.question': 'Che aspetto deve avere?',
   'tour.v27.ideas.string': 'Corda pizzicata',
@@ -261,7 +306,7 @@ const tour27 = {
     'Sulla placca ai piedi del palco, apri la scala: l’intervallo di frequenze e la pendenza, gli stessi del grafico.',
   'tour.v27.studio.point3':
     'Chiedi alla chat accanto al palco, o lavora a mano in Regola e Codice, sotto di esso.',
-  'tour.v27.studio.open': 'Apri il Negozio',
+  'tour.v27.studio.open': 'Apri Plus',
 
   'tour.v27.alsoScenes': 'Anche nella 2.7',
   'tour.v27.alsoScenes.city':
@@ -282,6 +327,10 @@ const tour27 = {
     'Gli sfondi del desktop, gli sfondi 3D e le scene con parole vivono in FluidWallpapers, una nuova app: «Vuoi una scena sul desktop?» apre lì la scena.',
   'tour.v27.alsoScenes.plus':
     'Un solo abbonamento Plus e un solo saldo di crediti valgono in FluidEQ e in FluidWallpapers.',
+  'tour.v27.alsoScenes.lookMenu':
+    'Aspetto, nel menu principale, elenca ogni parte che indossi, con la sua immagine: premine una per sceglierne un’altra in Plus. Sotto Cursori, la loro dimensione da S a XL.',
+  'tour.v27.alsoScenes.notice':
+    'Un nuovo look in Plus arriva annunciato con la sua immagine, e più look arrivano in un solo avviso.',
   'tour.v27.trial.name': 'Plus, una settimana gratis',
   'tour.v27.trial.subtitle': 'Senza carta, poi decidi tu',
   'tour.v27.trial.kicker': 'SCENE · PLUS',
@@ -304,7 +353,7 @@ const tour27 = {
   'tour.v27.getPlus.kicker': 'SCENE · PLUS',
   'tour.v27.getPlus.title': 'Passa a Plus e ottieni cose fantastiche',
   'tour.v27.getPlus.lead':
-    'Plus è un abbonamento per scene e look. Più lo Store cresce, più ottieni, finché sei membro.',
+    'Plus è un abbonamento per scene e look. Più cresce, più ottieni, finché sei membro.',
   'tour.v27.getPlus.scenes': 'Ogni scena',
   'tour.v27.getPlus.scenesLine':
     'Quelle di FluidEQ e quelle dei membri, ogni nuova appena arriva: sul grafico, sulle tue luci e sul desktop.',

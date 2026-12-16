@@ -1,0 +1,60 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'theme' as *;
+
+// 2.7's window themes in What's New (`live27/ThemeShots`): one framed window
+// large, two beside it, each a picture the Store's own pictures are made
+// from. The points' numbers stand on spots laid over the large one. Flat:
+// the pictures carry the light, a hairline frames each.
+
+.tour-themes {
+  display: grid;
+  grid-template-columns: minmax(0, 900fr) minmax(0, 464fr);
+  gap: 16px;
+}
+
+// The large window's top left corner, drawn at 0.9 of its pixels: the
+// picture 1.6 times the box, anchored at its corner, the rest cut.
+.tour-themes__main {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-m;
+}
+
+.tour-themes__main img.is-corner {
+  width: 160%;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.tour-themes__more {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: space-between;
+}
+
+.tour-themes img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-m;
+}
+
+// A point to stand a number by: no size of its own, so the number lands on
+// the part itself.
+.tour-themes__spot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+
+// The menu's Look and Features columns, open on their own
+// (`live27/FeaturesMenu`): the menu hangs from its trigger in the window, so
+// here it stands where it is, as wide as the figure.
+.tour-features-menu.workspace-header__menu.actions-menu__panel {
+  position: static;
+  max-width: none;
+}

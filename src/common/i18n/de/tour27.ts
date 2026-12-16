@@ -44,6 +44,20 @@ const tour27 = {
   'tour.v27.smart.point3':
     'Mit einem Klick nachbessern, lesen, was sich warum geändert hat, und für Titel oder Album behalten.',
   'tour.v27.smart.open': 'Bibliothek öffnen',
+  'tour.v27.ownAi.name': 'Eigene KI verwenden',
+  'tour.v27.ownAi.subtitle': 'Abstimmen mit der KI, die Sie schon nutzen',
+  'tour.v27.ownAi.kicker': 'MIT KI ABSTIMMEN · EIGENE KI',
+  'tour.v27.ownAi.title':
+    'Stimmen Sie Ihren Klang mit der KI ab, die Sie schon nutzen',
+  'tour.v27.ownAi.lead':
+    'Schalten Sie es ein, und FluidEQ trägt sich selbst bei den KI-Assistenten auf diesem Computer ein, etwa Claude Code, Codex und Copilot, und hält jede Verbindung aktuell.',
+  'tour.v27.ownAi.point1':
+    'Öffnen Sie in „Mit KI abstimmen“ das Menü ⋯ und schalten Sie „Eigene KI verwenden“ ein: Jeder gefundene Assistent wird aufgelistet.',
+  'tour.v27.ownAi.point2':
+    'Drücken Sie neben einem „Öffnen“ und bitten Sie ihn in Ihren eigenen Worten, oder kopieren Sie eine der Beispielanfragen.',
+  'tour.v27.ownAi.point3':
+    'Sehen Sie ihm hier bei der Arbeit zu: was er liest, misst und ausprobiert. Behalten oder zurückholen, wie in „Mit KI abstimmen“.',
+  'tour.v27.ownAi.open': 'DSP öffnen',
 
   'tour.v27.pages.name': 'Ihr EQ auf jeder Seite',
   'tour.v27.pages.subtitle': 'Grafik, Ihr EQ, Preset und Klang',
@@ -72,6 +86,19 @@ const tour27 = {
   'tour.v27.knobEq.point3':
     'Schalten Sie Isolieren ein, um nur zu hören, was der Drehregler-EQ verändert: was eine Anhebung oder Textur hinzufügt und was eine Absenkung wegnimmt.',
   'tour.v27.knobEq.open': 'DSP öffnen',
+  'tour.v27.saturation.name': 'Sättigung',
+  'tour.v27.saturation.subtitle': 'Ein Drive auf jedem Band',
+  'tour.v27.saturation.kicker': 'DSP · EQUALIZER',
+  'tour.v27.saturation.title': 'Sättigung auf jedem Band des Equalizers',
+  'tour.v27.saturation.lead':
+    'Sättigen Sie ein Band allein, die Bassdrum, eine Stimme oder die Luft, oder die ganze Mischung. Aus Fuzz wird Sättigung: reichere Obertöne, viel weniger Zischeln, bei gleicher Lautheit.',
+  'tour.v27.saturation.point1':
+    'Öffnen Sie auf der DSP-Seite den Equalizer und wählen Sie ein Band.',
+  'tour.v27.saturation.point2':
+    'Drehen Sie seine Sättigung: Nur was dieses Band formt, wird angetrieben, und die Kurve wird dort rau, wo sie wirkt.',
+  'tour.v27.saturation.point3':
+    'Die Sättigung unter den Reglern des Equalizers selbst treibt die ganze Mischung an.',
+  'tour.v27.saturation.open': 'DSP öffnen',
 
   'tour.v27.gaming.name': 'Gaming-Profile teilen',
   'tour.v27.gaming.subtitle': 'Empfohlen, Community und ein Teilen-Menü',
@@ -102,11 +129,11 @@ const tour27 = {
   'tour.v27.output.open': 'EQ öffnen',
 
   'tour.v27.mic.name': 'Mikrofon: in Windows',
-  'tour.v27.mic.subtitle': 'Was Windows mit Ihrem Mikrofon macht',
+  'tour.v27.mic.subtitle': 'Ihr Mikrofon ist das von Windows',
   'tour.v27.mic.kicker': 'MIKROFON · IN WINDOWS',
   'tour.v27.mic.title': 'Was Windows mit Ihrem Mikrofon macht',
   'tour.v27.mic.lead':
-    'Der Tab Mikrofon liest jetzt, was Windows rund um Ihr Mikrofon tut, von einer Verstärkung im Treiber bis zu den Apps, die es aufnehmen, und sagt, worauf Sie achten sollten.',
+    'Das Mikrofon, das Sie im Tab Mikrofon wählen, ist jetzt das Mikrofon von Windows für Apps und Anrufe, und der Tab liest, was Windows rund um es tut, von einer Verstärkung im Treiber bis zu den Apps, die es aufnehmen.',
   'tour.v27.mic.point1':
     'Im Tab Mikrofon leuchtet die letzte Zeile der Leiste auf, wenn etwas in Windows Ihre Stimme verdirbt. Drücken Sie darauf.',
   'tour.v27.mic.point2':
@@ -128,20 +155,20 @@ const tour27 = {
   'tour.v27.library.point3':
     'Rechtsklick auf einen Titel in „Als Nächstes“ öffnet sein ganzes Menü: Klang, Tags, Ihre Playlists und mehr.',
   'tour.v27.library.open': 'Bibliothek öffnen',
-
-  'tour.v27.controls.name': 'Schieber und Regler',
-  'tour.v27.controls.subtitle': 'Ihre Größe, und mehr aus dem Shop',
-  'tour.v27.controls.kicker': 'MENÜ · BEDIENELEMENTE',
-  'tour.v27.controls.title': 'Wählen Sie Ihre Schieber und Drehregler',
-  'tour.v27.controls.lead':
-    'Runde oder rechteckige Griffe in der Größe, die Ihnen passt, der eigene Drehregler der App, und weitere Drehregler und Schieber aus dem Shop. Beides wählen Sie getrennt, im Menü oben im Fenster.',
-  'tour.v27.controls.point1':
-    'Öffnen Sie das Menü oben im Fenster und drücken Sie Bedienelemente.',
-  'tour.v27.controls.point2':
-    'Zeigen Sie auf einen Griff, um ihn am Muster zu probieren, drücken Sie ihn, und geben Sie den Griffen eine Größe von S bis XL.',
-  'tour.v27.controls.point3':
-    'Drehregler und Schieber aus dem Shop erscheinen hier, unter denen der App. Der kompakte Player behält seine eigene Wahl.',
-  'tour.v27.controls.open': 'EQ öffnen',
+  'tour.v27.features.name': 'Abschalten, was Sie nicht nutzen',
+  'tour.v27.features.subtitle': 'Teile von FluidEQ, aus ohne Kosten',
+  'tour.v27.features.kicker': 'MENÜ · FUNKTIONEN',
+  'tour.v27.features.title':
+    'Behalten Sie nur die Teile von FluidEQ, die Sie nutzen',
+  'tour.v27.features.lead':
+    'Gaming-Labor, Karaoke, Online-Medien und der Rest lassen sich abschalten. Aus belegt ein Teil keinen Tab, keinen Speicher und keine Rechenzeit, und seine Einstellungen warten auf Sie.',
+  'tour.v27.features.point1':
+    'Öffnen Sie das Menü oben im Fenster: Funktionen ist die Spalte neben Aussehen.',
+  'tour.v27.features.point2':
+    'Wählen Sie, wofür Sie es nutzen: Alles, Klang und Player, Nur Klangbearbeitung oder Nur Kopfhörer-EQ.',
+  'tour.v27.features.point3':
+    'Oder schalten Sie jeden Teil ein oder aus, sofort und ohne Neustart. Der EQ, die Audio-Engine und Plus sind immer an.',
+  'tour.v27.features.open': 'EQ öffnen',
 
   'tour.v27.more.name': 'Und vieles mehr',
   'tour.v27.more.subtitle': 'Alles Weitere in 2.7',
@@ -150,8 +177,6 @@ const tour27 = {
   'tour.v27.also': 'Außerdem in 2.7',
   'tour.v27.also.presetVolume':
     'Ein Preset-Wechsel landet bei seiner Lautstärke: Mit „Automatisch normalisieren“ ändert sich der Pegel einmal, dorthin, wo er hingehört.',
-  'tour.v27.also.ownAi':
-    '„Eigene KI verwenden“ in „Mit KI abstimmen“ öffnet die Werkzeuge für Ihren eigenen Assistenten, jeden, der MCP spricht.',
   'tour.v27.also.screen':
     'Auf einem Laptop oder kleinen Bildschirm passt mehr in FluidEQ, und die Schrift bleibt so groß.',
   'tour.v27.also.songEnd':
@@ -160,6 +185,14 @@ const tour27 = {
     'Der Pfeil neben „Überraschen lassen“ bringt Sie zur vorigen Liste zurück, zum selben Titel und zur selben Sekunde.',
   'tour.v27.also.camera':
     'Die Kamera oben im Fenster macht ein Bild von FluidEQ, bereit zum Einfügen im Forum.',
+  'tour.v27.also.punch':
+    'Druck, unter „Automatisch normalisieren“, drückt die Musik stärker in den Limiter: voller zwischen den Schlägen, nie über die Grenze.',
+  'tour.v27.also.albumFolder':
+    'Ein Album kann den Namen seines Ordners bekommen: Albumname im Album-Editor, oder „Alben nach ihrem Ordner benennen…“ an einem Ordner.',
+  'tour.v27.also.meter':
+    'Die Ausgangsanzeige liest die endgültige Ausgabe, nach dem Vorverstärker und jeder Stufe, auch während Sie Ihren Klang teilen.',
+  'tour.v27.also.tray':
+    'Ein Rechtsklick auf das FluidEQ-Symbol neben der Uhr öffnet ein eigenes Menü in seinen Farben: Ein und Aus, Automatisch normalisieren, was läuft, und Plus.',
   'tour.v27.also.curve':
     'Ein einziger Kurvenfilter: Der Klang eines Presets oder Spiels hat eine eigene Karte auf der DSP-Seite und im Gaming-Labor, bereit zum Umformen.',
   'tour.v27.also.denoise':
@@ -173,19 +206,32 @@ const tour27 = {
   'tour.v27.also.presetKept':
     'Ein Preset, das Sie bearbeiten, während der Klang eines Songs es leiht, spielt bearbeitet weiter, wenn der nächste Song dasselbe Preset verlangt.',
 
-  'tour.v27.store.name': 'Der Shop',
+  'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Szenen und Looks in einem Tab',
-  'tour.v27.store.kicker': 'SHOP',
-  'tour.v27.store.title': 'Der Shop, wo Szenen war',
+  'tour.v27.store.kicker': 'PLUS',
+  'tour.v27.store.title': 'Plus, wo Szenen war',
   'tour.v27.store.lead':
-    'Szenen steht jetzt im Shop, neben Looks für FluidEQ selbst: Skins für das DSP-Rack und Fensterthemen. Ein Look ändert, wie FluidEQ gezeichnet wird, nie, was Sie hören.',
+    'Szenen steht jetzt in Plus, neben Looks für FluidEQ selbst: Fensterthemen, DSP-Skins, Diagrammstile, Drehregler, Schieberegler, obere Wellen und Pegelanzeigen. Ein Look ändert, wie FluidEQ gezeichnet wird, nie, was Sie hören.',
   'tour.v27.store.point1':
-    'Szenen ist im Shop: dieselbe Galerie, mit Plus und Credits wie bisher.',
+    'Drücken Sie Plus in der Titelleiste: Empfohlen zeigt das Neue jeder Art, und jede Art hat ihr eigenes Regal.',
   'tour.v27.store.point2':
-    'DSP-Skins und Fensterthemen holen Sie einmal mit Credits, und sie gehören Ihnen auf jedem Computer. Vorher sehen Sie jeden auf Bildern.',
+    'Tragen Sie einen Look, den Sie haben, oder kaufen Sie einen, den Sie nicht haben, direkt auf seiner Karte: Mit Credits geholt, gehört er Ihnen für immer, und jeder Look kommt an seinem eigenen Datum ins Plus-Abo.',
   'tour.v27.store.point3':
     '„Szene erstellen“ neben der Leiste der Galerie öffnet das Studio.',
-  'tour.v27.store.open': 'Shop öffnen',
+  'tour.v27.store.open': 'Plus öffnen',
+  'tour.v27.themes.name': 'Fensterthemen',
+  'tour.v27.themes.subtitle': 'Das ganze Fenster, eingekleidet',
+  'tour.v27.themes.kicker': 'PLUS · FENSTERTHEMEN',
+  'tour.v27.themes.title': 'Ein Fensterthema kleidet das ganze Fenster ein',
+  'tour.v27.themes.lead':
+    'Titelleiste, untere Leiste, der Name und jeder Bereich: Ein Thema aus Plus bestimmt jetzt, wie jeder aussieht, und kann eigene Schieberegler, Drehregler, obere Welle und Pegelanzeige mitbringen.',
+  'tour.v27.themes.point1':
+    'Die Titelleiste und die untere Leiste tragen das Thema, ebenso die Markierung unter dem offenen Tab.',
+  'tour.v27.themes.point2':
+    'Der Name FluidEQ nimmt die Farben, die Textur und das Relief des Themas an.',
+  'tour.v27.themes.point3':
+    'Das Fenster steht in drei Bereichen, jeder mit dem Rand des Themas. Helligkeit und Farbton kommen mit dem Thema, und ein Pfeil unter Aussehen setzt sie zurück.',
+  'tour.v27.themes.open': 'Plus öffnen',
   'tour.v27.grid.name': 'Diagrammszenen im Raster',
   'tour.v27.grid.subtitle': 'Jede Frequenz auf ihrer Linie',
   'tour.v27.grid.kicker': 'SZENEN · IM RASTER',
@@ -198,7 +244,7 @@ const tour27 = {
     'Sie bauen eine? Drücken Sie im Studio „Veröffentlichen“, und Frequenzen und Pegel werden von selbst geprüft.',
   'tour.v27.grid.point3':
     'Stimmt etwas nicht, steht es in Ihrer Sprache da, und der Chat kann es beheben, bevor die Szene hinausgeht.',
-  'tour.v27.grid.open': 'Shop öffnen',
+  'tour.v27.grid.open': 'Plus öffnen',
 
   'tour.v27.editLook.name': 'Darstellung bearbeiten',
   'tour.v27.editLook.subtitle': 'Jede Szene und jeden Stil im Spiel ändern',
@@ -226,7 +272,7 @@ const tour27 = {
     'Zeigen Sie auf eine Idee, und sie bewegt sich mit Ihrer Musik. Bauen lassen, mehr davon verlangen oder zwei mischen.',
   'tour.v27.ideas.point3':
     'Fragen Sie offen, und er fragt nach der Richtung, mit Antworten zum Drücken.',
-  'tour.v27.ideas.open': 'Shop öffnen',
+  'tour.v27.ideas.open': 'Plus öffnen',
   'tour.v27.ideas.ask': 'Mach mir etwas für meine Musik.',
   'tour.v27.ideas.question': 'Wie soll es aussehen?',
   'tour.v27.ideas.string': 'Gezupfte Saite',
@@ -261,7 +307,7 @@ const tour27 = {
     'Öffnen Sie auf der Platte der Bühne die Skala: Frequenzbereich und Neigung, dieselben wie in der Grafik.',
   'tour.v27.studio.point3':
     'Bitten Sie den Chat neben der Bühne, oder arbeiten Sie darunter von Hand in Abstimmen und Code.',
-  'tour.v27.studio.open': 'Shop öffnen',
+  'tour.v27.studio.open': 'Plus öffnen',
 
   'tour.v27.alsoScenes': 'Außerdem in 2.7',
   'tour.v27.alsoScenes.city':
@@ -282,6 +328,10 @@ const tour27 = {
     'Desktop-Hintergründe, 3D-Hintergründe und Szenen mit Schrift leben in FluidWallpapers, einer neuen App: „Eine Szene auf dem Desktop?“ öffnet die Szene dort.',
   'tour.v27.alsoScenes.plus':
     'Ein Plus-Abo und ein Guthaben an Credits gelten in FluidEQ und FluidWallpapers gleichermaßen.',
+  'tour.v27.alsoScenes.lookMenu':
+    'Aussehen im Hauptmenü listet jeden Teil, den Sie tragen, mit seinem Bild: Drücken Sie einen, um in Plus einen anderen zu wählen. Unter Schieberegler ihre Größe von S bis XL.',
+  'tour.v27.alsoScenes.notice':
+    'Ein neuer Look in Plus wird mit seinem Bild angekündigt, und mehrere kommen in einer Meldung.',
   'tour.v27.trial.name': 'Plus, eine Woche gratis',
   'tour.v27.trial.subtitle': 'Ohne Karte, dann entscheiden Sie',
   'tour.v27.trial.kicker': 'SZENEN · PLUS',
@@ -307,7 +357,7 @@ const tour27 = {
   'tour.v27.getPlus.kicker': 'SZENEN · PLUS',
   'tour.v27.getPlus.title': 'Plus holen, Großartiges bekommen',
   'tour.v27.getPlus.lead':
-    'Plus ist ein Abo für Szenen und Looks. Je mehr der Store wächst, desto mehr bekommen Sie, solange Sie Mitglied sind.',
+    'Plus ist ein Abo für Szenen und Looks. Je mehr es wächst, desto mehr bekommen Sie, solange Sie Mitglied sind.',
   'tour.v27.getPlus.scenes': 'Jede Szene',
   'tour.v27.getPlus.scenesLine':
     'Die von FluidEQ und die der Mitglieder, jede neue, sobald sie erscheint: im Diagramm, an Ihren Lichtern und auf Ihrem Desktop.',

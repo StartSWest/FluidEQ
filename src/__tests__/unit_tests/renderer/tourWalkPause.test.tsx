@@ -64,7 +64,7 @@ const Drawing = ({ shot }: { shot: number }) => {
 const slide = () =>
   render(
     <WalkSlide
-      prefix="tour.v27.controls"
+      prefix="tour.v27.knobEq"
       onOpen={() => undefined}
       Drawing={Drawing}
       shots={SHOTS}
@@ -101,7 +101,7 @@ describe('a page that walks its feature', () => {
     slide();
     fireEvent.click(screen.getByRole('button', { name: 'library.pause' }));
     fireEvent.click(
-      screen.getByRole('button', { name: /tour\.v27\.controls\.point3/ }),
+      screen.getByRole('button', { name: /tour\.v27\.knobEq\.point3/ }),
     );
     expect(drawing()).toBe('2 on');
   });

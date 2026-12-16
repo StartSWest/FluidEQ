@@ -43,6 +43,19 @@ const tour27 = {
   'tour.v27.smart.point3':
     '一鍵微調，看看改了什麼、為什麼改，再為這首歌或專輯保留。',
   'tour.v27.smart.open': '開啟媒體庫',
+  'tour.v27.ownAi.name': '使用你自己的 AI',
+  'tour.v27.ownAi.subtitle': '用你已在用的 AI 調音',
+  'tour.v27.ownAi.kicker': '用人工智慧調音 · 你自己的 AI',
+  'tour.v27.ownAi.title': '用你已經在用的 AI 調整聲音',
+  'tour.v27.ownAi.lead':
+    '開啟後，FluidEQ 會把自己加入這台電腦上的 AI 助理，例如 Claude Code、Codex 和 Copilot，並讓每個連線保持最新。',
+  'tour.v27.ownAi.point1':
+    '在「用人工智慧調音」中開啟 ⋯ 選單，開啟「使用你自己的 AI」：找到的每個助理都會列出來。',
+  'tour.v27.ownAi.point2':
+    '按其中一個旁邊的「開啟」，用你自己的話提出要求，或複製一則範例請求。',
+  'tour.v27.ownAi.point3':
+    '在這裡看它工作：它讀取、測量和嘗試的內容。和「用人工智慧調音」一樣，保留或帶回來。',
+  'tour.v27.ownAi.open': '開啟 DSP',
 
   'tour.v27.pages.name': '每個頁面都有你的 EQ',
   'tour.v27.pages.subtitle': '圖表、你的 EQ、預設組和音色',
@@ -71,6 +84,17 @@ const tour27 = {
   'tour.v27.knobEq.point3':
     '開啟「隔離」，只聽旋鈕等化器改變的部分：提升或「紋理」加上的，和衰減拿掉的。',
   'tour.v27.knobEq.open': '開啟 DSP',
+  'tour.v27.saturation.name': '飽和',
+  'tour.v27.saturation.subtitle': '每個頻段都能加驅動',
+  'tour.v27.saturation.kicker': 'DSP · 等化器',
+  'tour.v27.saturation.title': '等化器的每個頻段都有飽和',
+  'tour.v27.saturation.lead':
+    '只讓一個頻段飽和，例如大鼓、人聲或空氣感，也可以是整個混音。Fuzz 現在是「飽和」：諧波更豐富，嘶嘶聲少得多，響度不變。',
+  'tour.v27.saturation.point1': '在 DSP 頁面開啟「等化器」，選一個頻段。',
+  'tour.v27.saturation.point2':
+    '轉動它的「飽和」：只驅動這個頻段塑造的部分，曲線在起作用的地方變得粗糙。',
+  'tour.v27.saturation.point3': '等化器本身旋鈕中的「飽和」驅動整個混音。',
+  'tour.v27.saturation.open': '開啟 DSP',
 
   'tour.v27.gaming.name': '分享遊戲設定檔',
   'tour.v27.gaming.subtitle': '精選、社群和「分享」選單',
@@ -101,11 +125,11 @@ const tour27 = {
   'tour.v27.output.open': '開啟等化器',
 
   'tour.v27.mic.name': '麥克風：在 Windows 中',
-  'tour.v27.mic.subtitle': 'Windows 如何處理你的麥克風',
+  'tour.v27.mic.subtitle': '你的麥克風就是 Windows 的麥克風',
   'tour.v27.mic.kicker': '麥克風 · 在 WINDOWS 中',
   'tour.v27.mic.title': '看看 Windows 對你的麥克風做了什麼',
   'tour.v27.mic.lead':
-    '「麥克風」分頁現在會讀取 Windows 對麥克風做的事，從驅動程式裡的增益到正在錄音的應用程式，並告訴你需要留意什麼。',
+    '你在「麥克風」分頁選的麥克風現在就是 Windows 用於應用程式和通話的麥克風，分頁還會讀取 Windows 在它周圍做的事，從驅動程式裡的增益到正在錄音的應用程式。',
   'tour.v27.mic.point1':
     '在「麥克風」分頁，當 Windows 裡有東西影響你的聲音時，側欄最後一列會亮起。按下它。',
   'tour.v27.mic.point2':
@@ -126,19 +150,19 @@ const tour27 = {
   'tour.v27.library.point3':
     '對「接下來播放」裡的歌曲按右鍵，開啟完整選單：聲音、標籤、你的播放清單等等。',
   'tour.v27.library.open': '開啟媒體庫',
-
-  'tour.v27.controls.name': '滑桿和旋鈕',
-  'tour.v27.controls.subtitle': '它們的大小，以及商店裡的更多',
-  'tour.v27.controls.kicker': '選單 · 控制項',
-  'tour.v27.controls.title': '挑選你的滑桿和旋鈕',
-  'tour.v27.controls.lead':
-    '你喜歡的大小的圓形或長方形手把、應用程式本身的旋鈕，以及商店裡更多的旋鈕和滑桿。在視窗頂端的選單裡分別挑選。',
-  'tour.v27.controls.point1': '開啟視窗頂端的選單，按「控制項」。',
-  'tour.v27.controls.point2':
-    '指向一個手把，在範例上試用；按下它就換上，還能把手把大小設為 S 到 XL。',
-  'tour.v27.controls.point3':
-    '你在商店取得的旋鈕和滑桿會出現在這裡，排在應用程式本身的下面。緊湊型播放器保留自己的選擇。',
-  'tour.v27.controls.open': '開啟等化器',
+  'tour.v27.features.name': '關掉不用的部分',
+  'tour.v27.features.subtitle': 'FluidEQ 的各部分，關掉不佔資源',
+  'tour.v27.features.kicker': '選單 · 功能',
+  'tour.v27.features.title': '只保留你會用的 FluidEQ 部分',
+  'tour.v27.features.lead':
+    '遊戲實驗室、卡拉 OK、線上媒體等都可以關閉。關閉的部分不佔分頁、不佔記憶體、不佔處理器時間，設定會一直保留。',
+  'tour.v27.features.point1':
+    '開啟視窗頂端的選單：「功能」是「外觀」旁邊的一欄。',
+  'tour.v27.features.point2':
+    '選你的用途：「全部」、「聲音與播放器」、「僅音訊處理」或「僅耳機 EQ」。',
+  'tour.v27.features.point3':
+    '也可以逐一開關各部分，立即生效，不必重新啟動。等化器、音訊引擎和 Plus 一律開啟。',
+  'tour.v27.features.open': '開啟等化器',
 
   'tour.v27.more.name': '還有更多',
   'tour.v27.more.subtitle': '2.7 的其他一切',
@@ -147,8 +171,6 @@ const tour27 = {
   'tour.v27.also': '2.7 的其他新功能',
   'tour.v27.also.presetVolume':
     '切換預設組會直接落在它自己的音量上：開啟自動正規化時，音量只動一次，就到該在的位置。',
-  'tour.v27.also.ownAi':
-    '「用人工智慧調音」裡的「使用你自己的 AI」，讓任何支援 MCP 的助理都能用上它的工具。',
   'tour.v27.also.screen':
     '在筆電或較小的螢幕上，FluidEQ 能顯示更多內容，文字依然一樣大。',
   'tour.v27.also.songEnd':
@@ -156,6 +178,14 @@ const tour27 = {
   'tour.v27.also.surprise':
     '「給我驚喜」旁的箭頭會帶你回到剛才的清單，同一首歌、同一秒。',
   'tour.v27.also.camera': '視窗頂部的相機會為 FluidEQ 拍張照，可直接貼到論壇。',
+  'tour.v27.also.punch':
+    '「自動正規化」下方的「衝擊力」把音樂更用力推進限制器：擊打之間更飽滿，絕不超過上限。',
+  'tour.v27.also.albumFolder':
+    '專輯可以用資料夾的名稱命名：專輯編輯器裡的「專輯名稱」，或資料夾上的「依資料夾為專輯命名…」。',
+  'tour.v27.also.meter':
+    '輸出音量表顯示經過前級放大和每一級之後的最終輸出，分享聲音時也一樣。',
+  'tour.v27.also.tray':
+    '在時鐘旁的 FluidEQ 圖示上按右鍵，會開啟它自己的選單，用它的配色：開關、自動正規化、正在播放的內容和 Plus。',
   'tour.v27.also.curve':
     '統一的「曲線」濾鏡：預設或遊戲的音色在 DSP 頁面和遊戲實驗室裡都有自己的卡片，隨時可以重新塑形。',
   'tour.v27.also.denoise':
@@ -169,18 +199,30 @@ const tour27 = {
   'tour.v27.also.presetKept':
     '在歌曲的聲音借用某個預設組時編輯它，下一首歌要求同一預設組時會繼續播放你編輯後的版本。',
 
-  'tour.v27.store.name': '商店',
+  'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': '場景和外觀，同在一個分頁',
-  'tour.v27.store.kicker': '商店',
-  'tour.v27.store.title': '商店，取代了「場景」分頁',
+  'tour.v27.store.kicker': 'PLUS',
+  'tour.v27.store.title': 'Plus，取代了「場景」分頁',
   'tour.v27.store.lead':
-    '「場景」現在在商店裡，旁邊是 FluidEQ 本身的外觀：DSP 機架外觀和視窗主題。外觀只改變 FluidEQ 的樣子，絕不改變您聽到的聲音。',
+    '「場景」現在在 Plus 裡，旁邊是 FluidEQ 本身的外觀：視窗主題、DSP 外觀、圖表樣式、旋鈕、滑桿、頂部波形和音量表。外觀只改變 FluidEQ 的樣子，絕不改變你聽到的聲音。',
   'tour.v27.store.point1':
-    '「場景」在商店裡：同樣的相簿，Plus 和點數一如既往。',
+    '按標題列上的 Plus：「精選」展示每一類的新品，每一類都有自己的貨架。',
   'tour.v27.store.point2':
-    'DSP 外觀和視窗主題用點數取得一次，在每臺電腦上都屬於您。取得前先在圖片裡看到每一個。',
+    '在卡片上直接換上你已有的外觀，或購買你還沒有的：用點數取得的永遠屬於你，每個外觀在各自的日期加入 Plus 訂閱。',
   'tour.v27.store.point3': '相簿列旁邊的「建立場景」會開啟工作室。',
-  'tour.v27.store.open': '開啟商店',
+  'tour.v27.store.open': '開啟 Plus',
+  'tour.v27.themes.name': '視窗主題',
+  'tour.v27.themes.subtitle': '裝扮整個視窗',
+  'tour.v27.themes.kicker': 'PLUS · 視窗主題',
+  'tour.v27.themes.title': '視窗主題裝扮整個視窗',
+  'tour.v27.themes.lead':
+    '標題列、底部列、名稱和每個窗格：Plus 裡的主題現在決定每一處的樣子，還能帶來自己的滑桿、旋鈕、頂部波形和音量表。',
+  'tour.v27.themes.point1':
+    '標題列和底部列換上主題，開啟的分頁下方的標記也一樣。',
+  'tour.v27.themes.point2': 'FluidEQ 這個名稱會採用主題的顏色、質感和浮雕。',
+  'tour.v27.themes.point3':
+    '視窗分成三個窗格，每個都有主題的邊框。「亮度」和「色調」隨主題而來，「外觀」裡的箭頭可以把它們還原。',
+  'tour.v27.themes.open': '開啟 Plus',
   'tour.v27.grid.name': '貼合網格的圖表場景',
   'tour.v27.grid.subtitle': '每個頻率都在它的線上',
   'tour.v27.grid.kicker': '場景 · 網格',
@@ -193,7 +235,7 @@ const tour27 = {
     '自己做一個？在工作室按「發布」，它會自動檢查頻率和電平。',
   'tour.v27.grid.point3':
     '如果有偏差，它會用你的語言說明，聊天可以在場景發布前修好。',
-  'tour.v27.grid.open': '開啟商店',
+  'tour.v27.grid.open': '開啟 Plus',
 
   'tour.v27.editLook.name': '編輯外觀',
   'tour.v27.editLook.subtitle': '邊播放邊改任何場景或樣式',
@@ -221,7 +263,7 @@ const tour27 = {
     '指向一個點子，它就隨你的音樂動起來。做出來、再來幾個類似的，或把兩個混在一起。',
   'tour.v27.ideas.point3':
     '問得籠統時，它會先問你想往哪個方向走，答案按一下就好。',
-  'tour.v27.ideas.open': '開啟商店',
+  'tour.v27.ideas.open': '開啟 Plus',
   'tour.v27.ideas.ask': '給我的音樂做點什麼。',
   'tour.v27.ideas.question': '它應該是什麼樣子？',
   'tour.v27.ideas.string': '撥動的弦',
@@ -252,7 +294,7 @@ const tour27 = {
     '在舞台的操作列上開啟刻度：頻率範圍和坡度，與圖表的設定相同。',
   'tour.v27.studio.point3':
     '讓舞台旁的聊天來做，或在下方的「調音」和「程式碼」裡自己動手。',
-  'tour.v27.studio.open': '開啟商店',
+  'tour.v27.studio.open': '開啟 Plus',
 
   'tour.v27.alsoScenes': '2.7 的其他新功能',
   'tour.v27.alsoScenes.city':
@@ -273,6 +315,10 @@ const tour27 = {
     '桌面背景、3D 桌布和帶文字的場景現在都在 FluidWallpapers 這個新應用程式裡：「想把場景放到桌面上？」會在那裡開啟這個場景。',
   'tour.v27.alsoScenes.plus':
     '同一個 Plus 訂閱和同一份點數餘額在 FluidEQ 和 FluidWallpapers 中都可使用。',
+  'tour.v27.alsoScenes.lookMenu':
+    '主選單裡的「外觀」列出你正在用的每一部分，附上圖片：按一個就能在 Plus 裡換成別的。「滑桿」下方可以選大小，從 S 到 XL。',
+  'tour.v27.alsoScenes.notice':
+    'Plus 裡的新外觀會附圖片通知，多個新外觀合在一則通知裡。',
   'tour.v27.trial.name': 'Plus，免費一週',
   'tour.v27.trial.subtitle': '不需信用卡，之後由你決定',
   'tour.v27.trial.kicker': '場景 · PLUS',
@@ -295,7 +341,7 @@ const tour27 = {
   'tour.v27.getPlus.kicker': '場景 · PLUS',
   'tour.v27.getPlus.title': '開通 Plus，收穫精彩',
   'tour.v27.getPlus.lead':
-    'Plus 是場景和外觀的一個訂閱。商店越大，您身為會員期間得到的就越多。',
+    'Plus 是場景和外觀的一個訂閱。Plus 越豐富，您身為會員期間得到的就越多。',
   'tour.v27.getPlus.scenes': '所有場景',
   'tour.v27.getPlus.scenesLine':
     'FluidEQ 自己的和會員的，每個新場景一上線就有：在圖表上、燈光上和桌面上。',

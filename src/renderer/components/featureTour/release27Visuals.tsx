@@ -15,6 +15,7 @@ import FavouritesLive, {
 import GridLive, { GRID_SHOTS, GRID_STILL } from './live27/GridLive';
 import IdeasLive, { IDEAS_SHOTS, IDEAS_STILL } from './live27/IdeasLive';
 import StudioLive, { STUDIO_SHOTS, STUDIO_STILL } from './live27/StudioLive';
+import ThemeShots, { THEME_SHOTS } from './live27/ThemeShots';
 import { TOUR_WINDOW } from './live27/window/TourWindow';
 import type { ISlideActions } from './slides';
 import WalkSlide from './walk/WalkSlide';
@@ -25,7 +26,8 @@ import WalkSlide from './walk/WalkSlide';
  * the direction of the release (Ivan, 2026-12-09); then Edit look on the
  * look's own bar; then the Studio chat's ideas, which are seen before they are made; then Favourites in the
  * look picker, the simpler Studio, and the rest of the
- * release on a page of its own.
+ * release on a page of its own. The Store and a window theme dressing the
+ * whole window stand before them, after Plus (2026-12-15).
  * Desktop backgrounds, 3D wallpapers and scenes with words belong to
  * FluidWallpapers now, so words in 3D worlds are not news here.
  */
@@ -47,10 +49,38 @@ export function StoreSlide({ actions }: { actions: ISlideActions }) {
           // the rows the points name lose their names.
           width={1400}
           height={440}
+          // Featured, then the first of the looks' shelves (the rail lists
+          // Featured, Scenes, then each kind of look), then Create scene.
           marks={[
-            { target: '.community__channel:nth-of-type(2)' },
-            { target: '.community__channel:nth-of-type(6)' },
+            { target: '.community__channel:nth-of-type(1)' },
+            { target: '.community__channel:nth-of-type(3)' },
             { target: '.gallery-create' },
+          ]}
+        />
+      }
+    />
+  );
+}
+
+/**
+ * A window theme dressing the whole window (2026-12-15): three of the
+ * Store's framed themes as its own pictures of them are made, the parts the
+ * points name marked on the large one.
+ */
+export function ThemesSlide({ actions }: { actions: ISlideActions }) {
+  return (
+    <LitSlide
+      prefix="tour.v27.themes"
+      onOpen={() => actions.openTab('community')}
+      figure={
+        <TourLiveFigure
+          Drawing={ThemeShots}
+          width={THEME_SHOTS.width}
+          height={THEME_SHOTS.height}
+          marks={[
+            { target: '.tour-themes__spot.is-bar', side: 'center' },
+            { target: '.tour-themes__spot.is-name', side: 'center' },
+            { target: '.tour-themes__spot.is-rim', side: 'center' },
           ]}
         />
       }
@@ -142,6 +172,8 @@ export function MoreScenesSlide() {
         ['folder', 'tour.v27.alsoScenes.projects'],
         ['monitor', 'tour.v27.alsoScenes.wallpapers'],
         ['plus', 'tour.v27.alsoScenes.plus'],
+        ['theme', 'tour.v27.alsoScenes.lookMenu'],
+        ['bell', 'tour.v27.alsoScenes.notice'],
       ]}
     />
   );

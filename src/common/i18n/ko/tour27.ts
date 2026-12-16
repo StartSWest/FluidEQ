@@ -44,6 +44,19 @@ const tour27 = {
   'tour.v27.smart.point3':
     '한 번 눌러 다듬고, 무엇이 왜 바뀌었는지 읽고, 곡이나 앨범용으로 보관하세요.',
   'tour.v27.smart.open': '라이브러리 열기',
+  'tour.v27.ownAi.name': '내 AI 사용',
+  'tour.v27.ownAi.subtitle': '이미 쓰는 AI로 조율하기',
+  'tour.v27.ownAi.kicker': 'AI로 조율하기 · 내 AI',
+  'tour.v27.ownAi.title': '이미 쓰는 AI로 사운드를 조율하세요',
+  'tour.v27.ownAi.lead':
+    '켜면 FluidEQ가 이 컴퓨터의 AI 어시스턴트(Claude Code, Codex, Copilot 등)에 스스로 추가되고, 각 연결을 최신으로 유지합니다.',
+  'tour.v27.ownAi.point1':
+    '‘AI로 조율하기’에서 ⋯ 메뉴를 열고 ‘내 AI 사용’을 켜면 찾은 어시스턴트가 모두 나열됩니다.',
+  'tour.v27.ownAi.point2':
+    '하나 옆의 ‘열기’를 누르고 내 말로 부탁하거나, 예시 요청 하나를 복사하세요.',
+  'tour.v27.ownAi.point3':
+    '여기서 일하는 모습을 보세요. 무엇을 읽고, 재고, 시도하는지 보입니다. ‘AI로 조율하기’처럼 유지하거나 되돌릴 수 있습니다.',
+  'tour.v27.ownAi.open': 'DSP 열기',
 
   'tour.v27.pages.name': '모든 페이지에 내 EQ',
   'tour.v27.pages.subtitle': '그래프, 내 EQ, 프리셋, 톤',
@@ -72,6 +85,19 @@ const tour27 = {
   'tour.v27.knobEq.point3':
     '격리하다 스위치를 켜면 노브 EQ가 바꾸는 소리만 들립니다. 부스트나 질감이 더한 것과 컷이 덜어낸 것입니다.',
   'tour.v27.knobEq.open': 'DSP 열기',
+  'tour.v27.saturation.name': '새추레이션',
+  'tour.v27.saturation.subtitle': '모든 밴드에 드라이브',
+  'tour.v27.saturation.kicker': 'DSP · 이퀄라이저',
+  'tour.v27.saturation.title': '이퀄라이저의 모든 밴드에 새추레이션',
+  'tour.v27.saturation.lead':
+    '킥, 보컬, 공기감처럼 한 밴드만, 또는 믹스 전체를 드라이브하세요. Fuzz는 이제 새추레이션입니다. 더 풍부한 배음, 훨씬 적은 지글거림, 같은 음량.',
+  'tour.v27.saturation.point1':
+    'DSP 페이지에서 ‘이퀄라이저’를 열고 밴드를 고르세요.',
+  'tour.v27.saturation.point2':
+    '그 밴드의 ‘새추레이션’을 돌리면 그 밴드가 다듬는 부분만 드라이브되고, 작동하는 곳의 커브가 거칠어집니다.',
+  'tour.v27.saturation.point3':
+    '이퀄라이저 자체 다이얼 사이의 ‘새추레이션’은 믹스 전체를 드라이브합니다.',
+  'tour.v27.saturation.open': 'DSP 열기',
 
   'tour.v27.gaming.name': '게이밍 프로필 공유',
   'tour.v27.gaming.subtitle': '추천, 커뮤니티, 공유 메뉴',
@@ -102,11 +128,11 @@ const tour27 = {
   'tour.v27.output.open': 'EQ 열기',
 
   'tour.v27.mic.name': '마이크: Windows에서',
-  'tour.v27.mic.subtitle': 'Windows가 마이크에 하는 일',
+  'tour.v27.mic.subtitle': '내 마이크가 Windows 마이크로',
   'tour.v27.mic.kicker': '마이크 · WINDOWS에서',
   'tour.v27.mic.title': 'Windows가 마이크에 하는 일을 확인하세요',
   'tour.v27.mic.lead':
-    '마이크 탭이 이제 드라이버의 부스트부터 녹음 중인 앱까지 Windows가 마이크 주변에서 하는 일을 읽고, 무엇을 살펴야 하는지 알려 줍니다.',
+    '마이크 탭에서 고른 마이크가 이제 앱과 통화용 Windows 마이크가 되고, 탭은 드라이버의 부스트부터 녹음 중인 앱까지 Windows가 그 주변에서 하는 일을 읽습니다.',
   'tour.v27.mic.point1':
     '마이크 탭에서 Windows의 무언가가 목소리를 망치면 레일의 마지막 행이 켜집니다. 누르세요.',
   'tour.v27.mic.point2':
@@ -128,19 +154,19 @@ const tour27 = {
   'tour.v27.library.point3':
     '‘다음’의 곡을 오른쪽 클릭하면 사운드, 태그, 재생목록 등 전체 메뉴가 열립니다.',
   'tour.v27.library.open': '라이브러리 열기',
-
-  'tour.v27.controls.name': '슬라이더와 노브',
-  'tour.v27.controls.subtitle': '크기, 그리고 스토어에서 더',
-  'tour.v27.controls.kicker': '메뉴 · 컨트롤',
-  'tour.v27.controls.title': '내 슬라이더와 노브 고르기',
-  'tour.v27.controls.lead':
-    '원하는 크기의 원형 또는 직사각형 손잡이, 앱 기본 노브, 그리고 스토어의 노브와 슬라이더. 창 위쪽 메뉴에서 따로따로 고르세요.',
-  'tour.v27.controls.point1': '창 위쪽 메뉴를 열고 컨트롤을 누르세요.',
-  'tour.v27.controls.point2':
-    '손잡이를 가리키면 견본에서 시험해 볼 수 있고, 누르면 적용됩니다. 손잡이 크기는 S부터 XL까지 고를 수 있습니다.',
-  'tour.v27.controls.point3':
-    '스토어에서 받은 노브와 슬라이더는 여기 앱 기본 모양 아래에 나옵니다. 컴팩트 플레이어는 따로 고른 모양을 기억합니다.',
-  'tour.v27.controls.open': 'EQ 열기',
+  'tour.v27.features.name': '안 쓰는 것은 끄기',
+  'tour.v27.features.subtitle': '부담 없이 끄는 FluidEQ의 기능',
+  'tour.v27.features.kicker': '메뉴 · 기능',
+  'tour.v27.features.title': '쓰는 FluidEQ 기능만 남기세요',
+  'tour.v27.features.lead':
+    '게이밍 랩, 노래방, 온라인 미디어 등은 끌 수 있습니다. 꺼진 기능은 탭도, 메모리도, 프로세서 시간도 쓰지 않으며 설정은 그대로 남아 있습니다.',
+  'tour.v27.features.point1':
+    '창 위쪽 메뉴를 열면 ‘모양’ 옆 열이 ‘기능’입니다.',
+  'tour.v27.features.point2':
+    '용도를 고르세요. 전부, 사운드와 플레이어, 오디오 처리만, 헤드폰 EQ만 중에서 고릅니다.',
+  'tour.v27.features.point3':
+    '또는 기능마다 켜고 끄세요. 바로, 다시 시작하지 않고 적용됩니다. EQ, 오디오 엔진, Plus는 항상 켜져 있습니다.',
+  'tour.v27.features.open': 'EQ 열기',
 
   'tour.v27.more.name': '그리고 더 많이',
   'tour.v27.more.subtitle': '2.7의 나머지 모두',
@@ -149,8 +175,6 @@ const tour27 = {
   'tour.v27.also': '2.7의 다른 새 기능',
   'tour.v27.also.presetVolume':
     '프리셋을 바꾸면 제 음량에 바로 도착합니다. 자동 정규화를 켜면 음량이 한 번만, 있어야 할 곳으로 움직입니다.',
-  'tour.v27.also.ownAi':
-    'AI로 조율하기의 ‘내 AI 사용’은 MCP를 쓰는 내 어시스턴트에게 같은 도구를 열어 줍니다.',
   'tour.v27.also.screen':
     '노트북이나 작은 화면에서도 FluidEQ에 더 많이 담기고 글자 크기는 그대로입니다.',
   'tour.v27.also.songEnd':
@@ -159,6 +183,14 @@ const tour27 = {
     '깜짝 선곡 옆의 화살표가 듣던 목록의 같은 곡, 같은 초로 돌려보냅니다.',
   'tour.v27.also.camera':
     '창 위쪽의 카메라가 FluidEQ 사진을 찍어 포럼에 바로 붙여넣을 수 있습니다.',
+  'tour.v27.also.punch':
+    '‘자동 정규화’ 아래의 ‘펀치’는 음악을 리미터 쪽으로 더 세게 밀어 줍니다. 타격 사이는 더 꽉 차고, 천장은 절대 넘지 않습니다.',
+  'tour.v27.also.albumFolder':
+    '앨범이 폴더 이름을 가질 수 있습니다. 앨범 편집기의 ‘앨범 이름’이나 폴더의 ‘폴더 이름으로 앨범 이름 짓기…’를 쓰세요.',
+  'tour.v27.also.meter':
+    '출력 미터가 프리앰프와 모든 단을 거친 최종 출력을 보여 줍니다. 소리를 공유하는 동안에도 마찬가지입니다.',
+  'tour.v27.also.tray':
+    '시계 옆 FluidEQ 아이콘을 마우스 오른쪽 단추로 누르면 FluidEQ 색의 전용 메뉴가 열립니다. 켜기와 끄기, 자동 정규화, 재생 중인 곡, Plus가 있습니다.',
   'tour.v27.also.curve':
     '하나로 모인 커브 필터: 프리셋이나 게임의 음색이 DSP 페이지와 게이밍 랩에 자기 카드를 갖고, 바로 모양을 바꿀 수 있습니다.',
   'tour.v27.also.denoise':
@@ -172,18 +204,31 @@ const tour27 = {
   'tour.v27.also.presetKept':
     '곡의 사운드가 빌려준 프리셋을 편집하면, 다음 곡이 같은 프리셋을 요청해도 편집한 그대로 계속 재생됩니다.',
 
-  'tour.v27.store.name': '스토어',
+  'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': '장면과 룩을 한 탭에',
-  'tour.v27.store.kicker': '스토어',
-  'tour.v27.store.title': '장면이 있던 자리에 스토어',
+  'tour.v27.store.kicker': 'PLUS',
+  'tour.v27.store.title': '장면이 있던 자리에 Plus',
   'tour.v27.store.lead':
-    '장면은 이제 스토어 안에서 FluidEQ 자체의 룩(DSP 랙 스킨과 창 테마)과 나란히 있습니다. 룩은 FluidEQ가 그려지는 모습만 바꾸며 들리는 소리는 절대 바꾸지 않습니다.',
+    '장면은 이제 Plus 안에서 FluidEQ 자체의 룩(창 테마, DSP 스킨, 그래프 스타일, 노브, 슬라이더, 상단 파형, 미터)과 나란히 있습니다. 룩은 FluidEQ가 그려지는 모습만 바꾸며 들리는 소리는 절대 바꾸지 않습니다.',
   'tour.v27.store.point1':
-    '장면은 스토어 안에 있습니다. 같은 갤러리에 Plus와 크레딧도 그대로입니다.',
+    '제목 표시줄의 Plus를 누르세요. ‘추천’에 종류마다 새로 나온 것이 보이고, 종류마다 자기 진열대가 있습니다.',
   'tour.v27.store.point2':
-    'DSP 스킨과 창 테마는 크레딧으로 한 번 얻으면 모든 컴퓨터에서 귀하의 것입니다. 먼저 이미지로 확인할 수 있습니다.',
+    '가진 룩은 카드에서 바로 적용하고, 없는 룩은 카드에서 바로 구매하세요. 크레딧으로 얻은 룩은 영원히 내 것이고, 룩마다 자기 날짜에 Plus 구독에 들어갑니다.',
   'tour.v27.store.point3': '갤러리 막대 옆의 장면 만들기가 스튜디오를 엽니다.',
-  'tour.v27.store.open': '스토어 열기',
+  'tour.v27.store.open': 'Plus 열기',
+  'tour.v27.themes.name': '창 테마',
+  'tour.v27.themes.subtitle': '창 전체를 꾸미기',
+  'tour.v27.themes.kicker': 'PLUS · 창 테마',
+  'tour.v27.themes.title': '창 테마가 창 전체를 꾸밉니다',
+  'tour.v27.themes.lead':
+    '제목 표시줄, 아래쪽 막대, 이름, 모든 패널: Plus의 테마가 이제 각각의 모습을 정하고, 자체 슬라이더, 노브, 상단 파형, 미터도 가져올 수 있습니다.',
+  'tour.v27.themes.point1':
+    '제목 표시줄과 아래쪽 막대가 테마를 입고, 열린 탭 아래의 표시도 마찬가지입니다.',
+  'tour.v27.themes.point2':
+    'FluidEQ라는 이름이 테마의 색, 질감, 입체감을 입습니다.',
+  'tour.v27.themes.point3':
+    '창은 세 개의 패널로 나뉘고 각 패널에 테마의 테두리가 둘립니다. 밝기와 색조는 테마와 함께 오고, ‘모양’의 화살표로 되돌릴 수 있습니다.',
+  'tour.v27.themes.open': 'Plus 열기',
   'tour.v27.grid.name': '격자에 맞는 그래프 장면',
   'tour.v27.grid.subtitle': '모든 주파수가 제 선 위에',
   'tour.v27.grid.kicker': '장면 · 격자',
@@ -196,7 +241,7 @@ const tour27 = {
     '직접 만드시나요? 스튜디오에서 ‘게시’를 누르면 주파수와 레벨을 스스로 확인합니다.',
   'tour.v27.grid.point3':
     '어긋난 것이 있으면 내 언어로 알려 주고, 장면이 나가기 전에 채팅이 고칠 수 있습니다.',
-  'tour.v27.grid.open': '스토어 열기',
+  'tour.v27.grid.open': 'Plus 열기',
 
   'tour.v27.editLook.name': '스타일 수정',
   'tour.v27.editLook.subtitle': '재생 중에 장면과 스타일을 바꾸세요',
@@ -224,7 +269,7 @@ const tour27 = {
     '아이디어를 가리키면 음악에 맞춰 움직입니다. 만들거나, 비슷한 것을 더 부탁하거나, 둘을 섞으세요.',
   'tour.v27.ideas.point3':
     '막연하게 부탁하면 어느 쪽으로 갈지 누르면 되는 답과 함께 묻습니다.',
-  'tour.v27.ideas.open': '스토어 열기',
+  'tour.v27.ideas.open': 'Plus 열기',
   'tour.v27.ideas.ask': '내 음악에 어울리는 걸 만들어 줘.',
   'tour.v27.ideas.question': '어떤 모습이면 좋을까요?',
   'tour.v27.ideas.string': '튕긴 현',
@@ -258,7 +303,7 @@ const tour27 = {
     '무대의 플레이트에서 눈금을 여세요: 주파수 범위와 경사, 그래프와 같은 설정입니다.',
   'tour.v27.studio.point3':
     '무대 옆 채팅에 부탁하거나, 그 아래 ‘튜닝’과 ‘코드’에서 직접 작업하세요.',
-  'tour.v27.studio.open': '스토어 열기',
+  'tour.v27.studio.open': 'Plus 열기',
 
   'tour.v27.alsoScenes': '2.7의 다른 새 기능',
   'tour.v27.alsoScenes.city':
@@ -279,6 +324,10 @@ const tour27 = {
     '바탕 화면 배경, 3D 배경, 글자가 있는 장면은 새 앱 FluidWallpapers로 옮겨 갔습니다. “바탕 화면에 장면을 두고 싶으신가요?”가 그 장면을 거기서 엽니다.',
   'tour.v27.alsoScenes.plus':
     'Plus 구독 하나와 크레딧 잔액 하나가 FluidEQ와 FluidWallpapers 모두에서 통합니다.',
+  'tour.v27.alsoScenes.lookMenu':
+    '메인 메뉴의 ‘모양’에 적용 중인 모든 부분이 그림과 함께 나열됩니다. 하나를 누르면 Plus에서 다른 것을 고를 수 있습니다. ‘슬라이더’ 아래에서 크기를 S부터 XL까지 고릅니다.',
+  'tour.v27.alsoScenes.notice':
+    'Plus의 새 룩은 그림과 함께 알려 주며, 여러 개는 알림 하나로 옵니다.',
   'tour.v27.trial.name': 'Plus 일주일 무료',
   'tour.v27.trial.subtitle': '카드 없이, 그다음 결정하세요',
   'tour.v27.trial.kicker': '장면 · PLUS',
@@ -301,7 +350,7 @@ const tour27 = {
   'tour.v27.getPlus.kicker': '장면 · PLUS',
   'tour.v27.getPlus.title': 'Plus 가입하고 멋진 것들을 누리세요',
   'tour.v27.getPlus.lead':
-    'Plus는 장면과 룩을 위한 하나의 구독입니다. 스토어가 커질수록 회원인 동안 더 많이 받습니다.',
+    'Plus는 장면과 룩을 위한 하나의 구독입니다. Plus가 커질수록 회원인 동안 더 많이 받습니다.',
   'tour.v27.getPlus.scenes': '모든 장면',
   'tour.v27.getPlus.scenesLine':
     'FluidEQ의 장면과 회원들의 장면, 새 장면은 나오는 대로. 그래프와 조명, 바탕 화면에서.',
