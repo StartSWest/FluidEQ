@@ -1,0 +1,323 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'buttonFaces' as *;
+@use 'color' as *;
+@use 'constant' as *;
+@use 'frameMarks' as *;
+@use 'theme' as *;
+
+// THE RACK'S CHOICES AND SWITCHES WEAR THE THEME'S MARK (Ivan, 2026-12-16,
+// the DSP page in Brushed copper: "top switch can be placas hundidas como el
+// top menu dependiendo del theme"; shown the pictures, picked the theme's own
+// mark for each theme). The title bar's open place is the theme's mark
+// (`data-frame-tabs`, `ThemeRails.scss`): a key pressed into the plate, a
+// capsule, or a line. On the rack's page every chosen option (the stage's
+// choices, the band it edits, the phase) wears that mark, and every switch is
+// made of the same material: a slot sunk into the plate with a plate raised
+// in it, a capsule with a round knob, or the window's own block on a line.
+// One recipe with the title bar's (`_frameMarks.scss`), deeper here, where
+// it stands on a device's darker plate and the title bar's depth read as no
+// key at all. With no theme, or one that marks nothing, none of it applies.
+//
+// Only the face changes: every box keeps the size and place it has with no
+// theme, so nothing moves when a theme is put on or a choice is made.
+//
+// Where a stage is edited (the rack's page, the Gaming tab, the Mic page);
+// Help's figures draw stages in frames of their own.
+$here: ':is(.dsp-studio, .gaming-lab .dsp-stage, .mic-page .dsp-stage)';
+$chosen: ':is(.segmented__option.is-selected, .dsp-phase-mode.is-selected, .dsp-eq-pick.is-active, .dsp-knob-eq__voice.is-on)';
+
+// A DSP SKIN MAY MARK ITS OWN (Ivan, the same day: "DSP skins need to be
+// more flexible"): inside its card a skin that names a mark (`controls`,
+// `data-rack-controls`) has its choices and switches wear that one, and the
+// page round the card (the chain's bar, the list of stages) keeps the
+// theme's. `toggle` is the window's own switch and segments.
+$outside: '.dsp-studio :is(.dsp-studio__bar, .studio-rail)';
+$inside: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage > .dsp-card';
+
+// Where a mark is worn: the theme's, over the whole page while the skin
+// names none, round the card when it does; the skin's inside its card.
+// `$ink` narrows each to a window ink (`[data-window-ink='dark']`).
+@function marked($mark, $ink: '') {
+  @return ':root[data-frame-tabs="#{$mark}"]:not([data-rack-controls])#{$ink} #{$here}, :root[data-frame-tabs="#{$mark}"][data-rack-controls]#{$ink} #{$outside}, :root[data-rack-controls="#{$mark}"]#{$ink} #{$inside}';
+}
+
+// The key's fill: the plate's shade sunk under the words, deeper on a dark
+// window's plate than on a light one's.
+$key-fill-dark: linear-gradient(
+  color-mix(in srgb, #{$black} 52%, transparent),
+  color-mix(in srgb, #{$black} 30%, transparent)
+);
+$key-fill-light: linear-gradient(
+  color-mix(in srgb, #{$black} 16%, transparent),
+  color-mix(in srgb, #{$black} 6%, transparent)
+);
+
+// A switch's slot, sunk as the key is, and its block a plate raised in it:
+// a light line on its top edge, a dark one at its foot, and a groove down
+// its middle to take a finger.
+$slot-dark: linear-gradient(
+  color-mix(in srgb, #{$black} 56%, transparent),
+  color-mix(in srgb, #{$black} 34%, transparent)
+);
+$slot-light: linear-gradient(
+  color-mix(in srgb, #{$black} 18%, transparent),
+  color-mix(in srgb, #{$black} 8%, transparent)
+);
+$grip: linear-gradient(
+  90deg,
+  transparent calc(50% - 1px),
+  color-mix(in srgb, #{$black} 38%, transparent) calc(50% - 1px) 50%,
+  color-mix(in srgb, white 30%, transparent) 50% calc(50% + 1px),
+  transparent calc(50% + 1px)
+);
+
+@mixin raised-plate($top, $foot) {
+  box-shadow:
+    inset 0 1px 0 $top,
+    inset 0 -1px 0 $foot;
+}
+
+// *** A key pressed into the plate ******************************************
+
+#{marked(key)} {
+  // The choices stand on the plate as keys: no track round them, a hairline
+  // between two, and the chosen one sunk.
+  .segmented {
+    border-color: transparent;
+  }
+
+  .segmented__option,
+  .dsp-phase-mode {
+    border-radius: var(--frame-tabs-radius, #{$radius-s});
+    color: var(
+      --frame-tabs-ink,
+      color-mix(in srgb, #{$text-primary} 72%, transparent)
+    );
+  }
+
+  .segmented__option + .segmented__option::before {
+    position: absolute;
+    top: 25%;
+    bottom: 25%;
+    left: 0;
+    width: 1px;
+    background: var(
+      --stage-hair,
+      color-mix(in srgb, #{$edge-tint} 18%, transparent)
+    );
+    content: '';
+    pointer-events: none;
+  }
+
+  // Beside a sunk key the hairline would be a third edge.
+  :is(.segmented__option.is-selected, .segmented__option.is-selected + .segmented__option)::before {
+    opacity: 0;
+  }
+
+  #{$chosen} {
+    @include frame-key-face($key-fill-dark, $top: 70%, $second: 22%, $foot: 24%);
+
+    color: var(--frame-tabs-ink-active, #{$secondary-light});
+  }
+
+  .dsp-eq-pick.is-active:not(.is-off) {
+    border-color: transparent;
+  }
+
+  .switch-label {
+    border-color: transparent;
+    border-radius: var(--frame-tabs-radius, #{$radius-s});
+    background: $slot-dark;
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #{$black} 55%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, #{$edge-tint} 18%, transparent);
+
+    .switch-button {
+      border-radius: calc(var(--frame-tabs-radius, #{$radius-s}) - 3px);
+      background:
+        $grip,
+        linear-gradient(
+          color-mix(in srgb, #{$text-muted} 88%, white),
+          color-mix(in srgb, #{$text-muted} 52%, #{$black})
+        );
+      @include raised-plate(
+        color-mix(in srgb, white 60%, transparent),
+        color-mix(in srgb, #{$black} 50%, transparent)
+      );
+    }
+  }
+
+  .switch-checkbox:checked + .switch-label {
+    background:
+      linear-gradient(
+        color-mix(in srgb, #{$secondary-default} 30%, transparent),
+        color-mix(in srgb, #{$secondary-default} 30%, transparent)
+      ),
+      $slot-dark;
+
+    .switch-button {
+      background:
+        $grip,
+        linear-gradient(
+          color-mix(in srgb, #{$secondary-default} 78%, white),
+          color-mix(in srgb, #{$secondary-default} 70%, #{$black})
+        );
+    }
+  }
+
+  .switch-checkbox:not(:disabled) + .switch-label:hover {
+    border-color: $edge-hover;
+  }
+}
+
+// A light window: the plate is light, so the key sinks less and its foot
+// catches white, and the switch's block is a white plate.
+#{marked(key, "[data-window-ink='dark']")} {
+  #{$chosen} {
+    @include frame-key-face(
+      $key-fill-light,
+      $top: 30%,
+      $second: 10%,
+      $foot: 70%,
+      $foot-ink: white
+    );
+  }
+
+  .switch-label {
+    background: $slot-light;
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #{$black} 32%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, white 70%, transparent);
+
+    .switch-button {
+      background:
+        $grip,
+        linear-gradient(white, color-mix(in srgb, #{$surface-panel} 80%, #{$black}));
+      box-shadow:
+        inset 0 1px 0 white,
+        inset 0 -1px 0 color-mix(in srgb, #{$black} 30%, transparent),
+        0 0 0 1px color-mix(in srgb, #{$black} 22%, transparent);
+    }
+  }
+
+  .switch-checkbox:checked + .switch-label {
+    background:
+      linear-gradient(
+        color-mix(in srgb, #{$secondary-default} 70%, transparent),
+        color-mix(in srgb, #{$secondary-default} 70%, transparent)
+      ),
+      $slot-light;
+
+    .switch-button {
+      background:
+        $grip,
+        linear-gradient(white, color-mix(in srgb, #{$surface-panel} 80%, #{$black}));
+    }
+  }
+}
+
+// *** A capsule ****************************************************************
+
+#{marked(capsule)} {
+  .segmented,
+  .segmented__option,
+  .dsp-phase-mode,
+  .dsp-eq-pick {
+    border-radius: 999px;
+  }
+
+  #{$chosen} {
+    @include frame-capsule-face;
+
+    color: var(--frame-tabs-ink-active, #{$text-primary});
+  }
+
+  .dsp-eq-pick.is-active:not(.is-off) {
+    border-color: transparent;
+  }
+
+  // The switch a capsule too, its knob round: as wide as it is tall, and on
+  // the far end when on.
+  .switch-label {
+    border-radius: 999px;
+
+    .switch-button {
+      width: calc(var(--switch-height) - 6px);
+      border-radius: 50%;
+    }
+  }
+
+  .switch-checkbox:checked + .switch-label {
+    border-color: var(
+      --frame-tabs-lamp,
+      color-mix(in srgb, #{$secondary-default} 55%, transparent)
+    );
+    background: var(
+      --frame-tabs-fill,
+      color-mix(in srgb, #{$secondary-default} 20%, transparent)
+    );
+
+    .switch-button {
+      left: calc(var(--switch-width) - var(--switch-height) + 2px);
+    }
+  }
+}
+
+// On a light window the capsule switch keeps the window's filled slot, which
+// reads on white where a tint was a pale smudge (`Switch.scss`).
+#{marked(capsule, "[data-window-ink='dark']")} .switch-checkbox:checked + .switch-label {
+  background: $secondary-default;
+}
+
+// *** A line ******************************************************************
+
+// Words on the plate, the chosen one underlined in the lamp as the open tab
+// is; the switch keeps the window's block, a little squarer.
+#{marked(line)} {
+  .segmented {
+    border-color: transparent;
+  }
+
+  .segmented__option,
+  .dsp-phase-mode {
+    border-radius: 0;
+  }
+
+  #{$chosen} {
+    color: var(--frame-tabs-ink-active, #{$text-primary});
+    background: none;
+    box-shadow: inset 0 calc(-1 * var(--frame-tabs-thickness, 2px)) 0
+      var(--frame-tabs-lamp, #{$secondary-default});
+  }
+
+  .switch-label {
+    border-radius: 2px;
+
+    .switch-button {
+      border-radius: 1px;
+    }
+  }
+}
+
+// Over the light window's filled segment too (`_buttonFaces.scss`).
+#{marked(line, "[data-window-ink='dark']")} #{$chosen} {
+  background: none;
+}
+
+// *** Focus, over every face above ********************************************
+
+:root[data-frame-tabs] #{$here},
+:root[data-rack-controls] #{$inside} {
+  #{$chosen}:focus-visible {
+    box-shadow: inset 0 0 0 2px $focus-edge;
+  }
+
+  .switch-checkbox:focus-visible + .switch-label {
+    @include focus-ring;
+  }
+}

@@ -198,18 +198,22 @@ $dynamics-high: $neon-yellow;
   padding: 8px 10px 10px;
 }
 
+// HEADED AS EVERY SECTION IS (Ivan, 2026-12-16, the three bands' heads
+// circled beside the Maximizer's: "all those have same header style as
+// maximizer"). The band's name and its range on one line, as a section's
+// name and its figure are, its reading at the far end; the rule and the
+// look of the head are the stage card's (`.dsp-band-head`).
 .dsp-dynamics-band__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
   gap: 8px;
   min-height: 30px;
 }
 
 .dsp-dynamics-band__name {
   display: inline-flex;
-  flex-direction: column;
-  gap: 1px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
   min-width: 0;
 
   // The band's colour as a mark before its name, so a panel is found from
@@ -231,7 +235,6 @@ $dynamics-high: $neon-yellow;
 }
 
 .dsp-dynamics-band__range {
-  padding-left: 15px;
   color: $text-faint;
   font-size: $text-micro;
 }

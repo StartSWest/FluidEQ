@@ -63,6 +63,9 @@ const COLOUR_VARS = {
   ruleRelief: 'rule-relief',
   sectionInk: 'section-ink',
   stitch: 'stitch',
+  headInk: 'head-ink',
+  screw: 'screw',
+  collar: 'collar',
 } as const;
 
 const FILL_VARS = {
@@ -72,6 +75,7 @@ const FILL_VARS = {
   bezel: 'bezel',
   glare: 'glare',
   sectionFill: 'section-fill',
+  headFill: 'head-fill',
 } as const;
 
 type TStageColour = keyof typeof COLOUR_VARS;
@@ -235,6 +239,12 @@ export const stageShapeCss = (recipe: IRackRecipe): string[] => {
   if (stage.dialGap !== undefined) {
     lines.push(`--rack-dial-gap: ${round(stage.dialGap)}px;`);
   }
+  if (stage.sectionPad !== undefined) {
+    lines.push(`--rack-section-pad: ${round(stage.sectionPad)}px;`);
+  }
+  if (stage.sectionGap !== undefined) {
+    lines.push(`--rack-section-gap: ${round(stage.sectionGap)}px;`);
+  }
   if (stage.dialRules) {
     lines.push('--rack-dial-rule: 1px;');
   }
@@ -250,3 +260,58 @@ export const stageShapeCss = (recipe: IRackRecipe): string[] => {
   }
   return lines;
 };
+
+/**
+ * What a skin chooses among shapes rather than measures (`lookPackStage.ts`):
+ * its groups' heads, edges and label, its screens, meters, dial collars and
+ * controls, written on the root as `data-rack-*` while the skin is worn,
+ * since a rule, not a value, draws each (`_dspStageParts.scss`). A choice
+ * the skin leaves out writes nothing, and the card keeps its own.
+ */
+export const stageShapeAttributes = (
+  recipe: IRackRecipe,
+): Record<string, string> => {
+  const stage = recipe.stage ?? {};
+  const attributes: Record<string, string> = {};
+  // Open groups stand between their brackets whatever head is named.
+  if (stage.sections === 'open') {
+    attributes.rackHead = 'open';
+  } else if (stage.sectionHead !== undefined) {
+    attributes.rackHead = stage.sectionHead;
+  }
+  if (stage.sectionLabel !== undefined) {
+    attributes.rackLabel = stage.sectionLabel;
+  }
+  if (stage.sectionEdge !== undefined && stage.sections !== 'open') {
+    attributes.rackEdge = stage.sectionEdge;
+  }
+  if (stage.screen !== undefined) {
+    attributes.rackScreen = stage.screen;
+  }
+  if (stage.meters !== undefined) {
+    attributes.rackMeters = stage.meters;
+  }
+  if (stage.dialCollar !== undefined && stage.dialCollar !== 'none') {
+    attributes.rackCollar = stage.dialCollar;
+  }
+  if (stage.controls !== undefined && stage.controls !== 'theme') {
+    attributes.rackControls = stage.controls;
+  }
+  // Its own room between groups; the card's own otherwise (`--rack-section-gap`).
+  if (stage.sectionGap !== undefined) {
+    attributes.rackSpaced = '';
+  }
+  return attributes;
+};
+
+/** Every attribute `stageShapeAttributes` can write, to clear them all. */
+export const STAGE_SHAPE_ATTRIBUTES = [
+  'rackHead',
+  'rackLabel',
+  'rackEdge',
+  'rackScreen',
+  'rackMeters',
+  'rackCollar',
+  'rackControls',
+  'rackSpaced',
+] as const;

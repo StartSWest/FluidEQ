@@ -7,8 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import type { TranslationKey } from 'common/i18n/en';
 import EqPresetsPanel from '../EqPresetsPanel';
 import ActiveLayerChips from '../components/ActiveLayerChips';
-import { useTranslation } from '../utils/I18nContext';
 import useActiveLayers from '../components/useActiveLayers';
+import { ProcessorCard } from './DspControls';
+import useHeadsetSwitch from './useHeadsetSwitch';
 
 /**
  * The headphone correction page, on the DSP page and in the Gaming Lab:
@@ -21,9 +22,14 @@ import useActiveLayers from '../components/useActiveLayers';
  * My curves and the headphones' corrections, to choose one. All of it works
  * on the sound playing: the listener's own on the DSP page, the game's copy
  * in the Lab, where a pick is saved into the game's sound alone.
+ *
+ * A stage's card like every other (Ivan, 2026-12-16, every stage dressed
+ * alike under a theme): its name on the skin's plate, its sentence, and the
+ * switch the rail's row has, which turns the correction on and off and is
+ * held while none is chosen.
  */
 const DspHeadsetStage = ({ isGame = false }: { isGame?: boolean }) => {
-  const { t } = useTranslation();
+  const headset = useHeadsetSwitch();
   const active = useActiveLayers();
   const correction = {
     ...active,
@@ -37,15 +43,23 @@ const DspHeadsetStage = ({ isGame = false }: { isGame?: boolean }) => {
     note = isGame ? 'gaming.headset.playing' : 'dsp.headset.playing';
   }
   return (
-    <div className="gaming-headset">
-      <p className="gaming-headset__note">{t(note)}</p>
-      {hasCorrection && (
-        <div className="active-layers__menu gaming-headset__chip">
-          <ActiveLayerChips active={correction} />
-        </div>
-      )}
-      <EqPresetsPanel />
-    </div>
+    <ProcessorCard
+      titleKey="gaming.stage.headset"
+      descriptionKey={note}
+      id={isGame ? 'gaming-headset' : 'dsp-headset'}
+      isEnabled={headset.isOn}
+      isPowerDisabled={!headset.hasCorrection}
+      onToggle={headset.toggle}
+    >
+      <div className="gaming-headset">
+        {hasCorrection && (
+          <div className="active-layers__menu gaming-headset__chip">
+            <ActiveLayerChips active={correction} />
+          </div>
+        )}
+        <EqPresetsPanel />
+      </div>
+    </ProcessorCard>
   );
 };
 

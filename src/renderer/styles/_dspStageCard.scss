@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @use 'color' as *;
 @use 'constant' as *;
-@use 'motion' as *;
+@use 'dspStageScope' as *;
 @use 'plateTokens' as *;
 @use 'theme' as *;
 
@@ -31,10 +31,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // rule across the top) or open on the plate (no edge or fill, the name
 // between two brackets drawn on the plate). `--rack-section-edge: 0` with
 // `--rack-bracket: block` is the open plate.
-//
-// Only where a stage is edited (the DSP page, the Gaming tab, the Mic page):
-// Help's figures draw the same stages in frames of their own.
-$stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
 
 // *** The settings, each with the window's own as its default ***************
 
@@ -77,9 +73,26 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
   --stage-section-edge: var(--rack-section-edge, 1px);
   --stage-section-ink: var(--rack-section-ink, color-mix(in srgb, #{$edge-tint} 16%, transparent));
   --stage-section-radius: var(--rack-section-radius, #{$radius-s});
+  --stage-section-pad: var(--rack-section-pad, 10px);
+  // A head drawn as a band or a tab (`data-rack-head`): its fill and its
+  // name's ink.
+  --stage-head-fill: var(
+    --rack-head-fill,
+    linear-gradient(
+      color-mix(in srgb, #{$black} 26%, transparent),
+      color-mix(in srgb, #{$black} 12%, transparent)
+    )
+  );
+  --stage-head-ink: var(--rack-head-ink, var(--stage-silk));
+  // A screen's screws and a dial's collar, where a skin draws them.
+  --stage-screw: var(--rack-screw, color-mix(in srgb, #{$edge-tint} 55%, #{$black}));
+  --stage-collar: var(--rack-collar, color-mix(in srgb, #{$black} 35%, transparent));
   --stage-bracket: var(--rack-bracket, none);
   --stage-section-text: var(--rack-section-text, start);
   --stage-main-dial: var(--rack-main-dial, 1.32);
+  // The trims shrink by most of what the main dial grows: 1.32 against
+  // 0.74, and equal dials stay equal.
+  --stage-trim-dial: calc(1 - (var(--stage-main-dial) - 1) * 0.8);
   // How a section's dials are shared out, the room between two of them, and
   // the rule between them (none at 0).
   --stage-dials: var(--rack-dials, center);
@@ -178,35 +191,8 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
   padding: 14px 0 16px;
 }
 
-// *** The screen: a stage's picture behind its bezel ************************
-
-#{$stage} .dsp-eq-plot {
-  box-sizing: border-box;
-  overflow: clip;
-  border: var(--stage-bezel-width) solid transparent;
-  border-radius: var(--stage-screen-radius);
-  background:
-    var(--stage-graticule) padding-box,
-    var(--stage-screen) padding-box,
-    var(--stage-bezel) border-box;
-
-  // The glass's own light, over the picture and under the pointer.
-  &::after {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--stage-glare);
-    content: '';
-    pointer-events: none;
-  }
-}
-
-// What the screen says about itself is printed on it, small.
-#{$stage} .dsp-eq-plot :is(.dsp-eq-legend, .dsp-master-status) {
-  color: var(--stage-silk);
-  text-transform: uppercase;
-  @include tracking(0.06em);
-}
+// The screen, a stage's picture behind its bezel, is drawn in
+// `_dspStageScreens.scss`.
 
 // The accent as words on a DSP skin's light plate: the stage names what
 // reaches it, and its card takes that down to what reads on the skin
@@ -221,79 +207,8 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
 
 // *** The sections **********************************************************
 
-#{$stage} :is(
-    .dsp-band,
-    .dsp-eq-global-controls,
-    .dsp-eq-strip,
-    .dsp-curve-strip,
-    .dsp-dimension-group,
-    .dsp-normalizer-control-surface
-  ) {
-  border: var(--stage-section-edge) solid var(--stage-section-ink);
-  border-radius: var(--stage-section-radius);
-  background: var(--stage-section-fill);
-}
-
-#{$stage} .dsp-band {
-  padding: 0 10px 8px;
-}
-
-// The Exciter's Organic keeps its warm tint over the section: the colour
-// says what it is (`_dspTokens.scss`).
-#{$stage} .dsp-band.dsp-band-organic {
-  background:
-    linear-gradient(rgb(255 176 89 / 0.06), rgb(255 176 89 / 0.06)),
-    var(--stage-section-fill);
-}
-
-#{$stage} .dsp-band .dsp-band-title {
-  color: var(--stage-silk);
-}
-
-// A section's sentence lines up with its name: left under a module's,
-// centred under a name between brackets.
-#{$stage} .dsp-band > .dsp-band-hint {
-  text-align: var(--stage-section-text);
-}
-
-// The section's name and its switch across its top, on the module's rule.
-// Open on the plate, the rule is gone and the name stands between two
-// brackets, their ends turned down towards the dials.
-#{$stage} .dsp-band > .dsp-band-head {
-  min-height: 30px;
-  gap: 10px;
-  margin: 0 -10px 4px;
-  padding: 0 10px;
-  border-bottom: var(--stage-section-edge) solid var(--stage-section-ink);
-
-  &::before,
-  &::after {
-    display: var(--stage-bracket);
-    height: 7px;
-    min-width: 14px;
-    flex: 1 1 0;
-    align-self: flex-end;
-    margin-bottom: 6px;
-    box-sizing: border-box;
-    border-top: 1px solid var(--stage-rule);
-    content: '';
-  }
-
-  &::before {
-    order: -1;
-    border-left: 1px solid var(--stage-rule);
-  }
-
-  // The title sits between the brackets, the switch after the second.
-  &::after {
-    order: 1;
-    border-right: 1px solid var(--stage-rule);
-  }
-
-  > :not(.dsp-band-title) {
-    order: 2;
-  }
-}
+// A section's edge, its head and its room are drawn in
+// `_dspStageSections.scss`.
 
 #{$stage} .dsp-band > .dsp-band-dials {
   // The room between two dials: the row's own 2px, for five dials and more.
@@ -303,14 +218,7 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
   justify-content: var(--stage-dials);
 }
 
-// The section's first dial is its main one, a size up (`1` keeps them
-// equal), while the section has four dials or fewer: a fifth leaves no room.
-#{$stage} .dsp-band > .dsp-band-dials:not(:has(> :nth-child(5))) {
-  --dial-room: var(--stage-dial-gap);
-
-  grid-template-columns: minmax(0, calc(var(--dsp-knob) * var(--stage-main-dial)));
-  column-gap: var(--dial-room);
-}
+// A section's main dial and its trims are sized in `_dspStageDials.scss`.
 
 // A rule between two dials of a section, in the middle of the room between
 // them, for a skin that parts its dials as a channel strip does. One of the
@@ -346,22 +254,6 @@ $stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';
   background:
     linear-gradient(rgba($amber, 0.07), rgba($amber, 0.07)),
     color-mix(in srgb, #{$surface-panel} 86%, transparent);
-}
-
-// A stage switched off dims its picture, not its screen: the glass and the
-// bezel faded with the trace, and a skin's wood showed through the screen.
-#{$stage} .dsp-eq-plot {
-  &.is-off {
-    opacity: 1;
-  }
-
-  > * {
-    transition: opacity $motion-base $ease-out;
-  }
-
-  &.is-off > * {
-    opacity: $disabled-opacity;
-  }
 }
 
 // *** On the rack's own page *************************************************

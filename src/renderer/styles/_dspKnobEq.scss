@@ -145,27 +145,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   border-radius: $radius-s;
 }
 
-.dsp-knob-eq__legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 8px;
-}
-
-.dsp-knob-eq__name {
-  color: $text-faint;
-  font-size: $text-small;
-  text-transform: uppercase;
-  @include tracking(0.09em);
-}
-
-.dsp-knob-eq__span {
-  color: $text-faint;
-  font-size: $text-micro;
-  white-space: nowrap;
-}
-
 .dsp-knob-eq__dials {
   display: grid;
   align-items: end;

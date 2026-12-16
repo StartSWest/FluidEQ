@@ -100,7 +100,9 @@ export const DspNormalizerView = ({
     >
       <div className="dsp-normalizer-dashboard">
         <section className="dsp-normalizer-control-surface">
-          <span className="dsp-band-title">{t('dsp.normalizer.mode')}</span>
+          <div className="dsp-band-head">
+            <span className="dsp-band-title">{t('dsp.normalizer.mode')}</span>
+          </div>
           <div
             className="segmented"
             role="group"

@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @use 'color' as *;
 @use 'constant' as *;
+@use 'frameMarks' as *;
 @use 'framePanes' as *;
 @use 'theme' as *;
 
@@ -391,34 +392,19 @@ $eq-tab: '.app-workspace .eq-layer-tabs__tab';
 
 $shapes: '.window-titlebar .workspace-tabs__pill, #{$page-tab}.is-active::before, #{$eq-tab}[aria-selected="true"]::before';
 
+// The shapes themselves are one recipe with the rack's page's choices and
+// switches, which wear the same mark (`_frameMarks.scss`).
 :root[data-frame-tabs='capsule'] {
   #{$shapes} {
-    border-radius: var(--frame-tabs-radius, 999px);
-    background: var(
-      --frame-tabs-fill,
-      color-mix(in srgb, #{$secondary-default} 20%, transparent)
-    );
-    box-shadow: inset 0 0 0 1px
-      var(
-        --frame-tabs-lamp,
-        color-mix(in srgb, #{$secondary-default} 55%, transparent)
-      );
+    @include frame-capsule-face;
   }
 }
 
-// A key pressed into the plate: its fill, a dark line along its top edge
-// and a light one along its foot, and its edge in the lamp.
 :root[data-frame-tabs='key'] {
   #{$shapes} {
-    border-radius: var(--frame-tabs-radius, #{$radius-s});
-    background: var(
-      --frame-tabs-fill,
+    @include frame-key-face(
       var(--plate-band, color-mix(in srgb, #{$black} 30%, transparent))
     );
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, #{$black} 45%, transparent),
-      inset 0 -1px 0 color-mix(in srgb, #{$edge-tint} 14%, transparent),
-      inset 0 0 0 1px var(--frame-tabs-lamp, transparent);
   }
 }
 

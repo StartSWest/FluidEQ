@@ -1,0 +1,59 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'theme' as *;
+
+// THE OPEN PLACE'S MARK, ONE RECIPE FOR EVERY ROW THAT WEARS IT. A worn
+// theme says how the open tab is marked (`frame.tabs.mark`,
+// `data-frame-tabs`): a key pressed into the plate, a capsule, or a line.
+// The title bar's rows of tabs wear it (`ThemeRails.scss`), and so do the
+// rack's page's choices and switches (`ThemeDspControls.scss`): one shape,
+// drawn here once, so the two can never drift apart.
+
+// A key pressed into the plate: its fill, a dark line along its top edge
+// (and a second, fainter one under it where the key sinks deeper), a light
+// one along its foot, and its edge in the theme's lamp. Lines of no blur.
+// `$foot-ink` is the colour the foot's light line is mixed from: the edge
+// tint on a dark window, white on a light one, whose edge tint is dark.
+@mixin frame-key-face(
+  $fill,
+  $top: 45%,
+  $second: 0%,
+  $foot: 14%,
+  $foot-ink: $edge-tint
+) {
+  border-radius: var(--frame-tabs-radius, #{$radius-s});
+  background: var(--frame-tabs-fill, #{$fill});
+
+  @if $second == 0% {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #{$black} $top, transparent),
+      inset 0 -1px 0 color-mix(in srgb, #{$foot-ink} $foot, transparent),
+      inset 0 0 0 1px var(--frame-tabs-lamp, transparent);
+  } @else {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #{$black} $top, transparent),
+      inset 0 2px 0 color-mix(in srgb, #{$black} $second, transparent),
+      inset 0 -1px 0 color-mix(in srgb, #{$foot-ink} $foot, transparent),
+      inset 0 0 0 1px var(--frame-tabs-lamp, transparent);
+  }
+}
+
+// A capsule: round ends, a tint of the lamp, and the lamp's ring.
+@mixin frame-capsule-face {
+  border-radius: var(--frame-tabs-radius, 999px);
+  background: var(
+    --frame-tabs-fill,
+    color-mix(in srgb, #{$secondary-default} 20%, transparent)
+  );
+  box-shadow: inset 0 0 0 1px
+    var(
+      --frame-tabs-lamp,
+      color-mix(in srgb, #{$secondary-default} 55%, transparent)
+    );
+}

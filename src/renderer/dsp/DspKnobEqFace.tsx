@@ -106,11 +106,9 @@ const DspKnobEqFace = ({ knobEq, onPatch, onCommit }: IDspKnobEqFaceProps) => {
           const per = range === 'treble' ? 1000 : 1;
           return (
             <section key={range} className="dsp-knob-eq__range">
-              <header className="dsp-knob-eq__legend">
-                <span className="dsp-knob-eq__name">
-                  {t(RANGE_NAMES[range])}
-                </span>
-                <span className="dsp-knob-eq__span">{SPANS[range]}</span>
+              <header className="dsp-band-head">
+                <span className="dsp-band-title">{t(RANGE_NAMES[range])}</span>
+                <span className="dsp-band-spec">{SPANS[range]}</span>
               </header>
               <div className="dsp-knob-eq__dials">
                 <KnobEqDial
@@ -156,10 +154,8 @@ const DspKnobEqFace = ({ knobEq, onPatch, onCommit }: IDspKnobEqFaceProps) => {
           );
         })}
         <section className="dsp-knob-eq__range dsp-knob-eq__range--texture">
-          <header className="dsp-knob-eq__legend">
-            <span className="dsp-knob-eq__name">
-              {t('dsp.exciter.texture')}
-            </span>
+          <header className="dsp-band-head">
+            <span className="dsp-band-title">{t('dsp.exciter.texture')}</span>
           </header>
           <div className="dsp-knob-eq__texture">
             <div className="dsp-knob-eq__dial">

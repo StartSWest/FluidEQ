@@ -1,0 +1,108 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'dspStageScope' as *;
+
+// The dials of the stage's card (`_dspStageCard.scss`), whose settings
+// (`--stage-main-dial`, `--stage-trim-dial`) the worn DSP skin makes.
+
+// ONE BIG DIAL AND ITS TRIMS (Ivan, 2026-12-16, shown the stages dressed
+// alike: "some of them maybe a big knob other small in a group"). A
+// section's main dial is a size up and the others, its trims, a size down
+// beside it, as on a piece of gear; a skin that keeps its dials equal
+// (`mainDial: 1`) keeps them one size, since the trims shrink by most of
+// what the main one grows. A trim's face is what shrinks: its place stays
+// the width a dial has, which its name needs (narrowed with its face, the
+// names broke inside their words: "Sensitivi ty"). While a row has five
+// dials or fewer: a sixth leaves no room.
+$trimmed-row: ':is(.dsp-band > .dsp-band-dials:not(:has(> :nth-child(6))), .dsp-eq-strip-dials)';
+$trimmed-flex: ':is(.dsp-dimension-group-dials, .dsp-normalizer-dials, .dsp-crossovers)';
+
+// The main dial is the first, but where a section's work is done by
+// another: the Exciter's Amount (after its band's place and width), the
+// Equaliser band's Gain (between its frequency and its width), Hum's Depth
+// (after the harmonics it reaches). Each keeps its place in the row.
+$main-elsewhere: ':is(.dsp-exciter-band-row > .dsp-band > .dsp-band-dials, .dsp-eq-strip-dials, .dsp-denoise-module.is-hum > .dsp-band-dials)';
+$main-dial: ':is(:first-child:not(#{$main-elsewhere} > *), .dsp-exciter-band-row > .dsp-band > .dsp-band-dials > :nth-child(4), :is(.dsp-eq-strip-dials, .dsp-denoise-module.is-hum > .dsp-band-dials) > :nth-child(2))';
+
+#{$stage} #{$trimmed-row} {
+  --dial-room: var(--stage-dial-gap);
+  --stage-main: minmax(0, calc(var(--dsp-knob) * var(--stage-main-dial)));
+  --stage-trim: minmax(0, var(--dsp-knob));
+
+  grid-template-columns: var(--stage-main);
+  grid-auto-columns: var(--stage-trim);
+  column-gap: var(--dial-room);
+
+  // The face as wide as its track for the main dial, a trim's share of it
+  // for the others.
+  > .labelled-knob:not(#{$main-dial}) .knob {
+    width: calc(100% * var(--stage-trim-dial));
+  }
+}
+
+#{$stage} .dsp-exciter-band-row > .dsp-band > .dsp-band-dials {
+  grid-template-columns:
+    repeat(3, var(--stage-trim)) var(--stage-main)
+    var(--stage-trim);
+}
+
+#{$stage} :is(.dsp-eq-strip-dials, .dsp-denoise-module.is-hum > .dsp-band-dials) {
+  grid-template-columns: var(--stage-trim) var(--stage-main) var(--stage-trim);
+}
+
+// The rows that lay their dials out side by side rather than in tracks: the
+// Dimension's two groups, the Normalizer's, the Master's. On one line by
+// their feet, as the tracks' are.
+#{$stage} #{$trimmed-flex} {
+  align-items: flex-end;
+
+  > .labelled-knob .knob {
+    width: calc(var(--dsp-knob) * var(--stage-trim-dial));
+    height: calc(var(--dsp-knob) * var(--stage-trim-dial));
+    flex-basis: auto;
+  }
+
+  > .labelled-knob:first-child {
+    width: calc(var(--dsp-knob) * var(--stage-main-dial));
+
+    .knob {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+    }
+  }
+}
+
+// The Knob EQ's three: Gain first and large, its frequency and focus small.
+#{$stage} .dsp-knob-eq__dials > .dsp-knob-eq__dial:not(:first-child) .knob {
+  width: calc(var(--dsp-knob) * var(--stage-trim-dial));
+  height: calc(var(--dsp-knob) * var(--stage-trim-dial));
+  flex-basis: auto;
+}
+
+#{$stage} .dsp-knob-eq__dials > .dsp-knob-eq__dial:first-child {
+  --dsp-knob: calc(var(--knob-eq-dial) * var(--stage-main-dial));
+}
+
+// *** The collar a dial is set in ********************************************
+
+// A skin may set each dial in a collar on the plate (`dialCollar`): a ring
+// of the skin's collar colour with a fine edge round it, or a deep well. A
+// line of no blur round the dial, no shadow; the dial keeps its size, the
+// collar standing in the room round it.
+:root[data-rack-collar='ring'] #{$stage} .dsp-card .knob {
+  box-shadow:
+    0 0 0 4px var(--stage-collar),
+    0 0 0 5px var(--stage-rule);
+}
+
+:root[data-rack-collar='deep'] #{$stage} .dsp-card .knob {
+  box-shadow:
+    0 0 0 6px var(--stage-collar),
+    0 0 0 7px color-mix(in srgb, black 45%, transparent),
+    0 0 0 8px var(--stage-relief);
+}

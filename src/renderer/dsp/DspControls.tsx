@@ -92,6 +92,11 @@ interface IProcessorCardProps {
   beforePower?: ReactNode;
   id: string;
   isEnabled: boolean;
+  /**
+   * The switch held still: a stage with nothing to turn on yet (the headset
+   * correction before one is chosen).
+   */
+  isPowerDisabled?: boolean;
   onToggle: () => void;
   children: ReactNode;
 }
@@ -129,6 +134,7 @@ export const ProcessorCard = ({
   beforePower,
   id,
   isEnabled,
+  isPowerDisabled = false,
   onToggle,
   children,
 }: IProcessorCardProps) => {
@@ -194,7 +200,7 @@ export const ProcessorCard = ({
           <Switch
             id={`${id}-toggle`}
             isOn={isEnabled}
-            isDisabled={false}
+            isDisabled={isPowerDisabled}
             handleToggle={onToggle}
             ariaLabel={t(titleKey)}
           />

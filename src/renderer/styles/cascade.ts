@@ -336,6 +336,9 @@ import './ThemeSurfaceInk.scss';
 // The frame a theme makes of the window's title bar, transport bar, tabs and
 // name, after the frame of panes whose rails it dresses.
 import './ThemeRails.scss';
+// The theme's mark on the rack's choices and switches, after the switch, the
+// segments and the stage's own sheets, whose faces it replaces.
+import './ThemeDspControls.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.

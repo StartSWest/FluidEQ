@@ -39,6 +39,10 @@ import {
 } from './themePutOn';
 import { takeOffInstrumentWhereWorn, wearInstrument } from './wornInstruments';
 import { rackSkinCss, themePlateCss, windowSurfacesCss } from './lookPackCss';
+import {
+  STAGE_SHAPE_ATTRIBUTES,
+  stageShapeAttributes,
+} from './lookPackStageCss';
 import drawThemeFrame from './wornFrame';
 import { takePackPictures } from './packPictureUrls';
 import {
@@ -108,6 +112,7 @@ const drawRack = () => {
     releaseRack?.();
     delete root.dataset.rackSkin;
     delete root.dataset.rackFrame;
+    STAGE_SHAPE_ATTRIBUTES.forEach((name) => delete root.dataset[name]);
     return;
   }
   if (!sheet) {
@@ -121,6 +126,16 @@ const drawRack = () => {
   releaseRack?.();
   releaseRack = pictures.release;
   root.dataset.rackSkin = pack.id;
+  // The shapes it chooses, and none left from the skin worn before it.
+  const shapes = stageShapeAttributes(recipe);
+  STAGE_SHAPE_ATTRIBUTES.forEach((name) => {
+    const value = shapes[name];
+    if (value === undefined) {
+      delete root.dataset[name];
+    } else {
+      root.dataset[name] = value;
+    }
+  });
   // Its fittings take the card's side margins only when it has a frame.
   if (recipe.frame) {
     root.dataset.rackFrame = '';

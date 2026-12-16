@@ -71,6 +71,16 @@ export interface IStagePlate {
   sectionInk?: TLookColour;
   /** A seam stitched inside the card's edge. */
   stitch?: TLookColour;
+  /**
+   * A group's heading where it is a band or a tab (`sectionHead`): its
+   * fill and the ink of its name, the silk's when absent.
+   */
+  headFill?: TStageFill;
+  headInk?: TLookColour;
+  /** The heads of the screws a screen is fixed by (`screen: 'screws'`). */
+  screw?: TLookColour;
+  /** The collar a dial is set in (`dialCollar`). */
+  collar?: TLookColour;
 }
 
 /** The stage card's shape, the same on either window ink. */
@@ -107,7 +117,65 @@ export interface IStageShape {
    * two dials is.
    */
   dialRules?: boolean;
+  /**
+   * EACH SKIN ITS OWN DEVICE (Ivan, 2026-12-16: "I want more changes in DSP
+   * cards, DSP skins need to be more flexible", "the label can be center or
+   * left depending on the theme"). How a group's name heads it: on a rule
+   * across its top (`rule`, the card's own), on a band of its own fill
+   * (`band`), on a small plate on its top edge (`tab`), or alone
+   * (`plain`). Open groups keep their brackets.
+   */
+  sectionHead?: TSectionHead;
+  /** Where a group's name stands in its head: at its start or its middle. */
+  sectionLabel?: TSectionLabel;
+  /**
+   * A module's edge: a line (`line`), sunk into the plate (`sunk`), raised
+   * on it (`raised`), or none, its fill alone (`none`).
+   */
+  sectionEdge?: TSectionEdge;
+  /** The room inside a module, and between two modules, in px. */
+  sectionPad?: number;
+  sectionGap?: number;
+  /**
+   * How a screen is set in the plate: behind its bezel (`bezel`), sunk into
+   * the plate with no bezel (`sunk`), or behind a bezel fixed by a screw in
+   * each corner (`screws`).
+   */
+  screen?: TStageScreen;
+  /**
+   * Meters (the Knob EQ's needles): each in a window of its own
+   * (`windows`), or together in one housing across the plate (`bridge`).
+   */
+  meters?: TStageMeters;
+  /** A collar round each dial: none, a ring, or a deep well. */
+  dialCollar?: TDialCollar;
+  /**
+   * The stage's choices and switches: as the worn window theme marks its own
+   * open place (`theme`, and when absent), or the skin's own mark.
+   */
+  controls?: TStageControls;
 }
+
+export const SECTION_HEADS = ['rule', 'band', 'tab', 'plain'] as const;
+export type TSectionHead = (typeof SECTION_HEADS)[number];
+export const SECTION_LABELS = ['start', 'centre'] as const;
+export type TSectionLabel = (typeof SECTION_LABELS)[number];
+export const SECTION_EDGES = ['line', 'sunk', 'raised', 'none'] as const;
+export type TSectionEdge = (typeof SECTION_EDGES)[number];
+export const STAGE_SCREENS = ['bezel', 'sunk', 'screws'] as const;
+export type TStageScreen = (typeof STAGE_SCREENS)[number];
+export const STAGE_METERS = ['windows', 'bridge'] as const;
+export type TStageMeters = (typeof STAGE_METERS)[number];
+export const DIAL_COLLARS = ['none', 'ring', 'deep'] as const;
+export type TDialCollar = (typeof DIAL_COLLARS)[number];
+export const STAGE_CONTROLS = [
+  'theme',
+  'key',
+  'capsule',
+  'line',
+  'toggle',
+] as const;
+export type TStageControls = (typeof STAGE_CONTROLS)[number];
 
 export const STAGE_DIALS = ['centre', 'start', 'spread'] as const;
 export type TStageDials = (typeof STAGE_DIALS)[number];
@@ -165,6 +233,9 @@ const COLOURS = [
   'ruleRelief',
   'sectionInk',
   'stitch',
+  'headInk',
+  'screw',
+  'collar',
 ] as const;
 
 const FILLS = [
@@ -174,6 +245,7 @@ const FILLS = [
   'bezel',
   'glare',
   'sectionFill',
+  'headFill',
 ] as const;
 
 /** A plate's stage colours, or none when it says nothing this app can use. */
@@ -219,6 +291,8 @@ export const parseStageShape = (value: unknown): IStageShape | undefined => {
     sectionRadius: numberIn(value.sectionRadius, 0, 16),
     mainDial: numberIn(value.mainDial, 1, 1.4),
     dialGap: numberIn(value.dialGap, 2, 28),
+    sectionPad: numberIn(value.sectionPad, 4, 20),
+    sectionGap: numberIn(value.sectionGap, 4, 24),
   };
   (Object.keys(numbers) as (keyof typeof numbers)[]).forEach((name) => {
     const number = numbers[name];
@@ -238,6 +312,36 @@ export const parseStageShape = (value: unknown): IStageShape | undefined => {
   }
   if (value.dialRules === true && dials !== 'spread') {
     shape.dialRules = true;
+  }
+  const sectionHead = SECTION_HEADS.find((name) => name === value.sectionHead);
+  if (sectionHead !== undefined) {
+    shape.sectionHead = sectionHead;
+  }
+  const sectionLabel = SECTION_LABELS.find(
+    (name) => name === value.sectionLabel,
+  );
+  if (sectionLabel !== undefined) {
+    shape.sectionLabel = sectionLabel;
+  }
+  const sectionEdge = SECTION_EDGES.find((name) => name === value.sectionEdge);
+  if (sectionEdge !== undefined) {
+    shape.sectionEdge = sectionEdge;
+  }
+  const screen = STAGE_SCREENS.find((name) => name === value.screen);
+  if (screen !== undefined) {
+    shape.screen = screen;
+  }
+  const meters = STAGE_METERS.find((name) => name === value.meters);
+  if (meters !== undefined) {
+    shape.meters = meters;
+  }
+  const dialCollar = DIAL_COLLARS.find((name) => name === value.dialCollar);
+  if (dialCollar !== undefined) {
+    shape.dialCollar = dialCollar;
+  }
+  const controls = STAGE_CONTROLS.find((name) => name === value.controls);
+  if (controls !== undefined) {
+    shape.controls = controls;
   }
   return Object.keys(shape).length > 0 ? shape : undefined;
 };

@@ -1,0 +1,169 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'dspStageScope' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// The screens of the stage's card (`_dspStageCard.scss`): its fill, its
+// bezel and its glass are the plate's (`_plateTokens.scss`), read from the
+// worn DSP skin and falling back to the window's own.
+
+// *** The screen: a stage's picture behind its bezel ************************
+
+// A tint a screen may light over its glass (`--screen-tint`: the Knob EQ's
+// valve), then the skin's graticule and its glass inside the bezel.
+$tint: linear-gradient(var(--screen-tint, transparent), var(--screen-tint, transparent));
+
+@mixin stage-screen {
+  box-sizing: border-box;
+  overflow: clip;
+  border: var(--stage-bezel-width) solid transparent;
+  border-radius: var(--stage-screen-radius);
+  background:
+    $tint padding-box,
+    var(--stage-graticule) padding-box,
+    var(--stage-screen) padding-box,
+    var(--stage-bezel) border-box;
+}
+
+// A screw's head, lit from the top left, in the skin's metal.
+$screw: radial-gradient(
+  circle at 38% 38%,
+  color-mix(in srgb, var(--stage-screw), white 45%) 0 1px,
+  var(--stage-screw) 1.6px 3px,
+  color-mix(in srgb, #{$black} 60%, transparent) 3.3px 3.8px,
+  transparent 4.1px
+);
+
+$screens: ':is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph, .dsp-room-graph, .dsp-dynamics-curve, .dsp-normalizer-meter, .dsp-crossfade-preview, .dsp-card-body > .dsp-normalizer-stats, .dsp-knob-eq__meter)';
+
+// EVERY STAGE'S PICTURE IS A SCREEN (Ivan, 2026-12-16, the Equaliser beside
+// Denoise in Brushed copper: "not all filter ui are fixed, for example
+// denoise graph not having same as other"). The Equaliser's graph stood
+// behind the skin's bezel; Denoise's, Dimension's, the Room's and the
+// Dynamics' curves lay bare on the plate, the Normalizer's meter and the
+// readouts were words on the wood, and the Knob EQ's needles sat in boxes
+// of the window's own colours. Each is a screen now, the same one.
+#{$stage} #{$screens} {
+  @include stage-screen;
+}
+
+// What is drawn on a screen stands clear of its bezel.
+#{$stage} .dsp-denoise-graph {
+  padding-top: 4px;
+}
+
+#{$stage} .dsp-dimension-graph {
+  padding: 10px 12px 6px;
+}
+
+#{$stage} .dsp-normalizer-meter {
+  padding: 8px 12px;
+}
+
+#{$stage} .dsp-card-body > .dsp-normalizer-stats {
+  padding: 8px 14px;
+}
+
+// The Knob EQ's needles: each meter a window in the plate, the valve's
+// warmth lit over its glass as Texture turns up (`_dspKnobEq.scss`).
+#{$stage} .dsp-knob-eq__meter {
+  --screen-tint: color-mix(
+    in srgb,
+    var(--knob-eq-warm) calc(4% + 30% * var(--knob-eq-glow, 0)),
+    transparent
+  );
+}
+
+// MOUNTED, NEVER IN THE AIR (Ivan, 2026-12-16, the Knob EQ in Brushed
+// copper: "the meters are in the air not good"). The two windows stand in
+// one housing across the plate, a meter bridge, fixed by a screw at each
+// end; a skin may set each in the plate alone instead (`meters:
+// 'windows'`).
+:root:not([data-rack-meters='windows']) #{$stage} .dsp-knob-eq__meters {
+  padding: 10px 26px;
+  border: var(--stage-section-edge) solid var(--stage-section-ink);
+  border-radius: var(--stage-section-radius);
+  background:
+    $screw left 9px center / 9px 9px no-repeat,
+    $screw right 9px center / 9px 9px no-repeat,
+    var(--stage-head-fill),
+    var(--stage-section-fill);
+}
+
+// What a screen prints on itself, small, in the skin's lettering.
+#{$stage} :is(.dsp-denoise-legend-key, .dsp-normalizer-stats dt, .dsp-room-graph-hint) {
+  color: var(--stage-silk);
+}
+
+#{$stage} .dsp-eq-plot {
+  // The glass's own light, over the picture and under the pointer.
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--stage-glare);
+    content: '';
+    pointer-events: none;
+  }
+}
+
+// What the screen says about itself is printed on it, small.
+#{$stage} .dsp-eq-plot :is(.dsp-eq-legend, .dsp-master-status) {
+  color: var(--stage-silk);
+  text-transform: uppercase;
+  @include tracking(0.06em);
+}
+
+// A stage switched off dims its picture, not its screen: the glass and the
+// bezel faded with the trace, and a skin's wood showed through the screen.
+#{$stage} :is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph, .dsp-room-graph, .dsp-crossfade-preview) {
+  &.is-off {
+    opacity: 1;
+  }
+
+  > * {
+    transition: opacity $motion-base $ease-out;
+  }
+
+  &.is-off > * {
+    opacity: $disabled-opacity;
+  }
+}
+
+// *** How a screen is set in the plate ****************************************
+
+// Sunk: no bezel, the glass let into the plate, a dark line along its top
+// and a light one at its foot (lines of no blur).
+:root[data-rack-screen='sunk'] #{$stage} #{$screens} {
+  border-color: transparent;
+  background:
+    $tint padding-box,
+    var(--stage-graticule) padding-box,
+    var(--stage-screen) border-box;
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, #{$black} 55%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, #{$edge-tint} 18%, transparent);
+}
+
+// Screwed: a bezel wide enough to hold a screw in each corner.
+:root[data-rack-screen='screws'] #{$stage} #{$screens} {
+  --screen-rim: max(var(--stage-bezel-width), 11px);
+  --screw-at: calc((var(--screen-rim) - 9px) / 2);
+
+  border-width: var(--screen-rim);
+  background:
+    $tint padding-box,
+    var(--stage-graticule) padding-box,
+    var(--stage-screen) padding-box,
+    $screw left var(--screw-at) top var(--screw-at) / 9px 9px no-repeat border-box,
+    $screw right var(--screw-at) top var(--screw-at) / 9px 9px no-repeat border-box,
+    $screw left var(--screw-at) bottom var(--screw-at) / 9px 9px no-repeat border-box,
+    $screw right var(--screw-at) bottom var(--screw-at) / 9px 9px no-repeat border-box,
+    var(--stage-bezel) border-box;
+}

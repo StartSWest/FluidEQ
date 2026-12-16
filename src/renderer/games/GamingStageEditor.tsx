@@ -138,10 +138,13 @@ interface IGamingStageEditorProps {
  * and My curves are one of the places it can start from.
  */
 const GamingStageEditor = ({ stage, gameName }: IGamingStageEditorProps) => {
+  // A stage's card, in the stage's frame the Curve's stands in too.
   if (stage === 'headset') {
     return (
-      <div className="gaming-editor">
-        <DspHeadsetStage isGame />
+      <div className="gaming-editor gaming-editor--rack">
+        <div className="dsp-stage">
+          <DspHeadsetStage isGame />
+        </div>
       </div>
     );
   }
