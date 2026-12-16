@@ -351,7 +351,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // The filter page dims when the global switch goes off. Crossfade is a player
 // transition in a separate rail group and deliberately remains interactive.
-.dsp-stage {
+//
+// WHAT IS ON THE DEVICE DIMS, NEVER THE DEVICE (Ivan, 2026-12-16, the
+// Maximizer bypassed in Synthwave: the whole card washed out and see-through
+// over the theme's grid). The dim was the stage's own opacity, so the card a
+// DSP skin draws, its ground included, turned see-through and the worn
+// theme's picture showed through the knobs, the screen and the names. The
+// card keeps its ground, and its head and its body take the dim. With no
+// skin the stage has no ground of its own and reads as it always did.
+.dsp-stage > * > * {
   transition:
     opacity $motion-base $ease-out,
     filter $motion-base $ease-out;
@@ -362,9 +370,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // one read as broken rather than as switched off. The dim is the whole of it,
 // and it is the same dim every other unavailable thing in the app uses.
 .dsp-stage.is-disabled {
-  opacity: $disabled-opacity;
   pointer-events: none;
   user-select: none;
+
+  > * > * {
+    opacity: $disabled-opacity;
+  }
 }
 
 // A small figure beside a band's title: the Normalizer's live gain, the voice
