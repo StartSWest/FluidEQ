@@ -10,10 +10,12 @@ import {
   lookIsTheirs,
   type ILookListing,
   type TLookBuyFailure,
+  type TLookFetchFailure,
 } from '../../common/lookStore';
 import { useTranslation } from '../utils/I18nContext';
 import { chooseGraphLook } from '../utils/graphStyle';
 import { storeLookId, useStoreGraphLooks } from '../utils/storeGraphLooks';
+import { bringLook, useLookFetch } from './lookFetch';
 import { refreshLookStore, useLookStore } from './lookStoreState';
 import { useLookWorn, useWornControls } from './lookWorn';
 import { wearInstrument } from './wornInstruments';
@@ -29,8 +31,16 @@ import { wearRackSkin, wearWindowTheme } from './wornLooks';
 export type TLookWear =
   /** Drawn by a newer FluidEQ: never worn here, where it would draw wrong. */
   | { state: 'newer' }
-  /** Its file is still on its way. */
-  | { state: 'downloading' }
+  /**
+   * Its file is not on this computer yet: `bring` asks for it, `fetching`
+   * while it comes, `failure` when it could not.
+   */
+  | {
+      state: 'downloading';
+      fetching: boolean;
+      failure?: TLookFetchFailure;
+      bring: () => void;
+    }
   /**
    * Worn now. A theme or a graph style is changed for another, never taken
    * off to nothing, so those have no `takeOff`.
@@ -56,6 +66,7 @@ export const useLookWear = (look: ILookListing): TLookWear => {
   const graphLooks = useStoreGraphLooks();
   const graphId = storeLookId(look.id);
   const here = packs.some((pack) => pack.id === look.id);
+  const fetch = useLookFetch(look.id);
   // A graph style on a form this app does not draw is a newer FluidEQ's too.
   const graphTooNew =
     look.kind === 'graph' &&
@@ -65,7 +76,12 @@ export const useLookWear = (look: ILookListing): TLookWear => {
     return { state: 'newer' };
   }
   if (!here) {
-    return { state: 'downloading' };
+    return {
+      state: 'downloading',
+      fetching: fetch?.state === 'fetching',
+      ...(fetch?.state === 'failed' ? { failure: fetch.reason } : {}),
+      bring: () => bringLook(look.id),
+    };
   }
   const instrument =
     look.kind === 'wave' || look.kind === 'meter' ? look.kind : undefined;
@@ -109,6 +125,27 @@ export const useLookWear = (look: ILookListing): TLookWear => {
     },
     wearHere: putOn,
   };
+};
+
+/**
+ * A card's Wear pressed before its file was here: the file is asked for, and
+ * the look is put on where it stands the moment it arrives, so one press
+ * does it. One at a time.
+ */
+let wearOnArrival: string | undefined;
+
+export const wearWhenHere = (id: string) => {
+  wearOnArrival = id;
+};
+
+export const useWearOnArrival = (look: ILookListing, wear: TLookWear) => {
+  const ready = wear.state === 'ready' ? wear : undefined;
+  useEffect(() => {
+    if (ready && wearOnArrival === look.id) {
+      wearOnArrival = undefined;
+      ready.wearHere();
+    }
+  }, [look.id, ready]);
 };
 
 /**

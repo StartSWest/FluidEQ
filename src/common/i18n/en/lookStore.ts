@@ -149,6 +149,9 @@ const lookStore = {
   'lookStore.page.worn': 'Worn now',
   'lookStore.page.takeOff': 'Take it off',
   'lookStore.page.downloading': 'Coming to this computer…',
+  'lookStore.page.fetchFailed': 'It could not come to this computer.',
+  'lookStore.page.fetchPaused':
+    'Downloads are paused for today. It comes once they open again.',
   'lookStore.page.offSale': 'No longer sold. Yours stays yours.',
   'lookStore.buy.title': 'Buy {name}',
   'lookStore.buy.lead':

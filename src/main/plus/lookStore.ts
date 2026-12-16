@@ -17,6 +17,8 @@ import {
   type ILookListing,
   type ILookStore,
   type TLookBuyOutcome,
+  type TLookFetchFailure,
+  type TLookFetchOutcome,
   type TLookStoreOutcome,
 } from '../../common/lookStore';
 import {
@@ -71,6 +73,11 @@ export interface ILookStoreService {
   /** What is known now, for the account signed in; undefined before the first answer. */
   known(): ILookStore | undefined;
   refreshNow(): Promise<TLookStoreOutcome>;
+  /**
+   * Brings one look's file to this computer now: the look a page was opened
+   * on, or Wear pressed on. Shared while it is on its way.
+   */
+  fetchPack(packId: string): Promise<TLookFetchOutcome>;
   buy(packId: string, price: number): Promise<TLookBuyOutcome>;
   /** One Store picture, as a data URL, or undefined while it cannot be had. */
   preview(packId: string, sha12: string): Promise<string | undefined>;
@@ -99,6 +106,8 @@ export interface ILookStoreDeps {
    */
   previewDisk?: IDiskCache;
   fetchImpl?: typeof fetch;
+  /** Where a file that could not be brought here is told, with its reason. */
+  logger?: { warn(message: string): void };
 }
 
 const refusalWord = async (response: Response): Promise<unknown> => {
@@ -120,6 +129,7 @@ export const createLookStore = ({
   onSpent,
   previewDisk,
   fetchImpl = fetch,
+  logger,
 }: ILookStoreDeps): ILookStoreService => {
   let record: ILookStoreRecord | undefined;
   let loaded = false;
@@ -205,41 +215,49 @@ export const createLookStore = ({
   const download = async (
     auth: IGalleryAuth,
     packId: string,
-  ): Promise<string | undefined> => {
-    const outcome = await media(auth, { lookPack: packId }, MAX_FILE_BYTES);
+  ): Promise<{ text: string } | { reason: TLookFetchFailure }> => {
+    const failed = { reason: 'failed' as const };
     let envelope: unknown;
-    if (outcome.kind === 'bytes') {
-      try {
+    try {
+      const outcome = await media(auth, { lookPack: packId }, MAX_FILE_BYTES);
+      if (outcome.kind === 'paused' || outcome.kind === 'refused') {
+        return { reason: outcome.kind };
+      }
+      if (outcome.kind === 'bytes') {
         envelope = JSON.parse(Buffer.from(outcome.bytes).toString('utf8'));
-      } catch {
-        return undefined;
+      } else {
+        const response = await rpc(auth, 'look_pack_file', { p_pack: packId });
+        if (!response.ok) {
+          return response.status === 429 ? { reason: 'paused' } : failed;
+        }
+        envelope = await response.json();
       }
-    } else if (outcome.kind === 'fallback') {
-      const response = await rpc(auth, 'look_pack_file', { p_pack: packId });
-      if (!response.ok) {
-        return undefined;
-      }
-      envelope = await response.json();
-    } else {
-      return undefined;
+    } catch {
+      return failed;
     }
     if (!isScenePackEnvelope(envelope)) {
-      return undefined;
+      return failed;
     }
     const text = verify(envelope);
     // Signed by FluidEQ, and the pack it says it is: anything else is never kept.
     if (text === undefined) {
-      return undefined;
+      return failed;
     }
     // A pack too new for this app is kept all the same, so a newer FluidEQ
     // draws it without fetching it again; it must still say it is this one.
     const read = readLookPack(text);
     if (read.ok) {
-      return read.pack.id === packId ? text : undefined;
+      return read.pack.id === packId ? { text } : failed;
     }
     return read.reason === 'too-new' && 'id' in read && read.id === packId
-      ? text
-      : undefined;
+      ? { text }
+      : failed;
+  };
+
+  const told = (packId: string, reason: TLookFetchFailure) => {
+    logger?.warn(
+      `Look pack ${packId} did not come to this computer: ${reason}`,
+    );
   };
 
   const adopt = (next: ILookStoreRecord) => {
@@ -277,29 +295,117 @@ export const createLookStore = ({
     }
     const listing = parseLookListing(await response.json());
     askedAsMember = plusMember();
-    const kept = stored()?.userId === userId ? (stored()?.files ?? {}) : {};
-    // One pack after another, never all at once: a new computer fetches its
-    // handful inside the server's daily fence, and a failure keeps the copy
-    // already here.
-    const files = await listing
-      .filter((look) => lookIsTheirs(look, askedAsMember, Date.now()))
-      .reduce<Promise<ILookStoreRecord['files']>>(async (prior, pack) => {
-        const done = await prior;
-        const have = kept[pack.id];
-        if (have && have.version >= pack.version) {
-          return { ...done, [pack.id]: have };
-        }
-        const text = await download(auth, pack.id);
-        if (text !== undefined) {
-          return { ...done, [pack.id]: { version: pack.version, text } };
-        }
-        return have ? { ...done, [pack.id]: have } : done;
-      }, Promise.resolve({}));
     if (accountId() !== userId) {
       return { ok: false, reason: 'signed-out' };
     }
+    // The listing is answered at once, with the files already here. It used
+    // to wait for every file the account has, one after another: an account
+    // with every look (Plus, an admin: 230) waited minutes on an empty Store,
+    // and past the server's daily fence the files never came at all, so each
+    // page said "Coming to this computer" for good (Ivan, 2026-12-16). A file
+    // is now brought when it is wanted (`fetchPack`); only the ones here
+    // that the server has a newer version of are renewed, after the answer.
+    const theirs = listing.filter((look) =>
+      lookIsTheirs(look, askedAsMember, Date.now()),
+    );
+    const kept = stored()?.userId === userId ? (stored()?.files ?? {}) : {};
+    const files = Object.fromEntries(
+      theirs.flatMap(({ id }) => (kept[id] ? [[id, kept[id]] as const] : [])),
+    );
     adopt({ userId, listing, files });
+    renewKept(userId, auth, theirs).catch(() => undefined);
     return { ok: true, store: storeOf(listing, files) };
+  };
+
+  /** Puts one file in the record kept for this account, if it is still theirs. */
+  const keepFile = (
+    userId: string,
+    packId: string,
+    version: number,
+    text: string,
+  ) => {
+    const latest = stored();
+    if (!latest || latest.userId !== userId || accountId() !== userId) {
+      return false;
+    }
+    adopt({
+      ...latest,
+      files: { ...latest.files, [packId]: { version, text } },
+    });
+    return true;
+  };
+
+  /**
+   * The files here that the server has a newer version of, one after another,
+   * so a look's update reaches a computer that already wears it. Stops at the
+   * server's pause: the rest keep the copy they have.
+   */
+  const renewKept = async (
+    userId: string,
+    auth: IGalleryAuth,
+    theirs: readonly ILookListing[],
+  ) => {
+    const kept = stored()?.files ?? {};
+    const stale = theirs.filter(
+      ({ id, version }) => kept[id] !== undefined && kept[id].version < version,
+    );
+    // One at a time, each after the one before, inside the server's daily
+    // fence; its pause stops the rest, which keep the copy they have.
+    await stale.reduce<Promise<boolean>>(async (going, look) => {
+      if (!(await going)) {
+        return false;
+      }
+      const got = await download(auth, look.id);
+      if ('reason' in got) {
+        told(look.id, got.reason);
+        return got.reason !== 'paused';
+      }
+      return keepFile(userId, look.id, look.version, got.text);
+    }, Promise.resolve(true));
+  };
+
+  const fetching = new Map<string, Promise<TLookFetchOutcome>>();
+
+  const fetchPack = (packId: string): Promise<TLookFetchOutcome> => {
+    const asked = fetching.get(packId);
+    if (asked) {
+      return asked;
+    }
+    const request = (async (): Promise<TLookFetchOutcome> => {
+      const userId = accountId();
+      if (!userId) {
+        return { ok: false, reason: 'signed-out' };
+      }
+      let current = stored();
+      if (current?.userId !== userId) {
+        await refreshNow();
+        current = stored();
+      }
+      const look = current?.listing.find(({ id }) => id === packId);
+      if (!current || !look || !lookIsTheirs(look, plusMember(), Date.now())) {
+        return { ok: false, reason: 'not-theirs' };
+      }
+      const have = current.files[packId];
+      if (have && have.version >= look.version) {
+        return { ok: true };
+      }
+      const auth = await authFor(userId);
+      if (!auth) {
+        return { ok: false, reason: 'signed-out' };
+      }
+      const got = await download(auth, packId);
+      if ('reason' in got) {
+        told(packId, got.reason);
+        return { ok: false, reason: got.reason };
+      }
+      return keepFile(userId, packId, look.version, got.text)
+        ? { ok: true }
+        : { ok: false, reason: 'signed-out' };
+    })().finally(() => {
+      fetching.delete(packId);
+    });
+    fetching.set(packId, request);
+    return request;
   };
 
   const refreshNow = (): Promise<TLookStoreOutcome> => {
@@ -343,6 +449,8 @@ export const createLookStore = ({
     const answer: unknown = await response.json();
     onSpent?.();
     await refreshNow();
+    // Its file at once, so Wear is there when the page says it is theirs.
+    await fetchPack(packId);
     return {
       ok: true,
       balance:
@@ -422,6 +530,7 @@ export const createLookStore = ({
   return {
     known,
     refreshNow,
+    fetchPack,
     buy,
     preview,
     subscribe: (listener) => {

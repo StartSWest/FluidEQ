@@ -131,6 +131,8 @@ const makeStore = ({
   plus = membership('none'),
   online = { up: true },
   asked = [] as string[],
+  media = 'bytes' as 'bytes' | 'paused',
+  warned = [] as string[],
 } = {}) =>
   createLookStore({
     config: {
@@ -149,11 +151,18 @@ const makeStore = ({
     media: async (_auth, item) => {
       const id = 'lookPack' in item ? item.lookPack : '';
       asked.push(id);
+      if (media === 'paused') {
+        return {
+          kind: 'paused',
+          paused: { reason: 'daily', resetsAt: new Date().toISOString() },
+        } as never;
+      }
       return {
         kind: 'bytes',
         bytes: new Uint8Array(Buffer.from(JSON.stringify(envelopeOf(id)))),
       };
     },
+    logger: { warn: (message: string) => warned.push(message) },
     fetchImpl: (async (url: string | URL) => {
       if (!online.up) {
         throw new TypeError('offline');
@@ -167,17 +176,83 @@ const makeStore = ({
 const worn = (ids: { id: string }[] | undefined) =>
   (ids ?? []).map(({ id }) => id).sort();
 
+/** Brings each look's file, as a page opened or Wear pressed does. */
+const bringAll = async (
+  looks: ReturnType<typeof makeStore>,
+  ids: readonly string[],
+) => Promise.all(ids.map((id) => looks.fetchPack(id)));
+
+describe("main's Store answers at once, and brings a file when it is wanted", () => {
+  it('answers the listing without fetching any file, then brings the one asked for', async () => {
+    // Ivan, 2026-12-16: an account with every look waited minutes on an
+    // empty Store while every file came, and past the server's daily fence
+    // none did, so each page said "Coming to this computer" for good.
+    const asked: string[] = [];
+    const looks = makeStore({ asked });
+    const outcome = await looks.refreshNow();
+    expect(outcome.ok && outcome.store.listing).toHaveLength(4);
+    expect(asked).toEqual([]);
+    expect(await looks.fetchPack('plain-theme')).toEqual({ ok: true });
+    expect(asked).toEqual(['plain-theme']);
+    expect(worn(looks.known()?.packs)).toEqual(['plain-theme']);
+    // Asked again with the file here: nothing fetched twice.
+    expect(await looks.fetchPack('plain-theme')).toEqual({ ok: true });
+    expect(asked).toEqual(['plain-theme']);
+  });
+
+  it('says the server paused downloads, and tells the log, rather than waiting', async () => {
+    const warned: string[] = [];
+    const looks = makeStore({ media: 'paused', warned });
+    await looks.refreshNow();
+    expect(await looks.fetchPack('plain-theme')).toEqual({
+      ok: false,
+      reason: 'paused',
+    });
+    expect(warned).toEqual([
+      'Look pack plain-theme did not come to this computer: paused',
+    ]);
+    expect(looks.known()?.packs).toEqual([]);
+  });
+
+  it('renews, after answering, a file kept here that the server has a newer version of', async () => {
+    const store = memoryStore();
+    store.value = {
+      userId: ME,
+      listing: [],
+      files: { 'plain-theme': { version: 0, text: FILES['plain-theme'] } },
+    };
+    const asked: string[] = [];
+    const looks = makeStore({ store, asked });
+    const renewed = new Promise<void>((resolve) => {
+      looks.subscribe(() => {
+        if (store.value?.files['plain-theme']?.version === 1) {
+          resolve();
+        }
+      });
+    });
+    await looks.refreshNow();
+    await renewed;
+    // Only the kept one: the looks never brought here stay unasked.
+    expect(asked).toEqual(['plain-theme']);
+  });
+});
+
 describe("main's Store with a look newer than this app", () => {
   it('keeps its signed file, names it, and wears only what it can draw', async () => {
     const store = memoryStore();
-    const outcome = await makeStore({ store }).refreshNow();
+    const looks = makeStore({ store });
+    const outcome = await looks.refreshNow();
     expect(outcome.ok).toBe(true);
-    if (!outcome.ok) {
-      return;
-    }
+    const brought = await bringAll(
+      looks,
+      NEWER.map(({ id }) => id),
+    );
+    // The mismatched file is refused; every other comes.
+    expect(brought.map((each) => each.ok)).toEqual([true, true, true, false]);
+    const known = looks.known();
     // The positive control: the look this app draws comes as a pack.
-    expect(outcome.store.packs.map(({ id }) => id)).toEqual(['plain-theme']);
-    expect([...outcome.store.newer].sort()).toEqual([
+    expect(known?.packs.map(({ id }) => id)).toEqual(['plain-theme']);
+    expect([...(known?.newer ?? [])].sort()).toEqual([
       'future-kind',
       'future-theme',
     ]);
@@ -188,14 +263,19 @@ describe("main's Store with a look newer than this app", () => {
       'plain-theme',
     ]);
     // And the listing keeps the newer kind as the account's.
-    expect(
-      outcome.store.listing.find(({ id }) => id === 'future-kind')?.kind,
-    ).toBe('newer');
+    expect(known?.listing.find(({ id }) => id === 'future-kind')?.kind).toBe(
+      'newer',
+    );
   });
 
   it('says the same from what it kept, with no connection', async () => {
     const store = memoryStore();
-    await makeStore({ store }).refreshNow();
+    const first = makeStore({ store });
+    await first.refreshNow();
+    await bringAll(
+      first,
+      NEWER.map(({ id }) => id),
+    );
     const later = makeStore({ store });
     expect(later.known()?.newer.sort()).toEqual([
       'future-kind',
@@ -208,24 +288,38 @@ describe("main's Store with a look newer than this app", () => {
 describe("main's Store with looks in Plus", () => {
   it('a Plus member is handed a look in Plus, never one that is only sold', async () => {
     const asked: string[] = [];
-    const outcome = await makeStore({
+    const looks = makeStore({
       looks: PLUS,
       plus: membership('active'),
       asked,
-    }).refreshNow();
-    expect(outcome.ok && worn(outcome.store.packs)).toEqual([
+    });
+    const outcome = await looks.refreshNow();
+    expect(outcome.ok && outcome.store.plusMember).toBe(true);
+    const brought = await bringAll(looks, [
       'plain-theme',
       'plus-theme',
+      'sold-theme',
     ]);
-    expect(outcome.ok && outcome.store.plusMember).toBe(true);
+    expect(brought).toEqual([
+      { ok: true },
+      { ok: true },
+      { ok: false, reason: 'not-theirs' },
+    ]);
+    expect(worn(looks.known()?.packs)).toEqual(['plain-theme', 'plus-theme']);
     expect(asked.sort()).toEqual(['plain-theme', 'plus-theme']);
   });
 
   it('without Plus, a look in Plus is neither fetched nor worn', async () => {
     const asked: string[] = [];
-    const outcome = await makeStore({ looks: PLUS, asked }).refreshNow();
-    expect(outcome.ok && worn(outcome.store.packs)).toEqual(['plain-theme']);
+    const looks = makeStore({ looks: PLUS, asked });
+    const outcome = await looks.refreshNow();
     expect(outcome.ok && outcome.store.plusMember).toBe(false);
+    expect(await looks.fetchPack('plus-theme')).toEqual({
+      ok: false,
+      reason: 'not-theirs',
+    });
+    await looks.fetchPack('plain-theme');
+    expect(worn(looks.known()?.packs)).toEqual(['plain-theme']);
     expect(asked).toEqual(['plain-theme']);
   });
 
@@ -235,6 +329,7 @@ describe("main's Store with looks in Plus", () => {
     const store = memoryStore();
     const looks = makeStore({ store, looks: PLUS, plus, online });
     await looks.refreshNow();
+    await bringAll(looks, ['plain-theme', 'plus-theme']);
     const told = jest.fn();
     looks.subscribe(told);
     online.up = false;
@@ -246,21 +341,24 @@ describe("main's Store with looks in Plus", () => {
     expect(Object.keys(store.value?.files ?? {})).toEqual(['plain-theme']);
   });
 
-  it('Plus starting asks the server again for the looks it opens', async () => {
+  it('Plus starting opens the looks it brings, fetched when wanted', async () => {
     const plus = membership('none');
     const asked: string[] = [];
     const looks = makeStore({ looks: PLUS, plus, asked });
     await looks.refreshNow();
+    await looks.fetchPack('plain-theme');
     expect(worn(looks.known()?.packs)).toEqual(['plain-theme']);
-    const refreshed = new Promise<void>((resolve) => {
+    const asksAgain = new Promise<void>((resolve) => {
       looks.subscribe(() => {
-        if (worn(looks.known()?.packs).includes('plus-theme')) {
+        if (looks.known()?.plusMember) {
           resolve();
         }
       });
     });
     plus.set('active');
-    await refreshed;
+    await asksAgain;
+    expect(await looks.fetchPack('plus-theme')).toEqual({ ok: true });
+    expect(worn(looks.known()?.packs)).toEqual(['plain-theme', 'plus-theme']);
     expect(asked).toContain('plus-theme');
   });
 });

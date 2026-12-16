@@ -8,6 +8,7 @@ import { ipcRenderer, type IpcRendererEvent } from 'electron';
 import type {
   ILookStore,
   TLookBuyOutcome,
+  TLookFetchOutcome,
   TLookStoreOutcome,
 } from '../common/lookStore';
 
@@ -19,6 +20,9 @@ export const lookStoreBridge = {
     ipcRenderer.invoke('look-store-buy', packId, price),
   lookStorePreview: (packId: string, sha12: string): Promise<string | null> =>
     ipcRenderer.invoke('look-store-preview', packId, sha12),
+  /** Brings one look's file to this computer now (`plus/lookStore.ts`). */
+  fetchLookPack: (packId: string): Promise<TLookFetchOutcome> =>
+    ipcRenderer.invoke('look-store-fetch', packId),
   onLookStoreChanged: (
     listener: (store: ILookStore | null) => void,
   ): (() => void) => {

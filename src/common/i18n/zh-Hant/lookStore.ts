@@ -131,6 +131,8 @@ const lookStore = {
   'lookStore.page.worn': '正在套用',
   'lookStore.page.takeOff': '取消套用',
   'lookStore.page.downloading': '正在下載到這台電腦…',
+  'lookStore.page.fetchFailed': '未能下載到這台電腦。',
+  'lookStore.page.fetchPaused': '今天的下載已暫停，恢復後就會下載。',
   'lookStore.page.offSale': '已停售。你的仍然屬於你。',
   'lookStore.buy.title': '購買 {name}',
   'lookStore.buy.lead': 'FluidEQ 的外觀，在你登入的每台電腦上永久屬於你。',

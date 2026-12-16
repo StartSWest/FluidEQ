@@ -19,7 +19,12 @@ import BuyLookDialog from './BuyLookDialog';
 import LookCardFace from './LookCardFace';
 import { kindKeyOf, LookTerms } from './LookParts';
 import { useLookStore } from './lookStoreState';
-import { buyLook, useLookWear } from './lookWear';
+import {
+  buyLook,
+  useLookWear,
+  useWearOnArrival,
+  wearWhenHere,
+} from './lookWear';
 import { useLookWorn } from './lookWorn';
 
 /** Each kind's mark, the one the Store's rail and a look's page give it. */
@@ -58,7 +63,22 @@ export default function LookCard({
   const theirs = lookIsTheirs(look, plusMember, Date.now());
   const worn = useLookWorn(look) && theirs;
   const wear = useLookWear(look);
+  useWearOnArrival(look, wear);
   const [buying, setBuying] = useState(false);
+  // Wear on a look whose file is not here yet asks for it and puts it on as
+  // it arrives; disabled only while it is on its way.
+  const onWear = (() => {
+    if (wear.state === 'ready') {
+      return wear.wearHere;
+    }
+    if (wear.state === 'downloading' && !wear.fetching) {
+      return () => {
+        wearWhenHere(look.id);
+        wear.bring();
+      };
+    }
+    return undefined;
+  })();
   return (
     <article
       className={`gallery-card look-card look-card--${look.kind}${worn ? ' look-card--worn' : ''}`}
@@ -103,8 +123,9 @@ export default function LookCard({
               type="button"
               className="button small subtle look-card__key"
               aria-label={t('lookStore.card.wear', { name })}
-              disabled={wear.state !== 'ready'}
-              onClick={wear.state === 'ready' ? wear.wearHere : undefined}
+              aria-busy={wear.state === 'downloading' && wear.fetching}
+              disabled={onWear === undefined}
+              onClick={onWear}
             >
               {t('lookStore.page.wear')}
             </button>

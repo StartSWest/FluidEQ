@@ -148,6 +148,9 @@ const lookStore = {
   'lookStore.page.worn': 'Надето сейчас',
   'lookStore.page.takeOff': 'Снять',
   'lookStore.page.downloading': 'Загружается на этот компьютер…',
+  'lookStore.page.fetchFailed': 'Не удалось загрузить на этот компьютер.',
+  'lookStore.page.fetchPaused':
+    'Загрузки на сегодня приостановлены. Загрузится, как только они возобновятся.',
   'lookStore.page.offSale': 'Больше не продаётся. Ваш остаётся вашим.',
   'lookStore.buy.title': 'Купить {name}',
   'lookStore.buy.lead':

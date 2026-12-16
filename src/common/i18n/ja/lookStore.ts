@@ -140,6 +140,9 @@ const lookStore = {
   'lookStore.page.worn': '付けています',
   'lookStore.page.takeOff': '外す',
   'lookStore.page.downloading': 'このコンピューターに届いています…',
+  'lookStore.page.fetchFailed': 'このコンピューターに届きませんでした。',
+  'lookStore.page.fetchPaused':
+    '本日のダウンロードは一時停止中です。再開しだい届きます。',
   'lookStore.page.offSale': '販売は終了しました。お持ちのものはそのままです。',
   'lookStore.buy.title': '{name} を購入',
   'lookStore.buy.lead':

@@ -141,6 +141,9 @@ const lookStore = {
   'lookStore.page.worn': '지금 입힘',
   'lookStore.page.takeOff': '벗기기',
   'lookStore.page.downloading': '이 컴퓨터로 오는 중…',
+  'lookStore.page.fetchFailed': '이 컴퓨터로 가져오지 못했습니다.',
+  'lookStore.page.fetchPaused':
+    '오늘은 다운로드가 일시 중지되었습니다. 다시 열리면 도착합니다.',
   'lookStore.page.offSale':
     '더 이상 판매하지 않습니다. 내 것은 그대로 내 것입니다.',
   'lookStore.buy.title': '{name} 구매',

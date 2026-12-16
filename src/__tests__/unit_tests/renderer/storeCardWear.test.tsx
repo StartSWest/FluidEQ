@@ -10,7 +10,7 @@
  */
 
 import '@testing-library/jest-dom';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ILookListing, TLookListingKind } from 'common/lookStore';
 import LookCard from 'renderer/store/LookCard';
@@ -163,11 +163,39 @@ describe('Wear it on a card', () => {
     expect(mockWear.theme).not.toHaveBeenCalled();
   });
 
-  it('waits, its place kept, while the look’s file is on its way', () => {
-    render(<LookCard look={look('look', 'theme')} onOpen={jest.fn()} />);
-    expect(
-      screen.getByRole('button', { name: 'lookStore.card.wear:look' }),
-    ).toBeDisabled();
+  it('brings a look whose file is not here, waits in its place, and puts it on as it arrives', async () => {
+    // Ivan, 2026-12-16: the file used to come only with every other one,
+    // so a card's Wear stood disabled for good. One press now asks for it.
+    let arrive: (outcome: { ok: true }) => void = () => undefined;
+    const fetchLookPack = jest.fn(
+      () =>
+        new Promise<{ ok: true }>((resolve) => {
+          arrive = resolve;
+        }),
+    );
+    Object.defineProperty(window, 'electron', {
+      configurable: true,
+      value: { ipcRenderer: { fetchLookPack } },
+    });
+    const card = render(
+      <LookCard look={look('look', 'theme')} onOpen={jest.fn()} />,
+    );
+    const key = screen.getByRole('button', {
+      name: 'lookStore.card.wear:look',
+    });
+    expect(key).toBeEnabled();
+    await userEvent.click(key);
+    expect(fetchLookPack).toHaveBeenCalledWith('look');
+    // On its way: the key keeps its place, and cannot be pressed twice.
+    expect(key).toBeDisabled();
+    expect(mockWear.theme).not.toHaveBeenCalled();
+    // The file comes: main tells the Store, and the look is put on.
+    mockState.ids = ['look'];
+    await act(async () => {
+      arrive({ ok: true });
+    });
+    card.rerender(<LookCard look={look('look', 'theme')} onOpen={jest.fn()} />);
+    expect(mockWear.theme).toHaveBeenCalledWith('look');
   });
 
   it('says Buy, never Wear, for a look in Plus that is not the account’s', () => {

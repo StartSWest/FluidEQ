@@ -217,6 +217,7 @@ const registerMemberServices = ({
     previewDisk: createLookPreviewDiskCache(
       path.join(userDataDir, 'look-pictures'),
     ),
+    logger: log,
     // A look bought moves the credits' balance the scene store shows.
     onSpent: () => {
       sceneOwnership.refreshNow().catch(() => undefined);

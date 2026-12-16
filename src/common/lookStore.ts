@@ -165,6 +165,16 @@ export type TLookStoreFailure =
 export type TLookStoreOutcome =
   { ok: true; store: ILookStore } | { ok: false; reason: TLookStoreFailure };
 
+/**
+ * Why a look's file could not be brought to this computer: no account, not
+ * the account's, the server's downloads paused for today, refused, or it did
+ * not come (offline, a file that did not check out).
+ */
+export type TLookFetchFailure =
+  'signed-out' | 'not-theirs' | 'paused' | 'refused' | 'failed';
+export type TLookFetchOutcome =
+  { ok: true } | { ok: false; reason: TLookFetchFailure };
+
 export type TLookBuyFailure =
   | TLookStoreFailure
   | 'already-owned'

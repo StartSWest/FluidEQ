@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
 import {
   lookPackName,
@@ -35,11 +35,13 @@ import LookSides, {
   groundClass,
   useWindowSide,
 } from './LookSides';
+import { bringLook } from './lookFetch';
 import { useLookStore } from './lookStoreState';
 import {
   buyLook,
   useLookWear,
   useWearOnceTheirs,
+  type TLookWear,
   wearWhenTheirs,
 } from './lookWear';
 
@@ -90,6 +92,46 @@ function LookBrings({ parts }: { parts: TLookPackPart[] }) {
   );
 }
 
+/**
+ * A look of the account's whose file is not here yet. The page asks for it
+ * as it opens, says so while it comes, and says it could not come, with a
+ * way to try again, rather than waiting for good.
+ */
+function LookArriving({
+  id,
+  wear,
+}: {
+  id: string;
+  wear: Extract<TLookWear, { state: 'downloading' }>;
+}) {
+  const { t } = useTranslation();
+  const { bring, failure } = wear;
+  // Once as the page opens on it; after a failure, only Try again asks.
+  useEffect(() => bringLook(id), [id]);
+  if (failure) {
+    return (
+      <div className="look-page__keys">
+        <p className="look-page__note" role="alert">
+          {t(
+            failure === 'paused'
+              ? 'lookStore.page.fetchPaused'
+              : 'lookStore.page.fetchFailed',
+          )}
+        </p>
+        <button type="button" className="button small subtle" onClick={bring}>
+          {t('lookStore.retry')}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <p className="look-page__note" role="status">
+      <span className="store-status__spinner" aria-hidden="true" />
+      {t('lookStore.page.downloading')}
+    </p>
+  );
+}
+
 /** What the account can do with a look it has: wear it, or take it off. */
 function WearKeys({ look }: { look: ILookListing }) {
   const { t } = useTranslation();
@@ -102,12 +144,7 @@ function WearKeys({ look }: { look: ILookListing }) {
     );
   }
   if (wear.state === 'downloading') {
-    return (
-      <p className="look-page__note" role="status">
-        <span className="store-status__spinner" aria-hidden="true" />
-        {t('lookStore.page.downloading')}
-      </p>
-    );
+    return <LookArriving id={look.id} wear={wear} />;
   }
   if (wear.state === 'worn') {
     return (

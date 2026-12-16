@@ -12,6 +12,7 @@ import {
 import { LOOK_PACK_ID } from '../../common/lookPack';
 import type {
   TLookBuyOutcome,
+  TLookFetchOutcome,
   TLookStoreOutcome,
 } from '../../common/lookStore';
 import type { ILookStoreService } from '../plus/lookStore';
@@ -27,6 +28,7 @@ const CHANNELS = [
   'look-store-get',
   'look-store-buy',
   'look-store-preview',
+  'look-store-fetch',
 ] as const;
 const SHA12 = /^[0-9a-f]{12}$/;
 
@@ -80,6 +82,18 @@ export const registerLookStoreIpc = ({
       return isAccountConfigured(config)
         ? looks.buy(packId, price)
         : Promise.resolve(unavailable);
+    },
+  );
+
+  ipcMain.handle(
+    'look-store-fetch',
+    (_event, packId: unknown): Promise<TLookFetchOutcome> => {
+      if (typeof packId !== 'string' || !LOOK_PACK_ID.test(packId)) {
+        return Promise.resolve({ ok: false, reason: 'not-theirs' });
+      }
+      return isAccountConfigured(config)
+        ? looks.fetchPack(packId)
+        : Promise.resolve({ ok: false, reason: 'signed-out' });
     },
   );
 
