@@ -48,6 +48,7 @@ import SmartEqRunner from './soundChat/SmartEqRunner';
 import useMainEditorWhile from './utils/useMainEditorWhile';
 import PresetToneFeed from './dsp/PresetToneFeed';
 import PresetEditLive from './eq/ownPresets/PresetEditLive';
+import PresetDraftKeeper from './eq/ownPresets/PresetDraftKeeper';
 import GamingProfileEditGuard from './games/GamingProfileEditGuard';
 import './styles/App.scss';
 import './styles/DevicePlate.scss';
@@ -810,6 +811,8 @@ const AppContent = () => {
               {/* A preset of the listener's own being edited, heard as it
                   is shaped, whichever page it is shaped on. */}
               <PresetEditLive />
+              {/* And kept across closing the app, to come back as it was. */}
+              <PresetDraftKeeper />
               {/* A Gaming profile's copy closed once its game is no longer
                   the sound on. */}
               <GamingProfileEditGuard />

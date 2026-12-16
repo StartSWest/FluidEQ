@@ -146,6 +146,35 @@ export const startPresetEditSession = (
   });
 };
 
+/**
+ * A draft kept from the last run of the app, opened again as it was
+ * (`PresetDraftKeeper`): playing over `before`, or parked with `parked.rack`.
+ */
+export const reopenPresetEdit = (
+  kept: Pick<IPresetEditSession, 'presetId' | 'name' | 'isNew' | 'isDirty'> & {
+    base: IEqSettings;
+    curve: IEqSettings;
+    isAside: boolean;
+  },
+  returns:
+    | { before: IPresetEditRestore | undefined }
+    | { parked: { rack: IDspSettings } },
+) => {
+  const parked = 'parked' in returns ? returns.parked : undefined;
+  restore = 'before' in returns ? returns.before : undefined;
+  publish({
+    presetId: kept.presetId,
+    name: kept.name,
+    isNew: kept.isNew,
+    base: kept.base,
+    bands: draftBandsOf(kept.curve),
+    isDirty: kept.isDirty,
+    // A parked draft waits in its bar, never in an open editor.
+    isAside: parked !== undefined || kept.isAside,
+    ...(parked ? { parked } : {}),
+  });
+};
+
 export const endPresetEditSession = () => {
   restore = undefined;
   publish(undefined);
