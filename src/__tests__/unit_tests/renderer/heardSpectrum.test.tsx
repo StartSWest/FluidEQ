@@ -119,4 +119,35 @@ describe('the sound as heard, for the Curve’s graph', () => {
     });
     expect(onArrive).toHaveBeenCalledTimes(2);
   });
+
+  it('closes quietly over a capture that stopped first, and still throws what is not that', () => {
+    // Ivan's window, 2026-12-16 16:22: the DSP page closing after the capture
+    // had stopped threw InvalidAccessError from this unmount, three times,
+    // and the window's recovery gave up.
+    const stopped = makeTap(48_000);
+    stopped.source.disconnect.mockImplementation(() => {
+      throw new DOMException(
+        'the given destination is not connected',
+        'InvalidAccessError',
+      );
+    });
+    jest
+      .mocked(useAnalysisTap)
+      .mockReturnValue(stopped as unknown as ReturnType<typeof useAnalysisTap>);
+    const into = holder();
+    const first = render(<HeardSpectrum into={into} onArrive={() => undefined} />);
+    expect(() => first.unmount()).not.toThrow();
+    expect(into.current).toBeUndefined();
+
+    // The control: any other failure is still a failure.
+    const broken = makeTap(48_000);
+    broken.source.disconnect.mockImplementation(() => {
+      throw new DOMException('something else', 'InvalidStateError');
+    });
+    jest
+      .mocked(useAnalysisTap)
+      .mockReturnValue(broken as unknown as ReturnType<typeof useAnalysisTap>);
+    const second = render(<HeardSpectrum into={holder()} onArrive={() => undefined} />);
+    expect(() => second.unmount()).toThrow('something else');
+  });
 });

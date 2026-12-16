@@ -317,6 +317,29 @@ export const connectLiveFrameReader = (
   });
 };
 
+/**
+ * Takes one reader's edge off the capture's source, and only that one: the
+ * source feeds the graph and the meters too. A capture that stopped first has
+ * already disconnected its source from everything, and a second disconnect
+ * answers InvalidAccessError: the work is done. Thrown from an unmount, that
+ * error took the whole window down (the DSP page's curve, 2026-12-16: three
+ * reloads, then "recovery budget exhausted").
+ */
+export const disconnectReader = (
+  source: AudioNode,
+  reader: AudioNode,
+): void => {
+  try {
+    source.disconnect(reader);
+  } catch (error) {
+    if (
+      !(error instanceof DOMException && error.name === 'InvalidAccessError')
+    ) {
+      throw error;
+    }
+  }
+};
+
 /** Build the drawing's analyser beside the pump's, on the same source. */
 export const connectDrawAnalyser = (
   context: BaseAudioContext,

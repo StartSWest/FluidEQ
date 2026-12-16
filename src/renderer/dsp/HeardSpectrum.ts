@@ -6,7 +6,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, type MutableRefObject } from 'react';
 import { useAnalysisTap, useLiveAudioControl } from '../audio/LiveAudioContext';
-import { connectDrawAnalyser } from '../graph/liveFrameReader';
+import {
+  connectDrawAnalyser,
+  disconnectReader,
+} from '../graph/liveFrameReader';
 import type { IDspAnalyser } from './store';
 
 /** A spectrum to draw behind a curve, and the rate its bins are spaced at. */
@@ -66,7 +69,8 @@ const HeardSpectrum = ({ into, onArrive }: IHeardSpectrumProps) => {
     onArrive();
     return () => {
       target.current = undefined;
-      tap.source.disconnect(analyser);
+      // The capture may have stopped first (`disconnectReader`).
+      disconnectReader(tap.source, analyser);
     };
   }, [tap, target, onArrive]);
 
