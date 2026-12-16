@@ -10,7 +10,14 @@ import { setGalleryNotice } from './galleryActions';
 import GalleryListNotice from './GalleryListNotice';
 import { markGalleryStale } from './galleryStore';
 import { categoriesLabel, ScenePicture } from './GalleryParts';
-import { loadMyScenes, publicationId, sentOnly, type TMine } from './myScenes';
+import {
+  isSubmissionOf,
+  loadMyScenes,
+  publicationId,
+  sentOnly,
+  submissionId,
+  type TMine,
+} from './myScenes';
 import { rememberMyScenes } from './myScenesCount';
 import { openPlusPlace } from './plusNavigation';
 import SubmittedSceneRow, { ReviewState } from './SubmittedSceneRow';
@@ -100,12 +107,11 @@ function YourScenesList({ me }: IYourScenesProps) {
                 scenes: current.scenes.filter(
                   (entry) => publicationId(entry) !== publicationId(scene),
                 ),
-                // Taking a scene down takes down what it had waiting too.
-                sent: scene.official
-                  ? current.sent
-                  : current.sent.filter(
-                      (entry) => entry.sceneId !== scene.sceneId,
-                    ),
+                // Taking a scene down takes down what it had waiting too,
+                // FluidEQ's own included since server 0165.
+                sent: current.sent.filter(
+                  (entry) => !isSubmissionOf(scene, entry),
+                ),
               }
             : current,
         );
@@ -120,12 +126,15 @@ function YourScenesList({ me }: IYourScenesProps) {
 
   // A scene that was only ever waiting, or was not approved, taken back by
   // the same press that takes a published one down: the server removes what
-  // waits along with anything published.
+  // waits along with anything published. One of FluidEQ's own goes by its
+  // look id, or the server looks in the sender's own folder, finds nothing
+  // and still answers ok.
   const withdraw = (submission: ISceneSubmission, name: string) => {
-    setWorking(submission.sceneId);
+    const id = submissionId(submission);
+    setWorking(id);
     setGalleryNotice(undefined);
     window.electron?.ipcRenderer
-      ?.unpublishScene?.(submission.sceneId)
+      ?.unpublishScene?.(id)
       .then((outcome) => {
         setWorking(undefined);
         setConfirming(undefined);
@@ -139,7 +148,7 @@ function YourScenesList({ me }: IYourScenesProps) {
             ? {
                 ...current,
                 sent: current.sent.filter(
-                  (entry) => entry.sceneId !== submission.sceneId,
+                  (entry) => submissionId(entry) !== id,
                 ),
               }
             : current,
@@ -157,10 +166,10 @@ function YourScenesList({ me }: IYourScenesProps) {
   const sentBefore =
     mine.state === 'ready' ? sentOnly(mine.scenes, mine.sent) : [];
   const sentFor = (scene: IPublishedScene) =>
-    mine.state === 'ready' && !scene.official
+    mine.state === 'ready'
       ? mine.sent.find(
           (entry) =>
-            entry.sceneId === scene.sceneId &&
+            isSubmissionOf(scene, entry) &&
             entry.state !== 'approved' &&
             entry.version > scene.version,
         )
@@ -256,23 +265,24 @@ function YourScenesList({ me }: IYourScenesProps) {
         (mine.scenes.length > 0 || sentBefore.length > 0) && (
           <ul className="gallery-rows">
             {me &&
-              sentBefore.map((submission) => (
-                <SubmittedSceneRow
-                  key={`sent:${submission.sceneId}`}
-                  submission={submission}
-                  me={me}
-                  busy={working === submission.sceneId}
-                  confirming={confirming === `sent:${submission.sceneId}`}
-                  onConfirm={(next) =>
-                    setConfirming(
-                      next ? `sent:${submission.sceneId}` : undefined,
-                    )
-                  }
-                  onWithdraw={() =>
-                    withdraw(submission, resolveSceneName(submission, locale))
-                  }
-                />
-              ))}
+              sentBefore.map((submission) => {
+                const id = submissionId(submission);
+                return (
+                  <SubmittedSceneRow
+                    key={`sent:${id}`}
+                    submission={submission}
+                    me={me}
+                    busy={working === id}
+                    confirming={confirming === `sent:${id}`}
+                    onConfirm={(next) =>
+                      setConfirming(next ? `sent:${id}` : undefined)
+                    }
+                    onWithdraw={() =>
+                      withdraw(submission, resolveSceneName(submission, locale))
+                    }
+                  />
+                );
+              })}
             {mine.scenes.map((scene) => {
               const sent = sentFor(scene);
               const name = resolveSceneName(scene, locale);

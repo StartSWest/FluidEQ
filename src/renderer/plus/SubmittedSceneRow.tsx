@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { noteIn } from 'common/sceneVersionNote';
+import { FLUIDEQ_CREATOR_ID } from 'common/plusGallery';
 import type { ISceneSubmission } from 'common/plusReview';
 import { resolveSceneName } from 'common/scenePacks';
 import MenuIcon from '../icons/MenuIcon';
@@ -108,7 +109,9 @@ export default function SubmittedSceneRow({
     >
       <ReviewPicture
         className="gallery-row__picture"
-        authorId={me}
+        // One of FluidEQ's own waits under the reserved creator, never under
+        // the publisher who sent it (server 0165).
+        authorId={submission.official ? FLUIDEQ_CREATOR_ID : me}
         sceneId={submission.sceneId}
         // Only what still waits has its files; an answered one is tidied.
         sha256={waiting ? submission.sha256 : undefined}
