@@ -28,6 +28,8 @@ const mic = own('Mic.scss');
 const controls = own('ThemeControls.scss');
 const composer = own('StudioChatComposer.scss');
 const modeSwitch = own('WindowModeSwitch.scss');
+const rails = own('ThemeRails.scss');
+const app = own('App.scss');
 
 const where = (rules: IRule[], test: (selector: string) => boolean) =>
   rules.filter((rule) => rule.selectors.some(test));
@@ -178,5 +180,28 @@ describe('the title bar’s switch between the app and the compact player', () =
     expect(first(slider, 'background')).toContain('var(--dress-on-face');
     // Control: with no theme the slider keeps the lit fill it always had.
     expect(first(slider, 'background')).toContain('var(--accent) 22%');
+  });
+});
+
+describe('the window’s own keys under a worn theme', () => {
+  it('stand in the theme’s track, and close’s danger is a red of the theme’s tone', () => {
+    const housing = where(rails, (sel) =>
+      sel.endsWith('.window-titlebar .window-titlebar__controls'),
+    );
+    expect(first(housing, 'background')).toContain('--dress-track-face');
+    const close = where(rails, (sel) =>
+      sel.endsWith('.window-control--close:hover:not(:disabled)'),
+    );
+    expect(first(close, 'background')).toContain('from var(--accent)');
+    // Control: with no theme close keeps Windows' own red.
+    expect(
+      first(
+        where(
+          app,
+          (sel) => sel === '.window-control--close:hover:not(:disabled)',
+        ),
+        'background',
+      ),
+    ).not.toContain('--accent');
   });
 });

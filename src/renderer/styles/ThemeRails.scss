@@ -448,3 +448,51 @@ $name: ':is(.header-wordmark__word, .player-title__wordmark) > .wordmark-letters
 :root[data-window-ink='dark'] .wordmark-letters__theme--light {
   display: inline;
 }
+
+// *** The window's own keys ************************************************
+
+// Minimise, maximise and close, dressed as the cluster beside them is
+// (`.titlebar-instrument`, `WindowModeSwitch.scss`): one housing in the
+// theme's track, each key the theme's key under the pointer and pressed
+// (Ivan, 2026-12-17: "make control buttons also themable"). They were
+// Windows' own: three full-height squares at the window's edge, and close a
+// stock red block that ran past a header made a floating pane. Close keeps a
+// clear danger under the pointer, in a red of the theme's own tone (its
+// accent's lightness and strength, turned to red) with the panes' white on
+// it. With no theme they stay Windows' own.
+:root[data-frame-tabs] #{$header} .window-titlebar__controls {
+  align-self: center;
+  gap: 0;
+  margin-block: 0;
+  margin-right: 0;
+  padding: 1px;
+  border: 1px solid var(--dress-track-edge, transparent);
+  border-radius: var(--dress-radius);
+  background: var(--dress-track-face, none);
+  box-shadow: var(--dress-track-relief, none);
+
+  > .window-control {
+    width: 40px;
+    height: $control-height-xs;
+    border-radius: var(--dress-option-radius);
+    color: $text-muted;
+
+    &:hover:not(:disabled) {
+      background: var(--dress-line-face-hover);
+      box-shadow: var(--dress-line-relief);
+      color: $text-primary;
+    }
+
+    &:active:not(:disabled) {
+      background: var(--dress-line-face-press);
+    }
+  }
+
+  > .window-control--close:hover:not(:disabled) {
+    background: oklch(
+      from var(--accent) clamp(0.5, l, 0.6) max(c, 0.15) 27
+    );
+    box-shadow: none;
+    color: $white;
+  }
+}
