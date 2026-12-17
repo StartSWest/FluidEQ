@@ -128,15 +128,15 @@ $plate-inner-radius: $frame-inner-radius;
   // *** The screen ********************************************************
 
   // The graph is the plate's screen from side to side: the screen's fill
-  // behind the drawing and the bezel as a band over and under it, where the
-  // rules between the graph and its neighbours were. No graticule: the graph
-  // draws its own grid.
+  // behind the drawing and a pixel of the theme's rule over and under it.
+  // No graticule: the graph draws its own grid. Not the bezel of a theme's
+  // screens (the rack's screens keep theirs): at a theme's 4 or 5px it read
+  // as a fat band under every head (Ivan, 2026-12-17: "I think it need to
+  // have a line but not that fat", "this is a problem in all themes").
   > .graph-wrapper > .graph-plot {
-    border: solid transparent;
-    border-width: var(--stage-bezel-width) 0;
-    background:
-      var(--stage-screen) padding-box,
-      var(--stage-bezel) border-box;
+    border: solid var(--stage-rule);
+    border-width: 1px 0;
+    background: var(--stage-screen) padding-box;
   }
 
   // Under its page the screen ends on the plate's own foot, which is its
@@ -154,21 +154,53 @@ $plate-inner-radius: $frame-inner-radius;
     background: var(--stage-band) padding-box;
   }
 
-  // The rack page's head ends on the same line as the EQ page's: the
-  // screen's bezel, at its width, rather than a rule of its own, so the two
-  // heads read as one part of the plate (Ivan, 2026-12-17, Blued Steel:
+  // The rack page's head ends on the same line as the EQ page's, so the
+  // two heads read as one part of the plate (Ivan, 2026-12-17, Blued Steel:
   // "make both top header on DSP and eq the same style and border").
   .dsp-studio__bar {
-    border-bottom: var(--stage-bezel-width) solid transparent;
-    background:
-      var(--stage-band) padding-box,
-      var(--stage-bezel) border-box;
+    border-bottom: 1px solid var(--stage-rule);
+    background: var(--stage-band) padding-box;
     box-shadow: none;
   }
 
+  // And as tall as the EQ page's head, whose band its pills' row sets at
+  // 46px (measured, 2026-12-17): the rack's bar stood 54px, its own 48px row
+  // and 8px of air over and under it, so the line under it fell 8px lower
+  // than the EQ page's on the same plate (Ivan: "make sure dsp and main we
+  // have same top bar width and height", "and same style in all themes").
+  .dsp-studio .dsp-header-line {
+    min-height: 46px;
+    padding-block: 0;
+  }
+
+  // One line everywhere: a pixel of the theme's rule under both heads, over
+  // and under the graph and under the EQ page's row of tabs. A bezel's pixel
+  // showed against the graph's black but melted into the plate, and the
+  // rack page's head had no line at all (Ivan, 2026-12-17: "put a border
+  // there ... same as in the main eq top options bar").
+
+  // THE RACK PAGE ON THE PLATE (Ivan, 2026-12-17, Chronograph and Blued
+  // Steel: "the dsp crap borders", "why the dsp skin card is square when the
+  // other windows are rounded"). The stage list stands on the plate with no
+  // rule down its side, a full-height line the other pages never draw, and
+  // the stage's card takes the panes' corner.
+  .studio-rail {
+    border-right-color: transparent;
+    box-shadow: none;
+  }
+
+  .dsp-card {
+    border-radius: $frame-inner-radius;
+  }
+
+  .dsp-card > .dsp-card-header {
+    border-radius: max(0px, calc(#{$frame-inner-radius} - 1px))
+      max(0px, calc(#{$frame-inner-radius} - 1px)) 0 0;
+  }
+
   // A row of tabs is a band across the plate. The EQ page's own row stands
-  // under the screen, whose bezel is the line over it, and over the sliders,
-  // and ends on the same line as the heads: the bezel, at its width (Ivan,
+  // under the screen, whose line is over it, and over the sliders, and ends
+  // on the same line as the heads (Ivan,
   // 2026-12-17: "fix the buttom line on the slider top pane to be also as
   // the other lines in other pages").
   > .middle-content
@@ -176,10 +208,8 @@ $plate-inner-radius: $frame-inner-radius;
     > .workspace-tab-panel__row
     > .eq-layer-tabs {
     border-top: 0;
-    border-bottom: var(--stage-bezel-width) solid transparent;
-    background:
-      var(--stage-band) padding-box,
-      var(--stage-bezel) border-box;
+    border-bottom: 1px solid var(--stage-rule);
+    background: var(--stage-band) padding-box;
     box-shadow: none;
   }
 

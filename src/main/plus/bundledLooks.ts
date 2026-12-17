@@ -46,7 +46,7 @@ export const BUNDLED_LOOKS: readonly IBundledLookPin[] = [
   {
     file: 'blued-steel.look-pack.json',
     id: 'blued-steel',
-    sha256: '9ecdce0b1fd480bbf11401c7287d9f324e601bb8dd39355073efeaa60eb4569f',
+    sha256: '1d8a2d85c2206c7cc96ec56a0fc1f29fd0e2e922d1655c5cbf9835df9a139735',
   },
 ];
 

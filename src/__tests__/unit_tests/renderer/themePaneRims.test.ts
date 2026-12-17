@@ -230,12 +230,27 @@ describe('a theme that names its own "on"', () => {
 });
 
 describe("the rack page's head on a theme's plate", () => {
-  it("ends on the screen's bezel, the line the EQ page's head ends on", () => {
+  it("ends on the theme's rule, the line the EQ page's head ends on", () => {
     const bar = where(plate, (sel) => sel.endsWith(' .dsp-studio__bar'));
-    expect(first(bar, 'border-bottom')).toBe(
-      'var(--stage-bezel-width) solid transparent',
+    expect(first(bar, 'border-bottom')).toBe('1px solid var(--stage-rule)');
+    expect(first(bar, 'background')).toBe('var(--stage-band) padding-box');
+    // And the graph's screen is ruled with the same pixel.
+    const screen = where(plate, (sel) =>
+      sel.endsWith('> .graph-wrapper > .graph-plot'),
     );
-    expect(first(bar, 'background')).toContain('var(--stage-bezel) border-box');
+    expect(first(screen, 'border')).toBe('solid var(--stage-rule)');
+    // As tall as the EQ page's head: its row's air given up.
+    const line = where(plate, (sel) =>
+      sel.endsWith(' .dsp-studio .dsp-header-line'),
+    );
+    expect(first(line, 'min-height')).toBe('46px');
+    expect(first(line, 'padding-block')).toBe('0');
+    // The stage list draws no rule down its side, and the card takes the
+    // panes' corner.
+    const rail = where(plate, (sel) => sel.endsWith(' .studio-rail'));
+    expect(first(rail, 'border-right-color')).toBe('transparent');
+    const card = where(plate, (sel) => sel.endsWith(' .dsp-card'));
+    expect(first(card, 'border-radius')).toContain('--frame-radius');
     // Control: the EQ page's head draws no line of its own over the screen.
     const head = where(plate, (sel) => sel.endsWith('> .center-head'));
     expect(first(head, 'border-bottom')).toBeUndefined();
