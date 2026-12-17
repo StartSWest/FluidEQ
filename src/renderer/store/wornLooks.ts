@@ -33,7 +33,13 @@ import {
   setThemeShadeSide,
 } from '../utils/theme';
 import { shadeSideOf } from '../utils/themeShadeSide';
-import { setWindowTint, setWindowTintColour } from '../utils/windowTint';
+import {
+  clearWindowTintSecondary,
+  getWindowTintSecondary,
+  setWindowTint,
+  setWindowTintColour,
+  setWindowTintSecondary,
+} from '../utils/windowTint';
 import {
   forgetPutOn,
   partsToPutOn,
@@ -295,6 +301,11 @@ const applyTheme = (
   } else if (parts.includes('colours')) {
     setWindowTint(undefined);
   }
+  // Its second colour, where its gradients run to; one with none leaves the
+  // window's own second colour as it is.
+  if (parts.includes('tintSecond') && recipe.tintSecond) {
+    setWindowTintSecondary(recipe.tintSecond);
+  }
   // The theme's own knob and slider when it brings them (drawn by the knob
   // and slider packs' drawer, keyed by the theme's id); else the app's own
   // it names.
@@ -440,6 +451,12 @@ export const takeOffWindowTheme = () => {
   const id = theme;
   if (id === undefined) {
     return;
+  }
+  // Its second colour goes with it while it is still the one it brought; one
+  // chosen by hand since is that choice now, and stays.
+  const second = ownedLookPack(id)?.theme?.tintSecond;
+  if (second !== undefined && getWindowTintSecondary() === second) {
+    clearWindowTintSecondary();
   }
   forgetWindowTheme();
   setThemeShadeInBothWindows(DEFAULT_SHADE);

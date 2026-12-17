@@ -253,6 +253,13 @@ export interface IThemeRecipe {
   brightness?: TThemeBrightness;
   /** The Tint's colour, if the theme sets one. */
   tint?: string;
+  /**
+   * The Tint's second colour, where its gradients run to: the graph's
+   * curves, the faders, the meters, the wave (Ivan, 2026-12-16: "themes are
+   * not setting the sec color"). Left out, the window keeps its own; an app
+   * that predates it reads the first alone, as before.
+   */
+  tintSecond?: string;
   /** Which of the app's own handles and knobs it wears, by name. */
   handle?: string;
   knob?: string;
@@ -747,6 +754,14 @@ const parseTheme = (
   const tint = parseLookColour(value.tint);
   if (typeof tint === 'string' && tint.startsWith('#') && tint.length === 7) {
     theme.tint = tint.toLowerCase();
+  }
+  const tintSecond = parseLookColour(value.tintSecond);
+  if (
+    typeof tintSecond === 'string' &&
+    tintSecond.startsWith('#') &&
+    tintSecond.length === 7
+  ) {
+    theme.tintSecond = tintSecond.toLowerCase();
   }
   if (typeof value.handle === 'string' && CHOICE.test(value.handle)) {
     theme.handle = value.handle;

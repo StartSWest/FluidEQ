@@ -40,8 +40,12 @@ const PUT_ON: readonly TLookPackPart[] = [
  * tint the window kept the pink of the theme worn before them (Ivan,
  * 2026-12-14: "los themas ya no estan cambiando el color de la app").
  */
-export type TPutOn = TLookPackPart | 'tint';
-const PUT_ON_NAMES: readonly TPutOn[] = [...LOOK_PACK_PARTS, 'tint'];
+export type TPutOn = TLookPackPart | 'tint' | 'tintSecond';
+const PUT_ON_NAMES: readonly TPutOn[] = [
+  ...LOOK_PACK_PARTS,
+  'tint',
+  'tintSecond',
+];
 
 /** The theme's tint as the window reads one, or none it can read. */
 export const tintOf = (pack: ILookPack) => {
@@ -53,6 +57,7 @@ export const tintOf = (pack: ILookPack) => {
 export const partsToPutOn = (pack: ILookPack): TPutOn[] => [
   ...lookPackParts(pack).filter((part) => PUT_ON.includes(part)),
   ...(tintOf(pack) ? (['tint'] as const) : []),
+  ...(pack.theme?.tintSecond ? (['tintSecond'] as const) : []),
 ];
 
 /** The worn theme's parts already put on, or none known (worn before 12-14). */

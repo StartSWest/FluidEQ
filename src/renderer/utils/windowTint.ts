@@ -170,6 +170,19 @@ export const setWindowTintSecondary = (next: string | undefined) => {
   announce();
 };
 
+/**
+ * The second colour back to nothing chosen: the default a new window has.
+ * What taking off a window theme that brought one leaves (`wornLooks.ts`),
+ * as its first colour goes back to the window's own.
+ */
+export const clearWindowTintSecondary = () => {
+  if (secondChoice === undefined) {
+    return;
+  }
+  storeSecondChoice(undefined);
+  announce();
+};
+
 /** The Tint as it stands, so a colour picker can put it back on Cancel. */
 export interface IWindowTintSnapshot {
   tint: number | undefined;

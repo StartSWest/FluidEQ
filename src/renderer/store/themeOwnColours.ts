@@ -10,8 +10,10 @@ import { setThemeShadeInBothWindows, useThemeShade } from '../utils/theme';
 import {
   setWindowTint,
   setWindowTintColour,
+  setWindowTintSecondary,
   useWindowTint,
   useWindowTintColour,
+  useWindowTintSecondary,
 } from '../utils/windowTint';
 import { ownedLookPack, useLookStore } from './lookStoreState';
 import { tintOf } from './themePutOn';
@@ -27,7 +29,7 @@ export interface IThemeOwnColours {
   isOwnTint: boolean;
   /** Puts the theme's own Brightness back, in both windows as wearing it does. */
   restoreShade: () => void;
-  /** Puts the theme's own Tint back: its colour, or the window's own where it brings none. */
+  /** Puts the theme's own Tint back: its colours, or the window's own where it brings none. */
   restoreTint: () => void;
 }
 
@@ -48,6 +50,7 @@ const useThemeOwnColours = (): IThemeOwnColours | undefined => {
   const shade = useThemeShade();
   const hue = useWindowTint();
   const colour = useWindowTintColour();
+  const second = useWindowTintSecondary();
   const pack = ownedLookPack(theme);
   const recipe = pack?.theme;
   if (!pack || !recipe) {
@@ -55,19 +58,30 @@ const useThemeOwnColours = (): IThemeOwnColours | undefined => {
   }
   const tint = tintOf(pack);
   // As `setWindowTintColour` stores them: lower case, the hue whole.
-  const isOwnTint = tint
+  // And its second colour where it brings one; one it leaves out is the
+  // window's own whatever it is.
+  const isOwnFirst = tint
     ? colour === tint.tint.toLowerCase() &&
       hue === ((Math.round(tint.hue) % 360) + 360) % 360
     : colour === undefined && hue === undefined;
+  const isOwnTint =
+    isOwnFirst &&
+    (recipe.tintSecond === undefined || second === recipe.tintSecond);
   return {
     name: lookPackName(pack.names, locale),
     isOwnShade: shade === recipe.shade,
     isOwnTint,
     restoreShade: () => setThemeShadeInBothWindows(recipe.shade),
-    restoreTint: () =>
-      tint
-        ? setWindowTintColour(tint.tint, tint.hue)
-        : setWindowTint(undefined),
+    restoreTint: () => {
+      if (tint) {
+        setWindowTintColour(tint.tint, tint.hue);
+      } else {
+        setWindowTint(undefined);
+      }
+      if (recipe.tintSecond) {
+        setWindowTintSecondary(recipe.tintSecond);
+      }
+    },
   };
 };
 
