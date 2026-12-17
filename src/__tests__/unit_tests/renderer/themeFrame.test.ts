@@ -485,6 +485,20 @@ describe('the plate under the frame', () => {
         .map((rule) => rule.declarations.get('margin-bottom'))
         .filter(Boolean),
     ).toEqual([`var(--plate-corner-room, ${room})`]);
+    // Its level scales' figures move in by what a fitting takes beyond the
+    // seam, each toward the screen from its own side.
+    expect(
+      onPlate(' .chart-axis--inside[text-anchor=start] text').map((rule) =>
+        rule.declarations.get('translate'),
+      ),
+    ).toEqual(['var(--scale-inset) 0']);
+    expect(
+      onPlate(' .chart-axis--inside[text-anchor=end] text').map((rule) =>
+        rule.declarations.get('translate'),
+      ),
+    ).toEqual(['calc(-1 * var(--scale-inset)) 0']);
+    // Control: the frequency names along the foot stay where they are.
+    expect(onPlate(' .chart-axis--inside-bottom text')).toEqual([]);
     expect(
       onPlate('> .center-head').some(
         (rule) =>

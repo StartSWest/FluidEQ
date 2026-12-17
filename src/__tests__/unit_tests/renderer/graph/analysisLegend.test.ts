@@ -104,10 +104,11 @@ describe('the key’s place, for the band labels', () => {
     paintLegend(frameOn(context, true), ENTRIES);
     const [chip] = chips;
     const frame = takeLegendFrame(canvas);
-    // Sixty in from the left edge, clear of the gain figures drawn inside it
-    // since the graph reaches the sides (2026-11-16).
+    // 78 in from the left edge, clear of the gain figures drawn inside it
+    // since the graph reaches the sides (2026-11-16), moved in by a theme's
+    // corner fittings (2026-12-17).
     expect(frame?.place).toMatchObject({
-      x: 60,
+      x: 78,
       y: chip.y,
       height: chip.height,
     });

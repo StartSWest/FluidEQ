@@ -149,9 +149,13 @@ const LEGEND_FLOOR = FOOT_WORD_LIFT + FOOT_WORD_HEIGHT + 4;
  * scale's figures, which are drawn inside that edge since the graph reaches
  * the sides (`Chart.tsx`) - 9px in and about 40px wide at "−60 dB". At 10px
  * in, the key sat on "−20 dB". 60 is where it stood when the scale had a
- * gutter of its own (50px, then 10).
+ * gutter of its own (50px, then 10). 78 since a worn theme with corner
+ * fittings moves those figures in by its fitting's room, 14px on every
+ * theme that has them (`DevicePlate.scss`), where at 60 the key touched
+ * "−20 dB" (2026-12-17, Blued Steel). One place on every look, so the key
+ * never moves when a theme is put on.
  */
-const LEGEND_INSET = 60;
+const LEGEND_INSET = 78;
 
 /**
  * The legend: a swatch and a word for each reading, on the plot.

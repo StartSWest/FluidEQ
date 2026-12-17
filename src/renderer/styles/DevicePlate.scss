@@ -287,6 +287,28 @@ $plate-inner-radius: $frame-inner-radius;
     margin-left: var(--plate-seam-room, 0px);
   }
 
+  // Its two level scales keep where they stood beside a theme's fittings,
+  // the screen under them reaching the plate's sides (Ivan, 2026-12-17:
+  // "keep labels there due to the screw just expand the content ... while
+  // keeping the accurate position and values for graph"). Only the figures
+  // move in, by what a fitting takes beyond the seam's room; every level
+  // and frequency on the screen stays on its own scale. d3 names the side
+  // a scale reads from on its group: `start` reads rightward from the
+  // left edge, `end` leftward from the right.
+  > .graph-wrapper .chart-axis--inside {
+    --scale-inset: calc(
+      var(--plate-corner-room, 0px) - var(--plate-seam-room, 0px)
+    );
+  }
+
+  > .graph-wrapper .chart-axis--inside[text-anchor='start'] text {
+    translate: var(--scale-inset) 0;
+  }
+
+  > .graph-wrapper .chart-axis--inside[text-anchor='end'] text {
+    translate: calc(-1 * var(--scale-inset)) 0;
+  }
+
   // Under its page the screen is the plate's last part, and its foot stands
   // clear of the seam and of a theme's fittings in the plate's lower
   // corners: there the scale's figures stood under the screw (Ivan,
