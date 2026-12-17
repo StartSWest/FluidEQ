@@ -26,15 +26,26 @@ export const STAGE_NAMES: Record<TLatencyStage, TranslationKey> = {
   exciter: 'dsp.exciter.title',
   bassForge: 'dsp.bassForge.title',
   linearEq: 'dsp.eq.title',
+  // On with no delay of its own, and listed for it (Ivan, 2026-12-17: "knob
+  // eq still not counted in the lag"): a filter that is on is in the list.
+  knobEq: 'dsp.knobEq.title',
   // Listed with 0 while it runs: it has no look-ahead and adds no delay.
   footsteps: 'dsp.footsteps.title',
   bassPunch: 'dsp.bassPunch.title',
   room: 'dsp.room.title',
   dimension: 'dsp.dimension.title',
+  dynamics: 'dsp.dynamics.title',
   maximizer: 'dsp.maximizer.title',
   headroom: 'dsp.master.autoHeadroom',
   master: 'dsp.master.title',
   eqPhase: 'eq.title',
+  // The curve layers by the names their own stages wear. They share one
+  // stage, so each adds nothing of its own: the delay they share is said
+  // once, under the two lines after them.
+  driver: 'eq.layers.driver',
+  headset: 'gaming.stage.headset',
+  curve: 'dsp.curve.title',
+  smart: 'eq.layers.smart',
   curvePhase: 'eq.mode.curves',
   convolution: 'eq.layers.convolution',
   curves: 'dsp.latency.stage.curves',
@@ -175,6 +186,11 @@ const LatencyReadout = ({ latency, gameMode }: ILatencyReadoutProps) => {
         </p>
         <p className="latency-readout-menu__note">
           {t(gameMode ? 'dsp.latency.gameNote' : 'dsp.latency.note')}
+        </p>
+        {/* Why a filter can stand in the list at 0: it is on, and a filter
+            that is off is not in the chain at all. */}
+        <p className="latency-readout-menu__note">
+          {t('dsp.latency.zeroNote')}
         </p>
       </AnchoredMenu>
     </>

@@ -20,6 +20,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <cstdint>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <memory>
 #include <string>
@@ -33,6 +34,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "../src/source_analysis.h"
 #include "dsp_chain_fixture.h"
 #include "graph_test_support.h"
+#include "knob_eq_line_fixture.h"
 
 using fluideq_engine::Chain;
 using fluideq_engine::decode_dsp_chain;
@@ -407,6 +409,32 @@ void latency_includes_the_rack() {
   CHECK(graph.latency_frames() == rack);
 }
 
+/**
+ * A filter that is on is in what the delay menu is told, whatever it adds:
+ * the Knob EQ and Dynamics add nothing and were left out for it (Ivan,
+ * 2026-12-17: "knob eq still not counted in the lag").
+ */
+void the_knob_eq_and_dynamics_are_listed_when_on() {
+  std::printf("the Knob EQ and Dynamics are listed when on\n");
+  std::vector<double> values;
+  const char* at = fluideq_engine_test::kKnobEqAfterDynamicsLine;
+  char* end = nullptr;
+  for (double value = std::strtod(at, &end); end != at;
+       value = std::strtod(at, &end)) {
+    values.push_back(value);
+    at = end;
+  }
+  const auto listed = [](const std::vector<double>& rack, const char* name) {
+    const Graph graph(chain_with(rack), kRate, 2, 480);
+    const auto& stages = graph.active_stages();
+    return std::find(stages.begin(), stages.end(), name) != stages.end();
+  };
+  CHECK(listed(values, "knobEq") && listed(values, "dynamics"));
+  // CONTROL: the reference rack has neither on, and lists neither.
+  CHECK(!listed(reference_values(), "knobEq") &&
+        !listed(reference_values(), "dynamics"));
+}
+
 void final_guard_follows_the_rack_and_eq() {
   auto values = reference_values();
   values[kExciterEnabled] = 0.0;
@@ -725,19 +753,21 @@ void the_whole_path_reports_its_delay_and_game_mode_shortens_it() {
   CHECK(rack_off.latency_parts().guard > 0u);
   CHECK(!normal.low_latency());
   CHECK(from_rack.low_latency() && from_voicing.low_latency());
-  // The EQ side's comfort delay: the curve stage held in place with no
-  // curves in it, which game mode will not pay for from either side.
-  CHECK(normal.latency_parts().curves > 0u);
+  // No sampled curve, so no curves stage, in game mode or out of it: it was
+  // held in place empty with `# FluidEQCurveStage: ON`, 11 ms that only game
+  // mode would not pay.
+  CHECK(normal.latency_parts().curves == 0u);
   CHECK(from_rack.latency_parts().curves == 0u &&
         from_voicing.latency_parts().curves == 0u);
   // And the rack's, from either side: its room runs on time.
   CHECK(normal.latency_parts().rack.room == feq_convolver_latency());
   CHECK(from_voicing.latency_parts().rack.room == 0u);
   CHECK(from_rack.latency_frames() == from_voicing.latency_frames());
-  CHECK(from_rack.latency_frames() < normal.latency_frames() / 4);
+  CHECK(from_rack.latency_frames() < normal.latency_frames() / 3);
   // Game mode belongs to the output, independently of rack power.
   CHECK(gaming_rack_off.low_latency());
-  CHECK(gaming_rack_off.latency_frames() < rack_off.latency_frames());
+  // With the rack off and no sampled curve, the guard is all either holds.
+  CHECK(gaming_rack_off.latency_frames() == rack_off.latency_frames());
   CHECK(gaming_rack_off.latency_parts().curves == 0u);
   // POSITIVE CONTROL: the legacy EQ-side directive has the same independent
   // behavior with the rack off.
@@ -913,6 +943,7 @@ int main() {
   the_maximizer_holds_its_ceiling();
   the_rack_runs_before_the_eq();
   latency_includes_the_rack();
+  the_knob_eq_and_dynamics_are_listed_when_on();
   final_guard_follows_the_rack_and_eq();
   linear_phase_latency_is_known_before_the_first_block();
   channels_beyond_two_pass_the_rack_by();

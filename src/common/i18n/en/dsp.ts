@@ -133,6 +133,8 @@ const dsp = {
     'Engine-reported processing buffers at the current sample rate. Windows, device and network latency are not included.',
   'dsp.latency.gameNote':
     'Game mode reduces avoidable buffering. Active effects may still need delay. Turn Game mode off to restore normal processing.',
+  'dsp.latency.zeroNote':
+    'A filter that is on and adds no delay is listed at 0 ms. A filter that is off is out of the chain and not listed.',
   'dsp.latency.stage.guard': 'EQ peak protection',
   'dsp.latency.stage.curves': 'Correction curves',
   'dsp.scope.useFluid': 'Use FluidEQ Engine',

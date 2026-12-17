@@ -124,6 +124,8 @@ const dsp = {
     'Tampons signalés par le moteur à la fréquence actuelle. Windows, le périphérique et le réseau sont exclus.',
   'dsp.latency.gameNote':
     'Le mode jeu réduit les tampons évitables. Les effets actifs peuvent nécessiter un délai. Désactivez-le pour rétablir le traitement normal.',
+  'dsp.latency.zeroNote':
+    'Un filtre activé qui n’ajoute aucun délai apparaît à 0 ms. Un filtre désactivé sort de la chaîne et n’apparaît pas.',
   'dsp.latency.stage.guard': 'Protection des crêtes de l’égaliseur',
   'dsp.latency.stage.curves': 'Courbes de correction',
   'dsp.scope.useFluid': 'Utiliser le Moteur FluidEQ',

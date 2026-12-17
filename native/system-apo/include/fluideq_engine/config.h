@@ -70,6 +70,8 @@ struct Band {
   double quality;
   bool user_eq = false;
   bool curve_layer = false;
+  /** From a layer's own file, which the status names (`Chain::layers`). */
+  bool layer_named = false;
   /**
    * Built analog-matched (`feq_biquad_coefficients_matched`) rather than from
    * the cookbook: FluidEQ's own bands, which were drawn on a graph of the
@@ -124,6 +126,16 @@ struct Chain {
    * in one FIR with one delay.
    */
   std::vector<std::vector<GraphicPoint>> graphic_curves;
+  /**
+   * The layers that brought a band or a curve, by the name the status says
+   * them under, once each, in file order: `driver`, `headset`, `curve` (a
+   * preset's) and `smart`. Read from the layer file's own name,
+   * `fluideq-<output>-<word>.txt`, which the app writes one layer to,
+   * whichever group it plays in (the headset correction in the curves', the
+   * others with Your EQ). For the delay menu, which lists every filter that
+   * is on (`Graph::active_stages`); nothing about the sound is decided by it.
+   */
+  std::vector<std::string> layers;
   std::vector<std::vector<GraphicPoint>> comparison_curves;
   std::vector<std::vector<GraphicPoint>> eq_graphic_curves;
   bool minimum_curve_phase = true;

@@ -24,6 +24,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/chain.h"
 #include "fluideq/bass_punch.h"
 #include "fluideq/convolver.h"
+#include "fluideq/knob_eq.h"
 
 #include <algorithm>
 #include <cmath>
@@ -360,6 +361,207 @@ void a_stage_switched_off_holds_nothing_back() {
         "racks delayed at different stages are told apart, whatever the totals");
   check(feq_chain_latency_parts_equal(&deesser_parts, &deesser_parts) == 1,
         "and a rack is its own equal (control)");
+}
+
+/**
+ * EVERY FILTER OF THE RACK, ON ALONE, AT THREE RATES: LISTED, AND DELAYED BY
+ * WHAT IT REPORTS.
+ *
+ * The delay menu lists every filter that is on with what it adds (Ivan,
+ * 2026-12-17: "add all the filters that we currently have to that count and
+ * make sure they are accurate"; "knob eq still not counted in the lag"). So
+ * each one is switched on by itself here, at 44.1, 48 and 96 kHz, and two
+ * things are read: that the rack names it as on (`feq_chain_active_stages`),
+ * and that the sound comes out as late as the rack says and no later.
+ *
+ * Measured with noise, not an impulse: the lag at which the output best
+ * matches the input. An impulse is a click to the restoration and a peak to
+ * every limiter, and a filter spreads it; the best match of half a second of
+ * noise is the delay whatever the stage does to the sound on the way.
+ */
+struct Stage {
+  const char* name;
+  uint32_t bit;
+  void (*on)(FeqChainSettings&);
+  bool with_leveler = false;
+  bool with_head = false;
+};
+
+/** White noise, the same every time. */
+std::vector<float> steady_noise(size_t frames) {
+  std::vector<float> out(frames);
+  uint32_t seed = 22222u;
+  for (float& sample : out) {
+    seed = seed * 1664525u + 1013904223u;
+    sample = (static_cast<float>(seed >> 8) / 8388608.0f - 1.0f) * 0.05f;
+  }
+  return out;
+}
+
+/** The frames by which `chain`'s output best matches its input. */
+long measured_lag(FeqChain* chain, uint32_t rate, uint32_t block) {
+  const size_t total = static_cast<size_t>(block) * 100;  // a second
+  const std::vector<float> input = steady_noise(total);
+  std::vector<std::vector<float>> audio(2, input);
+  float* pointers[2] = {};
+  for (size_t at = 0; at < total; at += block) {
+    pointers[0] = audio[0].data() + at;
+    pointers[1] = audio[1].data() + at;
+    feq_chain_process(chain, pointers, block);
+  }
+  // Half a second in, once every stage has settled, over a tenth of a second.
+  const size_t from = total / 2;
+  const size_t span = rate / 10;
+  const size_t furthest = rate / 5;  // 200 ms: more than any rack here has
+  long best = -1;
+  double best_match = 0.0;
+  for (size_t lag = 0; lag < furthest && from + span + lag <= total; ++lag) {
+    double match = 0.0;
+    for (size_t at = from; at < from + span; ++at) {
+      match += static_cast<double>(input[at]) * static_cast<double>(audio[0][at + lag]);
+    }
+    if (match > best_match) {
+      best_match = match;
+      best = static_cast<long>(lag);
+    }
+  }
+  return best;
+}
+
+void every_filter_is_listed_and_delays_by_what_it_reports() {
+  std::printf("every filter on alone: listed, and as late as it says\n");
+  const Stage stages[] = {
+      {"Normalizer", 0, [](FeqChainSettings& s) { s.normalizer.mode = 1; }, true},
+      {"Denoise, hiss", 1,
+       [](FeqChainSettings& s) {
+         s.denoise.enabled = 1;
+         s.denoise.hiss.enabled = 1;
+         s.denoise.hum.enabled = 0;
+         s.denoise.click.enabled = 0;
+         s.denoise.voice.enabled = 0;
+       }},
+      {"Denoise, clicks", 1,
+       [](FeqChainSettings& s) {
+         s.denoise.enabled = 1;
+         s.denoise.hiss.enabled = 0;
+         s.denoise.hum.enabled = 0;
+         s.denoise.click.enabled = 1;
+         s.denoise.voice.enabled = 0;
+       }},
+      {"De-esser", 11, [](FeqChainSettings& s) { s.deesser.enabled = 1; }},
+      {"Exciter", 2, [](FeqChainSettings& s) { s.exciter.enabled = 1; }},
+      {"Bass Forge", 3, [](FeqChainSettings& s) { s.bass_forge.enabled = 1; }},
+      {"Equaliser", 4, [](FeqChainSettings& s) { s.eq.enabled = 1; }},
+      {"Knob EQ, valve", 13,
+       [](FeqChainSettings& s) {
+         s.knob_eq.enabled = 1;
+         s.knob_eq.texture = 0.5;
+         s.knob_eq.voice = FEQ_KNOB_EQ_VALVE;
+       }},
+      {"Knob EQ, tape", 13,
+       [](FeqChainSettings& s) {
+         s.knob_eq.enabled = 1;
+         s.knob_eq.texture = 0.5;
+         s.knob_eq.voice = FEQ_KNOB_EQ_TAPE;
+       }},
+      {"Knob EQ, iron", 13,
+       [](FeqChainSettings& s) {
+         s.knob_eq.enabled = 1;
+         s.knob_eq.texture = 0.5;
+         s.knob_eq.voice = FEQ_KNOB_EQ_IRON;
+       }},
+      {"Knob EQ, transistor", 13,
+       [](FeqChainSettings& s) {
+         s.knob_eq.enabled = 1;
+         s.knob_eq.texture = 0.5;
+         s.knob_eq.voice = FEQ_KNOB_EQ_TRANSISTOR;
+       }},
+      {"Knob EQ, silk", 13,
+       [](FeqChainSettings& s) {
+         s.knob_eq.enabled = 1;
+         s.knob_eq.texture = 0.5;
+         s.knob_eq.voice = FEQ_KNOB_EQ_SILK;
+       }},
+      {"Bass Punch", 5, [](FeqChainSettings& s) { s.bass_punch.enabled = 1; }},
+      {"Room", 6,
+       [](FeqChainSettings& s) {
+         s.room.enabled = 1;
+         s.room.walls = 0.7;
+       },
+       false, true},
+      {"Dimension", 7, [](FeqChainSettings& s) { s.dimension.enabled = 1; }},
+      {"Dynamics", 14, [](FeqChainSettings& s) { s.compander.enabled = 1; }},
+      {"Maximizer", 8, [](FeqChainSettings& s) { s.maximizer.enabled = 1; }},
+      {"Master, auto headroom", 9,
+       [](FeqChainSettings& s) {
+         s.master.enabled = 1;
+         s.master.loudness_maximize = 1;
+       }},
+  };
+  for (const uint32_t rate : {44100u, 48000u, 96000u}) {
+    const uint32_t block = rate / 100;
+    const auto build = [&](const FeqChainSettings& settings, const Stage* stage) {
+      Chain chain(feq_chain_create(static_cast<double>(rate), 2, block));
+      if (!chain) {
+        return chain;
+      }
+      if (stage != nullptr && stage->with_head) {
+        constexpr uint32_t directions = 24;
+        constexpr uint32_t taps = 64;
+        const std::vector<float> ring = burst_head(directions, taps);
+        const int speakers[FEQ_CHAIN_MAX_CHANNELS] = {0, 1, -1, -1, -1, -1, -1, -1};
+        feq_chain_set_room_layout(chain.get(), speakers);
+        feq_chain_set_room_head(chain.get(), ring.data(), ring.data(), directions,
+                                taps, 0);
+      }
+      feq_chain_configure(chain.get(), &settings);
+      if (stage != nullptr && stage->with_leveler) {
+        feq_chain_enable_live_normalizer(chain.get());
+      }
+      std::vector<float> silence(static_cast<size_t>(block) * 2, 0.0f);
+      float* planes[2] = {silence.data(), silence.data() + block};
+      feq_chain_process(chain.get(), planes, block);
+      feq_chain_reset(chain.get(), FEQ_CHAIN_RESET_STREAM_START);
+      return chain;
+    };
+    std::printf("  at %u Hz\n", rate);
+    Chain off = build(bare(), nullptr);
+    check(off != nullptr, "chain built");
+    if (!off) {
+      continue;
+    }
+    const uint32_t off_reported = feq_chain_latency_frames(off.get());
+    check(feq_chain_active_stages(off.get()) == 0u, "with every filter off none is listed");
+    check(off_reported == 0u && measured_lag(off.get(), rate, block) == 0,
+          "and nothing is held back");
+    long maximizer_measured = -1;
+    for (const Stage& stage : stages) {
+      FeqChainSettings settings = bare();
+      stage.on(settings);
+      Chain chain = build(settings, &stage);
+      check(chain != nullptr, "chain built");
+      if (!chain) {
+        continue;
+      }
+      const uint32_t reported = feq_chain_latency_frames(chain.get());
+      const uint32_t listed = feq_chain_active_stages(chain.get());
+      const long measured = measured_lag(chain.get(), rate, block);
+      std::printf("    %-22s reported %5u (%5.2f ms), measured %5ld%s\n", stage.name,
+                  reported, 1000.0 * reported / rate, measured,
+                  (listed & (1u << stage.bit)) != 0u ? "" : "  NOT LISTED");
+      check((listed & (1u << stage.bit)) != 0u, "a filter that is on is listed");
+      check(measured == static_cast<long>(reported),
+            "and the sound is as late as the rack reports");
+      if (stage.bit == 8) {
+        maximizer_measured = measured;
+      }
+    }
+    // POSITIVE CONTROL: a report that is wrong does not pass. The Maximizer's
+    // measured delay against the report of the rack with nothing on.
+    check(maximizer_measured > 0 &&
+              maximizer_measured != static_cast<long>(off_reported),
+          "control: a wrong report is told from the measured delay");
+  }
 }
 
 /**
@@ -741,6 +943,7 @@ int main() {
   mid_or_sides_only_comes_back_in_one_piece();
   the_eq_monitor_matches_colour_at_every_rate();
   a_stage_switched_off_holds_nothing_back();
+  every_filter_is_listed_and_delays_by_what_it_reports();
   a_handover_keeps_the_new_chains_delay();
   game_mode_room_is_the_room_on_time();
   return finish();

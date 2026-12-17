@@ -912,9 +912,15 @@ uint32_t feq_chain_active_stages(const FeqChain* chain) {
       settings.master.enabled != 0,
       settings.deesser.enabled != 0 && chain->deesser != nullptr,
       settings.footsteps.enabled != 0 && chain->footsteps != nullptr,
+      // The Knob EQ and Dynamics add no delay, and were left out of the
+      // list for it: the page's delay menu then had a filter that was on and
+      // nowhere in it (Ivan, 2026-12-17: "knob eq still not counted in the
+      // lag"). Every stage that is on is said, with whatever it adds.
+      settings.knob_eq.enabled != 0 && chain->knob_eq != nullptr,
+      settings.compander.enabled != 0 && chain->compander != nullptr,
   };
   uint32_t mask = 0;
-  for (uint32_t stage = 0; stage < 13u; ++stage) {
+  for (uint32_t stage = 0; stage < FEQ_CHAIN_STAGE_BITS; ++stage) {
     if (active[stage]) mask |= 1u << stage;
   }
   return mask;

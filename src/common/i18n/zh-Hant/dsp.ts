@@ -110,6 +110,8 @@ const dsp = {
     '音效引擎在目前取樣率下回報的處理緩衝，不包含 Windows、裝置與網路的延遲。',
   'dsp.latency.gameNote':
     '遊戲模式減少了可避免的緩衝。主動效應可能仍需要延遲。關閉遊戲模式以恢復正常處理。',
+  'dsp.latency.zeroNote':
+    '已開啟但不增加延遲的濾鏡顯示為 0 ms。已關閉的濾鏡不在鏈路中，不會列出。',
   'dsp.latency.stage.guard': 'EQ峰值保護',
   'dsp.latency.stage.curves': '校正曲線',
   'dsp.scope.useFluid': '使用FluidEQ引擎',

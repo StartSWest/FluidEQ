@@ -124,6 +124,8 @@ const dsp = {
     '現在のサンプルレートでエンジンが報告したバッファです。Windows、デバイス、ネットワークの遅延は含みません。',
   'dsp.latency.gameNote':
     'ゲームモードは不要なバッファを減らします。有効なエフェクトには遅延が必要な場合があります。オフにすると通常の処理に戻ります。',
+  'dsp.latency.zeroNote':
+    'オンで遅延を加えないフィルターは 0 ms と表示されます。オフのフィルターはチェーンから外れ、表示されません。',
   'dsp.latency.stage.guard': 'EQ のピーク保護',
   'dsp.latency.stage.curves': '補正カーブ',
   'dsp.scope.useFluid': 'FluidEQ エンジンを使う',

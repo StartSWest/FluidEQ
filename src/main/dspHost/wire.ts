@@ -479,8 +479,9 @@ const processingLatencyOf = (view: DataView): IEngineLatency | undefined => {
     'headroom',
     'deEsser',
   ];
-  // The bits of `feq_chain_active_stages`, the De-esser's and Footsteps'
-  // appended last.
+  // The bits of `feq_chain_active_stages`: the De-esser's and Footsteps'
+  // appended, then the Knob EQ's and Dynamics', which add no delay and are
+  // listed for being on.
   const active: TLatencyStage[] = [
     'leveler',
     'restoration',
@@ -495,6 +496,8 @@ const processingLatencyOf = (view: DataView): IEngineLatency | undefined => {
     'master',
     'deEsser',
     'footsteps',
+    'knobEq',
+    'dynamics',
   ];
   const mask = view.getUint32(148, true);
   const counts = delayed.map((stage, index) => ({

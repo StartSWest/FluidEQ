@@ -13,7 +13,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq_engine/config.h"
 
 #include <algorithm>
+#include <cwchar>
 #include <set>
+#include <utility>
 
 #include "config_internal.h"
 
@@ -226,6 +228,43 @@ struct Frame {
   // this one includes, play on those channels alone.
   ChannelSelection channels{};
 };
+
+}  // namespace
+
+namespace {
+
+/**
+ * The name a layer's file gives it (`Chain::layers`), or null
+ * for a file that is no layer of the app's. The voicing's file was
+ * `-voicing.txt` until 2026-09-21 and may still be on disk.
+ */
+const char* layer_name(const std::wstring& path) {
+  static const std::pair<const wchar_t*, const char*> kWords[] = {
+      {L"-driver.txt", "driver"},     {L"-headphone.txt", "headset"},
+      {L"-preset.txt", "curve"},      {L"-voicing.txt", "curve"},
+      {L"-smart.txt", "smart"}};
+  for (const auto& [ending, name] : kWords) {
+    const size_t length = std::wcslen(ending);
+    if (path.size() >= length &&
+        _wcsicmp(path.c_str() + path.size() - length, ending) == 0) {
+      return name;
+    }
+  }
+  return nullptr;
+}
+
+/** A layer brought something: said once. False for a file that is no layer. */
+bool note_layer(Chain& chain, const std::wstring& path) {
+  const char* const name = layer_name(path);
+  if (name == nullptr) {
+    return false;
+  }
+  if (std::find(chain.layers.begin(), chain.layers.end(), name) ==
+      chain.layers.end()) {
+    chain.layers.emplace_back(name);
+  }
+  return true;
+}
 
 }  // namespace
 
@@ -449,6 +488,7 @@ Chain resolve_chain(const std::wstring& config_dir, const Endpoint& endpoint,
             stack.back().matched_design &&
             !(stack.back().eq_layer ? chain.classic_eq_treble
                                     : chain.classic_curve_treble);
+        chain.bands.back().layer_named = note_layer(chain, stack.back().path);
         chain.matched = true;
       }
       continue;
@@ -461,6 +501,7 @@ Chain resolve_chain(const std::wstring& config_dir, const Endpoint& endpoint,
       }
       std::vector<GraphicPoint> points = parse_graphic(line.body);
       if (!points.empty()) {
+        note_layer(chain, stack.back().path);
         if (stack.back().curve_layer) {
           chain.comparison_curves.push_back(points);
         }

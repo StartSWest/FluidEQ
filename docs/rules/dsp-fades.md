@@ -97,6 +97,20 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   line, the length it had. A new stage with a look-ahead joins
   `FeqChainLatencyParts`, holds none while off, and is compared there.
 
+- **Every filter that is on is in the delay menu, with what it adds, and
+  the number is measured** (Ivan, 2026-12-17: "add all the filters that we
+  currently have to that count and make sure they are accurate"; "knob eq
+  still not counted in the lag"). The rack says which stages are on
+  (`feq_chain_active_stages`, the Knob EQ and Dynamics among them) and the
+  engine adds the layers by name from their files (`Chain::layers`:
+  the headset correction, the preset's curve, the driver's, Smart
+  correction's). One that adds nothing is listed at 0, never left out; one
+  that is off is not listed. `chain_latency_test.cpp` switches each rack
+  filter on alone at 44.1, 48 and 96 kHz and compares what the rack reports
+  with the lag at which noise through it best matches its input (an impulse
+  is a click to the restoration and a peak to a limiter). A new stage joins
+  the list, that test and `LATENCY_STAGES` in the same commit.
+
 - **An edit that leaves the rack alone keeps the rack running** (`Graph`'s
   `rack_from`, `reuse_rack`): the watcher hands in the graph it published
   last, and where the rack's values, the EQ side's game mode, the room's
@@ -111,19 +125,20 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   for the other game mode. A kept chain's meters are never set again from
   the watcher thread: the chain's pointer to them is a plain one.
 
-- **With every curve in minimum phase the curves stage adds no delay.** It
-  used to keep a linear design's half length in front of every output —
-  55 ms with `# FluidEQCurveStage: ON`, curve or not; the minimum-phase
-  kernel (16384 taps at 48 kHz, APO's resolution) leaves one partition,
-  12.7 ms on his chain. Decided by the phase settings alone, never by which
-  curves are present, or adding a curve would move the delay mid-song. With
-  no curve at all the stage is a ring of that length, not a convolver
-  (`CurveStage`): the 16384-tap kernel with one tap in it was two thirds of
-  the engine's work on his chain, 0.13 ms of every 10 ms block against 0.05.
-  The ring is fed in both states; a first curve plays the delay until its
-  convolvers are warm and then fades in over 20 ms, a last one fades out to
-  the delay, and a curve of another length keeps playing until its
-  successor is warm (`curve_stage_test.cpp`). A
+- **The curves stage is there only while a sampled curve is, and in minimum
+  phase it costs one partition.** It used to keep a linear design's half
+  length in front of every output — 55 ms with `# FluidEQCurveStage: ON`,
+  curve or not; the minimum-phase kernel (16384 taps at 48 kHz, APO's
+  resolution) leaves one partition, 11 ms. With no sampled curve it was then
+  kept in place empty, a ring of that length, so that a first curve never
+  moved the delay: every output with a preset's or a headset's parametric
+  curve paid 11 ms for a filter that was not there. Now with no sampled
+  curve there is no stage (Ivan, 2026-12-16, the rule below), and the first
+  curve and the last one cross over like any change of delay
+  (`output_transition_test.cpp`). Inside `CurveStage` nothing changed: a
+  curve of another length keeps playing until its successor is warm, and a
+  stage whose curve is not warm yet plays its delay and then fades in over
+  20 ms (`curve_stage_test.cpp`). A
   linear-phase stage starts on its FIR, which is what stopped it replaying
   the first 0.7 s of every stream. `APOProcess` turns denormals off for its
   call and restores them (`denormals.h`): silence from a paused player cost

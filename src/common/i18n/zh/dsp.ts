@@ -123,6 +123,8 @@ const dsp = {
     '引擎在当前采样率下报告的缓冲。不包括 Windows、设备和网络延迟。',
   'dsp.latency.gameNote':
     '游戏模式减少可避免的缓冲。启用的效果仍可能需要延迟。关闭此模式可恢复正常处理。',
+  'dsp.latency.zeroNote':
+    '已开启但不增加延迟的滤镜显示为 0 ms。已关闭的滤镜不在链路中，不会列出。',
   'dsp.latency.stage.guard': '均衡器峰值保护',
   'dsp.latency.stage.curves': '校正曲线',
   'dsp.scope.useFluid': '使用 FluidEQ 引擎',

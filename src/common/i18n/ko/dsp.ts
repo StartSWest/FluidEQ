@@ -110,6 +110,8 @@ const dsp = {
     '현재 샘플 레이트에서 엔진이 보고한 처리 버퍼입니다. Windows, 장치, 네트워크의 지연 시간은 포함하지 않습니다.',
   'dsp.latency.gameNote':
     '게임 모드는 피할 수 있는 버퍼링을 줄입니다. 활성 효과에는 여전히 지연이 필요할 수 있습니다. 정상적인 처리를 복원하려면 게임 모드를 끄십시오.',
+  'dsp.latency.zeroNote':
+    '켜져 있지만 지연을 더하지 않는 필터는 0 ms로 표시됩니다. 꺼진 필터는 체인에서 빠지며 표시되지 않습니다.',
   'dsp.latency.stage.guard': 'EQ 피크 보호',
   'dsp.latency.stage.curves': '교정 곡선',
   'dsp.scope.useFluid': 'FluidEQ 엔진 사용',

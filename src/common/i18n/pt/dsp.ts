@@ -124,6 +124,8 @@ const dsp = {
     'Buffers informados pelo motor na taxa atual. Windows, dispositivo e rede não estão incluídos.',
   'dsp.latency.gameNote':
     'O Modo jogo reduz buffers evitáveis. Efeitos ativos podem precisar de atraso. Desative-o para restaurar o processamento normal.',
+  'dsp.latency.zeroNote':
+    'Um filtro ligado que não adiciona atraso aparece com 0 ms. Um filtro desligado sai da cadeia e não aparece.',
   'dsp.latency.stage.guard': 'Proteção de picos do equalizador',
   'dsp.latency.stage.curves': 'Curvas de correção',
   'dsp.scope.useFluid': 'Usar o Motor FluidEQ',

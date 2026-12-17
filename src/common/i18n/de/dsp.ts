@@ -124,6 +124,8 @@ const dsp = {
     'Von der Engine gemeldete Puffer bei der aktuellen Abtastrate. Windows, Gerät und Netzwerk sind nicht enthalten.',
   'dsp.latency.gameNote':
     'Der Spielmodus reduziert vermeidbare Puffer. Aktive Effekte können Verzögerung benötigen. Ausschalten stellt die normale Verarbeitung wieder her.',
+  'dsp.latency.zeroNote':
+    'Ein eingeschalteter Filter ohne eigene Verzögerung steht mit 0 ms in der Liste. Ein ausgeschalteter Filter ist nicht in der Kette und wird nicht aufgeführt.',
   'dsp.latency.stage.guard': 'EQ-Spitzenschutz',
   'dsp.latency.stage.curves': 'Korrekturkurven',
   'dsp.scope.useFluid': 'FluidEQ-Engine verwenden',

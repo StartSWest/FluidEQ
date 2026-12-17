@@ -491,7 +491,9 @@ void a_switch_on_a_switch() {
 void an_eq_delay_change_shares_the_rack() {
   std::printf("an EQ-side change of delay over one rack\n");
   const std::vector<double> values = rack(5.0);
-  const char* staged = "# FluidEQAutoPreamp: ON\r\n# FluidEQCurveStage: ON\r\nPreamp: 0 dB\r\n";
+  // A sampled curve brings the stage; with none there is no stage to add.
+  const char* staged = "# FluidEQAutoPreamp: ON\r\n# FluidEQCurveStage: ON\r\n"
+                       "GraphicEQ: 20 0; 20000 0\r\nPreamp: 0 dB\r\n";
   auto running = graph(values);
   auto next = graph(values, staged, running.get());
   CHECK(running->latency_frames() != next->latency_frames());

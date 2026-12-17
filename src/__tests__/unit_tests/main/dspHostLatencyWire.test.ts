@@ -51,3 +51,31 @@ it('refuses unavailable or inconsistent processing snapshots without discarding 
     parts: [],
   });
 });
+
+/**
+ * A filter that is on is in the list, with what it adds, nothing included
+ * (Ivan, 2026-12-17: "knob eq still not counted in the lag"). The Knob EQ
+ * and Dynamics add no delay; the host says they are on in bits 13 and 14 of
+ * its mask, and they are listed at 0 in the order the sound meets them.
+ */
+it('lists the Knob EQ and Dynamics at 0 while they are on', () => {
+  const bytes = Buffer.alloc(192);
+  bytes.writeUInt32LE(MAGIC_TELEMETRY, 0);
+  bytes.writeUInt32LE(48000, 80);
+  bytes.writeUInt32LE(240, 112);
+  bytes.writeUInt32LE(240, 136);
+  // The Maximizer, the Knob EQ and Dynamics.
+  // eslint-disable-next-line no-bitwise -- the native active-stage bitmask
+  bytes.writeUInt32LE((1 << 8) | (1 << 13) | (1 << 14), 148);
+  expect(decodeTelemetry(bytes)?.processingLatency?.parts).toEqual([
+    { stage: 'maximizer', frames: 240, active: true },
+    { stage: 'knobEq', frames: 0, active: true },
+    { stage: 'dynamics', frames: 0, active: true },
+  ]);
+  // CONTROL: with their bits clear they are off, and not in the list.
+  // eslint-disable-next-line no-bitwise -- the native active-stage bitmask
+  bytes.writeUInt32LE(1 << 8, 148);
+  expect(decodeTelemetry(bytes)?.processingLatency?.parts).toEqual([
+    { stage: 'maximizer', frames: 240, active: true },
+  ]);
+});

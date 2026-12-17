@@ -124,6 +124,8 @@ const dsp = {
     'Búferes informados por el motor a la frecuencia de muestreo actual. No incluye Windows, el dispositivo ni la red.',
   'dsp.latency.gameNote':
     'El modo juego reduce los búferes evitables. Los efectos activos pueden necesitar retardo. Desactívalo para volver al procesamiento normal.',
+  'dsp.latency.zeroNote':
+    'Un filtro encendido que no añade retraso aparece con 0 ms. Un filtro apagado sale de la cadena y no aparece.',
   'dsp.latency.stage.guard': 'Protección de picos del ecualizador',
   'dsp.latency.stage.curves': 'Curvas de corrección',
   'dsp.scope.useFluid': 'Usar el Motor FluidEQ',

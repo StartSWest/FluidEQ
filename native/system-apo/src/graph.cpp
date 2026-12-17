@@ -112,10 +112,11 @@ Graph::Graph(const Chain& chain, uint32_t sample_rate, uint32_t channels,
   }
   rack_planes_.assign(rack_channels_, nullptr);
   latency_frames_ += rack_latency_;
-  const char* const names[] = {"leveler", "restoration", "exciter", "bassForge",
-      "linearEq", "bassPunch", "room", "dimension", "maximizer",
-      "headroom", "master", "deEsser", "footsteps"};
-  for (uint32_t stage = 0; stage < 13u; ++stage) {
+  const char* const names[FEQ_CHAIN_STAGE_BITS] = {"leveler", "restoration",
+      "exciter", "bassForge", "linearEq", "bassPunch", "room", "dimension",
+      "maximizer", "headroom", "master", "deEsser", "footsteps", "knobEq",
+      "dynamics"};
+  for (uint32_t stage = 0; stage < FEQ_CHAIN_STAGE_BITS; ++stage) {
     if ((rack_active_ & (1u << stage)) != 0u) active_stages_.emplace_back(names[stage]);
   }
   // The channels the rack does not cover, put back in step with the ones it
@@ -249,11 +250,30 @@ Graph::Graph(const Chain& chain, uint32_t sample_rate, uint32_t channels,
         linear_phase_->latency();
     if (linear_failed) problems_.push_back("eq-phase");
   }
-  if (has_eq_bands && !(eq_linear && linear_failed)) {
+  // The groups' own lines are for bands no named layer brought: Your EQ's
+  // and the Tone's, or a hand-written file's. A preset's curve plays in Your
+  // EQ's group, and alone there it used to list the EQ as on.
+  bool own_eq_bands = false;
+  bool own_curve_bands = false;
+  for (const Band& band : chain.bands) {
+    if (!band.layer_named) {
+      own_eq_bands = own_eq_bands || band.user_eq;
+      own_curve_bands = own_curve_bands || band.curve_layer;
+    }
+  }
+  if (has_eq_bands && own_eq_bands && !(eq_linear && linear_failed)) {
     active_stages_.emplace_back("eqPhase");
   }
-  if (has_curve_bands && !(curve_linear && linear_failed)) {
+  if (has_curve_bands && own_curve_bands && !(curve_linear && linear_failed)) {
     active_stages_.emplace_back("curvePhase");
+  }
+  // Each layer that is playing, by its own name: the headset correction, the
+  // preset's curve, the driver's and Smart correction's (`Chain::layers`).
+  // A layer shares its group's stage and so its delay, which is said under
+  // the group (the FIR in linear phase, the sampled curves' stage); its own
+  // line says it is on and adds none of its own.
+  for (const std::string& layer : chain.layers) {
+    active_stages_.push_back(layer);
   }
 
   if (!chain.convolution_path.empty()) {
@@ -277,22 +297,19 @@ Graph::Graph(const Chain& chain, uint32_t sample_rate, uint32_t channels,
   // One stage for every curve at once, not one per curve: see
   // `Chain::graphic_curves`.
   //
-  // `stable_graphic` keeps the stage in place with no curves at all, as a
-  // plain copy, so that adding the first curve never moves the audio. With
-  // every curve minimum phase that costs the convolver's one partition —
-  // 512 frames, 11 ms at 48 kHz — where it used to be 2560, 53 ms, on every
-  // output a curve could ever reach. Game mode will not pay even that: with
-  // no curves there is no stage.
-  if (!chain.graphic_curves.empty() ||
-      (chain.stable_graphic && !low_latency_)) {
+  // With no sampled curve there is no stage. `stable_graphic` used to keep
+  // it in place empty, a ring one partition long (512 frames, 11 ms at
+  // 48 kHz), so that adding the first curve never moved the audio: every
+  // output with a preset's or a headset's parametric curve paid 11 ms for a
+  // filter that was not there, and only game mode did not. A stage that is
+  // not playing holds nothing back (Ivan, 2026-12-16); the first sampled
+  // curve moves the delay, and the graph crosses over to it (`graph.h`).
+  if (!chain.graphic_curves.empty()) {
     GraphicDesign design =
         design_graphic(chain, sample_rate_, warnings_, low_latency_);
-    // With no curve the stage is a delay of the same length (`CurveStage`),
-    // so the design's kernel — one tap standing in for a copy — is not built.
-    static const std::vector<float> kNoCurve;
     curves_ = std::make_unique<CurveStage>(
-        chain.graphic_curves.empty() ? kNoCurve : design.samples,
-        design.delay_frames, sample_rate_, channels_, max_frames_);
+        design.samples, design.delay_frames, sample_rate_, channels_,
+        max_frames_);
     if (curves_->failed()) {
       warnings_.push_back("Graphic EQ could not be prepared; skipped.");
       curves_.reset();
@@ -304,7 +321,7 @@ Graph::Graph(const Chain& chain, uint32_t sample_rate, uint32_t channels,
       // a filter's phase response.
       latency_frames_ += curves_->latency();
       parts_.curves = curves_->latency();
-      if (!chain.graphic_curves.empty()) active_stages_.emplace_back("curves");
+      active_stages_.emplace_back("curves");
     }
   }
 

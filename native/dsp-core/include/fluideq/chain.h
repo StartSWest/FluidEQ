@@ -816,6 +816,8 @@ int feq_chain_latency_parts_equal(const FeqChainLatencyParts* one,
  * read before publishing a prepared chain. Room protection reflects the planned
  * configuration, not an audio-owned Room report during a handover. */
 uint32_t feq_chain_active_stages(const FeqChain* chain);
+/** How many bits that mask has: the list above, then Knob EQ and Dynamics. */
+#define FEQ_CHAIN_STAGE_BITS 15u
 /** AUDIO snapshot: Room and Dimension reflect the last actually processed block. */
 uint32_t feq_chain_processed_stages(const FeqChain* chain);
 
