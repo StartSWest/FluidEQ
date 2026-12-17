@@ -211,9 +211,8 @@ One switch turns FluidEQ’s window into the Compact player, a single narrow col
 1. **Back to the full app** — Back to the full app, on the page you left.
 2. **Open in the full app** — Opens the full app on one of its pages.
 3. **Brightness** — The player’s own Brightness, apart from the full app’s; Transparency over a scene, or the window’s Tint over a standard style; a scene’s Daylight; and Tint app icon, off at first, for the taskbar icon, the tray icon and the icon in the tray’s menu in the window’s colours.
-4. **Controls** — The sliders’ handles and the knobs: pick each from ten, drawn as they will look. The compact player keeps its own choice.
-5. **Always on top** — Keeps the player above every other window.
-6. **Fold to one line** — Folds the player to one line.
+4. **Always on top** — Keeps the player above every other window.
+5. **Fold to one line** — Folds the player to one line.
 
 ### Folded to one line
 
@@ -713,18 +712,17 @@ Let an AI assistant you already use – Codex, Claude Code, VS Code’s Copilot 
 2. **AI assistants on this computer** — Where FluidEQ stands in each assistant: Connected, Updated, Not installed, or what went wrong, with Retry or Update.
 3. **Open** — Starts that assistant on a new conversation.
 4. **Other AI** — The address and key, for an assistant FluidEQ does not know.
-5. **Example requests** — Press one to copy it, then paste it into your assistant.
+5. **Your request** — Written for the song or album you pressed Tune with AI on. Press it to copy it, then paste it into your assistant.
 6. **New key** — A new key stops every copy of the old one at once.
 
 ### Try it
 
 1. In Tune with AI, open the ⋯ menu, choose Use your own AI and turn its switch on. FluidEQ adds itself to every AI assistant on this computer and lists where it stands in each.
 2. Press Open beside an assistant to start it on a new conversation: the Codex app, Claude Code in a terminal, VS Code’s chat. A conversation that was already open does not see FluidEQ.
-3. Ask in your own words, or press one of the sentences under How to use it to copy it. With music playing, “tune the current album” is enough: the assistant knows what is playing.
-4. Wherever Tune with AI is offered – a song’s or an album’s menu in the Library, the DSP bar, Auto EQ – Copy for your AI copies the same request for that record, ready to paste into your assistant.
-5. Watch it work in the pane: everything it reads, measures and tries, as it does it, but never its chat. The title says how many assistants are connected, and names one only while it works. Keep or Bring back over the pane, as in Tune with AI.
-6. FluidEQ keeps every connection up to date by itself. An older one is rewritten, with a copy of the settings file kept beside it, and its line says Updated; one you changed by hand is left alone, with Update. New tools and instructions reach your assistant in its next new conversation.
-7. Switched off, FluidEQ takes itself out of every assistant.
+3. Under How to use it, the request is written for what you are tuning: press Tune with AI on a song or an album, or on the DSP bar, and it names that record. Press it to copy it, or ask in your own words. With music playing, “tune the current album” is enough: the assistant knows what is playing.
+4. Watch it work in the pane: everything it reads, measures and tries, as it does it, but never its chat. The title says how many assistants are connected, and names one only while it works. Keep or Bring back over the pane, as in Tune with AI.
+5. FluidEQ keeps every connection up to date by itself. An older one is rewritten, with a copy of the settings file kept beside it, and its line says Updated; one you changed by hand is left alone, with Update. New tools and instructions reach your assistant in its next new conversation.
+6. Switched off, FluidEQ takes itself out of every assistant.
 
 > **Good to know:** Start a new conversation in your assistant after switching on: one that was already open does not have FluidEQ’s tools.
 
@@ -1058,8 +1056,9 @@ The gallery brings together FluidEQ’s own scenes and scenes published by membe
 1. **Search scenes or makers** — Finds scenes and makers.
 2. **Sort** — Most liked, liked this week, or newest.
 3. **Categories** — Shows one kind of scene.
-4. **A scene** — Its picture opens the scene. Get offers Plus, or keeps just this scene with a credit, and the heart likes it.
-5. **Your scenes** — The scenes you published, with their likes.
+4. **Made for** — Shows the scenes made for FluidEQ, those made for FluidWallpapers, or both.
+5. **A scene** — Its picture opens the scene. Get offers Plus, or keeps just this scene with a credit, and the heart likes it.
+6. **Your scenes** — The scenes you published, with their likes.
 
 ### A scene's page
 
