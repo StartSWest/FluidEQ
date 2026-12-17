@@ -1196,15 +1196,19 @@ $titlebar-tab-inline: 20px;
   // field's fill and edge, a raised box at the top of a flat window.
   // Its edge is the controls' edge at rest (`$edge-rest`), a real border,
   // so the padding is a pixel less than when it was a shadow inside.
+  // A worn theme dresses it as it does a row of choices: its track (Ivan,
+  // 2026-12-17, the title bar's right cluster circled: "themes need to
+  // change also that top toggle"). A theme that sinks the header's tools
+  // into a screen draws that instead (`ThemeRails.scss`).
   color: $text-primary;
-  border: 1px solid $edge-rest;
-  background: none;
-  box-shadow: none;
+  border: 1px solid dress(track-edge, $edge-rest);
+  background: dress(track-face, none);
+  box-shadow: dress(track-relief, none);
   display: flex;
   flex-shrink: 0;
   align-items: stretch;
   padding: 1px;
-  border-radius: $radius-xs;
+  border-radius: dress(radius, $radius-xs);
   -webkit-app-region: no-drag;
 
   // The chip gives up its raised box and becomes the capsule's left half:

@@ -27,6 +27,7 @@ const dsp = own('Dsp.scss');
 const mic = own('Mic.scss');
 const controls = own('ThemeControls.scss');
 const composer = own('StudioChatComposer.scss');
+const modeSwitch = own('WindowModeSwitch.scss');
 
 const where = (rules: IRule[], test: (selector: string) => boolean) =>
   rules.filter((rule) => rule.selectors.some(test));
@@ -163,5 +164,19 @@ describe('Tune with AI’s pane under a worn theme', () => {
         'border',
       ),
     ).toBeTruthy();
+  });
+});
+
+describe('the title bar’s switch between the app and the compact player', () => {
+  it('is the worn theme’s row of choices, its chosen side the theme’s switch that is on', () => {
+    const well = where(modeSwitch, (sel) => sel === '.window-mode-switch');
+    expect(first(well, 'background')).toBe('var(--dress-track-face, none)');
+    const slider = where(
+      modeSwitch,
+      (sel) => sel === '.window-mode-switch::before',
+    );
+    expect(first(slider, 'background')).toContain('var(--dress-on-face');
+    // Control: with no theme the slider keeps the lit fill it always had.
+    expect(first(slider, 'background')).toContain('var(--accent) 22%');
   });
 });
