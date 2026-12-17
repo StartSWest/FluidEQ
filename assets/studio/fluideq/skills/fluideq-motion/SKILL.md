@@ -103,6 +103,10 @@ Look at the frames first. The numbers are there to keep you honest.
   or the wrong part watched.
 - **With the music.** A thing that moves the same in silence as on the drop
   is not answering the music. Watch both and compare the step sizes.
+- **A jump at the drop.** Watch across it too (`beats: 7.9`, `every: 0.05`).
+  Light may burst there; a thing that changes place or size in one step is
+  moved by `uSong.z` straight, or placed by a hash of `uSong.w`. Swell it
+  from rest (fluideq-patterns, pattern 3).
 
 ## Working with it
 

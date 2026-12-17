@@ -107,7 +107,7 @@ export const describeSong = (changes: readonly number[]): string[] => {
   if (drop < QUIET || drop <= ordinary) {
     return [
       ...lines,
-      `Song check: THE DROP DOES NOT SHOW. As it lands it changes ${percent(drop)} of the picture, no more than an ordinary moment of the plain bar (${percent(ordinary)}): with the sound off nobody could say where it fell. Gather something through the build (uSong.y) and release it on the drop (uSong.z) - a burst, a new colour, the light opening, the camera pulling back - large enough to see across a room.`,
+      `Song check: THE DROP DOES NOT SHOW. As it lands it changes ${percent(drop)} of the picture, no more than an ordinary moment of the plain bar (${percent(ordinary)}): with the sound off nobody could say where it fell. Gather something through the build (uSong.y) and release it on the drop (uSong.z) - a burst, a new colour, the light opening, the camera pulling back - large enough to see across a room, and anything it moves swelled from rest, never jumped there.`,
     ];
   }
   const times = ordinary < QUIET ? undefined : drop / ordinary;

@@ -68,10 +68,11 @@ a dancer and something twitching.
   is coming; what each drum does to the picture besides is yours to invent,
   inside what WHAT EACH SIGNAL IS bans.
 - uSong.x scales the whole performance: small in a quiet verse, full in the
-  chorus. uSong.y is anticipation and uSong.z the release that follows it,
-  with uSong.w as the seed so no two drops look alike. uSong.z halves every
-  0.7 s, so the seconds since the drop are
-  -0.7 * log2(max(uSong.z, 0.001)): time an arc by them.
+  chorus. uSong.y is anticipation and uSong.z the release after it, with
+  uSong.w the seed so no two drops look alike. uSong.z is 1 as a drop
+  lands: what it moves must swell from rest, or it jumps:
+    float since = -0.7 * log2(max(uSong.z, 0.001));
+    float swell = uSong.z * smoothstep(0.0, 0.2, since);
 - uVoice is a voice singing or speaking, and belongs to a character who
   does, and to nothing else in the scene: a mouth opened by uVoice.x - it
   moves syllable by syllable, like a jaw - weighed by

@@ -95,10 +95,15 @@ vec3 buildAndDrop(vec3 col, vec2 p, vec2 subject) {
 
 - `since` is the time since the drop in seconds: time a jump's arc, a
   camera's pull-back or a burst of particles by it.
-- Never add raw `uSong.z` to a position, a size or an angle: it jumps from
-  0 to 1 in one frame, so whatever it moves jumps at every drop (balloons,
-  pines and kelp did in published scenes). Use the eased `drop` above.
-- `uSong.w` counts the drops: hash it so no two look alike.
+- `uSong.z` is 1 in the very frame the drop lands. Light may burst there;
+  anything it moves or grows - a body, a flock, the camera, a column's
+  height - swells from rest instead, as `drop` above does
+  (`uSong.z * smoothstep(0.0, 0.2, since)`), or it jumps to its new place
+  in one frame, at every drop (balloons, pines and kelp did in published
+  scenes).
+- `uSong.w` counts the drops: hash it so no two look alike - for what the
+  drop brings in (its colour, its burst's direction), never for where
+  standing things are, or they all jump to new places at every drop.
 - The lift over the whole picture stays small (the 0.12): large areas must
   not flash. The ring carries the brightness, where it is narrow.
 

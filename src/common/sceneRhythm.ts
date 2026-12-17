@@ -44,6 +44,7 @@ import {
   type TDrumKit,
 } from './rhythmKit';
 import {
+  BUILD_EASE_MS,
   createSectionState,
   DROP_HALF_LIFE_MS,
   followSection,
@@ -61,6 +62,7 @@ import { estimateTempo, MAX_TEMPO, MIN_TEMPO, OSS_HOP_MS } from './rhythmTempo';
 import { getEaseFactor } from './smoothing';
 
 export {
+  BUILD_EASE_MS,
   DROP_HALF_LIFE_MS,
   estimateTempo,
   HAT_HALF_LIFE_MS,

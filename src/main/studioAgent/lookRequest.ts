@@ -96,7 +96,7 @@ export const LOOK_SCHEMA = {
     sound: {
       type: 'string',
       enum: ['music', 'silence'],
-      description: `music (the default): FluidEQ's own test music, the same every time so pictures can be compared: a loud, busy song at ${STUDIO_TEST_BPM} BPM unless you give a tempo, beat 0 at 0 s. Kick on the first and third beat of each bar, snare on the second and fourth, hats on the eighths. It repeats every ${STUDIO_TEST_CYCLE_BEATS} beats: a plain bar, a bar building (uSong.y rising from beat ${STUDIO_TEST_BUILD_FROM_BEAT}), the drop on beat ${STUDIO_TEST_DROP_BEAT} (and again on beat ${STUDIO_TEST_DROP_BEAT + STUDIO_TEST_CYCLE_BEATS}), a bar after it. Its uMusicAccent moment peaks at ${STUDIO_TEST_ACCENT_AT_S} s. silence: nothing playing, to check the scene rests calmly.`,
+      description: `music (the default): FluidEQ's own test music, the same every time so pictures can be compared: a loud, busy song at ${STUDIO_TEST_BPM} BPM unless you give a tempo, beat 0 at 0 s. Kick on the first and third beat of each bar, snare on the second and fourth, hats on the eighths. It repeats every ${STUDIO_TEST_CYCLE_BEATS} beats: a plain bar, a bar building (uSong.y rising from beat ${STUDIO_TEST_BUILD_FROM_BEAT}), the drop on beat ${STUDIO_TEST_DROP_BEAT} (and again on beat ${STUDIO_TEST_DROP_BEAT + STUDIO_TEST_CYCLE_BEATS}: uSong.z lands at 1 at once while the build eases off), a bar after it; uSong.x glides between the parts, as a real song's does. Its uMusicAccent moment peaks at ${STUDIO_TEST_ACCENT_AT_S} s. silence: nothing playing, to check the scene rests calmly.`,
     },
     seconds: {
       type: 'number',

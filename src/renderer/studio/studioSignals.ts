@@ -1,5 +1,9 @@
 import { MAX_GAIN, MIN_GAIN } from 'common/constants';
-import { SPECTRUM_TEXELS, WAVEFORM_TEXELS } from 'common/sceneUniformContract';
+import {
+  SCENE_TIME_WRAP_S,
+  SPECTRUM_TEXELS,
+  WAVEFORM_TEXELS,
+} from 'common/sceneUniformContract';
 import type { IRhythmSpectrum } from 'common/rhythmSpectrum';
 import {
   createSoundCursor,
@@ -21,6 +25,7 @@ import {
   type ISpectrumPoint,
 } from 'common/spectrumEnergy';
 import {
+  BUILD_EASE_MS,
   DROP_HALF_LIFE_MS,
   HAT_HALF_LIFE_MS,
   KICK_HALF_LIFE_MS,
@@ -180,6 +185,93 @@ export const studioBands = (
   }
 };
 
+/** `from` to `to` over `x` going from `start` to `end`, eased in and out. */
+const glide = (
+  from: number,
+  to: number,
+  start: number,
+  end: number,
+  x: number,
+) => {
+  const t = Math.min(1, Math.max(0, (x - start) / (end - start)));
+  return from + (to - from) * t * t * (3 - 2 * t);
+};
+
+/** How intense the showcase's song is in each of its parts (`uSong.x`). */
+const PLAIN_INTENSITY = 0.7;
+const BUILT_INTENSITY = 0.9;
+const DROPPED_INTENSITY = 1;
+const AFTER_INTENSITY = 0.85;
+/** The bar after the drop's own: the look checklist's plain bar. */
+const AFTER_BEAT = STUDIO_TEST_DROP_BEAT + 4;
+/** Beats the plain bar takes to settle from the bar after's intensity. */
+const SETTLE_BEATS = 2;
+
+/**
+ * The showcase song's build and intensity (`uSong.y`, `uSong.x`) at
+ * `inCycle` beats into its cycle, beats `beatS` seconds long, as the live
+ * tracker reads a song (`rhythmSection.ts`): both glide, and only the drop
+ * itself (`uSong.z`) lands at once, because it is an event.
+ *
+ * - The build rises through the building bar and, once the drop has taken
+ *   it, lets go at the tracker's own pace (`BUILD_EASE_MS`), scaled to reach
+ *   nothing exactly where the cycle starts again.
+ * - The intensity glides from part to part: from the bar after's level to
+ *   the plain bar's over its first two beats, up with the build, to full
+ *   over the drop's first beat, and back down over the last beat of the
+ *   drop's bar. The plain bars hold still, for the pictures taken in them.
+ *
+ * Both used to step: the build was cut from 1 to 0 on the drop and the
+ * intensity changed part to part in one frame, every 16 beats. Anything a
+ * scene placed by them jumped: Balloon Dawn's balloons, which rise with the
+ * song, by 92 px at 1080p (Ivan, 2026-12-16: "those floats are floating and
+ * suddenly they change their position").
+ */
+const showcaseSong = (inCycle: number, beatS: number) => {
+  let build = 0;
+  if (
+    inCycle >= STUDIO_TEST_BUILD_FROM_BEAT &&
+    inCycle < STUDIO_TEST_DROP_BEAT
+  ) {
+    build =
+      (inCycle - STUDIO_TEST_BUILD_FROM_BEAT) /
+      (STUDIO_TEST_DROP_BEAT - STUDIO_TEST_BUILD_FROM_BEAT);
+  } else if (inCycle >= STUDIO_TEST_DROP_BEAT) {
+    const left = (beats: number) =>
+      2 ** (-(beats * beatS * 1000) / BUILD_EASE_MS);
+    const atEnd = left(STUDIO_TEST_CYCLE_BEATS - STUDIO_TEST_DROP_BEAT);
+    build = (left(inCycle - STUDIO_TEST_DROP_BEAT) - atEnd) / (1 - atEnd);
+  }
+  let intensity = AFTER_INTENSITY;
+  if (inCycle < STUDIO_TEST_BUILD_FROM_BEAT) {
+    intensity = glide(
+      AFTER_INTENSITY,
+      PLAIN_INTENSITY,
+      0,
+      SETTLE_BEATS,
+      inCycle,
+    );
+  } else if (inCycle < STUDIO_TEST_DROP_BEAT) {
+    intensity = PLAIN_INTENSITY + (BUILT_INTENSITY - PLAIN_INTENSITY) * build;
+  } else if (inCycle < AFTER_BEAT) {
+    const landed = glide(
+      BUILT_INTENSITY,
+      DROPPED_INTENSITY,
+      STUDIO_TEST_DROP_BEAT,
+      STUDIO_TEST_DROP_BEAT + 1,
+      inCycle,
+    );
+    intensity = glide(
+      landed,
+      AFTER_INTENSITY,
+      AFTER_BEAT - 1,
+      AFTER_BEAT,
+      inCycle,
+    );
+  }
+  return { build, intensity };
+};
+
 /**
  * The made-up signals' time, drums and song, exact rather than listened for:
  * they are built on a grid, so the grid is the answer from their first frame
@@ -236,24 +328,13 @@ export const studioRhythm = (
     };
   }
   const inCycle = beat % STUDIO_TEST_CYCLE_BEATS;
-  const building =
-    inCycle >= STUDIO_TEST_BUILD_FROM_BEAT && inCycle < STUDIO_TEST_DROP_BEAT;
-  const build = building
-    ? (inCycle - STUDIO_TEST_BUILD_FROM_BEAT) /
-      (STUDIO_TEST_DROP_BEAT - STUDIO_TEST_BUILD_FROM_BEAT)
-    : 0;
+  const { build, intensity } = showcaseSong(inCycle, period);
   const drops =
     beat >= STUDIO_TEST_DROP_BEAT
       ? Math.floor((beat - STUDIO_TEST_DROP_BEAT) / STUDIO_TEST_CYCLE_BEATS) + 1
       : 0;
   const lastDrop =
     STUDIO_TEST_DROP_BEAT + (drops - 1) * STUDIO_TEST_CYCLE_BEATS;
-  let intensity = 0.7;
-  if (building) {
-    intensity = 0.7 + 0.2 * build;
-  } else if (inCycle >= STUDIO_TEST_DROP_BEAT) {
-    intensity = inCycle < STUDIO_TEST_DROP_BEAT + 4 ? 1 : 0.85;
-  }
   return {
     ...counted,
     kick: hit((beat % 2) * period, KICK_HALF_LIFE_MS),
@@ -427,6 +508,13 @@ export interface IStudioSignalBuffers {
   /** The live frame's whole spectrum, for a part of it on its own. */
   fullOf: (frame: ISceneFrame) => ISceneSpectrumFull;
   waveform: Uint8Array;
+  /** The made-up music's own clock (`madeSeconds`). */
+  made: {
+    /** The music clock at the last frame. */
+    lastS?: number;
+    /** The seconds its wraps have taken away, given back. */
+    wrappedS: number;
+  };
   /** The music with one part left in, measured as the graph measures music. */
   solo: {
     signal?: TSoloSignal;
@@ -459,6 +547,7 @@ export const createStudioSignalBuffers = (): IStudioSignalBuffers => ({
   spectrumFull: { texels: createSpectrumFullTexels(), data: [0, 0] },
   fullOf: createSpectrumFullOfFrame(),
   waveform: new Uint8Array(WAVEFORM_TEXELS),
+  made: { wrappedS: 0 },
   solo: {
     energy: createEnergyState(),
     cursor: createSoundCursor(),
@@ -640,6 +729,28 @@ const soloFrame = (
   };
 };
 
+/**
+ * The made-up music's own seconds: the music clock with each of its wraps
+ * given back. That clock goes from SCENE_TIME_WRAP_S back to 0 once an hour
+ * (`useSceneRunner.ts`), and an hour is no whole number of the song's
+ * cycles - 442.5 at 118 BPM - so played on the clock as it stood, the song
+ * jumped half a cycle on once an hour, its drops counted from nothing again.
+ * A step back of more than half an hour is taken for the wrap; a shorter
+ * one, a clock started again for a new build in its first half hour, starts
+ * the song again as it always did. Started again later than that, the song
+ * plays on from the hour's end instead: the scene changes there either way.
+ */
+const madeSeconds = (
+  made: IStudioSignalBuffers['made'],
+  clockS: number,
+): number => {
+  if (made.lastS !== undefined && clockS < made.lastS - SCENE_TIME_WRAP_S / 2) {
+    made.wrappedS += SCENE_TIME_WRAP_S;
+  }
+  made.lastS = clockS;
+  return clockS + made.wrappedS;
+};
+
 export interface IStudioShapeOptions {
   /** The made-up music's tempo: the member's AI may ask for another. */
   tempo?: number;
@@ -666,7 +777,10 @@ export const shapeStudioFrame = (
   }
   // Played on the music's own clock: reduced motion slows the scene, not
   // the music, and a beat clock on slowed time disagreed with its own tempo.
-  const seconds = frame.musicSeconds ?? frame.timeSeconds;
+  const seconds = madeSeconds(
+    buffers.made,
+    frame.musicSeconds ?? frame.timeSeconds,
+  );
   const bands = studioBands(signal, seconds, tempo);
   if (signal === 'showcase') {
     fillShowcaseSpectrum(bands, seconds, buffers.spectrum);
