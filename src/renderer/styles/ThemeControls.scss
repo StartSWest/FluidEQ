@@ -307,6 +307,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // runs round the key, and turns to the accent where it is pointed at or
   // on. The glyph keeps its colour, held on a light plate to what reads.
   $key-rim: ring($plate-edge);
+  // The keys' corner, by the mark (Ivan, 2026-12-17: "rounded squared or
+  // emboss or whatever the style says"): a key a rounded square of the
+  // title bar's own corner, Play a step rounder for its size; a capsule
+  // round; a line a square drawn by its line.
+  $transport-radius: $tab-radius;
+  $play-radius: calc(#{$tab-radius} + 4px);
+  @if $capsule {
+    $transport-radius: 50%;
+    $play-radius: 50%;
+  } @else if $line {
+    $transport-radius: 2px;
+    $play-radius: 2px;
+  }
+  // Never rounder than the corner a theme names for its panes
+  // (`--theme-corner`, `lookPackFrameCss.ts`): Bauhaus's square panes take
+  // square keys, as its fields and switches do.
+  $transport-radius: min(
+    $transport-radius,
+    var(--theme-corner, #{$transport-radius})
+  );
+  $play-radius: min($play-radius, var(--theme-corner, #{$play-radius}));
+  --dress-transport-radius: #{$transport-radius};
+  --dress-play-radius: #{$play-radius};
   @if $line {
     --dress-play-gloss: none;
     --dress-play-gloss-hover: none;

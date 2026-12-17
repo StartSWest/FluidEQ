@@ -134,7 +134,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // colour itself: a colour fading into a picture blinked (above). With no
 // theme there is no gloss and no relief, as today. For the discs drawn
 // without `play-disc` (the Compact player's) as for those drawn with it.
-@mixin play-key-dress {
+//
+// Its corner is the theme's too (Ivan, 2026-12-17: "bottom bar thems buttons
+// needs to also follow the theme stlyle in rounded squared or emboss"): a
+// rounded square on a key, round on a capsule, square on a line; `$radius`
+// is the disc's own corner, today's.
+@mixin play-key-dress($radius: 50%) {
+  border-radius: dress(play-radius, $radius);
   background-image: dress(play-gloss, none);
   box-shadow: dress(play-relief, none);
 
@@ -173,8 +179,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   $latch-hover-colour: $fill-lit,
   $latch-hover-image: linear-gradient($fill-hover, $fill-hover),
   $ink: null,
-  $hover-ink: null
+  $hover-ink: null,
+  $radius: 50%
 ) {
+  // The theme's corner, as play's (`play-key-dress`); `$radius` the key's
+  // own, today's.
+  border-radius: dress(transport-radius, $radius);
   background: dress(transport-face, $rest);
 
   // The relief is never laid over keyboard focus, which draws its ring in

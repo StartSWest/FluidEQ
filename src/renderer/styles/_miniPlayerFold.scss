@@ -140,7 +140,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     $hover: color-mix(in srgb, var(--accent) 26%, transparent),
     $press: color-mix(in srgb, var(--accent) 26%, transparent),
     $latch: false,
-    $ink: var(--accent-light)
+    $ink: var(--accent-light),
+    $radius: 10px
   );
 
   &:disabled {

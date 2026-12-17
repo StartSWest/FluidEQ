@@ -328,6 +328,45 @@ describe('the transport under a theme', () => {
       ),
     );
   });
+  // Ivan, 2026-12-17: the bar's keys take the theme's shape, as the other
+  // controls do: a rounded square on a key, round on a capsule, square on a
+  // line. With no theme each key keeps its own corner.
+  it('gives the keys the mark’s corner, and each key its own with no theme', () => {
+    const corners = Object.fromEntries(
+      MARKS.map((mark) => {
+        const block = blockFor(`:root[data-frame-tabs=${mark}]`);
+        return [
+          mark,
+          [
+            block?.declarations.get('--dress-transport-radius'),
+            block?.declarations.get('--dress-play-radius'),
+          ],
+        ];
+      }),
+    );
+    // Each capped by the corner a theme names for its panes.
+    const capped = (own: string) => `min(${own}, var(--theme-corner, ${own}))`;
+    expect(corners).toEqual({
+      key: [
+        capped('var(--frame-tabs-radius, 6px)'),
+        // Sass writes the sum bare inside min(), as CSS allows.
+        'min(var(--frame-tabs-radius, 6px) + 4px, var(--theme-corner, calc(var(--frame-tabs-radius, 6px) + 4px)))',
+      ],
+      capsule: [capped('50%'), capped('50%')],
+      line: [capped('2px'), capped('2px')],
+    });
+    // The control: the keys do read the corner, with today's beside it (the
+    // Compact player's shuffle keeps its rounded square, its play its disc).
+    const reads = faces.flatMap(({ rules }) =>
+      rules.flatMap((rule) =>
+        [rule.declarations.get('border-radius') ?? ''].filter((value) =>
+          /var\(--dress-(transport|play)-radius/.test(value),
+        ),
+      ),
+    );
+    expect(reads).toContain('var(--dress-transport-radius, 8px)');
+    expect(reads).toContain('var(--dress-play-radius, 50%)');
+  });
 });
 
 describe('the rack’s own sheet under a theme', () => {

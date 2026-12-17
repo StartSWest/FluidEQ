@@ -296,7 +296,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     $press: var(--player-hover),
     $latch-colour: transparent,
     $latch-hover-colour: var(--player-hover),
-    $latch-hover-image: none
+    $latch-hover-image: none,
+    $radius: $radius-m
   );
 
   &[aria-pressed='true']:not(:disabled) {
