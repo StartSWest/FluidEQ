@@ -447,8 +447,16 @@ void final_guard_follows_the_rack_and_eq() {
   auto raw = chain;
   raw.output_guard = false;
   CHECK(limited_peak_db(raw) > 1.0);
+  // Under the ceiling, and no further under it than the guard means to go.
+  // Since 3f453ee1f ("A song is turned down once", 2026-12-14) the first step
+  // down of louder music goes half as far again as it was asked, 1.5 dB at
+  // most, and gives that back at 0.15 dB/s only after five seconds with
+  // nothing over: asked 13 dB here, the level stands 1.5 dB under the -1 dBTP
+  // ceiling for the second this measures, -2.43 dBFS. The window was -2.0 to
+  // -0.7, from when the step went exactly as far as it was asked.
   const double protected_peak = limited_peak_db(chain);
-  CHECK(protected_peak > -2.0 && protected_peak < -0.7);
+  std::printf("  guarded peak %.2f dBFS\n", protected_peak);
+  CHECK(protected_peak > -2.6 && protected_peak < -0.7);
 }
 
 void linear_phase_latency_is_known_before_the_first_block() {
