@@ -109,6 +109,16 @@ const lookStore = {
   'lookStore.soon.mine': '내 것입니다. {date}에 도착합니다.',
   'lookStore.plus.soon':
     '지금 구매하면 영원히 내 것이 됩니다. 아니면 {date}에 Plus에 추가됩니다.',
+  'lookStore.shelfParade.title.theme': '최신 창 테마',
+  'lookStore.shelfParade.title.rack': '최신 DSP 스킨',
+  'lookStore.shelfParade.title.knob': '최신 노브',
+  'lookStore.shelfParade.title.slider': '최신 슬라이더',
+  'lookStore.shelfParade.title.graph': '최신 그래프 스타일',
+  'lookStore.shelfParade.title.wave': '최신 상단 파형',
+  'lookStore.shelfParade.title.meter': '최신 미터',
+  'lookStore.shelfParade.title.scene': '최신 장면',
+  'lookStore.shelfParade.body.scene':
+    'FluidEQ와 커뮤니티의 최신 장면을 최신순으로 보여 줍니다.',
   'lookStore.new': '새 항목',
   'lookStore.notice.title': '스토어 신규: {name}',
   'lookStore.notice.yours':

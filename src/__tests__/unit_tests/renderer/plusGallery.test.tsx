@@ -30,6 +30,8 @@ import { resetScenePackStore } from '../../../renderer/utils/scenePacks';
 const SOMEONE = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
 
 let mockEntitled = true;
+/** Whether the Store counts the account a Plus member (`useLookStore`). */
+let mockPlusMember = false;
 
 jest.mock('../../../renderer/utils/I18nContext', () => ({
   useTranslation: () => ({
@@ -38,6 +40,19 @@ jest.mock('../../../renderer/utils/I18nContext', () => ({
       vars ? `${key}:${Object.values(vars).join(',')}` : key,
   }),
 }));
+
+jest.mock('../../../renderer/store/lookStoreState', () => {
+  const actual = jest.requireActual<
+    typeof import('../../../renderer/store/lookStoreState')
+  >('../../../renderer/store/lookStoreState');
+  return {
+    ...actual,
+    useLookStore: () => ({
+      ...actual.useLookStore(),
+      plusMember: mockPlusMember,
+    }),
+  };
+});
 
 jest.mock('../../../renderer/account/entitlementStore', () => ({
   useEntitlement: () => ({ state: mockEntitled ? 'active' : 'none' }),
@@ -155,6 +170,7 @@ const bridge = {
 beforeEach(() => {
   jest.clearAllMocks();
   mockEntitled = true;
+  mockPlusMember = false;
   resetPlusNavigation();
   resetGalleryStore();
   resetGalleryActions();
@@ -379,6 +395,44 @@ describe('Visualizers', () => {
     expect(
       screen.queryByRole('button', { name: /^fluidWallpapers\./ }),
     ).toBeNull();
+  });
+
+  // Ivan, 2026-12-17: "show me destacados on each page", "Scenes too".
+  it("opens a member's gallery on its newest scenes, on its front page only", async () => {
+    mockPlusMember = true;
+    renderGallery();
+    const parade = await screen.findByRole('region', {
+      name: 'lookStore.shelfParade.title.scene',
+    });
+    await waitFor(() =>
+      expect(
+        [...parade.querySelectorAll('.themes-flow__name')].map(
+          (name) => name.textContent,
+        ),
+      ).toEqual(['Neon City', 'Deep Sea']),
+    );
+    // A search is a list of its own: no parade over it.
+    await userEvent.type(
+      screen.getByRole('searchbox', { name: 'plus.gallery.search' }),
+      'deep',
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('region', {
+          name: 'lookStore.shelfParade.title.scene',
+        }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it('gives somebody without Plus no parade (the control)', async () => {
+    renderGallery();
+    await screen.findByRole('button', { name: 'Neon City' });
+    expect(
+      screen.queryByRole('region', {
+        name: 'lookStore.shelfParade.title.scene',
+      }),
+    ).not.toBeInTheDocument();
   });
 
   it('asks again for a category, and for a sort', async () => {

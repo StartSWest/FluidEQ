@@ -112,6 +112,16 @@ const lookStore = {
   'lookStore.soon.mine': 'यह आपका है। {date} को आएगा।',
   'lookStore.plus.soon':
     'इसे हमेशा के लिए रखने के लिए अभी खरीदें, या यह {date} को Plus में शामिल होगा।',
+  'lookStore.shelfParade.title.theme': 'सबसे नई विंडो थीम',
+  'lookStore.shelfParade.title.rack': 'सबसे नई DSP स्किन',
+  'lookStore.shelfParade.title.knob': 'सबसे नए नॉब',
+  'lookStore.shelfParade.title.slider': 'सबसे नए स्लाइडर',
+  'lookStore.shelfParade.title.graph': 'सबसे नई ग्राफ़ स्टाइल',
+  'lookStore.shelfParade.title.wave': 'सबसे नई ऊपरी तरंगें',
+  'lookStore.shelfParade.title.meter': 'सबसे नए मीटर',
+  'lookStore.shelfParade.title.scene': 'सबसे नए सीन',
+  'lookStore.shelfParade.body.scene':
+    'FluidEQ और समुदाय के सबसे नए सीन, सबसे नए पहले।',
   'lookStore.new': 'नया',
   'lookStore.notice.title': 'स्टोर में नया: {name}',
   'lookStore.notice.yours': 'यह आपके Plus में है: इसे अभी इस्तेमाल करें।',

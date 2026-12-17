@@ -40,6 +40,17 @@ const TITLE: Record<TLookPackKind, TranslationKey> = {
 };
 
 /**
+ * Whether a shelf opens on its Plus band: for somebody without Plus, once at
+ * least one of its looks is in Plus today. Anybody else gets the shelf's
+ * parade (`ShelfParade`).
+ */
+export const plusBandShows = (
+  plusMember: boolean,
+  looks: readonly ILookListing[],
+  now: number,
+): boolean => !plusMember && looks.some((look) => lookInPlus(look, now));
+
+/**
  * Plus at the head of a kind's shelf, as Featured has it for window themes
  * (Ivan, 2026-12-16: "las perillas deben decir tambien hazte plus y todas
  * las cosas"): what the kind changes, that Plus holds every one of them, and
@@ -64,10 +75,10 @@ export default function LooksPlusBand({
   const { t, locale } = useTranslation();
   const { plusMember } = useLookStore();
   const now = Date.now();
-  const inPlus = looks.filter((look) => lookInPlus(look, now));
-  if (plusMember || inPlus.length === 0) {
+  if (!plusBandShows(plusMember, looks, now)) {
     return null;
   }
+  const inPlus = looks.filter((look) => lookInPlus(look, now));
   // The ones Plus would bring first: a look kept for good is already theirs.
   const fanned = [
     ...inPlus.filter(({ owned }) => !owned),

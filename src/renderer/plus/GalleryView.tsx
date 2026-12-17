@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { TranslationKey } from 'common/i18n';
 import type { IGalleryScene } from 'common/plusGallery';
+import { useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
 import useGalleryLocalScenes from './useGalleryLocalScenes';
 import GalleryCard from './GalleryCard';
@@ -21,6 +22,7 @@ import {
   usePlusNavigation,
 } from './plusNavigation';
 import PlusGalleryHead from './PlusGalleryHead';
+import SceneParade from './SceneParade';
 import PlusLapseCard from './PlusLapseCard';
 import PlusTrialEndedCard from './PlusTrialEndedCard';
 import StarterCard from './StarterCard';
@@ -45,6 +47,8 @@ export default function GalleryView({ me }: IGalleryViewProps) {
   const { filters } = usePlusNavigation();
   const [asked, setAsked] = useState(filters.text.trim());
   const localById = useGalleryLocalScenes();
+  // A member, an admin included, as the Store counts one (`FeaturedFront`).
+  const { plusMember } = useLookStore();
 
   const query = browseQuery(filters, asked, me !== undefined);
   const served = useGalleryList(query);
@@ -108,6 +112,11 @@ export default function GalleryView({ me }: IGalleryViewProps) {
       <PlusLapseCard />
       <PlusTrialEndedCard />
       <PlusGalleryHead />
+      {/* A member's gallery opens on its newest scenes, on its front page
+          only: a search, a category or "Not mine yet" is a list of its own. */}
+      {plusMember && !asked && !filters.category && !filters.notMine && (
+        <SceneParade />
+      )}
 
       <GalleryList
         list={list}

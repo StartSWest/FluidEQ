@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * A member's Featured opens on a parade of what is new (Ivan, 2026-12-16:
  * "la session de destacada debe ser mejor esta muy basical"; his pick, "B
  * desfile"): the newest scene and the newest look of each kind in one cover
- * flow on the themes band's night stage, each card saying what it is, the
+ * flow on the themes band's card, each card saying what it is, the
  * front one opening its page. Somebody without Plus keeps the themes in Plus
  * and the three tiles: the control. Until the gallery answers the stage
  * stands empty, and no row changes when it does.
@@ -28,6 +28,7 @@ import type { IGalleryScene } from 'common/plusGallery';
 import { openGalleryPage, openPlusPlace } from 'renderer/plus/plusNavigation';
 import StoreLooks from 'renderer/store/StoreLooks';
 import { refreshLookStore } from 'renderer/store/lookStoreState';
+import { setLightWindow } from 'renderer/utils/windowSide';
 
 // The gallery's newest scenes, as Featured asks for them: what the list
 // holds is set by each case; `loaded` false is the gallery not answered yet.
@@ -100,6 +101,7 @@ const LISTING = [
 ];
 
 const getLookStore = jest.fn<Promise<TLookStoreOutcome>, []>();
+const lookStorePreview = jest.fn(async (_pack: string, _sha12: string) => null);
 
 beforeAll(() => {
   Element.prototype.scrollTo = jest.fn();
@@ -109,7 +111,7 @@ beforeAll(() => {
       ipcRenderer: {
         getLookStore,
         onLookStoreChanged: jest.fn(),
-        lookStorePreview: jest.fn(async () => null),
+        lookStorePreview,
       },
     },
   });
@@ -204,6 +206,51 @@ describe("a member's Featured", () => {
     // What the parade shows is not shown again in its row.
     expect(before).not.toContain('Alu handle');
     expect(before).toContain('Console handle');
+  });
+});
+
+describe("the parade's pictures", () => {
+  // The parade stands on the window's own card (Ivan, 2026-12-17: "so remove
+  // that dark bg"), so a look shows the picture taken on a window of the same
+  // Brightness. Alu knob stands in the parade alone, in no row, so every
+  // picture asked of it is the parade's.
+  const sided = LISTING.map((one) => ({
+    ...one,
+    previews: [
+      {
+        sha12: `${one.id}-dark`.padEnd(12, '0').slice(0, 12),
+        width: 640,
+        height: 400,
+        side: 'dark' as const,
+      },
+      {
+        sha12: `${one.id}-lght`.padEnd(12, '0').slice(0, 12),
+        width: 640,
+        height: 400,
+        side: 'light' as const,
+      },
+    ],
+  }));
+  const asked = () =>
+    lookStorePreview.mock.calls
+      .filter(([pack]) => pack === 'knob-a')
+      .map(([, sha12]) => sha12);
+
+  afterEach(() => {
+    act(() => setLightWindow(false));
+  });
+
+  it('shows the light picture on a light window', async () => {
+    act(() => setLightWindow(true));
+    await sell(sided, true);
+    await show();
+    expect(asked()).toEqual(['knob-a-lght0']);
+  });
+
+  it('and the dark one on a dark window (the control)', async () => {
+    await sell(sided, true);
+    await show();
+    expect(asked()).toEqual(['knob-a-dark0']);
   });
 });
 

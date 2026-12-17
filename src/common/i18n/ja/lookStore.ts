@@ -110,6 +110,16 @@ const lookStore = {
   'lookStore.soon.mine': 'あなたのものです。{date}に届きます。',
   'lookStore.plus.soon':
     '今すぐ購入すればずっとあなたのものです。購入しなくても {date}に Plus に追加されます。',
+  'lookStore.shelfParade.title.theme': '最新のウィンドウテーマ',
+  'lookStore.shelfParade.title.rack': '最新の DSP スキン',
+  'lookStore.shelfParade.title.knob': '最新のノブ',
+  'lookStore.shelfParade.title.slider': '最新のスライダー',
+  'lookStore.shelfParade.title.graph': '最新のグラフスタイル',
+  'lookStore.shelfParade.title.wave': '最新の上部の波形',
+  'lookStore.shelfParade.title.meter': '最新のメーター',
+  'lookStore.shelfParade.title.scene': '最新のシーン',
+  'lookStore.shelfParade.body.scene':
+    'FluidEQ とコミュニティの最新シーンを新しい順に。',
   'lookStore.new': '新着',
   'lookStore.notice.title': 'ストアの新着：{name}',
   'lookStore.notice.yours': 'あなたの Plus に含まれています。今すぐ使えます。',

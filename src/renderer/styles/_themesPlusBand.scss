@@ -14,47 +14,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // its words and keys beside the cover flow of every theme in Plus, for
 // somebody without Plus; a member sees none. On a narrow Store the flow goes
 // under the words.
-// The band's night: black, neutral greys, and a purple light (Ivan,
-// 2026-12-16: "I want full black gray tonning purple").
-$band-night-floor: #060607;
-$band-night-block: #18181b;
-$band-night-violet: #9a7bff;
-$band-night-edge: rgb(255 255 255 / 10%);
-$band-night-ink: #f2f2f4;
-$band-night-muted: #c2c2c8;
-$band-night-faint: #8d8d96;
-
 .themes-band {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: $spacing-l;
   min-width: 0;
   padding: $spacing-l;
-  border: 1px solid $band-night-edge;
+  // On the window's own card, as every Store card stands: whatever theme is
+  // worn dresses it, Brightness included, and its words are the window's own
+  // inks (Ivan, 2026-12-17: "so remove that dark bg", of the fixed night
+  // stage of black, greys and purple that stood here under every theme).
+  @include card-surface;
   border-radius: $radius-xl;
-  // A night stage of its own, whatever the window's Brightness: the themes'
-  // pictures are dark windows, and on a light window's card they read as
-  // holes (Ivan, 2026-12-16: "that top car needs a nice dark bg becasue it
-  // doent look right on ligfht theme", in 3.0's new default: "full black
-  // gray tonning purple"). The window's own inks are said
-  // again here at night values, so every word and key inside reads on it.
-  --text-primary: #{$band-night-ink};
-  --text-muted: #{$band-night-muted};
-  --text-faint: #{$band-night-faint};
-  --edge-tint: #{$band-night-muted};
-  --surface-base: #{$band-night-floor};
-  --surface-block: #{$band-night-block};
-  // The panel's colour too, which a quiet key's ground is made from: on a
-  // light window it stayed the window's, a grey slab on the night stage.
-  --surface-panel: #{$band-night-block};
-  color-scheme: dark;
-  background:
-    radial-gradient(
-      ellipse 60% 85% at 72% 10%,
-      color-mix(in srgb, $band-night-violet 22%, transparent),
-      transparent 72%
-    ),
-    linear-gradient(180deg, $band-night-block, $band-night-floor 70%);
 
   @container plus (max-width: #{$bp-md}) {
     grid-template-columns: minmax(0, 1fr);
@@ -331,7 +302,7 @@ $band-night-faint: #8d8d96;
 
 // *** At the head of a kind's shelf (`LooksPlusBand.tsx`) ********************
 
-// The same night stage and words as Featured's band, with three of the
+// The same card and words as Featured's band, with three of the
 // shelf's looks in Plus fanned beside them in place of the flow.
 .themes-band--shelf {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

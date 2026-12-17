@@ -118,6 +118,16 @@ const lookStore = {
   'lookStore.soon.mine': 'Es tuyo. Llega el {date}.',
   'lookStore.plus.soon':
     'Cómpralo ahora para quedártelo para siempre, o entra en Plus el {date}.',
+  'lookStore.shelfParade.title.theme': 'Los temas de ventana más nuevos',
+  'lookStore.shelfParade.title.rack': 'Las pieles del DSP más nuevas',
+  'lookStore.shelfParade.title.knob': 'Las perillas más nuevas',
+  'lookStore.shelfParade.title.slider': 'Los deslizadores más nuevos',
+  'lookStore.shelfParade.title.graph': 'Los estilos de gráfica más nuevos',
+  'lookStore.shelfParade.title.wave': 'Las ondas de arriba más nuevas',
+  'lookStore.shelfParade.title.meter': 'Los medidores más nuevos',
+  'lookStore.shelfParade.title.scene': 'Las escenas más nuevas',
+  'lookStore.shelfParade.body.scene':
+    'Las últimas escenas de FluidEQ y de la comunidad, primero las más nuevas.',
   'lookStore.new': 'Nuevo',
   'lookStore.notice.title': 'Nuevo en la Tienda: {name}',
   'lookStore.notice.yours': 'Está en tu Plus: úsalo ya.',

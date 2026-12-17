@@ -4,7 +4,13 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { TranslationKey } from 'common/i18n/en';
 import {
   lookIsTheirs,
@@ -18,7 +24,8 @@ import FeaturedFront, { type IFeaturedShelf } from './FeaturedFront';
 import { GhostCard } from '../plus/GallerySkeleton';
 import LookPage from './LookPage';
 import LookCard from './LookCard';
-import LooksPlusBand from './LooksPlusBand';
+import LooksPlusBand, { plusBandShows } from './LooksPlusBand';
+import ShelfParade from './ShelfParade';
 import {
   askWhenWindowReturns,
   clearLookPageRequest,
@@ -275,13 +282,20 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
         <Coming />
       );
   } else {
-    // A kind's shelf: Plus at its head for somebody without it, then its cards.
+    // A kind's shelf: Plus at its head for somebody without it, its newest
+    // for anybody else, then its cards.
     const kind = place === 'yours' ? undefined : SHELF_KIND[place];
+    let head: ReactNode = null;
+    if (kind !== undefined && kind !== 'newer') {
+      head = plusBandShows(plusMember, looks, Date.now()) ? (
+        <LooksPlusBand kind={kind} looks={looks} onOpen={setOpen} />
+      ) : (
+        <ShelfParade kind={kind} looks={looks} onOpen={setOpen} />
+      );
+    }
     content = (
       <>
-        {kind !== undefined && kind !== 'newer' && (
-          <LooksPlusBand kind={kind} looks={looks} onOpen={setOpen} />
-        )}
+        {head}
         <div className="gallery-grid look-store__grid">
           {looks.map((look) => (
             <LookCard key={look.id} look={look} onOpen={setOpen} />
