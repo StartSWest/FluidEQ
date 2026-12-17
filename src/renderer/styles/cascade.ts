@@ -171,6 +171,8 @@ import './StudioChatAccounts.scss';
 import './SoundPins.scss';
 import './SoundCard.scss';
 import './SoundChat.scss';
+// The tabs of the records being tuned at once, over the chat they switch.
+import './SoundTuningTabs.scss';
 // Use your own AI in the same pane, after the chat whose classes it reuses.
 import './SoundAgent.scss';
 import './SoundAgentHowTo.scss';
