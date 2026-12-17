@@ -516,3 +516,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
     grid-row: 5 / span 2;
   }
 }
+
+// *** The top row's line, with no theme worn ********************************
+
+// One hairline under the page's first row, across the rail's head and the
+// header's first row, at the height the rack's bar has its line (48px), so
+// the Mic page's top reads as the DSP page's does (Ivan, 2026-12-17: "only
+// at the top, nothing below"). The header keeps its two rows; the line runs
+// between them, where the picker's row ends.
+:root:not([data-theme-frame]) .mic-page .studio-rail__head {
+  border-bottom: 1px solid $studio-hair;
+}
+
+:root:not([data-theme-frame]) .mic-head {
+  position: relative;
+
+  &::after {
+    position: absolute;
+    top: 47px;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: $studio-hair;
+    content: '';
+    pointer-events: none;
+  }
+}

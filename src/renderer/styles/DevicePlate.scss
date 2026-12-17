@@ -542,3 +542,19 @@ $material: '.app-workspace > .center-workspace:not(.is-graph-full)#{$eq-page}, .
   :is(#{$material}) {
   @include plate-ink(plate);
 }
+
+// *** With no theme worn *************************************************
+
+// The page heads stand on the page, as the Mic page's does: no band of
+// their own, one hairline under the top row and none lower (Ivan, 2026-12-17, with no theme: "the dsp and main eq page has
+// border different than other pages", "darker no, it has to be like on Mic,
+// and we have to change the DSP too"). A worn theme keeps its band: it
+// chooses the head's ground, not the window.
+$no-theme: ':root:not([data-theme-frame]):not(.is-scene-column) #{$column}';
+
+#{$no-theme} > .center-head,
+#{$no-theme} .dsp-studio__bar {
+  border-bottom-color: color-mix(in srgb, #{$edge-tint} 8%, transparent);
+  background: none;
+  box-shadow: none;
+}
