@@ -168,14 +168,19 @@ $plate-inner-radius: $frame-inner-radius;
 
   // A row of tabs is a band across the plate. The EQ page's own row stands
   // under the screen, whose bezel is the line over it, and over the sliders,
-  // with a rule between.
+  // and ends on the same line as the heads: the bezel, at its width (Ivan,
+  // 2026-12-17: "fix the buttom line on the slider top pane to be also as
+  // the other lines in other pages").
   > .middle-content
     > .workspace-tab-panel.workspace-tab-panel--eq
     > .workspace-tab-panel__row
     > .eq-layer-tabs {
     border-top: 0;
-    @include plate-rule;
-    background: var(--stage-band);
+    border-bottom: var(--stage-bezel-width) solid transparent;
+    background:
+      var(--stage-band) padding-box,
+      var(--stage-bezel) border-box;
+    box-shadow: none;
   }
 
   // The graph's card under a page: the seam between the page and the card is
