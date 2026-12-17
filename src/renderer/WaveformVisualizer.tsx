@@ -599,9 +599,17 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
 
     // A pack that draws the wave its own way (`waveArt.ts`): under the label
     // row, from the same eased bands and trace every form is drawn from.
+    //
+    // The stage already stands under the row unless it runs full height,
+    // as the forms read it below (`paintFlatMeter`'s `meterTop`). The label's
+    // room was taken off again on every stage, so a pack's figures had the
+    // last 8px of a 28px stage (Ivan, 2026-12-16, Bauhaus's wave a thin
+    // strip with the music playing: "fix the height").
     const wornWaveNow = wornWaveRef.current;
     if (wornWaveNow?.recipe.art) {
-      const meterTop = pane.y + sizeRef.current.meterOffset;
+      const meterTop = FULL_HEIGHT_STYLES.has(styleRef.current)
+        ? pane.y + sizeRef.current.meterOffset
+        : pane.y;
       let stateInk: string | undefined;
       if (isOverloadingRef.current) {
         stateInk = CLIP_STROKE;
