@@ -349,6 +349,7 @@ const LibraryDetail = ({
     folderAlbums?.total === 1 && folderAlbums.items[0]?.kind === 'album'
       ? folderAlbums.items[0]
       : undefined;
+
   // Shuffle needs the player; a panel drawn without one simply offers none.
   const playerSession = useLibraryPlayerSessionIfAny();
   const setShuffle = playerSession?.setShuffle;
@@ -589,6 +590,25 @@ const LibraryDetail = ({
 
   const hasTracks =
     table.count > 0 || (filter.trim() !== '' && summary.count > 0);
+  /**
+   * The album the header's sound, Smart EQ and Tune with AI are for: the
+   * album opened, or the one album a folder holds when the folder is that
+   * album and nothing else. The hero already read as that album ("Folder ·
+   * album inside") while its menu took the folder for loose songs and offered
+   * none of them (Ivan, 2026-12-16: "where is my tune with ai options").
+   */
+  const insideIsWhole =
+    albumInside !== undefined && summary.count === albumInside.trackCount;
+  let headerAlbum: { key: string; title: string; artist: string } | undefined;
+  if (albumId && album) {
+    headerAlbum = { key: albumId, title: album.title, artist: album.artist };
+  } else if (insideIsWhole && albumInside) {
+    headerAlbum = {
+      key: albumInside.id,
+      title: albumInside.title,
+      artist: albumInside.artist,
+    };
+  }
 
   /** THE FIRST ROW OF THE TABLE UNDER IT, not the first of the record: with
    * a filter typed or a column pressed the two differ, and Play then ignored
@@ -707,11 +727,7 @@ const LibraryDetail = ({
             title,
             recordFolder ?? folderPath,
           )}
-          album={
-            albumId && album
-              ? { key: albumId, title: album.title, artist: album.artist }
-              : undefined
-          }
+          album={headerAlbum}
         />
       )}
       {/* A folder of nothing but folders: those folders, drawn by the same
