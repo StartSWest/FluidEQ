@@ -63,6 +63,20 @@ export interface IEntitlementRecord {
   plan: string;
   /** The person has asked for it to end when the paid period does. */
   cancelAtPeriodEnd: boolean;
+  /**
+   * The row is a subscription in Stripe's test mode, read by a build that
+   * sells live, and the server does not count it for this account: it plays
+   * nothing. Absent on every other row.
+   *
+   * Any account can subscribe in test mode with Stripe's test card from a
+   * development build of this public app (premium 0125), and the row it gets
+   * is shaped exactly like a paid one. The server counts it only for the
+   * accounts it lets try test mode (`has_library`), so it never served others
+   * a scene or a look; this app counted it, and every scene and look Plus had
+   * brought to the computer played again, for as long as a free test card
+   * renewed it.
+   */
+  uncounted?: true;
 }
 
 /** The shape check the encrypted store runs on every read. */
@@ -84,7 +98,8 @@ export const isEntitlementRecord = (
     Number.isFinite(candidate.verifiedAt) &&
     typeof candidate.plan === 'string' &&
     candidate.plan.length <= 64 &&
-    typeof candidate.cancelAtPeriodEnd === 'boolean'
+    typeof candidate.cancelAtPeriodEnd === 'boolean' &&
+    (candidate.uncounted === undefined || candidate.uncounted === true)
   );
 };
 
@@ -109,6 +124,7 @@ export const resolveEntitlementState = (
 ): IEntitlementStatus => {
   if (
     !record ||
+    record.uncounted === true ||
     !PAID_STATUSES.has(record.status) ||
     !isPlusRowPlan(record.plan)
   ) {
@@ -187,3 +203,14 @@ export const readEntitlementRow = (
     cancelAtPeriodEnd: row.cancel_at_period_end === true,
   };
 };
+
+/**
+ * Whether the row the server answered is a subscription in Stripe's test
+ * mode (premium 0125's `merchant_livemode`, false). A gift, a legacy row and
+ * a server from before 0125 name no mode, and read as live, as they always
+ * did.
+ */
+export const isTestModeRow = (value: unknown): boolean =>
+  Array.isArray(value) &&
+  isRecord(value[0]) &&
+  value[0].merchant_livemode === false;
