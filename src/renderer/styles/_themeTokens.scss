@@ -582,8 +582,8 @@ $edge-hover: color-mix(
 );
 
 // The lit edge and the two fills are shares of a tone, written once here so
-// a tone other than the accent (red, a like's pink) lands on the same steps
-// (`button-lit($red, …)` in `_buttonFaces.scss`).
+// a tone other than the accent (a like's pink) lands on the same steps
+// (`button-lit` in `_buttonFaces.scss`).
 @function tone-edge-lit($tone) {
   @return color-mix(in srgb, $tone 62%, transparent);
 }

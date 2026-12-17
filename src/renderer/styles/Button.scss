@@ -91,10 +91,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   // The answer that cannot be taken back, once the question has been asked:
-  // delete, refuse, sign out. The lit face in red, with white ink, which
-  // reads on the red tint where the accent's light ink would not.
+  // delete, clear, reset, sign out (`button-danger`).
   &.danger {
-    @include button-lit($red, $white);
+    @include button-danger;
   }
 
   // A quiet Delete among quiet neighbours: the line tier in red.

@@ -130,13 +130,16 @@ $eq-row-ink-quiet: color-mix(in srgb, $text-primary 62%, transparent);
 }
 
 // Under a worn theme the count is a small readout in the theme's own field,
-// its words the tab's: the window's raised chip and its accent words read as
-// the app's own sticker on a theme's key (Ivan, 2026-12-17, the survey's B).
+// in the words every field of the theme is written in: the window's raised
+// chip and its accent words read as the app's own sticker on a theme's key
+// (Ivan, 2026-12-17, the survey's B). Not the tab's ink: on a lit key that
+// ink is the key's (Bauhaus' white on red), and inside a pale field it was
+// gone ("I cannt see labels on that as white").
 :root[data-frame-tabs] .eq-layer-tabs__tab .eq-layer-tabs__meta {
   border-radius: var(--dress-option-radius);
   background: var(--dress-field-face);
   box-shadow: var(--dress-field-relief);
-  color: inherit;
+  color: $text-primary;
 }
 
 // On a light window the tabs are a sunken selector and the open one a key

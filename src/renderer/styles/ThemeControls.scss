@@ -68,6 +68,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   $sunk: sunk($light);
   $raised: raised($light);
   $lamp: tint($secondary-default, 62%);
+  // The theme's own "on", where it names one: the fill of its open tab
+  // (`tabs.fill`, `lookPackFrame.ts`) is then the colour of every lit key
+  // and every switch that is on, so the window has one red, not the tab's
+  // and the switches' two (Ivan, 2026-12-17, Bauhaus: "find a mid point
+  // between both and make both that mid point"). A theme that names none
+  // keeps its accent.
+  $own-on: var(--frame-tabs-fill, #{$secondary-default});
+  $own-on-sheet: sheet(var(--frame-tabs-fill, transparent));
   $words: tint($text-primary, 30%);
   $line-ground: (sheet(tint($black, either($light, 5%, 30%))), $ground);
   $knob-rim: ring(tint($black, either($light, 22%, 50%)));
@@ -109,14 +117,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // Its hover is written twice: as a colour and the layers over it, which a
   // dark window's face sets one by one (`button-face-lit-hover`), and whole,
   // which a light window's sets at once (`button-lit-on-light`).
-  $lit-face: $secondary-default;
+  $lit-face: $own-on;
   $lit-hover: sheet(tint(white, 16%));
   $lit-press: sheet(tint($black, 14%));
   $lit-relief: foot(tint($black, 28%), 3px);
   @if not $line {
     $lit-face: (
       linear-gradient(tint(white, 26%), tint(white, 0%) 55%, tint($black, 16%)),
-      $secondary-default
+      $own-on
     );
     $lit-hover: linear-gradient(
       tint(white, 42%),
@@ -130,10 +138,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --dress-lit-ink: #{$on-accent};
   --dress-lit-edge: transparent;
   --dress-lit-face: #{$lit-face};
-  --dress-lit-hover-colour: #{$secondary-default};
+  --dress-lit-hover-colour: #{$own-on};
   --dress-lit-hover-image: #{$lit-hover};
-  --dress-lit-face-hover: #{$lit-hover}, #{$secondary-default};
-  --dress-lit-face-press: #{$lit-press}, #{$secondary-default};
+  --dress-lit-face-hover: #{$lit-hover}, #{$own-on};
+  --dress-lit-face-press: #{$lit-press}, #{$own-on};
   --dress-lit-relief: #{$lit-relief};
 
   // THE CHOSEN ONE OF A SET, or a button that is a switch, on: a key of the
@@ -156,7 +164,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   } @else if $capsule {
     $on-ink: $on-accent;
     $on-layers: linear-gradient(tint(white, 20%), tint($black, 10%));
-    $on-colour: $secondary-default;
+    $on-colour: $own-on;
     $on-relief: $raised;
   }
   // The accent as a word on the plate, held to what reads there (Marble
@@ -375,7 +383,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
     --dress-knob-on-hover: #{$on-accent};
     --dress-knob-relief: none;
   } @else {
+    // Lit in the theme's own "on", solid, where it names one.
     $switch-on: (
+      $own-on-sheet,
       linear-gradient(90deg, $lamp, tint($secondary-default, 30%)),
       $slot,
       $ground

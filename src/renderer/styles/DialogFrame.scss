@@ -552,7 +552,7 @@ $on-the-window: ':where(:not(.help-live *))';
   }
 
   .button.danger:not(.subtle, .plain) {
-    @include button-solid($red, linear-gradient($red, $red));
+    @include button-danger;
   }
 }
 

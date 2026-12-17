@@ -66,9 +66,7 @@ describe('the suggested action on a light window', () => {
     expect(face[0].get('background')).toBe(
       'var(--dress-lit-face, var(--accent))',
     );
-    expect(face[0].get('color')).toBe(
-      'var(--dress-lit-ink, var(--on-accent))',
-    );
+    expect(face[0].get('color')).toBe('var(--dress-lit-ink, var(--on-accent))');
     expect(face[0].get('border-color')).toBe('transparent');
     // On a dark window the same button keeps its tint: the rule above is
     // the only one that fills it.
@@ -78,11 +76,26 @@ describe('the suggested action on a light window', () => {
     expect(dark?.get('background')).not.toContain('var(--accent))');
   });
 
-  it('is red, solid, under the panes’ white for an answer that cannot be taken back', () => {
-    const face = solidFace('Button.scss', '.button.danger');
-    expect(face).toHaveLength(1);
-    expect(face[0].get('background')).toMatch(/^var\(--ink-removed/);
-    expect(face[0].get('color')).toBe('var(--surface-panel)');
+  it('is one deep red with white on it, on every window, for an answer that cannot be taken back', () => {
+    const [face] = declared('Button.scss', '.button.danger');
+    expect(face.get('background')).toBe('#b42b2b');
+    expect(face.get('color')).toBe('#ffffff');
+    // No window and no theme gives it another face.
+    expect(lightRulesNaming('Button.scss', '.button.danger')).toEqual([]);
+    // The question's own answer is the same red.
+    const inQuestion = rulesOf('DialogFrame.scss').filter((rule) =>
+      rule.selectors.some(
+        (one) =>
+          one.includes('aria-modal') &&
+          one.endsWith('.button.danger:not(.subtle, .plain)'),
+      ),
+    );
+    expect(
+      inQuestion.map((rule) => rule.declarations.get('background')),
+    ).toEqual(['#b42b2b']);
+    // Control: the quiet Delete stays an outline.
+    const [quiet] = declared('Button.scss', '.button.subtle.danger');
+    expect(quiet.get('background')).not.toBe('#b42b2b');
   });
 
   it('rings the credit’s coin in the word’s colour', () => {

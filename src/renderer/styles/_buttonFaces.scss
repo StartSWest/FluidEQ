@@ -499,10 +499,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // curve and "Create your free account" read as switched off beside the
 // quiet outlines next to them. The accent carries its own label for exactly
 // this (`$on-accent`, `filledFace` in `windowFill.ts`: the panes' white on a
-// deep accent, the dark ink on a light one); red takes its deep ink
-// (`$ink-removed`) under the panes' white, which the floor's grey was on
-// the accent until 2026-11-24 ("also the gray text / icon on green
-// button"). Any other tone keeps its tint, having no ink solved for white.
+// deep accent, the dark ink on a light one), where the floor's grey was
+// until 2026-11-24 ("also the gray text / icon on green button"). Any
+// other tone keeps its tint, having no ink solved for white; red has its
+// own solid face (`button-danger`).
 //
 // A control that says it is a state - pressed, checked, selected, current,
 // or a menu trigger that is lit while open or on - keeps the tint: solid
@@ -524,8 +524,6 @@ $button-states: ':not(#{$button-state-attrs})';
     $fill: $secondary-default;
     $label: $on-accent;
     $far: $on-accent-far;
-  } @else if $tone == $red {
-    $fill: $ink-removed;
   }
 
   // The accent under a worn theme is the theme's key here as on a dark
@@ -690,6 +688,43 @@ $button-states: ':not(#{$button-state-attrs})';
   &:active:not(:disabled, [aria-disabled='true']) {
     color: $label;
     background: $tone;
+  }
+
+  &:focus-visible {
+    @include focus-outline(2px);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    @include control-disabled;
+  }
+}
+
+// THE ANSWER THAT CANNOT BE TAKEN BACK: delete, clear, reset, sign out. One
+// deep red, solid, with white on it, on every window and under every theme
+// (Ivan, 2026-12-17: "fix this buttons too in all theme", of Reset
+// settings, Clear EQ and the questions that confirm them). It was the
+// light red's tint with white on a dark window and the light red itself
+// under the floor's colour in a question, both pale; a theme's accent is
+// never this face, so it never reads as the suggested action.
+@mixin button-danger {
+  color: $white;
+  border: 1px solid transparent;
+  background: $red-solid;
+  box-shadow: none;
+  font-weight: $weight-semibold;
+  filter: none;
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    color: $white;
+    border-color: transparent;
+    background: color-mix(in oklab, #{$red-solid} 86%, #{$black});
+    box-shadow: none;
+  }
+
+  &:active:not(:disabled, [aria-disabled='true']) {
+    color: $white;
+    background: color-mix(in oklab, #{$red-solid} 74%, #{$black});
   }
 
   &:focus-visible {
