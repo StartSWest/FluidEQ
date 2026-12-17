@@ -363,6 +363,13 @@ const NOT_SETTING_FILES = [
   // (`soundChat/soundChat.ts`): the state of the conversations running at
   // once, not a choice the member made.
   'output.json',
+  // The folders and selections Tune with AI tuned as one record, kept so a
+  // conversation about one comes back (`soundChat/soundSongSets.ts`): the
+  // chat's own record, not a choice.
+  'song-sets.json',
+  // The window theme that comes with the app, read from its own resources
+  // (`plus/bundledLooks.ts`): part of the install, never the member's.
+  'blued-steel.look-pack.json',
   // What the member's own AI did in its last sitting, shown again in Tune
   // with AI's pane after a restart (`soundChat/soundChat.ts`): the record of
   // a conversation, like a chat's own file, never a choice of the app's.
