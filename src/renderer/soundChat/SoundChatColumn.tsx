@@ -43,6 +43,20 @@ const PLACE = [
  * (the sheet says so on the room, `--sound-chat-over`) and the graph keeps
  * its width.
  */
+/**
+ * The width the graph under the page gives up to the pane beside it: from
+ * the pane's left edge to the column's content box's right edge, the box
+ * the graph's width is a share of. Counted from the column's outer edge it
+ * was the column's own side padding wider, and the graph stopped 3px short
+ * of the pane, a grey seam between the two halves of one card (Ivan,
+ * 2026-12-16: "is that gray line to the right of the graph").
+ */
+export const soundChatRoom = (
+  columnRight: number,
+  columnPaddingRight: number,
+  paneLeft: number,
+): number => columnRight - columnPaddingRight - paneLeft;
+
 const followRoom = (room: HTMLElement, column: HTMLElement) => {
   const place = () => {
     const at = room.getBoundingClientRect();
@@ -71,7 +85,15 @@ const followRoom = (room: HTMLElement, column: HTMLElement) => {
     );
     column.style.setProperty(
       '--sound-chat-room',
-      isOver ? '0px' : px(within.right - at.left),
+      isOver
+        ? '0px'
+        : px(
+            soundChatRoom(
+              within.right,
+              Number.parseFloat(getComputedStyle(column).paddingRight) || 0,
+              at.left,
+            ),
+          ),
     );
     column.setAttribute('data-sound-chat', isOver ? 'over' : 'beside');
   };
