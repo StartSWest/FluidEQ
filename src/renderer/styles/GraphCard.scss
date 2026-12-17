@@ -91,9 +91,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // box (`_mainContentPane.scss`), a tinted card 10px inside the graph's card.
 // The panel wears it here too, down to the card's foot, and the bands' box
 // draws none. Only while the panel holds the bands: the face is the
-// sliders' own, and Preset and Tone are written for the card's ground. Not
-// under a scene running up the column, where the picture is the face.
-:root[data-slider-cap]:not([data-slider-pane='app']):not(.is-scene-column)
+// sliders' own, and Preset and Tone are written for the card's ground.
+// Under a scene running up the column too (Ivan, 2026-12-16, a dark band
+// circled at the bands' right and foot on the Library page with the tuning
+// chat open: "fix this right gap while graph is on"): it was left out there,
+// so the face fell back to the bands' own box, 10px inside the panel, and the
+// panel's edges stood dark beside it, as the EQ page's did until its own
+// rule below.
+:root[data-slider-cap]:not([data-slider-pane='app'])
   .app-workspace
   > .center-workspace
   > .graph-wrapper.graph-card-panel
