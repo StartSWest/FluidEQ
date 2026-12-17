@@ -410,7 +410,12 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
   // here and below. It kept its own edge and its 8px corners: a rounded card
   // in a square pane (Ivan, 2026-12-16, the Store in Bauhaus: "fix the store
   // page bg with border corner radius").
-  > .middle-content > .workspace-tab-panel,
+  //
+  // Online Media's panel is the one page without the panels' shared class
+  // (`VideoBrowser.tsx`), so it is named too: it kept its card's grey edge
+  // and its 8px corners in every theme (Ivan, 2026-12-17, Cork board:
+  // "online media has rounded borders").
+  > .middle-content > :is(.workspace-tab-panel, .workspace-tab-panel--video),
   > .middle-content > .workspace-tab-panel--community > .community--plus,
   > .graph-wrapper {
     border-color: transparent;
@@ -421,20 +426,20 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
   // (`layout.radius`): a card's own 8px stood square out of a rounder pane,
   // or round inside a square one. A page with the graph's card under it (or
   // over it) shares the pane's corners with it.
-  > .middle-content > .workspace-tab-panel,
+  > .middle-content > :is(.workspace-tab-panel, .workspace-tab-panel--video),
   > .middle-content > .workspace-tab-panel--community > .community--plus {
     border-radius: $frame-radius;
   }
 
   &:has(> .graph-wrapper):not(.is-graph-first) > .middle-content {
-    > .workspace-tab-panel,
+    > :is(.workspace-tab-panel, .workspace-tab-panel--video),
     > .workspace-tab-panel--community > .community--plus {
       border-radius: $frame-radius $frame-radius 0 0;
     }
   }
 
   &.is-graph-first:has(> .graph-wrapper) > .middle-content {
-    > .workspace-tab-panel,
+    > :is(.workspace-tab-panel, .workspace-tab-panel--video),
     > .workspace-tab-panel--community > .community--plus {
       border-radius: 0 0 $frame-radius $frame-radius;
     }
@@ -535,13 +540,19 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
 // rims side by side would be a double line, so the panes give up their rims
 // and the side panes draw one hairline where they meet the centre, in the
 // rim's colour. The seam and the fittings stay the theme's to draw.
+//
+// The hairline is the side pane's own border on the side that meets the
+// centre, not a line of shadow inside it: drawn inside the border it stood
+// a pixel in from the pane's edge, and the theme's ground showed through
+// that pixel between the line and the page (Ivan, 2026-12-17, Cork board).
 $joined: ':root[data-theme-plate][data-frame-joined]';
 $off-plate-joined: '#{$joined}:not(.is-scene-column) .app-workspace:not(.is-app-full) > .center-workspace:not(.is-graph-full):not(#{$eq-page}):not(#{$rack-page})';
 
 @media (min-width: ($bp-two-column + 1px)) {
   #{$joined} .app-workspace:not(.is-app-full)::before {
     border-color: transparent;
-    box-shadow: inset -1px 0 0 var(--pane-rim, #{$card-edge});
+    border-right-color: var(--pane-rim, #{$card-edge});
+    box-shadow: none;
   }
 }
 
@@ -550,12 +561,26 @@ $off-plate-joined: '#{$joined}:not(.is-scene-column) .app-workspace:not(.is-app-
   > .right-content:is(.is-shown, .is-sliding)
   > .right-content__panel::before {
   border-color: transparent;
-  box-shadow: inset 1px 0 0 var(--pane-rim, #{$card-edge});
+  border-left-color: var(--pane-rim, #{$card-edge});
+  box-shadow: none;
 }
 
 #{$off-plate-joined}::before {
   border-color: transparent;
   box-shadow: none;
+}
+
+// And the page's cards lay their ground under the edge they gave up (above,
+// `$off-plate`): kept inside it, the edge was a 1px strip of the theme's
+// ground round every page, beside the side panes' one hairline, a gap and
+// a line where the page should meet the seam (Ivan, 2026-12-17, Cork board,
+// the right side of the rack's page and the Store's circled).
+#{$off-plate-joined} {
+  > .middle-content > :is(.workspace-tab-panel, .workspace-tab-panel--video),
+  > .middle-content > .workspace-tab-panel--community > .community--plus,
+  > .graph-wrapper {
+    background-clip: border-box;
+  }
 }
 
 // CENTRE PANE ONLY (`layout.sides: 'flat'`; Ivan, 2026-12-16: "themes that

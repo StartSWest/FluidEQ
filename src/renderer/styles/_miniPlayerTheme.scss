@@ -86,21 +86,50 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // `:root` these rules matched in the CSSOM and never applied.
 :scope[data-theme-plate] .mini-player:not(.is-backdrop) {
   @include plate-ink-outside;
+  // The amp's accent inks, read again here: they are declared on the page's
+  // root (`_miniPlayerShell.scss`), where the accent is the window's own, and
+  // a light window's theme holds its accent words down on the body
+  // (`ThemeSurfaceInk.scss`), under the root. So every accent word outside
+  // the amp's plates and its transport, which read them again too, kept the
+  // accent made for white: "FluidEQ Engine on" stood 2.7:1 on Cork board's
+  // foot (2026-12-17, measured in all 40). On a dark window the ceiling is 1
+  // and nothing changes.
+  --player-ink: oklch(from var(--accent) min(l, var(--ink-ceiling, 1)) c h);
+  --player-ink-bright: var(--accent-light);
+  --player-ink-dim: color-mix(in srgb, var(--player-ink) 45%, transparent);
 
   .player-title {
     @include rail-ground(header);
     @include rail-inks(header);
+    // The amp's own quiet inks follow the rail's, as on the transport's rail
+    // below: set once at the amp's root they were the window's grey at 62%,
+    // never the header's ink, and the pin and the menu's caret stood under
+    // 2:1 on a light theme's title (2026-12-17, measured in all 40).
+    --player-text-muted: var(--text-muted);
+    --player-text-soft: var(--text-muted);
     box-shadow: inset 0 -1px 0
       var(--frame-header-edge, var(--plate-rule, #{$card-edge}));
   }
 
-  > .player-stage:not(.has-scene),
-  .player-foot {
+  > .player-stage:not(.has-scene) {
     // The ground under 30% of the window's colour: the surfaces' cap (a
     // veil of 65% at least, 35% of the texture showing) is what left the
     // amp plain.
     --theme-ground-veil: 30%;
     @include window-floor;
+  }
+
+  // The foot is a line of small words, read on the ground as the window's
+  // own words are: at the theme's own veil, which its inks were measured
+  // on. Under 30% it was Cork board's cork at its darkest, a mid brown no
+  // ink reached 4.5:1 on: the output's name stood 2.6:1, "FluidEQ Engine
+  // on" 1.6:1 (2026-12-17, measured in all 40).
+  .player-foot {
+    @include window-floor;
+    // Its quiet words in the window's quiet ink as the theme holds it, not
+    // the amp's own grey at 62%, made for no ground in particular.
+    --player-text-muted: var(--text-muted);
+    --player-text-soft: var(--text-muted);
   }
 
   .player-sound,
@@ -121,6 +150,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
     --player-text-muted: var(--plate-ink-muted, var(--text-muted));
     --player-text-soft: var(--plate-ink-muted, var(--text-muted));
     --player-ink-bright: var(--accent-light);
+    // The accent's glyphs too (the voicing's, the queue's tab), held to the
+    // plate's ceiling as its words are: set at the amp's root as the bare
+    // accent, they were Cork board's orange on its cork, 1.6:1.
+    --player-ink: oklch(from var(--accent) min(l, var(--ink-ceiling, 1)) c h);
     background:
       var(--frame-fitting, none) left var(--frame-fitting-inset, 5px) top
         var(--frame-fitting-inset, 5px) / var(--frame-fitting-size, 9px)

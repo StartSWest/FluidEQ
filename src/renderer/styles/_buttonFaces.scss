@@ -467,6 +467,27 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @mixin button-lit($tone: $secondary-default, $ink: $secondary-light) {
   @include button-on($tone, $ink, lit);
   @include button-lit-on-light($tone);
+
+  // A lit button that says it is a state wears the worn theme's switch that
+  // is on, never its suggested action's key: the same line
+  // `button-lit-on-light` draws for a light window, under a theme on every
+  // window. Smart EQ's lit key was the theme's solid accent key with the
+  // compact player's pale glyph on it, the loudest thing on its row (Ivan,
+  // 2026-12-17, circling it on Arcade). With no theme worn, `lit-part` falls
+  // back to the same face for either role, so nothing changes.
+  @if $tone == $secondary-default {
+    &:where(#{$button-state-attrs}) {
+      @include button-face-lit($tone, $ink, $role: on);
+
+      &:hover:not([aria-disabled='true'], :disabled) {
+        @include button-face-lit-hover($tone, $ink, on);
+      }
+
+      &:active:not([aria-disabled='true'], :disabled) {
+        @include button-face-lit-press($tone, on);
+      }
+    }
+  }
 }
 
 // THE SUGGESTED ACTION ON A LIGHT WINDOW: the tone itself, solid, with the
@@ -492,7 +513,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // Inside `:where()`, so the rule weighs only what the button's own selector
 // weighs and sits after its faces: `.button.subtle` and every state the
 // tiers draw still win over it, as they win over the lit face itself.
-$button-states: ':not([aria-pressed], [aria-checked], [aria-selected], [aria-current], [aria-expanded])';
+$button-state-attrs: '[aria-pressed], [aria-checked], [aria-selected], [aria-current], [aria-expanded]';
+$button-states: ':not(#{$button-state-attrs})';
 
 @mixin button-lit-on-light($tone) {
   $fill: null;

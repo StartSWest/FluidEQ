@@ -8,6 +8,7 @@ import type { CSSProperties } from 'react';
 import WordmarkLetters from '../shell/wordmark/WordmarkLetters';
 import WordmarkLiveTail from '../shell/wordmark/WordmarkLiveTail';
 import { WordmarkRestTail } from '../shell/wordmark/WordmarkStill';
+import { useWornThemeName } from '../store/wornThemeName';
 
 /**
  * The word's height in the amp's header, px: the main window's proportion of
@@ -36,12 +37,15 @@ const WORD_STYLE: CSSProperties = {
  * and the Q's tail running on as the live sound (Ivan, 2026-11-27: "let's
  * show the FluidEQ new nice title handwritten in the amp app too"). No
  * version over the Q: at the amp's size it would be under 8px, and the
- * window it switches to carries it.
+ * window it switches to carries it. A worn theme dresses it as it dresses
+ * the window's title (`HeaderWordmark`): its colours, its picture, its
+ * relief (`ThemeRails.scss`), so the amp's title is the theme's too.
  */
 export default function PlayerWordmark() {
+  const theme = useWornThemeName();
   return (
     <span className="player-title__wordmark" style={WORD_STYLE}>
-      <WordmarkLetters />
+      <WordmarkLetters theme={theme} heightPx={PLAYER_WORDMARK_PX} />
       <WordmarkLiveTail length={PLAYER_TAIL_PX} />
     </span>
   );

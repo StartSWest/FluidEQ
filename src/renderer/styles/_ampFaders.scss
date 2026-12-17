@@ -155,8 +155,20 @@ $player-fader-around: 58px;
         height: 7px;
       }
 
+      // On a Store slider panel's face, the panel's printed ink, made for
+      // that face (`--eq-num-ink`): a band's own colour was a pale mark on
+      // Lapis and gold's pale face, 1.1:1, and a dark one on Concrete's dark
+      // face, 1.8:1. Elsewhere the band's colour, deepened on a light ground
+      // as far as its words are (`--ink-ceiling`): 2.2:1 on the light
+      // window, a press nobody could find (2026-12-17). On a dark window
+      // with no panel, the band's own.
       path {
-        fill: var(--player-fader-colour);
+        fill: var(
+          --eq-num-ink,
+          oklch(
+            from var(--player-fader-colour) min(l, var(--ink-ceiling, 1)) c h
+          )
+        );
       }
 
       &:hover {
@@ -385,12 +397,19 @@ $player-fader-around: 58px;
   // The preamp's own key, over its fader: lit and reading AUTO while the app
   // sets the preamp, quiet and reading PRE once the listener has it back, and
   // a press moves between the two.
+  //
+  // A Store slider panel that prints its names on a plate (`labels.plate`)
+  // prints them in an ink made for that plate, dark on Arcade's green: the
+  // key is that plate's outline and its word in the plate's colour while
+  // off, the plate itself with the printed word while lit, so neither is
+  // the printed ink on the deck it was not made for (Ivan, 2026-12-17,
+  // circling Arcade's AUTO).
   .player-band__auto {
     padding: 0 4px;
-    border: 1px solid var(--player-key-line);
+    border: 1px solid var(--eq-label-plate, var(--player-key-line));
     border-radius: 4px;
     background: var(--player-key-wash);
-    color: inherit;
+    color: var(--eq-label-plate, inherit);
     font: inherit;
     line-height: 11px;
     text-transform: uppercase;
@@ -404,6 +423,10 @@ $player-fader-around: 58px;
     &.is-on {
       @include key-on;
 
+      background: var(
+        --eq-label-plate,
+        color-mix(in srgb, var(--accent) 18%, transparent)
+      );
       color: var(--eq-label-ink, var(--player-ink-bright));
     }
 
@@ -436,7 +459,26 @@ $player-fader-around: 58px;
     @include tracking(-0.01em);
   }
 
+  // Each ink with the ground it was printed for, as the EQ page draws them
+  // (`FrequencyBand.scss`): the name on the panel's plate, the figure in its
+  // display window. Drawn bare, Arcade's names were its dark plate ink on
+  // its dark deck and Chronograph's figures its dark window ink on its dark
+  // deck: nothing to read. The plate and the window reach out past the word
+  // by the margin they take back, so nothing in the row moves, and the key
+  // over the preamp is its own plate.
+  .player-band__hz:not(:has(> .player-band__auto)) {
+    margin-inline: -2px;
+    padding-inline: 2px;
+    border-radius: 2px;
+    background: var(--eq-label-plate, transparent);
+  }
+
   .player-band__value {
+    margin-inline: calc(var(--eq-readout-pad, 0px) / -2);
+    padding-inline: calc(var(--eq-readout-pad, 0px) / 2);
+    border-radius: 2px;
+    background: var(--eq-readout-window, transparent);
+    box-shadow: inset 0 0 0 1px var(--eq-readout-edge, transparent);
     color: var(--eq-readout-ink, var(--player-text));
     font-family: var(--eq-readout-font, inherit);
 

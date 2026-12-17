@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+@use 'dress' as *;
 @use 'mainContentTokens' as *;
 
 // The sound section's bottom row (`PlayerToolRow`), apart from the rest of
@@ -124,9 +125,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
     // suits a word; here the key is a thin glyph and a caret with no word,
     // and in the accent on the accent's own tint they were a faint ring in a
     // green box beside tools drawn in the amp's ink. The tint and its edge
-    // still say it is on.
+    // still say it is on. Under a worn theme the key is that theme's switch
+    // that is on (`button-lit`), and its glyph that switch's own ink: on a
+    // capsule theme's accent the row's pale ink would not read.
     .button.small.eq-mode__main:not(.subtle) {
-      color: var(--player-text);
+      color: dress(on-ink, var(--player-text));
     }
   }
 }

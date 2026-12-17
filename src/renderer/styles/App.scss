@@ -3571,8 +3571,13 @@ $graph-card-pages: list.join(
   // out to the column's sides and 10px over its foot, so the graph's card
   // under them (`$graph-card-pages`) lines up with their edges. 10px in at
   // the sides, the Gallery stood further from the engine's column than every
-  // other page (Ivan, 2026-11-17).
-  padding: 8px 0 10px;
+  // other page (Ivan, 2026-11-17). A worn theme's frame says where they
+  // stand, as it does for every page's card (`$section-card-pages`): on the
+  // bars when its panes are joined. They kept 8 and 10 there, and the Store
+  // stood apart from both bars on a strip of the theme's ground where every
+  // other page met them (Ivan, 2026-12-17, Cork board: "plus has top and
+  // bottom gap").
+  padding: var(--frame-top, 8px) 0 var(--frame-foot, 10px);
   // No room kept for a scrollbar: the panel never scrolls, and the 8px the
   // shared rule keeps for one stood the cards that much further from the
   // column's right edge than from its left, and short of the graph's card.

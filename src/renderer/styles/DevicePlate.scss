@@ -345,6 +345,32 @@ $plate-inner-radius: $frame-inner-radius;
   box-shadow: none;
 }
 
+// With no rim there is no rim's room to keep: the rack's page stood 2px in
+// from the plate's side for lines that were not drawn, and the strip showed
+// between its bar and the sound panel's seam, the one page in a joined
+// theme with a gap there (Ivan, 2026-12-17, Cork board: "dsp page has
+// different 1px border gap vs the other pages").
+:root[data-theme-plate][data-frame-joined]:not(.is-scene-column)
+  #{$column}
+  > .middle-content
+  > .workspace-tab-panel.workspace-tab-panel--dsp {
+  margin-right: var(--plate-seam-room, 0px);
+}
+
+// Nor the edge's own pixel: the page's edge is given up to the plate's,
+// which a joined theme does not draw, and what stands in the page (the
+// rack's bar, the bands' ground) stood that pixel in from the seam, a line
+// of the plate's face beside it that no other page has.
+:root[data-theme-plate][data-frame-joined]:not(.is-scene-column)
+  #{$column}
+  > .middle-content
+  > .workspace-tab-panel:is(
+    .workspace-tab-panel--eq,
+    .workspace-tab-panel--dsp
+  ) {
+  border-width: 0;
+}
+
 // The seam itself, over every ground on the plate and under no pointer.
 // Only a worn theme has one, so only a worn theme gets the layer.
 :root[data-theme-plate]:not(.is-scene-column) #{$column}::after {

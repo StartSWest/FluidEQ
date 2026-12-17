@@ -401,8 +401,9 @@ $shapes: '.window-titlebar .workspace-tabs__pill, #{$page-tab}.is-active::before
 // Its relief, raised or sunk: a light line on one side of the letters and a
 // dark one on the other, of no blur. Its colours, its picture and the
 // direction they run are drawn in the letters themselves
-// (`WordmarkLetters.tsx`).
-$name: '.header-wordmark__word > .wordmark-letters';
+// (`WordmarkLetters.tsx`). The compact player's title wears the same name
+// (`PlayerWordmark.tsx`).
+$name: ':is(.header-wordmark__word, .player-title__wordmark) > .wordmark-letters';
 
 :root[data-frame-name='raised'] #{$name} {
   filter: drop-shadow(

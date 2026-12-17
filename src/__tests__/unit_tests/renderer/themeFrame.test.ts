@@ -199,7 +199,9 @@ describe('the frame, as the stylesheets draw it', () => {
         ),
     );
     const offPlate = pane.selectors[0].replace(/::before$/, '');
-    const page = `${offPlate} > .middle-content > .workspace-tab-panel`;
+    // Online Media's panel has no `.workspace-tab-panel` of its own and is
+    // named beside it (Ivan, 2026-12-17: "online media has rounded borders").
+    const page = `${offPlate} > .middle-content > :is(.workspace-tab-panel, .workspace-tab-panel--video)`;
     const card = `${offPlate} > .graph-wrapper`;
     [page, card].forEach((selector) => {
       expect(valueOf(frame, selector, 'border-color')).toEqual(['transparent']);
@@ -345,7 +347,8 @@ describe('the frame, as the stylesheets draw it', () => {
   it('turns the Plus tab’s card with its pane and gives the pane its edge, as every page’s card does', () => {
     const card =
       '> .middle-content > .workspace-tab-panel--community > .community--plus';
-    const panel = '> .middle-content > .workspace-tab-panel';
+    const panel =
+      '> .middle-content > :is(.workspace-tab-panel, .workspace-tab-panel--video)';
     const of = (end: string, property: string) =>
       frame
         .filter((rule) =>

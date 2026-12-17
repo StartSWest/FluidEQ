@@ -399,6 +399,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // tile the faders' height stood over the last fader of each page. The glass
 // stays, a touch lighter under the pointer, so the arrow is seen to be there
 // ("show the bg that you show on hover, so it is more visible").
+// It stands on the faders' own face, so a Store slider panel's printed
+// ink is its ink there (`--eq-num-ink`, made for that face): the plate's
+// light ink sank into Lapis and gold's pale face, 1.1:1 (2026-12-17).
 .player-bands__page {
   position: absolute;
   z-index: 1;
@@ -410,8 +413,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   padding: 0;
   border: 0;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--player-text) 9%, transparent);
-  color: var(--player-text-muted);
+  background: color-mix(
+    in srgb,
+    var(--eq-num-ink, var(--player-text)) 9%,
+    transparent
+  );
+  color: var(--eq-num-ink, var(--player-text-muted));
   cursor: pointer;
   backdrop-filter: blur(8px);
   translate: 0 -50%;
@@ -423,8 +430,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   &:hover {
-    background: color-mix(in srgb, var(--player-text) 15%, transparent);
-    color: var(--player-text);
+    background: color-mix(
+      in srgb,
+      var(--eq-num-ink, var(--player-text)) 15%,
+      transparent
+    );
+    color: var(--eq-num-ink, var(--player-text));
   }
 
   &:focus-visible {
