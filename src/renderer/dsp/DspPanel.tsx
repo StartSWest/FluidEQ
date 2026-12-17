@@ -491,7 +491,7 @@ const DspPanel = ({
         </div>
       </div>
       {/* Tune with AI, in a pane of its own beside the page. */}
-      {isTuning && <SoundChatColumn />}
+      <SoundChatColumn isOpen={isTuning} />
     </div>
   );
 };

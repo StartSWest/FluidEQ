@@ -680,7 +680,7 @@ const LibraryWorkspaceView = ({
       {/* Tune with AI, beside the songs and to the right of Up next. Not
           while the film plays under another page's expanded graph: that
           page has the pane, and it is one pane. */}
-      {isTuning && !isHidden && !isGraphBackdrop && <SoundChatColumn />}
+      <SoundChatColumn isOpen={isTuning && !isHidden && !isGraphBackdrop} />
     </div>
   );
 };

@@ -210,6 +210,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 12px;
   padding: 0;
   border: 0;
+  // No face either: a worn theme's field face and its edge made it the
+  // box again, a slot with the switch and the figure against its two ends
+  // (Ivan, 2026-12-17, Paper studio: "fix these pane left and right
+  // padding"). With no theme a field has neither.
+  background: none;
+  box-shadow: none;
 
   > .game-mode-switch {
     padding: 4px 0;

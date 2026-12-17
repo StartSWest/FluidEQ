@@ -393,6 +393,12 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
   // every page but the plate's had half a rim, unseen on a dark theme.
   &::after {
     @include pane-fittings-layer;
+    // Over Tune with AI's pane too, which hangs in the column at its own
+    // level and covered the rim along its side and its corner: the pane
+    // stands in the centre pane as a part of it (Ivan, 2026-12-17: "it
+    // needs to have same border of the main pane, is like an extension of
+    // it"). Last in the column, at the pane's level it is drawn after it.
+    z-index: 3;
     right: var(--frame-half);
     left: var(--frame-half);
     box-sizing: border-box;

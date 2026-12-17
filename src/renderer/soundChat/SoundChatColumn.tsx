@@ -1,10 +1,17 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type AnimationEvent,
+} from 'react';
 import { createPortal } from 'react-dom';
 import ColumnResizer from '../components/ColumnResizer';
 import useColumnWidth from '../studio/useColumnWidth';
 import { useTranslation } from '../utils/I18nContext';
+import useExitAnimation from '../utils/useExitAnimation';
 import {
   holdSoundPaneForSoundChat,
   releaseSoundPaneFromSoundChat,
@@ -130,7 +137,18 @@ const followRoom = (room: HTMLElement, column: HTMLElement) => {
  * the member left it when the pane closes or the page is left. Its width is
  * the member's drag, remembered apart from the Studio's.
  */
-export default function SoundChatColumn() {
+interface ISoundChatPaneProps {
+  /** Leaving: the pane plays its way out (`sound-chat-out`, `SoundChat.scss`). */
+  isClosing: boolean;
+  paneRef: (element: HTMLElement | null) => void;
+  onAnimationEnd: (event: AnimationEvent) => void;
+}
+
+function SoundChatPane({
+  isClosing,
+  paneRef,
+  onAnimationEnd,
+}: ISoundChatPaneProps) {
   const { t } = useTranslation();
   const { mode, run } = useSmartEq();
   const { kept } = useSoundChat();
@@ -166,7 +184,11 @@ export default function SoundChatColumn() {
   );
 
   const pane = (
-    <aside className="sound-chat-column">
+    <aside
+      ref={paneRef}
+      className={`sound-chat-column${isClosing ? ' is-closing' : ''}`}
+      onAnimationEnd={onAnimationEnd}
+    >
       <ColumnResizer
         ariaLabel={t('studioChat.resize')}
         valuePercent={resizer.valuePercent}
@@ -229,5 +251,27 @@ export default function SoundChatColumn() {
     <div ref={keepRoom} className="sound-chat-room" style={style}>
       {column ? createPortal(pane, column) : column === null && pane}
     </div>
+  );
+}
+
+/**
+ * The pane while it is up, and for as long as its way out takes once it is
+ * put away (Ivan, 2026-12-17: "add some discreet animation to the pane open
+ * and closing too"): it arrives and leaves with a short slide and fade,
+ * and is unmounted by its own `animationend` (`useExitAnimation`), never a
+ * timer. With reduced motion nothing plays and it goes at once.
+ */
+export default function SoundChatColumn({ isOpen }: { isOpen: boolean }) {
+  const [pane, setPane] = useState<HTMLElement | null>(null);
+  const exit = useExitAnimation(isOpen, 'sound-chat-out', pane);
+  if (!exit.present) {
+    return null;
+  }
+  return (
+    <SoundChatPane
+      isClosing={exit.closing}
+      paneRef={setPane}
+      onAnimationEnd={exit.onAnimationEnd}
+    />
   );
 }

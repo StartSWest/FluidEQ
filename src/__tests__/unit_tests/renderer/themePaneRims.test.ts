@@ -26,6 +26,7 @@ const plate = own('DevicePlate.scss');
 const dsp = own('Dsp.scss');
 const mic = own('Mic.scss');
 const controls = own('ThemeControls.scss');
+const composer = own('StudioChatComposer.scss');
 
 const where = (rules: IRule[], test: (selector: string) => boolean) =>
   rules.filter((rule) => rule.selectors.some(test));
@@ -123,5 +124,44 @@ describe('a worn theme’s slots and switched-on keys', () => {
     expect(dressOf('key', 'on-relief')).toContain('inset 0 0 0 1px');
     // Control: a line theme's field is a word on its line, with no box.
     expect(dressOf('line', 'field-relief')).not.toContain('inset 0 0 0 1px');
+  });
+});
+
+describe('Tune with AI’s pane under a worn theme', () => {
+  it('stands in the centre pane on every page, under its rim', () => {
+    const pane = where(
+      plate,
+      (selector) =>
+        selector.startsWith(':root[data-theme-plate]:not(.is-scene-column)') &&
+        /\[data-sound-chat=.?beside.?\] > \.sound-chat-column$/.test(
+          selector,
+        ) &&
+        !selector.includes('data-frame-joined') &&
+        !selector.includes('library-page'),
+    );
+    expect(first(pane, 'border-right-color')).toBe('transparent');
+    // Not the rack's page alone: no page named in the selector.
+    expect(pane[0].selectors.join()).not.toContain('workspace-tab-panel--dsp');
+    // Control: the rim's layer stands at the pane's level, drawn after it.
+    const rim = where(
+      frame,
+      (selector) =>
+        selector.startsWith(':root[data-theme-plate]:not(.is-scene-column)') &&
+        selector.endsWith('::after') &&
+        !selector.includes('data-frame'),
+    );
+    expect(first(rim, 'z-index')).toBe('3');
+  });
+
+  it('writes in a box with one edge, the chat box’s own', () => {
+    const field = where(composer, (s) => s === '.studio-chat__box textarea');
+    expect(first(field, 'box-shadow')).toBe('none');
+    // Control: the box around it keeps its edge.
+    expect(
+      first(
+        where(composer, (s) => s === '.studio-chat__box'),
+        'border',
+      ),
+    ).toBeTruthy();
   });
 });

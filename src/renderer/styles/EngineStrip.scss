@@ -41,6 +41,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     border: 0;
     border-radius: $radius-xs;
     background: none;
+    // Nor a worn theme's slot edge, which is drawn as a shadow inside the
+    // half: the readout was a slot inside the capsule's slot. The focus
+    // ring, a shadow too, stays.
+    &:not(:focus-visible) {
+      box-shadow: none;
+    }
     // Both halves stretch to the taller one — the switch — so the well runs
     // the full height of the capsule's face and the two share one centre
     // line. The two pixels above and below keep the capsule at the 28px the

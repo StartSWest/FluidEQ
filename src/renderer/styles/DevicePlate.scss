@@ -320,10 +320,12 @@ $plate-inner-radius: $frame-inner-radius;
 // short at its corner. Under a worn theme it ends inside them both, the
 // graph's foot or not, and gives up its own edge at the side and the foot
 // to the plate's, as the plate's other boxes do, turning its corner inside
-// the plate's.
+// the plate's. On every page it stands in, not the rack's alone: beside
+// the Library it ran over the pane's rim to the window's ground (Ivan,
+// 2026-12-17: "fix tune with AI pane in all themes").
 :root[data-theme-plate]:not(.is-scene-column)
   .app-workspace
-  > .center-workspace:not(.is-graph-full)#{$rack-page}[data-sound-chat='beside']
+  > .center-workspace:not(.is-graph-full)[data-sound-chat='beside']
   > .sound-chat-column {
   bottom: max(
     var(--sound-chat-bottom, 0px),
@@ -335,6 +337,29 @@ $plate-inner-radius: $frame-inner-radius;
     0px,
     calc(var(--frame-radius, #{$card-radius}) - #{$pane-rim-room})
   );
+}
+
+// Beside the Library it starts at the pane's own top, and turns the pane's
+// corner there too.
+:root[data-theme-plate]:not(.is-scene-column)
+  .app-workspace
+  > .center-workspace:not(.is-graph-full)[data-sound-chat='beside']:has(
+    > .middle-content > .library-page
+  )
+  > .sound-chat-column {
+  border-top-right-radius: max(
+    0px,
+    calc(var(--frame-radius, #{$card-radius}) - #{$pane-rim-room})
+  );
+}
+
+// Joined, there is no rim to stand inside: it runs down to the bar, as the
+// page beside it does.
+:root[data-theme-plate][data-frame-joined]:not(.is-scene-column)
+  .app-workspace
+  > .center-workspace:not(.is-graph-full)[data-sound-chat='beside']
+  > .sound-chat-column {
+  bottom: max(var(--sound-chat-bottom, 0px), var(--plate-seam-room, 0px));
 }
 
 // Joined (`ThemeFrame.scss`), the plate gives up its rim as every pane does:
@@ -387,7 +412,8 @@ $plate-inner-radius: $frame-inner-radius;
 
 :root[data-theme-plate]:not(.is-scene-column) #{$column}::after {
   position: absolute;
-  z-index: 2;
+  // Over Tune with AI's pane as well (`ThemeFrame.scss`).
+  z-index: 3;
   inset: $pane-top var(--frame-half, 0px) $pane-foot;
   box-sizing: border-box;
   @include pane-rim(var(--stage-edge));

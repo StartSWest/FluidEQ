@@ -554,7 +554,12 @@ const OutputLevelMeter = ({ onReading }: IOutputLevelMeterProps) => {
       // (`artLetterCentre`), so its foot is `ART_FOOT_BAND`.
       const worn = wornMeterRef.current;
       const art = worn?.recipe.art;
-      const labelBand = 12;
+      // And room over the scale's 0 and the clip lamps over the wells: at
+      // 12 the lamps stood 1px under a pack plate's top edge and the 0 on it
+      // (Ivan, 2026-12-17, Brushed copper: "add top padding to the meter on
+      // all cases"). A plate's lamps stand 7px over its wells, so its band
+      // is the deeper one.
+      const labelBand = art ? 20 : 18;
       const footBand = art ? ART_FOOT_BAND : METER_FOOT_BAND;
       const rectY = labelBand;
       const rectHeight = Math.max(1, boxHeight - labelBand - footBand);

@@ -289,14 +289,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
     // A slot's edge all round: the sinking's two lines alone, a dark one
     // on top and a light one at the foot, left its sides to melt into a
     // pale plate (Ivan, 2026-12-17, Marble and gold, the processing
-    // delay's readout: "lacks left and right border").
+    // delay's readout: "lacks left and right border"). The ring is drawn
+    // over the sinking's lines: under them, the sinking's dark top line
+    // covered the ring's top and a dark theme's slots had no top edge
+    // (Ivan, 2026-12-17, Brushed copper: "missing top border").
     --dress-field-face: #{$slot}, #{$ground};
-    --dress-field-relief: #{$sunk}, #{ring($plate-edge)};
+    --dress-field-relief: #{ring($plate-edge)}, #{$sunk};
     --dress-track-face: #{$slot}, #{$ground};
-    --dress-track-relief: #{$sunk}, #{ring($plate-edge)};
+    --dress-track-relief: #{ring($plate-edge)}, #{$sunk};
   }
   --dress-check-face: #{$slot}, #{$ground};
-  --dress-check-relief: #{$sunk}, #{ring($plate-edge)};
+  --dress-check-relief: #{ring($plate-edge)}, #{$sunk};
   --dress-check-on-edge: transparent;
   --dress-check-on-face:
     #{linear-gradient(tint(white, 26%), tint($black, 14%))},

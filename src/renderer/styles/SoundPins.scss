@@ -195,6 +195,9 @@
     color: $text-primary;
     border: 0;
     background: none;
+    // Bare in its row, as with no theme: a worn theme's field edge is a
+    // shadow, which `border: 0` left on.
+    box-shadow: none;
     font: inherit;
     font-size: $text-body;
 
