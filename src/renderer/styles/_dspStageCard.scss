@@ -131,6 +131,34 @@ SPDX-License-Identifier: GPL-3.0-or-later
   row-gap: 6px;
 }
 
+// Under a DSP skin the band lies over the skin's picture, and the stage's
+// sentence stood on the raw material: a strong grain ran through every
+// letter (Ivan, 2026-12-16, Paper studio's De-esser on its pale wood: "make
+// sure that some themes material text to be visible"). A thin coat of the
+// skin's own colour under the band, as the open groups have
+// (`lookPackStageCss.ts`): the material still shows through it.
+//
+// A layer of its own and not a second background: a skin that names no
+// band has a colour for one, which cannot stand over another layer, and the
+// whole background would have gone. The card is the stacking context the
+// coat lies in, over the skin and under the band.
+:root[data-rack-skin] #{$stage} > .dsp-card {
+  isolation: isolate;
+}
+
+:root[data-rack-skin] #{$stage} > .dsp-card > .dsp-card-header {
+  position: relative;
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: color-mix(in srgb, var(--rack-base) 66%, transparent);
+    content: '';
+    pointer-events: none;
+  }
+}
+
 // The Equaliser's own settings are the nameplate's second floor.
 #{$stage} > .dsp-card > .dsp-card-header > .dsp-eq-settings {
   margin: 6px calc(var(--stage-side) * -1) -11px;

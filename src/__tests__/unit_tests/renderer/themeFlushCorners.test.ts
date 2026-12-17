@@ -72,7 +72,8 @@ describe('a flush theme’s corners', () => {
     turned.forEach((rule) =>
       radii(rule).forEach((value) => {
         // Every corner is the plate's (the frame's, less the rim) or square.
-        const plateCorner = /max\(0px, ?var\(--frame-radius, 8px\) - 1px\)/g;
+        const plateCorner =
+          /max\(0px, ?var\(--frame-radius, min\(8px, var\(--theme-corner, 8px\)\)\) - 1px\)/g;
         expect(value).toMatch(plateCorner);
         expect(value.replace(plateCorner, '').trim()).toMatch(/^(0 ?)*$/);
       }),
@@ -93,7 +94,9 @@ describe('a flush theme’s corners', () => {
     // Positive control: the layer is rounded somewhere.
     expect(rounded.length).toBeGreaterThan(0);
     rounded.forEach((value) =>
-      expect(value).toMatch(/var\(--frame-radius, 8px\)/),
+      expect(value).toMatch(
+        /var\(--frame-radius, min\(8px, var\(--theme-corner, 8px\)\)\)/,
+      ),
     );
   });
 });

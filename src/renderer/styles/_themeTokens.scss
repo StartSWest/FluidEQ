@@ -58,19 +58,33 @@ $control-height-lg: 46px;
 // - `pill`: only what is round by nature — a switch, a slider's track, a
 //   progress bar, a dot, a circular button, a scrollbar. A word in a pill
 //   is a chip, and chips take the control corner.
-$radius-2xs: 4px;
+//
+// A WORN THEME'S CORNER IS EVERY CORNER'S CEILING (Ivan, 2026-12-17, the
+// window in Bauhaus, square panes and tabs beside rounded buttons, round
+// fields and pill toggles: "different rounded border on elements, not sure
+// if that intentional or a mistake"; then "make sure all themes are right
+// and that all things are intentional and not leftovers"). A theme that
+// names its panes' corner (`layout.radius`, `--theme-corner`,
+// `lookPackFrameCss.ts`) rounds nothing in the window more than that: a
+// square theme is square throughout, a round one keeps its pills at its own
+// corner. Unset, with no theme or one that names none, each keeps its own.
+@function theme-corner($own) {
+  @return min(#{$own}, var(--theme-corner, #{$own}));
+}
 
-$radius-xs: 6px;
+$radius-2xs: theme-corner(4px);
 
-$radius-s: 6px;
+$radius-xs: theme-corner(6px);
 
-$radius-m: 8px;
+$radius-s: theme-corner(6px);
 
-$radius-l: 10px;
+$radius-m: theme-corner(8px);
 
-$radius-xl: 12px;
+$radius-l: theme-corner(10px);
 
-$radius-pill: 999px;
+$radius-xl: theme-corner(12px);
+
+$radius-pill: theme-corner(999px);
 
 $field-padding-inline: 11px;
 

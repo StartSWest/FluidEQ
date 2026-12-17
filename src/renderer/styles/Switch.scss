@@ -93,7 +93,13 @@ $switch-height: 22px;
     height: calc(var(--switch-height) - 6px);
     // The track's corner less the edge and the air between them, so the
     // curves run parallel.
-    border-radius: dress(knob-radius, calc(#{$radius-xs} - 3px));
+    // Never rounder than a worn theme's own corner (`theme-corner`,
+    // `_themeTokens.scss`), less the slot's 3px: a capsule mark's round
+    // knob stood in a square theme's square slot.
+    border-radius: min(
+      dress(knob-radius, calc(#{$radius-xs} - 3px)),
+      max(calc(var(--theme-corner, 999px) - 3px), 1px)
+    );
     background: dress(knob, $text-muted);
     box-shadow: dress(knob-relief, none);
     transition:

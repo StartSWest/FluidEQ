@@ -104,7 +104,7 @@ $auto-eq-step: color-mix(in srgb, $edge-tint 8%, transparent);
   align-items: start;
   gap: $spacing-s + $spacing-xs;
   padding: $spacing-s + $spacing-xs;
-  border-radius: $radius-m + 2px;
+  border-radius: calc(#{$radius-m} + 2px);
   background: $auto-eq-step;
 
   &.is-empty {

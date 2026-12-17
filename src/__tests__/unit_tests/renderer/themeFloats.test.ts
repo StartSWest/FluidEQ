@@ -65,7 +65,7 @@ describe('the surfaces that float, reading it', () => {
     const app = rulesOf('App.scss');
     const menu = '.workspace-header__menu';
     expect(valueOf(app, menu, 'border-radius')).toContain(
-      'var(--float-radius, 8px)',
+      'var(--float-radius, min(8px, var(--theme-corner, 8px)))',
     );
     expect(valueOf(app, menu, 'border')[0]).toMatch(
       /^1px solid var\(--float-edge, var\(--menu-edge, /,
@@ -99,7 +99,7 @@ describe('the surfaces that float, reading it', () => {
     const frame = rulesOf('DialogFrame.scss');
     const dialog = '.dialog-frame';
     expect(valueOf(frame, dialog, 'border-radius')).toContain(
-      'var(--float-radius, 12px)',
+      'var(--float-radius, min(12px, var(--theme-corner, 12px)))',
     );
     expect(valueOf(frame, dialog, 'border')[0]).toMatch(
       /^1px solid var\(--float-edge, /,
@@ -119,7 +119,7 @@ describe('the surfaces that float, reading it', () => {
     expect(tips.length).toBeGreaterThan(0);
     tips.forEach((rule) => {
       expect(rule.declarations.get('border-radius')).toMatch(
-        /^min\(\d+px, var\(--float-radius, \d+px\)\)$/,
+        /^min\(min\(\d+px, var\(--theme-corner, \d+px\)\), var\(--float-radius, min\(\d+px, var\(--theme-corner, \d+px\)\)\)\)$/,
       );
       expect(rule.declarations.get('background')).toMatch(
         /^var\(--float-ground, /,

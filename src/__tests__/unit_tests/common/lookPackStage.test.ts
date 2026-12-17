@@ -260,7 +260,9 @@ describe("a DSP skin's stage card, drawn", () => {
       '--rack-section-radius: 6px;',
       '--rack-main-dial: 1.2;',
       '--rack-section-edge: 0px;',
-      '--rack-section-fill: transparent;',
+      // A thin coat of the skin's own colour, so words never stand on the raw
+      // material (Ivan, 2026-12-16: "material text to be visible").
+      '--rack-section-fill: color-mix(in srgb, var(--rack-base) 66%, transparent);',
       '--rack-bracket: block;',
       '--rack-section-text: center;',
     ].forEach((declaration) => expect(shape[0]).toContain(declaration));

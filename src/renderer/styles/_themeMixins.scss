@@ -119,7 +119,9 @@ $picture-accent-light: color-mix(
 @mixin field-surface {
   color: $text-primary;
   border: 1px solid dress(field-edge, $edge-rest);
-  border-radius: dress(field-radius, $radius-xs);
+  // Never rounder than a worn theme's own corner (`theme-corner`,
+  // `_themeTokens.scss`): a capsule mark's half-height field is a pill.
+  border-radius: min(dress(field-radius, $radius-xs), var(--theme-corner, 999px));
   background: dress(field-face, none);
   box-shadow: dress(field-relief, none);
   transition: $transition-control;
@@ -671,7 +673,8 @@ $card-theme-ground: linear-gradient(
   place-items: center;
   appearance: none;
   border: 1px solid dress(check-edge, $border-control);
-  border-radius: dress(check-radius, $radius-2xs);
+  // Never rounder than a worn theme's own corner (`theme-corner`).
+  border-radius: min(dress(check-radius, $radius-2xs), var(--theme-corner, 999px));
   background: dress(check-face, $track-well);
   box-shadow: dress(check-relief, none);
   vertical-align: middle;

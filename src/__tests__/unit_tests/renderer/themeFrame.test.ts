@@ -272,7 +272,7 @@ describe('the frame, as the stylesheets draw it', () => {
         ),
     );
     expect(pane?.declarations.get('border-radius')).toBe(
-      'var(--frame-radius, 8px)',
+      'var(--frame-radius, min(8px, var(--theme-corner, 8px)))',
     );
     expect(pane?.declarations.has('background')).toBe(false);
     // Positive control: the side panes keep their faces.
@@ -301,7 +301,7 @@ describe('the frame, as the stylesheets draw it', () => {
     expect(ground).not.toContain('--plate-frame');
     expect(card.declarations.get('background-clip')).toBe('padding-box');
     expect(card.declarations.get('border-radius')).toBe(
-      '0 0 var(--frame-radius, 8px) var(--frame-radius, 8px)',
+      '0 0 var(--frame-radius, min(8px, var(--theme-corner, 8px))) var(--frame-radius, min(8px, var(--theme-corner, 8px)))',
     );
     // Over its page the card stands at the pane's head instead.
     expect(
@@ -310,7 +310,9 @@ describe('the frame, as the stylesheets draw it', () => {
         `:root[data-theme-plate]:not(.is-scene-column) .app-workspace > .center-workspace.is-graph-first:not(.is-graph-full)${RACK} > .graph-wrapper`,
         'border-radius',
       ),
-    ).toEqual(['var(--frame-radius, 8px) var(--frame-radius, 8px) 0 0']);
+    ).toEqual([
+      'var(--frame-radius, min(8px, var(--theme-corner, 8px))) var(--frame-radius, min(8px, var(--theme-corner, 8px))) 0 0',
+    ]);
   });
 
   it('makes the transport bar the rail at the foot, in the theme’s bars and still opaque', () => {

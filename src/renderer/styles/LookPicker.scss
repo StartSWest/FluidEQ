@@ -100,6 +100,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
     padding: 0;
     color: $text-primary;
     border: 0;
+    // A worn theme's field relief belongs to the box round it
+    // (`field-surface`), not to this bare field: here it drew a second
+    // edge inside the search box (Ivan, 2026-12-17: "several search input
+    // having double border").
+    box-shadow: none;
     outline: 0;
     background: none;
     font: inherit;

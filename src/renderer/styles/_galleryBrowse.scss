@@ -228,6 +228,11 @@ it under the terms of the GNU General Public License version 3 or later.
     padding: 6px 0;
     color: $text-primary;
     border: 0;
+    // A worn theme's field relief belongs to the box round it
+    // (`field-surface`), not to this bare field: here it drew a second
+    // edge inside the search box (Ivan, 2026-12-17: "several search input
+    // having double border").
+    box-shadow: none;
     background: transparent;
     font: inherit;
     font-size: $studio-text-row;

@@ -42,8 +42,12 @@ const bodyOf = (selector: string): string => {
 describe('the title bar wave', () => {
   it('clips its drawing to the app corners', () => {
     const stage = bodyOf('.waveform-visualizer__stage');
-    expect(stage).toContain('border-radius: 8px');
-    expect(stage).toContain('clip-path: inset(0 round 8px)');
+    expect(stage).toContain(
+      'border-radius: min(8px, var(--theme-corner, 8px))',
+    );
+    expect(stage).toContain(
+      'clip-path: inset(0 round min(8px, var(--theme-corner, 8px)))',
+    );
   });
 
   it('keeps its corners and draws no edge and no fill', () => {
@@ -52,7 +56,7 @@ describe('the title bar wave', () => {
     // transparent, so nothing inside moves and the focus ring has somewhere
     // to draw.
     const pane = bodyOf('.waveform-visualizer');
-    expect(pane).toContain('border-radius: 8px');
+    expect(pane).toContain('border-radius: min(8px, var(--theme-corner, 8px))');
     expect(pane).toContain('background: transparent');
     expect(pane).toContain('border: 1px solid transparent');
   });

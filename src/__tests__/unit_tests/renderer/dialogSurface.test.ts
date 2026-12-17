@@ -99,7 +99,9 @@ describe('every dialog', () => {
   // half the window's size a flat, hard-edged slab (2026-09-26). A worn
   // theme's own corner in its place (`--float-radius`, `ThemeFloats.scss`).
   it('stands on the one material: the glass, the cards’ edge and the dialog corner', () => {
-    expect(MATERIAL).toContain('border-radius: var(--float-radius, 12px)');
+    expect(MATERIAL).toContain(
+      'border-radius: var(--float-radius, min(12px, var(--theme-corner, 12px)))',
+    );
     const { declarations } = everyDialogRule();
     MATERIAL.forEach((declaration) =>
       expect(declarations).toContain(declaration),
@@ -175,14 +177,16 @@ describe('every dialog', () => {
 
   it('gives a dialog its own corner and keeps the menus at theirs', () => {
     expect(everyDialogRule().declarations).toContain(
-      'border-radius: var(--float-radius, 12px)',
+      'border-radius: var(--float-radius, min(12px, var(--theme-corner, 12px)))',
     );
     // The control: a menu keeps its own, a step smaller.
     const css = compiledCss('Rainbow.scss').replace(/\s+/g, ' ');
     const at = css.indexOf('html body :is([data-anchored-menu],');
     expect(at).toBeGreaterThanOrEqual(0);
     const menu = css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
-    expect(menu).toContain('border-radius: var(--float-radius, 8px)');
+    expect(menu).toContain(
+      'border-radius: var(--float-radius, min(8px, var(--theme-corner, 8px)))',
+    );
   });
 });
 

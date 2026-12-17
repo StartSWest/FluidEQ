@@ -248,12 +248,20 @@ export const stageShapeCss = (recipe: IRackRecipe): string[] => {
   if (stage.dialRules) {
     lines.push('--rack-dial-rule: 1px;');
   }
-  // Open groups have no edge or fill, and stand between brackets with their
+  // Open groups have no edge, and stand between brackets with their
   // sentence centred under them; modules are the card's own default.
+  //
+  // Their ground is the skin's own colour laid thin over its material: on
+  // nothing at all, the words and dials of a group stood on the raw picture,
+  // and a strong grain ran through every letter (Ivan, 2026-12-16, Paper
+  // studio's De-esser on its pale wood: "make sure that some themes material
+  // text to be visible"). Two thirds of the base: the material still shows
+  // through every group and round them, with no edge, so the groups stay
+  // open.
   if (stage.sections === 'open') {
     lines.push(
       '--rack-section-edge: 0px;',
-      '--rack-section-fill: transparent;',
+      '--rack-section-fill: color-mix(in srgb, var(--rack-base) 66%, transparent);',
       '--rack-bracket: block;',
       '--rack-section-text: center;',
     );

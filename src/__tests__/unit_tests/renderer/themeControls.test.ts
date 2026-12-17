@@ -346,11 +346,14 @@ describe('the transport under a theme', () => {
     );
     // Each capped by the corner a theme names for its panes.
     const capped = (own: string) => `min(${own}, var(--theme-corner, ${own}))`;
+    // The tabs' own corner already falls back to the theme's corner too
+    // (`--frame-tabs-radius`'s default, the theme corner cap).
+    const tabs = 'var(--frame-tabs-radius, min(6px, var(--theme-corner, 6px)))';
     expect(corners).toEqual({
       key: [
-        capped('var(--frame-tabs-radius, 6px)'),
+        capped(tabs),
         // Sass writes the sum bare inside min(), as CSS allows.
-        'min(var(--frame-tabs-radius, 6px) + 4px, var(--theme-corner, calc(var(--frame-tabs-radius, 6px) + 4px)))',
+        `min(${tabs} + 4px, var(--theme-corner, calc(${tabs} + 4px)))`,
       ],
       capsule: [capped('50%'), capped('50%')],
       line: [capped('2px'), capped('2px')],
@@ -364,7 +367,10 @@ describe('the transport under a theme', () => {
         ),
       ),
     );
-    expect(reads).toContain('var(--dress-transport-radius, 8px)');
+    // Its 8px is capped by the theme's corner as well, and is 8px with none.
+    expect(reads).toContain(
+      'var(--dress-transport-radius, min(8px, var(--theme-corner, 8px)))',
+    );
     expect(reads).toContain('var(--dress-play-radius, 50%)');
   });
 });

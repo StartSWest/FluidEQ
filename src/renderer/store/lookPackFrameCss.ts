@@ -166,7 +166,15 @@ const layoutLines = (frame: IThemeFrame): TLine[] => {
       ['--frame-rail-gap', '0px'],
     );
   } else if (layout.radius !== undefined) {
-    lines.push(['--frame-radius', px(layout.radius)]);
+    // The corner the theme names, on its panes, is every corner's ceiling
+    // in the window (`theme-corner`, `_themeTokens.scss`): its buttons,
+    // fields, cards and pills are never rounder than its panes. Not a
+    // joined theme's: its square panes are its layout's, not a corner it
+    // chose, and the radius it names is dropped with them.
+    lines.push(
+      ['--frame-radius', px(layout.radius)],
+      ['--theme-corner', px(layout.radius)],
+    );
   }
   return lines;
 };

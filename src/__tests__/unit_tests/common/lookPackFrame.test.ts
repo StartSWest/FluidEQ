@@ -257,7 +257,7 @@ describe('how a theme lays out its panes', () => {
   it('writes the gap and the corners over the frame’s own, on the root', () => {
     const [line] = sheetOf({ gap: 12, radius: 16 }).split('\n');
     expect(line).toBe(
-      ':root[data-theme-frame][data-theme-plate] { --frame-gap: 12px; --frame-half: 6px; --frame-radius: 16px; }',
+      ':root[data-theme-frame][data-theme-plate] { --frame-gap: 12px; --frame-half: 6px; --frame-radius: 16px; --theme-corner: 16px; }',
     );
   });
 
