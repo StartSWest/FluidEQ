@@ -237,6 +237,66 @@ describe("main's Store answers at once, and brings a file when it is wanted", ()
   });
 });
 
+// An administrator is listed a look in review ahead of everybody; when the
+// review is given up, the listing goes back to the version everybody has
+// (premium 0173). The file kept must be the one listed, lower or not.
+describe("main's Store keeps the version it lists, not the highest it has seen", () => {
+  const keptAt = (version: number) => {
+    const store = memoryStore();
+    store.value = {
+      userId: ME,
+      listing: [],
+      files: { 'plain-theme': { version, text: FILES['plain-theme'] } },
+    };
+    return store;
+  };
+
+  it('renews a kept file whose version is above the one listed', async () => {
+    const store = keptAt(5);
+    const asked: string[] = [];
+    const looks = makeStore({ store, asked });
+    const renewed = new Promise<void>((resolve) => {
+      looks.subscribe(() => {
+        if (store.value?.files['plain-theme']?.version === 1) {
+          resolve();
+        }
+      });
+    });
+    await looks.refreshNow();
+    await renewed;
+    expect(asked).toEqual(['plain-theme']);
+  });
+
+  it('brings the listed file when the one kept is above it', async () => {
+    // The listing kept from an earlier answer, and a file above it: a new
+    // store reads both and is asked for the look without asking the server
+    // for the listing, so no renewal runs and `fetchPack` alone decides.
+    const store = memoryStore();
+    await makeStore({ store }).refreshNow();
+    if (!store.value) {
+      throw new Error('no record kept');
+    }
+    store.value = {
+      ...store.value,
+      files: { 'plain-theme': { version: 5, text: FILES['plain-theme'] } },
+    };
+    const asked: string[] = [];
+    const looks = makeStore({ store, asked });
+    expect(await looks.fetchPack('plain-theme')).toEqual({ ok: true });
+    expect(asked).toEqual(['plain-theme']);
+    expect(store.value?.files['plain-theme']?.version).toBe(1);
+  });
+
+  it('the control: a file kept at the listed version is never asked for again', async () => {
+    const store = keptAt(1);
+    const asked: string[] = [];
+    const looks = makeStore({ store, asked });
+    await looks.refreshNow();
+    expect(await looks.fetchPack('plain-theme')).toEqual({ ok: true });
+    expect(asked).toEqual([]);
+  });
+});
+
 describe("main's Store with a look newer than this app", () => {
   it('keeps its signed file, names it, and wears only what it can draw', async () => {
     const store = memoryStore();

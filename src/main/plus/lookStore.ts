@@ -304,7 +304,7 @@ export const createLookStore = ({
     // and past the server's daily fence the files never came at all, so each
     // page said "Coming to this computer" for good (Ivan, 2026-12-16). A file
     // is now brought when it is wanted (`fetchPack`); only the ones here
-    // that the server has a newer version of are renewed, after the answer.
+    // that are not the version the server lists are renewed, after the answer.
     const theirs = listing.filter((look) =>
       lookIsTheirs(look, askedAsMember, Date.now()),
     );
@@ -336,8 +336,12 @@ export const createLookStore = ({
   };
 
   /**
-   * The files here that the server has a newer version of, one after another,
-   * so a look's update reaches a computer that already wears it. Stops at the
+   * The files here that are not the version the server lists, one after
+   * another, so a look's update reaches a computer that already wears it.
+   * Another version, not only a higher one: an administrator is listed a look
+   * in review ahead of everybody, and when that review is given up the
+   * listing goes back to the version everybody has (premium 0173). A member's
+   * listed version never goes down, so for them nothing changes. Stops at the
    * server's pause: the rest keep the copy they have.
    */
   const renewKept = async (
@@ -347,7 +351,8 @@ export const createLookStore = ({
   ) => {
     const kept = stored()?.files ?? {};
     const stale = theirs.filter(
-      ({ id, version }) => kept[id] !== undefined && kept[id].version < version,
+      ({ id, version }) =>
+        kept[id] !== undefined && kept[id].version !== version,
     );
     // One at a time, each after the one before, inside the server's daily
     // fence; its pause stops the rest, which keep the copy they have.
@@ -386,7 +391,8 @@ export const createLookStore = ({
         return { ok: false, reason: 'not-theirs' };
       }
       const have = current.files[packId];
-      if (have && have.version >= look.version) {
+      // The version listed, and no other (`renewKept` says why).
+      if (have && have.version === look.version) {
         return { ok: true };
       }
       const auth = await authFor(userId);
