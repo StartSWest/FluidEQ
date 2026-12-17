@@ -43,6 +43,8 @@ import { registerPlusTermsNoticeIpc } from './ipc/plusTermsNotice';
 import { registerSceneAnnouncementsIpc } from './ipc/sceneAnnouncements';
 import { registerSceneStoreIpc } from './ipc/sceneStore';
 import { registerLookStoreIpc } from './ipc/lookStore';
+import { bundledLookFolders, readBundledLooks } from './plus/bundledLooks';
+import type { ILookPack } from '../common/lookPack';
 import { createLookStore, isLookStoreRecord } from './plus/lookStore';
 import { createLookPreviewDiskCache } from './plus/lookPreviewDiskCache';
 import { fetchSceneMedia } from './plus/sceneMediaApi';
@@ -223,10 +225,19 @@ const registerMemberServices = ({
       sceneOwnership.refreshNow().catch(() => undefined);
     },
   });
+  // The looks that come with the app: read once, from its own resources.
+  let bundledLooks: Promise<ILookPack[]> | undefined;
   const lookStoreIpc = registerLookStoreIpc({
     getMainWindow,
     config: ACCOUNT_CONFIG,
     looks: lookStore,
+    bundled: () => {
+      bundledLooks ??= readBundledLooks(
+        bundledLookFolders(process.resourcesPath),
+        log,
+      );
+      return bundledLooks;
+    },
     onIdentityChange: accountIpc.onIdentityChange,
   });
   // Creators paid for their scenes: their figures, and signing up on Stripe's

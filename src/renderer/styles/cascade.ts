@@ -344,6 +344,8 @@ import './ThemeDspControls.scss';
 // The theme's dress for every control in the window: only variables, which
 // the faces read (`_dress.scss`), so its place settles no tie.
 import './ThemeControls.scss';
+// What is lit, in the plate's metal: over the marks' dress, so after it.
+import './ThemeLit.scss';
 // The corners and scrollbars a theme's panes take (`ThemeScrollCorners.scss`),
 // over the frame's panes and the window's own scrollbars. It reached the
 // window only through `App.tsx`, after this whole list; it is listed here,

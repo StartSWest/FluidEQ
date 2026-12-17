@@ -1,0 +1,180 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'themeTokens' as *;
+@use 'themeControlParts' as *;
+
+// WHAT IS LIT, IN THE PLATE'S OWN METAL (Ivan, 2026-12-17, the default
+// theme: "make sure the sliders are plate too not that blue from the
+// original theme"). A theme that names `lit: 'plate'` on its tabs
+// (`lookPackFrame.ts`, `data-frame-lit` on the root) has every control
+// that is on, set or chosen shine as its plate polished: a switch that is
+// on, a slider's set part and its knob (the seek line, the volume and every
+// other one, `toggle-knob-slider`), a ticked box, a chosen radio, the
+// chosen one of a set and a transport mode switched on. The suggested
+// action and Play keep the accent: one blue key on a steel dial, as a
+// watch's blued hands.
+//
+// Written after the marks' dress (`ThemeControls.scss`, imported before
+// this in `cascade.ts`), over the same variables, so it wins at the same
+// weight, and only the parts that would be lit in the accent. Read on the
+// plate the controls stand on, the theme's or a DSP skin's in its card.
+//
+// Polished metal is the plate's own skin and colour under a sheen: on a
+// dark plate a bright steel, lit from above; on a light one a deeper steel,
+// so on either it stands clear of the plate at rest.
+
+// The sheen over a lit face, top to foot: a bright edge, the brushed
+// middle and a lighter foot, as a turned part catches a light above it.
+@function polish($light) {
+  @if $light {
+    @return linear-gradient(
+      tint(white, 30%),
+      tint($black, 26%) 48%,
+      tint($black, 34%) 54%,
+      tint($black, 12%)
+    );
+  }
+  @return linear-gradient(
+    tint(white, 64%),
+    tint(white, 30%) 46%,
+    tint(white, 16%) 54%,
+    tint(white, 40%)
+  );
+}
+
+// A machined block seen from the front: dark at its sides, bright down its
+// middle, for the slider's knob (8 to 10px wide).
+@function block($light) {
+  @if $light {
+    @return linear-gradient(
+      90deg,
+      tint($black, 62%),
+      tint($black, 22%) 40%,
+      tint($black, 34%) 62%,
+      tint($black, 70%)
+    );
+  }
+  @return linear-gradient(
+    90deg,
+    tint(white, 42%),
+    tint(white, 92%) 40%,
+    tint(white, 72%) 62%,
+    tint(white, 36%)
+  );
+}
+
+// The lit face's words: what reads on polished steel.
+@function lit-ink($light) {
+  @if $light {
+    @return white;
+  }
+  @return tint($black, 88%);
+}
+
+@mixin lit-vars($mark, $light, $ground, $skin) {
+  $polished: (polish($light), $skin, $ground);
+  $slot: slot-fill($light);
+  $sunk: sunk($light);
+  $raised: raised($light);
+  $plate-edge: var(--plate-edge, #{tint($black, either($light, 18%, 45%))});
+  // The bright line a chosen word stands on, and a lit thing's edge.
+  $gleam: either($light, tint($black, 62%), tint(white, 78%));
+  $edge: either($light, tint($black, 40%), tint(white, 38%));
+  $edge-hover: either($light, tint($black, 58%), tint(white, 58%));
+
+  // THE SWITCH: its slot filled with polished metal along, its block the
+  // theme's fader cap lit, as on a key; on a capsule or a line the block is
+  // the plate's own, raised.
+  --dress-switch-on-face: #{$polished};
+  --dress-switch-on-face-hover: #{$polished};
+  --dress-switch-on-relief: #{$sunk}, #{ring($edge)};
+  --dress-switch-on-relief-hover: #{$sunk}, #{ring($edge-hover)};
+  @if $mark == key {
+    --dress-knob-on:
+      var(--cap-face-lit, none) center / cover no-repeat, #{$text-primary};
+    --dress-knob-on-hover:
+      var(--cap-face-lit, none) center / cover no-repeat, #{$text-primary};
+  } @else {
+    --dress-knob-on: #{block($light)}, #{$ground};
+    --dress-knob-on-hover: #{block($light)}, #{$ground};
+  }
+
+  // THE ONE SLIDER: its set part polished (its slot and its knob are the
+  // switch's, above).
+  --dress-range-fill: #{polish($light)};
+
+  // A TICKED BOX AND A CHOSEN RADIO: polished, the tick in what reads on it.
+  --dress-check-on-face: #{$polished};
+  --dress-check-on-relief: #{$raised}, #{ring($edge)};
+  --dress-check-tick: #{lit-ink($light)};
+  --dress-radio-on-face:
+    #{sheet(tint($text-primary, 34%))}, #{$slot}, #{$ground};
+
+  // THE CHOSEN ONE OF A SET: its word in the window's own, on a gleam
+  // instead of the accent's line; a capsule polished, its word on it.
+  --dress-on-ink: #{$text-primary};
+  @if $mark == key {
+    --dress-on-relief: #{$raised}, #{foot($gleam)}, #{ring($plate-edge)};
+  } @else if $mark == capsule {
+    --dress-on-ink: #{lit-ink($light)};
+    --dress-on-face: #{$polished};
+    --dress-on-hover-colour: #{$ground};
+    --dress-on-hover-image: #{polish($light)}, #{$skin};
+    --dress-on-face-press: #{$polished};
+    --dress-on-relief: #{$raised}, #{ring($edge)};
+  } @else {
+    --dress-on-relief: #{foot($gleam)};
+  }
+
+  // THE TRANSPORT: its keys' glyphs in the window's words, lit round their
+  // edge in metal under the pointer, and a mode that is on latched in with
+  // a polished rim. Play keeps the accent (above).
+  --dress-transport-ink: #{$text-primary};
+  @if $mark == line {
+    --dress-transport-face-hover: #{sheet(tint($text-primary, 8%))};
+    --dress-transport-face-press: #{sheet(tint($text-primary, 14%))};
+    --dress-transport-relief-hover: #{ring($edge-hover)};
+    --dress-transport-relief-press: #{ring($edge-hover)};
+    --dress-transport-on-image: #{sheet(tint($text-primary, 12%))};
+    --dress-transport-on-relief: #{ring($gleam)};
+  } @else {
+    --dress-transport-relief-hover: #{$raised}, #{ring($edge-hover)};
+    --dress-transport-relief-press: #{$sunk}, #{ring($edge-hover)};
+    --dress-transport-on-image: #{sheet(tint($text-primary, 12%))}, #{$slot};
+    --dress-transport-on-relief: #{$sunk}, #{ring($gleam)};
+  }
+}
+
+// *** Where it is worn *****************************************************
+
+$plate-ground: var(--plate-base, #{$surface-panel});
+$plate-skin: var(--plate-skin, none);
+$card: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage > .dsp-card';
+$card-ground: var(--rack-base, #{$plate-ground});
+$card-skin: var(--rack-skin, #{$plate-skin});
+
+@each $mark in (key, capsule, line) {
+  :root[data-frame-tabs='#{$mark}'][data-frame-lit='plate'] {
+    @include lit-vars($mark, false, $plate-ground, $plate-skin);
+  }
+
+  :root[data-frame-tabs='#{$mark}'][data-frame-lit='plate'][data-window-ink='dark'] {
+    @include lit-vars($mark, true, $plate-ground, $plate-skin);
+  }
+
+  // Inside a DSP skin's card that names a mark of its own, that mark's
+  // dress lit the same way, on the skin's plate.
+  :root[data-frame-lit='plate'][data-rack-controls='#{$mark}'] #{$card} {
+    @include lit-vars($mark, false, $card-ground, $card-skin);
+  }
+
+  :root[data-frame-lit='plate'][data-rack-controls='#{$mark}'][data-window-ink='dark']
+    #{$card} {
+    @include lit-vars($mark, true, $card-ground, $card-skin);
+  }
+}

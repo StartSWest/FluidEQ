@@ -57,6 +57,7 @@ import {
 import drawThemeFrame from './wornFrame';
 import { takePackPictures } from './packPictureUrls';
 import {
+  isBundledLook,
   isLookStorePlusMember,
   isLookStoreSettled,
   listedLook,
@@ -489,7 +490,8 @@ export const takeOffWindowTheme = () => {
  * while the server cannot be reached: a theme not known then is not gone.
  */
 const letGoOfLostTheme = () => {
-  if (theme === undefined || !isLookStoreSettled()) {
+  // A theme that comes with the app is everybody's, account or not.
+  if (theme === undefined || isBundledLook(theme) || !isLookStoreSettled()) {
     return;
   }
   const listed = listedLook(theme);
@@ -520,6 +522,9 @@ const read = () => {
   }
   return snapshot;
 };
+
+/** The window theme worn now, by pack id, outside React. */
+export const wornWindowTheme = (): string | undefined => theme;
 
 /** The rack skin and the window theme worn now, by pack id. */
 export const useWornLooks = () => useSyncExternalStore(subscribe, read, read);

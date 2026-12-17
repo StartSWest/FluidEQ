@@ -9,7 +9,7 @@ import {
   isAccountConfigured,
   type IAccountConfig,
 } from '../../common/accountConfig';
-import { LOOK_PACK_ID } from '../../common/lookPack';
+import { LOOK_PACK_ID, type ILookPack } from '../../common/lookPack';
 import type {
   TLookBuyOutcome,
   TLookFetchOutcome,
@@ -29,6 +29,7 @@ const CHANNELS = [
   'look-store-buy',
   'look-store-preview',
   'look-store-fetch',
+  'look-store-bundled',
 ] as const;
 const SHA12 = /^[0-9a-f]{12}$/;
 
@@ -36,11 +37,14 @@ export const registerLookStoreIpc = ({
   getMainWindow,
   config,
   looks,
+  bundled,
   onIdentityChange,
 }: {
   getMainWindow: () => BrowserWindow | null;
   config: IAccountConfig;
   looks: ILookStoreService;
+  /** The looks that come with the app (`plus/bundledLooks.ts`), everybody's. */
+  bundled: () => Promise<ILookPack[]>;
   onIdentityChange: (listener: () => void) => () => void;
 }) => {
   const unavailable = { ok: false as const, reason: 'unavailable' as const };
@@ -65,6 +69,9 @@ export const registerLookStoreIpc = ({
       ? looks.refreshNow()
       : Promise.resolve(unavailable),
   );
+
+  // Asked once by each window; needs no account and no connection.
+  ipcMain.handle('look-store-bundled', (): Promise<ILookPack[]> => bundled());
 
   ipcMain.handle(
     'look-store-buy',

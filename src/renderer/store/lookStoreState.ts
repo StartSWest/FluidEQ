@@ -38,13 +38,47 @@ const EMPTY: ILookStoreState = {
   newer: [],
   plusMember: false,
 };
+const bridge = () => window.electron?.ipcRenderer;
+
 let state: ILookStoreState = EMPTY;
 let started = false;
 const listeners = new Set<() => void>();
 
+/**
+ * The looks that come with the app (`main/plus/bundledLooks.ts`): every
+ * account's and nobody's, drawn signed out, without Plus and offline. They
+ * are among `packs` whatever the Store answers; one the Store also gives
+ * this account is drawn in the Store's version.
+ */
+let bundled: readonly ILookPack[] = [];
+
+const withBundled = (packs: ILookPack[]): ILookPack[] => [
+  ...packs,
+  ...bundled.filter(({ id }) => !packs.some((pack) => pack.id === id)),
+];
+
 const set = (next: ILookStoreState) => {
-  state = next;
+  state = { ...next, packs: withBundled(next.packs) };
   listeners.forEach((listener) => listener());
+};
+
+/** Whether a look comes with the app: it is never lost with an account or Plus. */
+export const isBundledLook = (id: string): boolean =>
+  bundled.some((pack) => pack.id === id);
+
+/** Whether the app's own looks have been read (`watchLookStore` hears when they are). */
+let bundledKnown = false;
+export const areBundledLooksKnown = (): boolean => bundledKnown;
+
+const askBundled = async () => {
+  const api = bridge();
+  try {
+    bundled = api?.getBundledLooks ? await api.getBundledLooks() : [];
+  } catch {
+    bundled = [];
+  }
+  bundledKnown = true;
+  set(state);
 };
 
 const adopt = (store: ILookStore) => {
@@ -56,8 +90,6 @@ const adopt = (store: ILookStore) => {
     plusMember: store.plusMember,
   });
 };
-
-const bridge = () => window.electron?.ipcRenderer;
 
 /** Asks main again: on opening the Store's shelves, and after a buy. */
 export const refreshLookStore = async (): Promise<void> => {
@@ -118,6 +150,7 @@ const start = () => {
   }
   started = true;
   bridge()?.onLookStoreChanged?.(adoptPushed);
+  askBundled().catch(() => undefined);
   askOnce();
 };
 

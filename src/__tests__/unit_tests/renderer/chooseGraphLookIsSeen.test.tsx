@@ -46,6 +46,7 @@ jest.mock('renderer/store/lookStoreState', () => ({
   useLookStore: jest.fn(() => ({ packs: [], newer: [] })),
   watchLookStore: jest.fn(() => () => {}),
   isLookStoreSettled: jest.fn(() => false),
+  isBundledLook: jest.fn(() => false),
   isLookStorePlusMember: jest.fn(() => false),
   listedLook: jest.fn(),
   refreshLookStore: jest.fn(),

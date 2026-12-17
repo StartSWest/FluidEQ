@@ -611,6 +611,9 @@ $card-theme-ground: linear-gradient(
 // differ by at most 2.5px, at a quarter and three quarters, and the 10px knob
 // covers it. `$ring` is the surface under the slider, so the knob stands on
 // the line rather than cutting into it.
+//
+// A worn theme whose lit things are its plate's metal (`ThemeLit.scss`)
+// lays its set part in that metal; any other keeps the accent.
 @mixin toggle-knob-slider($fill: var(--fill, 0%), $ring: $surface-section) {
   height: 16px;
   margin: 0;
@@ -626,8 +629,8 @@ $card-theme-ground: linear-gradient(
     // Under a worn theme the slot of its own switch, lit the same accent
     // (Ivan, 2026-12-17, the survey's C).
     background:
-      linear-gradient($secondary-default, $secondary-default) 0 0 / #{$fill}
-        100% no-repeat,
+      dress(range-fill, linear-gradient($secondary-default, $secondary-default))
+        0 0 / #{$fill} 100% no-repeat,
       dress(switch-face, $track-well);
     box-shadow: dress(switch-relief, inset 0 0 0 1px $border-subtle);
   }
@@ -701,7 +704,8 @@ $card-theme-ground: linear-gradient(
     width: 4px;
     height: 7px;
     margin-top: -2px;
-    border: solid $on-accent;
+    border: solid;
+    border-color: dress(check-tick, $on-accent);
     border-width: 0 1.5px 1.5px 0;
     opacity: 0;
     transform: rotate(45deg);

@@ -283,3 +283,26 @@ describe('how a theme lays out its panes', () => {
     expect(sheetOf(undefined)).toBe('');
   });
 });
+
+describe('what a theme lights in (Ivan, 2026-12-17: "the sliders are plate too not that blue")', () => {
+  it('keeps the plate as the lit face, and says so on the root', () => {
+    const frame = frameOf({ tabs: { mark: 'key', lit: 'plate' } });
+    expect(frame?.tabs).toEqual({ mark: 'key', lit: 'plate' });
+    expect(themeFrameAttributes(frame ?? {})).toEqual({
+      frameTabs: 'key',
+      frameLit: 'plate',
+    });
+  });
+
+  it('leaves the accent the window’s own: nothing on the root (the control)', () => {
+    const frame = frameOf({ tabs: { mark: 'key', lit: 'accent' } });
+    expect(frame?.tabs).toEqual({ mark: 'key', lit: 'accent' });
+    expect(themeFrameAttributes(frame ?? {})).toEqual({ frameTabs: 'key' });
+  });
+
+  it('drops a face this app does not draw, keeping the rest of the tabs', () => {
+    const frame = frameOf({ tabs: { mark: 'key', lit: 'chrome-neon' } });
+    expect(frame?.tabs).toEqual({ mark: 'key' });
+    expect(themeFrameAttributes(frame ?? {})).toEqual({ frameTabs: 'key' });
+  });
+});

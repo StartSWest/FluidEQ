@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @use 'color' as *;
 @use 'themeTokens' as *;
+@use 'themeControlParts' as *;
 
 // THE WORN THEME'S CONTROLS (Ivan, 2026-12-16, after the controls mockup:
 // "dude la app no esta usando los switches de los temas WTF"). Every
@@ -49,79 +50,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // plate is the theme's own for each (`themePlateCss`), so a theme slid from
 // dark to light (`theme-give`) is dressed in its light plate the moment its
 // words turn, with no step of its own.
-
-// *** The parts ************************************************************
-
-// Sunk into the plate, and raised from it, on a dark plate and a light one.
-@function slot-fill($light) {
-  @if $light {
-    @return linear-gradient(
-      color-mix(in srgb, #{$black} 17%, transparent),
-      color-mix(in srgb, #{$black} 7%, transparent)
-    );
-  }
-  @return linear-gradient(
-    color-mix(in srgb, #{$black} 58%, transparent),
-    color-mix(in srgb, #{$black} 36%, transparent)
-  );
-}
-
-@function sunk($light) {
-  @if $light {
-    @return (
-      inset 0 1px 0 color-mix(in srgb, #{$black} 30%, transparent),
-      inset 0 -1px 0 color-mix(in srgb, white 55%, transparent)
-    );
-  }
-  @return (
-    inset 0 1px 0 color-mix(in srgb, #{$black} 60%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, white 10%, transparent)
-  );
-}
-
-@function raised($light) {
-  @if $light {
-    @return (
-      inset 0 1px 0 color-mix(in srgb, white 70%, transparent),
-      inset 0 -1px 0 color-mix(in srgb, #{$black} 22%, transparent)
-    );
-  }
-  @return (
-    inset 0 1px 0 color-mix(in srgb, white 20%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, #{$black} 50%, transparent)
-  );
-}
-
-// A line round a part, drawn inside it.
-@function ring($colour) {
-  @return inset 0 0 0 1px $colour;
-}
-
-// A line along a part's foot, drawn inside it.
-@function foot($colour, $width: 2px) {
-  @return inset 0 calc(-1 * #{$width}) 0 $colour;
-}
-
-// *** One mark's dress *****************************************************
-
-// One of two values, by a condition worked out here (Sass's own `if()` is
-// on its way out).
-@function either($condition, $yes, $no) {
-  @if $condition {
-    @return $yes;
-  }
-  @return $no;
-}
-
-// A colour at a share, see-through for the rest.
-@function tint($colour, $share) {
-  @return color-mix(in srgb, #{$colour} $share, transparent);
-}
-
-// A flat sheet of a colour, as a layer.
-@function sheet($colour) {
-  @return linear-gradient($colour, $colour);
-}
 
 // Every value is worked out in Sass first and written whole (`#{...}`): a
 // custom property's value is the text it is given, and Sass works nothing
@@ -307,6 +235,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --dress-check-on-relief: #{$raised};
   --dress-radio-on-face:
     #{sheet(tint($secondary-default, 30%))}, #{$slot}, #{$ground};
+  --dress-check-tick: #{$on-accent};
+
+  // THE ONE SLIDER's set part (`toggle-knob-slider`): the accent, unless
+  // the theme lights in its plate (`ThemeLit.scss`). Its slot and its knob
+  // are the switch's.
+  --dress-range-fill: #{sheet($secondary-default)};
 
   // THE TRANSPORT (Ivan, 2026-12-16: "start the theme transport keys
   // too"): the play bar's and the Compact player's keys. Play a key of the

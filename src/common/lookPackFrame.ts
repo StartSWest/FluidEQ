@@ -50,6 +50,17 @@ export type TRailForm = (typeof RAIL_FORMS)[number];
 export const TAB_MARKS = ['line', 'capsule', 'key', 'none'] as const;
 export type TTabMark = (typeof TAB_MARKS)[number];
 
+/**
+ * What a control that is lit, chosen or set is drawn in (Ivan, 2026-12-17,
+ * the default theme: "make sure the sliders are plate too not that blue"):
+ * the accent, as every theme had, or the plate's own metal polished, so a
+ * switch that is on, a slider's set part, the seek line and the volume, a
+ * ticked box and the chosen one of a set shine as the plate does. The
+ * suggested action and Play keep the accent either way.
+ */
+export const LIT_FACES = ['accent', 'plate'] as const;
+export type TLitFace = (typeof LIT_FACES)[number];
+
 export const NAME_RELIEFS = ['flat', 'raised', 'sunk'] as const;
 export type TNameRelief = (typeof NAME_RELIEFS)[number];
 
@@ -159,7 +170,12 @@ export interface IRimFitting {
 export interface IThemeFrame {
   header?: { form?: TRailForm; screens?: boolean };
   bar?: { form?: TRailForm; screen?: boolean };
-  tabs?: { mark?: TTabMark; thickness?: number; radius?: number };
+  tabs?: {
+    mark?: TTabMark;
+    thickness?: number;
+    radius?: number;
+    lit?: TLitFace;
+  };
   name?: { relief?: TNameRelief; depth?: number; angle?: number };
   rim?: { style?: TRimStyle; fitting?: IRimFitting };
   layout?: { gap?: number; radius?: number; sides?: TSideFace };
@@ -378,6 +394,7 @@ export const parseThemeFrame = (
           mark: choiceOf(TAB_MARKS, tabs.mark),
           thickness: numberIn(tabs.thickness, 1, 4),
           radius: numberIn(tabs.radius, 0, 999),
+          lit: choiceOf(LIT_FACES, tabs.lit),
         })
       : undefined,
     name: isRecord(name)

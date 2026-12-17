@@ -24,6 +24,7 @@ const ATTRIBUTES = [
   'frameBar',
   'frameBarScreen',
   'frameTabs',
+  'frameLit',
   'frameName',
   'frameRim',
   'frameFitting',

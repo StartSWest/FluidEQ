@@ -42,6 +42,10 @@ presets/**
 # Equalizer APO is fetched at build time, not committed. See
 # .erb/scripts/fetch-equalizer-apo.ts
 /vendor
+# The looks that come with the app (`src/main/plus/bundledLooks.ts`): a look's
+# recipe is never in the public source; the checkout an installer is built
+# from has the file, and the installer carries it with the rest of `assets`.
+/assets/looks/
 
 # Clyvor metadata
 .gigaide/

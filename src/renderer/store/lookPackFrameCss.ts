@@ -236,6 +236,11 @@ export const themeFrameAttributes = (
   if (frame.tabs || frame.dark?.tabs || frame.light?.tabs) {
     attributes.frameTabs = frame.tabs?.mark ?? 'line';
   }
+  // The accent is the window's own: only a theme that names another face
+  // for what is lit says so on the root (`ThemeLit.scss`).
+  if (frame.tabs?.lit === 'plate') {
+    attributes.frameLit = 'plate';
+  }
   if (frame.name || frame.dark?.name || frame.light?.name) {
     attributes.frameName = frame.name?.relief ?? 'flat';
   }

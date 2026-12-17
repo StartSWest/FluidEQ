@@ -12,6 +12,7 @@
 import type { ILookPack } from 'common/lookPack';
 import type { ILookListing } from 'common/lookStore';
 import {
+  isBundledLook,
   isLookStorePlusMember,
   isLookStoreSettled,
   listedLook,
@@ -33,6 +34,7 @@ jest.mock('renderer/store/lookStoreState', () => ({
   useLookStore: jest.fn(() => ({ packs: [] })),
   watchLookStore: jest.fn(() => () => {}),
   isLookStoreSettled: jest.fn(),
+  isBundledLook: jest.fn(() => false),
   isLookStorePlusMember: jest.fn(),
   listedLook: jest.fn(),
 }));
@@ -138,6 +140,19 @@ describe('a worn theme the account stops having', () => {
   it('stays on while Plus lasts', () => {
     wearIt(listing({}), true);
     storeChanged();
+    expect(setThemeShadeInBothWindows).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem('fluideq.windowTheme')).toBe(PACK.id);
+  });
+
+  it('stays on, signed out and listed nowhere, when it comes with the app', () => {
+    wearIt(listing({}), true);
+    jest.mocked(isBundledLook).mockImplementation((id) => id === PACK.id);
+    account(undefined, false);
+    jest
+      .mocked(ownedLookPack)
+      .mockImplementation((id) => (id === PACK.id ? PACK : undefined));
+    storeChanged();
+    jest.mocked(isBundledLook).mockImplementation(() => false);
     expect(setThemeShadeInBothWindows).not.toHaveBeenCalled();
     expect(window.localStorage.getItem('fluideq.windowTheme')).toBe(PACK.id);
   });

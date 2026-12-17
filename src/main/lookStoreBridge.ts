@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { ipcRenderer, type IpcRendererEvent } from 'electron';
+import type { ILookPack } from '../common/lookPack';
 import type {
   ILookStore,
   TLookBuyOutcome,
@@ -20,6 +21,9 @@ export const lookStoreBridge = {
     ipcRenderer.invoke('look-store-buy', packId, price),
   lookStorePreview: (packId: string, sha12: string): Promise<string | null> =>
     ipcRenderer.invoke('look-store-preview', packId, sha12),
+  /** The looks that come with the app, everybody's (`plus/bundledLooks.ts`). */
+  getBundledLooks: (): Promise<ILookPack[]> =>
+    ipcRenderer.invoke('look-store-bundled'),
   /** Brings one look's file to this computer now (`plus/lookStore.ts`). */
   fetchLookPack: (packId: string): Promise<TLookFetchOutcome> =>
     ipcRenderer.invoke('look-store-fetch', packId),

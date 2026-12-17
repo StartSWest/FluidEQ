@@ -30,6 +30,7 @@ jest.mock('renderer/store/lookStoreState', () => ({
   watchLookStore: jest.fn(() => () => {}),
   // Whether a worn theme is still the account's (`letGoOfLostTheme`).
   isLookStoreSettled: jest.fn(() => false),
+  isBundledLook: jest.fn(() => false),
   isLookStorePlusMember: jest.fn(() => false),
   listedLook: jest.fn(),
 }));
