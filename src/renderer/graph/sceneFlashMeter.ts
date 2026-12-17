@@ -17,10 +17,11 @@ import {
 } from './sceneFlashGuard';
 
 /**
- * How much of a scene flashes, measured frame by frame on the CPU, for the
- * review of a scene before it is published. No scene's picture is held back
- * on screen any more (Ivan, 2026-11-11: "all scenes need to work the same
- * way"), so flashing is caught here, once, by the admin.
+ * How much of a scene flashes, measured frame by frame on the CPU, for a
+ * Studio idea before the chat offers it (`ideaTrial.ts`). No scene's picture
+ * is held back on screen any more (Ivan, 2026-11-11: "all scenes need to work
+ * the same way"), so flashing is caught here, before an idea becomes a scene,
+ * and again at the scene's review before it is published.
  *
  * WHICH PIXELS FLASH is the brightness limiter's own test, unchanged: each
  * pixel of the frame at half size, read as the GPU read it, steps through the
@@ -48,7 +49,7 @@ import {
 
 /** More than this share of a window flashing fails (WCAG 2.3.1). */
 export const FLASH_FIELD_FAIL = 0.25;
-/** Under this share there is nothing an admin need look at. */
+/** Under this share a scene flashes too little to mention. */
 export const FLASH_FIELD_NOTICE = 0.1;
 /** A window is this share of the frame each way: a 10-degree field. */
 const FIELD_SHARE = 1 / 3;

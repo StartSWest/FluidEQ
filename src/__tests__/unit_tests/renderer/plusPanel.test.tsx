@@ -172,14 +172,11 @@ describe('the Plus tab', () => {
         userId: 'acct-1',
         handle: 'ivan_c',
         displayName: 'Ivan C',
-        role: 'admin',
       },
     });
     await renderPanel();
     expect(screen.getByText('Ivan C')).toBeInTheDocument();
     expect(screen.getByText('@ivan_c')).toBeInTheDocument();
-    // The card names no role.
-    expect(screen.queryByText('profile.role.admin')).toBeNull();
     expect(
       screen.queryByRole('button', { name: 'profile.name.choose' }),
     ).toBeNull();

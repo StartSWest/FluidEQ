@@ -41,8 +41,7 @@ interface IScenePreviewProps {
    */
   onVersionFailed?: () => void;
   /**
-   * After every frame drawn, with the frame, and what drawing it cost: the
-   * admin's review page reads the scene's frame time from it.
+   * After every frame drawn, with the frame, and what drawing it cost.
    */
   onDrawn?: (
     frame: ISceneFrame,

@@ -87,7 +87,6 @@ beforeEach(() => {
       userId: 'acct-1',
       handle: 'ivanc',
       displayName: 'Ivan Carmenates',
-      role: 'member',
     },
   });
   Object.defineProperty(window, 'electron', {

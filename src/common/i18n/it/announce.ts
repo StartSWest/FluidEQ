@@ -15,7 +15,6 @@ const announce = {
   'announce.eyebrow': 'Novità in Scene · {count} scene',
   'announce.try': 'Provale ora',
   'announce.later': 'Più tardi',
-  'announce.previewNote': 'Anteprima. Non è stato inviato né registrato nulla.',
 } as const;
 
 export default announce;

@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FLUIDEQ_CREATOR_ID } from 'common/plusGallery';
+import type { IAnnouncement } from 'common/sceneAnnouncements';
 import { premiumLookId, resolveSceneName } from 'common/scenePacks';
 import Glyph from '../community/Glyph';
 import MenuIcon from '../icons/MenuIcon';
@@ -17,7 +18,6 @@ import { useOwnsLook } from '../plus/sceneStore';
 import {
   putAnnouncementAway,
   useShownAnnouncement,
-  type IShownAnnouncement,
 } from '../plus/sceneAnnouncementStore';
 import holdFocusReturn from '../utils/focusReturn';
 import { setGraphLook } from '../utils/graphStyle';
@@ -35,15 +35,14 @@ import '../styles/SceneAnnouncement.scss';
  *
  * It waits its turn like the corner notices — never over another dialog, the
  * terms notice or full screen — and once up it stays until it is put away,
- * which records it as seen for this account on this computer. The admin's
- * preview from the composer is the same card and records nothing.
+ * which records it as seen for this account on this computer.
  */
 export default function SceneAnnouncementDialog() {
   const shown = useShownAnnouncement();
   // Waits for the screen before it shows, and holds it after: the card is a
   // dialog itself, and its own `aria-modal` would otherwise send it away.
   const [isUp, setIsUp] = useState<number>();
-  const id = shown?.announcement.id;
+  const id = shown?.id;
   const mayShow = useNoticeTurn(
     'sceneAnnouncement',
     shown !== null && isUp !== id,
@@ -53,25 +52,24 @@ export default function SceneAnnouncementDialog() {
       setIsUp(id);
     }
   }, [mayShow, id]);
-  if (!shown || (isUp !== id && !mayShow && !shown.preview)) {
+  if (!shown || (isUp !== id && !mayShow)) {
     return null;
   }
-  return <Announcement key={shown.announcement.id} shown={shown} />;
+  return <Announcement key={shown.id} announcement={shown} />;
 }
 
-function Announcement({ shown }: { shown: IShownAnnouncement }) {
+function Announcement({ announcement }: { announcement: IAnnouncement }) {
   const { t, locale } = useTranslation();
   const surfaceRef = useRef<HTMLDivElement>(null);
   const tryRef = useRef<HTMLButtonElement>(null);
-  const { announcement } = shown;
   const [lead, ...rest] = announcement.scenes;
   const ownsLead = useOwnsLook(lead ? premiumLookId(lead.sceneId) : '');
 
   const close = useCallback(() => {
-    putAnnouncementAway(shown).catch((error: unknown) =>
+    putAnnouncementAway(announcement).catch((error: unknown) =>
       reportError('recording a scene announcement as seen', error),
     );
-  }, [shown]);
+  }, [announcement]);
 
   // Over whatever was open, so its keys are taken in the capture phase, as
   // the welcome to Plus does: Escape closes this alone and Tab stays inside.
@@ -182,11 +180,6 @@ function Announcement({ shown }: { shown: IShownAnnouncement }) {
             </figure>
           ))}
         </div>
-        {shown.preview && (
-          <p className="gallery-fine scene-announcement__preview">
-            {t('announce.previewNote')}
-          </p>
-        )}
       </DialogFrame>
     </div>
   );

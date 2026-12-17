@@ -237,14 +237,6 @@ export interface IGalleryVersion {
   /** `note` in every language it was written in (fluideq-premium 0108). */
   notes?: TVersionNotes;
   publishedAt: string;
-  /**
-   * Whether the server still holds this version's files. Since 2026-11-28 it
-   * holds a scene's latest version alone, so every earlier one answers no;
-   * the app shows none of them. The admin's inspector, which read this to
-   * show which version it could open, lives in FluidWallpapers since 2.6.
-   * Absent from a server before 2026-11-09: read as no.
-   */
-  available?: boolean;
 }
 
 export interface IPublishedScene {
@@ -540,9 +532,6 @@ export const parseVersionRow = (
     publishedAt,
     ...(note ? { note } : {}),
     ...(notes ? { notes } : {}),
-    ...(typeof value.available === 'boolean'
-      ? { available: value.available }
-      : {}),
   };
 };
 

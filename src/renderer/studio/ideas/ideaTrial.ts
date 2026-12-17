@@ -25,8 +25,9 @@ import { drawForAgent } from '../studioAgentDraw';
  * each picture built and drawn as the member's AI sees a scene - in the
  * scene still worker, refused there when it will not compile or would hold
  * the GPU too long - and then measured against the demo song by the flash
- * check a scene's review uses. Nothing here is another rule: an idea is
- * held to exactly what a scene is held to.
+ * check (`sceneFlashMeasure.ts`), the same one a scene's review uses.
+ * Nothing here is another rule: an idea is held to exactly what a scene is
+ * held to.
  *
  * One at a time, on the one GPU, and the demo song is worked out once for
  * the four: it is the same song for each.

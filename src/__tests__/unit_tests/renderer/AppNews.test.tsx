@@ -12,10 +12,7 @@ import {
   AppNewsHost,
   AppNewsNotice,
 } from '../../../renderer/components/AppNews';
-import {
-  previewAppNews,
-  resetAppNewsStore,
-} from '../../../renderer/plus/appNewsStore';
+import { resetAppNewsStore } from '../../../renderer/plus/appNewsStore';
 import helpMenuActions from '../../../renderer/help/helpMenuActions';
 import { claimNotice } from '../../../renderer/utils/noticeTurn';
 
@@ -209,28 +206,6 @@ it('opens the full reader, marks once, and remains readable later through Help',
   act(() => actions.find((entry) => entry.id === 'forum')?.run());
   expect(tour).toHaveBeenCalledTimes(1);
   expect(forum).toHaveBeenCalledTimes(1);
-});
-
-it('previews an unpublished draft without marking the live item or recording the draft', async () => {
-  await mount();
-  act(() =>
-    previewAppNews({
-      ...news,
-      id: 99,
-      title: 'Unpublished draft',
-      startsAt: now + 5000,
-      expiresAt: now + 10000,
-    }),
-  );
-  expect(screen.getByRole('dialog', { name: 'App news' })).toHaveTextContent(
-    'Preview. Nothing was sent and nothing was recorded.',
-  );
-  expect(
-    screen.getByRole('heading', { name: 'Unpublished draft' }),
-  ).toBeInTheDocument();
-  expect(bridge.appNewsSeen).not.toHaveBeenCalled();
-  await userEvent.keyboard('{Escape}');
-  expect(screen.getByRole('status')).toHaveTextContent('Product news');
 });
 
 it('gives urgent notices, existing scene announcements, fullscreen and compact Amp their turn', async () => {

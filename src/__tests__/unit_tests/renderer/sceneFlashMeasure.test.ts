@@ -17,7 +17,6 @@ import {
   type IFlashMeasureParts,
 } from '../../../renderer/graph/sceneFlashMeasure';
 import { demoSecondsToMeasure } from '../../../renderer/graph/sceneFlashMusic';
-import { createFilmstripKeeper } from '../../../renderer/graph/sceneFlashStrip';
 import type { ISceneFrame } from '../../../renderer/graph/sceneGl';
 import type {
   TSceneStillReply,
@@ -81,10 +80,6 @@ const asked = async (worker: FakeWorker) => {
   }
 };
 
-/** A picture as the worker's Blob gives it; jsdom's Blob reads no bytes. */
-const png = (byte: number) =>
-  ({ arrayBuffer: async () => new Uint8Array([byte]).buffer }) as Blob;
-
 describe('measuring a scene’s flashing for review', () => {
   it('draws the demo’s frames small, tells progress from the first second, and answers the verdict', async () => {
     const { worker, measure } = setup();
@@ -112,8 +107,6 @@ describe('measuring a scene’s flashing for review', () => {
       kind: 'flash',
       id: 1,
       summary: SUMMARY,
-      filmstrip: [png(1), png(2), png(3)],
-      worst: 1,
     });
     const result = await answer;
     expect(result).toMatchObject({
@@ -121,11 +114,6 @@ describe('measuring a scene’s flashing for review', () => {
       verdict: 'fails',
       worstAtSeconds: 1.2,
     });
-    if (!result.ok) {
-      throw new Error('measured');
-    }
-    expect(result.filmstrip).toHaveLength(3);
-    expect(Array.from(result.worstFrame ?? [])).toEqual([2]);
     expect(worker.terminated).toBe(true);
   });
 
@@ -191,28 +179,5 @@ describe('how much of the demo is measured', () => {
     expect(demoSecondsToMeasure(90)).toBe(60);
     expect(demoSecondsToMeasure(20)).toBe(40);
     expect(demoSecondsToMeasure(40)).toBe(40);
-  });
-});
-
-describe('the filmstrip around the worst moment', () => {
-  /** A frame whose every byte is its number, so a kept frame says which it was. */
-  const frame = (n: number) => new Uint8Array([n, n, n, n]);
-
-  it('keeps two frames before the worst, the worst and two after, oldest first', () => {
-    const keeper = createFilmstripKeeper(4);
-    [0.1, 0.2, 0.1, 0.1, 0.9, 0.3, 0.2, 0.1, 0.1].forEach((area, n) =>
-      keeper.push(frame(n), area),
-    );
-    const { frames: kept, worst } = keeper.strip();
-    expect(kept.map((bytes) => bytes[0])).toEqual([2, 3, 4, 5, 6]);
-    expect(worst).toBe(2);
-  });
-
-  it('keeps what there is when the worst comes first', () => {
-    const keeper = createFilmstripKeeper(4);
-    [0.9, 0.1].forEach((area, n) => keeper.push(frame(n), area));
-    const { frames: kept, worst } = keeper.strip();
-    expect(kept.map((bytes) => bytes[0])).toEqual([0, 1]);
-    expect(worst).toBe(0);
   });
 });

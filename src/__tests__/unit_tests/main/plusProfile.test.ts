@@ -53,16 +53,13 @@ describe('the member’s name, in the main process', () => {
     fetchImpl = jest.fn();
   });
 
-  it('reads a profile, and treats any role it does not know as a member', () => {
+  it('reads a profile, and carries no role the server row may hold', () => {
     expect(readProfile([ROW])).toEqual({
       userId: 'me',
       handle: 'ivan_c',
       displayName: 'Ivan C',
-      role: 'member',
     });
-    expect(readProfile({ ...ROW, role: 'admin' })?.role).toBe('admin');
-    // A server that has not dropped the chat's contributor role yet.
-    expect(readProfile({ ...ROW, role: 'contributor' })?.role).toBe('member');
+    expect(readProfile({ ...ROW, role: 'admin' })).not.toHaveProperty('role');
     expect(readProfile([])).toBeUndefined();
     expect(readProfile({ ...ROW, handle: '' })).toBeUndefined();
   });
@@ -72,7 +69,7 @@ describe('the member’s name, in the main process', () => {
     expect((await api().mine())?.handle).toBe('ivan_c');
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe(
-      'https://project.supabase.co/rest/v1/profiles?select=user_id,handle,display_name,role&user_id=eq.me',
+      'https://project.supabase.co/rest/v1/profiles?select=user_id,handle,display_name&user_id=eq.me',
     );
     expect(init.headers.Authorization).toBe(`Bearer ${token}`);
   });
@@ -87,7 +84,7 @@ describe('the member’s name, in the main process', () => {
     await api().create('ivan_c', 'Ivan C');
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe(
-      'https://project.supabase.co/rest/v1/profiles?select=user_id,handle,display_name,role',
+      'https://project.supabase.co/rest/v1/profiles?select=user_id,handle,display_name',
     );
     expect(init.method).toBe('POST');
     expect(init.headers.Prefer).toBe('return=representation');
@@ -101,7 +98,7 @@ describe('the member’s name, in the main process', () => {
     expect((await api().update('ivan_c', 'Ivan')).displayName).toBe('Ivan');
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe(
-      'https://project.supabase.co/rest/v1/profiles?select=user_id,handle,display_name,role&user_id=eq.me',
+      'https://project.supabase.co/rest/v1/profiles?select=user_id,handle,display_name&user_id=eq.me',
     );
     expect(init.method).toBe('PATCH');
     expect(init.headers.Prefer).toBe('return=representation');

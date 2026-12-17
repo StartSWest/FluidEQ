@@ -8,13 +8,10 @@
  * before it costs a request.
  */
 
-export type TPlusRole = 'member' | 'admin';
-
 export interface IPlusProfile {
   userId: string;
   handle: string;
   displayName: string;
-  role: TPlusRole;
 }
 
 /** Exhaustive, so each has a sentence in every language. */

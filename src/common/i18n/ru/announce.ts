@@ -16,8 +16,6 @@ const announce = {
   'announce.eyebrow': 'Новое в «Сценах» · сцен: {count}',
   'announce.try': 'Попробовать сейчас',
   'announce.later': 'Позже',
-  'announce.previewNote':
-    'Предпросмотр. Ничего не отправлено и ничего не записано.',
 } as const;
 
 export default announce;

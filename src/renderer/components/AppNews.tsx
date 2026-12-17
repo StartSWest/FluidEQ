@@ -10,7 +10,6 @@ import {
   putNewsAway,
   useAppNews,
   useNewsOpen,
-  useNewsPreview,
 } from '../plus/appNewsStore';
 import { useTranslation } from '../utils/I18nContext';
 import { useNoticeTurn } from '../utils/noticeTurn';
@@ -100,18 +99,17 @@ export function AppNewsHost() {
 function AppNewsDialog() {
   const { t, locale } = useTranslation();
   const state = useAppNews();
-  const preview = useNewsPreview();
-  const items = preview ? [preview] : currentAppNews(state.items);
+  const items = currentAppNews(state.items);
   const surface = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   useModalKeys(surface, close, { busy: false, onCancel: closeAppNews });
-  usePaintedNews(!preview && items.length > 0);
+  usePaintedNews(items.length > 0);
   const newestId = items[0]?.id;
   useEffect(() => {
-    if (!preview && newestId !== undefined) {
+    if (newestId !== undefined) {
       putNewsAway(newestId).catch(() => undefined);
     }
-  }, [preview, newestId]);
+  }, [newestId]);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
   return (
     <div className="whats-new-backdrop" role="presentation">
@@ -121,9 +119,7 @@ function AppNewsDialog() {
         icon={<MenuIcon name="gift" />}
         title={t('announce.news.title')}
         titleId="app-news-title"
-        description={
-          preview ? t('announce.previewNote') : t('announce.news.description')
-        }
+        description={t('announce.news.description')}
         onClose={closeAppNews}
         closeLabel={t('support.close')}
         footer={
@@ -139,7 +135,7 @@ function AppNewsDialog() {
           </div>
         }
       >
-        {state.offline && !preview && (
+        {state.offline && (
           <p className="gallery-fine" role="status">
             {t('announce.news.offline')}
           </p>

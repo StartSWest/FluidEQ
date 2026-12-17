@@ -347,20 +347,3 @@ describe('the version a scene is published under now', () => {
     ].forEach((row) => expect(parseVersionFloorRow(row)).toBeUndefined());
   });
 });
-
-describe('a version the server still holds', () => {
-  // Read for the maker's inspector: since 2026-11-28 only a scene's latest
-  // version is on the server, and the app itself shows no earlier one.
-  it('says whether its files are still there, and nothing from an older server', () => {
-    const base = { version: 4, published_at: '2026-11-01T02:00:00Z' };
-    expect(parseVersionRow({ ...base, available: true })?.available).toBe(true);
-    expect(parseVersionRow({ ...base, available: false })?.available).toBe(
-      false,
-    );
-    expect(parseVersionRow(base)).not.toHaveProperty('available');
-    // A server's string is not a yes.
-    expect(parseVersionRow({ ...base, available: 'true' })).not.toHaveProperty(
-      'available',
-    );
-  });
-});

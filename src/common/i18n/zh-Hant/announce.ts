@@ -12,7 +12,6 @@ const announce = {
   'announce.eyebrow': '場景新內容 · {count} 個場景',
   'announce.try': '立即嘗試',
   'announce.later': '稍後',
-  'announce.previewNote': '預覽。沒有傳送任何內容，也沒有記錄任何內容。',
 } satisfies Partial<Dictionary>;
 
 export default announce;

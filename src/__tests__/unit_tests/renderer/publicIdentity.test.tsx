@@ -23,7 +23,6 @@ const PROFILE = {
   userId: ME,
   handle: 'lake',
   displayName: 'Lake',
-  role: 'member',
 };
 
 const bridge = {

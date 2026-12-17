@@ -15,7 +15,6 @@ const announce = {
   'announce.eyebrow': 'सीन में नया · {count} सीन',
   'announce.try': 'अभी आज़माएँ',
   'announce.later': 'बाद में',
-  'announce.previewNote': 'पूर्वावलोकन। न कुछ भेजा गया, न कुछ दर्ज किया गया।',
 } as const;
 
 export default announce;

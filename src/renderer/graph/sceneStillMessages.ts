@@ -189,10 +189,6 @@ export type TSceneStillReply =
       id: number;
       /** Undefined when it could not be measured: `log` or `refused` say why. */
       summary?: IFlashSummary;
-      /** PNGs of the frames around the worst moment, oldest first. */
-      filmstrip?: Blob[];
-      /** Which of them is the worst moment. */
-      worst?: number;
       /** The shader did not compile, in the driver's words. */
       log?: string;
       refused?: TSceneStillRefusal;
