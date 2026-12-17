@@ -524,8 +524,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // the Mic page's top reads as the DSP page's does (Ivan, 2026-12-17: "only
 // at the top, nothing below"). The header keeps its two rows; the line runs
 // between them, where the picker's row ends.
+// Drawn inside its box: a border would make the head a pixel taller than the
+// header's first row, and the two halves of the line would not meet.
 :root:not([data-theme-frame]) .mic-page .studio-rail__head {
-  border-bottom: 1px solid $studio-hair;
+  box-shadow: inset 0 -1px 0 $studio-hair;
 }
 
 :root:not([data-theme-frame]) .mic-head {
