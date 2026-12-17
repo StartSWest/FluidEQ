@@ -44,6 +44,9 @@ $band-night-faint: #8d8d96;
   --edge-tint: #{$band-night-muted};
   --surface-base: #{$band-night-floor};
   --surface-block: #{$band-night-block};
+  // The panel's colour too, which a quiet key's ground is made from: on a
+  // light window it stayed the window's, a grey slab on the night stage.
+  --surface-panel: #{$band-night-block};
   color-scheme: dark;
   background:
     radial-gradient(
@@ -366,4 +369,32 @@ $band-night-faint: #8d8d96;
 .plus-fan__face {
   display: block;
   width: 100%;
+}
+
+// *** A member's parade of what is new (`FeaturedParade.tsx`) ***************
+
+// Each card says what it is over its name, a scene or a window theme, on
+// a line of its own: beside the name the two squeezed each other on a narrow
+// Store ("Window theme Arc…").
+.themes-flow__name:has(> .themes-flow__kind) {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 12px 5px;
+  border-radius: $radius-m;
+  line-height: 1.25;
+}
+
+.themes-flow__kind {
+  color: $active;
+  font-size: $text-micro;
+  font-weight: $weight-bold;
+  @include tracking(0.08em);
+  text-transform: uppercase;
+}
+
+// A knob, a handle, a meter, a wave or a graph's lines on a clear ground:
+// shown whole on the card's own ground, never cut to fill it.
+.look-picture--whole img {
+  object-fit: contain;
+  padding: 6%;
 }

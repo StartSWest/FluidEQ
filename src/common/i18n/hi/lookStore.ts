@@ -90,6 +90,11 @@ const lookStore = {
   'lookStore.plusBand.title.graph': 'हर ग्राफ़ स्टाइल, Plus के साथ',
   'lookStore.plusBand.body': 'Plus के साथ आप इनमें से कोई भी पहन सकते हैं, और हर नया उस दिन से जब वह Plus में आता है।',
   'lookStore.plusBand.credits': 'या उसके कार्ड से क्रेडिट देकर कोई एक हमेशा के लिए रखें।',
+  'lookStore.parade.body': 'सबसे नया सीन और हर तरह के लुक में सबसे नया, विंडो थीम से मीटर तक।',
+  'lookStore.parade.scenes': 'सीन देखें',
+  'lookStore.parade.themes': 'विंडो थीम देखें',
+  'lookStore.parade.previous': 'पिछला',
+  'lookStore.parade.next': 'अगला',
   'lookStore.band.trialNote':
     'कार्ड की ज़रूरत नहीं। यह अपने आप खत्म होता है और कुछ नहीं लिया जाता।',
   'lookStore.band.previous': 'पिछली थीम',

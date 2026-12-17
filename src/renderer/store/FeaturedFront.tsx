@@ -28,6 +28,8 @@ import FeaturedShowcase, {
   SHOWCASE_PIECES,
   showcasePieces,
 } from './FeaturedShowcase';
+import FeaturedParade from './FeaturedParade';
+import { useLookStore } from './lookStoreState';
 import ThemesPlusBand from './ThemesPlusBand';
 import LookCard, { KIND_GLYPH } from './LookCard';
 
@@ -114,6 +116,9 @@ export default function FeaturedFront({
   const { t, locale } = useTranslation();
   const me = useAccount().identity?.id;
   const { list } = useGalleryList(NEWEST);
+  // A member, an admin included, opens on the parade; anybody else on the
+  // themes in Plus and the three newest pieces (`ThemesPlusBand`).
+  const { plusMember } = useLookStore();
   const localById = useGalleryLocalScenes();
 
   // The gallery's lists, a minute old, are asked again when shown; here too.
@@ -132,13 +137,12 @@ export default function FeaturedFront({
     .filter((look) => lookIsComing(look, now) && (look.onSale || look.owned))
     .sort((a, b) => (a.opensAt ?? 0) - (b.opensAt ?? 0));
   const isComing = new Set(coming.map(({ id }) => id));
-  const pieces = showcasePieces(
-    newestScene,
-    shelves.flatMap(({ looks }) => {
-      const look = looks.find(({ id, onSale }) => onSale && !isComing.has(id));
-      return look ? [look] : [];
-    }),
-  );
+  // The newest look of each kind on sale, in the shelves' order.
+  const newestLooks = shelves.flatMap(({ looks }) => {
+    const look = looks.find(({ id, onSale }) => onSale && !isComing.has(id));
+    return look ? [look] : [];
+  });
+  const pieces = showcasePieces(newestScene, newestLooks);
   // What the header shows is not shown again right under it: its scene and
   // its looks leave their rows, which go on with the next newest. Until the
   // gallery answers, a scene is counted on for the header's first place, so
@@ -146,9 +150,15 @@ export default function FeaturedFront({
   const headerLooks = pieces.flatMap((piece) =>
     piece.kind === 'look' ? [piece.look.id] : [],
   );
-  const inHeader = new Set(
+  // A member's parade holds the newest of every kind (`FeaturedParade`):
+  // none of them is shown again in its row, whether the gallery has answered
+  // or not, so no row changes when it does.
+  let inHeader = new Set(
     list.loaded ? headerLooks : headerLooks.slice(0, SHOWCASE_PIECES - 1),
   );
+  if (plusMember) {
+    inHeader = new Set(newestLooks.map(({ id }) => id));
+  }
   const scenes = list.scenes
     .filter((scene) => scene !== newestScene)
     .slice(0, ROW);
@@ -185,13 +195,23 @@ export default function FeaturedFront({
           </div>
         </section>
       )}
-      {list.loaded ? (
+      {plusMember && (
+        <FeaturedParade
+          scene={newestScene}
+          looks={newestLooks}
+          ready={list.loaded}
+          onOpenLook={onOpen}
+          onOpenScene={openScene}
+        />
+      )}
+      {!plusMember && list.loaded && (
         <FeaturedShowcase
           pieces={pieces}
           onOpenLook={onOpen}
           onOpenScene={openScene}
         />
-      ) : (
+      )}
+      {!plusMember && !list.loaded && (
         <div
           className="look-showcase look-showcase--waiting"
           role="status"

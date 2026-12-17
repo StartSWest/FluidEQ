@@ -88,6 +88,11 @@ const lookStore = {
   'lookStore.plusBand.title.graph': 'すべてのグラフスタイルを Plus で',
   'lookStore.plusBand.body': 'Plus ならどれでも使えます。新しいものも Plus に加わった日から使えます。',
   'lookStore.plusBand.credits': 'または、カードからクレジットで 1 つをずっと自分のものに',
+  'lookStore.parade.body': '最新のシーンと、ウィンドウテーマからメーターまで、あらゆる種類のルックの最新作。',
+  'lookStore.parade.scenes': 'シーンを見る',
+  'lookStore.parade.themes': 'ウィンドウテーマを見る',
+  'lookStore.parade.previous': '前へ',
+  'lookStore.parade.next': '次へ',
   'lookStore.band.trialNote':
     'カード不要。期間が終われば自動で終わり、料金はかかりません。',
   'lookStore.band.previous': '前のテーマ',

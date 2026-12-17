@@ -96,6 +96,11 @@ const lookStore = {
   'lookStore.plusBand.title.graph': 'Alle Diagrammstile, mit Plus',
   'lookStore.plusBand.body': 'Mit Plus gehört Ihnen alles, und jede Neuheit ab dem Tag, an dem sie zu Plus kommt.',
   'lookStore.plusBand.credits': 'Oder kaufen Sie für immer mit Credits, über die jeweilige Karte.',
+  'lookStore.parade.body': 'Die neueste Szene und das Neueste jeder Art von Look, von Fensterthemen bis zu Pegelanzeigen.',
+  'lookStore.parade.scenes': 'Szenen ansehen',
+  'lookStore.parade.themes': 'Fensterthemen ansehen',
+  'lookStore.parade.previous': 'Zurück',
+  'lookStore.parade.next': 'Weiter',
   'lookStore.band.trialNote':
     'Ohne Karte. Sie endet von selbst und es wird nichts berechnet.',
   'lookStore.band.previous': 'Vorheriges Thema',

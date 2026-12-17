@@ -94,6 +94,11 @@ const lookStore = {
   'lookStore.plusBand.title.graph': 'Все стили графика — с Plus',
   'lookStore.plusBand.body': 'С Plus всё ваше, а каждая новинка — с того дня, как она попадает в Plus.',
   'lookStore.plusBand.credits': 'Или купите навсегда за кредиты, на карточке.',
+  'lookStore.parade.body': 'Самая новая сцена и новинки каждого вида стиля, от тем окна до индикаторов уровня.',
+  'lookStore.parade.scenes': 'Смотреть сцены',
+  'lookStore.parade.themes': 'Смотреть темы окна',
+  'lookStore.parade.previous': 'Назад',
+  'lookStore.parade.next': 'Вперёд',
   'lookStore.band.trialNote':
     'Без карты. Она заканчивается сама, и ничего не списывается.',
   'lookStore.band.previous': 'Предыдущая тема',

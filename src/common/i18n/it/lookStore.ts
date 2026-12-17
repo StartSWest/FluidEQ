@@ -95,6 +95,11 @@ const lookStore = {
   'lookStore.plusBand.title.graph': 'Tutti gli stili del grafico, con Plus',
   'lookStore.plusBand.body': 'Con Plus è tutto tuo, e ogni novità dal giorno in cui entra in Plus.',
   'lookStore.plusBand.credits': 'Oppure compra per sempre con i crediti, da ogni scheda.',
+  'lookStore.parade.body': 'La scena più nuova e l’ultima novità di ogni tipo di look, dai temi della finestra ai misuratori.',
+  'lookStore.parade.scenes': 'Vedi le scene',
+  'lookStore.parade.themes': 'Vedi i temi della finestra',
+  'lookStore.parade.previous': 'Precedente',
+  'lookStore.parade.next': 'Successivo',
   'lookStore.band.trialNote':
     'Senza carta. Finisce da sola e non si paga nulla.',
   'lookStore.band.previous': 'Tema precedente',

@@ -88,6 +88,11 @@ const lookStore = {
   'lookStore.plusBand.title.graph': '모든 그래프 스타일을 Plus로',
   'lookStore.plusBand.body': 'Plus로 무엇이든 사용할 수 있고, 새로 나온 것도 Plus에 들어오는 날부터 사용할 수 있습니다.',
   'lookStore.plusBand.credits': '또는 카드에서 크레딧으로 하나를 영원히 소장',
+  'lookStore.parade.body': '가장 새로운 장면과 창 테마부터 미터까지 모든 종류의 룩 중 최신작.',
+  'lookStore.parade.scenes': '장면 보기',
+  'lookStore.parade.themes': '창 테마 보기',
+  'lookStore.parade.previous': '이전',
+  'lookStore.parade.next': '다음',
   'lookStore.band.trialNote':
     '카드 없이 시작합니다. 저절로 끝나며 요금은 청구되지 않습니다.',
   'lookStore.band.previous': '이전 테마',
