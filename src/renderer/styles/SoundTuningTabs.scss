@@ -157,7 +157,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // The output, which one tuning has at a time: the tab that has it wears a
 // lit speaker that breathes with the music it is hearing or playing; one
-// waiting for it, a quiet one in amber.
+// waiting for it, a quiet one in the caution ink: the amber light on a dark
+// window, a deep ink of the same meaning on a white one.
 .sound-tab__output {
   position: relative;
   display: inline-grid;
@@ -189,10 +190,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .sound-tab.is-queued .sound-tab__output {
-  color: $amber;
+  color: $ink-caution;
 
   &::before {
-    border: 1.5px dashed color-mix(in srgb, $amber 70%, transparent);
+    border: 1.5px dashed color-mix(in srgb, $ink-caution 70%, transparent);
     animation: studio-chat-spin 4s linear infinite;
   }
 }
@@ -236,7 +237,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   place-items: center;
   width: 16px;
   height: 16px;
-  color: $amber;
+  color: $ink-caution;
 
   .menu-icon {
     width: 13px;
@@ -269,7 +270,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     left: 0;
     width: 32%;
     border-radius: $radius-pill;
-    background: color-mix(in srgb, $amber 80%, transparent);
+    background: color-mix(in srgb, $ink-caution 80%, transparent);
     content: '';
     animation: sound-output-travel 1.8s ease-in-out infinite;
   }
