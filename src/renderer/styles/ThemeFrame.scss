@@ -65,7 +65,9 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
 // carries the plate's rule on its foot, with the rule's second line under
 // it. Lines of no blur, which take no room. Not over a full-screen picture,
 // where it is a strip over the picture.
-#{$framed} #root:not(:has(> .app-workspace.is-app-full)) > .window-titlebar {
+// Full screen read from `<html>`'s `data-app-full`, doubled to keep the
+// weight of the `:has()` it replaces (`ThemeRails.scss`).
+#{$framed}:not([data-app-full][data-app-full]) #root > .window-titlebar {
   @include plate-tokens(plate);
   box-shadow:
     inset 0 -1px 0 var(--stage-rule),

@@ -26,7 +26,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // panes' rim and fittings are in `_framePanes.scss` and the sheets that draw
 // the panes. Lines of no blur only: a rail's edge, a bevel, a screen's ring.
 
-$header: '#root:not(:has(> .app-workspace.is-app-full)) > .window-titlebar';
+// Not over a full-screen picture: full screen is `data-app-full` on `<html>`
+// (`useAppFullMark`), read on the root's own compound rather than asked of
+// `#root` with a `:has()` the browser re-asks after every change under it
+// (`documentHasRules.test.ts`). The attribute is doubled to keep the weight
+// of the `:has(> .app-workspace.is-app-full)` it replaces.
+$windowed: ':not([data-app-full][data-app-full])';
+$header: '#root > .window-titlebar';
 $bar: '.now-playing-bar:not(.is-floating)';
 
 // The window's three buttons stand flush in the title bar's corner, on the
@@ -72,12 +78,12 @@ $window-controls: 3 * 46px;
   pointer-events: none;
 }
 
-:root[data-frame-header] #{$header} {
+:root[data-frame-header]#{$windowed} #{$header} {
   @include rail-ground(header);
   @include rail-inks(header);
 }
 
-:root[data-frame-header='rail'] #{$header} {
+:root[data-frame-header='rail']#{$windowed} #{$header} {
   box-shadow:
     inset 0 -1px 0 var(--frame-header-edge, var(--plate-rule, #{$card-edge})),
     0 1px 0 var(--frame-header-relief, transparent);
@@ -88,7 +94,7 @@ $window-controls: 3 * 46px;
 // it, whatever the theme's gap (`--frame-rail-gap`): the bars are as tall as
 // their contents, and a wider gap there left the song no room inside the
 // rim in a narrow window. Joined, none at all.
-:root[data-frame-header='pane'] #{$header} {
+:root[data-frame-header='pane']#{$windowed} #{$header} {
   @include window-floor;
   box-shadow: none;
 
@@ -188,7 +194,7 @@ $window-controls: 3 * 46px;
 }
 
 // Fittings on a rail made a pane, as on every pane.
-:root[data-frame-fitting][data-frame-header='pane'] #{$header}::after,
+:root[data-frame-fitting][data-frame-header='pane']#{$windowed} #{$header}::after,
 :root[data-frame-fitting][data-frame-bar='pane'] #{$bar}::after {
   position: absolute;
   @include pane-fittings;
@@ -196,7 +202,7 @@ $window-controls: 3 * 46px;
   pointer-events: none;
 }
 
-:root[data-frame-fitting][data-frame-header='pane'] #{$header}::after {
+:root[data-frame-fitting][data-frame-header='pane']#{$windowed} #{$header}::after {
   top: var(--frame-rail-gap, 6px);
   right: calc(#{$window-controls} + var(--frame-gap, 6px));
   bottom: calc(var(--frame-rail-gap, 6px) - #{$pane-top});
@@ -231,7 +237,7 @@ $window-controls: 3 * 46px;
       var(--frame-rim-inner, color-mix(in srgb, #{$edge-tint} 14%, transparent));
 }
 
-:root[data-frame-header-screens]
+:root[data-frame-header-screens]#{$windowed}
   #{$header}
   :is(.waveform-visualizer-shell, .titlebar-instrument) {
   @include sunk-screen(header);
