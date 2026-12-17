@@ -129,6 +129,16 @@ $eq-row-ink-quiet: color-mix(in srgb, $text-primary 62%, transparent);
   font-size: $studio-text-meta;
 }
 
+// Under a worn theme the count is a small readout in the theme's own field,
+// its words the tab's: the window's raised chip and its accent words read as
+// the app's own sticker on a theme's key (Ivan, 2026-12-17, the survey's B).
+:root[data-frame-tabs] .eq-layer-tabs__tab .eq-layer-tabs__meta {
+  border-radius: var(--dress-option-radius);
+  background: var(--dress-field-face);
+  box-shadow: var(--dress-field-relief);
+  color: inherit;
+}
+
 // On a light window the tabs are a sunken selector and the open one a key
 // raised out of it, its count filled in the accent (Ivan's pick B,
 // "Consola", 2026-11-18). An underline on white read as one more hairline

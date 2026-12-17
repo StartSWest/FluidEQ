@@ -296,3 +296,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     color: color-mix(in srgb, $secondary-default 50%, #{$text-primary});
   }
 }
+
+// The look being worn is "on", so under a worn theme it wears the theme's own
+// "on", as ACTIVE does (`badge-on`). The kinds keep their colours: Plus and
+// credits always say which they are.
+:root[data-frame-tabs] .look-chip--worn {
+  border-radius: var(--dress-option-radius);
+  background: var(--dress-on-face);
+  box-shadow: var(--dress-on-relief);
+  color: var(--dress-on-ink);
+}

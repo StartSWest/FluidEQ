@@ -249,6 +249,17 @@ $picture-accent-light: color-mix(
     background: $active;
     color: $on-active;
   }
+
+  // Under a worn theme, the theme's own "on" key, small: the same face,
+  // relief and ink its lit buttons wear, at its option corner (Ivan,
+  // 2026-12-17, the survey's A). The window's violet read as the app's
+  // own sticker on a theme's plate.
+  :root[data-frame-tabs] & {
+    border-radius: var(--dress-option-radius);
+    background: var(--dress-on-face);
+    box-shadow: var(--dress-on-relief);
+    color: var(--dress-on-ink);
+  }
 }
 
 // A badge that only labels, with no state to say ("Default", a kind): the
@@ -612,11 +623,13 @@ $card-theme-ground: linear-gradient(
     height: 6px;
     border: 0;
     border-radius: 3px;
+    // Under a worn theme the slot of its own switch, lit the same accent
+    // (Ivan, 2026-12-17, the survey's C).
     background:
       linear-gradient($secondary-default, $secondary-default) 0 0 / #{$fill}
         100% no-repeat,
-      $track-well;
-    box-shadow: inset 0 0 0 1px $border-subtle;
+      dress(switch-face, $track-well);
+    box-shadow: dress(switch-relief, inset 0 0 0 1px $border-subtle);
   }
 
   &::-webkit-slider-thumb {
@@ -626,14 +639,16 @@ $card-theme-ground: linear-gradient(
     appearance: none;
     border: 0;
     border-radius: 3px;
-    background: $secondary-default;
+    // Under a worn theme its switch's block: the cap of its faders on a
+    // key, the plate's knob on a capsule.
+    background: dress(knob, $secondary-default);
     box-shadow: 0 0 0 2px $ring;
     transition: background-color 120ms ease;
   }
 
   &:hover:not(:disabled)::-webkit-slider-thumb,
   &:active:not(:disabled)::-webkit-slider-thumb {
-    background: $secondary-light;
+    background: dress(knob-hover, $secondary-light);
   }
 
   &:focus-visible {
