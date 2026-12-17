@@ -78,7 +78,9 @@ const build = () => {
   const built = spawnSync(
     process.execPath,
     [
-      path.join(ROOT, 'node_modules', 'webpack', 'bin', 'webpack.js'),
+      // Resolved, not joined: a worktree without an install of its own finds
+      // the main checkout's, as its type-check and Jest do.
+      require.resolve('webpack/bin/webpack.js', { paths: [ROOT] }),
       '--config',
       path.join(__dirname, 'webpack.config.ts'),
       '--json',
