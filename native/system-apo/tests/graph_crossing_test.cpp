@@ -202,7 +202,11 @@ std::vector<float> level_switch(bool normalized, bool gap, LevelJoin& join,
                                  bool continuous = false,
                                  bool variable = false) {
   auto from = rack(5.0);
-  from[from.size() - kNormalizerModeFromEnd] = normalized ? 2.0 : 0.0;
+  // The rack that does not level still guards its peaks (True Peak, which
+  // only ever turns down, and has nothing to turn down here): a Normalizer
+  // that is off holds nothing back, and the two racks compared sample for
+  // sample have to delay the sound alike.
+  from[from.size() - kNormalizerModeFromEnd] = normalized ? 2.0 : 1.0;
   from[kMaximizerDriveDb] = normalized ? 4.0 : fixed_drive;
   auto to = rack(1.0);
   to[to.size() - kNormalizerModeFromEnd] = 0.0;
@@ -356,6 +360,99 @@ void the_rack_switched_off_and_on_crosses_over() {
 }
 
 /**
+ * A STAGE SWITCHED OFF IS OUT OF THE CHAIN (Ivan, 2026-12-16: "if I disable
+ * a filter it needs to get removed completely from the chain"). The
+ * Maximizer kept its look-ahead while off, so switching it never moved the
+ * sound and was handed over; off, it now holds nothing back, and the switch
+ * is a crossing like any other change of delay.
+ */
+void a_stage_switched_off_and_on_crosses_over() {
+  std::printf("a stage switched off, and on\n");
+  std::vector<double> off = rack(5.0);
+  off[kMaximizerEnabled] = 0.0;
+  const std::vector<double> on = rack(5.0);
+  CHECK(graph(on)->latency_parts().rack.maximizer == 240u);
+  CHECK(graph(off)->latency_parts().rack.maximizer == 0u);
+  for (const bool switching_off : {true, false}) {
+    const std::vector<double>& from = switching_off ? on : off;
+    const std::vector<double>& to = switching_off ? off : on;
+    auto running = graph(from);
+    auto next = graph(to, kEq, running.get());
+    CHECK(running->latency_frames() != next->latency_frames());
+    std::vector<float> out;
+    run(*running, 0, kBefore, out);
+    hand_over(*next, *running);
+    CHECK(next->crossing_from() == running.get());
+    run(*next, kBefore, kAfter, out);
+    CHECK(next->crossing_from() == nullptr);
+    judged(switching_off ? "Maximizer switched off" : "Maximizer switched on",
+           over_steady(out, kBefore), spliced(from, to));
+  }
+}
+
+/**
+ * The EQ's output guard holds a peak only under Auto normalize. With it off
+ * the guard was 2 ms of plain delay, "EQ peak protection, buffer while
+ * bypassed" on a page with every filter off; now it holds nothing back, and
+ * the switch crosses over. The tones stay under the ceiling, so the guard
+ * that is on changes nothing but the time.
+ */
+void auto_normalize_takes_the_guard_out_and_in() {
+  std::printf("Auto normalize switched off, and on\n");
+  constexpr const char* kNoAuto = "# FluidEQAutoPreamp: OFF\r\nPreamp: 0 dB\r\n";
+  std::vector<double> values = rack(5.0);
+  values[kRackEnabled] = 0.0;  // nothing but the guard is left to delay
+  CHECK(graph(values, kEq)->latency_parts().guard == 96u);
+  CHECK(graph(values, kEq)->latency_frames() == 96u);
+  CHECK(graph(values, kNoAuto)->latency_parts().guard == 0u);
+  CHECK(graph(values, kNoAuto)->latency_frames() == 0u);
+  CHECK(!graph(values, kNoAuto)->is_passthrough());
+  for (const bool switching_off : {true, false}) {
+    const char* from = switching_off ? kEq : kNoAuto;
+    const char* to = switching_off ? kNoAuto : kEq;
+    auto running = graph(values, from);
+    auto next = graph(values, to, running.get());
+    std::vector<float> out;
+    run(*running, 0, kBefore, out);
+    hand_over(*next, *running);
+    CHECK(next->crossing_from() == running.get());
+    run(*next, kBefore, kAfter, out);
+    CHECK(next->crossing_from() == nullptr);
+    judged(switching_off ? "Auto normalize switched off" : "Auto normalize switched on",
+           over_steady(out, kBefore), spliced(values, values, from, to));
+  }
+}
+
+/**
+ * BY STAGE, NOT BY THE TOTAL. Auto normalize switched off takes the guard's
+ * 2 ms out while a Maximizer switched on with 2 ms of look-ahead puts 2 ms
+ * in: the sum stays where it was, and a graph compared by the sum alone was
+ * handed the other's guard and limiter, each the wrong length for it.
+ */
+void the_same_total_at_other_stages_still_crosses_over() {
+  std::printf("the same total delay, at other stages\n");
+  constexpr const char* kNoAuto = "# FluidEQAutoPreamp: OFF\r\nPreamp: 0 dB\r\n";
+  std::vector<double> guarded = rack(2.0);
+  guarded[kMaximizerEnabled] = 0.0;
+  const std::vector<double> limited = rack(2.0);
+  auto running = graph(guarded, kEq);
+  auto next = graph(limited, kNoAuto, running.get());
+  CHECK(running->latency_frames() == next->latency_frames());
+  CHECK(running->latency_parts().guard == 96u && next->latency_parts().guard == 0u);
+  CHECK(running->latency_parts().rack.maximizer == 0u &&
+        next->latency_parts().rack.maximizer == 96u);
+  std::vector<float> out;
+  run(*running, 0, kBefore, out);
+  hand_over(*next, *running);
+  CHECK(next->crossing_from() == running.get());
+  run(*next, kBefore, kAfter, out);
+  CHECK(next->crossing_from() == nullptr);
+  const double handed = over_steady(out, kBefore);
+  std::printf("  guard out, Maximizer in                        %+6.1f dB over steady\n", handed);
+  CHECK(handed < kAllowedDb);
+}
+
+/**
  * The arrows held down: a second switch while the first is still filling
  * (passed over, never heard) and while it crosses (played beneath the next).
  */
@@ -454,6 +551,9 @@ int main() {
   a_fixed_gaming_crossing_keeps_the_old_ceiling_until_it_finishes();
   retiring_gain_does_not_click_on_a_continuous_source();
   the_rack_switched_off_and_on_crosses_over();
+  a_stage_switched_off_and_on_crosses_over();
+  auto_normalize_takes_the_guard_out_and_in();
+  the_same_total_at_other_stages_still_crosses_over();
   a_switch_on_a_switch();
   an_eq_delay_change_shares_the_rack();
   the_same_delay_hands_over_as_before();

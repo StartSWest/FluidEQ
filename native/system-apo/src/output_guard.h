@@ -18,7 +18,16 @@ class SongLevelMemory;
  */
 class OutputGuard {
  public:
-  OutputGuard(uint32_t rate, uint32_t channels);
+  /**
+   * `holds` is whether it will ever have a peak to hold: Auto normalize on.
+   * A guard that will not keeps no look-ahead, so it measures the music as
+   * it passes and delays nothing. It used to keep its 2 ms either way,
+   * "EQ peak protection, buffer while bypassed" on a page whose every
+   * filter was off (Ivan, 2026-12-16: off means out of the chain). The
+   * graph that switches Auto normalize crosses over, as any graph that
+   * moves the sound in time does (`graph.h`).
+   */
+  OutputGuard(uint32_t rate, uint32_t channels, bool holds = true);
   void process(float* const* planar, uint32_t frames, bool enabled) noexcept;
   uint32_t latency() const noexcept { return latency_; }
   /**
@@ -258,6 +267,8 @@ class OutputGuard {
   bool step_further_ = false;
   double step_need_db_ = 0;
   uint32_t rate_;
+  /** The limiter's ring, sized for the look-ahead whether it is used or not. */
+  uint32_t capacity_;
   uint32_t latency_;
   uint32_t window_frames_;
   uint32_t measured_frames_ = 0;

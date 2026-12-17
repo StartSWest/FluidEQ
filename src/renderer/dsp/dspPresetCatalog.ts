@@ -177,8 +177,8 @@ export const resolveDspPreset = (
     // page's picker then says None rather than naming the chain that was
     // taken away, and switching the rack back on plays nothing rather than
     // bringing that chain back unasked (Ivan, 2026-09-22: "when I select
-    // none in main eq it set none in DSP too"). Off, not on: an empty rack
-    // still holds the sound back by its limiters' look-ahead.
+    // none in main eq it set none in DSP too"). Off, not on: there is nothing
+    // in it to play.
     const none = dspPresetSettings(NONE_CHAIN_ID, current);
     return none && { ...none, enabled: false, gameMode: false };
   }

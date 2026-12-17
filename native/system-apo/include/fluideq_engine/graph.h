@@ -92,10 +92,11 @@ class Graph {
    *
    * `follows_processing` says the graph it replaces was changing the sound.
    * A chain with nothing for this output then still builds empty stages and
-   * the output guard, so switching FluidEQ off fades the EQ out and keeps the
-   * guard's two milliseconds of delay: the music neither jumps nor skips.
-   * Switching it off used to swap straight to a graph with no delay at all,
-   * dropping 55 ms of music at the switch.
+   * an output guard with no delay, so switching FluidEQ off fades the EQ out
+   * and crosses over from whatever delay the graph before had: the music
+   * neither jumps nor skips, and FluidEQ switched off holds nothing back.
+   * Switching it off used to swap straight to a passthrough, dropping 55 ms
+   * of music at the switch, and then kept the guard's 2 ms for good.
    *
    * `rack_from` is the graph published before this one, handed in only when
    * the room's head has not changed since that graph was built. Where

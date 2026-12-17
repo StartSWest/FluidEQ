@@ -102,18 +102,19 @@ constexpr double kBreatheDbPerSecond = 19.2;
 
 }  // namespace
 
-OutputGuard::OutputGuard(uint32_t rate, uint32_t channels)
-    : rate_(rate), latency_(feq_post_filter_normalizer_look_ahead(rate)),
+OutputGuard::OutputGuard(uint32_t rate, uint32_t channels, bool holds)
+    : rate_(rate), capacity_(feq_post_filter_normalizer_look_ahead(rate) + 1),
+      latency_(holds ? capacity_ - 1 : 0u),
       window_frames_(std::max(1u, rate / 10)),
       detectors_(channels), delay_(channels), planes_(channels),
-      reductions_(latency_ + 1, 0.0f),
+      reductions_(capacity_, 0.0f),
       processing_planes_(channels) {
   for (uint32_t channel = 0; channel < channels; ++channel) {
-    delay_[channel].resize(latency_ + 1, 0.0f);
+    delay_[channel].resize(capacity_, 0.0f);
     planes_[channel] = delay_[channel].data();
   }
   feq_post_filter_normalizer_init(&state_, detectors_.data(), planes_.data(),
-      reductions_.data(), channels, latency_ + 1, 4);
+      reductions_.data(), channels, capacity_, 4);
   feq_linked_limiter_set_look_ahead(&state_.limiter, latency_);
 }
 void OutputGuard::process(float* const* planar, uint32_t frames, bool enabled) noexcept {

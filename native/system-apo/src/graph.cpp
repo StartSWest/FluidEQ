@@ -139,7 +139,8 @@ Graph::Graph(const Chain& chain, uint32_t sample_rate, uint32_t channels,
   }
 
   // An unnamed endpoint gets no EQ. After processing, empty stages fade
-  // the old bands out and the guard keeps its delay so music does not jump.
+  // the old bands out, and the guard is there with nothing to hold and no
+  // delay: the graph before, if it had any, is crossed over from.
   if (!chain.matched) {
     if (!follows_processing) {
       passthrough_ = rack_ == nullptr;
@@ -153,7 +154,7 @@ Graph::Graph(const Chain& chain, uint32_t sample_rate, uint32_t channels,
         sample_rate_, channels_, max_frames_);
     curve_phase_ = std::make_unique<EqPhaseStage>(std::vector<IirBand>{}, false,
         sample_rate_, channels_, max_frames_);
-    output_guard_ = std::make_unique<OutputGuard>(sample_rate_, channels_);
+    output_guard_ = std::make_unique<OutputGuard>(sample_rate_, channels_, false);
     latency_frames_ += output_guard_->latency();
     parts_.guard = output_guard_->latency();
     passthrough_ = false;
@@ -166,7 +167,9 @@ Graph::Graph(const Chain& chain, uint32_t sample_rate, uint32_t channels,
   punch_db_ = chain.punch_db;
   punch_breathe_ = chain.punch_breathe;
   if (chain.output_guard) {
-    output_guard_ = std::make_unique<OutputGuard>(sample_rate_, channels_);
+    // With Auto normalize off it holds nothing, so it delays nothing.
+    output_guard_ = std::make_unique<OutputGuard>(sample_rate_, channels_,
+                                                  chain.auto_preamp);
     output_guard_->set_curve_level(curve_level_db_);
     tell_punch();
     latency_frames_ += output_guard_->latency();

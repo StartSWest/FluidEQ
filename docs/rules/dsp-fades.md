@@ -68,6 +68,35 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   2% in a straight line, one release time, and every switch of the walk and
   of None is within 3.2 dB of the chains' steady floor.
 
+- **A stage switched off is out of the chain: it holds nothing back, and
+  switching it crosses over** (Ivan, 2026-12-16: "if I disable a filter it
+  needs to get removed completely from the chain"). Bass Punch's FIR, the
+  De-esser's, the Maximizer's and the Master's auto headroom's look-aheads,
+  the Normalizer's peak guard and the EQ's output guard each kept their
+  buffer while off, so that switching one on never moved the sound: a DSP
+  page with every filter off read 20 ms, and only game mode took the buffers
+  away. Off, each now has none (`chain_bass_punch_idle` and its neighbours in
+  `chain_internal.h`; the output guard is built with no look-ahead while Auto
+  normalize is off, `OutputGuard`'s `holds`), and the latency report leaves
+  it out, so a page with everything off reads 0 and measures 0
+  (`chain_latency_test.cpp`, `dsp_chain_test.cpp`, `rate_sweep_test.cpp`).
+  What stays: a stage that is on keeps its look-ahead, in game mode too,
+  because there the delay is how it works; the output guard under Auto
+  normalize is one of those. The switch is then a change of delay, and
+  both hosts cross over to the new rack instead of handing it state: the
+  engine's graph as above, and the Library player's host the same way
+  (`ChainExchange` in `dsp-host/src/chain_exchange.h`: the rack playing
+  goes on, fed the same input, while the new one fills from silence, and
+  after its delay and 40 ms the sound crosses over 30 ms). Measured under
+  the four low tones: +45 to +57 dB over the steady racks above 5 kHz when
+  such a switch was handed over, none when crossed
+  (`host_chain_exchange_test.cpp`, `graph_crossing_test.cpp`). **The test
+  for crossing is each stage's delay, never the total**
+  (`feq_chain_latency_parts_equal`): one look-ahead out and another in can
+  leave the sum where it was, and the state carried is each stage's own
+  line, the length it had. A new stage with a look-ahead joins
+  `FeqChainLatencyParts`, holds none while off, and is compared there.
+
 - **An edit that leaves the rack alone keeps the rack running** (`Graph`'s
   `rack_from`, `reuse_rack`): the watcher hands in the graph it published
   last, and where the rack's values, the EQ side's game mode, the room's

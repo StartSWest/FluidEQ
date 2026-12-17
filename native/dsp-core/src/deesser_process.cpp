@@ -195,9 +195,8 @@ extern "C" void feq_deesser_process(FeqDeEsser* deesser,
   feq_deesser::adopt(deesser);
   feq_deesser::start_report(run);
   if (idle != 0) {
-    // Game mode with the stage off: no delay, nothing heard. Coming back,
-    // the line and the filters start from silence rather than from a moment
-    // long gone.
+    // The stage off: no delay, nothing heard. Coming back, the line and the
+    // filters start from silence rather than from a moment long gone.
     run.delaying = false;
     run.running = false;
     return;

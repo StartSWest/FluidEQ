@@ -411,16 +411,16 @@ typedef struct FeqChainSettings {
    */
   int surround_all_channels;
   /**
-   * Game mode: the rack gives up the delay it only carries for comfort.
+   * Game mode: the rack gives up the delay a stage that is ON can do
+   * without.
    *
-   * Two stages spend time on something a player does not want paid for.
-   * Bass Punch keeps its FIR's alignment even when it is off, so that
-   * switching it on never moves the audio — 549 frames, 11 ms at 48 kHz, on
-   * every rack whether Punch runs or not. And the room's convolution is
-   * partitioned, so it hands its output back one partition late — 512
-   * frames. With this on, a Punch that is off costs nothing, and the room
-   * runs its first partition as a direct FIR so the rest of it lands exactly
-   * where it belongs: the same sound, with no delay of its own.
+   * The room's convolution is partitioned, so it hands its output back one
+   * partition late — 512 frames. With this on, the room runs its first
+   * partition as a direct FIR so the rest of it lands exactly where it
+   * belongs: the same sound, with no delay of its own; and the restoration
+   * and the EQ take their short paths. A stage that is OFF costs nothing in
+   * either mode (`chain_bass_punch_idle`): game mode used to be the only way
+   * to be rid of an off Punch's 11 ms of alignment.
    *
    * The last value on the wire, after the normalizer's three, and only
    * written when it is on — so an engine that has never heard of it still
@@ -780,21 +780,34 @@ typedef struct FeqChainLatencyParts {
   uint32_t eq;
   /** The restoration's modules that are on. */
   uint32_t restoration;
-  /** The De-esser's look-ahead, on or off; nothing in game mode when off. */
+  /** The De-esser's look-ahead; nothing while it is off. */
   uint32_t deesser;
-  /** Live leveling's look-ahead. */
+  /** Live leveling's look-ahead; nothing while the Normalizer is off. */
   uint32_t leveler;
   /** The room's convolution partition; nothing in game mode. */
   uint32_t room;
-  /** Bass Punch's FIR, running or on standby; nothing in game mode when off. */
+  /** Bass Punch's FIR; nothing while it is off. */
   uint32_t bass_punch;
-  /** The Maximizer's look-ahead, which runs whether it is on or not. */
+  /** The Maximizer's look-ahead; nothing while it is off. */
   uint32_t maximizer;
-  /** The Master's auto headroom look-ahead, likewise. */
+  /** The Master's auto headroom look-ahead; nothing while it holds nothing. */
   uint32_t headroom;
 } FeqChainLatencyParts;
 
 void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out);
+
+/**
+ * Whether two racks hold the sound back by the same amount at every stage.
+ *
+ * What a host asks before handing one rack's state to the next
+ * (`feq_chain_transfer_state`): each stage's line comes across the length
+ * it was, so a rack whose delays differ anywhere is crossed to instead — the
+ * one playing goes on, fed the same input, while the new one fills, and the
+ * sound crosses from one to the other. By stage and not by the total: one
+ * look-ahead out and another in can leave the sum where it was.
+ */
+int feq_chain_latency_parts_equal(const FeqChainLatencyParts* one,
+                                  const FeqChainLatencyParts* other);
 
 /** Active processors, including those with no fixed buffering. Bit order is
  * leveler, restoration, exciter, bass forge, EQ, bass punch, room, dimension,

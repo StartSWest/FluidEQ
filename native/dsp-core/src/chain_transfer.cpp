@@ -167,7 +167,7 @@ void transfer_histories(FeqChain& prepared, FeqChain& previous) noexcept {
   swap(prepared.previous_input_peak, previous.previous_input_peak);
   swap(prepared.live_normalizer, previous.live_normalizer);
   // What it learned is the programme's and comes across whole; its standby is
-  // this chain's game mode, not the previous one's.
+  // this chain's own, not the previous one's.
   feq_live_normalizer_set_standby(prepared.live_normalizer,
                                   chain_leveler_idle(&prepared) ? 1 : 0);
   swap(prepared.input_gain_target_db, previous.input_gain_target_db);

@@ -5,7 +5,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * The delay the rack says it adds, against the delay it has — and game mode.
+ * The delay the rack says it adds, against the delay it has; a stage that is
+ * off adding none; and game mode.
  *
  * `feq_chain_latency_frames` is what the engine hands Windows for video sync
  * and what the DSP page shows a listener as their lag. A stage that delays
@@ -13,9 +14,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * however long its buffer is; so every configuration here is measured with an
  * impulse rather than trusted.
  *
- * Game mode takes away the delay the rack only carries for comfort — Bass
- * Punch's alignment while Punch is off, the room's convolution partition —
- * and the room has to come out the same room, just on time.
+ * A stage switched off is out of the rack and holds nothing back (Ivan,
+ * 2026-12-16): five of them used to keep their look-ahead while off, 20 ms
+ * on a rack with every filter off. Game mode takes away what is left to
+ * take, the room's convolution partition, and the room has to come out the
+ * same room, just on time.
  */
 
 #include "fluideq/chain.h"
@@ -194,10 +197,19 @@ void reported_latency_is_the_measured_delay() {
     one.maximizer.enabled = 1;
     cases.push_back({"game + maximizer", one, false});
   }
+  {
+    FeqChainSettings one = bare();
+    one.deesser.enabled = 1;
+    cases.push_back({"de-esser", one, false});
+  }
   // The engine's chain, with the live leveler: its peak guard delays the
-  // sound whether the Normalizer is on or off, except in game mode with it
-  // off — and on, in game mode, it is working and keeps its look-ahead.
+  // sound while the Normalizer is on, in game mode too, and not while off.
   cases.push_back({"leveler, off", bare(), false, true});
+  {
+    FeqChainSettings one = bare();
+    one.normalizer.mode = 1;
+    cases.push_back({"leveler, peak", one, false, true});
+  }
   {
     FeqChainSettings one = bare();
     one.low_latency = 1;
@@ -242,117 +254,150 @@ void reported_latency_is_the_measured_delay() {
 }
 
 /**
- * GAME MODE TAKES AWAY THE DELAY THE RACK CARRIES FOR COMFORT, AND NO MORE.
+ * A STAGE SWITCHED OFF HOLDS NOTHING BACK, AND ONE SWITCHED ON COSTS WHAT IT
+ * COSTS.
  *
- * Five stages hold the audio back while they have nothing to do, so that
- * switching them on never moves it: Bass Punch's FIR alignment, the
+ * Five stages held the audio back while they had nothing to do, so that
+ * switching them on never moved it: Bass Punch's FIR alignment, the
  * De-esser's and the Maximizer's look-aheads, the Master's auto headroom and,
- * in the engine, the Normalizer's peak guard. In game mode each of
- * them, while off, costs nothing — and each, while on, still costs what it
- * costs, because then the delay is the effect and not a courtesy.
+ * in the engine, the Normalizer's peak guard. Only game mode took them away.
+ * Now each, while off, costs nothing anywhere, and each, while on, still
+ * costs what it did, in game mode too, because then the delay is the effect.
  */
-void game_mode_drops_the_standby_delay() {
-  std::printf("game mode drops the delay held for stages that are off\n");
-  FeqChainSettings normal = bare();
-  FeqChainSettings game = bare();
-  game.low_latency = 1;
-  Chain with = make_chain(normal, false);
-  Chain without = make_chain(game, false);
-  check(with != nullptr && without != nullptr, "chains built");
-  if (!with || !without) {
+void a_stage_switched_off_holds_nothing_back() {
+  std::printf("a stage switched off holds nothing back\n");
+  const FeqChainSettings off = bare();
+  Chain idle = make_chain(off, false, true);
+  check(idle != nullptr, "chain built");
+  if (!idle) {
     return;
   }
-  FeqChainLatencyParts idle{};
-  FeqChainLatencyParts dropped{};
-  feq_chain_latency_parts(with.get(), &idle);
-  feq_chain_latency_parts(without.get(), &dropped);
-  std::printf("  on standby: punch %u, maximizer %u, headroom %u\n",
-              idle.bass_punch, idle.maximizer, idle.headroom);
-  std::printf("  game mode:  punch %u, maximizer %u, headroom %u\n",
-              dropped.bass_punch, dropped.maximizer, dropped.headroom);
-  check(idle.bass_punch == feq_bass_punch_latency_frames(kRate) &&
-            dropped.bass_punch == 0u,
-        "Bass Punch's standby alignment goes");
-  check(idle.maximizer > 0u && dropped.maximizer == 0u,
-        "the Maximizer's standby look-ahead goes");
-  check(idle.headroom > 0u && dropped.headroom == 0u,
-        "the auto headroom's standby look-ahead goes");
-  std::printf("  de-esser:   standby %u, game mode %u\n", idle.deesser,
-              dropped.deesser);
-  check(idle.deesser > 0u && dropped.deesser == 0u,
-        "the De-esser's standby look-ahead goes");
-  // The engine's live leveler: its peak guard holds its look-ahead with the
-  // Normalizer off, so that switching it on never shifts the audio. Game
-  // mode takes that away — and leaves a guard that is working alone.
-  {
-    FeqChainSettings game_peak = game;
-    game_peak.normalizer.mode = 1;
-    Chain leveled = make_chain(normal, false, true);
-    Chain leveled_game = make_chain(game, false, true);
-    Chain guarding_game = make_chain(game_peak, false, true);
-    check(leveled != nullptr && leveled_game != nullptr &&
-              guarding_game != nullptr,
-          "chains built");
-    if (leveled && leveled_game && guarding_game) {
-      FeqChainLatencyParts on_standby{};
-      FeqChainLatencyParts given_up{};
-      FeqChainLatencyParts guarding{};
-      feq_chain_latency_parts(leveled.get(), &on_standby);
-      feq_chain_latency_parts(leveled_game.get(), &given_up);
-      feq_chain_latency_parts(guarding_game.get(), &guarding);
-      std::printf("  leveler: standby %u, game mode %u, guarding %u\n",
-                  on_standby.leveler, given_up.leveler, guarding.leveler);
-      check(on_standby.leveler > 0u && given_up.leveler == 0u,
-            "the Normalizer's standby look-ahead goes");
-      check(guarding.leveler == on_standby.leveler,
-            "a Normalizer that is on keeps its look-ahead in game mode");
+  FeqChainLatencyParts none{};
+  feq_chain_latency_parts(idle.get(), &none);
+  std::printf("  every stage off: punch %u, de-esser %u, maximizer %u, "
+              "headroom %u, leveler %u\n",
+              none.bass_punch, none.deesser, none.maximizer, none.headroom,
+              none.leveler);
+  check(none.bass_punch == 0u, "Bass Punch off holds nothing");
+  check(none.deesser == 0u, "the De-esser off holds nothing");
+  check(none.maximizer == 0u, "the Maximizer off holds nothing");
+  check(none.headroom == 0u, "the auto headroom with nothing to hold holds nothing");
+  check(none.leveler == 0u, "the Normalizer off holds nothing");
+  check(feq_chain_latency_frames(idle.get()) == 0u,
+        "a rack with every stage off reports no delay");
+  check(arrival(idle.get(), kFrames * 4 + 11) == 0,
+        "and has none: an impulse comes out on the frame it went in");
+
+  // POSITIVE CONTROL: each stage switched on alone brings its own delay and
+  // no other's, the same in game mode, and the rack is no longer the rack
+  // that was off as far as a handover is concerned.
+  struct One {
+    const char* name;
+    void (*on)(FeqChainSettings&);
+    uint32_t FeqChainLatencyParts::* part;
+  };
+  const One stages[] = {
+      {"Bass Punch", [](FeqChainSettings& s) { s.bass_punch.enabled = 1; },
+       &FeqChainLatencyParts::bass_punch},
+      {"De-esser", [](FeqChainSettings& s) { s.deesser.enabled = 1; },
+       &FeqChainLatencyParts::deesser},
+      {"Maximizer", [](FeqChainSettings& s) { s.maximizer.enabled = 1; },
+       &FeqChainLatencyParts::maximizer},
+      {"auto headroom",
+       [](FeqChainSettings& s) {
+         s.master.enabled = 1;
+         s.master.loudness_maximize = 1;
+       },
+       &FeqChainLatencyParts::headroom},
+      {"Normalizer", [](FeqChainSettings& s) { s.normalizer.mode = 1; },
+       &FeqChainLatencyParts::leveler},
+  };
+  uint32_t headroom_alone = 0;
+  uint32_t deesser_alone = 0;
+  FeqChainLatencyParts headroom_parts{};
+  FeqChainLatencyParts deesser_parts{};
+  for (const One& stage : stages) {
+    FeqChainSettings normal = off;
+    stage.on(normal);
+    FeqChainSettings game = normal;
+    game.low_latency = 1;
+    Chain running = make_chain(normal, false, true);
+    Chain running_game = make_chain(game, false, true);
+    check(running != nullptr && running_game != nullptr, "chains built");
+    if (!running || !running_game) {
+      continue;
+    }
+    FeqChainLatencyParts parts{};
+    FeqChainLatencyParts game_parts{};
+    feq_chain_latency_parts(running.get(), &parts);
+    feq_chain_latency_parts(running_game.get(), &game_parts);
+    const uint32_t own = parts.*(stage.part);
+    std::printf("  %-14s on: %u frames, %u of them its own; game mode %u\n",
+                stage.name, feq_chain_latency_frames(running.get()), own,
+                feq_chain_latency_frames(running_game.get()));
+    check(own > 0u, "switched on, the stage brings its delay");
+    check(feq_chain_latency_frames(running.get()) == own,
+          "and no other stage's");
+    check(feq_chain_latency_parts_equal(&parts, &game_parts) == 1,
+          "a stage that runs keeps its delay in game mode");
+    check(feq_chain_latency_parts_equal(&parts, &none) == 0,
+          "and its rack does not delay as the rack that is off does");
+    if (stage.part == &FeqChainLatencyParts::headroom) {
+      headroom_alone = own;
+      headroom_parts = parts;
+    }
+    if (stage.part == &FeqChainLatencyParts::deesser) {
+      deesser_alone = own;
+      deesser_parts = parts;
     }
   }
-  // POSITIVE CONTROL: with all four running, game mode leaves them alone.
-  normal.deesser.enabled = 1;
-  normal.bass_punch.enabled = 1;
-  normal.maximizer.enabled = 1;
-  normal.master.enabled = 1;
-  normal.master.loudness_maximize = 1;
-  game.deesser.enabled = 1;
-  game.bass_punch.enabled = 1;
-  game.maximizer.enabled = 1;
-  game.master.enabled = 1;
-  game.master.loudness_maximize = 1;
-  Chain running = make_chain(normal, false);
-  Chain running_game = make_chain(game, false);
-  check(running != nullptr && running_game != nullptr, "chains built");
-  if (!running || !running_game) {
-    return;
-  }
-  check(feq_chain_latency_frames(running.get()) ==
-            feq_chain_latency_frames(running_game.get()),
-        "stages that run keep their delay in game mode");
+  check(feq_bass_punch_latency_frames(kRate) > 0u, "Bass Punch has a delay (control)");
+  // Two racks can hold the sound back by the same total at different
+  // stages, and a host must still not hand one's state to the other.
+  std::printf("  de-esser alone %u, auto headroom alone %u\n", deesser_alone,
+              headroom_alone);
+  check(feq_chain_latency_parts_equal(&deesser_parts, &headroom_parts) == 0,
+        "racks delayed at different stages are told apart, whatever the totals");
+  check(feq_chain_latency_parts_equal(&deesser_parts, &deesser_parts) == 1,
+        "and a rack is its own equal (control)");
 }
 
 /**
  * A HANDOVER KEEPS THE NEW CHAIN'S DELAY.
  *
- * The engine builds a chain for every change of the rack and hands the
- * playing one's state to it on the audio thread (`feq_chain_transfer_state`),
- * which swaps whole limiters, and the leveler, across. The auto headroom's
- * limiter and the leveler came over with the previous chain's look-ahead: a
- * switch into game mode went on holding the sound back by 4 ms it reported
- * as gone, and a switch out of it ran 4 ms short of what it reported. The
- * report is taken where the engine takes it, when the chain is built.
+ * A host builds a chain for every change of the rack and, where it cannot
+ * cross over to it, hands the playing one's state to it on the audio thread
+ * (`feq_chain_transfer_state`), which swaps whole limiters, and the leveler,
+ * across. The auto headroom's limiter and the leveler came over with the
+ * previous chain's look-ahead: a chain whose stages were off went on holding
+ * the sound back by 4 ms it reported as gone, and one whose stages were on
+ * ran 4 ms short of what it reported. The report is taken where the engine
+ * takes it, when the chain is built.
  */
 void a_handover_keeps_the_new_chains_delay() {
   std::printf("a handover keeps the new chain's delay\n");
-  FeqChainSettings normal = bare();
-  FeqChainSettings game = bare();
+  // Off, and with every stage that brings a look-ahead on: the Maximizer
+  // with nothing to limit, so the impulse comes through at its own height.
+  const FeqChainSettings off = bare();
+  FeqChainSettings on = bare();
+  on.deesser.enabled = 1;
+  on.bass_punch.enabled = 1;
+  on.bass_punch.mix = 0.0;
+  on.maximizer.enabled = 1;
+  on.maximizer.drive_db = 0.0;
+  on.maximizer.ceiling_db = 0.0;
+  on.normalizer.mode = 1;
+  FeqChainSettings game = on;
   game.low_latency = 1;
   struct Switch {
     const char* name;
     const FeqChainSettings* from;
     const FeqChainSettings* to;
   };
-  const Switch switches[] = {{"into game mode", &normal, &game},
-                             {"out of game mode", &game, &normal}};
+  const Switch switches[] = {{"stages switched off", &on, &off},
+                             {"stages switched on", &off, &on},
+                             {"into game mode", &on, &game},
+                             {"out of game mode", &game, &on}};
   for (const Switch& one : switches) {
     Chain previous = make_chain(*one.from, false, true);
     Chain prepared = make_chain(*one.to, false, true);
@@ -369,7 +414,7 @@ void a_handover_keeps_the_new_chains_delay() {
     check(feq_chain_transfer_state(prepared.get(), previous.get()) == 1,
           "the state is handed over");
     const long measured = arrival(prepared.get(), kFrames * 4 + 11);
-    std::printf("  %-18s reported %5u, measured %5ld\n", one.name, reported,
+    std::printf("  %-20s reported %5u, measured %5ld\n", one.name, reported,
                 measured);
     check(measured == static_cast<long>(reported),
           "the new chain delays the sound by what it reported");
@@ -433,11 +478,12 @@ void game_mode_room_is_the_room_on_time() {
   check(on_time_parts.room == 0u, "game mode's room adds nothing");
   const uint32_t partition = feq_chain_latency_frames(late.get()) -
                              feq_chain_latency_frames(on_time.get());
-  // The Master and the De-esser are off here, so game mode also drops their
-  // standby look-aheads: the room's partition and those, and nothing else.
-  check(partition == feq_convolver_latency() + late_parts.headroom +
-                         late_parts.deesser,
-        "game mode gives up the partition and the idle headroom, no more");
+  // The Master and the De-esser are off here and hold nothing back in
+  // either chain: the room's partition, and nothing else.
+  check(late_parts.headroom == 0u && late_parts.deesser == 0u,
+        "the stages that are off hold nothing in the room's chain");
+  check(partition == feq_convolver_latency(),
+        "game mode gives up the room's partition, no more");
   std::vector<std::vector<float>> a(2), b(2);
   Pink source;
   source.noise.seed = 97u;
@@ -694,7 +740,7 @@ int main() {
   reported_latency_is_the_measured_delay();
   mid_or_sides_only_comes_back_in_one_piece();
   the_eq_monitor_matches_colour_at_every_rate();
-  game_mode_drops_the_standby_delay();
+  a_stage_switched_off_holds_nothing_back();
   a_handover_keeps_the_new_chains_delay();
   game_mode_room_is_the_room_on_time();
   return finish();

@@ -197,8 +197,8 @@ void chain_process_input_gain(FeqChain* chain, float* const* channels,
  *
  * Never inside the per-channel EQ loop: in mid/side those buffers are M and S,
  * so separate gain decisions become moving stereo width after the decode.
- * Feeding the linked detector continuously also keeps its look-ahead current
- * while bypassed, so switching it on cannot replay a stale block.
+ * The linked detector is fed continuously, so its measure of the music is
+ * current whether or not it is holding anything.
  */
 /**
  * Stereo width, and only when there are two channels to have width between.
@@ -311,11 +311,10 @@ void chain_process_bass_punch(FeqChain* chain, float* const* channels,
   if (chain->channels < 2) {
     return;
   }
-  // Game mode, with Punch off: skipped outright, alignment and all. The
-  // standby delay exists only so that switching Punch on never moves the
-  // audio, and a player would rather have the 11 ms than that comfort —
-  // switching Punch on in game mode moves the audio once, and that is the
-  // trade. `feq_chain_latency_frames` leaves the term out on the same test.
+  // Punch off: skipped outright, alignment and all, so it holds nothing
+  // back. Switching it on moves the audio by its 11 ms, which the host makes
+  // a crossing of (`chain_bass_punch_idle`). `feq_chain_latency_frames`
+  // leaves the term out on the same test.
   if (chain_bass_punch_idle(chain)) {
     chain->bass_punch_skipped = true;
     return;
@@ -326,8 +325,7 @@ void chain_process_bass_punch(FeqChain* chain, float* const* channels,
     feq_bass_punch_reset(&chain->bass_punch);
     chain->bass_punch_skipped = false;
   }
-  // Keep dry alignment and histories current under bypass. Skipping this path
-  // would jump playback by the FIR delay whenever Bass Punch was toggled.
+  // The stage's own settings, as the rack has them.
   FeqBassPunchSettings settings{};
   settings.enabled = chain->settings.bass_punch.enabled;
   settings.isolate = chain->settings.bass_punch.isolate;
@@ -391,10 +389,10 @@ void chain_process_maximizer(FeqChain* chain, float* const* channels,
    * the programme as the listener will once the layer after the rack has
    * played, and hold THAT to the ceiling.
    *
-   * Whether the stage is on or not. The look-ahead ring runs either way, and
-   * it has to hold audio in one domain: a curve switched on and off with the
-   * stage would take the inverse off samples it never put on, for as long as
-   * the ring is. A new curve glides in (`chain_tone.cpp`).
+   * Whether the stage is on or not. The ring, where there is one, has to
+   * hold audio in one domain: a curve switched on and off with the stage
+   * would take the inverse off samples it never put on, for as long as the
+   * ring is. A new curve glides in (`chain_tone.cpp`).
    */
   chain_tone_forward(chain, channels, frames);
   const bool on = chain->settings.maximizer.enabled != 0;

@@ -4,9 +4,9 @@
   "method": "Offline live Graph at original levels with no level facts. Room examples use the bundled medium head.",
   "headphoneCorrection": false,
   "outputDevicesOpened": false,
-  "processingSha256": "28a6ba3c9e8d48ccd3e35850cb3dfbb53869ede0583dcff7e688b88c7b08742a",
-  "graphSha256": "1456f3f41a035ecee60408fb6a1564a686dab8def78406d2895697318779f6ee",
-  "nativeMeterSha256": "3ec31e3a0d9f7653ea1a088afd8a50b60828186ee6253a574d1e9be2f451086c",
+  "processingSha256": "7b4d27d3f634a54addda030d6408610069748227cd63083985a65831b6f47c97",
+  "graphSha256": "093dbfe656398dcadbde3105593db711f16d0192b696eccc6cf80e187ba00ce8",
+  "nativeMeterSha256": "98ac43e7d2d94bc2989997de3b32f73bdf3f222fd33daf31d71938e25156254c",
   "roomHeadSha256": "21fac3dffc1874a7bb86d0903cc5c5761a86734a1dcc676ad3d5ce536582e9cb",
   "manifestSha256": "0f64d98b4b1d46d13c77c3b7477b9ea85cfdf18972191a5d19aace461123f917",
   "completeCatalogue": true,
@@ -34,7 +34,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 1077,
+          "latencyFrames": 0,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -60,7 +60,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1077,
+          "latencyFrames": 0,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -106,7 +106,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 1077,
+          "latencyFrames": 336,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -115,44 +115,44 @@
             "blockRmsRangeDb": 9.103316117
           },
           "output": {
-            "integratedLufs": -9.57207356,
-            "maxShortTermLufs": -7.991823835,
+            "integratedLufs": -9.572092764,
+            "maxShortTermLufs": -7.991823838,
             "truePeakDbtp": -0.999999709,
-            "crestDb": 11.181838986,
-            "blockRmsRangeDb": 9.048841808
+            "crestDb": 11.181864425,
+            "blockRmsRangeDb": 9.048841741
           },
-          "loudnessDeltaLu": -2.824696286,
-          "limiterLossLu": 1.060689975999999,
-          "limiterCrestLossDb": 1.2395599379999993,
-          "limiterPhraseLossDb": 0.688413066999999,
+          "loudnessDeltaLu": -2.824715490000001,
+          "limiterLossLu": 1.0606940620000014,
+          "limiterCrestLossDb": 1.239554479999999,
+          "limiterPhraseLossDb": 0.6884131419999999,
           "effects": [
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": 0.0026737099999998293,
+              "loudnessDeltaLu": 0.0026756299999988187,
               "peakDeltaDb": -5.809999999994986e-7,
-              "crestDeltaDb": -0.02519935399999973,
-              "phraseDeltaDb": -0.03182331899999902
+              "crestDeltaDb": -0.02520104099999898,
+              "phraseDeltaDb": -0.03182311700000007
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.2057500989999994,
+              "loudnessDeltaLu": -0.20575101300000043,
               "peakDeltaDb": -5.809999999994986e-7,
-              "crestDeltaDb": 0.21950818100000014,
-              "phraseDeltaDb": -0.3472108519999999
+              "crestDeltaDb": 0.2195094639999997,
+              "phraseDeltaDb": -0.3472109190000001
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.3482447759999996,
+              "loudnessDeltaLu": -0.3482639800000005,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0.40920089600000153,
-              "phraseDeltaDb": -0.09715952300000019
+              "crestDeltaDb": 0.4092263350000014,
+              "phraseDeltaDb": -0.0971595900000004
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.10186573700000068,
+              "loudnessDeltaLu": 0.10186589599999962,
               "peakDeltaDb": 0,
-              "crestDeltaDb": -0.20268893099999907,
-              "phraseDeltaDb": 0.6459332300000007
+              "crestDeltaDb": -0.2026912119999995,
+              "phraseDeltaDb": 0.6459331630000005
             }
           ]
         },
@@ -161,7 +161,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1077,
+          "latencyFrames": 336,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -170,43 +170,43 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -22.514182942,
+            "integratedLufs": -22.514456622,
             "maxShortTermLufs": -20.270637043,
             "truePeakDbtp": -3.549505551,
-            "crestDb": 21.685192604,
+            "crestDb": 21.685755499,
             "blockRmsRangeDb": 10.136587934
           },
-          "loudnessDeltaLu": -2.3403439440000007,
+          "loudnessDeltaLu": -2.340617624,
           "limiterLossLu": 0,
           "limiterCrestLossDb": 0,
           "limiterPhraseLossDb": 4.000000330961484e-9,
           "effects": [
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": 0,
+              "loudnessDeltaLu": 0.00003972000000018738,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0,
+              "crestDeltaDb": -0.00008424500000003832,
               "phraseDeltaDb": 0
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.002824635000003184,
+              "loudnessDeltaLu": -0.002822915999999509,
               "peakDeltaDb": -0.14180150300000038,
-              "crestDeltaDb": -0.11778896299999886,
+              "crestDeltaDb": -0.11779407100000228,
               "phraseDeltaDb": 0.010341339000000005
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": 0.18918136099999927,
+              "loudnessDeltaLu": 0.18890768099999988,
               "peakDeltaDb": 0.39934707499999966,
-              "crestDeltaDb": 0.3402461460000019,
+              "crestDeltaDb": 0.340809041,
               "phraseDeltaDb": 0.4277734940000002
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.4921305060000023,
+              "loudnessDeltaLu": -0.49217540400000104,
               "peakDeltaDb": -0.17874558299999999,
-              "crestDeltaDb": 0.34886670999999936,
+              "crestDeltaDb": 0.3489737799999979,
               "phraseDeltaDb": 0.17488278499999943
             }
           ]
@@ -236,7 +236,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 1077,
+          "latencyFrames": 336,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -270,7 +270,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1077,
+          "latencyFrames": 336,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -324,7 +324,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 1077,
+          "latencyFrames": 336,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -333,36 +333,36 @@
             "blockRmsRangeDb": 9.103316117
           },
           "output": {
-            "integratedLufs": -9.765493853,
+            "integratedLufs": -9.76551015,
             "maxShortTermLufs": -8.255791647,
             "truePeakDbtp": -0.999999128,
-            "crestDb": 11.010480816,
+            "crestDb": 11.010500786,
             "blockRmsRangeDb": 9.988235206
           },
-          "loudnessDeltaLu": -3.018116579000001,
-          "limiterLossLu": 1.0458193850000015,
-          "limiterCrestLossDb": 1.100828366,
-          "limiterPhraseLossDb": 0.6116197969999995,
+          "loudnessDeltaLu": -3.018132876000001,
+          "limiterLossLu": 1.0458228060000003,
+          "limiterCrestLossDb": 1.1008240430000011,
+          "limiterPhraseLossDb": 0.6116197989999996,
           "effects": [
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": -0.012262853000001073,
+              "loudnessDeltaLu": -0.012261349000000976,
               "peakDeltaDb": 0,
-              "crestDeltaDb": -0.004403658000001087,
+              "crestDeltaDb": -0.004404784000000106,
               "phraseDeltaDb": -0.004089908999999281
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.26831434600000037,
+              "loudnessDeltaLu": -0.26833064300000053,
               "peakDeltaDb": 5.809999999994986e-7,
-              "crestDeltaDb": 0.35858176699999866,
+              "crestDeltaDb": 0.358601736999999,
               "phraseDeltaDb": -0.08006847399999906
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.28523190499999984,
+              "loudnessDeltaLu": -0.28523272800000044,
               "peakDeltaDb": 0.006245333999999936,
-              "crestDeltaDb": -0.1439204150000002,
+              "crestDeltaDb": -0.14392250800000106,
               "phraseDeltaDb": 0.742859536000001
             }
           ]
@@ -372,7 +372,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1077,
+          "latencyFrames": 336,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -381,36 +381,36 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -22.991086039,
+            "integratedLufs": -22.99140624,
             "maxShortTermLufs": -20.801984824,
             "truePeakDbtp": -4.190766487,
-            "crestDb": 21.314931612,
+            "crestDb": 21.315611655,
             "blockRmsRangeDb": 9.93354646
           },
-          "loudnessDeltaLu": -2.817247040999998,
-          "limiterLossLu": 0,
+          "loudnessDeltaLu": -2.817567241999999,
+          "limiterLossLu": 1.000000082740371e-9,
           "limiterCrestLossDb": 0,
           "limiterPhraseLossDb": 4.000000330961484e-9,
           "effects": [
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": 0,
+              "loudnessDeltaLu": 0.000047467000001688575,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0,
+              "crestDeltaDb": -0.00010271100000025513,
               "phraseDeltaDb": 0
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": 0.11014734600000153,
+              "loudnessDeltaLu": 0.10982714500000057,
               "peakDeltaDb": 0.2605314519999995,
-              "crestDeltaDb": 0.30012089699999933,
+              "crestDeltaDb": 0.300800940000002,
               "phraseDeltaDb": 0.5826903020000014
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.2219552440000001,
+              "loudnessDeltaLu": -0.22203191099999842,
               "peakDeltaDb": -0.12235209800000035,
-              "crestDeltaDb": -0.06577282499999981,
+              "crestDeltaDb": -0.06558582799999968,
               "phraseDeltaDb": -0.032573600999999286
             }
           ]
@@ -440,7 +440,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 1589,
+          "latencyFrames": 848,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -495,7 +495,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1589,
+          "latencyFrames": 848,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -570,7 +570,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 1509,
+          "latencyFrames": 768,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -579,44 +579,44 @@
             "blockRmsRangeDb": 9.103316117
           },
           "output": {
-            "integratedLufs": -10.02695613,
+            "integratedLufs": -10.026962706,
             "maxShortTermLufs": -8.447735895,
             "truePeakDbtp": -0.999999709,
-            "crestDb": 11.112705949,
-            "blockRmsRangeDb": 9.726906298
+            "crestDb": 11.112714008,
+            "blockRmsRangeDb": 9.726906299
           },
-          "loudnessDeltaLu": -3.2795788560000005,
-          "limiterLossLu": 1.0801646070000004,
-          "limiterCrestLossDb": 1.488308503999999,
-          "limiterPhraseLossDb": 0.8359500480000008,
+          "loudnessDeltaLu": -3.279585432000001,
+          "limiterLossLu": 1.0801660290000008,
+          "limiterCrestLossDb": 1.4883067090000015,
+          "limiterPhraseLossDb": 0.8359500470000008,
           "effects": [
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": -0.004885436000000354,
+              "loudnessDeltaLu": -0.004884851999999995,
               "peakDeltaDb": 0,
-              "crestDeltaDb": -0.005096864999998729,
-              "phraseDeltaDb": 0.00326022899999856
+              "crestDeltaDb": -0.005097315000000435,
+              "phraseDeltaDb": 0.0032601879999987204
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.45990824000000075,
+              "loudnessDeltaLu": -0.4599088680000012,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0.4677477440000004,
-              "phraseDeltaDb": -0.382617981000001
+              "crestDeltaDb": 0.46774856499999906,
+              "phraseDeltaDb": -0.3826179800000009
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.28462928000000076,
+              "loudnessDeltaLu": -0.2846358560000013,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0.25775341199999957,
-              "phraseDeltaDb": 0.3449127359999995
+              "crestDeltaDb": 0.25776147099999847,
+              "phraseDeltaDb": 0.3449127369999996
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.365804068000001,
+              "loudnessDeltaLu": -0.3658032260000006,
               "peakDeltaDb": 0,
-              "crestDeltaDb": -0.17623927400000028,
-              "phraseDeltaDb": 1.1506826270000001
+              "crestDeltaDb": -0.17624061400000102,
+              "phraseDeltaDb": 1.1506826280000002
             }
           ]
         },
@@ -625,7 +625,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1509,
+          "latencyFrames": 768,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -634,43 +634,43 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -22.394650855,
+            "integratedLufs": -22.394764321,
             "maxShortTermLufs": -20.420775701,
             "truePeakDbtp": -4.757359626,
-            "crestDb": 20.057904647,
+            "crestDb": 20.058149798,
             "blockRmsRangeDb": 9.372332709
           },
-          "loudnessDeltaLu": -2.2208118569999975,
+          "loudnessDeltaLu": -2.2209253229999995,
           "limiterLossLu": 0,
           "limiterCrestLossDb": 0,
-          "limiterPhraseLossDb": -8.000000661922968e-9,
+          "limiterPhraseLossDb": -7.000000579182597e-9,
           "effects": [
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": 0,
+              "loudnessDeltaLu": 0.000017576000001184866,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0,
+              "crestDeltaDb": -0.000038781000000653876,
               "phraseDeltaDb": 0
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.0030451969999987227,
+              "loudnessDeltaLu": -0.003044004999999572,
               "peakDeltaDb": -0.1913459210000008,
-              "crestDeltaDb": -0.1771116759999991,
+              "crestDeltaDb": -0.17711506900000273,
               "phraseDeltaDb": 0.005744565000000534
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.2606115679999981,
+              "loudnessDeltaLu": -0.260725034,
               "peakDeltaDb": -0.31463380200000035,
-              "crestDeltaDb": 0.03341537500000058,
+              "crestDeltaDb": 0.03366052599999847,
               "phraseDeltaDb": 0.2882004000000009
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.24908811699999944,
+              "loudnessDeltaLu": -0.24909170900000177,
               "peakDeltaDb": -0.9630517510000005,
-              "crestDeltaDb": -0.952390888,
+              "crestDeltaDb": -0.9523726980000013,
               "phraseDeltaDb": -0.5584156979999992
             }
           ]
@@ -700,7 +700,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 1077,
+          "latencyFrames": 336,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -709,44 +709,44 @@
             "blockRmsRangeDb": 9.103316117
           },
           "output": {
-            "integratedLufs": -9.618172598,
+            "integratedLufs": -9.618185225,
             "maxShortTermLufs": -7.967546654,
             "truePeakDbtp": -0.999998547,
-            "crestDb": 11.549472334,
-            "blockRmsRangeDb": 8.652898043
+            "crestDb": 11.549488468,
+            "blockRmsRangeDb": 8.652898037
           },
-          "loudnessDeltaLu": -2.8707953239999995,
-          "limiterLossLu": 1.023418529999999,
-          "limiterCrestLossDb": 1.0460510039999988,
-          "limiterPhraseLossDb": 0.7328963309999992,
+          "loudnessDeltaLu": -2.8708079509999997,
+          "limiterLossLu": 1.0234211809999998,
+          "limiterCrestLossDb": 1.0460476150000009,
+          "limiterPhraseLossDb": 0.7328963369999997,
           "effects": [
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": 0.041479844000001265,
+              "loudnessDeltaLu": 0.04148139399999984,
               "peakDeltaDb": -0.00008428599999998898,
-              "crestDeltaDb": -0.06977236299999845,
-              "phraseDeltaDb": -0.011685887999998812
+              "crestDeltaDb": -0.06977353399999942,
+              "phraseDeltaDb": -0.011685893999999308
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.4161647439999996,
+              "loudnessDeltaLu": -0.416165908,
               "peakDeltaDb": 0.0000011619999999989972,
-              "crestDeltaDb": 0.43350399600000067,
-              "phraseDeltaDb": -0.3764766609999999
+              "crestDeltaDb": 0.4335055420000007,
+              "phraseDeltaDb": -0.37647666800000046
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.1937324339999993,
+              "loudnessDeltaLu": -0.19374506099999955,
               "peakDeltaDb": 5.809999999994986e-7,
-              "crestDeltaDb": 0.2611571950000009,
-              "phraseDeltaDb": -0.00877902399999897
+              "crestDeltaDb": 0.261173329,
+              "phraseDeltaDb": -0.008779029999999466
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.07253648099999843,
+              "loudnessDeltaLu": -0.07253877299999978,
               "peakDeltaDb": 0.0000011619999999989972,
-              "crestDeltaDb": 0.3125867420000006,
-              "phraseDeltaDb": 0.1151429970000013
+              "crestDeltaDb": 0.3125891539999994,
+              "phraseDeltaDb": 0.1151429910000008
             }
           ]
         },
@@ -755,7 +755,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1077,
+          "latencyFrames": 336,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -764,43 +764,43 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -22.044685344,
+            "integratedLufs": -22.044838534,
             "maxShortTermLufs": -19.918792289,
             "truePeakDbtp": -3.523862833,
-            "crestDb": 21.412299152,
+            "crestDb": 21.412627191,
             "blockRmsRangeDb": 9.449376867
           },
-          "loudnessDeltaLu": -1.8708463460000004,
+          "loudnessDeltaLu": -1.8709995359999994,
           "limiterLossLu": -2.000000165480742e-9,
-          "limiterCrestLossDb": -0.0000015520000005153634,
+          "limiterCrestLossDb": -0.0000015519999969626497,
           "limiterPhraseLossDb": -7.000000579182597e-9,
           "effects": [
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": 0,
+              "loudnessDeltaLu": 0.00002259700000095677,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0,
+              "crestDeltaDb": -0.00004996400000223389,
               "phraseDeltaDb": 0
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.002028710000001155,
+              "loudnessDeltaLu": -0.0020275960000013526,
               "peakDeltaDb": -0.18833184199999975,
-              "crestDeltaDb": -0.17398374300000086,
+              "crestDeltaDb": -0.17398729700000004,
               "phraseDeltaDb": 0.00615435799999986
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": 0.21141974499999705,
+              "loudnessDeltaLu": 0.21126655499999814,
               "peakDeltaDb": 0.4190507480000001,
-              "crestDeltaDb": 0.33194478499999747,
+              "crestDeltaDb": 0.3322728239999968,
               "phraseDeltaDb": 0.14719595899999938
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.006117081999999385,
+              "loudnessDeltaLu": 0.006127124999999012,
               "peakDeltaDb": -0.08341401199999998,
-              "crestDeltaDb": 0.14290735199999816,
+              "crestDeltaDb": 0.14289869499999952,
               "phraseDeltaDb": -0.35614900200000044
             }
           ]
@@ -830,7 +830,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 909,
+          "latencyFrames": 717,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -885,7 +885,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 909,
+          "latencyFrames": 717,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -960,7 +960,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 1077,
+          "latencyFrames": 336,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -969,29 +969,29 @@
             "blockRmsRangeDb": 9.103316117
           },
           "output": {
-            "integratedLufs": -9.331991137,
-            "maxShortTermLufs": -7.777088813,
+            "integratedLufs": -9.33203302,
+            "maxShortTermLufs": -7.777088812,
             "truePeakDbtp": -0.999999709,
-            "crestDb": 11.137158255,
+            "crestDb": 11.137221555,
             "blockRmsRangeDb": 8.574249028
           },
-          "loudnessDeltaLu": -2.5846138629999995,
-          "limiterLossLu": 1.2081626519999986,
-          "limiterCrestLossDb": 1.1630234810000015,
+          "loudnessDeltaLu": -2.584655746000001,
+          "limiterLossLu": 1.2081728210000016,
+          "limiterCrestLossDb": 1.1630082440000002,
           "limiterPhraseLossDb": 0.7908158669999992,
           "effects": [
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": -0.005045291000000063,
+              "loudnessDeltaLu": -0.005041057000001459,
               "peakDeltaDb": 0,
-              "crestDeltaDb": -0.0076022180000006045,
+              "crestDeltaDb": -0.007607177000000576,
               "phraseDeltaDb": -0.0004841300000002491
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.5618517749999992,
+              "loudnessDeltaLu": -0.5618936580000007,
               "peakDeltaDb": 0.13418938499999988,
-              "crestDeltaDb": 0.8880785099999997,
+              "crestDeltaDb": 0.8881418100000005,
               "phraseDeltaDb": -0.525424567
             }
           ]
@@ -1001,7 +1001,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1077,
+          "latencyFrames": 336,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -1010,29 +1010,29 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -21.634434972,
+            "integratedLufs": -21.634814289,
             "maxShortTermLufs": -19.430187026,
             "truePeakDbtp": -2.780305473,
-            "crestDb": 21.613088364,
+            "crestDb": 21.613823902,
             "blockRmsRangeDb": 10.052486869
           },
-          "loudnessDeltaLu": -1.4605959740000003,
+          "loudnessDeltaLu": -1.4609752910000005,
           "limiterLossLu": 0,
           "limiterCrestLossDb": 0,
           "limiterPhraseLossDb": 0,
           "effects": [
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": 0,
+              "loudnessDeltaLu": 0.00005383899999955588,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0,
+              "crestDeltaDb": -0.00010777700000019763,
               "phraseDeltaDb": 0
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": 0.5394040259999997,
+              "loudnessDeltaLu": 0.5390247089999995,
               "peakDeltaDb": 0.8559553270000002,
-              "crestDeltaDb": 0.5125038039999978,
+              "crestDeltaDb": 0.5132393419999985,
               "phraseDeltaDb": 0.573688971000001
             }
           ]
@@ -1062,7 +1062,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 1221,
+          "latencyFrames": 480,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -1117,7 +1117,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1221,
+          "latencyFrames": 480,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -1192,7 +1192,7 @@
           "name": "Quiet narrator with sharp consonants",
           "origin": "Deterministic Flite SLT voice",
           "sourceSha256": "8a7008ccd0fda52378cf8f644bae977e8fe883b892ae1f8cc151661609bbb2b1",
-          "latencyFrames": 1077,
+          "latencyFrames": 336,
           "dry": {
             "integratedLufs": -26.714224308,
             "maxShortTermLufs": -26.079063396,
@@ -1233,7 +1233,7 @@
           "name": "Louder narrator with pauses",
           "origin": "Deterministic Flite KAL voice",
           "sourceSha256": "155d9a029dc019d6799b4c566f16cee712a146a68b772ec5f15cbf1880e78df1",
-          "latencyFrames": 1077,
+          "latencyFrames": 336,
           "dry": {
             "integratedLufs": -21.770654406,
             "maxShortTermLufs": -20.71147022,
@@ -1294,7 +1294,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 1077,
+          "latencyFrames": 240,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -1303,43 +1303,43 @@
             "blockRmsRangeDb": 9.103316117
           },
           "output": {
-            "integratedLufs": -9.581920999,
+            "integratedLufs": -9.581921415,
             "maxShortTermLufs": -8.077665186,
             "truePeakDbtp": -0.999999709,
-            "crestDb": 10.786422483,
+            "crestDb": 10.786422588,
             "blockRmsRangeDb": 10.008472445
           },
-          "loudnessDeltaLu": -2.8345437249999996,
-          "limiterLossLu": 1.1574507039999986,
-          "limiterCrestLossDb": 1.5621648819999994,
+          "loudnessDeltaLu": -2.8345441410000003,
+          "limiterLossLu": 1.157450796000001,
+          "limiterCrestLossDb": 1.5621648579999992,
           "limiterPhraseLossDb": 0.7978766849999985,
           "effects": [
             {
               "stage": "bassForge",
-              "loudnessDeltaLu": -0.11168343199999953,
+              "loudnessDeltaLu": -0.11168344200000035,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0.10177291200000127,
+              "crestDeltaDb": 0.10177291400000144,
               "phraseDeltaDb": -0.09310618800000015
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.10810841500000024,
+              "loudnessDeltaLu": -0.10810842499999929,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0.12821204700000166,
-              "phraseDeltaDb": -0.1843085689999988
+              "crestDeltaDb": 0.12821205100000022,
+              "phraseDeltaDb": -0.18430856699999865
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.14201466799999984,
+              "loudnessDeltaLu": -0.1420150840000005,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0.11332240500000168,
+              "crestDeltaDb": 0.11332251000000149,
               "phraseDeltaDb": 0.26272371200000144
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.13763790500000006,
+              "loudnessDeltaLu": -0.13763794499999982,
               "peakDeltaDb": 0,
-              "crestDeltaDb": -0.274025932999999,
+              "crestDeltaDb": -0.27402581199999965,
               "phraseDeltaDb": 1.4618067230000005
             }
           ]
@@ -1349,7 +1349,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1077,
+          "latencyFrames": 240,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -1358,44 +1358,44 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -22.816032672,
+            "integratedLufs": -22.81605753,
             "maxShortTermLufs": -20.657548252,
             "truePeakDbtp": -4.437737311,
-            "crestDb": 20.870583431,
+            "crestDb": 20.870633763,
             "blockRmsRangeDb": 9.809265043
           },
-          "loudnessDeltaLu": -2.642193673999998,
+          "loudnessDeltaLu": -2.6422185319999976,
           "limiterLossLu": 0,
           "limiterCrestLossDb": 1.000000082740371e-9,
           "limiterPhraseLossDb": -2.000000165480742e-9,
           "effects": [
             {
               "stage": "bassForge",
-              "loudnessDeltaLu": 0.000164234999999735,
+              "loudnessDeltaLu": 0.00016427800000329285,
               "peakDeltaDb": 0.09975328599999944,
-              "crestDeltaDb": 0.09454360200000167,
+              "crestDeltaDb": 0.09454344999999975,
               "phraseDeltaDb": 0.03871180299999999
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.0040764689999974735,
+              "loudnessDeltaLu": -0.004076334999997044,
               "peakDeltaDb": -0.17596520599999987,
-              "crestDeltaDb": -0.17911627799999863,
+              "crestDeltaDb": -0.1791166149999981,
               "phraseDeltaDb": 0.010484444999999454
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.43726750699999783,
+              "loudnessDeltaLu": -0.4372923649999976,
               "peakDeltaDb": -0.6834349530000003,
-              "crestDeltaDb": -0.1571512119999987,
+              "crestDeltaDb": -0.157100879999998,
               "phraseDeltaDb": 0.7152062729999997
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.7424333059999988,
+              "loudnessDeltaLu": -0.7424374749999991,
               "peakDeltaDb": -0.5592903270000003,
-              "crestDeltaDb": 0.014588048000000242,
-              "phraseDeltaDb": -0.21466823999999995
+              "crestDeltaDb": 0.014598830000000618,
+              "phraseDeltaDb": -0.2146682430000002
             }
           ]
         }
@@ -1424,7 +1424,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 1077,
+          "latencyFrames": 240,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -1433,37 +1433,37 @@
             "blockRmsRangeDb": 9.103316117
           },
           "output": {
-            "integratedLufs": -9.790212721,
-            "maxShortTermLufs": -8.239674587,
+            "integratedLufs": -9.790250915,
+            "maxShortTermLufs": -8.239674591,
             "truePeakDbtp": -0.999999709,
-            "crestDb": 11.404097565,
-            "blockRmsRangeDb": 9.613062483
+            "crestDb": 11.404148275,
+            "blockRmsRangeDb": 9.613062308
           },
-          "loudnessDeltaLu": -3.042835447,
-          "limiterLossLu": 1.1789710370000002,
-          "limiterCrestLossDb": 1.2102468019999986,
-          "limiterPhraseLossDb": 0.7111616660000006,
+          "loudnessDeltaLu": -3.042873641,
+          "limiterLossLu": 1.1789798180000002,
+          "limiterCrestLossDb": 1.210235019999999,
+          "limiterPhraseLossDb": 0.711161852,
           "effects": [
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.07808469199999912,
+              "loudnessDeltaLu": -0.07808538799999987,
               "peakDeltaDb": -5.809999999994986e-7,
-              "crestDeltaDb": 0.08829810800000004,
-              "phraseDeltaDb": -0.1428375390000003
+              "crestDeltaDb": 0.08829915100000107,
+              "phraseDeltaDb": -0.14283771400000056
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.32925805899999894,
+              "loudnessDeltaLu": -0.329296252999999,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0.48265993300000076,
-              "phraseDeltaDb": -0.15993050700000033
+              "crestDeltaDb": 0.48271064300000077,
+              "phraseDeltaDb": -0.1599306820000006
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.10095864900000073,
+              "loudnessDeltaLu": 0.10096010300000025,
               "peakDeltaDb": 0,
-              "crestDeltaDb": -0.2830979599999992,
-              "phraseDeltaDb": 1.1282909239999999
+              "crestDeltaDb": -0.28310519899999953,
+              "phraseDeltaDb": 1.1282908299999992
             }
           ]
         },
@@ -1472,7 +1472,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1077,
+          "latencyFrames": 240,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -1481,36 +1481,36 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -22.923456876,
+            "integratedLufs": -22.923954322,
             "maxShortTermLufs": -20.662501506,
             "truePeakDbtp": -3.447168923,
-            "crestDb": 22.229881262,
+            "crestDb": 22.230907934,
             "blockRmsRangeDb": 10.225681603
           },
-          "loudnessDeltaLu": -2.7496178779999987,
-          "limiterLossLu": 1.000000082740371e-9,
+          "loudnessDeltaLu": -2.7501153239999994,
+          "limiterLossLu": 0,
           "limiterCrestLossDb": 0,
           "limiterPhraseLossDb": 0,
           "effects": [
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.003134549999998626,
+              "loudnessDeltaLu": -0.0031311199999990436,
               "peakDeltaDb": 0.13258571099999994,
-              "crestDeltaDb": 0.13470802899999867,
+              "crestDeltaDb": 0.1346981669999998,
               "phraseDeltaDb": 0.009893558999999996
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": 0.4099051280000019,
+              "loudnessDeltaLu": 0.4094076820000012,
               "peakDeltaDb": 0.9859615219999998,
-              "crestDeltaDb": 0.798780966999999,
+              "crestDeltaDb": 0.7998076390000008,
               "phraseDeltaDb": 0.544995578
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.6335083620000006,
+              "loudnessDeltaLu": -0.6336164569999987,
               "peakDeltaDb": 0.11284054500000007,
-              "crestDeltaDb": 0.7687550969999997,
+              "crestDeltaDb": 0.7690144859999997,
               "phraseDeltaDb": 0.19290163299999996
             }
           ]
@@ -1540,7 +1540,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 1077,
+          "latencyFrames": 240,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -1549,44 +1549,44 @@
             "blockRmsRangeDb": 9.103316117
           },
           "output": {
-            "integratedLufs": -11.290585344,
-            "maxShortTermLufs": -9.681195354,
+            "integratedLufs": -11.290731289,
+            "maxShortTermLufs": -9.681195359,
             "truePeakDbtp": -0.999999128,
-            "crestDb": 13.921127379,
-            "blockRmsRangeDb": 8.085571205
+            "crestDb": 13.921380866,
+            "blockRmsRangeDb": 8.085571204
           },
-          "loudnessDeltaLu": -4.54320807,
-          "limiterLossLu": 1.2053218050000005,
-          "limiterCrestLossDb": 2.2260861310000006,
-          "limiterPhraseLossDb": 0.8302539259999993,
+          "loudnessDeltaLu": -4.543354015,
+          "limiterLossLu": 1.2053560389999998,
+          "limiterCrestLossDb": 2.226027264999999,
+          "limiterPhraseLossDb": 0.8302539269999993,
           "effects": [
             {
               "stage": "bassForge",
-              "loudnessDeltaLu": 0.014969246999999797,
+              "loudnessDeltaLu": 0.014969132999999246,
               "peakDeltaDb": 5.809999999994986e-7,
-              "crestDeltaDb": -0.024443167000001154,
-              "phraseDeltaDb": 0.009254659000001553
+              "crestDeltaDb": -0.024442953999999517,
+              "phraseDeltaDb": 0.009254657000001387
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.2394360510000002,
+              "loudnessDeltaLu": -0.23944391699999912,
               "peakDeltaDb": 5.809999999994986e-7,
-              "crestDeltaDb": 0.27463273000000044,
-              "phraseDeltaDb": -0.1064921159999983
+              "crestDeltaDb": 0.2746483859999991,
+              "phraseDeltaDb": -0.10649211799999847
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": 0.281802686999999,
+              "loudnessDeltaLu": 0.2816567419999991,
               "peakDeltaDb": 0.0000011619999999989972,
-              "crestDeltaDb": -0.03571199599999986,
-              "phraseDeltaDb": 0.2838677390000006
+              "crestDeltaDb": -0.035458508999999694,
+              "phraseDeltaDb": 0.28386773800000054
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.10150948799999959,
+              "loudnessDeltaLu": 0.10148536400000019,
               "peakDeltaDb": 5.809999999994986e-7,
-              "crestDeltaDb": 0.450475419,
-              "phraseDeltaDb": -0.651227411999999
+              "crestDeltaDb": 0.45054408400000057,
+              "phraseDeltaDb": -0.6512274129999991
             }
           ]
         },
@@ -1595,7 +1595,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1077,
+          "latencyFrames": 240,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -1604,43 +1604,43 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -23.318785704,
+            "integratedLufs": -23.319594847,
             "maxShortTermLufs": -20.935181116,
             "truePeakDbtp": -3.81622014,
-            "crestDb": 22.549523934,
+            "crestDb": 22.550872089,
             "blockRmsRangeDb": 10.980295937
           },
-          "loudnessDeltaLu": -3.144946705999999,
+          "loudnessDeltaLu": -3.1457558490000004,
           "limiterLossLu": 1.000000082740371e-9,
           "limiterCrestLossDb": 0,
           "limiterPhraseLossDb": 7.000000579182597e-9,
           "effects": [
             {
               "stage": "bassForge",
-              "loudnessDeltaLu": -0.0023069569999982775,
+              "loudnessDeltaLu": -0.0023058330000012006,
               "peakDeltaDb": 0.07010947199999995,
-              "crestDeltaDb": 0.07235957500000012,
+              "crestDeltaDb": 0.07235726899999761,
               "phraseDeltaDb": -0.03303245900000107
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.005447295999999824,
+              "loudnessDeltaLu": -0.005448141000002238,
               "peakDeltaDb": 0.16127290900000002,
-              "crestDeltaDb": 0.1738959169999994,
-              "phraseDeltaDb": 0.05733760099999863
+              "crestDeltaDb": 0.17389956699999942,
+              "phraseDeltaDb": 0.05733760199999871
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": 0.7235901250000012,
+              "loudnessDeltaLu": 0.7227809819999997,
               "peakDeltaDb": 0.9918426750000005,
-              "crestDeltaDb": 0.535689645999998,
+              "crestDeltaDb": 0.5370378009999968,
               "phraseDeltaDb": 0.4152675549999998
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.8686115279999989,
+              "loudnessDeltaLu": 0.8685942860000004,
               "peakDeltaDb": 1.5480514089999997,
-              "crestDeltaDb": 0.7785976939999983,
+              "crestDeltaDb": 0.7786420270000001,
               "phraseDeltaDb": 0.3022583609999998
             }
           ]
@@ -1670,7 +1670,7 @@
           "name": "Levitating — Dua Lipa",
           "origin": "https://music.apple.com/us/song/1538003843",
           "sourceSha256": "23a72442462c055254183568556153b03971e552922b9e5f0214a656d08c7e7d",
-          "latencyFrames": 1509,
+          "latencyFrames": 672,
           "dry": {
             "integratedLufs": -6.747377274,
             "maxShortTermLufs": -5.130379459,
@@ -1725,7 +1725,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1509,
+          "latencyFrames": 672,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -1734,43 +1734,43 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -22.956858932,
+            "integratedLufs": -22.95685892,
             "maxShortTermLufs": -20.454294505,
             "truePeakDbtp": -2.581323678,
-            "crestDb": 23.434693457,
+            "crestDb": 23.434693417,
             "blockRmsRangeDb": 11.123025384
           },
-          "loudnessDeltaLu": -2.7830199339999986,
-          "limiterLossLu": 1.000000082740371e-9,
-          "limiterCrestLossDb": 0,
+          "loudnessDeltaLu": -2.7830199219999976,
+          "limiterLossLu": 0,
+          "limiterCrestLossDb": 1.000000082740371e-9,
           "limiterPhraseLossDb": -6.000000496442226e-9,
           "effects": [
             {
               "stage": "bassForge",
               "loudnessDeltaLu": -0.0003456499999998641,
               "peakDeltaDb": 0.019436225999999834,
-              "crestDeltaDb": 0.020077776000000824,
+              "crestDeltaDb": 0.02007777599999727,
               "phraseDeltaDb": -0.0044125539999999575
             },
             {
               "stage": "eq",
               "loudnessDeltaLu": -0.006532422999999454,
               "peakDeltaDb": 0.18343595400000012,
-              "crestDeltaDb": 0.20364521400000157,
+              "crestDeltaDb": 0.20364521399999802,
               "phraseDeltaDb": 0.002951925999999716
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.23627627299999787,
+              "loudnessDeltaLu": -0.23627626099999688,
               "peakDeltaDb": -0.22795897600000004,
-              "crestDeltaDb": 0.01041723000000161,
+              "crestDeltaDb": 0.0104171899999983,
               "phraseDeltaDb": 0.26300741700000074
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.0981239450000011,
+              "loudnessDeltaLu": 0.09812394700000127,
               "peakDeltaDb": 2.338895992,
-              "crestDeltaDb": 2.671555364000003,
+              "crestDeltaDb": 2.671555354999999,
               "phraseDeltaDb": 1.087794357
             }
           ]
@@ -2176,7 +2176,7 @@
           "name": "Stereo bed, dialogue, footsteps and blast",
           "origin": "Gaming stability test scene",
           "sourceSha256": "93b5e31ba4573a8fc038f647ca4979ab15e3b9ba5e110a79abea31856f5e64bb",
-          "latencyFrames": 1413,
+          "latencyFrames": 576,
           "dry": {
             "integratedLufs": -19.262519304,
             "maxShortTermLufs": -17.945796226,
@@ -2185,36 +2185,36 @@
             "blockRmsRangeDb": 4.853008575
           },
           "output": {
-            "integratedLufs": -21.056603747,
+            "integratedLufs": -21.056427433,
             "maxShortTermLufs": -19.512210319,
             "truePeakDbtp": -4.888571105,
-            "crestDb": 17.481645517,
+            "crestDb": 17.481316372,
             "blockRmsRangeDb": 5.391419325
           },
-          "loudnessDeltaLu": -1.7940844429999991,
-          "limiterLossLu": 0,
-          "limiterCrestLossDb": 0,
+          "loudnessDeltaLu": -1.7939081289999983,
+          "limiterLossLu": 1.000000082740371e-9,
+          "limiterCrestLossDb": -1.000000082740371e-9,
           "limiterPhraseLossDb": 2.000000165480742e-9,
           "effects": [
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.014406978000000237,
+              "loudnessDeltaLu": -0.014406461000000093,
               "peakDeltaDb": -1.7395116279999994,
-              "crestDeltaDb": -1.5434553609999995,
+              "crestDeltaDb": -1.5434697350000022,
               "phraseDeltaDb": -0.7307183649999995
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.2872314280000019,
+              "loudnessDeltaLu": -0.28705511400000105,
               "peakDeltaDb": -0.2915746859999997,
-              "crestDeltaDb": 0.0015608819999997081,
+              "crestDeltaDb": 0.001231736999997679,
               "phraseDeltaDb": 0.33403437000000036
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -2.129048603000001,
+              "loudnessDeltaLu": -2.1290587830000014,
               "peakDeltaDb": -1.5897166879999998,
-              "crestDeltaDb": 0.5014706320000002,
+              "crestDeltaDb": 0.5014941699999973,
               "phraseDeltaDb": 0.6329586250000006
             }
           ]
@@ -2224,7 +2224,7 @@
           "name": "Louder narrator with pauses",
           "origin": "Deterministic Flite KAL voice",
           "sourceSha256": "155d9a029dc019d6799b4c566f16cee712a146a68b772ec5f15cbf1880e78df1",
-          "latencyFrames": 1413,
+          "latencyFrames": 576,
           "dry": {
             "integratedLufs": -21.770654406,
             "maxShortTermLufs": -20.71147022,
@@ -2233,36 +2233,36 @@
             "blockRmsRangeDb": 8.078767318
           },
           "output": {
-            "integratedLufs": -20.926144366,
+            "integratedLufs": -20.926144397,
             "maxShortTermLufs": -19.800059531,
             "truePeakDbtp": -3.09678889,
-            "crestDb": 20.645070995,
+            "crestDb": 20.645071021,
             "blockRmsRangeDb": 8.633156379
           },
-          "loudnessDeltaLu": 0.8445100399999994,
+          "loudnessDeltaLu": 0.8445100089999968,
           "limiterLossLu": 0,
-          "limiterCrestLossDb": -1.000000082740371e-9,
-          "limiterPhraseLossDb": 1.4999999464748726e-8,
+          "limiterCrestLossDb": 0,
+          "limiterPhraseLossDb": 1.3999999382008355e-8,
           "effects": [
             {
               "stage": "eq",
               "loudnessDeltaLu": -0.00026720400000002087,
               "peakDeltaDb": 0.14025508199999992,
-              "crestDeltaDb": 0.13661592000000056,
+              "crestDeltaDb": 0.13661591900000047,
               "phraseDeltaDb": 0.002982346000001357
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": 0.3814684270000015,
+              "loudnessDeltaLu": 0.38146839599999893,
               "peakDeltaDb": 0.039710319000000105,
-              "crestDeltaDb": -0.324472489999998,
+              "crestDeltaDb": -0.3244724639999994,
               "phraseDeltaDb": 0.07900194000000127
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.19790144399999932,
+              "loudnessDeltaLu": -0.19790145300000006,
               "peakDeltaDb": 0.699171084,
-              "crestDeltaDb": 1.1036108500000026,
+              "crestDeltaDb": 1.1036108569999996,
               "phraseDeltaDb": 0.48426843200000036
             }
           ]
@@ -2292,7 +2292,7 @@
           "name": "Stereo bed, dialogue, footsteps and blast",
           "origin": "Gaming stability test scene",
           "sourceSha256": "93b5e31ba4573a8fc038f647ca4979ab15e3b9ba5e110a79abea31856f5e64bb",
-          "latencyFrames": 1925,
+          "latencyFrames": 1088,
           "dry": {
             "integratedLufs": -19.262519304,
             "maxShortTermLufs": -17.945796226,
@@ -2340,7 +2340,7 @@
           "name": "Louder narrator with pauses",
           "origin": "Deterministic Flite KAL voice",
           "sourceSha256": "155d9a029dc019d6799b4c566f16cee712a146a68b772ec5f15cbf1880e78df1",
-          "latencyFrames": 1925,
+          "latencyFrames": 1088,
           "dry": {
             "integratedLufs": -21.770654406,
             "maxShortTermLufs": -20.71147022,
@@ -2369,9 +2369,9 @@
             },
             {
               "stage": "room",
-              "loudnessDeltaLu": -0.4763982459999987,
+              "loudnessDeltaLu": -0.4764581839999984,
               "peakDeltaDb": -0.8828478520000003,
-              "crestDeltaDb": -0.7448223519999999,
+              "crestDeltaDb": -0.7447590289999972,
               "phraseDeltaDb": -0.8738584550000006
             },
             {
@@ -2408,7 +2408,7 @@
           "name": "Hotel California — Eagles",
           "origin": "https://music.apple.com/us/song/635770202",
           "sourceSha256": "1d7db240ffc4840f0a1c723ef0ad85922af586cf43d3626bd01cea6004c5175d",
-          "latencyFrames": 1077,
+          "latencyFrames": 240,
           "dry": {
             "integratedLufs": -13.620983503,
             "maxShortTermLufs": -11.848481133,
@@ -2417,37 +2417,37 @@
             "blockRmsRangeDb": 5.192411088
           },
           "output": {
-            "integratedLufs": -14.271890875,
+            "integratedLufs": -14.271888946,
             "maxShortTermLufs": -12.981979568,
             "truePeakDbtp": -0.999999128,
-            "crestDb": 16.616792075,
-            "blockRmsRangeDb": 4.60802869
+            "crestDb": 16.616787533,
+            "blockRmsRangeDb": 4.608028714
           },
-          "loudnessDeltaLu": -0.6509073720000007,
-          "limiterLossLu": 1.14843647,
-          "limiterCrestLossDb": 2.416497362000001,
-          "limiterPhraseLossDb": 0.39615954399999964,
+          "loudnessDeltaLu": -0.650905443000001,
+          "limiterLossLu": 1.1484358410000013,
+          "limiterCrestLossDb": 2.416498578999999,
+          "limiterPhraseLossDb": 0.3961595200000003,
           "effects": [
             {
               "stage": "exciter",
-              "loudnessDeltaLu": -0.14498061599999978,
+              "loudnessDeltaLu": -0.14497868700000005,
               "peakDeltaDb": 5.809999999994986e-7,
-              "crestDeltaDb": 0.13902539100000055,
-              "phraseDeltaDb": -0.00938784299999984
+              "crestDeltaDb": 0.13902084900000133,
+              "phraseDeltaDb": -0.009387819000000519
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.012082875000000826,
+              "loudnessDeltaLu": -0.012083837000000486,
               "peakDeltaDb": 5.809999999994986e-7,
-              "crestDeltaDb": 0.01107839899999874,
-              "phraseDeltaDb": 0.2976904540000005
+              "crestDeltaDb": 0.011079430999998863,
+              "phraseDeltaDb": 0.29769046999999915
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.0026601729999988777,
+              "loudnessDeltaLu": 0.0026604089999988645,
               "peakDeltaDb": 5.809999999994986e-7,
-              "crestDeltaDb": 0.13622436100000002,
-              "phraseDeltaDb": -0.15380077199999942
+              "crestDeltaDb": 0.1362240839999984,
+              "phraseDeltaDb": -0.1538007220000006
             }
           ]
         },
@@ -2456,7 +2456,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 1077,
+          "latencyFrames": 240,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -2465,37 +2465,37 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -19.730168147,
+            "integratedLufs": -19.730167861,
             "maxShortTermLufs": -17.597247826,
             "truePeakDbtp": -1.504742756,
-            "crestDb": 20.907683029,
-            "blockRmsRangeDb": 9.32606767
+            "crestDb": 20.907681942,
+            "blockRmsRangeDb": 9.326067656
           },
-          "loudnessDeltaLu": 0.44367085100000025,
+          "loudnessDeltaLu": 0.44367113699999905,
           "limiterLossLu": 0,
-          "limiterCrestLossDb": 0,
-          "limiterPhraseLossDb": -1.1000000910144081e-8,
+          "limiterCrestLossDb": -1.000000082740371e-9,
+          "limiterPhraseLossDb": -4.999998637345016e-9,
           "effects": [
             {
               "stage": "exciter",
-              "loudnessDeltaLu": 0.046742514999998264,
+              "loudnessDeltaLu": 0.04674280099999706,
               "peakDeltaDb": -0.09638120699999986,
-              "crestDeltaDb": -0.10192227199999948,
-              "phraseDeltaDb": -0.08074860500000014
+              "crestDeltaDb": -0.1019233590000006,
+              "phraseDeltaDb": -0.0807486190000013
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.002406729000000496,
+              "loudnessDeltaLu": -0.0024067300000005787,
               "peakDeltaDb": -0.23796198299999993,
-              "crestDeltaDb": -0.2230669909999996,
-              "phraseDeltaDb": 0.001555435000000216
+              "crestDeltaDb": -0.2230669919999997,
+              "phraseDeltaDb": 0.001555426999999554
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.18716684500000014,
+              "loudnessDeltaLu": 0.18716654499999663,
               "peakDeltaDb": 0.1832010100000001,
-              "crestDeltaDb": 0.0769271069999995,
-              "phraseDeltaDb": -0.10391746500000032
+              "crestDeltaDb": 0.07692741199999986,
+              "phraseDeltaDb": -0.10391747700000131
             }
           ]
         }
@@ -2524,7 +2524,7 @@
           "name": "Hotel California — Eagles",
           "origin": "https://music.apple.com/us/song/635770202",
           "sourceSha256": "1d7db240ffc4840f0a1c723ef0ad85922af586cf43d3626bd01cea6004c5175d",
-          "latencyFrames": 3450,
+          "latencyFrames": 2613,
           "dry": {
             "integratedLufs": -13.620983503,
             "maxShortTermLufs": -11.848481133,
@@ -2533,44 +2533,44 @@
             "blockRmsRangeDb": 5.192411088
           },
           "output": {
-            "integratedLufs": -14.162628154,
-            "maxShortTermLufs": -12.57136245,
-            "truePeakDbtp": -0.999999128,
-            "crestDb": 16.647117348,
-            "blockRmsRangeDb": 4.609310033
+            "integratedLufs": -14.162617146,
+            "maxShortTermLufs": -12.571698801,
+            "truePeakDbtp": -0.999999709,
+            "crestDb": 16.647065802,
+            "blockRmsRangeDb": 4.609076716
           },
-          "loudnessDeltaLu": -0.5416446510000004,
-          "limiterLossLu": 1.0238251629999997,
-          "limiterCrestLossDb": 2.6329639640000018,
-          "limiterPhraseLossDb": 0.30075990200000025,
+          "loudnessDeltaLu": -0.5416336430000008,
+          "limiterLossLu": 1.0237402070000012,
+          "limiterCrestLossDb": 2.6329417900000003,
+          "limiterPhraseLossDb": 0.30082682600000066,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.009010033000000917,
-              "peakDeltaDb": 5.809999999994986e-7,
-              "crestDeltaDb": 0.005791744999999793,
-              "phraseDeltaDb": 0.0060459650000002085
+              "loudnessDeltaLu": -0.00899920200000004,
+              "peakDeltaDb": 0,
+              "crestDeltaDb": 0.0057408440000017436,
+              "phraseDeltaDb": 0.005812648000000031
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.051939556000000664,
-              "peakDeltaDb": -0.000019159000000046333,
-              "crestDeltaDb": 0.05885481499999656,
-              "phraseDeltaDb": 0.0203753889999998
+              "loudnessDeltaLu": -0.05192964400000122,
+              "peakDeltaDb": -0.000019486000000012993,
+              "crestDeltaDb": 0.05884639699999994,
+              "phraseDeltaDb": 0.02036781899999962
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.031271922000000174,
-              "peakDeltaDb": -0.00003117500000004991,
-              "crestDeltaDb": 0.016050667999998325,
-              "phraseDeltaDb": 0.022573035999999824
+              "loudnessDeltaLu": -0.031228397999999657,
+              "peakDeltaDb": -0.00003150900000004064,
+              "crestDeltaDb": 0.016005739000000574,
+              "phraseDeltaDb": 0.022376273999999974
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.09621365199999943,
-              "peakDeltaDb": 5.809999999994986e-7,
-              "crestDeltaDb": 0.1451540989999991,
-              "phraseDeltaDb": -0.45141382600000046
+              "loudnessDeltaLu": 0.096341185,
+              "peakDeltaDb": 0,
+              "crestDeltaDb": 0.14503158300000152,
+              "phraseDeltaDb": -0.4539734840000005
             }
           ]
         },
@@ -2579,7 +2579,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 3450,
+          "latencyFrames": 2613,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -2588,44 +2588,44 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -20.392027674,
-            "maxShortTermLufs": -18.014737833,
-            "truePeakDbtp": -1.20500723,
-            "crestDb": 22.057285257,
-            "blockRmsRangeDb": 10.402096516
+            "integratedLufs": -20.392147713,
+            "maxShortTermLufs": -18.014840614,
+            "truePeakDbtp": -1.205615695,
+            "crestDb": 22.056757603,
+            "blockRmsRangeDb": 10.402261604
           },
-          "loudnessDeltaLu": -0.21818867600000047,
-          "limiterLossLu": 0,
-          "limiterCrestLossDb": 5.949999994925292e-7,
-          "limiterPhraseLossDb": 1.000000082740371e-9,
+          "loudnessDeltaLu": -0.21830871499999915,
+          "limiterLossLu": -1.000000082740371e-9,
+          "limiterCrestLossDb": 1.000000082740371e-9,
+          "limiterPhraseLossDb": -3.000000248221113e-9,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.09301257799999973,
-              "peakDeltaDb": -0.006591054000000041,
-              "crestDeltaDb": 0.04678928899999946,
-              "phraseDeltaDb": 0.17205623899999978
+              "loudnessDeltaLu": -0.09313262699999925,
+              "peakDeltaDb": -0.007199519000000043,
+              "crestDeltaDb": 0.04626166699999956,
+              "phraseDeltaDb": 0.17222132699999904
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.005676753999999562,
-              "peakDeltaDb": 0.15758030099999987,
-              "crestDeltaDb": 0.17147116699999998,
-              "phraseDeltaDb": 0.056345589000001084
+              "loudnessDeltaLu": -0.005676623999999464,
+              "peakDeltaDb": 0.15752905399999984,
+              "crestDeltaDb": 0.1714202990000011,
+              "phraseDeltaDb": 0.05635339799999883
             },
             {
               "stage": "dimension",
-              "loudnessDeltaLu": -0.20808012200000192,
-              "peakDeltaDb": -0.03460394400000011,
-              "crestDeltaDb": 0.17065175900000185,
-              "phraseDeltaDb": 0.23334507700000096
+              "loudnessDeltaLu": -0.20811375299999924,
+              "peakDeltaDb": -0.03486940300000008,
+              "crestDeltaDb": 0.1704207550000021,
+              "phraseDeltaDb": 0.2333293569999988
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.24139169900000113,
-              "peakDeltaDb": 0.6872017129999999,
-              "crestDeltaDb": 1.1780483749999995,
-              "phraseDeltaDb": 0.18969294100000056
+              "loudnessDeltaLu": -0.24141191800000072,
+              "peakDeltaDb": 0.6876201899999999,
+              "crestDeltaDb": 1.1782170610000016,
+              "phraseDeltaDb": 0.19114388100000035
             }
           ]
         }
@@ -2654,7 +2654,7 @@
           "name": "Hotel California — Eagles",
           "origin": "https://music.apple.com/us/song/635770202",
           "sourceSha256": "1d7db240ffc4840f0a1c723ef0ad85922af586cf43d3626bd01cea6004c5175d",
-          "latencyFrames": 3125,
+          "latencyFrames": 2288,
           "dry": {
             "integratedLufs": -13.620983503,
             "maxShortTermLufs": -11.848481133,
@@ -2663,44 +2663,44 @@
             "blockRmsRangeDb": 5.192411088
           },
           "output": {
-            "integratedLufs": -13.564015463,
-            "maxShortTermLufs": -11.920303283,
+            "integratedLufs": -13.563939742,
+            "maxShortTermLufs": -11.920430077,
             "truePeakDbtp": -0.999999709,
-            "crestDb": 16.282341424,
-            "blockRmsRangeDb": 4.317894202
+            "crestDb": 16.282254239,
+            "blockRmsRangeDb": 4.318043148
           },
-          "loudnessDeltaLu": 0.05696803999999922,
-          "limiterLossLu": 1.233344979,
-          "limiterCrestLossDb": 2.3796741200000007,
-          "limiterPhraseLossDb": 0.24682117700000017,
+          "loudnessDeltaLu": 0.057043760999999193,
+          "limiterLossLu": 1.2332680590000002,
+          "limiterCrestLossDb": 2.380110289000001,
+          "limiterPhraseLossDb": 0.24664281,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.015698036999999943,
+              "loudnessDeltaLu": -0.015624469000000474,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0.010795010999999022,
-              "phraseDeltaDb": 0.022294617000000017
+              "crestDeltaDb": 0.010713798000001162,
+              "phraseDeltaDb": 0.022443588999999875
             },
             {
               "stage": "exciter",
-              "loudnessDeltaLu": -0.1255887540000007,
+              "loudnessDeltaLu": -0.12559979799999965,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0.1021974219999997,
-              "phraseDeltaDb": 0.06751493999999969
+              "crestDeltaDb": 0.10220570499999937,
+              "phraseDeltaDb": 0.06744690699999989
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.02960916299999994,
+              "loudnessDeltaLu": -0.02956123800000121,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0.030899064999999837,
-              "phraseDeltaDb": 0.1443531870000001
+              "crestDeltaDb": 0.03085391000000115,
+              "phraseDeltaDb": 0.14418406400000006
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.49032473399999965,
+              "loudnessDeltaLu": 0.49034513199999985,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0.03259436699999796,
-              "phraseDeltaDb": -0.39421748300000026
+              "crestDeltaDb": 0.03257587699999931,
+              "phraseDeltaDb": -0.3939564830000002
             }
           ]
         },
@@ -2709,7 +2709,7 @@
           "name": "Take Five — The Dave Brubeck Quartet",
           "origin": "https://music.apple.com/us/song/316475543",
           "sourceSha256": "1f5a28315d747a957ab62061886477db552e4411b2273df89e0a1b77bcb0f5d2",
-          "latencyFrames": 3125,
+          "latencyFrames": 2288,
           "dry": {
             "integratedLufs": -20.173838998,
             "maxShortTermLufs": -17.992393661,
@@ -2718,44 +2718,44 @@
             "blockRmsRangeDb": 9.478797894
           },
           "output": {
-            "integratedLufs": -19.411698931,
-            "maxShortTermLufs": -17.19358605,
-            "truePeakDbtp": -1.000283443,
-            "crestDb": 21.252365956,
-            "blockRmsRangeDb": 10.543456195
+            "integratedLufs": -19.411636023,
+            "maxShortTermLufs": -17.193811384,
+            "truePeakDbtp": -1.000284161,
+            "crestDb": 21.252124257,
+            "blockRmsRangeDb": 10.543500351
           },
-          "loudnessDeltaLu": 0.7621400670000007,
-          "limiterLossLu": 0.08597693600000156,
-          "limiterCrestLossDb": 0.8003466279999998,
-          "limiterPhraseLossDb": -0.03096436999999952,
+          "loudnessDeltaLu": 0.762202975000001,
+          "limiterLossLu": 0.08608041999999827,
+          "limiterCrestLossDb": 0.8014842390000005,
+          "limiterPhraseLossDb": -0.03100578300000123,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.152382008,
-              "peakDeltaDb": 0.000006372999999948448,
-              "crestDeltaDb": 0.09161277299999782,
-              "phraseDeltaDb": 0.29725405899999835
+              "loudnessDeltaLu": -0.15232085699999942,
+              "peakDeltaDb": 0.000005655000000048815,
+              "crestDeltaDb": 0.09137514099999677,
+              "phraseDeltaDb": 0.2972982169999998
             },
             {
               "stage": "exciter",
-              "loudnessDeltaLu": 0.03362736400000088,
-              "peakDeltaDb": -0.00028373400000003546,
-              "crestDeltaDb": -0.03422569600000003,
-              "phraseDeltaDb": -0.11334403700000095
+              "loudnessDeltaLu": 0.033604367999998885,
+              "peakDeltaDb": -0.0002838709999999356,
+              "crestDeltaDb": -0.03444546200000076,
+              "phraseDeltaDb": -0.11332317599999975
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.006828336000001656,
-              "peakDeltaDb": -0.000022667999999947952,
-              "crestDeltaDb": 0.014689690999997396,
-              "phraseDeltaDb": 0.03038176099999923
+              "loudnessDeltaLu": -0.006823480000001325,
+              "peakDeltaDb": -0.00002284900000004697,
+              "crestDeltaDb": 0.014686874999998878,
+              "phraseDeltaDb": 0.030379345000000058
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.18445992899999908,
-              "peakDeltaDb": 0.2130909219999999,
-              "crestDeltaDb": 0.3265329109999975,
-              "phraseDeltaDb": 0.9099537229999992
+              "loudnessDeltaLu": 0.18440312399999925,
+              "peakDeltaDb": 0.21232425300000002,
+              "crestDeltaDb": 0.32522007599999725,
+              "phraseDeltaDb": 0.909902068000001
             }
           ]
         }
@@ -2784,7 +2784,7 @@
           "name": "Quiet narrator with sharp consonants",
           "origin": "Deterministic Flite SLT voice",
           "sourceSha256": "8a7008ccd0fda52378cf8f644bae977e8fe883b892ae1f8cc151661609bbb2b1",
-          "latencyFrames": 3125,
+          "latencyFrames": 2384,
           "dry": {
             "integratedLufs": -26.714224308,
             "maxShortTermLufs": -26.079063396,
@@ -2793,44 +2793,44 @@
             "blockRmsRangeDb": 3.785600176
           },
           "output": {
-            "integratedLufs": -26.092015517,
-            "maxShortTermLufs": -25.420912151,
-            "truePeakDbtp": -14.185675562,
-            "crestDb": 14.437113347,
-            "blockRmsRangeDb": 3.783076727
+            "integratedLufs": -26.092027644,
+            "maxShortTermLufs": -25.420912443,
+            "truePeakDbtp": -14.18567755,
+            "crestDb": 14.437116102,
+            "blockRmsRangeDb": 3.783076964
           },
-          "loudnessDeltaLu": 0.6222087909999985,
+          "loudnessDeltaLu": 0.622196663999997,
           "limiterLossLu": 0,
           "limiterCrestLossDb": 0,
-          "limiterPhraseLossDb": -2.000000165480742e-9,
+          "limiterPhraseLossDb": 1.1000000021965661e-8,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": 0.00003007899999829533,
-              "peakDeltaDb": 0.0000026509999990764754,
-              "crestDeltaDb": -0.00000686899999990942,
-              "phraseDeltaDb": -0.00005347000000011093
+              "loudnessDeltaLu": 0.00001795199999676811,
+              "peakDeltaDb": 6.62999999789804e-7,
+              "crestDeltaDb": -0.00000411400000110973,
+              "phraseDeltaDb": -0.000053233000000041386
             },
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": -0.047568087999998454,
-              "peakDeltaDb": -0.0006537059999995876,
-              "crestDeltaDb": 0.017483318000000025,
-              "phraseDeltaDb": 0.025563350000000096
+              "loudnessDeltaLu": -0.04756563400000147,
+              "peakDeltaDb": -0.0006545500000001425,
+              "crestDeltaDb": 0.0174816799999995,
+              "phraseDeltaDb": 0.025563390999999935
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.011095076000000148,
-              "peakDeltaDb": -0.10922707799999998,
-              "crestDeltaDb": -0.09693741899999964,
-              "phraseDeltaDb": 0.00271789999999994
+              "loudnessDeltaLu": -0.011095108000002796,
+              "peakDeltaDb": -0.1092298619999994,
+              "crestDeltaDb": -0.09694004700000036,
+              "phraseDeltaDb": 0.0027179420000003063
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": -0.21316540600000167,
-              "peakDeltaDb": -0.5185438760000007,
-              "crestDeltaDb": -0.24202038399999992,
-              "phraseDeltaDb": -0.0006303139999999097
+              "loudnessDeltaLu": -0.21316607199999993,
+              "peakDeltaDb": -0.5185444529999987,
+              "crestDeltaDb": -0.24202073500000054,
+              "phraseDeltaDb": -0.0006300420000000528
             }
           ]
         },
@@ -2839,7 +2839,7 @@
           "name": "Louder narrator with pauses",
           "origin": "Deterministic Flite KAL voice",
           "sourceSha256": "155d9a029dc019d6799b4c566f16cee712a146a68b772ec5f15cbf1880e78df1",
-          "latencyFrames": 3125,
+          "latencyFrames": 2384,
           "dry": {
             "integratedLufs": -21.770654406,
             "maxShortTermLufs": -20.71147022,
@@ -2848,44 +2848,44 @@
             "blockRmsRangeDb": 8.078767318
           },
           "output": {
-            "integratedLufs": -19.770409569,
-            "maxShortTermLufs": -18.665678305,
-            "truePeakDbtp": -1.422410179,
-            "crestDb": 21.04937743,
-            "blockRmsRangeDb": 8.5485075
+            "integratedLufs": -19.770409976,
+            "maxShortTermLufs": -18.665678604,
+            "truePeakDbtp": -1.422412934,
+            "crestDb": 21.049375287,
+            "blockRmsRangeDb": 8.548508207
           },
-          "loudnessDeltaLu": 2.000244836999997,
-          "limiterLossLu": 1.000000082740371e-9,
-          "limiterCrestLossDb": 6.110000008163752e-7,
-          "limiterPhraseLossDb": -2.6999998681276338e-8,
+          "loudnessDeltaLu": 2.0002444299999986,
+          "limiterLossLu": -1.000000082740371e-9,
+          "limiterCrestLossDb": 6.120000008991155e-7,
+          "limiterPhraseLossDb": 1.000000082740371e-8,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.000013944000002652501,
-              "peakDeltaDb": -0.000007363000000149,
-              "crestDeltaDb": 0.0000010870000011209413,
-              "phraseDeltaDb": -0.0000862220000001912
+              "loudnessDeltaLu": -0.000014351000000800695,
+              "peakDeltaDb": -0.000010118000000058913,
+              "crestDeltaDb": -0.0000010559999985559898,
+              "phraseDeltaDb": -0.00008551500000031353
             },
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": -0.003548898000001799,
+              "loudnessDeltaLu": -0.003548894000001468,
               "peakDeltaDb": 0,
-              "crestDeltaDb": 0.0015214850000013769,
-              "phraseDeltaDb": 0.02931656500000024
+              "crestDeltaDb": 0.0015214830000012114,
+              "phraseDeltaDb": 0.02931654100000003
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.0023014070000009212,
-              "peakDeltaDb": 0.295260356,
-              "crestDeltaDb": 0.2760290689999998,
-              "phraseDeltaDb": 0.007652157999999076
+              "loudnessDeltaLu": -0.0023014090000010867,
+              "peakDeltaDb": 0.29526005999999994,
+              "crestDeltaDb": 0.27602851900000047,
+              "phraseDeltaDb": 0.007652185999999617
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 1.109273468999998,
-              "peakDeltaDb": 2.1901068759999998,
-              "crestDeltaDb": 1.1933913390000015,
-              "phraseDeltaDb": 0.4674863029999994
+              "loudnessDeltaLu": 1.109273408,
+              "peakDeltaDb": 2.190107192,
+              "crestDeltaDb": 1.193392074000002,
+              "phraseDeltaDb": 0.4674866229999992
             }
           ]
         }
@@ -2914,7 +2914,7 @@
           "name": "Quiet narrator with sharp consonants",
           "origin": "Deterministic Flite SLT voice",
           "sourceSha256": "8a7008ccd0fda52378cf8f644bae977e8fe883b892ae1f8cc151661609bbb2b1",
-          "latencyFrames": 3125,
+          "latencyFrames": 2384,
           "dry": {
             "integratedLufs": -26.714224308,
             "maxShortTermLufs": -26.079063396,
@@ -2923,44 +2923,44 @@
             "blockRmsRangeDb": 3.785600176
           },
           "output": {
-            "integratedLufs": -25.913514764,
-            "maxShortTermLufs": -25.250548964,
-            "truePeakDbtp": -13.911660979,
-            "crestDb": 14.503526907,
-            "blockRmsRangeDb": 4.038531031
+            "integratedLufs": -25.913529397,
+            "maxShortTermLufs": -25.250549116,
+            "truePeakDbtp": -13.911661005,
+            "crestDb": 14.503532468,
+            "blockRmsRangeDb": 4.038523801
           },
-          "loudnessDeltaLu": 0.800709544,
-          "limiterLossLu": -4.000000330961484e-9,
-          "limiterCrestLossDb": 6.460000001595745e-7,
-          "limiterPhraseLossDb": -2.9999993600426933e-9,
+          "loudnessDeltaLu": 0.8006949109999972,
+          "limiterLossLu": 1.000000082740371e-9,
+          "limiterCrestLossDb": -1.000000082740371e-9,
+          "limiterPhraseLossDb": 3.000000248221113e-9,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": -0.0000785770000000241,
-              "peakDeltaDb": 0.0000030849999994586597,
-              "crestDeltaDb": 0.00003431100000028664,
-              "phraseDeltaDb": 0.00003401499999977631
+              "loudnessDeltaLu": -0.0000932100000028413,
+              "peakDeltaDb": 0.0000030590000008601237,
+              "crestDeltaDb": 0.00003987200000032942,
+              "phraseDeltaDb": 0.00002678500000019568
             },
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": -0.02847909499999801,
-              "peakDeltaDb": 0.002762273000000093,
-              "crestDeltaDb": 0.013494128999999688,
-              "phraseDeltaDb": -0.01054708900000012
+              "loudnessDeltaLu": -0.028483913000002303,
+              "peakDeltaDb": 0.0027617640000006105,
+              "crestDeltaDb": 0.013495870999999937,
+              "phraseDeltaDb": -0.010546472999999779
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.011007300999999359,
-              "peakDeltaDb": -0.2502902990000013,
-              "crestDeltaDb": -0.23887153100000091,
-              "phraseDeltaDb": 0.011581446000000106
+              "loudnessDeltaLu": -0.011007343000002834,
+              "peakDeltaDb": -0.2502897139999991,
+              "crestDeltaDb": -0.238870888000001,
+              "phraseDeltaDb": 0.011581460000000376
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 0.6030005660000022,
-              "peakDeltaDb": 0.4063019239999992,
-              "crestDeltaDb": -0.17087044600000034,
-              "phraseDeltaDb": 0.2528303399999996
+              "loudnessDeltaLu": 0.603001931999998,
+              "peakDeltaDb": 0.4063027690000016,
+              "crestDeltaDb": -0.17087024200000123,
+              "phraseDeltaDb": 0.2528231350000003
             }
           ]
         },
@@ -2969,7 +2969,7 @@
           "name": "Louder narrator with pauses",
           "origin": "Deterministic Flite KAL voice",
           "sourceSha256": "155d9a029dc019d6799b4c566f16cee712a146a68b772ec5f15cbf1880e78df1",
-          "latencyFrames": 3125,
+          "latencyFrames": 2384,
           "dry": {
             "integratedLufs": -21.770654406,
             "maxShortTermLufs": -20.71147022,
@@ -2978,44 +2978,44 @@
             "blockRmsRangeDb": 8.078767318
           },
           "output": {
-            "integratedLufs": -20.089704983,
-            "maxShortTermLufs": -19.055085476,
-            "truePeakDbtp": -3.03574381,
-            "crestDb": 19.640202385,
-            "blockRmsRangeDb": 7.716626727
+            "integratedLufs": -20.089908036,
+            "maxShortTermLufs": -19.055539247,
+            "truePeakDbtp": -3.035744627,
+            "crestDb": 19.640401003,
+            "blockRmsRangeDb": 7.716627899
           },
-          "loudnessDeltaLu": 1.6809494229999977,
-          "limiterLossLu": 0.04789657599999941,
-          "limiterCrestLossDb": 0.4120736150000006,
-          "limiterPhraseLossDb": 0.28544558999999925,
+          "loudnessDeltaLu": 1.6807463699999978,
+          "limiterLossLu": 0.04809936699999895,
+          "limiterCrestLossDb": 0.4118738119999996,
+          "limiterPhraseLossDb": 0.28544492000000066,
           "effects": [
             {
               "stage": "denoise",
-              "loudnessDeltaLu": 0.00006242599999950471,
-              "peakDeltaDb": -8.510000002459606e-7,
-              "crestDeltaDb": -0.0000629550000006418,
-              "phraseDeltaDb": -0.000020542999999761946
+              "loudnessDeltaLu": -0.0002080500000012364,
+              "peakDeltaDb": -0.0000016680000003432838,
+              "crestDeltaDb": 0.00020239300000213234,
+              "phraseDeltaDb": -0.000019371000000489857
             },
             {
               "stage": "deEsser",
-              "loudnessDeltaLu": -0.0006549309999996922,
-              "peakDeltaDb": 0.000015907999999953404,
-              "crestDeltaDb": 0.0003962979999982963,
-              "phraseDeltaDb": 0.0034309770000007234
+              "loudnessDeltaLu": -0.0008168899999994039,
+              "peakDeltaDb": 0.000015368999999765265,
+              "crestDeltaDb": 0.0005546259999995584,
+              "phraseDeltaDb": 0.0034311099999992933
             },
             {
               "stage": "eq",
-              "loudnessDeltaLu": -0.023231194000000954,
-              "peakDeltaDb": 0.045465366000000174,
-              "crestDeltaDb": 0.06273716899999826,
-              "phraseDeltaDb": -0.16332303599999953
+              "loudnessDeltaLu": -0.0233118480000023,
+              "peakDeltaDb": 0.045465297999999876,
+              "crestDeltaDb": 0.06281711800000167,
+              "phraseDeltaDb": -0.16332276400000012
             },
             {
               "stage": "curve",
-              "loudnessDeltaLu": 1.4376702590000008,
-              "peakDeltaDb": 1.2265969,
-              "crestDeltaDb": -0.2148075750000018,
-              "phraseDeltaDb": -0.364345812999999
+              "loudnessDeltaLu": 1.4374674990000003,
+              "peakDeltaDb": 1.2265980109999997,
+              "crestDeltaDb": -0.21460748499999838,
+              "phraseDeltaDb": -0.36434499400000053
             }
           ]
         }

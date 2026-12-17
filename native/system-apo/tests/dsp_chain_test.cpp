@@ -695,6 +695,12 @@ void the_whole_path_reports_its_delay_and_game_mode_shortens_it() {
   Graph rack_off(chain_with(off, eq_page), kRate, 2, 480, nullptr, 0, &head);
   Graph gaming_rack_off(chain_with(gaming_off, eq_page), kRate, 2, 480,
                         nullptr, 0, &head);
+  // Everything off: the rack, Auto normalize and its guard with it, and no
+  // curve for a curves stage to hold a place for. Nothing is held back.
+  Graph nothing_on(
+      chain_with(off, "Filter: ON PK Fc 1000 Hz Gain 0 dB Q 1\n"
+                      "# FluidEQAutoPreamp: OFF\n"),
+      kRate, 2, 480, nullptr, 0, &head);
 
   struct Seen {
     const char* name;
@@ -703,14 +709,20 @@ void the_whole_path_reports_its_delay_and_game_mode_shortens_it() {
   for (const Seen one : {Seen{"as it runs", &normal},
                          Seen{"Gaming preset", &from_rack},
                          Seen{"Games voicing", &from_voicing},
-                         Seen{"Gaming, rack off", &gaming_rack_off}}) {
+                         Seen{"Gaming, rack off", &gaming_rack_off},
+                         Seen{"everything off", &nothing_on}}) {
     const uint32_t reported = one.graph->latency_frames();
     const long measured = impulse_frame(*one.graph, 2, 0, reported + 4800);
-    std::printf("  %-14s reported %5u (%.1f ms), measured %5ld\n", one.name,
+    std::printf("  %-16s reported %5u (%.1f ms), measured %5ld\n", one.name,
                 reported, 1000.0 * reported / kRate, measured);
     CHECK(measured == static_cast<long>(reported));
     CHECK(sum_of(one.graph->latency_parts()) == reported);
   }
+  // A page with every filter off holds nothing back (Ivan, 2026-12-16); the
+  // same page with Auto normalize on has its guard's look-ahead, and that
+  // alone (control).
+  CHECK(nothing_on.latency_frames() == 0u);
+  CHECK(rack_off.latency_parts().guard > 0u);
   CHECK(!normal.low_latency());
   CHECK(from_rack.low_latency() && from_voicing.low_latency());
   // The EQ side's comfort delay: the curve stage held in place with no

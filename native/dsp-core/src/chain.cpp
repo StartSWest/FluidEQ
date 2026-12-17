@@ -41,12 +41,11 @@ void resize_slot(ChainEqSlot& slot, uint32_t frames, uint32_t latency) {
 
 /** The look-ahead the dial is asking for, in samples, inside the ring. */
 uint32_t maximizer_look_ahead_samples(const FeqChain* chain) {
-  // Game mode with the Maximizer off: it keeps running — its state stays
-  // current and switching it on is not a jump from a stale past — but with
-  // nothing to limit, holding the audio back 5 ms for it is a comfort a
-  // player does not want paid for.
-  if (chain->settings.low_latency != 0 &&
-      chain->settings.maximizer.enabled == 0) {
+  // The Maximizer off: with nothing to limit it holds nothing back. It
+  // still runs on the audio as it passes — the preset's curve goes on and
+  // comes off around it, and a reduction it was holding lets go over its
+  // release — at no delay (`chain_bass_punch_idle` has the rule).
+  if (chain->settings.maximizer.enabled == 0) {
     return 0u;
   }
   const double asked = chain->settings.maximizer.look_ahead_ms;
@@ -858,21 +857,34 @@ void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out) {
   out->leveler = feq_live_normalizer_latency(chain->live_normalizer);
   out->room = feq_room_latency_frames(chain->room);
   if (chain->channels >= 2 && !chain_bass_punch_idle(chain)) {
-    // Bass Punch keeps this alignment under bypass, so only the rack bypass
-    // removes it — or game mode, when Punch is off. Account for it when
-    // aligning deck transitions.
+    // Bass Punch's FIR while it is on. Account for it when aligning deck
+    // transitions.
     out->bass_punch = feq_bass_punch_latency_frames(chain->sample_rate);
   }
   // The two limiters at the end of the chain hold the audio back by their
-  // look-ahead on every block — even when they are off, so that switching
-  // them on is never a jump — and for years neither was counted here. Read
-  // from the limiters themselves, so the number is whatever they were last
-  // set to, game mode's zero included.
+  // look-ahead while they are on, and for years neither was counted here.
+  // Read from the limiters themselves, so the number is whatever they were
+  // last set to, an off stage's zero included.
   out->maximizer =
       chain->maximizer.delay != nullptr
           ? chain->maximizer.look_ahead
           : 0u;
   out->headroom = chain->post_normalizer.limiter.look_ahead;
+}
+
+int feq_chain_latency_parts_equal(const FeqChainLatencyParts* one,
+                                  const FeqChainLatencyParts* other) {
+  if (one == nullptr || other == nullptr) {
+    return one == other ? 1 : 0;
+  }
+  return one->eq == other->eq && one->restoration == other->restoration &&
+                 one->deesser == other->deesser &&
+                 one->leveler == other->leveler && one->room == other->room &&
+                 one->bass_punch == other->bass_punch &&
+                 one->maximizer == other->maximizer &&
+                 one->headroom == other->headroom
+             ? 1
+             : 0;
 }
 
 uint32_t feq_chain_latency_frames(const FeqChain* chain) {
@@ -932,7 +944,8 @@ int feq_chain_enable_live_normalizer(FeqChain* chain) {
   if (chain == nullptr) return 0;
   if (chain->live_normalizer == nullptr) {
     chain->live_normalizer = feq_live_normalizer_create(chain->sample_rate, chain->channels);
-    // Made after the chain was configured, so it learns game mode here.
+    // Made after the chain was configured, so it learns here whether the
+    // Normalizer is off and its look-ahead with it.
     feq_live_normalizer_set_standby(chain->live_normalizer,
                                     chain_leveler_idle(chain) ? 1 : 0);
   }

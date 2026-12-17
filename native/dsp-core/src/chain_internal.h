@@ -1063,13 +1063,21 @@ void chain_process_exciter(FeqChain* chain, float* const* channels,
 void chain_prepare_exciter_path(FeqChain* chain, uint32_t path);
 
 /**
- * Game mode with Bass Punch off: the stage runs nothing and delays nothing.
- * One test, read by the stage that skips and by the latency that leaves the
- * delay out, so the two can never disagree about which audio is where.
+ * A STAGE SWITCHED OFF IS OUT OF THE CHAIN: it runs nothing and delays
+ * nothing (Ivan, 2026-12-16: "if I disable a filter it needs to get removed
+ * completely from the chain"). Each of the stages with a look-ahead used to
+ * keep it while off, so that switching it on never moved the sound in time,
+ * and a rack with every filter off held the music back 20 ms; only game mode
+ * took those buffers away. The move in time is now the hosts' to make
+ * without a jump: a rack whose delays differ from the one playing is crossed
+ * to, never handed the other's state (`feq_chain_same_delays`).
+ *
+ * Bass Punch off. One test, read by the stage that skips and by the latency
+ * that leaves the delay out, so the two can never disagree about which audio
+ * is where.
  */
 inline bool chain_bass_punch_idle(const FeqChain* chain) {
-  return chain->settings.low_latency != 0 &&
-         chain->settings.bass_punch.enabled == 0;
+  return chain->settings.bass_punch.enabled == 0;
 }
 
 inline bool chain_master_maximizes(const FeqChainSettings& settings) {
@@ -1092,39 +1100,37 @@ inline bool chain_applies_master_loudness(const FeqChain* chain) {
 }
 
 /**
- * The Master's auto headroom runs its look-ahead whether or not it is on, so
- * that switching it on never steps the level; game mode takes it away while
- * it has nothing to do, as it does the Maximizer's.
+ * The Master's auto headroom has a look-ahead only while it has something to
+ * hold: with the Master's loudness off the limiter is never enabled
+ * (`chain_applies_master_loudness`), and its look-ahead was 2 ms of plain
+ * delay.
  *
  * Applied at configure AND after a handover: `feq_chain_transfer_state`
  * swaps in the limiter the previous chain was running, look-ahead and all,
- * so a chain switched into game mode went on holding the sound back by the
- * previous chain's 2 ms while reporting none.
+ * so a chain without it went on holding the sound back by the previous
+ * chain's 2 ms while reporting none.
  */
 inline uint32_t chain_headroom_look_ahead(const FeqChain* chain) {
-  const bool idle = chain->settings.low_latency != 0 &&
-                    !chain_master_maximizes(chain->settings);
-  return idle ? 0u : feq_post_filter_normalizer_look_ahead(chain->sample_rate);
+  return chain_master_maximizes(chain->settings)
+             ? feq_post_filter_normalizer_look_ahead(chain->sample_rate)
+             : 0u;
 }
 
 /**
- * Game mode with the Normalizer off: its peak guard, which keeps its
- * look-ahead under bypass so that switching it on never shifts the audio,
- * gives it up. Applied wherever the leveler arrives in a chain — made for it,
- * or taken over from the previous one at a handover.
+ * The Normalizer off: its peak guard gives up its look-ahead. Applied
+ * wherever the leveler arrives in a chain — made for it, or taken over from
+ * the previous one at a handover.
  */
 inline bool chain_leveler_idle(const FeqChain* chain) {
-  return chain->settings.low_latency != 0 &&
-         chain->settings.normalizer.mode == 0;
+  return chain->settings.normalizer.mode == 0;
 }
 
 /**
- * Game mode with the De-esser off: its look-ahead goes, as Bass Punch's FIR
- * does. Read by the stage and by the latency, so the two always agree.
+ * The De-esser off: its look-ahead goes, as Bass Punch's FIR does. Read by
+ * the stage and by the latency, so the two always agree.
  */
 inline bool chain_deesser_idle(const FeqChain* chain) {
-  return chain->settings.low_latency != 0 &&
-         chain->settings.deesser.enabled == 0;
+  return chain->settings.deesser.enabled == 0;
 }
 
 #endif /* FLUIDEQ_CHAIN_INTERNAL_H */
