@@ -65,31 +65,39 @@ function SoundAgentOpen({ id }: { id: TAgentProviderId }) {
   const [isOpening, setOpening] = useState(false);
   const [didFail, setFailed] = useState(false);
   return (
-    <button
-      type="button"
-      className="button small subtle sound-agent__open"
-      disabled={isOpening}
-      aria-label={t('soundChat.own.openName', { name })}
-      title={t(
-        didFail ? 'soundChat.own.openFailed' : 'soundChat.own.openHint',
-        {
-          name,
-        },
+    <>
+      <button
+        type="button"
+        className="button small subtle sound-agent__open"
+        disabled={isOpening}
+        aria-label={t('soundChat.own.openName', { name })}
+        title={t(
+          didFail ? 'soundChat.own.openFailed' : 'soundChat.own.openHint',
+          {
+            name,
+          },
+        )}
+        onClick={() => {
+          setOpening(true);
+          openSoundAgentProvider(id)
+            .then((started) => {
+              setFailed(!started);
+              return undefined;
+            })
+            .catch(() => setFailed(true))
+            .finally(() => setOpening(false));
+        }}
+      >
+        <Glyph name={didFail ? 'alert' : 'open-out'} />
+        {t('soundChat.own.open')}
+      </button>
+      {/* Said on the line, not only in a tooltip (as FluidWallpapers'). */}
+      {didFail && (
+        <small className="sound-agent__provider-why is-failed" role="status">
+          {t('soundChat.own.openFailed', { name })}
+        </small>
       )}
-      onClick={() => {
-        setOpening(true);
-        openSoundAgentProvider(id)
-          .then((started) => {
-            setFailed(!started);
-            return undefined;
-          })
-          .catch(() => setFailed(true))
-          .finally(() => setOpening(false));
-      }}
-    >
-      <Glyph name={didFail ? 'alert' : 'open-out'} />
-      {t('soundChat.own.open')}
-    </button>
+    </>
   );
 }
 

@@ -22,14 +22,18 @@ import {
  *   registers that link the first time it is used; before that, `claude`
  *   in a terminal.
  * - Copilot: `code chat --mode agent`, VS Code's own command for its chat
- *   in agent mode (code.visualstudio.com/docs/configure/command-line).
- *   Without VS Code, the Copilot CLI's `copilot` in a terminal.
- * - Antigravity: its command line, `agy`, in a terminal.
+ *   in agent mode (code.visualstudio.com/docs/configure/command-line), VS
+ *   Code's own install first. Without VS Code, the Copilot CLI's
+ *   `copilot` in a terminal.
+ * - Antigravity: its command line, `agy`, in a terminal; without it, the
+ *   app by the `antigravity` command its installer puts on the PATH.
+ * - Cursor: the app, by its `cursor` command; Windsurf: the app, by its
+ *   `windsurf` command. Neither's chat opens from outside, so the app does
+ *   (as FluidWallpapers', 2026-12-16).
  *
- * Cursor and Windsurf document no way to open their chat from
- * outside, so their lines have no Open: a button that does nothing is worse
- * than none. Neither does a program that lives in a terminal off Windows,
- * where no terminal is the system's own to start.
+ * Nothing is offered that was not found first: a button that does nothing
+ * is worse than none. Nor is a program that lives in a terminal off
+ * Windows, where no terminal is the system's own to start.
  */
 
 export type TAgentOpener =
@@ -51,7 +55,12 @@ export interface IOpenPlaces extends IClaudeCodeEnv {
  */
 const isPlainPath = (target: string) => !/["%]/.test(target);
 
-/** A program on the member's PATH, then at the places its installers use. */
+/**
+ * A program at the places its installers use, then on the member's PATH:
+ * a `code` on the PATH may be Cursor's, which its installer can put there,
+ * so VS Code's own install comes first (FluidWallpapers found it,
+ * 2026-12-16).
+ */
 const findProgram = (
   { platform, env, isFile }: IOpenPlaces,
   name: string,
@@ -64,7 +73,7 @@ const findProgram = (
     .split(windows ? ';' : ':')
     .filter(Boolean)
     .flatMap((dir) => names.map((file) => path.join(dir, file)));
-  return [...onPath, ...installed].find(
+  return [...installed, ...onPath].find(
     (target) => isFile(target) && isPlainPath(target),
   );
 };
@@ -90,12 +99,29 @@ const vsCodeCommands = ({ platform, env }: IOpenPlaces): string[] => {
     ];
   }
   return platform === 'darwin'
-    ? [
-        '/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code',
-        '/usr/local/bin/code',
-      ]
-    : ['/usr/bin/code', '/usr/local/bin/code', '/snap/bin/code'];
+    ? ['/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code']
+    : ['/usr/bin/code', '/snap/bin/code'];
 };
+
+/** Where Cursor's installer puts its `cursor` command on Windows. */
+const cursorCommands = ({ platform, env }: IOpenPlaces): string[] =>
+  platform === 'win32' && env.LOCALAPPDATA
+    ? [
+        path.join(
+          env.LOCALAPPDATA,
+          'Programs',
+          'cursor',
+          'resources',
+          'app',
+          'bin',
+          'cursor.cmd',
+        ),
+      ]
+    : [];
+
+/** An app, by the command its installer gives it: no arguments. */
+const asApp = (program: string | undefined): TAgentOpener | undefined =>
+  program ? { kind: 'program', program, args: [] } : undefined;
 
 /** A terminal program, where a terminal can be started for it. */
 const inTerminal = (
@@ -132,7 +158,16 @@ export const agentOpener = (
         : inTerminal(places, findProgram(places, 'copilot'));
     }
     case 'antigravity':
-      return inTerminal(places, findProgram(places, 'agy'));
+      return (
+        inTerminal(places, findProgram(places, 'agy')) ??
+        asApp(findProgram(places, 'antigravity'))
+      );
+    // Neither Cursor's nor Windsurf's chat opens from outside: their app
+    // does, and the member's next press is its chat.
+    case 'cursor':
+      return asApp(findProgram(places, 'cursor', cursorCommands(places)));
+    case 'windsurf':
+      return asApp(findProgram(places, 'windsurf'));
     default:
       return undefined;
   }

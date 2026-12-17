@@ -82,15 +82,50 @@ describe('how each assistant is started', () => {
     });
   });
 
-  it('has no Open for an assistant with no documented way to start it', () => {
-    const everything = places(
-      [path.join(BIN, 'cursor.cmd')],
-      ['cursor', 'windsurf', 'antigravity'],
+  it('opens Cursor, Windsurf and the Antigravity app as apps, by the commands their installers give', () => {
+    const cursor = path.join(BIN, 'cursor.cmd');
+    const windsurf = path.join(BIN, 'windsurf.cmd');
+    const antigravity = path.join(BIN, 'antigravity.cmd');
+    const apps = places([cursor, windsurf, antigravity]);
+    expect(agentOpener('cursor', apps)).toEqual({
+      kind: 'program',
+      program: cursor,
+      args: [],
+    });
+    expect(agentOpener('windsurf', apps)).toEqual({
+      kind: 'program',
+      program: windsurf,
+      args: [],
+    });
+    // Without agy, Antigravity's app.
+    expect(agentOpener('antigravity', apps)).toEqual({
+      kind: 'program',
+      program: antigravity,
+      args: [],
+    });
+    // The control: none of them here, no Open, whatever links answer.
+    const none = places([], ['cursor', 'windsurf', 'antigravity']);
+    expect(agentOpener('cursor', none)).toBeUndefined();
+    expect(agentOpener('windsurf', none)).toBeUndefined();
+    expect(agentOpener('antigravity', none)).toBeUndefined();
+  });
+
+  it('starts VS Code for Copilot, never a `code` on the PATH that Cursor put there', () => {
+    const vsCode = path.join(
+      HOME,
+      'AppData',
+      'Local',
+      'Programs',
+      'Microsoft VS Code',
+      'bin',
+      'code.cmd',
     );
-    expect(agentOpener('cursor', everything)).toBeUndefined();
-    expect(agentOpener('windsurf', everything)).toBeUndefined();
-    // Antigravity opens by its command line, agy, and there is none here.
-    expect(agentOpener('antigravity', everything)).toBeUndefined();
+    const cursorsCode = path.join(BIN, 'code.cmd');
+    expect(agentOpener('copilot', places([cursorsCode, vsCode]))).toEqual({
+      kind: 'program',
+      program: vsCode,
+      args: ['chat', '--mode', 'agent'],
+    });
   });
 
   it('starts a terminal program on Windows only, and never from an odd path', () => {
