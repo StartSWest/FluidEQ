@@ -169,8 +169,8 @@ importers:
         specifier: ^26.15.3
         version: 26.18.0(electron-builder-squirrel-windows@26.18.0)
       electron-chromedriver:
-        specifier: ^43.8.10
-        version: 43.8.10
+        specifier: ^43.9.2
+        version: 43.9.2
       electron-devtools-installer:
         specifier: ^4.0.0
         version: 4.0.0
@@ -3273,8 +3273,8 @@ packages:
     engines: {node: '>=14.0.0'}
     hasBin: true
 
-  electron-chromedriver@43.8.10:
-    resolution: {integrity: sha512-m5zpsEocDT7K63kqZXHjx5mmBD1d71MuHEtPkzOTjP8D9uKw4lO2A8l2Mvm454XupoHNb+DJfWW8JUjViBtjDA==}
+  electron-chromedriver@43.9.2:
+    resolution: {integrity: sha512-pKxem5CdYxxpdJfG78AdbnFHu0dSlmkG5JmXEL86JQeSrLl9Zkt6vXaK5C6ZONk7t5XWSKFkCdTCuQX8Io42SA==}
     engines: {node: '>=10.12.0'}
     hasBin: true
 
@@ -10676,7 +10676,7 @@ snapshots:
       - electron-builder-squirrel-windows
       - supports-color
 
-  electron-chromedriver@43.8.10:
+  electron-chromedriver@43.9.2:
     dependencies:
       '@electron/get': 2.0.3
       extract-zip: 2.0.1

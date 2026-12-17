@@ -154,7 +154,7 @@
     "css-minimizer-webpack-plugin": "^8.0.0",
     "electron": "^43.9.2",
     "electron-builder": "^26.15.3",
-    "electron-chromedriver": "^43.8.10",
+    "electron-chromedriver": "^43.9.2",
     "electron-devtools-installer": "^4.0.0",
     "electronmon": "^2.0.4",
     "eslint": "8.57.1",
