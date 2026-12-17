@@ -324,6 +324,48 @@ describe('the frame, as the stylesheets draw it', () => {
     expect(ground.trim().endsWith('var(--surface-base)')).toBe(true);
   });
 
+  // Ivan, 2026-12-16, Bauhaus, the meter's foot circled: "add bottom margin
+  // to those meters so they don't go like that to the bottom in same line".
+  // The pane's foot stands the frame's foot over the bar, and the column ran
+  // to the bar: the meter ended 2px over the pane's edge.
+  it('stands the side bar’s foot on its pane’s, so the meter keeps its air inside the pane', () => {
+    const widths = valueOf(frame, `${SHELL} > .side-bar`, 'border-width');
+    expect(widths).toHaveLength(1);
+    // The third of its widths, the foot.
+    expect(widths[0]).toMatch(
+      /\) calc\(var\(--frame-foot, 10px\) \+ 2px \+ var\(--plate-seam-room, 0px\) \* 0\.9\)$/,
+    );
+  });
+
+  // Ivan, the same day, the Store in Bauhaus: "fix the store page bg with
+  // border corner radius". The Plus tab's card is the tab's own page inside
+  // its panel, and kept its own 8px corners and edge in a square pane.
+  it('turns the Plus tab’s card with its pane and gives the pane its edge, as every page’s card does', () => {
+    const card =
+      '> .middle-content > .workspace-tab-panel--community > .community--plus';
+    const panel = '> .middle-content > .workspace-tab-panel';
+    const of = (end: string, property: string) =>
+      frame
+        .filter((rule) =>
+          rule.selectors.some((selector) => selector.endsWith(end)),
+        )
+        .map((rule) => rule.declarations.get(property))
+        .filter(Boolean)
+        .sort();
+    expect(of(card, 'border-radius')).toEqual(of(panel, 'border-radius'));
+    expect(of(card, 'border-radius')).toHaveLength(3);
+    expect(of(card, 'border-color')).toEqual(['transparent']);
+  });
+
+  // Ivan, the same day, Bauhaus: a blue strip under the sound panel beside
+  // the window's grey, "the blue bottom part overflow". The ground is a list
+  // of layers in one variable and `fixed` reached its last one only: the
+  // theme's blue disc at the window's foot stood again at the panel's.
+  it('lays every layer of the window’s ground under a pane from the window’s corner', () => {
+    const panel = `${SHELL} > .right-content:is(.is-shown, .is-sliding) > .right-content__panel`;
+    expect(valueOf(frame, panel, 'background-attachment')).toEqual(['fixed']);
+  });
+
   it('gives the side bar’s column the seam’s room, and nothing with no seam', () => {
     const shell = rulesOf('App.scss').filter(
       (rule) =>
@@ -392,6 +434,18 @@ describe('the plate under the frame', () => {
     const bands = onPlate(' .main-content');
     expect(bands.map((rule) => rule.declarations.get('background'))).toEqual([
       'none',
+    ]);
+  });
+
+  // Ivan, 2026-12-16, Bauhaus, the rack's page with its graph put away:
+  // the rail's hairline ran past the plate's foot, "that line overflow".
+  // The seam's room had taken the place of the plate's foot.
+  it('stands the rack’s page on the plate’s foot when no graph stands under it, the seam’s room on top', () => {
+    const page = onPlate(
+      '> .middle-content:not(:has(~ .graph-wrapper)) > .workspace-tab-panel.workspace-tab-panel--dsp',
+    );
+    expect(page.map((rule) => rule.declarations.get('margin-bottom'))).toEqual([
+      'calc(var(--frame-foot, 10px) + var(--plate-seam-room, 0px))',
     ]);
   });
 
@@ -503,9 +557,10 @@ describe('the sliders’ face in the graph’s card, off the plate', () => {
   // inside the graph's card ("in mic it is a card inside, only tinted, which
   // is not what I want").
   const card = rulesOf('GraphCard.scss');
-  // As compiled: the attribute's value loses its quotes.
+  // As compiled: the attribute's value loses its quotes. Under a scene too
+  // (11fd54ccc): off a scene or on one, the face fills the panel.
   const PANEL =
-    ':root[data-slider-cap]:not([data-slider-pane=app]):not(.is-scene-column) .app-workspace > .center-workspace > .graph-wrapper.graph-card-panel > .graph-card-panel__scroll:has(> .main-content)';
+    ':root[data-slider-cap]:not([data-slider-pane=app]) .app-workspace > .center-workspace > .graph-wrapper.graph-card-panel > .graph-card-panel__scroll:has(> .main-content)';
 
   it('fills the card’s panel while it holds the bands, down to the card’s foot', () => {
     const [panel] = having(card, PANEL);

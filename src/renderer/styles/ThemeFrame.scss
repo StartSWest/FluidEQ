@@ -204,11 +204,21 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
   // it stands clear of the rim's two lines too (the edge and a bevel's inner
   // one): the meter ran down onto them, the pane's foot being where the
   // column's own padding ends.
+  //
+  // AND CLEAR OF THE PANE'S FOOT WHERE IT RISES (Ivan, 2026-12-16, Bauhaus,
+  // the meter's foot circled: "you need to add bottom margin to those
+  // meters so they don't go like that to the bottom in same line"). The
+  // pane's foot stands the frame's foot over the bar (`$pane-foot`), and
+  // the column ran to the bar: the meter's own plate ended 2px over the
+  // pane's edge and read as the same line. The column stands its foot on the
+  // pane's, so the meter keeps the column's own 10px under it inside the
+  // pane, as it keeps them over the bar with no theme. Joined, the foot is
+  // 0 and nothing changes.
   #{$shell} > .side-bar {
     border: solid transparent;
     border-width: calc(var(--plate-seam-room, 0px) * 0.7)
       calc(var(--plate-seam-room, 0px) / 2)
-      calc(2px + var(--plate-seam-room, 0px) * 0.9);
+      calc(#{$pane-foot} + 2px + var(--plate-seam-room, 0px) * 0.9);
     background: none;
     box-shadow: none;
   }
@@ -392,7 +402,14 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
   // and its place, as the plate's boxes keep theirs (`DevicePlate.scss`),
   // and gives up its edge: a border of no colour, and the ground inside it,
   // so the pane's own edge is the line round the centre on every page.
+  //
+  // The Plus tab's card is not its panel but the tab's own page inside it
+  // (`.community--plus`, `PlusRail.scss`), so it is named beside the panel
+  // here and below. It kept its own edge and its 8px corners: a rounded card
+  // in a square pane (Ivan, 2026-12-16, the Store in Bauhaus: "fix the store
+  // page bg with border corner radius").
   > .middle-content > .workspace-tab-panel,
+  > .middle-content > .workspace-tab-panel--community > .community--plus,
   > .graph-wrapper {
     border-color: transparent;
     background-clip: padding-box;
@@ -402,20 +419,23 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
   // (`layout.radius`): a card's own 8px stood square out of a rounder pane,
   // or round inside a square one. A page with the graph's card under it (or
   // over it) shares the pane's corners with it.
-  > .middle-content > .workspace-tab-panel {
+  > .middle-content > .workspace-tab-panel,
+  > .middle-content > .workspace-tab-panel--community > .community--plus {
     border-radius: $frame-radius;
   }
 
-  &:has(> .graph-wrapper):not(.is-graph-first)
-    > .middle-content
-    > .workspace-tab-panel {
-    border-radius: $frame-radius $frame-radius 0 0;
+  &:has(> .graph-wrapper):not(.is-graph-first) > .middle-content {
+    > .workspace-tab-panel,
+    > .workspace-tab-panel--community > .community--plus {
+      border-radius: $frame-radius $frame-radius 0 0;
+    }
   }
 
-  &.is-graph-first:has(> .graph-wrapper)
-    > .middle-content
-    > .workspace-tab-panel {
-    border-radius: 0 0 $frame-radius $frame-radius;
+  &.is-graph-first:has(> .graph-wrapper) > .middle-content {
+    > .workspace-tab-panel,
+    > .workspace-tab-panel--community > .community--plus {
+      border-radius: 0 0 $frame-radius $frame-radius;
+    }
   }
 
   &:not(.is-graph-first) > .graph-wrapper {

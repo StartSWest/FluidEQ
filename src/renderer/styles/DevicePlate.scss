@@ -290,9 +290,16 @@ $plate-inner-radius: $frame-inner-radius;
   // the column after the page too (`SoundChatColumn`), and `:last-child`
   // lost the room at the foot the moment it opened, so the pane ran down
   // over the seam to the plate's edge.
+  //
+  // On top of the plate's own foot, not in its place: the page stood on the
+  // column's foot, the plate's foot over it (`$pane-foot`), and what the
+  // page draws down its height ran past the plate's edge into the gap over
+  // the bar (Ivan, 2026-12-16, Bauhaus, the rack's page with its graph put
+  // away, the rail's hairline circled where it crossed the plate's foot:
+  // "that line overflow").
   > .middle-content:not(:has(~ .graph-wrapper))
     > .workspace-tab-panel.workspace-tab-panel--dsp {
-    margin-bottom: var(--plate-seam-room, 0px);
+    margin-bottom: calc(#{$pane-foot} + var(--plate-seam-room, 0px));
   }
 }
 

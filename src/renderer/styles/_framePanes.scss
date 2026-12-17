@@ -68,5 +68,12 @@ $pane-rim-room: 2px;
       fixed,
     var(--theme-ground-layers, linear-gradient(transparent 0 0)) fixed,
     $surface-base;
+  // Every layer from the window's corner. The ground is a list of layers in
+  // one variable, and the `fixed` written after it reached only its last
+  // one: the others were laid from the pane's own corner (Ivan, 2026-12-16,
+  // Bauhaus: its blue disc, laid at the window's foot, stood again at the
+  // sound panel's foot, a blue strip under the pane beside the window's
+  // grey: "the blue bottom part overflow"). One value is every layer's.
+  background-attachment: fixed;
   background-blend-mode: normal, var(--theme-ground-blend, normal);
 }
