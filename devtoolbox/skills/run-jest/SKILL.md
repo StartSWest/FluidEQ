@@ -74,7 +74,18 @@ node <this skill's folder>/scripts/run-tests-one-worker.cjs <list> <new json> --
 
 One recycled worker (1.5 GB limit): plain `--runInBand` crashed twice after 6
 and 415 files, and sixteen workers froze the machine. Where several sessions
-work on one machine, one of them runs it for all.
+work on one machine, only the coordinator runs it, once per batch of landed
+work and only when that batch makes it worth it; a working session never runs
+it. A working session makes its change and runs the test files that change
+touches, each new test with one control that shows it can fail: suites run
+again and again and twenty-mutation sweeps filled the machine and spent the
+subscription in two days (2026-12-17).
+
+The session that lands others' work never re-runs a hand-off's tests before
+landing it: the working session already ran them, and re-running each one on a
+loaded machine turned every landing into 5-15 minutes and queued the rest
+behind it. It checks that the change applies and type-checks, lands it, and
+leaves the tests to that one run.
 
 ## Writing tests
 
