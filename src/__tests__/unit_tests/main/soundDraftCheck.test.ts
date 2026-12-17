@@ -64,6 +64,12 @@ const toolsFor = (before: THeard, drafts: THeard[]) => {
       noteHeard: () => undefined,
     },
     kept: { read: () => undefined, write: () => undefined },
+    // No other tuning has the output.
+    output: {
+      take: async () => ({ ok: true }),
+      release: () => undefined,
+      doneListening: () => undefined,
+    },
   } as unknown as ISoundToolsDeps;
   const tool = createSoundTools(deps).find(({ name }) => name === 'try_draft');
   if (!tool) {

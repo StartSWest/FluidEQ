@@ -391,7 +391,12 @@ export type TSoundAskWhat =
   | { what: 'keep'; name: string }
   | { what: 'apply'; kept: TSoundKept };
 
-export type TSoundAsk = { id: number } & TSoundAskWhat;
+/**
+ * An ask as the window gets it: the chat key of the tuning asking
+ * (`soundChatKeys.ts`), since several tune at once and a draft is for its
+ * own tuning's record.
+ */
+export type TSoundAsk = { id: number; chat: string } & TSoundAskWhat;
 
 export type TSoundAnswer =
   { ok: true; value: unknown } | { ok: false; reason: string };
@@ -413,4 +418,6 @@ export interface ISoundProgress {
   title?: string;
   done: number;
   total: number;
+  /** The chat key of the tuning measuring; none from a main of before. */
+  chat?: string;
 }

@@ -7,6 +7,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { createSoundChat } from '../../../main/soundChat/soundChat';
+import { SOUND_CHAT_KEY } from '../../../common/soundChat/soundChat';
 
 // Each measuring player made, in the order it was made, counting its stops.
 const mockPlayers: { stops: number }[] = [];
@@ -34,7 +35,7 @@ describe("Smart EQ's measuring player is its own", () => {
     handle: (channel, _refused, listener) => {
       handlers.set(channel, listener);
     },
-    signal: () => quiet.signal,
+    signalOf: () => quiet.signal,
     library: () => undefined,
     version: '0.0.0',
   });
@@ -44,12 +45,17 @@ describe("Smart EQ's measuring player is its own", () => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
+  // Smart EQ's player, then the member's own AI's, are made with the sound
+  // chat; a tuning's when its key is first used.
+  const general = sound.tuningOf(SOUND_CHAT_KEY);
+
   it('is not the one the chat measures with', () => {
-    expect(mockPlayers).toHaveLength(2);
+    expect(general).toBeDefined();
+    expect(mockPlayers).toHaveLength(3);
   });
 
   it('a Smart EQ run ending leaves the chat its player', () => {
-    const [chat, smart] = mockPlayers;
+    const [smart, , chat] = mockPlayers;
     handlers.get('smart-eq-end')?.(undefined);
     expect(smart.stops).toBe(1);
     // A reply may be measuring with this one right now.
@@ -57,9 +63,9 @@ describe("Smart EQ's measuring player is its own", () => {
   });
 
   it('a reply ending leaves Smart EQ its player', () => {
-    const [chat, smart] = mockPlayers;
+    const [smart, , chat] = mockPlayers;
     const before = smart.stops;
-    sound.replyEnded();
+    general?.replyEnded();
     expect(chat.stops).toBe(1);
     expect(smart.stops).toBe(before);
   });

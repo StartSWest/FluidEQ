@@ -59,6 +59,10 @@ import createTranscriptCache from './transcriptCache';
 import { stageViewLine } from '../studioAgent/viewsTool';
 import createAccountSwitch from './accountSwitch';
 import { SOUND_CHAT_KEY } from '../../common/soundChat/soundChat';
+import {
+  isSoundChatKey,
+  soundChatFolderName,
+} from '../../common/soundChat/soundChatKeys';
 import { createSoundChat, type ISoundLibrary } from '../soundChat/soundChat';
 import {
   claudeConfigFolder,
@@ -156,13 +160,19 @@ export const createStudioChat = ({
   const sharing = path.resolve(shared) !== path.resolve(root);
   /**
    * A project's chat folder: the shared one, by its folder; FluidEQ's own,
-   * by its id, for a project no list names a folder for.
+   * by its id, for a project no list names a folder for. A record's tuning
+   * (`soundChatKeys.ts`) by its folder's name beside the general one's: an
+   * album's key is longer than a folder's name may be.
    */
+  const chatFolderNameOf = (projectId: string) =>
+    isSoundChatKey(projectId) && projectId !== SOUND_CHAT_KEY
+      ? `${encodeURIComponent(SOUND_CHAT_KEY)}-${soundChatFolderName(projectId)}`
+      : encodeURIComponent(projectId);
   const chatDirOf = (projectId: string) => {
     const folder = sharing ? folderOf(projectId) : undefined;
     return folder
       ? sharedChatDir(shared, folder)
-      : path.join(root, encodeURIComponent(projectId));
+      : path.join(root, chatFolderNameOf(projectId));
   };
   const transcripts = createTranscripts(chatDirOf);
   /** The chats whose lock FluidEQ holds now. */
@@ -215,28 +225,34 @@ export const createStudioChat = ({
     userDataDir,
     pageOf,
     handle,
-    signal: () =>
-      sessions.get(SOUND_CHAT_KEY)?.controller?.signal ?? nothingRunning.signal,
+    signalOf: (key) =>
+      sessions.get(key)?.controller?.signal ?? nothingRunning.signal,
     library,
     version,
     ...(logger ? { logger } : {}),
   });
   /**
-   * The chat the window is on: the sound chat while its pane is in front on
-   * the DSP page, otherwise the open project's. One window shows one chat,
-   * so every action from it is on that one.
+   * The chat the window is on: a tuning's while the sound chat's pane is in
+   * front, otherwise the open project's. One window shows one chat, so
+   * every action from it is on that one. The window names the tuning in
+   * front (`soundChatKeys.ts`); `true` from an older window is the
+   * general one.
    */
-  let soundInFront = false;
+  let soundInFront: string | undefined;
   handle('sound-chat-front', undefined, (on) => {
-    soundInFront = on === true;
+    if (isSoundChatKey(on)) {
+      soundInFront = on;
+    } else {
+      soundInFront = on === true ? SOUND_CHAT_KEY : undefined;
+    }
   });
   const frontProject = (): TAgentProject =>
     soundInFront
-      ? { ok: true, id: sound.key, folder: sound.folder }
+      ? { ok: true, id: soundInFront, folder: sound.folderOf(soundInFront) }
       : agentProject();
-  // The sound chat's folder is FluidEQ's own: never a scene from outside.
+  // A tuning's folder is FluidEQ's own: never a scene from outside.
   const sceneMustAsk = mustAsk
-    ? (projectId: string) => projectId !== sound.key && mustAsk(projectId)
+    ? (projectId: string) => !isSoundChatKey(projectId) && mustAsk(projectId)
     : undefined;
   const pictures = createChatPictures({
     root,
@@ -265,9 +281,7 @@ export const createStudioChat = ({
     });
     if (entry.kind === 'claude' && entry.state !== 'working') {
       onReplyEnded?.(projectId);
-      if (projectId === sound.key) {
-        sound.replyEnded();
-      }
+      sound.tuningOf(projectId)?.replyEnded();
       // Once nothing more goes on in it (a queued message starts the next
       // turn at once), the chat is FluidWallpapers' to write again.
       setImmediate(() => {
@@ -461,7 +475,7 @@ export const createStudioChat = ({
       claimChat(projectId, folder);
     },
     ...(sceneMustAsk ? { mustAsk: sceneMustAsk } : {}),
-    closedOf: (projectId) => (projectId === sound.key ? sound : undefined),
+    closedOf: (projectId) => sound.tuningOf(projectId),
     following: accountSwitch.follow,
     // What waited on a chat ended for a switch goes on, on the new account,
     // as it would have on the old one; a chat answering again by then reads
@@ -533,7 +547,7 @@ export const createStudioChat = ({
    * view without the AI having to ask (Ivan, 2026-11-12).
    */
   const stageView = (projectId: string) =>
-    door.shapeNow && projectId !== sound.key
+    door.shapeNow && !isSoundChatKey(projectId)
       ? [{ words: stageViewLine(door.shapeNow()) }]
       : [];
 
@@ -848,9 +862,7 @@ export const createStudioChat = ({
    * dropped, so it is read from disk again.
    */
   const letGo = (projectId: string) => {
-    if (projectId === sound.key) {
-      sound.forget();
-    }
+    sound.tuningOf(projectId)?.forget();
     chatSessions.end(projectId);
     unload(projectId);
     pictures.asks.forget(projectId);
@@ -884,9 +896,10 @@ export const createStudioChat = ({
     },
     agentProject: frontProject,
     restored: (projectId) => {
-      if (projectId === sound.key) {
-        sound.restored().catch(() => undefined);
-      }
+      sound
+        .tuningOf(projectId)
+        ?.restored()
+        .catch(() => undefined);
     },
     isBusy,
     activeChat,

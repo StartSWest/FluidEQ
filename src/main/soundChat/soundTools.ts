@@ -19,6 +19,8 @@ import type { IMcpTool, IMcpToolResult } from '../studioAgent/mcpProtocol';
 import createMeasureAlbum, { type ISoundAlbum } from './soundAlbumTool';
 import createReadSound from './soundReadTool';
 import soundToolList from './soundToolList';
+import type { TOutputTaken } from './outputLock';
+import createOutputTools, { NO_OUTPUT, waitedNote } from './soundOutputTools';
 import {
   SOUND_MEASURE_MOST_SECONDS,
   type TSoundRender,
@@ -73,6 +75,18 @@ export interface ISoundToolsDeps {
   kept: {
     read(): TSoundKept | undefined;
     write(kept: TSoundKept | undefined): void;
+  };
+  /**
+   * The output, which one tuning has at a time (`outputLock.ts`): taken to
+   * listen and to put a draft on, waited for while another tuning has it.
+   */
+  output: {
+    take(
+      why: 'listening' | 'draft',
+      signal: AbortSignal,
+    ): Promise<TOutputTaken>;
+    release(): void;
+    doneListening(): void;
   };
 }
 
@@ -161,7 +175,17 @@ const createSoundTools = ({
   progress,
   facts,
   kept,
+  output,
 }: ISoundToolsDeps): IMcpTool[] => {
+  const { takeOutput, listenLive, keep, bringBack } = createOutputTools({
+    ask,
+    measuring,
+    noteHeard: facts.noteHeard,
+    kept,
+    output,
+    said,
+    failed,
+  });
   /** A read the window answers, handed on as it came. */
   const fromWindow =
     (what: (args: Record<string, unknown>) => TSoundAskWhat | string) =>
@@ -405,12 +429,22 @@ const createSoundTools = ({
         unmet = ` Not all of the check was met: ${is}. Tell the member in one sentence, and leave it on.`;
       }
     }
+    // The draft goes on the output, which this tuning now holds until the
+    // member keeps it or brings back what was before.
+    const hadDraft = kept.read()?.kind === 'draft';
+    const taken = await takeOutput('draft');
+    if (!taken.ok) {
+      return failed(NO_OUTPUT);
+    }
     const put = await ask({
       ...asking,
       apply: true,
       ...(check ? { check } : {}),
     });
     if (!put.ok) {
+      if (!hadDraft) {
+        output.release();
+      }
       return failed(put.reason);
     }
     refused = 0;
@@ -423,64 +457,11 @@ const createSoundTools = ({
         check
           ? `It is playing now, checked.${unmet}`
           : 'It is playing now, NOT checked on any song: say so, or check it with check_on or check_draft.'
-      }${
+      }${waitedNote(taken.waitedFor)}${
         card?.curveOnly
           ? ' Equalizer APO is the engine: only the Curve is heard across the system; the filters play in the Library player alone. Tell the member.'
           : ''
       }`,
-    });
-  };
-
-  const listenLive = async (
-    args: Record<string, unknown>,
-  ): Promise<IMcpToolResult> => {
-    const seconds = Math.max(
-      5,
-      Math.min(typeof args.seconds === 'number' ? args.seconds : 20, 30),
-    );
-    const song = typeof args.song === 'string' ? args.song.trim() : '';
-    const answer = await ask({
-      what: 'live',
-      seconds,
-      ...(song ? { song } : {}),
-    });
-    if (!answer.ok) {
-      return failed(answer.reason);
-    }
-    facts.noteHeard();
-    return said(answer.value);
-  };
-
-  const keep = async (
-    args: Record<string, unknown>,
-  ): Promise<IMcpToolResult> => {
-    const name = typeof args.name === 'string' ? args.name.trim() : '';
-    if (!name) {
-      return failed('Give the preset a name.');
-    }
-    const answer = await ask({ what: 'keep', name });
-    if (!answer.ok) {
-      return failed(answer.reason);
-    }
-    kept.write(undefined);
-    return said(answer.value);
-  };
-
-  const bringBack = async (): Promise<IMcpToolResult> => {
-    const now = kept.read();
-    if (!now) {
-      return failed(
-        'There is nothing to bring back: no draft of this chat is playing.',
-      );
-    }
-    const back: TSoundKept = { kind: 'before', before: now.before };
-    const answer = await ask({ what: 'apply', kept: back });
-    if (!answer.ok) {
-      return failed(answer.reason);
-    }
-    kept.write(back);
-    return said({
-      done: 'The sound from before the chat is playing again. The draft is still in the chat: the member can bring it back from its card.',
     });
   };
 
