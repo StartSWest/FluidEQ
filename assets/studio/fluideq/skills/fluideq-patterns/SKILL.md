@@ -74,8 +74,10 @@ from nowhere.
 // in the same aspect-corrected space.
 vec3 buildAndDrop(vec3 col, vec2 p, vec2 subject) {
   float build = uSong.y;
-  float drop = uSong.z;
-  float since = -0.7 * log2(max(drop, 0.001));
+  // uSong.z jumps from 0 to 1 the frame the drop lands, then halves every
+  // 0.7 s: eased in over a fifth of a second, nothing it moves jumps.
+  float since = -0.7 * log2(max(uSong.z, 0.001));
+  float drop = uSong.z * smoothstep(0.0, 0.2, since);
   float seed = fract(sin(uSong.w * 91.7) * 43758.5453);
   float away = length(p - subject);
 
@@ -93,6 +95,9 @@ vec3 buildAndDrop(vec3 col, vec2 p, vec2 subject) {
 
 - `since` is the time since the drop in seconds: time a jump's arc, a
   camera's pull-back or a burst of particles by it.
+- Never add raw `uSong.z` to a position, a size or an angle: it jumps from
+  0 to 1 in one frame, so whatever it moves jumps at every drop (balloons,
+  pines and kelp did in published scenes). Use the eased `drop` above.
 - `uSong.w` counts the drops: hash it so no two look alike.
 - The lift over the whole picture stays small (the 0.12): large areas must
   not flash. The ring carries the brightness, where it is narrow.
