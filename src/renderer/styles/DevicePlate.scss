@@ -154,6 +154,18 @@ $plate-inner-radius: $frame-inner-radius;
     background: var(--stage-band) padding-box;
   }
 
+  // The rack page's head ends on the same line as the EQ page's: the
+  // screen's bezel, at its width, rather than a rule of its own, so the two
+  // heads read as one part of the plate (Ivan, 2026-12-17, Blued Steel:
+  // "make both top header on DSP and eq the same style and border").
+  .dsp-studio__bar {
+    border-bottom: var(--stage-bezel-width) solid transparent;
+    background:
+      var(--stage-band) padding-box,
+      var(--stage-bezel) border-box;
+    box-shadow: none;
+  }
+
   // A row of tabs is a band across the plate. The EQ page's own row stands
   // under the screen, whose bezel is the line over it, and over the sliders,
   // with a rule between.

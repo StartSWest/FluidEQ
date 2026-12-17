@@ -228,3 +228,16 @@ describe('a theme that names its own "on"', () => {
     ).toBe(true);
   });
 });
+
+describe("the rack page's head on a theme's plate", () => {
+  it("ends on the screen's bezel, the line the EQ page's head ends on", () => {
+    const bar = where(plate, (sel) => sel.endsWith(' .dsp-studio__bar'));
+    expect(first(bar, 'border-bottom')).toBe(
+      'var(--stage-bezel-width) solid transparent',
+    );
+    expect(first(bar, 'background')).toContain('var(--stage-bezel) border-box');
+    // Control: the EQ page's head draws no line of its own over the screen.
+    const head = where(plate, (sel) => sel.endsWith('> .center-head'));
+    expect(first(head, 'border-bottom')).toBeUndefined();
+  });
+});
