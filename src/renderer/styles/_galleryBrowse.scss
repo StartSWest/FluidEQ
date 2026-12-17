@@ -340,7 +340,7 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 // The categories and, beside them, the switches that narrow whatever is
-// chosen ("Not mine yet", the live wallpapers).
+// chosen ("Not mine yet").
 .gallery-filters,
 .gallery-switches,
 .gallery-chips {
@@ -383,20 +383,10 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-// On the gallery's own page the categories are one segmented choice, the
-// app's toggle (`segmented-track`, `segmented-option`, as the Karaoke and
-// the DSP pages draw theirs): one quiet outline round the row and the chosen
-// category lit inside it (Ivan, 2026-11-17: "fix the filter buttons to be
-// like in the karaoke, a toggle"). Twelve outlined buttons in a row read as
-// twelve separate actions. On one line, scrolling sideways under the pointer
-// where the bar is too narrow, never wrapping into a second track. They live
-// in the pinned bar over the scroller now (`.gallery-pinned`); this rule
-// named the page they used to stand in, and stopped applying when they moved.
-//
-// The switches stand in a track of their own beside the categories, outside
-// their scroll: inside it, "Not mine yet" sat past the track's end at 900px
-// and the live wallpapers' switch past it even at 1280px, a filter on the
-// list that nobody could see. The categories' track gives way; theirs never.
+// On the gallery's own page the categories stand behind one key with its
+// panel, beside the choice of app (`_galleryCategories.scss`; Ivan,
+// 2026-12-16: "B boton y panel"), and the switches in a track of their own:
+// one line at every width, nothing to scroll.
 .gallery-pinned > .gallery-filters {
   flex: 1 1 100%;
   flex-wrap: nowrap;
@@ -405,7 +395,6 @@ it under the terms of the GNU General Public License version 3 or later.
   min-width: 0;
 }
 
-.gallery-pinned > .gallery-filters > .gallery-chips,
 .gallery-pinned > .gallery-filters > .gallery-switches {
   @include segmented-track;
   flex-wrap: nowrap;
@@ -441,37 +430,7 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 // After the shared track, whose own `flex` would otherwise win: the
-// categories give way and scroll, the switches keep their size.
-// The categories that do not fit fade into the edge they scroll past, as the
-// Gaming Lab's filters do, so a cut one reads as more to come.
-.gallery-pinned > .gallery-filters > .gallery-chips {
-  --fade-back: 0px;
-  --fade-forward: 0px;
-
-  flex: 0 1 auto;
-  overflow-x: auto;
-  scrollbar-width: none;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 var(--fade-back),
-    #000 calc(100% - var(--fade-forward)),
-    transparent
-  );
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  &.has-back {
-    --fade-back: 28px;
-  }
-
-  &.has-forward {
-    --fade-forward: 28px;
-  }
-}
-
+// switches keep their size.
 .gallery-pinned > .gallery-filters > .gallery-switches {
   flex: none;
 }

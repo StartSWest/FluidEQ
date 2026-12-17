@@ -637,6 +637,8 @@ const help = {
   'help.gallery.sort': '最喜歡的、本週喜歡的或最新的。',
   'help.gallery.categoriesName': '類別',
   'help.gallery.categories': '表現出一種景象。',
+  'help.gallery.app':
+    '顯示為 FluidEQ 製作的場景、為 FluidWallpapers 製作的場景，或兩者。',
   'help.gallery.mine': '您發布的場景以及他們的喜歡。',
   'help.gallery.cardName': '一個場景',
   'help.gallery.card':

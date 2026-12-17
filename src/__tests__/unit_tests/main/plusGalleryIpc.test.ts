@@ -324,6 +324,26 @@ describe('listing', () => {
     });
   });
 
+  it("leaves out a FluidWallpapers scene this FluidEQ would not draw whole, from the server's answer too", async () => {
+    rows = [
+      row(),
+      row({ scene_id: 'pink-sky', kind: 'wallpaper', contract: 9 }),
+      // Written against overlays FluidEQ does not draw, and one whose
+      // contract the server did not say: neither listed.
+      row({ scene_id: 'paper-sea', kind: 'wallpaper', contract: 10 }),
+      row({ scene_id: 'unsaid', kind: 'wallpaper' }),
+    ];
+    setup();
+    const listed = await invoke<Promise<TGalleryListOutcome>>(
+      'plus-gallery-list',
+      { sort: 'liked' },
+    );
+    expect(listed.ok && listed.scenes.map((scene) => scene.sceneId)).toEqual([
+      'neon-city',
+      'pink-sky',
+    ]);
+  });
+
   it('leaves out a scene this computer knows is blocked', async () => {
     setup();
     store.setBlocked([memberSceneFingerprint(SOMEONE, 'neon-city')]);

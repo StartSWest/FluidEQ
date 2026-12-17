@@ -6,6 +6,7 @@ import {
   type IMemberLookRef,
 } from './memberScenes';
 import { readSceneCamera, type ISceneCameraLimits } from './sceneCamera';
+import { SCENE_CONTRACT_VERSION } from './sceneUniformContract';
 import { isWallpaperKind, type TSceneKind } from './sceneKind';
 import {
   isPremiumLookId,
@@ -79,6 +80,9 @@ export const PLUS_CATEGORIES = [
 ] as const;
 
 export type TPlusCategory = (typeof PLUS_CATEGORIES)[number];
+
+/** How many of a list's scenes each category holds, every category named. */
+export type TCategoryCounts = Record<TPlusCategory, number>;
 
 export const isPlusCategory = (value: unknown): value is TPlusCategory =>
   typeof value === 'string' &&
@@ -199,7 +203,28 @@ export interface IGalleryScene {
    * every row from a server before the type, where every scene is FluidEQ's.
    */
   wallpaper?: true;
+  /**
+   * What the scene was written against (one numbering for FluidEQ and
+   * FluidWallpapers; 10 is FluidWallpapers' overlays), where the listing
+   * says it: official scenes (fluideq-premium 0169). Absent for a member's
+   * scene, whose contract is inside its signed pack.
+   */
+  contract?: number;
 }
+
+/**
+ * Whether FluidEQ draws a scene whole. Its own always; a FluidWallpapers
+ * scene only once the listing says it was written against no more than
+ * FluidEQ draws (Ivan, 2026-12-16: "so it seems fluidwallaper scenes not
+ * showing in here? we need a filter to show them"). Past that it would play
+ * without its overlays, unlike its picture; with no contract said it is not
+ * known, and is left out.
+ */
+export const sceneDrawnHere = (
+  scene: Pick<IGalleryScene, 'wallpaper' | 'contract'>,
+): boolean =>
+  !scene.wallpaper ||
+  (scene.contract !== undefined && scene.contract <= SCENE_CONTRACT_VERSION);
 
 /**
  * One version of a scene, as `scene_version_history` lists it. History only:
@@ -461,8 +486,15 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
     // reading every official row as FluidEQ's showed one as made for FluidEQ
     // (Ivan, 2026-11-29). A server before 0132 answers 'fluideq' for them.
     ...(isWallpaperKind(value.kind) ? { wallpaper: true } : {}),
+    ...readContract(value.contract),
   };
 };
+
+/** `contract`: a whole number from 1, or absent (a member's row, an older listing). */
+const readContract = (value: unknown): Pick<IGalleryScene, 'contract'> =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 1
+    ? { contract: value }
+    : {};
 
 /** `first_published_at`: a time, null, or absent from an older server. */
 const readFirstPublished = (

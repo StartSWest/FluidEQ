@@ -6,9 +6,11 @@ import {
   isGallerySort,
   isPlusCategory,
   isReportReason,
+  sceneDrawnHere,
   type IGalleryQuery,
   type IGalleryScene,
   type IGalleryVersion,
+  type TCategoryCounts,
 } from '../../common/plusGallery';
 import { isSceneKind } from '../../common/sceneKind';
 import { premiumLookId, type IScenePack } from '../../common/scenePacks';
@@ -65,6 +67,11 @@ export type TGalleryListOutcome =
       ok: true;
       scenes: IGalleryScene[];
       more: boolean;
+      /**
+       * What each category holds under the same question, where the catalog
+       * on this computer answered; the server's query cannot say.
+       */
+      counts?: TCategoryCounts;
     }
   | { ok: false; reason: TGalleryFailure };
 
@@ -336,10 +343,15 @@ export const registerPlusGalleryIpc = ({
     // holds is asked as well, so the two can never disagree on screen.
     return {
       ok: true,
+      // A FluidWallpapers scene FluidEQ would not draw whole is left out of
+      // the server's answer too, which cannot tell (`sceneDrawnHere`).
       scenes: listed.scenes.filter(
-        (scene) => !store.isBlocked(scene.authorId, scene.sceneId),
+        (scene) =>
+          sceneDrawnHere(scene) &&
+          !store.isBlocked(scene.authorId, scene.sceneId),
       ),
       more: listed.more,
+      ...('counts' in listed && listed.counts ? { counts: listed.counts } : {}),
     };
   };
 

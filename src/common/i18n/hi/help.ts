@@ -694,6 +694,8 @@ const help: Record<keyof typeof en, string> = {
   'help.gallery.sort': 'सबसे ज़्यादा पसंद, इस हफ़्ते पसंद किए गए, या सबसे नए।',
   'help.gallery.categoriesName': 'श्रेणियाँ',
   'help.gallery.categories': 'एक तरह के सीन दिखाता है।',
+  'help.gallery.app':
+    'FluidEQ के लिए बने सीन, FluidWallpapers के लिए बने सीन, या दोनों दिखाता है।',
   'help.gallery.mine': 'आपके प्रकाशित सीन, उनकी पसंद के साथ।',
   'help.gallery.cardName': 'एक सीन',
   'help.gallery.card':

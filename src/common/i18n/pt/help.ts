@@ -702,6 +702,8 @@ const help: Record<keyof typeof en, string> = {
   'help.gallery.sort': 'Mais curtidas, curtidas nesta semana ou mais novas.',
   'help.gallery.categoriesName': 'Categorias',
   'help.gallery.categories': 'Mostra um tipo de cena.',
+  'help.gallery.app':
+    'Mostra as cenas feitas para o FluidEQ, as feitas para o FluidWallpapers ou ambas.',
   'help.gallery.mine': 'As cenas que você publicou, com as curtidas delas.',
   'help.gallery.cardName': 'Uma cena',
   'help.gallery.card':

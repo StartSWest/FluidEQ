@@ -108,9 +108,14 @@ describe('the bar over the gallery', () => {
     expect(
       within(bar).getByRole('searchbox', { name: en['plus.gallery.search'] }),
     ).toBeInTheDocument();
-    // The categories stand in it with the search, the switch among them.
+    // The categories' key and the choice of app stand in it with the search.
     expect(
-      within(bar).getByRole('group', { name: en['plus.gallery.categories'] }),
+      within(bar).getByRole('button', {
+        name: en['plus.gallery.allCategories'],
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(bar).getByRole('group', { name: en['plus.gallery.app'] }),
     ).toBeInTheDocument();
     const name = within(bar).getByRole('heading', {
       name: en['plus.visualizers.title'],

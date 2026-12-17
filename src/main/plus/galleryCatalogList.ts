@@ -3,6 +3,7 @@ import {
   FLUIDEQ_CREATOR_ID,
   type IGalleryQuery,
   type IGalleryScene,
+  type TCategoryCounts,
 } from '../../common/plusGallery';
 import { isPremiumLookId, packIdOfLook } from '../../common/scenePacks';
 import type { IGalleryAccess } from './galleryAccess';
@@ -13,7 +14,7 @@ import {
   type ICatalogScene,
   type ISceneCatalog,
 } from './sceneCatalog';
-import { queryCatalog } from './sceneCatalogQuery';
+import { countCatalogCategories, queryCatalog } from './sceneCatalogQuery';
 import { markKey, type ISceneMarksStore } from './sceneMarks';
 
 /**
@@ -62,7 +63,10 @@ export const createCatalogLister =
   async (
     query: IGalleryQuery,
     auth: IAuthorised,
-  ): Promise<{ scenes: IGalleryScene[]; more: boolean } | undefined> => {
+  ): Promise<
+    | { scenes: IGalleryScene[]; more: boolean; counts: TCategoryCounts }
+    | undefined
+  > => {
     const me = access.accountId();
     if (!me) {
       return undefined;
@@ -82,16 +86,19 @@ export const createCatalogLister =
     }
     const keyOf = (scene: IGalleryScene) =>
       markKey(scene.authorId, scene.sceneId);
-    return queryCatalog(
-      scenes.map(asListed),
-      query,
-      {
-        ownsOutright: (scene) => owned?.(scene) ?? false,
-        liked: (scene) => held.liked.has(keyOf(scene)),
-        added: (scene) => held.added.has(keyOf(scene)),
-      },
-      now(),
-    );
+    const listed = scenes.map(asListed);
+    const asker = {
+      ownsOutright: (scene: IGalleryScene) => owned?.(scene) ?? false,
+      liked: (scene: IGalleryScene) => held.liked.has(keyOf(scene)),
+      added: (scene: IGalleryScene) => held.added.has(keyOf(scene)),
+    };
+    const at = now();
+    return {
+      ...queryCatalog(listed, query, asker, at),
+      // What each category holds under the same question, for the gallery's
+      // category panel: the first page asks it, the others never use it.
+      counts: countCatalogCategories(listed, query, asker, at),
+    };
   };
 
 /** The catalog's row for a look id, member or FluidEQ's own. */

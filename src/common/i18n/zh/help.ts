@@ -651,6 +651,8 @@ const help: Record<keyof typeof en, string> = {
   'help.gallery.sort': '最多赞、本周获赞最多，或最新。',
   'help.gallery.categoriesName': '分类',
   'help.gallery.categories': '只显示一类场景。',
+  'help.gallery.app':
+    '显示为 FluidEQ 制作的场景、为 FluidWallpapers 制作的场景，或两者。',
   'help.gallery.mine': '你发布的场景及其获赞数。',
   'help.gallery.cardName': '场景',
   'help.gallery.card':

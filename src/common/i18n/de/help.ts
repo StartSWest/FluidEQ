@@ -717,6 +717,8 @@ const help: Record<keyof typeof en, string> = {
     'Beliebteste, meiste „Gefällt mir“ dieser Woche oder neueste.',
   'help.gallery.categoriesName': 'Kategorien',
   'help.gallery.categories': 'Zeigt eine Art von Szenen.',
+  'help.gallery.app':
+    'Zeigt die Szenen für FluidEQ, die für FluidWallpapers oder beide.',
   'help.gallery.mine':
     'Die Szenen, die Sie veröffentlicht haben, mit ihren „Gefällt mir“.',
   'help.gallery.cardName': 'Eine Szene',

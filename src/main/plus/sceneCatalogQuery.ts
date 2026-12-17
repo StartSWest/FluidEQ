@@ -1,8 +1,12 @@
 import {
   FLUIDEQ_CREATOR_ID,
   GALLERY_PAGE_SIZE,
+  PLUS_CATEGORIES,
+  sceneDrawnHere,
   type IGalleryQuery,
   type IGalleryScene,
+  type TCategoryCounts,
+  type TPlusCategory,
 } from '../../common/plusGallery';
 
 /**
@@ -109,19 +113,23 @@ export interface ICatalogAsker {
   added(scene: IGalleryScene): boolean;
 }
 
-export const queryCatalog = (
+/** Whether a scene is filed under a category, first or second. */
+const filedUnder = (scene: IGalleryScene, category: TPlusCategory) =>
+  scene.category === category || scene.category2 === category;
+
+/** The scenes a query lists, in no order, its category's rule left to the caller. */
+const matchingAll = (
   scenes: readonly IGalleryScene[],
   query: IGalleryQuery,
   asker: ICatalogAsker,
   now: number,
-): { scenes: IGalleryScene[]; more: boolean } => {
+): IGalleryScene[] => {
   const weekAgo = now - WEEK_MS;
-  const matching = scenes.filter((scene) => {
-    if (
-      query.category &&
-      scene.category !== query.category &&
-      scene.category2 !== query.category
-    ) {
+  return scenes.filter((scene) => {
+    // A FluidWallpapers scene FluidEQ would not draw whole is never listed
+    // here (`sceneDrawnHere`): the server's query cannot tell, so the
+    // catalog, which can, leaves it out.
+    if (!sceneDrawnHere(scene)) {
       return false;
     }
     // `p.kind = p_kind`: a wallpaper only under 'wallpaper'.
@@ -162,6 +170,38 @@ export const queryCatalog = (
     }
     return true;
   });
+};
+
+/**
+ * What each category would list under the same question: its app, search,
+ * order's week and "Not mine yet", every category but the one asked
+ * (Ivan, 2026-12-16, the category panel with a count beside each, "B boton
+ * y panel"). Known only here, where the whole listing is at hand.
+ */
+export const countCatalogCategories = (
+  scenes: readonly IGalleryScene[],
+  query: IGalleryQuery,
+  asker: ICatalogAsker,
+  now: number,
+): TCategoryCounts => {
+  const listed = matchingAll(scenes, query, asker, now);
+  return Object.fromEntries(
+    PLUS_CATEGORIES.map((category) => [
+      category,
+      listed.filter((scene) => filedUnder(scene, category)).length,
+    ]),
+  ) as TCategoryCounts;
+};
+
+export const queryCatalog = (
+  scenes: readonly IGalleryScene[],
+  query: IGalleryQuery,
+  asker: ICatalogAsker,
+  now: number,
+): { scenes: IGalleryScene[]; more: boolean } => {
+  const matching = matchingAll(scenes, query, asker, now).filter(
+    (scene) => !query.category || filedUnder(scene, query.category),
+  );
   const offset = Math.max(0, Math.floor(query.offset ?? 0));
   const page = [...matching]
     .sort(compare(query.sort))

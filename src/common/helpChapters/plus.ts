@@ -103,11 +103,16 @@ const PLUS_CHAPTERS = [
             text: 'help.gallery.sort',
           },
           {
-            // The chips themselves, not the whole row they sit in: a line to
-            // the row's far end pointed at empty space beside them.
-            target: '.gallery-chips .gallery-chip',
+            // The key that opens the categories' panel (Ivan, 2026-12-16:
+            // "B boton y panel").
+            target: '.gallery-category',
             name: 'help.gallery.categoriesName',
             text: 'help.gallery.categories',
+          },
+          {
+            target: '.gallery-apps',
+            name: 'plus.gallery.app',
+            text: 'help.gallery.app',
           },
           {
             target: '.gallery-card:first-child',

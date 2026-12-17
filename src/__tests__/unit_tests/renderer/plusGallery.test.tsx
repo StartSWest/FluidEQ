@@ -384,6 +384,10 @@ describe('Visualizers', () => {
   it('asks again for a category, and for a sort', async () => {
     renderGallery();
     await screen.findByRole('button', { name: 'Neon City' });
+    // From the category key's panel (Ivan, 2026-12-16: "B boton y panel").
+    await userEvent.click(
+      screen.getByRole('button', { name: 'plus.gallery.allCategories' }),
+    );
     await userEvent.click(
       screen.getByRole('button', { name: 'plus.category.water' }),
     );

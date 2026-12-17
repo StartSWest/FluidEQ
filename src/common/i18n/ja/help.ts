@@ -692,6 +692,8 @@ const help: Record<keyof typeof en, string> = {
   'help.gallery.sort': 'いいねが多い順、今週のいいね順、新着順。',
   'help.gallery.categoriesName': 'カテゴリ',
   'help.gallery.categories': '1種類のシーンだけを表示します。',
+  'help.gallery.app':
+    'FluidEQ 用のシーン、FluidWallpapers 用のシーン、またはその両方を表示します。',
   'help.gallery.mine': 'あなたが公開したシーンと、そのいいね。',
   'help.gallery.cardName': 'シーン',
   'help.gallery.card':

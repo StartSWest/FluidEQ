@@ -697,6 +697,8 @@ const help: Record<keyof typeof en, string> = {
   'help.gallery.sort': 'По лайкам, по лайкам за неделю или новые.',
   'help.gallery.categoriesName': 'Категории',
   'help.gallery.categories': 'Показывает сцены одного вида.',
+  'help.gallery.app':
+    'Показывает сцены для FluidEQ, сцены для FluidWallpapers или и те и другие.',
   'help.gallery.mine': 'Опубликованные вами сцены с их лайками.',
   'help.gallery.cardName': 'Сцена',
   'help.gallery.card':

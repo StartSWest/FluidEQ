@@ -2,21 +2,29 @@ import type { ReactNode } from 'react';
 import type { TranslationKey } from 'common/i18n';
 import {
   MAX_GALLERY_QUERY,
-  PLUS_CATEGORIES,
   type TGallerySort,
   type TPlusCategory,
 } from 'common/plusGallery';
 import Glyph from '../community/Glyph';
-import OverflowArrow from '../components/OverflowArrow';
-import { useOverflowScroll } from '../utils/useOverflowScroll';
 import { useTranslation } from '../utils/I18nContext';
-import { categoryKey } from './GalleryParts';
+import GalleryCategoryPicker from './GalleryCategoryPicker';
 import GallerySortMenu, { type IGallerySortItem } from './GallerySortMenu';
-import { useGalleryServerViews } from './galleryStore';
+import type { TListApp } from './galleryListApp';
+import { useBrowseCounts, useGalleryServerViews } from './galleryStore';
 import type { IBrowseFilters } from './plusNavigation';
 
 /** The orders every server answers, side by side as they always were. */
 const BASIC_SORTS = ['liked', 'week', 'new'] as const;
+
+/**
+ * Which app's scenes: both, FluidEQ's (the gallery's own, as it always
+ * opened), FluidWallpapers'. The apps' names are never translated.
+ */
+const APPS: readonly { app: TListApp | undefined; name?: string }[] = [
+  { app: 'all' },
+  { app: undefined, name: 'FluidEQ' },
+  { app: 'wallpaper', name: 'FluidWallpapers' },
+];
 
 const SORT_KEYS: Record<(typeof BASIC_SORTS)[number], TranslationKey> = {
   liked: 'plus.gallery.sort.liked',
@@ -65,9 +73,7 @@ export default function GalleryToolbar({
   // offered only once the server has shown it answers them.
   const views = useGalleryServerViews();
   const showNotMine = signedIn && (views || filters.notMine === true);
-  // The categories that do not fit scroll, with the app's fade and round
-  // arrows to them (as the Gaming Lab's filters), never cut without a word.
-  const categoryScroll = useOverflowScroll(showNotMine);
+  const counts = useBrowseCounts();
   const pick = (sort: TGallerySort) => onFilters({ ...filters, sort });
 
   const likedItems: IGallerySortItem[] = [
@@ -118,6 +124,8 @@ export default function GalleryToolbar({
     onFilters({
       sort: filters.sort,
       text: filters.text,
+      ...(filters.notMine ? { notMine: true } : {}),
+      ...(filters.app ? { app: filters.app } : {}),
       ...(category ? { category } : {}),
     });
 
@@ -168,56 +176,32 @@ export default function GalleryToolbar({
         {action}
       </div>
 
-      {/* The categories scroll sideways in their track where the bar is too
-          narrow; the switches stand beside it, outside the scroll, so a
-          filter that narrows the list is always in sight (at 900px and even
-          1280px the track hid them past its end). */}
+      {/* The categories behind one key with its panel, and which app's
+          scenes, on one line whatever the width (Ivan, 2026-12-16: "that bar
+          in the top is not maintainable"; "B boton y panel"). */}
       <div className="gallery-filters">
-        {categoryScroll.canScrollBack && (
-          <OverflowArrow
-            direction="back"
-            onPress={() => categoryScroll.scrollBy(-1)}
-          />
-        )}
+        <GalleryCategoryPicker
+          category={filters.category}
+          counts={counts}
+          onPick={pickCategory}
+        />
         <div
-          ref={categoryScroll.ref}
-          onScroll={categoryScroll.onScroll}
-          className={`gallery-chips${
-            categoryScroll.canScrollBack ? ' has-back' : ''
-          }${categoryScroll.canScrollForward ? ' has-forward' : ''}`}
+          className="segmented gallery-apps"
           role="group"
-          aria-label={t('plus.gallery.categories')}
+          aria-label={t('plus.gallery.app')}
         >
-          <button
-            type="button"
-            className="gallery-chip"
-            aria-pressed={!filters.category}
-            onClick={() => pickCategory(undefined)}
-          >
-            {t('plus.gallery.all')}
-          </button>
-          {PLUS_CATEGORIES.map((category) => (
+          {APPS.map(({ app, name }) => (
             <button
-              key={category}
+              key={app ?? 'fluideq'}
               type="button"
-              className="gallery-chip"
-              aria-pressed={filters.category === category}
-              onClick={() =>
-                pickCategory(
-                  filters.category === category ? undefined : category,
-                )
-              }
+              className={`segmented__option${filters.app === app ? ' is-selected' : ''}`}
+              aria-pressed={filters.app === app}
+              onClick={() => onFilters({ ...filters, app })}
             >
-              {t(categoryKey(category))}
+              {name ?? t('plus.gallery.all')}
             </button>
           ))}
         </div>
-        {categoryScroll.canScrollForward && (
-          <OverflowArrow
-            direction="forward"
-            onPress={() => categoryScroll.scrollBy(1)}
-          />
-        )}
         {/* Beside the categories, not among the orders: it narrows whatever
             order and category are chosen, rather than being one more way to
             order them. Only for somebody signed in: there is nothing of

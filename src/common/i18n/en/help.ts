@@ -704,6 +704,8 @@ const help = {
   'help.gallery.sort': 'Most liked, liked this week, or newest.',
   'help.gallery.categoriesName': 'Categories',
   'help.gallery.categories': 'Shows one kind of scene.',
+  'help.gallery.app':
+    'Shows the scenes made for FluidEQ, those made for FluidWallpapers, or both.',
   'help.gallery.mine': 'The scenes you published, with their likes.',
   'help.gallery.cardName': 'A scene',
   'help.gallery.card':

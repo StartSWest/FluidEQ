@@ -669,6 +669,8 @@ const help = {
     '가장 좋아하는 항목, 이번 주 또는 최신 항목을 좋아합니다.',
   'help.gallery.categoriesName': '카테고리',
   'help.gallery.categories': '한 장면을 보여줍니다.',
+  'help.gallery.app':
+    'FluidEQ용 장면, FluidWallpapers용 장면 또는 둘 다를 표시합니다.',
   'help.gallery.mine': '당신이 게시한 장면과 좋아요가 표시됩니다.',
   'help.gallery.cardName': '장면',
   'help.gallery.card':

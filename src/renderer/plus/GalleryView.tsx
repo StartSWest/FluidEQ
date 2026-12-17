@@ -5,7 +5,12 @@ import { useTranslation } from '../utils/I18nContext';
 import useGalleryLocalScenes from './useGalleryLocalScenes';
 import GalleryCard from './GalleryCard';
 import GalleryList from './GalleryList';
-import { browseQuery, galleryListKey, useGalleryList } from './galleryStore';
+import {
+  browseQuery,
+  galleryListKey,
+  showBrowseList,
+  useGalleryList,
+} from './galleryStore';
 import useNotMineList from './useNotMineList';
 import { markGallerySeen } from './gallerySeen';
 import {
@@ -51,6 +56,10 @@ export default function GalleryView({ me }: IGalleryViewProps) {
     galleryListKey(query),
     served.loadMore,
   );
+
+  // The toolbar's category panel counts what this list holds.
+  const listKey = galleryListKey(query);
+  useEffect(() => showBrowseList(listKey), [listKey]);
 
   // What the look picker counts as new is what went up since this page.
   useEffect(() => markGallerySeen(), []);

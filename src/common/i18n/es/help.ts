@@ -713,6 +713,8 @@ const help: Record<keyof typeof en, string> = {
     'Las más gustadas, las más gustadas esta semana o las más nuevas.',
   'help.gallery.categoriesName': 'Categorías',
   'help.gallery.categories': 'Muestra un solo tipo de escena.',
+  'help.gallery.app':
+    'Muestra las escenas hechas para FluidEQ, las hechas para FluidWallpapers o ambas.',
   'help.gallery.mine': 'Las escenas que has publicado, con sus me gusta.',
   'help.gallery.cardName': 'Una escena',
   'help.gallery.card':

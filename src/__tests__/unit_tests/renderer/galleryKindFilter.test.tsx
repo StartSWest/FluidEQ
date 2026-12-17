@@ -10,8 +10,19 @@
  */
 
 import '@testing-library/jest-dom';
-import { act, render, renderHook, screen } from '@testing-library/react';
-import type { IGalleryQuery, IGalleryScene } from 'common/plusGallery';
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  within,
+} from '@testing-library/react';
+import {
+  parseGalleryRow,
+  type IGalleryQuery,
+  type IGalleryScene,
+} from 'common/plusGallery';
 import type { TGalleryListOutcome } from 'main/ipc/plusGallery';
 import { cardTagLabel, categoriesLabel } from 'renderer/plus/GalleryParts';
 import GalleryToolbar from 'renderer/plus/GalleryToolbar';
@@ -23,6 +34,7 @@ import {
 } from 'renderer/plus/galleryStore';
 import { resetPlusNavigation } from 'renderer/plus/plusNavigation';
 import { I18nProvider } from 'renderer/utils/I18nContext';
+import { catalogRow } from '../../utils/sceneCatalogFixtures';
 
 const t = (key: string) =>
   (
@@ -63,6 +75,57 @@ describe('what every list asks for', () => {
     await act(async () =>
       asks[0].answer({ ok: true, scenes: [], more: false }),
     );
+  });
+
+  it("asks FluidWallpapers' scenes alone, or every app's, when the gallery's choice says so", async () => {
+    const wallpapers = browseQuery(
+      { sort: 'new', text: '', app: 'wallpaper' },
+      '',
+      true,
+    );
+    const both = browseQuery({ sort: 'new', text: '', app: 'all' }, '', true);
+    renderHook(() => useGalleryList(wallpapers));
+    renderHook(() => useGalleryList(both));
+    expect(asks.map((ask) => ask.query)).toEqual([
+      { sort: 'new', kind: 'wallpaper', offset: 0 },
+      { sort: 'new', offset: 0 },
+    ]);
+    // Three questions, three lists: the app is part of the list's key.
+    expect(
+      new Set([
+        galleryListKey(wallpapers),
+        galleryListKey(both),
+        galleryListKey(browseQuery({ sort: 'new', text: '' }, '', true)),
+      ]).size,
+    ).toBe(3);
+    await act(async () => {
+      asks.forEach((ask) => ask.answer({ ok: true, scenes: [], more: false }));
+    });
+  });
+
+  it("keeps the first page's category counts for the whole list", async () => {
+    const query = browseQuery({ sort: 'new', text: '' }, '', true);
+    const { result } = renderHook(() => useGalleryList(query));
+    const counts = { water: 2, nature: 1 } as unknown as NonNullable<
+      Extract<TGalleryListOutcome, { ok: true }>['counts']
+    >;
+    const first = parseGalleryRow(catalogRow('first'));
+    await act(async () =>
+      asks[0].answer({
+        ok: true,
+        scenes: first ? [first] : [],
+        more: true,
+        counts,
+      }),
+    );
+    expect(result.current.list.counts).toBe(counts);
+    act(() => result.current.loadMore());
+    // The next page, not the first asked again.
+    expect(asks[1].query.offset).toBe(1);
+    await act(async () =>
+      asks[1].answer({ ok: true, scenes: [], more: false }),
+    );
+    expect(result.current.list.counts).toBe(counts);
   });
 
   it("asks a maker's page the same, which named no type of its own", async () => {
@@ -109,24 +172,48 @@ describe('what every list asks for', () => {
 });
 
 describe('the gallery toolbar', () => {
-  it('offers no switch to list desktop wallpapers', () => {
+  // FluidWallpapers' scenes again, behind a choice of app (Ivan, 2026-12-16:
+  // "so it seems fluidwallaper scenes not showing in here? we need a filter
+  // to show them"); FluidEQ's own stays what the gallery opens on.
+  it("opens on FluidEQ's scenes and offers FluidWallpapers', or both", () => {
+    const onFilters = jest.fn();
     render(
       <I18nProvider>
         <GalleryToolbar
-          filters={{ sort: 'new', text: '' }}
-          onFilters={jest.fn()}
+          filters={{ sort: 'new', text: '', category: 'water' }}
+          onFilters={onFilters}
           onMine={jest.fn()}
           signedIn
         />
       </I18nProvider>,
     );
+    const apps = screen.getByRole('group', { name: 'Made for' });
     expect(
-      screen.queryByRole('button', { name: /wallpapers/i }),
-    ).not.toBeInTheDocument();
-    // Control: the toolbar itself drew, categories and all.
-    expect(
-      screen.getByRole('group', { name: 'Categories' }),
-    ).toBeInTheDocument();
+      within(apps).getByRole('button', { name: 'FluidEQ' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(
+      within(apps).getByRole('button', { name: 'FluidWallpapers' }),
+    );
+    expect(onFilters).toHaveBeenLastCalledWith({
+      sort: 'new',
+      text: '',
+      category: 'water',
+      app: 'wallpaper',
+    });
+    fireEvent.click(within(apps).getByRole('button', { name: 'All' }));
+    expect(onFilters).toHaveBeenLastCalledWith({
+      sort: 'new',
+      text: '',
+      category: 'water',
+      app: 'all',
+    });
+    fireEvent.click(within(apps).getByRole('button', { name: 'FluidEQ' }));
+    expect(onFilters).toHaveBeenLastCalledWith({
+      sort: 'new',
+      text: '',
+      category: 'water',
+      app: undefined,
+    });
   });
 });
 

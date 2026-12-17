@@ -1,8 +1,13 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import type { IGalleryQuery, IGalleryScene } from 'common/plusGallery';
+import type {
+  IGalleryQuery,
+  IGalleryScene,
+  TCategoryCounts,
+} from 'common/plusGallery';
 import type { TGalleryListOutcome } from 'main/ipc/plusGallery';
 import { recallRecent, rememberRecent } from '../utils/recentMap';
 import { getAccountSnapshot, subscribeAccount } from '../account/accountStore';
+import { kindForApp, type TListApp } from './galleryListApp';
 import type { IBrowseFilters } from './plusNavigation';
 
 /**
@@ -30,11 +35,10 @@ export type TGalleryListFailure = Extract<
   { ok: false }
 >['reason'];
 
-/**
- * A list the window asks for. Never a type: every list is of the scenes made
- * for FluidEQ (`load` asks for that itself), so no list can forget it.
- */
-export type TListQuery = Omit<IGalleryQuery, 'offset' | 'kind'>;
+/** A list the window asks for: never a type of its own but by `app`. */
+export type TListQuery = Omit<IGalleryQuery, 'offset' | 'kind'> & {
+  app?: TListApp;
+};
 
 export interface IGalleryList {
   scenes: IGalleryScene[];
@@ -50,6 +54,11 @@ export interface IGalleryList {
    * not be loaded while it was sitting there loaded.
    */
   moreError?: TGalleryListFailure;
+  /**
+   * What each category holds under the list's question, where the catalog
+   * on this computer answered its first page; absent from the server's.
+   */
+  counts?: TCategoryCounts;
 }
 
 const EMPTY_LIST: IGalleryList = {
@@ -106,16 +115,8 @@ export const galleryListKey = (query: TListQuery) =>
     query.authorId ?? '',
     query.query ?? '',
     query.notMine === true,
+    query.app ?? '',
   ]);
-
-/**
- * The question for the scenes made for FluidEQ alone (fluideq-premium 0130),
- * added to every list the window asks: the gallery, a maker's page, "More
- * by", the look picker's count and the pictures behind Get Plus. Desktop
- * wallpapers are FluidWallpapers' (Ivan, 2026-12-04): published there and
- * kept on the server, they never show here.
- */
-const FLUIDEQ_SCENES_ONLY = { kind: 'fluideq' } as const;
 
 /**
  * What the gallery asks the server for, from what its toolbar holds and the
@@ -132,6 +133,7 @@ export const browseQuery = (
   ...(filters.category ? { category: filters.category } : {}),
   ...(asked ? { query: asked } : {}),
   ...(filters.notMine && signedIn ? { notMine: true } : {}),
+  ...(filters.app ? { app: filters.app } : {}),
 });
 
 /**
@@ -201,7 +203,8 @@ const load = async (query: TListQuery, offset: number) => {
       ? { fetchedAt: current.fetchedAt }
       : {}),
   });
-  const outcome = await request({ ...query, ...FLUIDEQ_SCENES_ONLY, offset });
+  const { app, ...asked } = query;
+  const outcome = await request({ ...asked, ...kindForApp(app), offset });
   const latest = lists.get(key);
   if (!latest || latest.generation !== generation) {
     return;
@@ -246,6 +249,11 @@ const load = async (query: TListQuery, offset: number) => {
       more: outcome.more,
       loading: false,
       loaded: true,
+      // The first page's counts stand for the whole list.
+      ...(offset === 0 && outcome.counts ? { counts: outcome.counts } : {}),
+      ...(offset !== 0 && latest.list.counts
+        ? { counts: latest.list.counts }
+        : {}),
     },
   });
 };
@@ -417,6 +425,27 @@ export const findGalleryScene = (lookId: string): IGalleryScene | undefined =>
       (best, scene) => newerScene(scene, best),
       undefined,
     );
+
+/**
+ * The gallery's browsing list on screen, by its key: the category panel in
+ * the toolbar shows that list's counts (`IGalleryList.counts`), and the
+ * toolbar never sees the settled search the list was asked with.
+ */
+let browseKey: string | undefined;
+
+export const showBrowseList = (key: string) => {
+  if (browseKey !== key) {
+    browseKey = key;
+    notify();
+  }
+};
+
+const browseCounts = (): TCategoryCounts | undefined =>
+  browseKey === undefined ? undefined : lists.get(browseKey)?.list.counts;
+
+/** What each category holds in the browsing list on screen, once known. */
+export const useBrowseCounts = (): TCategoryCounts | undefined =>
+  useSyncExternalStore(subscribe, browseCounts, browseCounts);
 
 const currentFinder = (): TGalleryFinder => {
   finder ??= (lookId) => findGalleryScene(lookId);

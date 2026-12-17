@@ -6,6 +6,7 @@ import {
   type TGallerySort,
   type TPlusCategory,
 } from 'common/plusGallery';
+import type { TListApp } from './galleryListApp';
 import {
   readStored,
   readStoredFlag,
@@ -134,6 +135,11 @@ export interface IBrowseFilters {
   text: string;
   /** "Not mine yet": only the scenes this member cannot play yet. */
   notMine?: boolean;
+  /**
+   * Which app's scenes: absent, those made for FluidEQ, as the gallery
+   * always opened; FluidWallpapers' alone, or both (`TListApp`).
+   */
+  app?: TListApp;
 }
 
 interface IPlusNavigation {
