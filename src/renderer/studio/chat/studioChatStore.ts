@@ -21,7 +21,7 @@ import {
 import { readStored, writeStored } from '../../utils/graphStorage';
 import chatBrief from './chatBrief';
 import SOUND_BRIEF from '../../../common/soundChat/soundBrief';
-import { SOUND_CHAT_KEY } from '../../../common/soundChat/soundChat';
+import { isSoundChatKey } from '../../../common/soundChat/soundChatKeys';
 import { chatPicksOf, noteChatPicks, setChatModel } from './chatPicks';
 import packArtwork from './chatPack';
 import videoFrames from './chatVideo';
@@ -148,7 +148,7 @@ let state: IChatState = initialState();
  * scene maker.
  */
 const briefNow = (): string =>
-  state.chat?.projectId === SOUND_CHAT_KEY ? SOUND_BRIEF : chatBrief();
+  isSoundChatKey(state.chat?.projectId) ? SOUND_BRIEF : chatBrief();
 
 /**
  * Every account's last reading heard in this window, by its key
@@ -367,6 +367,25 @@ export const useStudioChat = (): IChatState =>
  * What one chat is doing, for something that draws nothing else of it: the
  * chat itself changes with every word Claude writes.
  */
+/**
+ * The most urgent work of the chats `which` answers yes for: waiting on the
+ * member first, then working, then a reply to read. Every tuning's at once
+ * (`soundChatKeys.ts`), for the keys that open their pane.
+ */
+export const useStudioChatWorkOf = (
+  which: (projectId: string) => boolean,
+): TStudioChatWork | undefined => {
+  const read = () => {
+    const mine = Object.entries(state.work)
+      .filter(([projectId]) => which(projectId))
+      .map(([, work]) => work);
+    return (['waiting', 'working', 'replied'] as const).find((work) =>
+      mine.includes(work),
+    );
+  };
+  return useSyncExternalStore(subscribe, read, read);
+};
+
 export const useStudioChatWork = (
   projectId: string,
 ): TStudioChatWork | undefined => {

@@ -271,6 +271,20 @@ const soundChat = {
     'इसके लिए मेरी ध्वनि ट्यून कीजिए। जो चाहिए उसे मापिए या पढ़िए, मेरे सुनने के लिए एक ड्राफ़्ट लगाइए और बताइए कि आपने क्या बदला।',
   'soundChat.start.again':
     'इसे दोबारा ट्यून कीजिए। ध्वनि जैसी अभी है वैसी पढ़िए, जो चाहिए मापिए, नया ड्राफ़्ट लगाइए और बताइए कि आपने क्या बदला।',
+  'soundChat.tabs.label': 'ट्यूनिंग',
+  'soundChat.tabs.general': 'सामान्य',
+  'soundChat.tabs.close': '{name} बंद करें',
+  'soundChat.tabs.onOutput': 'आउटपुट इसके पास है',
+  'soundChat.tabs.queued': 'आउटपुट की प्रतीक्षा में',
+  'soundChat.tabs.another': 'दूसरी ट्यूनिंग',
+  'soundChat.output.waitListen':
+    'आउटपुट की प्रतीक्षा: “{name}” अभी बज रही ध्वनि सुन रहा है।',
+  'soundChat.output.waitDraft':
+    'आउटपुट की प्रतीक्षा: “{name}” का ड्राफ़्ट तब तक बजेगा जब तक आप उसे रख नहीं लेते या अपनी ध्वनि वापस नहीं लाते।',
+  'soundChat.output.note':
+    'आउटपुट खाली होते ही यह ट्यूनिंग अपने आप आगे बढ़ेगी।',
+  'soundChat.output.show': 'दिखाएँ',
+  'soundChat.output.stop': 'प्रतीक्षा बंद करें',
 } as const;
 
 export default soundChat;

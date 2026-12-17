@@ -31,6 +31,7 @@ import type { TLibraryBrowseMode } from '../../common/library/types';
 import { useTranslation } from '../utils/I18nContext';
 import MenuIcon from '../icons/MenuIcon';
 import LibraryCoverArt from './LibraryCoverArt';
+import { LibraryTuneCorner } from './LibraryTuneBadge';
 import LibraryFolderArt from './LibraryFolderArt';
 import { formatOf } from './libraryColumns';
 import { countText, formatLength } from './libraryFormat';
@@ -616,6 +617,12 @@ const LibraryGridView = ({
             >
               <MenuIcon name="pending" className="library-list__badge-icon" />
             </span>
+          )}
+          {/* An album being tuned says so on its cover, over it. */}
+          {item?.kind === 'album' && (
+            <LibraryTuneCorner
+              album={{ key: item.id, title: item.title, artist: item.artist }}
+            />
           )}
         </span>
         <span className="library-grid__title">{tile.title}</span>

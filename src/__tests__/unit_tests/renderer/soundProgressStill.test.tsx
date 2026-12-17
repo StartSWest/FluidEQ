@@ -15,6 +15,10 @@ import { act, render, screen } from '@testing-library/react';
 import { SoundProgressLine } from 'renderer/soundChat/SoundChatParts';
 import { useSoundChat } from 'renderer/soundChat/soundChatStore';
 import { setSoundProgress } from 'renderer/soundChat/soundProgressStore';
+import { SOUND_CHAT_KEY } from 'common/soundChat/soundChat';
+import { soundChatKeyOf } from 'common/soundChat/soundChatKeys';
+
+const CHAT = SOUND_CHAT_KEY;
 
 jest.mock('renderer/utils/I18nContext', () => ({
   useTranslation: () => ({ locale: 'en', t: (key: string) => key }),
@@ -37,7 +41,7 @@ const countLine = () => {
 const listen = (frames: number, seconds: number) => {
   for (let frame = 0; frame <= frames; frame += 1) {
     act(() =>
-      setSoundProgress({
+      setSoundProgress(CHAT, {
         done: (frame / frames) * seconds,
         total: seconds,
         live: true,
@@ -47,7 +51,7 @@ const listen = (frames: number, seconds: number) => {
 };
 
 beforeEach(() => {
-  act(() => setSoundProgress(undefined));
+  act(() => setSoundProgress(CHAT, undefined));
   pageRenders = 0;
   lineCommits = 0;
 });
@@ -57,7 +61,7 @@ it('renders nothing but the progress line while the output is listened to', () =
     <>
       <PageReadingTheChat />
       <Profiler id="line" onRender={countLine}>
-        <SoundProgressLine />
+        <SoundProgressLine chat={CHAT} />
       </Profiler>
     </>,
   );
@@ -76,17 +80,37 @@ it('renders nothing but the progress line while the output is listened to', () =
   // And the line once for each percent it shows, never once a frame.
   expect(lineCommits - lineBefore).toBeLessThanOrEqual(101);
 
-  act(() => setSoundProgress(undefined));
+  act(() => setSoundProgress(CHAT, undefined));
   expect(screen.queryByRole('status')).not.toBeInTheDocument();
 });
 
 it('says a pause for the music at once, whatever the percent', () => {
-  render(<SoundProgressLine />);
-  act(() => setSoundProgress({ done: 2, total: 10, live: true }));
+  render(<SoundProgressLine chat={CHAT} />);
+  act(() => setSoundProgress(CHAT, { done: 2, total: 10, live: true }));
   act(() =>
-    setSoundProgress({ done: 2, total: 10, live: true, waiting: 'silent' }),
+    setSoundProgress(CHAT, {
+      done: 2,
+      total: 10,
+      live: true,
+      waiting: 'silent',
+    }),
   );
   expect(screen.getByRole('status')).toHaveTextContent(
     'soundChat.progress.waitingSilent',
   );
+});
+
+it("shows its own tuning's measurement, never another's", () => {
+  const other = soundChatKeyOf({ kind: 'album', id: 'x41' });
+  render(<SoundProgressLine chat={CHAT} />);
+  // Another album measuring at the same time: not on this line.
+  act(() => setSoundProgress(other, { title: 'Other', done: 1, total: 10 }));
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  // Positive control: its own is.
+  act(() => setSoundProgress(CHAT, { title: 'Mine', done: 1, total: 10 }));
+  expect(screen.getByRole('status')).toBeInTheDocument();
+  // The other ending leaves this one as it is.
+  act(() => setSoundProgress(other, undefined));
+  expect(screen.getByRole('status')).toBeInTheDocument();
+  act(() => setSoundProgress(CHAT, undefined));
 });

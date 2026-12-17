@@ -18,6 +18,10 @@ import type { TSoundWaiting } from './soundLive';
  * re-rendering" (Ivan, 2026-12-15). Now only the line reads it, and it
  * changes only when what the line shows does: the percent, the words, the
  * song named.
+ *
+ * One line per tuning, by its chat key (`soundChatKeys.ts`): two records
+ * measure at once, and each pane shows its own, a measurement ending in one
+ * leaving the other's line as it is.
  */
 export interface ISoundProgressShown {
   /** The share heard or measured, in whole percent. */
@@ -30,7 +34,7 @@ export interface ISoundProgressShown {
   title?: string;
 }
 
-let shown: ISoundProgressShown | undefined;
+const shown = new Map<string, ISoundProgressShown>();
 const listeners = new Set<() => void>();
 
 const same = (one: ISoundProgressShown, other: ISoundProgressShown) =>
@@ -39,8 +43,9 @@ const same = (one: ISoundProgressShown, other: ISoundProgressShown) =>
   one.waiting === other.waiting &&
   one.title === other.title;
 
-/** A measurement's progress, or none when it has ended. */
+/** A tuning's measurement's progress, or none when it has ended. */
 export const setSoundProgress = (
+  chat: string,
   progress:
     (ISoundProgress & { live?: boolean; waiting?: TSoundWaiting }) | undefined,
 ) => {
@@ -55,14 +60,21 @@ export const setSoundProgress = (
           ...(progress.title ? { title: progress.title } : {}),
         }
       : undefined;
-  if (next === shown || (next && shown && same(next, shown))) {
+  const was = shown.get(chat);
+  if (next === was || (next && was && same(next, was))) {
     return;
   }
-  shown = next;
+  if (next) {
+    shown.set(chat, next);
+  } else {
+    shown.delete(chat);
+  }
   listeners.forEach((listener) => listener());
 };
 
-export const readSoundProgress = (): ISoundProgressShown | undefined => shown;
+export const readSoundProgress = (
+  chat: string,
+): ISoundProgressShown | undefined => shown.get(chat);
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -71,5 +83,9 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-export const useSoundProgress = (): ISoundProgressShown | undefined =>
-  useSyncExternalStore(subscribe, readSoundProgress, readSoundProgress);
+export const useSoundProgress = (
+  chat: string,
+): ISoundProgressShown | undefined => {
+  const read = () => readSoundProgress(chat);
+  return useSyncExternalStore(subscribe, read, read);
+};

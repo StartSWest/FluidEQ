@@ -281,6 +281,20 @@ const soundChat = {
     'Règle mon son pour ceci. Mesure ou lis ce qu’il te faut, mets un brouillon pour que je l’écoute et dis-moi ce que tu as changé.',
   'soundChat.start.again':
     'Règle ceci de nouveau. Lis le son tel qu’il est maintenant, mesure ce qu’il te faut, mets un nouveau brouillon et dis-moi ce que tu as changé.',
+  'soundChat.tabs.label': 'Réglages',
+  'soundChat.tabs.general': 'Général',
+  'soundChat.tabs.close': 'Fermer {name}',
+  'soundChat.tabs.onOutput': 'Utilise la sortie',
+  'soundChat.tabs.queued': 'Attend la sortie',
+  'soundChat.tabs.another': 'Un autre réglage',
+  'soundChat.output.waitListen':
+    'En attente de la sortie : « {name} » écoute ce qui joue.',
+  'soundChat.output.waitDraft':
+    'En attente de la sortie : un brouillon de « {name} » joue jusqu’à ce que vous le gardiez ou retrouviez votre son.',
+  'soundChat.output.note':
+    'Ce réglage reprend tout seul dès que la sortie est libre.',
+  'soundChat.output.show': 'Afficher',
+  'soundChat.output.stop': 'Ne plus attendre',
 } as const;
 
 export default soundChat;

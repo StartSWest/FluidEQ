@@ -270,6 +270,19 @@ const soundChat = {
     '이것에 맞춰 내 사운드를 조정해 주세요. 필요한 것을 측정하거나 읽고, 들어 볼 수 있게 초안을 적용한 뒤 무엇을 바꿨는지 알려 주세요.',
   'soundChat.start.again':
     '이것을 다시 조정해 주세요. 지금의 사운드를 읽고, 필요한 것을 측정하고, 새 초안을 적용한 뒤 무엇을 바꿨는지 알려 주세요.',
+  'soundChat.tabs.label': '조율',
+  'soundChat.tabs.general': '일반',
+  'soundChat.tabs.close': '{name} 닫기',
+  'soundChat.tabs.onOutput': '출력 사용 중',
+  'soundChat.tabs.queued': '출력 대기 중',
+  'soundChat.tabs.another': '다른 조율',
+  'soundChat.output.waitListen':
+    '출력 대기 중: “{name}”이(가) 재생 중인 소리를 듣고 있습니다.',
+  'soundChat.output.waitDraft':
+    '출력 대기 중: 유지하거나 이전 소리로 되돌릴 때까지 “{name}”의 초안이 재생됩니다.',
+  'soundChat.output.note': '출력이 비는 대로 이 조율이 저절로 이어집니다.',
+  'soundChat.output.show': '보기',
+  'soundChat.output.stop': '그만 기다리기',
 } as const;
 
 export default soundChat;

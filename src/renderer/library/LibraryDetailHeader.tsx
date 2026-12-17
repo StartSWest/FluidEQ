@@ -20,6 +20,7 @@ import { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
 import TextInput from '../widgets/TextInput';
 import CompactFrame from '../components/CompactFrame';
 import LibraryCoverArt from './LibraryCoverArt';
+import { LibraryTuneKind } from './LibraryTuneBadge';
 import LibraryFolderArt from './LibraryFolderArt';
 import LibrarySearchField from './LibrarySearchField';
 import LibraryTrackMenu from './LibraryTrackMenu';
@@ -238,7 +239,13 @@ const LibraryDetailHeader = ({
           <LibraryCoverArt artId={artId} label={title} size="cover" />
         ))}
       <div className="library-hero__info">
-        {kind && <div className="library-hero__kind">{kind}</div>}
+        {kind && (
+          <div className="library-hero__kind">
+            {kind}
+            {/* The album's tuning at work, a press from its tab. */}
+            {album && <LibraryTuneKind album={album} />}
+          </div>
+        )}
         {/* The name becomes the field it is edited in, in place. A modal for
             one text box would cover the very list that says which playlist
             this is. */}

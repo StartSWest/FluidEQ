@@ -15,6 +15,7 @@ import type {
   TSmartReference,
 } from '../common/smartPreset/smartRun';
 import type { IStudioAgentDoor } from '../common/studioAgent';
+import type { ISoundOutputTurn } from '../common/soundChat/soundChatKeys';
 
 /**
  * The window's side of the sound chat (`soundChat/soundChat.ts`). The chat
@@ -23,13 +24,28 @@ import type { IStudioAgentDoor } from '../common/studioAgent';
  * window is on, the work main asks of the window for a tool, and the draft.
  */
 const soundChatBridge = {
-  /** The sound chat's pane came in front, or left: main's chat follows. */
-  soundChatFront: (on: boolean): Promise<void> =>
+  /**
+   * The sound chat's pane came in front on a tuning, by its key
+   * (`soundChatKeys.ts`), or left: main's chat follows.
+   */
+  soundChatFront: (on: string | false): Promise<void> =>
     ipcRenderer.invoke('sound-chat-front', on),
   soundChatAnswer: (id: number, answer: TSoundAnswer): Promise<void> =>
     ipcRenderer.invoke('sound-chat-answer', { id, answer }),
-  /** The measurement running, cancelled by the member. */
-  soundChatCancel: (): Promise<void> => ipcRenderer.invoke('sound-chat-cancel'),
+  /** A tuning's measurement, or its wait for the output, cancelled by the member. */
+  soundChatCancel: (key?: string): Promise<void> =>
+    ipcRenderer.invoke('sound-chat-cancel', key),
+  /** Who has the output and who waits for it (`outputLock.ts`). */
+  soundOutputTurn: (): Promise<ISoundOutputTurn> =>
+    ipcRenderer.invoke('sound-output-lock-read'),
+  onSoundOutputTurn: (listener: (turn: ISoundOutputTurn) => void) => {
+    const wrapped = (_event: IpcRendererEvent, turn: ISoundOutputTurn) =>
+      listener(turn);
+    ipcRenderer.on('sound-output-lock', wrapped);
+    return () => {
+      ipcRenderer.removeListener('sound-output-lock', wrapped);
+    };
+  },
   /** What a draft or a Bring back left playing, as the chat keeps it. */
   soundChatKept: (): Promise<TSoundKept | undefined> =>
     ipcRenderer.invoke('sound-chat-kept'),

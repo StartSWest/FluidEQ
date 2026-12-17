@@ -5,6 +5,7 @@ import { DSP_PRESETS } from '../../common/dsp/presets';
 import { rackModifiedFrom } from '../../common/dsp/rackEdited';
 import {
   isSoundDraftId,
+  SOUND_CHAT_KEY,
   playsSoundDraft,
   type ISoundDraftCard,
   type ISoundMeasureCard,
@@ -46,15 +47,17 @@ import {
   noteSoundSaved,
   setSoundKeepFor,
   onSoundAsk,
+  onSoundOutputTurn,
   onSoundProgress,
   readSoundChat,
+  readSoundOutputTurn,
   setSoundHearing,
+  setSoundOutputTurn,
   soundDraftOrigin,
 } from './soundChatStore';
 import { setSoundProgress } from './soundProgressStore';
-import { readStudioChat } from '../studio/chat/studioChatStore';
+import { chatOfAsk as chatOf, pinsOfAsk, recordOfAsk } from './soundAskRecord';
 import soundDraftWords from './soundDraftWords';
-import { answeredPins, soundDraftRecord } from './soundKeep';
 import { recordNameOfPins, soundDraftNaming } from './soundDraftName';
 import { listenToOutput } from './soundLive';
 import {
@@ -213,7 +216,7 @@ const SoundChatResponder = () => {
       made.profile,
       soundDraftNaming({
         given: made.profile.name,
-        record: recordNameOfPins(answeredPins(readStudioChat())),
+        record: recordNameOfPins(pinsOfAsk(ask)),
         origin,
         base,
         modified: (name) => t('dsp.chainModified', { name }),
@@ -246,15 +249,14 @@ const SoundChatResponder = () => {
     keepSoundPlaying(next, false);
     // The chat's own draft is for the record it is answering about; one
     // from the member's own AI, for the record it was asked about.
-    setSoundKeepFor(
-      soundDraftRecord(readStudioChat(), readSoundChat().asked?.pin),
-    );
+    setSoundKeepFor(recordOfAsk(ask));
     // The card of a draft that played carries the sound itself, so this
     // very draft can be put on again later, from its card.
     return yes({ card: { ...card, profile: made.profile }, kept: next });
   };
 
   const live = async (
+    chat: string,
     seconds: number,
     song: string | undefined,
   ): Promise<TSoundAnswer> => {
@@ -272,7 +274,7 @@ const SoundChatResponder = () => {
         frames,
         seconds,
         onProgress: (done, total, waiting) =>
-          setSoundProgress({
+          setSoundProgress(chat, {
             done,
             total,
             live: true,
@@ -323,7 +325,7 @@ const SoundChatResponder = () => {
       if (listening === mine) {
         listening = undefined;
       }
-      setSoundProgress(undefined);
+      setSoundProgress(chat, undefined);
     }
   };
 
@@ -362,7 +364,7 @@ const SoundChatResponder = () => {
             );
       }
       case 'live':
-        return live(ask.seconds, ask.song);
+        return live(chatOf(ask), ask.seconds, ask.song);
       case 'draft':
         return draftOf(ask);
       case 'playing': {
@@ -418,10 +420,20 @@ const SoundChatResponder = () => {
   useEffect(
     () =>
       onSoundProgress((progress) =>
-        setSoundProgress(progress.total > 0 ? progress : undefined),
+        setSoundProgress(
+          progress.chat ?? SOUND_CHAT_KEY,
+          progress.total > 0 ? progress : undefined,
+        ),
       ),
     [],
   );
+  // Who has the output and who waits, for the tabs and the waiting line:
+  // read once, then as main tells each change.
+  useEffect(() => {
+    const stop = onSoundOutputTurn(setSoundOutputTurn);
+    readSoundOutputTurn().catch(() => undefined);
+    return stop;
+  }, []);
 
   // Once the sound is read from disk: the draft the chat left is the chat's
   // again, playing or not. A draft playing when FluidEQ closed goes on

@@ -8,7 +8,6 @@ import {
   useState,
   useMemo,
 } from 'react';
-import { SOUND_CHAT_KEY } from '../../common/soundChat/soundChat';
 import { withPins } from '../../common/soundChat/soundPins';
 import Glyph from '../community/Glyph';
 import StudioChatAccounts from '../studio/chat/StudioChatAccounts';
@@ -27,6 +26,7 @@ import {
 } from '../studio/chat/chatDraftStore';
 import {
   checkStudioChat,
+  isStudioChatBusy,
   loadStudioChat,
   newStudioChat,
   restoreStudioChatVersion,
@@ -47,6 +47,8 @@ import {
   SoundDraftLine,
   SoundProgressLine,
 } from './SoundChatParts';
+import SoundOutputWait from './SoundOutputWait';
+import SoundTuningTabs from './SoundTuningTabs';
 import pinsOfMessage, {
   shownSoundMessage,
 } from '../../common/soundChat/soundPinsRead';
@@ -58,6 +60,9 @@ import {
   closeSoundChat,
   setSoundPins,
   readSoundChat,
+  showSoundTuning,
+  soundTabOf,
+  soundTuningFor,
   tellSoundChatFront,
   useSoundChat,
 } from './soundChatStore';
@@ -99,23 +104,39 @@ export default function SoundChat() {
     [],
   );
   const accounts = useChatAccounts(pane, view === 'accounts', showAccounts);
-  const draft = useChatDraft(SOUND_CHAT_KEY);
-  const setDraft = (text: string) => setChatDraftText(SOUND_CHAT_KEY, text);
+  // The tuning shown: the general one, or a record's (`soundChatKeys.ts`).
+  const { asked, pins, front, tabs } = useSoundChat();
+  const draft = useChatDraft(front);
+  const setDraft = (text: string) => setChatDraftText(front, text);
   const picker = useRef<ISoundPinPickerHandle>(null);
-  // Main has been told this chat is the one in front, and answered with
-  // it: only then is "a new chat" this chat's and not a scene's.
-  const [isFront, setIsFront] = useState(false);
-  const { asked, pins } = useSoundChat();
+  // Main has been told which tuning is in front, and answered with it:
+  // only then is "a new chat" this tuning's and not a scene's or another
+  // record's.
+  const [frontReady, setFrontReady] = useState<string>();
+  const isFront = frontReady === front;
   // The opening screen's list was pressed with this many pins on the box:
   // one more, and the reference it was pressed for is there.
   const [startsAt, setStartsAt] = useState<number>();
 
+  // Main's chat follows the tab shown; the tunings not shown go on working.
+  useEffect(() => {
+    let isCurrent = true;
+    tellSoundChatFront(front)
+      .then(loadStudioChat)
+      .then(() => {
+        if (isCurrent) {
+          setFrontReady(front);
+        }
+        return undefined;
+      })
+      .catch(() => undefined);
+    return () => {
+      isCurrent = false;
+    };
+  }, [front]);
+
   useEffect(() => {
     checkStudioChat().catch(() => undefined);
-    tellSoundChatFront(true)
-      .then(loadStudioChat)
-      .then(() => setIsFront(true))
-      .catch(() => undefined);
     const onFocus = () => {
       checkStudioChat().catch(() => undefined);
     };
@@ -130,7 +151,7 @@ export default function SoundChat() {
 
   const ready = availability.state === 'ready';
   // The store holds the open project's chat until main has answered.
-  const mine = chat?.projectId === SOUND_CHAT_KEY ? chat : undefined;
+  const mine = chat?.projectId === front ? chat : undefined;
   const started = (mine?.entries.length ?? 0) > 0;
   useKeptSaid(mine);
 
@@ -178,7 +199,18 @@ export default function SoundChat() {
   useEffect(() => {
     // Not before Claude Code is known to be there: a first message sent to
     // nobody is a conversation that seems to have ignored the press.
-    if (!asked || !isFront || !mine || !ready) {
+    if (!asked) {
+      return;
+    }
+    // A record is tuned in its own tab, beside any other at work
+    // (Ivan, 2026-12-16: "it needs to show and work parallel for
+    // different albums"): the pane goes there first.
+    const key = soundTuningFor(asked.pin, isStudioChatBusy);
+    if (key !== front) {
+      showSoundTuning(key);
+      return;
+    }
+    if (!isFront || !mine || !ready) {
       return;
     }
     askSoundChatFor(undefined);
@@ -193,7 +225,7 @@ export default function SoundChat() {
       opening: soundStartWords(asked.pin.kind, t),
       again: t('soundChat.start.again'),
     }).catch(() => undefined);
-  }, [asked, isFront, mine, ready, t]);
+  }, [asked, front, isFront, mine, ready, t]);
 
   // A reference picked from the opening screen starts the assistant, as
   // one sent from the Library does (Ivan, 2026-12-10: "also if user
@@ -208,10 +240,20 @@ export default function SoundChat() {
       return;
     }
     const [first] = pins;
+    // A record picked on the general tab is tuned in its own, as a press
+    // on it in the Library would.
+    if (
+      first &&
+      !soundTabOf(front)?.pin &&
+      soundTuningFor(first, isStudioChatBusy) !== front
+    ) {
+      askSoundChatFor({ pin: first, again: true });
+      return;
+    }
     sendToStudioChat(withPins(pins, soundStartWords(first.kind, t))).catch(
       () => undefined,
     );
-  }, [mine, pins, ready, startsAt, t]);
+  }, [front, mine, pins, ready, startsAt, t]);
 
   let body;
   if (view === 'accounts') {
@@ -284,8 +326,9 @@ export default function SoundChat() {
             }}
           />
         )}
-        <SoundProgressLine />
-        {ask && ask.projectId === SOUND_CHAT_KEY && (
+        <SoundOutputWait chat={front} />
+        <SoundProgressLine chat={front} />
+        {ask && ask.projectId === front && (
           <StudioChatAsk ask={ask} body={t('soundChat.ask.web')} />
         )}
         <StudioChatQueue
@@ -311,11 +354,11 @@ export default function SoundChat() {
         />
         <SoundPinRow onPin={() => picker.current?.open()} />
         <StudioChatComposer
-          chatKey={SOUND_CHAT_KEY}
+          chatKey={front}
           draft={draft.text}
           onDraft={setDraft}
           stage={draft.stage}
-          onStage={(stage) => setChatDraftStage(SOUND_CHAT_KEY, stage)}
+          onStage={(stage) => setChatDraftStage(front, stage)}
           busy={mine?.busy ?? false}
           placeholder={t(
             started ? 'soundChat.placeholder' : 'soundChat.placeholderFirst',
@@ -387,7 +430,13 @@ export default function SoundChat() {
               aria-label={t('studioChat.new')}
               disabled={mine?.busy}
               onClick={() => {
-                clearSoundPins();
+                // A record's new chat is still about that record.
+                const record = soundTabOf(front)?.pin;
+                if (record) {
+                  setSoundPins([record]);
+                } else {
+                  clearSoundPins();
+                }
                 newStudioChat().catch(() => undefined);
               }}
             >
@@ -417,6 +466,7 @@ export default function SoundChat() {
           </button>
         </header>
       )}
+      {ready && view === 'chat' && tabs.length > 1 && <SoundTuningTabs />}
       {body}
     </section>
   );

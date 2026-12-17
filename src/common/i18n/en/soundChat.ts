@@ -272,6 +272,20 @@ const soundChat = {
     'Tune my sound for this. Measure or read what you need, put a draft on for me to hear and tell me what you changed.',
   'soundChat.start.again':
     'Tune this again. Read the sound as it is now, measure what you need, put a new draft on and tell me what you changed.',
+  'soundChat.tabs.label': 'Tunings',
+  'soundChat.tabs.general': 'General',
+  'soundChat.tabs.close': 'Close {name}',
+  'soundChat.tabs.onOutput': 'Has the output',
+  'soundChat.tabs.queued': 'Waiting for the output',
+  'soundChat.tabs.another': 'Another tuning',
+  'soundChat.output.waitListen':
+    'Waiting for the output: “{name}” is listening to what plays.',
+  'soundChat.output.waitDraft':
+    'Waiting for the output: a draft from “{name}” is playing until you keep it or bring back your sound.',
+  'soundChat.output.note':
+    'This tuning goes on by itself as soon as the output is free.',
+  'soundChat.output.show': 'Show it',
+  'soundChat.output.stop': 'Stop waiting',
 } as const;
 
 export default soundChat;

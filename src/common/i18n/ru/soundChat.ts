@@ -272,6 +272,20 @@ const soundChat = {
     'Настрой мой звук под это. Измерь или прочитай, что нужно, включи черновик, чтобы я послушал, и скажи, что ты изменил.',
   'soundChat.start.again':
     'Настрой это ещё раз. Прочитай звук, какой он сейчас, измерь, что нужно, включи новый черновик и скажи, что ты изменил.',
+  'soundChat.tabs.label': 'Настройки',
+  'soundChat.tabs.general': 'Общая',
+  'soundChat.tabs.close': 'Закрыть «{name}»',
+  'soundChat.tabs.onOutput': 'Занимает выход',
+  'soundChat.tabs.queued': 'Ждёт выхода',
+  'soundChat.tabs.another': 'Другая настройка',
+  'soundChat.output.waitListen':
+    'Ждём выхода: «{name}» слушает то, что играет.',
+  'soundChat.output.waitDraft':
+    'Ждём выхода: играет черновик «{name}», пока вы не оставите его или не вернёте свой звук.',
+  'soundChat.output.note':
+    'Эта настройка продолжится сама, как только выход освободится.',
+  'soundChat.output.show': 'Показать',
+  'soundChat.output.stop': 'Не ждать',
 } as const;
 
 export default soundChat;

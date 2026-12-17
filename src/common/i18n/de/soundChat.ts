@@ -284,6 +284,20 @@ const soundChat = {
     'Stimme meinen Klang dafür ab. Miss oder lies, was du brauchst, lege einen Entwurf zum Anhören auf und sag mir, was du geändert hast.',
   'soundChat.start.again':
     'Stimme das noch einmal ab. Lies den Klang, wie er jetzt ist, miss, was du brauchst, lege einen neuen Entwurf auf und sag mir, was du geändert hast.',
+  'soundChat.tabs.label': 'Abstimmungen',
+  'soundChat.tabs.general': 'Allgemein',
+  'soundChat.tabs.close': '{name} schließen',
+  'soundChat.tabs.onOutput': 'Hat die Ausgabe',
+  'soundChat.tabs.queued': 'Wartet auf die Ausgabe',
+  'soundChat.tabs.another': 'Eine andere Abstimmung',
+  'soundChat.output.waitListen':
+    'Wartet auf die Ausgabe: „{name}“ hört gerade, was spielt.',
+  'soundChat.output.waitDraft':
+    'Wartet auf die Ausgabe: Ein Entwurf von „{name}“ spielt, bis Sie ihn behalten oder Ihren Klang zurückholen.',
+  'soundChat.output.note':
+    'Diese Abstimmung geht von selbst weiter, sobald die Ausgabe frei ist.',
+  'soundChat.output.show': 'Anzeigen',
+  'soundChat.output.stop': 'Nicht mehr warten',
 } as const;
 
 export default soundChat;

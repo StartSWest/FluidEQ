@@ -272,6 +272,19 @@ const soundChat = {
     'これに合わせてサウンドを調整してください。必要なものを測定または読み取り、試聴できる下書きを適用して、何を変えたか教えてください。',
   'soundChat.start.again':
     'もう一度調整してください。今のサウンドを読み取り、必要なものを測定して、新しい下書きを適用し、何を変えたか教えてください。',
+  'soundChat.tabs.label': '調整',
+  'soundChat.tabs.general': '全般',
+  'soundChat.tabs.close': '{name} を閉じる',
+  'soundChat.tabs.onOutput': '出力を使用中',
+  'soundChat.tabs.queued': '出力待ち',
+  'soundChat.tabs.another': '別の調整',
+  'soundChat.output.waitListen':
+    '出力待ち：「{name}」が再生中の音を聴いています。',
+  'soundChat.output.waitDraft':
+    '出力待ち：残すか元の音に戻すまで「{name}」の下書きが再生されます。',
+  'soundChat.output.note': '出力が空きしだい、この調整は自動で続きます。',
+  'soundChat.output.show': '表示',
+  'soundChat.output.stop': '待つのをやめる',
 } as const;
 
 export default soundChat;

@@ -1,0 +1,298 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'theme' as *;
+
+// *** One tab per tuning (`SoundTuningTabs.tsx`) *****************************
+//
+// A row of file tabs under the pane's head: the tuning shown sits on the
+// pane's own ground with the accent under it, the others quiet until
+// hovered. The row scrolls on its own and fades at its ends, so a ninth
+// record never widens the pane or wraps onto a second line.
+
+.sound-tabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 10px 0;
+  overflow-x: auto;
+  // A tab scrolled into sight stops clear of the faded ends.
+  scroll-padding-inline: 24px;
+  border-bottom: 1px solid $menu-rule;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 10px,
+    #000 calc(100% - 18px),
+    transparent 100%
+  );
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.sound-tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  max-width: 170px;
+  border-radius: $radius-xs $radius-xs 0 0;
+  color: $text-faint;
+  transition:
+    color $motion-fast ease,
+    background $motion-fast ease;
+
+  // The accent under the tab shown, standing on the row's rule.
+  &::after {
+    position: absolute;
+    right: 8px;
+    bottom: -1px;
+    left: 8px;
+    height: 2px;
+    border-radius: $radius-pill;
+    background: transparent;
+    content: '';
+    transition: background $motion-fast ease;
+  }
+
+  &:hover,
+  &:focus-within {
+    color: $text-primary;
+    background: color-mix(in srgb, $edge-tint 6%, transparent);
+  }
+
+  &.is-shown {
+    color: $text-primary;
+    background: color-mix(in srgb, $edge-tint 9%, transparent);
+
+    &::after {
+      background: $secondary-default;
+    }
+  }
+}
+
+.sound-tab__key {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px;
+  color: inherit;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid color-mix(in srgb, $secondary-default 70%, transparent);
+    outline-offset: -2px;
+    border-radius: $radius-xs;
+  }
+
+  .tune-mark {
+    color: $text-accent;
+  }
+}
+
+.sound-tab__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The close key takes no room until the tab is pointed at, focused or shown:
+// the names keep their width as the pointer moves along the row.
+.sound-tab__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  margin-left: -4px;
+  padding: 0;
+  color: $text-faint;
+  border: 0;
+  border-radius: $radius-2xs;
+  background: none;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity $motion-fast ease;
+
+  svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  &:hover {
+    color: $text-primary;
+    background: color-mix(in srgb, $edge-tint 14%, transparent);
+  }
+
+  &:focus-visible {
+    opacity: 1;
+    outline: 2px solid color-mix(in srgb, $secondary-default 70%, transparent);
+  }
+}
+
+.sound-tab:hover .sound-tab__close,
+.sound-tab.is-shown .sound-tab__close {
+  opacity: 1;
+}
+
+// The output, which one tuning has at a time: the tab that has it wears a
+// lit speaker that breathes with the music it is hearing or playing; one
+// waiting for it, a quiet one in amber.
+.sound-tab__output {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+
+  .menu-icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  &::before {
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    content: '';
+  }
+}
+
+.sound-tab.is-holds .sound-tab__output {
+  color: $text-accent;
+
+  &::before {
+    background: color-mix(in srgb, $secondary-default 22%, transparent);
+    animation: sound-tab-breathe 1.6s ease-in-out infinite;
+  }
+}
+
+.sound-tab.is-queued .sound-tab__output {
+  color: $amber;
+
+  &::before {
+    border: 1.5px dashed color-mix(in srgb, $amber 70%, transparent);
+    animation: studio-chat-spin 4s linear infinite;
+  }
+}
+
+@keyframes sound-tab-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+// *** Waiting for the output (`SoundOutputWait.tsx`) *************************
+
+// One column: the words take the pane's whole width, the keys stand under
+// them at its end. Beside the words, the keys squeezed a German line into
+// one word a row at the narrowest pane and sat over it.
+// Over the progress line's own two columns, whichever sheet loads last.
+.sound-chat__progress.sound-output-wait {
+  grid-template-columns: minmax(0, 1fr);
+  background: color-mix(in srgb, $amber 6%, transparent);
+}
+
+.sound-output-wait__words {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  color: $text-primary;
+  line-height: 1.4;
+}
+
+.sound-output-wait__mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: $amber;
+
+  .menu-icon {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.sound-output-wait__keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+
+// No share of anything to show while it waits: a band that travels, said
+// as waiting, not as progress.
+.sound-output-wait__bar {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  background: var(--track-well);
+
+  &::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 32%;
+    border-radius: $radius-pill;
+    background: color-mix(in srgb, $amber 80%, transparent);
+    content: '';
+    animation: sound-output-travel 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes sound-output-travel {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-tab.is-holds .sound-tab__output::before,
+  .sound-tab.is-queued .sound-tab__output::before {
+    animation: none;
+  }
+
+  .sound-output-wait__bar::before {
+    left: 34%;
+    animation: none;
+  }
+}

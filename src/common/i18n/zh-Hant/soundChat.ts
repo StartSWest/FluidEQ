@@ -262,6 +262,18 @@ const soundChat = {
     '按這個來調我的聲音。測量或讀取你需要的內容，放上一個草稿讓我聽，並告訴我你改了什麼。',
   'soundChat.start.again':
     '把這個再調一次。讀取現在的聲音，測量你需要的內容，放上一個新草稿，並告訴我你改了什麼。',
+  'soundChat.tabs.label': '調音',
+  'soundChat.tabs.general': '一般',
+  'soundChat.tabs.close': '關閉 {name}',
+  'soundChat.tabs.onOutput': '正在使用輸出',
+  'soundChat.tabs.queued': '等待輸出',
+  'soundChat.tabs.another': '另一個調音',
+  'soundChat.output.waitListen': '等待輸出：「{name}」正在聽正在播放的聲音。',
+  'soundChat.output.waitDraft':
+    '等待輸出：「{name}」的草稿正在播放，直到你保留它或恢復你的聲音。',
+  'soundChat.output.note': '輸出一空出來，這個調音就會自己繼續。',
+  'soundChat.output.show': '查看',
+  'soundChat.output.stop': '不再等待',
 } as const;
 
 export default soundChat;

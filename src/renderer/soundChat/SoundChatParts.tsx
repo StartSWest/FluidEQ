@@ -240,9 +240,9 @@ const LISTENING = {
   other: 'soundChat.progress.waitingOther',
 } as const;
 
-export function SoundProgressLine() {
+export function SoundProgressLine({ chat }: { chat: string }) {
   const { t } = useTranslation();
-  const progress = useSoundProgress();
+  const progress = useSoundProgress(chat);
   if (!progress) {
     return null;
   }
@@ -262,7 +262,7 @@ export function SoundProgressLine() {
           if (progress.live) {
             cancelSoundListening();
           } else {
-            cancelSoundMeasure().catch(() => undefined);
+            cancelSoundMeasure(chat).catch(() => undefined);
           }
         }}
       >

@@ -275,6 +275,20 @@ const soundChat = {
     'Ajuste o meu som para isto. Meça ou leia o que precisar, coloque um rascunho para eu ouvir e me diga o que você mudou.',
   'soundChat.start.again':
     'Ajuste isto de novo. Leia o som como está agora, meça o que precisar, coloque um novo rascunho e me diga o que você mudou.',
+  'soundChat.tabs.label': 'Ajustes',
+  'soundChat.tabs.general': 'Geral',
+  'soundChat.tabs.close': 'Fechar {name}',
+  'soundChat.tabs.onOutput': 'Está com a saída',
+  'soundChat.tabs.queued': 'Esperando a saída',
+  'soundChat.tabs.another': 'Outro ajuste',
+  'soundChat.output.waitListen':
+    'Esperando a saída: “{name}” está ouvindo o que toca.',
+  'soundChat.output.waitDraft':
+    'Esperando a saída: um rascunho de “{name}” toca até você mantê-lo ou trazer de volta o seu som.',
+  'soundChat.output.note':
+    'Este ajuste continua sozinho assim que a saída ficar livre.',
+  'soundChat.output.show': 'Mostrar',
+  'soundChat.output.stop': 'Parar de esperar',
 } as const;
 
 export default soundChat;

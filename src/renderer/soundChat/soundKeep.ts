@@ -11,10 +11,8 @@ import {
 } from '../../common/soundChat/soundPins';
 import type { IRecordOf } from '../../common/recordPresets';
 import pinsOfMessage from '../../common/soundChat/soundPinsRead';
-import {
-  SOUND_CHAT_KEY,
-  SOUND_DRAFT_ID,
-} from '../../common/soundChat/soundChat';
+import { SOUND_DRAFT_ID } from '../../common/soundChat/soundChat';
+import { isSoundChatKey } from '../../common/soundChat/soundChatKeys';
 import type { IStudioChat } from '../../common/studioChat';
 import { libraryTrackIdentity } from '../../common/songIdentity';
 import { canKeepSongSound } from '../../common/songSoundMemory';
@@ -56,7 +54,7 @@ import { recordNameParts } from '../../common/recordName';
 export type { TSoundKeepFor } from './soundKeepFor';
 
 /** A pin as the record Keep keeps a draft for, where it is one. */
-const keepForPin = (pin: ISoundPin): TSoundKeepFor | undefined => {
+export const keepForPin = (pin: ISoundPin): TSoundKeepFor | undefined => {
   if ((pin.kind === 'library' || pin.kind === 'album') && pin.id) {
     return pin.kind === 'album'
       ? { kind: 'album', key: albumKeyOfPinId(pin.id), name: pin.name }
@@ -87,7 +85,7 @@ export const soundKeepTarget = (
  * None where no reply is running: the box says then.
  */
 export const answeredPins = (chat: IStudioChat | undefined): ISoundPin[] => {
-  if (chat?.projectId !== SOUND_CHAT_KEY || !chat.busy) {
+  if (!isSoundChatKey(chat?.projectId) || !chat?.busy) {
     return [];
   }
   const mine = chat.entries.filter(({ kind }) => kind === 'me');

@@ -277,6 +277,20 @@ const soundChat = {
     'Regola il mio suono per questo. Misura o leggi ciò che ti serve, metti una bozza da farmi ascoltare e dimmi cosa hai cambiato.',
   'soundChat.start.again':
     'Regola questo di nuovo. Leggi il suono com’è adesso, misura ciò che ti serve, metti una nuova bozza e dimmi cosa hai cambiato.',
+  'soundChat.tabs.label': 'Regolazioni',
+  'soundChat.tabs.general': 'Generale',
+  'soundChat.tabs.close': 'Chiudi {name}',
+  'soundChat.tabs.onOutput': 'Ha l’uscita',
+  'soundChat.tabs.queued': 'In attesa dell’uscita',
+  'soundChat.tabs.another': 'Un’altra regolazione',
+  'soundChat.output.waitListen':
+    'In attesa dell’uscita: «{name}» sta ascoltando ciò che suona.',
+  'soundChat.output.waitDraft':
+    'In attesa dell’uscita: suona una bozza di «{name}» finché non la tieni o non riporti il tuo suono.',
+  'soundChat.output.note':
+    'Questa regolazione riprende da sola appena l’uscita è libera.',
+  'soundChat.output.show': 'Mostra',
+  'soundChat.output.stop': 'Smetti di aspettare',
 } as const;
 
 export default soundChat;

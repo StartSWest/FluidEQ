@@ -5,7 +5,10 @@ import type {
   ISoundAgentActivity,
   ISoundAgentStep,
 } from '../../common/soundChat/soundAgentActivity';
-import type { TSoundCard } from '../../common/soundChat/soundChat';
+import {
+  SOUND_CHAT_KEY,
+  type TSoundCard,
+} from '../../common/soundChat/soundChat';
 import { useTranslation } from '../utils/I18nContext';
 import SoundAgentCurve from './SoundAgentCurve';
 import { SoundProgressLine } from './SoundChatParts';
@@ -126,7 +129,8 @@ function SoundAgentFeed({ activity }: { activity: ISoundAgentActivity }) {
         ))}
       </ol>
       {/* The measurement under way, with its Cancel: the chat's own line. */}
-      <SoundProgressLine />
+      {/* The member's own AI measures as the general tuning. */}
+      <SoundProgressLine chat={SOUND_CHAT_KEY} />
       <p className="sound-agent-feed__note">{t('soundChat.feed.note')}</p>
     </section>
   );

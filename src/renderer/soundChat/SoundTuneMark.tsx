@@ -1,9 +1,12 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { TranslationKey } from '../../common/i18n/en';
-import { SOUND_CHAT_KEY } from '../../common/soundChat/soundChat';
+import { isSoundChatKey } from '../../common/soundChat/soundChatKeys';
 import MenuIcon from '../icons/MenuIcon';
-import { useStudioChatWork } from '../studio/chat/studioChatStore';
+import {
+  useStudioChatWork,
+  useStudioChatWorkOf,
+} from '../studio/chat/studioChatStore';
 import { useSmartEq } from './smartEqStore';
 import { useSoundChat } from './soundChatStore';
 
@@ -23,8 +26,13 @@ export const TUNE_WORK_WORDS: Record<TTuneWork, TranslationKey> = {
   ready: 'soundChat.key.ready',
 };
 
+/**
+ * What tuning is doing, every record's at once (`soundChatKeys.ts`): the
+ * keys that open the pane say whether any tuning is at work, waits on the
+ * member or has something to read.
+ */
 export const useTuneWork = (): TTuneWork | undefined => {
-  const chat = useStudioChatWork(SOUND_CHAT_KEY);
+  const chat = useStudioChatWorkOf(isSoundChatKey);
   const { run } = useSmartEq();
   const { open, kept } = useSoundChat();
   const isSmartAtWork =
@@ -38,6 +46,24 @@ export const useTuneWork = (): TTuneWork | undefined => {
   return !open && (chat === 'replied' || kept?.kind === 'draft')
     ? 'ready'
     : undefined;
+};
+
+/**
+ * What one record's tuning is doing, for the record's own place in the
+ * Library: its tile and its page's header. Waiting for the output is at
+ * work too: it goes on by itself.
+ */
+export const useRecordTuneWork = (key: string): TTuneWork | undefined => {
+  const chat = useStudioChatWork(key);
+  const { front, open } = useSoundChat();
+  if (chat === 'waiting') {
+    return 'waiting';
+  }
+  if (chat === 'working') {
+    return 'working';
+  }
+  // A reply read in the pane is not news on the tile.
+  return chat === 'replied' && !(open && front === key) ? 'ready' : undefined;
 };
 
 /**

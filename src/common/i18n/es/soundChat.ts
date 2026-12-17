@@ -271,6 +271,20 @@ const soundChat = {
     'Afina mi sonido para esto. Mide o lee lo que necesites, pon un borrador para que lo escuche y dime qué cambiaste.',
   'soundChat.start.again':
     'Afina esto otra vez. Lee el sonido como está ahora, mide lo que necesites, pon un borrador nuevo y dime qué cambiaste.',
+  'soundChat.tabs.label': 'Afinaciones',
+  'soundChat.tabs.general': 'General',
+  'soundChat.tabs.close': 'Cerrar {name}',
+  'soundChat.tabs.onOutput': 'Tiene la salida',
+  'soundChat.tabs.queued': 'Esperando la salida',
+  'soundChat.tabs.another': 'Otra afinación',
+  'soundChat.output.waitListen':
+    'Esperando la salida: «{name}» está escuchando lo que suena.',
+  'soundChat.output.waitDraft':
+    'Esperando la salida: suena un borrador de «{name}» hasta que lo conserves o recuperes tu sonido.',
+  'soundChat.output.note':
+    'Esta afinación sigue sola en cuanto la salida quede libre.',
+  'soundChat.output.show': 'Verla',
+  'soundChat.output.stop': 'Dejar de esperar',
 } as const;
 
 export default soundChat;
