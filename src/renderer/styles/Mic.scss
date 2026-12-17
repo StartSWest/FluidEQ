@@ -72,7 +72,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 4px 22px;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
-  padding: 14px 16px 12px;
+  padding: 8px 16px 12px;
   border-bottom: 1px solid $studio-hair;
 }
 
@@ -276,10 +276,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   grid-template-rows: subgrid;
 }
 
+// The wave stands in the header's first row, the picker's height, inside
+// the band over the page's top line (Ivan, 2026-12-17: "the waveform should
+// fit within that top header").
 .mic-picture__canvas {
   display: block;
   width: 100%;
-  height: 54px;
+  height: $control-height-sm;
 }
 
 .mic-picture__key {
@@ -543,4 +546,32 @@ SPDX-License-Identifier: GPL-3.0-or-later
     content: '';
     pointer-events: none;
   }
+}
+
+// The first row centred in the band, as the rack's bar centres its row: 8px
+// over the picker and the line 7px under it; the second row starts the same
+// 8px under the line (Ivan: "the same gap the DSP has, centred inside it").
+.mic-head {
+  row-gap: 15px;
+}
+
+// The rail's heading is the rack's title: the same face and size, in
+// capitals as "DSP" stands, centred in the same 48px band.
+.mic-page .studio-rail__head {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.mic-page .studio-rail__heading {
+  text-transform: uppercase;
+}
+
+// The line between the rail and the page starts under the top line, as it
+// does under the rack's bar: the head stands across the whole top.
+:root:not([data-theme-frame]) .mic-page .studio-rail {
+  border-right-color: transparent;
+}
+
+:root:not([data-theme-frame]) .mic-page .studio-rail__body {
+  box-shadow: inset -1px 0 0 $studio-hair;
 }
