@@ -133,7 +133,9 @@ describe('the page in the centre’s pane, off the plate', () => {
     expect(one(`${OFF}::after`, 'outline')).toBe(
       '1px dashed var(--plate-stitch, transparent)',
     );
-    expect(one(`${OFF}::after`, 'z-index')).toBe('2');
+    // At Tune with AI's pane's level, and drawn after it: the rim lies over
+    // the pane as over the page (Ivan, 2026-12-17).
+    expect(one(`${OFF}::after`, 'z-index')).toBe('3');
     expect(one(`${OFF}::after`, 'pointer-events')).toBe('none');
   });
 });

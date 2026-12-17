@@ -472,9 +472,13 @@ describe('the plate under the frame', () => {
 
   it('keeps the screen, the head and the bands’ box inside a seam’s room, by nothing when there is none', () => {
     const room = 'var(--plate-seam-room, 0px)';
+    // The screen: by the seam's room, or a fitting's where a theme has
+    // fittings in its corners (`--plate-corner-room`).
     expect(
       onPlate('> .graph-wrapper > .graph-plot').some(
-        (rule) => rule.declarations.get('margin-left') === room,
+        (rule) =>
+          rule.declarations.get('margin-left') ===
+          `var(--plate-corner-room, ${room})`,
       ),
     ).toBe(true);
     expect(

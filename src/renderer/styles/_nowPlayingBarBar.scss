@@ -65,9 +65,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // two sides of the deck equal.
   --axis-lead: max(0px, var(--workspace-axis-shift, 0px) * 2);
   --axis-trail: max(0px, var(--workspace-axis-shift, 0px) * -2);
+  //
+  // NEVER WIDER THAN THE WINDOW (Ivan, 2026-12-17, at a 1130px window: the
+  // volume and the last keys ran past its edge). The right-hand side's
+  // column had 64px for its least, and its keys and fader do not get
+  // narrower than some 350px, so where the deck and it did not both fit,
+  // it ran on past the bar's end. Its column is now never narrower than
+  // what it holds, and the two spacers that set the deck on the
+  // workspace's axis are what gives: each takes its shift only while there
+  // is room for it (a track with no least is sized before the fractions,
+  // up to its most), so a tight bar sets the deck a little off the axis
+  // rather than its end off the window.
   grid-template-columns:
-    minmax(150px, 1fr) var(--axis-lead) auto minmax(64px, 1fr)
-    var(--axis-trail);
+    minmax(150px, 1fr) minmax(0, var(--axis-lead)) auto
+    minmax(min-content, 1fr) minmax(0, var(--axis-trail));
   align-items: center;
   gap: $spacing-l;
   height: $now-playing-bar-height;

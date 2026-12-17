@@ -53,6 +53,15 @@ $rack-page: ':has(> .middle-content > .workspace-tab-panel--dsp > .workspace-tab
 $column: '.app-workspace > .center-workspace:not(.is-graph-full):is(#{$eq-page}, #{$rack-page})';
 $on-plate: ':root:not(.is-scene-column) #{$column}';
 
+// A fitting's room in a corner: its inset and its size (`lookPackFrameCss.ts`),
+// and never less than the seam's.
+:root[data-theme-plate][data-frame-fitting] {
+  --plate-corner-room: max(
+    var(--plate-seam-room, 0px),
+    calc(var(--frame-fitting-inset, 0px) + var(--frame-fitting-size, 0px))
+  );
+}
+
 // A card's corner less its edge: what stands inside the plate's edge and
 // reaches it turns with it.
 $plate-inner-radius: $frame-inner-radius;
@@ -268,15 +277,20 @@ $plate-inner-radius: $frame-inner-radius;
     border-left: var(--plate-seam-room, 0px) solid transparent;
   }
 
+  // And clear of a theme's fittings in the plate's corners: the scale's
+  // figures at the screen's ends stood under the screw (Ivan, 2026-12-17,
+  // "-80 dB" beside it: "what we can do when db labels in the graph are in
+  // between the screw"). The screen stands in by the larger of the seam's
+  // room and the fitting's, and the screw sits on the plate beside it.
   > .graph-wrapper > .graph-plot {
-    margin-right: var(--plate-seam-room, 0px);
-    margin-left: var(--plate-seam-room, 0px);
+    margin-right: var(--plate-corner-room, var(--plate-seam-room, 0px));
+    margin-left: var(--plate-corner-room, var(--plate-seam-room, 0px));
   }
 
   // Under its page the screen is the plate's last part: clear of the seam at
   // the foot too.
   &:not(.is-graph-first) > .graph-wrapper > .graph-plot {
-    margin-bottom: var(--plate-seam-room, 0px);
+    margin-bottom: var(--plate-corner-room, var(--plate-seam-room, 0px));
   }
 
   // The rack's page, its bar, rail and stage together; at the plate's foot

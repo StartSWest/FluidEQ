@@ -4029,6 +4029,17 @@ $sound-pane-key-top: 13px;
   padding: $sound-pane-key-top $sound-pane-fold-inset 0;
 }
 
+// Clear of a theme's fitting in the pane's corner: the key stood against
+// the screw there, the two crowding one corner (Ivan, 2026-12-17, the sound
+// panel's top left circled). Moved along by the fitting and its inset, only
+// while the pane is open and draws its fittings.
+:root[data-frame-fitting] .right-content.is-shown .right-content__head {
+  padding-left: calc(
+    #{$sound-pane-fold-inset} + var(--frame-fitting-size, 0px) +
+      var(--frame-fitting-inset, 0px)
+  );
+}
+
 // A quiet square, the Plus rail's own fold button in shape: the panel glyph,
 // its arrow pointing the way the panel will go.
 .right-content__fold {
