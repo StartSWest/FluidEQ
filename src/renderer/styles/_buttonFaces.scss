@@ -176,7 +176,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   $hover-ink: null
 ) {
   background: dress(transport-face, $rest);
-  box-shadow: dress(transport-relief, $rest-relief);
+
+  // The relief is never laid over keyboard focus, which draws its ring in
+  // the same place (`focus-ring`): a focused key keeps its ring whatever
+  // the pointer does, as it does today, however much the key's own
+  // selector weighs.
+  &:not(:focus-visible) {
+    box-shadow: dress(transport-relief, $rest-relief);
+  }
 
   @if $ink {
     &:not([aria-pressed='true'], [aria-expanded='true']) {
@@ -184,15 +191,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     }
   }
 
-  // The relief is never laid over keyboard focus, which draws its ring in
-  // the same place (`focus-ring`): a focused key keeps its ring whatever
-  // the pointer does, as it does today.
   &:hover:not([aria-disabled='true'], :disabled) {
     background: dress(transport-face-hover, $hover);
+  }
 
-    // The glyph's own colour under the pointer, said again here, where the
-    // resting one above would otherwise outweigh it.
-    @if $hover-ink {
+  // The glyph's own colour under the pointer, said again here, where the
+  // resting one above would otherwise outweigh it. Not on a key that is
+  // on, whose glyph keeps the accent's light under the pointer too.
+  @if $hover-ink {
+    &:hover:not(
+        [aria-disabled='true'],
+        :disabled,
+        [aria-pressed='true'],
+        [aria-expanded='true']
+      ) {
       color: $hover-ink;
     }
   }

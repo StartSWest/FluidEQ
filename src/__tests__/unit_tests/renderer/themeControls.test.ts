@@ -292,14 +292,39 @@ describe('the transport under a theme', () => {
     );
   });
 
-  it('never lays its relief over keyboard focus', () => {
+  it('never lays its relief over keyboard focus, at rest or in any state', () => {
     const states = reading(
-      /var\(--dress-transport-(relief-hover|relief-press|on-relief)/,
+      /var\(--dress-transport-(relief|relief-hover|relief-press|on-relief),/,
     );
-    expect(states.length).toBeGreaterThan(5);
+    // The control: the rest, hover, held and latched reliefs are all read.
+    expect(states.length).toBeGreaterThan(10);
     states.forEach(({ rule }) =>
       rule.selectors.forEach((selector) =>
         expect(selector).toMatch(/:not\([^)]*:focus-visible/),
+      ),
+    );
+  });
+
+  // The bar's toggles are dressed under a selector that outweighs their own
+  // (it leaves out the menu's rows): their colour under the pointer is said
+  // again there, and must not reach a toggle that is on.
+  it('keeps a latched toggle’s glyph its own under the pointer', () => {
+    const hoverInk = faces.flatMap(({ rules }) =>
+      rules.filter(
+        (rule) =>
+          rule.declarations.get('color') === 'var(--text-primary)' &&
+          rule.selectors.some(
+            (selector) =>
+              selector.startsWith(
+                '.now-playing-bar__toggle:not(.now-playing-bar__options *',
+              ) && selector.includes(':hover'),
+          ),
+      ),
+    );
+    expect(hoverInk.length).toBeGreaterThan(0);
+    hoverInk.forEach((rule) =>
+      rule.selectors.forEach((selector) =>
+        expect(selector).toContain('[aria-pressed=true]'),
       ),
     );
   });

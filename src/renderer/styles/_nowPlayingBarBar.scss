@@ -797,10 +797,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // the accent (`play-disc`), nor a lit favourite, which keeps its own star's
 // face below (it is pressed, and the latch would outweigh it).
 .now-playing-bar__toggle:not(
-    .now-playing-bar__options *,
-    .now-playing-bar__surprise,
-    .now-playing-bar__favorite.is-on
-  ),
+  .now-playing-bar__options *,
+  .now-playing-bar__surprise,
+  .now-playing-bar__favorite.is-on
+),
 .now-playing-bar__volume-icon:not(.now-playing-bar__options *) {
   @include transport-key-dress(
     $ink: $secondary-light,

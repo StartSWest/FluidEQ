@@ -372,9 +372,11 @@ describe('what stands on the floor', () => {
   // chosen option is lit inside its edge.
   it('gives a segmented track the field’s outline and no fill, and lights its choice', () => {
     const track = declarationsOf(compiledCss('Dsp.scss'), '.segmented');
-    expect(track).toContain('background: none');
+    // A worn theme may dress the track (`_dress.scss`); with none, the
+    // field's outline and no fill.
+    expect(track).toContain('background: var(--dress-track-face, none)');
     expect(track).toContain(
-      'border: 1px solid color-mix(in srgb, var(--accent-light) var(--field-edge-share), transparent)',
+      'border: 1px solid var(--dress-track-edge, color-mix(in srgb, var(--accent-light) var(--field-edge-share), transparent))',
     );
     expect(track).not.toContain(BLOCK);
     expect(track).not.toContain('var(--accent)');
@@ -393,9 +395,9 @@ describe('what stands on the floor', () => {
     // CONTROL: the choice does carry a fill, the accent's lit tint, so the
     // track's "none" is not every option's.
     expect(chosen).toContain(
-      'background: color-mix(in srgb, var(--accent) 22%, transparent)',
+      'background: var(--dress-on-face, color-mix(in srgb, var(--accent) 22%, transparent))',
     );
-    expect(chosen).toContain('color: var(--accent-light)');
+    expect(chosen).toContain('color: var(--dress-on-ink, var(--accent-light))');
   });
 
   // What floats over the karaoke stage's picture keeps an opaque fill, never

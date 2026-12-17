@@ -192,9 +192,15 @@ describe('the amp’s glows, drops and words', () => {
       );
       // CONTROL: the disc and its hover are both in the sheet.
       expect(faces.length).toBeGreaterThanOrEqual(2);
+      // No picture of its own. A worn theme's gloss may lie over the
+      // colour (`play-key-dress`): a picture swapped at once over a colour
+      // that stays, never the colour turned into a picture, so nothing
+      // blinks; with no theme it is none.
       faces.forEach((rule) => {
         expect(rule.declarations.has('background')).toBe(false);
-        expect(rule.declarations.has('background-image')).toBe(false);
+        expect(rule.declarations.get('background-image') ?? 'none').toMatch(
+          /^(none|var\(--dress-play-gloss(-hover|-press)?, none\))$/,
+        );
       });
       expect(
         declared((rule) => rule.selectors.includes(disc), 'background-color'),

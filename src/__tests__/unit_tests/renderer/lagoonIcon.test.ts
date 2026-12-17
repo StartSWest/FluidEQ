@@ -156,7 +156,9 @@ describe('the filled controls', () => {
         css('Karaoke.scss'),
         '.karaoke-transport__buttons .button.karaoke-transport__play',
       ),
-    ).toContain('background-image: none');
+      // No picture of its own: only a worn theme's gloss (`play-key-dress`),
+      // none with no theme.
+    ).toContain('background-image: var(--dress-play-gloss, none)');
     // The suggested action is the EQ mode panel's lit segment (Ivan,
     // 2026-11-17: "for buttons I'm more inclined to this type of buttons"),
     // a tint of the accent that Colourful mode leaves alone, as it leaves
