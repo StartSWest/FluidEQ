@@ -90,9 +90,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // Its own width is what every place is measured in (`cqi`), so the flow keeps
 // its shape from the narrowest Store to fullscreen. The edges fade rather
 // than cut the outer themes off.
+//
+// Clipped across, never down (the floor's mirror hangs below): the outer
+// cards are laid out past the flow's edges before they turn, and that
+// overflow gave every Store page a horizontal scrollbar (Ivan, 2026-12-17).
+// The mask already fades those edges to nothing, so nothing visible is cut;
+// the clip sits here, outside the stage's 3D, so the turn is not flattened.
 .themes-flow {
   display: flex;
   min-width: 0;
+  overflow-x: clip;
   flex-direction: column;
   gap: $spacing-s;
   container-type: inline-size;
