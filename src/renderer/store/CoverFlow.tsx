@@ -114,27 +114,40 @@ export default function CoverFlow({
           const away = Math.abs(distance) > SIDE;
           const { name } = item;
           return (
-            <button
+            // The card and its reflection stand and turn together.
+            <div
               key={item.id}
-              type="button"
-              className={`themes-flow__card${distance === 0 ? ' is-front' : ''}`}
+              className={`themes-flow__slot${away ? ' is-away' : ''}`}
               style={placeOf(distance)}
-              aria-label={name}
-              aria-current={distance === 0 ? 'true' : undefined}
-              aria-hidden={away || undefined}
-              tabIndex={distance === 0 ? 0 : -1}
-              onClick={() =>
-                distance === 0 ? onOpen(item.id) : setFront(index)
-              }
             >
-              <span className="themes-flow__picture">{item.picture}</span>
-              <span className="themes-flow__name">
-                {item.kind !== undefined && (
-                  <span className="themes-flow__kind">{item.kind}</span>
-                )}
-                {name}
+              <button
+                type="button"
+                className={`themes-flow__card${distance === 0 ? ' is-front' : ''}`}
+                aria-label={name}
+                aria-current={distance === 0 ? 'true' : undefined}
+                aria-hidden={away || undefined}
+                tabIndex={distance === 0 ? 0 : -1}
+                onClick={() =>
+                  distance === 0 ? onOpen(item.id) : setFront(index)
+                }
+              >
+                <span className="themes-flow__picture">{item.picture}</span>
+                <span className="themes-flow__name">
+                  {item.kind !== undefined && (
+                    <span className="themes-flow__kind">{item.kind}</span>
+                  )}
+                  {name}
+                </span>
+              </button>
+              {/* The floor's reflection, drawn: the browser's own
+                (-webkit-box-reflect) was dropped now and then on a card
+                turned in 3D while it eased (Ivan, 2026-12-16: "why the
+                shadow doesn't show always"). The same picture again, its
+                decoded image shared, flipped and faded. */}
+              <span className="themes-flow__mirror" aria-hidden="true">
+                {item.picture}
               </span>
-            </button>
+            </div>
           );
         })}
       </div>

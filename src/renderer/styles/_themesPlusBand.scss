@@ -142,36 +142,65 @@ $band-night-faint: #8d8d96;
   perspective-origin: 50% 40%;
 }
 
-.themes-flow__card {
+// A card and its reflection, placed and turned together (`CoverFlow.tsx`).
+.themes-flow__slot {
   position: absolute;
   top: 2cqi;
   left: 27cqi;
   width: 46cqi;
   aspect-ratio: 16 / 9;
+  transition:
+    transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.75s ease;
+
+  &.is-away {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.themes-flow__card {
+  position: absolute;
+  inset: 0;
   padding: 0;
   overflow: hidden;
   border: 1px solid $card-edge;
   border-radius: $radius-l;
   background: $surface-block;
   cursor: pointer;
-  transition:
-    transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
-    filter 0.75s ease;
-  // The floor: each theme mirrored under itself, fading into the band.
-  -webkit-box-reflect: below 6px
-    linear-gradient(transparent 62%, rgb(0 0 0 / 28%));
 
   &.is-front:hover,
   &:focus-visible {
     border-color: $active;
   }
+}
 
-  &[aria-hidden='true'] {
-    visibility: hidden;
-  }
+// The floor: each card mirrored under itself, fading into the ground. Drawn
+// rather than `-webkit-box-reflect`, which Chromium dropped at times on a
+// card turned in 3D while it eased. The strength and the fall are the
+// reflection's as it was: 28% at the card's foot, gone 38% down.
+.themes-flow__mirror {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: $radius-l;
+  transform: scaleY(-1);
+  pointer-events: none;
+  mask-image: linear-gradient(
+    to top,
+    rgb(0 0 0 / 28%) 0,
+    transparent 38%
+  );
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
+  > * {
+    position: absolute;
+    inset: 0;
   }
 }
 
