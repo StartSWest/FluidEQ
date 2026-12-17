@@ -59,8 +59,10 @@ describe('the menus’ floor', () => {
     ['RichPick.scss', '.rich-pick__menu'],
     ['MiniPlayer.scss', '.player-menu'],
   ])('%s paints %s on it', (sheet, selector) => {
+    // Or a worn theme's ground, which what floats wears in its place
+    // (`--float-face`, `ThemeFloats.scss`).
     expect(declarationsOf(compiledCss(sheet), selector)).toContain(
-      'background: var(--surface-menu-floor)',
+      'background: var(--float-face, var(--surface-menu-floor))',
     );
   });
 
@@ -86,7 +88,9 @@ describe('the menus’ floor', () => {
   it('is the same floor under the amp, which declares none of its own', () => {
     const amp = compiledCss('MiniPlayer.scss');
     // Positive control: the amp's sheet does paint its menu with the floor.
-    expect(amp).toContain('background: var(--surface-menu-floor)');
+    expect(amp).toContain(
+      'background: var(--float-face, var(--surface-menu-floor))',
+    );
     expect(amp).not.toContain('--surface-menu-floor:');
   });
 

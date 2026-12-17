@@ -192,7 +192,8 @@ html
     [data-anchored-menu],
     [role='menu']:not(.dropdown > [role='menu'])
   ):not(.karaoke-maker) {
-  border: 1px solid $card-edge;
+  // A worn theme's rim in its place (`ThemeFloats.scss`).
+  border: 1px solid var(--float-edge, #{$card-edge});
 }
 
 // The menus: the cards' corner and the menus' own clearer edge (`menu-face`,
@@ -208,8 +209,11 @@ html
   :is([data-anchored-menu], [role='menu']:not(.dropdown > [role='menu'])):not(
     .karaoke-maker
   ) {
-  border: 1px solid var(--menu-edge, #{$menu-edge});
-  border-radius: $card-radius;
+  // A worn theme's rim and corner in their place, as its panes wear them
+  // (`ThemeFloats.scss`; Ivan, 2026-12-16: "all menus and dropdowns and
+  // modals to also follow the same border style as the themes").
+  border: 1px solid var(--float-edge, var(--menu-edge, #{$menu-edge}));
+  border-radius: var(--float-radius, #{$card-radius});
   backdrop-filter: var(--menu-glass, none);
 }
 
@@ -225,7 +229,7 @@ html
     .look-designer,
     .karaoke-maker
   ) {
-  border-radius: dialog.$corner;
+  border-radius: var(--float-radius, #{dialog.$corner});
 }
 
 // A moving gradient behind text is exactly the thing this setting is for

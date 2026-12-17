@@ -672,10 +672,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   @include floating-surface(
     0 22px 48px color-mix(in srgb, $surface-base 48%, transparent)
   );
-  background: $surface-menu-floor;
+  background: var(--float-face, #{$surface-menu-floor});
   // The cards' corner, as every menu wears it: `floating-surface` gives a
-  // tooltip's near-square one (Ivan, 2026-11-15: "squared again").
-  border-radius: $card-radius;
+  // tooltip's near-square one (Ivan, 2026-11-15: "squared again"). A worn
+  // theme's own where it gives one (`ThemeFloats.scss`).
+  border-radius: var(--float-radius, #{$card-radius});
   transform: translateX(-50%);
   // Pops out of the button it hangs under. A pop, not the menus' fold: the
   // fold is a `transform`, and this one's transform is what centres it. The

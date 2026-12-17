@@ -364,10 +364,14 @@ $picture-accent-light: color-mix(
 // corner, so a tip over a menu and the menu are one stuff (2026-11-17, the
 // one control theme). It had an edge of its own (the edge tint at 14%), the
 // floating slab and a highlight along its top, which read as shine.
+//
+// Under a worn theme it wears the theme's rim and plate, and takes its
+// corner where that is the smaller: a tip is never rounder than its theme's
+// panes, nor a pill in a round one (`ThemeFloats.scss`).
 @mixin floating-surface($lift: 0 8px 20px rgba($black, 0.3)) {
-  border: 1px solid var(--menu-edge, #{$menu-edge});
-  border-radius: $radius-xs;
-  background: $surface-menu-floor;
+  border: 1px solid var(--float-edge, var(--menu-edge, #{$menu-edge}));
+  border-radius: min(#{$radius-xs}, var(--float-radius, #{$radius-xs}));
+  background: var(--float-ground, #{$surface-menu-floor});
   box-shadow: $lift;
 }
 
@@ -376,11 +380,17 @@ $picture-accent-light: color-mix(
 // floating glass's (`--menu-edge`, `--menu-lift`, `--menu-glass`, set with
 // the floor in `App.scss`), so a menu opened there is a pane of the same
 // glass.
+//
+// Under a worn theme it wears the theme's frame as its panes do: their
+// corner, their rim and its inner line, the plate's ground and the fittings
+// in its corners (`ThemeFloats.scss`; Ivan, 2026-12-16: "all menus and
+// dropdowns and modals to also follow the same border style as the
+// themes"). Each falls back to the window's own where the theme gives none.
 @mixin menu-face {
-  border: 1px solid var(--menu-edge, #{$menu-edge});
-  border-radius: $card-radius;
-  background: $surface-menu-floor;
-  box-shadow: var(--menu-lift, #{$menu-lift});
+  border: 1px solid var(--float-edge, var(--menu-edge, #{$menu-edge}));
+  border-radius: var(--float-radius, #{$card-radius});
+  background: var(--float-face, #{$surface-menu-floor});
+  box-shadow: var(--float-bevel, var(--menu-lift, #{$menu-lift}));
   backdrop-filter: var(--menu-glass, none);
 }
 
@@ -558,12 +568,19 @@ $card-theme-ground: linear-gradient(
 // big modals across the app"): the page's card fill laid over the window's
 // floor, which is the very colour a card is seen as, so a dialog reads as a
 // card of the page lifted off it - only solid.
+//
+// Under a worn theme, the theme's frame, as the menus wear it (`menu-face`,
+// `ThemeFloats.scss`).
 @mixin solid-panel-face {
-  border: 1px solid $card-edge;
-  // The cards' corner: a floating panel is never a square slab.
-  border-radius: $card-radius;
-  background:
-    linear-gradient($surface-section, $surface-section), $surface-base;
+  border: 1px solid var(--float-edge, #{$card-edge});
+  // The cards' corner: a floating panel is never a square slab. A theme's
+  // own corner where it gives one, square included.
+  border-radius: var(--float-radius, #{$card-radius});
+  background: var(
+    --float-face,
+    linear-gradient(#{$surface-section}, #{$surface-section}),
+    #{$surface-base}
+  );
   backdrop-filter: none;
 }
 

@@ -349,6 +349,10 @@ import './ThemeControls.scss';
 // window only through `App.tsx`, after this whole list; it is listed here,
 // after every theme sheet, where that put it.
 import './ThemeScrollCorners.scss';
+// The frame a theme gives what floats: menus, tips, dialogs, notices
+// (`ThemeFloats.scss`). Only variables, which the surfaces' mixins read, so
+// its place settles no tie.
+import './ThemeFloats.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.
