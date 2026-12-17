@@ -9,8 +9,8 @@ import {
 } from './playerFigures';
 import BandDesignsDrawing from './bandDesignsFigure';
 import ConfigDrawing from './configFigure';
-import ControlsDrawing from './controlsFigure';
 import ConvolutionDrawing from './convolutionFigure';
+import FeaturesDrawing from './featuresFigure';
 import {
   BandMenuDrawing,
   EqBandPopoverDrawing,
@@ -83,7 +83,6 @@ import WindowHeaderDrawing from './windowFigures';
 const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
   'auto-eq': AutoEqDrawing,
   'config-page': ConfigDrawing,
-  'controls-picker': ControlsDrawing,
   'convolution-page': ConvolutionDrawing,
   'dsp-crossfade': CrossfadeDrawing,
   'dsp-deesser': DeEsserDrawing,
@@ -133,6 +132,7 @@ const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
   'maker-editor': MakerDrawing,
   'maker-lyrics': MakerLyricsDrawing,
   'maker-tools': MakerToolsDrawing,
+  'menu-features': FeaturesDrawing,
   'mic-page': MicPageDrawing,
   'online-page': OnlineMediaDrawing,
   'own-ai': OwnAiDrawing,

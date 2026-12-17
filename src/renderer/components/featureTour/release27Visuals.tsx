@@ -63,9 +63,9 @@ export function StoreSlide({ actions }: { actions: ISlideActions }) {
 }
 
 /**
- * A window theme dressing the whole window (2026-12-15): three of the
- * Store's framed themes as its own pictures of them are made, the parts the
- * points name marked on the large one.
+ * A window theme dressing the whole window (2026-12-15): Blued Steel, the
+ * theme FluidEQ opens wearing, large, and two themes from Plus beside it
+ * (`ThemeShots`), the parts the points name marked on the large one.
  */
 export function ThemesSlide({ actions }: { actions: ISlideActions }) {
   return (

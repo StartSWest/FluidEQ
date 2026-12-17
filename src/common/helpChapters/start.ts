@@ -85,8 +85,10 @@ const START_CHAPTERS = [
         still: 'help/header-left.png',
         controls: [
           {
+            // Named as the tab reads on the title bar, Plus; `tabs.plus` is
+            // the place's own rail heading.
             target: '.window-titlebar__left .workspace-tab:nth-of-type(1)',
-            name: 'tabs.plus',
+            name: 'tabs.plusTab',
             text: 'help.window.plus',
           },
           {
@@ -207,39 +209,41 @@ const START_CHAPTERS = [
         ],
       },
       {
-        // Controls, the menu's page of sliders' handles and knobs, drawn by
-        // its own face (`help/live/controlsFigure`).
-        live: 'controls-picker',
-        width: 460,
-        // The app's own two handles and its knob: 458 of picker, the panel's
-        // 18 of padding and edge, the drawing's 16.
-        height: 492,
+        // Features, the menu's last column, drawn by the app's own column on
+        // parts chosen for the picture (`help/live/featuresFigure`). It took
+        // the Controls picker's place in 3.0: the menu has no Controls row.
+        live: 'menu-features',
+        // The column as the menu lays it: about 400 by 750 of panel, and the
+        // drawing's 8 of padding round it. At 360 by 520 the rows under the
+        // fold were outside the drawing and their circles were never drawn.
+        width: 420,
+        height: 770,
         frame: '.actions-menu__panel',
         margin: 8,
-        caption: 'help.window.controlsCaption',
-        still: 'help/controls-picker.png',
+        caption: 'help.window.featuresCaption',
+        still: 'help/menu-features.png',
         controls: [
           {
-            target: '.controls-picker__head',
-            name: 'controls.title',
-            text: 'help.window.controlsSample',
+            // The way to start the picture has lit, Sound and player.
+            target: '.features-menu__preset.is-chosen',
+            name: 'help.window.featuresPresetsName',
+            text: 'help.window.featuresPresets',
           },
           {
-            // The tiles under the first label; the knobs' are after the size.
+            // Share Audio's switch: the one part switched off that opens a
+            // group, so the target is one switch, never two. Its row is a
+            // `menu-preference`, laid out with `display: contents` and so
+            // without a box of its own: aimed at the row, the circle was
+            // never drawn.
             target:
-              '.controls-picker > .controls-picker__label:first-of-type + .controls-picker__grid',
-            name: 'eq.sliders',
-            text: 'help.window.controlsSliders',
+              '.is-features .worn-looks__rule + .menu-preference:has(.features-menu__off) .menu-preference__switch',
+            name: 'help.window.featuresPartName',
+            text: 'help.window.featuresPart',
           },
           {
-            target: '.controls-picker__size',
-            name: 'controls.size',
-            text: 'help.window.controlsSize',
-          },
-          {
-            target: '.controls-picker__size ~ .controls-picker__grid',
-            name: 'controls.knobs',
-            text: 'help.window.controlsKnobs',
+            target: '.features-menu__fixed .menu-preference__label',
+            name: 'features.fixed',
+            text: 'help.window.featuresFixed',
           },
         ],
       },

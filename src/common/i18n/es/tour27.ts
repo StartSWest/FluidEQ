@@ -201,6 +201,12 @@ const tour27 = {
     'Una canción que llega por Compartir audio trae su sonido; si tienes uno propio suena el tuyo, y Auto EQ dice cuál suena.',
   'tour.v27.also.presetKept':
     'Un preset que editas mientras el sonido de una canción lo presta sigue sonando editado cuando la siguiente canción pide el mismo preset.',
+  'tour.v27.also.tuneSongs':
+    'Afinar con IA afina una carpeta, una lista, un género o unas cuantas canciones como un todo, con Guardar para estas canciones, y varios discos a la vez, cada uno en su propia pestaña.',
+  'tour.v27.also.filterOff':
+    'Un filtro apagado sale de la cadena y no añade retardo, y el menú del retardo lista cada filtro encendido con el retardo que añade.',
+  'tour.v27.also.zoom':
+    'Zoom, en la columna Aspecto del menú principal, pone la ventana al 75 %, 100 %, 125 % o 150 %, igual que Ctrl con +, − o 0.',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Escenas y looks, en una pestaña',
@@ -209,24 +215,24 @@ const tour27 = {
   'tour.v27.store.lead':
     'Escenas vive ahora en Plus, junto a looks para el propio FluidEQ: temas de ventana, pieles del DSP, estilos de gráfica, perillas, deslizadores, ondas de arriba y medidores. Un look cambia cómo se dibuja FluidEQ, nunca lo que oyes.',
   'tour.v27.store.point1':
-    'Pulsa Plus en la barra de título: Destacados muestra lo nuevo de cada tipo, y cada tipo tiene su propio estante.',
+    'Pulsa Plus en la barra de título: Destacados abre con un desfile de lo nuevo de cada tipo, y cada tipo tiene su propio estante.',
   'tour.v27.store.point2':
     'Pon un look que ya tienes, o compra uno que no, desde su tarjeta: con créditos es tuyo para siempre, y cada look entra en la suscripción Plus en su propia fecha.',
   'tour.v27.store.point3':
-    'Crear escena, junto a la barra de la galería, abre el Estudio.',
+    'Crear escena, arriba a la derecha de la galería, abre el Estudio.',
   'tour.v27.store.open': 'Abrir Plus',
   'tour.v27.themes.name': 'Temas de ventana',
   'tour.v27.themes.subtitle': 'Toda la ventana, vestida',
   'tour.v27.themes.kicker': 'PLUS · TEMAS DE VENTANA',
   'tour.v27.themes.title': 'Un tema viste toda la ventana',
   'tour.v27.themes.lead':
-    'Barra de título, barra de abajo, el nombre y cada panel: un tema de Plus elige ahora cómo se ve cada uno, y puede traer sus propios deslizadores, perillas, onda de arriba y medidor.',
+    'FluidEQ abre ahora con Acero pavonado, un tema propio, y cada tema de Plus viste la ventana igual, desde la barra de título hasta cada control. Su × en Aspecto, en el menú principal, devuelve la ventana sencilla.',
   'tour.v27.themes.point1':
-    'La barra de título y la de abajo llevan el tema, y también la marca bajo la pestaña abierta.',
+    'La barra de título y la de abajo llevan el tema: la marca bajo la pestaña abierta, las teclas de la propia ventana y las de reproducción también.',
   'tour.v27.themes.point2':
     'El nombre FluidEQ toma los colores, la textura y el relieve del tema.',
   'tour.v27.themes.point3':
-    'La ventana queda en tres paneles, cada uno con el borde del tema. Brillo y Tono vienen con el tema, y una flecha en Aspecto los devuelve.',
+    'Cada página queda dentro del borde del tema, y sus interruptores, deslizadores, menús y diálogos también lo llevan. Brillo y Tono vienen con el tema; una flecha en Aspecto los devuelve.',
   'tour.v27.themes.open': 'Abrir Plus',
   'tour.v27.grid.name': 'Escenas de gráfica en la cuadrícula',
   'tour.v27.grid.subtitle': 'Cada frecuencia en su línea',
@@ -330,6 +336,8 @@ const tour27 = {
     'Aspecto, en el menú principal, lista cada pieza que llevas, con su foto: pulsa una para elegir otra en Plus. Bajo Deslizadores, su tamaño de S a XL.',
   'tour.v27.alsoScenes.notice':
     'Un look nuevo en Plus se anuncia con su foto, y varios llegan en un solo aviso.',
+  'tour.v27.alsoScenes.finish':
+    'Al editar un estilo, su cuerpo puede cortarse en segmentos, píxeles o lámparas, iluminarse como cristal o con un brillo que se mueve, y soltar chispas con el ritmo.',
   'tour.v27.getPlus.name': 'Hazte Plus',
   'tour.v27.getPlus.subtitle': 'Escenas y looks, una suscripción',
   'tour.v27.getPlus.kicker': 'PLUS',

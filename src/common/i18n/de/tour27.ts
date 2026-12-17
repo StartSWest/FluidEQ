@@ -202,6 +202,12 @@ const tour27 = {
     'Ein über „Audio teilen“ gespielter Song bringt seinen Klang mit; haben Sie einen eigenen, spielt Ihrer, und Auto-EQ sagt, wessen spielt.',
   'tour.v27.also.presetKept':
     'Ein Preset, das Sie bearbeiten, während der Klang eines Songs es leiht, spielt bearbeitet weiter, wenn der nächste Song dasselbe Preset verlangt.',
+  'tour.v27.also.tuneSongs':
+    'Mit KI abstimmen stimmt einen Ordner, eine Playlist, ein Genre oder einige Titel als Ganzes ab, mit Für diese Titel behalten, und mehrere Aufnahmen zugleich, jede in einem eigenen Tab.',
+  'tour.v27.also.filterOff':
+    'Ein ausgeschalteter Filter verlässt die Kette und fügt keine Verzögerung hinzu, und das Menü der Verzögerung listet jeden eingeschalteten Filter mit der Verzögerung, die er hinzufügt.',
+  'tour.v27.also.zoom':
+    'Zoom in der Spalte Aussehen des Hauptmenüs stellt das Fenster auf 75 %, 100 %, 125 % oder 150 %, wie Strg mit +, − oder 0.',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Szenen und Looks in einem Tab',
@@ -210,24 +216,24 @@ const tour27 = {
   'tour.v27.store.lead':
     'Szenen steht jetzt in Plus, neben Looks für FluidEQ selbst: Fensterthemen, DSP-Skins, Diagrammstile, Drehregler, Schieberegler, obere Wellen und Pegelanzeigen. Ein Look ändert, wie FluidEQ gezeichnet wird, nie, was Sie hören.',
   'tour.v27.store.point1':
-    'Drücken Sie Plus in der Titelleiste: Empfohlen zeigt das Neue jeder Art, und jede Art hat ihr eigenes Regal.',
+    'Drücken Sie Plus in der Titelleiste: Empfohlen öffnet mit einer Parade des Neuen jeder Art, und jede Art hat ihr eigenes Regal.',
   'tour.v27.store.point2':
     'Tragen Sie einen Look, den Sie haben, oder kaufen Sie einen, den Sie nicht haben, direkt auf seiner Karte: Mit Credits geholt, gehört er Ihnen für immer, und jeder Look kommt an seinem eigenen Datum ins Plus-Abo.',
   'tour.v27.store.point3':
-    '„Szene erstellen“ neben der Leiste der Galerie öffnet das Studio.',
+    '„Szene erstellen“ oben rechts in der Galerie öffnet das Studio.',
   'tour.v27.store.open': 'Plus öffnen',
   'tour.v27.themes.name': 'Fensterthemen',
   'tour.v27.themes.subtitle': 'Das ganze Fenster, eingekleidet',
   'tour.v27.themes.kicker': 'PLUS · FENSTERTHEMEN',
   'tour.v27.themes.title': 'Ein Fensterthema kleidet das ganze Fenster ein',
   'tour.v27.themes.lead':
-    'Titelleiste, untere Leiste, der Name und jeder Bereich: Ein Thema aus Plus bestimmt jetzt, wie jeder aussieht, und kann eigene Schieberegler, Drehregler, obere Welle und Pegelanzeige mitbringen.',
+    'FluidEQ öffnet jetzt im Thema Gebläuter Stahl, einem eigenen Thema, und jedes Thema aus Plus kleidet das Fenster genauso ein, von der Titelleiste bis zu jedem Bedienelement. Sein × unter Aussehen im Hauptmenü bringt das schlichte Fenster zurück.',
   'tour.v27.themes.point1':
-    'Die Titelleiste und die untere Leiste tragen das Thema, ebenso die Markierung unter dem offenen Tab.',
+    'Die Titelleiste und die untere Leiste tragen das Thema: die Markierung unter dem offenen Tab, die eigenen Tasten des Fensters und die Wiedergabetasten ebenso.',
   'tour.v27.themes.point2':
     'Der Name FluidEQ nimmt die Farben, die Textur und das Relief des Themas an.',
   'tour.v27.themes.point3':
-    'Das Fenster steht in drei Bereichen, jeder mit dem Rand des Themas. Helligkeit und Farbton kommen mit dem Thema, und ein Pfeil unter Aussehen setzt sie zurück.',
+    'Jede Seite steht im Rand des Themas, und ihre Schalter, Schieberegler, Menüs und Dialoge tragen es auch. Helligkeit und Farbton kommen mit dem Thema; ein Pfeil unter Aussehen setzt sie zurück.',
   'tour.v27.themes.open': 'Plus öffnen',
   'tour.v27.grid.name': 'Diagrammszenen im Raster',
   'tour.v27.grid.subtitle': 'Jede Frequenz auf ihrer Linie',
@@ -329,6 +335,8 @@ const tour27 = {
     'Aussehen im Hauptmenü listet jeden Teil, den Sie tragen, mit seinem Bild: Drücken Sie einen, um in Plus einen anderen zu wählen. Unter Schieberegler ihre Größe von S bis XL.',
   'tour.v27.alsoScenes.notice':
     'Ein neuer Look in Plus wird mit seinem Bild angekündigt, und mehrere kommen in einer Meldung.',
+  'tour.v27.alsoScenes.finish':
+    'In „Darstellung bearbeiten“ eines Stils lässt sich sein Körper in Segmente, Pixel oder Lampen schneiden, als Glas oder bewegter Glanz beleuchten, und er sprüht Funken auf den Beat.',
   'tour.v27.getPlus.name': 'Plus holen',
   'tour.v27.getPlus.subtitle': 'Szenen und Looks, ein Abo',
   'tour.v27.getPlus.kicker': 'PLUS',

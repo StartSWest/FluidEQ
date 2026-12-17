@@ -203,6 +203,12 @@ const tour27 = {
     'Un brano suonato tramite Condividi audio porta il suo suono; se ne hai uno tuo suona il tuo, e Auto EQ dice quale suona.',
   'tour.v27.also.presetKept':
     'Un preset che modifichi mentre il suono di un brano lo presta continua a suonare modificato quando il brano successivo chiede lo stesso preset.',
+  'tour.v27.also.tuneSongs':
+    'Regola con l’IA regola una cartella, una playlist, un genere o alcuni brani come un tutto, con Tieni per questi brani, e più dischi alla volta, ciascuno nella sua scheda.',
+  'tour.v27.also.filterOff':
+    'Un filtro spento esce dalla catena e non aggiunge ritardo, e il menu del ritardo elenca ogni filtro acceso con il ritardo che aggiunge.',
+  'tour.v27.also.zoom':
+    'Zoom, nella colonna Aspetto del menu principale, porta la finestra al 75%, 100%, 125% o 150%, come Ctrl con +, − o 0.',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Scene e look, in una scheda',
@@ -211,24 +217,24 @@ const tour27 = {
   'tour.v27.store.lead':
     'Scene ora sta in Plus, accanto ai look per FluidEQ stesso: temi della finestra, skin DSP, stili del grafico, manopole, cursori, onde in alto e misuratori. Un look cambia come viene disegnato FluidEQ, mai ciò che senti.',
   'tour.v27.store.point1':
-    'Premi Plus nella barra del titolo: In evidenza mostra le novità di ogni tipo, e ogni tipo ha il suo scaffale.',
+    'Premi Plus nella barra del titolo: In evidenza si apre su una parata delle novità di ogni tipo, e ogni tipo ha il suo scaffale.',
   'tour.v27.store.point2':
     'Indossa un look che hai, o compra uno che non hai, dalla sua scheda: preso con i crediti è tuo per sempre, e ogni look entra nell’abbonamento Plus nella sua data.',
   'tour.v27.store.point3':
-    'Crea scena, accanto alla barra della galleria, apre lo Studio.',
+    'Crea scena, in alto a destra nella galleria, apre lo Studio.',
   'tour.v27.store.open': 'Apri Plus',
   'tour.v27.themes.name': 'Temi della finestra',
   'tour.v27.themes.subtitle': 'Tutta la finestra, vestita',
   'tour.v27.themes.kicker': 'PLUS · TEMI DELLA FINESTRA',
   'tour.v27.themes.title': 'Un tema della finestra veste tutta la finestra',
   'tour.v27.themes.lead':
-    'La barra del titolo, la barra in basso, il nome e ogni pannello: un tema di Plus ora sceglie l’aspetto di ciascuno, e può portare i suoi cursori, manopole, onda in alto e misuratore.',
+    'FluidEQ ora si apre con Acciaio azzurrato, un tema tutto suo, e ogni tema di Plus veste la finestra allo stesso modo, dalla barra del titolo a ogni comando. La sua × sotto Aspetto, nel menu principale, riporta la finestra semplice.',
   'tour.v27.themes.point1':
-    'La barra del titolo e quella in basso indossano il tema, e così il segno sotto la scheda aperta.',
+    'La barra del titolo e quella in basso indossano il tema: il segno sotto la scheda aperta, i tasti della finestra e anche quelli di riproduzione.',
   'tour.v27.themes.point2':
     'Il nome FluidEQ prende i colori, la trama e il rilievo del tema.',
   'tour.v27.themes.point3':
-    'La finestra sta in tre pannelli, ciascuno con il bordo del tema. Luminosità e Tinta arrivano con il tema, e una freccia sotto Aspetto le riporta.',
+    'Ogni pagina sta dentro il bordo del tema, e anche i suoi interruttori, cursori, menu e finestre di dialogo lo indossano. Luminosità e Tinta arrivano con il tema; una freccia sotto Aspetto le riporta.',
   'tour.v27.themes.open': 'Apri Plus',
   'tour.v27.grid.name': 'Scene del grafico sulla griglia',
   'tour.v27.grid.subtitle': 'Ogni frequenza sulla sua linea',
@@ -330,6 +336,8 @@ const tour27 = {
     'Aspetto, nel menu principale, elenca ogni parte che indossi, con la sua immagine: premine una per sceglierne un’altra in Plus. Sotto Cursori, la loro dimensione da S a XL.',
   'tour.v27.alsoScenes.notice':
     'Un nuovo look in Plus arriva annunciato con la sua immagine, e più look arrivano in un solo avviso.',
+  'tour.v27.alsoScenes.finish':
+    'Modificando uno stile, il suo corpo si può tagliare in segmenti, pixel o lampade, illuminare come vetro o con un riflesso che si muove, e lanciare scintille sul battito.',
   'tour.v27.getPlus.name': 'Passa a Plus',
   'tour.v27.getPlus.subtitle': 'Scene e look, un abbonamento',
   'tour.v27.getPlus.kicker': 'PLUS',

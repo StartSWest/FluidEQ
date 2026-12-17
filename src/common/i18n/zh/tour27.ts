@@ -6,9 +6,12 @@ const tour27 = {
   'tour.v27.autoNormalize.title': '冲击力，以及动一次就稳住的音量',
   'tour.v27.autoNormalize.lead':
     '在 FluidEQ Engine 上开启自动归一化后，冲击力会把音乐更用力地推进限幅器：击打之间更饱满，永远不超过上限。',
-  'tour.v27.autoNormalize.point1': '在侧边栏的自动归一化下方，调高冲击力，最多 9 dB。',
-  'tour.v27.autoNormalize.point2': '选择每次击打后如何回来：紧实，立刻回来；呼吸，随节拍回来。',
-  'tour.v27.autoNormalize.point3': '音量动一次就稳住：预设落在自己的音量上，编辑时音量随之移动，一首歌只调低一次。',
+  'tour.v27.autoNormalize.point1':
+    '在侧边栏的自动归一化下方，调高冲击力，最多 9 dB。',
+  'tour.v27.autoNormalize.point2':
+    '选择每次击打后如何回来：紧实，立刻回来；呼吸，随节拍回来。',
+  'tour.v27.autoNormalize.point3':
+    '音量动一次就稳住：预设落在自己的音量上，编辑时音量随之移动，一首歌只调低一次。',
   'tour.v27.autoNormalize.open': '打开均衡器',
 
   'tour.v27.tune.name': '用 AI 调音',
@@ -190,6 +193,12 @@ const tour27 = {
     '通过“共享音频”播放的歌曲会带上它的声音；如果你有自己的，就播放你的，Auto EQ 会说明播放的是谁的。',
   'tour.v27.also.presetKept':
     '在歌曲的声音借用某个预设时编辑它，下一首歌要求同一预设时会继续播放你编辑后的版本。',
+  'tour.v27.also.tuneSongs':
+    '“用 AI 调音”可以把文件夹、播放列表、流派或几首歌当作一个整体来调，用“为这些歌曲保留”留下，还能在各自的标签页里同时调多张唱片。',
+  'tour.v27.also.filterOff':
+    '关闭的滤镜会离开处理链，不再增加延迟；延迟菜单列出每个开着的滤镜及其增加的延迟。',
+  'tour.v27.also.zoom':
+    '主菜单“外观”一栏里的“缩放”可把窗口设为 75%、100%、125% 或 150%，Ctrl 加 +、− 或 0 也一样。',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': '场景和外观，同在一个标签页',
@@ -198,22 +207,22 @@ const tour27 = {
   'tour.v27.store.lead':
     '“场景”现在在 Plus 里，旁边是 FluidEQ 本身的外观：窗口主题、DSP 皮肤、图表样式、旋钮、滑块、顶部波形和电平表。外观只改变 FluidEQ 的样子，绝不改变你听到的声音。',
   'tour.v27.store.point1':
-    '按标题栏上的 Plus：“精选”展示每一类的新品，每一类都有自己的货架。',
+    '按标题栏上的 Plus：“精选”以一列各类新品的展示开场，每一类都有自己的货架。',
   'tour.v27.store.point2':
     '在卡片上直接换上你已有的外观，或购买你还没有的：用积分得到的永远归你，每个外观在各自的日期加入 Plus 订阅。',
-  'tour.v27.store.point3': '图库栏旁边的“创建场景”会打开工作室。',
+  'tour.v27.store.point3': '图库右上角的“创建场景”会打开工作室。',
   'tour.v27.store.open': '打开 Plus',
   'tour.v27.themes.name': '窗口主题',
   'tour.v27.themes.subtitle': '装扮整个窗口',
   'tour.v27.themes.kicker': 'PLUS · 窗口主题',
   'tour.v27.themes.title': '窗口主题装扮整个窗口',
   'tour.v27.themes.lead':
-    '标题栏、底部栏、名称和每个窗格：Plus 里的主题现在决定每一处的样子，还能带来自己的滑块、旋钮、顶部波形和电平表。',
+    'FluidEQ 现在打开时穿着自带的主题“烤蓝钢”，Plus 里的每个主题也同样装扮窗口，从标题栏到每个控件。在主菜单的“外观”里按它的 ×，就回到朴素的窗口。',
   'tour.v27.themes.point1':
-    '标题栏和底部栏换上主题，打开的标签页下方的标记也一样。',
+    '标题栏和底部栏换上主题：打开的标签页下方的标记、窗口自己的按键和播放按键也一样。',
   'tour.v27.themes.point2': 'FluidEQ 这个名字会采用主题的颜色、质感和浮雕。',
   'tour.v27.themes.point3':
-    '窗口分成三个窗格，每个都有主题的边框。“亮度”和“色调”随主题而来，“外观”里的箭头可以把它们恢复。',
+    '每个页面都在主题的边框里，它的开关、滑块、菜单和对话框也都换上主题。“亮度”和“色调”随主题而来；“外观”里的箭头可以把它们恢复。',
   'tour.v27.themes.open': '打开 Plus',
   'tour.v27.grid.name': '贴合网格的图表场景',
   'tour.v27.grid.subtitle': '每个频率都在它的线上',
@@ -311,6 +320,8 @@ const tour27 = {
     '主菜单里的“外观”列出你正在用的每一部分，附带图片：按一个就能在 Plus 里换成别的。“滑块”下面可以选大小，从 S 到 XL。',
   'tour.v27.alsoScenes.notice':
     'Plus 里的新外观会带图片通知，多个新外观合在一条通知里。',
+  'tour.v27.alsoScenes.finish':
+    '编辑样式时，可以把它的主体切成分段、像素或灯珠，像玻璃或流动的流光那样照亮，并随节拍溅出火花。',
   'tour.v27.getPlus.name': '开通 Plus',
   'tour.v27.getPlus.subtitle': '场景和外观，一个订阅',
   'tour.v27.getPlus.kicker': 'PLUS',

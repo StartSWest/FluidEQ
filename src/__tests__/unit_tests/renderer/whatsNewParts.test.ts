@@ -410,6 +410,9 @@ describe('the release notes and the version', () => {
   const partsOf = (section: string): string[] =>
     section.split(/\r?\n/).filter((line) => /^### /.test(line));
 
+  /** Every release from 2.4 on, 3.x and later included. */
+  const fromTwoFour = (section: string) => /^(2\.[4-9]|[3-9])\./.test(section);
+
   // Two parts and only two (Ivan, 2026-11-11: "one for the FluidEQ app, for
   // all related to sound etc., and the other section only for the
   // visualizers").
@@ -418,10 +421,14 @@ describe('the release notes and the version', () => {
   // visualizers and scenes terms, it gets users confused"). Past releases
   // keep their own words.
   const scenesFrom = (section: string) =>
-    /^2\.(5\.([2-9]|\d{2,})|[6-9]\.)/.test(section);
+    /^(2\.(5\.([2-9]|\d{2,})|[6-9]\.)|[3-9]\.)/.test(section);
   it('has the app and the visualizers apart, from 2.4 on', () => {
-    const later = sections.filter((section) => /^2\.(4|[5-9])\./.test(section));
+    const later = sections.filter(fromTwoFour);
     expect(later.length).toBeGreaterThan(1);
+    // 3.0 is read too: the pattern once stopped at 2.x and let it through.
+    expect(later.map((section) => section.split(/\r?\n/)[0])).toContain(
+      '3.0.0',
+    );
     later.forEach((section) => {
       expect(partsOf(section)).toEqual([
         '### FluidEQ',
@@ -448,14 +455,12 @@ describe('the release notes and the version', () => {
   });
 
   it('names no heading twice within a release, from 2.4 on', () => {
-    sections
-      .filter((section) => /^2\.(4|[5-9])\./.test(section))
-      .forEach((section) => {
-        const headings = section
-          .split(/\r?\n/)
-          .filter((line) => /^#{3,4} /.test(line));
-        expect(new Set(headings).size).toBe(headings.length);
-      });
+    sections.filter(fromTwoFour).forEach((section) => {
+      const headings = section
+        .split(/\r?\n/)
+        .filter((line) => /^#{3,4} /.test(line));
+      expect(new Set(headings).size).toBe(headings.length);
+    });
   });
 
   it('opens 2.5 on its signing, at the top of the app’s part', () => {
@@ -467,5 +472,43 @@ describe('the release notes and the version', () => {
     // still speaks of credits, as its control.
     expect(app).not.toMatch(/credit|edition|paddle|account|\$/i);
     expect(release('2.5.1').split(/^### /m)[2]).toMatch(/credit back/);
+  });
+});
+
+/**
+ * 3.0's notes: only what a member reaches in this release (Ivan,
+ * 2026-11-12: "make sure you don't put admin things on release notes"), no
+ * price and no licence-key word (the site's licence guard refuses them), and
+ * the place where looks and scenes are got named Plus, as its tab is (Ivan,
+ * 2026-12-15: "1 is the store dude the plus").
+ */
+describe('3.0’s notes', () => {
+  const notes30 = release('3.0.0');
+  const PRICE_OR_LICENCE =
+    /[$€£¥]|\bprices?\b|activation|licen[cs]e key|per-seat/i;
+  const STORE = /\bStore\b/;
+
+  it('are there to read', () => {
+    // The control for every check below: an empty section passes them all.
+    expect(notes30).toContain('#### Tune with AI');
+    expect(notes30).toContain('Plus, where Scenes was');
+  });
+
+  it('say nothing only the admin add-on reaches', () => {
+    expect(notes30).not.toMatch(ADMIN_ONLY);
+    expect('The review queue lists the new scenes').toMatch(ADMIN_ONLY);
+  });
+
+  it('name no price and no licence-key word', () => {
+    expect(notes30).not.toMatch(PRICE_OR_LICENCE);
+    expect('A look costs $2').toMatch(PRICE_OR_LICENCE);
+    expect('the price of a pack').toMatch(PRICE_OR_LICENCE);
+  });
+
+  it('call the place Plus, never the Store', () => {
+    expect(notes30).not.toMatch(STORE);
+    expect('Open the Store and wear it').toMatch(STORE);
+    // A verb is not the place.
+    expect('FluidEQ stores it nowhere').not.toMatch(STORE);
   });
 });

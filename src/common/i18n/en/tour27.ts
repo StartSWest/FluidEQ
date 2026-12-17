@@ -205,6 +205,12 @@ const tour27 = {
     'A song played over Share Audio brings its sound; yours plays if you keep one, and Auto EQ says whose plays.',
   'tour.v27.also.presetKept':
     'A preset you edit while a song’s sound lends it keeps playing as edited when the next song asks for the same preset.',
+  'tour.v27.also.tuneSongs':
+    'Tune with AI tunes a folder, a playlist, a genre or a few songs as one, with Keep for these songs, and several records at once, each in a tab of its own.',
+  'tour.v27.also.filterOff':
+    'A filter switched off leaves the chain and adds no delay, and the delay’s menu lists every filter that is on with the delay it adds.',
+  'tour.v27.also.zoom':
+    'Zoom, in the main menu’s Look column, sizes the window to 75%, 100%, 125% or 150%, as Ctrl and +, − or 0 do.',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Scenes and looks, in one tab',
@@ -213,24 +219,24 @@ const tour27 = {
   'tour.v27.store.lead':
     'Scenes now live in Plus, beside looks for FluidEQ itself: window themes, DSP skins, graph styles, knobs, sliders, top waves and meters. A look changes how FluidEQ is drawn, never what you hear.',
   'tour.v27.store.point1':
-    'Press Plus on the title bar: Featured shows what is new of every kind, and each kind has its own shelf.',
+    'Press Plus on the title bar: Featured opens on a parade of what is new of every kind, and each kind has its own shelf.',
   'tour.v27.store.point2':
     'Wear a look you have, or buy one you do not, from its card: got with credits it is yours for good, and each look joins the Plus subscription on its own date.',
   'tour.v27.store.point3':
-    'Create scene, beside the gallery’s bar, opens the Studio.',
+    'Create scene, at the top right of the gallery, opens the Studio.',
   'tour.v27.store.open': 'Open Plus',
   'tour.v27.themes.name': 'Window themes',
   'tour.v27.themes.subtitle': 'The whole window, dressed',
   'tour.v27.themes.kicker': 'PLUS · WINDOW THEMES',
   'tour.v27.themes.title': 'A window theme dresses the whole window',
   'tour.v27.themes.lead':
-    'The title bar, the bar at the foot, the name and every pane: a theme from Plus now chooses how each one looks, and can bring its own sliders, knobs, top wave and meter.',
+    'FluidEQ now opens wearing Blued Steel, a theme of its own, and every theme in Plus dresses the window the same way, from the title bar to every control. Its × under Look, in the main menu, brings back the plain window.',
   'tour.v27.themes.point1':
-    'The title bar and the bar at the foot wear the theme, and so does the mark under the open tab.',
+    'The title bar and the bar at the foot wear the theme: the mark under the open tab, the window’s own keys and the play keys too.',
   'tour.v27.themes.point2':
     'The name FluidEQ takes the theme’s colours, texture and relief.',
   'tour.v27.themes.point3':
-    'The window stands in three panes, each with the theme’s rim. Brightness and Tint come with the theme, and an arrow under Look puts them back.',
+    'Every page stands in the theme’s rim, and its switches, sliders, menus and dialogs wear it too. Brightness and Tint come with the theme; an arrow under Look puts them back.',
   'tour.v27.themes.open': 'Open Plus',
   'tour.v27.grid.name': 'Graph scenes on the grid',
   'tour.v27.grid.subtitle': 'Every frequency on its line',
@@ -331,6 +337,8 @@ const tour27 = {
     'Look, in the main menu, lists every part you wear, each with its picture: press one to choose another in Plus. Under Sliders, their size from S to XL.',
   'tour.v27.alsoScenes.notice':
     'A new look in Plus is announced with its picture, and several come in one notice.',
+  'tour.v27.alsoScenes.finish':
+    'In a style’s Edit look, its body can be cut into segments, pixels or lamps, lit as glass or a moving sheen, and throw sparks on the beat.',
   'tour.v27.getPlus.name': 'Get Plus',
   'tour.v27.getPlus.subtitle': 'Scenes and looks, one subscription',
   'tour.v27.getPlus.kicker': 'PLUS',

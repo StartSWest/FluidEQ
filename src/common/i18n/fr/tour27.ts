@@ -203,6 +203,12 @@ const tour27 = {
     'Un morceau joué par « Partager l’audio » apporte son son ; si vous en avez un, c’est le vôtre qui joue, et Auto EQ dit lequel.',
   'tour.v27.also.presetKept':
     'Un préréglage que vous modifiez pendant que le son d’un morceau le prête continue de jouer modifié quand le morceau suivant demande le même.',
+  'tour.v27.also.tuneSongs':
+    'Régler avec l’IA règle un dossier, une playlist, un genre ou quelques morceaux d’un seul tenant, avec Garder pour ces morceaux, et plusieurs disques à la fois, chacun dans son propre onglet.',
+  'tour.v27.also.filterOff':
+    'Un filtre éteint quitte la chaîne et n’ajoute aucun délai, et le menu du délai liste chaque filtre allumé avec le délai qu’il ajoute.',
+  'tour.v27.also.zoom':
+    'Zoom, dans la colonne Apparence du menu principal, met la fenêtre à 75 %, 100 %, 125 % ou 150 %, comme Ctrl avec +, − ou 0.',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Scènes et looks, dans un onglet',
@@ -211,24 +217,24 @@ const tour27 = {
   'tour.v27.store.lead':
     'Scènes vit maintenant dans Plus, à côté de looks pour FluidEQ lui-même : thèmes de fenêtre, habillages DSP, styles de graphique, boutons rotatifs, curseurs, ondes du haut et vumètres. Un look change la façon dont FluidEQ est dessiné, jamais ce que vous entendez.',
   'tour.v27.store.point1':
-    'Appuyez sur Plus dans la barre de titre : À la une montre les nouveautés de chaque type, et chaque type a son propre rayon.',
+    'Appuyez sur Plus dans la barre de titre : À la une s’ouvre sur un défilé des nouveautés de chaque type, et chaque type a son propre rayon.',
   'tour.v27.store.point2':
     'Portez un look que vous avez, ou achetez-en un que vous n’avez pas, depuis sa carte : obtenu avec des crédits, il est à vous pour de bon, et chaque look rejoint l’abonnement Plus à sa propre date.',
   'tour.v27.store.point3':
-    'Créer une scène, à côté de la barre de la galerie, ouvre le Studio.',
+    'Créer une scène, en haut à droite de la galerie, ouvre le Studio.',
   'tour.v27.store.open': 'Ouvrir Plus',
   'tour.v27.themes.name': 'Thèmes de fenêtre',
   'tour.v27.themes.subtitle': 'Toute la fenêtre, habillée',
   'tour.v27.themes.kicker': 'PLUS · THÈMES DE FENÊTRE',
   'tour.v27.themes.title': 'Un thème de fenêtre habille toute la fenêtre',
   'tour.v27.themes.lead':
-    'La barre de titre, la barre du bas, le nom et chaque panneau : un thème de Plus choisit maintenant l’allure de chacun, et peut apporter ses propres curseurs, boutons rotatifs, onde du haut et vumètre.',
+    'FluidEQ s’ouvre maintenant en Acier bleui, un thème à lui, et chaque thème de Plus habille la fenêtre de la même façon, de la barre de titre à chaque commande. Son × sous Apparence, dans le menu principal, rend la fenêtre sobre.',
   'tour.v27.themes.point1':
-    'La barre de titre et la barre du bas portent le thème, tout comme la marque sous l’onglet ouvert.',
+    'La barre de titre et la barre du bas portent le thème : la marque sous l’onglet ouvert, les touches de la fenêtre et les touches de lecture aussi.',
   'tour.v27.themes.point2':
     'Le nom FluidEQ prend les couleurs, la texture et le relief du thème.',
   'tour.v27.themes.point3':
-    'La fenêtre tient en trois panneaux, chacun avec le bord du thème. Luminosité et Teinte viennent avec le thème, et une flèche sous Apparence les remet.',
+    'Chaque page se tient dans le bord du thème, et ses interrupteurs, curseurs, menus et boîtes de dialogue le portent aussi. Luminosité et Teinte viennent avec le thème ; une flèche sous Apparence les remet.',
   'tour.v27.themes.open': 'Ouvrir Plus',
   'tour.v27.grid.name': 'Les scènes de graphique sur la grille',
   'tour.v27.grid.subtitle': 'Chaque fréquence sur sa ligne',
@@ -330,6 +336,8 @@ const tour27 = {
     'Apparence, dans le menu principal, liste chaque élément que vous portez, avec son image : appuyez sur l’un d’eux pour en choisir un autre dans Plus. Sous Curseurs, leur taille de S à XL.',
   'tour.v27.alsoScenes.notice':
     'Un nouveau look dans Plus s’annonce avec son image, et plusieurs arrivent en une seule notification.',
+  'tour.v27.alsoScenes.finish':
+    'En modifiant un style, son corps peut être découpé en segments, en pixels ou en lampes, éclairé comme du verre ou d’un reflet qui bouge, et lancer des étincelles sur le temps.',
   'tour.v27.getPlus.name': 'Passer à Plus',
   'tour.v27.getPlus.subtitle': 'Scènes et looks, un abonnement',
   'tour.v27.getPlus.kicker': 'PLUS',

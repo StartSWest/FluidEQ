@@ -10,6 +10,47 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 ### FluidEQ
 
+#### Punch and a steady volume
+
+- **Punch.** Under Auto normalize in the side bar, Punch pushes the music
+  harder into FluidEQ's limiter, up to 9 dB, for a fuller sound between
+  the hits that never goes over the ceiling. Tight comes back at once
+  after every hit; Breathe swells back in over the beat. It works with the
+  FluidEQ Engine and its update in this version, while Auto normalize is
+  on.
+- **A preset switch lands at its own volume.** With Auto normalize on under
+  the FluidEQ Engine, picking a preset used to leave the music a few
+  decibels too quiet for half a minute, and going back to None a few too
+  loud for a second or two. The volume is now judged through the whole
+  preset, its rack included: it moves once, to where it belongs, and a
+  preset you have already heard starts there. An EQ boost on music that
+  sits under the ceiling no longer turns it down either.
+- **The volume moves with the edit, and then stays put.** With Auto
+  normalize on under the FluidEQ Engine, the volume used to stay where it
+  was while you turned a Tone dial or dragged a band, and jump a third of a
+  second after you let go, by several decibels on a big change. Now a
+  change that makes the music louder brings the volume down as you make it,
+  so nothing distorts, and a change that leaves room (a band lowered, the EQ
+  flattened) gives the volume back in one smooth rise once you stop, a
+  quarter of a second long. Going back to a sound you just had (Before and
+  Draft in Tune with AI, a preset and the one before it, a song's own sound
+  and yours) returns the volume by exactly the distance it came, in the same
+  moment as the sound.
+- **A song is turned down once, and then keeps its volume.** With Auto
+  normalize on, a song with a quiet start had its volume raised little by
+  little, and when its loud part arrived (or you jumped ahead to it) the
+  volume sank again in several steps, most of all under a strong bass
+  boost. It now comes down in one move and stays there for the rest of the
+  song, instead of creeping back up in every quiet passage. A song FluidEQ
+  has already played through the same sound starts at the volume it needs
+  from its first second and is not moved at all, in the Library and with
+  any player that names its songs. Songs are remembered until the computer
+  restarts.
+- **A preset's volume is not lost on a busy computer.** With the computer
+  busy, a preset picked under Auto normalize could be left several decibels
+  low and climb back by itself over half a minute. It now lands where it
+  belongs.
+
 #### Tune with AI
 
 - **A sound profile from a reference you name.** On the DSP page, press
@@ -40,6 +81,16 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   in FluidEQ's own folder where the music's folder cannot be written. A
   preset tuned with filters this FluidEQ no longer has, or before filters
   it has gained, still plays, and its menu says so.
+- **A folder, a playlist, a genre or a few songs.** Tune with AI is in the
+  menu of a folder, a playlist or a genre, and of several songs picked
+  together. They are tuned as one, from their first twenty songs, and Keep
+  for these songs saves the draft as a preset of your own and gives it to
+  each of them. A folder that is one album offers that album's sound, Smart
+  EQ and Tune with AI.
+- **Several records at once.** Each record you tune has a tab of its own in
+  the pane, and they work side by side. One at a time plays on the output:
+  a tuning that has to wait says so, and goes on by itself once the output
+  is free. In the Library, an album being tuned wears a mark on its cover.
 - **Heard beside your sound from before.** Compare the draft with the sound
   you had, then keep it as a preset of your own or go back. Each draft lists
   what it changed, and is checked on a song before you hear it: under -1 dBTP at
@@ -129,12 +180,6 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   Fuzz is Saturation now, a real drive: richer harmonics and far less
   fizz, at the same loudness. Both need the FluidEQ Engine update that
   comes with this version.
-- **Punch.** Under Auto normalize in the side bar, Punch pushes the music
-  harder into FluidEQ's limiter, up to 9 dB, for a fuller sound between
-  the hits that never goes over the ceiling. Tight comes back at once
-  after every hit; Breathe swells back in over the beat. It works with the
-  FluidEQ Engine and its update in this version, while Auto normalize is
-  on.
 - **Your headset's own effects, switched off from FluidEQ.** A headset's or
   a sound card's own effects (THX, Nahimic and the like) can be turned off
   on the Output card, and put back exactly as they were. The card names
@@ -151,6 +196,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   record another mic, a notice names it, with one press to put yours there.
 - **The output meter reads the final output,** after the preamp and every
   stage, also while this computer shares its sound over Share Audio.
+- **A filter switched off is out of the chain.** It adds no delay, and
+  switching a filter on or off crosses over instead of jumping. The
+  processing delay's menu lists every filter that is on with the delay it
+  adds, measured, and 0 ms for those that add none.
 - **One Curve filter.** A preset's or a game's tone is a filter of its own,
   on the DSP page and in the Gaming Lab.
 - **Denoise removes the hiss each profile promises,** and the click repairer
@@ -179,6 +228,11 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   EQ's card, the title bar's preset list and a preset being edited all end
   on the DSP page with its graph on and the Preset tab open, so a preset's
   list and its rack are on one screen.
+- **A curve you are editing is kept.** Pick another preset or open another
+  page while you edit a preset's curve, and the unsaved curve waits on a
+  bar with Back to it, Save preset and Discard; it is still there after
+  FluidEQ closes. With DSP switched off, Edit opens the curve right on the
+  Preset tab, under the same bar.
 - **The DSP switch turns off the whole preset.** Off, it takes the preset's
   Curve with the rack, and On brings both back; a Curve you had switched
   off yourself stays off.
@@ -186,38 +240,6 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   out with its curve, and brings both back.
 - **A preset's notes follow the preset you select** in the preset browser,
   not the one under the pointer.
-- **A preset switch lands at its own volume.** With Auto normalize on under
-  the FluidEQ Engine, picking a preset used to leave the music a few
-  decibels too quiet for half a minute, and going back to None a few too
-  loud for a second or two. The volume is now judged through the whole
-  preset, its rack included: it moves once, to where it belongs, and a
-  preset you have already heard starts there. An EQ boost on music that
-  sits under the ceiling no longer turns it down either.
-- **The volume moves with the edit, and then stays put.** With Auto
-  normalize on under the FluidEQ Engine, the volume used to stay where it
-  was while you turned a Tone dial or dragged a band, and jump a third of a
-  second after you let go, by several decibels on a big change. Now a
-  change that makes the music louder brings the volume down as you make it,
-  so nothing distorts, and a change that leaves room (a band lowered, the EQ
-  flattened) gives the volume back in one smooth rise once you stop, a
-  quarter of a second long. Going back to a sound you just had (Before and
-  Draft in Tune with AI, a preset and the one before it, a song's own sound
-  and yours) returns the volume by exactly the distance it came, in the same
-  moment as the sound.
-- **A song is turned down once, and then keeps its volume.** With Auto
-  normalize on, a song with a quiet start had its volume raised little by
-  little, and when its loud part arrived (or you jumped ahead to it) the
-  volume sank again in several steps, most of all under a strong bass
-  boost. It now comes down in one move and stays there for the rest of the
-  song, instead of creeping back up in every quiet passage. A song FluidEQ
-  has already played through the same sound starts at the volume it needs
-  from its first second and is not moved at all, in the Library and with
-  any player that names its songs. Songs are remembered until the computer
-  restarts.
-- **A preset's volume is not lost on a busy computer.** With the computer
-  busy, a preset picked under Auto normalize could be left several decibels
-  low and climb back by itself over half a minute. It now lands where it
-  belongs.
 
 #### Switch off what you don't use
 
@@ -274,7 +296,11 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **Resize the list's columns.** A dragged column widens alone, and the table
   scrolls sideways.
 - **The Library comes back exactly where you left it,** across a tab switch
-  and a restart.
+  and a restart, and Show what is playing, on Folders, opens the song's own
+  folder in the tree.
+- **A song that will not open is passed over.** The list moves on to the
+  next song and the bar says which one could not play, and the songs after
+  it no longer play twice over each other.
 - **Crossfade no longer skips** every second song of an album.
 - **The seek bar never freezes.** Let go of a drag outside it and it jumps to
   where you let go and follows the song again, in the Library, other
@@ -309,8 +335,13 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 - **More room on a small screen.** On a laptop or any screen narrower than a
   2K monitor, FluidEQ now draws its controls smaller, so as much fits as on a
-  big one, and keeps its words at their own size. Ctrl and +, − or 0 still
-  size it to your taste; on a 2K screen nothing changes.
+  big one, and keeps its words at their own size; on a 2K screen nothing
+  changes.
+- **Zoom in four sizes.** Zoom, in the main menu's Look column, sizes the
+  window to 75%, 100%, 125% or 150%, and Ctrl and +, − or 0 step through
+  the same four. 100% is the size that suits your screen.
+- **The play bar fits the window.** In a narrow window its volume and its
+  last keys no longer run past the window's edge.
 - **The tray's own menu.** On Windows, a right-click on FluidEQ's icon by
   the clock opens a menu in FluidEQ's colours and theme: an update
   waiting, FluidEQ on or off and Auto normalize, what plays with its keys,
@@ -328,7 +359,7 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   your browser, where you paste it. FluidEQ stores it nowhere.
 - **Full screen over a film** always lands on the same screen, edge to edge.
 - **The Processes window** lists only FluidEQ's own processes, each counted.
-- **Refreshed** account card on the Scenes rail and drawing on the About
+- **Refreshed** account card on the Plus rail and drawing on the About
   rail.
 
 ### Scenes
@@ -337,26 +368,46 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 - **Plus, where Scenes was.** Plus, on the title bar, holds Featured, then
   a shelf for every kind it sells (scenes, window themes, DSP skins, graph
-  styles, knobs, sliders, top waves and meters) and Yours. A look changes how FluidEQ is drawn, never what you hear. Create
-  scene, beside the gallery's bar, opens the Studio.
-- **Featured** shows the newest of each kind, then a row of each kind with
-  See all.
+  styles, knobs, sliders, top waves and meters) and Yours. A look changes
+  how FluidEQ is drawn, never what you hear. Create scene, at the top right
+  of the gallery, opens the Studio.
+- **Featured** opens on a parade of what is new: the newest scene and the
+  newest look of each kind, turning in one cover flow, then a row of each
+  kind with See all. Every shelf, and the Scenes gallery, opens on a parade
+  of its own newest. Without Plus, Featured and each shelf show the looks
+  Plus holds, with the free week on their key.
+- **A look before its day.** Coming soon, in Featured, shows the looks on
+  their way, each with its day. Bought before it, a look is yours and
+  arrives on that day.
 - **Wear it or buy it from its card.** A look you have can be worn from
   its card; one on sale is bought there. Its page shows it in pictures, on
   a dark and a light window.
 - **Credits keep a look for good, and Plus has it from its date.** A look
   got with credits stays yours on every computer you sign in to. Each look
-  joins the Plus subscription on its own date, which its card says. Short of credits, the
-  dialog says Get credits for that look and shows it beside the packs.
+  joins the Plus subscription on its own date, which its card says. Short
+  of credits, the dialog says Get credits for that look and shows it beside
+  the packs.
 - **Plus: scenes and looks, one subscription.** Plus gives every scene and
   each look from its day in Plus. New to Plus? A week free, no card, once
   per account; it simply ends, and nothing is charged.
+- **FluidEQ wears a theme of its own.** Blued Steel comes with the app, with
+  its own DSP skin, graph style, knobs, sliders, top wave and meter, its
+  switches and sliders lit in polished steel. It is put on at the first
+  launch of this version, after an install or an update, unless you already
+  wear a theme. Its × in the Look column takes it off, back to the plain
+  window, and it stays off; Reset all settings puts it on again.
 - **A window theme dresses the whole window.** The title bar and the bar at
   the foot, the mark under the open tab, the FluidEQ name in the theme's
-  colours and texture, and the rim of every pane, the window standing in
-  three panes. A theme can bring its own graph style, knobs, sliders, top
-  wave and meter, and puts them on with it. Its Brightness and Tint come
-  with it, and an arrow puts them back to the theme's.
+  colours and texture, the window's own keys, and the rim of every page and
+  pane: the DSP page's and the Mic page's stage, the sound panel and the
+  Compact player too. A theme chooses how its panes stand, apart or joined
+  into one window, and how round their corners are. It can bring its own
+  graph style, knobs, sliders, top wave and meter, and puts them on with
+  it. Its Brightness and Tint, the Tint's second colour too, come with it,
+  and an arrow puts them back to the theme's.
+- **Every control wears the theme too:** each key, switch, slider,
+  dropdown, field and check box, the play keys on the play bar and in the
+  Compact player, badges and counts, menus, tips, dialogs and notices.
 - **Top waves and meters.** The title bar's wave and the side bar's meter
   are looks of their own, in a pack's colours and glow.
 - **DSP skins** make each DSP stage one piece of gear: its nameplate, its
@@ -383,7 +434,7 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   the credits you have work in FluidEQ and FluidWallpapers alike, with the
   same account. Nothing to buy twice.
 - **Want a scene on your desktop?** The graph's menu opens the scene you are
-  watching in FluidWallpapers, and the Scenes rail has the way there at its
+  watching in FluidWallpapers, and the Plus rail has the way there at its
   foot.
 
 #### Scenes and the graph
@@ -412,6 +463,18 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   sparkle.
 - **The style editor shows only what a style uses.** Settings a style
   ignores are hidden instead of greyed out.
+- **Segments, lamps, glass and sparks for styles.** In a style's Edit
+  look, Body cuts its figure into Segments, Pixels, Lamps or Strata, Light
+  makes it Glass, Satin or a moving Sheen, Beat pulse flares it on every
+  beat, and Particles throws Sparks, Motes or Flakes.
+- **Glitch bars and Ribs no longer flash.** Glitch bars' ghosts and torn
+  strips glide instead of leaping, and Ribs' ladder stands still, only its
+  top rung riding the music.
+- **A look always shows.** Putting on a window theme, a graph style or a
+  scene brings back the graph's wave if Ctrl+W had hidden it, and the look
+  picker stays open to choose another.
+- **One key for the gallery's categories.** It opens a panel of every
+  category, with its mark and how many scenes it holds.
 - **No heart on your own unpublished scenes.** A scene of yours that is not
   in the gallery no longer shows a heart nobody could press.
 - **Textures and pictures on the Spectrogram,** printed where the picture

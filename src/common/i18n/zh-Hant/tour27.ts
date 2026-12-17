@@ -6,9 +6,12 @@ const tour27 = {
   'tour.v27.autoNormalize.title': '衝擊力，以及動一次就穩住的音量',
   'tour.v27.autoNormalize.lead':
     '在 FluidEQ Engine 上開啟自動正規化後，衝擊力會把音樂更用力地推進限幅器：擊打之間更飽滿，永遠不超過上限。',
-  'tour.v27.autoNormalize.point1': '在側邊欄的自動正規化下方，調高衝擊力，最多 9 dB。',
-  'tour.v27.autoNormalize.point2': '選擇每次擊打後如何回來：緊實，立刻回來；呼吸，隨節拍回來。',
-  'tour.v27.autoNormalize.point3': '音量動一次就穩住：預設落在自己的音量上，編輯時音量隨之移動，一首歌只調低一次。',
+  'tour.v27.autoNormalize.point1':
+    '在側邊欄的自動正規化下方，調高衝擊力，最多 9 dB。',
+  'tour.v27.autoNormalize.point2':
+    '選擇每次擊打後如何回來：緊實，立刻回來；呼吸，隨節拍回來。',
+  'tour.v27.autoNormalize.point3':
+    '音量動一次就穩住：預設落在自己的音量上，編輯時音量隨之移動，一首歌只調低一次。',
   'tour.v27.autoNormalize.open': '開啟等化器',
 
   'tour.v27.tune.name': '用人工智慧調音',
@@ -192,6 +195,12 @@ const tour27 = {
     '透過「分享音訊」播放的歌曲會帶上它的聲音；如果你有自己的，就播放你的，Auto EQ 會說明播放的是誰的。',
   'tour.v27.also.presetKept':
     '在歌曲的聲音借用某個預設組時編輯它，下一首歌要求同一預設組時會繼續播放你編輯後的版本。',
+  'tour.v27.also.tuneSongs':
+    '「用人工智慧調音」可以把資料夾、播放清單、曲風或幾首歌當作一個整體來調，用「為這些歌曲保留」留下，還能在各自的分頁裡同時調多張唱片。',
+  'tour.v27.also.filterOff':
+    '關閉的濾鏡會離開處理鏈，不再增加延遲；延遲選單列出每個開著的濾鏡及其增加的延遲。',
+  'tour.v27.also.zoom':
+    '主選單「外觀」一欄裡的「縮放」可把視窗設為 75%、100%、125% 或 150%，Ctrl 加 +、− 或 0 也一樣。',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': '場景和外觀，同在一個分頁',
@@ -200,22 +209,22 @@ const tour27 = {
   'tour.v27.store.lead':
     '「場景」現在在 Plus 裡，旁邊是 FluidEQ 本身的外觀：視窗主題、DSP 外觀、圖表樣式、旋鈕、滑桿、頂部波形和音量表。外觀只改變 FluidEQ 的樣子，絕不改變你聽到的聲音。',
   'tour.v27.store.point1':
-    '按標題列上的 Plus：「精選」展示每一類的新品，每一類都有自己的貨架。',
+    '按標題列上的 Plus：「精選」以一列各類新品的展示開場，每一類都有自己的貨架。',
   'tour.v27.store.point2':
     '在卡片上直接換上你已有的外觀，或購買你還沒有的：用點數取得的永遠屬於你，每個外觀在各自的日期加入 Plus 訂閱。',
-  'tour.v27.store.point3': '相簿列旁邊的「建立場景」會開啟工作室。',
+  'tour.v27.store.point3': '相簿右上角的「建立場景」會開啟工作室。',
   'tour.v27.store.open': '開啟 Plus',
   'tour.v27.themes.name': '視窗主題',
   'tour.v27.themes.subtitle': '裝扮整個視窗',
   'tour.v27.themes.kicker': 'PLUS · 視窗主題',
   'tour.v27.themes.title': '視窗主題裝扮整個視窗',
   'tour.v27.themes.lead':
-    '標題列、底部列、名稱和每個窗格：Plus 裡的主題現在決定每一處的樣子，還能帶來自己的滑桿、旋鈕、頂部波形和音量表。',
+    'FluidEQ 現在開啟時穿著自帶的主題「烤藍鋼」，Plus 裡的每個主題也同樣裝扮視窗，從標題列到每個控制項。在主選單的「外觀」裡按它的 ×，就回到樸素的視窗。',
   'tour.v27.themes.point1':
-    '標題列和底部列換上主題，開啟的分頁下方的標記也一樣。',
+    '標題列和底部列換上主題：開啟的分頁下方的標記、視窗自己的按鍵和播放按鍵也一樣。',
   'tour.v27.themes.point2': 'FluidEQ 這個名稱會採用主題的顏色、質感和浮雕。',
   'tour.v27.themes.point3':
-    '視窗分成三個窗格，每個都有主題的邊框。「亮度」和「色調」隨主題而來，「外觀」裡的箭頭可以把它們還原。',
+    '每個頁面都在主題的邊框裡，它的開關、滑桿、選單和對話方塊也都換上主題。「亮度」和「色調」隨主題而來；「外觀」裡的箭頭可以把它們還原。',
   'tour.v27.themes.open': '開啟 Plus',
   'tour.v27.grid.name': '貼合網格的圖表場景',
   'tour.v27.grid.subtitle': '每個頻率都在它的線上',
@@ -313,6 +322,8 @@ const tour27 = {
     '主選單裡的「外觀」列出你正在用的每一部分，附上圖片：按一個就能在 Plus 裡換成別的。「滑桿」下方可以選大小，從 S 到 XL。',
   'tour.v27.alsoScenes.notice':
     'Plus 裡的新外觀會附圖片通知，多個新外觀合在一則通知裡。',
+  'tour.v27.alsoScenes.finish':
+    '編輯樣式時，可以把它的主體切成分段、像素或燈珠，像玻璃或流動的流光那樣照亮，並隨節拍濺出火花。',
   'tour.v27.getPlus.name': '開通 Plus',
   'tour.v27.getPlus.subtitle': '場景和外觀，一個訂閱',
   'tour.v27.getPlus.kicker': 'PLUS',

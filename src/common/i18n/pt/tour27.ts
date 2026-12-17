@@ -201,6 +201,12 @@ const tour27 = {
     'Uma música tocada pelo Compartilhar áudio traz o som dela; se você tiver um seu, toca o seu, e o Auto EQ diz qual toca.',
   'tour.v27.also.presetKept':
     'Um preset que você edita enquanto o som de uma música o empresta continua tocando editado quando a próxima música pede o mesmo preset.',
+  'tour.v27.also.tuneSongs':
+    'Ajustar com IA ajusta uma pasta, uma playlist, um gênero ou algumas músicas como um todo, com Manter para estas músicas, e vários discos ao mesmo tempo, cada um na sua própria aba.',
+  'tour.v27.also.filterOff':
+    'Um filtro desligado sai da cadeia e não acrescenta atraso, e o menu do atraso lista cada filtro ligado com o atraso que ele acrescenta.',
+  'tour.v27.also.zoom':
+    'Zoom, na coluna Aparência do menu principal, deixa a janela em 75%, 100%, 125% ou 150%, como Ctrl com +, − ou 0.',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Cenas e looks, numa aba',
@@ -209,24 +215,24 @@ const tour27 = {
   'tour.v27.store.lead':
     'Cenas agora fica no Plus, ao lado de looks para o próprio FluidEQ: temas de janela, skins do DSP, estilos de gráfico, botões giratórios, controles deslizantes, ondas do topo e medidores. Um look muda como o FluidEQ é desenhado, nunca o que você ouve.',
   'tour.v27.store.point1':
-    'Pressione Plus na barra de título: Destaques mostra o que há de novo em cada tipo, e cada tipo tem a sua prateleira.',
+    'Pressione Plus na barra de título: Destaques abre com um desfile do que há de novo em cada tipo, e cada tipo tem a sua prateleira.',
   'tour.v27.store.point2':
     'Use um look que você tem, ou compre um que não tem, direto no cartão dele: obtido com créditos, ele é seu para sempre, e cada look entra na assinatura Plus na sua própria data.',
   'tour.v27.store.point3':
-    'Criar cena, ao lado da barra da galeria, abre o Estúdio.',
+    'Criar cena, no canto superior direito da galeria, abre o Estúdio.',
   'tour.v27.store.open': 'Abrir o Plus',
   'tour.v27.themes.name': 'Temas de janela',
   'tour.v27.themes.subtitle': 'A janela inteira, vestida',
   'tour.v27.themes.kicker': 'PLUS · TEMAS DE JANELA',
   'tour.v27.themes.title': 'Um tema de janela veste a janela inteira',
   'tour.v27.themes.lead':
-    'A barra de título, a barra de baixo, o nome e cada painel: um tema do Plus agora escolhe o visual de cada um, e pode trazer seus próprios controles deslizantes, botões giratórios, onda do topo e medidor.',
+    'O FluidEQ agora abre com Aço azulado, um tema próprio, e cada tema do Plus veste a janela do mesmo jeito, da barra de título a cada controle. O × dele em Aparência, no menu principal, traz de volta a janela simples.',
   'tour.v27.themes.point1':
-    'A barra de título e a de baixo vestem o tema, e também a marca sob a aba aberta.',
+    'A barra de título e a de baixo vestem o tema: a marca sob a aba aberta, as teclas da própria janela e as de reprodução também.',
   'tour.v27.themes.point2':
     'O nome FluidEQ ganha as cores, a textura e o relevo do tema.',
   'tour.v27.themes.point3':
-    'A janela fica em três painéis, cada um com a borda do tema. Brilho e Tom vêm com o tema, e uma seta em Aparência os traz de volta.',
+    'Cada página fica dentro da borda do tema, e os interruptores, deslizantes, menus e diálogos dela também o vestem. Brilho e Tom vêm com o tema; uma seta em Aparência os traz de volta.',
   'tour.v27.themes.open': 'Abrir o Plus',
   'tour.v27.grid.name': 'Cenas de gráfico na grade',
   'tour.v27.grid.subtitle': 'Cada frequência na sua linha',
@@ -328,6 +334,8 @@ const tour27 = {
     'Aparência, no menu principal, lista cada parte que você usa, com a imagem dela: pressione uma para escolher outra no Plus. Em Controles deslizantes, o tamanho de S a XL.',
   'tour.v27.alsoScenes.notice':
     'Um look novo no Plus chega anunciado com a imagem dele, e vários chegam num só aviso.',
+  'tour.v27.alsoScenes.finish':
+    'Ao editar um estilo, o corpo dele pode ser cortado em segmentos, pixels ou lâmpadas, iluminado como vidro ou com um reflexo que se move, e soltar faíscas na batida.',
   'tour.v27.getPlus.name': 'Assinar o Plus',
   'tour.v27.getPlus.subtitle': 'Cenas e looks, uma assinatura',
   'tour.v27.getPlus.kicker': 'PLUS',
