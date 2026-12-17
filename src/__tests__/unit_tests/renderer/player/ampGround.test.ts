@@ -459,8 +459,10 @@ describe('the amp’s sheet', () => {
     expect(
       colourOf('.tone-knob:has(.player-tone__auto.is-on) .knob-readout__unit'),
     ).toEqual(['var(--player-play-ink)']);
+    // Under a theme, the lit key wears the theme's "on" ink (2cb2f5e5d); with
+    // none, the row's own, as before.
     expect(
       colourOf('.eq-auto .button.small.eq-mode__main:not(.subtle)'),
-    ).toEqual(['var(--player-text)']);
+    ).toEqual(['var(--dress-on-ink, var(--player-text))']);
   });
 });
