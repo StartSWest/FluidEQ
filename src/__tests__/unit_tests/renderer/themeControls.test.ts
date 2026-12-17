@@ -35,6 +35,10 @@ const FACE_SHEETS = [
   // The window's own fields, check boxes and radios, and every page's
   // buttons drawn with the faces.
   'App.scss',
+  // The transport: the play bar, the Compact player, the Karaoke's keys.
+  'NowPlayingBar.scss',
+  'MiniPlayer.scss',
+  'Karaoke.scss',
 ];
 const faces = FACE_SHEETS.map((file) => ({
   file,
@@ -97,6 +101,9 @@ describe('the theme’s dress', () => {
       'knob',
       'knob-round',
       'radius',
+      'play-gloss',
+      'transport-face',
+      'transport-on-image',
     ].forEach((part) => expect(read).toContain(part));
   });
 
@@ -240,6 +247,60 @@ describe('the theme’s dress', () => {
       );
     expect(knob?.declarations.get('width')).toContain(
       'var(--dress-knob-round, 0)',
+    );
+  });
+});
+
+describe('the transport under a theme', () => {
+  const TRANSPORT =
+    /now-playing-bar__|karaoke-transport__|player-dock__|player-fold__/;
+  const reading = (pattern: RegExp) =>
+    faces.flatMap(({ file, rules }) =>
+      rules
+        .filter((rule) =>
+          [...rule.declarations.values()].some((value) => pattern.test(value)),
+        )
+        .map((rule) => ({ file, rule })),
+    );
+
+  it('dresses only the transport’s keys: no tool row reads it', () => {
+    const keys = reading(/var\(--dress-(transport|play)-/);
+    // The control: the play bar's, the Compact player's and the Karaoke's.
+    expect(keys.length).toBeGreaterThan(20);
+    ['NowPlayingBar.scss', 'MiniPlayer.scss', 'Karaoke.scss'].forEach((file) =>
+      expect(keys.some((key) => key.file === file)).toBe(true),
+    );
+    const elsewhere = keys.flatMap(({ file, rule }) =>
+      rule.selectors
+        .filter((selector) => !TRANSPORT.test(selector))
+        .map((selector) => `${file} ${selector}`),
+    );
+    expect(elsewhere).toEqual([]);
+  });
+
+  it('leaves the options menu’s rows, Surprise me and a lit favourite their own faces', () => {
+    const toggles = reading(/var\(--dress-transport-/).flatMap(({ rule }) =>
+      rule.selectors.filter((selector) =>
+        selector.includes('.now-playing-bar__toggle'),
+      ),
+    );
+    expect(toggles.length).toBeGreaterThan(0);
+    toggles.forEach((selector) =>
+      expect(selector).toMatch(
+        /^\.now-playing-bar__toggle:not\(\.now-playing-bar__options \*, \.now-playing-bar__surprise, \.now-playing-bar__favorite\.is-on\)/,
+      ),
+    );
+  });
+
+  it('never lays its relief over keyboard focus', () => {
+    const states = reading(
+      /var\(--dress-transport-(relief-hover|relief-press|on-relief)/,
+    );
+    expect(states.length).toBeGreaterThan(5);
+    states.forEach(({ rule }) =>
+      rule.selectors.forEach((selector) =>
+        expect(selector).toMatch(/:not\([^)]*:focus-visible/),
+      ),
     );
   });
 });

@@ -298,6 +298,96 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --dress-radio-on-face:
     #{sheet(tint($secondary-default, 30%))}, #{$slot}, #{$ground};
 
+  // THE TRANSPORT (Ivan, 2026-12-16: "start the theme transport keys
+  // too"): the play bar's and the Compact player's keys. Play a key of the
+  // accent: its gloss and relief over the accent's own disc. Every other key
+  // a round key of the plate, raised; lit round its edge under the pointer;
+  // pushed into the plate while held; latched in (sunk, in the accent's
+  // light) while the mode it switches is on. On a line, no relief: the line
+  // runs round the key, and turns to the accent where it is pointed at or
+  // on. The glyph keeps its colour, held on a light plate to what reads.
+  $key-rim: ring($plate-edge);
+  @if $line {
+    --dress-play-gloss: none;
+    --dress-play-gloss-hover: none;
+    --dress-play-gloss-press: #{sheet(tint($black, 14%))};
+    --dress-play-relief: none;
+    --dress-play-relief-press: none;
+    --dress-transport-face: transparent;
+    --dress-transport-face-hover: #{sheet(tint($secondary-default, 10%))};
+    --dress-transport-face-press: #{sheet(tint($secondary-default, 18%))};
+    --dress-transport-relief: #{ring(tint($text-primary, 30%))};
+    --dress-transport-relief-hover: #{ring($secondary-light)};
+    --dress-transport-relief-press: #{ring($secondary-light)};
+    --dress-transport-on-colour: transparent;
+    --dress-transport-on-image: #{sheet(tint($secondary-default, 14%))};
+    --dress-transport-on-relief: #{ring($secondary-light)};
+  } @else {
+    $gloss-top: either($light, 40%, 10%);
+    $key-face: linear-gradient(tint(white, $gloss-top), tint($black, 8%));
+    $key-face-hover: linear-gradient(
+      tint(white, either($light, 55%, 18%)),
+      tint($black, 4%)
+    );
+    @if $capsule {
+      $key-face: radial-gradient(
+        circle at 35% 28%,
+        tint(white, either($light, 60%, 22%)),
+        transparent 62%
+      );
+      $key-face-hover: radial-gradient(
+        circle at 35% 28%,
+        tint(white, either($light, 75%, 32%)),
+        transparent 62%
+      );
+    }
+    $play-gloss: linear-gradient(
+      tint(white, 26%),
+      tint(white, 0%) 55%,
+      tint($black, 16%)
+    );
+    $play-gloss-hover: linear-gradient(
+      tint(white, 40%),
+      tint(white, 6%) 55%,
+      tint($black, 8%)
+    );
+    @if $capsule {
+      $play-gloss: radial-gradient(
+        circle at 35% 28%,
+        tint(white, 45%),
+        transparent 60%
+      );
+      $play-gloss-hover: radial-gradient(
+        circle at 35% 28%,
+        tint(white, 58%),
+        transparent 60%
+      );
+    }
+    --dress-play-gloss: #{$play-gloss};
+    --dress-play-gloss-hover: #{$play-gloss-hover};
+    --dress-play-gloss-press: #{linear-gradient(
+        tint($black, 18%),
+        tint(white, 8%)
+      )};
+    --dress-play-relief: #{$raised}, #{ring(tint($secondary-dark, 70%))};
+    --dress-play-relief-press:
+      #{inset 0 1px 0 tint($black, 45%)}, #{ring(tint($secondary-dark, 80%))};
+    --dress-transport-face: #{$key-face}, #{$skin}, #{$ground};
+    --dress-transport-face-hover: #{$key-face-hover}, #{$skin}, #{$ground};
+    --dress-transport-face-press: #{$slot}, #{$ground};
+    --dress-transport-relief: #{$raised}, #{$key-rim};
+    --dress-transport-relief-hover: #{$raised}, #{ring($lamp)};
+    --dress-transport-relief-press: #{$sunk}, #{ring($lamp)};
+    --dress-transport-on-colour: #{$ground};
+    --dress-transport-on-image:
+      #{sheet(tint($secondary-default, 22%))}, #{$slot};
+    --dress-transport-on-relief:
+      #{$sunk}, #{ring(tint($secondary-default, 75%))};
+  }
+  --dress-transport-ink: oklch(
+    from #{$secondary-light} min(l, #{$ceiling}) c h
+  );
+
   // THE SWITCH: its track a slot, lit along when on; its block the theme's
   // fader cap on a key, a round knob of the plate on a capsule, the
   // window's own block on a line.

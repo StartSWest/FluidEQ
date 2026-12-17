@@ -676,6 +676,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // 2026-11-17: "the icon ... is white. It doesn't look right").
 .now-playing-bar__control:not(.now-playing-bar__play) {
   @include button-plain-accent;
+  // Under a worn theme, a round key of its plate (`transport-key-dress`).
+  @include transport-key-dress(
+    $ink: $secondary-light,
+    $hover-ink: $text-primary
+  );
 }
 
 // The accent disc, flat, as the Compact player's (`play-disc`, Ivan,
@@ -784,6 +789,23 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     border: 1px solid $edge-lit;
     border-radius: 50%;
   }
+}
+
+// Under a worn theme the bar's toggles are keys of its plate as the
+// transport is (`transport-key-dress`): only on the bar, not as the rows of
+// the compact bar's options menu, and never Surprise me, which is a disc of
+// the accent (`play-disc`), nor a lit favourite, which keeps its own star's
+// face below (it is pressed, and the latch would outweigh it).
+.now-playing-bar__toggle:not(
+    .now-playing-bar__options *,
+    .now-playing-bar__surprise,
+    .now-playing-bar__favorite.is-on
+  ),
+.now-playing-bar__volume-icon:not(.now-playing-bar__options *) {
+  @include transport-key-dress(
+    $ink: $secondary-light,
+    $hover-ink: $text-primary
+  );
 }
 
 // The favourite star says something about the track, not about the player.

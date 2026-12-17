@@ -131,6 +131,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
     background: color-mix(in srgb, var(--accent) 26%, transparent);
   }
 
+  // Under a worn theme a soft key still: one of the plate, its glyph in the
+  // accent, so the song leads the line (`transport-key-dress`).
+  @include transport-key-dress(
+    $rest: color-mix(in srgb, var(--accent) 16%, transparent),
+    $rest-relief: inset 0 0 0 1px
+      color-mix(in srgb, var(--accent) 38%, transparent),
+    $hover: color-mix(in srgb, var(--accent) 26%, transparent),
+    $press: color-mix(in srgb, var(--accent) 26%, transparent),
+    $latch: false,
+    $ink: var(--accent-light)
+  );
+
   &:disabled {
     cursor: default;
     opacity: 0.45;

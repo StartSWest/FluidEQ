@@ -126,6 +126,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // white").
   .button.karaoke-transport__control:not(.karaoke-transport__play) {
     @include button-plain-accent;
+    // Under a worn theme, a round key of its plate (`transport-key-dress`).
+    @include transport-key-dress(
+      $ink: $secondary-light,
+      $hover-ink: $text-primary
+    );
   }
 
   // Play: the one solid key, as the Library player's and the Compact

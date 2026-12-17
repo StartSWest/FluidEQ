@@ -130,6 +130,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   transition:
     transform 140ms ease,
     background-color 160ms ease;
+  // Under a worn theme a key of the accent, as play is.
+  @include play-key-dress;
 
   .library-surprise__icon {
     width: 17px;
@@ -175,6 +177,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     color: var(--player-text);
   }
 
+  // Under a worn theme a round key of its plate, as the play bar's are.
+  @include transport-key-dress(
+    $hover: color-mix(in srgb, var(--player-text) 10%, transparent),
+    $press: color-mix(in srgb, var(--player-text) 10%, transparent),
+    $latch: false
+  );
+
   &:disabled {
     cursor: default;
     opacity: 0.4;
@@ -218,6 +227,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   transition:
     transform 140ms ease,
     background-color 160ms ease;
+  // Under a worn theme a key of the accent (`play-key-dress`).
+  @include play-key-dress;
 
   .player-icon {
     width: 21px;
@@ -278,6 +289,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
   @include player-round(30px, 16px);
   position: relative;
   border-radius: $radius-m;
+
+  // Under a worn theme a key of its plate, latched in while its mode is on.
+  @include transport-key-dress(
+    $hover: var(--player-hover),
+    $press: var(--player-hover),
+    $latch-colour: transparent,
+    $latch-hover-colour: var(--player-hover),
+    $latch-hover-image: none
+  );
 
   &[aria-pressed='true']:not(:disabled) {
     color: var(--player-ink-bright);
