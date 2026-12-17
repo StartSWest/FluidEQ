@@ -86,14 +86,18 @@ const lookStore = {
   'lookStore.band.credits': 'Ou fique com um para sempre, com créditos',
   'lookStore.plusBand.eyebrow': '{kind} · Plus',
   'lookStore.plusBand.title.knob': 'Todos os botões giratórios, com o Plus',
-  'lookStore.plusBand.title.slider': 'Todos os controles deslizantes, com o Plus',
+  'lookStore.plusBand.title.slider':
+    'Todos os controles deslizantes, com o Plus',
   'lookStore.plusBand.title.wave': 'Todas as ondas do topo, com o Plus',
   'lookStore.plusBand.title.meter': 'Todos os medidores, com o Plus',
   'lookStore.plusBand.title.rack': 'Todas as skins do DSP, com o Plus',
   'lookStore.plusBand.title.graph': 'Todos os estilos de gráfico, com o Plus',
-  'lookStore.plusBand.body': 'Com o Plus tudo é seu, e cada novidade a partir do dia em que entra no Plus.',
-  'lookStore.plusBand.credits': 'Ou compre para sempre com créditos, em cada cartão.',
-  'lookStore.parade.body': 'A cena mais nova e a última novidade de cada tipo de look, dos temas de janela aos medidores.',
+  'lookStore.plusBand.body':
+    'Com o Plus tudo é seu, e cada novidade a partir do dia em que entra no Plus.',
+  'lookStore.plusBand.credits':
+    'Ou compre para sempre com créditos, em cada cartão.',
+  'lookStore.parade.body':
+    'A cena mais nova e a última novidade de cada tipo de look, dos temas de janela aos medidores.',
   'lookStore.parade.scenes': 'Ver cenas',
   'lookStore.parade.themes': 'Ver temas de janela',
   'lookStore.parade.previous': 'Anterior',
@@ -133,6 +137,8 @@ const lookStore = {
   'lookStore.worn.choose': 'Escolher',
   'lookStore.worn.takeOff': 'Tirar {name}',
   'lookStore.worn.themeBrightness': 'Voltar ao brilho de {name}',
+  'lookStore.worn.themeKeepsDark': '{name} mantém a janela escura',
+  'lookStore.worn.themeKeepsLight': '{name} mantém a janela clara',
   'lookStore.worn.themeTint': 'Voltar ao tom de {name}',
   'lookStore.page.back': 'Voltar',
   'lookStore.page.photos':

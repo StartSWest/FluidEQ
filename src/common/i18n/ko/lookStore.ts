@@ -86,9 +86,11 @@ const lookStore = {
   'lookStore.plusBand.title.meter': '모든 미터를 Plus로',
   'lookStore.plusBand.title.rack': '모든 DSP 스킨을 Plus로',
   'lookStore.plusBand.title.graph': '모든 그래프 스타일을 Plus로',
-  'lookStore.plusBand.body': 'Plus로 무엇이든 사용할 수 있고, 새로 나온 것도 Plus에 들어오는 날부터 사용할 수 있습니다.',
+  'lookStore.plusBand.body':
+    'Plus로 무엇이든 사용할 수 있고, 새로 나온 것도 Plus에 들어오는 날부터 사용할 수 있습니다.',
   'lookStore.plusBand.credits': '또는 카드에서 크레딧으로 하나를 영원히 소장',
-  'lookStore.parade.body': '가장 새로운 장면과 창 테마부터 미터까지 모든 종류의 룩 중 최신작.',
+  'lookStore.parade.body':
+    '가장 새로운 장면과 창 테마부터 미터까지 모든 종류의 룩 중 최신작.',
   'lookStore.parade.scenes': '장면 보기',
   'lookStore.parade.themes': '창 테마 보기',
   'lookStore.parade.previous': '이전',
@@ -130,6 +132,8 @@ const lookStore = {
   'lookStore.worn.choose': '고르기',
   'lookStore.worn.takeOff': '{name} 벗기기',
   'lookStore.worn.themeBrightness': '{name}의 밝기로 되돌리기',
+  'lookStore.worn.themeKeepsDark': '{name} 테마는 창을 어둡게 유지합니다',
+  'lookStore.worn.themeKeepsLight': '{name} 테마는 창을 밝게 유지합니다',
   'lookStore.worn.themeTint': '{name}의 색조로 되돌리기',
   'lookStore.page.back': '뒤로',
   'lookStore.page.photos':

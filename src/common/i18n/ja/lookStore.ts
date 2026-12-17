@@ -86,9 +86,12 @@ const lookStore = {
   'lookStore.plusBand.title.meter': 'すべてのメーターを Plus で',
   'lookStore.plusBand.title.rack': 'すべての DSP スキンを Plus で',
   'lookStore.plusBand.title.graph': 'すべてのグラフスタイルを Plus で',
-  'lookStore.plusBand.body': 'Plus ならどれでも使えます。新しいものも Plus に加わった日から使えます。',
-  'lookStore.plusBand.credits': 'または、カードからクレジットで 1 つをずっと自分のものに',
-  'lookStore.parade.body': '最新のシーンと、ウィンドウテーマからメーターまで、あらゆる種類のルックの最新作。',
+  'lookStore.plusBand.body':
+    'Plus ならどれでも使えます。新しいものも Plus に加わった日から使えます。',
+  'lookStore.plusBand.credits':
+    'または、カードからクレジットで 1 つをずっと自分のものに',
+  'lookStore.parade.body':
+    '最新のシーンと、ウィンドウテーマからメーターまで、あらゆる種類のルックの最新作。',
   'lookStore.parade.scenes': 'シーンを見る',
   'lookStore.parade.themes': 'ウィンドウテーマを見る',
   'lookStore.parade.previous': '前へ',
@@ -129,6 +132,8 @@ const lookStore = {
   'lookStore.worn.choose': '選ぶ',
   'lookStore.worn.takeOff': '{name} を外す',
   'lookStore.worn.themeBrightness': '{name} の明るさに戻す',
+  'lookStore.worn.themeKeepsDark': '{name} はウィンドウを暗いままにします',
+  'lookStore.worn.themeKeepsLight': '{name} はウィンドウを明るいままにします',
   'lookStore.worn.themeTint': '{name} の色合いに戻す',
   'lookStore.page.back': '戻る',
   'lookStore.page.photos':

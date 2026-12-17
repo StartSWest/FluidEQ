@@ -84,9 +84,11 @@ const lookStore = {
   'lookStore.plusBand.title.meter': '所有电平表，尽在 Plus',
   'lookStore.plusBand.title.rack': '所有 DSP 皮肤，尽在 Plus',
   'lookStore.plusBand.title.graph': '所有图表样式，尽在 Plus',
-  'lookStore.plusBand.body': '有 Plus 你就能随意使用，新品加入 Plus 当天起也能用。',
+  'lookStore.plusBand.body':
+    '有 Plus 你就能随意使用，新品加入 Plus 当天起也能用。',
   'lookStore.plusBand.credits': '或者在卡片上用点数永久保留一个',
-  'lookStore.parade.body': '最新的场景，以及从窗口主题到电平表每一类外观的最新作品。',
+  'lookStore.parade.body':
+    '最新的场景，以及从窗口主题到电平表每一类外观的最新作品。',
   'lookStore.parade.scenes': '查看场景',
   'lookStore.parade.themes': '查看窗口主题',
   'lookStore.parade.previous': '上一个',
@@ -122,6 +124,8 @@ const lookStore = {
   'lookStore.worn.choose': '选择',
   'lookStore.worn.takeOff': '卸下{name}',
   'lookStore.worn.themeBrightness': '恢复为{name}的亮度',
+  'lookStore.worn.themeKeepsDark': '{name}让窗口保持深色',
+  'lookStore.worn.themeKeepsLight': '{name}让窗口保持浅色',
   'lookStore.worn.themeTint': '恢复为{name}的色调',
   'lookStore.page.back': '返回',
   'lookStore.page.photos':

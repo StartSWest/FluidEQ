@@ -92,9 +92,11 @@ const lookStore = {
   'lookStore.plusBand.title.meter': 'Все индикаторы уровня — с Plus',
   'lookStore.plusBand.title.rack': 'Все скины DSP — с Plus',
   'lookStore.plusBand.title.graph': 'Все стили графика — с Plus',
-  'lookStore.plusBand.body': 'С Plus всё ваше, а каждая новинка — с того дня, как она попадает в Plus.',
+  'lookStore.plusBand.body':
+    'С Plus всё ваше, а каждая новинка — с того дня, как она попадает в Plus.',
   'lookStore.plusBand.credits': 'Или купите навсегда за кредиты, на карточке.',
-  'lookStore.parade.body': 'Самая новая сцена и новинки каждого вида стиля, от тем окна до индикаторов уровня.',
+  'lookStore.parade.body':
+    'Самая новая сцена и новинки каждого вида стиля, от тем окна до индикаторов уровня.',
   'lookStore.parade.scenes': 'Смотреть сцены',
   'lookStore.parade.themes': 'Смотреть темы окна',
   'lookStore.parade.previous': 'Назад',
@@ -135,6 +137,8 @@ const lookStore = {
   'lookStore.worn.choose': 'Выбрать',
   'lookStore.worn.takeOff': 'Снять {name}',
   'lookStore.worn.themeBrightness': 'Вернуть яркость темы {name}',
+  'lookStore.worn.themeKeepsDark': 'Тема {name} оставляет окно тёмным',
+  'lookStore.worn.themeKeepsLight': 'Тема {name} оставляет окно светлым',
   'lookStore.worn.themeTint': 'Вернуть оттенок темы {name}',
   'lookStore.page.back': 'Назад',
   'lookStore.page.photos':

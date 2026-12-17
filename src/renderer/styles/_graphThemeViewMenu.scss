@@ -336,6 +336,59 @@ it under the terms of the GNU General Public License version 3 or later.
   pointer-events: none;
 }
 
+// THE SIDE A WORN THEME BARS (`WindowBrightnessSlider`, `themeShadeSide.ts`;
+// Ivan, 2026-12-16: "some themes shall not allow set light and some dark").
+// The stretch of the track the thumb cannot reach is struck through: the
+// menu's own floor over the track, the fill under it too (on a light-only
+// theme the fill runs from the slider's start), ruled with fine slants,
+// the way a closed lane is marked, so it reads as there and shut, not as a
+// part of the scale missing. Over the track, under no pointer: the thumb
+// never enters it, and a press there still moves the thumb to the side's
+// end.
+.graph-view-menu__barred {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  height: 8px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, $edge-tint 42%, transparent) 0 1.5px,
+      transparent 1.5px 4.5px
+    ),
+    $surface-menu-floor;
+  // The lane's own edge, as the track's well has one.
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, $edge-tint 20%, transparent);
+  transform: translateY(-50%);
+  pointer-events: none;
+
+  // From its edge to the track's end, the side it bars; its edge placed as
+  // the snaps are, half a thumb in from each end.
+  &.is-dark {
+    right: 0;
+    left: calc(5px + var(--barred-edge, 1) * (100% - 10px));
+  }
+
+  &.is-light {
+    right: calc(5px + (1 - var(--barred-edge, 0)) * (100% - 10px));
+    left: 0;
+  }
+}
+
+// Under the row, from the track's column to the value's: which theme keeps
+// the window where it is. Read with the slider, not a warning: the faint
+// ink of the menu's notes, one line that wraps in a longer language.
+.graph-view-menu__slider > .graph-view-menu__limit {
+  grid-column: 2 / -1;
+  margin-top: -2px;
+  color: $text-faint;
+  font-size: $text-micro;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
 // A Plus visualizer's attack and release (`SceneResponseMenu.tsx`): the same
 // slider as the rest of the menu, with its value beside it — a timing is read
 // as a number, where a height is judged by eye — and a mark on the track where

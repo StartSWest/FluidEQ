@@ -94,9 +94,12 @@ const lookStore = {
   'lookStore.plusBand.title.meter': 'Alle Pegelanzeigen, mit Plus',
   'lookStore.plusBand.title.rack': 'Alle DSP-Skins, mit Plus',
   'lookStore.plusBand.title.graph': 'Alle Diagrammstile, mit Plus',
-  'lookStore.plusBand.body': 'Mit Plus gehört Ihnen alles, und jede Neuheit ab dem Tag, an dem sie zu Plus kommt.',
-  'lookStore.plusBand.credits': 'Oder kaufen Sie für immer mit Credits, über die jeweilige Karte.',
-  'lookStore.parade.body': 'Die neueste Szene und das Neueste jeder Art von Look, von Fensterthemen bis zu Pegelanzeigen.',
+  'lookStore.plusBand.body':
+    'Mit Plus gehört Ihnen alles, und jede Neuheit ab dem Tag, an dem sie zu Plus kommt.',
+  'lookStore.plusBand.credits':
+    'Oder kaufen Sie für immer mit Credits, über die jeweilige Karte.',
+  'lookStore.parade.body':
+    'Die neueste Szene und das Neueste jeder Art von Look, von Fensterthemen bis zu Pegelanzeigen.',
   'lookStore.parade.scenes': 'Szenen ansehen',
   'lookStore.parade.themes': 'Fensterthemen ansehen',
   'lookStore.parade.previous': 'Zurück',
@@ -137,6 +140,8 @@ const lookStore = {
   'lookStore.worn.choose': 'Auswählen',
   'lookStore.worn.takeOff': '{name} ablegen',
   'lookStore.worn.themeBrightness': 'Zurück zur Helligkeit von {name}',
+  'lookStore.worn.themeKeepsDark': '{name} hält das Fenster dunkel',
+  'lookStore.worn.themeKeepsLight': '{name} hält das Fenster hell',
   'lookStore.worn.themeTint': 'Zurück zum Farbton von {name}',
   'lookStore.page.back': 'Zurück',
   'lookStore.page.photos':

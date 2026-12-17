@@ -42,6 +42,7 @@ jest.mock('renderer/store/lookStoreState', () => ({
 jest.mock('renderer/utils/theme', () => ({
   DEFAULT_SHADE: 40,
   setThemeShadeInBothWindows: jest.fn(),
+  setThemeShadeSide: jest.fn(),
 }));
 jest.mock('renderer/utils/windowTint', () => ({
   setWindowTint: jest.fn(),

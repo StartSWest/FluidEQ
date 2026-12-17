@@ -13,8 +13,14 @@ import {
   snapFraction,
   snapPercent,
 } from '../utils/percentSnaps';
-import { setThemeShade, useThemeShade } from '../utils/theme';
+import {
+  setThemeShade,
+  useThemeShade,
+  useThemeShadeSide,
+} from '../utils/theme';
 import { THEME_SHADE_MAX, THEME_SHADE_MIN } from '../utils/themeShade';
+import { shadeOnSide, shadeRangeOf } from '../utils/themeShadeSide';
+import useThemeOwnColours from '../store/themeOwnColours';
 import useLiveSlider from '../utils/useLiveSlider';
 import rangeFill from '../utils/rangeFill';
 
@@ -45,7 +51,25 @@ const BRIGHTNESS_REST_FRAMES = 3;
  *
  * `reset` stands after the name: the way back to a worn theme's own
  * Brightness in the main menu (`ThemeColourReset`).
+ *
+ * A worn theme that keeps the window on one side of the slider
+ * (`themeShadeSide.ts`) has the other side barred on the track, and a line
+ * under the row saying which theme keeps it there. The thumb stops at the
+ * side's end: the hand carries on, the window does not.
  */
+
+/**
+ * Where the barred stretch of the track begins or ends, as a fraction of the
+ * thumb's travel (the snaps' measure): halfway between the side's last place
+ * and the first one off it. The sheet places it (`.graph-view-menu__barred`).
+ */
+const barredEdge = (side: 'dark' | 'light'): number => {
+  const { min, max } = shadeRangeOf(side);
+  const span = THEME_SHADE_MAX - THEME_SHADE_MIN;
+  return side === 'dark'
+    ? (max + 0.5 - THEME_SHADE_MIN) / span
+    : (min - 0.5 - THEME_SHADE_MIN) / span;
+};
 
 const WindowBrightnessSlider = ({ reset }: { reset?: ReactNode }) => {
   const { t } = useTranslation();
@@ -57,9 +81,21 @@ const WindowBrightnessSlider = ({ reset }: { reset?: ReactNode }) => {
     BRIGHTNESS_REST_FRAMES,
   );
   const id = useId();
+  const limitId = useId();
+  const side = useThemeShadeSide();
+  const own = useThemeOwnColours();
+  let limit: string | undefined;
+  if (side !== 'both' && own) {
+    limit = t(
+      side === 'dark'
+        ? 'lookStore.worn.themeKeepsDark'
+        : 'lookStore.worn.themeKeepsLight',
+      { name: own.name },
+    );
+  }
   return (
     <label
-      className="graph-view-menu__slider"
+      className={`graph-view-menu__slider${limit ? ' has-limit' : ''}`}
       htmlFor={id}
       title={t('graph.sceneTint.brightnessHint')}
     >
@@ -74,6 +110,13 @@ const WindowBrightnessSlider = ({ reset }: { reset?: ReactNode }) => {
       {/* The quarters, marked and fallen into (`percentSnaps.ts`; Ivan,
           2026-09-26: "25 50 75 for both"). 75 is Ocean as it shipped. */}
       <span className="graph-view-menu__track">
+        {side !== 'both' && (
+          <i
+            className={`graph-view-menu__barred is-${side}`}
+            style={{ '--barred-edge': barredEdge(side) } as CSSProperties}
+            aria-hidden
+          />
+        )}
         {PERCENT_SNAPS.map((snap) => (
           <i
             key={snap}
@@ -94,17 +137,25 @@ const WindowBrightnessSlider = ({ reset }: { reset?: ReactNode }) => {
           id={id}
           type="range"
           aria-label={t('graph.sceneTint.brightness')}
+          aria-describedby={limit ? limitId : undefined}
           min={THEME_SHADE_MIN}
           max={THEME_SHADE_MAX}
           step={1}
           value={shade}
           style={rangeFill(shade, THEME_SHADE_MIN, THEME_SHADE_MAX)}
-          onChange={(event) => set(snapPercent(Number(event.target.value)))}
+          onChange={(event) =>
+            set(shadeOnSide(snapPercent(Number(event.target.value)), side))
+          }
         />
       </span>
       <span className="graph-view-menu__value" aria-hidden>
         {t('graph.scene.percent', { percent: String(shade) })}
       </span>
+      {limit && (
+        <span id={limitId} className="graph-view-menu__limit">
+          {limit}
+        </span>
+      )}
     </label>
   );
 };

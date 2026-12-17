@@ -19,6 +19,7 @@ import {
   shadeOfDarkStep,
   themeShadeRule,
 } from './themeShade';
+import { shadeOnSide, type TShadeSide } from './themeShadeSide';
 
 /**
  * The theme, and what a theme IS here: a set of surface colours.
@@ -105,13 +106,26 @@ const SHADE_OF_THEME: Record<TTheme, number> = {
   ocean: OCEAN_SHADE,
 };
 
+/**
+ * The side of the slider a worn theme keeps the window on
+ * (`themeShadeSide.ts`), kept here beside the choices so a launch opens on it
+ * from its first frame, before the theme's pack is read: a window stored at
+ * 100 under a dark theme would open white and then turn dark.
+ */
+const SIDE_KEY = 'fluideq.themeShadeSide';
+const storedSide = (): TShadeSide => {
+  const stored = readStored(SIDE_KEY);
+  return stored === 'dark' || stored === 'light' ? stored : 'both';
+};
+let side = storedSide();
+
 const storedShade = (key: string): number => {
   const stored = readStored(key);
   if (stored === 'black' || stored === 'ocean') {
-    return SHADE_OF_THEME[stored];
+    return shadeOnSide(SHADE_OF_THEME[stored], side);
   }
   const value = stored === null ? Number.NaN : Number(stored);
-  return Number.isFinite(value) ? clampThemeShade(value) : DEFAULT_SHADE;
+  return shadeOnSide(Number.isFinite(value) ? value : DEFAULT_SHADE, side);
 };
 
 const listeners = new Set<() => void>();
@@ -207,7 +221,7 @@ const wear = (shade: number) => {
 };
 
 export const setThemeShade = (next: number) => {
-  const shade = clampThemeShade(next);
+  const shade = shadeOnSide(next, side);
   choose(scope, shade);
   wear(shade);
 };
@@ -219,10 +233,57 @@ export const setThemeShade = (next: number) => {
  * the app and the amp alike.
  */
 export const setThemeShadeInBothWindows = (next: number) => {
-  const shade = clampThemeShade(next);
+  const shade = shadeOnSide(next, side);
   choose('app', shade);
   choose('player', shade);
   wear(shade);
+};
+
+export const getThemeShadeSide = (): TShadeSide => side;
+
+/**
+ * How a step a side forces is shown: at once, until the window's painter
+ * gives its cross-fade (`fadeWindow`, `sceneTintStore.ts`), which reads
+ * this store and so cannot be read from it.
+ */
+let stepShade: (update: () => void) => void = (update) => update();
+export const stepThemeShadeWith = (next: (update: () => void) => void) => {
+  stepShade = next;
+};
+
+/**
+ * Keeps the window on `next` side of the slider from now on, in both windows
+ * as a theme dresses both (`wornLooks.ts`): no Brightness off it can be set,
+ * by the slider or by anything else. A choice standing off it moves to the
+ * nearest end of it, through `move`, which runs the step: the window's
+ * cross-fade where it can (`stepThemeShadeWith`). The step reads the
+ * choice when it runs, so a Brightness set between the two is the one worn.
+ * `both` lifts the limit and moves nothing.
+ */
+export const setThemeShadeSide = (
+  next: TShadeSide,
+  move: (update: () => void) => void = stepShade,
+) => {
+  if (next === side) {
+    return;
+  }
+  side = next;
+  if (next === 'both') {
+    removeStored(SIDE_KEY);
+  } else {
+    writeStored(SIDE_KEY, next);
+  }
+  (['app', 'player'] as const).forEach((inScope) => {
+    const kept = shadeOnSide(chosen[inScope], side);
+    if (kept !== chosen[inScope]) {
+      choose(inScope, kept);
+    }
+  });
+  if (chosen[scope] !== current) {
+    move(() => wear(chosen[scope]));
+  }
+  // The slider shows the side it keeps to, moved or not.
+  notify();
 };
 
 /** One of the two named places on the slider: the tour's "try" buttons. */
@@ -237,6 +298,9 @@ export const subscribeTheme = (listener: () => void) => {
 
 export const useThemeShade = (): number =>
   useSyncExternalStore(subscribeTheme, getThemeShade, () => DEFAULT_SHADE);
+
+export const useThemeShadeSide = (): TShadeSide =>
+  useSyncExternalStore(subscribeTheme, getThemeShadeSide, () => 'both');
 
 export const useTheme = (): TTheme =>
   useSyncExternalStore(subscribeTheme, getTheme, () => 'black');

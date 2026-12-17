@@ -20,7 +20,7 @@ import {
   type ISceneSky,
 } from './sceneTint';
 import { DARK_KNEE, darkenSurfaces } from './sceneTintDark';
-import { getThemeShade, subscribeTheme } from './theme';
+import { getThemeShade, stepThemeShadeWith, subscribeTheme } from './theme';
 import { setLightWindow } from './windowSide';
 import { migrateStopKey } from './sceneDayColours';
 import pickedWindow, { type TSurfaceWalk } from './pickedWindow';
@@ -1099,6 +1099,39 @@ const fadeToWanted = () => {
   };
   transition.finished.then(fadeOnward, fadeOnward);
 };
+
+/**
+ * A change of the window's own Brightness that nobody's hand is on, cross-
+ * faded as the window's colours are: a worn theme keeping the window on its
+ * side of the slider (`setThemeShadeSide`, `theme.ts`). `update` and the
+ * paint that follows it are the one step the fade shows, so the words and
+ * the grounds change together. At once while another fade runs (this one
+ * would cut it short) or where the window cannot fade (`canFade`).
+ */
+const fadeWindow = (update: () => void) => {
+  if (fading || !canFade()) {
+    update();
+    return;
+  }
+  const transition = document.startViewTransition({
+    update: () => {
+      update();
+      if (needsPaint()) {
+        paint();
+      }
+    },
+    types: [SCENE_TINT_TRANSITION],
+  });
+  fading = transition;
+  transition.ready.catch(() => undefined);
+  const fadeOnward = () => {
+    fading = undefined;
+    fadeToWanted();
+  };
+  transition.finished.then(fadeOnward, fadeOnward);
+};
+
+stepThemeShadeWith(fadeWindow);
 
 /**
  * Put the window in `sky`'s colour, or back in the theme's own for undefined.

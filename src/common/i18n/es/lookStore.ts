@@ -95,9 +95,12 @@ const lookStore = {
   'lookStore.plusBand.title.meter': 'Todos los medidores, con Plus',
   'lookStore.plusBand.title.rack': 'Todas las pieles del DSP, con Plus',
   'lookStore.plusBand.title.graph': 'Todos los estilos de gráfica, con Plus',
-  'lookStore.plusBand.body': 'Con Plus todo es tuyo, y cada novedad desde el día en que entra en Plus.',
-  'lookStore.plusBand.credits': 'O compra para siempre con créditos, desde cada tarjeta.',
-  'lookStore.parade.body': 'La escena más nueva y lo último de cada tipo de look, de los temas de ventana a los medidores.',
+  'lookStore.plusBand.body':
+    'Con Plus todo es tuyo, y cada novedad desde el día en que entra en Plus.',
+  'lookStore.plusBand.credits':
+    'O compra para siempre con créditos, desde cada tarjeta.',
+  'lookStore.parade.body':
+    'La escena más nueva y lo último de cada tipo de look, de los temas de ventana a los medidores.',
   'lookStore.parade.scenes': 'Ver escenas',
   'lookStore.parade.themes': 'Ver temas de ventana',
   'lookStore.parade.previous': 'Anterior',
@@ -137,6 +140,8 @@ const lookStore = {
   'lookStore.worn.choose': 'Elegir',
   'lookStore.worn.takeOff': 'Quitar {name}',
   'lookStore.worn.themeBrightness': 'Volver al brillo de {name}',
+  'lookStore.worn.themeKeepsDark': '{name} mantiene la ventana oscura',
+  'lookStore.worn.themeKeepsLight': '{name} mantiene la ventana clara',
   'lookStore.worn.themeTint': 'Volver al tono de {name}',
   'lookStore.page.back': 'Atrás',
   'lookStore.page.photos':

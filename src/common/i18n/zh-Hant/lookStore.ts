@@ -84,9 +84,11 @@ const lookStore = {
   'lookStore.plusBand.title.meter': '所有音量表，盡在 Plus',
   'lookStore.plusBand.title.rack': '所有 DSP 外觀，盡在 Plus',
   'lookStore.plusBand.title.graph': '所有圖表樣式，盡在 Plus',
-  'lookStore.plusBand.body': '有 Plus 您就能隨意使用，新品加入 Plus 當天起也能用。',
+  'lookStore.plusBand.body':
+    '有 Plus 您就能隨意使用，新品加入 Plus 當天起也能用。',
   'lookStore.plusBand.credits': '或者在卡片上用點數永久保留一個',
-  'lookStore.parade.body': '最新的場景，以及從視窗主題到音量表每一類外觀的最新作品。',
+  'lookStore.parade.body':
+    '最新的場景，以及從視窗主題到音量表每一類外觀的最新作品。',
   'lookStore.parade.scenes': '查看場景',
   'lookStore.parade.themes': '查看視窗主題',
   'lookStore.parade.previous': '上一個',
@@ -122,6 +124,8 @@ const lookStore = {
   'lookStore.worn.choose': '選擇',
   'lookStore.worn.takeOff': '卸下{name}',
   'lookStore.worn.themeBrightness': '恢復為{name}的亮度',
+  'lookStore.worn.themeKeepsDark': '{name}讓視窗保持深色',
+  'lookStore.worn.themeKeepsLight': '{name}讓視窗保持淺色',
   'lookStore.worn.themeTint': '恢復為{name}的色調',
   'lookStore.page.back': '返回',
   'lookStore.page.photos':

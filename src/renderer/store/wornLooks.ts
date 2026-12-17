@@ -27,7 +27,12 @@ import {
 } from '../utils/graphStyle';
 import { storeGraphLookOf, storeLookId } from '../utils/storeGraphLooks';
 import { getWindowLocale } from '../utils/windowLocale';
-import { DEFAULT_SHADE, setThemeShadeInBothWindows } from '../utils/theme';
+import {
+  DEFAULT_SHADE,
+  setThemeShadeInBothWindows,
+  setThemeShadeSide,
+} from '../utils/theme';
+import { shadeSideOf } from '../utils/themeShadeSide';
 import { setWindowTint, setWindowTintColour } from '../utils/windowTint';
 import {
   forgetPutOn,
@@ -337,6 +342,9 @@ export const wearWindowTheme = (id: string) => {
     return;
   }
   const parts = partsToPutOn(pack);
+  // Its side of Brightness before its Brightness, which stands on it: kept
+  // to the side of the theme worn before, it would be cut short.
+  setThemeShadeSide(shadeSideOf(pack.theme));
   applyTheme(pack, parts, chooseGraphLook);
   theme = id;
   writeStored(THEME_KEY, id);
@@ -381,6 +389,29 @@ const catchUpTheme = () => {
 watchLookStore(catchUpTheme);
 catchUpTheme();
 
+/**
+ * The worn theme's side of Brightness, kept while it is worn
+ * (`setThemeShadeSide`, `theme.ts`): when its pack is read, and when
+ * the Store raises it with a side it did not keep before, the window glides
+ * to the nearest end of it. Until the pack is read the side kept at the last
+ * launch stands (`theme.ts` stores it), so nothing changes on the way in.
+ */
+const keepShadeSide = () => {
+  // No theme, no side: one kept with a theme that is gone by other means
+  // (the settings reset) never outlives it.
+  if (theme === undefined) {
+    setThemeShadeSide('both');
+    return;
+  }
+  const pack = ownedLookPack(theme);
+  if (pack?.theme) {
+    setThemeShadeSide(shadeSideOf(pack.theme));
+  }
+};
+
+watchLookStore(keepShadeSide);
+keepShadeSide();
+
 /** Takes the theme's name off: its colours and controls stay as they are, as any choice would. */
 export const forgetWindowTheme = () => {
   if (theme === undefined) {
@@ -388,6 +419,8 @@ export const forgetWindowTheme = () => {
   }
   theme = undefined;
   removeStored(THEME_KEY);
+  // The whole slider again: the side was the theme's.
+  setThemeShadeSide('both');
   forgetPutOn();
   removeStored(THEME_BOUGHT_KEY);
   drawSurfaces();

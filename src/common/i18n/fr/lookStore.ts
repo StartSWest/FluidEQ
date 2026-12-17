@@ -96,9 +96,12 @@ const lookStore = {
   'lookStore.plusBand.title.meter': 'Tous les vumètres, avec Plus',
   'lookStore.plusBand.title.rack': 'Tous les habillages DSP, avec Plus',
   'lookStore.plusBand.title.graph': 'Tous les styles de graphique, avec Plus',
-  'lookStore.plusBand.body': 'Avec Plus, tout est à vous, et chaque nouveauté dès le jour où elle rejoint Plus.',
-  'lookStore.plusBand.credits': 'Ou achetez pour toujours avec des crédits, depuis chaque carte.',
-  'lookStore.parade.body': 'La scène la plus récente et la dernière nouveauté de chaque type de look, des thèmes de fenêtre aux vumètres.',
+  'lookStore.plusBand.body':
+    'Avec Plus, tout est à vous, et chaque nouveauté dès le jour où elle rejoint Plus.',
+  'lookStore.plusBand.credits':
+    'Ou achetez pour toujours avec des crédits, depuis chaque carte.',
+  'lookStore.parade.body':
+    'La scène la plus récente et la dernière nouveauté de chaque type de look, des thèmes de fenêtre aux vumètres.',
   'lookStore.parade.scenes': 'Voir les scènes',
   'lookStore.parade.themes': 'Voir les thèmes de fenêtre',
   'lookStore.parade.previous': 'Précédent',
@@ -140,6 +143,8 @@ const lookStore = {
   'lookStore.worn.choose': 'Choisir',
   'lookStore.worn.takeOff': 'Retirer {name}',
   'lookStore.worn.themeBrightness': 'Revenir à la luminosité de {name}',
+  'lookStore.worn.themeKeepsDark': '{name} garde la fenêtre sombre',
+  'lookStore.worn.themeKeepsLight': '{name} garde la fenêtre claire',
   'lookStore.worn.themeTint': 'Revenir à la teinte de {name}',
   'lookStore.page.back': 'Retour',
   'lookStore.page.photos':

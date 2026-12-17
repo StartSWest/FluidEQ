@@ -94,9 +94,12 @@ const lookStore = {
   'lookStore.plusBand.title.meter': 'Every meter, with Plus',
   'lookStore.plusBand.title.rack': 'Every DSP skin, with Plus',
   'lookStore.plusBand.title.graph': 'Every graph style, with Plus',
-  'lookStore.plusBand.body': 'With Plus you wear any of them, and each new one from the day it joins Plus.',
-  'lookStore.plusBand.credits': 'Or keep one for good with credits, from its card.',
-  'lookStore.parade.body': 'The newest scene and the latest of every kind of look, from window themes to meters.',
+  'lookStore.plusBand.body':
+    'With Plus you wear any of them, and each new one from the day it joins Plus.',
+  'lookStore.plusBand.credits':
+    'Or keep one for good with credits, from its card.',
+  'lookStore.parade.body':
+    'The newest scene and the latest of every kind of look, from window themes to meters.',
   'lookStore.parade.scenes': 'See scenes',
   'lookStore.parade.themes': 'See window themes',
   'lookStore.parade.previous': 'Previous',
@@ -136,6 +139,8 @@ const lookStore = {
   'lookStore.worn.choose': 'Choose',
   'lookStore.worn.takeOff': 'Take off {name}',
   'lookStore.worn.themeBrightness': 'Back to {name}’s brightness',
+  'lookStore.worn.themeKeepsDark': '{name} keeps the window dark',
+  'lookStore.worn.themeKeepsLight': '{name} keeps the window light',
   'lookStore.worn.themeTint': 'Back to {name}’s tint',
   'lookStore.page.back': 'Back',
   'lookStore.page.photos':

@@ -88,9 +88,12 @@ const lookStore = {
   'lookStore.plusBand.title.meter': 'हर मीटर, Plus के साथ',
   'lookStore.plusBand.title.rack': 'हर DSP स्किन, Plus के साथ',
   'lookStore.plusBand.title.graph': 'हर ग्राफ़ स्टाइल, Plus के साथ',
-  'lookStore.plusBand.body': 'Plus के साथ आप इनमें से कोई भी पहन सकते हैं, और हर नया उस दिन से जब वह Plus में आता है।',
-  'lookStore.plusBand.credits': 'या उसके कार्ड से क्रेडिट देकर कोई एक हमेशा के लिए रखें।',
-  'lookStore.parade.body': 'सबसे नया सीन और हर तरह के लुक में सबसे नया, विंडो थीम से मीटर तक।',
+  'lookStore.plusBand.body':
+    'Plus के साथ आप इनमें से कोई भी पहन सकते हैं, और हर नया उस दिन से जब वह Plus में आता है।',
+  'lookStore.plusBand.credits':
+    'या उसके कार्ड से क्रेडिट देकर कोई एक हमेशा के लिए रखें।',
+  'lookStore.parade.body':
+    'सबसे नया सीन और हर तरह के लुक में सबसे नया, विंडो थीम से मीटर तक।',
   'lookStore.parade.scenes': 'सीन देखें',
   'lookStore.parade.themes': 'विंडो थीम देखें',
   'lookStore.parade.previous': 'पिछला',
@@ -131,6 +134,8 @@ const lookStore = {
   'lookStore.worn.choose': 'चुनें',
   'lookStore.worn.takeOff': '{name} हटाएँ',
   'lookStore.worn.themeBrightness': '{name} की चमक पर लौटें',
+  'lookStore.worn.themeKeepsDark': '{name} विंडो को गहरा रखता है',
+  'lookStore.worn.themeKeepsLight': '{name} विंडो को हल्का रखता है',
   'lookStore.worn.themeTint': '{name} की रंगत पर लौटें',
   'lookStore.page.back': 'वापस',
   'lookStore.page.photos':

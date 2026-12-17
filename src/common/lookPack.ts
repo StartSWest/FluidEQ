@@ -234,10 +234,23 @@ export interface ISideSurface extends ISurface {
   edge?: TLookColour;
 }
 
+/** The sides of Brightness a theme can keep to; `both` is the field left out. */
+export const THEME_BRIGHTNESS = ['dark', 'light'] as const;
+export type TThemeBrightness = (typeof THEME_BRIGHTNESS)[number];
+
 /** A whole window's look: its colours, its rack, its controls. */
 export interface IThemeRecipe {
   /** The window's Brightness, 0 (black) to 100 (white), as the slider stores it. */
   shade: number;
+  /**
+   * The side of Brightness the theme is made for, which the member cannot
+   * leave while it is worn (Ivan, 2026-12-16, Arcade at 100%, the window
+   * washed light: "some themes shall not allow set light and some dark",
+   * "each theme will decide if it allows it and the app needs to enforce
+   * that"): a dark window only, a light one only, or, left out, both. An
+   * app that predates it reads the whole slider, as before.
+   */
+  brightness?: TThemeBrightness;
   /** The Tint's colour, if the theme sets one. */
   tint?: string;
   /** Which of the app's own handles and knobs it wears, by name. */
@@ -726,6 +739,11 @@ const parseTheme = (
     return undefined;
   }
   const theme: IThemeRecipe = { shade };
+  // `both`, a side this app does not know, or none: the whole slider.
+  const side = THEME_BRIGHTNESS.find((name) => name === value.brightness);
+  if (side !== undefined) {
+    theme.brightness = side;
+  }
   const tint = parseLookColour(value.tint);
   if (typeof tint === 'string' && tint.startsWith('#') && tint.length === 7) {
     theme.tint = tint.toLowerCase();
