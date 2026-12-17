@@ -81,7 +81,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
   align-items: center;
   gap: 8px;
   margin-bottom: 6px;
-  padding: 2px 0 10px 12px;
+  // Centred between the page's top line over it and its own line under it
+  // (Ivan, 2026-12-17: "a little top padding", "centred in the one below").
+  padding: 10px 0 10px 12px;
   border-bottom: 1px solid $studio-hair;
   font-size: $studio-text-row;
 }
