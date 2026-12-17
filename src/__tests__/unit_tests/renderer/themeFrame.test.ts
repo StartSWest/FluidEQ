@@ -472,15 +472,19 @@ describe('the plate under the frame', () => {
 
   it('keeps the screen, the head and the bands’ box inside a seam’s room, by nothing when there is none', () => {
     const room = 'var(--plate-seam-room, 0px)';
-    // The screen: by the seam's room, or a fitting's where a theme has
-    // fittings in its corners (`--plate-corner-room`).
+    // The screen's sides: by the seam's room alone, so a theme with corner
+    // fittings and no seam has its graph from side to side.
+    const sides = onPlate('> .graph-wrapper > .graph-plot')
+      .map((rule) => rule.declarations.get('margin-left'))
+      .filter(Boolean);
+    expect(sides).toEqual([room]);
+    // Its foot, where it is the plate's last part, clears a corner fitting
+    // too (`--plate-corner-room`).
     expect(
-      onPlate('> .graph-wrapper > .graph-plot').some(
-        (rule) =>
-          rule.declarations.get('margin-left') ===
-          `var(--plate-corner-room, ${room})`,
-      ),
-    ).toBe(true);
+      onPlate(':not(.is-graph-first) > .graph-wrapper > .graph-plot')
+        .map((rule) => rule.declarations.get('margin-bottom'))
+        .filter(Boolean),
+    ).toEqual([`var(--plate-corner-room, ${room})`]);
     expect(
       onPlate('> .center-head').some(
         (rule) =>

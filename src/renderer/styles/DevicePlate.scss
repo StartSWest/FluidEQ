@@ -277,18 +277,23 @@ $plate-inner-radius: $frame-inner-radius;
     border-left: var(--plate-seam-room, 0px) solid transparent;
   }
 
-  // And clear of a theme's fittings in the plate's corners: the scale's
-  // figures at the screen's ends stood under the screw (Ivan, 2026-12-17,
-  // "-80 dB" beside it: "what we can do when db labels in the graph are in
-  // between the screw"). The screen stands in by the larger of the seam's
-  // room and the fitting's, and the screw sits on the plate beside it.
+  // The screen runs from side to side of the plate, in by a seam's room
+  // alone: a seam runs the whole side, a fitting only sits in a corner.
+  // Standing in by a fitting's room as well left a strip of plate down both
+  // sides of a graph that reached no corner (Ivan, 2026-12-17, Blued Steel:
+  // "it needs to fit fully no gap on the side").
   > .graph-wrapper > .graph-plot {
-    margin-right: var(--plate-corner-room, var(--plate-seam-room, 0px));
-    margin-left: var(--plate-corner-room, var(--plate-seam-room, 0px));
+    margin-right: var(--plate-seam-room, 0px);
+    margin-left: var(--plate-seam-room, 0px);
   }
 
-  // Under its page the screen is the plate's last part: clear of the seam at
-  // the foot too.
+  // Under its page the screen is the plate's last part, and its foot stands
+  // clear of the seam and of a theme's fittings in the plate's lower
+  // corners: there the scale's figures stood under the screw (Ivan,
+  // 2026-12-17, "-80 dB" beside it: "what we can do when db labels in the
+  // graph are in between the screw"). Raised by the fitting's inset and
+  // size, the screw sits on the plate under the screen's corner. Above it
+  // stands the head, which a top fitting never reaches into.
   &:not(.is-graph-first) > .graph-wrapper > .graph-plot {
     margin-bottom: var(--plate-corner-room, var(--plate-seam-room, 0px));
   }
