@@ -285,6 +285,11 @@ const soundChat = {
     'Esta afinación sigue sola en cuanto la salida quede libre.',
   'soundChat.output.show': 'Verla',
   'soundChat.output.stop': 'Dejar de esperar',
+  'soundChat.start.songs': 'Afina un preset para estas canciones. Mídelas como un conjunto, ten en cuenta sus estilos, pon un borrador para que lo escuche y dime qué cambiaste.',
+  'soundChat.draft.keepSongs': 'Guardar para estas canciones',
+  'soundChat.draft.keepSongsHint': 'Guarda este borrador como preset y se lo da a cada una de estas canciones: suena cuando suena cualquiera de ellas, y después vuelve tu sonido',
+  'soundChat.draft.keptSongs': '{name} suena ahora con estas canciones',
+  'soundChat.draft.keptElsewhereSongs': 'Ahora no suena ninguna de estas canciones, así que oyes tu propio sonido. Este sonará en cuanto suene una de ellas.',
 } as const;
 
 export default soundChat;

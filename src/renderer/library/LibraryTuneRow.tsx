@@ -2,14 +2,26 @@
 
 import log from 'electron-log/renderer';
 import type { ISoundPin } from '../../common/soundChat/soundPins';
+import type { ISoundSongSet } from '../../common/soundChat/soundSongSet';
 import MenuIcon from '../icons/MenuIcon';
 import { albumPinOf, songPinOf, tuneWithPin } from '../soundChat/soundChatOpen';
 import { useTranslation } from '../utils/I18nContext';
 
-type TRecord = string | { key: string; title: string; artist: string };
+/** One song by its id, an album, or a set of songs that is neither. */
+type TRecord =
+  | string
+  | { key: string; title: string; artist: string }
+  | { set: ISoundSongSet };
 
-/** The record as a pin: a song is read from the Library, for its name. */
+/**
+ * The record as a pin: a song is read from the Library, for its name; a set
+ * is kept by main under the id its pin carries (`soundSongSets.ts`).
+ */
 const pinOfRecord = async (record: TRecord): Promise<ISoundPin | undefined> => {
+  if (typeof record !== 'string' && 'set' in record) {
+    const id = await window.electron.ipcRenderer.soundSetPut?.(record.set);
+    return id ? { kind: 'songs', name: record.set.name, id } : undefined;
+  }
   if (typeof record !== 'string') {
     return albumPinOf(record);
   }
@@ -33,7 +45,7 @@ const LibraryTuneRow = ({
   record,
   onClose,
 }: {
-  /** One song by its id, or an album. */
+  /** One song by its id, an album, or a set of songs. */
   record: TRecord;
   onClose: () => void;
 }) => {

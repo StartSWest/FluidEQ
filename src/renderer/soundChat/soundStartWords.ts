@@ -17,6 +17,7 @@ import {
  */
 const START_WORDS: Partial<Record<TSoundPinKind, TranslationKey>> = {
   album: 'soundChat.start.album',
+  songs: 'soundChat.start.songs',
   library: 'soundChat.start.song',
   // A song playing in the Karaoke or another program is a song all the same.
   karaoke: 'soundChat.start.song',

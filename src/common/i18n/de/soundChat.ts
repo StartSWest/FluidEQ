@@ -298,6 +298,11 @@ const soundChat = {
     'Diese Abstimmung geht von selbst weiter, sobald die Ausgabe frei ist.',
   'soundChat.output.show': 'Anzeigen',
   'soundChat.output.stop': 'Nicht mehr warten',
+  'soundChat.start.songs': 'Stimme ein Preset für diese Titel ab. Miss sie als Ganzes, berücksichtige ihre Stile, lege einen Entwurf zum Anhören auf und sag mir, was du geändert hast.',
+  'soundChat.draft.keepSongs': 'Für diese Titel behalten',
+  'soundChat.draft.keepSongsHint': 'Speichert diesen Entwurf als Preset und gibt ihn jedem dieser Titel: Er spielt, sobald einer von ihnen läuft, danach kehrt Ihr eigener Klang zurück',
+  'soundChat.draft.keptSongs': '{name} spielt jetzt mit diesen Titeln',
+  'soundChat.draft.keptElsewhereSongs': 'Gerade läuft keiner dieser Titel, also hören Sie Ihren eigenen Klang. Dieser Klang spielt, sobald einer von ihnen läuft.',
 } as const;
 
 export default soundChat;

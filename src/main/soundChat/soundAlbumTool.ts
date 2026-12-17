@@ -94,7 +94,7 @@ const createMeasureAlbum =
         : undefined;
     if (!found || found.tracks.length === 0) {
       return failed(
-        'No album of the Library has that id. Use the id of an @album pin as it is; with none, find_tracks for its songs and measure_track one to three of them.',
+        'No album or set of songs of the Library has that id. Use the id of an @album or @songs pin as it is; with none, find_tracks for its songs and measure_track one to three of them.',
       );
     }
     const chosen = pickAlbumSongs(found.tracks);

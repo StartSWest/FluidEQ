@@ -50,6 +50,7 @@ import { useLibraryAnswer } from './useLibraryAnswer';
 import { useLibraryPlayerSessionIfAny } from './player/LibraryPlayerContext';
 import { formatOf } from './libraryColumns';
 import { countText, formatLength } from './libraryFormat';
+import { songSetOf } from '../soundChat/soundChatOpen';
 
 /** What the header's "Edit tags" edits: the album, the folder, or any other
  * record's songs as a selection. */
@@ -728,6 +729,10 @@ const LibraryDetail = ({
             recordFolder ?? folderPath,
           )}
           album={headerAlbum}
+          // Its songs, tuned as one where it is not one album.
+          songSet={
+            record && !headerAlbum ? songSetOf(title, record.scope) : undefined
+          }
         />
       )}
       {/* A folder of nothing but folders: those folders, drawn by the same

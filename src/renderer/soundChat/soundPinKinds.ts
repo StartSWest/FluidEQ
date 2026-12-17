@@ -64,6 +64,8 @@ export const SOUND_PIN_ICONS: Record<TSoundPinKind, MenuIconName> = {
   playing: SOUND_PIN_KIND_ROWS.playing.icon,
   // Never in the picker: what is playing, when the Karaoke plays it.
   karaoke: 'microphone',
+  // Never in the picker: a folder, a playlist or a selection, from its menu.
+  songs: 'playlist',
   output: SOUND_PIN_KIND_ROWS.output.icon,
   preset: SOUND_PIN_KIND_ROWS.preset.icon,
   genre: SOUND_PIN_KIND_ROWS.genre.icon,

@@ -34,11 +34,13 @@ export const KEEP_WORD = {
   song: 'soundChat.draft.keepSong',
   played: 'soundChat.draft.keepSong',
   album: 'soundChat.draft.keepAlbum',
+  songs: 'soundChat.draft.keepSongs',
 } as const;
 export const KEEP_HINT = {
   song: 'soundChat.draft.keepSongHint',
   played: 'soundChat.draft.keepSongHint',
   album: 'soundChat.draft.keepAlbumHint',
+  songs: 'soundChat.draft.keepSongsHint',
 } as const;
 
 /**

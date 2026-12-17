@@ -69,6 +69,7 @@ import {
   useLibraryColumns,
 } from './libraryColumns';
 import { countText } from './libraryFormat';
+import { songSetOf } from '../soundChat/soundChatOpen';
 import { useListTagEditing, useListTagFixing } from './tags/useListTagEditing';
 import LibrarySelectionBar from './tags/LibrarySelectionBar';
 
@@ -1008,6 +1009,19 @@ const LibraryListView = ({
             isOpen={Boolean(trackMenu)}
             trackIds={menuSubject.trackIds}
             track={menuSubject.track}
+            // Songs picked by hand, tuned as one (`soundSongSet.ts`).
+            songSet={
+              menuSubject.trackIds.length > 1
+                ? songSetOf(
+                    countText(
+                      t,
+                      'library.trackCount',
+                      menuSubject.trackIds.length,
+                    ),
+                    { ids: menuSubject.trackIds },
+                  )
+                : undefined
+            }
             openPlaylistId={openPlaylistId}
             onQueueTracks={onQueueTracks}
             onReveal={reveal}

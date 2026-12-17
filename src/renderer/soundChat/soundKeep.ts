@@ -26,7 +26,7 @@ import {
   saveSongSound,
   setAlbumSound,
 } from '../utils/songSoundApi';
-import type { TSoundKeepFor } from './soundKeepFor';
+import { songsOfKept, type TSoundKeepFor } from './soundKeepFor';
 import {
   keepSoundDraft,
   playSoundBefore,
@@ -55,6 +55,9 @@ export type { TSoundKeepFor } from './soundKeepFor';
 
 /** A pin as the record Keep keeps a draft for, where it is one. */
 export const keepForPin = (pin: ISoundPin): TSoundKeepFor | undefined => {
+  if (pin.kind === 'songs' && pin.id) {
+    return { kind: 'songs', setId: pin.id, name: pin.name };
+  }
   if ((pin.kind === 'library' || pin.kind === 'album') && pin.id) {
     return pin.kind === 'album'
       ? { kind: 'album', key: albumKeyOfPinId(pin.id), name: pin.name }
@@ -114,6 +117,50 @@ export const soundDraftRecord = (
 ): TSoundKeepFor | undefined =>
   soundChatRecord(chat) ?? (askedPin ? keepForPin(askedPin) : undefined);
 
+/**
+ * A draft kept for a set of songs - a folder, a playlist, a selection: it
+ * is saved as one of the member's presets, named after the set, and each
+ * song is given it, as the set's Sound menu gives a preset to a selection.
+ * A record's own preset is one record's; fifty copies of one sound, one
+ * beside each song, would be fifty presets to tell apart later.
+ */
+const keepSoundDraftForSongs = async (
+  target: Extract<TSoundKeepFor, { kind: 'songs' }>,
+  profile: ISoundProfile,
+  before: ISoundBefore,
+  layers: ISoundLayers,
+): Promise<ISoundKept> => {
+  const ids = await songsOfKept(target);
+  const tracks = ids.length
+    ? await window.electron.ipcRenderer.queryLibrary({
+        type: 'tracks',
+        ids: [...ids],
+      })
+    : [];
+  const identities = tracks.flatMap((track) => {
+    const identity = libraryTrackIdentity(track);
+    return identity ? [identity] : [];
+  });
+  const saved = await keepSoundDraft(target.name, profile, layers);
+  if (identities.length === 0) {
+    // Kept as a preset all the same: nothing of the draft is lost.
+    log.error('None of the songs a draft was kept for is in the Library');
+    return { name: saved.name };
+  }
+  // The member's own sound back BEFORE the songs have theirs, as for a
+  // record (`keepSoundDraftFor`): given first, a song of the set playing
+  // would hand back the draft at its end.
+  await playSoundBefore(before, layers);
+  await pickLibrarySongSounds(identities, { presetId: saved.id });
+  const keys = identities.map((identity) => identity.key);
+  songSoundPicked((playing) => pickCovers(playing, { keys }));
+  return {
+    name: saved.name,
+    keptFor: target,
+    ...(readSongSoundParts().songs ? {} : { partOff: 'songs' as const }),
+  };
+};
+
 /** What a draft was saved as, and the record it plays for, if it does. */
 interface ISoundKept {
   name: string;
@@ -128,6 +175,9 @@ export const keepSoundDraftFor = async (
   before: ISoundBefore,
   layers: ISoundLayers,
 ): Promise<ISoundKept> => {
+  if (target.kind === 'songs') {
+    return keepSoundDraftForSongs(target, profile, before, layers);
+  }
   const library = window.electron.ipcRenderer;
   let reach: Parameters<typeof songSoundPicked>[0];
   let give: (presetId: string) => Promise<void>;

@@ -11,7 +11,8 @@ import type { ISoundPin } from './soundPins';
  * (`main/studioChat/studioChat.ts`, its sessions by key); the sound chat had
  * one key, and its conversation followed whichever record it was asked
  * for, so a second album waited for the first to finish. Now each record
- * has a key of its own: an album, a Library song, a Karaoke song, and what
+ * has a key of its own: an album, a Library song, a Karaoke song, a set of
+ * songs (a folder, a playlist, a selection: `soundSongSet.ts`), and what
  * plays in another program. Its conversations, its pins, its measurements
  * and its draft are that key's, so two albums measure side by side.
  *
@@ -51,7 +52,7 @@ export interface ISoundOutputTurn {
 /** Every key of a record starts with this; the bare key is the general one. */
 const RECORD_SEPARATOR = '@';
 
-export type TSoundRecordKind = 'album' | 'song' | 'live';
+export type TSoundRecordKind = 'album' | 'song' | 'songs' | 'live';
 
 export interface ISoundRecord {
   kind: TSoundRecordKind;
@@ -71,6 +72,10 @@ export const soundRecordOfPin = (
 ): ISoundRecord | undefined => {
   if (pin.kind === 'album') {
     return pin.id ? { kind: 'album', id: pin.id } : undefined;
+  }
+  // A folder, a playlist, a genre or a selection: one record of its own.
+  if (pin.kind === 'songs') {
+    return pin.id ? { kind: 'songs', id: pin.id } : undefined;
   }
   if (pin.kind === 'library' || pin.kind === 'karaoke') {
     return pin.id ? { kind: 'song', id: pin.id } : undefined;
@@ -111,7 +116,8 @@ const recordIn = (key: string): ISoundRecord | undefined => {
   const colon = rest.indexOf(':');
   const kind = rest.slice(0, colon);
   const id = rest.slice(colon + 1);
-  return (kind === 'album' || kind === 'song') && ID.test(id)
+  return (kind === 'album' || kind === 'song' || kind === 'songs') &&
+    ID.test(id)
     ? { kind, id }
     : undefined;
 };

@@ -274,6 +274,11 @@ const soundChat = {
   'soundChat.output.note': '輸出一空出來，這個調音就會自己繼續。',
   'soundChat.output.show': '查看',
   'soundChat.output.stop': '不再等待',
+  'soundChat.start.songs': '為這些歌曲調一個預設。把它們當作一個整體來測量，考慮它們的風格，放上一個草稿讓我聽，並告訴我你改了什麼。',
+  'soundChat.draft.keepSongs': '為這些歌曲保留',
+  'soundChat.draft.keepSongsHint': '把這個草稿存為預設，並分給這些歌曲中的每一首：其中任何一首播放時都用它，之後恢復你自己的聲音',
+  'soundChat.draft.keptSongs': '{name} 現在隨這些歌曲播放',
+  'soundChat.draft.keptElsewhereSongs': '現在沒有播放這些歌曲中的任何一首，所以您聽到的是自己的聲音。其中一首播放時，就會用這個聲音。',
 } as const;
 
 export default soundChat;

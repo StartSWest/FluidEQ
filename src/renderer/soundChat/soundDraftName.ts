@@ -25,6 +25,7 @@ import { NONE_CHAIN_ID } from '../dsp/dspPresetCatalog';
 const RECORD_KINDS: ReadonlySet<TSoundPinKind> = new Set<TSoundPinKind>([
   'library',
   'album',
+  'songs',
   'karaoke',
   'playing',
 ]);

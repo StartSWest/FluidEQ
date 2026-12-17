@@ -33,8 +33,12 @@ export type TPickedPinKind = (typeof SOUND_PIN_KINDS)[number];
  * is playing (`playingPinOf`), never picked from a list, so it is not one of
  * the picker's kinds. The Karaoke has the file, so it is measured as a file,
  * and saying so in its own word is what tells the assistant it can be.
+ *
+ * `songs` is a set of the Library's songs - a folder, a playlist, a genre,
+ * a selection (`soundSongSet.ts`) - pinned from its own menu, never picked
+ * from a list: measured as an album is, kept for each of its songs.
  */
-export type TSoundPinKind = TPickedPinKind | 'karaoke';
+export type TSoundPinKind = TPickedPinKind | 'karaoke' | 'songs';
 
 export interface ISoundPin {
   kind: TSoundPinKind;
@@ -56,6 +60,7 @@ export const SOUND_PIN_WORDS: Record<TSoundPinKind, string> = {
   album: 'album',
   playing: 'playing',
   karaoke: 'karaoke',
+  songs: 'songs',
   output: 'output',
   preset: 'preset',
   genre: 'genre',

@@ -1,7 +1,15 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { ILibraryTrack } from '../../common/library/types';
-import type { TLibraryRequest } from '../../common/library/query';
+import type {
+  TLibraryNaturalOrder,
+  TLibraryRequest,
+} from '../../common/library/query';
+import {
+  isSongSetId,
+  type ISoundSongScope,
+  type ISoundSongSet,
+} from '../../common/soundChat/soundSongSet';
 import {
   karaokeSongIdOf,
   songOfPin,
@@ -64,9 +72,19 @@ const songsOf = (page: unknown): ILibraryTrack[] => {
     );
 };
 
+/** The order a set's songs are measured in: its own, as its page lists it. */
+const naturalOf = (scope: ISoundSongScope): TLibraryNaturalOrder => {
+  if (scope.ids) {
+    return 'ids';
+  }
+  return scope.genre ? 'album' : 'path';
+};
+
 const createSoundLibrary = (
   library: () => ISoundLibrary | undefined,
   karaokeFiles: TKaraokeSongFiles,
+  /** A set of songs by its id (`soundSongSets.ts`). */
+  songSet: (id: string) => ISoundSongSet | undefined = () => undefined,
 ) => ({
   find: (query: string): ISoundTrack[] =>
     songsOf(
@@ -84,20 +102,31 @@ const createSoundLibrary = (
     ).map(trackOf),
   // An album's own songs, in its running order. A page of them is all
   // that is read: the songs that stand for it are chosen from these.
+  // A set of songs - a folder, a playlist, a genre, a selection - by its
+  // id, is measured as an album is, named as the member named it.
   album: (id: string): ISoundAlbum | undefined => {
+    const set = isSongSetId(id) ? songSet(id) : undefined;
+    if (isSongSetId(id) && !set) {
+      return undefined;
+    }
     const songs = songsOf(
       library()?.answer({
         type: 'page',
         query: {
           shelf: 'tracks',
-          scope: { album: id },
+          scope: set ? { ...set.scope, kind: 'audio' } : { album: id },
           direction: 'asc',
-          natural: 'album',
+          natural: set ? naturalOf(set.scope) : 'album',
         },
         offset: 0,
         limit: 200,
       }),
     );
+    if (set) {
+      return songs.length > 0
+        ? { title: set.name, tracks: songs.map(trackOf) }
+        : undefined;
+    }
     const [first] = songs;
     if (!first) {
       return undefined;

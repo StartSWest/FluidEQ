@@ -286,6 +286,11 @@ const soundChat = {
     'This tuning goes on by itself as soon as the output is free.',
   'soundChat.output.show': 'Show it',
   'soundChat.output.stop': 'Stop waiting',
+  'soundChat.start.songs': 'Tune a preset for these songs. Measure them as one, take their styles into account, put a draft on for me to hear and tell me what you changed.',
+  'soundChat.draft.keepSongs': 'Keep for these songs',
+  'soundChat.draft.keepSongsHint': 'Save this draft as a preset and give it to each of these songs: it plays whenever one of them does, and your own sound comes back after',
+  'soundChat.draft.keptSongs': '{name} now plays with these songs',
+  'soundChat.draft.keptElsewhereSongs': 'None of these songs is playing now, so you hear your own sound. This one plays as soon as one of them does.',
 } as const;
 
 export default soundChat;

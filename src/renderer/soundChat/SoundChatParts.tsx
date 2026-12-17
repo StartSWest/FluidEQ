@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { useEffect, useState } from 'react';
 import log from 'electron-log/renderer';
 import { useNowPlayingIdentity } from '../audio/nowPlayingIdentity';
 import MenuIcon from '../icons/MenuIcon';
@@ -28,11 +29,19 @@ import {
 } from './SoundDraftActions';
 
 /** What the line says once kept, by where it was kept. */
+/** What plays meanwhile, by the kind of record the draft was kept for. */
+const ELSEWHERE_WORD = {
+  song: 'soundChat.draft.keptElsewhereSong',
+  album: 'soundChat.draft.keptElsewhereAlbum',
+  songs: 'soundChat.draft.keptElsewhereSongs',
+} as const;
+
 const KEPT_WORD = {
   preset: 'soundChat.draft.kept',
   song: 'soundChat.draft.keptSong',
   played: 'soundChat.draft.keptSong',
   album: 'soundChat.draft.keptAlbum',
+  songs: 'soundChat.draft.keptSongs',
 } as const;
 
 /**
@@ -47,25 +56,49 @@ function SoundKeptPlay({ record }: { record: TSoundKeepFor }) {
   // chat is open on, the DSP page included (`libraryPlayRequests.ts`).
   const canPlay = useCanRequestLibraryPlay();
   const { identity } = useNowPlayingIdentity();
+  // A set's songs, read once it was kept: whether one of them plays.
+  const [setSongs, setSetSongs] = useState<ReadonlySet<string>>();
+  useEffect(() => {
+    if (record.kind !== 'songs') {
+      return undefined;
+    }
+    let isCurrent = true;
+    songsOfKept(record)
+      .then((ids) => {
+        if (isCurrent) {
+          setSetSongs(new Set(ids));
+        }
+        return undefined;
+      })
+      .catch((error: unknown) =>
+        log.error('The songs a draft was kept for could not be read', error),
+      );
+    return () => {
+      isCurrent = false;
+    };
+  }, [record]);
   // Another player's song is played there, not from here.
   if (record.kind === 'played') {
     return null;
   }
-  const isOn =
-    record.kind === 'album'
-      ? identity?.albumKey === record.key
-      : identity?.key === `library:${record.trackId}`;
+  let isOn: boolean;
+  if (record.kind === 'album') {
+    isOn = identity?.albumKey === record.key;
+  } else if (record.kind === 'songs') {
+    // Not yet read: nothing said, rather than "none of them plays" wrongly.
+    isOn =
+      setSongs === undefined ||
+      setSongs.has(identity?.key.replace(/^library:/, '') ?? '');
+  } else {
+    isOn = identity?.key === `library:${record.trackId}`;
+  }
   if (isOn) {
     return null;
   }
   return (
     <>
       <span className="sound-chat__draft-meanwhile">
-        {t(
-          record.kind === 'album'
-            ? 'soundChat.draft.keptElsewhereAlbum'
-            : 'soundChat.draft.keptElsewhereSong',
-        )}
+        {t(ELSEWHERE_WORD[record.kind])}
       </span>
       {canPlay && <SoundKeptPlayKey record={record} />}
     </>

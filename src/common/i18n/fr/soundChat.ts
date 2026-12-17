@@ -295,6 +295,11 @@ const soundChat = {
     'Ce réglage reprend tout seul dès que la sortie est libre.',
   'soundChat.output.show': 'Afficher',
   'soundChat.output.stop': 'Ne plus attendre',
+  'soundChat.start.songs': 'Règle un préréglage pour ces morceaux. Mesure-les comme un ensemble, tiens compte de leurs styles, mets un brouillon pour que je l’écoute et dis-moi ce que tu as changé.',
+  'soundChat.draft.keepSongs': 'Garder pour ces morceaux',
+  'soundChat.draft.keepSongsHint': 'Enregistre ce brouillon comme préréglage et le donne à chacun de ces morceaux : il joue dès que l’un d’eux joue, puis votre son revient',
+  'soundChat.draft.keptSongs': '{name} joue maintenant avec ces morceaux',
+  'soundChat.draft.keptElsewhereSongs': 'Aucun de ces morceaux ne joue en ce moment, vous entendez donc votre propre son. Celui-ci jouera dès que l’un d’eux jouera.',
 } as const;
 
 export default soundChat;

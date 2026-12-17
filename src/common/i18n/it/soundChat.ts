@@ -291,6 +291,11 @@ const soundChat = {
     'Questa regolazione riprende da sola appena l’uscita è libera.',
   'soundChat.output.show': 'Mostra',
   'soundChat.output.stop': 'Smetti di aspettare',
+  'soundChat.start.songs': 'Regola un preset per questi brani. Misurali come un insieme, tieni conto dei loro stili, metti una bozza da farmi ascoltare e dimmi cosa hai cambiato.',
+  'soundChat.draft.keepSongs': 'Tieni per questi brani',
+  'soundChat.draft.keepSongsHint': 'Salva questa bozza come preset e la dà a ciascuno di questi brani: suona appena ne parte uno, poi torna il tuo suono',
+  'soundChat.draft.keptSongs': '{name} ora suona con questi brani',
+  'soundChat.draft.keptElsewhereSongs': 'Ora non suona nessuno di questi brani, quindi senti il tuo suono. Questo suonerà appena ne parte uno.',
 } as const;
 
 export default soundChat;

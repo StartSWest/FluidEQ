@@ -289,6 +289,11 @@ const soundChat = {
     'Este ajuste continua sozinho assim que a saída ficar livre.',
   'soundChat.output.show': 'Mostrar',
   'soundChat.output.stop': 'Parar de esperar',
+  'soundChat.start.songs': 'Ajuste um preset para estas músicas. Meça-as como um conjunto, leve em conta os estilos delas, coloque um rascunho para eu ouvir e me diga o que você mudou.',
+  'soundChat.draft.keepSongs': 'Manter para estas músicas',
+  'soundChat.draft.keepSongsHint': 'Salva este rascunho como preset e o dá a cada uma destas músicas: ele toca quando qualquer uma delas toca, e depois o seu som volta',
+  'soundChat.draft.keptSongs': '{name} agora toca com estas músicas',
+  'soundChat.draft.keptElsewhereSongs': 'Agora não toca nenhuma destas músicas, então você ouve o seu próprio som. Este tocará assim que uma delas tocar.',
 } as const;
 
 export default soundChat;

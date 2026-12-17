@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { useEffect, useState } from 'react';
 import { ILibraryTrack } from '../../common/library/types';
+import type { ISoundSongSet } from '../../common/soundChat/soundSongSet';
 import { FAVORITES_PLAYLIST_ID } from '../../common/library/playlists';
 import AnchoredMenu from '../widgets/AnchoredMenu';
 import MenuIcon from '../icons/MenuIcon';
@@ -105,6 +106,12 @@ interface ILibraryTrackMenuProps {
    * header): its Sound page sets the album's sound rather than each song's.
    */
   album?: { key: string; title: string; artist: string };
+  /**
+   * What the menu's songs are when they are not one album or one song - a
+   * folder, a playlist, a genre, a selection - named and scoped as the
+   * Library reads it: Tune with AI tunes them as one (`soundSongSet.ts`).
+   */
+  songSet?: ISoundSongSet;
   onClose: () => void;
 }
 
@@ -142,6 +149,7 @@ const LibraryTrackMenu = ({
   fixTagsLabel,
   onNameAlbums,
   album,
+  songSet,
   onClose,
 }: ILibraryTrackMenuProps) => {
   const { t } = useTranslation();
@@ -172,6 +180,9 @@ const LibraryTrackMenu = ({
   const isOne = trackIds.length === 1;
   const count = Math.max(songCount ?? 0, trackIds.length);
   const isPart = count > trackIds.length;
+  // A set is tuned as one where it is not one album or one song, which
+  // have their own Tune with AI.
+  const tunesSet = songSet !== undefined && !album && !isOne;
   // ALL of them, so the label says what the press will do. A record where
   // four of twelve are starred is not "in Favourites", and offering to remove
   // it would take away the eight that are not there while leaving the four
@@ -337,9 +348,11 @@ const LibraryTrackMenu = ({
           selection, or the album's sound for a whole album — the same
           choices for each (`LibrarySoundMenu`). Not for part of a folder,
           which would give a sound to its first songs and say the folder. */}
+      {(!isPart || tunesSet) && (
+        <div className="library-list__menu-rule" role="none" />
+      )}
       {!isPart && (
         <>
-          <div className="library-list__menu-rule" role="none" />
           <button
             type="button"
             aria-haspopup="menu"
@@ -363,6 +376,12 @@ const LibraryTrackMenu = ({
             </>
           )}
         </>
+      )}
+      {/* A folder, a playlist, a genre or a selection, tuned as one: the
+          whole set, even where the menu holds only its first songs (Ivan,
+          2026-12-17: "tune with AI still not apearning"). */}
+      {tunesSet && songSet && (
+        <LibraryTuneRow record={{ set: songSet }} onClose={onClose} />
       )}
       {/* The song's own words: its tags, edited in the side panel for one,
           on the editor page for a set. Ctrl+I opens the same from a row. */}

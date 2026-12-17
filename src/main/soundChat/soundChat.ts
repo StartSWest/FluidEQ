@@ -27,6 +27,7 @@ import createSmartMeasure from './smartMeasure';
 import createSoundLibrary, { type ISoundLibrary } from './soundLibrary';
 import findKaraokeSongFile from '../karaokeSongFile';
 import { createOutputLock } from './outputLock';
+import { createSoundSongSets } from './soundSongSets';
 import writeFileAtomically from '../atomicWrite';
 import { createSoundTuning, type TSoundTuning } from './soundTuning';
 import { readSoundAgentActivity } from '../../common/soundChat/soundAgentActivity';
@@ -127,8 +128,13 @@ export const createSoundChat = ({
         : answer;
     };
 
-  const songs = createSoundLibrary(library, (songId) =>
-    findKaraokeSongFile(userDataDir, songId),
+  // The sets of songs asked for - a folder, a playlist, a selection - kept
+  // under the ids their pins carry (`soundSongSets.ts`).
+  const songSets = createSoundSongSets(root, logger);
+  const songs = createSoundLibrary(
+    library,
+    (songId) => findKaraokeSongFile(userDataDir, songId),
+    songSets.read,
   );
   // Smart EQ reads the same Library with no chat and no assistant between
   // (`smartMeasure.ts`), and measures with a player of its own. It had the
@@ -180,6 +186,12 @@ export const createSoundChat = ({
       const album = songs.album(albumKeyOfPinId(record.id));
       if (album) {
         return recordName(album.title, album.artist);
+      }
+    }
+    if (record?.kind === 'songs' && record.id) {
+      const set = songSets.read(record.id);
+      if (set) {
+        return set.name;
       }
     }
     if (record?.kind === 'song' && record.id) {
@@ -428,6 +440,9 @@ export const createSoundChat = ({
       output.release(tuning.key);
     }
   });
+  // A set of songs to tune, kept for its pin; and read back for its Keep.
+  handle('sound-set-put', undefined, (raw) => songSets.put(raw));
+  handle('sound-set-read', undefined, (id) => songSets.read(id));
   handle('sound-output-lock-read', undefined, () => ({
     ...(output.holder() ? { holder: output.holder() } : {}),
     waiting: output.waiting(),

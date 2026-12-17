@@ -11,6 +11,12 @@ import {
   pinSoundReference,
 } from './soundChatStore';
 import { recordName } from '../../common/recordName';
+import type { ILibraryScope } from '../../common/library/query';
+import {
+  SOUND_SET_IDS_MOST,
+  type ISoundSongScope,
+  type ISoundSongSet,
+} from '../../common/soundChat/soundSongSet';
 
 /**
  * Tune with AI asked for from another page, with its reference already
@@ -82,6 +88,33 @@ export const songPinOf = (track: {
   name: recordName(track.title, track.artist),
   id: track.id,
 });
+
+/**
+ * A Library list's songs as a set Tune with AI tunes as one: a folder's, a
+ * genre's, a playlist's or a selection's (`soundSongSet.ts`). None for a
+ * scope a set cannot be - an album or an artist, which have their own - or
+ * for more songs picked by hand than a set holds.
+ */
+export const songSetOf = (
+  name: string,
+  scope: ILibraryScope,
+): ISoundSongSet | undefined => {
+  let set: ISoundSongScope | undefined;
+  if (scope.folder) {
+    set = { folder: scope.folder };
+  } else if (scope.beneath) {
+    set = { beneath: scope.beneath };
+  } else if (scope.genre) {
+    set = { genre: scope.genre };
+  } else if (
+    scope.ids &&
+    scope.ids.length > 1 &&
+    scope.ids.length <= SOUND_SET_IDS_MOST
+  ) {
+    set = { ids: [...scope.ids] };
+  }
+  return set && name.trim() ? { name: name.trim(), scope: set } : undefined;
+};
 
 /** A Library album as the pin picker's own list would pin it. */
 export const albumPinOf = (album: {

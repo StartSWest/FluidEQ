@@ -25,6 +25,7 @@ import { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
 import LibraryTrackMenu from './LibraryTrackMenu';
 import { useLibraryPlayerSessionIfAny } from './player/LibraryPlayerContext';
 import { useTagEditorIfAny } from './tags/TagEditorContext';
+import { songSetOf } from '../soundChat/soundChatOpen';
 
 /** The most songs one folder's menu acts on; past it the editor would be
  * a spreadsheet nobody can work through, and main refuses a bigger write. */
@@ -155,6 +156,8 @@ const LibraryFolderMenu = ({
       isOpen={isOpen}
       trackIds={ids}
       heading={label}
+      // The folder and everything beneath it, tuned as one (`soundSongSet`).
+      songSet={songSetOf(label, query.scope)}
       // Only when the ask was cut: the tree's count may hold videos too.
       songCount={ids.length < MAX_FOLDER_SONGS ? undefined : folder.trackCount}
       onPlay={session ? () => playFrom(0) : undefined}

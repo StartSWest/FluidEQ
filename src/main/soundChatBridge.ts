@@ -16,6 +16,7 @@ import type {
 } from '../common/smartPreset/smartRun';
 import type { IStudioAgentDoor } from '../common/studioAgent';
 import type { ISoundOutputTurn } from '../common/soundChat/soundChatKeys';
+import type { ISoundSongSet } from '../common/soundChat/soundSongSet';
 
 /**
  * The window's side of the sound chat (`soundChat/soundChat.ts`). The chat
@@ -35,6 +36,14 @@ const soundChatBridge = {
   /** A tuning's measurement, or its wait for the output, cancelled by the member. */
   soundChatCancel: (key?: string): Promise<void> =>
     ipcRenderer.invoke('sound-chat-cancel', key),
+  /**
+   * A set of songs to tune - a folder, a playlist, a selection - kept under
+   * the id its pin carries (`soundSongSet.ts`); none for one that is not.
+   */
+  soundSetPut: (set: ISoundSongSet): Promise<string | undefined> =>
+    ipcRenderer.invoke('sound-set-put', set),
+  soundSetRead: (id: string): Promise<ISoundSongSet | undefined> =>
+    ipcRenderer.invoke('sound-set-read', id),
   /** Who has the output and who waits for it (`outputLock.ts`). */
   soundOutputTurn: (): Promise<ISoundOutputTurn> =>
     ipcRenderer.invoke('sound-output-lock-read'),

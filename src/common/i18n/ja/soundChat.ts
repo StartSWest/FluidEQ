@@ -285,6 +285,11 @@ const soundChat = {
   'soundChat.output.note': '出力が空きしだい、この調整は自動で続きます。',
   'soundChat.output.show': '表示',
   'soundChat.output.stop': '待つのをやめる',
+  'soundChat.start.songs': 'これらの曲用のプリセットを調整してください。まとめて測定し、それぞれのスタイルを考慮して、試聴できる下書きを適用し、何を変えたか教えてください。',
+  'soundChat.draft.keepSongs': 'これらの曲用に保存',
+  'soundChat.draft.keepSongsHint': 'この下書きをプリセットとして保存し、これらの曲それぞれに設定します。どれかの曲が流れると適用され、その後は元のサウンドに戻ります',
+  'soundChat.draft.keptSongs': '{name} はこれらの曲で再生されます',
+  'soundChat.draft.keptElsewhereSongs': '今はこれらの曲が流れていないので、あなた自身のサウンドで再生しています。どれかの曲が流れると、このサウンドになります。',
 } as const;
 
 export default soundChat;
