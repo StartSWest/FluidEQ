@@ -89,7 +89,6 @@ import useCaptureBridge from './audio/useCaptureBridge';
 import usePageMark from './utils/usePageMark';
 import { useNoticeClaim } from './utils/noticeTurn';
 import { shortWindowPaneKey, belowGraphPaneKey } from './utils/paneSizes';
-import { EqGraphAboveContext } from './utils/eqGraphAbove';
 import useWorkspaceAxis from './utils/workspaceAxis';
 import FrequencyResponseChart from './graph/FrequencyResponseChart';
 import GraphCard from './graph/GraphCard';
@@ -748,84 +747,82 @@ const AppContent = () => {
               {eqGroupPills}
             </div>
           )}
-          <EqGraphAboveContext.Provider value={isGraphFirst}>
-            <MiddleContent
-              paneKey={paneKey}
-              isSized={showsGraph && !isGraphFullScreen}
-            >
-              {/* The six places are in the titlebar now, beside the meter —
+          <MiddleContent
+            paneKey={paneKey}
+            isSized={showsGraph && !isGraphFullScreen}
+          >
+            {/* The six places are in the titlebar now, beside the meter —
                 see `AppTitlebar`. */}
-              <WorkspacePages
-                activeTab={activeWorkspaceTab}
-                behindAmp={behindAmp}
-                isEqReachingSound={isEqReachingSound}
-                isGraphFirst={isGraphFirst}
-                isRuleArriving={isRuleArriving}
-                eqGroupPills={eqGroupPills}
-                onEqPillApproach={preloadEqPillOnApproach}
-                onOpenEngineDialog={engine.handleOpenEngineDialog}
-                onSignIn={() => dialogs.setAccountDialogPage('home')}
-                onShowGalleryGraph={() =>
-                  showGalleryGraph(() => {
-                    showGraphOn('eq');
-                    selectTopWorkspaceTab('eq');
-                  })
-                }
-              />
-              <WorkspacePlayers
-                activeTab={activeWorkspaceTab}
-                isAmp={isAmp}
-                isGraphBackdropMode={isGraphBackdropMode}
-                mounts={mounts}
-                fullScreen={fullScreen}
-                isKaraokeSurfaceFullScreen={isKaraokeSurfaceFullScreen}
-                isKaraokeGraphFullScreen={isKaraokeGraphFullScreen}
-                onGoToTab={selectTopWorkspaceTab}
-              />
-              {/* Outside the tab switch for the same class of reason, and more
+            <WorkspacePages
+              activeTab={activeWorkspaceTab}
+              behindAmp={behindAmp}
+              isEqReachingSound={isEqReachingSound}
+              isGraphFirst={isGraphFirst}
+              isRuleArriving={isRuleArriving}
+              eqGroupPills={eqGroupPills}
+              onEqPillApproach={preloadEqPillOnApproach}
+              onOpenEngineDialog={engine.handleOpenEngineDialog}
+              onSignIn={() => dialogs.setAccountDialogPage('home')}
+              onShowGalleryGraph={() =>
+                showGalleryGraph(() => {
+                  showGraphOn('eq');
+                  selectTopWorkspaceTab('eq');
+                })
+              }
+            />
+            <WorkspacePlayers
+              activeTab={activeWorkspaceTab}
+              isAmp={isAmp}
+              isGraphBackdropMode={isGraphBackdropMode}
+              mounts={mounts}
+              fullScreen={fullScreen}
+              isKaraokeSurfaceFullScreen={isKaraokeSurfaceFullScreen}
+              isKaraokeGraphFullScreen={isKaraokeGraphFullScreen}
+              onGoToTab={selectTopWorkspaceTab}
+            />
+            {/* Outside the tab switch for the same class of reason, and more
                 strictly: this one renders nothing at all. It hosts both Smart
                 EQ measurements, which used to live in the EQ panel above and so
                 were torn down mid-capture whenever anybody looked at another
                 tab. Mounted once and never unmounted, a continuous measurement
                 keeps its evidence for as long as the window is open. */}
-              <SmartEqEngine />
-              {/* Headless, and mounted beside its sibling for the same reason:
+            <SmartEqEngine />
+            {/* Headless, and mounted beside its sibling for the same reason:
                 the measurement has to run wherever the user happens to be, not
                 only where the response graph is. */}
-              <SmartHeadroomEngine />
-              {/* And the third, for the same reason spelled out again because it
+            <SmartHeadroomEngine />
+            {/* And the third, for the same reason spelled out again because it
                 is the one that surprises: a game profile switches the sound
                 while FluidEQ is BEHIND the game. On the Games page it would
                 only ever work with the page open, which is the one moment
                 nobody is playing. */}
-              <GameSound />
-              {/* A preset's rack across an engine switch, which is made in a
+            <GameSound />
+            {/* A preset's rack across an engine switch, which is made in a
                 dialog over whichever page is open. */}
-              <RackFollowsEngine />
-              {/* The window's half of Tune with AI's tools: a reply goes on
+            <RackFollowsEngine />
+            {/* The window's half of Tune with AI's tools: a reply goes on
                   while the member is on another page. */}
-              <SoundChatResponder />
-              {/* A song's own preset arriving with its files
+            <SoundChatResponder />
+            {/* A song's own preset arriving with its files
                   (`RecordPresetsFollow`). */}
-              <RecordPresetsFollow />
-              <SmartEqRunner />
-              {/* And its curve, told to the rack's Maximizer from wherever the
+            <RecordPresetsFollow />
+            <SmartEqRunner />
+            {/* And its curve, told to the rack's Maximizer from wherever the
                 curve changes: a preset, its chip, the EQ mode menu. */}
-              <PresetToneFeed />
-              {/* A preset of the listener's own being edited, heard as it
+            <PresetToneFeed />
+            {/* A preset of the listener's own being edited, heard as it
                   is shaped, whichever page it is shaped on. */}
-              <PresetEditLive />
-              {/* And kept across closing the app, to come back as it was. */}
-              <PresetDraftKeeper />
-              {/* A Gaming profile's copy closed once its game is no longer
+            <PresetEditLive />
+            {/* And kept across closing the app, to come back as it was. */}
+            <PresetDraftKeeper />
+            {/* A Gaming profile's copy closed once its game is no longer
                   the sound on. */}
-              <GamingProfileEditGuard />
-              {/* A shared preset opened from fluideq.com, asked about over
+            <GamingProfileEditGuard />
+            {/* A shared preset opened from fluideq.com, asked about over
                   whichever page is open. */}
-              <PresetLinkReceiver />
-              <GamingLinkReceiver />
-            </MiddleContent>
-          </EqGraphAboveContext.Provider>
+            <PresetLinkReceiver />
+            <GamingLinkReceiver />
+          </MiddleContent>
           {/* One divider on every page, always at the seam between the graph
               and its page, above or below it. In full screen there is
               nothing beside the graph, so there is nothing to divide. */}

@@ -837,13 +837,6 @@ const eq: Partial<Dictionary> = {
   'eq.smart.range.separator': '、',
   'eq.smart.need.more': '{range}が足りない',
   'eq.smart.need.less': '{range}が多すぎる',
-  'eq.smart.status.listening': '聴取中',
-  'eq.smart.status.waitingOn': '聴取中 {percent}% - {ranges}を待っています',
-  'eq.smart.status.waitingOnMore':
-    '聴取中 {percent}% - {ranges}を待っています +{count}',
-  'eq.smart.status.paused': '一時停止中',
-  'eq.smart.status.waitingForSound': '音を待っています',
-  'eq.smart.status.bandLimited': 'フィルターされた区間 - 全帯域を待っています',
   'eq.smart.status.failed': 'ソースを測定できませんでした。',
   'eq.smart.error.noCapture': 'この環境では音声のキャプチャができません。',
   'eq.smart.error.noSource':

@@ -117,5 +117,3 @@ export const createPublishedMarks = ({
     },
   };
 };
-
-export type TPublishedMarks = ReturnType<typeof createPublishedMarks>;

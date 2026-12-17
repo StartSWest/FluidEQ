@@ -61,19 +61,6 @@ export const plansText = (
 };
 
 /**
- * The one price a line too short for both says: the month's, which is what
- * Plus costs to start, or the year's when it is the only plan on sale.
- */
-export const startingPriceText = (
-  t: Translate,
-  plans: readonly ILibraryPlan[],
-  locale: string,
-): string => {
-  const plan = plans.find((each) => each.id === 'monthly') ?? plans[0];
-  return plan ? planPriceText(t, plan, locale) : '';
-};
-
-/**
  * Under a plan's price: what a year comes to a month, or that it stops
  * anytime. The month is rounded up — $59.99 a year is $4.9992 a month, said
  * as $5.00 — so the line never names less than the plan costs.

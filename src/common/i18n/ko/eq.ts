@@ -808,13 +808,6 @@ const eq = {
   'eq.smart.range.separator': ',',
   'eq.smart.need.more': '{range}가 더 필요합니다',
   'eq.smart.need.less': '{range}가 너무 많습니다',
-  'eq.smart.status.listening': '듣기',
-  'eq.smart.status.waitingOn': '{percent}% 수신 중 - {ranges}를 기다리는 중',
-  'eq.smart.status.waitingOnMore':
-    '{percent}% 수신 중 - {ranges} +{count} 대기 중',
-  'eq.smart.status.paused': '일시중지됨',
-  'eq.smart.status.waitingForSound': '소리를 기다리는 중',
-  'eq.smart.status.bandLimited': '필터링된 통로 - 전체 범위를 기다리는 중',
   'eq.smart.status.failed': '소스를 측정할 수 없습니다.',
   'eq.smart.error.noCapture': '이 환경에서는 미디어 캡처를 사용할 수 없습니다.',
   'eq.smart.error.noSource':

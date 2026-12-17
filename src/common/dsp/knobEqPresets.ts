@@ -146,8 +146,6 @@ export const KNOB_EQ_PRESET_BY_ID = {
   },
 } as const satisfies Record<string, IKnobEqPreset>;
 
-export type TKnobEqPresetId = keyof typeof KNOB_EQ_PRESET_BY_ID;
-
 export const KNOB_EQ_PRESETS: readonly IKnobEqPreset[] =
   Object.values(KNOB_EQ_PRESET_BY_ID);
 

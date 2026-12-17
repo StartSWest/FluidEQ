@@ -797,13 +797,6 @@ const eq: Partial<Dictionary> = {
   'eq.smart.range.separator': '、',
   'eq.smart.need.more': '{range}不足',
   'eq.smart.need.less': '{range}过多',
-  'eq.smart.status.listening': '正在聆听',
-  'eq.smart.status.waitingOn': '正在聆听 {percent}% - 等待{ranges}',
-  'eq.smart.status.waitingOnMore':
-    '正在聆听 {percent}% - 等待{ranges} +{count}',
-  'eq.smart.status.paused': '已暂停',
-  'eq.smart.status.waitingForSound': '等待声音',
-  'eq.smart.status.bandLimited': '滤波段落 - 等待完整频段',
   'eq.smart.status.failed': '无法测量音源。',
   'eq.smart.error.noCapture': '此环境不支持音频采集。',
   'eq.smart.error.noSource': '无法获取 FluidEQ 处理前的声音。',

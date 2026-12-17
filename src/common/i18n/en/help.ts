@@ -192,8 +192,6 @@ const help = {
   'help.player.engineName': 'Engine',
   'help.player.engine':
     'Which engine is shaping the sound, lit while FluidEQ is on.',
-  'help.player.sliders':
-    'The sliders’ handles and the knobs: pick each from ten, drawn as they will look. The compact player keeps its own choice.',
 
   'help.requirements.title': 'What your PC needs',
   'help.requirements.intro':

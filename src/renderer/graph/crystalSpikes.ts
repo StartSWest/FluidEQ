@@ -172,5 +172,3 @@ export const createCrystalSpikesPaths = (
     thump: state.thump,
   };
 };
-
-export type CrystalSpikesPaths = ReturnType<typeof createCrystalSpikesPaths>;

@@ -40,20 +40,6 @@ import { countValues } from '../../../common/library/tagText';
 import type { IDraftCover } from './tagDrafts';
 import type { IAlbumFrom } from './tagFolderAlbum';
 
-/** The fields shown above the sheet, for every song at once. */
-export const SHARED_FIELDS: readonly TTagFieldKey[] = [
-  'album',
-  'albumArtist',
-  'artist',
-  'year',
-  'genre',
-  'trackTotal',
-  'discNo',
-  'publisher',
-  'composer',
-  'comment',
-];
-
 /** The sheet's editable columns, per song. */
 export const SHEET_FIELDS: readonly TTagFieldKey[] = [
   'trackNo',

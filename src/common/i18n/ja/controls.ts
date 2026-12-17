@@ -3,7 +3,6 @@ import type en from '../en/controls';
 
 const controls: Record<keyof typeof en, string> = {
   'controls.title': 'コントロール',
-  'controls.open': 'スライダーのつまみとノブを選ぶ',
   'controls.back': '戻る',
   'controls.knobs': 'ノブ',
   'controls.fromStore': 'ストアから',

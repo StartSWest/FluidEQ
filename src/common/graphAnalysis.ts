@@ -225,7 +225,3 @@ export const legendWords = (
   phase: say('phase'),
   width: say('width'),
 });
-
-/** Whether anything at all has to be measured beside the shared reading. */
-export const wantsChannels = (needs: IAnalysisNeeds): boolean =>
-  needs.split || needs.scope || needs.midside;

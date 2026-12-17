@@ -685,5 +685,3 @@ export const createProfileStore = ({
     prepareProfileFolders,
   };
 };
-
-export type TProfileStore = ReturnType<typeof createProfileStore>;

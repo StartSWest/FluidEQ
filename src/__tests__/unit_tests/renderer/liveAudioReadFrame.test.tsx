@@ -63,15 +63,16 @@ describe('the draw-time frame', () => {
     expect(read.current?.()).toBe(localFrame);
   });
 
-  // Music from another PC replaces the local capture on every drawing; a read
-  // of the local analyser here would draw this PC's silence over it.
-  it('stands aside while another PC is sending the music', () => {
+  // The meter and the title bar's wave read this computer's final output,
+  // after the engine, even while it shares its sound (3cdc03479): the shared
+  // analysis is measured before the engine, so the preamp never reached them.
+  it('stays the final output of this computer while it shares its sound', () => {
     mockSenderFrame = { points: [{ x: 100, y: 9 }], waveform: [] };
     render(
       <LiveAudioProvider>
         <Reader />
       </LiveAudioProvider>,
     );
-    expect(read.current?.()).toBeUndefined();
+    expect(read.current?.()).toBe(localFrame);
   });
 });

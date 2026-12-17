@@ -192,30 +192,6 @@ export const rampRgba = (
 };
 
 /**
- * The colour a reading of `level` is drawn in.
- *
- * The three ramps a look can be painted in say three different things, and a
- * measuring view has to honour the difference: by position across the axis
- * (rainbow), by how loud this point is (level and heat), or one colour for
- * the whole reading (signal). `across` is 0 at the left edge and 1 at the
- * right; `level` is the reading itself.
- */
-export const readingColour = (
-  frame: Pick<IAnalysisFrame, 'colours' | 'palette'>,
-  across: number,
-  level: number,
-  alpha = 1,
-): string => {
-  if (frame.palette === 'rainbow') {
-    return rampRgba(frame.colours, across, alpha);
-  }
-  if (frame.palette === 'signal') {
-    return rampRgba(frame.colours, 0, alpha);
-  }
-  return rampRgba(frame.colours, level, alpha);
-};
-
-/**
  * What each view remembers between frames.
  *
  * One object rather than a ref per view, because the graph draws exactly one

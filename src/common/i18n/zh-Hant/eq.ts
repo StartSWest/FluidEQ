@@ -774,13 +774,6 @@ const eq = {
   'eq.smart.range.separator': ',',
   'eq.smart.need.more': '需要更多 {range}',
   'eq.smart.need.less': '{range} 太多',
-  'eq.smart.status.listening': '聽力',
-  'eq.smart.status.waitingOn': '正在偵聽 {percent}% - 等待 {ranges}',
-  'eq.smart.status.waitingOnMore':
-    '正在偵聽 {percent}% - 等待 {ranges} +{count}',
-  'eq.smart.status.paused': '已暫停',
-  'eq.smart.status.waitingForSound': '等待聲音',
-  'eq.smart.status.bandLimited': '過濾通道 - 等待全範圍',
   'eq.smart.status.failed': '無法測量來源。',
   'eq.smart.error.noCapture': '媒體捕獲在此環境中不可用。',
   'eq.smart.error.noSource': '在 FluidEQ 處理之前無法到達聲音。',

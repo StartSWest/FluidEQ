@@ -31,16 +31,16 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-// The sound's What's New unless a test asks for the Visualizers' own, where
-// every scene, Studio and lighting slide stands from 2.5 on.
-const showTour = (version = '2.0.0', part: 'sound' | 'visuals' = 'sound') => {
+// The What's New that opens after an update: every slide here is in it,
+// the Scenes tab's own keeping only the Studio's (27ce758f0).
+const showTour = (version = '2.0.0') => {
   const onClose = jest.fn();
   const onOpenTab = jest.fn();
   render(
     <FeatureTour
       version={version}
       slides={featureTourFor(version)}
-      part={part}
+      part="sound"
       onClose={onClose}
       onShowReleaseNotes={jest.fn()}
       onOpenTab={onOpenTab}
@@ -59,9 +59,13 @@ describe('the 2.2 Karaoke background entry', () => {
     window.localStorage.removeItem('fluideq-karaoke-stage-background');
   });
 
-  // First in the Visualizers' What's New of 2.2: the walkthrough before it
-  // stands in the sound's.
-  const showKaraokeBackground = () => showTour('2.2.0', 'visuals');
+  // In the What's New that opens after an update since every slide not about
+  // the Studio left the Scenes tab's (27ce758f0), reached by its rail entry.
+  const showKaraokeBackground = () => {
+    const shown = showTour('2.2.0');
+    goTo('Scenes behind your lyrics');
+    return shown;
+  };
 
   it('shows the real lyric renderer and selected background control as an inert picture', () => {
     showKaraokeBackground();
@@ -368,7 +372,7 @@ it('draws the player from its own parts, out of reach of the keyboard and of scr
 });
 
 it('names the new looks on the visualizer engine slide as the picker does', () => {
-  const { onOpenTab } = showTour('2.0.0', 'visuals');
+  const { onOpenTab } = showTour('2.0.0');
   goTo('Every scene on your graphics card');
   expect(
     screen.getByText(
@@ -389,7 +393,7 @@ it('names the new looks on the visualizer engine slide as the picker does', () =
 });
 
 it('sends the reader to the Pointer sparks switch by its own label', () => {
-  showTour('2.0.0', 'visuals');
+  showTour('2.0.0');
   goTo('Scenes that answer your mouse');
   expect(
     screen.getByText(
@@ -497,7 +501,7 @@ it('counts the graph picker’s own looks on the visualizer and Custom looks sli
   ).length;
   expect(drawn).toBeLessThan(free);
 
-  showTour('2.0.0', 'visuals');
+  showTour('2.0.0');
   goTo('Scenes that move with your music');
   expect(
     screen.getByText(new RegExp(`: ${free} free styles to shape and colour`)),

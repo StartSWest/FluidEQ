@@ -31,12 +31,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { IFilter } from '../../common/constants';
 import { Translate, TranslationKey } from '../../common/i18n';
-import {
-  BALANCE_REGION_EDGES,
-  BALANCE_REGION_LABELS,
-  REGION_ACTIVE_WEIGHT,
-} from './autoBalance';
-import { IBalanceProgress } from './autoBalanceCapture';
+import { BALANCE_REGION_EDGES, BALANCE_REGION_LABELS } from './autoBalance';
 
 /**
  * The translation key for a region, from the label the capture carries.
@@ -74,64 +69,6 @@ export const balanceRangeName = (label: string, t: Translate): string => {
  */
 const asSentence = (said: string): string =>
   said ? said.charAt(0).toUpperCase() + said.slice(1) : '';
-
-export const describeContinuousProgress = (
-  progress: IBalanceProgress,
-  t: Translate,
-): string => {
-  if (progress.isPaused) {
-    return t('eq.smart.status.paused');
-  }
-  if (progress.isSilent) {
-    return t('eq.smart.status.waitingForSound');
-  }
-  // Said before the coverage sentence rather than instead of a percentage,
-  // because the percentage is exactly what has stopped moving: a range has
-  // dropped out and nothing is being counted until the record has it back. A
-  // frozen readout with no reason next to it is what "the mode has hung" looks
-  // like — see `fullBandGate`.
-  if (progress.isBandLimited) {
-    return t('eq.smart.status.bandLimited');
-  }
-  // Filling right now — uncovered AND actually being fed. The second half is
-  // what stops the sentence going stale: a range with no content never covers,
-  // so on the first test alone it stayed named forever and the bubble was frozen
-  // on a request nothing was ever going to satisfy.
-  const filling = progress.regions
-    .filter(
-      (region) => !region.isCovered && region.weight >= REGION_ACTIVE_WEIGHT,
-    )
-    .map((region) => region.label);
-  if (filling.length === 0) {
-    return t('eq.smart.status.listening');
-  }
-  const named = filling
-    .slice(0, MAX_NAMED_RANGES)
-    .map((label) => balanceRangeName(label, t))
-    .join(t('eq.smart.range.separator'));
-  const rest = filling.length - MAX_NAMED_RANGES;
-  // "Waiting on", not "needs".
-  //
-  // Both mean "has not heard this range well enough yet", and only one of them
-  // survives being read quickly. "Needs air" over a top end somebody has just
-  // boosted by seventeen decibels reads as the app asking for more of it, which
-  // is the opposite of what it means and makes the whole readout look like it is
-  // not listening to the same sound the user is.
-  //
-  // The overflow is its own key rather than a "+3" stapled onto the end of the
-  // other one. Same reason as everything else here: a language that ends the
-  // sentence with the verb has nowhere to staple it.
-  return rest > 0
-    ? t('eq.smart.status.waitingOnMore', {
-        percent: progress.percent,
-        ranges: named,
-        count: rest,
-      })
-    : t('eq.smart.status.waitingOn', {
-        percent: progress.percent,
-        ranges: named,
-      });
-};
 
 /** At most this many, biggest first. A list of nine is not a description. */
 export const MAX_NAMED_RANGES = 3;

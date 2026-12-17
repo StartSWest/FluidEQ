@@ -93,6 +93,9 @@ export const SETTING_STEMS: readonly string[] = [
   // the packs stay the account's, on the server and on the computer.
   'fluideq.rackSkin',
   'fluideq.windowTheme',
+  // The side of Brightness the worn theme keeps the window on (`theme.ts`):
+  // with the theme taken off, the whole slider is the window's again.
+  'fluideq.themeShadeSide',
   'fluideq.wornWave',
   'fluideq.wornMeter',
   'fluideq.backdropVeil',

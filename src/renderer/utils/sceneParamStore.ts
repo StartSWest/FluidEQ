@@ -28,14 +28,6 @@ export type TListenerParams = TSceneValues;
 
 const store = createSceneValueStore('fluideq.sceneParams');
 
-/**
- * Every visualizer's controls at once, for whoever has to send the lot
- * somewhere — the desktop's monitors, which have no store of their own. The
- * map is the store's own and is written in place, so the count of changes is
- * what a reader subscribes to.
- */
-export const useAllListenerParams = store.useAll;
-
 /** What the listener set for `lookId`, one stable object per change. */
 export const useListenerParams = store.useValues;
 

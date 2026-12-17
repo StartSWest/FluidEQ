@@ -222,13 +222,6 @@ const PLAYER_CHAPTER = {
           text: 'help.player.theme',
         },
         {
-          // A settings row lays its parts out in the tray's grid and has
-          // no box of its own (`display: contents`): its parts are found.
-          target: '.actions-menu__sliders + .menu-preference > *',
-          name: 'controls.title',
-          text: 'help.player.sliders',
-        },
-        {
           target: '.actions-menu__prefs-rule + .menu-preference > *',
           name: 'player.menu.alwaysOnTop',
           text: 'help.player.pin',

@@ -102,10 +102,6 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.playlist.moveUp': 'Переместить {title} вверх',
   'karaoke.playlist.moveDown': 'Переместить {title} вниз',
   'karaoke.playlist.remove': 'Удалить {title}',
-  'karaoke.source.audioOnly': 'Только аудио',
-  'karaoke.source.lrc': 'LRC · по строкам',
-  'karaoke.source.elrc': 'eLRC · по словам',
-  'karaoke.source.ultrastar': 'UltraStar · слоги + высота',
   'karaoke.lyrics.none':
     'Синхронный текст не выбран. Воспроизведение и тюнер остаются доступными.',
   'karaoke.lyrics.line': 'Строка текста {number}',

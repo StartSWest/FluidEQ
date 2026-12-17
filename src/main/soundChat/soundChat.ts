@@ -449,5 +449,3 @@ export const createSoundChat = ({
     },
   };
 };
-
-export type TSoundChat = ReturnType<typeof createSoundChat>;

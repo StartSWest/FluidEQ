@@ -174,8 +174,6 @@ const help: Record<keyof typeof en, string> = {
   'help.player.output': '声音的去向：Windows 用来播放的输出设备。',
   'help.player.engineName': '引擎',
   'help.player.engine': '正在处理声音的引擎；FluidEQ 开启时会亮起。',
-  'help.player.sliders':
-    '滑块把手和旋钮的外观：各有十种，按实际样子绘制，任你挑选。迷你播放器保存自己的选择。',
 
   'help.requirements.title': '你的电脑需要什么',
   'help.requirements.intro':

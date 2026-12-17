@@ -81,9 +81,3 @@ export const projectPicture = (
   queue = turn;
   return turn;
 };
-
-/** For tests: forget every picture, as a fresh window would. */
-export const resetProjectPictures = () => {
-  kept.clear();
-  queue = Promise.resolve();
-};

@@ -14,7 +14,7 @@ import soundAgentMessage from './soundAgentSetup';
 import SoundAgentHowTo, { SoundAgentRequest } from './SoundAgentHowTo';
 import SoundAgentProviders from './SoundAgentProviders';
 import SoundAgentWho from './SoundAgentWho';
-import { noteSoundAgentDoor, useSoundAgentProviders } from './soundAgentStore';
+import { useSoundAgentProviders } from './soundAgentStore';
 import { useSoundChat } from './soundChatStore';
 import {
   isSoundAgentFoldKeptOpen,
@@ -68,7 +68,6 @@ export default function SoundAgentLink({
       .then((next) => {
         if (next) {
           setDoor(next);
-          noteSoundAgentDoor(next);
         }
         return undefined;
       })
@@ -80,7 +79,6 @@ export default function SoundAgentLink({
     bridge()
       ?.getSoundAgentDoor?.()
       .then((next) => {
-        noteSoundAgentDoor(next);
         if (isMounted) {
           setDoor(next);
         }

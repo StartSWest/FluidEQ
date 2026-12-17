@@ -856,14 +856,6 @@ const eq = {
   'eq.smart.range.separator': ', ',
   'eq.smart.need.more': 'needs more {range}',
   'eq.smart.need.less': 'too much {range}',
-  'eq.smart.status.listening': 'Listening',
-  'eq.smart.status.waitingOn': 'Listening {percent}% - waiting on {ranges}',
-  'eq.smart.status.waitingOnMore':
-    'Listening {percent}% - waiting on {ranges} +{count}',
-  'eq.smart.status.paused': 'Paused',
-  'eq.smart.status.waitingForSound': 'Waiting for sound',
-  'eq.smart.status.bandLimited':
-    'Filtered passage - waiting for the full range',
   'eq.smart.status.failed': 'Could not measure the source.',
   'eq.smart.error.noCapture':
     'Media capture is not available in this environment.',

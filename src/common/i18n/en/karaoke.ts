@@ -104,10 +104,6 @@ const karaoke = {
   'karaoke.playlist.moveUp': 'Move {title} up',
   'karaoke.playlist.moveDown': 'Move {title} down',
   'karaoke.playlist.remove': 'Remove {title}',
-  'karaoke.source.audioOnly': 'Audio only',
-  'karaoke.source.lrc': 'LRC · line timing',
-  'karaoke.source.elrc': 'eLRC · word timing',
-  'karaoke.source.ultrastar': 'UltraStar · syllables + pitch',
   'karaoke.lyrics.none':
     'No timed lyrics were selected. Playback and the live tuner still work.',
   'karaoke.lyrics.line': 'Lyric line {number}',

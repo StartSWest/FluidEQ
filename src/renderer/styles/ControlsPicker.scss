@@ -11,60 +11,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'spacing' as *;
 @use 'theme' as *;
 
-// THE CONTROLS PICKER (`ControlsPicker`, `ControlsRow`): the sliders' handle
+// THE CONTROLS PICKER (`ControlsPicker`): the sliders' handle
 // and the dials' look, chosen from tiles that are the app's own drawings.
 // It stands in a menu, the titlebar's or the amp's, so everything here is
 // said without either menu's scope: both hold it under the body. Its
 // pictures of a slider and of a dial are in `_controlsArt.scss`.
-
-// *** The row that opens it ***************************************************
-//
-// What is worn, drawn, and the way in: the settings tray's 28px, the
-// language list's edge (`ActionsMenu.scss`). The two pictures are a size
-// down from the page's, to stand inside it.
-.controls-row {
-  display: inline-flex;
-  height: $control-height-xs;
-  align-items: center;
-  justify-self: end;
-  gap: 8px;
-  padding: 0 6px 0 10px;
-  border-radius: $radius-xs;
-  cursor: pointer;
-  @include button-line;
-
-  // What is worn, not how large: the handle at the app's own size.
-  --handle-size: 1;
-  --handle-size-across: 1;
-
-  .slider-art,
-  .knob-art {
-    zoom: 0.75;
-  }
-
-  // The handle alone: no travel, so no rail and no fill.
-  .slider-art {
-    --art-slot: var(--art-across);
-    --art-length: var(--art-thumb);
-  }
-
-  .slider-art__groove,
-  .slider-art__fill {
-    display: none;
-  }
-
-  .knob-art {
-    --knob-art-size: 30px;
-  }
-}
-
-// Pointing on, not down: it opens a page of the menu, not a list.
-.controls-row__go.chevron {
-  width: 12px;
-  height: 12px;
-  color: $text-faint;
-  rotate: -90deg;
-}
 
 // *** The picker **************************************************************
 //

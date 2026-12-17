@@ -46,6 +46,3 @@ export const adoptLinkedPreset = async (id: string): Promise<void> => {
   }
   await addUserDspPreset(preset.name, preset.settings, preset.curve, id);
 };
-
-/** Between isolated sessions (tests). */
-export const forgetLinkedPresets = (): void => lent.clear();

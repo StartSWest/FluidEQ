@@ -41,15 +41,21 @@ const start = () => {
   return api?.onSceneAnnouncement?.(publish) ?? (() => {});
 };
 
-let stop: () => void = () => {};
+let stop: (() => void) | undefined;
 
 const subscribe = (listener: () => void) => {
-  if (listeners.size === 0) {
+  if (!stop) {
     stop = start();
   }
   listeners.add(listener);
+  // The last reader gone, main is no longer listened to: a page that comes
+  // back starts again, rather than adding a second listener to the first.
   return () => {
     listeners.delete(listener);
+    if (listeners.size === 0 && stop) {
+      stop();
+      stop = undefined;
+    }
   };
 };
 
@@ -68,13 +74,4 @@ export const putAnnouncementAway = async (shownNow: IAnnouncement) => {
   if (next !== undefined) {
     publish(next);
   }
-};
-
-/** For a test that wants a clean module between runs. */
-export const resetSceneAnnouncementStore = () => {
-  stop();
-  stop = () => {};
-  subscribed = false;
-  listeners.clear();
-  announcement = null;
 };

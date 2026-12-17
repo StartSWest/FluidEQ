@@ -93,8 +93,3 @@ export const useDraftedSides = (
     [owner, current, sides],
   );
 };
-
-/** For tests: nothing drafted. */
-export const resetWindowColourDraftForTesting = () => {
-  draft = undefined;
-};

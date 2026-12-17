@@ -28,17 +28,6 @@ export type TWorldNote =
   /** A model passed the check and still would not parse. */
   | { code: 'model-unreadable'; model: string; detail: string };
 
-export type TWorldNoteCode = TWorldNote['code'];
-
-export const WORLD_NOTE_CODES: readonly TWorldNoteCode[] = [
-  'engine-missing',
-  'engine-failed',
-  'engine-unsupported',
-  'material',
-  'model-refused',
-  'model-unreadable',
-];
-
 /** What became of a pack's world where it was drawn. */
 export interface IWorldReport {
   /** The world drew; otherwise its shader drew in its place. */

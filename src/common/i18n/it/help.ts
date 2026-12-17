@@ -192,8 +192,6 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engineName': 'Motore',
   'help.player.engine':
     'Quale motore dà forma al suono; resta acceso finché FluidEQ è attivo.',
-  'help.player.sliders':
-    'Le maniglie dei cursori e le manopole: scegli ciascuna tra dieci, disegnate come appariranno. Il lettore compatto conserva la propria scelta.',
 
   'help.requirements.title': 'Che cosa serve al tuo PC',
   'help.requirements.intro':

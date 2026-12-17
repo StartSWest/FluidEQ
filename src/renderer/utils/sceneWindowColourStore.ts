@@ -111,13 +111,6 @@ export const setChosenWindowColours = (
   save();
 };
 
-/** Back to the scene's own colours at `stop`. */
-export const clearChosenStop = (lookId: string, stop: TWindowColourStop) => {
-  if (all().delete(stopKeyOf(lookId, stop))) {
-    save();
-  }
-};
-
 /** Back to the scene's own colours at every point. */
 export const clearChosenWindowColours = (lookId: string) => {
   const removed = WINDOW_COLOUR_STOPS.map((stop) =>

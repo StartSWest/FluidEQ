@@ -185,8 +185,6 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engineName': 'इंजन',
   'help.player.engine':
     'कौन-सा इंजन आवाज़ को आकार दे रहा है; FluidEQ चालू रहने तक यह जलता रहता है।',
-  'help.player.sliders':
-    'स्लाइडर के हैंडल और नॉब का रूप: हर एक को दस में से चुनें, वे वैसे ही बने हैं जैसे दिखेंगे। कॉम्पैक्ट प्लेयर अपनी पसंद अलग रखता है।',
 
   'help.requirements.title': 'आपके पीसी को क्या चाहिए',
   'help.requirements.intro':

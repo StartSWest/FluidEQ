@@ -28,15 +28,6 @@ export const SHARED_GAMING_APP_LINK = /^fluideq:\/\/gaming\/([0-9A-Za-z]{8})$/;
 /** The page on fluideq.com that shows a shared Gaming profile. */
 export const SHARED_GAMING_PAGE = 'https://fluideq.com/g/';
 
-/**
- * A short link inside a text: the site's page in any language or the app's
- * own link, each ending at the id. The id must not run on into more letters
- * or digits, so `…/g/ABCDEFGHIJ` is no link at all rather than the first
- * eight of something else.
- */
-const LINK_IN_TEXT =
-  /(?:https?:\/\/(?:www\.)?fluideq\.com(?:\/[a-z]{2}(?:-[A-Za-z]{2,4})?)?\/g\/|fluideq:\/\/gaming\/)([0-9A-Za-z]{8})(?![0-9A-Za-z])/;
-
 export const isSharedGamingId = (value: unknown): value is string =>
   typeof value === 'string' && SHARED_GAMING_ID.test(value);
 
@@ -46,10 +37,6 @@ export const sharedGamingPageUrl = (id: string): string =>
 /** The id a whole `fluideq://gaming/<id>` address carries, if it is exactly one. */
 export const sharedGamingIdOfAppLink = (value: string): string | undefined =>
   SHARED_GAMING_APP_LINK.exec(value)?.[1];
-
-/** The first Gaming short link's id anywhere in `text`. */
-export const findSharedGamingId = (text: string): string | undefined =>
-  LINK_IN_TEXT.exec(text)?.[1];
 
 /** A shared Gaming profile as the server answers it: the code still unread. */
 export interface ISharedGamingRecord {

@@ -24,11 +24,6 @@ import { IGameProgram } from '../common/games';
 export const GAME_WATCH_EXECUTABLE =
   process.platform === 'win32' ? 'FluidEQ-Games.exe' : undefined;
 
-export interface IGameWatchEvent {
-  kind: 'front';
-  program: IGameProgram;
-}
-
 /**
  * One record from the watcher, or nothing.
  *

@@ -1076,112 +1076,6 @@ $titlebar-tab-inline: 20px;
   content: none;
 }
 
-// A small transport rather than three window buttons. It controls media
-// anywhere in Windows, so it belongs in the titlebar. Flat, from the control
-// set (2026-11-17): the line edge, no fill, and play the one solid key, as
-// the player's own play is. It carried a drop shadow, a 20px accent glow, a
-// highlight line along its top and a bevel, and its play a 19px glow that
-// grew to 27px under the pointer.
-.window-titlebar__transport {
-  position: relative;
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 2px;
-  padding: 3px 4px;
-  border: 1px solid $edge-rest;
-  border-radius: $radius-xs;
-  background: none;
-  transition: border-color 150ms ease;
-
-  &:hover,
-  &:focus-within {
-    border-color: $edge-hover;
-  }
-
-  // Named with `.window-control` too, so these outrank the plain tier the
-  // window keys wear (`.window-control` further down).
-  .window-control.window-control--media {
-    width: 30px;
-    height: 30px;
-    color: $text-accent;
-    border-color: transparent;
-    border-radius: 50%;
-    background: transparent;
-    box-shadow: none;
-    filter: none;
-    transition:
-      transform 170ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      color 150ms ease,
-      background 150ms ease;
-
-    svg {
-      width: 15px;
-      height: 15px;
-      overflow: visible;
-    }
-
-    &:hover {
-      color: $text-primary;
-      border-color: transparent;
-      background: $fill-hover;
-    }
-
-    &:active {
-      background: $fill-lit;
-      transform: scale(0.92);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  // Play: the solid accent, the one filled key, like the player's.
-  .window-control.window-control--media-toggle {
-    width: 38px;
-    height: 38px;
-    margin: -4px 1px;
-    color: $on-accent;
-    border-color: transparent;
-    background: $secondary-default;
-    box-shadow: none;
-
-    svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    // The accent's light, a deep ink on the white window whatever the
-    // accent: the floor's colour reads on it on both windows.
-    &:hover {
-      color: $surface-base;
-      border-color: transparent;
-      background: $secondary-light;
-    }
-
-    &:active {
-      transform: scale(0.94);
-    }
-
-    // A disc filled with the accent cannot show an edge in the accent's
-    // light inside it, so its focus stands 2px clear (`focus-outline`).
-    &:focus-visible {
-      border-color: transparent;
-      @include focus-outline;
-    }
-  }
-
-  .window-titlebar__media-icon-fill {
-    fill: currentcolor !important;
-    stroke: none !important;
-  }
-  // Belt and braces with the buttons' own rule. The titlebar is a drag region,
-  // and anything inside one that does not opt out cannot be clicked — the
-  // pointer goes to the window manager instead of to the button.
-  -webkit-app-region: no-drag;
-}
-
 .brand-mark {
   display: grid;
   place-items: center;
@@ -4749,11 +4643,6 @@ button.graph-legend {
 @media (prefers-reduced-motion: reduce) {
   .graph-clip-warning {
     animation: none;
-  }
-
-  .window-titlebar__transport,
-  .window-titlebar__transport .window-control--media {
-    transition: none;
   }
 }
 

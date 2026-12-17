@@ -846,14 +846,6 @@ const eq: Partial<Dictionary> = {
   'eq.smart.range.separator': ', ',
   'eq.smart.need.more': '{range}: carenza',
   'eq.smart.need.less': '{range}: eccesso',
-  'eq.smart.status.listening': 'In ascolto',
-  'eq.smart.status.waitingOn': 'In ascolto {percent}% - in attesa: {ranges}',
-  'eq.smart.status.waitingOnMore':
-    'In ascolto {percent}% - in attesa: {ranges} +{count}',
-  'eq.smart.status.paused': 'In pausa',
-  'eq.smart.status.waitingForSound': 'In attesa di suono',
-  'eq.smart.status.bandLimited':
-    'Passaggio filtrato - in attesa della gamma completa',
   'eq.smart.status.failed': 'Impossibile misurare la sorgente.',
   'eq.smart.error.noCapture':
     'La cattura audio non è disponibile in questo ambiente.',

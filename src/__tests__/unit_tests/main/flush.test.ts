@@ -52,6 +52,7 @@ const absentOutputSound = {
   trebleDesigns: undefined,
   eqPhase: undefined,
   curvePhase: undefined,
+  punch: undefined,
 };
 const mockSettings = {
   isEnabled: true,
@@ -521,12 +522,17 @@ describe('flush', () => {
 
     it('should sucessfully rename a preset', async () => {
       await renamePreset(oldPresetName, newPresetName, TEST_DATA_WRITE_DIR);
-      expect(doesPresetExist(oldPresetName, TEST_DATA_WRITE_DIR)).toBe(false);
-      expect(fetchPreset(newPresetName, TEST_DATA_WRITE_DIR)).toStrictEqual({
-        ...preset,
-        ...absentOutputSound,
-      });
-      await renamePreset(newPresetName, oldPresetName, TEST_DATA_WRITE_DIR);
+      // The file is tracked in git: a failed expectation that skipped the
+      // rename back left the checkout with one file deleted and one new.
+      try {
+        expect(doesPresetExist(oldPresetName, TEST_DATA_WRITE_DIR)).toBe(false);
+        expect(fetchPreset(newPresetName, TEST_DATA_WRITE_DIR)).toStrictEqual({
+          ...preset,
+          ...absentOutputSound,
+        });
+      } finally {
+        await renamePreset(newPresetName, oldPresetName, TEST_DATA_WRITE_DIR);
+      }
     });
   });
 

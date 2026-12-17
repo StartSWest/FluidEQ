@@ -44,10 +44,6 @@ export const SPECTRUM_FULL_OCTAVES = 12;
 /** Texels across the axis: 64 to an octave. */
 export const SPECTRUM_FULL_TEXELS = 768;
 
-/** The axis's top, `u = 1`. */
-export const SPECTRUM_FULL_HIGH_HZ =
-  SPECTRUM_FULL_LOW_HZ * 2 ** SPECTRUM_FULL_OCTAVES;
-
 /** Where `hz` stands on the axis, 0 at 10 Hz, 1 at 40.96 kHz; unclamped. */
 export const spectrumFullU = (hz: number): number =>
   Math.log2(hz / SPECTRUM_FULL_LOW_HZ) / SPECTRUM_FULL_OCTAVES;

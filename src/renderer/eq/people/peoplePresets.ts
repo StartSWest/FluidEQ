@@ -94,10 +94,6 @@ export const topPeople = (presets: readonly IPeoplePreset[]): IPeoplePreset[] =>
 export const findPeoplePreset = (id: string): IPeoplePreset | undefined =>
   snapshot.presets.find((preset) => preset.id === id);
 
-/** The community preset a post is, when the window holds it. */
-export const findPeoplePost = (post: number): IPeoplePreset | undefined =>
-  snapshot.presets.find((preset) => preset.post === post);
-
 /** The records, each read by the strict decoder; those that do not read go. */
 export const readPeopleRecords = async (
   records: readonly IForumPresetRecord[],
@@ -198,9 +194,4 @@ export const refreshPostCounts = (
       one.post === post ? { ...one, ...counts } : one,
     ),
   });
-};
-
-/** Back to the start, for tests. */
-export const resetPeoplePresets = (): void => {
-  publish({ state: 'idle', presets: [] });
 };

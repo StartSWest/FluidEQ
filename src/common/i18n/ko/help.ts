@@ -180,8 +180,6 @@ const help = {
   'help.player.engineName': '엔진',
   'help.player.engine':
     'FluidEQ가 켜져 있는 동안 켜진 사운드를 형성하는 엔진은 무엇입니까?',
-  'help.player.sliders':
-    '슬라이더 핸들과 노브의 모양입니다. 각각 열 가지 중에서 실제 모습 그대로 보고 고릅니다. 컴팩트 플레이어는 자체 선택을 따로 기억합니다.',
   'help.requirements.title': 'PC에 필요한 것',
   'help.requirements.intro':
     'FluidEQ는 지난 10년 동안의 모든 Windows PC에서 실행됩니다. 두 부분은 나머지 부분보다 더 많은 것을 요구합니다. 장면은 그래픽 카드에 그려지고 노래방 AI는 처음 사용할 때 모델을 다운로드합니다.',

@@ -506,5 +506,3 @@ export const createLanJoins = (deps: ILanJoinsDeps) => {
     },
   };
 };
-
-export type ILanJoins = ReturnType<typeof createLanJoins>;

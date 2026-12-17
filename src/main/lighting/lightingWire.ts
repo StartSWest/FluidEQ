@@ -19,7 +19,6 @@ import { StringDecoder } from 'string_decoder';
 
 /** "FLH1", little-endian. */
 export const LIGHTING_WIRE_MAGIC = 0x31484c46;
-export const LIGHTING_PROTOCOL_VERSION = 1;
 const COLOURS_FRAME = 1;
 const HEADER_BYTES = 12;
 export const MAX_WIRE_LAMPS = 4096;

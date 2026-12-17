@@ -3,7 +3,6 @@ import type en from '../en/controls';
 
 const controls: Record<keyof typeof en, string> = {
   'controls.title': 'Bedienelemente',
-  'controls.open': 'Griffe der Schieberegler und Drehregler auswählen',
   'controls.back': 'Zurück',
   'controls.knobs': 'Drehregler',
   'controls.fromStore': 'Aus dem Shop',

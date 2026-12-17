@@ -58,8 +58,6 @@ import { ISmartEqSettings, sanitizeSmartEqSettings } from './smartEq';
  * what is there, it replaces it.
  */
 export const SMART_EQ_MAX_BOOST_DB = 6;
-export const SMART_EQ_MAX_CUT_DB = 9;
-
 /**
  * Turn a solved set of gains into the layer to store.
  *

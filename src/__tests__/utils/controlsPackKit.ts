@@ -123,6 +123,10 @@ export const ownPacks = async (
       ipcRenderer: {
         getLookStore: jest.fn(async () => ({ ok: true, store })),
         onLookStoreChanged: jest.fn(),
+        // The window menu's Look column also hears the window's zoom size
+        // (`windowZoomStep.ts`); these packs never change it.
+        on: jest.fn(() => () => undefined),
+        getWindowState: jest.fn(async () => ({})),
       },
     },
   });

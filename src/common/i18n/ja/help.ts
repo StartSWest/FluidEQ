@@ -186,8 +186,6 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engineName': 'エンジン',
   'help.player.engine':
     '音を処理しているエンジンです。FluidEQ がオンの間は点灯します。',
-  'help.player.sliders':
-    'スライダーのつまみとノブの見た目です。それぞれ 10 種類から、実際の見た目で選べます。コンパクトプレーヤーは独自の選択を保持します。',
 
   'help.requirements.title': 'パソコンに必要なもの',
   'help.requirements.intro':

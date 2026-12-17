@@ -200,5 +200,3 @@ export const createBraidStagePaths = (
     thump: state.thump,
   };
 };
-
-export type BraidStagePaths = ReturnType<typeof createBraidStagePaths>;

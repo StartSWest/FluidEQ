@@ -193,8 +193,6 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engineName': 'Engine',
   'help.player.engine':
     'Welche Engine den Klang formt; sie leuchtet, solange FluidEQ eingeschaltet ist.',
-  'help.player.sliders':
-    'Die Griffe der Schieberegler und die Drehregler: Wählen Sie jeweils aus zehn, gezeichnet, wie sie aussehen werden. Der kompakte Player merkt sich seine eigene Auswahl.',
 
   'help.requirements.title': 'Was Ihr PC braucht',
   'help.requirements.intro':

@@ -194,8 +194,6 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engineName': 'Motor',
   'help.player.engine':
     'Qué motor da forma al sonido; se ilumina mientras FluidEQ está activado.',
-  'help.player.sliders':
-    'Los tiradores de los deslizadores y las perillas: elige cada uno entre diez, dibujados como se verán. El reproductor compacto guarda su propia elección.',
 
   'help.requirements.title': 'Qué necesita tu PC',
   'help.requirements.intro':

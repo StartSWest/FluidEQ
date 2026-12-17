@@ -175,11 +175,6 @@ const app: Partial<Dictionary> = {
   'app.media.previous': 'Предыдущий трек',
   'app.media.playPause': 'Воспроизведение или пауза',
   'app.media.next': 'Следующий трек',
-  'app.media.previousAria':
-    'Предыдущий трек в любой программе на этом компьютере',
-  'app.media.playPauseAria':
-    'Воспроизведение или пауза в любой программе на этом компьютере',
-  'app.media.nextAria': 'Следующий трек в любой программе на этом компьютере',
   'app.dismiss': 'Скрыть',
   'common.search': 'Поиск…',
   'common.recentSearches': 'Недавние запросы',

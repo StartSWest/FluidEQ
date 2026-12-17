@@ -173,8 +173,6 @@ const help = {
   'help.player.output': '聲音的去向：Windows 播放的輸出。',
   'help.player.engineName': '引擎',
   'help.player.engine': 'FluidEQ 開啟時，哪個引擎正在塑造聲音，該燈會亮起。',
-  'help.player.sliders':
-    '滑桿手柄和旋鈕的外觀：各有十種，按實際樣子繪製，任您挑選。緊湊型播放器保存自己的選擇。',
   'help.requirements.title': '您的電腦需要什麼',
   'help.requirements.intro':
     'FluidEQ 可在過去十年的任何 Windows PC 上運作。有兩個部分比其他部分要求更多：場景在顯示卡上繪製，卡拉 OK AI 在您第一次使用時下載其模型。',

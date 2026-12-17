@@ -138,18 +138,6 @@ export const blendColour = (
   });
 };
 
-/** `from` turned `share` toward `to`, exactly either end at 0 and 1. */
-export const blendColourBetween = (
-  from: string,
-  to: string,
-  share: number,
-): string => {
-  if (share <= 0) {
-    return from;
-  }
-  return share >= 1 ? to : blendColour(from, to, share);
-};
-
 /** Two sets mixed `share` of the way from `from` to `to`, exact at the ends. */
 export const mixWindowColours = (
   from: ISceneWindowColours,
@@ -359,15 +347,6 @@ export const resolveStopColours = (
   }
   return { sides, own, measured };
 };
-
-/** The points as one text, compared by value by the effects that paint them. */
-export const stopColoursKey = (sides: TSceneStopColours) =>
-  WINDOW_COLOUR_STOPS.map((stop) => {
-    const side = sides[stop];
-    return side
-      ? `${stop}:${side.source}:${side.colours.surface}${side.colours.accent}${side.colours.glow}`
-      : `${stop}:-`;
-  }).join(' ');
 
 /** `sides` with `colours` chosen at `stop`, as a picker shows it moving. */
 export const withChosenStop = (

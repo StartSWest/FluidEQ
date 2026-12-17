@@ -328,7 +328,7 @@ export const adoptOutputDsp = (state: IEqualizerSnapshot): void => {
 /**
  * The curve the Preset layer plays after the rack (`presetToneStore.ts`),
  * and the engine's copy of the rack sent again with it. The player's copy
- * follows through `usePresetTone`.
+ * follows through `usePlaybackPresetTone`.
  */
 export const setDspPresetTone = (next: IPresetTone | undefined): void => {
   const id = readOutputEditor().editor?.device.id;

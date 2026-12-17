@@ -397,9 +397,6 @@ export const engineRunsVoice = (dllVersion: string | undefined): boolean =>
  * Readings only; an older engine's frames decode without them.
  */
 export const ENGINE_VOICE_METERS_SINCE: readonly [number, number] = [1, 32];
-export const engineReportsVoice = (dllVersion: string | undefined): boolean =>
-  engineAtLeast(dllVersion, ENGINE_VOICE_METERS_SINCE);
-
 /**
  * Voice level on a mic: the Voice trailer's schema 2, which an engine
  * before it refuses with the whole rack, so the app writes schema 1 for one.

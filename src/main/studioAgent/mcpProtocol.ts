@@ -21,12 +21,6 @@ export const MCP_PROTOCOL_VERSIONS = [
   '2024-11-05',
 ] as const;
 
-/**
- * What a request without the version header is taken to speak, as the
- * transport specification says a server should assume.
- */
-export const MCP_ASSUMED_VERSION = '2025-03-26';
-
 export const isSupportedMcpVersion = (version: string) =>
   (MCP_PROTOCOL_VERSIONS as readonly string[]).includes(version);
 

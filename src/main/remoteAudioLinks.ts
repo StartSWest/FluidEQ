@@ -298,5 +298,3 @@ export const createRemoteAudioLinks = ({
     },
   };
 };
-
-export type IRemoteAudioLinks = ReturnType<typeof createRemoteAudioLinks>;

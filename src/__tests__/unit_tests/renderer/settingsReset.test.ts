@@ -59,6 +59,12 @@ const KEPT = [
   // work, like an edited shipped style, with Restore original on each.
   'fluideq.storeLookEdits',
   'fluideq.lookDraft',
+  // A preset's curve being edited and not yet saved (`presetDraftKept.ts`):
+  // unsaved work, like the look's draft, kept across closing the app.
+  'fluideq.presetDraft.v1',
+  // The records being tuned at once in Tune with AI, one tab each
+  // (`soundChatStore.ts`): conversations, not a choice of how anything is set.
+  'fluideq.soundChat.tabs',
   // A Forum reply or topic left half-written (`forumDrafts.ts`), one name
   // per place it was written, as the look's and the Studio's drafts.
   'fluideq.forum.draft.v1:',

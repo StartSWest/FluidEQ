@@ -237,16 +237,6 @@ export interface ICustomLook {
   stops?: ILookStop[];
 }
 
-/**
- * How few and how many colours a gradient may be built from.
- *
- * One is a flat fill, which is what the signal palette is. Seven, because
- * Rainbow mode's palette is seven stops and the look editor opens on the
- * window's colours: at six its last stop was dropped the moment somebody
- * changed one. Above that the stops are closer together than the eye can
- * separate on a bar a few pixels wide.
- */
-export const MIN_LOOK_COLOURS = 1;
 export const MAX_LOOK_COLOURS = 7;
 
 /**

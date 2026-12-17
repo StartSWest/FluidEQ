@@ -157,10 +157,6 @@ const app = {
   'app.media.previous': '이전 트랙',
   'app.media.playPause': '재생 또는 일시중지',
   'app.media.next': '다음 트랙',
-  'app.media.previousAria': '이 컴퓨터에서 재생 중인 미디어의 이전 트랙',
-  'app.media.playPauseAria':
-    '이 컴퓨터에서 재생 중인 미디어 재생 또는 일시 중지',
-  'app.media.nextAria': '이 컴퓨터에서 재생 중인 미디어의 다음 트랙',
   'app.dismiss': '닫기',
   'common.search': '검색…',
   'common.recentSearches': '최근 검색어',

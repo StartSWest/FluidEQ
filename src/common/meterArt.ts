@@ -39,7 +39,6 @@ import {
  */
 
 export const METER_LEVELS = ['bar', 'ladder', 'tube', 'dial'] as const;
-export type TMeterLevel = (typeof METER_LEVELS)[number];
 export const SEGMENT_SHAPES = [
   'rect',
   'pill',

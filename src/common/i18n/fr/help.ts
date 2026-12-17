@@ -193,8 +193,6 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engineName': 'Moteur',
   'help.player.engine':
     'Le moteur qui façonne le son, allumé tant que FluidEQ est activé.',
-  'help.player.sliders':
-    'Les poignées des curseurs et les boutons rotatifs : choisissez chacun parmi dix, dessinés tels qu’ils apparaîtront. Le lecteur compact garde son propre choix.',
 
   'help.requirements.title': 'Ce qu’il faut à votre PC',
   'help.requirements.intro':

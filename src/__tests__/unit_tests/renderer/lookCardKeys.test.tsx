@@ -8,7 +8,13 @@
  */
 
 import '@testing-library/jest-dom';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import type { ILookPack } from 'common/lookPack';
 import type { ILookListing } from 'common/lookStore';
 import LookCard from 'renderer/store/LookCard';
@@ -68,9 +74,34 @@ describe("a look's card", () => {
     expect(screen.queryByRole('button', { name: /^Buy/ })).toBeNull();
   });
 
-  it('keeps the key in its place, unpressable, while the file is on its way', () => {
+  it('keeps the key in its place, unpressable, while the file is on its way', async () => {
+    // A look of the account's with no file here is brought when Wear is
+    // pressed (263276e3d), never all at once: the key stays pressable until
+    // then, and keeps its place, unpressable, while the file is coming.
+    let arrive: (outcome: { ok: true }) => void = () => undefined;
+    Object.defineProperty(window, 'electron', {
+      configurable: true,
+      value: {
+        ipcRenderer: {
+          fetchLookPack: jest.fn(
+            () =>
+              new Promise<{ ok: true }>((resolve) => {
+                arrive = resolve;
+              }),
+          ),
+        },
+      },
+    });
     show(look('walnut', true));
+    const key = screen.getByRole('button', { name: 'Wear walnut' });
+    expect(key).toBeEnabled();
+    fireEvent.click(key);
     expect(screen.getByRole('button', { name: 'Wear walnut' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Wear walnut' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+    await act(async () => arrive({ ok: true }));
   });
 
   it('offers nothing to put on for a look a newer FluidEQ draws', () => {

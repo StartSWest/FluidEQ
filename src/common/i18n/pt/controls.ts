@@ -3,7 +3,6 @@ import type en from '../en/controls';
 
 const controls: Record<keyof typeof en, string> = {
   'controls.title': 'Controles',
-  'controls.open': 'Escolher as alças dos deslizantes e os botões giratórios',
   'controls.back': 'Voltar',
   'controls.knobs': 'Botões giratórios',
   'controls.fromStore': 'Da Loja',

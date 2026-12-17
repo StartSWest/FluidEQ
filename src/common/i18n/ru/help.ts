@@ -186,8 +186,6 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engineName': 'Движок',
   'help.player.engine':
     'Какой движок обрабатывает звук; горит, пока FluidEQ включён.',
-  'help.player.sliders':
-    'Ручки ползунков и регуляторы: выберите каждый вид из десяти, они нарисованы так, как будут выглядеть. Компактный плеер хранит свой выбор.',
 
   'help.requirements.title': 'Что нужно вашему компьютеру',
   'help.requirements.intro':

@@ -87,10 +87,3 @@ export const setLightingSettings = (next: Partial<ILightingSettings>) => {
     .then(set)
     .catch(() => undefined);
 };
-
-/** For tests: forget everything main said. */
-export const resetLightingStore = () => {
-  unsubscribeMain?.();
-  unsubscribeMain = undefined;
-  view = { state: NO_LIGHTING_STATE, loaded: false };
-};

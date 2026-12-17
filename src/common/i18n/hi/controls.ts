@@ -3,7 +3,6 @@ import type en from '../en/controls';
 
 const controls: Record<keyof typeof en, string> = {
   'controls.title': 'कंट्रोल',
-  'controls.open': 'स्लाइडर के हैंडल और नॉब चुनें',
   'controls.back': 'वापस',
   'controls.knobs': 'नॉब',
   'controls.fromStore': 'स्टोर से',

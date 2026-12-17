@@ -846,14 +846,6 @@ const eq: Partial<Dictionary> = {
   'eq.smart.range.separator': ', ',
   'eq.smart.need.more': '{range}: не хватает',
   'eq.smart.need.less': '{range}: слишком много',
-  'eq.smart.status.listening': 'Слушаем',
-  'eq.smart.status.waitingOn': 'Слушаем {percent}% - ждём: {ranges}',
-  'eq.smart.status.waitingOnMore':
-    'Слушаем {percent}% - ждём: {ranges} +{count}',
-  'eq.smart.status.paused': 'Пауза',
-  'eq.smart.status.waitingForSound': 'Ждём звук',
-  'eq.smart.status.bandLimited':
-    'Отфильтрованный фрагмент - ждём весь диапазон',
   'eq.smart.status.failed': 'Не удалось измерить источник.',
   'eq.smart.error.noCapture': 'Захват звука в этой среде недоступен.',
   'eq.smart.error.noSource': 'Не удалось получить звук до обработки в FluidEQ.',

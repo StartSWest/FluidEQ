@@ -50,9 +50,8 @@ interface IControlsPickerProps {
  * picked apart, and the app and the amp each keep their own
  * (`sliderHandle.ts`, `knobDesign.ts`).
  *
- * It stands in the menu, in the place of the rows it was opened from
- * (`ControlsRow`), with a key back to them: a page of the menu, not a
- * second menu over it.
+ * It stands in a menu as a page of it, with a key back, not a second menu
+ * over it.
  */
 const ControlsPicker = ({ onBack, hold, onStore }: IControlsPickerProps) => {
   const handle = useSliderHandle();

@@ -803,19 +803,3 @@ export const proposeFixes = (
 
   return mergeLines(drafts);
 };
-
-/** Per song, the fields the ticked lines set — what the write sends. */
-export const fieldsOfLines = (
-  lines: readonly IFixLine[],
-): Map<string, TTagFields> => {
-  const fields = new Map<string, TTagFields>();
-  lines.forEach((line) => {
-    line.trackIds.forEach((trackId) => {
-      fields.set(trackId, {
-        ...(fields.get(trackId) ?? {}),
-        [line.field]: line.after,
-      });
-    });
-  });
-  return fields;
-};

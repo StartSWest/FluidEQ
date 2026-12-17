@@ -292,5 +292,3 @@ export const createSoundMeter = (rate: number, channelCount: number) => {
     },
   };
 };
-
-export type TSoundMeter = ReturnType<typeof createSoundMeter>;

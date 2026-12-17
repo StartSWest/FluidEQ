@@ -4,7 +4,6 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import fs from 'fs/promises';
 import path from 'path';
 import type { IState } from '../common/constants';
 import {
@@ -18,7 +17,6 @@ import {
   ITrebleDesigns,
 } from '../common/filterDesign';
 import {
-  OUTPUT_CONFIG_BASENAMES,
   outputConfigFileName,
   TOutputConfigFile,
 } from '../common/outputConfigFiles';
@@ -75,45 +73,4 @@ export const writeOutputDesigns = async (
       );
     }),
   );
-};
-
-const legacyText = async (
-  configDirPath: string,
-  kind: TOutputConfigFile,
-): Promise<string | undefined> => {
-  try {
-    return (
-      await fs.readFile(
-        path.join(configDirPath, OUTPUT_CONFIG_BASENAMES[kind]),
-        'utf8',
-      )
-    ).trim();
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return undefined;
-    }
-    throw error;
-  }
-};
-
-/** Migration input only. Live output writers never consult the shared files. */
-export const readLegacyOutputDesigns = async (
-  configDirPath: string,
-): Promise<IOutputDesigns> => {
-  const [eq, curves, eqPhase, curvePhase] = await Promise.all([
-    legacyText(configDirPath, 'eqTreble'),
-    legacyText(configDirPath, 'curveTreble'),
-    legacyText(configDirPath, 'eqPhase'),
-    legacyText(configDirPath, 'curvePhase'),
-  ]);
-  return outputDesignsOf({
-    trebleDesigns: {
-      eq: isTrebleDesign(eq) ? eq : DEFAULT_TREBLE_DESIGN,
-      curves: isTrebleDesign(curves) ? curves : DEFAULT_TREBLE_DESIGN,
-    },
-    eqPhase: isCurveComparison(eqPhase) ? eqPhase : DEFAULT_CURVE_COMPARISON,
-    curvePhase: isCurveComparison(curvePhase)
-      ? curvePhase
-      : DEFAULT_CURVE_COMPARISON,
-  });
 };

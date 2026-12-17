@@ -180,10 +180,6 @@ const app: Partial<Dictionary> = {
   'app.media.previous': 'Piste précédente',
   'app.media.playPause': 'Lire ou mettre en pause',
   'app.media.next': 'Piste suivante',
-  'app.media.previousAria': 'Piste précédente, partout sur cet ordinateur',
-  'app.media.playPauseAria':
-    'Lire ou mettre en pause, partout sur cet ordinateur',
-  'app.media.nextAria': 'Piste suivante, partout sur cet ordinateur',
   'app.dismiss': 'Fermer',
   'common.search': 'Rechercher…',
   'common.recentSearches': 'Recherches récentes',

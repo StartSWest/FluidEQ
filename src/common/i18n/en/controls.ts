@@ -8,7 +8,6 @@
  */
 const controls = {
   'controls.title': 'Controls',
-  'controls.open': 'Choose the sliders’ handles and the knobs',
   'controls.back': 'Back',
   'controls.knobs': 'Knobs',
   'controls.fromStore': 'From the Store',

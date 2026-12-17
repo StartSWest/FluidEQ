@@ -429,5 +429,3 @@ export const createCountryFencePaths = (
     thump: state.thump,
   };
 };
-
-export type CountryFencePaths = ReturnType<typeof createCountryFencePaths>;

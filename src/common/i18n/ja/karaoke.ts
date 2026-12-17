@@ -101,10 +101,6 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.playlist.moveUp': '{title} を上へ移動',
   'karaoke.playlist.moveDown': '{title} を下へ移動',
   'karaoke.playlist.remove': '{title} を削除',
-  'karaoke.source.audioOnly': '音声のみ',
-  'karaoke.source.lrc': 'LRC · 行タイミング',
-  'karaoke.source.elrc': 'eLRC · 単語タイミング',
-  'karaoke.source.ultrastar': 'UltraStar · 音節 + 音程',
   'karaoke.lyrics.none':
     '同期歌詞が選択されていません。再生とライブチューナーは利用できます。',
   'karaoke.lyrics.line': '歌詞行 {number}',

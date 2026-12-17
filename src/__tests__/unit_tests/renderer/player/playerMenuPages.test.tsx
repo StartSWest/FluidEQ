@@ -100,6 +100,4 @@ it('offers no Controls row', () => {
   pagesShown();
   const menu = library?.screen;
   expect(menu?.queryByText(en['controls.title'])).toBeNull();
-  expect(menu?.queryByLabelText(en['controls.open'])).toBeNull();
-  expect(menu?.queryByText(en['controls.open'])).toBeNull();
 });

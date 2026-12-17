@@ -359,6 +359,10 @@ const NOT_SETTING_FILES = [
   // (`soundChat/soundChat.ts`): what its versions keep and bring back, part
   // of the conversation as a scene's files are part of a scene's.
   'profile.json',
+  // Which of the tunings' drafts is on the output, beside their folders
+  // (`soundChat/soundChat.ts`): the state of the conversations running at
+  // once, not a choice the member made.
+  'output.json',
   // What the member's own AI did in its last sitting, shown again in Tune
   // with AI's pane after a restart (`soundChat/soundChat.ts`): the record of
   // a conversation, like a chat's own file, never a choice of the app's.
@@ -405,6 +409,10 @@ const NOT_SETTING_FILES = [
   'mcp.json',
   'settings.json',
   'mcp_config.json',
+  // Where Cursor and Devin keep which tools the member allowed, beside the
+  // sound server's entry in the same assistants' folders.
+  'permissions.json',
+  'config.json',
   // Exports and project files the listener saves where they choose.
   'fluideq.json',
   'fluideq-dsp.json',

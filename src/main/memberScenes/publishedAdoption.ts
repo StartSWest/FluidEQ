@@ -234,5 +234,3 @@ export const createPublishedAdoption = ({
       }, Promise.resolve(false)),
   };
 };
-
-export type TPublishedAdoption = ReturnType<typeof createPublishedAdoption>;
