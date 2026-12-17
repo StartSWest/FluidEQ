@@ -221,7 +221,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
       $skin
     );
     $on-colour: $ground;
-    $on-relief: ($raised, foot($secondary-light));
+    // Its edge all round, as the ordinary key's: with the raise's two
+    // lines alone its sides melted into a pale plate, a key with its ends
+    // cut off (Ivan, 2026-12-17, Marble and gold: Add computer).
+    $on-relief: ($raised, foot($secondary-light), ring($plate-edge));
   } @else if $capsule {
     $on-ink: $on-accent;
     $on-layers: linear-gradient(tint(white, 20%), tint($black, 10%));
@@ -283,13 +286,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
     --dress-track-face: transparent;
     --dress-track-relief: #{foot(tint($text-primary, 22%), 1px)};
   } @else {
+    // A slot's edge all round: the sinking's two lines alone, a dark one
+    // on top and a light one at the foot, left its sides to melt into a
+    // pale plate (Ivan, 2026-12-17, Marble and gold, the processing
+    // delay's readout: "lacks left and right border").
     --dress-field-face: #{$slot}, #{$ground};
-    --dress-field-relief: #{$sunk};
+    --dress-field-relief: #{$sunk}, #{ring($plate-edge)};
     --dress-track-face: #{$slot}, #{$ground};
-    --dress-track-relief: #{$sunk};
+    --dress-track-relief: #{$sunk}, #{ring($plate-edge)};
   }
   --dress-check-face: #{$slot}, #{$ground};
-  --dress-check-relief: #{$sunk};
+  --dress-check-relief: #{$sunk}, #{ring($plate-edge)};
   --dress-check-on-edge: transparent;
   --dress-check-on-face:
     #{linear-gradient(tint(white, 26%), tint($black, 14%))},

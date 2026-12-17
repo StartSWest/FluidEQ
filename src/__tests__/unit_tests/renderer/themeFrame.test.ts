@@ -494,8 +494,20 @@ describe('the plate under the frame', () => {
     );
     const seams = layers.filter((rule) => rule.declarations.has('outline'));
     expect(seams).toHaveLength(1);
-    // The same layer carries a theme's fittings, only while it has some.
-    const fittings = layers.filter((rule) => rule !== seams[0]);
+    // The same layer carries the theme's rim (Ivan, 2026-12-17, Deep sea),
+    // which a joined theme gives up there as under the plate.
+    expect(seams[0].declarations.get('border')).toContain('var(--pane-rim');
+    const joined = layers.filter((rule) =>
+      rule.selectors[0].startsWith(
+        ':root[data-theme-plate][data-frame-joined]',
+      ),
+    );
+    expect(joined).toHaveLength(1);
+    expect(joined[0].declarations.get('border-color')).toBe('transparent');
+    // And a theme's fittings, only while it has some.
+    const fittings = layers.filter(
+      (rule) => rule !== seams[0] && rule !== joined[0],
+    );
     expect(fittings).toHaveLength(1);
     expect(fittings[0].selectors[0]).toMatch(
       /^:root\[data-theme-plate\]\[data-frame-fitting\]/,

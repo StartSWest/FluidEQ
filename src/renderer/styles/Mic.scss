@@ -84,9 +84,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   grid-template-rows: subgrid;
 }
 
-// A subgrid's items stretch to its row; the selector keeps its own height.
+// A subgrid's items stretch to its row; the selector keeps its own height,
+// at the row's top. Centred in the row, which the wave beside it makes 54px
+// tall, it stood 11px lower than every other page's first row, which meets
+// the rail's heading (Ivan, 2026-12-17: "mic page top padding not same as
+// all pages"). The profile on the right hangs from the same line.
 .mic-head__pick {
-  align-self: center;
+  align-self: start;
 }
 
 // The second row's parts hang from its top, wherever their columns start.
@@ -96,6 +100,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .mic-head__sound {
+  align-self: start;
   grid-column: 3;
   grid-row: 1;
 }

@@ -287,8 +287,10 @@ $dsp-bar-pin-inset: 14px;
 // The stage's name, shown: it is what makes the second preset the stage's
 // and not a copy of the first. The heading was kept for `aria-labelledby`
 // and hidden while the rail alone named the stage; the Library likewise
-// names the shelf being read over it, beside its rail.
-.dsp-studio .dsp-card-title.is-visually-hidden {
+// names the shelf being read over it, beside its rail. The Mic page's
+// stage card is the rack's, and names its stage the same way (Ivan,
+// 2026-12-17: "mic dsp card ... needs to be all like dsp page").
+:is(.dsp-studio, .mic-page) .dsp-card-title.is-visually-hidden {
   position: static;
   width: auto;
   height: auto;
@@ -309,7 +311,7 @@ $dsp-bar-pin-inset: 14px;
 // On the first line's level when the bar wraps (the Exciter's does on a
 // narrow page): centred, the name floated between its two lines. Everything
 // on the line is one control tall, so the top is the line's middle.
-.dsp-studio .dsp-card-header {
+:is(.dsp-studio, .mic-page) .dsp-card-header {
   align-items: flex-start;
   column-gap: 20px;
 
@@ -323,13 +325,16 @@ $dsp-bar-pin-inset: 14px;
 
 // The stage's preset needs no word of its own beside the stage's name; the
 // field's tooltip still names it, and the page's bar keeps its "Presets".
-.dsp-studio .dsp-card-header .dsp-eq-preset-first > .dsp-eq-preset-label {
+:is(.dsp-studio, .mic-page)
+  .dsp-card-header
+  .dsp-eq-preset-first
+  > .dsp-eq-preset-label {
   display: none;
 }
 
 // The stage's own switches - Isolate where there is one, and its power - at
 // the right, on the name's line, parted by space.
-.dsp-studio .dsp-card-header .dsp-card-power {
+:is(.dsp-studio, .mic-page) .dsp-card-header .dsp-card-power {
   min-height: $control-height;
   align-items: center;
   gap: 10px;

@@ -40,7 +40,10 @@ $screw: radial-gradient(
   transparent 4.1px
 );
 
-$screens: ':is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph, .dsp-room-graph, .dsp-dynamics-curve, .dsp-normalizer-meter, .dsp-crossfade-preview, .dsp-card-body > .dsp-normalizer-stats, .dsp-knob-eq__meter)';
+// The Mic page's pictures of the voice are its stages' screens too, as the
+// rack's are (Ivan, 2026-12-17: "mic dsp card graph not good needs to be
+// all like dsp page"): drawn on the card's plate, they were a chart on wood.
+$screens: ':is(.dsp-eq-plot, .dsp-denoise-graph, .dsp-dimension-graph, .dsp-room-graph, .dsp-dynamics-curve, .dsp-normalizer-meter, .dsp-crossfade-preview, .dsp-card-body > .dsp-normalizer-stats, .dsp-knob-eq__meter, .mic-live-picture__canvas)';
 
 // EVERY STAGE'S PICTURE IS A SCREEN (Ivan, 2026-12-16, the Equaliser beside
 // Denoise in Brushed copper: "not all filter ui are fixed, for example

@@ -379,15 +379,24 @@ $off-plate-fitted: ':root[data-theme-plate][data-frame-fitting]:not(.is-scene-co
     z-index: -1;
     right: var(--frame-half);
     left: var(--frame-half);
+    border-color: transparent;
     outline: none;
+    box-shadow: none;
   }
 
   // The seam, over the page's cards and under no pointer; a theme's
-  // fittings on the same layer where it has them.
+  // fittings on the same layer where it has them. AND THE RIM, over the page
+  // too (Ivan, 2026-12-17, Deep sea: "all other center pane doent have
+  // border just main eq and dsp want all to have same as dsp"): laid under
+  // the page with it, its edge showed only through the page's edge of no
+  // colour and a bevel's inner line was covered by the page's ground, so
+  // every page but the plate's had half a rim, unseen on a dark theme.
   &::after {
     @include pane-fittings-layer;
     right: var(--frame-half);
     left: var(--frame-half);
+    box-sizing: border-box;
+    @include pane-rim(var(--plate-edge, #{$card-edge}));
     border-radius: $frame-radius;
     background: none;
     outline: 1px dashed var(--plate-stitch, transparent);
@@ -565,7 +574,8 @@ $off-plate-joined: '#{$joined}:not(.is-scene-column) .app-workspace:not(.is-app-
   box-shadow: none;
 }
 
-#{$off-plate-joined}::before {
+#{$off-plate-joined}::before,
+#{$off-plate-joined}::after {
   border-color: transparent;
   box-shadow: none;
 }

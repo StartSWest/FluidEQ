@@ -175,8 +175,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // The name on its plate, a pilot lamp before it, where the name is shown
-// (the Gaming tab and the Mic page name the stage on their own rail).
-.dsp-studio .dsp-stage .dsp-card-title.is-visually-hidden {
+// (the Gaming tab names the stage on its own rail; the Mic page names it
+// here too, as the rack's page does).
+:is(.dsp-studio, .mic-page) .dsp-stage .dsp-card-title.is-visually-hidden {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -202,7 +203,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-.dsp-studio .dsp-stage .dsp-card.is-active .dsp-card-title.is-visually-hidden::before {
+:is(.dsp-studio, .mic-page)
+  .dsp-stage
+  .dsp-card.is-active
+  .dsp-card-title.is-visually-hidden::before {
   background: radial-gradient(
     circle at 35% 35%,
     color-mix(in srgb, var(--stage-lamp) 30%, white),

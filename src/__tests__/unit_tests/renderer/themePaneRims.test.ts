@@ -1,0 +1,127 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+/**
+ * Every page in a worn theme wears the same rim, and the Mic page's stage is
+ * the rack's (Ivan, 2026-12-17, Deep sea: "all other center pane doent have
+ * border just main eq and dsp want all to have same as dsp", "also graph when
+ * open on dsp doesn't have the border"; Marble and gold: the Mic page's card
+ * and graph "needs to be all like dsp page", its top "not same as all
+ * pages", Add computer and the processing delay's readout cut at their
+ * sides). jsdom paints nothing, so the rules as compiled are held here, each
+ * beside the case it must leave alone.
+ */
+
+import {
+  compileStylesheet,
+  styleRules,
+  type IRule,
+} from '../../utils/stylesheetRules';
+
+const own = (file: string) =>
+  styleRules(compileStylesheet(file)).filter(
+    (rule) => !rule.within.some((at) => at.includes('@keyframes')),
+  );
+const frame = own('ThemeFrame.scss');
+const plate = own('DevicePlate.scss');
+const dsp = own('Dsp.scss');
+const mic = own('Mic.scss');
+const controls = own('ThemeControls.scss');
+
+const where = (rules: IRule[], test: (selector: string) => boolean) =>
+  rules.filter((rule) => rule.selectors.some(test));
+const first = (rules: IRule[], property: string) =>
+  rules.map((rule) => rule.declarations.get(property)).find(Boolean);
+
+describe('the rim of a worn theme’s centre pane', () => {
+  it('is drawn over every page and the graph, on the layer over them', () => {
+    const offPlate = (end: string) =>
+      where(
+        frame,
+        (selector) =>
+          selector.startsWith(
+            ':root[data-theme-plate]:not(.is-scene-column)',
+          ) && selector.endsWith(end),
+      );
+    expect(first(offPlate('::after'), 'border')).toContain('var(--pane-rim');
+    expect(first(offPlate('::after'), 'box-shadow')).toContain(
+      'var(--pane-rim-inner',
+    );
+    // Control: the layer under the page gives its rim up, or a dark edge's
+    // colour would be laid twice.
+    expect(first(offPlate('::before'), 'border-color')).toBe('transparent');
+  });
+
+  it('is drawn over the plate’s boxes too, the rack’s graph card among them', () => {
+    const over = where(
+      plate,
+      (selector) =>
+        selector.startsWith(':root[data-theme-plate]:not(.is-scene-column)') &&
+        selector.endsWith('::after'),
+    );
+    expect(first(over, 'border')).toContain('var(--pane-rim');
+    // Control: a joined theme draws no rim, over or under.
+    const joined = where(
+      plate,
+      (selector) =>
+        selector.startsWith(':root[data-theme-plate][data-frame-joined]') &&
+        selector.endsWith('::after'),
+    );
+    expect(first(joined, 'border-color')).toBe('transparent');
+  });
+});
+
+describe('the Mic page’s stage under a worn theme', () => {
+  it('names its stage on the plate and sets its voice picture in a screen, as the rack’s page does', () => {
+    const plateRule = dsp.find(
+      (rule) =>
+        rule.declarations.has('background') &&
+        rule.selectors.some((selector) =>
+          selector.endsWith('.dsp-stage .dsp-card-title.is-visually-hidden'),
+        ),
+    );
+    expect(plateRule?.declarations.get('background')).toContain(
+      '--stage-name-fill',
+    );
+    expect(plateRule?.selectors.join()).toContain('.mic-page');
+    const screen = where(dsp, (selector) =>
+      selector.includes('.mic-live-picture__canvas'),
+    );
+    expect(first(screen, 'background')).toContain('var(--stage-screen)');
+    // Control: the Gaming Lab still names its stage on its own rail.
+    expect(plateRule?.selectors.join()).not.toContain('.gaming-lab');
+  });
+
+  it('hangs the mic and the profile from the header’s top line, where every page’s first row stands', () => {
+    expect(
+      first(
+        where(mic, (s) => s === '.mic-head__pick'),
+        'align-self',
+      ),
+    ).toBe('start');
+    // Control: the wave beside them still makes the row its own height.
+    expect(
+      first(
+        where(mic, (s) => s === '.mic-picture__canvas'),
+        'height',
+      ),
+    ).toBe('54px');
+  });
+});
+
+describe('a worn theme’s slots and switched-on keys', () => {
+  const dressOf = (mark: string, part: string) =>
+    first(
+      where(
+        controls,
+        (selector) => selector === `:root[data-frame-tabs=${mark}]`,
+      ),
+      `--dress-${part}`,
+    ) ?? '';
+
+  it('have an edge all round, as the ordinary key has', () => {
+    expect(dressOf('key', 'field-relief')).toContain('inset 0 0 0 1px');
+    expect(dressOf('key', 'on-relief')).toContain('inset 0 0 0 1px');
+    // Control: a line theme's field is a word on its line, with no box.
+    expect(dressOf('line', 'field-relief')).not.toContain('inset 0 0 0 1px');
+  });
+});

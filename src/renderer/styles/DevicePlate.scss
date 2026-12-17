@@ -340,7 +340,9 @@ $plate-inner-radius: $frame-inner-radius;
 // Joined (`ThemeFrame.scss`), the plate gives up its rim as every pane does:
 // the side panes draw the seams.
 :root[data-theme-plate][data-frame-joined]:not(.is-scene-column)
-  #{$column}::before {
+  #{$column}::before,
+:root[data-theme-plate][data-frame-joined]:not(.is-scene-column)
+  #{$column}::after {
   border-color: transparent;
   box-shadow: none;
 }
@@ -372,11 +374,23 @@ $plate-inner-radius: $frame-inner-radius;
 }
 
 // The seam itself, over every ground on the plate and under no pointer.
-// Only a worn theme has one, so only a worn theme gets the layer.
+// Only a worn theme has one, so only a worn theme gets the layer. The
+// theme's rim is drawn on it too, over the plate's boxes, as it is over
+// every other page (`ThemeFrame.scss`): under them, the rack's graph card
+// laid the theme's material over the rim's inner line and its sides and
+// foot had no edge (Ivan, 2026-12-17, Deep sea: "also graph when open on
+// dsp doesn't have the border").
+:root[data-theme-plate]:not(.is-scene-column) #{$column}::before {
+  border-color: transparent;
+  box-shadow: none;
+}
+
 :root[data-theme-plate]:not(.is-scene-column) #{$column}::after {
   position: absolute;
   z-index: 2;
   inset: $pane-top var(--frame-half, 0px) $pane-foot;
+  box-sizing: border-box;
+  @include pane-rim(var(--stage-edge));
   border-radius: $frame-radius;
   outline: 1px dashed var(--plate-stitch, transparent);
   outline-offset: -7px;
