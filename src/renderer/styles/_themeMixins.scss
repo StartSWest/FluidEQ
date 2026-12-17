@@ -21,6 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 @use 'sass:color' as sass-color;
 @use 'color' as *;
+@use 'dress' as *;
 @use 'motion' as *;
 @use 'themeTokens' as *;
 @use 'buttonFaces' as *;
@@ -112,12 +113,15 @@ $picture-accent-light: color-mix(
 // the Library's none; the Library's own fields had the edge as an inset
 // hairline. Now every box you type into or pick from is the line button's
 // outline holding a value.
+//
+// Under a worn theme a field is a slot sunk into the theme's plate, by its
+// mark (`_dress.scss`, `ThemeControls.scss`).
 @mixin field-surface {
   color: $text-primary;
-  border: 1px solid $edge-rest;
-  border-radius: $radius-xs;
-  background: none;
-  box-shadow: none;
+  border: 1px solid dress(field-edge, $edge-rest);
+  border-radius: dress(field-radius, $radius-xs);
+  background: dress(field-face, none);
+  box-shadow: dress(field-relief, none);
   transition: $transition-control;
 }
 
@@ -139,7 +143,7 @@ $picture-accent-light: color-mix(
   &:focus-within {
     outline: none;
     border-color: $border-field-focus;
-    box-shadow: none;
+    box-shadow: dress(field-relief, none);
   }
 }
 
@@ -151,12 +155,12 @@ $picture-accent-light: color-mix(
 
   &:hover:not(:disabled, [aria-disabled='true']) {
     border-color: $edge-hover;
-    background: $fill-hover;
+    background: dress(field-face, $fill-hover);
   }
 
   &[aria-expanded='true'] {
     border-color: $edge-lit;
-    background: $fill-hover;
+    background: dress(field-face, $fill-hover);
   }
 
   &:focus-visible {
@@ -293,7 +297,7 @@ $picture-accent-light: color-mix(
   &:focus-visible {
     border-color: $border-field-focus;
     outline: none;
-    box-shadow: none;
+    box-shadow: dress(field-relief, none);
   }
 }
 
@@ -649,9 +653,10 @@ $card-theme-ground: linear-gradient(
   align-self: flex-start;
   place-items: center;
   appearance: none;
-  border: 1px solid $border-control;
-  border-radius: $radius-2xs;
-  background: $track-well;
+  border: 1px solid dress(check-edge, $border-control);
+  border-radius: dress(check-radius, $radius-2xs);
+  background: dress(check-face, $track-well);
+  box-shadow: dress(check-relief, none);
   vertical-align: middle;
   cursor: pointer;
   transition: $transition-control;
@@ -673,8 +678,9 @@ $card-theme-ground: linear-gradient(
   }
 
   &:checked {
-    border-color: $secondary-default;
-    background: $secondary-default;
+    border-color: dress(check-on-edge, $secondary-default);
+    background: dress(check-on-face, $secondary-default);
+    box-shadow: dress(check-on-relief, none);
 
     &::after {
       opacity: 1;
@@ -737,9 +743,10 @@ $card-theme-ground: linear-gradient(
   align-self: flex-start;
   place-items: center;
   appearance: none;
-  border: 1px solid $edge-rest;
+  border: 1px solid dress(check-edge, $edge-rest);
   border-radius: 50%;
-  background: $track-well;
+  background: dress(check-face, $track-well);
+  box-shadow: dress(check-relief, none);
   cursor: pointer;
   transition: $transition-control;
 
@@ -757,8 +764,12 @@ $card-theme-ground: linear-gradient(
   }
 
   &:checked {
-    border-color: $edge-lit;
-    background: linear-gradient($fill-lit, $fill-lit), $track-well;
+    border-color: dress(check-on-edge, $edge-lit);
+    background: dress(
+      radio-on-face,
+      (linear-gradient($fill-lit, $fill-lit), $track-well)
+    );
+    box-shadow: dress(check-relief, none);
 
     &::after {
       opacity: 1;

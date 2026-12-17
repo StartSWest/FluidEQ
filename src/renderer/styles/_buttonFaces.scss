@@ -17,6 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 @use 'color' as *;
+@use 'dress' as *;
 @use 'themeTokens' as *;
 
 // THE CONTROL FACES, defined once (Ivan, 2026-11-17: "make sure it gets
@@ -144,22 +145,40 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // grew by two pixels and moved its neighbours on every pick. A segment
 // passes `$weight: null` too and keeps its track's weight: a chosen word set
 // heavier than its neighbours widens, and the row shifts.
+//
+// Under a worn theme (`_dress.scss`) the accent's face is the theme's, by
+// `$role`: `on`, a state (a switch on, the chosen one of a set), wears the
+// theme's chosen key; `lit`, the suggested action (`button-lit`), the
+// theme's accent key. Another tone keeps its own face on every theme.
+@function lit-part($tone, $role, $part, $own) {
+  @if $tone == $secondary-default {
+    @return dress(#{$role}-#{$part}, $own);
+  }
+  @return $own;
+}
+
 @mixin button-face-lit(
   $tone: $secondary-default,
   $ink: $secondary-light,
   $edge: border,
-  $weight: $weight-semibold
+  $weight: $weight-semibold,
+  $role: on
 ) {
-  color: $ink;
-  background: tone-fill-lit($tone);
+  color: lit-part($tone, $role, ink, $ink);
+  background: lit-part($tone, $role, face, tone-fill-lit($tone));
   font-weight: $weight;
   filter: none;
 
   @if $edge == inset {
-    box-shadow: inset 0 0 0 1px tone-edge-lit($tone);
+    box-shadow: lit-part(
+      $tone,
+      $role,
+      relief,
+      inset 0 0 0 1px tone-edge-lit($tone)
+    );
   } @else {
-    border: 1px solid tone-edge-lit($tone);
-    box-shadow: none;
+    border: 1px solid lit-part($tone, $role, edge, tone-edge-lit($tone));
+    box-shadow: lit-part($tone, $role, relief, none);
   }
 }
 
@@ -167,19 +186,22 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // set does not have.
 @mixin button-face-lit-hover(
   $tone: $secondary-default,
-  $ink: $secondary-light
+  $ink: $secondary-light,
+  $role: on
 ) {
-  color: $ink;
-  background-color: tone-fill-lit($tone);
-  background-image: linear-gradient(
-    tone-fill-hover($tone),
-    tone-fill-hover($tone)
+  color: lit-part($tone, $role, ink, $ink);
+  background-color: lit-part($tone, $role, hover-colour, tone-fill-lit($tone));
+  background-image: lit-part(
+    $tone,
+    $role,
+    hover-image,
+    linear-gradient(tone-fill-hover($tone), tone-fill-hover($tone))
   );
 }
 
 // Pressed: the lit tint lets go to the hover one.
-@mixin button-face-lit-press($tone: $secondary-default) {
-  background: tone-fill-hover($tone);
+@mixin button-face-lit-press($tone: $secondary-default, $role: on) {
+  background: lit-part($tone, $role, face-press, tone-fill-hover($tone));
 }
 
 // LINE: the edge at rest, no fill, the panel's own muted ink. With a `$tone`
@@ -190,18 +212,22 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // through the word and the button read as a drawn box, not a control (Ivan,
 // 2026-12-14, on the jade theme's preset page: "perhaps preset cards and
 // buttons should have just a bit of opacity").
+// Under a worn theme the ordinary button is a key of the theme's plate
+// (`_dress.scss`); a toned one keeps its tone's outline.
 @mixin button-face-line($tone: null) {
-  background: $surface-card;
-  box-shadow: none;
   font-weight: $weight-semibold;
   filter: none;
 
   @if $tone {
     color: $tone;
     border: 1px solid color-mix(in srgb, $tone 36%, transparent);
+    background: $surface-card;
+    box-shadow: none;
   } @else {
     color: $text-muted;
-    border: 1px solid $edge-rest;
+    border: 1px solid dress(line-edge, $edge-rest);
+    background: dress(line-face, $surface-card);
+    box-shadow: dress(line-relief, none);
   }
 }
 
@@ -216,7 +242,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   } @else {
     color: $text-primary;
     border-color: $edge-hover;
-    background: $fill-hover;
+    background: dress(line-face-hover, $fill-hover);
   }
 }
 
@@ -229,7 +255,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   } @else {
     color: $text-primary;
     border-color: $edge-lit;
-    background: $fill-hover;
+    background: dress(line-face-press, $fill-hover);
   }
 }
 
@@ -297,24 +323,25 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // edge on every window. Never solid, because solid is the suggested action's
 // on a light window (`button-lit`), and a chosen segment, a vote given or a
 // queue held open is a state to read, not a press to make.
-@mixin button-on($tone: $secondary-default, $ink: $secondary-light) {
-  @include button-face-lit($tone, $ink);
+@mixin button-on($tone: $secondary-default, $ink: $secondary-light, $role: on) {
+  @include button-face-lit($tone, $ink, $role: $role);
 
   &:hover:not([aria-disabled='true'], :disabled) {
-    @include button-face-lit-hover($tone, $ink);
+    @include button-face-lit-hover($tone, $ink, $role);
   }
 
   &:active:not([aria-disabled='true'], :disabled) {
-    @include button-face-lit-press($tone);
+    @include button-face-lit-press($tone, $role);
   }
 
   @include button-common-states;
 }
 
 // THE SUGGESTED ACTION: the face a switch wears when on, and solid on a
-// light window (`button-lit-on-light`).
+// light window (`button-lit-on-light`). Under a worn theme, the theme's
+// accent key on every window (`_dress.scss`).
 @mixin button-lit($tone: $secondary-default, $ink: $secondary-light) {
-  @include button-on($tone, $ink);
+  @include button-on($tone, $ink, lit);
   @include button-lit-on-light($tone);
 }
 
@@ -355,17 +382,24 @@ $button-states: ':not([aria-pressed], [aria-checked], [aria-selected], [aria-cur
     $fill: $ink-removed;
   }
 
+  // The accent under a worn theme is the theme's key here as on a dark
+  // window (`button-face-lit`), so the light window's solid face reads the
+  // same dress: `lit-part` passes any other tone its own face.
   @if $fill {
     :where(:root[data-window-ink='dark']) &:where(#{$button-states}) {
-      color: $label;
+      color: lit-part($tone, lit, ink, $label);
       border-color: transparent;
-      background: $fill;
+      background: lit-part($tone, lit, face, $fill);
       // The credit's coin rings itself in the word's colour here
       // (`CoinGlyph`): its dark outline and accent rim sank into the fill
       // and it read as a dark dot (Ivan, 2026-11-25: "make sure that the
       // coin is visible").
-      --coin-ring: #{$label};
-      --coin-rim-low: color-mix(in oklab, #{$label} 55%, #{$fill});
+      --coin-ring: #{lit-part($tone, lit, ink, $label)};
+      --coin-rim-low: color-mix(
+        in oklab,
+        #{lit-part($tone, lit, ink, $label)} 55%,
+        #{$fill}
+      );
     }
 
     // A step away from the word under the pointer and further held: darker
@@ -374,13 +408,23 @@ $button-states: ':not([aria-pressed], [aria-checked], [aria-selected], [aria-cur
     // contrast down.
     :where(:root[data-window-ink='dark'])
       &:where(#{$button-states}):hover:not([aria-disabled='true'], :disabled) {
-      color: $label;
-      background: color-mix(in oklab, #{$fill} 86%, #{$far});
+      color: lit-part($tone, lit, ink, $label);
+      background: lit-part(
+        $tone,
+        lit,
+        face-hover,
+        color-mix(in oklab, #{$fill} 86%, #{$far})
+      );
     }
 
     :where(:root[data-window-ink='dark'])
       &:where(#{$button-states}):active:not([aria-disabled='true'], :disabled) {
-      background: color-mix(in oklab, #{$fill} 74%, #{$far});
+      background: lit-part(
+        $tone,
+        lit,
+        face-press,
+        color-mix(in oklab, #{$fill} 74%, #{$far})
+      );
     }
   }
 }
@@ -549,15 +593,16 @@ $button-states: ':not([aria-pressed], [aria-checked], [aria-selected], [aria-cur
   display: flex;
   flex: 0 0 auto;
   padding: 2px;
-  border: 1px solid $edge-rest;
-  border-radius: $radius-xs;
-  background: none;
+  border: 1px solid dress(track-edge, $edge-rest);
+  border-radius: dress(radius, $radius-xs);
+  background: dress(track-face, none);
+  box-shadow: dress(track-relief, none);
 }
 
 @mixin segmented-option {
   position: relative;
   border: 0;
-  border-radius: $radius-2xs;
+  border-radius: dress(option-radius, $radius-2xs);
   background: none;
   color: $text-faint;
   cursor: pointer;
@@ -598,10 +643,13 @@ $button-states: ':not([aria-pressed], [aria-checked], [aria-selected], [aria-cur
   // ink on a light accent, 4.5:1 either way, `filledFace`): the lit tint, 22%
   // with a 62% ring, was a pale smudge on white (Ivan's pick B, "Consola",
   // 2026-11-18).
+  //
+  // Under a worn theme the chosen key is the theme's on every window
+  // (`_dress.scss`), as the tint above is on a dark one.
   :root[data-window-ink='dark'] & {
-    color: $on-accent;
-    background: $secondary-default;
-    box-shadow: none;
+    color: dress(on-ink, $on-accent);
+    background: dress(on-face, $secondary-default);
+    box-shadow: dress(on-relief, none);
   }
 }
 

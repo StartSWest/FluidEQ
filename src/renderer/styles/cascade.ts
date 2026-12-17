@@ -339,6 +339,14 @@ import './ThemeRails.scss';
 // The theme's mark on the rack's choices and switches, after the switch, the
 // segments and the stage's own sheets, whose faces it replaces.
 import './ThemeDspControls.scss';
+// The theme's dress for every control in the window: only variables, which
+// the faces read (`_dress.scss`), so its place settles no tie.
+import './ThemeControls.scss';
+// The corners and scrollbars a theme's panes take (`ThemeScrollCorners.scss`),
+// over the frame's panes and the window's own scrollbars. It reached the
+// window only through `App.tsx`, after this whole list; it is listed here,
+// after every theme sheet, where that put it.
+import './ThemeScrollCorners.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.

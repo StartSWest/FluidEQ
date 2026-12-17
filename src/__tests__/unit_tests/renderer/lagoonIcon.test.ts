@@ -160,10 +160,11 @@ describe('the filled controls', () => {
     // The suggested action is the EQ mode panel's lit segment (Ivan,
     // 2026-11-17: "for buttons I'm more inclined to this type of buttons"),
     // a tint of the accent that Colourful mode leaves alone, as it leaves
-    // the segments.
+    // the segments. A worn theme may dress it (`_dress.scss`); with none,
+    // its own tint is the face.
     const button = ruleBodies(css('Button.scss'), '.button');
     expect(button).toContain(
-      'background: color-mix(in srgb, var(--accent) 22%, transparent)',
+      'background: var(--dress-lit-face, color-mix(in srgb, var(--accent) 22%, transparent))',
     );
     expect(button).not.toContain('fill)');
     // A switch on is the accent itself, flat (`Switch.scss`): nothing of
@@ -176,7 +177,7 @@ describe('the filled controls', () => {
     expect(
       ruleBody(css('MainContent.scss'), '.eq-mode .eq-mode__caret'),
     ).toContain(
-      'background: color-mix(in srgb, var(--accent) 22%, transparent)',
+      'background: var(--dress-lit-face, color-mix(in srgb, var(--accent) 22%, transparent))',
     );
   });
 

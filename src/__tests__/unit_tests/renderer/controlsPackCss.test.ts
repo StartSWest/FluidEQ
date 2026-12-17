@@ -177,6 +177,81 @@ describe('a knobs-and-sliders pack’s sheet', () => {
   });
 });
 
+describe('the cap a theme’s switch wears', () => {
+  // Each picture its own address, so which one a line names can be told.
+  const pictures = {
+    body: 'blob:body',
+    pointer: 'blob:pointer',
+    cap: 'blob:cap',
+    key: 'blob:key',
+  };
+  const capSheet = (cap: unknown[]) => {
+    const pack = controlsPack('test-brass', {
+      slider: { ...controlsPack().controls?.slider, cap },
+    });
+    if (!pack.controls) {
+      throw new Error('no controls');
+    }
+    return controlsPackCss(pack.id, pack.controls, pictures);
+  };
+  const worn = ":root[data-slider-cap='pk-test-brass'][data-slider-cap]";
+
+  it('is the cap’s own picture at rest, and the one it lights to under the pointer', () => {
+    const sheet = capSheet([
+      { picture: 'cap', when: 'rest' },
+      // A stencil, a light added over it and a faint part are pieces of a
+      // cap, not the cap.
+      { picture: 'key', when: 'hover', paint: 'accent' },
+      { picture: 'pointer', when: 'hover', blend: 'add' },
+      { picture: 'pointer', when: 'hover', opacity: 0.5 },
+      { picture: 'body', when: 'hover' },
+    ]);
+    expect(sheet).toContain(
+      `${worn} { --cap-face-rest: url("blob:cap"); --cap-face-lit: url("blob:body"); }`,
+    );
+    expect(sheet).toContain(
+      `${worn}[data-window-ink='dark'] { --cap-face-rest: url("blob:cap"); --cap-face-lit: url("blob:body"); }`,
+    );
+  });
+
+  it('lights to its rest picture when it has none of its own, and reads an always layer as its rest', () => {
+    const sheet = capSheet([
+      { picture: 'cap', when: 'always' },
+      { picture: 'key', when: 'hover', paint: 'accent' },
+    ]);
+    expect(sheet).toContain(
+      `${worn} { --cap-face-rest: url("blob:cap"); --cap-face-lit: url("blob:cap"); }`,
+    );
+  });
+
+  it('takes each window’s own picture, and gives a window with none back to the switch’s own block', () => {
+    const both = capSheet([
+      { picture: 'cap', when: 'rest', window: 'dark' },
+      { picture: 'body', when: 'rest', window: 'light' },
+    ]);
+    expect(both).toContain(`${worn} { --cap-face-rest: url("blob:cap");`);
+    expect(both).toContain(
+      `${worn}[data-window-ink='dark'] { --cap-face-rest: url("blob:body");`,
+    );
+    const darkOnly = capSheet([
+      { picture: 'cap', when: 'rest', window: 'dark' },
+    ]);
+    expect(darkOnly).toContain(
+      `${worn}[data-window-ink='dark'] { --cap-face-rest: initial; --cap-face-lit: initial; }`,
+    );
+  });
+
+  it('writes no cap for a cap made only of stencils (the control)', () => {
+    const sheet = capSheet([
+      { picture: 'cap', when: 'rest', paint: 'band' },
+      { picture: 'cap', when: 'hover', paint: 'accent' },
+    ]);
+    expect(sheet).not.toContain('--cap-face');
+    // The sheet itself is still written.
+    expect(sheet).toContain('--cap-reach: 1.2;');
+  });
+});
+
 describe('a control’s colour, as CSS', () => {
   it('is the accent, the band’s own, or the pack’s colour as the app spells it', () => {
     expect(controlColourCss('accent')).toBe('var(--accent)');

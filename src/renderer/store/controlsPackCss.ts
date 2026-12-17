@@ -213,6 +213,73 @@ const sliderHosts = (id: string) =>
   ].join(', ');
 
 /**
+ * THE CAP AS A SWITCH'S BLOCK: under a worn theme whose mark is a key, a
+ * switch's block is the cap of the faders worn (`ThemeControls.scss`, Ivan,
+ * 2026-12-16), so the two are one piece of hardware. The cap's own picture
+ * at rest, and the one it lights to under the pointer (the rest one again
+ * when it has none of its own), for the window it is drawn on.
+ *
+ * Only a layer drawn as it is: a stencil filled with a colour (`paint`), a
+ * light added over the rest (`blend`) or a part shown faint is a piece of a
+ * cap, not the cap.
+ */
+const capFaceLines = (
+  cap: readonly IControlLayer<string>[],
+  pictures: Record<string, string>,
+  window: 'dark' | 'light',
+): string[] => {
+  const whole = (layer: IControlLayer<string>) =>
+    layer.paint === undefined &&
+    layer.blend === undefined &&
+    layer.opacity >= 1 &&
+    (layer.window === undefined || layer.window === window) &&
+    pictures[layer.picture] !== undefined;
+  const rest =
+    cap.find((layer) => whole(layer) && layer.when === 'rest') ??
+    cap.find((layer) => whole(layer) && layer.when === 'always');
+  if (!rest) {
+    return [];
+  }
+  const lit =
+    cap.find(
+      (layer) =>
+        whole(layer) &&
+        layer.when === 'hover' &&
+        layer.picture !== rest.picture,
+    ) ?? rest;
+  return [
+    `--cap-face-rest: ${url(pictures[rest.picture])};`,
+    `--cap-face-lit: ${url(pictures[lit.picture])};`,
+  ];
+};
+
+/**
+ * The cap's faces on the root while the pack's handle is worn, for a dark
+ * window and a light one. A window the cap has no whole picture for takes
+ * the other's back (`initial`), and the switch keeps the window's own block.
+ */
+const capFaceRules = (
+  id: string,
+  cap: readonly IControlLayer<string>[],
+  pictures: Record<string, string>,
+): string[] => {
+  const worn = `:root[data-slider-cap='pk-${id}'][data-slider-cap]`;
+  const dark = capFaceLines(cap, pictures, 'dark');
+  const light = capFaceLines(cap, pictures, 'light');
+  if (dark.length === 0 && light.length === 0) {
+    return [];
+  }
+  const lightLines =
+    light.length > 0
+      ? light
+      : ['--cap-face-rest: initial;', '--cap-face-lit: initial;'];
+  return [
+    ...(dark.length > 0 ? [`${worn} { ${dark.join(' ')} }`] : []),
+    `${worn}[data-window-ink='dark'] { ${lightLines.join(' ')} }`,
+  ];
+};
+
+/**
  * The lines between the bands, as the one background the divider draws and
  * its width: two lines a line apart, or a dark line with its lit side.
  */
@@ -455,6 +522,7 @@ export const controlsPackCss = (
   if (recipe.slider) {
     add('c', recipe.slider.cap);
     rules.push(`${sliderHosts(id)} { ${sliderFigures(recipe.slider)} }`);
+    rules.push(...capFaceRules(id, recipe.slider.cap, pictures));
     const pane = sliderPaneRule(id, recipe.slider, pictures);
     if (pane !== undefined) {
       rules.push(pane);

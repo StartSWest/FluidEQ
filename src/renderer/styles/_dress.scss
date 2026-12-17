@@ -1,0 +1,26 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// THE WORN THEME DRESSES EVERY CONTROL (Ivan, 2026-12-16, after the
+// controls mockup: "dude la app no esta usando los switches de los temas").
+// The window's faces (`_buttonFaces.scss`, `_themeMixins.scss`,
+// `Switch.scss`, `Button.scss`) read each part of a face through `dress()`:
+// a variable the worn theme writes (`ThemeControls.scss`), or the face's
+// own value when nothing is written. With no theme nothing is written, so
+// every `dress()` is the face's own value and every control is today's.
+//
+// One mechanism for every control, wherever it is drawn: a button a page
+// draws with `button-line` on a class of its own is dressed just as
+// `.button` is, because both read the same face. A page that sets a part of
+// the face itself, after the face, keeps that part: it chose it.
+//
+// Only the face: background, edge colour, relief (lines inside the box, no
+// blur, no drop shadow) and corner. No size, padding or border width is
+// read through a variable, so nothing moves when a theme is put on.
+
+@function dress($part, $own) {
+  @return var(--dress-#{$part}, #{$own});
+}

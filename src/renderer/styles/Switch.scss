@@ -38,6 +38,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // The block is worked out from the track, so a page that has to fit a
 // smaller one (the Song EQ chip's 32px two-line face) sets only the width
 // and height.
+//
+// UNDER A WORN THEME the switch is made of the theme (`_dress.scss`,
+// `ThemeControls.scss`): its track a slot sunk into the theme's plate, its
+// block the cap of the theme's own faders, or a round knob where the theme's
+// mark is a capsule (`--dress-knob-round`: 1 makes the block as wide as it
+// is tall and stands it 2px from the far end when on). Same box, same
+// travel: only the face changes.
 
 $switch-width: 42px;
 $switch-height: 22px;
@@ -63,12 +70,12 @@ $switch-height: 22px;
   // knob of edge tint at 26%, and read as disabled beside every other control
   // (Ivan, 2026-11-16: "the toggles when they are off look like they are
   // disabled, fix it globally"). Disabled is its own look below, faded.
-  border: 1px solid $border-field;
+  border: 1px solid dress(switch-edge, $border-field);
   // The small buttons' own corner (Ivan, 2026-11-15: "same rounded like the
   // buttons, it is too square"); 3px read as a different family beside them.
-  border-radius: $radius-xs;
-  background: $track-well;
-  box-shadow: none;
+  border-radius: dress(radius, $radius-xs);
+  background: dress(switch-face, $track-well);
+  box-shadow: dress(switch-relief, none);
   cursor: pointer;
   transition: border-color 160ms ease;
 
@@ -79,13 +86,16 @@ $switch-height: 22px;
     position: absolute;
     top: 2px;
     left: 2px;
-    width: calc((var(--switch-width) - 6px) / 2);
+    width: calc(
+      (var(--switch-width) - 6px) / 2 * (1 - var(--dress-knob-round, 0)) +
+        (var(--switch-height) - 6px) * var(--dress-knob-round, 0)
+    );
     height: calc(var(--switch-height) - 6px);
     // The track's corner less the edge and the air between them, so the
     // curves run parallel.
-    border-radius: calc(#{$radius-xs} - 3px);
-    background: $text-muted;
-    box-shadow: none;
+    border-radius: dress(knob-radius, calc(#{$radius-xs} - 3px));
+    background: dress(knob, $text-muted);
+    box-shadow: dress(knob-relief, none);
     transition:
       left 160ms ease,
       background 160ms ease;
@@ -103,29 +113,40 @@ $switch-height: 22px;
   // block and the edge that changed, over the same grey well, so on and off
   // were told apart mostly by where the block stood.
   &:checked + .switch-label {
-    border-color: $edge-lit;
-    background: linear-gradient($fill-lit, $fill-lit), $track-well;
+    border-color: dress(switch-on-edge, $edge-lit);
+    background: dress(
+      switch-on-face,
+      (linear-gradient($fill-lit, $fill-lit), $track-well)
+    );
+    box-shadow: dress(switch-on-relief, none);
 
     .switch-button {
-      // The inner width less the block and its 2px of air: half the track.
-      left: calc((var(--switch-width) - 2px) / 2);
-      background: $secondary-default;
+      // The inner width less the block and its 2px of air: half the track;
+      // a round knob, the track less the knob and its air.
+      left: calc(
+        (var(--switch-width) - 2px) / 2 * (1 - var(--dress-knob-round, 0)) +
+          (var(--switch-width) - var(--switch-height) + 2px) *
+          var(--dress-knob-round, 0)
+      );
+      background: dress(knob-on, $secondary-default);
     }
   }
 
   &:not(:disabled) + .switch-label:hover {
-    border-color: $edge-hover;
+    border-color: dress(switch-edge, $edge-hover);
+    box-shadow: dress(switch-relief-hover, none);
 
     .switch-button {
-      background: $text-primary;
+      background: dress(knob-hover, $text-primary);
     }
   }
 
   &:checked:not(:disabled) + .switch-label:hover {
-    border-color: $edge-lit;
+    border-color: dress(switch-on-edge, $edge-lit);
+    box-shadow: dress(switch-on-relief-hover, none);
 
     .switch-button {
-      background: $secondary-light;
+      background: dress(knob-on-hover, $secondary-light);
     }
   }
 
@@ -147,45 +168,58 @@ $switch-height: 22px;
 // (`_buttonFaces.scss`). The dark window's faces read the other way on
 // white: off was a near-black knob in a grey well, the heaviest mark in the
 // header, and on a pale tint barely different from off.
+//
+// Under a worn theme its light faces are the theme's (`_dress.scss`), as
+// its dark ones are.
 :root[data-window-ink='dark'] {
   .switch-label {
-    border-color: transparent;
-    background: color-mix(in srgb, $edge-tint 16%, $surface-panel);
+    border-color: dress(switch-edge, transparent);
+    background: dress(
+      switch-face,
+      color-mix(in srgb, $edge-tint 16%, $surface-panel)
+    );
 
     .switch-button {
-      background: $surface-panel;
-      box-shadow:
-        0 0 0 1px $card-edge,
-        0 1px 1px color-mix(in srgb, $black 18%, transparent);
+      background: dress(knob, $surface-panel);
+      box-shadow: dress(
+        knob-relief,
+        (
+          0 0 0 1px $card-edge,
+          0 1px 1px color-mix(in srgb, $black 18%, transparent)
+        )
+      );
     }
   }
 
   .switch-checkbox:checked + .switch-label {
-    border-color: transparent;
-    background: $secondary-default;
+    border-color: dress(switch-on-edge, transparent);
+    background: dress(switch-on-face, $secondary-default);
 
     .switch-button {
-      background: $on-accent;
-      box-shadow: 0 1px 1px color-mix(in srgb, $black 22%, transparent);
+      background: dress(knob-on, $on-accent);
+      box-shadow: dress(
+        knob-relief,
+        0 1px 1px color-mix(in srgb, $black 22%, transparent)
+      );
     }
   }
 
   .switch-checkbox:not(:disabled) + .switch-label:hover {
-    border-color: $edge-hover;
+    border-color: dress(switch-edge, $edge-hover);
 
     .switch-button {
-      background: $surface-panel;
+      background: dress(knob-hover, $surface-panel);
     }
   }
 
   .switch-checkbox:checked:not(:disabled) + .switch-label:hover {
-    border-color: transparent;
+    border-color: dress(switch-on-edge, transparent);
     // The pressed strength: a light accent's dark ink is held to read a
     // pressed step darker too (`filledFace`).
-    background: $secondary-dark;
+    background: dress(switch-on-face-hover, $secondary-dark);
 
     .switch-button {
-      background: $on-accent;
+      background: dress(knob-on-hover, $on-accent);
     }
   }
 }

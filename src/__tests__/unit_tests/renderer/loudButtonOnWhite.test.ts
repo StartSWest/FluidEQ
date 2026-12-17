@@ -62,15 +62,20 @@ describe('the suggested action on a light window', () => {
   it('is the accent, solid, with the accent’s own label', () => {
     const face = solidFace('Button.scss', '.button');
     expect(face).toHaveLength(1);
-    expect(face[0].get('background')).toBe('var(--accent)');
-    expect(face[0].get('color')).toBe('var(--on-accent)');
+    // A worn theme may dress it (`_dress.scss`); with none, the accent.
+    expect(face[0].get('background')).toBe(
+      'var(--dress-lit-face, var(--accent))',
+    );
+    expect(face[0].get('color')).toBe(
+      'var(--dress-lit-ink, var(--on-accent))',
+    );
     expect(face[0].get('border-color')).toBe('transparent');
     // On a dark window the same button keeps its tint: the rule above is
     // the only one that fills it.
     const dark = declared('Button.scss', '.button').find((rule) =>
       rule.has('background'),
     );
-    expect(dark?.get('background')).not.toBe('var(--accent)');
+    expect(dark?.get('background')).not.toContain('var(--accent))');
   });
 
   it('is red, solid, under the panes’ white for an answer that cannot be taken back', () => {

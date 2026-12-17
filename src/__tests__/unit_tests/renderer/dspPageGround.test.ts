@@ -77,7 +77,7 @@ describe('the DSP controls’ theme', () => {
         rule.selectors.some(
           (selector) =>
             selector.includes(CONTAINERS[0]) &&
-            selector.includes('.switch-label') &&
+            selector.includes('.dsp-phase-mode.is-selected') &&
             rule.declarations.has('background'),
         ),
       ),

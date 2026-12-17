@@ -1,0 +1,268 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+/**
+ * The worn theme dresses every control in the window (Ivan, 2026-12-16:
+ * "dude la app no esta usando los switches de los temas WTF"): the faces
+ * read the theme's dress (`_dress.scss`), and one sheet writes it from the
+ * theme's mark (`ThemeControls.scss`). Held against the compiled CSS:
+ * - every part a face reads is written by every mark on both windows, so
+ *   no control is ever half dressed;
+ * - with no theme nothing is written, and every face's own value stays;
+ * - the dress is face only: lines inside the box, no drop shadow, and no
+ *   size read through it, so nothing moves when a theme is put on;
+ * - a DSP skin's own mark dresses its card; the rack's sheet no longer
+ *   draws switches or sets of its own.
+ */
+
+import {
+  compileStylesheet,
+  styleRules,
+  type IRule,
+} from '../../utils/stylesheetRules';
+
+// The sheet's rules that write the dress: the theme's tokens bring the
+// window's shared keyframes into every sheet that reads them.
+const dressSheet = styleRules(compileStylesheet('ThemeControls.scss'));
+const FACE_SHEETS = [
+  'Button.scss',
+  'Switch.scss',
+  '_segmented.scss',
+  'Dropdown.scss',
+  // The window's own fields, check boxes and radios, and every page's
+  // buttons drawn with the faces.
+  'App.scss',
+];
+const faces = FACE_SHEETS.map((file) => ({
+  file,
+  rules: styleRules(compileStylesheet(file)),
+}));
+
+/** The dress parts a stylesheet's declarations read. */
+const partsRead = (rules: IRule[]) =>
+  new Set(
+    rules.flatMap((rule) =>
+      [...rule.declarations.values()].flatMap((value) =>
+        [...value.matchAll(/var\(--dress-([a-z-]+)/g)].map((m) => m[1]),
+      ),
+    ),
+  );
+
+/** The dress parts a rule writes. */
+const partsWritten = (rule: IRule) =>
+  [...rule.declarations.keys()]
+    .filter((name) => name.startsWith('--dress-'))
+    .map((name) => name.slice('--dress-'.length));
+
+/** A value split on its top-level commas, so `color-mix(a, b)` stays one. */
+const topLevel = (value: string) => {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let at = 0; at < value.length; at += 1) {
+    if (value[at] === '(') {
+      depth += 1;
+    } else if (value[at] === ')') {
+      depth -= 1;
+    } else if (value[at] === ',' && depth === 0) {
+      parts.push(value.slice(start, at).trim());
+      start = at + 1;
+    }
+  }
+  parts.push(value.slice(start).trim());
+  return parts;
+};
+
+const dress = dressSheet.filter((rule) => partsWritten(rule).length > 0);
+
+const MARKS = ['key', 'capsule', 'line'];
+const blockFor = (selector: string) =>
+  dress.find((rule) => rule.selectors.includes(selector));
+
+describe('the theme’s dress', () => {
+  const read = new Set(faces.flatMap(({ rules }) => [...partsRead(rules)]));
+
+  it('is read by every kind of control (the control)', () => {
+    [
+      'lit-face',
+      'on-face',
+      'line-face',
+      'field-face',
+      'track-face',
+      'check-face',
+      'switch-face',
+      'knob',
+      'knob-round',
+      'radius',
+    ].forEach((part) => expect(read).toContain(part));
+  });
+
+  it('is written whole by every mark, on a dark window and a light one', () => {
+    MARKS.forEach((mark) => {
+      [
+        `:root[data-frame-tabs=${mark}]`,
+        `:root[data-frame-tabs=${mark}][data-window-ink=dark]`,
+      ].forEach((selector) => {
+        const block = blockFor(selector);
+        expect(block).toBeDefined();
+        const written = new Set(block ? partsWritten(block) : []);
+        const missing = [...read].filter((part) => !written.has(part));
+        expect({ selector, missing }).toEqual({ selector, missing: [] });
+      });
+    });
+  });
+
+  it('dresses a DSP skin’s card in the skin’s own mark, on both windows', () => {
+    MARKS.forEach((mark) => {
+      const card = dress.filter((rule) =>
+        rule.selectors.some(
+          (selector) =>
+            selector.startsWith(`:root[data-rack-controls=${mark}]`) &&
+            selector.endsWith('.dsp-stage > .dsp-card'),
+        ),
+      );
+      expect(card).toHaveLength(2);
+      card.forEach((rule) => {
+        const written = new Set(partsWritten(rule));
+        expect([...read].filter((part) => !written.has(part))).toEqual([]);
+      });
+    });
+  });
+
+  it('is written only while a theme or a DSP skin names a mark: with none, every face is its own', () => {
+    expect(dress).toHaveLength(12);
+    // Nothing else in the sheet is a rule of its own.
+    expect(
+      dressSheet.filter(
+        (rule) =>
+          !dress.includes(rule) &&
+          rule.within.length === 0 &&
+          !rule.selectors.every((selector) =>
+            /^(from|to|\d+%)$/.test(selector),
+          ),
+      ),
+    ).toEqual([]);
+    dress.forEach((rule) =>
+      rule.selectors.forEach((selector) =>
+        expect(selector).toMatch(
+          /^:root\[data-(frame-tabs|rack-controls)=(key|capsule|line)\]/,
+        ),
+      ),
+    );
+    // And every face that reads it says its own value beside it.
+    faces.forEach(({ rules }) =>
+      rules.forEach((rule) =>
+        rule.declarations.forEach((value) =>
+          [...value.matchAll(/var\(--dress-[a-z-]+(.)/g)].forEach((m) =>
+            expect(m[1]).toBe(','),
+          ),
+        ),
+      ),
+    );
+  });
+
+  it('draws in lines inside the box: no drop shadow anywhere in it', () => {
+    const shadows = dress.flatMap((rule) =>
+      [...rule.declarations.entries()]
+        .filter(([name]) => /relief/.test(name))
+        .flatMap(([, value]) => topLevel(value)),
+    );
+    expect(shadows.length).toBeGreaterThan(20);
+    const outside = shadows.filter(
+      (shadow) => shadow !== 'none' && !shadow.startsWith('inset '),
+    );
+    expect(outside).toEqual([]);
+    // The check sees a drop shadow for what it is.
+    expect(
+      topLevel('inset 0 1px 0 red, 0 2px 4px rgb(0 0 0 / 0.4)').filter(
+        (shadow) => !shadow.startsWith('inset '),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('changes no size: only a face’s colour, edge colour, relief and corner read it', () => {
+    const FACE = new Set([
+      'background',
+      'background-color',
+      'background-image',
+      'border',
+      'border-color',
+      'border-radius',
+      'box-shadow',
+      'color',
+      // The credit's coin rings itself in its button's words.
+      '--coin-ring',
+      '--coin-rim-low',
+    ]);
+    const reads = faces.flatMap(({ file, rules }) =>
+      rules.flatMap((rule) =>
+        [...rule.declarations.entries()]
+          .filter(([, value]) => value.includes('var(--dress-'))
+          .map(([name, value]) => ({ file, rule, name, value })),
+      ),
+    );
+    expect(reads.length).toBeGreaterThan(30);
+    const offenders = reads.filter(({ rule, name, value }) => {
+      if (FACE.has(name)) {
+        // An edge keeps its own width: only its colour is dressed.
+        return name === 'border' && !value.startsWith('1px solid ');
+      }
+      // The switch's block, inside its track: as wide as it is tall where
+      // the mark is a capsule, and its travel to match. The track keeps its
+      // size.
+      return !(
+        (name === 'width' || name === 'left') &&
+        rule.selectors.every((selector) => selector.endsWith('.switch-button'))
+      );
+    });
+    expect(offenders.map(({ file, name }) => `${file} ${name}`)).toEqual([]);
+  });
+
+  it('makes the switch’s block round only where the mark is a capsule, and puts the fader’s cap on a key', () => {
+    MARKS.forEach((mark) => {
+      const block = blockFor(`:root[data-frame-tabs=${mark}]`);
+      expect(block?.declarations.get('--dress-knob-round')).toBe(
+        mark === 'capsule' ? '1' : '0',
+      );
+      expect(
+        block?.declarations.get('--dress-knob')?.includes('--cap-face-rest'),
+      ).toBe(mark === 'key');
+    });
+    // With no theme the block is the window's own half block: the round
+    // knob's share is nothing.
+    const knob = faces
+      .find(({ file }) => file === 'Switch.scss')
+      ?.rules.find((rule) =>
+        rule.selectors.includes('.switch-label .switch-button'),
+      );
+    expect(knob?.declarations.get('width')).toContain(
+      'var(--dress-knob-round, 0)',
+    );
+  });
+});
+
+describe('the rack’s own sheet under a theme', () => {
+  const rack = styleRules(compileStylesheet('ThemeDspControls.scss'));
+
+  it('no longer draws switches or sets of choices: the window’s dress does, here as anywhere', () => {
+    const own = rack.flatMap((rule) =>
+      rule.selectors.filter((selector) =>
+        /\.switch-|\.segmented/.test(selector),
+      ),
+    );
+    expect(own).toEqual([]);
+  });
+
+  it('still marks the rack’s own picks (the control)', () => {
+    expect(
+      rack.some((rule) =>
+        rule.selectors.some((selector) =>
+          selector.includes('.dsp-phase-mode.is-selected'),
+        ),
+      ),
+    ).toBe(true);
+  });
+});

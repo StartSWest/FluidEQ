@@ -1,0 +1,418 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'themeTokens' as *;
+
+// THE WORN THEME'S CONTROLS (Ivan, 2026-12-16, after the controls mockup:
+// "dude la app no esta usando los switches de los temas WTF"). Every
+// switch, button, dropdown, choice, field and check box in the window is
+// made of what the worn theme already carries: its plate (`--plate-base`,
+// `--plate-skin`, `--plate-edge`), its accent, its mark (`data-frame-tabs`:
+// the title bar's open place, a key, a capsule or a line, with its corner,
+// `--frame-tabs-radius`) and the cap of its faders (`--cap-face-*`, written
+// by the worn slider's sheet, `controlsPackCss.ts`). Nothing here names a
+// theme: a theme sold tomorrow is dressed by the same three recipes.
+//
+// This sheet only WRITES the dress (`--dress-*`); the window's own faces
+// read it (`_dress.scss`), each with its own value when it is not written.
+// With no theme, or a theme that marks nothing, nothing here applies and
+// every control is today's.
+//
+// One recipe per mark, drawn in lines inside the box (no blur, no drop
+// shadow): a SLOT is sunk into the plate (a dark line along its top, a light
+// one along its foot); a KEY is raised from it (light on top, dark at the
+// foot).
+//
+// - key: fields, tracks and switches are slots; the ordinary button a key
+//   of the plate; the suggested action a key of the accent; the chosen one
+//   of a set a key of the plate with the accent's line under its word; a
+//   switch's block the theme's fader cap.
+// - capsule: the same in round ends; the chosen one a capsule of the
+//   accent; a switch's block a round knob of the plate.
+// - line: no relief; each thing stands on a line, as the open tab does, and
+//   the line turns to the accent where something is chosen or pointed at.
+//
+// Focus is the window's own (`focus-ring`: the edge in the focus colour,
+// doubled inward), and unavailable the window's own half light: both read
+// on every theme because both are drawn over whatever face the theme gives.
+//
+// The colours are read where the dress is written, on the root: the plate,
+// the accent and the words are the root's, which is what every control
+// stands on except inside a DSP skin's card, which writes its own below.
+//
+// THE BRIGHTNESS: a dark window and a light one each have their recipe
+// (`data-window-ink='dark'` is a light window, with dark words), and the
+// plate is the theme's own for each (`themePlateCss`), so a theme slid from
+// dark to light (`theme-give`) is dressed in its light plate the moment its
+// words turn, with no step of its own.
+
+// *** The parts ************************************************************
+
+// Sunk into the plate, and raised from it, on a dark plate and a light one.
+@function slot-fill($light) {
+  @if $light {
+    @return linear-gradient(
+      color-mix(in srgb, #{$black} 17%, transparent),
+      color-mix(in srgb, #{$black} 7%, transparent)
+    );
+  }
+  @return linear-gradient(
+    color-mix(in srgb, #{$black} 58%, transparent),
+    color-mix(in srgb, #{$black} 36%, transparent)
+  );
+}
+
+@function sunk($light) {
+  @if $light {
+    @return (
+      inset 0 1px 0 color-mix(in srgb, #{$black} 30%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, white 55%, transparent)
+    );
+  }
+  @return (
+    inset 0 1px 0 color-mix(in srgb, #{$black} 60%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, white 10%, transparent)
+  );
+}
+
+@function raised($light) {
+  @if $light {
+    @return (
+      inset 0 1px 0 color-mix(in srgb, white 70%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, #{$black} 22%, transparent)
+    );
+  }
+  @return (
+    inset 0 1px 0 color-mix(in srgb, white 20%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, #{$black} 50%, transparent)
+  );
+}
+
+// A line round a part, drawn inside it.
+@function ring($colour) {
+  @return inset 0 0 0 1px $colour;
+}
+
+// A line along a part's foot, drawn inside it.
+@function foot($colour, $width: 2px) {
+  @return inset 0 calc(-1 * #{$width}) 0 $colour;
+}
+
+// *** One mark's dress *****************************************************
+
+// One of two values, by a condition worked out here (Sass's own `if()` is
+// on its way out).
+@function either($condition, $yes, $no) {
+  @if $condition {
+    @return $yes;
+  }
+  @return $no;
+}
+
+// A colour at a share, see-through for the rest.
+@function tint($colour, $share) {
+  @return color-mix(in srgb, #{$colour} $share, transparent);
+}
+
+// A flat sheet of a colour, as a layer.
+@function sheet($colour) {
+  @return linear-gradient($colour, $colour);
+}
+
+// Every value is worked out in Sass first and written whole (`#{...}`): a
+// custom property's value is the text it is given, and Sass works nothing
+// out inside one unless it is interpolated.
+//
+// `$ground` (a colour) and `$skin` (its picture layers, or none) are the
+// plate the controls stand on: the theme's, or a DSP skin's inside its
+// card. `$ceiling` is how light a word may be and still read on that plate
+// (`--plate-ink-ceiling`, written for a light plate only, `lookPackCss.ts`).
+// `$light` is a light window.
+@mixin dress-vars($mark, $light, $ground, $skin, $ceiling) {
+  $key: $mark == key;
+  $capsule: $mark == capsule;
+  $line: $mark == line;
+  $slot: slot-fill($light);
+  $sunk: sunk($light);
+  $raised: raised($light);
+  $lamp: tint($secondary-default, 62%);
+  $words: tint($text-primary, 30%);
+  $line-ground: (sheet(tint($black, either($light, 5%, 30%))), $ground);
+  $knob-rim: ring(tint($black, either($light, 22%, 50%)));
+  $plate-edge: var(--plate-edge, #{tint($black, either($light, 18%, 45%))});
+
+  // Corners: the mark's. A key keeps the title bar's own corner.
+  $tab-radius: var(--frame-tabs-radius, #{$radius-xs});
+  $radius: $tab-radius;
+  $field-radius: $tab-radius;
+  $option-radius: max(calc(#{$tab-radius} - 2px), 2px);
+  $knob-radius: max(calc(#{$tab-radius} - 3px), 2px);
+  $check-radius: min(#{$tab-radius}, 4px);
+  @if $capsule {
+    $radius: $radius-pill;
+    // A field may be a box of many lines (a note, a prompt): round ends on
+    // one line, the same round corners on many, never a box of many lines
+    // drawn as one long pill.
+    $field-radius: calc(#{$control-height} / 2);
+    $option-radius: $radius-pill;
+    $knob-radius: 50%;
+    $check-radius: 50%;
+  } @else if $line {
+    $radius: 2px;
+    $field-radius: 2px;
+    $option-radius: 0px;
+    $knob-radius: 1px;
+    $check-radius: 1px;
+  }
+
+  --dress-radius: #{$radius};
+  --dress-field-radius: #{$field-radius};
+  --dress-option-radius: #{$option-radius};
+  --dress-knob-radius: #{$knob-radius};
+  --dress-knob-round: #{either($capsule, 1, 0)};
+  --dress-check-radius: #{$check-radius};
+
+  // THE SUGGESTED ACTION: a key of the accent on every window, in the
+  // accent's own label (`$on-accent`, solved for it by `filledFace`).
+  // Its hover is written twice: as a colour and the layers over it, which a
+  // dark window's face sets one by one (`button-face-lit-hover`), and whole,
+  // which a light window's sets at once (`button-lit-on-light`).
+  $lit-face: $secondary-default;
+  $lit-hover: sheet(tint(white, 16%));
+  $lit-press: sheet(tint($black, 14%));
+  $lit-relief: foot(tint($black, 28%), 3px);
+  @if not $line {
+    $lit-face: (
+      linear-gradient(tint(white, 26%), tint(white, 0%) 55%, tint($black, 16%)),
+      $secondary-default
+    );
+    $lit-hover: linear-gradient(
+      tint(white, 42%),
+      tint(white, 6%) 55%,
+      tint($black, 8%)
+    );
+    // Held: the key goes down, its gloss under its foot.
+    $lit-press: linear-gradient(tint($black, 16%), tint(white, 10%));
+    $lit-relief: ($raised, ring(tint($secondary-dark, 70%)));
+  }
+  --dress-lit-ink: #{$on-accent};
+  --dress-lit-edge: transparent;
+  --dress-lit-face: #{$lit-face};
+  --dress-lit-hover-colour: #{$secondary-default};
+  --dress-lit-hover-image: #{$lit-hover};
+  --dress-lit-face-hover: #{$lit-hover}, #{$secondary-default};
+  --dress-lit-face-press: #{$lit-press}, #{$secondary-default};
+  --dress-lit-relief: #{$lit-relief};
+
+  // THE CHOSEN ONE OF A SET, or a button that is a switch, on: a key of the
+  // plate with the accent's line under its word; a capsule of the accent; a
+  // word on the accent's line. Its pointer shows on its edge, not its face.
+  $on-ink: $secondary-light;
+  $on-layers: none;
+  $on-colour: transparent;
+  $on-relief: foot($secondary-light);
+  @if $key {
+    $on-layers: (
+      linear-gradient(tint(white, either($light, 40%, 10%)), tint($black, 8%)),
+      $skin
+    );
+    $on-colour: $ground;
+    $on-relief: ($raised, foot($secondary-light));
+  } @else if $capsule {
+    $on-ink: $on-accent;
+    $on-layers: linear-gradient(tint(white, 20%), tint($black, 10%));
+    $on-colour: $secondary-default;
+    $on-relief: $raised;
+  }
+  // The accent as a word on the plate, held to what reads there (Marble
+  // gold's light plate took the window's accent words, made for white, at
+  // 2.9:1); on a dark plate there is no ceiling and it is the accent's own.
+  @if $on-ink == $secondary-light {
+    --dress-on-ink: oklch(from #{$secondary-light} min(l, #{$ceiling}) c h);
+  } @else {
+    --dress-on-ink: #{$on-ink};
+  }
+  --dress-on-edge: transparent;
+  --dress-on-face: #{$on-layers}, #{$on-colour};
+  --dress-on-hover-colour: #{$on-colour};
+  --dress-on-hover-image: #{$on-layers};
+  --dress-on-face-press: #{$on-layers}, #{$on-colour};
+  --dress-on-relief: #{$on-relief};
+
+  // THE ORDINARY BUTTON: a key of the plate, or a word on a line.
+  --dress-line-edge: transparent;
+  @if $line {
+    --dress-line-face: transparent;
+    --dress-line-face-hover: transparent;
+    --dress-line-face-press: #{$line-ground};
+    --dress-line-relief: #{foot(tint($text-primary, 35%))};
+  } @else {
+    $material: ($skin, $ground);
+    --dress-line-face:
+      #{linear-gradient(
+          tint(white, either($light, 35%, 8%)),
+          tint($black, 6%)
+        )},
+      #{$material};
+    --dress-line-face-hover:
+      #{linear-gradient(
+          tint(white, either($light, 50%, 14%)),
+          tint($black, 4%)
+        )},
+      #{$material};
+    --dress-line-face-press:
+      #{linear-gradient(
+          tint($black, either($light, 8%, 18%)),
+          tint(white, 4%)
+        )},
+      #{$material};
+    --dress-line-relief: #{$raised}, #{ring($plate-edge)};
+  }
+
+  // FIELDS, A DROPDOWN'S FACE, A SET'S TRACK, A CHECK BOX: slots.
+  --dress-field-edge: transparent;
+  --dress-track-edge: transparent;
+  --dress-check-edge: transparent;
+  @if $line {
+    --dress-field-face: #{$line-ground};
+    --dress-field-relief: #{foot(tint($text-primary, 40%))};
+    --dress-track-face: transparent;
+    --dress-track-relief: #{foot(tint($text-primary, 22%), 1px)};
+  } @else {
+    --dress-field-face: #{$slot}, #{$ground};
+    --dress-field-relief: #{$sunk};
+    --dress-track-face: #{$slot}, #{$ground};
+    --dress-track-relief: #{$sunk};
+  }
+  --dress-check-face: #{$slot}, #{$ground};
+  --dress-check-relief: #{$sunk};
+  --dress-check-on-edge: transparent;
+  --dress-check-on-face:
+    #{linear-gradient(tint(white, 26%), tint($black, 14%))},
+    #{$secondary-default};
+  --dress-check-on-relief: #{$raised};
+  --dress-radio-on-face:
+    #{sheet(tint($secondary-default, 30%))}, #{$slot}, #{$ground};
+
+  // THE SWITCH: its track a slot, lit along when on; its block the theme's
+  // fader cap on a key, a round knob of the plate on a capsule, the
+  // window's own block on a line.
+  --dress-switch-edge: transparent;
+  --dress-switch-on-edge: transparent;
+  @if $line {
+    --dress-switch-face: #{$line-ground};
+    --dress-switch-relief: #{foot(tint($text-primary, 45%))};
+    --dress-switch-relief-hover: #{foot($secondary-light)};
+    --dress-switch-on-face: #{$secondary-default};
+    --dress-switch-on-face-hover: #{$secondary-default};
+    --dress-switch-on-relief: #{foot(tint($black, 30%))};
+    --dress-switch-on-relief-hover:
+      #{foot(tint($black, 30%))}, #{ring($secondary-light)};
+    --dress-knob: #{$text-muted};
+    --dress-knob-hover: #{$text-primary};
+    --dress-knob-on: #{$on-accent};
+    --dress-knob-on-hover: #{$on-accent};
+    --dress-knob-relief: none;
+  } @else {
+    $switch-on: (
+      linear-gradient(90deg, $lamp, tint($secondary-default, 30%)),
+      $slot,
+      $ground
+    );
+    --dress-switch-face: #{$slot}, #{$ground};
+    --dress-switch-relief: #{$sunk};
+    --dress-switch-relief-hover: #{$sunk}, #{ring($words)};
+    --dress-switch-on-face: #{$switch-on};
+    --dress-switch-on-face-hover: #{$switch-on};
+    --dress-switch-on-relief: #{$sunk}, #{ring(tint($secondary-default, 70%))};
+    --dress-switch-on-relief-hover: #{$sunk}, #{ring($secondary-light)};
+    --dress-knob-relief: #{$raised}, #{$knob-rim};
+  }
+  @if $key {
+    // The fader's cap: the same piece of hardware as the theme's sliders,
+    // on the window's own colours where no cap is worn.
+    --dress-knob:
+      var(--cap-face-rest, none) center / cover no-repeat, #{$text-muted};
+    --dress-knob-hover:
+      var(--cap-face-lit, none) center / cover no-repeat, #{$text-primary};
+    --dress-knob-on:
+      var(--cap-face-lit, none) center / cover no-repeat, #{$secondary-light};
+    --dress-knob-on-hover:
+      var(--cap-face-lit, none) center / cover no-repeat, #{$secondary-light};
+  } @else if $capsule {
+    // A knob of the plate. On a dark plate it is lifted toward the window's
+    // quiet words, as the window's own block is: a ball of the plate's own
+    // dark was lost in its dark slot.
+    $lift: sheet(tint($text-muted, either($light, 0%, 38%)));
+    $lift-hover: sheet(tint($text-primary, either($light, 0%, 46%)));
+    --dress-knob:
+      #{radial-gradient(
+          circle at 35% 30%,
+          tint(white, either($light, 75%, 35%)),
+          transparent 60%
+        )},
+      #{$lift}, #{$skin}, #{$ground};
+    --dress-knob-hover:
+      #{radial-gradient(
+          circle at 35% 30%,
+          tint(white, either($light, 85%, 45%)),
+          transparent 60%
+        )},
+      #{$lift-hover}, #{$skin}, #{$ground};
+    --dress-knob-on:
+      #{radial-gradient(circle at 35% 30%, tint(white, 60%), transparent 60%)},
+      #{$on-accent};
+    --dress-knob-on-hover:
+      #{radial-gradient(circle at 35% 30%, tint(white, 72%), transparent 60%)},
+      #{$on-accent};
+  }
+}
+
+// *** Where it is worn *****************************************************
+
+$plate-ground: var(--plate-base, #{$surface-panel});
+$plate-skin: var(--plate-skin, none);
+
+// A DSP skin that names a mark of its own (`data-rack-controls`) has its
+// card's controls wear that one, on the skin's own plate; the page round
+// the card keeps the theme's. `toggle`, the window's own, names none: under a
+// theme the window's own controls are the theme's.
+$card: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage > .dsp-card';
+$card-ground: var(--rack-base, #{$plate-ground});
+$card-skin: var(--rack-skin, #{$plate-skin});
+$plate-ceiling: var(--plate-ink-ceiling, 1);
+$card-ceiling: var(--rack-ink-ceiling, #{$plate-ceiling});
+
+@each $mark in (key, capsule, line) {
+  :root[data-frame-tabs='#{$mark}'] {
+    @include dress-vars(
+      $mark,
+      false,
+      $plate-ground,
+      $plate-skin,
+      $plate-ceiling
+    );
+  }
+
+  :root[data-frame-tabs='#{$mark}'][data-window-ink='dark'] {
+    @include dress-vars(
+      $mark,
+      true,
+      $plate-ground,
+      $plate-skin,
+      $plate-ceiling
+    );
+  }
+
+  :root[data-rack-controls='#{$mark}'] #{$card} {
+    @include dress-vars($mark, false, $card-ground, $card-skin, $card-ceiling);
+  }
+
+  :root[data-rack-controls='#{$mark}'][data-window-ink='dark'] #{$card} {
+    @include dress-vars($mark, true, $card-ground, $card-skin, $card-ceiling);
+  }
+}

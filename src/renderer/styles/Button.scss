@@ -32,7 +32,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   align-items: center;
   justify-content: center;
   padding: 8px 13px;
-  border-radius: $radius-xs;
+  // The worn theme's corner, by its mark (`_dress.scss`).
+  border-radius: dress(radius, $radius-xs);
   line-height: 1.15;
   white-space: nowrap;
   cursor: pointer;
