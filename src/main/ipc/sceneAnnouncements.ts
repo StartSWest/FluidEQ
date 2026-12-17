@@ -7,6 +7,7 @@ import {
   type IAnnouncement,
 } from '../../common/sceneAnnouncements';
 import writeFileAtomically from '../atomicWrite';
+import { COME_BACK_READ_AFTER_MS } from '../comeBackReads';
 import type { IGalleryAccess } from '../plus/galleryAccess';
 import { rpc } from '../plus/galleryApi';
 import { registerAppNewsIpc } from './appNews';
@@ -14,10 +15,10 @@ import { registerAppNewsIpc } from './appNews';
 /**
  * The big card that announces new scenes (premium migration 0050), over IPC.
  *
- * Asked for on the same events as everything else about the account —
- * launch, the account or membership changing, somebody coming back to the
- * computer — and only ever the newest one this account has not been shown on
- * this computer. Which ones were shown is kept here, per account, and never
+ * Asked for at launch and whenever the account changes, and when somebody
+ * comes back to the computer once the last answer is old
+ * (`COME_BACK_READ_AFTER_MS`); only ever the newest one this account has not
+ * been shown on this computer. Which ones were shown is kept here, per account, and never
  * sent: the server is told nothing about who saw what.
  */
 
@@ -78,6 +79,8 @@ export const registerSceneAnnouncementsIpc = ({
   let seen = readSeen(filePath);
   let listed: { accountId: string; announcements: IAnnouncement[] } | undefined;
   let asking: Promise<void> | undefined;
+  /** The account the server last answered for, and when. */
+  let answered: { accountId: string; at: number } | undefined;
   let sent = JSON.stringify(null);
 
   const state = (): TSceneAnnouncementState => {
@@ -116,12 +119,15 @@ export const registerSceneAnnouncementsIpc = ({
           logger?.warn(
             `Scene announcements not read after ${reason}: ${response.status}.`,
           );
+        } else {
+          answered = { accountId, at: Date.now() };
         }
         return;
       }
       const announcements = parseAnnouncements(await response.json());
       if (access.accountId() === accountId) {
         listed = { accountId, announcements };
+        answered = { accountId, at: Date.now() };
       }
     } catch (error) {
       logger?.warn(
@@ -130,17 +136,30 @@ export const registerSceneAnnouncementsIpc = ({
     }
   };
 
-  const refreshIfDue = async (reason: string) => {
+  // `always`: launch and an account change. Otherwise a come-back, which asks
+  // only for what was never answered for this account or is old.
+  const refresh = async (reason: string, always: boolean) => {
     // News has its own delivery channel; an unavailable feed cannot hold up scenes.
-    news.refresh().catch(() => undefined);
-    asking =
-      asking ??
-      ask(reason).finally(() => {
-        asking = undefined;
-      });
-    await asking;
+    (always ? news.refresh() : news.refreshIfDue()).catch(() => undefined);
+    const accountId = access.accountId();
+    const due =
+      always ||
+      !accountId ||
+      answered?.accountId !== accountId ||
+      Date.now() - answered.at >= COME_BACK_READ_AFTER_MS;
+    if (due) {
+      asking =
+        asking ??
+        ask(reason).finally(() => {
+          asking = undefined;
+        });
+    }
+    if (asking) {
+      await asking;
+    }
     announce();
   };
+  const refreshIfDue = (reason: string) => refresh(reason, false);
 
   ipcMain.handle('scene-announcement', () => state());
 
@@ -176,13 +195,13 @@ export const registerSceneAnnouncementsIpc = ({
   });
 
   const unsubscribe = onAccountChange(() => {
-    refreshIfDue('account changed').catch(() => undefined);
+    refresh('account changed', true).catch(() => undefined);
   });
   // `ready`, for the reason `ipc/account.ts` gives: before it the stored
   // session cannot be read.
   app
     .whenReady()
-    .then(() => refreshIfDue('launch'))
+    .then(() => refresh('launch', true))
     .catch(() => undefined);
 
   return {
