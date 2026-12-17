@@ -75,7 +75,8 @@ It goes in the same commit as the code that taught it.
 3. A row for it in `hooks/devtoolbox.test.cjs`, with a command or prompt close
    to it that must stay silent.
 4. Raise `version` in `.claude-plugin/plugin.json`.
-5. `node --test devtoolbox/hooks/` and the two guards by path (`run-jest`):
+5. `node --test devtoolbox/hooks/*.test.cjs` (the folder alone is run as one
+   file by Node 24 and fails) and the two guards by path (`run-jest`):
    `src/__tests__/unit_tests/common/devtoolbox.test.ts` and `rulesFile.test.ts`.
 
 Then try it: a fresh session, the words a user would use, and see whether the

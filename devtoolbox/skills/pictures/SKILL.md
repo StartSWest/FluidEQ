@@ -52,7 +52,8 @@ pnpm docs:guide                                              # the exported user
 ```
 
 A re-run that only moves meters is noise: revert it, never commit eighty
-re-encodes. The `help` skill covers the figures themselves.
+re-encodes. The `help` skill covers the figures themselves, and `whats-new`
+the window pictures What's New shows (the harness wearing a theme).
 
 ## Gallery ground
 
