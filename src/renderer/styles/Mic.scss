@@ -187,8 +187,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // *** The live strip ********************************************************
 
 // Under the header, what the rack is doing to the voice now and "Listen to
-// myself". It takes the header's hairline, so the two read as one head.
-.mic-head:has(+ .mic-live) {
+// myself". It takes the header's hairline, so the two read as one head. It
+// is the first thing of the page under the header, which stands outside it.
+.mic-head:has(+ .mic-page__body > .mic-live:first-child) {
   border-bottom: 0;
 }
 

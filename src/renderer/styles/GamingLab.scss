@@ -442,11 +442,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // column's whole width.
 .gaming-lab__head {
   // The band's 48px, its line on the last pixel, level with the rail head's
-  // (measured in his window: 130 both).
+  // (measured in his window: 130 both). One row at every width: wrapped to
+  // two, the head stood taller than the band and the rail's line, which
+  // starts at 48px, ran up beside its second row (Ivan, 2026-12-18: "the
+  // splitter is under the header").
   box-sizing: border-box;
   min-height: 48px;
   flex: none;
+  flex-wrap: nowrap;
   padding: 8px 16px 10px 10px;
+}
+
+.gaming-lab__head .gaming-lab__head-actions {
+  flex-wrap: nowrap;
+}
+
+// Narrow, the switch that follows the game keeps its glyph and gives up its
+// words: they stay its title and its switch's name. Game mode keeps its own,
+// so the two glyphs are never told apart by the glyph alone.
+@container gaming-lab (max-width: #{$bp-md}) {
+  .gaming-lab__head-actions
+    > .game-mode-switch:not(.game-mode-switch ~ .game-mode-switch)
+    .game-mode-switch__word {
+    display: none;
+  }
 }
 
 :root:not([data-theme-frame]) .gaming-lab__head {

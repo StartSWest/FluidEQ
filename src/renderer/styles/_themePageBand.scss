@@ -96,6 +96,11 @@ $rule: var(--frame-page-rule, transparent);
 // EQ head: the same band and line (Ivan, 2026-12-18, Headphone corrections
 // on Blued Steel: "fix this other screens").
 #{$framed} .workspace-tab-panel > .workspace-section-header {
+  // Its tabs and the engine's name stand in from the band's ends, as the
+  // rack's bar's do, off the pane's corner fittings: flush with the ends,
+  // "Engine" stood 2px from the right screw (Ivan, 2026-12-18, Blued Steel,
+  // circled both corners: "fix").
+  padding-inline: 12px;
   background: $band;
   box-shadow: inset 0 -1px 0 $rule;
 }
