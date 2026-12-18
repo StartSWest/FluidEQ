@@ -407,12 +407,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-// The playlists stand apart from the shelves by a hairline, where the
-// heading's word used to part them.
-.library-rail__heading--link {
-  @include folded-at-rest {
-    margin-top: 8px;
-    padding-top: 14px;
-    border-top: 1px solid $studio-hair;
-  }
-}
+// No hairline over the playlists while folded: it came and went as the
+// rail opened over the page and moved the rows under it (Ivan, 2026-12-17:
+// "a splitter between playlists and video that glitches, delete it"). The
+// Playlists glyph keeps the heading's own place, folded or open.
