@@ -218,9 +218,9 @@ const tour27 = {
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'シーンとルックを 1 つのタブに',
   'tour.v27.store.kicker': 'PLUS',
-  'tour.v27.store.title': '「シーン」の場所に、Plus',
+  'tour.v27.store.title': 'Plus：シーンとルック',
   'tour.v27.store.lead':
-    '「シーン」は Plus の中に入り、FluidEQ 自体のルック（ウィンドウテーマ、DSP スキン、グラフスタイル、ノブ、スライダー、上部の波形、メーター）と並びました。ルックが変えるのは FluidEQ の見た目だけで、聞こえる音は変えません。',
+    'Plus には、シーンと FluidEQ 自体のルック（ウィンドウテーマ、DSP スキン、グラフスタイル、ノブ、スライダー、上部の波形、メーター）がそろっています。ルックが変えるのは FluidEQ の見た目だけで、聞こえる音は変えません。',
   'tour.v27.store.point1':
     'タイトルバーの「Plus」を押すと、「おすすめ」が種類ごとの新作のパレードで開き、種類ごとに棚があります。',
   'tour.v27.store.point2':

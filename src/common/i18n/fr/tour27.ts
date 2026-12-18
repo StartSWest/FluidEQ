@@ -221,9 +221,9 @@ const tour27 = {
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Scènes et looks, dans un onglet',
   'tour.v27.store.kicker': 'PLUS',
-  'tour.v27.store.title': 'Plus, à la place de Scènes',
+  'tour.v27.store.title': 'Plus : scènes et looks',
   'tour.v27.store.lead':
-    'Scènes vit maintenant dans Plus, à côté de looks pour FluidEQ lui-même : thèmes de fenêtre, habillages DSP, styles de graphique, boutons rotatifs, curseurs, ondes du haut et vumètres. Un look change la façon dont FluidEQ est dessiné, jamais ce que vous entendez.',
+    'Plus réunit les scènes et les looks pour FluidEQ lui-même : thèmes de fenêtre, habillages DSP, styles de graphique, boutons rotatifs, curseurs, ondes du haut et vumètres. Un look change la façon dont FluidEQ est dessiné, jamais ce que vous entendez.',
   'tour.v27.store.point1':
     'Appuyez sur Plus dans la barre de titre : À la une s’ouvre sur un défilé des nouveautés de chaque type, et chaque type a son propre rayon.',
   'tour.v27.store.point2':

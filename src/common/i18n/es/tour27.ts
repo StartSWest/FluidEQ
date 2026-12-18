@@ -219,9 +219,9 @@ const tour27 = {
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Escenas y looks, en una pestaña',
   'tour.v27.store.kicker': 'PLUS',
-  'tour.v27.store.title': 'Plus, donde estaba Escenas',
+  'tour.v27.store.title': 'Plus: escenas y looks',
   'tour.v27.store.lead':
-    'Escenas vive ahora en Plus, junto a looks para el propio FluidEQ: temas de ventana, pieles del DSP, estilos de gráfica, perillas, deslizadores, ondas de arriba y medidores. Un look cambia cómo se dibuja FluidEQ, nunca lo que oyes.',
+    'Plus reúne las escenas y los looks para el propio FluidEQ: temas de ventana, pieles del DSP, estilos de gráfica, perillas, deslizadores, ondas de arriba y medidores. Un look cambia cómo se dibuja FluidEQ, nunca lo que oyes.',
   'tour.v27.store.point1':
     'Pulsa Plus en la barra de título: Destacados abre con un desfile de lo nuevo de cada tipo, y cada tipo tiene su propio estante.',
   'tour.v27.store.point2':

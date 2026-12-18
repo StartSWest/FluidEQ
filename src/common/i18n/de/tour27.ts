@@ -220,9 +220,9 @@ const tour27 = {
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Szenen und Looks in einem Tab',
   'tour.v27.store.kicker': 'PLUS',
-  'tour.v27.store.title': 'Plus, wo Szenen war',
+  'tour.v27.store.title': 'Plus: Szenen und Looks',
   'tour.v27.store.lead':
-    'Szenen steht jetzt in Plus, neben Looks für FluidEQ selbst: Fensterthemen, DSP-Skins, Diagrammstile, Drehregler, Schieberegler, obere Wellen und Pegelanzeigen. Ein Look ändert, wie FluidEQ gezeichnet wird, nie, was Sie hören.',
+    'Plus enthält die Szenen und die Looks für FluidEQ selbst: Fensterthemen, DSP-Skins, Diagrammstile, Drehregler, Schieberegler, obere Wellen und Pegelanzeigen. Ein Look ändert, wie FluidEQ gezeichnet wird, nie, was Sie hören.',
   'tour.v27.store.point1':
     'Drücken Sie Plus in der Titelleiste: Empfohlen öffnet mit einer Parade des Neuen jeder Art, und jede Art hat ihr eigenes Regal.',
   'tour.v27.store.point2':

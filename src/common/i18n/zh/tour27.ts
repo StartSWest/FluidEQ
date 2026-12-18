@@ -210,9 +210,9 @@ const tour27 = {
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': '场景和外观，同在一个标签页',
   'tour.v27.store.kicker': 'PLUS',
-  'tour.v27.store.title': 'Plus，取代了“场景”标签页',
+  'tour.v27.store.title': 'Plus：场景与外观',
   'tour.v27.store.lead':
-    '“场景”现在在 Plus 里，旁边是 FluidEQ 本身的外观：窗口主题、DSP 皮肤、图表样式、旋钮、滑块、顶部波形和电平表。外观只改变 FluidEQ 的样子，绝不改变你听到的声音。',
+    'Plus 汇集了场景和 FluidEQ 本身的外观：窗口主题、DSP 皮肤、图表样式、旋钮、滑块、顶部波形和电平表。外观只改变 FluidEQ 的样子，绝不改变你听到的声音。',
   'tour.v27.store.point1':
     '按标题栏上的 Plus：“精选”以一列各类新品的展示开场，每一类都有自己的货架。',
   'tour.v27.store.point2':

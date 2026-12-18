@@ -383,7 +383,7 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 #### Plus and looks
 
-- **Plus, where Scenes was.** Plus, on the title bar, holds Featured, then
+- **Plus: scenes and looks.** Plus, on the title bar, holds Featured, then
   a shelf for every kind it sells (scenes, window themes, DSP skins, graph
   styles, knobs, sliders, top waves and meters) and Yours. A look changes
   how FluidEQ is drawn, never what you hear. Create scene, at the top right

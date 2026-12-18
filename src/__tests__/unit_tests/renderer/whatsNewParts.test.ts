@@ -491,7 +491,7 @@ describe('3.0’s notes', () => {
   it('are there to read', () => {
     // The control for every check below: an empty section passes them all.
     expect(notes30).toContain('#### Tune with AI');
-    expect(notes30).toContain('Plus, where Scenes was');
+    expect(notes30).toContain('Plus: scenes and looks');
   });
 
   it('say nothing only the admin add-on reaches', () => {

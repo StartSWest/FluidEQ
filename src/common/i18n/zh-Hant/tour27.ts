@@ -212,9 +212,9 @@ const tour27 = {
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': '場景和外觀，同在一個分頁',
   'tour.v27.store.kicker': 'PLUS',
-  'tour.v27.store.title': 'Plus，取代了「場景」分頁',
+  'tour.v27.store.title': 'Plus：場景與外觀',
   'tour.v27.store.lead':
-    '「場景」現在在 Plus 裡，旁邊是 FluidEQ 本身的外觀：視窗主題、DSP 外觀、圖表樣式、旋鈕、滑桿、頂部波形和音量表。外觀只改變 FluidEQ 的樣子，絕不改變你聽到的聲音。',
+    'Plus 匯集了場景和 FluidEQ 本身的外觀：視窗主題、DSP 外觀、圖表樣式、旋鈕、滑桿、頂部波形和音量表。外觀只改變 FluidEQ 的樣子，絕不改變你聽到的聲音。',
   'tour.v27.store.point1':
     '按標題列上的 Plus：「精選」以一列各類新品的展示開場，每一類都有自己的貨架。',
   'tour.v27.store.point2':

@@ -218,9 +218,9 @@ const tour27 = {
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': '장면과 룩을 한 탭에',
   'tour.v27.store.kicker': 'PLUS',
-  'tour.v27.store.title': '장면이 있던 자리에 Plus',
+  'tour.v27.store.title': 'Plus: 장면과 룩',
   'tour.v27.store.lead':
-    '장면은 이제 Plus 안에서 FluidEQ 자체의 룩(창 테마, DSP 스킨, 그래프 스타일, 노브, 슬라이더, 상단 파형, 미터)과 나란히 있습니다. 룩은 FluidEQ가 그려지는 모습만 바꾸며 들리는 소리는 절대 바꾸지 않습니다.',
+    'Plus에는 장면과 FluidEQ 자체의 룩(창 테마, DSP 스킨, 그래프 스타일, 노브, 슬라이더, 상단 파형, 미터)이 함께 있습니다. 룩은 FluidEQ가 그려지는 모습만 바꾸며 들리는 소리는 절대 바꾸지 않습니다.',
   'tour.v27.store.point1':
     '제목 표시줄의 Plus를 누르세요. ‘추천’은 종류마다 새로 나온 것의 행렬로 열리고, 종류마다 자기 진열대가 있습니다.',
   'tour.v27.store.point2':
