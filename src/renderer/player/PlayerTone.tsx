@@ -23,6 +23,7 @@ import { useTranslation } from '../utils/I18nContext';
 import Button from '../widgets/Button';
 import ToneKnob from '../widgets/ToneKnob';
 import type { TPlayerPage } from './PlayerMarkMenu';
+import PlayerPunch from './PlayerPunch';
 import PlayerToolRow from './PlayerToolRow';
 import PlayerViewTools from './PlayerViewTools';
 
@@ -32,7 +33,8 @@ import PlayerViewTools from './PlayerViewTools';
  * (`useTone`), so a dial turned here stands where it was left when the full
  * app comes back — and the preamp before them, the side bar's own (Ivan,
  * 2026-10-25, the one amp: "your three tone knobs and the preamp").
- * Ctrl+click puts one back to flat. Under them, the EQ page's Tone tools:
+ * Ctrl+click puts one back to flat. Under them Punch's line, as under the
+ * faders (`PlayerPunch`), and then the EQ page's Tone tools:
  * Reset Tone, which puts the three dials and the cuts back together, as the
  * page's does, where the faders' face has its band tools, and then the same
  * right half as under the faders (Ivan, 2026-11-28: "en tone muestra lo
@@ -162,6 +164,7 @@ const PlayerTone = ({
           })}
         </div>
       </div>
+      <PlayerPunch />
       <PlayerToolRow>
         <EqToolGroup caption={t('eq.tone')}>
           <Button

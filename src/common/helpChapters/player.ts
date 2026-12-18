@@ -84,7 +84,7 @@ const PLAYER_CHAPTER = {
     {
       live: 'player-sound',
       width: 480,
-      height: 330,
+      height: 339,
       frame: '.player-sound',
       caption: 'help.player.eqCaption',
       still: 'help/player-sound.png',
@@ -120,6 +120,13 @@ const PLAYER_CHAPTER = {
           target: '.player-bands__window',
           name: 'tabs.eqMain',
           text: 'help.player.bands',
+        },
+        {
+          // Punch's line, under either face (`PlayerPunch`), said in the
+          // words its own tooltip uses.
+          target: '.player-punch',
+          name: 'sidebar.punch',
+          text: 'sidebar.punch.hint',
         },
         {
           target: '.quick-layouts',

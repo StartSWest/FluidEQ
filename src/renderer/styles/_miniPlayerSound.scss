@@ -492,9 +492,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   align-content: center;
   align-items: start;
   gap: 6px;
+  // The faders' card inset too (`.player-bands` above), outside the same
+  // height: given to the faders alone on 2026-12-14, it left the Tone face
+  // 12px shorter, and switching tabs moved everything under the section by
+  // that much (Ivan, 2026-12-18: "keep same ui height for both pages").
+  box-sizing: content-box;
   height: calc(var(--player-band-min) + 64px);
   min-height: 0;
-  padding: 0;
+  padding: 6px 0;
 
   .tone-knob {
     gap: 2px;

@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { GraphStyle } from 'common/graphStyles';
 import type { TranslationKey } from 'common/i18n';
+import type { IPunch } from 'common/punch';
 
 /** A drawn cover, 120 units square, as a picture an `<img>` can show. */
 export const pictureCover = (body: string) =>
@@ -142,6 +143,9 @@ export const PICTURE_OUTPUT: TranslationKey = 'tour.engine.flow.headphones';
 
 /** The preamp, which Auto normalize is setting. */
 export const PICTURE_PREAMP_DB = -2;
+
+/** Punch, pushing the music into the limiter under Auto normalize. */
+export const PICTURE_PUNCH: IPunch = { db: 4.5, character: 'tight' };
 
 /** A ten-band EQ with a little lift at both ends, as a listener tunes one. */
 export const PICTURE_BANDS: readonly { hz: number; gain: number }[] = [

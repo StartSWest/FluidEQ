@@ -19,6 +19,7 @@ import useEqualizerPower from '../utils/useEqualizerPower';
 import MiniBands from './MiniBands';
 import PlayerAddBand from './PlayerAddBand';
 import PlayerIcon from './PlayerIcon';
+import PlayerPunch from './PlayerPunch';
 import PlayerTone from './PlayerTone';
 import PlayerToolRow from './PlayerToolRow';
 import PlayerViewTools from './PlayerViewTools';
@@ -69,7 +70,8 @@ const BandsTools = ({
  * after FluidEQ's own switch, and the fold at its right end, as Up next's
  * is. The preset is the flat preset menu and not a third face: "no es una
  * page, solo una option there, a flat option dropdown menu". Open: the
- * faders or the tone dials, and under them that tab's tools.
+ * faders or the tone dials, Punch's line under either (`PlayerPunch`), and
+ * under it that tab's tools.
  *
  * No curve screen above the faders: the picture at the top of the amp is
  * already one (Ivan: "dont show double graph").
@@ -228,6 +230,7 @@ const PlayerSound = ({
           {sound.face === 'bands' && (
             <>
               <MiniBands />
+              <PlayerPunch />
               <BandsTools onOpenPage={onOpenPage} />
             </>
           )}

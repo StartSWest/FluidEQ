@@ -1,0 +1,109 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'theme' as *;
+
+// PUNCH'S LINE in the sound section (`PlayerPunch`): its name, the amp's own
+// slider (`_ampSliders.scss`, so a worn theme's handle is on it as on the
+// volume), the amount, and the two returns, on a faint plate the width of
+// the faders' card above it. The section's gap stands it off the controls
+// over it and the tools under it.
+.mini-player .player-punch {
+  display: grid;
+  grid-template-columns: auto minmax(60px, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 6px 5px 12px;
+  border: 1px solid color-mix(in srgb, var(--player-text-soft) 14%, transparent);
+  border-radius: $radius-m;
+  background: color-mix(in srgb, var(--player-text-soft) 5%, transparent);
+
+  // Unheard, or the equalizer switched off: the app's one dim over the whole
+  // line, as the faders and the dials take it (`_miniPlayerEqFaders.scss`),
+  // its amount still readable and its reason in its tooltip.
+  &.is-locked {
+    cursor: not-allowed;
+    opacity: $disabled-opacity;
+  }
+}
+
+// In the type of the dials' names over it, in capitals because it stands
+// alone on its line rather than over a dial.
+.mini-player .player-punch__name {
+  max-width: 9em;
+  overflow: hidden;
+  color: var(--player-text-soft);
+  font-size: 11px;
+  font-weight: $weight-bold;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  @include tracking(0.08em);
+}
+
+// The figure in the accent's light and its unit small after it, as the
+// readings under the song write theirs; as wide as "+9.0" whatever it reads,
+// so the slider before it never changes length under the hand.
+.mini-player .player-punch__amount {
+  min-width: 6ch;
+  color: var(--accent-light);
+  font-size: 12px;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+
+  small {
+    margin-left: 2px;
+    color: var(--text-faint);
+    font-size: 9.5px;
+    font-weight: $weight-semibold;
+  }
+
+  &.is-flat {
+    color: var(--player-text-soft);
+  }
+}
+
+// The side bar's pair (`SideBarPunch.scss`) at a key's height of the amp.
+.mini-player .player-punch__returns {
+  @include segmented-track;
+  gap: 2px;
+
+  > button {
+    display: grid;
+    width: 30px;
+    height: 22px;
+    padding: 0;
+    place-items: center;
+    line-height: 0;
+    @include segmented-option;
+
+    &.is-selected {
+      @include segmented-option-chosen;
+    }
+
+    &.is-selected:focus-visible {
+      box-shadow: inset 0 0 0 2px $focus-edge;
+    }
+  }
+
+  svg {
+    display: block;
+    width: 22px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .punch-returns__hit {
+    opacity: 0.45;
+  }
+}

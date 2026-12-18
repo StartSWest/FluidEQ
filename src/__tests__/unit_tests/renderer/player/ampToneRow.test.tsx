@@ -21,6 +21,7 @@ function mockStub(name: string) {
 jest.mock('renderer/components/CurvesPicker', () => mockStub('curves'));
 jest.mock('renderer/components/EqModeSelect', () => mockStub('mode'));
 jest.mock('renderer/eq/autoEq/AutoEqButton', () => mockStub('auto eq'));
+jest.mock('renderer/player/PlayerPunch', () => mockStub('punch'));
 // The dial shows what the row hands it: its name line and its reading's unit.
 jest.mock('renderer/widgets/ToneKnob', () => ({
   __esModule: true,
@@ -94,6 +95,21 @@ jest.mock('renderer/eq/toneCuts', () => ({
 }));
 
 describe('the Tone’s row in the amp', () => {
+  // Ivan, 2026-12-18: "show punch in both eq and tone so we keep same ui\n  // height for both pages": Punch's line under the dials, over the tools,
+  // where the faders' face has it (`ampSoundRows`).
+  it('stands Punch’s line between the dials and the tools', () => {
+    const { container } = render(<PlayerTone onOpenPage={() => undefined} />);
+    expect(
+      [...container.children].map(
+        (child) =>
+          child.getAttribute('data-tool') ??
+          [...child.classList].find((name) =>
+            ['player-tone', 'player-sound__tools'].includes(name),
+          ),
+      ),
+    ).toEqual(['player-tone', 'punch', 'player-sound__tools']);
+  });
+
   it('puts Reset Tone first, then the faders’ row’s right half: the curves, the EQ mode, Auto EQ', () => {
     const { container } = render(<PlayerTone onOpenPage={() => undefined} />);
     const row = container.querySelector('.player-sound__tools');

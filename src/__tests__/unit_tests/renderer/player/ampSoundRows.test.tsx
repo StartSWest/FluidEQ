@@ -55,6 +55,7 @@ function mockStub(name: string) {
 jest.mock('renderer/components/VoicingQuickPick', () => mockStub('preset'));
 jest.mock('renderer/player/MiniBands', () => mockStub('faders'));
 jest.mock('renderer/player/PlayerTone', () => mockStub('dials'));
+jest.mock('renderer/player/PlayerPunch', () => mockStub('punch'));
 jest.mock('renderer/components/BandLayoutMenu', () => mockStub('count'));
 jest.mock('renderer/player/PlayerAddBand', () => mockStub('add'));
 jest.mock('renderer/components/ClearEqButton', () => mockStub('clear'));
@@ -138,6 +139,21 @@ describe('the amp’s sound rows', () => {
     expect(container.querySelector('[data-tool="dials"]')).toBeInTheDocument();
     // The face is remembered for the window: back to the faders for the next.
     fireEvent.click(screen.getByRole('tab', { name: /Your EQ/ }));
+  });
+
+  // Ivan, 2026-12-18 (option 3): Punch as a line of its own under the
+  // faders, over their tools; the Tone face has it in the same place
+  // (`ampToneRow`), so the two faces stay one height.
+  it('stands Punch’s line between the faders and their tools', () => {
+    const { container } = render(<PlayerSound onOpenPage={() => undefined} />);
+    const body = container.querySelector('.player-sound__body');
+    expect(
+      [...(body?.children ?? [])].map(
+        (child) =>
+          child.getAttribute('data-tool') ??
+          (child.classList.contains('player-sound__tools') ? 'tools' : ''),
+      ),
+    ).toEqual(['faders', 'punch', 'tools']);
   });
 
   it('lays the EQ page’s tools under the faders in the page’s order, Auto EQ at the end', () => {
