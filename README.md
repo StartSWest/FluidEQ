@@ -1,4 +1,4 @@
-# FluidEQ 2.6
+# FluidEQ 3.0
 
 > Your sound, finally worth watching.
 
@@ -11,7 +11,7 @@ and 11, processed by its own audio engine or by
 Tune once per output, and the right sound follows the right device without you
 touching anything again.
 
-![FluidEQ 2.6 on its EQ page, with the Synthwave look playing on the graph: a pale sun dissolving into violet stripes as it sets behind two ranges of mountains, the near one the music's own spectrum, a neon grid rolling toward you under a violet horizon, and over it all the EQ’s curve with a point for each of its fifteen bands and the curves of the other layers. Across the top, the title bar with FluidEQ’s name, the tabs either side, and the wave in the middle naming the Custom preset that is playing. Under the graph, the Your EQ, Preset and Tone tabs, the band count, Add, Clear, Saved EQs, Curves, EQ mode on Normal and Auto EQ, then the fifteen band sliders. Down the left, the power key, the preamp, Auto normalize and the output meter; down the right, EQ mode’s Treble choice, the output with its profiles and the second output.](docs/readme/window.jpg)
+![FluidEQ on its EQ page, with the Synthwave look playing on the graph: a pale sun dissolving into violet stripes as it sets behind two ranges of mountains, the near one the music's own spectrum, a neon grid rolling toward you under a violet horizon, and over it all the EQ’s curve with a point for each of its fifteen bands and the curves of the other layers. Across the top, the title bar with FluidEQ’s name, the tabs either side, and the wave in the middle naming the Custom preset that is playing. Under the graph, the Your EQ, Preset and Tone tabs, the band count, Add, Clear, Saved EQs, Curves, EQ mode on Normal and Auto EQ, then the fifteen band sliders. Down the left, the power key, the preamp, Auto normalize and the output meter; down the right, EQ mode’s Treble choice, the output with its profiles and the second output.](docs/readme/window.jpg)
 
 ## Coming from another equalizer?
 
@@ -29,7 +29,38 @@ Innerfidelity, Super Review and others, and collected by
 [Find yours, and who made it](https://fluideq.com/headphones): every model has a
 page with its corrections drawn and given as Equalizer APO settings.
 
-## New in 2.6
+## New in 3.0
+
+Punch, a steady volume, and an assistant that tunes your sound. The whole list
+is in the [release notes](CHANGELOG.md); these are the headlines.
+
+- **Punch.** Under Auto normalize in the side bar, Punch pushes the music
+  harder into FluidEQ's limiter, for a fuller sound between the hits that
+  never goes over the ceiling. It is in the Compact player too.
+- **A steady volume.** With Auto normalize on, a preset you switch to lands at
+  its own volume, an edit moves the volume once and then it stays put, and a
+  song is turned down once and keeps its level.
+- **Tune with AI.** Name a song, an artist, a genre or a few words, and an
+  assistant builds a whole sound profile you hear beside the one you had,
+  then keep or throw away. It tunes a song, an album, a folder, a playlist or
+  several records at once, on your own Claude Code.
+- **Smart EQ** makes a whole preset for a record from the music itself, with
+  no AI, and you can watch it gather on the graph.
+- **Knob EQ and Saturation.** A new equaliser on the DSP page, played by ear,
+  with the warmth of valves, tape, iron, transistors or silk; and saturation
+  on every band of the DSP page's equaliser.
+- **Window themes.** A theme dresses the whole window, its keys, switches,
+  sliders and menus included. FluidEQ opens wearing Blued Steel, and its ×
+  gives you the plain window back.
+- **Switch off what you don't use.** The main menu's Features column turns
+  whole parts of FluidEQ off (DSP, Mic, Gaming Lab, Library, Karaoke, Online
+  Media, Share Audio): off, a part leaves the window and runs nothing.
+- **Your headset's own effects,** switched off from FluidEQ, and a Mic tab
+  that shows what Windows does around your microphone.
+- **Gaming profiles to share,** with Featured and Community in the Gaming Lab.
+- **A small light on each tab** that is shaping your sound right now.
+
+### New in 2.6
 
 A new window, a sound for every song, and your microphone. The whole list is
 in the [release notes](CHANGELOG.md); these are the headlines.
@@ -57,34 +88,6 @@ in the [release notes](CHANGELOG.md); these are the headlines.
 - **Karaoke scores your singing,** a verdict on every note, and plays through
   the Library's player.
 - **Dynamics draws each band's curve**, with the level riding it live.
-- **Plus, optional, for the scenes:** every scene in the gallery, FluidEQ's
-  own and the community's, for as long as it runs. A credit keeps one scene
-  for good, and a new account starts with one free. Everything else in
-  FluidEQ stays free.
-
-### New in 2.1
-
-Every output gets a sound of its own.
-
-- **Every output keeps its own sound.** The EQ, the preset, the Tone, the
-  DSP rack, the Room and the leveling come back with each output the moment
-  you switch to it, and a second output plays straight from the FluidEQ
-  Engine with a sound of its own.
-- **Tune each ear on its own.** Any band can become one band per ear, in the
-  EQ and in the DSP rack.
-- **My curves.** Your own list of curves beside OPRA's library: from
-  Squiglink, a .txt file, your EQ or an OPRA pick, each named, drawn and one
-  press from playing, and the whole list exported or imported as one file.
-  Squiglink has a tab of its own, and the EQ mode card switches corrections in
-  one press.
-- **Songs that remember how you like them**: tune a song once and it plays
-  that way every time, on the output you tuned it on.
-- **A De-esser in the DSP rack** that turns down only a voice's sharp S.
-- **Share Audio works both ways** between two computers, each direction with
-  its own switch, pause and volume.
-- **Every band's numbers on the graph**, with EQ mode as a card beside it.
-- **Ask the Studio for a change and watch it on the stage**: a chat beside the
-  Studio's stage, running on your own Claude Code.
 
 ## What it does
 
@@ -292,7 +295,7 @@ locale falls behind English. Right-to-left languages are deliberately absent:
 the layout has never been mirrored, and a broken Arabic is worse than none.
 
 **A guide inside the app.** F1 opens a user guide from anywhere, searched the
-way you would ask a friend — "no sound", "limiter", "wallpaper" — in any of the
+way you would ask a friend — "no sound", "limiter", "too quiet" — in any of the
 supported languages, forgiving typos and plurals. The best chapter comes first,
 and every control on its pictures is numbered like a printed manual, with the one
 you asked about ringed. An English edition is in [docs/USER-GUIDE.md](docs/USER-GUIDE.md).
@@ -497,42 +500,6 @@ of any of those requests — the separation, the transcription, the timing, the
 melody analysis and the voice cleaning all run on your machine. Pasting the
 words in skips the first, bringing your own instrumental skips the third, and a
 song you time by ear fetches nothing at all.
-
-## Visualizers: scenes that are yours for good
-
-A tab of its own that keeps FluidEQ growing. The equaliser, the DSP rack, the
-Room, the Library, Karaoke and the players stay free, as they always have been;
-what is sold is scenes. There is no subscription: a scene costs one credit and
-stays yours, on every computer you sign in to, with every new version its maker
-publishes. Credits come in packs paid once, nothing renews, and a confirmed
-account gets three to start.
-
-- **Visualizers.** Living scenes — mountains under the stars, curtains of
-  aurora, a neon city, real 3D worlds — drawn on your graphics card under your
-  EQ curves, where the bass, the beat and the treble each move something
-  different. A gallery holds FluidEQ's own and the ones members publish, and
-  anyone signed in can watch any of them for ten seconds before getting it.
-- **The Studio.** Describe a scene, open its folder in your own AI assistant,
-  and every file it saves plays on the Studio's stage at once, beside meters of
-  what the scene hears of your song. It is free for every account. A scene you
-  publish is reviewed before it reaches the gallery, and once it is approved it
-  plays free for you everywhere. Every two sales of it — a member getting it
-  with a credit they paid for — earn you a credit for anyone else's scene,
-  FluidEQ's included.
-- **Your desktop and your desk.** A scene of yours can play behind your
-  desktop icons, a different one on every monitor, pausing while windows cover
-  it, while the computer is locked and on battery; and your RGB keyboard,
-  mouse, headset and stand can take its colours and rhythm through Windows
-  Dynamic Lighting and Razer Chroma (in beta).
-
-Paying happens in your browser, on Stripe, and the app never sees a card. The
-terms, under Account in the app, say in plain words what your account sends to
-FluidEQ's server and what is kept — never your audio, what you play, your EQ or
-your devices.
-
-![A scene’s page in the Scenes gallery: Neon City, a skyline of neon towers in violet and cyan under a full moon, reflected in the water in front of it, playing on your music, with its category, its maker FluidEQ, its version and its likes beside it, and Play on the graph, Set as desktop background and Open in Studio under them. Under it, more by FluidEQ: Bloom, a lotus of glowing petals; Chrome, a mirrored sphere on a ring of light; Aurora; and Alpine, violet peaks under a starry sky.](docs/help/plain/gallery-scene.png)
-
-![The Studio with a project, Northern Lake, on its stage: green aurora over dark mountains and a lake. Above it, the project picker, the version that is in the gallery, and Play on the graph, Add to my looks and Publish. Under the stage, the Tune, Code, Performance and What it hears now tabs, here on What it hears now: your music or a test signal driving the preview, and the level, bass, mids, treble, voice, balance and width it hears, a spectrum and its rhythm. Down the right, Make with AI: the conversation that made the aurora swell with the bass, with the picture Claude looked at and the version it made.](docs/help/plain/studio-bench.png)
 
 ## The config is the source of truth
 
@@ -1016,7 +983,7 @@ See [NOTICE.md](NOTICE.md) for the full derivative-work notice.
 
 Open **Help → User guide** in FluidEQ, or press **F1**, for the searchable
 offline handbook: 31 practical chapters in six parts, from your first five
-minutes to your account, credits and the Visualizers tab, illustrated with 43
+minutes to the Library, Karaoke and the looks on the graph, illustrated with
 real interface captures. Each capture numbers its controls the way a printed
 manual does, and the list underneath names each one under the same number, with
 its shortcut where it has one; point at a line and the control is ringed on the
@@ -1028,8 +995,8 @@ rings the control it is about. The guide follows the app's selected language
 and theme.
 
 English editions are available as an [illustrated, print-ready document](docs/user-guide.html)
-and a [Markdown user guide](docs/USER-GUIDE.md). Keep the HTML beside the PNG
-captures when copying it for offline use. Use its **Print / Save as PDF** button
+and a [Markdown user guide](docs/USER-GUIDE.md). Keep the HTML beside its help
+folder, which holds the captures, when copying it for offline use. Use its **Print / Save as PDF** button
 for a paper or PDF copy. Regenerate both documents with `pnpm docs:guide` after
 editing the guide text.
 
