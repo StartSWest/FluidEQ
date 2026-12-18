@@ -1,0 +1,53 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'frameRails' as *;
+@use 'theme' as *;
+
+// Emitted at the end of `ThemeRails.scss` (`@include theme-rails-full`),
+// after the rails it dresses: a sheet of its own in `cascade.ts` would
+// have changed the code every look still is drawn with, and all of them
+// would have had to be drawn again.
+
+// A WORN THEME'S RAILS OVER A FULL SCREEN (Ivan, 2026-12-18, a theme worn,
+// the graph and the app full screen: "shall windows in fullscreen keep the
+// theme in top and bottom bars? I think they should"). Over a full screen
+// the title bar and the floating transport wore the strip every strip over a
+// picture wears (`_graphThemeWorkspace.scss`, `_nowPlayingBarBar.scss`), the
+// theme gone from both. Where a theme dresses them they wear its rail there
+// too: its ground and its words, and the line along the edge that meets the
+// picture. A theme that makes them panes draws them as rails here: a pane
+// stands a gap in from the window's edges, and over a picture that gap would
+// be a slit of the picture round the bar. No theme keeps the strip.
+//
+// They still come and go together on the chrome's one clock (`is-idle`,
+// `is-chrome-idle`): only their face changes, never their motion.
+
+@mixin theme-rails-full {
+  $full: '[data-app-full][data-app-full]';
+
+  // Over every strip rule on the full-screen header, the graph's and Karaoke's
+  // included, which weigh up to an id and six classes: the id is doubled for
+  // the weight, as `ThemeRails.scss` doubles its attribute.
+  :root[data-frame-header]#{$full} #root#root > .window-titlebar {
+    @include rail-ground(header);
+    @include rail-inks(header);
+    box-shadow: inset 0 -1px 0
+      var(--frame-header-edge, var(--plate-rule, #{$card-edge}));
+  }
+
+  // The docked bar's own veil over its material (`ThemeRails.scss`), so the
+  // floating one is the same bar, not a fainter one.
+  :root[data-frame-bar] .now-playing-bar.is-floating {
+    --frame-bar-veil: 12%;
+    --theme-bars-veil: 20%;
+
+    @include rail-ground(bar);
+    @include rail-inks(bar);
+    box-shadow: inset 0 1px 0
+      var(--frame-bar-edge, var(--plate-rule, #{$card-edge}));
+  }
+}

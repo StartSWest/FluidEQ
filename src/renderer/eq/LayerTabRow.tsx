@@ -6,7 +6,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type KeyboardEvent, type ReactNode, useRef } from 'react';
 import '../styles/EqLayers.scss';
-import '../styles/ShapingLamp.scss';
 import MenuIcon, { type MenuIconName } from '../icons/MenuIcon';
 import useToolRowFit from './useToolRowFit';
 

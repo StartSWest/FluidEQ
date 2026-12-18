@@ -42,6 +42,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'shippedTheme' as *;
 @use 'libraryTokens' as *;
 @use 'mainContentTokens' as *;
+// A tab's lamp (`useShapingLayers`), emitted here with the app's own rules.
+@use 'shapingLamp';
 
 // A scene laid inside the centre pane: its corners are the pane's, less the
 // pixel the layer stands in by (`.scene-column-layer`).

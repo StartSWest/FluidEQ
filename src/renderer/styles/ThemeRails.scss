@@ -10,6 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'frameRails' as *;
 @use 'framePanes' as *;
 @use 'theme' as *;
+@use 'themeRailsFull' as *;
 
 // WHAT A WORN THEME MAKES OF THE WINDOW'S FRAME (Ivan, 2026-12-15: "theme
 // everything, even the header and bottom bar, so I can build more themes";
@@ -194,7 +195,8 @@ $window-controls: 3 * 46px;
 }
 
 // Fittings on a rail made a pane, as on every pane.
-:root[data-frame-fitting][data-frame-header='pane']#{$windowed} #{$header}::after,
+:root[data-frame-fitting][data-frame-header='pane']#{$windowed}
+  #{$header}::after,
 :root[data-frame-fitting][data-frame-bar='pane'] #{$bar}::after {
   position: absolute;
   @include pane-fittings;
@@ -202,7 +204,8 @@ $window-controls: 3 * 46px;
   pointer-events: none;
 }
 
-:root[data-frame-fitting][data-frame-header='pane']#{$windowed} #{$header}::after {
+:root[data-frame-fitting][data-frame-header='pane']#{$windowed}
+  #{$header}::after {
   top: var(--frame-rail-gap, 6px);
   right: calc(#{$window-controls} + var(--frame-gap, 6px));
   bottom: calc(var(--frame-rail-gap, 6px) - #{$pane-top});
@@ -489,10 +492,11 @@ $name: ':is(.header-wordmark__word, .player-title__wordmark) > .wordmark-letters
   }
 
   > .window-control--close:hover:not(:disabled) {
-    background: oklch(
-      from var(--accent) clamp(0.5, l, 0.6) max(c, 0.15) 27
-    );
+    background: oklch(from var(--accent) clamp(0.5, l, 0.6) max(c, 0.15) 27);
     box-shadow: none;
     color: $white;
   }
 }
+
+// A worn theme's rails over a full screen (`_themeRailsFull.scss`).
+@include theme-rails-full;

@@ -18,7 +18,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { CSSProperties, ReactNode } from 'react';
 import { useSlidingIndicator } from '../utils/useSlidingIndicator';
-import '../styles/ShapingLamp.scss';
 
 /** A tab, and the glyph before its word, which says what the page is for
  * before the word is read. */
