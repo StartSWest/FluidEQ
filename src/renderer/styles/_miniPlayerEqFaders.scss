@@ -61,3 +61,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
     }
   }
 }
+
+// With the equalizer switched off the faders and the dials are locked, and
+// look it: the app's one dim over the whole face, as the EQ page takes it
+// (`_graphThemeChart.scss`, `is-engine-disabled`), values still readable.
+// Locked, they were drawn lit and looked as live as ever (Ivan, 2026-12-18:
+// "disable the EQ too").
+.player-bands.is-locked,
+.player-tone.is-locked {
+  cursor: not-allowed;
+  opacity: $disabled-opacity;
+}

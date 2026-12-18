@@ -93,7 +93,7 @@ const PlayerTone = ({
 
   return (
     <>
-      <div className="player-tone">
+      <div className={`player-tone${isLocked ? ' is-locked' : ''}`}>
         {/* The preamp first, at the left, and its name is its Auto switch, as
           the word under the faders' preamp is (Ivan, 2026-10-25: "no sense
           showing preamp if not able to set it as manual, and put it on the
@@ -153,11 +153,7 @@ const PlayerTone = ({
               />
             );
             return knob === 'tilt' ? (
-              <ToneTiltEnds
-                key={knob}
-                value={tone.tilt}
-                isDisabled={isLocked}
-              >
+              <ToneTiltEnds key={knob} value={tone.tilt} isDisabled={isLocked}>
                 {dial}
               </ToneTiltEnds>
             ) : (
