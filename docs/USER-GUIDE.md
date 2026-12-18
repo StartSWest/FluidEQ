@@ -188,10 +188,11 @@ One switch turns FluidEQ’s window into the Compact player, a single narrow col
 4. **Sound** — Folds the sound controls down to this row, which keeps Your EQ, Tone, the preset and the switch at hand, and opens them again.
 5. **Preamp** — Lowers the level before the EQ so boosts have room. While Auto normalize holds it, it reads AUTO; with it off, turn the dial or press its number to type a level. Ctrl+click returns it to 0 dB.
 6. **Bands** — Drag a band up or down to boost or cut it. Its frequency is written under it.
-7. **Quick layouts** — How many bands: band counts that start every band at one Q, the band designs you saved, and Reset layout.
-8. **Clear EQ** — Sets every gain to 0 dB and keeps your bands. Asks first.
-9. **EQ mode** — Opens EQ mode: how strongly your EQ and the curves apply, their band Q, phase and treble.
-10. **Auto EQ** — Auto EQ: each song’s saved sound, its album’s sound from the Library, and Smart correction on top.
+7. **Punch** — How hard the music is pushed into the limiter: fuller between the hits, never over the ceiling. At 0 it is Auto normalize alone.
+8. **Quick layouts** — How many bands: band counts that start every band at one Q, the band designs you saved, and Reset layout.
+9. **Clear EQ** — Sets every gain to 0 dB and keeps your bands. Asks first.
+10. **EQ mode** — Opens EQ mode: how strongly your EQ and the curves apply, their band Q, phase and treble.
+11. **Auto EQ** — Auto EQ: each song’s saved sound, its album’s sound from the Library, and Smart correction on top.
 
 ### Up next
 
@@ -278,7 +279,7 @@ FluidEQ processes your sound with its own engine or with Equalizer APO. The Flui
 
 ## Shape your sound with EQ
 
-Your EQ is the bands you shape yourself. Frequency chooses where a band acts, Gain sets the boost or cut, and Q sets its width: higher Q is narrower. Under the graph three tabs share the page: Your EQ, Preset and Tone, each a layer of its own. Begin with small, broad changes and compare often.
+Your EQ is the bands you shape yourself. Frequency chooses where a band acts, Gain sets the boost or cut, and Q sets its width: higher Q is narrower. Under the graph three tabs share the page: Your EQ, Preset and Tone, each a layer of its own. Begin with small, broad changes and compare often. A small light beside a tab’s name says that layer is shaping your sound now.
 
 ### The tabs under the graph, on Your EQ
 
@@ -695,7 +696,7 @@ Tune with AI builds a sound profile from a reference you name, in a chat beside 
 3. The assistant measures the songs it picks without playing them, listens for a few seconds to what is playing when it needs to, and reads FluidEQ’s genre notes and presets. Its cards show what it measured, and each draft says what it rests on: measured, heard, FluidEQ’s notes, or knowledge alone. If the music stops, or another song takes over, the listening pauses and asks you to play it again, then goes on.
 4. A draft changes the Curve and the rack’s stages, never the Normalizer, the Room or Crossfade. Before it goes on it can be checked on one of your songs, and is refused if it would peak over −1 dBTP or move the loudness too far. If three in a row are refused, the assistant plays the closest it has and says what it does not meet.
 5. While a draft plays, Before and Draft on its card let you compare. Keep for this song or Keep for this album makes it that record’s own sound: it plays whenever the record does, your own sound comes back after, and a small file beside the music takes it to another computer. As a preset keeps it among your own. Bring back plays your sound from before the chat, and every earlier draft keeps a Play this one. For a folder, a playlist, a genre or several songs, Keep for these songs saves the draft as a preset of your own and gives it to each of them.
-6. Each record you tune has a tab of its own under the pane’s head, and they work side by side; a tab at rest can be closed, and its conversation stays in Past chats. One at a time plays on the output: a tuning that has to wait says who has it and goes on by itself once it is free, with Show it and Stop waiting. In the Library, an album being tuned wears a mark on its cover.
+6. Each record you tune has a tab of its own under the pane’s head, and they work side by side; a tab at rest can be closed, and its conversation stays in Past chats. One at a time plays on the output: a tuning that has to wait says who has it and goes on by itself once it is free, with Go to that tuning, Discard that draft and Stop waiting. In the Library, an album being tuned wears a mark on its cover.
 7. A draft that changes a preset plays as that preset, named “Disco (modified)”, and stays on when the next song asks for the same preset. When it changes one of your own, Update, beside Save, puts the sound into the preset itself; FluidEQ’s own presets are never changed.
 8. A conversation follows its record: tune the same song or album again and it comes back. The ⋯ menu at the top holds the size of the text, your Claude accounts, and Use your own AI, which lets an AI assistant you already use tune your sound with the same tools: its own chapter, Use your own AI, follows.
 9. Under Equalizer APO only the Curve is heard across the system; the rest of the draft plays in the Library player.
