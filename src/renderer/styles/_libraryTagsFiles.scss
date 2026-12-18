@@ -27,9 +27,27 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 8px 16px;
 }
 
+// One over the other, the two choices share their columns: the names, the
+// boxes, then what each choice does, so the two boxes start on one line.
+// Each choice started where its own name ended, "Album name" a word longer
+// than "File names", and what it does wrapped rather than ran past the page
+// (Ivan, 2026-12-18: "improve responsive on the Fix tags page, there is a
+// mess there").
 @container tag-page (max-width: #{$bp-md}) {
   .library-tags-set__naming {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+  }
+
+  .library-tags-set__naming > .library-tags-files {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+
+    > .library-tags-files__status {
+      grid-column: 3;
+      min-width: 0;
+      white-space: normal;
+    }
   }
 }
 
@@ -62,6 +80,28 @@ SPDX-License-Identifier: GPL-3.0-or-later
     min-height: $control-height-sm;
     padding-block: 4px;
     font-size: $studio-text-tree;
+  }
+}
+
+// The closed box, one line at the toolbar's height: the choice, then what
+// it would give in the quiet ink, cut short before it wraps. Its two lines
+// stood the album's box a head taller than the file names' beside it,
+// which shows no example for "Keep as they are" (Ivan, 2026-12-18, the Fix
+// tags page: "there is a mess there"). The open menu keeps both lines.
+.library-tags-files__pick.dropdown > [role='menu'] .library-tags-files__option {
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+
+  > span {
+    flex: none;
+  }
+
+  small {
+    min-width: 0;
   }
 }
 
