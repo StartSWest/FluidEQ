@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+@use 'color' as *;
 @use 'framePanes' as *;
 @use 'frameRails' as *;
 @use 'plateTokens' as *;
@@ -62,6 +63,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // pane's colour (`_sliderPaneFace.scss`); glass in the Backdrop, as above.
 .mini-player:not(.is-backdrop) .player-sound .player-bands {
   @include slider-pane(var(--player-pane));
+}
+
+// The pane a Store slider brings has an edge of its own, a machined bezel:
+// a dark line round it and a lit line inside that, so a pane of another
+// metal than the sound pane round it stands apart from it rather than
+// bleeding into it (Ivan, 2026-12-18, Blued Steel's blue pane on the grey
+// plate: "add a nice border to the slider card to differentiate the blue
+// from the grey"). Inside its box, so nothing moves; only while the pane is
+// worn, never on the app's own floor.
+:scope[data-slider-cap]:not([data-slider-pane='app'])
+  .mini-player:not(.is-backdrop)
+  .player-sound
+  .player-bands {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #{$black} 55%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, #{$white} 12%, transparent);
 }
 
 .mini-player:not(.is-backdrop, .has-scene) .player-dock {
