@@ -324,6 +324,10 @@ export default {
     'measured by the engine on this mic, from the capsule to every app',
   'mic.delay.unknown': 'the engine has not measured this mic yet',
   'mic.rail.master': 'Mic processing',
+  'mic.rail.cleanGroup': 'Clean up',
+  'mic.rail.shapeGroup': 'Shape',
+  'mic.rail.finishGroup': 'Finish',
+  'mic.rail.windowsGroup': 'Windows',
   'mic.rail.note':
     'Every switch turns its stage fully off: no sound change, no delay. The number beside a stage is the delay it adds.',
   'mic.meter.noise': 'Noise taken',

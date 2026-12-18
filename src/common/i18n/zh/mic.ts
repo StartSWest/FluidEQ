@@ -303,6 +303,10 @@ export default {
   'mic.delay.measured': '由引擎在此麦克风上测得，从拾音头到每个应用',
   'mic.delay.unknown': '引擎尚未测量此麦克风',
   'mic.rail.master': '麦克风处理',
+  'mic.rail.cleanGroup': '清理',
+  'mic.rail.shapeGroup': '塑形',
+  'mic.rail.finishGroup': '收尾',
+  'mic.rail.windowsGroup': 'Windows',
   'mic.rail.note':
     '每个开关都会完全关闭对应环节：声音不变，也没有延迟。环节旁的数字是它增加的延迟。',
   'mic.meter.noise': '已去除噪声',

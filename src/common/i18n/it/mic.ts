@@ -337,6 +337,10 @@ export default {
     'misurato dal motore su questo microfono, dalla capsula a ogni app',
   'mic.delay.unknown': 'il motore non ha ancora misurato questo microfono',
   'mic.rail.master': 'Elaborazione del microfono',
+  'mic.rail.cleanGroup': 'Pulizia',
+  'mic.rail.shapeGroup': 'Modellazione',
+  'mic.rail.finishGroup': 'Finitura',
+  'mic.rail.windowsGroup': 'Windows',
   'mic.rail.note':
     'Ogni interruttore spegne del tutto il suo stadio: nessun cambio di suono, nessun ritardo. Il numero accanto a uno stadio è il ritardo che aggiunge.',
   'mic.meter.noise': 'Rumore tolto',

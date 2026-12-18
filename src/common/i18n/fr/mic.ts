@@ -341,6 +341,10 @@ export default {
     'mesuré par le moteur sur ce micro, de la capsule à chaque appli',
   'mic.delay.unknown': 'le moteur n’a pas encore mesuré ce micro',
   'mic.rail.master': 'Traitement du micro',
+  'mic.rail.cleanGroup': 'Nettoyage',
+  'mic.rail.shapeGroup': 'Mise en forme',
+  'mic.rail.finishGroup': 'Finition',
+  'mic.rail.windowsGroup': 'Windows',
   'mic.rail.note':
     'Chaque interrupteur coupe entièrement son étage : aucun changement de son, aucun délai. Le nombre à côté d’un étage est le délai qu’il ajoute.',
   'mic.meter.noise': 'Bruit retiré',

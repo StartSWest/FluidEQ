@@ -327,6 +327,10 @@ export default {
   'mic.delay.measured': 'इस माइक पर इंजन द्वारा मापी गई, कैप्सूल से हर ऐप तक',
   'mic.delay.unknown': 'इंजन ने अभी तक इस माइक को नहीं मापा',
   'mic.rail.master': 'माइक प्रोसेसिंग',
+  'mic.rail.cleanGroup': 'सफ़ाई',
+  'mic.rail.shapeGroup': 'आकार',
+  'mic.rail.finishGroup': 'अंतिम रूप',
+  'mic.rail.windowsGroup': 'Windows',
   'mic.rail.note':
     'हर स्विच अपने चरण को पूरी तरह बंद करता है: न आवाज़ में बदलाव, न देरी। चरण के पास की संख्या वह देरी है जो वह जोड़ता है।',
   'mic.meter.noise': 'हटाया गया शोर',

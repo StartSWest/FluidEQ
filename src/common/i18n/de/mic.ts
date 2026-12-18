@@ -341,6 +341,10 @@ export default {
     'von der Engine an diesem Mikrofon gemessen, von der Kapsel bis in jede App',
   'mic.delay.unknown': 'die Engine hat dieses Mikrofon noch nicht gemessen',
   'mic.rail.master': 'Mikrofon bearbeiten',
+  'mic.rail.cleanGroup': 'Bereinigen',
+  'mic.rail.shapeGroup': 'Formen',
+  'mic.rail.finishGroup': 'Abschluss',
+  'mic.rail.windowsGroup': 'Windows',
   'mic.rail.note':
     'Jeder Schalter schaltet seine Stufe ganz ab: keine Klangänderung, keine Verzögerung. Die Zahl neben einer Stufe ist die Verzögerung, die sie hinzufügt.',
   'mic.meter.noise': 'Entferntes Rauschen',

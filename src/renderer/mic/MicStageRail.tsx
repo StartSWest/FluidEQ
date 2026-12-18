@@ -40,22 +40,39 @@ export type TMicStage =
   | 'reverb'
   | 'maximizer';
 
+/**
+ * The rail's groups, each under its own heading as the DSP rail's are (Ivan,
+ * 2026-12-17: "instead of the dividers, something like DSP: by groups, a
+ * heading per group and the options inside"), in the engine's order.
+ */
+type TMicStageGroup = 'clean' | 'shape' | 'finish';
+
+const MIC_STAGE_GROUPS: readonly {
+  id: TMicStageGroup;
+  labelKey: TranslationKey;
+}[] = [
+  { id: 'clean', labelKey: 'mic.rail.cleanGroup' },
+  { id: 'shape', labelKey: 'mic.rail.shapeGroup' },
+  { id: 'finish', labelKey: 'mic.rail.finishGroup' },
+];
+
 export const MIC_STAGES: readonly {
   id: TMicStage;
   labelKey: TranslationKey;
+  group: TMicStageGroup;
 }[] = [
-  { id: 'lowCut', labelKey: 'mic.stage.lowCut' },
-  { id: 'denoise', labelKey: 'mic.stage.cleaner' },
-  { id: 'gate', labelKey: 'mic.stage.gate' },
+  { id: 'lowCut', labelKey: 'mic.stage.lowCut', group: 'clean' },
+  { id: 'denoise', labelKey: 'mic.stage.cleaner', group: 'clean' },
+  { id: 'gate', labelKey: 'mic.stage.gate', group: 'clean' },
   // After the gate, where the engine runs it (`voice_level.h`).
-  { id: 'level', labelKey: 'mic.stage.level' },
-  { id: 'deEsser', labelKey: 'mic.stage.deEsser' },
-  { id: 'eq', labelKey: 'mic.stage.eq' },
-  { id: 'dynamics', labelKey: 'mic.stage.compressor' },
+  { id: 'level', labelKey: 'mic.stage.level', group: 'shape' },
+  { id: 'deEsser', labelKey: 'mic.stage.deEsser', group: 'shape' },
+  { id: 'eq', labelKey: 'mic.stage.eq', group: 'shape' },
+  { id: 'dynamics', labelKey: 'mic.stage.compressor', group: 'shape' },
   // After Dynamics and before the Maximizer, where the engine runs it
   // (`reverb.h`): the limiter holds the voice and its tail together.
-  { id: 'reverb', labelKey: 'mic.stage.reverb' },
-  { id: 'maximizer', labelKey: 'mic.stage.limiter' },
+  { id: 'reverb', labelKey: 'mic.stage.reverb', group: 'finish' },
+  { id: 'maximizer', labelKey: 'mic.stage.limiter', group: 'finish' },
 ];
 
 /** Whether a stage is doing anything to the voice right now. */
@@ -379,7 +396,11 @@ const MicStageRail = ({
           />
         </span>
       </div>
-      {MIC_STAGES.map(({ id, labelKey }) => {
+      {MIC_STAGE_GROUPS.map((group) => (
+        <div className="mic-rail__group" key={group.id}>
+          <span className="dsp-rail-group-label">{t(group.labelKey)}</span>
+          {MIC_STAGES.filter((stage) => stage.group === group.id).map(
+            ({ id, labelKey }) => {
         const on = settings.enabled && micStageOn(settings, id);
         const switched = micStageOn(settings, id);
         return (
@@ -429,14 +450,20 @@ const MicStageRail = ({
             </button>
           </DspRailRow>
         );
-      })}
+            },
+          )}
+        </div>
+      ))}
       {/* The maker's own effects are Windows' registration, not the rack's,
-          so the rack's switch does not govern them: under every stage, past
-          a divider, on a row of their own (Ivan, 2026-11-25: "I don't like
-          it on top of my processing. Put it at the bottom of all the
-          filters with a divider"). Always there, available or not, so
-          nothing moves when the engine's reading arrives. */}
+          so the rack's switch does not govern them: under every stage, in a
+          group of their own (Ivan, 2026-11-25: "Put it at the bottom of all
+          the filters"; 2026-12-17: groups with headings instead of
+          dividers). Always there, available or not, so nothing moves when
+          the engine's reading arrives. */}
       <div className="mic-rail__own">
+        <span className="dsp-rail-group-label">
+          {t('mic.rail.windowsGroup')}
+        </span>
         <DspRailRow
           name={t('mic.stage.own')}
           isActive={active === 'own'}

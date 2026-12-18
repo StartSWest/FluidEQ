@@ -325,6 +325,10 @@ export default {
   'mic.delay.measured': 'このマイクでエンジンが測定、カプセルから各アプリまで',
   'mic.delay.unknown': 'エンジンはまだこのマイクを測定していません',
   'mic.rail.master': 'マイクの処理',
+  'mic.rail.cleanGroup': 'クリーンアップ',
+  'mic.rail.shapeGroup': '整形',
+  'mic.rail.finishGroup': '仕上げ',
+  'mic.rail.windowsGroup': 'Windows',
   'mic.rail.note':
     '各スイッチはその段を完全にオフにします。音も遅延も変わりません。段の横の数字はその段が加える遅延です。',
   'mic.meter.noise': '除去したノイズ',

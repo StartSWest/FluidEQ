@@ -338,6 +338,10 @@ export default {
     'medido por el motor en este micrófono, de la cápsula a cada app',
   'mic.delay.unknown': 'el motor aún no ha medido este micrófono',
   'mic.rail.master': 'Procesar el micrófono',
+  'mic.rail.cleanGroup': 'Limpieza',
+  'mic.rail.shapeGroup': 'Forma',
+  'mic.rail.finishGroup': 'Acabado',
+  'mic.rail.windowsGroup': 'Windows',
   'mic.rail.note':
     'Cada interruptor apaga su etapa por completo: sin cambio de sonido ni retardo. El número junto a una etapa es el retardo que añade.',
   'mic.meter.noise': 'Ruido quitado',

@@ -305,6 +305,10 @@ export default {
   'mic.delay.measured': '由引擎在此麥克風上測得，從拾音頭到每個應用程式',
   'mic.delay.unknown': '引擎尚未測量此麥克風',
   'mic.rail.master': '麥克風處理',
+  'mic.rail.cleanGroup': '清理',
+  'mic.rail.shapeGroup': '塑形',
+  'mic.rail.finishGroup': '收尾',
+  'mic.rail.windowsGroup': 'Windows',
   'mic.rail.note':
     '每個開關都會完全關閉對應環節：聲音不變，也沒有延遲。環節旁的數字是它增加的延遲。',
   'mic.meter.noise': '已去除雜訊',

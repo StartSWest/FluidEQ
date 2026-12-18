@@ -336,6 +336,10 @@ export default {
     'medido pelo motor neste microfone, da cápsula até cada app',
   'mic.delay.unknown': 'o motor ainda não mediu este microfone',
   'mic.rail.master': 'Processar o microfone',
+  'mic.rail.cleanGroup': 'Limpeza',
+  'mic.rail.shapeGroup': 'Moldagem',
+  'mic.rail.finishGroup': 'Acabamento',
+  'mic.rail.windowsGroup': 'Windows',
   'mic.rail.note':
     'Cada chave desliga sua etapa por completo: sem mudança de som, sem atraso. O número ao lado de uma etapa é o atraso que ela adiciona.',
   'mic.meter.noise': 'Ruído retirado',

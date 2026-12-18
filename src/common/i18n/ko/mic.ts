@@ -324,6 +324,10 @@ export default {
   'mic.delay.measured': '이 마이크에서 엔진이 측정, 캡슐부터 모든 앱까지',
   'mic.delay.unknown': '엔진이 아직 이 마이크를 측정하지 않았습니다',
   'mic.rail.master': '마이크 처리',
+  'mic.rail.cleanGroup': '정리',
+  'mic.rail.shapeGroup': '다듬기',
+  'mic.rail.finishGroup': '마무리',
+  'mic.rail.windowsGroup': 'Windows',
   'mic.rail.note':
     '각 스위치는 그 단계를 완전히 끕니다. 소리도 지연도 바뀌지 않습니다. 단계 옆의 숫자는 그 단계가 더하는 지연입니다.',
   'mic.meter.noise': '제거한 소음',
