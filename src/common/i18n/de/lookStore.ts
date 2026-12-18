@@ -35,7 +35,7 @@ const lookStore = {
   'lookStore.place.theme': 'Fensterthemen',
   'lookStore.place.theme.blurb': 'Das ganze Fenster auf einmal',
   'lookStore.place.yours': 'Ihre',
-  'lookStore.place.yours.blurb': 'Ihre Looks, auf jedem Computer',
+  'lookStore.place.yours.blurb': 'Ihre Looks und Szenen, auf jedem Computer',
   'lookStore.kind.rack': 'DSP-Skin',
   'lookStore.kind.theme': 'Fensterthema',
   'lookStore.kind.newer': 'Neuerer Look',
@@ -201,8 +201,11 @@ const lookStore = {
   'lookStore.buy.gone': 'Dieser Look wird nicht mehr verkauft.',
   'lookStore.yours.title': 'Ihre',
   'lookStore.yours.lead':
-    'Jeder Look, den Sie haben, bereit auf jedem Computer, auf dem Sie sich anmelden',
-  'lookStore.yours.none': 'Looks, die Sie erhalten, erscheinen hier.',
+    'Jeder Look und jede Szene, die Ihnen gehören, bereit auf jedem Computer, auf dem Sie sich anmelden',
+  'lookStore.yours.none':
+    'Looks und Szenen, die Sie erhalten, erscheinen hier.',
+  'lookStore.yours.kinds': 'Arten',
+  'lookStore.yours.allKinds': 'Alle Arten',
   'lookStore.scenes.create': 'Szene erstellen',
   'lookStore.scenes.createHint': 'Eine eigene Szene im Studio erstellen',
 };

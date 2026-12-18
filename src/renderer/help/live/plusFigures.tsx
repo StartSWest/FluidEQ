@@ -282,8 +282,13 @@ export const VisualizersDrawing = () => {
             <GalleryToolbar
               filters={{ sort: 'liked', text: '' }}
               onFilters={nothing}
-              onMine={nothing}
-              action={<CreateSceneButton onCreate={nothing} />}
+              action={
+                <CreateSceneButton
+                  onCreate={nothing}
+                  onMine={nothing}
+                  mineCount={4}
+                />
+              }
             />
             <GalleryList
               list={{ scenes, more: false, loading: false, loaded: true }}
@@ -339,7 +344,6 @@ export const PlusOfferDrawing = () => (
         <GalleryToolbar
           filters={{ sort: 'liked', text: '' }}
           onFilters={nothing}
-          onMine={nothing}
         />
         <PlusOffer plus={NOT_A_MEMBER} />
       </div>

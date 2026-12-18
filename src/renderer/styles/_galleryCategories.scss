@@ -173,7 +173,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   font-size: $text-small;
 }
 
-// Which app's scenes: the toolbar's own segments.
-.gallery-apps {
-  flex: none;
+// Which app's scenes: a key as the categories' (`GalleryAppMenu`), with no
+// mark before its name.
+.gallery-app.is-chosen {
+  padding-left: 12px;
 }

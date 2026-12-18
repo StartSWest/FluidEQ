@@ -29,25 +29,24 @@ afterEach(() => {
 
 const show = (filters: IBrowseFilters) => {
   const onFilters = jest.fn();
-  const onMine = jest.fn();
   render(
     <I18nProvider>
-      <GalleryToolbar filters={filters} onFilters={onFilters} onMine={onMine} />
+      <GalleryToolbar filters={filters} onFilters={onFilters} />
     </I18nProvider>,
   );
-  return { onFilters, onMine };
+  return { onFilters };
 };
 
-it('sorts, searches and opens the member’s own scenes', () => {
-  const { onFilters, onMine } = show({ sort: 'liked', text: '' });
+it('sorts and searches, with no way to the member’s own scenes of its own', () => {
+  const { onFilters } = show({ sort: 'liked', text: '' });
   fireEvent.click(screen.getByRole('button', { name: 'Newest' }));
   expect(onFilters).toHaveBeenLastCalledWith({ sort: 'new', text: '' });
   fireEvent.change(screen.getByRole('searchbox'), {
     target: { value: 'neon' },
   });
   expect(onFilters).toHaveBeenLastCalledWith({ sort: 'liked', text: 'neon' });
-  fireEvent.click(screen.getByRole('button', { name: /Your scenes/ }));
-  expect(onMine).toHaveBeenCalledTimes(1);
+  // Under Create scene's menu since 2026-12-17 (`galleryCreateScene`).
+  expect(screen.queryByRole('button', { name: /Your scenes/ })).toBeNull();
 });
 
 it('picks a category from the key’s panel, and the same one again lets it go', () => {

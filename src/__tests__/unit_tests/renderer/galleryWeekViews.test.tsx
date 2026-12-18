@@ -146,7 +146,6 @@ describe('the toolbar', () => {
         <GalleryToolbar
           filters={filters}
           onFilters={onFilters}
-          onMine={jest.fn()}
           signedIn={signedIn}
         />
       </I18nProvider>,

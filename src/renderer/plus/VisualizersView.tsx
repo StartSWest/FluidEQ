@@ -136,11 +136,17 @@ export default function VisualizersView({
           <GalleryToolbar
             filters={filters}
             onFilters={setBrowseFilters}
-            onMine={() => openGalleryPage({ kind: 'mine' })}
-            mineCount={me === undefined ? undefined : (mineCount ?? null)}
             signedIn={me !== undefined}
             action={
-              <CreateSceneButton onCreate={() => openPlusPlace('studio')} />
+              <CreateSceneButton
+                onCreate={() => openPlusPlace('studio')}
+                onMine={
+                  me === undefined
+                    ? undefined
+                    : () => openGalleryPage({ kind: 'mine' })
+                }
+                mineCount={me === undefined ? undefined : (mineCount ?? null)}
+              />
             }
           />
         ) : (

@@ -110,7 +110,8 @@ const PLUS_CHAPTERS = [
             text: 'help.gallery.categories',
           },
           {
-            target: '.gallery-apps',
+            // One key with its menu since 2026-12-17 (the bar on one line).
+            target: '.gallery-app',
             name: 'plus.gallery.app',
             text: 'help.gallery.app',
           },
@@ -120,10 +121,9 @@ const PLUS_CHAPTERS = [
             text: 'help.gallery.card',
           },
           {
-            // Any button there: it took the Library hero's face on
-            // 2026-11-17 and its `.button` class with it, and a callout
-            // named by that class pointed at nothing.
-            target: '.gallery-toolbar__own button',
+            // Create scene's arrow, which opens the scenes the member made
+            // (Ivan, 2026-12-17: they left the bar for that menu).
+            target: '.gallery-create__more',
             name: 'plus.gallery.mine',
             text: 'help.gallery.mine',
           },

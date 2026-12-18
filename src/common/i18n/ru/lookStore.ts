@@ -35,7 +35,7 @@ const lookStore = {
   'lookStore.place.theme': 'Темы окна',
   'lookStore.place.theme.blurb': 'Всё окно сразу',
   'lookStore.place.yours': 'Ваши',
-  'lookStore.place.yours.blurb': 'Ваши стили, на любом компьютере',
+  'lookStore.place.yours.blurb': 'Ваши стили и сцены, на любом компьютере',
   'lookStore.kind.rack': 'Скин DSP',
   'lookStore.kind.theme': 'Тема окна',
   'lookStore.kind.newer': 'Новый стиль',
@@ -197,8 +197,10 @@ const lookStore = {
   'lookStore.buy.gone': 'Этот стиль больше не продаётся.',
   'lookStore.yours.title': 'Ваши',
   'lookStore.yours.lead':
-    'Все ваши стили, готовые на каждом компьютере, где вы входите в аккаунт',
-  'lookStore.yours.none': 'Стили, которые вы получите, появятся здесь.',
+    'Все ваши стили и сцены, готовые на каждом компьютере, где вы входите в аккаунт',
+  'lookStore.yours.none': 'Стили и сцены, которые вы получите, появятся здесь.',
+  'lookStore.yours.kinds': 'Виды',
+  'lookStore.yours.allKinds': 'Все виды',
   'lookStore.scenes.create': 'Создать сцену',
   'lookStore.scenes.createHint': 'Создайте свою сцену в Studio',
 };

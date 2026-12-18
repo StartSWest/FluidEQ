@@ -13,6 +13,7 @@ import {
 } from 'react';
 import type { TranslationKey } from 'common/i18n/en';
 import {
+  lookIsOut,
   lookIsTheirs,
   type ILookListing,
   type TLookListingKind,
@@ -29,6 +30,13 @@ import LookPage from './LookPage';
 import LookCard from './LookCard';
 import LooksPlusBand, { plusBandShows } from './LooksPlusBand';
 import ShelfParade from './ShelfParade';
+import {
+  useBoughtScenes,
+  YoursKindFilter,
+  YoursShelf,
+  yoursKinds,
+  type TYoursFilter,
+} from './StoreYours';
 import {
   askWhenWindowReturns,
   clearLookPageRequest,
@@ -59,8 +67,9 @@ export const isStoreLookPlace = (place: string): place is TStoreLookPlace =>
 
 /**
  * The places with a search at the top right of their head: each kind's shelf
- * (Ivan, 2026-12-17: "Put the search bar on the top right"). Featured is
- * rows of every kind and Yours the account's own; neither has one.
+ * (Ivan, 2026-12-17: "Put the search bar on the top right") and Yours ("We
+ * need a search on the yours to that page"). Featured is rows of every kind,
+ * and has none.
  */
 const SEARCHED: readonly TStoreLookPlace[] = [
   'graphs',
@@ -70,6 +79,7 @@ const SEARCHED: readonly TStoreLookPlace[] = [
   'meters',
   'rack',
   'theme',
+  'yours',
 ];
 
 /**
@@ -115,7 +125,13 @@ const HEAD: Record<
   yours: { title: 'lookStore.yours.title', lead: 'lookStore.yours.lead' },
 };
 
-/** The looks a place lists: what is sold, and what the account has, Plus's included. */
+/**
+ * The looks a place lists: a shelf, what is sold and what the account may
+ * wear (Plus's included); Yours, only what the account owns, bought with
+ * credits or given (Ivan, 2026-12-17: "for users that have Plus, yours is
+ * only the ones they purchased via coins"). An administrator owns every look
+ * by the server's rule, so theirs lists them all.
+ */
 const shownIn = (
   place: TStoreLookPlace,
   listing: ILookListing[],
@@ -123,7 +139,7 @@ const shownIn = (
 ): ILookListing[] => {
   if (place === 'yours') {
     const now = Date.now();
-    return listing.filter((look) => lookIsTheirs(look, plusMember, now));
+    return listing.filter((look) => look.owned && lookIsOut(look, now));
   }
   const drawn = listing.filter(({ kind }) => SHELF_KINDS.includes(kind));
   if (place === 'featured') {
@@ -194,6 +210,14 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
   }>({ place, text: '' });
   const query = search.place === place ? search.text : '';
   const words = lookQueryWords(query);
+  // Yours' kind, as the search is kept: while Yours is the page, every kind
+  // again once another page was opened.
+  const [kindPick, setKindPick] = useState<{
+    place: TStoreLookPlace;
+    value: TYoursFilter;
+  }>({ place, value: 'all' });
+  const yoursFilter = kindPick.place === place ? kindPick.value : 'all';
+  const bought = useBoughtScenes();
   const { known, listing, failure, plusMember } = useLookStore();
   // A page belongs to the rail's visit it was opened in (`useStoreRailVisit`).
   const visit = useStoreRailVisit();
@@ -222,6 +246,10 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
     }
   }, [requested, listing, visit]);
   const looks = shownIn(place, listing, plusMember);
+  const kinds = place === 'yours' ? yoursKinds(looks, bought) : [];
+  const filter = kinds.some((kind) => kind === yoursFilter)
+    ? yoursFilter
+    : 'all';
   const opened =
     open === undefined ? undefined : listing.find(({ id }) => id === open);
 
@@ -299,19 +327,26 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
       looks: shownIn(shelf, listing, plusMember),
     }));
     content = <FeaturedFront shelves={shelves} onOpen={setOpen} />;
+  } else if (place === 'yours') {
+    content = (
+      <YoursShelf
+        looks={looks}
+        scenes={bought}
+        filter={filter}
+        words={words}
+        query={query}
+        onOpen={setOpen}
+        onClear={() => setSearch({ place, text: '' })}
+      />
+    );
   } else if (looks.length === 0) {
-    content =
-      place === 'yours' ? (
-        <p className="look-store__none">{t('lookStore.yours.none')}</p>
-      ) : (
-        <Coming />
-      );
+    content = <Coming />;
   } else {
     // A kind's shelf: Plus at its head for somebody without it, its newest
     // for anybody else, then its cards.
-    const kind = place === 'yours' ? undefined : SHELF_KIND[place];
+    const kind = SHELF_KIND[place];
     let head: ReactNode = null;
-    if (kind !== undefined && kind !== 'newer') {
+    if (kind !== 'newer') {
       head = plusBandShows(plusMember, looks, Date.now()) ? (
         <LooksPlusBand kind={kind} looks={looks} onOpen={setOpen} />
       ) : (
@@ -355,6 +390,13 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
           <h2 className="look-store__title">{t(HEAD[place].title)}</h2>
           <p className="look-store__lead">{t(HEAD[place].lead)}</p>
         </div>
+        {place === 'yours' && (
+          <YoursKindFilter
+            kinds={kinds}
+            value={filter}
+            onPick={(value) => setKindPick({ place, value })}
+          />
+        )}
         {SEARCHED.includes(place) && (
           <GallerySearch
             value={query}

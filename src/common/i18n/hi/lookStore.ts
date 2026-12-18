@@ -33,7 +33,7 @@ const lookStore = {
   'lookStore.place.theme': 'विंडो थीम',
   'lookStore.place.theme.blurb': 'पूरी विंडो एक साथ',
   'lookStore.place.yours': 'आपके',
-  'lookStore.place.yours.blurb': 'आपके लुक, हर कंप्यूटर पर',
+  'lookStore.place.yours.blurb': 'आपके लुक और सीन, हर कंप्यूटर पर',
   'lookStore.kind.rack': 'DSP स्किन',
   'lookStore.kind.theme': 'विंडो थीम',
   'lookStore.kind.newer': 'नया लुक',
@@ -194,8 +194,10 @@ const lookStore = {
   'lookStore.buy.gone': 'यह लुक अब बिकता नहीं।',
   'lookStore.yours.title': 'आपके',
   'lookStore.yours.lead':
-    'आपका हर लुक, हर उस कंप्यूटर पर तैयार जिस पर आप साइन इन करते हैं',
-  'lookStore.yours.none': 'आप जो लुक लेंगे, वे यहाँ दिखेंगे।',
+    'आपका हर लुक और सीन, हर उस कंप्यूटर पर तैयार जिस पर आप साइन इन करते हैं',
+  'lookStore.yours.none': 'आप जो लुक और सीन लेंगे, वे यहाँ दिखेंगे।',
+  'lookStore.yours.kinds': 'प्रकार',
+  'lookStore.yours.allKinds': 'सभी प्रकार',
   'lookStore.scenes.create': 'सीन बनाएँ',
   'lookStore.scenes.createHint': 'Studio में अपना सीन बनाएँ',
 };

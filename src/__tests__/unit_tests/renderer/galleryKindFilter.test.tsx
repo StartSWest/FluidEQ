@@ -182,32 +182,42 @@ describe('the gallery toolbar', () => {
         <GalleryToolbar
           filters={{ sort: 'new', text: '', category: 'water' }}
           onFilters={onFilters}
-          onMine={jest.fn()}
           signedIn
         />
       </I18nProvider>,
     );
-    const apps = screen.getByRole('group', { name: 'Made for' });
+    // One key with its menu, beside the categories' (2026-12-17).
+    const pick = (name: string) => {
+      fireEvent.click(screen.getByRole('button', { name: /^Made for: / }));
+      const menu = screen.getByRole('menu', { name: 'Made for' });
+      fireEvent.click(within(menu).getByRole('menuitemradio', { name }));
+    };
     expect(
-      within(apps).getByRole('button', { name: 'FluidEQ' }),
-    ).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(
-      within(apps).getByRole('button', { name: 'FluidWallpapers' }),
-    );
+      screen.getByRole('button', { name: 'Made for: FluidEQ' }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Made for: / }));
+    expect(
+      within(screen.getByRole('menu', { name: 'Made for' })).getByRole(
+        'menuitemradio',
+        { name: 'FluidEQ' },
+      ),
+    ).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(screen.getByRole('button', { name: /^Made for: / }));
+    pick('FluidWallpapers');
     expect(onFilters).toHaveBeenLastCalledWith({
       sort: 'new',
       text: '',
       category: 'water',
       app: 'wallpaper',
     });
-    fireEvent.click(within(apps).getByRole('button', { name: 'All' }));
+    pick('All');
     expect(onFilters).toHaveBeenLastCalledWith({
       sort: 'new',
       text: '',
       category: 'water',
       app: 'all',
     });
-    fireEvent.click(within(apps).getByRole('button', { name: 'FluidEQ' }));
+    pick('FluidEQ');
     expect(onFilters).toHaveBeenLastCalledWith({
       sort: 'new',
       text: '',

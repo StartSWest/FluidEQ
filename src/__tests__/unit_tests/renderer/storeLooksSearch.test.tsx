@@ -6,7 +6,8 @@
  * meters, as the DSP skin, and Windows theme. Put the search bar on the top
  * right"): typing narrows the shelf's cards by name; nothing matching says so
  * with the Scenes page's words and a way back; another shelf opens
- * unsearched. Featured and Yours have none.
+ * unsearched. Yours has one too ("We need a search on the yours to that
+ * page"); Featured has none.
  */
 
 import '@testing-library/jest-dom';
@@ -133,12 +134,13 @@ describe("a looks shelf's search", () => {
     'meters',
     'rack',
     'theme',
+    'yours',
   ] as const)('the %s shelf has it', async (place) => {
     await show(place);
     expect(field()).toBeInTheDocument();
   });
 
-  it.each(['featured', 'yours'] as const)('%s has none', async (place) => {
+  it.each(['featured'] as const)('%s has none', async (place) => {
     await show(place);
     expect(field()).toBeNull();
   });

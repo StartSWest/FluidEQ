@@ -4,10 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { FLUIDEQ_CREATOR_ID } from 'common/plusGallery';
 import type { IUnpublishedScene } from 'common/sceneStore';
-import { resolveSceneName } from 'common/scenePacks';
 import { ScenePicture } from '../plus/GalleryParts';
+import { ownedScenes } from '../plus/ownedScenes';
 import { openGalleryPage, openPlusPlace } from '../plus/plusNavigation';
 import { requestPlusTab } from '../plus/plusTabRequest';
 import { chooseGraphLook, useSelectedLookId } from '../utils/graphStyle';
@@ -19,20 +18,6 @@ import '../styles/Gallery.scss';
 
 /** Tiles on the panel: one row of the newest; the gallery has the rest. */
 const SHOWN = 4;
-
-interface IOwnedTile {
-  lookId: string;
-  name: string;
-  official: boolean;
-  /** Its maker took it out of the gallery; kept for this account (0103). */
-  unpublished: boolean;
-  ref: {
-    lookId: string;
-    authorId: string;
-    sceneId: string;
-    version: number;
-  };
-}
 
 interface IAccountScenesProps {
   /** The account's scenes as look ids, oldest got first (`my_store`). */
@@ -59,42 +44,13 @@ export default function AccountScenes({
   const official = useUsableScenes();
   const members = useUsableMemberScenes();
 
-  const tiles = [...owned].reverse().flatMap((lookId): IOwnedTile[] => {
-    const own = official.find((scene) => scene.lookId === lookId);
-    if (own) {
-      return [
-        {
-          lookId,
-          name: resolveSceneName(own, locale),
-          official: true,
-          unpublished: false,
-          ref: {
-            lookId,
-            authorId: FLUIDEQ_CREATOR_ID,
-            sceneId: own.id,
-            version: own.version,
-          },
-        },
-      ];
-    }
-    const member = members.find((scene) => scene.lookId === lookId);
-    return member
-      ? [
-          {
-            lookId,
-            name: resolveSceneName(member, locale),
-            official: false,
-            unpublished: unpublished.some((scene) => scene.lookId === lookId),
-            ref: {
-              lookId,
-              authorId: member.authorId,
-              sceneId: member.packId,
-              version: member.version,
-            },
-          },
-        ]
-      : [];
-  });
+  const tiles = ownedScenes(
+    [...owned].reverse(),
+    official,
+    members,
+    unpublished,
+    locale,
+  );
 
   const openGallery = () => {
     openPlusPlace('visualizers');

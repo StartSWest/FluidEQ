@@ -160,13 +160,12 @@ it under the terms of the GNU General Public License version 3 or later.
   gap: 10px;
 }
 
-// The search, the orders and Create scene on ONE row at the page's top (Ivan,
-// 2026-12-16: Create scene "top right inside galery"). It never wraps: the
-// search gives up its room first, then Create scene keeps only its glyph,
-// then the orders close up. French is the longest (its three orders alone
-// are 381px), and with both of those steps it still holds one row in the
-// narrowest gallery a 1024px window leaves beside an open side pane. Help's
-// drawing has no such bar around it, so it wraps as it always did.
+// The whole bar on ONE row at the page's top (Ivan, 2026-12-17: "vamos a
+// usar la 3"): the categories', the app's and the switches' keys, the
+// orders, then the search and Create scene at the right. It never wraps:
+// the search gives up its room first, then Create scene keeps only its
+// glyph, then the keys give up their words' ends, then the orders close up.
+// Help's drawing has no such bar around it, so it wraps as it always did.
 .gallery-pinned > .gallery-toolbar {
   flex-wrap: nowrap;
   // The bar's width, never its content's: a flex item's automatic minimum is
@@ -185,11 +184,15 @@ it under the terms of the GNU General Public License version 3 or later.
 
   // The search takes the free room before it now; Create scene stands right
   // after it, at the row's end, instead of splitting that room with it.
-  .gallery-create {
+  .gallery-create-group {
     margin-left: 0;
   }
 
-  @container gallery-bar (max-width: #{$bp-md}) {
+
+  // Measured in French, the longest (keys 361px, orders 352px): the whole
+  // row is 1018px with the search at its least, so under 1024 Create scene
+  // keeps only its glyph and the orders close up.
+  @container gallery-bar (max-width: #{$bp-lg}) {
     .gallery-create {
       gap: 0;
       padding-inline: 8px;
@@ -197,10 +200,31 @@ it under the terms of the GNU General Public License version 3 or later.
       // screen readers, and its title says where it goes.
       font-size: 0;
     }
+
+    .segmented.gallery-sorts .segmented__option {
+      padding-inline: 8px;
+    }
+  }
+
+  // Beside a side pane the keys and orders fill the row alone: the search
+  // and Create scene go under them, the search as wide as the row leaves.
+  @container gallery-bar (max-width: #{$bp-md}) {
+    flex-wrap: wrap;
+
+    .gallery-search {
+      flex: 1 1 280px;
+    }
   }
 
   @container gallery-bar (max-width: #{$bp-sm}) {
     gap: 6px;
+
+    // Last: the categories' and the app's keys give up the ends of their
+    // names before the row runs past the page.
+    .gallery-category {
+      flex: 0 1 auto;
+      min-width: 72px;
+    }
 
     .segmented.gallery-sorts .segmented__option {
       padding-inline: 6px;
@@ -312,28 +336,6 @@ it under the terms of the GNU General Public License version 3 or later.
   white-space: nowrap;
 }
 
-// The member's own pages at the filters' end, on the right. Never squeezed:
-// the categories beside it scroll in their own track instead.
-.gallery-toolbar__own {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  gap: $spacing-s;
-  margin-inline-start: auto;
-}
-
-// How many scenes Your scenes holds, quiet as the look picker's rail counts
-// them (`look-picker__place-count`). Two figures' room from the first frame,
-// held while it is asked, so the button never grows when the number lands.
-.gallery-toolbar__count {
-  min-width: 2ch;
-  color: $studio-t3;
-  font-size: $studio-text-meta;
-  font-variant-numeric: tabular-nums;
-  // One figure in the two's room sits between them, not against the label.
-  text-align: center;
-}
-
 // How many reported scenes wait. Red, the one colour here that asks for
 // attention; zero shows nothing.
 .gallery-toolbar__badge {
@@ -346,18 +348,9 @@ it under the terms of the GNU General Public License version 3 or later.
   @include badge-count($red, $ink);
 }
 
-// Categories, and the category a scene is published under: pills, because
-// they are chosen from a fixed list and never typed.
-// On the gallery's front page only: the Studio's publish dialog uses the same
-// pills, and a row rising inside a dialog that is itself arriving would move
-// twice.
-.gallery-pinned > .gallery-filters {
-  @include animate(rise-in, $motion-base, $ease-out, 80ms);
-}
-
-// The categories and, beside them, the switches that narrow whatever is
-// chosen ("Not mine yet").
-.gallery-filters,
+// The category a scene is published under: pills, because they are chosen
+// from a fixed list and never typed (the Studio's publish dialog).
+// The switches that narrow whatever is chosen ("Not mine yet").
 .gallery-switches,
 .gallery-chips {
   display: flex;
@@ -399,19 +392,9 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-// On the gallery's own page the categories stand behind one key with its
-// panel, beside the choice of app (`_galleryCategories.scss`; Ivan,
-// 2026-12-16: "B boton y panel"), and the switches in a track of their own:
-// one line at every width, nothing to scroll.
-.gallery-pinned > .gallery-filters {
-  flex: 1 1 100%;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.gallery-pinned > .gallery-filters > .gallery-switches {
+// On the gallery's own bar the switches stand in a track of their own beside
+// the categories' and the app's keys (`_galleryCategories.scss`).
+.gallery-pinned > .gallery-toolbar > .gallery-switches {
   @include segmented-track;
   flex-wrap: nowrap;
   gap: 2px;
@@ -447,7 +430,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 // After the shared track, whose own `flex` would otherwise win: the
 // switches keep their size.
-.gallery-pinned > .gallery-filters > .gallery-switches {
+.gallery-pinned > .gallery-toolbar > .gallery-switches {
   flex: none;
 }
 

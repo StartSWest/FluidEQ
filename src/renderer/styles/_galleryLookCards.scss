@@ -51,6 +51,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --look-kind: #{$text-muted};
 }
 
+// A bought scene among Yours' looks (`StoreYours`): the accent, the colour
+// Scenes wears everywhere in Plus.
+.look-card--scene {
+  --look-kind: #{$secondary-default};
+}
+
 .look-card__kind {
   display: flex;
   min-width: 0;

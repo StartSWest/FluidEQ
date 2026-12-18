@@ -37,6 +37,34 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// Yours' kinds, left of its search (Ivan, 2026-12-17): a segment per kind
+// where the head is wide, one key with the same choices in its menu where it
+// is not (`StoreYours`). Both are in the page and the head's width shows one.
+.look-store__head {
+  .yours-kinds {
+    flex: none;
+  }
+
+  .yours-kinds-key {
+    display: none;
+  }
+
+  @container gallery-bar (max-width: #{$bp-xl}) {
+    .yours-kinds {
+      display: none;
+    }
+
+    .yours-kinds-key {
+      display: inline-flex;
+    }
+  }
+}
+
+// Yours' sections, a kind each, under one another as Featured's rows are.
+.look-front.yours {
+  margin-top: $spacing-m;
+}
+
 .look-store__heading {
   display: flex;
   flex: 1 1 260px;
@@ -288,17 +316,58 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // Scenes' Create scene, at the right end of the gallery's search row (Ivan,
 // 2026-12-16: "move to top right inside galery"): the free room after the
 // sorts pushes it there, so it never wraps under them.
-.gallery-create {
+.gallery-create-group {
   display: inline-flex;
   flex: none;
+  margin-left: auto;
+}
+
+.gallery-create {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-left: auto;
 
   svg {
     width: 15px;
     height: 15px;
   }
+}
+
+// Create scene and its arrow read as one key: the arrow shares its edge, and
+// the corners between them are square.
+.gallery-create-group.has-menu > .gallery-create {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.gallery-create__more {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: -1px;
+  padding-inline: 7px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+// How many scenes the member made, beside Your scenes in the menu: two
+// figures' room from the first frame, held while it is asked.
+.gallery-create__count {
+  min-width: 2ch;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+// The menu's own glyphs, sized as its words.
+.gallery-create__menu svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
 }
 
 // The look the window wears now (`LookCard`): its foot says so in the accent,

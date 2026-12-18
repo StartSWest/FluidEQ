@@ -157,7 +157,6 @@ export default function GalleryLive() {
           <GalleryToolbar
             filters={{ sort: 'liked', text: '' }}
             onFilters={nothing}
-            onMine={nothing}
           />
           <PlusOffer plus={NOT_A_MEMBER} />
           <GalleryList
