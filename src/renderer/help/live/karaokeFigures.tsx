@@ -269,6 +269,12 @@ const KaraokeDrawing = () => {
           onEnd={nothing}
         />
         <div className="karaoke-workspace__stage is-backdrop-none has-song">
+          <KaraokeLyrics
+            song={HELP_SONG}
+            playheadMs={HELP_PLAYHEAD_MS}
+            onSeek={nothing}
+          />
+          {/* Under the words and over the chords, as the page has it. */}
           <KaraokeStageToolbar
             song={STAGE_SONG}
             guides={BOTH_GUIDES}
@@ -291,11 +297,6 @@ const KaraokeDrawing = () => {
             hasFullScreenTopBar
             onToggleFullScreenTopBar={nothing}
             onToggleFullScreen={nothing}
-          />
-          <KaraokeLyrics
-            song={HELP_SONG}
-            playheadMs={HELP_PLAYHEAD_MS}
-            onSeek={nothing}
           />
           <div className="karaoke-stage__guides" style={PITCH_STYLE}>
             <KaraokeChordGuide
