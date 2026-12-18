@@ -586,17 +586,17 @@ it under the terms of the GNU General Public License version 3 or later.
 // a `:has()` inside a `:has()` is not CSS, and the browser dropped the whole
 // rule written that way.
 #root:not(.is-chrome-idle)
-  > .window-titlebar:has(~ .app-workspace.is-app-full .center-workspace.is-graph-full) {
+  > .window-titlebar:has(
+    ~ .app-workspace.is-app-full .center-workspace.is-graph-full
+  ) {
   background: $surface-strip;
 }
 
-// And over Karaoke's full screen under a theme that names a page band: its
-// strip lays no band there (`_themePageBand.scss`; Ivan, 2026-12-18:
-// "Karaoke's header does not need the background"), so nothing lay behind
-// the header either and it stood see-through over the picture (Ivan, the
-// same day: "fix karaoke header app no bg").
-:root[data-frame-page-band]
-  #root:not(.is-chrome-idle)
+// And over Karaoke's full screen: its options are a capsule under the words
+// (`_karaokeStage.scss`) and draw no band from the window's top, so nothing
+// lies behind the header there either, and it stood see-through over the
+// picture (Ivan, 2026-12-18: "fix karaoke header app no bg").
+#root:not(.is-chrome-idle)
   > .window-titlebar:has(~ .app-workspace.is-karaoke-full) {
   background: $surface-strip;
 }

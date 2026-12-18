@@ -244,6 +244,8 @@ const KaraokeWorkspaceView = ({
     </button>
   );
 
+  // Over the graph in full screen the graph's own bar stands instead.
+  const hasStageToolbar = !(isFullScreen && isGraphOverlay);
   const stageToolbar = (
     <KaraokeStageToolbar
       leading={playlistExpand}
@@ -575,7 +577,6 @@ const KaraokeWorkspaceView = ({
               isGraphOverlay={isGraphOverlay}
             />
           )}
-          {!(isFullScreen && isGraphOverlay) && stageToolbar}
           {song ? (
             <>
               {/* Beside the words, because it is about the words.
@@ -602,6 +603,11 @@ const KaraokeWorkspaceView = ({
                   />
                 )}
               </KaraokeLiveValue>
+              {/* The stage's options under the words and over the chords, as
+                  the graph's stand at its plot's foot (Ivan, 2026-12-18:
+                  "like the graph's panel ... above the pitch lane and above
+                  the chords"). */}
+              {hasStageToolbar && stageToolbar}
               {/* Under the words, as the K1 mockup draws them: the chords as a
                   row of chips over the slim pitch lane, each the toolbar's
                   own toggle. */}
@@ -728,6 +734,7 @@ const KaraokeWorkspaceView = ({
               </div>
             )
           )}
+          {!song && hasStageToolbar && stageToolbar}
           {isDragging && (
             <div className="karaoke-workspace__drop-overlay" role="status">
               {t('karaoke.import.drop')}

@@ -11,6 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'theme' as *;
 @use 'libraryTokens' as *;
 @use 'karaokeTokens' as *;
+@use 'glass' as *;
 
 // THE STAGE OF THE K1 MOCKUP (Ivan, 2026-11-15, "K1 · Library twin", then
 // "this is not even near the mockups"): one quiet toolbar row at the top of
@@ -44,6 +45,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .karaoke-workspace__stage {
+  // The room the options' folds ask (`.karaoke-stage-bar` below): the
+  // stage's width, which the capsule, sized to what it holds, cannot be.
+  container: karaoke-stage-bar / inline-size;
   border: 0;
   border-radius: 0;
   display: flex;
@@ -55,42 +59,49 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // *** The toolbar *************************************************************
 
+// THE STAGE'S OPTIONS AS THE GRAPH'S (Ivan, 2026-12-18: "for this panel
+// let's do something like the graph's panel, put it at the bottom in the
+// centre, above the pitch lane and above the chords"): one crystal capsule,
+// the graph's reel's face (`GraphGallery.scss`), centred under the words and
+// over the chords, or at the stage's foot when neither guide shows. It was a
+// band across the stage's top. One line at every width, as the reel: the
+// labels fold to their glyphs and the song's name gives way first.
 .karaoke-stage-bar {
-  container: karaoke-stage-bar / inline-size;
+  @include scene-crystal;
+
   position: relative;
   z-index: 3;
   display: flex;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
   flex: 0 0 auto;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-self: center;
   align-items: center;
   gap: 8px;
-  // One band height everywhere (`$view-bar-height`; Ivan, 2026-11-16: "the
-  // bar the same height everywhere"), the row in the middle of it, as much
-  // over its 32px buttons as under (Ivan: "reduce the top padding a bit so it
-  // looks more centred in the band").
-  min-height: 0;
-  padding: $view-bar-air 12px 0;
-  // The band under the row is every page's (`ViewBar.scss`): across the
-  // stage column only, never over the playlist beside it, and in full screen
-  // from the window's top across the whole window, where the playlist card,
-  // lifted over the stage, stands on top of it. The same air under the row as
-  // over it, in both views.
-  --view-bar-foot: #{$view-bar-air};
+  margin: 0 auto 8px;
+  padding: 5px 5px 5px 12px;
+  border: 1px solid $card-edge;
+  border-radius: $card-radius;
 
-  // In full screen the row stands on the line every page's options do, the
-  // graph strip's (Ivan, 2026-11-16: "those top options always at the same
-  // level"): the stage starts 16px under the header and the strip's centre is
-  // 31px under it, so a row of 32px buttons with nothing above or below it
-  // centres there.
-  // Centred in its band in full screen too: the stage stands 16px under the
-  // header (the playlist card's own top, `App.scss`), so the row lifts all
-  // but the band's air of it (Ivan, 2026-11-16: "the top padding of the bar
-  // in full screen is too much").
-  .karaoke-workspace.is-fullscreen & {
-    min-height: $view-bar-row;
-    margin-top: $view-bar-air - 16px;
-    padding-block: 0;
+  :root.is-scene-column & {
+    border-color: color-mix(in srgb, var(--crystal-ink) 14%, transparent);
   }
+
+  // Its own face, so none of the row's band (`ViewBar.scss`).
+  &::before {
+    content: none;
+  }
+}
+
+// With no guide under it, it is the stage's foot: in full screen, over the
+// floating transport, it takes the room the guides take there
+// (`_karaokeMakerSizes.scss`).
+#root.has-now-playing.is-floating-bar:not(.is-bar-idle)
+  .karaoke-workspace.is-fullscreen
+  .karaoke-stage-bar:not(:has(~ .karaoke-stage__guides)) {
+  margin-bottom: calc(var(--now-playing-bar-height, 0px) + 8px);
 }
 
 // A two- or three-way switch: a hairline round it, the chosen part on the
@@ -262,13 +273,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// The name's row keeps room for the folded playlist's button beside it (its
-// 36px and the bar's 8px gap): at the whole row the button stood alone on a
-// row above the name. The switches after the name are wider than that room,
-// so they still start the next row.
+// Narrowest, the name gives way before anything else does: the page's
+// word goes, and the song's name ends in an ellipsis.
 @container karaoke-stage-bar (max-width: 560px) {
-  .karaoke-stage-bar .view-bar__crumb {
-    flex: 1 0 calc(100% - 44px);
+  .karaoke-stage-bar .view-bar__crumb > span {
+    display: none;
   }
 }
 

@@ -104,11 +104,3 @@ $rule: var(--frame-page-rule, transparent);
   background: $band;
   box-shadow: inset 0 -1px 0 $rule;
 }
-
-// Karaoke's top row is the stage's strip (`ViewBar.scss`): it keeps its own
-// line and no band behind it, the page's or its own (Ivan, 2026-12-18:
-// "Karaoke's header does not need the background, take it off").
-:root[data-frame-page-band] .karaoke-stage-bar::before {
-  border-bottom: 1px solid $rule;
-  background: none;
-}
