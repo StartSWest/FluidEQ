@@ -383,10 +383,16 @@ $plate-inner-radius: $frame-inner-radius;
   }
 
   // The rack's page, its bar, rail and stage together; at the plate's foot
-  // too while no graph stands under it.
+  // too while no graph stands under it. No side edges: kept as the column's
+  // boxes keep theirs (above), the page's see-through pixel stood between
+  // the end of its bar's line and the plate's rim, so the line stopped a
+  // pixel short of the side (Ivan, 2026-12-18, Bauhaus: "the DSP page has
+  // that little pixel at the end, the border doesn't reach the right side").
   > .middle-content > .workspace-tab-panel.workspace-tab-panel--dsp {
     margin-right: var(--plate-seam-room, 0px);
     margin-left: var(--plate-seam-room, 0px);
+    border-right-width: 0;
+    border-left-width: 0;
   }
 
   // No graph under it is no graph after it: Tune with AI's pane hangs from
