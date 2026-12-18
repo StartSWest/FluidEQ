@@ -55,12 +55,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
   inset: 0;
 }
 
-// The graph's own rules, a whisper of them: the picture is the subject. They
+// The graph's own rules under the picture, which stays the subject. They
 // run to the panel's top and fade out there rather than stopping on a line
-// (Ivan, 2026-10-25: "they need to fade in to the top, no gap").
+// (Ivan, 2026-10-25: "they need to fade in to the top, no gap"). Switched on,
+// they are there to be read: at 45%, fading over 64px of a 160px panel, they
+// were a whisper (Ivan, 2026-12-18: "make grid a bit more visible in the amp
+// UI when it is toggled on").
 .player-hero__paper {
-  opacity: 0.45;
-  mask-image: linear-gradient(transparent 0, #{$black} 64px);
+  opacity: 0.8;
+  mask-image: linear-gradient(transparent 0, #{$black} 40px);
 }
 
 .player-hero__trace canvas {
