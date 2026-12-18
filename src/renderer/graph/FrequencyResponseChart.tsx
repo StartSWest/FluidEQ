@@ -126,7 +126,8 @@ import {
   toggleGraphFullScreenTopBar,
   useGraphFullScreenTopBar,
 } from '../utils/fullScreenPins';
-import FullScreenToggles from '../widgets/FullScreenToggles';
+import { InTitlebarView } from '../shell/titlebarViewSlot';
+import { FullScreenKey, FullScreenPins } from '../widgets/FullScreenToggles';
 import ViewBar from '../widgets/ViewBar';
 import { setChromeHeld } from '../utils/idleChrome';
 import useIsGraphChromeIdle from './graphChromeIdle';
@@ -163,7 +164,6 @@ import StyleLookMenu from './StyleLookMenu';
 import useResponseCurves from './useResponseCurves';
 import shownCurves from './shownCurves';
 import isOwnAnimationEnd from '../utils/ownAnimationEnd';
-import { InTitlebarView } from '../shell/titlebarViewSlot';
 import GraphGallery from './GraphGallery';
 import EditLookKeyFace from './EditLookKeyFace';
 import liveTraceCurves from './liveTraceCurves';
@@ -1709,29 +1709,13 @@ const FrequencyResponseChart = ({
                   <path d="M2.5 2.5h11v11h-11zM2.5 6.2h11M2.5 9.8h11M6.2 2.5v11M9.8 2.5v11" />
                 </svg>
               </button>
-              {/* How to edit on the plot, behind a mark (Ivan, 2026-11-16).
-                  Only while there is something to drag: solo and a hidden EQ
-                  curve both take the band handles off the plot. */}
-              {!isLiveOutputForeground && !areHandlesHidden && (
-                <span
-                  className="graph-edit-hint-mark"
-                  role="img"
-                  aria-label={t('graph.editHint')}
-                  title={t('graph.editHint')}
-                >
-                  ?
-                </span>
-              )}
-            </>
-          }
-        />
-        {/* View and full screen, in the header after Help (Ivan, 2026-12-17:
-            "put that panel in the bar: after the last button, Help, put View
-            and all those toggles, and Go to full screen"); they floated over
-            the plot's corner. The window's restore button still leaves full
-            screen too, and Escape, and a double-click on the plot. */}
-        <InTitlebarView>
-          <span className="titlebar-view">
+              {/* View and full screen, after the grid's switch and before the
+                  "?", full screen or not: they belong to the graph (Ivan,
+                  2026-12-17: "I was talking about this bar", "on both full
+                  screen and non-full screen", "after the grid"). They floated
+                  over the plot's top corner. The window's restore button still leaves full
+                  screen too, and Escape, and a double-click on the plot. */}
+              <span className="graph-gallery-credit__view">
           <GraphViewMenu
             view={graphView}
             onChangeView={setGraphView}
@@ -1781,14 +1765,40 @@ const FrequencyResponseChart = ({
             hasPlaybackBackdrop={hasPlaybackBackdrop}
             backdropControls={backdropControls}
           />
-          <FullScreenToggles
+          <FullScreenKey
             isFullScreen={graphView === 'fullscreen'}
-            hasTopBar={hasTopBar}
-            onToggleTopBar={toggleGraphFullScreenTopBar}
             onToggleFullScreen={toggleGraphFullScreen}
           />
-          </span>
-        </InTitlebarView>
+              </span>
+              {/* How to edit on the plot, behind a mark (Ivan, 2026-11-16).
+                  Only while there is something to drag: solo and a hidden EQ
+                  curve both take the band handles off the plot. */}
+              {!isLiveOutputForeground && !areHandlesHidden && (
+                <span
+                  className="graph-edit-hint-mark"
+                  role="img"
+                  aria-label={t('graph.editHint')}
+                  title={t('graph.editHint')}
+                >
+                  ?
+                </span>
+              )}
+            </>
+          }
+        />
+        {/* The full screen's pins, what to keep on screen, in the header
+            after Help (`titlebarViewSlot`; Ivan, 2026-12-17: "perhaps we
+            can keep the header and stuff on top"), only in full screen. */}
+        {graphView === 'fullscreen' && (
+          <InTitlebarView>
+            <span className="titlebar-view">
+              <FullScreenPins
+                hasTopBar={hasTopBar}
+                onToggleTopBar={toggleGraphFullScreenTopBar}
+              />
+            </span>
+          </InTitlebarView>
+        )}
         {/* Its own subscriber, so that a badge which is absent almost all of the
             time does not wake the graph up to say so. */}
         <LiveClipWarning />

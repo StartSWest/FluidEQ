@@ -28,7 +28,7 @@ import '../styles/GraphGallery.scss';
  * its like and where it stands in the walk, with the looks either side of it
  * pictured beside it, a press on either stepping to it; the switches that
  * belong to the look open from the credit under the pointer or the keyboard.
- * View and full screen are in the header, after Help (`titlebarViewSlot`).
+ * View and full screen are the reel's last group, after its "?".
  * The reel is a crystal (`scene-crystal`), with its ink read from the
  * picture behind it alone (`useSceneInk.ts`).
  *

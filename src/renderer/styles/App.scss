@@ -1309,11 +1309,11 @@ $titlebar-tab-inline: 20px;
     pointer-events: none;
   }
 
-  // THE GRAPH'S VIEW, after Help, where a page shows the graph
-  // (`titlebarViewSlot`; Ivan, 2026-12-17: "after the last button, Help, put
-  // View and all those toggles, and Go to full screen"): its menu and its
-  // three keys on the capsule's plain tier, the switch after them past the
-  // same seam. Empty, the place takes no room.
+  // THE GRAPH'S FULL-SCREEN PINS, after Help, while the graph has the
+  // screen (`titlebarViewSlot`; Ivan, 2026-12-17: "perhaps we can keep the
+  // header and stuff on top"): the header's pin and the transport's on the
+  // capsule's plain tier, the switch after them past the same seam. Empty,
+  // the place takes no room.
   > .titlebar-instrument__view {
     position: relative;
     display: inline-flex;
@@ -1335,39 +1335,27 @@ $titlebar-tab-inline: 20px;
     }
   }
 
-  .titlebar-view,
-  .titlebar-view .view-bar__toggles {
+  .titlebar-view {
     display: inline-flex;
     align-items: center;
     gap: 2px;
   }
 
-  .titlebar-view .graph-solo,
   .titlebar-view .view-bar__icon {
     display: inline-flex;
+    width: 32px;
+    min-width: 0;
     height: $control-height-xs;
     min-height: 0;
     align-items: center;
     justify-content: center;
+    padding: 0;
     border-radius: $radius-xs;
     @include button-plain;
 
-    &.is-on,
-    &.is-live,
-    &[aria-expanded='true'] {
+    &[aria-pressed='true'] {
       @include button-face-plain-on;
     }
-  }
-
-  .titlebar-view .graph-solo {
-    gap: 6px;
-    padding: 0 8px;
-  }
-
-  .titlebar-view .view-bar__icon {
-    width: 32px;
-    min-width: 0;
-    padding: 0;
   }
 }
 

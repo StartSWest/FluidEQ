@@ -526,6 +526,39 @@ html:root
   }
 }
 
+// View and full screen, after the grid's switch and before the "?" (Ivan,
+// 2026-12-17: "after the grid"): one group with the same seam on either
+// side that parts the switches from the credit.
+.graph-gallery-credit__view {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.graph-gallery-credit__view::before,
+.graph-gallery-credit__view::after {
+  width: 1px;
+  height: 16px;
+  margin-inline: 4px;
+  background: currentcolor;
+  content: '';
+  opacity: 0.2;
+}
+
+// No seam after it when the "?" is not there to part it from.
+.graph-gallery-credit__view:last-child::after {
+  content: none;
+}
+
+.live-output-controls .graph-gallery-credit .view-bar__icon {
+  display: grid;
+  width: 28px;
+  height: $graph-strip-button;
+  place-items: center;
+  padding: 0;
+  border-radius: $radius-xs;
+}
+
 // Edit look's pencil, shown only on the narrow tier below; the word is the
 // key everywhere else.
 .graph-solo__glyph {
@@ -555,6 +588,11 @@ html:root
 
   .graph-gallery-credit .graph-solo__glyph {
     display: block;
+  }
+
+  .live-output-controls .graph-gallery-credit .graph-view-menu .graph-solo {
+    width: auto;
+    padding-inline: 8px;
   }
 
   .graph-gallery-credit .graph-solo__word {

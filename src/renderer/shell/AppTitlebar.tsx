@@ -264,8 +264,8 @@ const AppTitlebar = ({
             onAbout={help.onAbout}
             forumOpen={isForumOpen}
           />
-          {/* The graph's View and full screen, after Help, where a page
-              shows the graph (`titlebarViewSlot`). */}
+          {/* The graph's full-screen pins, after Help, while the graph has
+              the screen (`titlebarViewSlot`). */}
           <TitlebarViewSlot />
           <WindowModeSwitch />
         </div>
