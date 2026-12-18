@@ -127,6 +127,8 @@ const lookStore = {
   'lookStore.coming.title': '外观即将到来',
   'lookStore.coming.body': '商店一开放，这个货架就会摆满。场景现在就有。',
   'lookStore.coming.scenes': '查看场景',
+  'lookStore.search': '按名称搜索',
+  'lookStore.search.clear': '清除搜索',
   'lookStore.failed': '无法连接商店。请检查网络后重试。',
   'lookStore.retry': '重试',
   'lookStore.worn.title': '外观',

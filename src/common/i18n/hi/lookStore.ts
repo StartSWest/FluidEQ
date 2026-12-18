@@ -136,6 +136,8 @@ const lookStore = {
   'lookStore.coming.body':
     'स्टोर के खुलते ही यह शेल्फ़ भर जाएगी। सीन अभी तैयार हैं।',
   'lookStore.coming.scenes': 'सीन देखें',
+  'lookStore.search': 'नाम से खोजें',
+  'lookStore.search.clear': 'खोज साफ़ करें',
   'lookStore.failed':
     'स्टोर तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर से कोशिश करें।',
   'lookStore.retry': 'फिर से कोशिश करें',

@@ -141,6 +141,8 @@ const lookStore = {
   'lookStore.coming.body':
     'This shelf fills as soon as the Store opens it. Scenes are ready now.',
   'lookStore.coming.scenes': 'See scenes',
+  'lookStore.search': 'Search by name',
+  'lookStore.search.clear': 'Clear search',
   'lookStore.failed':
     'The Store could not be reached. Check the connection and try again.',
   'lookStore.retry': 'Try again',

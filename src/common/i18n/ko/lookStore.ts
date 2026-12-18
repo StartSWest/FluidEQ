@@ -134,6 +134,8 @@ const lookStore = {
   'lookStore.coming.body':
     '이 선반은 스토어가 여는 대로 채워집니다. 장면은 이미 준비되어 있습니다.',
   'lookStore.coming.scenes': '장면 보기',
+  'lookStore.search': '이름으로 검색',
+  'lookStore.search.clear': '검색 지우기',
   'lookStore.failed':
     '스토어에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.',
   'lookStore.retry': '다시 시도',

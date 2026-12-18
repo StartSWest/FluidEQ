@@ -134,6 +134,8 @@ const lookStore = {
   'lookStore.coming.body':
     'この棚は、ストアが開き次第いっぱいになります。シーンはもう並んでいます。',
   'lookStore.coming.scenes': 'シーンを見る',
+  'lookStore.search': '名前で検索',
+  'lookStore.search.clear': '検索をクリア',
   'lookStore.failed':
     'ストアに接続できませんでした。接続を確認して、もう一度お試しください。',
   'lookStore.retry': '再試行',

@@ -139,6 +139,8 @@ const lookStore = {
   'lookStore.coming.body':
     'Эта полка заполнится, как только «Магазин» её откроет. Сцены уже здесь.',
   'lookStore.coming.scenes': 'Смотреть сцены',
+  'lookStore.search': 'Поиск по названию',
+  'lookStore.search.clear': 'Очистить поиск',
   'lookStore.failed':
     'Не удалось связаться с Магазином. Проверьте подключение и попробуйте снова.',
   'lookStore.retry': 'Повторить',

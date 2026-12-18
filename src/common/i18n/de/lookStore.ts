@@ -142,6 +142,8 @@ const lookStore = {
   'lookStore.coming.body':
     'Dieses Regal füllt sich, sobald der Shop es öffnet. Szenen gibt es schon jetzt.',
   'lookStore.coming.scenes': 'Szenen ansehen',
+  'lookStore.search': 'Nach Namen suchen',
+  'lookStore.search.clear': 'Suche löschen',
   'lookStore.failed':
     'Der Shop ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
   'lookStore.retry': 'Erneut versuchen',

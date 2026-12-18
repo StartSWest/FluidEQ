@@ -142,6 +142,8 @@ const lookStore = {
   'lookStore.coming.body':
     'Este estante se llena en cuanto la Tienda lo abre. Las escenas ya están aquí.',
   'lookStore.coming.scenes': 'Ver escenas',
+  'lookStore.search': 'Buscar por nombre',
+  'lookStore.search.clear': 'Borrar la búsqueda',
   'lookStore.failed':
     'No se pudo llegar a la Tienda. Revisa la conexión e inténtalo de nuevo.',
   'lookStore.retry': 'Reintentar',

@@ -139,6 +139,8 @@ const lookStore = {
   'lookStore.coming.body':
     'Esta prateleira se enche assim que a Loja a abrir. As cenas já estão aqui.',
   'lookStore.coming.scenes': 'Ver cenas',
+  'lookStore.search': 'Buscar por nome',
+  'lookStore.search.clear': 'Limpar a busca',
   'lookStore.failed':
     'Não foi possível chegar à Loja. Verifique a conexão e tente de novo.',
   'lookStore.retry': 'Tentar de novo',

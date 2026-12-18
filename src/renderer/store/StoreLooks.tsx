@@ -17,7 +17,10 @@ import {
   type ILookListing,
   type TLookListingKind,
 } from '../../common/lookStore';
+import { lookMatches, lookQueryWords } from '../../common/lookSearch';
 import Glyph from '../community/Glyph';
+import GalleryEmpty from '../plus/GalleryEmpty';
+import GallerySearch from '../plus/GallerySearch';
 import { openPlusPlace } from '../plus/plusNavigation';
 import { useTranslation } from '../utils/I18nContext';
 import FeaturedFront, { type IFeaturedShelf } from './FeaturedFront';
@@ -53,6 +56,21 @@ export type TStoreLookPlace = (typeof STORE_LOOK_PLACES)[number];
 
 export const isStoreLookPlace = (place: string): place is TStoreLookPlace =>
   STORE_LOOK_PLACES.some((candidate) => candidate === place);
+
+/**
+ * The places with a search at the top right of their head: each kind's shelf
+ * (Ivan, 2026-12-17: "Put the search bar on the top right"). Featured is
+ * rows of every kind and Yours the account's own; neither has one.
+ */
+const SEARCHED: readonly TStoreLookPlace[] = [
+  'graphs',
+  'knobs',
+  'sliders',
+  'waves',
+  'meters',
+  'rack',
+  'theme',
+];
 
 /**
  * Each shelf by the kind of look it holds, as the server names it. A kind
@@ -168,7 +186,14 @@ function Coming() {
  * it sells one, each place says so and points at the scenes.
  */
 export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  // A search belongs to the page it was typed on: another shelf opens unsearched.
+  const [search, setSearch] = useState<{
+    place: TStoreLookPlace;
+    text: string;
+  }>({ place, text: '' });
+  const query = search.place === place ? search.text : '';
+  const words = lookQueryWords(query);
   const { known, listing, failure, plusMember } = useLookStore();
   // A page belongs to the rail's visit it was opened in (`useStoreRailVisit`).
   const visit = useStoreRailVisit();
@@ -293,14 +318,32 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
         <ShelfParade kind={kind} looks={looks} onOpen={setOpen} />
       );
     }
+    // The search narrows the cards only: the shelf's head stays where it
+    // is, so typing never moves the page under the field.
+    const found = looks.filter((look) =>
+      lookMatches(look.names, words, locale),
+    );
     content = (
       <>
         {head}
-        <div className="gallery-grid look-store__grid">
-          {looks.map((look) => (
-            <LookCard key={look.id} look={look} onOpen={setOpen} />
-          ))}
-        </div>
+        {found.length > 0 ? (
+          <div className="gallery-grid look-store__grid">
+            {found.map((look) => (
+              <LookCard key={look.id} look={look} onOpen={setOpen} />
+            ))}
+          </div>
+        ) : (
+          <GalleryEmpty glyph="looks">
+            <h2>{t('plus.gallery.empty.search', { query: query.trim() })}</h2>
+            <button
+              type="button"
+              className="button small"
+              onClick={() => setSearch({ place, text: '' })}
+            >
+              {t('lookStore.search.clear')}
+            </button>
+          </GalleryEmpty>
+        )}
       </>
     );
   }
@@ -308,8 +351,17 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
   return (
     <>
       <div className="gallery-pinned look-store__head">
-        <h2 className="look-store__title">{t(HEAD[place].title)}</h2>
-        <p className="look-store__lead">{t(HEAD[place].lead)}</p>
+        <div className="look-store__heading">
+          <h2 className="look-store__title">{t(HEAD[place].title)}</h2>
+          <p className="look-store__lead">{t(HEAD[place].lead)}</p>
+        </div>
+        {SEARCHED.includes(place) && (
+          <GallerySearch
+            value={query}
+            label={t('lookStore.search')}
+            onChange={(text) => setSearch({ place, text })}
+          />
+        )}
       </div>
       <div className="gallery-visualizers look-store">{content}</div>
     </>

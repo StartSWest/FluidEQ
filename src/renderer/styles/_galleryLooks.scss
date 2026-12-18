@@ -15,10 +15,34 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // Scenes and the looks read as one Store; only what a look has and a scene
 // has not is drawn here. Flat: no shadow, edges and the card surface alone.
 
+// The title and its line on the left, the shelf's search at the top right
+// (Ivan, 2026-12-17: "Put the search bar on the top right"). Where the
+// title's line and the field no longer fit side by side, the field wraps
+// under them and takes the row, never a scrollbar.
 .look-store__head {
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-s $spacing-m;
+
+  .gallery-search {
+    flex: 0 1 280px;
+    min-width: 0;
+  }
+
+  @container gallery-bar (max-width: #{$bp-md}) {
+    .gallery-search {
+      flex: 1 1 100%;
+      max-width: none;
+    }
+  }
+}
+
+.look-store__heading {
+  display: flex;
+  flex: 1 1 260px;
   flex-direction: column;
-  align-items: flex-start;
   gap: 2px;
+  min-width: 0;
 }
 
 .look-store__title {

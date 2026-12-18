@@ -1,13 +1,10 @@
 import type { ReactNode } from 'react';
 import type { TranslationKey } from 'common/i18n';
-import {
-  MAX_GALLERY_QUERY,
-  type TGallerySort,
-  type TPlusCategory,
-} from 'common/plusGallery';
+import type { TGallerySort, TPlusCategory } from 'common/plusGallery';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
 import GalleryCategoryPicker from './GalleryCategoryPicker';
+import GallerySearch from './GallerySearch';
 import GallerySortMenu, { type IGallerySortItem } from './GallerySortMenu';
 import type { TListApp } from './galleryListApp';
 import { useBrowseCounts, useGalleryServerViews } from './galleryStore';
@@ -132,22 +129,11 @@ export default function GalleryToolbar({
   return (
     <>
       <div className="gallery-toolbar">
-        <div className="gallery-search">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.5" />
-            <path d="M10.5 10.5L14 14" />
-          </svg>
-          <input
-            type="search"
-            value={filters.text}
-            maxLength={MAX_GALLERY_QUERY}
-            placeholder={t('plus.gallery.search')}
-            aria-label={t('plus.gallery.search')}
-            onChange={(event) =>
-              onFilters({ ...filters, text: event.target.value })
-            }
-          />
-        </div>
+        <GallerySearch
+          value={filters.text}
+          label={t('plus.gallery.search')}
+          onChange={(text) => onFilters({ ...filters, text })}
+        />
         <div
           className="segmented gallery-sorts"
           role="group"

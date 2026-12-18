@@ -146,6 +146,8 @@ const lookStore = {
   'lookStore.coming.body':
     'Ce rayon se remplit dès que la Boutique l’ouvre. Les scènes sont déjà là.',
   'lookStore.coming.scenes': 'Voir les scènes',
+  'lookStore.search': 'Rechercher par nom',
+  'lookStore.search.clear': 'Effacer la recherche',
   'lookStore.failed':
     'Impossible de joindre la Boutique. Vérifiez la connexion et réessayez.',
   'lookStore.retry': 'Réessayer',

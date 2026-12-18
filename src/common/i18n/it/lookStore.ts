@@ -141,6 +141,8 @@ const lookStore = {
   'lookStore.coming.body':
     'Questo scaffale si riempie appena il Negozio lo apre. Le scene ci sono già.',
   'lookStore.coming.scenes': 'Vedi le scene',
+  'lookStore.search': 'Cerca per nome',
+  'lookStore.search.clear': 'Cancella la ricerca',
   'lookStore.failed':
     'Impossibile raggiungere il Negozio. Controlla la connessione e riprova.',
   'lookStore.retry': 'Riprova',

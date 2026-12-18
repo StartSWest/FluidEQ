@@ -127,6 +127,8 @@ const lookStore = {
   'lookStore.coming.title': '外觀即將推出',
   'lookStore.coming.body': '商店一開放，這個貨架就會擺滿。場景現在就有。',
   'lookStore.coming.scenes': '查看場景',
+  'lookStore.search': '依名稱搜尋',
+  'lookStore.search.clear': '清除搜尋',
   'lookStore.failed': '無法連線到商店。請檢查網路後再試一次。',
   'lookStore.retry': '重試',
   'lookStore.worn.title': '外觀',
