@@ -225,18 +225,25 @@ $plate-inner-radius: $frame-inner-radius;
   // line on its first pixel (laid on the wrapper it would lie under the
   // row's band). Over the screen the row draws no rule of its own, the bezel
   // being the line; over a tab's page it does.
-  &:not(.is-graph-first)
+  //
+  // On the EQ page only. Under the rack's page the graph's row is the one
+  // every other page has under its page, the Library's: no band and no rule
+  // of the plate's; there the band's two lines stood over and under the row
+  // (Ivan, 2026-12-18, Bauhaus, the rack's page against the Library's: "on
+  // DSP it is showing the two borders, I don't like that", "for the main
+  // page yes, I want that border, in the rest of the pages no").
+  &#{$eq-page}:not(.is-graph-first)
     > .graph-wrapper:is(.has-card-head, .graph-card-panel) {
     border-top-color: var(--stage-rule);
   }
 
-  > .graph-wrapper.has-card-head .eq-layer-tabs {
+  &#{$eq-page} > .graph-wrapper.has-card-head .eq-layer-tabs {
     border-bottom-color: transparent;
     background: var(--frame-page-band, var(--stage-band));
     box-shadow: inset 0 1px 0 var(--stage-relief);
   }
 
-  > .graph-wrapper.graph-card-panel .eq-layer-tabs {
+  &#{$eq-page} > .graph-wrapper.graph-card-panel .eq-layer-tabs {
     border-bottom: 1px solid var(--stage-rule);
     background: var(--frame-page-band, var(--stage-band));
     box-shadow:
