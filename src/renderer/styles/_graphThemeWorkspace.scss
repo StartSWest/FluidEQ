@@ -574,8 +574,15 @@ it under the terms of the GNU General Public License version 3 or later.
   background: $surface-strip;
 }
 
+//
+// Not over the graph's own full screen: its options are in its reel at the
+// plot's foot and draw no band (Ivan, 2026-12-17), so nothing lies behind the
+// header there, and giving its face up left it see-through over the scene
+// (Ivan: "the top bar becoming transparent sometimes").
 #root:not(.is-chrome-idle)
-  > .window-titlebar:has(~ .app-workspace.is-app-full) {
+  > .window-titlebar:has(
+    ~ .app-workspace.is-app-full:not(:has(.center-workspace.is-graph-full))
+  ) {
   background: transparent;
 }
 
