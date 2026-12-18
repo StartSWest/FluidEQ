@@ -3238,11 +3238,13 @@ $graph-card-pages: list.join(
 // its legend folded to dots (it opens at four tenths now, `paneSizes.ts`).
 //
 // What parts them is the graph's own top edge, the card's rule between its
-// parts (`$card-edge`), with the divider's grip lying on it. The divider
-// takes no room and the split counts it as nothing (`measureSeam`): its
-// 12px strip hangs half over the page and half over the graph and takes a
-// drag along the whole width. Not with the graph expanded or full screen,
-// which are frames of their own.
+// parts (`$card-edge`). The divider takes no room and the split counts it
+// as nothing (`measureSeam`): its strip hangs under the graph's row of tabs,
+// its grip just under the row's hairline, as the EQ page's hangs under its
+// row (Ivan, 2026-12-18: "move the splitter as it is on the main EQ page:
+// below the header, not on top, for all the other pages"); it lay on the
+// seam over the row. It takes a drag along the whole width. Not with the
+// graph expanded or full screen, which are frames of their own.
 .center-workspace:not(.is-graph-first, .is-graph-full):has(
     > .graph-wrapper
   ):has(> .middle-content > :is(#{$section-card-pages})) {
@@ -3265,8 +3267,15 @@ $graph-card-pages: list.join(
 
     > .karaoke-pane-splitter.is-horizontal {
       position: absolute;
-      top: -6px;
+      top: calc(#{$eq-row-height} - 2px);
       left: 0;
+      height: 10px;
+
+      .karaoke-pane-splitter__handle {
+        box-sizing: border-box;
+        align-items: flex-start;
+        padding-top: 4px;
+      }
     }
   }
 }
@@ -3298,9 +3307,15 @@ $graph-card-pages: list.join(
 
     > .karaoke-pane-splitter.is-horizontal {
       position: absolute;
-      top: -6px;
+      top: calc(#{$eq-row-height} - 2px);
       left: 0;
-      height: 12px;
+      height: 10px;
+
+      .karaoke-pane-splitter__handle {
+        box-sizing: border-box;
+        align-items: flex-start;
+        padding-top: 4px;
+      }
     }
   }
 }
