@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type KeyboardEvent, type ReactNode, useRef } from 'react';
 import '../styles/EqLayers.scss';
+import '../styles/ShapingLamp.scss';
 import MenuIcon, { type MenuIconName } from '../icons/MenuIcon';
 import useToolRowFit from './useToolRowFit';
 
@@ -20,6 +21,13 @@ export interface ILayerTab<K extends string> {
   tabId: string;
   /** The page it opens, for `aria-controls`; none where that page has no id. */
   panelId?: string;
+  /**
+   * Its layer shapes what is heard now (`useShapingLayers`): a lamp after
+   * its word, named by `shapingLabel` under the pointer.
+   */
+  isShaping?: boolean;
+  /** What the lamp says under the pointer. */
+  shapingLabel?: string;
 }
 
 interface ILayerTabRowProps<K extends string> {
@@ -106,6 +114,13 @@ const LayerTabRow = <K extends string>({
           >
             <MenuIcon name={tab.icon} className="eq-toolbar__icon" />
             <span className="eq-layer-tabs__word">{tab.label}</span>
+            {tab.isShaping && (
+              <span
+                className="shaping-lamp"
+                title={tab.shapingLabel}
+                aria-hidden="true"
+              />
+            )}
             {tab.meta !== undefined && (
               <span className="eq-layer-tabs__meta" title={tab.meta}>
                 {tab.meta}

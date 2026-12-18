@@ -21,6 +21,7 @@ import { useFluidEqLayers } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import { EQ_LAYER_TABS, setEqLayerTab, type TEqLayerTab } from './eqLayerTab';
 import LayerTabRow, { type ILayerTab } from './LayerTabRow';
+import useShapingLayers from './useShapingLayers';
 
 const TAB_LABEL: Record<TEqLayerTab, TranslationKey> = {
   bands: 'eq.tabs.bands',
@@ -68,6 +69,13 @@ export const useEqLayerTabList = (
     bands: String(bandCount),
     preset: presetName,
   };
+  // Which of the tabs' layers shape what is heard: their lamps. The bands are
+  // the EQ layer and the Tone its own; the preset says its name already.
+  const shaping = useShapingLayers();
+  const SHAPED_BY: Partial<Record<TEqLayerTab, string>> = {
+    bands: 'eq',
+    tone: 'tone',
+  };
   return EQ_LAYER_TABS.map((tab) => ({
     key: tab,
     label: t(TAB_LABEL[tab]),
@@ -75,6 +83,9 @@ export const useEqLayerTabList = (
     meta: meta[tab],
     tabId: eqLayerTabId(tab),
     panelId: eqLayerPanelId(tab),
+    isShaping:
+      SHAPED_BY[tab] !== undefined && shaping.has(SHAPED_BY[tab] ?? ''),
+    shapingLabel: t('eq.tabs.shaping'),
   }));
 };
 

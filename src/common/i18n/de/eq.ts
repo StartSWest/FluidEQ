@@ -785,6 +785,7 @@ const eq: Partial<Dictionary> = {
   'eq.popover.next': 'Nächstes Band (Tab)',
   'eq.tabs.aria': 'EQ-Ebenen',
   'eq.tabs.bands': 'Ihr EQ',
+  'eq.tabs.shaping': 'Verändert gerade Ihren Klang',
   'eq.tabs.preset': 'Preset',
   'graph.card.aria': 'Grafik und EQ',
   'graph.card.graph': 'Grafik',

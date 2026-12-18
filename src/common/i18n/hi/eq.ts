@@ -763,6 +763,7 @@ const eq: Partial<Dictionary> = {
   'eq.popover.next': 'अगला बैंड (Tab)',
   'eq.tabs.aria': 'EQ परतें',
   'eq.tabs.bands': 'आपका EQ',
+  'eq.tabs.shaping': 'अभी आपकी ध्वनि बदल रहा है',
   'eq.tabs.preset': 'प्रीसेट',
   'graph.card.aria': 'ग्राफ़ और EQ',
   'graph.card.graph': 'ग्राफ़',

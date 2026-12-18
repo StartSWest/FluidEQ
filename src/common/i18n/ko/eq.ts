@@ -736,6 +736,7 @@ const eq = {
   'eq.popover.next': '다음 밴드 (Tab)',
   'eq.tabs.aria': 'EQ 레이어',
   'eq.tabs.bands': '내 EQ',
+  'eq.tabs.shaping': '지금 소리를 바꾸고 있습니다',
   'eq.tabs.preset': '프리셋',
   'graph.card.aria': '그래프와 EQ',
   'graph.card.graph': '그래프',

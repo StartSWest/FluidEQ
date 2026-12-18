@@ -774,6 +774,7 @@ const eq: Partial<Dictionary> = {
   'eq.popover.next': 'Следующая полоса (Tab)',
   'eq.tabs.aria': 'Слои эквалайзера',
   'eq.tabs.bands': 'Ваш EQ',
+  'eq.tabs.shaping': 'Сейчас меняет ваш звук',
   'eq.tabs.preset': 'Пресет',
   'graph.card.aria': 'График и эквалайзер',
   'graph.card.graph': 'График',

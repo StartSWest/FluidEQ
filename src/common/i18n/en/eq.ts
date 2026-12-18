@@ -784,6 +784,7 @@ const eq = {
   'eq.popover.next': 'Next band (Tab)',
   'eq.tabs.aria': 'EQ layers',
   'eq.tabs.bands': 'Your EQ',
+  'eq.tabs.shaping': 'Shaping your sound',
   'eq.tabs.preset': 'Preset',
   'graph.card.aria': 'Graph and EQ',
   'graph.card.graph': 'Graph',

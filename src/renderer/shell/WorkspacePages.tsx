@@ -28,6 +28,7 @@ import { EqRowSlotContext } from '../eq/eqRowSlot';
 import FluidEngineLabel from '../components/FluidEngineLabel';
 import ListenedLatency from '../components/ListenedLatency';
 import WorkspaceSectionTabs from '../components/WorkspaceSectionTabs';
+import useShapingLayers from '../eq/useShapingLayers';
 import MainContent from '../MainContent';
 import { useTranslation } from '../utils/I18nContext';
 import {
@@ -83,16 +84,26 @@ export const EqGroupPills = ({
   isPartlyOff: boolean;
 }) => {
   const { t } = useTranslation();
+  // The pages whose layer shapes what is heard now wear a lamp (Ivan,
+  // 2026-12-18: "do it also for corrections and convolution").
+  const shaping = useShapingLayers();
+  const SHAPED_BY: Partial<Record<string, string>> = {
+    presets: 'headphone',
+    convolution: 'convolution',
+  };
   return (
     <WorkspaceSectionTabs
       label={t('tabs.eq')}
       activeId={activeTab}
       tabs={EQ_GROUP_TABS.map((tab) => {
         const group = tab as keyof typeof EQ_GROUP_LABEL_KEYS;
+        const layer = SHAPED_BY[tab];
         return {
           id: tab,
           label: t(EQ_GROUP_LABEL_KEYS[group]),
           icon: <MenuIcon name={EQ_GROUP_ICONS[group]} />,
+          isShaping: layer !== undefined && shaping.has(layer),
+          shapingLabel: t('eq.tabs.shaping'),
         };
       })}
       onSelect={(id) => {

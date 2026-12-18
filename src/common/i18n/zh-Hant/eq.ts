@@ -703,6 +703,7 @@ const eq = {
   'eq.popover.next': '下一個頻段 (Tab)',
   'eq.tabs.aria': '等化層',
   'eq.tabs.bands': '你的 EQ',
+  'eq.tabs.shaping': '正在改變你的聲音',
   'eq.tabs.preset': '預設組',
   'graph.card.aria': '圖表與等化器',
   'graph.card.graph': '圖表',

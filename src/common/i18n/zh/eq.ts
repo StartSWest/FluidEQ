@@ -727,6 +727,7 @@ const eq: Partial<Dictionary> = {
   'eq.popover.next': '下一个频段 (Tab)',
   'eq.tabs.aria': '均衡层',
   'eq.tabs.bands': '你的均衡',
+  'eq.tabs.shaping': '正在改变你的声音',
   'eq.tabs.preset': '预设',
   'graph.card.aria': '图表与均衡器',
   'graph.card.graph': '图表',

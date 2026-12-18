@@ -18,10 +18,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { CSSProperties, ReactNode } from 'react';
 import { useSlidingIndicator } from '../utils/useSlidingIndicator';
+import '../styles/ShapingLamp.scss';
 
 /** A tab, and the glyph before its word, which says what the page is for
  * before the word is read. */
-export type TSectionTab = { id: string; label: string; icon?: ReactNode };
+export type TSectionTab = {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  /** Its page's layer shapes what is heard now: a lamp after its word. */
+  isShaping?: boolean;
+  /** What the lamp says under the pointer. */
+  shapingLabel?: string;
+};
 
 /**
  * The sections inside a page — today, the equaliser's five.
@@ -81,6 +90,13 @@ const WorkspaceSectionTabs = ({
               </span>
             )}
             {tab.label}
+            {tab.isShaping && (
+              <span
+                className="shaping-lamp"
+                title={tab.shapingLabel}
+                aria-hidden="true"
+              />
+            )}
           </button>
         ))}
         {box && (
