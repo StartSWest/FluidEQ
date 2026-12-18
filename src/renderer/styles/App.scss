@@ -5253,7 +5253,14 @@ button.graph-legend {
   border-bottom: 1px solid $section-rule;
   margin-bottom: $spacing-xs;
 
-  > .eq-engine-label {
+  // The engine's name, with Game mode and the delay after it, at the row's
+  // right end. It stands in the engine's chip (`EngineChip`), no box of its
+  // own on the window's face (`display: contents`), so it is the row's item
+  // there: asked for only as the row's child, the rule matched nothing and
+  // the three stood against the tabs (Ivan, 2026-12-18, the white window:
+  // "put that to the right as it was").
+  > .eq-engine-label,
+  > .eq-engine-chip > .eq-engine-label {
     margin: 6px 0 6px auto;
   }
 

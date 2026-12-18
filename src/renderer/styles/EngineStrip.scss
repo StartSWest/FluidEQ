@@ -157,14 +157,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
   display: inline-flex;
   align-items: center;
   // Air over it, under the header, and a slimmer crystal round its row
-  // (Ivan, 2026-12-17: "give it a top margin and less top padding").
+  // (Ivan, 2026-12-17: "give it a top margin and less top padding"), at the
+  // row's right end as on the window's face.
   margin-top: 8px;
+  margin-left: auto;
   padding: 1px 2px 1px 10px;
   gap: 8px;
 
   // No engine to name (neither is installed and usable): no crystal either.
   &:empty {
     display: none;
+  }
+
+  // Its name sits in the crystal's row, not pushed along it as on the
+  // window's face (`App.scss`).
+  .eq-engine-label {
+    margin: 0;
   }
 
   // The crystal is the face: the strip draws none of its own inside it, nor
