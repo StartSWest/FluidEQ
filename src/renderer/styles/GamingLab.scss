@@ -157,12 +157,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   @include studio-rail-item {
     color: $secondary-light;
   }
-
-  // Folded, one more glyph at the games' own step (33px), as the DSP rail's
-  // folded glyphs stand.
-  @include folded-at-rest {
-    margin-top: 0;
-  }
 }
 
 .gaming-lab__add-icon {

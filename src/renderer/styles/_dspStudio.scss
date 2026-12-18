@@ -122,38 +122,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // as the rail widens and its word comes in after, on the words' own beat.
 .dsp-rail-group-label {
   @include folded-at-rest {
-    // Across the row, as the Library's divider runs across its shelf's.
-    max-height: 1px;
-    margin: 8px 0;
-    padding: 0;
-    background-color: $studio-hair;
     color: transparent;
-    transition:
-      max-height 90ms ease-out,
-      margin 90ms ease-out,
-      padding 90ms ease-out,
-      background-color 90ms ease-out,
-      color 90ms ease-out;
+    transition: color 90ms ease-out;
   }
 
   @include folded-open {
-    transition:
-      max-height var(--rail-move) $ease-out $rail-reveal-delay,
-      margin var(--rail-move) $ease-out $rail-reveal-delay,
-      padding var(--rail-move) $ease-out $rail-reveal-delay,
-      background-color var(--rail-settle) ease-out $rail-reveal-delay,
-      color var(--rail-settle) ease-out
-        calc(#{$rail-reveal-delay} + var(--rail-move) * 0.4);
-  }
-}
-
-// The first group's heading stands straight under the rail's head, where a
-// divider would part the glyphs from nothing.
-.dsp-rail-level > .dsp-rail-group-label {
-  @include folded-at-rest {
-    max-height: 0;
-    margin: 0;
-    background-color: transparent;
+    transition: color var(--rail-settle) ease-out
+      calc(#{$rail-reveal-delay} + var(--rail-move) * 0.4);
   }
 }
 

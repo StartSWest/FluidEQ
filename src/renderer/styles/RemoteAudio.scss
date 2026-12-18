@@ -169,20 +169,14 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 // Folded, the rail is the column of mute buttons, already standing in the
-// glyph column: each fader keeps only its first row and button, and the
-// output goes with the words. Under the pointer the rail opens over the page
-// with every fader whole (Ivan, 2026-12-17: "the left panel collapsible").
-.remote-audio__fader {
-  @include folded-at-rest {
-    grid-template-areas: 'mute';
-    grid-template-columns: $control-height-xs;
-  }
-}
-
+// glyph column: everything else in a fader, and the output, is hidden in
+// place, so no fader moves as the rail opens over the page (Ivan, 2026-12-17: "I don't like that when I expand they move down, I
+// want it as in Plus: leave the space so the items that don't show when
+// collapsed don't move them").
 .remote-audio__fader > :not(.remote-audio__fader-mute),
 .remote-audio__rail-foot {
   @include folded-at-rest {
-    display: none;
+    visibility: hidden;
   }
 }
 

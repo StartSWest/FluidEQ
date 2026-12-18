@@ -395,9 +395,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// Hidden in place: gone from the folded rail it moved the playlists up, and
+// down again as the rail opened (Ivan, 2026-12-17: "I don't like that when I expand they move down, I
+// want it as in Plus: leave the space so the items that don't show when
+// collapsed don't move them").
 .library-tree {
   @include folded-at-rest {
-    display: none;
+    visibility: hidden;
   }
 }
 

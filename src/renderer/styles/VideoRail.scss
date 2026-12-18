@@ -188,8 +188,9 @@ $video-sign-out-said: 4s;
   grid-template-columns: minmax(0, 1fr);
   gap: 1px;
 
+  // Hidden in place, so nothing under them moves as the rail opens.
   @include folded-at-rest {
-    display: none;
+    visibility: hidden;
   }
 }
 
@@ -307,7 +308,7 @@ $video-sign-out-said: 4s;
   }
 
   @include folded-at-rest {
-    display: none;
+    visibility: hidden;
   }
 }
 

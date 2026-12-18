@@ -178,37 +178,25 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
 
 // THE FIRST GROUP'S NAME, under the page's: what the places below are ("Your
 // games · 3", "Your mix"), in the Library's spaced capitals, as the DSP's
-// "Source level" stands under "DSP". Folded it gives its line back, so the
-// glyphs pack under the pin (the DSP's group headings do the same,
-// `_dspStudio.scss`), and it slides back in as the rail opens over the page.
+// "Source level" stands under "DSP". Folded it keeps its line, hidden, so
+// nothing under it moves when the rail opens (Ivan, 2026-12-17: "I don't like that when I expand they move down, I
+// want it as in Plus: leave the space so the items that don't show when
+// collapsed don't move them").
 .studio-rail__lead {
-  max-height: 4rem;
-  overflow: hidden;
   padding: 12px 10px 6px;
   @include studio-rail-heading;
   white-space: normal;
   overflow-wrap: anywhere;
-  transition:
-    max-height var(--rail-settle) $ease-out,
-    padding var(--rail-settle) $ease-out,
-    color var(--rail-settle) ease-out;
+  transition: color var(--rail-settle) ease-out;
 
   @include folded-at-rest {
-    max-height: 0;
-    padding-block: 0;
     color: transparent;
-    transition:
-      max-height 90ms ease-out,
-      padding 90ms ease-out,
-      color 90ms ease-out;
+    transition: color 90ms ease-out;
   }
 
   @include folded-open {
-    transition:
-      max-height var(--rail-move) $ease-out $rail-reveal-delay,
-      padding var(--rail-move) $ease-out $rail-reveal-delay,
-      color var(--rail-settle) ease-out
-        calc(#{$rail-reveal-delay} + var(--rail-move) * 0.4);
+    transition: color var(--rail-settle) ease-out
+      calc(#{$rail-reveal-delay} + var(--rail-move) * 0.4);
   }
 }
 
@@ -239,7 +227,14 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
   // narrow width, the places ran taller than the rail and a scrollbar
   // flashed for a frame before it settled (Ivan, 2026-12-17, of the Mic
   // page: "a scroll shows for a millisecond and then it expands").
+  //
+  // And laid out at the open rail's width, clipped by the folded one: every
+  // row keeps the height it has open, so nothing moves as the rail widens
+  // (Ivan, 2026-12-17: "I don't like that when I expand they move down, I
+// want it as in Plus: leave the space so the items that don't show when
+// collapsed don't move them").
   .studio-rail__body {
+    width: $rail-open;
     scrollbar-width: none;
   }
 

@@ -406,63 +406,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   flex: 1 1 0;
   line-height: 1.25;
   overflow-wrap: anywhere;
-
-  // Folded to its glyphs the name has no width and is hidden: left free to
-  // wrap, it broke a letter to a line and stood every row a hundred pixels
-  // tall under its glyph (harness at 760, 2026-11-23).
-  //
-  // Opened over the page from its folded column too, one line cut at its
-  // end, as the DSP's names are: free to wrap while the rail widened, every
-  // row stood tall at the narrow width and settled a beat later (Ivan,
-  // 2026-12-17: "a scroll shows for a millisecond and then it expands").
-  @include folded-at-rest {
-    min-width: 0;
-    white-space: nowrap;
-  }
-
-  @include folded-open {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 }
 
+// Folded, the rail lays its places out at the open width (`StudioRail.scss`),
+// so a row wraps as it does pinned and keeps its shape while the rail opens.
 .mic-rail .dsp-rail-tab {
   flex-wrap: wrap;
   row-gap: 4px;
-
-  @include folded-at-rest {
-    flex-wrap: nowrap;
-  }
-
-  @include folded-open {
-    flex-wrap: nowrap;
-  }
-}
-
-// Folded, the master row's words go with its height, so the stages' glyphs
-// pack from the top under the line, as the DSP rail's do under its first
-// heading (Ivan, 2026-12-17: "as it is in DSP, do it like that").
-.mic-rail__master {
-  @include folded-at-rest {
-    max-height: 0;
-    margin: 0;
-    padding-block: 0;
-    overflow: hidden;
-    border-bottom-color: transparent;
-    transition:
-      max-height 90ms ease-out,
-      padding 90ms ease-out;
-  }
-
-  @include folded-open {
-    max-height: 4rem;
-    overflow: hidden;
-    transition:
-      max-height var(--rail-move) ease-out $rail-reveal-delay,
-      padding var(--rail-move) ease-out $rail-reveal-delay;
-  }
 }
 
 // The meter leads what goes under the name, so the pair keeps to the row's
