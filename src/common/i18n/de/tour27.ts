@@ -217,6 +217,18 @@ const tour27 = {
   'tour.v27.also.waitDraft':
     'Eine Abstimmung, die auf die Ausgabe wartet, sagt, wessen Entwurf spielt, und kann ihn verwerfen.',
 
+  'tour.v27.store.name': 'Plus',
+  'tour.v27.store.subtitle': 'Szenen und Looks in einem Tab',
+  'tour.v27.store.kicker': 'PLUS',
+  'tour.v27.store.title': 'Plus: Szenen und Looks',
+  'tour.v27.store.lead':
+    'Plus enthält die Szenen und die Looks für FluidEQ selbst: Fensterthemen, DSP-Skins, Diagrammstile, Drehregler, Schieberegler, obere Wellen und Pegelanzeigen. Ein Look ändert, wie FluidEQ gezeichnet wird, nie, was Sie hören.',
+  'tour.v27.store.point1':
+    'Drücken Sie Plus in der Titelleiste: Empfohlen öffnet mit einer Parade des Neuen jeder Art, und jede Art hat ihr eigenes Regal.',
+  'tour.v27.store.point2':
+    'Tragen Sie einen Look, den Sie haben, oder kaufen Sie einen, den Sie nicht haben, direkt auf seiner Karte: Mit Credits geholt, gehört er Ihnen für immer, und jeder Look kommt an seinem eigenen Datum ins Plus-Abo.',
+  'tour.v27.store.point3':
+    '„Szene erstellen“ oben rechts in der Galerie öffnet das Studio.',
   'tour.v27.store.open': 'Plus öffnen',
   'tour.v27.themes.name': 'Fensterthemen',
   'tour.v27.themes.subtitle': 'Das ganze Fenster, eingekleidet',

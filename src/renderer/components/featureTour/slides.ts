@@ -102,13 +102,14 @@ import {
   EditLookSlide,
   FavouritesSlide,
   GridSlide,
+  StoreSlide,
   ThemesSlide,
   IdeasSlide,
   MoreScenesSlide,
   StudioSlide27,
 } from './release27Visuals';
 import GetPlusSlide from './GetPlusSlide';
-import { GET_PLUS_SLIDE } from './getPlusOffer';
+import { GET_PLUS_SLIDE, PLUS_TAB_SLIDE } from './getPlusOffer';
 
 /**
  * The workspace tabs a slide can send the user to. `community` is Plus;
@@ -609,6 +610,12 @@ const RELEASE_27: TSlideEntry[] = [
     titleKey: 'tour.v27.getPlus.name',
     subtitleKey: 'tour.v27.getPlus.subtitle',
     Body: GetPlusSlide,
+  },
+  {
+    id: PLUS_TAB_SLIDE,
+    titleKey: 'tour.v27.store.name',
+    subtitleKey: 'tour.v27.store.subtitle',
+    Body: StoreSlide,
   },
   {
     id: 'auto-normalize-27',

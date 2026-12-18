@@ -215,6 +215,18 @@ const tour27 = {
   'tour.v27.also.waitDraft':
     '출력을 기다리는 조율은 어떤 초안이 재생 중인지 알려 주고, 그것을 버릴 수 있습니다.',
 
+  'tour.v27.store.name': 'Plus',
+  'tour.v27.store.subtitle': '장면과 룩을 한 탭에',
+  'tour.v27.store.kicker': 'PLUS',
+  'tour.v27.store.title': 'Plus: 장면과 룩',
+  'tour.v27.store.lead':
+    'Plus에는 장면과 FluidEQ 자체의 룩(창 테마, DSP 스킨, 그래프 스타일, 노브, 슬라이더, 상단 파형, 미터)이 함께 있습니다. 룩은 FluidEQ가 그려지는 모습만 바꾸며 들리는 소리는 절대 바꾸지 않습니다.',
+  'tour.v27.store.point1':
+    '제목 표시줄의 Plus를 누르세요. ‘추천’은 종류마다 새로 나온 것의 행렬로 열리고, 종류마다 자기 진열대가 있습니다.',
+  'tour.v27.store.point2':
+    '가진 룩은 카드에서 바로 적용하고, 없는 룩은 카드에서 바로 구매하세요. 크레딧으로 얻은 룩은 영원히 내 것이고, 룩마다 자기 날짜에 Plus 구독에 들어갑니다.',
+  'tour.v27.store.point3':
+    '갤러리 오른쪽 위의 장면 만들기가 스튜디오를 엽니다.',
   'tour.v27.store.open': 'Plus 열기',
   'tour.v27.themes.name': '창 테마',
   'tour.v27.themes.subtitle': '창 전체를 꾸미기',

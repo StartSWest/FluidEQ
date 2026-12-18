@@ -218,6 +218,18 @@ const tour27 = {
   'tour.v27.also.waitDraft':
     'Un réglage qui attend la sortie dit quel brouillon joue, et peut l’écarter.',
 
+  'tour.v27.store.name': 'Plus',
+  'tour.v27.store.subtitle': 'Scènes et looks, dans un onglet',
+  'tour.v27.store.kicker': 'PLUS',
+  'tour.v27.store.title': 'Plus : scènes et looks',
+  'tour.v27.store.lead':
+    'Plus réunit les scènes et les looks pour FluidEQ lui-même : thèmes de fenêtre, habillages DSP, styles de graphique, boutons rotatifs, curseurs, ondes du haut et vumètres. Un look change la façon dont FluidEQ est dessiné, jamais ce que vous entendez.',
+  'tour.v27.store.point1':
+    'Appuyez sur Plus dans la barre de titre : À la une s’ouvre sur un défilé des nouveautés de chaque type, et chaque type a son propre rayon.',
+  'tour.v27.store.point2':
+    'Portez un look que vous avez, ou achetez-en un que vous n’avez pas, depuis sa carte : obtenu avec des crédits, il est à vous pour de bon, et chaque look rejoint l’abonnement Plus à sa propre date.',
+  'tour.v27.store.point3':
+    'Créer une scène, en haut à droite de la galerie, ouvre le Studio.',
   'tour.v27.store.open': 'Ouvrir Plus',
   'tour.v27.themes.name': 'Thèmes de fenêtre',
   'tour.v27.themes.subtitle': 'Toute la fenêtre, habillée',
