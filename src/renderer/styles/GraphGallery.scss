@@ -550,10 +550,14 @@ html:root
   content: none;
 }
 
+// The bar's 28px square, as its other switches: every page's row's 32px
+// (`ViewBar.scss`) holds its own floor and basis, which this takes back.
 .live-output-controls .graph-gallery-credit .view-bar__icon {
   display: grid;
   width: 28px;
+  min-width: 0;
   height: $graph-strip-button;
+  flex: 0 0 28px;
   place-items: center;
   padding: 0;
   border-radius: $radius-xs;
