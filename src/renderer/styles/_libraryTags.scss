@@ -247,9 +247,13 @@ $tags-panel-width: 392px;
   }
 }
 
+// The Library's own top band, 48px to its line (`_libraryWorkspace.scss`,
+// the rail's head and the bar), so the panel's line runs on with theirs
+// (Ivan, 2026-12-17, of Changes: "same height").
 .library-tags-panel__head {
   display: flex;
-  min-height: 52px;
+  box-sizing: border-box;
+  min-height: 48px;
   flex: 0 0 auto;
   align-items: center;
   gap: 6px;
