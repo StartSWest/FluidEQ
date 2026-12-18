@@ -15,12 +15,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // nothing here, which stays its choice.
 
 $framed: ':root[data-theme-frame]';
+// The pages whose first row stands in the 48px band beside the rail's head.
+// Not Plus or Share Audio, whose first rows are not a band: there the
+// rail's head alone wore it, a band on the side card only (Ivan,
+// 2026-12-18: "Plus no pongas el bg en el header porque solo sale en el side
+// card", "fix share audio").
+$banded: ':is(.mic-page, .gaming-lab, .library-workspace, .video-browser)';
 $band: var(--frame-page-band, none);
 $rule: var(--frame-page-rule, transparent);
 
 // The rail's head: the band's left part. Under the rack's bar the rail has
 // no head of its own.
-#{$framed} .studio-rail-slot:not(.is-under-bar) .studio-rail__head {
+#{$framed} #{$banded} .studio-rail-slot:not(.is-under-bar) .studio-rail__head {
   background: $band;
   box-shadow: inset 0 -1px 0 $rule;
 }
@@ -33,15 +39,20 @@ $rule: var(--frame-page-rule, transparent);
   position: relative;
   isolation: isolate;
 
+  // 48px with its line, the band painted over the whole of it as over the
+  // rail's head, so a band that draws lines of its own (Bauhaus') draws
+  // them level on both.
   &::before {
     position: absolute;
     z-index: -1;
     top: 0;
     right: 0;
     left: 0;
-    height: 47px;
+    box-sizing: border-box;
+    height: 48px;
     border-bottom: 1px solid $rule;
     background: $band;
+    background-origin: border-box;
     content: '';
     pointer-events: none;
   }
@@ -60,7 +71,7 @@ $rule: var(--frame-page-rule, transparent);
 // No border at all: a see-through one is a pixel outside the rail's head,
 // where the plate showed through as a dark line down the band (Ivan,
 // 2026-12-18: "El header no puede tener raya").
-:root[data-frame-page-band] .studio-rail-slot:not(.is-under-bar) .studio-rail {
+:root[data-frame-page-band] #{$banded} .studio-rail-slot:not(.is-under-bar) .studio-rail {
   border-right-width: 0;
 
   &::after {
@@ -73,4 +84,22 @@ $rule: var(--frame-page-rule, transparent);
     content: '';
     pointer-events: none;
   }
+}
+
+// The EQ pages' row of pages (Bands, Headphone corrections, Convolution,
+// Config) where it stands in the page rather than over the graph as the
+// EQ head: the same band and line (Ivan, 2026-12-18, Headphone corrections
+// on Blued Steel: "fix this other screens").
+#{$framed} .workspace-tab-panel > .workspace-section-header {
+  background: $band;
+  box-shadow: inset 0 -1px 0 $rule;
+}
+
+// Karaoke's top row is the stage's strip (`ViewBar.scss`): under a theme that
+// names a page band its band is that one, with its line (Ivan, 2026-12-18,
+// Blued Steel: "fix karaoke"). Only there: a theme that names none keeps the
+// strip's own band over the picture.
+:root[data-frame-page-band] .karaoke-stage-bar::before {
+  border-bottom: 1px solid $rule;
+  background: $band;
 }

@@ -159,9 +159,14 @@ $plate-inner-radius: $frame-inner-radius;
   // The rack page's head ends on the same line as the EQ page's, so the
   // two heads read as one part of the plate (Ivan, 2026-12-17, Blued Steel:
   // "make both top header on DSP and eq the same style and border").
+  // Its band is a theme's page band, as every other page's top is: with
+  // none named, the bar stands on the plate, and the EQ page's head alone
+  // keeps the stage's band (Ivan, 2026-12-18, Arcade: "Remove the
+  // background color on the header bar for the DSP. Only the main EQ page
+  // will have that header background").
   .dsp-studio__bar {
     border-bottom: 1px solid var(--frame-page-rule, var(--stage-rule));
-    background: var(--frame-page-band, var(--stage-band)) padding-box;
+    background: var(--frame-page-band, none) padding-box;
     box-shadow: none;
   }
 

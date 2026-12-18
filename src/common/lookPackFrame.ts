@@ -126,13 +126,19 @@ export interface ITabsSkin {
 /**
  * Every page's top band (the 48px row the rail's head and the page's first
  * row stand in, the rack's bar, the EQ page's head), for one window ink: its
- * fill and the line under it. A theme with none draws no band of its own
- * there, and the rack's bar and the EQ page's head keep the stage's band.
+ * fill and the line under it, each a colour or `stage`, the theme's own
+ * stage band or rule as the rack's bar wears it. A theme with none draws no
+ * band on the pages or the rack's bar; the EQ page's head keeps the stage's.
  */
+export type TPagePaint = TLookColour | 'stage';
+
 export interface IPageSkin {
-  band?: TLookColour;
-  rule?: TLookColour;
+  band?: TPagePaint;
+  rule?: TPagePaint;
 }
+
+const parsePagePaint = (value: unknown): TPagePaint | undefined =>
+  value === 'stage' ? 'stage' : parseLookColour(value);
 
 /** A picture laid into the name's letters. */
 export interface INameTexture {
@@ -356,7 +362,10 @@ const parseSkin = (
       ? kept<IRimSkin>(colours(value.rim, ['edge', 'inner'] as const))
       : undefined,
     page: isRecord(value.page)
-      ? kept<IPageSkin>(colours(value.page, ['band', 'rule'] as const))
+      ? kept<IPageSkin>({
+          band: parsePagePaint(value.page.band),
+          rule: parsePagePaint(value.page.rule),
+        })
       : undefined,
   });
 };

@@ -326,6 +326,16 @@ describe('a theme’s page band (Ivan, 2026-12-18: "I want the blue bar in all p
     expect(themeFrameAttributes(frame ?? {})).toEqual({});
   });
 
+  it("takes the stage's own band and rule for every page (Bauhaus)", () => {
+    const frame = frameOf({
+      light: { page: { band: 'stage', rule: 'stage' } },
+    });
+    expect(frame?.light?.page).toEqual({ band: 'stage', rule: 'stage' });
+    const css = themeFrameCss(frame ?? {}, {});
+    expect(css).toContain('--frame-page-band: var(--plate-band)');
+    expect(css).toContain('--frame-page-rule: var(--plate-rule)');
+  });
+
   it('drops a band it cannot read', () => {
     const frame = frameOf({
       dark: { page: { band: 'not a colour' }, rim: { edge: '#000000' } },

@@ -237,7 +237,7 @@ describe("the rack page's head on a theme's plate", () => {
       '1px solid var(--frame-page-rule, var(--stage-rule))',
     );
     expect(first(bar, 'background')).toBe(
-      'var(--frame-page-band, var(--stage-band)) padding-box',
+      'var(--frame-page-band, none) padding-box',
     );
     // And the graph's screen is ruled with the same pixel.
     const screen = where(plate, (sel) =>

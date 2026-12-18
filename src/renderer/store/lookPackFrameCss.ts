@@ -10,6 +10,7 @@ import {
   type IFrameSkin,
   type IRailSkin,
   type IThemeFrame,
+  type TPagePaint,
 } from '../../common/lookPackFrame';
 import { lookColourCss, type TLookColour } from '../../common/lookPackColour';
 import { surfaceLayerCss } from './lookPackCss';
@@ -36,6 +37,14 @@ type TLine = [name: string, value: string];
 
 const colourLine = (name: string, colour: TLookColour | undefined): TLine[] =>
   colour === undefined ? [] : [[name, lookColourCss(colour)]];
+
+/** A page band's part: its colour, or the plate's own (`stage`). */
+const pageLine = (
+  name: string,
+  paint: TPagePaint | undefined,
+  plateVar: string,
+): TLine[] =>
+  paint === 'stage' ? [[name, `var(${plateVar})`]] : colourLine(name, paint);
 
 /** A rail's ground, edge and words. */
 const railLines = (
@@ -110,8 +119,8 @@ const skinLines = (
     ...colourLine('--frame-name-version', skin.name?.version),
     ...colourLine('--frame-rim-edge', skin.rim?.edge),
     ...colourLine('--frame-rim-inner', skin.rim?.inner),
-    ...colourLine('--frame-page-band', skin.page?.band),
-    ...colourLine('--frame-page-rule', skin.page?.rule),
+    ...pageLine('--frame-page-band', skin.page?.band, '--plate-band'),
+    ...pageLine('--frame-page-rule', skin.page?.rule, '--plate-rule'),
   ];
 };
 

@@ -108,8 +108,16 @@ const having = (rules: IRule[], selector: string) =>
   rules.filter((rule) => rule.selectors.includes(selector));
 
 describe('the window’s inks under that ceiling', () => {
+  // The page band rides in this sheet (`_themePageBand.scss`) but is no
+  // ink: its rules wait on a theme's frame or its page band, not on a light
+  // window, and are left out here.
+  const isBand = (rule: IRule) =>
+    rule.selectors.some((selector) =>
+      /^:root\[data-(theme-frame|frame-page-band)\]/.test(selector),
+    );
   const ink = rulesOf('ThemeSurfaceInk.scss').filter(
-    (rule) => !rule.within.some((at) => at.includes('@keyframes')),
+    (rule) =>
+      !rule.within.some((at) => at.includes('@keyframes')) && !isBand(rule),
   );
   // As compiled: the attribute's value loses its quotes.
   const ROOT = ':root[data-theme-surfaces][data-window-ink=dark]';
