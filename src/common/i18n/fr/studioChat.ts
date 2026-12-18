@@ -171,6 +171,10 @@ const studioChat = {
   'studioChat.past.fromClaudeHint':
     'Retrouvée dans la copie de Claude Code : les messages reviennent, pas les versions à restaurer.',
   'studioChat.past.delete': 'Supprimer cette discussion',
+  'studioChat.past.clearAll': 'Tout effacer',
+  'studioChat.past.clearAllConfirm':
+    'Supprimer définitivement toutes les discussions de cette liste ? Les discussions épinglées restent.',
+  'studioChat.past.clearAllYes': 'Tout supprimer',
   'studioChat.past.busy':
     'Attendez que Claude ait fini avant d’ouvrir une autre discussion.',
   'studioChat.zoom.label': 'Taille du texte de la discussion',

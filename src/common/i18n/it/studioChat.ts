@@ -171,6 +171,10 @@ const studioChat = {
   'studioChat.past.fromClaudeHint':
     'Trovata nella copia di Claude Code: tornano i messaggi, non le versioni da ripristinare.',
   'studioChat.past.delete': 'Elimina questa chat',
+  'studioChat.past.clearAll': 'Cancella tutto',
+  'studioChat.past.clearAllConfirm':
+    'Eliminare per sempre tutte le chat di questo elenco? Le chat fissate restano.',
+  'studioChat.past.clearAllYes': 'Elimina tutto',
   'studioChat.past.busy':
     'Aspetta che Claude finisca prima di aprire un’altra chat.',
   'studioChat.zoom.label': 'Dimensione del testo della chat',

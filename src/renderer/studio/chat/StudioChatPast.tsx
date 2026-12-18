@@ -38,6 +38,8 @@ export default function StudioChatPast({ onOpened }: { onOpened: () => void }) {
   const pinned = useStudioPins().chats[projectId ?? ''] ?? [];
   // A delete is for good, so the first press only asks.
   const [deleting, setDeleting] = useState<string>();
+  // So does Clear all, for every chat at once.
+  const [clearing, setClearing] = useState(false);
   // The reader's own calendar and clock, as the account cards use.
   const when = useMemo(
     () =>
@@ -69,11 +71,60 @@ export default function StudioChatPast({ onOpened }: { onOpened: () => void }) {
       </div>
     );
   }
+  // What Clear all takes: FluidEQ's own chats (Claude Code's files are not
+  // its to delete) and never a pinned one, a pin being the member's word to
+  // keep it (Ivan, 2026-12-17: "a clear all chat button with confirmation").
+  const clearable = past.filter(
+    (item) => item.source === 'fluideq' && !pinned.includes(item.id),
+  );
+  const clearAll = async () => {
+    setClearing(false);
+    // One after another: each delete answers with the list as it now stands.
+    for (const item of clearable) {
+      // eslint-disable-next-line no-await-in-loop -- the store keeps the last list main answers, so the deletes must not race each other's answers
+      await deletePastStudioChat(item.id);
+    }
+  };
   return (
     <div className="studio-chat-past">
-      <h3 className="studio-chat-past__heading">
-        {t('studioChat.past.title')}
-      </h3>
+      <div className="studio-chat-past__head">
+        <h3 className="studio-chat-past__heading">
+          {t('studioChat.past.title')}
+        </h3>
+        {clearable.length > 0 && !clearing && (
+          <button
+            type="button"
+            className="studio-chat-past__clear"
+            disabled={busy}
+            onClick={() => setClearing(true)}
+          >
+            {t('studioChat.past.clearAll')}
+          </button>
+        )}
+      </div>
+      {clearing && (
+        <div className="studio-chat-past__clearing" role="alert">
+          <p>{t('studioChat.past.clearAllConfirm')}</p>
+          <span className="studio-chat-past__confirm">
+            <button
+              type="button"
+              className="button small"
+              onClick={() => {
+                clearAll().catch(() => undefined);
+              }}
+            >
+              {t('studioChat.past.clearAllYes')}
+            </button>
+            <button
+              type="button"
+              className="button small subtle"
+              onClick={() => setClearing(false)}
+            >
+              {t('common.icon.cancel')}
+            </button>
+          </span>
+        </div>
+      )}
       {busy && (
         <p className="studio-chat-past__busy" role="status">
           {t('studioChat.past.busy')}

@@ -166,6 +166,10 @@ const studioChat = {
   'studioChat.past.fromClaudeHint':
     'Claude Code 自身のコピーから見つかりました。メッセージは戻りますが、復元できるバージョンは戻りません。',
   'studioChat.past.delete': 'このチャットを削除',
+  'studioChat.past.clearAll': 'すべて削除',
+  'studioChat.past.clearAllConfirm':
+    'この一覧のチャットをすべて完全に削除しますか？ピン留めしたチャットは残ります。',
+  'studioChat.past.clearAllYes': 'すべて削除',
   'studioChat.past.busy':
     '別のチャットを開く前に、Claude が終わるまでお待ちください。',
   'studioChat.zoom.label': 'チャットの文字サイズ',

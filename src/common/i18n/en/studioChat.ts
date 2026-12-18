@@ -168,6 +168,10 @@ const studioChat = {
   'studioChat.past.fromClaudeHint':
     'Found in Claude Code’s own copy: the messages come back, the versions to bring back do not.',
   'studioChat.past.delete': 'Delete this chat',
+  'studioChat.past.clearAll': 'Clear all',
+  'studioChat.past.clearAllConfirm':
+    'Delete every chat in this list for good? Pinned chats stay.',
+  'studioChat.past.clearAllYes': 'Delete all',
   'studioChat.past.busy':
     'Wait for Claude to finish before opening another chat.',
   'studioChat.zoom.label': 'Chat text size',

@@ -165,6 +165,10 @@ const studioChat = {
   'studioChat.past.fromClaudeHint':
     'Claude Code की अपनी प्रति में मिली: संदेश लौट आते हैं, वापस लाने वाले संस्करण नहीं।',
   'studioChat.past.delete': 'यह चैट हटाएँ',
+  'studioChat.past.clearAll': 'सब हटाएँ',
+  'studioChat.past.clearAllConfirm':
+    'इस सूची की सभी चैट हमेशा के लिए हटाएँ? पिन की गई चैट बनी रहेंगी।',
+  'studioChat.past.clearAllYes': 'सब हटाएँ',
   'studioChat.past.busy':
     'दूसरी चैट खोलने से पहले Claude के पूरा करने तक रुकें।',
   'studioChat.zoom.label': 'चैट के टेक्स्ट का आकार',

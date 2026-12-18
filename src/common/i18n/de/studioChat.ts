@@ -172,6 +172,10 @@ const studioChat = {
   'studioChat.past.fromClaudeHint':
     'In Claude Codes eigener Kopie gefunden: Die Nachrichten kommen zurück, die wiederherstellbaren Versionen nicht.',
   'studioChat.past.delete': 'Diesen Chat löschen',
+  'studioChat.past.clearAll': 'Alle löschen',
+  'studioChat.past.clearAllConfirm':
+    'Alle Chats dieser Liste endgültig löschen? Angeheftete Chats bleiben.',
+  'studioChat.past.clearAllYes': 'Alle löschen',
   'studioChat.past.busy':
     'Warten Sie, bis Claude fertig ist, bevor Sie einen anderen Chat öffnen.',
   'studioChat.zoom.label': 'Textgröße im Chat',

@@ -168,6 +168,10 @@ const studioChat = {
   'studioChat.past.fromClaudeHint':
     'Найден в собственной копии Claude Code: сообщения вернутся, а версии для восстановления — нет.',
   'studioChat.past.delete': 'Удалить этот чат',
+  'studioChat.past.clearAll': 'Очистить всё',
+  'studioChat.past.clearAllConfirm':
+    'Удалить все чаты из этого списка навсегда? Закреплённые останутся.',
+  'studioChat.past.clearAllYes': 'Удалить все',
   'studioChat.past.busy':
     'Дождитесь, пока Claude закончит, прежде чем открывать другой чат.',
   'studioChat.zoom.label': 'Размер текста в чате',

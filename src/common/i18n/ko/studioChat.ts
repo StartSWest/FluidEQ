@@ -168,6 +168,10 @@ const studioChat = {
   'studioChat.past.fromClaudeHint':
     'Claude Code의 자체 사본에서 발견됨: 메시지는 돌아오지만 가져올 버전은 돌아오지 않습니다.',
   'studioChat.past.delete': '이 채팅 삭제',
+  'studioChat.past.clearAll': '모두 지우기',
+  'studioChat.past.clearAllConfirm':
+    '이 목록의 채팅을 모두 영구 삭제할까요? 고정한 채팅은 남습니다.',
+  'studioChat.past.clearAllYes': '모두 삭제',
   'studioChat.past.busy':
     '다른 채팅을 열기 전에 Claude가 끝날 때까지 기다리세요.',
   'studioChat.zoom.label': '채팅 텍스트 크기',

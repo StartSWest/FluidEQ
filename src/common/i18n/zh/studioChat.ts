@@ -155,6 +155,10 @@ const studioChat = {
   'studioChat.past.fromClaudeHint':
     '在 Claude Code 自己的副本中找到：消息会恢复，可恢复的版本不会。',
   'studioChat.past.delete': '删除此聊天',
+  'studioChat.past.clearAll': '全部清除',
+  'studioChat.past.clearAllConfirm':
+    '永久删除此列表中的所有聊天？已置顶的会保留。',
+  'studioChat.past.clearAllYes': '全部删除',
   'studioChat.past.busy': '请等 Claude 完成后再打开其他聊天。',
   'studioChat.zoom.label': '聊天文字大小',
   'studioChat.zoom.in': '放大文字',

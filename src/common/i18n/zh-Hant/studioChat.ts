@@ -160,6 +160,10 @@ const studioChat = {
   'studioChat.past.fromClaudeHint':
     '在 Claude Code 自己的副本中發現：訊息返回，但要返回的版本卻沒有返回。',
   'studioChat.past.delete': '刪除此聊天記錄',
+  'studioChat.past.clearAll': '全部清除',
+  'studioChat.past.clearAllConfirm':
+    '永久刪除此清單中的所有聊天記錄？已置頂的會保留。',
+  'studioChat.past.clearAllYes': '全部刪除',
   'studioChat.past.busy': '等克勞德說完再開始另一個聊天。',
   'studioChat.zoom.label': '聊天文字大小',
   'studioChat.zoom.in': '較大的文字',
