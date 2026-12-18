@@ -159,24 +159,24 @@ const ShareDrawing = () => {
           rail={rail}
           mix={<RemoteAudioMix remote={GROUP} system={SYSTEM} />}
           output={<OutputPicker />}
-        >
-          <header className="remote-audio__head">
-            <div className="remote-audio__head-words">
+          bar={
+            <header className="remote-audio__bar">
               <h2>{t('remoteAudio.title')}</h2>
-              <p className="remote-audio__lead">
-                {t('remoteAudio.group.hint')}
-              </p>
-              <ul className="remote-audio__facts">
-                <li>{t('remoteAudio.badge.local')}</li>
-                <li>{t('remoteAudio.badge.lossless')}</li>
-                <li>{t('remoteAudio.badge.encrypted')}</li>
-              </ul>
-            </div>
-            <button type="button" className="button small">
-              <MenuIcon name="plus" />
-              {t('remoteAudio.group.add')}
-            </button>
-          </header>
+              <button type="button" className="button small">
+                <MenuIcon name="plus" />
+                {t('remoteAudio.group.add')}
+              </button>
+            </header>
+          }
+        >
+          <div className="remote-audio__intro">
+            <p className="remote-audio__lead">{t('remoteAudio.group.hint')}</p>
+            <ul className="remote-audio__facts">
+              <li>{t('remoteAudio.badge.local')}</li>
+              <li>{t('remoteAudio.badge.lossless')}</li>
+              <li>{t('remoteAudio.badge.encrypted')}</li>
+            </ul>
+          </div>
           <RemoteAudioGroup remote={GROUP} localNowPlaying={song(1)} />
           <footer className="remote-audio__note remote-audio__note--foot">
             <strong>{t('remoteAudio.note.title')}</strong>

@@ -167,21 +167,23 @@ export function MicPageLive({
             />
           </div>
         </header>
-        {card ? (
-          <div className="mic-stage dsp-stage">{card}</div>
-        ) : (
-          <MicStage
-            stage={stage}
-            settings={SETTINGS}
-            isSystemWide
-            lowCutKept={undefined}
-            onPatch={nothing}
-            onCommit={nothing}
-            onSwitchLowCut={nothing}
-            latest={latest}
-            live
-          />
-        )}
+        <div className="mic-page__body">
+          {card ? (
+            <div className="mic-stage dsp-stage">{card}</div>
+          ) : (
+            <MicStage
+              stage={stage}
+              settings={SETTINGS}
+              isSystemWide
+              lowCutKept={undefined}
+              onPatch={nothing}
+              onCommit={nothing}
+              onSwitchLowCut={nothing}
+              latest={latest}
+              live
+            />
+          )}
+        </div>
       </div>
     </div>
   );

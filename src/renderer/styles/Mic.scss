@@ -40,21 +40,32 @@ SPDX-License-Identifier: GPL-3.0-or-later
   grid-template-rows: minmax(0, 1fr);
 }
 
-// The page beside the rail, scrolling inside itself with the app's slim bar
-// so the rail stays put. The container the header's folds ask: this column
-// is what it shares with the rail, never the whole card.
+// The page beside the rail. The container the header's folds ask: this
+// column is what it shares with the rail, never the whole card. Its header
+// stands still and the page under it scrolls by itself with the app's slim
+// bar, as the rack's does under the rack's bar
+// (Ivan, 2026-12-18: "the header does not move on scroll", "as it is in
+// the DSP, as it should be").
 .mic-page__main {
-  @include slim-scrollbar;
   display: flex;
   min-width: 0;
   min-height: 0;
   grid-column: 2;
   grid-row: 1;
   flex-direction: column;
+  overflow: hidden;
+  container: mic-page / inline-size;
+}
+
+.mic-page__body {
+  @include slim-scrollbar;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
   padding-bottom: 16px;
   overflow-x: hidden;
   overflow-y: auto;
-  container: mic-page / inline-size;
 }
 
 // *** The header ************************************************************
@@ -68,6 +79,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // 2026-11-23 and 11-24: "this not aligned", circled both ends).
 .mic-head {
   display: grid;
+  flex: none;
   align-items: center;
   gap: 4px 22px;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -607,7 +619,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // frames. The card's edge under the strip's line was the double border
 // (Ivan, 2026-12-17: "Mic has a double border", "the card below like the DSP
 // page's"). A worn DSP skin or theme still dresses the card.
-:root:not([data-theme-frame]):not([data-rack-skin]) .mic-page .dsp-stage > .dsp-card {
+:root:not([data-theme-frame]):not([data-rack-skin])
+  .mic-page
+  .dsp-stage
+  > .dsp-card {
   border-color: transparent;
   border-radius: 0;
   background: none;

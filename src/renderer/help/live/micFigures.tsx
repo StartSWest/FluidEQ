@@ -169,19 +169,21 @@ export default function MicPageDrawing() {
           </div>
           <MicDelayReadout health={undefined} />
         </header>
-        <DspPresetScopeProvider scope="mic">
-          <MicStage
-            stage="eq"
-            settings={SETTINGS}
-            isSystemWide
-            lowCutKept={undefined}
-            onPatch={nothing}
-            onCommit={nothing}
-            onSwitchLowCut={nothing}
-            latest={LATEST}
-            live
-          />
-        </DspPresetScopeProvider>
+        <div className="mic-page__body">
+          <DspPresetScopeProvider scope="mic">
+            <MicStage
+              stage="eq"
+              settings={SETTINGS}
+              isSystemWide
+              lowCutKept={undefined}
+              onPatch={nothing}
+              onCommit={nothing}
+              onSwitchLowCut={nothing}
+              latest={LATEST}
+              live
+            />
+          </DspPresetScopeProvider>
+        </div>
       </div>
     </div>
   );

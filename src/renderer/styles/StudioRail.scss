@@ -84,6 +84,15 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
   }
 }
 
+// On the pages whose header is a 48px row beside the rail's head, the
+// handle starts under it, as the line it sits on does: its grip lit through
+// the header (Ivan, 2026-12-18: "no splitter leaking into the header").
+:is(.mic-page, .gaming-lab, .library-workspace, .video-browser, .remote-audio)
+  > .studio-rail-slot:not(.is-under-bar)
+  + .library-rail__splitter {
+  margin-top: 48px;
+}
+
 // UNDER A BAR (`StudioRailUnderBar`): the page's bar crosses the whole card
 // in its first row and holds the pin and the name, so the rail and its
 // splitter start in the second, and its places start where a headed rail's
@@ -192,7 +201,7 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
   padding: 12px 10px 6px;
   @include studio-rail-heading;
   // One line, cut at its end (Ivan, 2026-12-17: "none of those can wrap onto two lines; they have to
-// be responsive, show the ellipsis and keep the icons").
+  // be responsive, show the ellipsis and keep the icons").
   @include truncate;
   transition: color var(--rail-settle) ease-out;
 
@@ -238,8 +247,8 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
   // And laid out at the open rail's width, clipped by the folded one: every
   // row keeps the height it has open, so nothing moves as the rail widens
   // (Ivan, 2026-12-17: "I don't like that when I expand they move down, I
-// want it as in Plus: leave the space so the items that don't show when
-// collapsed don't move them").
+  // want it as in Plus: leave the space so the items that don't show when
+  // collapsed don't move them").
   .studio-rail__body {
     width: $rail-open;
     scrollbar-width: none;
@@ -248,7 +257,9 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
   // Closing, its floor fades with the width: it went at the end of the move
   // all at once, a flash as the rail finished folding (Ivan, 2026-12-17:
   // "when it is closing there is a strange flash right as it finishes").
-  :not(:has(.studio-rail__pin:hover)) > & > .studio-rail:not(:hover):not(:has(:focus-visible)) {
+  :not(:has(.studio-rail__pin:hover))
+    > &
+    > .studio-rail:not(:hover):not(:has(:focus-visible)) {
     width: $studio-rail-folded;
     background: none;
     transition:

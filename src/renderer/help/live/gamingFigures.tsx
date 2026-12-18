@@ -208,18 +208,20 @@ export const GamingPartsDrawing = () => {
       <div className="workspace-tab-panel__scroll">
         <div className="gaming-lab">
           <div className="gaming-lab__main">
-            <section className="gaming-panel" aria-label={shown.name}>
-              <div className="dsp-body gaming-panel__body">
-                <GamingStageRail onSelect={nothing} tuned={TUNED} />
-                <GamingStageWaiting
-                  game={shown}
-                  sound={soundOfProfile(gamingProfileOf(shown))}
-                  tuned={TUNED}
-                  isBusy={false}
-                  onTune={nothing}
-                />
-              </div>
-            </section>
+            <div className="gaming-lab__body">
+              <section className="gaming-panel" aria-label={shown.name}>
+                <div className="dsp-body gaming-panel__body">
+                  <GamingStageRail onSelect={nothing} tuned={TUNED} />
+                  <GamingStageWaiting
+                    game={shown}
+                    sound={soundOfProfile(gamingProfileOf(shown))}
+                    tuned={TUNED}
+                    isBusy={false}
+                    onTune={nothing}
+                  />
+                </div>
+              </section>
+            </div>
           </div>
         </div>
       </div>

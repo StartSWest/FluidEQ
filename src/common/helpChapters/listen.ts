@@ -760,7 +760,7 @@ const LISTEN_CHAPTERS = [
             text: 'help.share.output',
           },
           {
-            target: '.remote-audio__head > .button',
+            target: '.remote-audio__bar > .button',
             name: 'remoteAudio.group.add',
             text: 'help.share.add',
           },

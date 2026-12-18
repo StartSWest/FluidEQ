@@ -52,24 +52,38 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // The page beside the rail. The container the page's own folds ask (the
 // stage list, the panel's head): this column is the room they share with the
 // rail now, never the whole card.
+//
+// Its head stands still and the page under it scrolls by itself, as the
+// rack's does under the rack's bar
+// (Ivan, 2026-12-18: "the header does not move on scroll", "as it is in
+// the DSP, as it should be").
 .gaming-lab__main {
-  @include slim-scrollbar;
   display: flex;
   min-width: 0;
   min-height: 0;
   grid-column: 2;
   grid-row: 1;
   flex-direction: column;
+  overflow: hidden;
+  container: gaming-lab / inline-size;
+}
+
+.gaming-lab__body {
+  @include slim-scrollbar;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
   gap: 18px;
   // The DSP page's column (`.dsp-studio__main`): the Library's 14px over its
   // bar, 16 at the right because a stage's plots run to the column's edge.
   // At the left the parts' list stands here, so it takes the DSP rail's own
   // 10px from the hairline before it, and the game's head lines up with it
-  // (Ivan, 2026-12-03: "still to much left pading" at 16).
-  padding: 8px 16px 16px 10px;
+  // (Ivan, 2026-12-03: "still to much left pading" at 16). 18px under the
+  // head, the gap the column gave it when the two scrolled together.
+  padding: 18px 16px 16px 10px;
   overflow-x: hidden;
   overflow-y: auto;
-  container: gaming-lab / inline-size;
 }
 
 // *** The rail's rows: the Library's shelves ********************************
@@ -427,12 +441,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // the column now starts), the band 47px tall to its line, which runs the
 // column's whole width.
 .gaming-lab__head {
-  // 40px from the column's 8px top: the band's 48px, its line on the last
-  // pixel, level with the rail head's (measured in his window: 130 both).
+  // The band's 48px, its line on the last pixel, level with the rail head's
+  // (measured in his window: 130 both).
   box-sizing: border-box;
-  min-height: 40px;
-  margin: 0 -16px 0 -10px;
-  padding: 0 16px 10px 10px;
+  min-height: 48px;
+  flex: none;
+  padding: 8px 16px 10px 10px;
 }
 
 :root:not([data-theme-frame]) .gaming-lab__head {

@@ -16,11 +16,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 $framed: ':root[data-theme-frame]';
 // The pages whose first row stands in the 48px band beside the rail's head.
-// Not Plus or Share Audio, whose first rows are not a band: there the
-// rail's head alone wore it, a band on the side card only (Ivan,
-// 2026-12-18: "Plus no pongas el bg en el header porque solo sale en el side
-// card", "fix share audio").
-$banded: ':is(.mic-page, .gaming-lab, .library-workspace, .video-browser)';
+// Not Plus, whose first row is not a band: there the rail's head alone wore
+// it, a band on the side card only (Ivan, 2026-12-18: "Plus no pongas el bg
+// en el header porque solo sale en el side card"). Share Audio's first row
+// is its bar, so it wears the band across its whole top (Ivan, the same day:
+// "fix the default theme too so that header has a background").
+$banded: ':is(.mic-page, .gaming-lab, .library-workspace, .video-browser, .remote-audio)';
 $band: var(--frame-page-band, none);
 $rule: var(--frame-page-rule, transparent);
 
@@ -31,18 +32,10 @@ $rule: var(--frame-page-rule, transparent);
   box-shadow: inset 0 -1px 0 $rule;
 }
 
-// Share Audio's rail head keeps the band's line, with no band behind it: the
-// band came off its side card (Ivan, 2026-12-18: "fix share audio") and its
-// line went with it (Ivan, the same day: "why did you remove the top border
-// of Share Audio's header, put it back").
-#{$framed} .remote-audio .studio-rail__head {
-  box-shadow: inset 0 -1px 0 $rule;
-}
-
 // The page's own column: the band laid behind its first 48px, under the
 // rows that stand in it. The column is a stacking context of its own, so
-// the band lies over its ground and under everything in it, and it scrolls
-// with the row it stands behind.
+// the band lies over its ground and under everything in it; the column
+// itself never scrolls, its page does under the row.
 #{$framed} :is(.mic-page__main, .gaming-lab__main, .library-main) {
   position: relative;
   isolation: isolate;
@@ -66,8 +59,9 @@ $rule: var(--frame-page-rule, transparent);
   }
 }
 
-// Online media's bar is the band itself, 48px to its line.
-#{$framed} .video-browser__bar {
+// Online media's and Share Audio's bars are the band itself, 48px to its
+// line.
+#{$framed} :is(.video-browser__bar, .remote-audio__bar) {
   background: $band;
   box-shadow: inset 0 -1px 0 $rule;
 }
@@ -79,7 +73,10 @@ $rule: var(--frame-page-rule, transparent);
 // No border at all: a see-through one is a pixel outside the rail's head,
 // where the plate showed through as a dark line down the band (Ivan,
 // 2026-12-18: "El header no puede tener raya").
-:root[data-frame-page-band] #{$banded} .studio-rail-slot:not(.is-under-bar) .studio-rail {
+:root[data-frame-page-band]
+  #{$banded}
+  .studio-rail-slot:not(.is-under-bar)
+  .studio-rail {
   border-right-width: 0;
 
   &::after {
@@ -103,11 +100,10 @@ $rule: var(--frame-page-rule, transparent);
   box-shadow: inset 0 -1px 0 $rule;
 }
 
-// Karaoke's top row is the stage's strip (`ViewBar.scss`): under a theme that
-// names a page band its band is that one, with its line (Ivan, 2026-12-18,
-// Blued Steel: "fix karaoke"). Only there: a theme that names none keeps the
-// strip's own band over the picture.
+// Karaoke's top row is the stage's strip (`ViewBar.scss`): it keeps its own
+// line and no band behind it, the page's or its own (Ivan, 2026-12-18:
+// "Karaoke's header does not need the background, take it off").
 :root[data-frame-page-band] .karaoke-stage-bar::before {
   border-bottom: 1px solid $rule;
-  background: $band;
+  background: none;
 }

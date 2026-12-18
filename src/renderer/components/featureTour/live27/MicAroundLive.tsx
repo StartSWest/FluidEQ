@@ -102,7 +102,7 @@ export default function MicAroundLive({ shot }: IWalkDrawingProps) {
   // reading it would have it.
   const pageRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const main = pageRef.current?.querySelector<HTMLElement>('.mic-page__main');
+    const main = pageRef.current?.querySelector<HTMLElement>('.mic-page__body');
     if (main) {
       main.scrollTop = isOpen ? main.scrollHeight : 0;
     }

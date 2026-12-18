@@ -392,100 +392,105 @@ const MicPage = () => {
           </div>
           <MicDelayReadout health={health} />
         </header>
-
-        {listening && (
-          <MicLiveBar
-            key={mic.guid}
-            latest={levels.latest}
-            live={live}
-            gateRangeDb={gateDb === undefined ? undefined : voice?.gateRangeDb}
-            cleanerOn={micStageOn(settings, 'denoise')}
-            makeupDb={
-              settings.dynamics.enabled ? settings.dynamics.makeupDb : undefined
-            }
-            limiterOn={settings.maximizer.enabled}
-          >
-            <MicMonitor key={mic.guid} stream={levels.stream} />
-          </MicLiveBar>
-        )}
-        {isFluid && (
-          <MicWindowsNotice
-            mic={mic}
-            place={place}
-            windows={windowsMic.windows}
-            microphones={microphones}
-            setting={windowsMic.setting}
-            onUse={windowsMic.use}
-          />
-        )}
-        {attached && effects === 'off' && (
-          <div className="mic-notice" role="status">
-            <p className="mic-notice__text">
-              <strong>{t('mic.effectsOff.title', { mic: mic.name })}</strong>
-              <span>{t('mic.effectsOff.body')}</span>
-            </p>
-            <button
-              type="button"
-              className="button small"
-              onClick={openWindowsSoundSettings}
-            >
-              {t('mic.effectsOff.button')}
-            </button>
-          </div>
-        )}
-        {isFluid && !mic.attached && (
-          <div className="mic-notice" role="status">
-            <p className="mic-notice__text">
-              <strong>{t('mic.setup.title', { mic: mic.name })}</strong>
-              <span>{t(SETUP_WORDS[setup])}</span>
-            </p>
-            <button
-              type="button"
-              className="button small"
-              disabled={setup === 'working'}
-              onClick={setUp}
-            >
-              {setup === 'working'
-                ? t('mic.setup.working')
-                : t('mic.setup.button')}
-            </button>
-          </div>
-        )}
-        {!isFluid && (
-          <div className="mic-notice" role="status">
-            <p className="mic-notice__text">
-              <strong>{t('mic.notFluid.title')}</strong>
-              <span>{t('mic.notFluid.body')}</span>
-            </p>
-          </div>
-        )}
-
-        {/* The borrowed DSP cards offer the Mic tab's own presets. */}
-        {stage === 'own' && (
-          <div className="mic-stage dsp-stage">
-            <MicOwnEffectsCard
-              mic={mic}
-              press={own.press}
-              onSwitch={own.switchTo}
-              around={around}
-            />
-          </div>
-        )}
-        {stage !== 'own' && (
-          <DspPresetScopeProvider scope="mic">
-            <MicStage
-              stage={stage}
-              settings={settings}
-              isSystemWide={isFluid}
-              lowCutKept={sound.entry.lowCutKept}
-              onPatch={sound.patch}
-              onCommit={sound.commit}
-              onSwitchLowCut={sound.switchLowCut}
+        <div className="mic-page__body">
+          {listening && (
+            <MicLiveBar
+              key={mic.guid}
               latest={levels.latest}
               live={live}
+              gateRangeDb={
+                gateDb === undefined ? undefined : voice?.gateRangeDb
+              }
+              cleanerOn={micStageOn(settings, 'denoise')}
+              makeupDb={
+                settings.dynamics.enabled
+                  ? settings.dynamics.makeupDb
+                  : undefined
+              }
+              limiterOn={settings.maximizer.enabled}
+            >
+              <MicMonitor key={mic.guid} stream={levels.stream} />
+            </MicLiveBar>
+          )}
+          {isFluid && (
+            <MicWindowsNotice
+              mic={mic}
+              place={place}
+              windows={windowsMic.windows}
+              microphones={microphones}
+              setting={windowsMic.setting}
+              onUse={windowsMic.use}
             />
-          </DspPresetScopeProvider>
-        )}
+          )}
+          {attached && effects === 'off' && (
+            <div className="mic-notice" role="status">
+              <p className="mic-notice__text">
+                <strong>{t('mic.effectsOff.title', { mic: mic.name })}</strong>
+                <span>{t('mic.effectsOff.body')}</span>
+              </p>
+              <button
+                type="button"
+                className="button small"
+                onClick={openWindowsSoundSettings}
+              >
+                {t('mic.effectsOff.button')}
+              </button>
+            </div>
+          )}
+          {isFluid && !mic.attached && (
+            <div className="mic-notice" role="status">
+              <p className="mic-notice__text">
+                <strong>{t('mic.setup.title', { mic: mic.name })}</strong>
+                <span>{t(SETUP_WORDS[setup])}</span>
+              </p>
+              <button
+                type="button"
+                className="button small"
+                disabled={setup === 'working'}
+                onClick={setUp}
+              >
+                {setup === 'working'
+                  ? t('mic.setup.working')
+                  : t('mic.setup.button')}
+              </button>
+            </div>
+          )}
+          {!isFluid && (
+            <div className="mic-notice" role="status">
+              <p className="mic-notice__text">
+                <strong>{t('mic.notFluid.title')}</strong>
+                <span>{t('mic.notFluid.body')}</span>
+              </p>
+            </div>
+          )}
+
+          {/* The borrowed DSP cards offer the Mic tab's own presets. */}
+          {stage === 'own' && (
+            <div className="mic-stage dsp-stage">
+              <MicOwnEffectsCard
+                mic={mic}
+                press={own.press}
+                onSwitch={own.switchTo}
+                around={around}
+              />
+            </div>
+          )}
+          {stage !== 'own' && (
+            <DspPresetScopeProvider scope="mic">
+              <MicStage
+                stage={stage}
+                settings={settings}
+                isSystemWide={isFluid}
+                lowCutKept={sound.entry.lowCutKept}
+                onPatch={sound.patch}
+                onCommit={sound.commit}
+                onSwitchLowCut={sound.switchLowCut}
+                latest={levels.latest}
+                live={live}
+              />
+            </DspPresetScopeProvider>
+          )}
+        </div>
       </div>
     </div>
   );
