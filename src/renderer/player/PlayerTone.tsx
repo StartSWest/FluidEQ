@@ -50,8 +50,13 @@ const PlayerTone = ({
 }) => {
   const { t } = useTranslation();
   const { tone, isDisabled, turnTone, resetTone, resetAllTone } = useTone();
-  const { isAutoPreAmpOn, preAmp, setGlobalError, setPreAmp } =
+  const { isAutoPreAmpOn, isEnabled, preAmp, setGlobalError, setPreAmp } =
     useFluidEqContext();
+  // With the equalizer switched off nothing here is heard, so nothing here
+  // turns: the faders' face locks the same way (`MiniBands`). The dials
+  // turned with the power off (Ivan, 2026-12-18: "if engine is off I cannot
+  // change tone, it needs to be disabled").
+  const isLocked = !isEnabled || isDisabled;
   const { eqCuts, refreshState } = useFluidEqLayers();
   const auto = useAutoPreAmp();
   // The four dials are the Tone, the preamp is not: switched off in the
@@ -119,7 +124,7 @@ const PlayerTone = ({
           min={PREAMP_MIN_GAIN}
           max={MAX_GAIN}
           centre={0}
-          isDisabled={isDisabled || isAutoPreAmpOn}
+          isDisabled={isLocked || isAutoPreAmpOn}
           step={0.1}
           unit={isAutoPreAmpOn ? t('sidebar.autoLabel') : 'dB'}
           defaultValue={0}
@@ -139,7 +144,7 @@ const PlayerTone = ({
                 value={tone[knob]}
                 min={-toneTravel(knob)}
                 max={toneTravel(knob)}
-                isDisabled={isDisabled}
+                isDisabled={isLocked}
                 step={0.1}
                 unit="dB"
                 defaultValue={0}
@@ -151,7 +156,7 @@ const PlayerTone = ({
               <ToneTiltEnds
                 key={knob}
                 value={tone.tilt}
-                isDisabled={isDisabled}
+                isDisabled={isLocked}
               >
                 {dial}
               </ToneTiltEnds>
@@ -166,7 +171,7 @@ const PlayerTone = ({
           <Button
             ariaLabel={t('eq.tone.reset')}
             title={t('eq.tone.reset')}
-            isDisabled={isDisabled || !isToneInUse(tone, eqCuts)}
+            isDisabled={isLocked || !isToneInUse(tone, eqCuts)}
             className="small subtle"
             handleChange={() => {
               resetToneTab().catch(() => undefined);
