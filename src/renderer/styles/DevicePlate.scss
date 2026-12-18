@@ -356,15 +356,16 @@ $plate-inner-radius: $frame-inner-radius;
     translate: calc(-1 * var(--scale-inset)) 0;
   }
 
-  // Under its page the screen is the plate's last part, and its foot stands
-  // clear of the seam and of a theme's fittings in the plate's lower
-  // corners: there the scale's figures stood under the screw (Ivan,
-  // 2026-12-17, "-80 dB" beside it: "what we can do when db labels in the
-  // graph are in between the screw"). Raised by the fitting's inset and
-  // size, the screw sits on the plate under the screen's corner. Above it
-  // stands the head, which a top fitting never reaches into.
+  // Under its page the screen is the plate's last part and runs to its
+  // foot, in by a seam's room alone, as at its sides: a theme's fittings sit
+  // on the screen's lower corners. It was raised by a fitting's whole room
+  // so "-80 dB" stood clear of the screw, which left a strip of plate across
+  // the whole foot (Ivan, 2026-12-17: "you're pushing the entire thing up,
+  // leaving a gap ... the graph needs to cover everything"). The figures at
+  // the screen's sides already stand in from its corners by the fitting's
+  // room (`--scale-inset` above), which is what keeps them off the screws.
   &:not(.is-graph-first) > .graph-wrapper > .graph-plot {
-    margin-bottom: var(--plate-corner-room, var(--plate-seam-room, 0px));
+    margin-bottom: var(--plate-seam-room, 0px);
   }
 
   // The rack's page, its bar, rail and stage together; at the plate's foot
