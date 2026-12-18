@@ -28,7 +28,8 @@ import { HELP_EQ_FILTERS } from './helpEqState';
  * curves `buildChartData` builds from the made-up bands (`helpEqState`), with
  * a handle on each band as `FrequencyResponseChart` places them, and around
  * it the graph card's corner legend and its View and full-screen keys,
- * markup class for class (`GraphCornerLegend`, `HelpGraphKeys`): those
+ * markup class for class (`GraphCornerLegend`; View and full screen are the
+ * reel's, `graphReels.tsx`): those
  * read and switch the reader's own graph settings.
  *
  * The live wave behind the curves moves with made-up music (`HelpMusic`),
@@ -88,34 +89,6 @@ const Legend = () => {
         </button>
       </div>
     </div>
-  );
-};
-
-/** View and full screen, as `GraphViewMenu`'s trigger and `FullScreenToggles`. */
-export const HelpGraphKeys = () => {
-  const { t } = useTranslation();
-  return (
-    <span className="graph-gallery-keys">
-      <div className="graph-view-menu">
-        <button type="button" className="graph-solo" aria-haspopup="menu">
-          {t('graph.view.normal')}
-          <svg className="arrow" viewBox="0 0 10 6">
-            <path d="M1 1l4 4 4-4" />
-          </svg>
-        </button>
-      </div>
-      <span className="view-bar__toggles" role="group">
-        <button
-          type="button"
-          className="view-bar__icon"
-          aria-label={t('graph.view.fullscreen')}
-        >
-          <svg className="view-bar__glyph" viewBox="0 0 24 24">
-            <path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" />
-          </svg>
-        </button>
-      </span>
-    </span>
   );
 };
 
@@ -273,7 +246,6 @@ export const HelpEqGraphCard = ({
       >
         <Legend />
         {children}
-        <HelpGraphKeys />
       </div>
       <HelpEqPlot
         size={size}

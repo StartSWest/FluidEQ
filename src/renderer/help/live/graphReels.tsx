@@ -84,6 +84,35 @@ const GridToggle = () => {
   );
 };
 
+/**
+ * View and full screen, after the grid's switch, as `GraphViewMenu`'s
+ * trigger and `FullScreenKey` stand in the app's bar.
+ */
+const ViewKeys = () => {
+  const { t } = useTranslation();
+  return (
+    <span className="graph-gallery-credit__view">
+      <div className="graph-view-menu">
+        <button type="button" className="graph-solo" aria-haspopup="menu">
+          {t('graph.view.normal')}
+          <svg className="arrow" viewBox="0 0 10 6" aria-hidden>
+            <path d="M1 1l4 4 4-4" />
+          </svg>
+        </button>
+      </div>
+      <button
+        type="button"
+        className="view-bar__icon"
+        aria-label={t('graph.view.fullscreen')}
+      >
+        <svg className="view-bar__glyph" viewBox="0 0 24 24" aria-hidden>
+          <path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" />
+        </svg>
+      </button>
+    </span>
+  );
+};
+
 const EditHint = () => {
   const { t } = useTranslation();
   return (
@@ -189,6 +218,7 @@ export const StyleReel = ({
               {t('graph.design.edit')}
             </button>
             <GridToggle />
+            <ViewKeys />
             <EditHint />
           </>
         }
@@ -273,6 +303,7 @@ export const SceneReel = ({
               </svg>
             </button>
             <GridToggle />
+            <ViewKeys />
             <EditHint />
           </>
         }

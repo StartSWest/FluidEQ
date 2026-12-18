@@ -210,13 +210,17 @@ const ViewMenuList = () => {
           isOn
           onToggle={nothing}
         />
-        <button type="button" role="menuitem">
-          <Icon>
-            <path d="M2 8h12M5 5l-3 3 3 3M11 5l3 3-3 3" />
-          </Icon>
-          <span>{t('graph.orientation.down')}</span>
-          <kbd>Ctrl+I</kbd>
-        </button>
+        <ChoiceRow
+          icon={<path d="M2 8h12M5 5l-3 3 3 3M11 5l3 3-3 3" />}
+          name={t('graph.orientation.title')}
+          choices={[
+            t('graph.orientation.choice.up'),
+            t('graph.orientation.choice.down'),
+            t('graph.orientation.choice.mirrored'),
+            t('graph.orientation.choice.centred'),
+          ]}
+          chosen={0}
+        />
       </Group>
       <Group
         title={t(SETTINGS_GROUP_TITLE.visualizer)}
