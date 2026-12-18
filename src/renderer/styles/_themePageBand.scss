@@ -31,6 +31,14 @@ $rule: var(--frame-page-rule, transparent);
   box-shadow: inset 0 -1px 0 $rule;
 }
 
+// Share Audio's rail head keeps the band's line, with no band behind it: the
+// band came off its side card (Ivan, 2026-12-18: "fix share audio") and its
+// line went with it (Ivan, the same day: "why did you remove the top border
+// of Share Audio's header, put it back").
+#{$framed} .remote-audio .studio-rail__head {
+  box-shadow: inset 0 -1px 0 $rule;
+}
+
 // The page's own column: the band laid behind its first 48px, under the
 // rows that stand in it. The column is a stacking context of its own, so
 // the band lies over its ground and under everything in it, and it scrolls
