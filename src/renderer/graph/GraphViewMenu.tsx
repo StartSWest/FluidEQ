@@ -16,20 +16,26 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import {
-  CSSProperties,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { CSSProperties, type ReactNode, useEffect } from 'react';
 import { OWN_GROUP_TITLE, SETTINGS_GROUP_TITLE } from 'common/settingsGroups';
 import { TranslationKey } from '../../common/i18n';
 import { useTranslation } from '../utils/I18nContext';
-import useExitAnimation from '../utils/useExitAnimation';
-import { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
+import AnchoredMenu from '../widgets/AnchoredMenu';
+import useChatPopover from '../studio/chat/useChatPopover';
+import {
+  ORIENTATIONS,
+  setWaveOrientation,
+} from '../utils/graphWaveOrientation';
 import ViewMenuSwitch from './ViewMenuSwitch';
-import GraphScaleChoices from './GraphScaleChoices';
+import GraphScaleChoices, { ChoiceRow } from './GraphScaleChoices';
+import {
+  LOOK_BAR_EXIT,
+  LOOK_BAR_GAP,
+  claimLookBarEditor,
+  useLookBar,
+  useLookBarEditorOwner,
+} from './lookBar';
+import useLookBarFrame, { LOOK_BAR_MIN_HEIGHT } from './lookBarFrame';
 import { FluidWallpapersMenuLine } from '../fluidWallpapers/FluidWallpapersPointers';
 import {
   MIN_GRAPH_WAVE_HEIGHT,
@@ -41,12 +47,7 @@ import {
   TGraphView,
   TWaveOrientation,
 } from '../utils/graphStyle';
-import {
-  Group,
-  Icon,
-  useFoldedGroups,
-  useViewMenuPlacement,
-} from './GraphViewMenuFrame';
+import { Group, Icon, useFoldedGroups } from './GraphViewMenuFrame';
 import ScenePerformanceMenu from './ScenePerformanceMenu';
 import SceneCameraMenu from './SceneCameraMenu';
 import BackdropAppearanceControls from './BackdropAppearanceControls';
@@ -106,7 +107,6 @@ interface IGraphViewMenuProps {
    */
   onRestoreWave?: () => void;
   waveOrientation: TWaveOrientation;
-  onCycleOrientation: () => void;
   /**
    * How much of what is behind the card shows through, and how hard it is
    * blurred. Meaningful in both of the larger modes, and offered in both.
@@ -129,12 +129,25 @@ interface IGraphViewMenuProps {
   backdropControls?: ReactNode;
 }
 
-/** Names the state the next press moves to, since three states cycle. */
-const ORIENTATION_LABEL: Record<TWaveOrientation, TranslationKey> = {
-  up: 'graph.orientation.down',
-  down: 'graph.orientation.mirror',
-  mirrored: 'graph.orientation.centre',
-  centred: 'graph.orientation.up',
+/**
+ * The wave's four directions, each by its own short name, its hint saying
+ * what it does. It was one row that stepped through them and named the next
+ * one, which read as a fifth state (Ivan, 2026-12-17: "the mirror one is
+ * confusing for the user, make a radio group so the user can pick one of the
+ * modes more easily").
+ */
+const ORIENTATION_CHOICE: Record<TWaveOrientation, TranslationKey> = {
+  up: 'graph.orientation.choice.up',
+  down: 'graph.orientation.choice.down',
+  mirrored: 'graph.orientation.choice.mirrored',
+  centred: 'graph.orientation.choice.centred',
+};
+
+const ORIENTATION_HINT: Record<TWaveOrientation, TranslationKey> = {
+  up: 'graph.orientation.up',
+  down: 'graph.orientation.down',
+  mirrored: 'graph.orientation.mirror',
+  centred: 'graph.orientation.centre',
 };
 
 const GraphViewMenu = ({
@@ -158,7 +171,6 @@ const GraphViewMenu = ({
   onChangeWavePosition,
   onRestoreWave,
   waveOrientation,
-  onCycleOrientation,
   overlayOpacity,
   onChangeOverlayOpacity,
   overlayBlur,
@@ -176,34 +188,29 @@ const GraphViewMenu = ({
   // nothing there.
   const isWavePositionLocked =
     isWaveHidden || (!sceneLookId && waveOrientation === 'centred');
-  const [isOpen, setIsOpen] = useState(false);
+  // Opened from the graph's bar and one panel with it, as Edit look is
+  // (`lookBar.ts`; Ivan, 2026-12-17: "this menu to also come from the pane
+  // like edit look"): the bar widens and the menu unrolls out of it. It hung
+  // from its button as a list of its own.
+  const bar = useLookBar();
+  const popover = useChatPopover(bar?.editor.anchor ?? null);
+  const { isOpen } = popover;
+  const owner = useLookBarEditorOwner();
+  const frame = useLookBarFrame(isOpen);
   // Which groups are folded away, kept between openings (`readFolded`).
-  const { folded, groupProps } = useFoldedGroups();
-  const rootRef = useRef<HTMLDivElement>(null);
-  /** The list itself, so its height is measured rather than guessed. */
-  const menuRef = useRef<HTMLDivElement>(null);
-  // Folds back towards the button when it closes, as every other menu does,
-  // rather than blinking out (`menu-out`).
-  const exit = useExitAnimation(isOpen, 'menu-out', menuRef);
-  const placement = useViewMenuPlacement(rootRef, menuRef, isOpen, folded);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return undefined;
+  const { groupProps } = useFoldedGroups();
+  const setIsOpen = (next: boolean) => {
+    if (next !== isOpen) {
+      popover.toggle();
     }
-    const handlePointerDown = (event: PointerEvent) => {
-      // A colour strip's presets and the colour picker hang on the body
-      // (`AnchoredMenu`), and a press on them is still one in this menu.
-      if (
-        !rootRef.current?.contains(event.target as Node) &&
-        !isInsideAnchoredMenu(event.target)
-      ) {
-        setIsOpen(false);
-      }
-    };
-    window.addEventListener('pointerdown', handlePointerDown);
-    return () => window.removeEventListener('pointerdown', handlePointerDown);
-  }, [isOpen]);
+  };
+  // The bar's editor side is one menu's at a time: Edit look taking it
+  // shuts this.
+  useEffect(() => {
+    if (isOpen && owner !== 'view') {
+      popover.close();
+    }
+  }, [isOpen, owner, popover]);
 
   // The mode rows close the menu; the style rows do not. Changing the size of
   // the screen is a thing you do once and then want to look at the result of,
@@ -216,7 +223,7 @@ const GraphViewMenu = ({
   };
 
   return (
-    <div className="graph-view-menu" ref={rootRef}>
+    <div className="graph-view-menu">
       {/* "View" in every mode: whether the graph has the screen is the
           row's own full-screen icon now (`FullScreenToggles`), so the menu's
           name no longer turns into "Full screen" while it does (Ivan,
@@ -226,7 +233,13 @@ const GraphViewMenu = ({
         className="graph-solo"
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        onClick={() => setIsOpen((open) => !open)}
+        ref={popover.setAnchor}
+        onClick={() => {
+          if (!isOpen) {
+            claimLookBarEditor('view');
+          }
+          popover.toggle();
+        }}
         title={t('graph.view.title')}
       >
         {t('graph.view.normal')}
@@ -235,21 +248,23 @@ const GraphViewMenu = ({
         </svg>
       </button>
 
-      {exit.present && (
-        <div
-          className={`graph-view-menu__list${
-            placement.isAbove ? ' is-above' : ''
-          }${placement.isLeftAligned ? ' is-left' : ''}`}
-          ref={menuRef}
-          style={{
-            maxHeight: placement.maxHeight ?? 'none',
-            overflowY: placement.maxHeight ? 'auto' : 'visible',
-          }}
-          role="menu"
-          data-closing={exit.closing ? '' : undefined}
-          inert={exit.closing}
-          onAnimationEnd={exit.onAnimationEnd}
-        >
+      <AnchoredMenu
+        anchor={bar ? bar.editor.anchor : popover.anchor}
+        isOpen={isOpen}
+        className={`graph-view-menu__list scene-look-menu${
+          bar ? ` ${bar.editor.className}` : ''
+        }`}
+        ariaLabel={t('graph.view.title')}
+        align={bar ? 'center' : undefined}
+        frame={bar ? frame : undefined}
+        frameGap={bar ? LOOK_BAR_GAP : undefined}
+        minFrameHeight={LOOK_BAR_MIN_HEIGHT}
+        fitFrame
+        onPlace={bar?.editor.onPlace}
+        exitName={bar ? LOOK_BAR_EXIT : undefined}
+        style={bar?.editor.style}
+      >
+        <div className="scene-look-menu__scroll graph-view-menu__groups">
           <Group
             title={t(OWN_GROUP_TITLE.graph)}
             // eslint-disable-next-line react/jsx-props-no-spreading -- three props of one group, named together
@@ -533,29 +548,37 @@ const GraphViewMenu = ({
               </>
             )}
 
-            {/* Four states, so it cycles and names the one it will go to next
-              rather than the one you are in. Every look is drawn from the same
-              points, so this flips all forty at once. */}
-            {/* Nothing to turn over when there is no wave. Greyed rather than
-              removed, so the row does not appear and vanish as the wave is
-              switched — and so the reason it is unavailable is legible from
-              the row directly above it. */}
-            {/* Not for a Plus visualizer: it is built around its own band
-              and takes the wave's height and position, never its
-              orientation, which turned a scene upside down or halved it. */}
+            {/* Nothing to turn over when there is no wave: greyed rather
+              than removed, so the row does not come and go as the wave is
+              switched. Not for a Plus visualizer: it is built around its own
+              band and takes the wave's height and position, never its
+              orientation, which turned a scene upside down or halved it.
+              Ctrl+I still steps through the four. */}
             {!sceneLookId && (
-              <button
-                type="button"
-                role="menuitem"
-                disabled={isWaveHidden}
-                onClick={onCycleOrientation}
+              <ChoiceRow
+                icon={<path d="M2 8h12M5 5l-3 3 3 3M11 5l3 3-3 3" />}
+                name={t('graph.orientation.title')}
               >
-                <Icon>
-                  <path d="M2 8h12M5 5l-3 3 3 3M11 5l3 3-3 3" />
-                </Icon>
-                <span>{t(ORIENTATION_LABEL[waveOrientation])}</span>
-                <kbd>Ctrl+I</kbd>
-              </button>
+                {ORIENTATIONS.map((choice) => {
+                  const isChosen = waveOrientation === choice;
+                  return (
+                    <button
+                      key={choice}
+                      type="button"
+                      role="radio"
+                      aria-checked={isChosen}
+                      className={`segmented__option${
+                        isChosen ? ' is-selected' : ''
+                      }`}
+                      title={`${t(ORIENTATION_HINT[choice])} (Ctrl+I)`}
+                      disabled={isWaveHidden}
+                      onClick={() => setWaveOrientation(choice)}
+                    >
+                      {t(ORIENTATION_CHOICE[choice])}
+                    </button>
+                  );
+                })}
+              </ChoiceRow>
             )}
           </Group>
 
@@ -634,7 +657,7 @@ const GraphViewMenu = ({
               it for both. Now that each mode keeps its own it would be a
               setting expanded has and cannot reach. */}
         </div>
-      )}
+      </AnchoredMenu>
     </div>
   );
 };

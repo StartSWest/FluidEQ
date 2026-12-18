@@ -9,6 +9,7 @@ import {
   useContext,
   useMemo,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
 } from 'react';
 import type { IMenuPlaced, TMenuSide } from '../widgets/menuFrame';
@@ -42,6 +43,41 @@ export interface ILookBarMenu {
 
 /** Over the bar's own edge, so no line is left between the two. */
 export const LOOK_BAR_GAP = -1;
+
+/**
+ * WHICH MENU HOLDS THE BAR'S EDITOR SIDE: Edit look (a style's or a scene's)
+ * and View unroll from the same side of the bar (Ivan, 2026-12-17: "this menu
+ * to also come from the pane like edit look"), so one opening shuts the other
+ * rather than both drawing there at once. A menu claims the side as it opens
+ * and shuts itself when another one claims it.
+ */
+export type TLookBarEditor = 'style' | 'scene' | 'view';
+
+let editorOwner: TLookBarEditor | undefined;
+const editorListeners = new Set<() => void>();
+
+export const claimLookBarEditor = (owner: TLookBarEditor) => {
+  if (editorOwner === owner) {
+    return;
+  }
+  editorOwner = owner;
+  editorListeners.forEach((listener) => listener());
+};
+
+const subscribeEditor = (listener: () => void) => {
+  editorListeners.add(listener);
+  return () => {
+    editorListeners.delete(listener);
+  };
+};
+
+/** The menu that last claimed the editor side, if any has. */
+export const useLookBarEditorOwner = () =>
+  useSyncExternalStore(
+    subscribeEditor,
+    () => editorOwner,
+    () => undefined,
+  );
 
 /** The keyframes a menu of the bar's leaves by (`GraphGallery.scss`). */
 export const LOOK_BAR_EXIT = 'look-bar-fold';

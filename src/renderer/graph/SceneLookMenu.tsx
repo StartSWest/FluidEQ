@@ -4,12 +4,19 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { useEffect } from 'react';
 import useChatPopover from '../studio/chat/useChatPopover';
 import { useTranslation } from '../utils/I18nContext';
 import AnchoredMenu from '../widgets/AnchoredMenu';
 import { useFoldedGroups } from './GraphViewMenuFrame';
 import GraphViewSceneGroups from './GraphViewSceneGroups';
-import { LOOK_BAR_EXIT, LOOK_BAR_GAP, useLookBar } from './lookBar';
+import {
+  LOOK_BAR_EXIT,
+  LOOK_BAR_GAP,
+  claimLookBarEditor,
+  useLookBar,
+  useLookBarEditorOwner,
+} from './lookBar';
 import useLookBarFrame, { LOOK_BAR_MIN_HEIGHT } from './lookBarFrame';
 import EditLookKeyFace from './EditLookKeyFace';
 
@@ -52,6 +59,14 @@ export default function SceneLookMenu({
   // shut and opened again at every step.
   const isOpen = menu.isOpen && !isHidden;
   const frame = useLookBarFrame(isOpen);
+  // The bar's editor side is one menu's at a time (`lookBar.ts`): View
+  // taking it shuts this.
+  const owner = useLookBarEditorOwner();
+  useEffect(() => {
+    if (menu.isOpen && owner !== 'scene') {
+      menu.close();
+    }
+  }, [menu, owner]);
   return (
     <>
       <button
@@ -62,7 +77,12 @@ export default function SceneLookMenu({
         aria-expanded={isOpen}
         disabled={isDisabled}
         title={t('studio.settings.title')}
-        onClick={menu.toggle}
+        onClick={() => {
+          if (!menu.isOpen) {
+            claimLookBarEditor('scene');
+          }
+          menu.toggle();
+        }}
       >
         <EditLookKeyFace label={t('graph.design.edit')} />
       </button>

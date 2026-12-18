@@ -743,3 +743,22 @@ it under the terms of the GNU General Public License version 3 or later.
     }
   }
 }
+
+// View on the graph's bar (`GraphViewMenu`, Ivan, 2026-12-17: "this menu to
+// also come from the pane like edit look"): as wide as Edit look, its groups
+// run in columns where the width gives room for two, each row kept whole.
+// The panel is the box asked, its scroller being the one laid in columns.
+.graph-view-menu__list.look-bar-menu:has(> .graph-view-menu__groups) {
+  container-type: inline-size;
+}
+
+.graph-view-menu__groups {
+  @container (min-width: 660px) {
+    column-gap: 28px;
+    column-width: 300px;
+
+    > * {
+      break-inside: avoid;
+    }
+  }
+}

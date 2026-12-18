@@ -127,6 +127,7 @@ import {
   useGraphFullScreenTopBar,
 } from '../utils/fullScreenPins';
 import { InTitlebarView } from '../shell/titlebarViewSlot';
+import { claimLookBarEditor, useLookBarEditorOwner } from './lookBar';
 import { FullScreenKey, FullScreenPins } from '../widgets/FullScreenToggles';
 import ViewBar from '../widgets/ViewBar';
 import { setChromeHeld } from '../utils/idleChrome';
@@ -446,7 +447,16 @@ const FrequencyResponseChart = ({
   const [isDesignerOpen, setIsDesignerWanted] = useState(false);
   const closeDesigner = useCallback(() => setIsDesignerWanted(false), []);
 
-  const openDesigner = useCallback(() => setIsDesignerWanted(true), []);
+  // It takes the bar's editor side, which View shares (`lookBar.ts`): View
+  // opening shuts it, as it shuts View.
+  const openDesigner = useCallback(() => {
+    claimLookBarEditor('style');
+    setIsDesignerWanted(true);
+  }, []);
+  const lookBarEditor = useLookBarEditorOwner();
+  if (isDesignerOpen && lookBarEditor !== undefined && lookBarEditor !== 'style') {
+    setIsDesignerWanted(false);
+  }
 
   // The standard editor rebases a selection onto 2D geometry. Keeping it open
   // on a Plus scene silently replaces that scene with a fallback draft. The
@@ -1754,7 +1764,6 @@ const FrequencyResponseChart = ({
                 : undefined
             }
             waveOrientation={waveOrientation}
-            onCycleOrientation={cycleWaveOrientation}
             overlayOpacity={overlayOpacity}
             onChangeOverlayOpacity={setOverlayOpacity}
             overlayBlur={overlayBlur}

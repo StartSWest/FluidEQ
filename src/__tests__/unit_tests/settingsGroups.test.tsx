@@ -48,7 +48,6 @@ const renderMenu = (
       wavePosition={0}
       onChangeWavePosition={jest.fn()}
       waveOrientation="up"
-      onCycleOrientation={jest.fn()}
       overlayOpacity={1}
       onChangeOverlayOpacity={jest.fn()}
       overlayBlur={0}

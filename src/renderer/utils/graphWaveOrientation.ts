@@ -43,7 +43,12 @@ import { VIEW_KEYS, readStored, writeStored } from './graphStorage';
  */
 export type TWaveOrientation = 'up' | 'down' | 'mirrored' | 'centred';
 
-const ORIENTATIONS: TWaveOrientation[] = ['up', 'down', 'mirrored', 'centred'];
+export const ORIENTATIONS: readonly TWaveOrientation[] = [
+  'up',
+  'down',
+  'mirrored',
+  'centred',
+];
 
 let orientation: TWaveOrientation =
   ORIENTATIONS.find((entry) => entry === readStored(VIEW_KEYS.orientation)) ??
@@ -51,13 +56,21 @@ let orientation: TWaveOrientation =
 
 const orientationListeners = new Set<() => void>();
 
-/** Cycles, because three states on one control is a cycle. */
-export const cycleWaveOrientation = () => {
-  orientation =
-    ORIENTATIONS[(ORIENTATIONS.indexOf(orientation) + 1) % ORIENTATIONS.length];
+/** One chosen by name, as the View menu's four do. */
+export const setWaveOrientation = (next: TWaveOrientation) => {
+  if (next === orientation) {
+    return;
+  }
+  orientation = next;
   writeStored(VIEW_KEYS.orientation, orientation);
   orientationListeners.forEach((listener) => listener());
 };
+
+/** The next of the four, as Ctrl+I steps through them. */
+export const cycleWaveOrientation = () =>
+  setWaveOrientation(
+    ORIENTATIONS[(ORIENTATIONS.indexOf(orientation) + 1) % ORIENTATIONS.length],
+  );
 
 const subscribeOrientation = (listener: () => void) => {
   orientationListeners.add(listener);

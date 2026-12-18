@@ -50,7 +50,7 @@ interface IChoiceRowProps {
 }
 
 /** The View menu's row of a few short choices, as the window's colours. */
-const ChoiceRow = ({
+export const ChoiceRow = ({
   icon,
   name,
   disabledReason,
