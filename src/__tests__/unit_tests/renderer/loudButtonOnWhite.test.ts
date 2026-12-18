@@ -117,7 +117,6 @@ describe('the suggested action on a light window', () => {
 
   it.each([
     ['MyCurveRow.scss', '.my-curve__actions .button.is-armed'],
-    ['EqAutoPanel.scss', '.eq-auto__save'],
     ['Library.scss', '.library-hero__button.is-go'],
     [
       'Karaoke.scss',
@@ -128,6 +127,9 @@ describe('the suggested action on a light window', () => {
   });
 
   it.each([
+    // The end of Auto EQ's button, which opens a panel and so is a state:
+    // the face of the half it ends, never a solid key beside a tinted one.
+    ['EqAutoPanel.scss', '.eq-auto__save'],
     ['Dsp.scss', '.dsp-eq-pick.is-active'],
     ['Library.scss', '.library-toolbar__chip.is-active'],
     [

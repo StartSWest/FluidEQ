@@ -716,11 +716,14 @@ $eq-auto-saved-hold: 5s;
   white-space: nowrap;
   cursor: pointer;
   transition: $transition-control;
-  @include button-lit;
-
-  &:hover {
-    @include button-face-lit-hover;
-  }
+  // The face of the half it ends, which opens a panel (`aria-expanded`) and
+  // so wears a switch that is on (`button-on`), never the suggested
+  // action's key (`button-lit`) it wore: under a worn theme those are two
+  // dresses, the main half the theme's chosen key with its bright foot and
+  // the Save half its accent key, and the pair read as two buttons of two
+  // heights (Ivan, 2026-12-18, Blued Steel, Save circled: "always match
+  // height, this is annoying me, happening in several themes").
+  @include button-on;
 
   &:focus-visible {
     outline: 2px solid $secondary-light;
@@ -737,7 +740,7 @@ $eq-auto-saved-hold: 5s;
     animation: eq-auto-saved-hold $eq-auto-saved-hold linear;
 
     &:hover {
-      @include button-lit;
+      @include button-on;
     }
   }
 
