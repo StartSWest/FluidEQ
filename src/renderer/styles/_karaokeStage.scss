@@ -62,18 +62,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // THE STAGE'S OPTIONS AS THE GRAPH'S (Ivan, 2026-12-18: "for this panel
 // let's do something like the graph's panel, put it at the bottom in the
 // centre, above the pitch lane and above the chords", then "it has to be a
-// floating bar like the graph's"): one crystal capsule with the graph's
-// reel's face (`GraphGallery.scss`), floating over the stage and taking no
-// room of its own: over the chords, from the guides' top edge, or at the
-// stage's foot when neither guide shows. It was a band across the stage's
-// top. Centred by its margins, as the reel is. One line at every width: the
-// labels fold to their glyphs and the song's name gives way first.
+// floating bar like the graph's", then "move it to the top centre"): one
+// crystal capsule with the graph's reel's face (`GraphGallery.scss`),
+// floating at the stage's top centre and taking no room of its own. It was
+// a band across the stage's top, then a capsule over the chords. Centred by
+// its margins, as the reel is. One line at every width: the labels fold to
+// their glyphs and the song's name gives way first.
 .karaoke-stage-bar {
   @include scene-crystal;
 
   position: absolute;
   z-index: 3;
-  bottom: 12px;
+  top: 12px;
   display: flex;
   width: max-content;
   max-width: calc(100% - 24px);
@@ -97,21 +97,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // row's sheet comes after this one and its band won at one class.
 .view-bar.karaoke-stage-bar::before {
   content: none;
-}
-
-// Over the chords: 8px above the guides' top edge, which moves with the
-// pitch lane's height.
-.karaoke-stage__guides > .karaoke-stage-bar {
-  bottom: calc(100% + 8px);
-}
-
-// At the stage's foot in full screen, over the floating transport, it stands
-// above it, as the guides make room for it there (`_karaokeMakerSizes.scss`).
-#root.has-now-playing.is-floating-bar:not(.is-bar-idle)
-  .karaoke-workspace.is-fullscreen
-  .karaoke-workspace__stage
-  > .karaoke-stage-bar {
-  bottom: calc(var(--now-playing-bar-height, 0px) + 12px);
 }
 
 // A two- or three-way switch: a hairline round it, the chosen part on the

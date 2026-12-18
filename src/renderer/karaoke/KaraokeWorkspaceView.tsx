@@ -577,6 +577,10 @@ const KaraokeWorkspaceView = ({
               isGraphOverlay={isGraphOverlay}
             />
           )}
+          {/* The stage's options float at its top centre, as the graph's
+              float over its plot (Ivan, 2026-12-18: "a floating bar like the
+              graph's", then "move it to the top centre"). */}
+          {hasStageToolbar && stageToolbar}
           {song ? (
             <>
               {/* Beside the words, because it is about the words.
@@ -603,23 +607,11 @@ const KaraokeWorkspaceView = ({
                   />
                 )}
               </KaraokeLiveValue>
-              {/* With neither guide shown, the stage's options float at its
-                  foot. */}
-              {!guides.chords &&
-                !guides.pitch &&
-                hasStageToolbar &&
-                stageToolbar}
               {/* Under the words, as the K1 mockup draws them: the chords as a
                   row of chips over the slim pitch lane, each the toolbar's
                   own toggle. */}
               {(guides.chords || guides.pitch) && (
                 <div className="karaoke-stage__guides" style={pitchStyle}>
-                  {/* The stage's options float over the chords, as the
-                      graph's float over its plot (Ivan, 2026-12-18: "like
-                      the graph's panel ... above the pitch lane and above the
-                      chords", "a floating bar like the graph's"). First, so
-                      they are reached before the guides. */}
-                  {hasStageToolbar && stageToolbar}
                   {guides.chords && (
                     <KaraokeLiveValue value={playhead}>
                       {(playheadMs) => (
@@ -741,7 +733,6 @@ const KaraokeWorkspaceView = ({
               </div>
             )
           )}
-          {!song && hasStageToolbar && stageToolbar}
           {isDragging && (
             <div className="karaoke-workspace__drop-overlay" role="status">
               {t('karaoke.import.drop')}
