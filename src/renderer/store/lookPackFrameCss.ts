@@ -39,12 +39,30 @@ const colourLine = (name: string, colour: TLookColour | undefined): TLine[] =>
   colour === undefined ? [] : [[name, lookColourCss(colour)]];
 
 /** A page band's part: its colour, or the plate's own (`stage`). */
+//
+// The stage's band is laid over the plate's own colour, as it stands over
+// the plate on the EQ page's head: on another page a see-through band
+// (Bauhaus' two lines) showed that page's grey where the EQ page's head shows
+// the plate's cream (Ivan, 2026-12-18: "el mismo colorcito amarillito que
+// está en el main EQ, en el header, en todas las páginas").
 const pageLine = (
   name: string,
   paint: TPagePaint | undefined,
   plateVar: string,
-): TLine[] =>
-  paint === 'stage' ? [[name, `var(${plateVar})`]] : colourLine(name, paint);
+  under?: string,
+): TLine[] => {
+  if (paint !== 'stage') {
+    return colourLine(name, paint);
+  }
+  return [
+    [
+      name,
+      under === undefined
+        ? `var(${plateVar})`
+        : `var(${plateVar}), var(${under}, transparent)`,
+    ],
+  ];
+};
 
 /** A rail's ground, edge and words. */
 const railLines = (
@@ -119,7 +137,12 @@ const skinLines = (
     ...colourLine('--frame-name-version', skin.name?.version),
     ...colourLine('--frame-rim-edge', skin.rim?.edge),
     ...colourLine('--frame-rim-inner', skin.rim?.inner),
-    ...pageLine('--frame-page-band', skin.page?.band, '--plate-band'),
+    ...pageLine(
+      '--frame-page-band',
+      skin.page?.band,
+      '--plate-band',
+      '--plate-base',
+    ),
     ...pageLine('--frame-page-rule', skin.page?.rule, '--plate-rule'),
   ];
 };

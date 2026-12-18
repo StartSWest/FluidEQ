@@ -332,7 +332,10 @@ describe('a theme’s page band (Ivan, 2026-12-18: "I want the blue bar in all p
     });
     expect(frame?.light?.page).toEqual({ band: 'stage', rule: 'stage' });
     const css = themeFrameCss(frame ?? {}, {});
-    expect(css).toContain('--frame-page-band: var(--plate-band)');
+    // Over the plate's own colour, as on the EQ page's head.
+    expect(css).toContain(
+      '--frame-page-band: var(--plate-band), var(--plate-base, transparent)',
+    );
     expect(css).toContain('--frame-page-rule: var(--plate-rule)');
   });
 
