@@ -105,6 +105,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --player-band-min: 104px;
 }
 
+// UNDER A WORN THEME THE RULES ARE THE THEME'S WORDS, A STEP DOWN (Ivan,
+// 2026-12-17, the line under Up next on Blued Steel: "I cannot see it in that
+// theme"). Mixed from the window's own panel colour, the rule matched the
+// panel and not the theme's plate the amp stands on, and on a dark plate it
+// was gone. A share of the plate's own ink reads on its plate, light or dark,
+// and every rule still is the one line.
+:scope[data-theme-plate] {
+  --player-rule: color-mix(in srgb, var(--text-primary) 20%, transparent);
+}
+
 // THE SPECTRUM BELONGS TO RAINBOW MODE (Ivan, 2026-09-21): with it off, the
 // curve and the faders are drawn in the accent like everything else the amp
 // lights; with it on, these are absent and each falls back to the band

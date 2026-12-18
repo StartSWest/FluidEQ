@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 @use 'color' as *;
+@use 'dress' as *;
 @use 'theme' as *;
 @use 'miniPlayerParts' as *;
 
@@ -321,7 +322,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: dress(option-radius, 7px);
   background: transparent;
   color: var(--player-text-soft);
   cursor: pointer;
@@ -332,15 +333,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
     height: 14px;
   }
 
+  // Under a worn theme its keys are the theme's, as the window's own keys
+  // beside the app's title are (`ThemeRails.scss`; Ivan, 2026-12-17, the
+  // player's corner on Bauhaus: "need to be same as the theme").
   &:hover {
-    background: color-mix(in srgb, var(--player-text) 8%, transparent);
+    background: dress(
+      line-face-hover,
+      color-mix(in srgb, var(--player-text) 8%, transparent)
+    );
+    box-shadow: dress(line-relief, none);
     color: var(--player-text);
   }
 
   // Always on top, while it is.
   &[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
-    color: var(--accent);
+    background: dress(on-face, color-mix(in srgb, var(--accent) 14%, transparent));
+    box-shadow: dress(on-relief, none);
+    color: dress(on-ink, var(--accent));
   }
 
   &:focus-visible {
@@ -350,14 +359,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .player-title__button--close:hover {
   background: #c42b1c;
+  box-shadow: none;
   color: $white;
+}
+
+// Under a worn theme the strip's keys at rest are a step nearer the words:
+// the quiet ink alone measured 2.7 to 3:1 on the light themes' title bands
+// (2026-12-17, every theme's amp measured), under what a glyph needs.
+:scope[data-theme-plate] .player-title__button:not(:hover, [aria-pressed='true']) {
+  color: color-mix(in srgb, var(--player-text) 80%, var(--player-text-soft));
+}
+
+// Close under a worn theme: a red of the theme's own tone, as the window's
+// close (`ThemeRails.scss`).
+:scope[data-frame-tabs] .player-title__button--close:hover {
+  background: oklch(from var(--accent) clamp(0.5, l, 0.6) max(c, 0.15) 27);
 }
 
 // The switch between the app and the amp — the same control, in the same
 // corner, as in the app's titlebar — at the strip's height.
+// Under a worn theme its well is the theme's track, at the theme's corner,
+// as the app's title cluster is.
 .player-title__controls > .window-mode-switch {
   width: 54px;
   height: 26px;
-  border-color: var(--border-subtle);
-  border-radius: 8px;
+  border-color: dress(track-edge, var(--border-subtle));
+  border-radius: dress(radius, 8px);
 }

@@ -102,13 +102,14 @@ describe('the Mic page’s stage under a worn theme', () => {
         'align-self',
       ),
     ).toBe('start');
-    // Control: the wave beside them still makes the row its own height.
+    // Control: the wave beside them is the band's one 32px row (the
+    // page rules of 2026-12-17: the top row one 32px row in the 48px band).
     expect(
       first(
         where(mic, (s) => s === '.mic-picture__canvas'),
         'height',
       ),
-    ).toBe('54px');
+    ).toBe('32px');
   });
 });
 
@@ -254,5 +255,37 @@ describe("the rack page's head on a theme's plate", () => {
     // Control: the EQ page's head draws no line of its own over the screen.
     const head = where(plate, (sel) => sel.endsWith('> .center-head'));
     expect(first(head, 'border-bottom')).toBeUndefined();
+  });
+});
+
+describe('the compact player under a worn theme', () => {
+  const amp = own('MiniPlayer.scss');
+  const value = (test: (sel: string) => boolean, property: string) =>
+    first(where(amp, test), property);
+
+  it('dresses its switch and title keys, lights play as the bar does and keeps its rules visible', () => {
+    expect(
+      value(
+        (sel) => sel.endsWith('.player-title__controls > .window-mode-switch'),
+        'border-radius',
+      ),
+    ).toContain('--dress-radius');
+    expect(
+      value(
+        (sel) =>
+          sel.includes('.is-euphoric') && sel.endsWith('.player-dock__play'),
+        'background-image',
+      ),
+    ).toBe('var(--control-fill)');
+    expect(
+      value((sel) => sel.endsWith('[data-theme-plate]'), '--player-rule'),
+    ).toContain('var(--text-primary)');
+    // Control: with no theme the rules stay mixed from the panel's colour.
+    expect(
+      amp
+        .map((rule) => rule.declarations.get('--player-rule'))
+        .filter(Boolean)
+        .some((v) => String(v).includes('--surface-panel')),
+    ).toBe(true);
   });
 });

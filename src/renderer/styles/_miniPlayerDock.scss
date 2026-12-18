@@ -230,6 +230,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // Under a worn theme a key of the accent (`play-key-dress`).
   @include play-key-dress;
 
+  // Rainbow mode's span over it, as the play bar's disc wears it
+  // (`play-disc`, `_buttonFaces.scss`): the amp's was the one play key left
+  // flat beside the window's (Ivan, 2026-12-17: "in the main app ... it's
+  // kind of have a gradient, and in the AMP UI it doesn't have it"). Inside
+  // the amp's scope the root is `:scope`.
+  :scope.is-euphoric & {
+    background-image: var(--control-fill);
+    background-origin: border-box;
+  }
+
   .player-icon {
     width: 21px;
     height: 21px;
