@@ -58,15 +58,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// Said on the strip only while the result plays, in the caution ink, when
+// it is what matters; before, it is the button's tooltip. Two lines of faint
+// words at the strip's end always were the clutter of it (Ivan, 2026-12-17:
+// "that UI stinks").
 .mic-monitor__warning {
+  display: none;
   min-width: 0;
   max-width: 300px;
-  color: $text-faint;
+  color: $ink-caution;
   font-size: $studio-text-label;
   text-align: right;
 
   .mic-monitor.is-on & {
-    color: $ink-caution;
+    display: block;
   }
 }
 

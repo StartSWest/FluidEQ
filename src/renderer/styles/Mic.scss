@@ -191,19 +191,35 @@ SPDX-License-Identifier: GPL-3.0-or-later
   font-size: $studio-text-label;
 }
 
+// The readings in one tray, each a cell with its word and its figure, a
+// hairline between two: a meter's face, not a sentence across the page
+// (Ivan, 2026-12-17: "that UI in Mic stinks, put something comfortable
+// there").
 .mic-live__readings {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 20px;
-  color: $text-muted;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid $studio-hair;
+  border-radius: $radius-xs;
+  background: color-mix(in srgb, #{$edge-tint} 3%, transparent);
+  color: $text-faint;
+
+  &:empty {
+    display: none;
+  }
 }
 
 .mic-live__reading {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 10px;
+  padding: 6px 12px;
   white-space: nowrap;
+
+  + .mic-live__reading {
+    border-left: 1px solid $studio-hair;
+  }
 
   // Before the engine answers the readings are a promise, not a number.
   &.is-idle {
@@ -217,6 +233,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .mic-live__value {
   min-width: 8ch;
   color: $text-primary;
+  font-weight: $weight-semibold;
   text-align: right;
 }
 
@@ -583,4 +600,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
   background: $studio-hair;
   content: '';
   pointer-events: none;
+}
+
+// The stage as the DSP page's stands: no card of its own, its edge and face
+// inside the page's, only the line under its name and the sections' own
+// frames. The card's edge under the strip's line was the double border
+// (Ivan, 2026-12-17: "Mic has a double border", "the card below like the DSP
+// page's"). A worn DSP skin or theme still dresses the card.
+:root:not([data-theme-frame]):not([data-rack-skin]) .mic-page .dsp-stage > .dsp-card {
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+
+  > .dsp-card-header {
+    background: none;
+  }
 }
