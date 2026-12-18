@@ -562,6 +562,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
   border-right-color: transparent;
 }
 
-:root:not([data-theme-frame]) .mic-page .studio-rail__body {
-  box-shadow: inset -1px 0 0 $studio-hair;
+// Drawn on the rail, not its places: folded, the places are laid out at
+// the open width and clipped, and a line on their edge went with them.
+// 48px down: the head's band, so the line starts under the top line.
+:root:not([data-theme-frame]) .mic-page .studio-rail::after {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  background: $studio-hair;
+  content: '';
+  pointer-events: none;
 }
