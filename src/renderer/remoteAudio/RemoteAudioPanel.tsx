@@ -17,11 +17,7 @@ import { useRailWidth } from '../library/LibraryRailSplitter';
 import { useTranslation } from '../utils/I18nContext';
 import { useSinglePlayer } from '../utils/singlePlayer';
 import RemoteAudioGroup from './RemoteAudioGroup';
-import { useRailPinned } from '../widgets/StudioRail';
-import RemoteAudioLayout, {
-  SHARE_RAIL_PINNED_KEY,
-  SHARE_RAIL_WIDTH_KEY,
-} from './RemoteAudioLayout';
+import RemoteAudioLayout, { SHARE_RAIL_WIDTH_KEY } from './RemoteAudioLayout';
 import RemoteAudioMix from './RemoteAudioMix';
 import RemoteAudioOutput from './RemoteAudioOutput';
 import { useSystemFader } from '../audio/systemVolume';
@@ -63,7 +59,6 @@ const RemoteAudioPanel = () => {
   const { t } = useTranslation();
   const [adding, setAdding] = useState(false);
   const rail = useRailWidth(SHARE_RAIL_WIDTH_KEY);
-  const [isRailPinned, setRailPinned] = useRailPinned(SHARE_RAIL_PINNED_KEY);
   const remote = useRemoteAudio();
   const system = useSystemFader();
   const singlePlayer = useSinglePlayer();
@@ -98,8 +93,6 @@ const RemoteAudioPanel = () => {
   return (
     <RemoteAudioLayout
       rail={rail}
-      isPinned={isRailPinned}
-      onPinnedChange={setRailPinned}
       mix={<RemoteAudioMix remote={remote} system={system} />}
       output={<RemoteAudioOutput />}
     >

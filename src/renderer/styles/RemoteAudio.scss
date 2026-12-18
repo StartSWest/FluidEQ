@@ -19,7 +19,6 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'motion' as *;
 @use 'theme' as *;
 @use 'libraryTokens' as *;
-@use 'studioRailFold' as *;
 @use 'RemoteAudioLink';
 @use 'RemoteAudioLane';
 
@@ -166,18 +165,6 @@ it under the terms of the GNU General Public License version 3 or later.
   color: $ink-removed;
   font-size: $studio-text-meta;
   line-height: 1.4;
-}
-
-// Folded, the rail is the column of mute buttons, already standing in the
-// glyph column: everything else in a fader, and the output, is hidden in
-// place, so no fader moves as the rail opens over the page (Ivan, 2026-12-17: "I don't like that when I expand they move down, I
-// want it as in Plus: leave the space so the items that don't show when
-// collapsed don't move them").
-.remote-audio__fader > :not(.remote-audio__fader-mute),
-.remote-audio__rail-foot {
-  @include folded-at-rest {
-    visibility: hidden;
-  }
 }
 
 // *** The head ****************************************************************

@@ -137,8 +137,6 @@ export default function ImplementedGroup({
   return (
     <RemoteAudioLayout
       rail={rail}
-      isPinned
-      onPinnedChange={() => undefined}
       mix={
         <RemoteAudioMix
           remote={remote}

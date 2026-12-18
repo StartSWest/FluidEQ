@@ -47,7 +47,7 @@ $rail-reveal-delay: 110ms;
 
   @container studio-page (max-width: #{$bp-lg}) {
     :not(:has(.studio-rail__pin:hover))
-      > .studio-rail-slot
+      > .studio-rail-slot:not(.is-fixed)
       > .studio-rail:not(:hover):not(:has(:focus-visible))
       & {
       @content;
@@ -64,8 +64,10 @@ $rail-reveal-delay: 110ms;
   }
 
   @container studio-page (max-width: #{$bp-lg}) {
-    .studio-rail-slot > .studio-rail:is(:hover, :has(:focus-visible)) &,
-    :has(.studio-rail__pin:hover) > .studio-rail-slot > .studio-rail & {
+    .studio-rail-slot:not(.is-fixed)
+      > .studio-rail:is(:hover, :has(:focus-visible))
+      &,
+    :has(.studio-rail__pin:hover) > .studio-rail-slot:not(.is-fixed) > .studio-rail & {
       @content;
     }
   }
