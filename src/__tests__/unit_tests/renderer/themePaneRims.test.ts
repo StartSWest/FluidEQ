@@ -319,3 +319,31 @@ describe("the EQ pages' row of pages under a worn theme", () => {
     ).toBe(false);
   });
 });
+
+describe('the open tab on a theme whose lit things are its plate', () => {
+  const lit = own('ThemeLit.scss');
+  const open = (sel: string) =>
+    sel.includes('[data-frame-lit=plate]') &&
+    sel.endsWith('.workspace-pill.is-active::before');
+
+  it('is a raised key with a bright foot, not the band it stands on', () => {
+    const keys = where(lit, open);
+    // Both windows: the dark ink's and the light ink's.
+    expect(keys).toHaveLength(2);
+    keys.forEach((rule) => {
+      expect(rule.declarations.get('box-shadow')).toMatch(
+        /inset 0 calc\(-1 \* 2px\) 0/,
+      );
+      expect(rule.declarations.get('background')).toContain('--plate-band');
+    });
+    // Control: a theme lit in its accent keeps the marks' own key.
+    expect(
+      where(
+        lit,
+        (sel) =>
+          !sel.includes('data-frame-lit') &&
+          sel.endsWith('.workspace-pill.is-active::before'),
+      ),
+    ).toEqual([]);
+  });
+});

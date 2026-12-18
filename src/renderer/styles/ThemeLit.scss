@@ -178,3 +178,42 @@ $card-skin: var(--rack-skin, #{$plate-skin});
     @include lit-vars($mark, true, $card-ground, $card-skin);
   }
 }
+
+// *** The open tab ***********************************************************
+
+// The open tab's key in the same metal as the chosen one of a set (above):
+// raised from the plate, a bright line along its foot and the plate's edge
+// round it. Filled with the plate's own band it stood on that band in the
+// band's own colour, a key with nothing to show but a dark hairline along
+// its top (Ivan, 2026-12-18, Blued Steel, the title bar's EQ, Bands and Your
+// EQ circled: "I cannot see clearly which tab is selected"). A tab that is
+// not open reads a step quieter, so the open one's word stands out too.
+$open-tab: '.window-titlebar .workspace-tabs__pill, .workspace-pill.is-active::before, .app-workspace .eq-layer-tabs__tab[aria-selected="true"]::before';
+$shut-tab: '.workspace-pill:not(.is-active):not(:hover), .app-workspace .eq-layer-tabs__tab:not([aria-selected="true"]):not(:hover)';
+
+@mixin open-key($light) {
+  $gleam: either($light, tint($black, 62%), tint(white, 78%));
+  $plate-edge: var(--plate-edge, #{tint($black, either($light, 18%, 45%))});
+
+  #{$open-tab} {
+    background:
+      #{sheet(tint($text-primary, either($light, 6%, 12%)))},
+      var(--plate-band, #{tint($black, 30%)});
+    box-shadow:
+      #{raised($light)},
+      #{foot($gleam)},
+      #{ring($plate-edge)};
+  }
+
+  #{$shut-tab} {
+    color: var(--frame-tabs-ink, #{tint($text-primary, 70%)});
+  }
+}
+
+:root[data-frame-tabs='key'][data-frame-lit='plate'] {
+  @include open-key(false);
+}
+
+:root[data-frame-tabs='key'][data-frame-lit='plate'][data-window-ink='dark'] {
+  @include open-key(true);
+}
