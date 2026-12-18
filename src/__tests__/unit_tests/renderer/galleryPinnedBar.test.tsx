@@ -114,8 +114,11 @@ describe('the bar over the gallery', () => {
         name: en['plus.gallery.allCategories'],
       }),
     ).toBeInTheDocument();
+    // The choice of app is one key with its menu since 2026-12-17.
     expect(
-      within(bar).getByRole('group', { name: en['plus.gallery.app'] }),
+      within(bar).getByRole('button', {
+        name: `${en['plus.gallery.app']}: FluidEQ`,
+      }),
     ).toBeInTheDocument();
     const name = within(bar).getByRole('heading', {
       name: en['plus.visualizers.title'],

@@ -867,9 +867,15 @@ describe('the member’s own published scenes', () => {
       });
       bridge.unpublishScene.mockResolvedValue({ ok: true });
       renderGallery();
+      // Under Create scene's arrow since 2026-12-17; the item's name carries
+      // how many scenes it holds once that is known.
       await userEvent.click(
-        // Its name carries how many scenes it holds once that is known.
-        await screen.findByRole('button', { name: /^plus\.gallery\.mine/ }),
+        await screen.findByRole('button', { name: 'plus.gallery.mine' }),
+      );
+      await userEvent.click(
+        within(screen.getByRole('menu')).getByRole('menuitem', {
+          name: /^plus\.gallery\.mine/,
+        }),
       );
       await userEvent.click(
         await screen.findByRole('button', { name: 'plus.mine.unpublish' }),
