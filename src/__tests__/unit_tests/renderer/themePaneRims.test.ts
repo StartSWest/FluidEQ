@@ -293,3 +293,29 @@ describe('the compact player under a worn theme', () => {
     ).toBe(true);
   });
 });
+
+describe("the EQ pages' row of pages under a worn theme", () => {
+  it("stands in the page in the same box as the EQ page's head over the graph", () => {
+    const band = own('ThemeSurfaceInk.scss');
+    const row = where(
+      band,
+      (sel) =>
+        sel.startsWith(':root[data-theme-frame]') &&
+        sel.endsWith('.workspace-tab-panel > .workspace-section-header'),
+    );
+    expect(first(row, 'margin-inline')).toBe('-13px');
+    expect(first(row, 'min-height')).toBe('47px');
+    expect(first(row, 'padding')).toBe('2.5px 13px 3.5px');
+    // Control: with no theme the row keeps the page's sides.
+    expect(
+      band.some((rule) =>
+        rule.selectors.some(
+          (sel) =>
+            !sel.startsWith(':root[data-') &&
+            sel.endsWith('.workspace-section-header') &&
+            rule.declarations.has('margin-inline'),
+        ),
+      ),
+    ).toBe(false);
+  });
+});

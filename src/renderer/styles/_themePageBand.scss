@@ -108,13 +108,27 @@ $rule: var(--frame-page-rule, transparent);
   padding-inline: 13px;
 }
 
+//
+// And in the same box as the EQ page's head over the graph (`.center-head`),
+// so going from Bands to any of the other three moves nothing (Ivan,
+// 2026-12-18: "cuando paso en el main EQ ... a headphone corrections, the
+// borders get messy"): the row was 41px tall to the head's 47, its line 6px
+// higher, and its tabs 12px further in than Bands'. Its tabs and the
+// engine's name stand where the head's do, 13px in from the band's ends
+// (the head's 12px and its 1px edge), off the pane's corner fittings
+// (Ivan, 2026-12-18, Blued Steel, circled both corners: "fix"); its 40px
+// tabs 2.5px under its top, its band 46px and its line on the next pixel,
+// level with the graph's top line on Bands.
 #{$framed} .workspace-tab-panel > .workspace-section-header {
-  // Its tabs and the engine's name stand where they stood: 12px in from
-  // where the row began, as the rack's bar's do, off the pane's corner
-  // fittings: flush with the ends, "Engine" stood 2px from the right screw
-  // (Ivan, 2026-12-18, Blued Steel, circled both corners: "fix").
+  box-sizing: border-box;
+  min-height: 47px;
   margin-inline: -13px;
-  padding-inline: 25px;
+  padding: 2.5px 13px 3.5px;
   background: $band;
-  box-shadow: inset 0 -1px 0 $rule;
+}
+
+// Its line is the page band's, one line: drawn as well inside the box it
+// stood a pixel over the row's own border.
+:root[data-frame-page-band] .workspace-tab-panel > .workspace-section-header {
+  border-bottom-color: $rule;
 }
