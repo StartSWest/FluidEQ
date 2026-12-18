@@ -234,7 +234,7 @@ describe("the rack page's head on a theme's plate", () => {
   it("ends on the theme's rule, the line the EQ page's head ends on", () => {
     const bar = where(plate, (sel) => sel.endsWith(' .dsp-studio__bar'));
     expect(first(bar, 'border-bottom')).toBe(
-      '1px solid var(--frame-page-rule, var(--stage-rule))',
+      '1px solid var(--frame-page-rule, transparent)',
     );
     expect(first(bar, 'background')).toBe(
       'var(--frame-page-band, none) padding-box',

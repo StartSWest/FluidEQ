@@ -164,8 +164,14 @@ $plate-inner-radius: $frame-inner-radius;
   // keeps the stage's band (Ivan, 2026-12-18, Arcade: "Remove the
   // background color on the header bar for the DSP. Only the main EQ page
   // will have that header background").
+  //
+  // Its line too is the other pages': a theme's page rule where it names a
+  // page band, and none where the other pages under its top row have none
+  // (Ivan, 2026-12-18: "either DSP have it and all other pages have it, or
+  // none of them have it. So DSP needs to behave same as the other pages").
+  // The EQ page's head alone keeps a look of its own.
   .dsp-studio__bar {
-    border-bottom: 1px solid var(--frame-page-rule, var(--stage-rule));
+    border-bottom: 1px solid var(--frame-page-rule, transparent);
     background: var(--frame-page-band, none) padding-box;
     box-shadow: none;
   }
