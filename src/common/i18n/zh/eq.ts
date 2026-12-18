@@ -429,7 +429,6 @@ const eq: Partial<Dictionary> = {
   'graph.design.showWave': '请先显示波形，再设计外观',
   'graph.design.closeHint': '关闭外观编辑器（Esc）',
   'graph.design.editHint': '更改此外观的颜色、动态和绘制方式',
-  'graph.design.close': '关闭',
   'graph.design.edit': '编辑外观',
   'graph.styleName.analyzer': '频谱分析仪',
   'graph.styleName.compare': '处理前后',

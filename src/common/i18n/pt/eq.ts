@@ -463,7 +463,6 @@ const eq: Partial<Dictionary> = {
   'graph.design.showWave': 'Mostre a onda antes de criar um visual',
   'graph.design.closeHint': 'Fechar o editor visual (Esc)',
   'graph.design.editHint': 'Mudar este visual: cores, movimento e desenho',
-  'graph.design.close': 'Fechar',
   'graph.design.edit': 'Editar visual',
   'graph.styleName.analyzer': 'Analisador',
   'graph.styleName.compare': 'Antes e depois',

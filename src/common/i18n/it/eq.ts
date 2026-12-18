@@ -460,7 +460,6 @@ const eq: Partial<Dictionary> = {
   'graph.design.showWave': 'Mostra prima l’onda per poterne creare lo stile',
   'graph.design.closeHint': 'Chiudi l’editor dell’aspetto (Esc)',
   'graph.design.editHint': 'Cambia questo aspetto: colori, movimento e disegno',
-  'graph.design.close': 'Chiudi',
   'graph.design.edit': 'Modifica aspetto',
   'graph.styleName.analyzer': 'Analizzatore',
   'graph.styleName.compare': 'Prima e dopo',

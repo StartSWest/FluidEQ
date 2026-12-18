@@ -452,7 +452,6 @@ const eq: Partial<Dictionary> = {
   'graph.design.showWave': 'रूप बनाने के लिए पहले तरंग दिखाएँ',
   'graph.design.closeHint': 'रूप संपादक बंद करें (Esc)',
   'graph.design.editHint': 'यह रूप बदलें: इसके रंग, गति और बनावट',
-  'graph.design.close': 'बंद करें',
   'graph.design.edit': 'रूप संपादित करें',
   'graph.styleName.analyzer': 'एनालाइज़र',
   'graph.styleName.compare': 'पहले और बाद',

@@ -456,7 +456,6 @@ const eq: Partial<Dictionary> = {
   'graph.design.showWave': '外観を作るには、先に波形を表示してください',
   'graph.design.closeHint': '表示エディターを閉じる（Esc）',
   'graph.design.editHint': 'この表示の色、動き、描き方を変更',
-  'graph.design.close': '閉じる',
   'graph.design.edit': '表示を編集',
   'graph.styleName.analyzer': 'アナライザー',
   'graph.styleName.compare': 'ビフォー＆アフター',

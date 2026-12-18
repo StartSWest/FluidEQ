@@ -1674,13 +1674,13 @@ const FrequencyResponseChart = ({
                       : t('graph.design.editHint');
                   })()}
                 >
-                  <EditLookKeyFace
-                    label={t(
-                      isDesignerOpen
-                        ? 'graph.design.close'
-                        : 'graph.design.edit',
-                    )}
-                  />
+                  {/* Its name open or shut, lit while open, as View and a
+                      scene's Edit look are: it read "Close" while open, 17px
+                      narrower, and the whole bar shrank as it opened and
+                      snapped back once it had shut (measured in the harness;
+                      Ivan, 2026-12-17: "when the bar comes back to the size,
+                      it kind of jumps"). The hint says how to shut it. */}
+                  <EditLookKeyFace label={t('graph.design.edit')} />
                 </button>
               )}
               {!isPremiumSceneSelected && (

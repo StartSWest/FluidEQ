@@ -469,7 +469,6 @@ const eq: Partial<Dictionary> = {
   'graph.design.closeHint': 'Darstellungseditor schließen (Esc)',
   'graph.design.editHint':
     'Diese Darstellung ändern: Farben, Bewegung und Zeichnung',
-  'graph.design.close': 'Schließen',
   'graph.design.edit': 'Darstellung bearbeiten',
   'graph.styleName.analyzer': 'Analyzer',
   'graph.styleName.compare': 'Vorher & nachher',

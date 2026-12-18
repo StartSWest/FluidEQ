@@ -403,7 +403,6 @@ const eq = {
   'graph.design.showWave': '首先展示波浪——沒有什麼可以設計的',
   'graph.design.closeHint': '關閉設計器 (Esc)',
   'graph.design.editHint': '變更此外觀的顏色、動態與繪製方式',
-  'graph.design.close': '關閉',
   'graph.design.edit': '編輯外觀',
   'graph.styleName.analyzer': '分析儀',
   'graph.styleName.compare': '之前和之後',

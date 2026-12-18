@@ -474,7 +474,6 @@ const eq = {
   'graph.design.closeHint': 'Close the look designer (Esc)',
   'graph.design.editHint':
     'Change this look: its colours, its motion and how it is drawn',
-  'graph.design.close': 'Close',
   'graph.design.edit': 'Edit look',
   'graph.styleName.analyzer': 'Analyzer',
   'graph.styleName.compare': 'Before & after',

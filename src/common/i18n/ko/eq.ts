@@ -422,7 +422,6 @@ const eq = {
   'graph.design.showWave': '먼저 파도를 보여주세요. 디자인할 대상이 없습니다.',
   'graph.design.closeHint': '스타일 디자이너 닫기(Esc)',
   'graph.design.editHint': '이 스타일의 색, 움직임, 그리는 방식을 바꿉니다',
-  'graph.design.close': '닫기',
   'graph.design.edit': '스타일 수정',
   'graph.styleName.analyzer': '분석기',
   'graph.styleName.compare': '이전 & 이후',

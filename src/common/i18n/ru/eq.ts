@@ -459,7 +459,6 @@ const eq: Partial<Dictionary> = {
   'graph.design.showWave': 'Сначала покажите волну, чтобы настроить её вид',
   'graph.design.closeHint': 'Закрыть редактор оформления (Esc)',
   'graph.design.editHint': 'Изменить это оформление: цвета, движение и рисунок',
-  'graph.design.close': 'Закрыть',
   'graph.design.edit': 'Изменить оформление',
   'graph.styleName.analyzer': 'Анализатор',
   'graph.styleName.compare': 'До и после',

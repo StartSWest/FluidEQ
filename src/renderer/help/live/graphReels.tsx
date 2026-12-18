@@ -186,7 +186,7 @@ export const StyleReel = ({
               aria-pressed={isEditing}
               data-tour="edit-look"
             >
-              {t(isEditing ? 'graph.design.close' : 'graph.design.edit')}
+              {t('graph.design.edit')}
             </button>
             <GridToggle />
             <EditHint />

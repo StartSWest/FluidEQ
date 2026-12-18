@@ -470,7 +470,6 @@ const eq: Partial<Dictionary> = {
   'graph.design.closeHint': 'Fermer l’éditeur de style (Échap)',
   'graph.design.editHint':
     'Modifier ce style : ses couleurs, son mouvement et son tracé',
-  'graph.design.close': 'Fermer',
   'graph.design.edit': 'Modifier le style',
   'graph.styleName.analyzer': 'Analyseur',
   'graph.styleName.compare': 'Avant / après',
