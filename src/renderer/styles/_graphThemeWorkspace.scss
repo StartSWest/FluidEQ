@@ -673,32 +673,13 @@ it under the terms of the GNU General Public License version 3 or later.
   bottom: calc(var(--now-playing-bar-height, 0px) + #{$spacing-s});
 }
 
-// THE BAND UNDER THE OPTIONS is every page's (`ViewBar.scss`), from the
-// window's top across the whole window in full screen. Over the graph only
-// where the graph has the window: in its pane the strip lies over the top of
-// the plot, where the peaks go, and a shade there was taken off the same day
-// it arrived (2026-09-27: "I hate the dropshadow that shows when options pane
-// open, remove"). Under the strip's row whatever of every page's band its
-// inset over the row leaves (`$view-bar-height`).
-.live-output-controls {
-  --view-bar-foot: #{$view-bar-height - $graph-strip-inset -
-    $graph-strip-button};
-}
-
+// NO BAND UNDER THE GRAPH'S OPTIONS (`ViewBar.scss` draws every other
+// page's): in its pane the strip lies over the top of the plot, where the
+// peaks go (2026-09-27: "I hate the dropshadow that shows when options pane
+// open, remove"), and with the graph full what stood on a band, View and full
+// screen, is in the header after Help (`titlebarViewSlot`; Ivan, 2026-12-17).
 .graph-wrapper > .live-output-controls::before {
   content: none;
-}
-
-// It ends under the corner's row, as it ended under the whole strip when the
-// strip was that row: the strip runs the plot's height now, for the gallery
-// (`GraphGallery.scss`), and a band to its foot would cover the picture.
-.center-workspace.is-graph-full .graph-wrapper > .live-output-controls::before {
-  top: -100vh;
-  right: -100vw;
-  bottom: auto;
-  left: -100vw;
-  height: calc(100vh + #{$graph-strip-button} + var(--view-bar-foot, 0px));
-  content: '';
 }
 
 .app-workspace.is-app-full.has-top-bar .live-output-controls {

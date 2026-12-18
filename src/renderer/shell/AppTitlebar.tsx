@@ -32,6 +32,7 @@ import runsOnMac from '../utils/platform';
 import { useTitlebarRoom } from '../utils/useTitlebarRoom';
 import WaveformVisualizer from '../WaveformVisualizer';
 import WavePresetPlate from './wavePreset/WavePresetPlate';
+import { TitlebarViewSlot } from './titlebarViewSlot';
 import HeaderWordmark from './wordmark/HeaderWordmark';
 import {
   WorkspaceTabsLeft,
@@ -263,6 +264,9 @@ const AppTitlebar = ({
             onAbout={help.onAbout}
             forumOpen={isForumOpen}
           />
+          {/* The graph's View and full screen, after Help, where a page
+              shows the graph (`titlebarViewSlot`). */}
+          <TitlebarViewSlot />
           <WindowModeSwitch />
         </div>
         {/* Windows' three, drawn by the page because the window has no

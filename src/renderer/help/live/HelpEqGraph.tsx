@@ -28,7 +28,7 @@ import { HELP_EQ_FILTERS } from './helpEqState';
  * curves `buildChartData` builds from the made-up bands (`helpEqState`), with
  * a handle on each band as `FrequencyResponseChart` places them, and around
  * it the graph card's corner legend and its View and full-screen keys,
- * markup class for class (`GraphCornerLegend`, `GraphGalleryKeys`): those
+ * markup class for class (`GraphCornerLegend`, `HelpGraphKeys`): those
  * read and switch the reader's own graph settings.
  *
  * The live wave behind the curves moves with made-up music (`HelpMusic`),

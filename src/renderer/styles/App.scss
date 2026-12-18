@@ -1308,6 +1308,67 @@ $titlebar-tab-inline: 20px;
     content: '';
     pointer-events: none;
   }
+
+  // THE GRAPH'S VIEW, after Help, where a page shows the graph
+  // (`titlebarViewSlot`; Ivan, 2026-12-17: "after the last button, Help, put
+  // View and all those toggles, and Go to full screen"): its menu and its
+  // three keys on the capsule's plain tier, the switch after them past the
+  // same seam. Empty, the place takes no room.
+  > .titlebar-instrument__view {
+    position: relative;
+    display: inline-flex;
+    margin-left: 7px;
+
+    &:empty {
+      display: none;
+    }
+
+    &::after {
+      position: absolute;
+      top: 6px;
+      right: -4px;
+      bottom: 6px;
+      width: 1px;
+      background: $edge-rest;
+      content: '';
+      pointer-events: none;
+    }
+  }
+
+  .titlebar-view,
+  .titlebar-view .view-bar__toggles {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .titlebar-view .graph-solo,
+  .titlebar-view .view-bar__icon {
+    display: inline-flex;
+    height: $control-height-xs;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: $radius-xs;
+    @include button-plain;
+
+    &.is-on,
+    &.is-live,
+    &[aria-expanded='true'] {
+      @include button-face-plain-on;
+    }
+  }
+
+  .titlebar-view .graph-solo {
+    gap: 6px;
+    padding: 0 8px;
+  }
+
+  .titlebar-view .view-bar__icon {
+    width: 32px;
+    min-width: 0;
+    padding: 0;
+  }
 }
 
 .workspace-header__tools {

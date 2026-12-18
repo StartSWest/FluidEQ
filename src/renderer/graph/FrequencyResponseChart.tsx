@@ -163,7 +163,8 @@ import StyleLookMenu from './StyleLookMenu';
 import useResponseCurves from './useResponseCurves';
 import shownCurves from './shownCurves';
 import isOwnAnimationEnd from '../utils/ownAnimationEnd';
-import GraphGallery, { GraphGalleryKeys } from './GraphGallery';
+import { InTitlebarView } from '../shell/titlebarViewSlot';
+import GraphGallery from './GraphGallery';
 import EditLookKeyFace from './EditLookKeyFace';
 import liveTraceCurves from './liveTraceCurves';
 import { useWindowMode } from '../player/windowModeStore';
@@ -1724,11 +1725,13 @@ const FrequencyResponseChart = ({
             </>
           }
         />
-        {/* View and full screen, in the corner every page's row ends in
-            (`FullScreenToggles`; Ivan, 2026-11-16: "the same as the Karaoke,
-            with the same icons"). The window's restore button in the header
-            still leaves too, and Escape, and a double-click on the plot. */}
-        <GraphGalleryKeys>
+        {/* View and full screen, in the header after Help (Ivan, 2026-12-17:
+            "put that panel in the bar: after the last button, Help, put View
+            and all those toggles, and Go to full screen"); they floated over
+            the plot's corner. The window's restore button still leaves full
+            screen too, and Escape, and a double-click on the plot. */}
+        <InTitlebarView>
+          <span className="titlebar-view">
           <GraphViewMenu
             view={graphView}
             onChangeView={setGraphView}
@@ -1784,7 +1787,8 @@ const FrequencyResponseChart = ({
             onToggleTopBar={toggleGraphFullScreenTopBar}
             onToggleFullScreen={toggleGraphFullScreen}
           />
-        </GraphGalleryKeys>
+          </span>
+        </InTitlebarView>
         {/* Its own subscriber, so that a badge which is absent almost all of the
             time does not wake the graph up to say so. */}
         <LiveClipWarning />

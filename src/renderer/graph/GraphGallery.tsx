@@ -28,9 +28,9 @@ import '../styles/GraphGallery.scss';
  * its like and where it stands in the walk, with the looks either side of it
  * pictured beside it, a press on either stepping to it; the switches that
  * belong to the look open from the credit under the pointer or the keyboard.
- * View and full screen keep the corner every page's row ends in
- * (`GraphGalleryKeys`). Each is a crystal (`scene-crystal`), with its ink
- * read from the picture behind it alone (`useSceneInk.ts`).
+ * View and full screen are in the header, after Help (`titlebarViewSlot`).
+ * The reel is a crystal (`scene-crystal`), with its ink read from the
+ * picture behind it alone (`useSceneInk.ts`).
  *
  * All of it comes and goes with the rest of the chrome (`ViewBar`): the
  * strip it hangs from now spans the plot, its pieces placed in it.
@@ -318,10 +318,5 @@ const GraphGallery = ({
     </div>
   );
 };
-
-/** View and full screen, in the corner every page's row ends in. */
-export const GraphGalleryKeys = ({ children }: { children: ReactNode }) => (
-  <span className="graph-gallery-keys">{children}</span>
-);
 
 export default GraphGallery;
