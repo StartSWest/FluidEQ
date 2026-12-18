@@ -10,6 +10,7 @@ import {
   isBundledLook,
   watchLookStore,
 } from './lookStoreState';
+import { DEFAULT_THEME, DEFAULT_THEME_KEY } from './defaultThemeKeys';
 import { wearWindowTheme, wornWindowTheme } from './wornLooks';
 
 /**
@@ -28,21 +29,16 @@ import { wearWindowTheme, wornWindowTheme } from './wornLooks';
  * file wears nothing, and puts it on the first time a build with it opens.
  */
 
-/** Blued Steel, the variation of Chronograph that comes with the app. */
-const DEFAULT_THEME = 'blued-steel';
-/** Written the moment it is put on, or found another theme already worn. */
-const OFFERED_KEY = 'fluideq.windowTheme.default';
-
 const wearDefaultOnce = () => {
   if (
     !areBundledLooksKnown() ||
     !isBundledLook(DEFAULT_THEME) ||
-    readStored(OFFERED_KEY) !== null
+    readStored(DEFAULT_THEME_KEY) !== null
   ) {
     return;
   }
   // Before wearing it: wearing it is heard here again.
-  writeStored(OFFERED_KEY, 'offered');
+  writeStored(DEFAULT_THEME_KEY, 'offered');
   if (wornWindowTheme() === undefined) {
     wearWindowTheme(DEFAULT_THEME);
   }

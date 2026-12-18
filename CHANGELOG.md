@@ -140,6 +140,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   plays across the system.
 - **Clear all past chats.** Tune with AI's Past chats has Clear all, which
   asks first; pinned chats stay.
+- **A tuning that waits says why.** It names whose draft is playing, and
+  Discard that draft frees the output.
 
 #### Smart EQ
 
@@ -364,6 +366,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   it and puts it on your clipboard; Open a new topic opens the forum in
   your browser, where you paste it. FluidEQ stores it nowhere.
 - **Full screen over a film** always lands on the same screen, edge to edge.
+- **Headers stay put.** Share Audio, Gaming Lab and Mic keep their top row
+  while the page scrolls, as DSP does.
+- **Karaoke's options float.** They are one floating bar at the top of the
+  stage, as the graph's are, and take no room from the words.
 - **The Processes window** lists only FluidEQ's own processes, each counted.
 - **Refreshed** account card on the Plus rail and drawing on the About
   rail.
@@ -491,6 +497,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **View and full screen are in the graph's bar,** beside Edit look. View
   opens from the bar as Edit look does, and the wave's direction is a
   choice of four: Up, Down, Both and Centre.
+- **The colour you pick is the colour you get.** A colour picked in Edit
+  look fills the graph as picked.
 
 #### Studio
 

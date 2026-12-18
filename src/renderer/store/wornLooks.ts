@@ -9,6 +9,11 @@ import { SIDE_NAMES, type ILookPack } from '../../common/lookPack';
 import { lookIsTheirs } from '../../common/lookStore';
 import { readStored, removeStored, writeStored } from '../utils/graphStorage';
 import {
+  DEFAULT_THEME,
+  DEFAULT_THEME_KEY,
+  DEFAULT_THEME_REMOVED,
+} from './defaultThemeKeys';
+import {
   KNOB_DESIGNS,
   setKnobDesignInBothWindows,
   takeOffKnobDesignWhereWorn,
@@ -453,6 +458,12 @@ export const takeOffWindowTheme = () => {
   if (id === undefined) {
     return;
   }
+  // The default theme comes with the app and never lapses, so only the
+  // member's own × takes it off: said, so a lapsed Plus theme does not put
+  // it back on (`letGoOfLostTheme`).
+  if (id === DEFAULT_THEME) {
+    writeStored(DEFAULT_THEME_KEY, DEFAULT_THEME_REMOVED);
+  }
   // Its second colour goes with it while it is still the one it brought; one
   // chosen by hand since is that choice now, and stays.
   const second = ownedLookPack(id)?.theme?.tintSecond;
@@ -504,6 +515,17 @@ const letGoOfLostTheme = () => {
     return;
   }
   takeOffWindowTheme();
+  // Back to the theme that comes with the app, which is everybody's, not to
+  // the window's bare look: a Plus theme let go of left a member who had
+  // dressed the window with nothing on it (Ivan, 2026-12-18: "what happens
+  // if the user's Plus ends", then "Blued Steel"). Not when the member took
+  // Blued Steel off themselves: that choice stands.
+  if (
+    isBundledLook(DEFAULT_THEME) &&
+    readStored(DEFAULT_THEME_KEY) !== DEFAULT_THEME_REMOVED
+  ) {
+    wearWindowTheme(DEFAULT_THEME);
+  }
 };
 
 watchLookStore(letGoOfLostTheme);
