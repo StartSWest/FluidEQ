@@ -106,9 +106,15 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
   overflow: hidden;
   border-right: 1px solid $studio-hair;
   background: none;
+  // Pinned from the folded rail open over the page, the slot widens and
+  // pushes the page while the rail already stands at its width: it keeps
+  // the menus' floor until the slot has caught up, so the page moving under
+  // it never shows through (Ivan, 2026-12-17: "I don't like seeing the
+  // content under the pane while it expands and pushes the content").
   transition:
     width var(--rail-settle) $ease-out 60ms,
-    border-color var(--rail-settle) $ease-out;
+    border-color var(--rail-settle) $ease-out,
+    background-color 0s linear var(--rail-move);
 }
 
 // The pin in the glyphs' column, the rail's name after it where the places'
