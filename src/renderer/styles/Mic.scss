@@ -388,31 +388,39 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 1px;
 }
 
-// Onto a second line rather than cut, as the DSP rail's names are: beside a
-// meter, a delay and a switch, a cut name read "Noise …" and "De-ess…" at
-// the default width (harness, 2026-11-23), and a translation is longer.
-//
-// A name keeps room for a word, and on a rail too narrow for the name, the
-// meter and the delay side by side, the meter and the delay go under the
-// name at the row's end: at the narrowest rail the three on one line left
-// the name 18px, a letter to a line and a row 230px tall (harness,
-// 2026-11-25).
+// One line, as the DSP rail's: the name takes what the meter, the delay
+// and the switch leave and is cut at its end, never put on a second line
+// (Ivan, 2026-12-17: "none of those can wrap onto two lines; they have to
+// be responsive, show the ellipsis and keep the icons").
 .mic-rail .dsp-rail-name {
-  // Never so much that the glyph and the name part lines: the glyph is 18px
-  // and the row's gap 10 (`studio-rail-item`).
-  min-width: min(5.5em, calc(100% - 28px));
-  // From nothing, so the line breaks at that floor and not at the name's
-  // whole width, which put a long name on a line of its own under the glyph.
   flex: 1 1 0;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+  line-height: inherit;
+  @include truncate;
 }
 
-// Folded, the rail lays its places out at the open width (`StudioRail.scss`),
-// so a row wraps as it does pinned and keeps its shape while the rail opens.
 .mic-rail .dsp-rail-tab {
-  flex-wrap: wrap;
-  row-gap: 4px;
+  flex-wrap: nowrap;
+}
+
+// The stages that are on, as a lamp on the glyph's corner, the same in the
+// pinned, folded and floating rail, so folding swaps nothing (Ivan,
+// 2026-12-17: "fix Mic too and put the dots on it for what I have on"). Off,
+// nothing: the column reads as what is working. The own effects' caution
+// light stands on the same corner of a row that has no lamp.
+.mic-rail .dsp-rail-tab {
+  position: relative;
+}
+
+.mic-rail .dsp-rail-row .mic-rail__lamp {
+  position: absolute;
+  top: 5px;
+  left: 24px;
+  display: none;
+  margin: 0;
+}
+
+.mic-rail .dsp-rail-row .dsp-rail-tab.is-on .mic-rail__lamp {
+  display: block;
 }
 
 // The meter leads what goes under the name, so the pair keeps to the row's
@@ -559,6 +567,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // The line between the rail and the page starts under the top line, as it
 // does under the rack's bar: the head stands across the whole top.
 :root:not([data-theme-frame]) .mic-page .studio-rail {
+  --rail-open-edge: transparent;
   border-right-color: transparent;
 }
 

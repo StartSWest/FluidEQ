@@ -405,6 +405,10 @@ const MicStageRail = ({
               onClick={() => onSelect(id)}
             >
               <StageIcon stage={id} />
+              {/* On the glyph's corner in every state of the rail, so the
+                  folded column still says which stages are on, and folding
+                  moves nothing (`Mic.scss`). */}
+              <span className="dsp-rail-lamp mic-rail__lamp" aria-hidden="true" />
               <span className="dsp-rail-name studio-rail__word">
                 {t(labelKey)}
               </span>

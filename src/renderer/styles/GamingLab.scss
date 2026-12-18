@@ -321,12 +321,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // The groups' names are the Library's headings, and they are what parts the
-// groups. Onto a second line rather than cut, as the DSP rail's are.
+// groups. One line cut at its end, as the DSP rail's are.
 .gaming-rail .dsp-rail-group-label {
   padding: 12px 10px 6px;
   @include studio-rail-heading;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  @include truncate;
 }
 
 .gaming-rail__group {
@@ -446,6 +445,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // The line between the rail and the page starts under the top line.
 :root:not([data-theme-frame]) .gaming-lab .studio-rail {
+  --rail-open-edge: transparent;
   border-right-color: transparent;
 }
 

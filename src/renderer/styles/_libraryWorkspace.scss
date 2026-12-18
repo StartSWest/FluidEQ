@@ -751,6 +751,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // The line between the rail and the page starts under the top line.
 :root:not([data-theme-frame]) .library-workspace .studio-rail {
+  --rail-open-edge: transparent;
   border-right-color: transparent;
 }
 

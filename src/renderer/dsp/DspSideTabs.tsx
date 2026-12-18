@@ -115,8 +115,9 @@ const DspSideTabs = ({
               title={t('dsp.rail.changed')}
             />
           )}
-          {/* Seen only folded, on the glyph's corner, where the switch beside
-              it has gone with the words. */}
+          {/* Seen only where the row's switch is not shown, the rack's
+              narrowest layouts (`_dspEqSizes.scss`); folding the rail swaps
+              nothing (`_dspStudio.scss`). */}
           <span
             className="dsp-rail-lamp"
             aria-hidden="true"
