@@ -157,6 +157,8 @@ const ShareDrawing = () => {
             dragging the figure in Help must not resize the reader's page. */}
         <RemoteAudioLayout
           rail={rail}
+          isPinned
+          onPinnedChange={nothing}
           mix={<RemoteAudioMix remote={GROUP} system={SYSTEM} />}
           output={<OutputPicker />}
         >

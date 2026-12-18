@@ -30,15 +30,24 @@ $rail-reveal-delay: 110ms;
 // `:has(:focus-visible)` rather than `:focus-within`, so a click on a place,
 // which leaves that button focused, still lets the rail fold once the
 // pointer goes.
+//
+// The pin opens it too, wherever it stands: in the rail's head, or in the
+// bar over it (the DSP's), the slot's sibling in the same page. Pointed at,
+// the folded rail opens over the page without moving it; pressed, it pins
+// and the page moves aside (Ivan, 2026-12-17: "when I hover the pin the
+// panel opens over the content without moving it, it is floating; when I
+// click, it opens completely").
 @mixin folded-at-rest {
-  .studio-rail-slot.is-folded
+  :not(:has(.studio-rail__pin:hover))
+    > .studio-rail-slot.is-folded
     > .studio-rail:not(:hover):not(:has(:focus-visible))
     & {
     @content;
   }
 
   @container studio-page (max-width: #{$bp-lg}) {
-    .studio-rail-slot:not(.is-fixed)
+    :not(:has(.studio-rail__pin:hover))
+      > .studio-rail-slot
       > .studio-rail:not(:hover):not(:has(:focus-visible))
       & {
       @content;
@@ -49,16 +58,14 @@ $rail-reveal-delay: 110ms;
 // The same rail opened over the page by the pointer or the keyboard: where a
 // page says how what `folded-at-rest` took away comes back.
 @mixin folded-open {
-  .studio-rail-slot.is-folded
-    > .studio-rail:is(:hover, :has(:focus-visible))
-    & {
+  .studio-rail-slot.is-folded > .studio-rail:is(:hover, :has(:focus-visible)) &,
+  :has(.studio-rail__pin:hover) > .studio-rail-slot.is-folded > .studio-rail & {
     @content;
   }
 
   @container studio-page (max-width: #{$bp-lg}) {
-    .studio-rail-slot:not(.is-fixed)
-      > .studio-rail:is(:hover, :has(:focus-visible))
-      & {
+    .studio-rail-slot > .studio-rail:is(:hover, :has(:focus-visible)) &,
+    :has(.studio-rail__pin:hover) > .studio-rail-slot > .studio-rail & {
       @content;
     }
   }

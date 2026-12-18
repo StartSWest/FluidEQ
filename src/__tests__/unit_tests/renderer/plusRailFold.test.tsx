@@ -248,8 +248,7 @@ describe('how the rail folds', () => {
   it('folds by itself on a page too narrow for a rail, to the folded column', () => {
     const folded = slotWidth(FOLDED_SLOT, []);
     expect(folded).toMatch(/^\d+px$/);
-    // Every rail but Share Audio's, which never folds (`FixedStudioRail`).
-    expect(slotWidth('.studio-rail-slot:not(.is-fixed)', [NARROW_PAGE])).toBe(
+    expect(slotWidth('.studio-rail-slot', [NARROW_PAGE])).toBe(
       folded,
     );
     // The control: on a page with room, the slot is the rail's own width.

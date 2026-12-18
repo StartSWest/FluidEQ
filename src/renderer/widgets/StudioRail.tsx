@@ -234,32 +234,3 @@ export function StudioRailUnderBar({
     </RailFrame>
   );
 }
-
-interface IFixedStudioRailProps {
-  rail: ILibraryRailWidth;
-  heading: ReactNode;
-  children: ReactNode;
-}
-
-/**
- * The same rail, always open: the head with the page's name and no pin, the
- * width still dragged at its edge, and no fold on a narrow page either
- * (`is-fixed`). Share Audio's, whose mix is faders that mean nothing as a
- * column of icons (Ivan, 2026-11-19: "in Share Audio don't do collapsible").
- */
-export function FixedStudioRail({
-  rail,
-  heading,
-  children,
-}: IFixedStudioRailProps) {
-  return (
-    <RailFrame
-      rail={rail}
-      slotState=" is-fixed"
-      head={<RailHead lead={null} heading={heading} />}
-      hasSplitter
-    >
-      {children}
-    </RailFrame>
-  );
-}
