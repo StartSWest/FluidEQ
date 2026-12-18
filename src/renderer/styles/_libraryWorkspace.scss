@@ -166,7 +166,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   z-index: 5;
   display: grid;
   flex: 0 0 auto;
-  padding-top: 14px;
+  // 8px: the top row centred in the 48px band the rack's bar has.
+  padding-top: 8px;
 }
 
 .library-workspace__notice {
@@ -716,3 +717,43 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 //
 // Centred, not pinned to a corner of a large empty panel: an empty library
 // has exactly one useful next step, so the whole surface points at it.
+
+// *** The page's top row, as the Mic page's (Ivan, 2026-12-17: "in Library
+// too") ***********************************************************************
+
+// The rail's heading is the rack's title, in capitals, centred in the 48px
+// band the rack's bar has.
+.library-workspace .studio-rail__head {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.library-workspace .studio-rail__heading {
+  text-transform: uppercase;
+}
+
+// Search, views and sort: one 32px row centred in the band, which ends 40px
+// under the column's 8px top on a line running the main column's whole
+// width (its 12px sides given back). On a narrow column the row wraps and the
+// line stays under the last of it.
+.library-top {
+  box-sizing: border-box;
+  min-height: 40px;
+  margin-right: -12px;
+  margin-left: -12px;
+  padding: 0 12px 8px;
+}
+
+:root:not([data-theme-frame]) .library-top,
+:root:not([data-theme-frame]) .library-workspace .studio-rail__head {
+  box-shadow: inset 0 -1px 0 $studio-hair;
+}
+
+// The line between the rail and the page starts under the top line.
+:root:not([data-theme-frame]) .library-workspace .studio-rail {
+  border-right-color: transparent;
+}
+
+:root:not([data-theme-frame]) .library-workspace .studio-rail__body {
+  box-shadow: inset -1px 0 0 $studio-hair;
+}
