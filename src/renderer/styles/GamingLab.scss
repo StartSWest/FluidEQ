@@ -434,9 +434,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // the column now starts), the band 47px tall to its line, which runs the
 // column's whole width.
 .gaming-lab__head {
-  min-height: $control-height-sm;
+  // 40px from the column's 8px top: the band's 48px, its line on the last
+  // pixel, level with the rail head's (measured in his window: 130 both).
+  box-sizing: border-box;
+  min-height: 40px;
   margin: 0 -16px 0 -10px;
-  padding: 0 16px 7px 10px;
+  padding: 0 16px 10px 10px;
 }
 
 :root:not([data-theme-frame]) .gaming-lab__head {
