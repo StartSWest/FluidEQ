@@ -576,3 +576,14 @@ $no-theme: ':root:not([data-theme-frame]):not(.is-scene-column) #{$column}';
   border-right-color: color-mix(in srgb, #{$edge-tint} 8%, transparent);
   box-shadow: none;
 }
+
+// With no theme, the line under the EQ page's head (the screen's top edge)
+// and the graph's rules are the pages' one hairline colour, as every other
+// line the window draws (Ivan, 2026-12-17: "on the main EQ that header
+// under-line colour is not good, put the one we use, and the graph lines the
+// same colour"). The major rules were the theme ink's 15% and the edge the
+// plate's 22%; the minor rules already sit at the hairline's 8%.
+#{$no-theme} > .graph-wrapper > .graph-plot {
+  --rule-major: color-mix(in srgb, #{$edge-tint} 8%, transparent);
+  border-color: color-mix(in srgb, #{$edge-tint} 8%, transparent);
+}
