@@ -233,8 +233,12 @@ describe('a theme that names its own "on"', () => {
 describe("the rack page's head on a theme's plate", () => {
   it("ends on the theme's rule, the line the EQ page's head ends on", () => {
     const bar = where(plate, (sel) => sel.endsWith(' .dsp-studio__bar'));
-    expect(first(bar, 'border-bottom')).toBe('1px solid var(--stage-rule)');
-    expect(first(bar, 'background')).toBe('var(--stage-band) padding-box');
+    expect(first(bar, 'border-bottom')).toBe(
+      '1px solid var(--frame-page-rule, var(--stage-rule))',
+    );
+    expect(first(bar, 'background')).toBe(
+      'var(--frame-page-band, var(--stage-band)) padding-box',
+    );
     // And the graph's screen is ruled with the same pixel.
     const screen = where(plate, (sel) =>
       sel.endsWith('> .graph-wrapper > .graph-plot'),

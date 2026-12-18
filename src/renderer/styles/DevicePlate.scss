@@ -149,17 +149,19 @@ $plate-inner-radius: $frame-inner-radius;
 
   // The EQ page's head over its screen. No rule under it: the bezel is the
   // line.
+  // A theme's page band, where it names one (`ThemePageBand.scss`), is
+  // this head's and the rack's bar's too, so every page's top is one band.
   > .center-head {
     border-radius: $plate-inner-radius $plate-inner-radius 0 0;
-    background: var(--stage-band) padding-box;
+    background: var(--frame-page-band, var(--stage-band)) padding-box;
   }
 
   // The rack page's head ends on the same line as the EQ page's, so the
   // two heads read as one part of the plate (Ivan, 2026-12-17, Blued Steel:
   // "make both top header on DSP and eq the same style and border").
   .dsp-studio__bar {
-    border-bottom: 1px solid var(--stage-rule);
-    background: var(--stage-band) padding-box;
+    border-bottom: 1px solid var(--frame-page-rule, var(--stage-rule));
+    background: var(--frame-page-band, var(--stage-band)) padding-box;
     box-shadow: none;
   }
 
@@ -209,7 +211,7 @@ $plate-inner-radius: $frame-inner-radius;
     > .eq-layer-tabs {
     border-top: 0;
     border-bottom: 1px solid var(--stage-rule);
-    background: var(--stage-band) padding-box;
+    background: var(--frame-page-band, var(--stage-band)) padding-box;
     box-shadow: none;
   }
 
@@ -225,13 +227,13 @@ $plate-inner-radius: $frame-inner-radius;
 
   > .graph-wrapper.has-card-head .eq-layer-tabs {
     border-bottom-color: transparent;
-    background: var(--stage-band);
+    background: var(--frame-page-band, var(--stage-band));
     box-shadow: inset 0 1px 0 var(--stage-relief);
   }
 
   > .graph-wrapper.graph-card-panel .eq-layer-tabs {
     border-bottom: 1px solid var(--stage-rule);
-    background: var(--stage-band);
+    background: var(--frame-page-band, var(--stage-band));
     box-shadow:
       inset 0 1px 0 var(--stage-relief),
       0 1px 0 var(--stage-relief);

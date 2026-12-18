@@ -306,3 +306,30 @@ describe('what a theme lights in (Ivan, 2026-12-17: "the sliders are plate too n
     expect(themeFrameAttributes(frame ?? {})).toEqual({ frameTabs: 'key' });
   });
 });
+
+describe('a theme’s page band (Ivan, 2026-12-18: "I want the blue bar in all pages")', () => {
+  it('reads the band and its line for each window ink, writes them and says so on the root', () => {
+    const frame = frameOf({
+      dark: { page: { band: '#15203a', rule: '#e8ecf61a' } },
+      light: { page: { band: '#ffffff8c' } },
+    });
+    expect(frame?.dark?.page).toEqual({ band: '#15203a', rule: '#e8ecf61a' });
+    expect(frame?.light?.page).toEqual({ band: '#ffffff8c' });
+    const css = themeFrameCss(frame ?? {}, {});
+    expect(css).toContain('--frame-page-band: #15203a');
+    expect(css).toContain('--frame-page-rule: #e8ecf61a');
+    expect(themeFrameAttributes(frame ?? {})).toEqual({ framePageBand: '' });
+  });
+
+  it('names no band on the root when the theme names none (the control)', () => {
+    const frame = frameOf({ dark: { page: { rule: '#e8ecf61a' } } });
+    expect(themeFrameAttributes(frame ?? {})).toEqual({});
+  });
+
+  it('drops a band it cannot read', () => {
+    const frame = frameOf({
+      dark: { page: { band: 'not a colour' }, rim: { edge: '#000000' } },
+    });
+    expect(frame?.dark?.page).toBeUndefined();
+  });
+});

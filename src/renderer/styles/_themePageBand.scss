@@ -1,0 +1,76 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// A WORN THEME'S PAGE BAND (Ivan, 2026-12-18, Blued Steel: "add the top
+// header bar background color to all pages ... I want the blue bar in all
+// pages"). Every page with a rail stands its rail's head and its first row
+// in one 48px band, its line on the band's last pixel (the page rules of
+// 2026-12-17); with no theme that line is the pages' hairline. A theme that
+// names a page band (`page.band`, `page.rule`, `lookPackFrame.ts`) fills
+// that band and draws its line, on every page as on the rack's bar and the
+// EQ page's head (`DevicePlate.scss`); a theme that names none draws
+// nothing here, which stays its choice.
+
+$framed: ':root[data-theme-frame]';
+$band: var(--frame-page-band, none);
+$rule: var(--frame-page-rule, transparent);
+
+// The rail's head: the band's left part. Under the rack's bar the rail has
+// no head of its own.
+#{$framed} .studio-rail-slot:not(.is-under-bar) .studio-rail__head {
+  background: $band;
+  box-shadow: inset 0 -1px 0 $rule;
+}
+
+// The page's own column: the band laid behind its first 48px, under the
+// rows that stand in it. The column is a stacking context of its own, so
+// the band lies over its ground and under everything in it, and it scrolls
+// with the row it stands behind.
+#{$framed} :is(.mic-page__main, .gaming-lab__main, .library-main) {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 47px;
+    border-bottom: 1px solid $rule;
+    background: $band;
+    content: '';
+    pointer-events: none;
+  }
+}
+
+// Online media's bar is the band itself, 48px to its line.
+#{$framed} .video-browser__bar {
+  background: $band;
+  box-shadow: inset 0 -1px 0 $rule;
+}
+
+// The line between the rail and the page starts under the band, as it does
+// under the band's line with no theme: drawn on the rail from 48px down, not
+// by its border, which crossed the band (the no-theme pages' own drawing,
+// `Mic.scss`, `GamingLab.scss`, `_libraryWorkspace.scss`, `VideoBrowser.scss`).
+// No border at all: a see-through one is a pixel outside the rail's head,
+// where the plate showed through as a dark line down the band (Ivan,
+// 2026-12-18: "El header no puede tener raya").
+:root[data-frame-page-band] .studio-rail-slot:not(.is-under-bar) .studio-rail {
+  border-right-width: 0;
+
+  &::after {
+    position: absolute;
+    top: 48px;
+    right: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--frame-page-rule, transparent);
+    content: '';
+    pointer-events: none;
+  }
+}

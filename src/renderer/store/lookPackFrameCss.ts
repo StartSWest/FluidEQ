@@ -110,6 +110,8 @@ const skinLines = (
     ...colourLine('--frame-name-version', skin.name?.version),
     ...colourLine('--frame-rim-edge', skin.rim?.edge),
     ...colourLine('--frame-rim-inner', skin.rim?.inner),
+    ...colourLine('--frame-page-band', skin.page?.band),
+    ...colourLine('--frame-page-rule', skin.page?.rule),
   ];
 };
 
@@ -249,6 +251,14 @@ export const themeFrameAttributes = (
   }
   if (frame.layout?.sides === 'ground' || frame.layout?.sides === 'flat') {
     attributes.frameSides = frame.layout.sides;
+  }
+  // A page band of its own (`_themePageBand.scss`): the rail's line then
+  // starts under it, as it does under the band's line with no theme.
+  if (
+    frame.dark?.page?.band !== undefined ||
+    frame.light?.page?.band !== undefined
+  ) {
+    attributes.framePageBand = '';
   }
   if (frame.rim || frame.dark?.rim || frame.light?.rim) {
     attributes.frameRim = frame.rim?.style ?? 'line';

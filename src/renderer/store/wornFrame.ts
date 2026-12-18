@@ -30,6 +30,7 @@ const ATTRIBUTES = [
   'frameFitting',
   'frameJoined',
   'frameSides',
+  'framePageBand',
 ] as const;
 
 let drawn: string | undefined;

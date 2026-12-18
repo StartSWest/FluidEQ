@@ -123,6 +123,17 @@ export interface ITabsSkin {
   inkActive?: TLookColour;
 }
 
+/**
+ * Every page's top band (the 48px row the rail's head and the page's first
+ * row stand in, the rack's bar, the EQ page's head), for one window ink: its
+ * fill and the line under it. A theme with none draws no band of its own
+ * there, and the rack's bar and the EQ page's head keep the stage's band.
+ */
+export interface IPageSkin {
+  band?: TLookColour;
+  rule?: TLookColour;
+}
+
 /** A picture laid into the name's letters. */
 export interface INameTexture {
   picture: string;
@@ -157,6 +168,7 @@ export interface IFrameSkin {
   tabs?: ITabsSkin;
   name?: INameSkin;
   rim?: IRimSkin;
+  page?: IPageSkin;
 }
 
 /** A picture in each corner of every pane. */
@@ -342,6 +354,9 @@ const parseSkin = (
     name: parseNameSkin(value.name, pictures),
     rim: isRecord(value.rim)
       ? kept<IRimSkin>(colours(value.rim, ['edge', 'inner'] as const))
+      : undefined,
+    page: isRecord(value.page)
+      ? kept<IPageSkin>(colours(value.page, ['band', 'rule'] as const))
       : undefined,
   });
 };
