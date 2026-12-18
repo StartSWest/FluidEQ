@@ -87,8 +87,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // page's raised keys there are its sunken selector's, which the amp has not
 // (`_eqLayerTabs.scss`), and one box on both sides of the window is what
 // keeps the row still when the amp's ink turns (`ampGround.ts`).
+//
+// 8px apart, not 14 (Ivan, 2026-12-18, Blued Steel, the room between Your EQ
+// and the preset marked: "too much waste of space"): the preset's own flat
+// menu keeps its inset before its glyph, so 14 put 41px of nothing between
+// "Your EQ" and the preset's name, and the name was cut short for it.
 .mini-player .player-sound__head {
-  gap: 14px;
+  gap: 8px;
 
   .eq-layer-tabs__tab {
     height: $eq-row-height;
@@ -100,6 +105,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .mini-player .player-sound__head .voicing-pick .rich-pick__trigger {
   @include player-quiet(30px);
   font-size: 13px;
+  // Its glyph close to the tab before it: the menu draws no edge until
+  // the pointer is on it, so its inset there read as a gap (above).
+  padding-inline-start: 4px;
 
   .rich-pick__glyph {
     width: 13px;

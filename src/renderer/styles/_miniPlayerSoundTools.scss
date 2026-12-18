@@ -38,7 +38,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .mini-player .player-sound__tools.eq-layer-tabs {
   .eq-layer-tabs__tools {
     width: 100%;
-    gap: 10px;
+    // 6px each side of the rule, not 10: with the glyphs' own square inset
+    // and the curves' padding, 10 left 40px of nothing between the save
+    // glyph and the curves' dots (Ivan, 2026-12-18, marked: "too much
+    // waste of space").
+    gap: 6px;
   }
 
   .eq-tool-group__caption {
@@ -83,6 +87,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   .active-layers__trigger {
     width: 100%;
     min-width: 0;
+    padding-inline-start: 6px;
 
     .chevron {
       margin-left: auto;
