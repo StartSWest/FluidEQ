@@ -67,6 +67,13 @@ export interface IAnalysisReading {
   texturePose?: ITexturePose;
   colours: readonly string[];
   /**
+   * How much deeper a body is painted than its colours (`FILL_DEPTH`): the
+   * window's colours are, a look's own are not, painted as they were picked
+   (Ivan, 2026-12-18, Edit look on Flat:
+   * "the graph is not resulting the same colour I picked").
+   */
+  fillDepth: number;
+  /**
    * The right channel's copy of those stops, turned round the wheel.
    *
    * Always present, because a view that draws two figures must not have to

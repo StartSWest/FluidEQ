@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { parseCssColour } from '../../utils/oklab';
-import { FILL_DEPTH, FOOT_ALPHA } from '../analysis/spectrumPaint';
+import { FOOT_ALPHA } from '../analysis/spectrumPaint';
 import { LOOK_INKS } from './engineLookInput';
 
 /**
@@ -32,6 +32,8 @@ import { LOOK_INKS } from './engineLookInput';
  */
 const ANALYSIS_GLSL = `
 uniform vec3 uInkMate[${LOOK_INKS}];
+// How much of its colours a body keeps (1 - fillDepth, \`IAnalysisReading\`).
+uniform float uFillKeep;
 uniform int uInkMateCount;
 
 vec3 anMateInk(float t) {
@@ -221,10 +223,11 @@ float anRibbonCover(vec2 p, float aY, float bY, float aDist, float bDist) {
   return min(edge, sides);
 }
 
-// A body's fill (spectrumFill): kept deeper than its colours, and on the
-// level ramp faded toward the foot in the gradient itself.
+// A body's fill (spectrumFill): the window's colours kept deeper, a look's
+// own as picked, and on the level ramp faded toward the foot in the gradient
+// itself.
 vec4 anFillPaint(vec2 p, vec4 band, bool mate, float energy, float alpha) {
-  const float keep = ${(1 - FILL_DEPTH).toFixed(6)};
+  float keep = uFillKeep;
   int palette = anPalette();
   if (palette == 2) {
     float up = anUp(band, p.y);

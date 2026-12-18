@@ -99,6 +99,8 @@ export interface IAnalysisReadRequest {
   /** The graph's display slope in dB per octave, from its View menu. */
   tilt: number;
   colours: readonly string[];
+  /** How much deeper a body is than `colours` (`IAnalysisReading`). */
+  fillDepth: number;
   /**
    * The second reading's colours, where the window has a second colour to
    * give it (`windowMateColours`); otherwise the view turns `colours`.
@@ -400,6 +402,7 @@ export const readAnalysisView = (
     tuning,
     ...(request.texturePose ? { texturePose: request.texturePose } : {}),
     colours: request.colours,
+    fillDepth: request.fillDepth,
     mate,
     palette: request.palette,
     edge: request.edge,

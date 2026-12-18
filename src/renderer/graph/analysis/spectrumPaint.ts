@@ -100,7 +100,9 @@ export const spectrumEnergy = (levels: Float64Array): number => {
  * How much deeper a body is than its colours, which the edge keeps: in the
  * window's Lagoon or a pale primary a body in the colour itself was a light
  * slab over the whole plot (Ivan, 2026-09-26: "not right color and is too
- * light"), where the reading is meant to be the line.
+ * light"), where the reading is meant to be the line. The window's colours
+ * only: a colour picked in Edit look is painted as picked (Ivan, 2026-12-18, Edit look on Flat:
+ * "the graph is not resulting the same colour I picked").
  */
 export const FILL_DEPTH = 0.32;
 /** What is left of a fill at its baseline, against its opacity at the top. */
@@ -110,8 +112,9 @@ const fillRgba = (
   colours: readonly string[],
   position: number,
   alpha: number,
+  depth: number,
 ): string => {
-  const keep = 1 - FILL_DEPTH;
+  const keep = 1 - depth;
   const [red, green, blue] = rampAt(colours, position).map((channel) =>
     Math.round(channel * keep),
   );
@@ -131,19 +134,22 @@ export const spectrumFill = (
   levels: Float64Array,
   alpha: number,
 ): string | CanvasGradient => {
-  const { context, colours, palette, band, plot } = frame;
+  const { context, colours, palette, band, plot, fillDepth } = frame;
   if (palette === 'signal') {
-    return fillRgba(colours, 0, alpha);
+    return fillRgba(colours, 0, alpha, fillDepth);
   }
   if (palette === 'heat') {
-    return fillRgba(colours, spectrumEnergy(levels), alpha);
+    return fillRgba(colours, spectrumEnergy(levels), alpha, fillDepth);
   }
   if (palette === 'rainbow') {
     // Across the axis: a column's colour says where in the range it sits, so
     // it runs left to right; `paintSpectrum` fades it toward the foot.
     const across = context.createLinearGradient(plot.left, 0, plot.right, 0);
     for (let stop = 0; stop <= 12; stop += 1) {
-      across.addColorStop(stop / 12, fillRgba(colours, stop / 12, alpha));
+      across.addColorStop(
+        stop / 12,
+        fillRgba(colours, stop / 12, alpha, fillDepth),
+      );
     }
     return across;
   }
@@ -162,6 +168,7 @@ export const spectrumFill = (
         colours,
         position,
         alpha * (FOOT_ALPHA + position * (1 - FOOT_ALPHA)),
+        fillDepth,
       ),
     );
   }

@@ -61,6 +61,7 @@ import { readLookInput } from './engineLooks/lookInput';
 import { type ILookTuning, type IResolvedLook } from '../../common/customLooks';
 import { type IChartPointData } from './ChartController';
 import { getGraphAnalyserSlope } from '../utils/graphScaleSettings';
+import { FILL_DEPTH } from './analysis/spectrumPaint';
 import { type IAnalysisChannels } from './analysis/useAnalysisChannels';
 import { type IEngineLookInput } from './engineLooks/engineLookInput';
 import { writeLookTexture } from './engineLooks/lookTexture';
@@ -226,6 +227,8 @@ export const drawMeasuringFrame = ({
     ...(texturePose ? { texturePose } : {}),
     tilt: getGraphAnalyserSlope(),
     colours: viewColours,
+    // The window's colours are kept deeper in a body; a look's own are not.
+    fillDepth: own.length > 0 ? 0 : FILL_DEPTH,
     mateColours: ramps ? ramps.mate : mateColours,
     palette: viewPalette,
     edge: {

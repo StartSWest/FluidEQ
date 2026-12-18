@@ -110,6 +110,7 @@ export const readAnalysisLookInput = (
   setLookVector(input, 6, red, green, blue, first.levels.length);
   input.inkCount = writeInks(input.inks, first.colours);
   input.mateInkCount = writeInks(input.mateInks, first.mate);
+  input.fillKeep = 1 - first.fillDepth;
   // The scale's rules follow the window's ink, as the 2D views' `readInk`.
   writeWindowInk(input);
   writeLookTexture(

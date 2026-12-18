@@ -54,6 +54,11 @@ export interface IEngineLookInput {
   mateInks: Float32Array;
   mateInkCount: number;
   /**
+   * How much of its colours a measuring view's body keeps (`uFillKeep`):
+   * deeper for the window's colours, all of a look's own. Unused by the rest.
+   */
+  fillKeep: number;
+  /**
    * The window's strongest ink, RGB 0..1 (`uWindowInk`, `--ink`): white on a
    * dark window, near-black on a light one. What a measuring view rules its
    * scale in (`inkGlsl`); the rest ignore it.
