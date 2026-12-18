@@ -17,9 +17,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
   grid-template-columns: auto minmax(60px, 1fr) auto auto;
   align-items: center;
   gap: 12px;
-  padding: 5px 6px 5px 12px;
-  border: 1px solid color-mix(in srgb, var(--player-text-soft) 14%, transparent);
+  // The faders' pane's own box: its 6px all round, so FUERZA stands on the
+  // AUTO column above it, and its edge drawn inside, as the pane's is, so a
+  // worn slider pane's bezel lies on both alike (`_miniPlayerTheme.scss`;
+  // Ivan, 2026-12-18: "the borders are not the same, it needs to be the
+  // same, also the padding").
+  padding: 6px;
   border-radius: $radius-m;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--player-text-soft) 14%, transparent);
   background: color-mix(in srgb, var(--player-text-soft) 5%, transparent);
 
   // Unheard, or the equalizer switched off: the app's one dim over the whole

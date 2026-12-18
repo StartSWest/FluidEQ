@@ -72,10 +72,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // plate: "add a nice border to the slider card to differentiate the blue
 // from the grey"). Inside its box, so nothing moves; only while the pane is
 // worn, never on the app's own floor.
+// Punch's line under the faders wears the same edge, so the two stand as
+// one set.
 :scope[data-slider-cap]:not([data-slider-pane='app'])
   .mini-player:not(.is-backdrop)
   .player-sound
-  .player-bands {
+  :is(.player-bands, .player-punch) {
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, #{$black} 55%, transparent),
     inset 0 0 0 2px color-mix(in srgb, #{$white} 12%, transparent);
