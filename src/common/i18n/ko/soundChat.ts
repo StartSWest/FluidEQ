@@ -279,15 +279,25 @@ const soundChat = {
   'soundChat.output.waitListen':
     '출력 대기 중: “{name}”이(가) 재생 중인 소리를 듣고 있습니다.',
   'soundChat.output.waitDraft':
-    '출력 대기 중: 유지하거나 이전 소리로 되돌릴 때까지 “{name}”의 초안이 재생됩니다.',
+    '다른 조율의 초안이 재생 중입니다: {what}. 그곳에서 보관하거나 버리면 이 조율이 저절로 이어집니다.',
   'soundChat.output.note': '출력이 비는 대로 이 조율이 저절로 이어집니다.',
-  'soundChat.output.show': '보기',
+  'soundChat.output.show': '그 조율로 가기',
   'soundChat.output.stop': '그만 기다리기',
-  'soundChat.start.songs': '이 곡들에 맞는 프리셋을 조정해 주세요. 하나로 묶어 측정하고, 스타일을 고려해서, 들어 볼 수 있게 초안을 적용하고 무엇을 바꿨는지 알려 주세요.',
+  'soundChat.output.discard': '그 초안 버리기',
+  'soundChat.output.discardHint':
+    '이전 소리로 돌아가고 이 조율이 이어집니다. 초안은 그 조율에 남아 있어 이 버전 재생으로 다시 켤 수 있습니다.',
+  'soundChat.output.whatAlbum': '앨범 “{name}”',
+  'soundChat.output.whatSongs': '“{name}”의 곡들',
+  'soundChat.output.whatSong': '곡 “{name}”',
+  'soundChat.output.whatOther': '“{name}”',
+  'soundChat.start.songs':
+    '이 곡들에 맞는 프리셋을 조정해 주세요. 하나로 묶어 측정하고, 스타일을 고려해서, 들어 볼 수 있게 초안을 적용하고 무엇을 바꿨는지 알려 주세요.',
   'soundChat.draft.keepSongs': '이 곡들용으로 보관',
-  'soundChat.draft.keepSongsHint': '이 초안을 프리셋으로 저장하고 이 곡들 각각에 지정합니다. 이 중 어느 곡이든 재생되면 적용되고, 그 뒤에는 내 사운드로 돌아옵니다',
+  'soundChat.draft.keepSongsHint':
+    '이 초안을 프리셋으로 저장하고 이 곡들 각각에 지정합니다. 이 중 어느 곡이든 재생되면 적용되고, 그 뒤에는 내 사운드로 돌아옵니다',
   'soundChat.draft.keptSongs': '{name}이(가) 이제 이 곡들과 함께 재생됩니다',
-  'soundChat.draft.keptElsewhereSongs': '지금은 이 곡들 중 재생 중인 곡이 없어 내 사운드로 들립니다. 이 중 한 곡이 재생되면 이 사운드가 적용됩니다.',
+  'soundChat.draft.keptElsewhereSongs':
+    '지금은 이 곡들 중 재생 중인 곡이 없어 내 사운드로 들립니다. 이 중 한 곡이 재생되면 이 사운드가 적용됩니다.',
 } as const;
 
 export default soundChat;

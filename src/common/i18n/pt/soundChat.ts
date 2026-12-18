@@ -284,16 +284,26 @@ const soundChat = {
   'soundChat.output.waitListen':
     'Esperando a saída: “{name}” está ouvindo o que toca.',
   'soundChat.output.waitDraft':
-    'Esperando a saída: um rascunho de “{name}” toca até você mantê-lo ou trazer de volta o seu som.',
+    'O rascunho de outro ajuste está tocando: {what}. Mantenha-o lá ou descarte-o, e este ajuste segue sozinho.',
   'soundChat.output.note':
     'Este ajuste continua sozinho assim que a saída ficar livre.',
-  'soundChat.output.show': 'Mostrar',
+  'soundChat.output.show': 'Ir para esse ajuste',
   'soundChat.output.stop': 'Parar de esperar',
-  'soundChat.start.songs': 'Ajuste um preset para estas músicas. Meça-as como um conjunto, leve em conta os estilos delas, coloque um rascunho para eu ouvir e me diga o que você mudou.',
+  'soundChat.output.discard': 'Descartar esse rascunho',
+  'soundChat.output.discardHint':
+    'Toca o seu som de antes, e este ajuste segue. O rascunho fica no ajuste dele, onde Tocar esta o põe de volta.',
+  'soundChat.output.whatAlbum': 'o álbum “{name}”',
+  'soundChat.output.whatSongs': 'as músicas de “{name}”',
+  'soundChat.output.whatSong': 'a música “{name}”',
+  'soundChat.output.whatOther': '“{name}”',
+  'soundChat.start.songs':
+    'Ajuste um preset para estas músicas. Meça-as como um conjunto, leve em conta os estilos delas, coloque um rascunho para eu ouvir e me diga o que você mudou.',
   'soundChat.draft.keepSongs': 'Manter para estas músicas',
-  'soundChat.draft.keepSongsHint': 'Salva este rascunho como preset e o dá a cada uma destas músicas: ele toca quando qualquer uma delas toca, e depois o seu som volta',
+  'soundChat.draft.keepSongsHint':
+    'Salva este rascunho como preset e o dá a cada uma destas músicas: ele toca quando qualquer uma delas toca, e depois o seu som volta',
   'soundChat.draft.keptSongs': '{name} agora toca com estas músicas',
-  'soundChat.draft.keptElsewhereSongs': 'Agora não toca nenhuma destas músicas, então você ouve o seu próprio som. Este tocará assim que uma delas tocar.',
+  'soundChat.draft.keptElsewhereSongs':
+    'Agora não toca nenhuma destas músicas, então você ouve o seu próprio som. Este tocará assim que uma delas tocar.',
 } as const;
 
 export default soundChat;

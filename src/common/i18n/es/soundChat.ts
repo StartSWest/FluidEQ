@@ -280,16 +280,26 @@ const soundChat = {
   'soundChat.output.waitListen':
     'Esperando la salida: «{name}» está escuchando lo que suena.',
   'soundChat.output.waitDraft':
-    'Esperando la salida: suena un borrador de «{name}» hasta que lo conserves o recuperes tu sonido.',
+    'Suena el borrador de otra afinación: {what}. Guárdalo allí o descártalo, y esta afinación sigue sola.',
   'soundChat.output.note':
     'Esta afinación sigue sola en cuanto la salida quede libre.',
-  'soundChat.output.show': 'Verla',
+  'soundChat.output.show': 'Ir a esa afinación',
   'soundChat.output.stop': 'Dejar de esperar',
-  'soundChat.start.songs': 'Afina un preset para estas canciones. Mídelas como un conjunto, ten en cuenta sus estilos, pon un borrador para que lo escuche y dime qué cambiaste.',
+  'soundChat.output.discard': 'Descartar ese borrador',
+  'soundChat.output.discardHint':
+    'Vuelve tu sonido de antes y esta afinación sigue. El borrador queda en su afinación, donde Poner esta lo vuelve a poner.',
+  'soundChat.output.whatAlbum': 'el álbum «{name}»',
+  'soundChat.output.whatSongs': 'las canciones de «{name}»',
+  'soundChat.output.whatSong': 'la canción «{name}»',
+  'soundChat.output.whatOther': '«{name}»',
+  'soundChat.start.songs':
+    'Afina un preset para estas canciones. Mídelas como un conjunto, ten en cuenta sus estilos, pon un borrador para que lo escuche y dime qué cambiaste.',
   'soundChat.draft.keepSongs': 'Guardar para estas canciones',
-  'soundChat.draft.keepSongsHint': 'Guarda este borrador como preset y se lo da a cada una de estas canciones: suena cuando suena cualquiera de ellas, y después vuelve tu sonido',
+  'soundChat.draft.keepSongsHint':
+    'Guarda este borrador como preset y se lo da a cada una de estas canciones: suena cuando suena cualquiera de ellas, y después vuelve tu sonido',
   'soundChat.draft.keptSongs': '{name} suena ahora con estas canciones',
-  'soundChat.draft.keptElsewhereSongs': 'Ahora no suena ninguna de estas canciones, así que oyes tu propio sonido. Este sonará en cuanto suene una de ellas.',
+  'soundChat.draft.keptElsewhereSongs':
+    'Ahora no suena ninguna de estas canciones, así que oyes tu propio sonido. Este sonará en cuanto suene una de ellas.',
 } as const;
 
 export default soundChat;

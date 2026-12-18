@@ -293,16 +293,26 @@ const soundChat = {
   'soundChat.output.waitListen':
     'Wartet auf die Ausgabe: „{name}“ hört gerade, was spielt.',
   'soundChat.output.waitDraft':
-    'Wartet auf die Ausgabe: Ein Entwurf von „{name}“ spielt, bis Sie ihn behalten oder Ihren Klang zurückholen.',
+    'Der Entwurf einer anderen Abstimmung spielt: {what}. Behalten Sie ihn dort oder verwerfen Sie ihn, dann läuft diese Abstimmung von selbst weiter.',
   'soundChat.output.note':
     'Diese Abstimmung geht von selbst weiter, sobald die Ausgabe frei ist.',
-  'soundChat.output.show': 'Anzeigen',
+  'soundChat.output.show': 'Zu dieser Abstimmung',
   'soundChat.output.stop': 'Nicht mehr warten',
-  'soundChat.start.songs': 'Stimme ein Preset für diese Titel ab. Miss sie als Ganzes, berücksichtige ihre Stile, lege einen Entwurf zum Anhören auf und sag mir, was du geändert hast.',
+  'soundChat.output.discard': 'Diesen Entwurf verwerfen',
+  'soundChat.output.discardHint':
+    'Spielt Ihren Klang von vorher, und diese Abstimmung läuft weiter. Der Entwurf bleibt in seiner Abstimmung, wo Diese abspielen ihn wieder auflegt.',
+  'soundChat.output.whatAlbum': 'das Album „{name}“',
+  'soundChat.output.whatSongs': 'die Titel aus „{name}“',
+  'soundChat.output.whatSong': 'der Titel „{name}“',
+  'soundChat.output.whatOther': '„{name}“',
+  'soundChat.start.songs':
+    'Stimme ein Preset für diese Titel ab. Miss sie als Ganzes, berücksichtige ihre Stile, lege einen Entwurf zum Anhören auf und sag mir, was du geändert hast.',
   'soundChat.draft.keepSongs': 'Für diese Titel behalten',
-  'soundChat.draft.keepSongsHint': 'Speichert diesen Entwurf als Preset und gibt ihn jedem dieser Titel: Er spielt, sobald einer von ihnen läuft, danach kehrt Ihr eigener Klang zurück',
+  'soundChat.draft.keepSongsHint':
+    'Speichert diesen Entwurf als Preset und gibt ihn jedem dieser Titel: Er spielt, sobald einer von ihnen läuft, danach kehrt Ihr eigener Klang zurück',
   'soundChat.draft.keptSongs': '{name} spielt jetzt mit diesen Titeln',
-  'soundChat.draft.keptElsewhereSongs': 'Gerade läuft keiner dieser Titel, also hören Sie Ihren eigenen Klang. Dieser Klang spielt, sobald einer von ihnen läuft.',
+  'soundChat.draft.keptElsewhereSongs':
+    'Gerade läuft keiner dieser Titel, also hören Sie Ihren eigenen Klang. Dieser Klang spielt, sobald einer von ihnen läuft.',
 } as const;
 
 export default soundChat;

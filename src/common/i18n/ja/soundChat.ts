@@ -281,15 +281,25 @@ const soundChat = {
   'soundChat.output.waitListen':
     '出力待ち：「{name}」が再生中の音を聴いています。',
   'soundChat.output.waitDraft':
-    '出力待ち：残すか元の音に戻すまで「{name}」の下書きが再生されます。',
+    '別の調整の下書きが再生中です：{what}。そちらで保存するか破棄すると、この調整は自動で続きます。',
   'soundChat.output.note': '出力が空きしだい、この調整は自動で続きます。',
-  'soundChat.output.show': '表示',
+  'soundChat.output.show': 'その調整へ',
   'soundChat.output.stop': '待つのをやめる',
-  'soundChat.start.songs': 'これらの曲用のプリセットを調整してください。まとめて測定し、それぞれのスタイルを考慮して、試聴できる下書きを適用し、何を変えたか教えてください。',
+  'soundChat.output.discard': 'その下書きを破棄',
+  'soundChat.output.discardHint':
+    '元の音に戻り、この調整が続きます。下書きはその調整に残り、「これを再生」で戻せます。',
+  'soundChat.output.whatAlbum': 'アルバム「{name}」',
+  'soundChat.output.whatSongs': '「{name}」の曲',
+  'soundChat.output.whatSong': '曲「{name}」',
+  'soundChat.output.whatOther': '「{name}」',
+  'soundChat.start.songs':
+    'これらの曲用のプリセットを調整してください。まとめて測定し、それぞれのスタイルを考慮して、試聴できる下書きを適用し、何を変えたか教えてください。',
   'soundChat.draft.keepSongs': 'これらの曲用に保存',
-  'soundChat.draft.keepSongsHint': 'この下書きをプリセットとして保存し、これらの曲それぞれに設定します。どれかの曲が流れると適用され、その後は元のサウンドに戻ります',
+  'soundChat.draft.keepSongsHint':
+    'この下書きをプリセットとして保存し、これらの曲それぞれに設定します。どれかの曲が流れると適用され、その後は元のサウンドに戻ります',
   'soundChat.draft.keptSongs': '{name} はこれらの曲で再生されます',
-  'soundChat.draft.keptElsewhereSongs': '今はこれらの曲が流れていないので、あなた自身のサウンドで再生しています。どれかの曲が流れると、このサウンドになります。',
+  'soundChat.draft.keptElsewhereSongs':
+    '今はこれらの曲が流れていないので、あなた自身のサウンドで再生しています。どれかの曲が流れると、このサウンドになります。',
 } as const;
 
 export default soundChat;

@@ -290,16 +290,26 @@ const soundChat = {
   'soundChat.output.waitListen':
     'En attente de la sortie : « {name} » écoute ce qui joue.',
   'soundChat.output.waitDraft':
-    'En attente de la sortie : un brouillon de « {name} » joue jusqu’à ce que vous le gardiez ou retrouviez votre son.',
+    'Le brouillon d’un autre réglage joue : {what}. Gardez-le là-bas ou écartez-le, et ce réglage continue de lui-même.',
   'soundChat.output.note':
     'Ce réglage reprend tout seul dès que la sortie est libre.',
-  'soundChat.output.show': 'Afficher',
+  'soundChat.output.show': 'Aller à ce réglage',
   'soundChat.output.stop': 'Ne plus attendre',
-  'soundChat.start.songs': 'Règle un préréglage pour ces morceaux. Mesure-les comme un ensemble, tiens compte de leurs styles, mets un brouillon pour que je l’écoute et dis-moi ce que tu as changé.',
+  'soundChat.output.discard': 'Écarter ce brouillon',
+  'soundChat.output.discardHint':
+    'Remet votre son d’avant, et ce réglage continue. Le brouillon reste dans son réglage, où Écouter celle-ci le remet.',
+  'soundChat.output.whatAlbum': 'l’album « {name} »',
+  'soundChat.output.whatSongs': 'les morceaux de « {name} »',
+  'soundChat.output.whatSong': 'le morceau « {name} »',
+  'soundChat.output.whatOther': '« {name} »',
+  'soundChat.start.songs':
+    'Règle un préréglage pour ces morceaux. Mesure-les comme un ensemble, tiens compte de leurs styles, mets un brouillon pour que je l’écoute et dis-moi ce que tu as changé.',
   'soundChat.draft.keepSongs': 'Garder pour ces morceaux',
-  'soundChat.draft.keepSongsHint': 'Enregistre ce brouillon comme préréglage et le donne à chacun de ces morceaux : il joue dès que l’un d’eux joue, puis votre son revient',
+  'soundChat.draft.keepSongsHint':
+    'Enregistre ce brouillon comme préréglage et le donne à chacun de ces morceaux : il joue dès que l’un d’eux joue, puis votre son revient',
   'soundChat.draft.keptSongs': '{name} joue maintenant avec ces morceaux',
-  'soundChat.draft.keptElsewhereSongs': 'Aucun de ces morceaux ne joue en ce moment, vous entendez donc votre propre son. Celui-ci jouera dès que l’un d’eux jouera.',
+  'soundChat.draft.keptElsewhereSongs':
+    'Aucun de ces morceaux ne joue en ce moment, vous entendez donc votre propre son. Celui-ci jouera dès que l’un d’eux jouera.',
 } as const;
 
 export default soundChat;

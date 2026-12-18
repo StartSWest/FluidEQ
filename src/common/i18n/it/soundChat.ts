@@ -286,16 +286,26 @@ const soundChat = {
   'soundChat.output.waitListen':
     'In attesa dell’uscita: «{name}» sta ascoltando ciò che suona.',
   'soundChat.output.waitDraft':
-    'In attesa dell’uscita: suona una bozza di «{name}» finché non la tieni o non riporti il tuo suono.',
+    'Suona la bozza di un’altra regolazione: {what}. Tienila lì o scartala, e questa regolazione riparte da sola.',
   'soundChat.output.note':
     'Questa regolazione riprende da sola appena l’uscita è libera.',
-  'soundChat.output.show': 'Mostra',
+  'soundChat.output.show': 'Vai a quella regolazione',
   'soundChat.output.stop': 'Smetti di aspettare',
-  'soundChat.start.songs': 'Regola un preset per questi brani. Misurali come un insieme, tieni conto dei loro stili, metti una bozza da farmi ascoltare e dimmi cosa hai cambiato.',
+  'soundChat.output.discard': 'Scarta quella bozza',
+  'soundChat.output.discardHint':
+    'Rimette il tuo suono di prima, e questa regolazione riparte. La bozza resta nella sua regolazione, dove Ascolta questa la rimette.',
+  'soundChat.output.whatAlbum': 'l’album «{name}»',
+  'soundChat.output.whatSongs': 'i brani di «{name}»',
+  'soundChat.output.whatSong': 'il brano «{name}»',
+  'soundChat.output.whatOther': '«{name}»',
+  'soundChat.start.songs':
+    'Regola un preset per questi brani. Misurali come un insieme, tieni conto dei loro stili, metti una bozza da farmi ascoltare e dimmi cosa hai cambiato.',
   'soundChat.draft.keepSongs': 'Tieni per questi brani',
-  'soundChat.draft.keepSongsHint': 'Salva questa bozza come preset e la dà a ciascuno di questi brani: suona appena ne parte uno, poi torna il tuo suono',
+  'soundChat.draft.keepSongsHint':
+    'Salva questa bozza come preset e la dà a ciascuno di questi brani: suona appena ne parte uno, poi torna il tuo suono',
   'soundChat.draft.keptSongs': '{name} ora suona con questi brani',
-  'soundChat.draft.keptElsewhereSongs': 'Ora non suona nessuno di questi brani, quindi senti il tuo suono. Questo suonerà appena ne parte uno.',
+  'soundChat.draft.keptElsewhereSongs':
+    'Ora non suona nessuno di questi brani, quindi senti il tuo suono. Questo suonerà appena ne parte uno.',
 } as const;
 
 export default soundChat;

@@ -281,16 +281,26 @@ const soundChat = {
   'soundChat.output.waitListen':
     'Waiting for the output: “{name}” is listening to what plays.',
   'soundChat.output.waitDraft':
-    'Waiting for the output: a draft from “{name}” is playing until you keep it or bring back your sound.',
+    'Another tuning’s draft is playing: {what}. Keep it there or discard it, and this tuning goes on by itself.',
   'soundChat.output.note':
     'This tuning goes on by itself as soon as the output is free.',
-  'soundChat.output.show': 'Show it',
+  'soundChat.output.show': 'Go to that tuning',
   'soundChat.output.stop': 'Stop waiting',
-  'soundChat.start.songs': 'Tune a preset for these songs. Measure them as one, take their styles into account, put a draft on for me to hear and tell me what you changed.',
+  'soundChat.output.discard': 'Discard that draft',
+  'soundChat.output.discardHint':
+    'Plays your sound from before, and this tuning goes on. The draft stays in its own tuning, where Play this one puts it back on.',
+  'soundChat.output.whatAlbum': 'the album “{name}”',
+  'soundChat.output.whatSongs': 'the songs of “{name}”',
+  'soundChat.output.whatSong': 'the song “{name}”',
+  'soundChat.output.whatOther': '“{name}”',
+  'soundChat.start.songs':
+    'Tune a preset for these songs. Measure them as one, take their styles into account, put a draft on for me to hear and tell me what you changed.',
   'soundChat.draft.keepSongs': 'Keep for these songs',
-  'soundChat.draft.keepSongsHint': 'Save this draft as a preset and give it to each of these songs: it plays whenever one of them does, and your own sound comes back after',
+  'soundChat.draft.keepSongsHint':
+    'Save this draft as a preset and give it to each of these songs: it plays whenever one of them does, and your own sound comes back after',
   'soundChat.draft.keptSongs': '{name} now plays with these songs',
-  'soundChat.draft.keptElsewhereSongs': 'None of these songs is playing now, so you hear your own sound. This one plays as soon as one of them does.',
+  'soundChat.draft.keptElsewhereSongs':
+    'None of these songs is playing now, so you hear your own sound. This one plays as soon as one of them does.',
 } as const;
 
 export default soundChat;

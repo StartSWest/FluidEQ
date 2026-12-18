@@ -270,15 +270,25 @@ const soundChat = {
   'soundChat.tabs.another': '另一個調音',
   'soundChat.output.waitListen': '等待輸出：「{name}」正在聽正在播放的聲音。',
   'soundChat.output.waitDraft':
-    '等待輸出：「{name}」的草稿正在播放，直到你保留它或恢復你的聲音。',
+    '另一個調音的草稿正在播放：{what}。在那裡保留或捨棄它，這個調音就會自己繼續。',
   'soundChat.output.note': '輸出一空出來，這個調音就會自己繼續。',
-  'soundChat.output.show': '查看',
+  'soundChat.output.show': '前往那個調音',
   'soundChat.output.stop': '不再等待',
-  'soundChat.start.songs': '為這些歌曲調一個預設。把它們當作一個整體來測量，考慮它們的風格，放上一個草稿讓我聽，並告訴我你改了什麼。',
+  'soundChat.output.discard': '捨棄那份草稿',
+  'soundChat.output.discardHint':
+    '恢復你之前的聲音，這個調音繼續。草稿留在它自己的調音裡，用「播放這一版」可以再放上。',
+  'soundChat.output.whatAlbum': '專輯「{name}」',
+  'soundChat.output.whatSongs': '「{name}」中的歌曲',
+  'soundChat.output.whatSong': '歌曲「{name}」',
+  'soundChat.output.whatOther': '「{name}」',
+  'soundChat.start.songs':
+    '為這些歌曲調一個預設。把它們當作一個整體來測量，考慮它們的風格，放上一個草稿讓我聽，並告訴我你改了什麼。',
   'soundChat.draft.keepSongs': '為這些歌曲保留',
-  'soundChat.draft.keepSongsHint': '把這個草稿存為預設，並分給這些歌曲中的每一首：其中任何一首播放時都用它，之後恢復你自己的聲音',
+  'soundChat.draft.keepSongsHint':
+    '把這個草稿存為預設，並分給這些歌曲中的每一首：其中任何一首播放時都用它，之後恢復你自己的聲音',
   'soundChat.draft.keptSongs': '{name} 現在隨這些歌曲播放',
-  'soundChat.draft.keptElsewhereSongs': '現在沒有播放這些歌曲中的任何一首，所以您聽到的是自己的聲音。其中一首播放時，就會用這個聲音。',
+  'soundChat.draft.keptElsewhereSongs':
+    '現在沒有播放這些歌曲中的任何一首，所以您聽到的是自己的聲音。其中一首播放時，就會用這個聲音。',
 } as const;
 
 export default soundChat;
