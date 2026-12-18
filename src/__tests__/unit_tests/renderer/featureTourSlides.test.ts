@@ -11,7 +11,6 @@ describe("What's new in 3.0", () => {
   it('opens on Plus and Punch, then keeps 2.6 as new under its number', () => {
     expect(idsOf('3.0.0', '3.0')).toEqual([
       'get-plus-27',
-      'store-27',
       'auto-normalize-27',
       'themes-27',
       'tune-27',

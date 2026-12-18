@@ -215,18 +215,6 @@ const tour27 = {
   'tour.v27.also.waitDraft':
     '出力を待つ調整は、どの下書きが再生中かを伝え、それを破棄できます。',
 
-  'tour.v27.store.name': 'Plus',
-  'tour.v27.store.subtitle': 'シーンとルックを 1 つのタブに',
-  'tour.v27.store.kicker': 'PLUS',
-  'tour.v27.store.title': 'Plus：シーンとルック',
-  'tour.v27.store.lead':
-    'Plus には、シーンと FluidEQ 自体のルック（ウィンドウテーマ、DSP スキン、グラフスタイル、ノブ、スライダー、上部の波形、メーター）がそろっています。ルックが変えるのは FluidEQ の見た目だけで、聞こえる音は変えません。',
-  'tour.v27.store.point1':
-    'タイトルバーの「Plus」を押すと、「おすすめ」が種類ごとの新作のパレードで開き、種類ごとに棚があります。',
-  'tour.v27.store.point2':
-    '持っているルックはカードから着けられ、持っていないルックはカードから購入できます。クレジットで手に入れたものはずっとあなたのもので、各ルックはそれぞれの日に Plus のサブスクリプションに入ります。',
-  'tour.v27.store.point3':
-    'ギャラリーの右上にある「シーンを作る」でスタジオが開きます。',
   'tour.v27.store.open': 'Plus を開く',
   'tour.v27.themes.name': 'ウィンドウテーマ',
   'tour.v27.themes.subtitle': 'ウィンドウ全体をドレスアップ',

@@ -218,18 +218,6 @@ const tour27 = {
   'tour.v27.also.waitDraft':
     'Una regolazione che aspetta l’uscita dice quale bozza sta suonando, e può scartarla.',
 
-  'tour.v27.store.name': 'Plus',
-  'tour.v27.store.subtitle': 'Scene e look, in una scheda',
-  'tour.v27.store.kicker': 'PLUS',
-  'tour.v27.store.title': 'Plus: scene e look',
-  'tour.v27.store.lead':
-    'Plus riunisce le scene e i look per FluidEQ stesso: temi della finestra, skin DSP, stili del grafico, manopole, cursori, onde in alto e misuratori. Un look cambia come viene disegnato FluidEQ, mai ciò che senti.',
-  'tour.v27.store.point1':
-    'Premi Plus nella barra del titolo: In evidenza si apre su una parata delle novità di ogni tipo, e ogni tipo ha il suo scaffale.',
-  'tour.v27.store.point2':
-    'Indossa un look che hai, o compra uno che non hai, dalla sua scheda: preso con i crediti è tuo per sempre, e ogni look entra nell’abbonamento Plus nella sua data.',
-  'tour.v27.store.point3':
-    'Crea scena, in alto a destra nella galleria, apre lo Studio.',
   'tour.v27.store.open': 'Apri Plus',
   'tour.v27.themes.name': 'Temi della finestra',
   'tour.v27.themes.subtitle': 'Tutta la finestra, vestita',

@@ -29,11 +29,6 @@ import {
   type ITourSlide,
   type TTourTab,
 } from './slides';
-import {
-  GET_PLUS_SLIDE,
-  PLUS_TAB_SLIDE,
-  useGetPlusOffered,
-} from './getPlusOffer';
 import '../../styles/FeatureTour.scss';
 
 interface IFeatureTourProps {
@@ -78,15 +73,9 @@ export default function FeatureTour({
 }: IFeatureTourProps) {
   const { t } = useTranslation();
   const hasCoffee = getSupportMethods().includes('coffee');
-  const plusOffered = useGetPlusOffered();
   const slides = useMemo(
-    () =>
-      slidesOfPart(allSlides, part).filter(
-        (slide) =>
-          (slide.id !== GET_PLUS_SLIDE || plusOffered) &&
-          (slide.id !== PLUS_TAB_SLIDE || !plusOffered),
-      ),
-    [allSlides, part, plusOffered],
+    () => slidesOfPart(allSlides, part),
+    [allSlides, part],
   );
   const isVisuals = part === 'visuals';
   const [index, setIndex] = useState(0);

@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { TRIAL_DAYS_DEFAULT } from '../../../common/plusTrial';
+import { usePlusSubscription } from '../../plus/plusSubscriptionStore';
 import { usePlusTrial } from '../../plus/plusTrialStore';
 import type { TranslationKey } from '../../../common/i18n';
 import type { TLookPackKind } from '../../../common/lookPack';
@@ -200,6 +201,9 @@ export default function GetPlusSlide({ actions }: { actions: ISlideActions }) {
   // The free week, said beside the button (2026-12-15: "make sure to mention
   // get plus free trial 7 days no card"), its length the server's once known.
   const days = usePlusTrial()?.days ?? TRIAL_DAYS_DEFAULT;
+  // Everybody meets this page, members too (2026-12-18): a member is shown
+  // what Plus brings and the way to it, never a way to buy it again.
+  const isMember = usePlusSubscription()?.subscribed === true;
   return (
     <div className="tour-slide tour-getplus">
       <header className="tour-lit__name">
@@ -234,7 +238,12 @@ export default function GetPlusSlide({ actions }: { actions: ISlideActions }) {
         </li>
       </ul>
       <div className="tour-getplus__actions">
-        <GetPlusButton className="button small" label={t('subscription.get')} />
+        {!isMember && (
+          <GetPlusButton
+            className="button small"
+            label={t('subscription.get')}
+          />
+        )}
         <button
           type="button"
           className="button small subtle"
@@ -242,9 +251,11 @@ export default function GetPlusSlide({ actions }: { actions: ISlideActions }) {
         >
           {t('tour.v27.store.open')}
         </button>
-        <span className="tour-getplus__note">
-          {t('tour.v27.getPlus.note', { days })}
-        </span>
+        {!isMember && (
+          <span className="tour-getplus__note">
+            {t('tour.v27.getPlus.note', { days })}
+          </span>
+        )}
       </div>
     </div>
   );
