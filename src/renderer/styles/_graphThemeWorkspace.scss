@@ -590,6 +590,17 @@ it under the terms of the GNU General Public License version 3 or later.
   background: $surface-strip;
 }
 
+// And over Karaoke's full screen under a theme that names a page band: its
+// strip lays no band there (`_themePageBand.scss`; Ivan, 2026-12-18:
+// "Karaoke's header does not need the background"), so nothing lay behind
+// the header either and it stood see-through over the picture (Ivan, the
+// same day: "fix karaoke header app no bg").
+:root[data-frame-page-band]
+  #root:not(.is-chrome-idle)
+  > .window-titlebar:has(~ .app-workspace.is-karaoke-full) {
+  background: $surface-strip;
+}
+
 // The strips' words take the halo the EQ page's take once a quarter of the
 // picture comes through their face (`has-scene-panel-ink`, `scenePanels.ts`),
 // so a strip thinned by the one Transparency still reads as the EQ's row
