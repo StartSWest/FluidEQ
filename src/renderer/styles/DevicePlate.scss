@@ -558,3 +558,21 @@ $no-theme: ':root:not([data-theme-frame]):not(.is-scene-column) #{$column}';
   background: none;
   box-shadow: none;
 }
+
+// With no theme the plate is the other pages' card: their edge, face and
+// corner (`section-card`), so the EQ and rack pages stand in the same frame
+// as Mic, Gaming Lab and the Library (Ivan, 2026-12-17: "the outer card, the
+// border, has to match the other windows, like Mic").
+#{$no-theme}::before {
+  border-color: $card-edge;
+  border-radius: $card-radius;
+  background: $surface-section;
+  box-shadow: none;
+}
+
+// And the rack's rail keeps its line to the page, in the Mic page's hair:
+// the plate took it away ("in DSP the left panel's splitter is not seen").
+#{$no-theme} .dsp-studio .studio-rail {
+  border-right-color: color-mix(in srgb, #{$edge-tint} 8%, transparent);
+  box-shadow: none;
+}
