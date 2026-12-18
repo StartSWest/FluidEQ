@@ -171,7 +171,7 @@ const terms = {
 
   'terms.never.title': 'Ce que le service de FluidEQ ne reçoit jamais',
   'terms.never.p1':
-    'Votre son, et tout ce qui concerne ce que vous écoutez : titres, artistes, fichiers, dossiers et playlists.',
+    'Votre son, et tout ce qui concerne ce que vous écoutez : titres, artistes, fichiers, dossiers et playlists, sauf les noms de ce que vous demandez à Régler avec l’IA de régler (plus bas).',
   'terms.never.p2':
     'Vos réglages d’égaliseur, vos préréglages et vos profils, sauf si vous partagez un préréglage par lien.',
   'terms.never.p3':
@@ -269,6 +269,8 @@ const terms = {
     'Préréglages de casque : à son ouverture, FluidEQ vérifie sur GitHub s’il existe de nouveaux préréglages de casque, et l’onglet Convolution télécharge des fichiers AutoEq depuis GitHub quand vous l’ouvrez ou choisissez un casque.',
   'terms.elsewhere.p10':
     'Films dans Guide utilisateur et Nouveautés : rien n’est chargé avant que vous appuyiez sur Lecture ou Regarder. Le film et sa piste de minutage ou de sous-titres viennent alors de fluideq.com, le site de FluidEQ. Les requêtes ne contiennent ni cookie ni information sur vous ou votre compte, et le site n’en garde aucune trace. L’ancien tutoriel remplace la visite si elle ne charge pas. Si les deux échouent, Réessayer réessaie ; le guide écrit et les illustrations restent disponibles hors connexion.',
+  'terms.elsewhere.p11':
+    'Régler avec l’IA : quand vous l’utilisez, l’assistant IA auquel vous vous connectez vous-même — votre propre Claude Code, ou une autre IA que vous reliez avec Utiliser votre propre IA — reçoit des nombres sur votre musique, ses niveaux par bande et sa sonie, et les noms de ce que vous lui demandez de régler : un morceau, un album, un artiste, un preset. Jamais le son. Ce qu’il en fait relève de ses propres conditions.',
   'terms.elsewhere.p3':
     'Modèles que vous utilisez : le Créateur de karaoké télécharge ses modèles de parole, de voix et de mélodie depuis Hugging Face, et le débruitage de la voix, son modèle depuis GitHub. Votre son est traité sur votre ordinateur.',
   'terms.elsewhere.p9':

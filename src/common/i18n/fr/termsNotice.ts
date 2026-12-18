@@ -37,6 +37,8 @@ const termsNotice = {
     'FluidEQ ne pose plus d’arrière-plans du Bureau et n’en mémorise donc aucun sur votre ordinateur. Les fonds d’écran vivent dans FluidWallpapers, avec le même compte.',
   'termsNotice.change.18':
     'La Boutique vend des looks pour FluidEQ, comme des habillages DSP et des thèmes de fenêtre, contre des crédits. Un look ne change jamais ce que vous entendez, et tout ce que FluidEQ avait avant reste gratuit. Chaque look peut aussi rejoindre Plus à une date indiquée dessus, et les looks d’un thème de fenêtre le rejoignent avec lui. Un look peut être obtenu avant son jour de sortie et arrive ce jour-là ; s’il est retiré avant, les crédits sont rendus.',
+  'termsNotice.change.19':
+    'Régler avec l’IA figure parmi ce qui quitte votre ordinateur : l’assistant IA auquel vous vous connectez reçoit des nombres sur votre musique et les noms de ce que vous lui demandez de régler, jamais le son.',
 } as const;
 
 export default termsNotice;

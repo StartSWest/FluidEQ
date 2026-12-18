@@ -167,7 +167,7 @@ const terms = {
 
   'terms.never.title': 'Qué nunca recibe el servicio de FluidEQ',
   'terms.never.p1':
-    'Tu audio, y cualquier cosa sobre lo que escuchas: nombres de canciones, artistas, archivos, carpetas y listas.',
+    'Tu audio, y cualquier cosa sobre lo que escuchas: nombres de canciones, artistas, archivos, carpetas y listas, salvo los nombres de lo que le pides afinar a Afinar con IA (abajo).',
   'terms.never.p2':
     'Tus ajustes de ecualizador, tus presets y tus perfiles, salvo que compartas un preset como enlace.',
   'terms.never.p3':
@@ -265,6 +265,8 @@ const terms = {
     'Presets de auriculares: al abrirse, FluidEQ busca en GitHub presets de auriculares nuevos, y la pestaña Convolución descarga archivos de AutoEq desde GitHub cuando la abres o eliges unos auriculares.',
   'terms.elsewhere.p10':
     'Vídeos de Guía de usuario y Novedades: no se descarga nada hasta que pulses Reproducir o Ver. Entonces el vídeo y su pista de tiempos o subtítulos llegan de fluideq.com, la web de FluidEQ. Las peticiones no llevan cookies ni información tuya o de tu cuenta, y la web no las registra. Si no carga el recorrido, se usa el tutorial anterior. Si ninguno carga, Reintentar vuelve a intentarlo; la guía escrita y las ilustraciones siguen disponibles sin conexión.',
+  'terms.elsewhere.p11':
+    'Afinar con IA: cuando lo usas, el asistente de IA en el que inicias sesión tú mismo —tu propio Claude Code, u otra IA que conectes con Usa tu propia IA— recibe números sobre tu música, sus niveles por banda y su sonoridad, y los nombres de lo que le pides afinar: una canción, un álbum, un artista, un preset. Nunca el audio. Lo que haga con ellos queda bajo sus propios términos.',
   'terms.elsewhere.p3':
     'Modelos que usas: el Creador de karaoke descarga sus modelos de habla, de voz y de melodía desde Hugging Face, y el reductor de ruido de voz descarga su modelo desde GitHub. Tu audio se procesa en tu ordenador.',
   'terms.elsewhere.p9':

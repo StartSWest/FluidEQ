@@ -167,7 +167,7 @@ const terms = {
 
   'terms.never.title': 'Cosa non riceve mai il servizio di FluidEQ',
   'terms.never.p1':
-    'Il tuo audio, e tutto ciò che riguarda cosa ascolti: titoli, artisti, file, cartelle e playlist.',
+    'Il tuo audio, e tutto ciò che riguarda cosa ascolti: titoli, artisti, file, cartelle e playlist, tranne i nomi di ciò che chiedi di regolare a Regola con l’IA (sotto).',
   'terms.never.p2':
     'Le tue impostazioni EQ, i preset e i profili, a meno che tu non condivida un preset con un link.',
   'terms.never.p3':
@@ -265,6 +265,8 @@ const terms = {
     'Preset per cuffie: quando FluidEQ si apre, controlla su GitHub se ci sono nuovi preset per cuffie, e la scheda Convoluzione scarica file AutoEq da GitHub quando la apri o scegli delle cuffie.',
   'terms.elsewhere.p10':
     'Filmati in Guida utente e Novità: non viene scaricato nulla finché non premi Riproduci o Guarda. Poi video e traccia dei tempi o dei sottotitoli arrivano da fluideq.com, il sito di FluidEQ. Le richieste non contengono cookie né informazioni su di te o sul tuo account e il sito non ne conserva traccia. Se il tour non si carica, viene usato il tutorial precedente. Se non si carica nessuno dei due, Riprova riprova; la guida scritta e le illustrazioni restano disponibili offline.',
+  'terms.elsewhere.p11':
+    'Regola con l’IA: quando la usi, l’assistente IA a cui accedi tu stesso — il tuo Claude Code, o un’altra IA che colleghi con Usa la tua IA — riceve numeri sulla tua musica, i suoi livelli per banda e il suo volume percepito, e i nomi di ciò che gli chiedi di regolare: un brano, un album, un artista, un preset. Mai l’audio. Ciò che ne fa è regolato dai suoi termini.',
   'terms.elsewhere.p3':
     'Modelli che usi: il Creatore di karaoke scarica da Hugging Face i suoi modelli per il parlato, la voce e la melodia, e la riduzione del rumore per la voce scarica il suo modello da GitHub. Il tuo audio viene elaborato sul tuo computer.',
   'terms.elsewhere.p9':

@@ -22,6 +22,11 @@
  *
  * Revision 17: FluidEQ sets no desktop backgrounds any more, so they are
  * gone from what it remembers on the computer and from the lighting line.
+ *
+ * Revision 19: Tune with AI is listed among what leaves the computer: the
+ * AI assistant the member signs in to receives numbers about the music and
+ * the names of what it is asked to tune, never the audio; the line on what
+ * never leaves says so (Ivan, 2026-12-18: "Sí, así").
  */
 const terms = {
   'terms.eyebrow': 'FluidEQ account',
@@ -192,7 +197,7 @@ const terms = {
 
   'terms.never.title': 'What FluidEQ’s service never receives',
   'terms.never.p1':
-    'Your audio, and anything about what you play: track names, artists, files, folders and playlists.',
+    'Your audio, and anything about what you play: track names, artists, files, folders and playlists, except the names you ask Tune with AI to tune (below).',
   'terms.never.p2':
     'Your EQ settings, presets and profiles, unless you share a preset as a link.',
   'terms.never.p3':
@@ -290,6 +295,8 @@ const terms = {
     'Headphone presets: when FluidEQ opens, it checks GitHub for new headphone presets, and the Convolution tab downloads AutoEq files from GitHub when you open it or choose a headphone.',
   'terms.elsewhere.p10':
     "Films in User guide and What's new: nothing is fetched until you press Play or Watch. Then the video and its timing or caption track stream from fluideq.com, FluidEQ’s own site. Requests carry no cookie and nothing about you or your account, and the site keeps no record of them. The walkthrough uses the older tutorial if its recording cannot load. If neither loads, Try again asks again; the written guide and the tour’s drawings remain available offline.",
+  'terms.elsewhere.p11':
+    'Tune with AI: when you use it, the AI assistant you sign in to yourself — your own Claude Code, or another AI you connect with Use your own AI — receives numbers about your music, its levels per band and its loudness, and the names of what you ask it to tune: a song, an album, an artist, a preset. Never the audio. What it does with them is under its own terms.',
   'terms.elsewhere.p3':
     'Models you use: the Karaoke Maker downloads its speech, vocal and melody models from Hugging Face, and the voice denoiser its model from GitHub. Your audio is processed on your computer.',
   'terms.elsewhere.p9':

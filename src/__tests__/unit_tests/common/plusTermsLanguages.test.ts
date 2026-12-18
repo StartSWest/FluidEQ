@@ -420,10 +420,6 @@ describe('terms revision 18: looks from the Store', () => {
   };
   const CODES = Object.keys(TERMS) as TCode[];
 
-  it('is the revision this build carries', () => {
-    expect(PLUS_TERMS_VERSION).toBe(18);
-  });
-
   it('has the section, in every language, each its own words', () => {
     const KEYS = [1, 2, 3, 4, 5, 6, 7].map((n) => `terms.store.p${n}`);
     const missing = CODES.flatMap((code) =>
@@ -458,6 +454,43 @@ describe('terms revision 18: looks from the Store', () => {
   it('says what changed, in every language', () => {
     const silent = CODES.filter(
       (code) => !NOTICE[code]['termsNotice.change.18'],
+    );
+    expect(silent).toEqual([]);
+  });
+});
+
+describe('terms revision 19: what Tune with AI sends', () => {
+  const CODES = Object.keys(TERMS) as TCode[];
+
+  it('is the revision this build carries', () => {
+    expect(PLUS_TERMS_VERSION).toBe(19);
+  });
+
+  it('lists Tune with AI among what leaves, in every language, each its own words', () => {
+    const missing = CODES.filter((code) => !TERMS[code]['terms.elsewhere.p11']);
+    expect(missing).toEqual([]);
+    const copied = CODES.filter(
+      (code) =>
+        code !== 'en' &&
+        TERMS[code]['terms.elsewhere.p11'] === enTerms['terms.elsewhere.p11'],
+    );
+    expect(copied).toEqual([]);
+    expect(enTerms['terms.elsewhere.p11']).toMatch(/Never the audio/);
+  });
+
+  it('makes the exception where it says what never leaves', () => {
+    expect(enTerms['terms.never.p1']).toMatch(
+      /except the names you ask Tune with AI to tune/,
+    );
+    // The control: the line still says the audio and the names never leave.
+    expect(enTerms['terms.never.p1']).toMatch(
+      /^Your audio, and anything about what you play/,
+    );
+  });
+
+  it('says what changed, in every language', () => {
+    const silent = CODES.filter(
+      (code) => !NOTICE[code]['termsNotice.change.19'],
     );
     expect(silent).toEqual([]);
   });

@@ -37,6 +37,8 @@ const termsNotice = {
     'FluidEQ non imposta più sfondi del desktop, quindi non ne ricorda nessuno sul tuo computer. Gli sfondi vivono in FluidWallpapers, con lo stesso account.',
   'termsNotice.change.18':
     'Il Negozio vende look per FluidEQ, come skin DSP e temi della finestra, in cambio di crediti. Un look non cambia mai ciò che senti, e tutto ciò che FluidEQ aveva prima resta gratuito. Ogni look può anche entrare in Plus in una data indicata su di esso, e i look di un tema della finestra entrano con lui. Un look si può prendere prima del giorno in cui esce e arriva quel giorno; se viene ritirato prima, i crediti tornano.',
+  'termsNotice.change.19':
+    'Regola con l’IA è tra ciò che lascia il tuo computer: l’assistente IA a cui accedi riceve numeri sulla tua musica e i nomi di ciò che gli chiedi di regolare, mai l’audio.',
 } as const;
 
 export default termsNotice;

@@ -286,6 +286,11 @@
  * Plus includes every scene and lists graph style packs first among what
  * credits get.
  */
+/*
+ * Revision 19, for 3.0 (Ivan, 2026-12-18, "Sí, así"): Tune with AI is
+ * listed among what leaves the computer, and the line on what never leaves
+ * makes the exception for the names the member asks it to tune.
+ */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.
  *
@@ -296,14 +301,14 @@
  * carries the text all the same, or its record names a text it has not
  * published.
  */
-export const PLUS_TERMS_VERSION = 18;
+export const PLUS_TERMS_VERSION = 19;
 
 /** Published editions. Pre-release acceptance revisions are not editions. */
 export const PLUS_TERMS_EDITION = 12;
 export const PLUS_TERMS_FIRST_PUBLIC_REVISION = 7;
 
 /** The day this version took effect, as a calendar date. */
-export const PLUS_TERMS_EFFECTIVE = '2026-12-12';
+export const PLUS_TERMS_EFFECTIVE = '2026-12-18';
 
 /**
  * Days Plus keeps working without the server confirming the subscription: a

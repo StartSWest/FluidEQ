@@ -507,6 +507,9 @@ const sections = (payoutsOpen: boolean): readonly ITermsSection[] => [
       // The Studio's AI link, written after p8 and read beside the models:
       // the numbers are identifiers, this list is the order.
       'terms.elsewhere.p9',
+      // Tune with AI's assistant, written after p10 and read beside the
+      // Studio's: the numbers are identifiers, this list is the order.
+      'terms.elsewhere.p11',
       'terms.elsewhere.p4',
       'terms.elsewhere.p5',
       'terms.elsewhere.p6',

@@ -168,7 +168,7 @@ const terms = {
 
   'terms.never.title': 'Was der Dienst von FluidEQ niemals erhält',
   'terms.never.p1':
-    'Ihr Audio und alles darüber, was Sie hören: Titel, Interpreten, Dateien, Ordner und Playlists.',
+    'Ihr Audio und alles darüber, was Sie hören: Titel, Interpreten, Dateien, Ordner und Playlists, außer den Namen dessen, was Sie mit Mit KI abstimmen abstimmen lassen (unten).',
   'terms.never.p2':
     'Ihre EQ-Einstellungen, Presets und Profile, es sei denn, Sie teilen ein Preset als Link.',
   'terms.never.p3':
@@ -266,6 +266,8 @@ const terms = {
     'Kopfhörer-Presets: Beim Öffnen sieht FluidEQ auf GitHub nach neuen Kopfhörer-Presets, und der Tab „Faltung“ lädt AutoEq-Dateien von GitHub herunter, wenn Sie ihn öffnen oder einen Kopfhörer auswählen.',
   'terms.elsewhere.p10':
     'Filme in Benutzerhandbuch und Neuerungen: Erst wenn Sie Wiedergabe oder Ansehen drücken, wird etwas geladen. Dann kommen Film und Zeit- oder Untertitelspur von fluideq.com, der eigenen Website von FluidEQ. Die Anfragen enthalten weder Cookies noch Angaben zu Ihnen oder Ihrem Konto und werden dort nicht aufgezeichnet. Kann der Rundgang nicht laden, springt das ältere Tutorial ein. Scheitern beide, fragt Erneut versuchen erneut an; der geschriebene Leitfaden und die Zeichnungen bleiben offline verfügbar.',
+  'terms.elsewhere.p11':
+    'Mit KI abstimmen: Wenn Sie es nutzen, erhält der KI-Assistent, bei dem Sie sich selbst anmelden — Ihr eigenes Claude Code oder eine andere KI, die Sie mit Eigene KI verwenden verbinden —, Zahlen über Ihre Musik, ihre Pegel je Band und ihre Lautheit, und die Namen dessen, was Sie abstimmen lassen: ein Titel, ein Album, ein Interpret, ein Preset. Nie das Audio. Was er damit tut, unterliegt seinen eigenen Bedingungen.',
   'terms.elsewhere.p3':
     'Modelle, die Sie nutzen: Der „Karaoke-Editor“ lädt seine Sprach-, Gesangs- und Melodiemodelle von Hugging Face herunter, die Rauschentfernung für Stimmen ihr Modell von GitHub. Ihr Audio wird auf Ihrem Computer verarbeitet.',
   'terms.elsewhere.p9':
