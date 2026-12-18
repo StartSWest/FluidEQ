@@ -170,12 +170,18 @@
   }
 }
 
+// The layer the menu stands on over the page (`AnchoredMenu`, placed from
+// its button): no face of its own, the menu inside it is the face.
+.my-curve__layer {
+  z-index: 1000;
+}
+
+.my-curve__layer-body {
+  display: grid;
+}
+
 .my-curve__menu {
   @include animate(rise-in, $motion-fast);
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + 4px);
-  right: 0;
   display: grid;
   min-width: 180px;
   padding: 4px;
