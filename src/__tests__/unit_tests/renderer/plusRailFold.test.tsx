@@ -227,11 +227,15 @@ describe('how the rail folds', () => {
       ({ selectors, declarations, within }) =>
         within.length === 0 &&
         declarations.has('width') &&
-        selectors.some((selector) => selector.startsWith(FOLDED_SLOT)),
+        selectors.some((selector) => selector.includes(FOLDED_SLOT)),
     );
+    // The slot, its places laid out at the open width (so nothing reflows as
+    // the rail opens, 2026-12-17), and the rail at rest, unless a pin beside
+    // or inside it is pointed at.
     expect(folding.map(({ selectors }) => selectors.join())).toEqual([
       FOLDED_SLOT,
-      `${FOLDED_SLOT} > .studio-rail:not(:hover):not(:has(:focus-visible))`,
+      `${FOLDED_SLOT} .studio-rail__body`,
+      `:not(:has(.studio-rail__pin:hover)) > ${FOLDED_SLOT} > .studio-rail:not(:hover):not(:has(:focus-visible))`,
     ]);
     // The Forum borrows the Scenes rail's markup (`.community__rail`) and
     // keeps its own look: what is left of the Scenes sheet styles that markup

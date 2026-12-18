@@ -319,7 +319,7 @@ describe('what stands on the floor', () => {
     expect(
       declarationsOf(
         shared,
-        '.studio-rail-slot.is-folded > .studio-rail:not(:hover):not(:has(:focus-visible))',
+        ':not(:has(.studio-rail__pin:hover)) > .studio-rail-slot.is-folded > .studio-rail:not(:hover):not(:has(:focus-visible))',
       ),
     ).toContain('background: none');
   });

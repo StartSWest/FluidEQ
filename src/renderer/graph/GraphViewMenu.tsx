@@ -22,10 +22,7 @@ import { TranslationKey } from '../../common/i18n';
 import { useTranslation } from '../utils/I18nContext';
 import AnchoredMenu from '../widgets/AnchoredMenu';
 import useChatPopover from '../studio/chat/useChatPopover';
-import {
-  ORIENTATIONS,
-  setWaveOrientation,
-} from '../utils/graphWaveOrientation';
+import { setWaveOrientation } from '../utils/graphWaveOrientation';
 import ViewMenuSwitch from './ViewMenuSwitch';
 import GraphScaleChoices, { ChoiceRow } from './GraphScaleChoices';
 import {
@@ -142,6 +139,17 @@ const ORIENTATION_CHOICE: Record<TWaveOrientation, TranslationKey> = {
   mirrored: 'graph.orientation.choice.mirrored',
   centred: 'graph.orientation.choice.centred',
 };
+
+/**
+ * The four in the order the row shows them. The menu's own list: the look
+ * stills hash the store's (`lookStillsFresh`), and every drawing reads it.
+ */
+const ORIENTATION_ORDER: readonly TWaveOrientation[] = [
+  'up',
+  'down',
+  'mirrored',
+  'centred',
+];
 
 const ORIENTATION_HINT: Record<TWaveOrientation, TranslationKey> = {
   up: 'graph.orientation.up',
@@ -559,7 +567,7 @@ const GraphViewMenu = ({
                 icon={<path d="M2 8h12M5 5l-3 3 3 3M11 5l3 3-3 3" />}
                 name={t('graph.orientation.title')}
               >
-                {ORIENTATIONS.map((choice) => {
+                {ORIENTATION_ORDER.map((choice) => {
                   const isChosen = waveOrientation === choice;
                   return (
                     <button

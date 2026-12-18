@@ -478,13 +478,14 @@ describe('the plate under the frame', () => {
       .map((rule) => rule.declarations.get('margin-left'))
       .filter(Boolean);
     expect(sides).toEqual([room]);
-    // Its foot, where it is the plate's last part, clears a corner fitting
-    // too (`--plate-corner-room`).
+    // Its foot, where it is the plate's last part, runs to the plate's edge
+    // in by the seam alone, as its sides do: the fittings sit on its corners
+    // (Ivan, 2026-12-17: "the graph needs to cover everything").
     expect(
       onPlate(':not(.is-graph-first) > .graph-wrapper > .graph-plot')
         .map((rule) => rule.declarations.get('margin-bottom'))
         .filter(Boolean),
-    ).toEqual([`var(--plate-corner-room, ${room})`]);
+    ).toEqual([room]);
     // Its level scales' figures move in by what a fitting takes beyond the
     // seam, each toward the screen from its own side.
     expect(

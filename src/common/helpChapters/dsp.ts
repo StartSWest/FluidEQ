@@ -461,7 +461,7 @@ const DSP_CHAPTERS = [
             text: 'help.mic.master',
           },
           {
-            target: '.mic-rail > .mic-rail__master ~ .dsp-rail-row',
+            target: '.mic-rail__group > .dsp-rail-row',
             name: 'help.mic.stagesName',
             text: 'help.mic.stages',
           },

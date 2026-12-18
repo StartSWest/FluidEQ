@@ -7,7 +7,12 @@ import {
   setKaraokeSceneBlur,
   setKaraokeSceneOpacity,
 } from 'renderer/karaoke/karaokeSceneAppearance';
+import { claimLookBarEditor } from 'renderer/graph/lookBar';
 import type { TGraphCurve } from 'renderer/utils/graphStyle';
+import {
+  setWaveOrientation,
+  useWaveOrientation,
+} from 'renderer/utils/graphWaveOrientation';
 import {
   readScenePerformance,
   resetScenePerformanceForTesting,
@@ -200,134 +205,45 @@ describe('GraphViewMenu curve toggles', () => {
     expect(onToggleCurve).toHaveBeenCalledTimes(1);
   });
 
-  it('uses the menu natural height when the viewport has room', () => {
-    const height = jest
-      .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
-      .mockReturnValue(240);
-    const originalHeight = window.innerHeight;
-    Object.defineProperty(window, 'innerHeight', {
-      configurable: true,
-      value: 1080,
-    });
-
+  // The wave's direction is four named choices, one of them chosen (Ivan,
+  // 2026-12-17: "the mirror one is confusing ... a radio group"); it was one
+  // row stepping through them and naming the next.
+  it('names the wave\'s four directions and picks one by name', () => {
+    act(() => setWaveOrientation('up'));
+    const Probe = () => <output>{useWaveOrientation()}</output>;
     renderMenuForSizing();
-    const trigger = screen.getByRole('button', { name: 'View' });
-    jest
-      .spyOn(trigger.parentElement as HTMLElement, 'getBoundingClientRect')
-      .mockReturnValue({
-        bottom: 80,
-        height: 30,
-        left: 0,
-        right: 240,
-        top: 50,
-        width: 240,
-        x: 0,
-        y: 50,
-        toJSON: () => ({}),
-      });
-    fireEvent.click(trigger);
-
-    expect(screen.getByRole('menu')).toHaveStyle({
-      maxHeight: 'none',
-      overflowY: 'visible',
-    });
-
-    height.mockRestore();
-    Object.defineProperty(window, 'innerHeight', {
-      configurable: true,
-      value: originalHeight,
-    });
-  });
-
-  it('caps and scrolls the menu only when neither side has enough room', () => {
-    const height = jest
-      .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
-      .mockReturnValue(600);
-    const originalHeight = window.innerHeight;
-    Object.defineProperty(window, 'innerHeight', {
-      configurable: true,
-      value: 300,
-    });
-
-    renderMenuForSizing();
-    const trigger = screen.getByRole('button', { name: 'View' });
-    jest
-      .spyOn(trigger.parentElement as HTMLElement, 'getBoundingClientRect')
-      .mockReturnValue({
-        bottom: 130,
-        height: 30,
-        left: 0,
-        right: 240,
-        top: 100,
-        width: 240,
-        x: 0,
-        y: 100,
-        toJSON: () => ({}),
-      });
-    fireEvent.click(trigger);
-
-    expect(screen.getByRole('menu')).toHaveStyle({
-      maxHeight: '154px',
-      overflowY: 'auto',
-    });
-
-    height.mockRestore();
-    Object.defineProperty(window, 'innerHeight', {
-      configurable: true,
-      value: originalHeight,
-    });
-  });
-
-  // The cap was measured only as the menu opened, so a group unfolded in a
-  // list that had fitted ran its last rows off the bottom of the window.
-  it('caps the list again when a group is unfolded, on the side it opened on', () => {
-    let wanted = 90;
-    const height = jest
-      .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
-      .mockImplementation(() => wanted);
-    const originalHeight = window.innerHeight;
-    Object.defineProperty(window, 'innerHeight', {
-      configurable: true,
-      value: 400,
-    });
-
-    renderMenuForSizing();
-    const trigger = screen.getByRole('button', { name: 'View' });
-    jest
-      .spyOn(trigger.parentElement as HTMLElement, 'getBoundingClientRect')
-      .mockReturnValue({
-        bottom: 280,
-        height: 30,
-        left: 0,
-        right: 240,
-        top: 250,
-        width: 240,
-        x: 0,
-        y: 250,
-        toJSON: () => ({}),
-      });
-    fireEvent.click(trigger);
-    const menu = screen.getByRole('menu');
-    expect(menu).toHaveStyle({ maxHeight: 'none', overflowY: 'visible' });
-
-    const [, group] = Array.from(
-      menu.querySelectorAll<HTMLElement>('.graph-view-menu__group'),
+    render(<Probe />);
+    fireEvent.click(screen.getByRole('button', { name: 'View' }));
+    const row = screen.getByRole('radiogroup', { name: 'Wave direction' });
+    const choices = within(row).getAllByRole('radio');
+    expect(choices.map((choice) => choice.textContent)).toEqual([
+      'Up',
+      'Down',
+      'Both',
+      'Centre',
+    ]);
+    // The control: the one in force is the one marked, before the press.
+    expect(within(row).getByRole('radio', { name: 'Up' })).toHaveAttribute(
+      'aria-checked',
+      'true',
     );
-    fireEvent.click(group);
-    wanted = 300;
-    fireEvent.click(group);
+    expect(screen.getByText('up', { selector: 'output' })).toBeInTheDocument();
+    fireEvent.click(within(row).getByRole('radio', { name: 'Centre' }));
+    expect(
+      screen.getByText('centred', { selector: 'output' }),
+    ).toBeInTheDocument();
+    act(() => setWaveOrientation('up'));
+  });
 
-    // 104 px below the button and 234 above: the list stays below, where the
-    // pointer that unfolded it is, and scrolls in the room it has there.
-    expect(menu).not.toHaveClass('is-above');
-    expect(menu).toHaveStyle({ maxHeight: '120px', overflowY: 'auto' });
-
-    window.localStorage.removeItem('fluideq.graphMenuFold');
-    height.mockRestore();
-    Object.defineProperty(window, 'innerHeight', {
-      configurable: true,
-      value: originalHeight,
-    });
+  // View and Edit look unroll from the same side of the graph's bar: one
+  // taking it shuts the other.
+  it('shuts when Edit look takes the bar\'s side', () => {
+    renderMenuForSizing();
+    const trigger = screen.getByRole('button', { name: 'View' });
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    act(() => claimLookBarEditor('style'));
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 });
 

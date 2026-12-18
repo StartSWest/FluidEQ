@@ -43,12 +43,7 @@ import { VIEW_KEYS, readStored, writeStored } from './graphStorage';
  */
 export type TWaveOrientation = 'up' | 'down' | 'mirrored' | 'centred';
 
-export const ORIENTATIONS: readonly TWaveOrientation[] = [
-  'up',
-  'down',
-  'mirrored',
-  'centred',
-];
+const ORIENTATIONS: TWaveOrientation[] = ['up', 'down', 'mirrored', 'centred'];
 
 let orientation: TWaveOrientation =
   ORIENTATIONS.find((entry) => entry === readStored(VIEW_KEYS.orientation)) ??
