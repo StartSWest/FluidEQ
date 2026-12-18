@@ -370,6 +370,11 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   while the page scrolls, as DSP does.
 - **Karaoke's options float.** They are one floating bar at the top of the
   stage, as the graph's are, and take no room from the words.
+- **Punch in the Compact player.** A line of its own under the faders and
+  the Tone dials, with its amount and both ways back.
+- **A light says what shapes your sound.** Your EQ, Tone, Headphone
+  corrections and Convolution light a small lamp while they shape what you
+  hear.
 - **The Processes window** lists only FluidEQ's own processes, each counted.
 - **Refreshed** account card on the Plus rail and drawing on the About
   rail.

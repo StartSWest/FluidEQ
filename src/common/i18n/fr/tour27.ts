@@ -209,6 +209,14 @@ const tour27 = {
     'Un filtre éteint quitte la chaîne et n’ajoute aucun délai, et le menu du délai liste chaque filtre allumé avec le délai qu’il ajoute.',
   'tour.v27.also.zoom':
     'Zoom, dans la colonne Apparence du menu principal, met la fenêtre à 75 %, 100 %, 125 % ou 150 %, comme Ctrl avec +, − ou 0.',
+  'tour.v27.also.punchPlayer':
+    'Punch est aussi dans le lecteur compact, sur une ligne à lui sous les curseurs et les boutons de Tonalité.',
+  'tour.v27.also.shapingLamp':
+    'Un petit voyant sur Votre égaliseur, Tonalité, Corrections de casque et Convolution montre quand chacun modifie votre son.',
+  'tour.v27.also.karaokeBar':
+    'Les options du karaoké flottent en haut de la scène, comme celles du graphique.',
+  'tour.v27.also.waitDraft':
+    'Un réglage qui attend la sortie dit quel brouillon joue, et peut l’écarter.',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Scènes et looks, dans un onglet',

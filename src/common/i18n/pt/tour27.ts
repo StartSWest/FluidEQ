@@ -207,6 +207,14 @@ const tour27 = {
     'Um filtro desligado sai da cadeia e não acrescenta atraso, e o menu do atraso lista cada filtro ligado com o atraso que ele acrescenta.',
   'tour.v27.also.zoom':
     'Zoom, na coluna Aparência do menu principal, deixa a janela em 75%, 100%, 125% ou 150%, como Ctrl com +, − ou 0.',
+  'tour.v27.also.punchPlayer':
+    'A Pegada também está no player compacto, numa linha própria sob os faders e os botões de Tom.',
+  'tour.v27.also.shapingLamp':
+    'Uma pequena luz em Seu EQ, Tom, Correções de fones e Convolução mostra quando cada um está mudando o seu som.',
+  'tour.v27.also.karaokeBar':
+    'As opções do karaokê flutuam no topo do palco, como as do gráfico.',
+  'tour.v27.also.waitDraft':
+    'Um ajuste que espera a saída diz qual rascunho está tocando, e pode descartá-lo.',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Cenas e looks, numa aba',

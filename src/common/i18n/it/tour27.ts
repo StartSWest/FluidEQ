@@ -209,6 +209,14 @@ const tour27 = {
     'Un filtro spento esce dalla catena e non aggiunge ritardo, e il menu del ritardo elenca ogni filtro acceso con il ritardo che aggiunge.',
   'tour.v27.also.zoom':
     'Zoom, nella colonna Aspetto del menu principale, porta la finestra al 75%, 100%, 125% o 150%, come Ctrl con +, − o 0.',
+  'tour.v27.also.punchPlayer':
+    'Impatto è anche nel lettore compatto, su una riga sua sotto i fader e le manopole del Tono.',
+  'tour.v27.also.shapingLamp':
+    'Una piccola luce su Il tuo EQ, Tono, Correzioni cuffie e Convoluzione mostra quando ognuno sta cambiando il tuo suono.',
+  'tour.v27.also.karaokeBar':
+    'Le opzioni del karaoke fluttuano in cima al palco, come quelle del grafico.',
+  'tour.v27.also.waitDraft':
+    'Una regolazione che aspetta l’uscita dice quale bozza sta suonando, e può scartarla.',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Scene e look, in una scheda',

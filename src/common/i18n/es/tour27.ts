@@ -207,6 +207,14 @@ const tour27 = {
     'Un filtro apagado sale de la cadena y no añade retardo, y el menú del retardo lista cada filtro encendido con el retardo que añade.',
   'tour.v27.also.zoom':
     'Zoom, en la columna Aspecto del menú principal, pone la ventana al 75 %, 100 %, 125 % o 150 %, igual que Ctrl con +, − o 0.',
+  'tour.v27.also.punchPlayer':
+    'Fuerza también está en el reproductor compacto, en una línea propia bajo los faders y los diales de Tono.',
+  'tour.v27.also.shapingLamp':
+    'Una pequeña luz en Tu EQ, Tono, Correcciones de auriculares y Convolución muestra cuándo cada uno está cambiando tu sonido.',
+  'tour.v27.also.karaokeBar':
+    'Las opciones del karaoke flotan arriba del escenario, como las del gráfico.',
+  'tour.v27.also.waitDraft':
+    'Una afinación que espera la salida dice qué borrador está sonando, y puede descartarlo.',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Escenas y looks, en una pestaña',

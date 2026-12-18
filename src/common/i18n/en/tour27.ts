@@ -211,6 +211,14 @@ const tour27 = {
     'A filter switched off leaves the chain and adds no delay, and the delay’s menu lists every filter that is on with the delay it adds.',
   'tour.v27.also.zoom':
     'Zoom, in the main menu’s Look column, sizes the window to 75%, 100%, 125% or 150%, as Ctrl and +, − or 0 do.',
+  'tour.v27.also.punchPlayer':
+    'Punch is in the Compact player too, on a line of its own under the faders and the Tone dials.',
+  'tour.v27.also.shapingLamp':
+    'A small light on Your EQ, Tone, Headphone corrections and Convolution shows when each is shaping your sound.',
+  'tour.v27.also.karaokeBar':
+    'Karaoke’s options float at the top of the stage, as the graph’s do.',
+  'tour.v27.also.waitDraft':
+    'A tuning that waits for the output says whose draft is playing, and can discard it.',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Scenes and looks, in one tab',

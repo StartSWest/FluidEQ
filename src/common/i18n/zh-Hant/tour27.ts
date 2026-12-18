@@ -201,6 +201,13 @@ const tour27 = {
     '關閉的濾鏡會離開處理鏈，不再增加延遲；延遲選單列出每個開著的濾鏡及其增加的延遲。',
   'tour.v27.also.zoom':
     '主選單「外觀」一欄裡的「縮放」可把視窗設為 75%、100%、125% 或 150%，Ctrl 加 +、− 或 0 也一樣。',
+  'tour.v27.also.punchPlayer':
+    '衝擊力也在精簡播放器裡，單獨一行，位於推桿和音色旋鈕下方。',
+  'tour.v27.also.shapingLamp':
+    '你的 EQ、音色、耳機校正和卷積上的小燈，會顯示各自何時在改變你的聲音。',
+  'tour.v27.also.karaokeBar': '卡拉 OK 的選項浮在舞台頂部，和圖表的一樣。',
+  'tour.v27.also.waitDraft':
+    '等待輸出的調音會說明是誰的草稿在播放，並可以捨棄它。',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': '場景和外觀，同在一個分頁',

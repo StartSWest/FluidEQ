@@ -208,6 +208,14 @@ const tour27 = {
     'Ein ausgeschalteter Filter verlässt die Kette und fügt keine Verzögerung hinzu, und das Menü der Verzögerung listet jeden eingeschalteten Filter mit der Verzögerung, die er hinzufügt.',
   'tour.v27.also.zoom':
     'Zoom in der Spalte Aussehen des Hauptmenüs stellt das Fenster auf 75 %, 100 %, 125 % oder 150 %, wie Strg mit +, − oder 0.',
+  'tour.v27.also.punchPlayer':
+    'Druck gibt es auch im kompakten Player, in einer eigenen Zeile unter den Reglern und den Klang-Drehknöpfen.',
+  'tour.v27.also.shapingLamp':
+    'Ein kleines Licht an Ihr EQ, Klang, Kopfhörer-Korrekturen und Faltung zeigt, wann jedes davon Ihren Klang verändert.',
+  'tour.v27.also.karaokeBar':
+    'Die Karaoke-Optionen schweben oben über der Bühne, wie die des Graphen.',
+  'tour.v27.also.waitDraft':
+    'Eine Abstimmung, die auf die Ausgabe wartet, sagt, wessen Entwurf spielt, und kann ihn verwerfen.',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': 'Szenen und Looks in einem Tab',

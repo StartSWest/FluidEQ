@@ -199,6 +199,13 @@ const tour27 = {
     '关闭的滤镜会离开处理链，不再增加延迟；延迟菜单列出每个开着的滤镜及其增加的延迟。',
   'tour.v27.also.zoom':
     '主菜单“外观”一栏里的“缩放”可把窗口设为 75%、100%、125% 或 150%，Ctrl 加 +、− 或 0 也一样。',
+  'tour.v27.also.punchPlayer':
+    '冲击力也在紧凑播放器里，单独一行，位于推子和音色旋钮下方。',
+  'tour.v27.also.shapingLamp':
+    '你的均衡、音色、耳机校正和卷积上的小灯，会显示各自何时在改变你的声音。',
+  'tour.v27.also.karaokeBar': '卡拉 OK 的选项浮在舞台顶部，和图表的一样。',
+  'tour.v27.also.waitDraft':
+    '等待输出的调音会说明是谁的草稿在播放，并可以舍弃它。',
 
   'tour.v27.store.name': 'Plus',
   'tour.v27.store.subtitle': '场景和外观，同在一个标签页',
