@@ -59,17 +59,8 @@ const VISUAL_CHAPTERS = [
             text: 'help.graph.grid',
             keys: 'Ctrl+G',
           },
-          {
-            target: '.graph-edit-hint-mark',
-            name: 'help.graph.hintName',
-            text: 'help.graph.hint',
-          },
-          {
-            target: '.graph-gallery-edge--next',
-            name: 'graph.style.next',
-            text: 'help.graph.next',
-            keys: 'Space',
-          },
+          // View and full screen, after the grid's switch on the bar, as
+          // the app has them since 2026-12-17, numbered in that order.
           {
             target: '.graph-view-menu',
             name: 'help.graph.viewName',
@@ -80,6 +71,17 @@ const VISUAL_CHAPTERS = [
             name: 'graph.view.fullscreen',
             text: 'help.graph.fullscreen',
             keys: 'Ctrl+F',
+          },
+          {
+            target: '.graph-edit-hint-mark',
+            name: 'help.graph.hintName',
+            text: 'help.graph.hint',
+          },
+          {
+            target: '.graph-gallery-edge--next',
+            name: 'graph.style.next',
+            text: 'help.graph.next',
+            keys: 'Space',
           },
         ],
       },

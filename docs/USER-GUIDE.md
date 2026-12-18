@@ -939,7 +939,7 @@ The Mic tab gives each microphone a voice rack of its own. The FluidEQ Engine ru
 
 ## The graph and its controls
 
-The response graph draws your EQ curves over the live sound. Its options rest out of sight and come back under the pointer: the legend in one corner, View and full screen in the other, and along the foot the gallery of looks, the one on the graph in the middle with its switches, the ones before and after it at the ends. What the gallery offers changes with the look: a standard style or a scene.
+The response graph draws your EQ curves over the live sound. Its options rest out of sight and come back under the pointer: the legend in one corner, and along the foot the gallery of looks, the one on the graph in the middle with its switches, View and full screen, the ones before and after it at the ends. What the gallery offers changes with the look: a standard style or a scene.
 
 ### With a standard style
 
@@ -952,10 +952,10 @@ The response graph draws your EQ curves over the live sound. Its options rest ou
 5. **Colouring** — Colours the style: Auto, Flat, Frequency, Level or Heat.
 6. **Edit look** — Changes this style’s colours, motion and peaks. Save changes the style, Save as copy makes one of your own, and Restore original brings FluidEQ’s back.
 7. **Grid** (`Ctrl+G`) — Shows or hides the grid and scales.
-8. **How to edit on the graph** — Point at it for the moves: drag a point, Ctrl or Shift to select, Ctrl+scroll for Q, Ctrl+drag to move a group as a bell.
-9. **Next style** (`Space`) — Steps forward to the next look.
-10. **View** — What the graph draws and how: every curve, the labels, the legend, the wave, the grid, the frequency range and the meter.
-11. **Full screen** (`Ctrl+F`) — The graph fills the screen.
+8. **View** — What the graph draws and how: every curve, the labels, the legend, the wave, the grid, the frequency range and the meter.
+9. **Full screen** (`Ctrl+F`) — The graph fills the screen.
+10. **How to edit on the graph** — Point at it for the moves: drag a point, Ctrl or Shift to select, Ctrl+scroll for Q, Ctrl+drag to move a group as a bell.
+11. **Next style** (`Space`) — Steps forward to the next look.
 
 ### With a scene
 
