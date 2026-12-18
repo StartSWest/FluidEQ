@@ -24,8 +24,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 //   for its actions - and the stage's own switches at the right. Its
 //   sentence goes under it.
 //
-// Said through `.dsp-studio`, as the rest of the page's layout is: the Gaming
-// tab and Help's figures draw these bars and cards their own way.
+// Said through `.dsp-studio`, as the rest of the page's layout is: Help's
+// figures draw these bars and cards their own way. The stage's head alone
+// is shared with the Mic page and the Gaming Lab (the end of this file).
 
 @use 'color' as *;
 @use 'constant' as *;
@@ -289,8 +290,9 @@ $dsp-bar-pin-inset: 14px;
 // and hidden while the rail alone named the stage; the Library likewise
 // names the shelf being read over it, beside its rail. The Mic page's
 // stage card is the rack's, and names its stage the same way (Ivan,
-// 2026-12-17: "mic dsp card ... needs to be all like dsp page").
-:is(.dsp-studio, .mic-page) .dsp-card-title.is-visually-hidden {
+// 2026-12-17: "mic dsp card ... needs to be all like dsp page"); so is the
+// Gaming Lab's (2026-12-18, "3 como dsp").
+:is(.dsp-studio, .mic-page, .gaming-lab) .dsp-card-title.is-visually-hidden {
   position: static;
   width: auto;
   height: auto;
@@ -311,7 +313,7 @@ $dsp-bar-pin-inset: 14px;
 // On the first line's level when the bar wraps (the Exciter's does on a
 // narrow page): centred, the name floated between its two lines. Everything
 // on the line is one control tall, so the top is the line's middle.
-:is(.dsp-studio, .mic-page) .dsp-card-header {
+:is(.dsp-studio, .mic-page, .gaming-lab) .dsp-card-header {
   align-items: flex-start;
   column-gap: 20px;
 
@@ -325,7 +327,7 @@ $dsp-bar-pin-inset: 14px;
 
 // The stage's preset needs no word of its own beside the stage's name; the
 // field's tooltip still names it, and the page's bar keeps its "Presets".
-:is(.dsp-studio, .mic-page)
+:is(.dsp-studio, .mic-page, .gaming-lab)
   .dsp-card-header
   .dsp-eq-preset-first
   > .dsp-eq-preset-label {
@@ -334,7 +336,7 @@ $dsp-bar-pin-inset: 14px;
 
 // The stage's own switches - Isolate where there is one, and its power - at
 // the right, on the name's line, parted by space.
-:is(.dsp-studio, .mic-page) .dsp-card-header .dsp-card-power {
+:is(.dsp-studio, .mic-page, .gaming-lab) .dsp-card-header .dsp-card-power {
   min-height: $control-height;
   align-items: center;
   gap: 10px;

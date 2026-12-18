@@ -174,10 +174,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   @include tracking(0.1em);
 }
 
-// The name on its plate, a pilot lamp before it, where the name is shown
-// (the Gaming tab names the stage on its own rail; the Mic page names it
-// here too, as the rack's page does).
-:is(.dsp-studio, .mic-page) .dsp-stage .dsp-card-title.is-visually-hidden {
+// The name on its plate, a pilot lamp before it, on every page that edits a
+// stage: the rack's, the Mic page's and the Gaming Lab's, which named it on
+// its own rail alone until Ivan chose its stage drawn as the rack page's
+// (2026-12-18, "3 como dsp").
+:is(.dsp-studio, .mic-page, .gaming-lab)
+  .dsp-stage
+  .dsp-card-title.is-visually-hidden {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -203,7 +206,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-:is(.dsp-studio, .mic-page)
+:is(.dsp-studio, .mic-page, .gaming-lab)
   .dsp-stage
   .dsp-card.is-active
   .dsp-card-title.is-visually-hidden::before {
@@ -308,8 +311,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // - With no skin the stage is no card: it lies on the plate and fills its
 //   pane ("we don't need the inner border in the DSP card, it should be the
 //   whole thing"), a card of the plate's own colour being only that border.
-// The Gaming tab and the Mic page edit a stage inside pages of their own and
-// keep the card; so do Help's figures.
+// The Mic page edits a stage inside a page of its own and keeps the card
+// under a theme or a skin (`Mic.scss`); so do Help's figures. The Gaming Lab
+// follows the rack's page (below).
 $on-page: '.workspace-tab-panel--dsp .dsp-studio';
 $on-plate: ':root:not([data-rack-skin]) #{$on-page}';
 
@@ -381,6 +385,39 @@ $on-plate: ':root:not([data-rack-skin]) #{$on-page}';
 // under it, across the stage's name, was a stripe.
 #{$on-plate} .dsp-stage > .dsp-card > .dsp-card-header {
   background: none;
+}
+
+// *** The Gaming Lab's stage, as the rack page's ****************************
+
+// The Gaming Lab edits the rack's own stages and draws them as the rack's
+// page does (Ivan, 2026-12-18, shown three ways beside the DSP and Mic
+// pages: "3 como dsp"). With no DSP skin the stage is no card: with no theme
+// it was the one stage on any page still in a box, an edge and corners
+// inside the page beside the stage list's hairline. A skin, the one a worn
+// theme brings included, keeps it a device, as on the rack's page. Its
+// sides are then its inset from the list's hairline, the rack page's 18px.
+$gaming-on-plate: ':root:not([data-rack-skin]) .gaming-lab';
+
+#{$gaming-on-plate} .gaming-panel__body > .gaming-editor--rack {
+  padding-inline-start: 0;
+}
+
+#{$gaming-on-plate} .dsp-stage > .dsp-card {
+  @include plate-tokens(plate);
+  --stage-section-fill: color-mix(
+    in srgb,
+    var(--plate-panel, #{$surface-well}) 55%,
+    transparent
+  );
+
+  border: 0;
+  border-radius: 0;
+  background: none;
+  outline: 0;
+
+  > .dsp-card-header {
+    background: none;
+  }
 }
 
 // With no theme and no skin, the line under a stage's name and words is the

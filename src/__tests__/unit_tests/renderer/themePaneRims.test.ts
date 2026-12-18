@@ -91,8 +91,13 @@ describe('the Mic page’s stage under a worn theme', () => {
       selector.includes('.mic-live-picture__canvas'),
     );
     expect(first(screen, 'background')).toContain('var(--stage-screen)');
-    // Control: the Gaming Lab still names its stage on its own rail.
-    expect(plateRule?.selectors.join()).not.toContain('.gaming-lab');
+    // Control: only the pages' stages wear it, never a bare one (Help's
+    // figures draw their stages' heads their own way).
+    expect(
+      plateRule?.selectors.every((selector) =>
+        selector.startsWith(':is(.dsp-studio, .mic-page, .gaming-lab)'),
+      ),
+    ).toBe(true);
   });
 
   it('hangs the mic and the profile from the header’s top line, where every page’s first row stands', () => {
