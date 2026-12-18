@@ -138,6 +138,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   signed in, as the Studio's chat does. Only numbers about your music reach
   the assistant, never the audio. Under Equalizer APO only the curve part
   plays across the system.
+- **Clear all past chats.** Tune with AI's Past chats has Clear all, which
+  asks first; pinned chats stay.
 
 #### Smart EQ
 
@@ -258,6 +260,10 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **With DSP off,** a preset's card says its rack is not playing and offers
   to switch DSP back on; its curve still plays in the main EQ, and Edit
   opens the curve alone. Reset all settings switches every part back on.
+- **Side panels fold without moving anything.** Point at a panel's pin to
+  open it over the page, press it to keep it open. Folded, every row keeps
+  its place, and the pages' top rows line up across Mic, Gaming Lab, the
+  Library, Online media and DSP.
 
 #### Gaming Lab
 
@@ -418,6 +424,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   choose another in Plus, or its cross to take it off. Under Sliders,
   their size from S to XL.
 - **New looks are announced with their picture,** several in one notice.
+- **Search every shelf.** Each shelf and the Scenes gallery has a search
+  at the top right. Yours lists what you bought or were given, by kind,
+  with its own search, and Create scene keeps Your scenes in its menu.
 
 #### Visualizers for your music
 
@@ -479,6 +488,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   in the gallery no longer shows a heart nobody could press.
 - **Textures and pictures on the Spectrogram,** printed where the picture
   is, as strongly as it is there.
+- **View and full screen are in the graph's bar,** beside Edit look. View
+  opens from the bar as Edit look does, and the wave's direction is a
+  choice of four: Up, Down, Both and Centre.
 
 #### Studio
 
