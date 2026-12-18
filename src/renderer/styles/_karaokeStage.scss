@@ -89,10 +89,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     border-color: color-mix(in srgb, var(--crystal-ink) 14%, transparent);
   }
 
-  // Its own face, so none of the row's band (`ViewBar.scss`).
-  &::before {
-    content: none;
-  }
+}
+
+// Its own face, so none of the row's band (`ViewBar.scss`), which in full
+// screen runs across the whole window. Said with the row's class too: the
+// row's sheet comes after this one and its band won at one class.
+.view-bar.karaoke-stage-bar::before {
+  content: none;
 }
 
 // With no guide under it, it is the stage's foot: in full screen, over the
