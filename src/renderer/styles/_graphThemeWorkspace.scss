@@ -574,16 +574,20 @@ it under the terms of the GNU General Public License version 3 or later.
   background: $surface-strip;
 }
 
-//
-// Not over the graph's own full screen: its options are in its reel at the
+#root:not(.is-chrome-idle)
+  > .window-titlebar:has(~ .app-workspace.is-app-full) {
+  background: transparent;
+}
+
+// Except over the graph's own full screen: its options are in its reel at the
 // plot's foot and draw no band (Ivan, 2026-12-17), so nothing lies behind the
 // header there, and giving its face up left it see-through over the scene
-// (Ivan: "the top bar becoming transparent sometimes").
+// (Ivan: "the top bar becoming transparent sometimes"). Said as its own rule:
+// a `:has()` inside a `:has()` is not CSS, and the browser dropped the whole
+// rule written that way.
 #root:not(.is-chrome-idle)
-  > .window-titlebar:has(
-    ~ .app-workspace.is-app-full:not(:has(.center-workspace.is-graph-full))
-  ) {
-  background: transparent;
+  > .window-titlebar:has(~ .app-workspace.is-app-full .center-workspace.is-graph-full) {
+  background: $surface-strip;
 }
 
 // The strips' words take the halo the EQ page's take once a quarter of the
