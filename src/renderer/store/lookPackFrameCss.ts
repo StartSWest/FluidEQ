@@ -14,6 +14,7 @@ import {
 } from '../../common/lookPackFrame';
 import { lookColourCss, type TLookColour } from '../../common/lookPackColour';
 import { surfaceLayerCss } from './lookPackCss';
+import { parseCssColour, rgbToLab } from '../utils/oklab';
 
 /**
  * A worn theme's frame as the variables `ThemeRails.scss` reads
@@ -60,6 +61,35 @@ const pageLine = (
       under === undefined
         ? `var(${plateVar})`
         : `var(${plateVar}), var(${under}, transparent)`,
+    ],
+  ];
+};
+
+/**
+ * A page band of a colour of the theme's own, in the window's tint while the
+ * sliders stand in the app's texture rather than the theme's (Ivan,
+ * 2026-12-18, Blued Steel with a pink tint: "the bars are not changing with
+ * the color tint of the app", "but only when use select texture of the app,
+ * otherwise keeps the blue so it matches the texture of the slider"). Its
+ * lightness, chroma and alpha are kept and its hue is the accent's, which
+ * the tint sets. A band of the plate's own (`stage`) is the theme's material,
+ * which no tint moves, and stays.
+ */
+const tintedPageBand = (paint: TPagePaint | undefined): TLine[] => {
+  if (typeof paint !== 'string' || paint === 'stage') {
+    return [];
+  }
+  const parsed = parseCssColour(paint);
+  if (!parsed) {
+    return [];
+  }
+  const lab = rgbToLab(parsed.rgb);
+  const chroma = Math.hypot(lab.a, lab.b);
+  const fixed = (value: number) => Number(value.toFixed(4)).toString();
+  return [
+    [
+      '--frame-page-band',
+      `oklch(from var(--accent) ${fixed(lab.l)} ${fixed(chroma)} h / ${fixed(parsed.alpha)})`,
     ],
   ];
 };
@@ -243,6 +273,17 @@ export const themeFrameCss = (
     // Over the frame's own defaults, which stand on the same root
     // (`ThemeFrame.scss`), whatever order the sheets come in.
     ...block(':root[data-theme-frame][data-theme-plate]', layoutLines(frame)),
+    // The band in the tint while the sliders wear the app's texture
+    // (`tintedPageBand`), each window ink its own side's, a step more
+    // particular than the sides above.
+    ...block(
+      ":root[data-theme-frame][data-slider-pane='app']:not([data-window-ink='dark'])",
+      tintedPageBand(frame.dark?.page?.band),
+    ),
+    ...block(
+      ":root[data-theme-frame][data-slider-pane='app'][data-window-ink='dark']",
+      tintedPageBand(frame.light?.page?.band),
+    ),
   ].join('\n');
 };
 

@@ -339,6 +339,43 @@ describe('a theme’s page band (Ivan, 2026-12-18: "I want the blue bar in all p
     expect(css).toContain('--frame-page-rule: var(--plate-rule)');
   });
 
+  it('wears a band of its own colour in the tint while the sliders wear the app’s texture', () => {
+    // Ivan, 2026-12-18: "but only when use select texture of the app,
+    // otherwise keeps the blue so it matches the texture of the slider".
+    const css = themeFrameCss(
+      frameOf({
+        dark: { page: { band: '#15203a' } },
+        light: { page: { band: '#ffffff8c' } },
+      }) ?? {},
+      {},
+    );
+    const rule = (selector: string) =>
+      css.split('\n').find((line) => line.startsWith(`${selector} {`)) ?? '';
+    const dark = rule(
+      ":root[data-theme-frame][data-slider-pane='app']:not([data-window-ink='dark'])",
+    );
+    // The accent's hue at the band's own lightness and chroma.
+    expect(dark).toMatch(
+      /--frame-page-band: oklch\(from var\(--accent\) 0\.2\d+ 0\.0\d+ h \/ 1\)/,
+    );
+    const light = rule(
+      ":root[data-theme-frame][data-slider-pane='app'][data-window-ink='dark']",
+    );
+    expect(light).toMatch(
+      /oklch\(from var\(--accent\) 1 0(\.0+\d*)? h \/ 0\.549/,
+    );
+    // Its own texture keeps its own colour: the plain rule says so.
+    expect(css).toContain('--frame-page-band: #15203a');
+  });
+
+  it('leaves a band of the plate’s own material out of the tint (the control)', () => {
+    const css = themeFrameCss(
+      frameOf({ dark: { page: { band: 'stage', rule: 'stage' } } }) ?? {},
+      {},
+    );
+    expect(css).not.toContain('data-slider-pane');
+  });
+
   it('drops a band it cannot read', () => {
     const frame = frameOf({
       dark: { page: { band: 'not a colour' }, rim: { edge: '#000000' } },
