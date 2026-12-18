@@ -114,10 +114,10 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.sliderHandle',
   // How large the handles are drawn (`sliderSize.ts`).
   'fluideq.sliderSize',
-  // The pane a Store slider brings behind the bands, in the app and in the
-  // compact player (`sliderPane.ts`): part of the sliders' look, reset with it.
+  // The pane a Store slider brings behind the bands, one choice for the app
+  // and the compact player (`sliderPane.ts`): part of the sliders' look,
+  // reset with it.
   'fluideq.sliderPane',
-  'fluideq.sliderPane.player',
   // The dials' look, chosen beside the sliders' handle (`knobDesign.ts`).
   'fluideq.knobDesign',
   'fluideq.plusRailPinned',

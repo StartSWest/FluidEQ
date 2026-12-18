@@ -12,26 +12,20 @@ import { subscribeRoot } from './theme';
  * Whose pane the sliders stand in (Ivan, 2026-12-13: "the slider pane brings
  * its texture too, user can choose if to use its texture or the app one"):
  * the texture a Store slider brings with it, or the app's own open floor.
- * A look, kept in the window's own storage beside the handle's size and
- * chosen in the same place (`ControlsPicker`); the app and the amp each keep
- * their own, as they keep their own handle.
+ * One choice for the app and the compact player alike (Ivan, 2026-12-18:
+ * "fix also amp UI, when the slider bg setting is using own app we don't
+ * show it"): each kept its own, so the app's own chosen in the window left
+ * the compact player on the slider's texture, and nothing in the window said
+ * the player had a choice of its own. The handle's size stays each one's.
  */
 export type TSliderPane = 'pack' | 'app';
 
 export const SLIDER_PANES: readonly TSliderPane[] = ['pack', 'app'];
 
-export type TSliderPaneScope = 'app' | 'player';
-
-const KEYS: Record<TSliderPaneScope, string> = {
-  app: 'fluideq.sliderPane',
-  player: 'fluideq.sliderPane.player',
-};
+const KEY = 'fluideq.sliderPane';
 
 /** A slider bought with its pane is worn with it until somebody says otherwise. */
 const DEFAULT_PANE: TSliderPane = 'pack';
-
-const readPane = (scope: TSliderPaneScope): TSliderPane =>
-  readStored(KEYS[scope]) === 'app' ? 'app' : DEFAULT_PANE;
 
 /**
  * On the document's root, `data-slider-pane="app"` while the app's own is
@@ -51,31 +45,17 @@ const publish = (value: TSliderPane) => {
   }
 };
 
-const chosen: Record<TSliderPaneScope, TSliderPane> = {
-  app: readPane('app'),
-  player: readPane('player'),
-};
-let scope: TSliderPaneScope = 'app';
-publish(chosen[scope]);
+let chosen: TSliderPane = readStored(KEY) === 'app' ? 'app' : DEFAULT_PANE;
+publish(chosen);
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
-/** The window has become the app or the amp: wear that one's choice. */
-export const applySliderPaneScope = (next: TSliderPaneScope) => {
-  if (next === scope) {
-    return;
-  }
-  scope = next;
-  publish(chosen[scope]);
-  notify();
-};
-
 export const setSliderPane = (next: TSliderPane) => {
-  if (next === chosen[scope]) {
+  if (next === chosen) {
     return;
   }
-  chosen[scope] = next;
-  writeStored(KEYS[scope], next);
+  chosen = next;
+  writeStored(KEY, next);
   publish(next);
   notify();
 };
@@ -104,6 +84,6 @@ export const useSliderFaceShown = () =>
 export const useSliderPane = () =>
   useSyncExternalStore(
     subscribe,
-    () => chosen[scope],
+    () => chosen,
     () => DEFAULT_PANE,
   );
