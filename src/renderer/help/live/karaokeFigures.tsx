@@ -274,31 +274,31 @@ const KaraokeDrawing = () => {
             playheadMs={HELP_PLAYHEAD_MS}
             onSeek={nothing}
           />
-          {/* Under the words and over the chords, as the page has it. */}
-          <KaraokeStageToolbar
-            song={STAGE_SONG}
-            guides={BOTH_GUIDES}
-            setGuides={nothing}
-            background="none"
-            setBackground={nothing}
-            onOpenMaker={nothing}
-            lyricTextSizeId="help-karaoke-text-size"
-            lyricTextSize={100}
-            onLyricTextSize={nothing}
-            textSizeButtonRef={textSizeButtonRef}
-            isTextSizeOpen={false}
-            setIsTextSizeOpen={nothing}
-            microphoneMenuButtonRef={microphoneButtonRef}
-            microphone={HELP_MICROPHONE}
-            isMicrophoneMenuOpen={false}
-            setIsMicrophoneMenuOpen={nothing}
-            isFullScreen={false}
-            isChromeIdle={false}
-            hasFullScreenTopBar
-            onToggleFullScreenTopBar={nothing}
-            onToggleFullScreen={nothing}
-          />
           <div className="karaoke-stage__guides" style={PITCH_STYLE}>
+            {/* Floating over the chords, as the page has it. */}
+            <KaraokeStageToolbar
+              song={STAGE_SONG}
+              guides={BOTH_GUIDES}
+              setGuides={nothing}
+              background="none"
+              setBackground={nothing}
+              onOpenMaker={nothing}
+              lyricTextSizeId="help-karaoke-text-size"
+              lyricTextSize={100}
+              onLyricTextSize={nothing}
+              textSizeButtonRef={textSizeButtonRef}
+              isTextSizeOpen={false}
+              setIsTextSizeOpen={nothing}
+              microphoneMenuButtonRef={microphoneButtonRef}
+              microphone={HELP_MICROPHONE}
+              isMicrophoneMenuOpen={false}
+              setIsMicrophoneMenuOpen={nothing}
+              isFullScreen={false}
+              isChromeIdle={false}
+              hasFullScreenTopBar
+              onToggleFullScreenTopBar={nothing}
+              onToggleFullScreen={nothing}
+            />
             <KaraokeChordGuide
               status="ready"
               chords={HELP_CHORDS}
