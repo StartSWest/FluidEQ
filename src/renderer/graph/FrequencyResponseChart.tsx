@@ -1765,10 +1765,15 @@ const FrequencyResponseChart = ({
             hasPlaybackBackdrop={hasPlaybackBackdrop}
             backdropControls={backdropControls}
           />
-          <FullScreenKey
-            isFullScreen={graphView === 'fullscreen'}
-            onToggleFullScreen={toggleGraphFullScreen}
-          />
+          {/* Into full screen from here; the way out is in the header
+              (Ivan, 2026-12-17: "entering full screen should be on the
+              analyzer bar", "the exit full screen icon on the top bar"). */}
+          {graphView !== 'fullscreen' && (
+            <FullScreenKey
+              isFullScreen={false}
+              onToggleFullScreen={toggleGraphFullScreen}
+            />
+          )}
               </span>
               {/* How to edit on the plot, behind a mark (Ivan, 2026-11-16).
                   Only while there is something to drag: solo and a hidden EQ
@@ -1786,9 +1791,10 @@ const FrequencyResponseChart = ({
             </>
           }
         />
-        {/* The full screen's pins, what to keep on screen, in the header
-            after Help (`titlebarViewSlot`; Ivan, 2026-12-17: "perhaps we
-            can keep the header and stuff on top"), only in full screen. */}
+        {/* In full screen, the header after Help (`titlebarViewSlot`) holds
+            what to keep on screen and the way out (Ivan, 2026-12-17:
+            "perhaps we can keep the header and stuff on top", "put the exit
+            full screen icon on the top bar too"). */}
         {graphView === 'fullscreen' && (
           <InTitlebarView>
             <span className="titlebar-view">
@@ -1796,6 +1802,7 @@ const FrequencyResponseChart = ({
                 hasTopBar={hasTopBar}
                 onToggleTopBar={toggleGraphFullScreenTopBar}
               />
+              <FullScreenKey isFullScreen onToggleFullScreen={toggleGraphFullScreen} />
             </span>
           </InTitlebarView>
         )}

@@ -1309,11 +1309,12 @@ $titlebar-tab-inline: 20px;
     pointer-events: none;
   }
 
-  // THE GRAPH'S FULL-SCREEN PINS, after Help, while the graph has the
+  // THE GRAPH'S FULL-SCREEN KEYS, after Help, while the graph has the
   // screen (`titlebarViewSlot`; Ivan, 2026-12-17: "perhaps we can keep the
-  // header and stuff on top"): the header's pin and the transport's on the
-  // capsule's plain tier, the switch after them past the same seam. Empty,
-  // the place takes no room.
+  // header and stuff on top", "the exit full screen icon on the top bar"):
+  // the header's pin, the transport's and the way out, on the capsule's
+  // plain tier, the switch after them past the same seam. Empty, the place
+  // takes no room.
   > .titlebar-instrument__view {
     position: relative;
     display: inline-flex;
