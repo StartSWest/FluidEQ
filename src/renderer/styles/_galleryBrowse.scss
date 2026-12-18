@@ -174,8 +174,19 @@ it under the terms of the GNU General Public License version 3 or later.
   // narrow gallery's edge instead of giving up its room.
   min-width: 0;
 
+  // At the row's right, before Create scene, and as wide as every looks
+  // shelf's (`.look-store__head`): every Plus page has its search in one place
+  // (Ivan, 2026-12-17). It still gives up its room first when the row is short.
   .gallery-search {
+    flex: 0 1 340px;
     min-width: 96px;
+    margin-left: auto;
+  }
+
+  // The search takes the free room before it now; Create scene stands right
+  // after it, at the row's end, instead of splitting that room with it.
+  .gallery-create {
+    margin-left: 0;
   }
 
   @container gallery-bar (max-width: #{$bp-md}) {

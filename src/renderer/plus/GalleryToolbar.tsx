@@ -129,11 +129,6 @@ export default function GalleryToolbar({
   return (
     <>
       <div className="gallery-toolbar">
-        <GallerySearch
-          value={filters.text}
-          label={t('plus.gallery.search')}
-          onChange={(text) => onFilters({ ...filters, text })}
-        />
         <div
           className="segmented gallery-sorts"
           role="group"
@@ -159,6 +154,14 @@ export default function GalleryToolbar({
             BASIC_SORTS.map(plain)
           )}
         </div>
+        {/* At the top right, where every Plus page has its search (Ivan,
+            2026-12-17: "Let's put the search bar on scenes also on the top
+            right"), beside Create scene. */}
+        <GallerySearch
+          value={filters.text}
+          label={t('plus.gallery.search')}
+          onChange={(text) => onFilters({ ...filters, text })}
+        />
         {action}
       </div>
 
