@@ -13,8 +13,7 @@ import { applyBandPlacement, measureBandPlacement } from './bandsRail';
  * `MAX_BAND_PITCH` apart and centred where that leaves room
  * (`bandPlacement.ts`, Ivan 2026-11-16); too many to fit at the narrowest a
  * band reads at, the row scrolls instead. Measured against the rail, which
- * is the page's width whether or not the graph is above it. Your EQ's rail
- * and a preset's rail being edited (`PresetCurveRail`) both stand this way.
+ * is the page's width whether or not the graph is above it.
  *
  * Keyed on how many bands there are and nothing about them: a frequency
  * dragged on the graph moves no slider (Ivan, 2026-09-26), and neither a

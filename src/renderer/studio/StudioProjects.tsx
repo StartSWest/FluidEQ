@@ -277,6 +277,10 @@ export default function StudioProjects({
   const previous = entries[(at > 0 ? at : entries.length) - 1];
   const next = entries[(at + 1) % entries.length];
   const canStep = entries.length > 1 && !switching;
+  const position =
+    at >= 0
+      ? t('studio.project.position', { at: at + 1, total: entries.length })
+      : t('studio.project.positionNone', { total: entries.length });
   const pick = async (id: string) => {
     if (picking.current) {
       return;
@@ -308,6 +312,7 @@ export default function StudioProjects({
           icon: 'pin',
         }}
         groupLabel={(group) => t(GROUP_LABELS[group] ?? 'studio.project.group')}
+        countGroups
         activeId={state.activeId ?? ''}
         onPick={pick}
         placeholder={t(
@@ -453,6 +458,13 @@ export default function StudioProjects({
       >
         <Chevron />
       </button>
+      {/* Where the arrows are in the list, and how long it is: the list's
+          own order, so stepping on counts up by one. */}
+      {entries.length > 0 && (
+        <span className="studio-projects-position" title={position}>
+          {position}
+        </span>
+      )}
       <button
         type="button"
         className="button small subtle studio-projects-step studio-projects-step--next"

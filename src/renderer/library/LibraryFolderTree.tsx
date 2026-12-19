@@ -58,6 +58,8 @@ import { placeTrail } from './LibraryPlaceBar';
 import { useLibraryPlayerSessionIfAny } from './player/LibraryPlayerContext';
 import { formatCount } from './libraryFormat';
 import { useLibraryAnswer } from './useLibraryAnswer';
+import { isBeneathRoots } from './libraryPlaces';
+import { TREE_OPEN_KEY } from './libraryWorkspacePrefs';
 import LibraryFolderMenu from './LibraryFolderMenu';
 
 /**
@@ -280,6 +282,44 @@ const FolderBranch = ({
   );
 };
 
+/** Folders kept open in the tree; past this the earliest opened go. */
+const KEPT_OPEN_FOLDERS = 500;
+
+/**
+ * The folders the reader left open, as stored, less any no longer beneath
+ * one of the library's folders: a root removed takes its branches with it.
+ */
+const readOpenFolders = (
+  roots: readonly ILibraryRoot[],
+): ReadonlySet<string> => {
+  try {
+    const parsed: unknown = JSON.parse(
+      window.localStorage.getItem(TREE_OPEN_KEY) ?? '[]',
+    );
+    return new Set(
+      Array.isArray(parsed)
+        ? parsed.filter(
+            (path): path is string =>
+              typeof path === 'string' && isBeneathRoots(path, roots),
+          )
+        : [],
+    );
+  } catch {
+    return new Set();
+  }
+};
+
+const writeOpenFolders = (open: ReadonlySet<string>): void => {
+  try {
+    window.localStorage.setItem(
+      TREE_OPEN_KEY,
+      JSON.stringify(Array.from(open).slice(-KEPT_OPEN_FOLDERS)),
+    );
+  } catch {
+    // Storage refused: the tree still holds them for as long as it is up.
+  }
+};
+
 const LibraryFolderTree = ({
   roots,
   openFolderPath,
@@ -293,9 +333,16 @@ const LibraryFolderTree = ({
   const { t, locale } = useTranslation();
   const rootsAnswer = useLibraryAnswer(ROOTS_REQUEST);
   const rootFolders = foldersOf(rootsAnswer?.items);
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(
-    () => new Set(),
+  /**
+   * Which folders are open, as the reader left them - across a tab switch,
+   * which takes the rail down, and a restart (Ivan, 2026-11-18: the Library
+   * comes back exactly where it was left). Only the branches above the open
+   * folder used to come back, and every other one opened by hand was shut.
+   */
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() =>
+    readOpenFolders(roots),
   );
+  useEffect(() => writeOpenFolders(expanded), [expanded]);
   const [focused, setFocused] = useState<string | undefined>(openFolderPath);
   const treeRef = useRef<HTMLUListElement>(null);
 

@@ -57,6 +57,8 @@ const library = {
   'library.column.format': '형식',
   'library.column.plays': '재생 횟수',
   'library.columns.choose': '열 선택',
+  'library.columns.resize':
+    '드래그하여 {column} 너비를 조절합니다. 두 번 클릭하면 너비가 초기화됩니다.',
   'library.kind.album': '앨범',
   'library.kind.artist': '아티스트',
   'library.kind.genre': '장르',
@@ -331,6 +333,7 @@ const library = {
   'library.playlist.removeFrom': '이 재생목록에서 삭제',
   'library.playlist.new': '새 재생목록',
   'library.playlist.newName': '재생목록 이름',
+  'library.playlist.actions': '이 재생목록으로 무엇을 할까요?',
   'library.playlist.create': '만들기',
   'library.playlist.rename': '이름 바꾸기',
   'library.playlist.keep': '유지',

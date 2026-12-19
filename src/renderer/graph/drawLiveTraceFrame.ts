@@ -84,7 +84,6 @@ const drawLiveTraceFrame = (
     isGridHiddenRef,
     projectedRef,
     liveProjectedRef,
-    computedRef,
     playingRef,
     channelLabelsRef,
     legendRef,
@@ -392,7 +391,6 @@ const drawLiveTraceFrame = (
       chosen,
       tuning,
       texturePose,
-      computedRef,
       lookRef,
       figureBands,
       ratio,
@@ -613,7 +611,6 @@ const drawLiveTraceFrame = (
     baseline,
     depth,
     lookRef,
-    computedRef,
   });
   moving = shapeFigureMoving;
 

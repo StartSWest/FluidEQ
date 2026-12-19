@@ -53,6 +53,7 @@ import {
 import { PRODUCT_NAME } from '../common/branding';
 import { toTone } from '../common/tone';
 import { sanitizeSmartEqSettings } from '../common/smartEq';
+import { voicingIntensityCeiling } from '../common/voicing';
 import {
   validatePresetV1,
   validatePresetV2,
@@ -268,7 +269,12 @@ const normalizeLayerSelection = (value: unknown) => {
   return {
     profileId: value.profileId,
     intensity:
-      intensity === undefined ? 1 : Math.min(1, Math.max(0, intensity)),
+      intensity === undefined
+        ? 1
+        : Math.min(
+            voicingIntensityCeiling(apoOverride !== undefined),
+            Math.max(0, intensity),
+          ),
     ...(apoOverride ? { apoOverride } : {}),
   };
 };

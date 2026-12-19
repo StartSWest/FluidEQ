@@ -151,16 +151,10 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-.account-welcome__word {
-  color: $text-primary;
-  font-size: 1.15rem;
-  font-weight: $weight-bold;
-}
-
-.account-welcome__eq {
-  color: transparent;
-  background: linear-gradient(90deg, #00e5cf, #27b8ff 60%, #7a95ff);
-  background-clip: text;
+// The name in the window's broad pen, at the height it stands beside the
+// logo in the title bar.
+.account-welcome__word.wordmark-letters {
+  height: 30px;
 }
 
 .account-welcome__rail {

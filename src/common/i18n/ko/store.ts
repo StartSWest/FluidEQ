@@ -16,7 +16,7 @@ const store = {
   'store.credits.lead':
     '하나의 크레딧은 하나의 장면을 영원히 유지합니다. 한 번만 지불하면 갱신되지 않습니다.',
   'store.credits.what':
-    '각 크레딧은 갤러리의 한 장면(그래프, 데스크탑 및 조명)을 영원히 유지합니다.',
+    '각 크레딧은 갤러리의 장면 하나를 영원히 간직합니다. 그래프와 조명에서, FluidWallpapers에서는 바탕 화면에서도.',
   'store.credits.half':
     '절반의 크레딧이 기다리고 있습니다. 유료 크레딧으로 얻은 다음 장면이 전체를 만듭니다.',
   'store.credits.buy': '크레딧 더 받기',
@@ -54,7 +54,7 @@ const store = {
   'store.pack.best': '최고의 가격',
   'store.buy.title': '{name}를 영원히 유지하시겠습니까?',
   'store.buy.lead':
-    '그래프, 데스크탑, 조명, 로그인하는 모든 컴퓨터에서 이것이 당신의 것이 됩니다.',
+    '내 것이 됩니다. 그래프와 조명에서, FluidWallpapers에서는 바탕 화면에서도, 로그인하는 모든 컴퓨터에서.',
   'store.buy.keep':
     '제작자가 게시하는 모든 업데이트에는 영원히 귀하의 것이 있습니다.',
   'store.buy.balance': '{credits}가 있습니다. 이후: {after}.',

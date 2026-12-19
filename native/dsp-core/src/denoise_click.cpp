@@ -5,32 +5,53 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * Impulsive damage: vinyl ticks, digital dropouts, a bad splice.
+ * Impulsive damage: vinyl ticks, crackle, digital dropouts, a bad splice.
  *
- * The detector is a second difference against a smoothed error scale. A click
- * is, by definition, a sample that the samples around it do not predict, and
- * the second difference is the cheapest honest statement of that.
+ * A click is a few samples the music around them does not predict. An
+ * all-pole model of the music (`denoise_click_ar.cpp`) turns the signal into
+ * its excitation, what each sample adds that its past does not predict, and
+ * the detector is that excitation filtered back through the model reversed:
+ * the matched filter for an impulse buried in the music (Vaseghi & Rayner,
+ * 1990). It gathers everything a click spread over the `order` samples after
+ * it back onto the click, so a smooth click that a single residual barely
+ * sees — the band-limited kind an MP3 or a stylus leaves — stands out as
+ * clearly as a one-sample tick.
  *
- * The hard part is not finding clicks, it is not finding drums. A snare hit is
- * also unpredicted by its predecessors, and every naive click remover eats
- * percussion. This one did: measured on kick, snare and hats containing no
- * damage whatsoever, it performed three thousand repairs and removed energy
- * only ten decibels below the music itself. Two guards keep it honest, and the
- * second is the one that does the work:
+ * Measured on a clean pop master with drums, the same master with 300 clicks
+ * put in at known places 6 to 30 dB under the local peak, and the reference
+ * song (a 128 kbps MP3 of a crackly record, 329 clicks an independent AR
+ * detector hears), at the default sensitivity:
  *
- *  - WIDTH. A click is a handful of samples and its energy does not persist; a
- *    transient keeps going. So a run is only repaired while it stays under
- *    `max_repair_samples`, and a longer excursion is left alone — the point at
- *    which a repair stops being a repair and becomes an interpolation over
- *    music is exactly the point at which this refuses.
- *  - ISOLATION. Width alone cannot see the failure above, because inside a
- *    hi-hat the flagged runs are SHORT. A cymbal is close to noise, so almost
- *    every sample of it is unpredicted, and the module sat there interpolating
- *    two samples at a time — which is a low-pass filter applied to a transient.
- *    What separates the two cases is not how long a run is but what surrounds
- *    it: real damage is an isolated event in otherwise predictable material,
- *    while percussion flags densely with no clean neighbourhood anywhere. So a
- *    run is repaired only when the rest of the buffer around it is quiet.
+ *  - The second difference and straight line this replaced turned the song's
+ *    329 into 1,239 and put 412 into the clean master: the second difference
+ *    flags every bright transient, and a line drawn across 16 samples of
+ *    music deletes the music there, a click of its own.
+ *  - Now the song keeps 183 (110 at the top of the dial), the clean master
+ *    goes from 15 to 14 with everything changed 55 dB under the music, and
+ *    of the put-in clicks 6-14 dB under the peak 15 in 94 are still heard.
+ *  - The smaller of the forward and backward residuals, tried on the way,
+ *    found 4 band-limited clicks in 10 at the isolation that left the clean
+ *    master alone; the matched filter finds 9 in 10 of the audible ones at a
+ *    tenth of the false candidates.
+ *
+ * The hard part is not finding clicks, it is not finding drums. A snare or a
+ * hi-hat is also unpredicted, and so is the first sample of a plucked note.
+ * Two tests, both on the music around a run rather than the run itself:
+ *
+ *  - ISOLATION. How unpredictable the 2 ms either side of the run are. A
+ *    click stands far above its neighbourhood; a drum's run sits inside a
+ *    tail of noise as unpredictable as itself. The run must clear the
+ *    sensitivity's threshold against the busier of the two sides.
+ *  - PERSISTENCE. Whether the signal is louder after the run than before. A
+ *    click leaves the music where it found it; an onset does not.
+ *
+ * What passes is rebuilt by least-squares interpolation under the model: the
+ * run's cores, where the detector stands within 12 dB of its peak (the
+ * matched filter's spread either side of a click is the model's, not the
+ * click's), each a couple of samples wider so the click's skirt goes with
+ * it. Clicks closer than the model's order are one run and are rebuilt
+ * together, as one core where they are that close, the music further apart
+ * kept as it is (`denoise_click_rebuild.cpp`).
  */
 
 #include <algorithm>
@@ -41,96 +62,196 @@ SPDX-License-Identifier: GPL-3.0-or-later
 namespace {
 
 /**
- * Multiples of the smoothed error the sample has to exceed, by sensitivity.
- *
- * At the cautious end a click has to be twenty times the ordinary prediction
- * error of the material, which on music is a genuine defect and very little
- * else. At the eager end four is low enough to catch soft ticks on a quiet
- * record and low enough to start finding transients, which is why it is at the
- * end of the dial rather than in the middle.
+ * What a sample must reach, in running medians of the detector, to start or
+ * extend a run. Low on purpose: it only nominates; isolation decides.
  */
-constexpr double kThresholdAtLowSensitivity = 20.0;
-constexpr double kThresholdAtHighSensitivity = 4.0;
-
-/** Nothing is a click if the material is silent; this stops divide-by-noise. */
-constexpr double kMinimumErrorScale = 1e-7;
+constexpr double kCandidate = 5.0;
 
 /**
- * The median tracker's step, as a proportion, per sample.
+ * Isolation: how far a run's peak must stand over the mean of its busier
+ * neighbour (each sample clipped at the candidate level), by sensitivity,
+ * geometric between the two ends.
  *
- * Symmetric up and down, which is what makes the fixed point the median rather
- * than something between the median and the mean. Half a percent converges
- * from the seed in a few thousand samples and is far too slow for one click to
- * move it anywhere.
+ * Measured over two minutes of a clean pop master with drums. What clears it
+ * there is not a click, and is rebuilt anyway; the rebuild is what decided
+ * how far down the dial may go. At 8.5 the master took 268 rebuilds, changed
+ * 42 dB under the music, no attack moved and no click added that an
+ * independent detector hears; at 6, 1,543 rebuilds, 38 dB under, attacks
+ * 0.01 dB down; at 4.5 it is 33 dB and at 3.5 the rebuilds start to be heard
+ * as clicks of their own (15 → 27). Six is the end of the dial. On the
+ * reference song, 8.5 left 118 of its 329 audible clicks heard and 6 left
+ * 110: past there, what is left is not isolated enough to be a click.
  */
-constexpr double kMedianStep = 0.005;
+constexpr double kIsolationAtLowSensitivity = 20.0;
+constexpr double kIsolationAtHighSensitivity = 6.0;
+
+/** Nothing is a click in digital silence; this stops divide-by-nothing. */
+constexpr double kMinimumScale = 1e-7;
 
 /**
- * How long the tracker runs before its verdict is used, in samples.
- *
- * The seed is far below any real material, so the estimate climbs through the
- * signal's own error level on its way to the median. Detecting during that
- * climb finds clicks in clean audio, which is the one thing this module must
- * never do. Forty milliseconds at 48 kHz.
+ * The median tracker's step per sample at 48 kHz, as a proportion; scaled
+ * with the rate so it follows the music at the same speed in time.
  */
-constexpr uint32_t kWarmupSamples = 2048;
+constexpr double kMedianStepAt48k = 0.005;
 
 /**
- * How much of the buffer AROUND a run may also be flagged, as a proportion.
- *
- * The isolation test. A vinyl tick puts two or three samples out of fifty in
- * question and leaves the rest alone; a hi-hat puts half of them in question
- * and keeps doing it for milliseconds. Fifteen percent sits far above the
- * first and far below the second, so it does not need to be a dial.
- *
- * Deliberately measured OUTSIDE the run rather than over the whole buffer. A
- * dropout long enough to fill most of `max_repair_samples` is a legitimate
- * repair, and counting its own samples against it would refuse exactly the
- * damage this module exists for.
+ * How much louder the 2 ms after a run may be than the 2 ms before it and
+ * the run still be a click: 6 dB. A note or a drum starting is far more.
  */
-constexpr double kMaxSurroundingFlagged = 0.15;
+constexpr double kOnsetEnergyRatio = 4.0;
 
-uint32_t repair_capacity(const FeqDenoise* denoise) {
+uint32_t run_limit(const FeqDenoise* denoise) {
   const double requested = denoise->settings.click.max_repair_samples;
-  const uint32_t limit = static_cast<uint32_t>(std::max(
+  return static_cast<uint32_t>(std::max(
       8.0, std::min(static_cast<double>(kDenoiseClickMaxRun),
                     std::floor(requested + 0.5))));
-  // Room for the forward search past the longest repairable run, plus a few
-  // samples for the predictor's own history.
-  return limit + kDenoiseClickSearch;
+}
+
+uint32_t capacity_for(uint32_t lookahead, uint32_t window) {
+  // Behind the read head: the fit's frames, and a run's before-window and
+  // model context. Ahead of it: the lookahead.
+  const uint32_t behind = std::max(
+      kDenoiseClickModelFrames,
+      window + kDenoiseClickOrder + kDenoiseClickMargin + kDenoiseClickOrder);
+  uint32_t capacity = 64;
+  while (capacity < lookahead + behind + 8) {
+    capacity *= 2;
+  }
+  return capacity;
+}
+
+void clear_channel(DenoiseClickChannel& channel, double sample_rate) {
+  std::fill(channel.ring.begin(), channel.ring.end(), 0.0f);
+  std::fill(channel.excitation.begin(), channel.excitation.end(), 0.0f);
+  std::fill(channel.level.begin(), channel.level.end(), 0.0f);
+  channel.count = 0;
+  channel.model.fill(0.0);
+  channel.model[0] = 1.0;
+  channel.rebuild_model = channel.model;
+  channel.model_gain = 1.0;
+  channel.model_ready = false;
+  channel.since_fit = 0;
+  // Seeded below any real material: the tracker is multiplicative, so zero
+  // is a fixed point it can never climb out of.
+  channel.median = kMinimumScale;
+  // A detector with no model and no scale must not detect: the first fit,
+  // then 40 ms for the median to climb onto the material.
+  channel.warmup = kDenoiseClickModelFrames + channel.lookahead +
+                   static_cast<uint32_t>(sample_rate * 0.04);
+  channel.open = false;
+  channel.open_too_long = false;
+  channel.pending_head = 0;
+  channel.pending_size = 0;
+}
+
+/**
+ * The detector at `n`, which needs the ring up to `n + order`: the excitation
+ * of that newest sample is computed and kept, and the excitation from `n` on
+ * is filtered by the model reversed. Normalised by the model's own gain, so
+ * on music the model fits it reads as the excitation does.
+ *
+ * The excitation kept for earlier samples was computed under the model of its
+ * moment; across a refit the two models differ by a few per cent of a
+ * residual, far below any threshold here.
+ */
+double detection_at(DenoiseClickChannel& channel, uint64_t n) {
+  const auto& a = channel.model;
+  const uint64_t newest = n + kDenoiseClickOrder;
+  double excitation = static_cast<double>(channel.ring[newest & channel.mask]);
+  for (uint32_t k = 1; k <= kDenoiseClickOrder; k += 1) {
+    excitation +=
+        a[k] * static_cast<double>(channel.ring[(newest - k) & channel.mask]);
+  }
+  channel.excitation[newest & channel.mask] = static_cast<float>(excitation);
+  double matched = 0.0;
+  for (uint32_t k = 0; k <= kDenoiseClickOrder; k += 1) {
+    matched += a[k] * static_cast<double>(
+                          channel.excitation[(n + k) & channel.mask]);
+  }
+  return std::fabs(matched) * channel.model_gain;
+}
+
+/** See the file's header: isolation, then persistence. */
+bool is_damage(const DenoiseClickChannel& channel,
+               const DenoiseClickRun& run,
+               double isolation,
+               double clip) {
+  const uint64_t guard = kDenoiseClickMargin + kDenoiseClickOrder;
+  const uint64_t before_end = run.start - guard;
+  const uint64_t after_start = run.end + guard + 1;
+  double level_before = 0.0;
+  double level_after = 0.0;
+  double energy_before = 0.0;
+  double energy_after = 0.0;
+  for (uint32_t i = 0; i < channel.window; i += 1) {
+    const uint64_t b = before_end - channel.window + i;
+    const uint64_t f = after_start + i;
+    // Clipped at the candidate level, so a neighbouring click — crackle
+    // comes in clusters — cannot make a whole neighbourhood look like a drum.
+    level_before += std::min(clip, static_cast<double>(channel.level[b & channel.mask]));
+    level_after += std::min(clip, static_cast<double>(channel.level[f & channel.mask]));
+    const double xb = channel.ring[b & channel.mask];
+    const double xf = channel.ring[f & channel.mask];
+    energy_before += xb * xb;
+    energy_after += xf * xf;
+  }
+  const double neighbourhood =
+      std::max(level_before, level_after) / static_cast<double>(channel.window);
+  if (static_cast<double>(run.peak) <= isolation * neighbourhood) {
+    return false;
+  }
+  return energy_after <= kOnsetEnergyRatio * energy_before + 1e-12;
+}
+
+void push_run(DenoiseClickChannel& channel, const DenoiseClickRun& run) {
+  if (channel.pending_size == kDenoiseClickPending) {
+    // Thirty-two runs inside one lookahead is not damage a repair can help;
+    // the newest is left as it arrived rather than overwrite one being judged.
+    return;
+  }
+  channel.pending[(channel.pending_head + channel.pending_size) %
+                  kDenoiseClickPending] = run;
+  channel.pending_size += 1;
 }
 
 }  // namespace
 
 void denoise_click_configure(FeqDenoise* denoise) {
   denoise->click.resize(denoise->channels);
-  const uint32_t capacity = repair_capacity(denoise);
+  const uint32_t window = denoise_click_window_for(denoise->sample_rate);
+  const uint32_t lookahead = denoise_click_lookahead_for(denoise->sample_rate);
+  const uint32_t capacity = capacity_for(lookahead, window);
+  denoise_click_workspace_prepare(denoise->click_work, kDenoiseClickMaxSpan);
   for (auto& channel : denoise->click) {
-    if (channel.capacity != capacity) {
-      channel.capacity = capacity;
-      channel.history.assign(capacity, 0.0f);
-      channel.flags.assign(capacity, uint8_t{0});
-      channel.flagged_count = 0;
-      channel.cursor = 0;
-      // Seeded below any real material rather than at zero: the tracker is
-      // multiplicative, so zero is a fixed point it can never climb out of.
-      channel.median_error = kMinimumErrorScale;
-      channel.warmup = kWarmupSamples;
-      channel.in_run = false;
+    if (channel.lookahead != lookahead || channel.ring.size() != capacity ||
+        channel.window != window) {
+      channel.ring.assign(capacity, 0.0f);
+      channel.excitation.assign(capacity, 0.0f);
+      channel.level.assign(capacity, 0.0f);
+      channel.mask = capacity - 1;
+      channel.lookahead = lookahead;
+      channel.window = window;
+      clear_channel(channel, denoise->sample_rate);
     }
+  }
+  denoise_click_apply_dial(denoise);
+}
+
+void denoise_click_apply_dial(FeqDenoise* denoise) {
+  const uint32_t max_run = run_limit(denoise);
+  for (auto& channel : denoise->click) {
+    channel.max_run = max_run;
   }
 }
 
 void denoise_click_reset(FeqDenoise* denoise) {
   for (auto& channel : denoise->click) {
-    std::fill(channel.history.begin(), channel.history.end(), 0.0f);
-    std::fill(channel.flags.begin(), channel.flags.end(), uint8_t{0});
-    channel.flagged_count = 0;
-    channel.cursor = 0;
-    channel.median_error = kMinimumErrorScale;
-    channel.warmup = kWarmupSamples;
-    channel.in_run = false;
+    clear_channel(channel, denoise->sample_rate);
   }
+}
+
+uint32_t denoise_click_latency(const FeqDenoise* denoise) {
+  return denoise->click.empty() ? 0 : denoise->click[0].lookahead;
 }
 
 uint32_t denoise_click_process(FeqDenoise* denoise,
@@ -142,132 +263,111 @@ uint32_t denoise_click_process(FeqDenoise* denoise,
 
   const double sensitivity =
       std::min(1.0, std::max(0.0, denoise->settings.click.sensitivity));
-  const double factor =
-      kThresholdAtLowSensitivity +
-      (kThresholdAtHighSensitivity - kThresholdAtLowSensitivity) * sensitivity;
-  const uint32_t max_run = static_cast<uint32_t>(
-      std::max(8.0, std::min(128.0, std::floor(
-                                        denoise->settings.click
-                                            .max_repair_samples +
-                                        0.5))));
+  const double isolation =
+      kIsolationAtLowSensitivity *
+      std::pow(kIsolationAtHighSensitivity / kIsolationAtLowSensitivity,
+               sensitivity);
+  const double step = kMedianStepAt48k * 48000.0 / denoise->sample_rate;
+  constexpr uint64_t order = kDenoiseClickOrder;
+  const uint64_t guard = kDenoiseClickMargin + kDenoiseClickOrder;
 
   uint32_t repaired = 0;
 
   for (uint32_t c = 0; c < denoise->channels; c += 1) {
     DenoiseClickChannel& channel = denoise->click[c];
-    const uint32_t capacity = channel.capacity;
-    if (capacity == 0) {
+    if (channel.ring.empty()) {
       continue;
     }
     float* buffer = channels[c];
+    const uint64_t lookahead = channel.lookahead;
+    // A run is the damage plus the detector's spread either side of it.
+    constexpr uint64_t longest_run = kDenoiseClickLongestRun;
 
     for (uint32_t i = 0; i < frames; i += 1) {
-      const uint32_t write = channel.cursor;
-      const uint32_t previous = (write + capacity - 1) % capacity;
-      const uint32_t before = (write + capacity - 2) % capacity;
+      const uint64_t write = channel.count;
+      channel.ring[write & channel.mask] = buffer[i];
+      channel.count = write + 1;
 
-      const double sample = static_cast<double>(buffer[i]);
-      // Linear extrapolation from the two preceding samples; its residual is
-      // the second difference.
-      const double predicted = 2.0 * static_cast<double>(
-                                         channel.history[previous]) -
-                               static_cast<double>(channel.history[before]);
-      const double error = std::fabs(sample - predicted);
-      const double scale = std::max(kMinimumErrorScale, channel.median_error);
-
-      // The tracker always learns, including from flagged samples: stepping
-      // toward a median means one outlier moves it by one step and the
-      // material moves it back on the next sample.
-      channel.median_error =
-          error > channel.median_error
-              ? channel.median_error * (1.0 + kMedianStep)
-              : channel.median_error * (1.0 - kMedianStep);
-      channel.median_error =
-          std::max(kMinimumErrorScale, channel.median_error);
-
-      bool flagged = false;
-      if (channel.warmup > 0) {
-        channel.warmup -= 1;
-      } else {
-        flagged = error > scale * factor;
-      }
-      channel.history[write] = buffer[i];
-      // The slot being written held a flag from a whole buffer ago; it leaves
-      // the total as this one joins it.
-      channel.flagged_count -= channel.flags[write];
-      channel.flags[write] = flagged ? 1u : 0u;
-      channel.flagged_count += channel.flags[write];
-
-      channel.cursor = (write + 1) % capacity;
-
-      // The read head trails the write head by the whole buffer, so every
-      // sample leaving has the full repair window on both sides of it.
-      const uint32_t read = channel.cursor;
-      if (channel.flags[read] == 0) {
-        channel.in_run = false;
-        buffer[i] = channel.history[read];
-        continue;
-      }
-
-      // Walk forward to the end of the flagged run. A run that reaches the
-      // limit is not a click and is left exactly as it arrived.
-      uint32_t run = 0;
-      uint32_t scan = read;
-      while (run <= max_run && channel.flags[scan] != 0) {
-        run += 1;
-        scan = (scan + 1) % capacity;
-        if (scan == write) {
-          break;
+      // The model follows the music, fitted on what has already been
+      // repaired and emitted, so a click is never part of its own model.
+      channel.since_fit += 1;
+      if (channel.since_fit >= kDenoiseClickModelRefresh &&
+          channel.count >= lookahead + kDenoiseClickModelFrames) {
+        channel.since_fit = 0;
+        if (denoise_click_fit(channel, channel.count - lookahead,
+                              denoise->click_work, channel.model,
+                              channel.rebuild_model)) {
+          double energy = 0.0;
+          for (const double a : channel.model) {
+            energy += a * a;
+          }
+          channel.model_gain = 1.0 / std::sqrt(energy);
+          channel.model_ready = true;
         }
       }
 
-      if (run == 0 || run > max_run) {
-        channel.in_run = true;
-        buffer[i] = channel.history[read];
-        continue;
+      // Judged `order` samples behind the write head, so the detector has
+      // the samples after the position that it needs.
+      if (write >= 2 * order) {
+        const uint64_t n = write - order;
+        const double level = detection_at(channel, n);
+        channel.level[n & channel.mask] = static_cast<float>(level);
+        const double scale = std::max(kMinimumScale, channel.median);
+        channel.median = std::max(
+            kMinimumScale,
+            level > channel.median ? channel.median * (1.0 + step)
+                                   : channel.median * (1.0 - step));
+
+        if (channel.warmup > 0 || !channel.model_ready) {
+          channel.warmup -= channel.warmup > 0 ? 1 : 0;
+        } else {
+          const bool over = level > kCandidate * scale;
+          if (over) {
+            if (channel.open &&
+                n - channel.current.end <= kDenoiseClickMergeGap + 1) {
+              channel.current.end = n;
+              channel.current.peak =
+                  std::max(channel.current.peak, static_cast<float>(level));
+            } else {
+              channel.open = true;
+              channel.open_too_long = false;
+              channel.current = DenoiseClickRun{n, n, static_cast<float>(level)};
+            }
+            if (channel.current.end - channel.current.start + 1 > longest_run) {
+              channel.open_too_long = true;
+            }
+          } else if (channel.open &&
+                     n - channel.current.end > kDenoiseClickMergeGap) {
+            // Longer than any repair is not a click: left as it came.
+            if (!channel.open_too_long) {
+              push_run(channel, channel.current);
+            }
+            channel.open = false;
+          }
+        }
+
+        // Judge every run whose after-window has now been measured.
+        while (channel.pending_size > 0) {
+          const DenoiseClickRun& run = channel.pending[channel.pending_head];
+          if (n < run.end + guard + channel.window) {
+            break;
+          }
+          const double candidate =
+              kCandidate * std::max(kMinimumScale, channel.median);
+          if (is_damage(channel, run, isolation, candidate) &&
+              denoise_click_repair(channel, run, candidate, denoise->click_work)) {
+            repaired += 1;
+          }
+          channel.pending_head =
+              (channel.pending_head + 1) % kDenoiseClickPending;
+          channel.pending_size -= 1;
+        }
       }
 
-      /*
-       * Isolation: is the rest of the buffer clean, or is the material itself
-       * unpredictable here? See `kMaxSurroundingFlagged`.
-       *
-       * The run's own samples are excluded from both sides of the comparison,
-       * so a long repairable dropout is judged on its surroundings exactly as
-       * a two-sample tick is.
-       */
-      const uint32_t surrounding =
-          channel.flagged_count > run ? channel.flagged_count - run : 0;
-      const uint32_t elsewhere = capacity > run ? capacity - run : 1;
-      if (static_cast<double>(surrounding) >
-          kMaxSurroundingFlagged * static_cast<double>(elsewhere)) {
-        channel.in_run = true;
-        buffer[i] = channel.history[read];
-        continue;
-      }
-
-      if (!channel.in_run) {
-        repaired += 1;
-        channel.in_run = true;
-      }
-
-      // Interpolate across the run from the good samples either side. The
-      // left neighbour has already been emitted and repaired if it needed it,
-      // so the two ends of the bridge are both trustworthy.
-      const uint32_t left = (read + capacity - 1) % capacity;
-      const double start = static_cast<double>(channel.history[left]);
-      const double end = static_cast<double>(channel.history[scan]);
-      const double step = (end - start) / static_cast<double>(run + 1);
-
-      uint32_t at = read;
-      for (uint32_t step_index = 1; step_index <= run; step_index += 1) {
-        channel.history[at] =
-            static_cast<float>(start + step * static_cast<double>(step_index));
-        channel.flagged_count -= channel.flags[at];
-        channel.flags[at] = 0;
-        at = (at + 1) % capacity;
-      }
-
-      buffer[i] = channel.history[read];
+      // The read head: a whole lookahead behind, so every repair that could
+      // reach this sample has been made. Before the ring has filled it reads
+      // slots never written, which are silence.
+      buffer[i] = channel.ring[(write - lookahead) & channel.mask];
     }
   }
 

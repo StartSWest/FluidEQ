@@ -83,6 +83,24 @@ export const pendingChangesOf = (
       },
     ];
   });
+  // The artists a typed album artist carries along (`followedAlbumArtist`)
+  // are written too, so they are listed: one album line, as typed for all.
+  const followed =
+    state.shared.albumArtist === undefined || state.shared.artist !== undefined
+      ? []
+      : sheets.filter(
+          (sheet) =>
+            state.cells.get(sheet.trackId)?.artist === undefined &&
+            changes.get(sheet.trackId)?.artist !== undefined,
+        );
+  if (followed.length > 0) {
+    album.push({
+      field: 'artist',
+      before: [...new Set(followed.map((sheet) => sheet.fields.artist ?? ''))],
+      after: state.shared.albumArtist ?? '',
+      songs: followed.length,
+    });
+  }
   const songs = sheets.flatMap((sheet): ISongChange[] => {
     const own = state.cells.get(sheet.trackId) ?? {};
     const changed = changes.get(sheet.trackId) ?? {};

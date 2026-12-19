@@ -22,6 +22,7 @@ import {
 import StudioPublishDialog from '../../../renderer/studio/StudioPublishDialog';
 import StudioPublishVideo from '../../../renderer/studio/StudioPublishVideo';
 import type { IPublishDraft } from '../../../renderer/studio/useStudioPublish';
+import { DEFAULT_STUDIO_WAVE } from '../../../renderer/studio/studioWave';
 
 /** Every time the camera starts, and the pack it was handed: a recording. */
 const takes: { source: string; packVersion: number }[] = [];
@@ -102,6 +103,7 @@ const dialog = (pack: IScenePack, running: boolean) => (
     identity={CITY}
     pack={pack}
     tuning={{}}
+    wave={DEFAULT_STUDIO_WAVE}
     onCapture={jest.fn()}
     onChoose={jest.fn()}
     draft={draft}

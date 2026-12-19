@@ -37,7 +37,6 @@ import {
   writeApoConfigFile,
 } from '../utils/equalizerApi';
 import { dspVoicingPresetId } from '../../common/dsp/presetVoicing';
-import { hasTone } from '../../common/tone';
 import { clearEqCuts, cutNames, isToneInUse } from '../eq/toneCuts';
 import switchPresetRackOff from '../dsp/presetRackOff';
 import type { MenuIconName } from '../icons/MenuIcon';
@@ -402,10 +401,9 @@ export const collectLayers = ({
    *
    * The cuts stand on the Tone tab with those dials, so the chip counts them
    * too (Ivan, 2026-11-16: "the cuts need to also get on tone"), named after
-   * the dials and cleared by the same ×. Its switch is the three dials' layer
-   * alone: the cuts are a file with no layer to switch (`eqCuts.ts`), so a
-   * chip for the cuts by themselves has no switch rather than one that
-   * changes nothing.
+   * the dials and cleared by the same ×. Its switch takes them with the dials
+   * (`eqCutsHeard`, Ivan, 2026-12-02), so a chip for the cuts alone has one
+   * too.
    */
   if (isToneInUse(tone, eqCuts)) {
     layers.push({
@@ -425,7 +423,7 @@ export const collectLayers = ({
         await Promise.all([setToneApi(null), clearEqCuts(eqCuts)]);
         await refreshState();
       },
-      ...(hasTone(tone) ? { feature: 'tone' as const } : {}),
+      feature: 'tone',
     });
   }
 
@@ -475,7 +473,7 @@ export const collectLayers = ({
       icon: 'smart',
       label: t('eq.layers.smart'),
       // What the correction is *doing* used to be here as well and has moved to
-      // the bubble on the button. This row is a list of what is applied, read
+      // Auto EQ's panel and the graph's chip. This row is a list of what is applied, read
       // at a glance; a sentence that changes as it works belongs with the
       // thing that is working, and having it in both places made the row shift
       // under the eye while nothing about the layer had actually changed. The

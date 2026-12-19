@@ -169,6 +169,17 @@ export const buildStyleRows = (
     });
 
 /**
+ * What a style's star is kept under (`lookFavorites.ts`). A built-in style's
+ * row id carries the palette it is shown in (`graphLookId`: "analyzer-auto",
+ * "analyzer-level"), so a star kept under the id fell out of Favourites the
+ * moment the palette toggle was pressed. The form is what was starred; a
+ * look the member made has one palette and its own `custom:` id, and a scene
+ * row's id is already its own for good.
+ */
+export const favoriteKeyOfStyle = (row: IStyleRow): string =>
+  row.look.isCustom ? row.id : row.look.style;
+
+/**
  * How to picture one of FluidEQ's own scenes that this computer can play: the
  * picker's row and the graph's gallery (`lookGallery.ts`) ask the same way.
  */

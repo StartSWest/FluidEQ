@@ -50,7 +50,7 @@ import accountBridge from './accountBridge';
 import studioBridge from './studioBridge';
 import plusBridge from './plusBridge';
 import communityBridge from './communityBridge';
-import wallpaperBridge from './wallpaperBridge';
+import fluidWallpapersBridge from './fluidWallpapersBridge';
 import { engineHealthBridge } from './engineHealthBridge';
 import { lightingBridge } from './lightingBridge';
 import { outputMirrorBridge } from './outputMirrorBridge';
@@ -428,6 +428,6 @@ export default {
     ...studioChatBridge,
     ...engineHealthBridge,
     ...lightingBridge,
-    ...wallpaperBridge,
+    ...fluidWallpapersBridge,
   },
 };

@@ -141,7 +141,8 @@ const tour26 = {
   'tour.v26.plus.title': '구독 하나로 모든 장면을',
   'tour.v26.plus.lead':
     'Plus는 FluidEQ의 장면과 커뮤니티의 장면, 새 장면까지 갤러리의 모든 장면을 회원인 동안 재생하며, FluidEQ와 FluidWallpapers 모두에서 쓸 수 있습니다. 크레딧은 장면 하나를 영원히 간직하며, 새 계정은 크레딧 하나로 시작합니다.',
-  'tour.v26.plus.point1': '모든 장면을 그래프, 데스크톱, 조명에서.',
+  'tour.v26.plus.point1':
+    '모든 장면을 그래프와 조명에서, FluidWallpapers에서는 바탕 화면에서도.',
   'tour.v26.plus.point2':
     'Plus 가입. 월간 또는 연간으로, 브라우저의 Stripe 페이지에서 결제합니다.',
   'tour.v26.plus.point3':

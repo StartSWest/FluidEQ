@@ -19,6 +19,7 @@ import type {
   IYoursSoundSummary,
   TGameSeed,
 } from '../../common/gaming';
+import { gamingProfileExtras } from '../../common/gamingShare/gamingProfileExtras';
 import { FLAT_TONE, toTone } from '../../common/tone';
 import {
   sendRequest,
@@ -94,6 +95,7 @@ const asYoursProfile = (value: IYoursGamingProfile): IYoursGamingProfile => {
     from: value.from,
     savedAt: value.savedAt,
     ...(summary ? { summary } : {}),
+    ...gamingProfileExtras(value),
   };
 };
 

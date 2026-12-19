@@ -17,7 +17,11 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import type { ReactNode } from 'react';
+import type {
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+  SyntheticEvent,
+} from 'react';
 import {
   IFilter,
   isBandEnabled,
@@ -117,8 +121,8 @@ import {
 } from '../utils/graphStyle';
 import { useLookColouringAvailable } from '../utils/windowInk';
 import {
-  toggleFullScreenTopBar,
-  useFullScreenTopBar,
+  toggleGraphFullScreenTopBar,
+  useGraphFullScreenTopBar,
 } from '../utils/fullScreenPins';
 import FullScreenToggles from '../widgets/FullScreenToggles';
 import ViewBar from '../widgets/ViewBar';
@@ -153,16 +157,10 @@ import {
 } from '../utils/graphAutoCycle';
 import { isGraphWaveDrawn } from './graphScenePlace';
 import GraphUpdateNotice from './GraphUpdateNotice';
-import GraphWallpaperToggle from './GraphWallpaperToggle';
 import LightingToggle from './LightingToggle';
 import GraphViewMenu from './GraphViewMenu';
 import useResponseCurves from './useResponseCurves';
-import usePresetEditPoints from '../eq/ownPresets/usePresetEditPoints';
-import { shownCurvesFor } from '../eq/ownPresets/presetEditCurves';
-import {
-  readPresetEditSession,
-  selectDraftBands,
-} from '../eq/ownPresets/presetEditSession';
+import shownCurves from './shownCurves';
 import isOwnAnimationEnd from '../utils/ownAnimationEnd';
 import GraphGallery, { GraphGalleryKeys } from './GraphGallery';
 import liveTraceCurves from './liveTraceCurves';
@@ -170,13 +168,14 @@ import { useWindowMode } from '../player/windowModeStore';
 import { hasHeadphoneLayer } from '../../common/headphone';
 import { hasSmartEqLayer } from '../../common/smartEq';
 import { hasCustomFxCurve } from '../../common/customFx';
-import { hasEqCut } from '../../common/eqCuts';
+import { eqCutsHeard, hasEqCut } from '../../common/eqCuts';
 import { hasTone } from '../../common/tone';
 import { SUPPORTING_CURVE_OPACITY } from './buildChartData';
 import { RIGHT_EAR_CURVE_ID } from './chartCurves';
 import '../styles/MultiSelect.scss';
 import '../styles/GraphTheme.scss';
 import '../styles/EqChannels.scss';
+import useLayerWake from '../eq/useLayerWake';
 
 type PendingPointEdit = Partial<
   Pick<IFilter, 'frequency' | 'gain' | 'quality'>
@@ -601,7 +600,7 @@ const FrequencyResponseChart = ({
   }, []);
   const isFullScreen = useGraphFullScreen();
   const isChromeIdle = useIsGraphChromeIdle();
-  const hasTopBar = useFullScreenTopBar();
+  const hasTopBar = useGraphFullScreenTopBar();
   const overlayOpacity = useOverlayOpacity();
   const overlayBlur = useOverlayBlur();
   // Over a playback picture with the graph's own scene drawn on the card,
@@ -646,6 +645,7 @@ const FrequencyResponseChart = ({
     customFx,
   } = useFluidEqContext();
   const smartEq = useFluidEqSmartEq();
+  const { wake: wakeEq } = useLayerWake('eq');
   const currentEngine = useCurrentEngine();
   // Under the FluidEQ Engine's automatic preamp the gain is live and moves at
   // display rate on loud passages, so it never enters this component's state:
@@ -763,8 +763,9 @@ const FrequencyResponseChart = ({
       hasSmartEqLayer(smartEq) ||
       hasTone(tone) ||
       hasCustomFxCurve(customFx) ||
-      // The output curve is the one that carries the cuts (`hasExtraLayers`).
-      hasEqCut(eqCuts)
+      // The output curve is the one that carries the cuts (`hasExtraLayers`),
+      // and only while they play (`eqCutsHeard`).
+      hasEqCut(eqCutsHeard({ eqCuts, bypassed }))
     ) {
       curveChips.push({ curve: 'total', label: t('graph.curve.total') });
     }
@@ -1049,10 +1050,6 @@ const FrequencyResponseChart = ({
   // Every layer's curve, built where the Gaming Lab's Curve stage builds its
   // own; `appliedChartData` is the ones in the audible chain.
   const { chartData, autoPreAmpValue, appliedChartData } = useResponseCurves();
-  // One of the listener's presets open for editing: its curve's handles
-  // stand in for Your EQ's, and its line is the one drawn in front.
-  const presetPoints = usePresetEditPoints(chartData);
-  const isEditingPreset = presetPoints !== undefined;
 
   useEffect(() => {
     // The config writer owns automatic gain staging. Every edit that changes a
@@ -1243,13 +1240,7 @@ const FrequencyResponseChart = ({
             return;
           }
           event.preventDefault();
-          // The bands on the graph: a preset's, while one is being edited.
-          const editing = readPresetEditSession();
-          if (editing) {
-            selectDraftBands(editing.bands.map((band) => band.id));
-          } else {
-            setSelectedFilterIds(Object.keys(filtersRef.current));
-          }
+          setSelectedFilterIds(Object.keys(filtersRef.current));
           return;
         }
         if (
@@ -1375,15 +1366,8 @@ const FrequencyResponseChart = ({
           // a curve does not rescale the axis under the ones left. A grid that
           // moves when you take a line off it makes the remaining lines look
           // like they changed.
-          shownCurvesFor(isEditingPreset, appliedChartData, hiddenCurves),
-    [
-      appliedChartData,
-      hasRecentAudio,
-      hiddenCurves,
-      isClean,
-      isEditingPreset,
-      isSolo,
-    ],
+          shownCurves(appliedChartData, hiddenCurves),
+    [appliedChartData, hasRecentAudio, hiddenCurves, isClean, isSolo],
   );
 
   /**
@@ -1522,12 +1506,35 @@ const FrequencyResponseChart = ({
     setSelectedFilterIds,
   ]);
 
+  // A band's handle pressed while Your EQ is switched off switches it on and
+  // moves nothing (`useLayerWake`), as the band sliders do.
+  const isEqAsleep = bypassed.includes('eq');
+  const isOnHandle = (event: SyntheticEvent) =>
+    event.target instanceof Element &&
+    event.target.closest('.graph-edit-point') !== null;
+  const wakeEqFromHandle = (event: ReactPointerEvent) => {
+    if (isOnHandle(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      wakeEq();
+    }
+  };
+  // A wheel on a handle is a Q edit; stopped, never prevented (React's wheel
+  // listener is passive), and spent on switching the layer on.
+  const wakeEqFromWheel = (event: SyntheticEvent) => {
+    if (isOnHandle(event)) {
+      event.stopPropagation();
+      wakeEq();
+    }
+  };
+
   return isGraphViewOn ? (
     <div
+      onPointerDownCapture={isEqAsleep ? wakeEqFromHandle : undefined}
+      onWheelCapture={isEqAsleep ? wakeEqFromWheel : undefined}
       className={`graph-wrapper${
-        // A preset's curve being edited is live whatever Your EQ's chip says.
-        bypassed.includes('eq') && !isEditingPreset ? ' is-eq-bypassed' : ''
-      }${isEditingPreset ? ' is-editing-preset' : ''}${areHandlesHidden || isLiveOutputForeground ? ' is-handles-hidden' : ''}${
+        bypassed.includes('eq') ? ' is-eq-bypassed' : ''
+      }${areHandlesHidden || isLiveOutputForeground ? ' is-handles-hidden' : ''}${
         isGridHidden ? ' is-gridless' : ''
       }${isDisplayedGridHidden ? ' is-edge-to-edge' : ''}${
         isDesignerOpen ? ' is-designing' : ''
@@ -1675,11 +1682,6 @@ const FrequencyResponseChart = ({
               {/* The desk lights follow a Plus scene, so their switch is
                   here only while one is on the graph. */}
               {isPremiumSceneSelected && <LightingToggle />}
-              {/* And the desktop background, for the scene actually drawn: a
-                  fallback or a draft has nothing to put there. */}
-              {drawnScene && (
-                <GraphWallpaperToggle lookId={drawnScene.lookId} />
-              )}
               <button
                 type="button"
                 className="graph-look-step graph-look-step--toggle"
@@ -1770,7 +1772,7 @@ const FrequencyResponseChart = ({
           <FullScreenToggles
             isFullScreen={graphView === 'fullscreen'}
             hasTopBar={hasTopBar}
-            onToggleTopBar={toggleFullScreenTopBar}
+            onToggleTopBar={toggleGraphFullScreenTopBar}
             onToggleFullScreen={toggleGraphFullScreen}
           />
         </GraphGalleryKeys>
@@ -1831,9 +1833,7 @@ const FrequencyResponseChart = ({
             data={displayData}
             outputOffset={isPreampLive ? liveEnginePreamp : undefined}
             dimensions={dimensions}
-            editablePoints={
-              canEditEqCurve ? (presetPoints ?? editablePoints) : []
-            }
+            editablePoints={canEditEqCurve ? editablePoints : []}
             liveCurves={liveCurves}
             isLiveOutputForeground={isLiveOutputForeground}
             isPlotPartOfWindow={isPlotPartOfWindow}

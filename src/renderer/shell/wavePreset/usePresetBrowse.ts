@@ -42,6 +42,7 @@ import {
   type IPeoplePreset,
 } from '../../eq/people/peoplePresets';
 import { askPeopleTry } from '../../eq/people/peopleTrialState';
+import { searchMatcher } from '../../../common/searchText';
 
 /** Rows each From people heading holds here: the rest are in the Preset tab. */
 const PEOPLE_ROWS = 4;
@@ -172,8 +173,9 @@ const usePresetBrowse = (
   const typed = query.trim().toLocaleLowerCase();
   const picks = featuredOf(topPeople(people.presets));
   const featuredIds = new Set(picks.map(({ id }) => id));
-  const byName = (preset: IPeoplePreset) =>
-    typed === '' || preset.name.toLocaleLowerCase().includes(typed);
+  // The app's one smart search: "jpop" finds J-pop (`common/searchText.ts`).
+  const matchesTyped = searchMatcher(typed);
+  const byName = (preset: IPeoplePreset) => matchesTyped(preset.name);
   const peopleSections: IPeopleSection[] = (
     [
       {

@@ -376,6 +376,13 @@ export const clampDspSettings = (value: unknown): IDspSettings => {
       typeof value.presetId === 'string'
         ? value.presetId
         : DSP_DEFAULTS.presetId,
+    // Kept only beside an empty `presetId`: a pick or a save names a preset,
+    // and the origin of an edit they replaced must not ride along with it.
+    ...(value.presetId === '' &&
+    typeof value.modifiedFrom === 'string' &&
+    value.modifiedFrom !== ''
+      ? { modifiedFrom: value.modifiedFrom }
+      : {}),
     normalizer: {
       mode: NORMALIZER_MODES.includes(normalizer.mode as TNormalizerMode)
         ? (normalizer.mode as TNormalizerMode)

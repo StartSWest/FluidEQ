@@ -45,19 +45,27 @@ import LibraryTrackMenu from './LibraryTrackMenu';
 import { useSongSoundIndex } from '../audio/songSoundIndex';
 import librarySoundTag from './librarySoundTag';
 import useAlbumTileMenu from './useAlbumTileMenu';
+import usePlaylistTileMenu from './usePlaylistTileMenu';
 import LibraryTrackRow from './LibraryTrackRow';
 import { usePlaylists } from './PlaylistContext';
 import { libraryRows } from './libraryRows';
 import type { ILibraryList } from './useLibraryList';
 import { useListWindow } from './useListWindow';
+import useHeaderFollowsScroll from './useHeaderFollowsScroll';
 import usePlaylistCovers from './usePlaylistCovers';
 import LibraryColumnChooser from './LibraryColumnChooser';
+import LibraryColumnResizer from './LibraryColumnResizer';
+import { useLibraryColumnWidths } from './libraryColumnWidths';
 import {
   COLUMN_LABEL_KEYS as TABLE_COLUMN_LABEL_KEYS,
   COLUMN_SORTS,
+  columnPercent,
+  columnTableWidth,
   columnTemplate,
   fitColumns,
+  hasColumnWidths,
   NUMERIC_COLUMNS,
+  type TSizedColumn,
   useLibraryColumns,
 } from './libraryColumns';
 import { countText } from './libraryFormat';
@@ -209,6 +217,7 @@ const LibraryListView = ({
     librarySoundTag(track, soundIndex);
   // An album row's menu, as a grid tile's (Auto EQ).
   const albumMenu = useAlbumTileMenu();
+  const playlistMenu = usePlaylistTileMenu();
   const covers = usePlaylistCovers(browseMode === 'playlist' ? playlists : []);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const rows = useMemo(
@@ -219,6 +228,9 @@ const LibraryListView = ({
   /** Songs are the details table; every other shelf lists what it groups. */
   const isSongTable = browseMode === 'song';
   const { columns, toggleColumn } = useLibraryColumns();
+  const columnWidths = useLibraryColumnWidths();
+  /** Widths dragged: the table is their sum, and scrolls sideways. */
+  const isSized = isSongTable && hasColumnWidths(columnWidths);
   /** The table's width, so a narrow one shows the columns that fit. */
   const tableRef = useRef<HTMLDivElement | null>(null);
   const [tableWidth, setTableWidth] = useState(0);
@@ -238,8 +250,13 @@ const LibraryListView = ({
     return () => observer.disconnect();
   }, [isSongTable]);
   const shownColumns = useMemo(
-    () => fitColumns(columns, tableWidth),
-    [columns, tableWidth],
+    () => (isSized ? columns : fitColumns(columns, tableWidth)),
+    [isSized, columns, tableWidth],
+  );
+  const headerRef = useRef<HTMLDivElement | null>(null);
+  const { rowsScrolled, headerScrolled } = useHeaderFollowsScroll(
+    headerRef,
+    bodyRef,
   );
   const count = isPlaylists ? playlists.length : (rows?.count ?? 0);
 
@@ -270,7 +287,14 @@ const LibraryListView = ({
     rememberActive,
     onScroll,
     scrollToRow,
-  } = useListWindow({ bodyRef, count, resetKey, onReset: clearSelection });
+  } = useListWindow({
+    bodyRef,
+    count,
+    resetKey,
+    onReset: clearSelection,
+    // Playlists are the listener's own and are here from the first render.
+    isAnswered: isPlaylists || (list?.isLoaded ?? false),
+  });
 
   // The pages under the rows on screen, asked for as the window moves.
   useEffect(() => {
@@ -563,6 +587,7 @@ const LibraryListView = ({
     key: TLibrarySort | undefined,
     extraClass?: string,
     hint?: string,
+    sized?: TSizedColumn,
   ) => {
     const isActive =
       onSort !== undefined &&
@@ -579,6 +604,7 @@ const LibraryListView = ({
         // A heading longer than its column (Russian's "Plays" in a narrow
         // table) is cut with an ellipsis; the whole word is on the tooltip.
         title={hint ?? label}
+        data-column={sized}
       >
         {onSort && key !== undefined ? (
           <button
@@ -591,6 +617,13 @@ const LibraryListView = ({
           </button>
         ) : (
           <span className="library-list__sort-label">{label}</span>
+        )}
+        {sized !== undefined && (
+          <LibraryColumnResizer
+            column={sized}
+            label={t('library.columns.resize', { column: label })}
+            percent={columnPercent(shownColumns, columnWidths, sized)}
+          />
         )}
       </span>
     );
@@ -616,7 +649,13 @@ const LibraryListView = ({
         'library-list__col--no is-numeric',
         t(COLUMN_LABEL_KEYS.trackNo),
       )}
-      {headerCell(columnHeader('title'), 'title', 'library-list__col--title')}
+      {headerCell(
+        columnHeader('title'),
+        'title',
+        'library-list__col--title',
+        undefined,
+        'title',
+      )}
       {shownColumns.map((column) =>
         headerCell(
           t(TABLE_COLUMN_LABEL_KEYS[column]),
@@ -624,6 +663,8 @@ const LibraryListView = ({
           `library-list__col--${column}${
             NUMERIC_COLUMNS.has(column) ? ' is-numeric' : ''
           }`,
+          undefined,
+          column,
         ),
       )}
       <span
@@ -698,6 +739,11 @@ const LibraryListView = ({
         isPending={false}
         isSelected={activeId === playlist.id}
         onOpen={openGroup(onOpenPlaylist)}
+        // Play, Up next, rename, delete; the row it is about is selected.
+        onContextMenu={(anchor) => {
+          rememberActive(playlist.id);
+          playlistMenu.open(anchor, playlist.id);
+        }}
       />
     );
   };
@@ -872,18 +918,33 @@ const LibraryListView = ({
   return (
     <div
       ref={tableRef}
-      className={`library-list${isSongTable ? ' library-list--songs' : ''}`}
+      className={`library-list${isSongTable ? ' library-list--songs' : ''}${
+        isSized ? ' library-list--sized' : ''
+      }`}
       role="table"
       aria-label={t('tabs.library')}
       style={
         isSongTable
           ? ({
-              '--library-columns': columnTemplate(shownColumns),
+              '--library-columns': columnTemplate(shownColumns, columnWidths),
+              ...(isSized
+                ? {
+                    '--library-table-width': `${columnTableWidth(
+                      shownColumns,
+                      columnWidths,
+                    )}px`,
+                  }
+                : {}),
             } as CSSProperties)
           : undefined
       }
     >
-      <div className="library-list__header" role="row">
+      <div
+        className="library-list__header"
+        role="row"
+        ref={headerRef}
+        onScroll={(event) => headerScrolled(event.currentTarget)}
+      >
         {!isSongTable && (
           <span
             className="library-list__col library-list__col--art"
@@ -896,7 +957,10 @@ const LibraryListView = ({
         className="library-list__body"
         role="rowgroup"
         ref={bodyRef}
-        onScroll={(event) => onScroll(event.currentTarget)}
+        onScroll={(event) => {
+          onScroll(event.currentTarget);
+          rowsScrolled(event.currentTarget);
+        }}
       >
         {/* The rows that are not mounted, as two empty blocks standing in for
             them, which keeps the scrollbar measuring the whole table from the
@@ -944,6 +1008,7 @@ const LibraryListView = ({
           />
         )}
       {albumMenu.menu}
+      {playlistMenu.menu}
       {editTags && selectedIds.size > 1 && (
         <LibrarySelectionBar
           trackIds={Array.from(selectedIds)}

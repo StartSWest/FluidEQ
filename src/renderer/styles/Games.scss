@@ -14,10 +14,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // that tunes the music. What is new here is the list, the header that says
 // where a game's copy came from, and the word "tuned".
 
-@use 'sass:list';
 @use 'color' as *;
 @use 'constant' as *;
 @use 'dialog' as dialog;
+@use 'gamingKinds' as *;
 @use 'motion' as *;
 @use 'theme' as *;
 @use 'libraryTokens' as *;
@@ -151,14 +151,38 @@ SPDX-License-Identifier: GPL-3.0-or-later
   white-space: nowrap;
 }
 
+// The caption over the picker, and the picker with its way back beside it on
+// one line, as the DSP page's chain picker has (`dsp-chain-restore`): under
+// it, the restore read as a control of the row below.
 .gaming-panel__profile {
   display: grid;
-  gap: 4px;
+  grid-template-columns: minmax(0, auto) auto;
+  align-items: center;
+  gap: 4px 6px;
   min-width: 0;
+
+  > .gaming-cap {
+    grid-column: 1 / -1;
+  }
 }
 
+// A long name, "(modified)" after it and the kind word, ends in an ellipsis
+// on a narrow panel rather than running out of its own button and under the
+// restore beside it; the kind, said last, is what goes first.
 .gaming-panel__pick {
   min-width: min(260px, 100%);
+
+  .rich-pick__trigger {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rich-pick__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .gaming-panel__actions {
@@ -207,70 +231,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 10px;
   min-width: 0;
   container: dsp-panel / inline-size;
-}
-
-.gaming-editor__note {
-  margin: 0;
-  color: $text-faint;
-  font-size: $text-small;
-  line-height: 1.4;
-}
-
-// The curve's part, on the page like every stage: no card inside the card.
-.gaming-editor__card {
-  display: grid;
-  gap: 12px;
-}
-
-// The EQ page's editor in the box its own page gives it
-// (`.workspace-tab-panel__scroll`): the same width container, so its rows
-// fold here exactly as they do there at this width, and a height, because
-// the band rows take theirs from the pane they stand in. Without one the row
-// measured nothing and the bands spilled over the toolbar and the Tone row.
-// Never under 560px: beside the rail the toolbar wraps to two rows, and in
-// 464px (58vh of an 800px window) the frequencies and the Tone row ran into
-// it. The page scrolls; the editor does not get squeezed.
-.gaming-eq {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  height: clamp(560px, 64vh, 680px);
-  container-name: autoeq-workspace eq-panel;
-  container-type: inline-size;
-
-  > .main-content {
-    flex: 1 1 auto;
-    min-height: 0;
-  }
-
-  // The Lab's own top line already says what plays (`GamingNowPlaying`),
-  // and this toolbar is narrower than the EQ page's.
-  .voicing-pick__game-preset {
-    display: none;
-  }
-}
-
-// Every curve, as the main graph draws them, on the plot's own ground: tall
-// enough for the ±20 dB scale to read, never so tall that the chips and the
-// list under it leave the screen.
-.gaming-curve__graph {
-  flex: 0 0 auto;
-  height: clamp(220px, 30vh, 320px);
-  // The plot's darker ground is what its lines are read against; the
-  // hairline round it went, the ground being edge enough.
-  border-radius: $radius-m;
-  background: $surface-plot;
-}
-
-// The chips stand on the card itself, not in a floating menu: no shadow, no
-// edge of their own.
-.gaming-curve__layers {
-  position: static;
-  box-shadow: none;
-  border: 0;
-  background: none;
-  padding: 0;
 }
 
 // ---- The Save as profile menu ---------------------------------------------
@@ -353,6 +313,76 @@ SPDX-License-Identifier: GPL-3.0-or-later
   height: 1px;
   margin: 4px 6px;
   background: $menu-rule;
+}
+
+// A share item and the rule above it, laid out as the list's own rows.
+.gaming-save__group {
+  display: grid;
+  gap: 2px;
+}
+
+// Share opens its list in place: the arrow at the row's end says so, at the
+// first line like the icon before it.
+.gaming-save__icon.is-way-in {
+  margin-left: auto;
+}
+
+// The way back is the share list's heading: the profile's name, so the
+// reader knows what is going out, with the arrow that leads back before it.
+.gaming-save__back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 2px;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid $menu-rule;
+  border-radius: $radius-s $radius-s 0 0;
+  background: none;
+  color: $text-primary;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  .gaming-save__icon {
+    margin-top: 0;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: $fill-hover;
+  }
+}
+
+.gaming-save__back-title {
+  overflow: hidden;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gaming-save__note,
+.gaming-save__said {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: $text-small;
+  line-height: 1.35;
+}
+
+.gaming-save__note {
+  color: $text-faint;
+}
+
+// What a press came to, at the list's foot, where the reader still is.
+.gaming-save__said {
+  border-top: 1px solid $menu-rule;
+  color: $text-muted;
+
+  &.is-done {
+    color: $active-ink;
+  }
 }
 
 // ---- Adding a game ---------------------------------------------------------
@@ -672,30 +702,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 12px;
-
-  // A profile of Yours carries Rename and Delete beside Use: wide enough for
-  // the three on one line.
-  &.is-yours {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  }
 }
-
-// Each kind of game wears a colour of its own, on its icon and its curve
-// (Ivan, 2026-11-04: "add icons with colors so they are more appealing"):
-// forty-two cards in the accent alone read as one card repeated. The
-// palette's own hues, one per glyph, far enough apart on the wheel that two
-// kinds side by side never read as one.
-$gaming-kind-colours: (
-  'competitive': $red,
-  'battle': $amber,
-  'tactical': $analogous-2,
-  'story': $triadic-1,
-  'room': $neon-cyan,
-  'topDown': list.nth($lagoon, 6),
-  'worlds': $neon-lime,
-  'speed': $neon-yellow,
-  'impact': $triadic-2,
-);
 
 .gaming-profile {
   // The ink is the kind's hue drawn toward this theme's text, so a neon
@@ -714,15 +721,29 @@ $gaming-kind-colours: (
   background: $studio-surface;
   transition: $transition-control;
 
-  @each $kind, $colour in $gaming-kind-colours {
-    &[data-kind='#{$kind}'] {
-      --kind: #{$colour};
-    }
-  }
+  @include gaming-kind-hue;
 
   &:hover,
   &:focus-within {
     background: $studio-raise;
+  }
+
+  // What a press on Share came to ("Share link copied"), on the tile's own
+  // bottom margin under its buttons. In the row beside Share it pushed Use
+  // for a game onto a second line and the tile, with every tile below it,
+  // grew by a row; here nothing moves when it appears or goes.
+  position: relative;
+
+  .gaming-share__said {
+    position: absolute;
+    right: 14px;
+    bottom: 0;
+    left: 14px;
+    overflow: hidden;
+    line-height: 14px;
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -902,11 +923,50 @@ $gaming-kind-colours: (
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  // A row too long for a narrow card wraps toward the card's right edge,
+  // where Use for a game stands on every other card.
+  justify-content: flex-end;
   gap: 6px;
   margin-left: auto;
 
   .is-danger {
     color: $ink-removed;
+  }
+
+  // Rename and Delete on one of Yours: glyphs at the buttons' own height, so
+  // they stand on Share and Use's line with a whole press each. Quiet until
+  // the pointer is on one; Delete turns red only then.
+  > .iconButton {
+    width: 32px;
+    height: 32px;
+    border-radius: $radius-s;
+    color: $text-muted;
+    cursor: pointer;
+    transition: $transition-control;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    &:hover {
+      background: $fill-hover;
+      color: $text-primary;
+    }
+
+    &.is-danger:hover {
+      color: $ink-removed;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+      outline: none;
+    }
+  }
+
+  // The two glyphs stand as one pair, a little apart from Share.
+  > .iconButton + .iconButton {
+    margin-left: -4px;
   }
 }
 

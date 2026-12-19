@@ -20,13 +20,9 @@ const configuration: webpack.Configuration = {
   target: 'electron-preload',
 
   // Each surface has its own authority: only the app receives the full bridge.
-  // Video and wallpaper preloads expose only what their surfaces need.
+  // The video preload exposes only what its surface needs.
   entry: {
     preload: path.join(webpackPaths.srcMainPath, 'preload.ts'),
-    'wallpaper-preload': path.join(
-      webpackPaths.srcMainPath,
-      'wallpaperPreload.ts',
-    ),
     'video-preload': path.join(webpackPaths.srcMainPath, 'videoPreload.ts'),
   },
 

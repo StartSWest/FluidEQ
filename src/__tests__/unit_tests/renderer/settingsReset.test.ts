@@ -41,7 +41,13 @@ const KEPT = [
   // Each microphone's delay as measured from the singing
   // (`karaokeSingerLag.ts`): a measurement of the device, not a choice.
   'fluideq.karaoke.microphoneLag',
+  // When the maker's note was last shown (`supportNote.ts`): its weekly
+  // schedule, not a choice. Cleared by a reset, the note would come back at
+  // the next launch, which reads as a reset that asks for money.
+  'fluideq.supportNote.lastShown',
   // What the listener made or saved.
+  // The looks starred in the look picker (`lookFavorites.ts`).
+  'fluideq.lookFavorites',
   // The language each song's words are shown in (`songLanguageChoice.ts`):
   // kept per song, like a song's own sound.
   'fluideq.karaoke.songLanguage.v1',
@@ -146,6 +152,7 @@ const NOT_STORED = [
   'fluideq-game-sound-changed',
   'fluideq-gaming-profiles-changed',
   'fluideq-open-auto-eq',
+  'fluideq-open-dsp-section',
   'fluideq:open-forum-compose',
   'fluideq:open-forum-topic',
   'fluideq-open-gaming-lab',

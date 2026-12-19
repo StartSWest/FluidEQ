@@ -27,7 +27,6 @@ import { officialLine } from '../../plus/SceneGet';
 import type { TPlusPlace } from '../../plus/plusNavigation';
 import { SceneStillsContext } from '../../plus/scenePictures';
 import { useTranslation } from '../../utils/I18nContext';
-import { SetDesktopButton } from '../../wallpaper/WallpaperControls';
 import StudioRail from '../../widgets/StudioRail';
 import alpine from '../../../../assets/tour/scene-alpine.jpg';
 import aurora from '../../../../assets/tour/scene-aurora.jpg';
@@ -256,10 +255,7 @@ export const PlusTab = ({
   </div>
 );
 
-/**
- * The Visualizers head, as `VisualizersView` draws it, with the desktop line
- * `WallpaperStatus` shows while a scene plays on one monitor.
- */
+/** The Visualizers head, as `VisualizersView` draws it. */
 const VisualizersHead = () => {
   const { t } = useTranslation();
   return (
@@ -267,22 +263,7 @@ const VisualizersHead = () => {
       className="gallery-head"
       title={t('plus.visualizers.title')}
       description={t('plus.visualizers.description')}
-    >
-      <div className="wallpaper-status wallpaper-status--running">
-        <span className="wallpaper-status__mark" aria-hidden="true">
-          <Glyph name="monitor" />
-        </span>
-        <span className="wallpaper-status__text">
-          {t('wallpaper.status.running')}
-        </span>
-        <button type="button" className="button small subtle">
-          {t('wallpaper.manage')}
-        </button>
-        <button type="button" className="button small subtle">
-          {t('wallpaper.stop')}
-        </button>
-      </div>
-    </PlaceHead>
+    />
   );
 };
 
@@ -483,7 +464,6 @@ export const SceneDrawing = () => {
                 <Glyph name="shield" />
                 {t('plus.scene.inLooksPlus')}
               </p>
-              <SetDesktopButton lookId={scene.lookId} />
               <div className="gallery-scene__inspect">
                 <button type="button" className="button small subtle">
                   <Glyph name="studio" />

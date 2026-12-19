@@ -75,6 +75,11 @@ const DSP_CHAPTERS = [
             text: 'help.dsp.master',
           },
           {
+            target: '[data-dsp-section="curve"]',
+            name: 'dsp.curve.title',
+            text: 'help.dsp.curve',
+          },
+          {
             target: '[data-dsp-section="crossfade"]',
             name: 'dsp.crossfade.title',
             text: 'help.dsp.crossfade',

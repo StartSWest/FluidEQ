@@ -91,8 +91,6 @@ const stage = (signal: TStudioSignal) => (
     signal={signal}
     size="graph"
     preview="stage"
-    motion="music"
-    onToggleMotion={jest.fn()}
     wave={{ height: 1, position: 0 }}
     isGridShown={false}
     readingRef={{ current: null }}
@@ -125,8 +123,7 @@ beforeEach(() => {
 it('moves Your music to the demo song while nothing plays, and says so on the stage', () => {
   show('live', music(0));
   expect(mockDemos).toHaveLength(1);
-  // Said in a live region, so it is announced: the plate's first button,
-  // which also swaps the music for Calm (`StudioStageMotion`).
+  // Said in a live region, so it is announced (`StudioStageDemoTag`).
   expect(
     screen.getByText('studio.stage.demoSong').closest('[aria-live="polite"]'),
   ).not.toBeNull();
@@ -161,6 +158,19 @@ it('stops the demo the moment a made-up signal is chosen', () => {
   view.choose('silence');
   expect(mockDemos[0].stop).toHaveBeenCalled();
   expect(screen.queryByText('studio.stage.demoSong')).toBeNull();
+});
+
+// A live region that appears already holding its words is not announced:
+// the words have to arrive in one that was there, empty, before them.
+it('says the demo song into a region that was waiting for it', () => {
+  const view = show('silence', music(0));
+  const region = view.container.querySelector('.studio-stage-demo');
+  expect(region).toHaveAttribute('aria-live', 'polite');
+  expect(region).toBeEmptyDOMElement();
+  view.choose('live');
+  expect(
+    screen.getByText('studio.stage.demoSong').closest('[aria-live="polite"]'),
+  ).toBe(region);
 });
 
 it('plays the music heard, with no demo and nothing said', () => {

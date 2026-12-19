@@ -195,4 +195,37 @@ std::vector<std::wstring> mic_own_off_endpoints() {
   return recorded_endpoints(mic_own_off_dir());
 }
 
+bool save_output_own_off(const std::wstring& guid, const FxValues& values,
+                         std::wstring& error) {
+  const std::wstring directory = output_own_off_dir();
+  const wchar_t what[] = L"the output's own effects";
+  if (!load_record(directory, guid).has_value()) {
+    // Nothing readable there: a file left by a run that died mid-write would
+    // otherwise pass for the record and be the only copy of nothing.
+    remove_record(directory, guid);
+  }
+  if (!save_record_once(directory, guid, values, what, error)) {
+    return false;
+  }
+  const std::optional<FxValues> kept = load_record(directory, guid);
+  if (!kept.has_value() || *kept != values) {
+    error = std::wstring(L"the record of ") + what + L" on " + guid +
+            L" does not read back as written, so nothing was changed";
+    return false;
+  }
+  return true;
+}
+
+std::optional<FxValues> load_output_own_off(const std::wstring& guid) {
+  return load_record(output_own_off_dir(), guid);
+}
+
+void remove_output_own_off(const std::wstring& guid) {
+  remove_record(output_own_off_dir(), guid);
+}
+
+std::vector<std::wstring> output_own_off_endpoints() {
+  return recorded_endpoints(output_own_off_dir());
+}
+
 }  // namespace fluideq_engine::setup

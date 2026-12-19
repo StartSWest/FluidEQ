@@ -23,6 +23,7 @@ import ChannelEnum from '../../common/channels';
 import { encodeChainSettings } from '../../common/dsp/chainWire';
 import type { IEngineReads } from '../../common/dsp/engineLine';
 import { ErrorCode } from '../../common/errors';
+import type { IMicFacts } from '../../common/micFacts';
 import {
   clampMicSoundEntry,
   IMicSoundEntry,
@@ -43,6 +44,8 @@ export interface IMicSoundIpcDeps {
   getConfigPath: (engine: TAudioEngine) => Promise<string>;
   /** Windows' enhancements switch for one mic (`readMicEffectsEnabled`). */
   readMicEffects: (guid: string) => Promise<boolean | undefined>;
+  /** What Windows does with one mic (`micFacts.ts`); undefined if unasked. */
+  readMicFacts: (guid: string) => Promise<IMicFacts | undefined>;
   /** Which of the rack's newer trailers the installed engine reads. */
   engineReads: () => Promise<IEngineReads>;
   writeSystemDspChain: (
@@ -61,6 +64,7 @@ export const registerMicSoundIpc = ({
   isEngineInstalled,
   getConfigPath,
   readMicEffects,
+  readMicFacts,
   engineReads,
   writeSystemDspChain,
 }: IMicSoundIpcDeps) => {
@@ -165,6 +169,28 @@ export const registerMicSoundIpc = ({
       log.error(`Could not read the enhancements of microphone ${guid}`, error);
     }
     succeed<TMicEffects>(event, channel, effects);
+  });
+
+  onWindowMessage(ChannelEnum.GET_MIC_FACTS, async (event, arg) => {
+    const channel = ChannelEnum.GET_MIC_FACTS;
+    const guid: unknown = Array.isArray(arg) ? arg[0] : undefined;
+    if (typeof guid !== 'string' || !MIC_GUID.test(guid)) {
+      refuse(event, channel, ErrorCode.INVALID_PARAMETER);
+      return;
+    }
+    // `false` for unread: the bridge's answers carry no null.
+    let facts: IMicFacts | false = false;
+    try {
+      facts = (await readMicFacts(guid)) ?? false;
+    } catch (error) {
+      // Unread is not "nothing to say": the card then says it could not
+      // ask Windows, rather than showing a mic with no notes.
+      log.error(
+        `Could not read what Windows does with microphone ${guid}`,
+        error,
+      );
+    }
+    succeed<IMicFacts | false>(event, channel, facts);
   });
 
   /**

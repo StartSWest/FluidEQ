@@ -144,6 +144,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
   border-top: 1px solid $studio-hair;
 }
 
+// Something in Windows stops or spoils this mic's voice: the caution light
+// of the card's own rows, on the row that opens the card. On the glyph's
+// corner, so it is there on the folded rail too and moves no name.
+.mic-rail__own .dsp-rail-tab {
+  position: relative;
+}
+
+.mic-rail__warn {
+  position: absolute;
+  top: 5px;
+  left: 24px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $ink-caution;
+}
+
 .mic-rail__note {
   margin: 12px 12px 0;
   color: $text-muted;

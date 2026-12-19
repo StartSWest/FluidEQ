@@ -22,6 +22,7 @@ import {
   loadAudioClock,
   startAudioClock,
 } from '../audio/audioClock';
+import createSilentAudioContext from '../audio/silentAudioContext';
 import { subscribeAudioDevices } from '../utils/equalizerApi';
 import { useTranslation } from '../utils/I18nContext';
 import { IChartPointData } from './ChartController';
@@ -379,7 +380,11 @@ const useLiveOutputSpectrum = () => {
         throw new Error(tRef.current('eq.smart.error.noAudioTrack'));
       }
 
-      audioContext = new AudioContext();
+      // Silent: the capture is only listened to, and every tap on it ends in
+      // a muted node. With the default sink this context was one more playback
+      // stream on the output it captures, processed by Windows like any other
+      // (`silentAudioContext.ts`).
+      audioContext = createSilentAudioContext();
       const activeAudioContext = audioContext;
       // A suspended context stops its own clock, and every reader of it then
       // gets the same frame back for ever: the trace simply stops moving

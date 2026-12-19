@@ -11,6 +11,7 @@ import { cancelSmartEq } from '../../utils/smartEqRun';
 import { useSongEqRecording } from '../../audio/songEqSession';
 import type { TAutoEqButton } from './useAutoEqButton';
 import AutoEqSmartStatus from './AutoEqSmartStatus';
+import AutoEqSmartRemark from './AutoEqSmartRemark';
 
 /**
  * Smart correction inside Auto EQ, the one way it corrects: Balance
@@ -67,6 +68,9 @@ const AutoEqSmartPart = ({ button }: { button: TAutoEqButton }) => {
           )}
         </>
       )}
+      {/* Off as well: Measure once runs with the switch off, and this is
+        where it answers. */}
+      <AutoEqSmartRemark />
     </section>
   );
 };

@@ -12,8 +12,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * 192 kHz, and a ring too short does not fail: at 384 kHz with Hiss and Voice
  * on, the read wrapped onto the wrong sample. The sums below are each module's
  * delay as `feq_denoise_latency_frames` counts it — the click repairer's
- * lookahead (143), the spectral window at that rate, and the neural module's
- * hop plus its four-hop headroom after conversion from 48 kHz.
+ * lookahead (229, twice the model order of 24 plus the 180-sample longest run
+ * and its margins and one, plus its two-millisecond window at that rate), the
+ * spectral window at that rate, and the neural module's hop plus its four-hop
+ * headroom after conversion from 48 kHz.
  */
 #include "fluideq/denoise.h"
 
@@ -39,16 +41,16 @@ int main() {
   // the converters' lag, the network's four-hop look-ahead and where the
   // converters centre the signal (`denoise_voice_latency_for`).
   check(feq_denoise_max_latency_frames(48000.0) ==
-            143 + 2048 + (480 + 1920 + 0 + 1920 + 0),
+            229 + 96 + 2048 + (480 + 1920 + 0 + 1920 + 0),
         "48 kHz: the window and the voice module at their own rate");
   check(feq_denoise_max_latency_frames(192000.0) ==
-            143 + 8192 + (1920 + 7680 + 2048 + 7680 + 5),
+            229 + 384 + 8192 + (1920 + 7680 + 2048 + 7680 + 5),
         "192 kHz");
   check(feq_denoise_max_latency_frames(352800.0) ==
-            143 + 16384 + (3528 + 14112 + 3764 + 14112 + 8),
+            229 + 706 + 16384 + (3528 + 14112 + 3764 + 14112 + 8),
         "352.8 kHz");
   check(feq_denoise_max_latency_frames(384000.0) ==
-            143 + 16384 + (3840 + 15360 + 4096 + 15360 + 9),
+            229 + 768 + 16384 + (3840 + 15360 + 4096 + 15360 + 9),
         "384 kHz");
   // POSITIVE CONTROL: the old constant against the rate it failed at.
   check(feq_denoise_max_latency_frames(384000.0) > 32768,
@@ -66,7 +68,7 @@ int main() {
   settings.click.max_repair_samples = 128.0;
   feq_denoise_configure(denoise, &settings);
   check(feq_denoise_latency_frames(denoise) ==
-            143 + 16384,
+            229 + 768 + 16384,
         "384 kHz: click and hiss report the bound's own terms");
   check(feq_denoise_latency_frames(denoise) <=
             feq_denoise_max_latency_frames(384000.0),

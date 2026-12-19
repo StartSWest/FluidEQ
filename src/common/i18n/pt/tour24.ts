@@ -111,23 +111,8 @@ const tour24 = {
   'tour.controls.glow': 'Brilho da lua',
   'tour.controls.snowfall': 'Nevasca',
 
-  'tour.camera.kicker': 'CENAS',
-  'tour.camera.title': 'Ande por uma cena, no gráfico e na área de trabalho',
-  'tour.camera.subtitle':
-    'Sua tecla de câmera e uma área de trabalho que responde ao mouse',
-  'tour.camera.lead':
-    'Escolha a tecla que move a câmera de uma cena 3D — Ctrl, Alt, Shift ou a que você quiser — e se você segura e arrasta, ou só segura e move.',
-  'tour.camera.point1':
-    'Ative Seguir o mouse e a cena se inclina atrás do ponteiro, ou deixe girar sozinha. Redefinir visualização só aparece enquanto você segura a tecla.',
-  'tour.camera.point2':
-    'Uma cena na área de trabalho responde ao mouse sobre a área de trabalho vazia, cada monitor tem a sua hora do dia, e o Estúdio coloca a sua versão mais nova na área de trabalho.',
-  'tour.camera.point3':
-    'Os flashes de batida caem no bumbo, as prévias da Galeria se movem com a música da demo quando nada toca, e uma cena que quebra toca a última versão que funcionava em vez do visual simples.',
   'tour.camera.how':
     'As configurações da câmera ficam no menu Visualização do gráfico, embaixo da cena.',
-  'tour.camera.open': 'Abrir EQ',
-  'tour.camera.imageAlt':
-    'Dois monitores com uma cena em cada área de trabalho: no primeiro a cena se inclina atrás do ponteiro e Redefinir visualização aparece enquanto Ctrl é segurado, cada um com a sua hora do dia, sobre as configurações da câmera.',
 
   'tour.v24.also': 'Também na 2.4',
   'tour.v24.heroes':
@@ -166,22 +151,6 @@ const tour24 = {
     'Um rack que você já tem mantém as configurações até você escolher de novo o preset de fábrica dele na página DSP.',
   'tour.level.open': 'Abrir DSP',
 
-  'tour.edit.kicker': 'ESTÚDIO · MODO EDIÇÃO',
-  'tour.edit.title': 'Mova as coisas da sua cena à mão',
-  'tour.edit.subtitle': 'Tudo travado até você liberar, nada fica até Salvar',
-  'tour.edit.lead':
-    'Pressione Editar no palco e escolha qualquer coisa numa cena 3D: uma forma, uma luz, um modelo 3D ou um grupo. Tudo começa travado, então nada se move por acidente; um toque no cadeado libera.',
-  'tour.edit.point1':
-    'Mova, gire ou redimensione com as alças, com Encaixar para passos de um quarto e giros de 15°. Segure Espaço para mover a tela; o modo Editar continua aberto em todas as vistas do palco, inclusive no Gráfico ultrawide e no Player compacto.',
-  'tour.edit.point2':
-    'Tudo fica numa lista onde você pode buscar, renomear, agrupar, travar, pôr em Solo e ocultar. Solo e Ocultar servem só para trabalhar e nunca mudam a cena para quem ouve, e o Solo aparece marcado mesmo dentro de um grupo.',
-  'tour.edit.point3':
-    'Nada muda na sua cena até você pressionar Salvar. Descartar joga as mudanças fora, e Desfazer e Refazer passam por elas.',
-  'tour.edit.how':
-    'Abra uma cena 3D no Estúdio e pressione Editar no palco dela.',
-  'tour.edit.open': 'Abrir Cenas',
-  'tour.edit.imageAlt':
-    'Uma cena no palco do Estúdio com uma forma escolhida, o cadeado aberto e as alças à mostra, as ferramentas Mover, Girar e Tamanho em cima, e ao lado a lista com todo o resto travado e a forma escolhida mostrada sozinha.',
   'tour.watch.kicker': 'ESTÚDIO · SUA IA',
   'tour.watch.title': 'Uma IA que vê sua cena se mover',
   'tour.watch.subtitle': 'Quadros ao longo da música, três vistas, a música',

@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { normalizeForSearch } from 'common/library/grouping';
+import { searchMatcher, searchTerms } from 'common/searchText';
 import { useTranslation } from '../../utils/I18nContext';
 import { useSongSoundIndex } from '../../audio/songSoundIndex';
 import { useLiveSongSound } from '../../audio/songSoundSession';
@@ -25,10 +25,10 @@ const AutoEqEqList = ({ search }: { search: string }) => {
   const { eqs } = useSongSoundIndex();
   const live = useLiveSongSound();
   const states = useSavedEqStates(eqs);
-  const needle = normalizeForSearch(search);
-  const shown = orderSavedEqs(eqs, states).filter(
-    (eq) => needle === '' || normalizeForSearch(eq.name).includes(needle),
-  );
+  // The app's one smart search: "jpop" finds J-pop (`common/searchText.ts`).
+  const isFound = searchMatcher(search);
+  const isSearching = searchTerms(search).length > 0;
+  const shown = orderSavedEqs(eqs, states).filter((eq) => isFound(eq.name));
   // A saved EQ added grows into the list, one deleted folds out of it.
   const { rows, onRowAnimationEnd } = usePresenceList(shown, (eq) => eq.id);
   return (
@@ -45,7 +45,7 @@ const AutoEqEqList = ({ search }: { search: string }) => {
       ))}
       {shown.length === 0 && (
         <li className="eq-auto-eqs__empty">
-          {t(needle === '' ? 'autoEq.eqs.empty' : 'autoEq.manage.noMatch')}
+          {t(isSearching ? 'autoEq.manage.noMatch' : 'autoEq.eqs.empty')}
         </li>
       )}
     </ul>

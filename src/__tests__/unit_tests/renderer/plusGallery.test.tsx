@@ -369,6 +369,43 @@ describe('Visualizers', () => {
     });
   });
 
+  // Desktop backgrounds are FluidWallpapers' (Ivan, 2026-12-04): somebody
+  // looking for one ends up past the last scene, and is told where they are.
+  it('says where desktop wallpapers are, after the last scene', async () => {
+    renderGallery();
+    await screen.findByRole('button', { name: 'Neon City' });
+    const card = screen.getByRole('region', {
+      name: 'fluidWallpapers.card.title',
+    });
+    // After the list, never among the cards, nor inside the last of them.
+    const lastCard = screen.getByRole('button', { name: 'Deep Sea' });
+    expect(lastCard.compareDocumentPosition(card)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(card.closest('.gallery-grid')).toBeNull();
+    expect(
+      within(card).getByRole('button', { name: 'fluidWallpapers.get' }),
+    ).toHaveClass('button', 'small');
+  });
+
+  it('says nothing of them over a list that has not answered or is empty', async () => {
+    let answer: (outcome: unknown) => void = () => undefined;
+    bridge.listGallery.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    renderGallery();
+    await waitFor(() => expect(bridge.listGallery).toHaveBeenCalled());
+    expect(
+      screen.queryByRole('region', { name: 'fluidWallpapers.card.title' }),
+    ).toBeNull();
+    await act(async () => answer({ ok: true, scenes: [], more: false }));
+    expect(
+      screen.queryByRole('region', { name: 'fluidWallpapers.card.title' }),
+    ).toBeNull();
+  });
+
   it('asks again for a category, and for a sort', async () => {
     renderGallery();
     await screen.findByRole('button', { name: 'Neon City' });
@@ -685,9 +722,12 @@ describe('a scene’s page', () => {
       await screen.findByRole('button', { name: 'plus.card.by:Mei Tanaka' }),
     );
     await waitFor(() =>
+      // FluidEQ's own kind, like every list: a maker's desktop wallpapers
+      // made in FluidWallpapers are not shown here (Ivan, 2026-12-04).
       expect(bridge.listGallery).toHaveBeenLastCalledWith({
         sort: 'liked',
         authorId: SOMEONE,
+        kind: 'fluideq',
         offset: 0,
       }),
     );

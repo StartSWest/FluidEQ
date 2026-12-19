@@ -79,6 +79,8 @@ const library: Partial<Dictionary> = {
   'library.column.format': 'Formato',
   'library.column.plays': 'Escuchas',
   'library.columns.choose': 'Elegir columnas',
+  'library.columns.resize':
+    'Arrastra para cambiar el ancho de {column}. Doble clic para restablecer los anchos.',
   'library.kind.album': 'Álbum',
   'library.kind.artist': 'Artista',
   'library.kind.genre': 'Género',
@@ -371,6 +373,7 @@ const library: Partial<Dictionary> = {
   'library.playlist.removeFrom': 'Quitar de esta lista',
   'library.playlist.new': 'Nueva lista',
   'library.playlist.newName': 'Nombre de la lista',
+  'library.playlist.actions': 'Qué hacer con esta lista',
   'library.playlist.create': 'Crear',
   'library.playlist.rename': 'Cambiar el nombre',
   'library.playlist.keep': 'Conservarla',

@@ -57,6 +57,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { IScenePack } from '../../../common/scenePacks';
 import StudioPublishDialog from '../../../renderer/studio/StudioPublishDialog';
 import type { IPublishDraft } from '../../../renderer/studio/useStudioPublish';
+import { DEFAULT_STUDIO_WAVE } from '../../../renderer/studio/studioWave';
 /* eslint-enable import/first */
 
 const pack = {
@@ -85,6 +86,7 @@ const open = () =>
       identity="balloon-dawn"
       pack={pack}
       tuning={{}}
+      wave={DEFAULT_STUDIO_WAVE}
       onCapture={jest.fn()}
       onChoose={jest.fn()}
       draft={draft}

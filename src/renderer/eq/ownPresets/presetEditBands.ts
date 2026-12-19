@@ -6,12 +6,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import {
   FIXED_BAND_FREQUENCIES,
-  FilterTypeEnum,
   FixedBandSizeEnum,
   MAX_FREQUENCY,
   MIN_FREQUENCY,
   isBandEnabled,
-  type IFilter,
   type IFiltersMap,
 } from '../../../common/constants';
 import {
@@ -23,15 +21,11 @@ import {
   type IEqBandSettings,
   type IEqSettings,
 } from '../../../common/dsp/chain';
-import {
-  PRESET_CURVE_MAX_BANDS,
-  clampPresetCurve,
-} from '../../../common/dsp/presetCurveClamp';
+import { clampPresetCurve } from '../../../common/dsp/presetCurveClamp';
 
 /**
- * A band of the preset curve being edited, under an id of its own: the band
- * rail and the graph's handles key on it, and an index would hand a band's
- * selection to its neighbour the moment a band before it was taken away.
+ * A band of the preset curve being edited, under an id of its own, so an edit
+ * of one band reads as that band changing (`setDraftCurve`).
  */
 export interface IDraftBand {
   id: string;
@@ -71,19 +65,6 @@ export const draftCurveOf = (
     sourceBands: [],
   });
 
-/** A band as the band rail and the graph's handles read one. */
-const draftFilterOf = ({ id, band }: IDraftBand): IFilter => ({
-  id,
-  type: band.type as FilterTypeEnum,
-  frequency: band.frequency,
-  gain: band.gainDb,
-  quality: band.quality,
-  ...(band.enabled ? {} : { isEnabled: false }),
-});
-
-export const draftFiltersOf = (bands: readonly IDraftBand[]): IFiltersMap =>
-  Object.fromEntries(bands.map((one) => [one.id, draftFilterOf(one)]));
-
 /** Your EQ's bands as a curve's: the same filters, at the same place. */
 export const curveFromFilters = (filters: IFiltersMap): IEqSettings => {
   const bands: IEqBandSettings[] = Object.values(filters)
@@ -118,10 +99,6 @@ export const flatCurve = (): IEqSettings => {
     })),
   });
 };
-
-/** Whether another band fits: the main EQ's ceiling, where the curve plays. */
-export const canAddDraftBand = (bands: readonly IDraftBand[]) =>
-  bands.length < PRESET_CURVE_MAX_BANDS;
 
 const LOW_EDGE = 20;
 const HIGH_EDGE = 20_000;
@@ -169,7 +146,3 @@ export const newDraftBand = (
     thresholdDb: -24,
   },
 });
-
-/** Half an octave to one side of a band, for "add a band beside it". */
-export const besideFrequency = (frequency: number, side: 'left' | 'right') =>
-  side === 'left' ? frequency / Math.SQRT2 : frequency * Math.SQRT2;

@@ -4,21 +4,22 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type MutableRefObject,
   type ReactNode,
   type RefObject,
 } from 'react';
 import type { TranslationKey } from 'common/i18n';
 import type { IScenePack } from 'common/scenePacks';
-import type { TWallpaperMotion } from 'common/wallpaper';
 import type { IWorldReport } from 'common/worldNotes';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
 import { useSceneAudio } from '../audio/SceneAudioContext';
 import type { ISceneFrame } from '../graph/sceneGl';
 import { createSceneInteraction } from '../graph/sceneInteraction';
 import { readSceneCameraControl } from '../utils/sceneCameraControlStore';
+import { graphFrequencyRange } from '../graph/ChartController';
+import { useGraphFrequencyRange } from '../utils/graphScaleSettings';
 
+import { FOOT_WORD_LIFT } from '../graph/analysis/footWords';
 import ScenePointerLayer from '../graph/ScenePointerLayer';
 import SceneViewReset from '../graph/SceneViewReset';
 import type { ISceneDrawReport } from '../graph/sceneRunnerTypes';
@@ -31,9 +32,8 @@ import StudioStageReading from './StudioStageReading';
 import StudioGraphPaper from './StudioGraphPaper';
 import { forgetSceneDraw, reportSceneDraw } from '../utils/sceneDrawStats';
 import StudioStageLoading from './StudioStageLoading';
-import StudioStageMotion from './StudioStageMotion';
-import { useStageCalm } from './stageMotion';
-import { studioPaper } from './studioPaper';
+import StudioStageDemoTag from './StudioStageDemoTag';
+import { magnifiedPaper, studioPaper } from './studioPaper';
 import { studioSpectrumRect, type IStudioWave } from './studioWave';
 import {
   createStudioSignalBuffers,
@@ -53,12 +53,7 @@ import StudioUltraWideFrame from './StudioUltraWideFrame';
 import StudioStageZoom from './StudioStageZoom';
 import useStageBox from './useStageBox';
 import useStageFullscreen from './useStageFullscreen';
-import useStageZoom, { LEAST_EDIT_ZOOM } from './useStageZoom';
-import StudioEditBar from './edit/StudioEditBar';
-import StudioEditOverlay from './edit/StudioEditOverlay';
-import StudioEditPanel from './edit/StudioEditPanel';
-import useStageEdit from './edit/useStageEdit';
-import { nodeAt, thingName } from './edit/editNames';
+import useStageZoom, { LEAST_STAGE_ZOOM } from './useStageZoom';
 
 export type TStudioSize = 'graph' | 'full';
 
@@ -102,12 +97,6 @@ interface IStudioStageProps {
   signal: TStudioSignal;
   /** Nothing is playing and the scene moves to the demo song (`StudioStageSound`). */
   demo: boolean;
-  /**
-   * What the scene hears: the music, or Calm as a desktop set to it plays,
-   * switched by the plate's first button (`StudioStageMotion`).
-   */
-  motion: TWallpaperMotion;
-  onToggleMotion: () => void;
   size: TStudioSize;
   /**
    * What the scene is shown as, inside either size: the stage itself, the
@@ -187,8 +176,6 @@ export default function StudioStage({
   serial,
   signal,
   demo,
-  motion,
-  onToggleMotion,
   size,
   preview,
   hasPlayerParts = false,
@@ -233,23 +220,8 @@ export default function StudioStage({
     fullscreenRef,
   );
 
-  // Edit mode (`edit/stageEditStore.ts`): what is picked and moved rides the
-  // frame, and the stage's own gestures give way to it while it is on.
-  const edit = useStageEdit(identity, pack);
-  const isEditing = useSyncExternalStore(edit.subscribe, () => edit.state().on);
-  const draftVersion = useSyncExternalStore(
-    edit.subscribe,
-    () => edit.state().version,
-  );
-  // What the stage plays: the scene with Edit mode's unsaved changes made
-  // to it. The project's files hold `pack` until the member saves.
-  const shownPack = useMemo(
-    () => edit.draft(pack),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `draftVersion` counts the changes `draft` applies
-    [edit, pack, draftVersion],
-  );
-  const packRef = useRef(shownPack);
-  packRef.current = shownPack;
+  const packRef = useRef(pack);
+  packRef.current = pack;
   const troubleRef = useRef(onTrouble);
   troubleRef.current = onTrouble;
 
@@ -257,7 +229,7 @@ export default function StudioStage({
     () => ({
       identity,
       surface: 'studio',
-      version: `${String(serial)}.${String(draftVersion)}`,
+      version: String(serial),
       name: packRef.current.names.en,
       load: () => Promise.resolve(packRef.current),
       block: () => troubleRef.current({ kind: 'unavailable' }),
@@ -281,7 +253,7 @@ export default function StudioStage({
       // they have watched (`sceneRules.ts`).
       madeBy: 'listener',
     }),
-    [identity, serial, draftVersion],
+    [identity, serial],
   );
 
   const buffers = useMemo(createStudioSignalBuffers, []);
@@ -301,25 +273,20 @@ export default function StudioStage({
   // the graph's band where the graph stands (`ULTRA_WIDE_PANEL_VIEW`).
   const isUltraRef = useRef(isUltra);
   isUltraRef.current = isUltra;
-  // Calm takes the place of whatever the stage hears — the music, the demo
-  // song or a test signal — as it takes the music's place on a desktop.
-  const calm = useStageCalm(motion);
   const shapeFrame = useMemo(
     () => (frame: ISceneFrame) => {
-      const shaped = calm(
-        shapeStudioFrame(frame, signalRef.current, buffers, {
-          sound: readFrameRef.current()?.sound,
-        }),
-      );
+      const shaped = shapeStudioFrame(frame, signalRef.current, buffers, {
+        sound: readFrameRef.current()?.sound,
+      });
       let view;
       if (isPlayerRef.current) {
         view = PLAYER_PANEL_VIEW;
       } else if (isUltraRef.current) {
         view = ULTRA_WIDE_PANEL_VIEW;
       }
-      return edit.shape(view ? { ...shaped, view } : shaped);
+      return view ? { ...shaped, view } : shaped;
     },
-    [buffers, calm, edit],
+    [buffers],
   );
 
   const drawnRef = useRef(onDrawn);
@@ -330,10 +297,9 @@ export default function StudioStage({
     (frame, drawnScale, accent, heard, report) => {
       // The Processes dialog says what it is costing.
       reportSceneDraw('studio', nameRef.current, report);
-      edit.heard(report.edit);
       drawnRef.current(frame, drawnScale, accent, heard, report);
     },
-    [edit],
+    [],
   );
   // Its line in the Processes dialog goes with the stage: the Studio
   // closing, another project taking the bench, the stage stood down for a
@@ -350,15 +316,12 @@ export default function StudioStage({
     screenRef,
     screen.width,
     screen.height,
-    // The member may stand back from the scene and move it, in every view,
-    // as Edit mode always let them (Ivan, 2026-11-12: "I need to be able to
-    // pan it and zoom so I can see all of it", "parecido a lo que hacemos
-    // en edit"); the scene itself stays put until they do.
-    LEAST_EDIT_ZOOM,
+    // The member may stand back from the scene and move it, in every view
+    // (Ivan, 2026-11-12: "I need to be able to pan it and zoom so I can see
+    // all of it"); the scene itself stays put until they do.
+    LEAST_STAGE_ZOOM,
     // A closer look belongs to the view it was taken in, full screen apart.
     `${preview}:${isFullscreen ? 'full' : 'window'}`,
-    // Only Edit mode's canvas moves before it has been zoomed.
-    isEditing && !isWindowed,
   );
   const { view } = zoom;
   const { spectrumRange } = pack;
@@ -373,23 +336,45 @@ export default function StudioStage({
   const paperHeight = isUltra
     ? Math.round(screen.height * ULTRA_WIDE_BAND.height)
     : screen.height;
+  // The span the member's graph shows, from its View menu.
+  const frequencySpan = graphFrequencyRange(false, useGraphFrequencyRange());
   const paper = useMemo(
     () =>
       isPapered
-        ? studioPaper(paperWidth, paperHeight, { spectrumRange }, wave)
+        ? studioPaper(
+            paperWidth,
+            paperHeight,
+            { spectrumRange },
+            wave,
+            frequencySpan,
+          )
         : undefined,
-    [isPapered, paperWidth, paperHeight, spectrumRange, wave],
+    [isPapered, paperWidth, paperHeight, spectrumRange, wave, frequencySpan],
   );
-  // The plate and the reset stand inside the grid's ruled plot when the grid
-  // covers the stage; round a preview's window they stand at the stage's own
-  // corners, off the window.
-  const plot = isWindowed ? undefined : paper;
+  // The same rules on a closer look, where the picture under them is drawn.
+  const shownPaper = useMemo(
+    () => (paper ? magnifiedPaper(paper, view.scale) : undefined),
+    [paper, view.scale],
+  );
   // One array per band, not per render: the runner redraws whenever the band
   // it is handed changes identity.
   const gridless = useMemo(
     () => studioSpectrumRect({ spectrumRange }, wave),
     [spectrumRange, wave],
   );
+  // The plate and the reset stand inside the grid's ruled plot when the grid
+  // covers the stage, clear of its scales' figures; round a preview's window
+  // they stand at the stage's own corners, off the window.
+  const plot = isWindowed ? undefined : paper;
+  // The plot's corners inside its figures: the side scales' up the edges,
+  // the frequency names along the foot (`FOOT_WORD_LIFT`, as the graph lifts
+  // its own bar over them).
+  const inset = plot && {
+    top: plot.margins.top + plot.padding.top + 8,
+    left: plot.margins.left + plot.padding.left + plot.sideReach[0] + 8,
+    right: plot.margins.right + plot.padding.right + plot.sideReach[1] + 8,
+    bottom: plot.margins.bottom + plot.padding.bottom + FOOT_WORD_LIFT,
+  };
 
   // The viewer's hands, as a listener's would be on the graph: the author
   // turns the scene to see it from every angle it allows, and taps it.
@@ -431,23 +416,13 @@ export default function StudioStage({
   useEffect(() => {
     const frame = frameRef.current;
     const host = sceneRef.current;
-    // In Edit mode a press picks and a drag moves; neither is the scene's.
-    if (!frame || !host || isEditing) {
+    if (!frame || !host) {
       return undefined;
     }
     return interaction.attach(frame, {
       frame: () => host.getBoundingClientRect(),
     });
-  }, [interaction, sceneRef, isEditing]);
-  // A save's build over, well or badly: Edit mode stops waiting on it.
-  useEffect(() => {
-    if (!updating) {
-      edit.buildEnded();
-    }
-  }, [updating, edit]);
-  const zoomed = zoom.zoomed
-    ? { transform: `translate(${view.x}px, ${view.y}px)` }
-    : undefined;
+  }, [interaction, sceneRef]);
 
   return (
     <div
@@ -458,7 +433,7 @@ export default function StudioStage({
         ref={frameRef}
         // Shaped for full screen once the screen is full, never at the press:
         // the size is what was asked for (`useFullscreenShown.ts`).
-        className={`studio-stage studio-stage--${isFullscreen ? 'full' : 'graph'}${isWindowed ? ' studio-stage--windowed' : ''}${isEditing && !isWindowed ? ' is-editing' : ''}${zoom.zoomed && !isWindowed ? ' is-moved' : ''}`}
+        className={`studio-stage studio-stage--${isFullscreen ? 'full' : 'graph'}${isWindowed ? ' studio-stage--windowed' : ''}${zoom.zoomed && !isWindowed ? ' is-moved' : ''}`}
         data-testid="studio-stage"
         aria-busy={waiting}
       >
@@ -489,48 +464,35 @@ export default function StudioStage({
                 : {}),
             }}
           />
-          {/* The grid and the starter's labels are drawn for the whole
-              picture: on a closer look they would stand on the wrong part. */}
-          {paper &&
-            screen.width > 0 &&
-            !zoom.zoomed &&
-            (isUltra ? (
-              <div
-                className="studio-stage__band"
-                style={{
-                  left: `${ULTRA_WIDE_BAND.left * 100}%`,
-                  top: `${ULTRA_WIDE_BAND.top * 100}%`,
-                  width: paperWidth,
-                  height: paperHeight,
-                }}
-              >
-                <StudioGraphPaper paper={paper} />
-              </div>
-            ) : (
-              <StudioGraphPaper paper={paper} />
-            ))}
+          {/* The grid follows a closer look, magnified and moved with the
+              picture, so every line stays over the frequency it names. */}
+          {shownPaper && screen.width > 0 && (
+            <div
+              className="studio-stage__band"
+              style={{
+                left:
+                  (isUltra ? ULTRA_WIDE_BAND.left * screen.width : 0) *
+                    view.scale +
+                  (zoom.zoomed ? view.x : 0),
+                top:
+                  (isUltra ? ULTRA_WIDE_BAND.top * screen.height : 0) *
+                    view.scale +
+                  (zoom.zoomed ? view.y : 0),
+                width: paperWidth * view.scale,
+                height: paperHeight * view.scale,
+              }}
+            >
+              <StudioGraphPaper paper={shownPaper} />
+            </div>
+          )}
           {/* What the scene throws from the hand, over it: never gated here,
               where trying the hands is the point. */}
-          {isEditing ? (
-            <StudioEditOverlay
-              store={edit}
-              is3d={pack.world !== undefined}
-              nameOf={(path) => {
-                const node = nodeAt(shownPack.world?.nodes ?? [], path);
-                return node ? thingName(node, path, t) : '';
-              }}
-              width={screen.width * view.scale}
-              height={screen.height * view.scale}
-              style={zoomed}
-            />
-          ) : (
-            <ScenePointerLayer
-              gestures={interaction.onGesture}
-              pointer={pack.pointer}
-              ambient={pack.ambient}
-              artwork={pack.artwork}
-            />
-          )}
+          <ScenePointerLayer
+            gestures={interaction.onGesture}
+            pointer={pack.pointer}
+            ambient={pack.ambient}
+            artwork={pack.artwork}
+          />
           {/* The player's parts over the scene when asked for, moved and
               magnified by a closer look as the scene under them is. */}
           {isPlayer && hasPlayerParts && screen.height > 0 && (
@@ -548,6 +510,7 @@ export default function StudioStage({
               by a closer look as the scene under it is. */}
           {isUltra && screen.height > 0 && (
             <StudioUltraWideFrame
+              paper={shownPaper}
               style={{
                 width: screen.width * view.scale,
                 height: screen.height * view.scale,
@@ -576,22 +539,10 @@ export default function StudioStage({
         <div
           ref={barRef}
           className="studio-stage__bar"
-          style={
-            plot
-              ? {
-                  top: plot.margins.top + plot.padding.top + 8,
-                  right: plot.margins.right + plot.padding.right + 8,
-                }
-              : undefined
-          }
+          style={inset ? { top: inset.top, right: inset.right } : undefined}
         >
-          {/* What the scene hears — the music, the demo song unheard while
-              nothing plays, or Calm — and the press that swaps them. */}
-          <StudioStageMotion
-            motion={motion}
-            demo={demo}
-            onToggle={onToggleMotion}
-          />
+          {/* The demo song the scene moves to while nothing plays. */}
+          <StudioStageDemoTag demo={demo} />
           {/* A save's new version building beside the picture, which plays
               on meanwhile and is swapped for it the moment it is ready. */}
           {updating && (
@@ -631,72 +582,13 @@ export default function StudioStage({
             </button>
           )}
         </div>
-        {/* Edit mode: its switch in the top left corner and, while it is on,
-            the scene's things down the left side. On a preview's window too:
-            Edit mode, its panes, its picks and its draft stay through every
-            change of view (Ivan, 2026-11-11: "if I select ultra-wide it hides
-            the editor panes"), and the picks land right in each, the scene
-            measuring and picking through the camera that framed it. */}
-        {!isEditing && (
-          <StudioEditBar
-            store={edit}
-            is3d={pack.world !== undefined}
-            roomy={box.height >= 460}
-            style={
-              plot
-                ? {
-                    top: plot.margins.top + plot.padding.top + 8,
-                    left: plot.margins.left + plot.padding.left + 8,
-                  }
-                : undefined
-            }
-          />
-        )}
-        {isEditing && (
-          <StudioEditPanel
-            store={edit}
-            pack={shownPack}
-            projectId={identity}
-            bar={
-              <StudioEditBar
-                store={edit}
-                is3d={pack.world !== undefined}
-                roomy
-                isDocked
-              />
-            }
-            style={
-              plot
-                ? {
-                    top: plot.margins.top + plot.padding.top + 8,
-                    left: plot.margins.left + plot.padding.left + 8,
-                    right: plot.margins.right + plot.padding.right + 8,
-                    bottom: plot.margins.bottom + plot.padding.bottom + 8,
-                  }
-                : undefined
-            }
-            capture={() =>
-              captureVisibleStage(
-                sceneRef.current,
-                view,
-                screen.width,
-                screen.height,
-              )
-            }
-          />
-        )}
         <SceneViewReset
           interaction={interaction}
           className="studio-stage__reset"
-          // With the grid over the scene, inside its ruled plot: the scales'
-          // labels run along the bottom and the right edge of the stage.
+          // With the grid over the scene, inside its ruled plot and its
+          // figures, over the names along the foot.
           style={
-            plot
-              ? {
-                  right: plot.margins.right + plot.padding.right + 8,
-                  bottom: plot.margins.bottom + plot.padding.bottom + 8,
-                }
-              : undefined
+            inset ? { right: inset.right, bottom: inset.bottom } : undefined
           }
         />
         {waiting && <StudioStageLoading name={pack.names.en} />}

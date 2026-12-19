@@ -225,10 +225,6 @@ const libraryTags = {
   'library.tags.problems.title': '{count} ファイルの確認が必要です',
   'library.tags.problems.titleOne': '1 ファイルの確認が必要です',
   'library.tags.problems.allHandled': 'すべて対応済み',
-  'library.tags.problems.waiting': '{count} 件が曲の終わりを待っています',
-  'library.tags.problems.waitingOne': '1 件が曲の終わりを待っています',
-  'library.tags.problems.held':
-    'FluidEQ で再生中です。曲が終わり次第書き込みます。',
   'library.tags.problems.locked':
     '別のプログラムで開かれています。そちらで閉じてから再試行してください。',
   'library.tags.problems.readOnly':
@@ -258,7 +254,6 @@ const libraryTags = {
   'library.tags.problems.options': 'このファイルの操作',
   'library.tags.problems.openTags': 'タグを見る',
   'library.tags.problems.reveal': 'エクスプローラーで表示',
-  'library.tags.problems.nothingToDo': '操作は不要です。',
   'library.tags.problems.everythingElse': 'ほかはすべて書き込み済み',
   'library.tags.problems.undoCovers': '元に戻すはこれらにも適用されます',
   'library.tags.menu.fix': 'タグを自動で修正…',

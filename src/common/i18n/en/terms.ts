@@ -14,6 +14,14 @@
  * text, because nobody holds it (Ivan, 2026-11-27). The same account's terms
  * are FluidWallpapers', which vendors this file: its words are the ones
  * FluidWallpapers wrote for revision 15, word for word.
+ *
+ * Revision 16: a free trial of Plus, once per account that never had it —
+ * seven days, no card, ending by itself (premium 0141). Plus's second
+ * paragraph says what it is; the payment and agreement rows say when a
+ * start sends something.
+ *
+ * Revision 17: FluidEQ sets no desktop backgrounds any more, so they are
+ * gone from what it remembers on the computer and from the lighting line.
  */
 const terms = {
   'terms.eyebrow': 'FluidEQ account',
@@ -40,7 +48,7 @@ const terms = {
   'terms.subscription.p1':
     'Plus is the subscription that plays every scene, by the month or by the year. It plays every scene in Scenes — FluidEQ’s own and the ones members publish — in FluidEQ and in FluidWallpapers, on every computer you sign in to with this account, for as long as it lasts: on the graph, your desktop, your lights and as live wallpapers, each in its current version. Earlier versions, and scenes no longer in Scenes, are not part of it.',
   'terms.subscription.p2':
-    'It is sold by the month or by the year, at the price and in the currency shown before you pay and again on Stripe’s page, and paid through Stripe under its own terms; FluidEQ never sees your card or bank details. It renews at the end of each period you paid for until you cancel it. There is no free trial, and an account has one Plus subscription at a time: a second one is refused.',
+    'It is sold by the month or by the year, at the price and in the currency shown before you pay and again on Stripe’s page, and paid through Stripe under its own terms; FluidEQ never sees your card or bank details. It renews at the end of each period you paid for until you cancel it. An account has one Plus subscription at a time: a second one is refused. An account that has never had Plus may be offered one free trial of Plus, once: seven days, with no card. Starting it charges nothing, and it never turns into a paid Plus subscription by itself: when the seven days end, it simply ends, unless you get Plus. During the trial Plus works as described here, except that it earns members nothing for their scenes; when it ends, the scenes it played stop and their downloads are deleted, as when Plus ends, and the scenes you got with credits stay yours. If you get Plus during the trial, the days left may be kept before your first payment, as Stripe’s page shows before you pay. The trial may stop being offered at any time; one already started keeps its days.',
   'terms.subscription.p3':
     'You can cancel at any time, change your card, or switch between monthly and yearly on Stripe’s page for Plus, which Manage Plus opens. Plus, once cancelled, keeps working until the end of the period you paid for, and nothing more is charged. If a renewal cannot be paid, Stripe tries again for up to about two weeks while Plus keeps working; if it still cannot be paid, Plus ends.',
   'terms.subscription.p4':
@@ -80,7 +88,7 @@ const terms = {
   'terms.sent.subscriptionPayment.what':
     'The plan you choose, the app you get Plus from, your language and the terms version you agreed to; then, from Stripe: the email you pay with, your Plus subscription’s plan, status and period, whether it renews, and Stripe’s ids for you as a customer, your Plus subscription and its payments',
   'terms.sent.subscriptionPayment.when':
-    'When you choose a plan and continue to payment, when you open Manage Plus, and when Stripe confirms, renews, changes, cancels, refunds or disputes it',
+    'When you choose a plan and continue to payment, when you start the free trial, when you open Manage Plus, and when Stripe confirms, renews, changes, cancels, refunds or disputes it',
   'terms.sent.subscriptionPayment.who':
     'The maker, to turn your Plus on and off. Your card goes only to Stripe.',
   'terms.sent.subscriptionClaim.what':
@@ -92,7 +100,7 @@ const terms = {
   'terms.sent.agreement.what':
     'Which version of these terms you agreed to, and when',
   'terms.sent.agreement.when':
-    'When you continue to payment for credits or Plus, export a scene or publish one',
+    'When you continue to payment for credits or Plus, start the free trial, export a scene or publish one',
   'terms.sent.agreement.who':
     'The maker. It is kept with your account, even if you do not go on to pay.',
   'terms.sent.looks.what':
@@ -192,7 +200,7 @@ const terms = {
   'terms.never.p4':
     'Your Studio projects, their photos, their 3D models and your notes, unless you export or publish a scene. The prompt you copy for your AI assistant, and the lyrics the Karaoke Maker copies for one, go only where you paste them.',
   'terms.never.p5':
-    'What FluidEQ remembers on your computer to work: your desktop backgrounds and lighting, your Library — the folders you added, what it read from the files in them, and their cover pictures — the scene versions you have seen, and any scene that made your graphics driver reset.',
+    'What FluidEQ remembers on your computer to work: your lighting, your Library — the folders you added, what it read from the files in them, and their cover pictures — the scene versions you have seen, and any scene that made your graphics driver reset.',
 
   'terms.protect.title': 'How it is protected',
   'terms.protect.p1': 'Every request is encrypted on its way.',
@@ -293,7 +301,7 @@ const terms = {
   'terms.elsewhere.p6':
     'Report a problem: opens a public GitHub issue in your browser or a private email to FluidEQ’s maker in your mail app, or copies the report for you, with recent log lines you can read before you send it. FluidEQ sends nothing itself.',
   'terms.elsewhere.p7':
-    'Lighting and desktop backgrounds: lighting talks only to Razer Chroma and Windows on this computer, and desktop backgrounds never go online.',
+    'Lighting: it talks only to Razer Chroma and Windows on this computer.',
   'terms.elsewhere.p8':
     'Your browser: payment for credits and for Plus on Stripe, Stripe’s page to manage your Plus and the page it returns to, the support links, the Forum’s GitHub sign-in, and a lyrics or subtitle search, which opens LRCLIB, Genius, Musixmatch or a subtitle site with only the song’s artist and title or the video’s title, open there, under those sites’ own terms.',
   'terms.elsewhere.p8Payouts':

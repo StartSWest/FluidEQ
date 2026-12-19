@@ -77,6 +77,8 @@ const library: Partial<Dictionary> = {
   'library.column.format': 'फ़ॉर्मैट',
   'library.column.plays': 'प्ले',
   'library.columns.choose': 'कॉलम चुनें',
+  'library.columns.resize':
+    '{column} की चौड़ाई बदलने के लिए खींचें। चौड़ाइयाँ रीसेट करने के लिए डबल-क्लिक करें।',
   'library.kind.album': 'एल्बम',
   'library.kind.artist': 'कलाकार',
   'library.kind.genre': 'शैली',
@@ -361,6 +363,7 @@ const library: Partial<Dictionary> = {
   'library.playlist.removeFrom': 'इस प्लेलिस्ट से हटाएँ',
   'library.playlist.new': 'नई प्लेलिस्ट',
   'library.playlist.newName': 'प्लेलिस्ट का नाम',
+  'library.playlist.actions': 'इस प्लेलिस्ट का क्या करें',
   'library.playlist.create': 'बनाएँ',
   'library.playlist.rename': 'नाम बदलें',
   'library.playlist.keep': 'रहने दें',

@@ -221,10 +221,6 @@ const libraryTags = {
   'library.tags.problems.title': '파일 {count}개는 확인이 필요합니다',
   'library.tags.problems.titleOne': '파일 1개는 확인이 필요합니다',
   'library.tags.problems.allHandled': '모두 처리됨',
-  'library.tags.problems.waiting': '{count}개는 곡이 끝나기를 기다리는 중',
-  'library.tags.problems.waitingOne': '1개는 곡이 끝나기를 기다리는 중',
-  'library.tags.problems.held':
-    'FluidEQ에서 재생 중입니다. 곡이 끝나는 즉시 씁니다.',
   'library.tags.problems.locked':
     '다른 프로그램에서 열려 있습니다. 그쪽에서 닫은 뒤 다시 시도하세요.',
   'library.tags.problems.readOnly':
@@ -254,7 +250,6 @@ const libraryTags = {
   'library.tags.problems.options': '이 파일 옵션',
   'library.tags.problems.openTags': '태그 보기',
   'library.tags.problems.reveal': '탐색기에서 보기',
-  'library.tags.problems.nothingToDo': '할 일이 없습니다.',
   'library.tags.problems.everythingElse': '나머지는 모두 썼습니다',
   'library.tags.problems.undoCovers': '실행 취소는 이 파일에도 적용됩니다',
   'library.tags.menu.fix': '태그 자동 수정…',

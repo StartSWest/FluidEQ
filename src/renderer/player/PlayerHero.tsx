@@ -8,7 +8,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { isMemberLookId } from 'common/memberScenes';
 import { useLastShown } from '../audio/lastShown';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
-import GraphWallpaperToggle from '../graph/GraphWallpaperToggle';
 import LightingToggle from '../graph/LightingToggle';
 import LiveTraceCanvas from '../graph/LiveTraceCanvas';
 import { liveLevelScaleFor } from '../graph/graphPaper';
@@ -46,6 +45,7 @@ import SongSoundChip from '../components/SongSoundChip';
 import { SupportPetPerched } from '../SupportPet';
 import { usePlayerPetShown } from './playerPet';
 import PlayerTuneCurves from './PlayerTuneCurves';
+import PlayerSmartEqDust from './PlayerSmartEqDust';
 
 interface IPlayerHeroProps {
   /** The Plus visualizer drawn behind the panel, when there is one. */
@@ -83,6 +83,7 @@ const PlayerHero = ({
   const { t } = useTranslation();
   const isPetShown = usePlayerPetShown();
   const viewRef = useRef<HTMLDivElement>(null);
+  const songRef = useRef<HTMLDivElement>(null);
   const look = useGraphLook();
   const selectedLookId = useSelectedLookId();
   const sceneChosen = useSelectedSceneLookId();
@@ -222,6 +223,9 @@ const PlayerHero = ({
       {/* Over the look or the scene, under the song's words and the keys,
           while the sound is being tuned. */}
       <PlayerTuneCurves />
+      {/* And Smart correction's curve forming, as the graph draws it, in
+          the picture above the song. */}
+      <PlayerSmartEqDust songRef={songRef} />
       {/* No name over the picture, here or on the whole screen (Ivan,
           2026-10-25: "remove the indicator so the viz is fully visible",
           "also in fullscreen"): it lay over a scene's own score and title,
@@ -238,10 +242,9 @@ const PlayerHero = ({
             <SceneLikeButton key={memberScene.lookId} scene={memberScene} />
           )}
           {scene && <LightingToggle />}
-          {scene && <GraphWallpaperToggle lookId={selectedLookId} />}
         </span>
       </div>
-      <div className="player-hero__now">
+      <div className="player-hero__now" ref={songRef}>
         <span className="player-hero__art">
           <LibraryCoverArt
             src={isLibrary ? undefined : shown?.artworkUrl}

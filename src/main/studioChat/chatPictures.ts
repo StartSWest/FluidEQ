@@ -18,6 +18,7 @@ import {
   readWebpSize,
 } from '../../common/sceneArtwork';
 import type { TAgentProject } from '../studioAgent/agentProject';
+import { GRID_SCHEMA } from '../studioAgent/gridTool';
 import { LOOK_SCHEMA } from '../studioAgent/lookRequest';
 import { VIEWS_SCHEMA } from '../studioAgent/viewsTool';
 import watchPictures from '../studioAgent/watchPictures';
@@ -86,6 +87,14 @@ const WATCH_WITHOUT_FOLDER = {
   ),
 };
 
+/** And for the grid checked. */
+const GRID_WITHOUT_FOLDER = {
+  ...GRID_SCHEMA,
+  properties: Object.fromEntries(
+    Object.entries(GRID_SCHEMA.properties).filter(([key]) => key !== 'folder'),
+  ),
+};
+
 /** And for the song watched. */
 const SONG_WITHOUT_FOLDER = {
   ...SONG_SCHEMA,
@@ -108,6 +117,9 @@ const ownLookTools = (door: IStudioLook, folder: string): IMcpTool[] =>
     if (tool.name === 'look_at_views') {
       return { ...tool, inputSchema: VIEWS_WITHOUT_FOLDER };
     }
+    if (tool.name === 'check_grid') {
+      return { ...tool, inputSchema: GRID_WITHOUT_FOLDER };
+    }
     if (tool.name === 'watch_the_song') {
       return { ...tool, inputSchema: SONG_WITHOUT_FOLDER };
     }
@@ -118,6 +130,12 @@ const ownLookTools = (door: IStudioLook, folder: string): IMcpTool[] =>
 
 export interface IChatPicturesDeps {
   root: string;
+  /**
+   * Each project's chat folder, shared with FluidWallpapers
+   * (`studioShare/sharedChats.ts`): its "Always allow" is kept there.
+   * Under `root` by the project's id when left out.
+   */
+  chatDirOf?: (projectId: string) => string;
   pageOf(): WebContents | undefined;
   fromWindow(event: IpcMainInvokeEvent): boolean;
   /** The Studio's project in `folder`, if the member may use it now. */
@@ -210,6 +228,7 @@ const readPacked = (
 
 export const createChatPictures = ({
   root,
+  chatDirOf,
   pageOf,
   fromWindow,
   projectAt,
@@ -221,6 +240,7 @@ export const createChatPictures = ({
 }: IChatPicturesDeps) => {
   const asks = createChatAsks({
     root,
+    ...(chatDirOf ? { dirOf: chatDirOf } : {}),
     show: (projectId, ask) =>
       pageOf()?.send('studio-chat-ask', { projectId, ask }),
     ...(stillOutside ? { stillOutside } : {}),

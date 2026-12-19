@@ -6,7 +6,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { TranslationKey } from '../../../common/i18n';
 import { useTranslation } from '../../utils/I18nContext';
-import CameraVisual from './CameraVisual';
 import SceneControlsVisual from './SceneControlsVisual';
 import ShowcaseSlide from './ShowcaseSlide';
 import StudioAiVisual from './StudioAiVisual';
@@ -19,10 +18,12 @@ import type { ISlideActions } from './slides';
  * What 2.4 announces, and most of it is the Studio (Ivan, 2026-11-09: "whats
  * new very big the new studio capability and all that is posible to do with
  * it"): its animations, made and checked in its chat, the pictures there, its
- * stage, its AI and what a scene can hand the member to tune, then the
- * visualizers' camera on the graph and on the desktop, with the rest of the
- * release listed under that last one. Every picture is drawn from the
- * Studio's own parts and the app's own scenes.
+ * stage, its AI and what a scene can hand the member to tune, with the rest
+ * of the release listed under that last one. The visualizers' camera had a
+ * slide of its own after it, drawn on two desktops; it went with desktop
+ * backgrounds (2026-12-04), and the list moved up to the slide before it.
+ * Every picture is drawn from the Studio's own parts and the app's own
+ * scenes.
  */
 interface ISlideProps {
   actions: ISlideActions;
@@ -68,16 +69,6 @@ export function StudioAiSlide({ actions }: ISlideProps) {
   );
 }
 
-export function SceneControlsSlide({ actions }: ISlideProps) {
-  return (
-    <ShowcaseSlide
-      prefix="tour.controls"
-      onOpen={() => actions.openTab('community')}
-      visual={<SceneControlsVisual />}
-    />
-  );
-}
-
 /**
  * The rest of 2.4's visualizers, under its last slide. Its sound and the
  * app's own news stand under the sound's slide (`release24Sound.tsx`): this
@@ -90,14 +81,14 @@ const ALSO: readonly TranslationKey[] = [
   'tour.v24.credits',
 ];
 
-export function CameraSlide({ actions }: ISlideProps) {
+export function SceneControlsSlide({ actions }: ISlideProps) {
   const { t } = useTranslation();
   return (
     <div className="tour-release24">
       <ShowcaseSlide
-        prefix="tour.camera"
-        onOpen={() => actions.openTab('eq')}
-        visual={<CameraVisual />}
+        prefix="tour.controls"
+        onOpen={() => actions.openTab('community')}
+        visual={<SceneControlsVisual />}
       />
       <section
         className="tour-slide__how dialog-frame__group tour-release24__also"

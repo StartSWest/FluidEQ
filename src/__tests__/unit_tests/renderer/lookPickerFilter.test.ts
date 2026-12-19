@@ -108,7 +108,15 @@ describe('who made it', () => {
       categories: ['water'],
     });
     const rows = [scene({ id: 'a' }), mine, theirs, water];
-    const picked = selectLooks([], rows, new Map(), 'nature', 'members', '');
+    const picked = selectLooks(
+      [],
+      rows,
+      new Map(),
+      new Set(),
+      'nature',
+      'members',
+      '',
+    );
     expect(picked.scenes.map((row) => row.id)).toEqual(['theirs']);
     expect(keepFrom(mine, 'yours')).toBe(true);
     expect(keepFrom(mine, 'fluideq')).toBe(false);
@@ -119,7 +127,15 @@ describe('who made it', () => {
       scene({ id: 'alpine' }),
       scene({ id: 'reef', categories: ['water'] }),
     ];
-    const picked = selectLooks([], rows, new Map(), undefined, 'all', 'reef');
+    const picked = selectLooks(
+      [],
+      rows,
+      new Map(),
+      new Set(),
+      undefined,
+      'all',
+      'reef',
+    );
     expect(picked.scenes.map((row) => row.id)).toEqual(['reef']);
   });
 });
@@ -152,7 +168,15 @@ describe('what each From tab counts', () => {
     scene({ id: 'mine', maker: 'mine' }),
   ];
   const count = (place: TPickerPlace | undefined, from: TPickerFrom) => {
-    const picked = selectLooks(STYLES, SCENES, new Map(), place, from, '');
+    const picked = selectLooks(
+      STYLES,
+      SCENES,
+      new Map(),
+      new Set(),
+      place,
+      from,
+      '',
+    );
     return { styles: picked.styles.length, scenes: picked.scenes.length };
   };
 

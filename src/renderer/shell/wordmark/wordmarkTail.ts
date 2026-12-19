@@ -186,3 +186,47 @@ export const tailOutline = (
   });
   return `M${top.join('L')}L${bottom.reverse().join('L')}Z`;
 };
+
+/** What `traceTail` draws on: a canvas's context, or a path. */
+export interface ITailPen {
+  moveTo(x: number, y: number): void;
+  lineTo(x: number, y: number): void;
+  closePath(): void;
+}
+
+/**
+ * The same outline as `tailOutline`, traced on a canvas: along the top edge
+ * from the Q to the point, and back along the bottom. Nothing is built or
+ * kept, because the header traces it on every frame the music moves it.
+ */
+export const traceTail = (
+  pen: ITailPen,
+  offsets: readonly number[],
+  length: number,
+  y: number,
+  startWidth: number,
+): void => {
+  const count = offsets.length;
+  if (count === 0) {
+    return;
+  }
+  const last = Math.max(1, count - 1);
+  for (let i = 0; i < count; i += 1) {
+    const u = i / last;
+    const half = (startWidth * tailWidthShare(u, startWidth)) / 2;
+    if (i === 0) {
+      pen.moveTo(0, y + offsets[i] - half);
+    } else {
+      pen.lineTo(u * length, y + offsets[i] - half);
+    }
+  }
+  for (let i = count - 1; i >= 0; i -= 1) {
+    const u = i / last;
+    const half = (startWidth * tailWidthShare(u, startWidth)) / 2;
+    pen.lineTo(u * length, y + offsets[i] + half);
+  }
+  pen.closePath();
+};
+
+/** Where along the tail its ink starts to fade, and it is gone at the end. */
+export const TAIL_FADE_FROM = 0.8;

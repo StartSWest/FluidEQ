@@ -58,6 +58,25 @@ export const reportError = (context: string, error: unknown) => {
   }
 };
 
+/**
+ * An error one of the scene workers could not handle, rebuilt on the page
+ * with the worker's own stack (`renderer/graph/workerErrors.ts`): `worker`
+ * names it (`scene`, `scene still`, `label ink`), `how` says whether it was
+ * thrown or a promise nobody caught. Into the log like any renderer failure.
+ */
+export const reportWorkerError = (
+  worker: string,
+  error: Error,
+  how: 'error' | 'rejection',
+) => {
+  reportError(
+    how === 'rejection'
+      ? `A promise in the ${worker} worker was rejected and nobody caught it`
+      : `The ${worker} worker threw`,
+    error,
+  );
+};
+
 /** The same, for something worth recording that is not a failure. */
 export const reportInfo = (message: string) => {
   try {

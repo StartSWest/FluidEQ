@@ -156,6 +156,8 @@ const studioChat = {
     'メンバーのシーン：AI はコマンドの前に毎回確認します',
   'studioChat.memberCopy.body':
     'このシーンのファイル内のテキストが AI に何かを実行させようとする可能性があるため、コマンドの前に毎回確認します。メンバーのシーンを信頼済みにすることはできません。',
+  'studioChat.elsewhere.title': 'FluidWallpapers がこのチャットで返信中です。',
+  'studioChat.elsewhere.body': '送信した内容は、返信が終わるまで待ちます。',
   'studioChat.past.title': '過去のチャット',
   'studioChat.past.empty':
     'まだ過去のチャットはありません。新しいチャットを始めると、このチャットはここに残ります。',
@@ -255,10 +257,6 @@ const studioChat = {
   'studioChat.queue.sendNowHint':
     'Claude の今のステップを止め、これらを1つのメッセージとして今すぐ読ませます',
   'studioChat.step.times': '×{count}',
-  'studioChat.picked.lead':
-    'シーンで選択したもの (特に指示がなければ、これだけを変更して):',
-  'studioChat.picked.label': 'シーンで選択したもの',
-  'studioChat.picked.remove': '{name} を外す',
   'studioChat.accounts.higgsfield': 'Higgsfield',
   'studioChat.accounts.higgsfieldReady': 'あなたの Claude Code 経由で接続済み',
   'studioChat.accounts.higgsfieldNote':

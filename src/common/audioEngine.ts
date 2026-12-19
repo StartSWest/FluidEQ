@@ -150,6 +150,19 @@ export interface IFluidEngineEndpoint {
    */
   slotsHeld?: TEngineSlotName[];
   /**
+   * What Windows runs on the endpoint, by its rules (`effects_run`), each
+   * effect named. Absent from a helper before the own-effects switch: a
+   * microphone's from 2026-11, an output's from 2026-12.
+   */
+  runs?: IOwnEffect[];
+  /**
+   * Its own effects — its maker's, and Windows' — were taken off by FluidEQ
+   * at the listener's press, and a record keeps them.
+   */
+  ownEffectsOff?: boolean;
+  /** What that switch took off, from the record. */
+  ownEffectsTaken?: IOwnEffect[];
+  /**
    * Set only by an install: on the endpoints `--attach-all` could not attach,
    * and on the outputs the engine was already on that it could not give
    * their processing mode — an explicit `attach <guid>` reports its one
@@ -191,6 +204,16 @@ export interface IFluidEngineStatus {
    */
   serviceCanWrite?: boolean;
   /**
+   * Whether this helper can switch an output's own effects off and back
+   * (`suspend-output-effects`, `restore-output-effects`). True only when the
+   * helper says so.
+   *
+   * An output's `runs` cannot stand in for it: helpers from before those
+   * commands report `runs` for outputs as well, and the Output card's switch
+   * was once offered over one of them — every press failed.
+   */
+  outputOwnEffects?: boolean;
+  /**
    * The microphones, apart from the outputs (`status`'s `microphones` list):
    * nothing that reads `endpoints` as the outputs may meet one. Absent from a
    * helper older than mic support.
@@ -198,22 +221,24 @@ export interface IFluidEngineStatus {
   microphones?: IFluidEngineMicrophone[];
 }
 
-/** A microphone as the setup helper reports it: an endpoint with a name. */
-/** One effect a microphone runs, by its class id and registered name. */
 /**
- * Where Windows runs a mic's effect, by the slot it reads it from: on each
- * app's recording (SFX, or the old LFX), on one processing mode such as
- * calls (MFX), or on everything the mic records (EFX, or the old GFX).
+ * Where Windows runs an endpoint's effect, by the slot it reads it from: on
+ * each app's stream (SFX, or the old LFX), on one processing mode such as
+ * calls or films (MFX), or on everything the endpoint carries (EFX, or the
+ * old GFX).
  */
-export type TMicEffectKind = 'stream' | 'mode' | 'endpoint';
+export type TOwnEffectKind = 'stream' | 'mode' | 'endpoint';
+/** The same, under the name the Mic tab's code was written with. */
+export type TMicEffectKind = TOwnEffectKind;
 
 /**
- * One effect as the setup helper names it from everything Windows keeps
- * about its class id (`setup/apo_names.h`). Everything past `name` is absent
- * from a helper before 2026-11-25, which named the class from `HKCR\CLSID`
- * alone and called every Windows 11 effects component unnamed.
+ * One effect a microphone or an output runs, as the setup helper names it
+ * from everything Windows keeps about its class id (`setup/apo_names.h`).
+ * Everything past `name` is absent from a helper before 2026-11-25, which
+ * named the class from `HKCR\CLSID` alone and called every Windows 11
+ * effects component unnamed.
  */
-export interface IMicEffect {
+export interface IOwnEffect {
   clsid: string;
   /** Empty only where Windows has no name for it anywhere. */
   name: string;
@@ -226,20 +251,14 @@ export interface IMicEffect {
   version?: string;
   /** Microsoft made it: part of Windows. */
   windows?: boolean;
-  kind?: TMicEffectKind;
+  kind?: TOwnEffectKind;
 }
+/** The same, under the name the Mic tab's code was written with. */
+export type IMicEffect = IOwnEffect;
 
+/** A microphone as the setup helper reports it: an endpoint with a name. */
 export interface IFluidEngineMicrophone extends IFluidEngineEndpoint {
   name: string;
-  /**
-   * What Windows runs on the mic, by its rules (`effects_run`): absent from
-   * a helper before the own-effects switch.
-   */
-  runs?: IMicEffect[];
-  /** Its own effects were taken off by FluidEQ, and a record keeps them. */
-  ownEffectsOff?: boolean;
-  /** What that switch took off, from the record. */
-  ownEffectsTaken?: IMicEffect[];
 }
 
 export interface IAudioEngineStatus {

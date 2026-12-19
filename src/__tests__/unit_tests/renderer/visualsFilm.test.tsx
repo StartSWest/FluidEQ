@@ -8,7 +8,7 @@ import {
   render,
   screen,
 } from '@testing-library/react';
-import { EditSlide } from 'renderer/components/featureTour/release25';
+import { FullscreenSlide } from 'renderer/components/featureTour/release25';
 import {
   FEATURE_FILMS,
   featureFilmCaptionUrl,
@@ -42,11 +42,11 @@ const renderSlide = async (locale: 'en' | 'de') => {
   window.localStorage.setItem('fluideq.locale', locale);
   const view = render(
     <I18nProvider>
-      <EditSlide actions={actions} />
+      <FullscreenSlide actions={actions} />
     </I18nProvider>,
   );
   await screen.findByRole('heading', {
-    name: translate(locale, 'tour.edit.title'),
+    name: translate(locale, 'tour.fullscreen.title'),
   });
   return view;
 };

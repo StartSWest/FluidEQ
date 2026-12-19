@@ -10,10 +10,6 @@ const studio = {
   'studio.stage.demoSong': '데모 곡에 맞춰 재생 중',
   'studio.stage.music': '음악과 함께',
   'studio.stage.calm': '진정',
-  'studio.stage.toCalm':
-    '누르면 진정으로 바뀝니다. 진정으로 설정한 바탕 화면 배경처럼 음악을 무시하는 느리고 조용한 애니메이션입니다. 이 무대만 바뀝니다.',
-  'studio.stage.toMusic':
-    '누르면 다시 음악에 맞춰 움직입니다. 재생 중인 곡에, 아무것도 재생하지 않을 때는 데모 곡에 맞춥니다.',
   'studio.picture.download': '이미지 저장',
   'studio.picture.downloaded': '이미지가 저장되었습니다',
   'studio.picture.downloadFailed': '이미지를 저장할 수 없습니다.',
@@ -35,6 +31,8 @@ const studio = {
   'studio.picture.fit': '핏',
   'studio.project.previous': '이전 프로젝트',
   'studio.project.next': '다음 프로젝트',
+  'studio.project.position': '{at} / {total}',
+  'studio.project.positionNone': '– / {total}',
   'studio.title': '스튜디오',
   'studio.description': 'AI로 장면을 만들고 라이브로 시청하세요',
   'studio.rail.blurb': '나만의 장면 만들기',
@@ -63,7 +61,6 @@ const studio = {
   'studio.action.addToLooks': '내 외모에 추가',
   'studio.action.playOnGraph': '그래프에서 재생',
   'studio.action.export': '내보내기…',
-  'studio.action.desktop': '데스크탑에 올려보세요...',
   'studio.action.publish': '게시…',
   'studio.action.import': '장면 파일 열기…',
   'studio.project.label': '프로젝트',
@@ -198,11 +195,13 @@ const studio = {
   'studio.publish.missing.name': '이름과 @핸들(맨 위)',
   'studio.publish.missing.category': '카테고리',
   'studio.publish.missing.size': '더 작은 장면',
+  'studio.publish.missing.grid': '격자 확인 통과',
   'studio.publish.missing.note': '새로운 점 한 줄',
   'studio.publish.missing.noteFirst': '장면 소개 한 줄',
   'studio.publish.missing.under': '{what}({section})',
   'studio.publish.writingButton': '한 줄을 쓰는 중…',
   'studio.publish.recordingButton': '미리보기를 녹화하는 중…',
+  'studio.publish.gridButton': '격자를 확인하는 중…',
   'studio.publish.needNote': '먼저 이 버전의 새로운 기능을 말해보세요.',
   'studio.publish.noteFirst': '이 장면에 대해',
   'studio.publish.notePlaceholderFirst':
@@ -263,6 +262,56 @@ const studio = {
   'studio.publish.sizeCode': '코드 및 설정',
   'studio.publish.tooLarge':
     '이 장면은 게시할 수 있는 최대 크기인 {limit}를 넘습니다. 아트워크를 줄이거나(이미지 수를 줄이거나 더 작게) AI에게 가볍게 만들어 달라고 요청하세요.',
+  'studio.publish.grid': '격자와 눈금',
+  'studio.publish.gridChecking': '확인 중 {done}/{total}',
+  'studio.publish.gridPassed': '격자에 맞음',
+  'studio.publish.gridFailed': '격자에서 벗어남',
+  'studio.publish.gridStopped': '중지됨',
+  'studio.publish.gridUnchecked': '확인 안 됨',
+  'studio.publish.gridCheckingLine':
+    '각 톤과 각 레벨을 장면에 들려주고 그래프와 dB 눈금에서 찾습니다. 모든 패널, 모든 범위, 파형을 낮춘 화면에서 확인합니다.',
+  'studio.publish.gridPassedLine':
+    '모든 톤이 제 선 위에, 모든 레벨이 dB 눈금 위에 놓입니다. 모든 패널, 모든 범위, 파형을 낮춘 화면에서도 마찬가지입니다.',
+  'studio.publish.gridStoppedLine':
+    '그래프 장면은 확인을 마친 뒤에 게시됩니다.',
+  'studio.publish.gridUncheckedLine':
+    '이 컴퓨터에서는 확인을 그릴 수 없었습니다. 장면은 확인 없이도 게시할 수 있습니다.',
+  'studio.publish.gridDark':
+    '톤이 울리는 곳에서 아무것도 빛나지 않습니다. 그래프 장면은 소리를 그래프를 따라 그립니다. 저음은 왼쪽, 고음은 오른쪽입니다.',
+  'studio.publish.gridShiftedUp':
+    '모든 톤이 제 선보다 {octaves}옥타브 오른쪽, 고음 쪽에 놓입니다.',
+  'studio.publish.gridShiftedDown':
+    '모든 톤이 제 선보다 {octaves}옥타브 왼쪽, 저음 쪽에 놓입니다.',
+  'studio.publish.gridStretchedWide':
+    '톤 사이가 격자 선보다 넓습니다. 장면이 소리를 그래프보다 넓게 펼쳐 그립니다.',
+  'studio.publish.gridStretchedNarrow':
+    '톤 사이가 격자 선보다 좁습니다. 장면이 소리를 그래프보다 좁게 몰아 그립니다.',
+  'studio.publish.gridUneven': '일부 톤이 제 선에서 벗어나 있습니다.',
+  'studio.publish.gridCheckingHeights': '높이 확인 중 {done}/{total}',
+  'studio.publish.gridHeightsFlat':
+    '음악이 나와도 아무것도 올라오지 않습니다. 그래프 장면은 각 레벨을 그래프 옆 dB 눈금을 따라 그립니다. 맨 위 선이 0 dB, 바닥이 −40 dB입니다.',
+  'studio.publish.gridHeightsLow':
+    '모든 레벨이 그래프 옆 dB 눈금의 제 선보다 약 {db} dB 낮게 놓입니다.',
+  'studio.publish.gridHeightsHigh':
+    '모든 레벨이 그래프 옆 dB 눈금의 제 선보다 약 {db} dB 높게 놓입니다.',
+  'studio.publish.gridHeightsSquashed':
+    '큰 소리와 작은 소리가 너무 가깝게 놓입니다. 장면이 그래프 옆 dB 눈금의 {percent}만큼만 올라옵니다.',
+  'studio.publish.gridHeightsStill':
+    '큰 소리와 작은 소리가 같은 높이에 놓입니다. 장면이 그래프 옆 dB 눈금을 따라 올라오지 않습니다.',
+  'studio.publish.gridHeightsStretched':
+    '큰 소리와 작은 소리가 너무 멀리 떨어져 놓입니다. 장면이 그래프 옆 dB 눈금의 {percent}만큼 올라옵니다.',
+  'studio.publish.gridHeightsUneven':
+    '일부 레벨이 dB 눈금의 제 선에서 벗어나 있습니다.',
+  'studio.publish.gridFixHint':
+    '장면의 채팅이 같은 확인을 실행하고 고칠 수 있습니다. 장면이 바뀔 때마다 확인이 자동으로 다시 실행됩니다.',
+  'studio.publish.gridOnGraph': 'EQ 그래프',
+  'studio.publish.gridStop': '중지',
+  'studio.publish.gridCheck': '확인',
+  'studio.publish.gridAgain': '다시 확인',
+  'studio.publish.gridAskChat': '채팅에 고쳐 달라고 하기',
+  'studio.publish.gridChatWorking': '채팅이 작업 중…',
+  'studio.publish.gridRequest':
+    '게시가 멈춰 있어. 이 그래프 장면이 EQ 격자나 dB 눈금에서 벗어나 있어. {problem} ({where}) check_grid를 실행하고, 알려 주는 문제를 고친 다음, 통과할 때까지 check_grid를 다시 실행해 줘.',
   'studio.publish.failed': '장면을 게시할 수 없습니다. 다시 시도해 보세요.',
   'studio.publish.officialCopy':
     '이 장면의 대부분은 FluidEQ의 장면 중 하나입니다. 그들로부터 아이디어를 얻고, 게시하기 전에 장면을 자신만의 것으로 만드십시오.',
@@ -327,8 +376,7 @@ const studio = {
   'studio.unfit.heavy': '이 컴퓨터에는 너무 무겁습니다.',
   'studio.unfit.unavailable': '이 컴퓨터에서는 그릴 수 없습니다.',
   'studio.unfit.file': '고쳐야 할 곳: {file}.',
-  'studio.notice.signedOut':
-    '이 장면을 저장하거나 바탕 화면에 올리려면 로그인하세요.',
+  'studio.notice.signedOut': '이 장면을 저장하려면 로그인하세요.',
   'studio.notice.saveFailed': '이 버전을 저장하지 못했습니다. 다시 시도하세요.',
   'studio.notice.exported':
     '{file}가 준비되었습니다. 누구에게 보내든 FluidEQ에서 열 수 있습니다.',
@@ -377,24 +425,24 @@ const studio = {
   'studio.import.changed':
     '해당 파일은 내보낸 후 변경되었으므로 FluidEQ는 해당 파일을 재생하지 않습니다.',
   'studio.import.blocked': '그 장면은 더 이상 사용할 수 없습니다.',
-  'studio.idea.pet.label': '내 애완동물, 살아있어요',
-  'studio.idea.pet.text':
-    '음악과 함께 살아있는 내 애완동물의 사진. 베이스와 함께 부드럽게 호흡하고, 부드러운 빛의 테두리가 모든 비트의 윤곽을 추적하고, 색상이 중음과 함께 따뜻하며, 고음과 함께 주변에서 작은 반짝임이 솟아납니다. 중요한 순간마다 그 뒤에는 색종이 조각이 새로운 색상으로 피어납니다. 침묵 속에서 그것은 천천히 숨을 쉴 뿐이다. 빛, 반짝임 및 움직이는 정도에 대한 슬라이더입니다. 대기 모드의 앱 주변에는 작은 발자국과 하트가 떠다닙니다.',
+  'studio.idea.line.label': '스튜디오 라인',
+  'studio.idea.line.text':
+    '스튜디오 장비처럼 정밀한 스펙트럼 분석기: 그래프의 실제 주파수 위로 빛나는 선 하나가 지나가고, 모든 주파수가 격자의 자기 선 바로 위에 있어 아무리 확대해도 부드럽고 선명합니다. 선 아래에는 부드러운 채움이 음악에 맞춰 숨 쉬고, 조금 더 어두운 두 번째 선이 방금 음악이 지나간 자리에 남으며, 모든 것이 광택 나는 검은 스튜디오 책상에 비칩니다. 선은 저음의 파란색에서 고음의 금색으로 따뜻해집니다. 조용할 때는 낮고 차분하게 쉽니다. 빛, 부드러움, 기울기 슬라이더.',
+  'studio.idea.columns.label': '유리 기둥',
+  'studio.idea.columns.text':
+    '거울 바닥 위에 늘어선 3D 유리 기둥. 3분의 1 옥타브마다 하나씩, 각 기둥이 그래프 격자의 자기 주파수 바로 위에 섭니다. 기둥은 음악에 맞춰 솟았다가 빠르게 내려오고, 그 위의 밝은 피크는 잠시 머물렀다가 천천히 내려옵니다. 큰 소리에 기둥 끝이 빛나고, 바닥은 모든 기둥을 비추며, 뒤로는 짙은 파란색 홀이 어둠 속으로 사라집니다. 조용할 때는 짧게 빛나는 기둥들로 쉽니다. 빛, 피크 홀드, 색상 슬라이더.',
+  'studio.idea.ridge.label': '오로라 능선',
+  'studio.idea.ridge.text':
+    '산 능선이 내 스펙트럼인 밤 풍경. 스카이라인의 봉우리 하나하나가 그래프 격자의 자기 주파수 바로 위에 서 있고, 왼쪽은 저음, 오른쪽은 고음이며, 음악에 맞춰 솟았다가 가라앉습니다. 그 위로 오로라가 중음에 일렁이고 별은 고음에 반짝입니다. 큰 순간마다 빛의 물결이 능선을 따라 달립니다. 조용할 때는 멈춘 하늘 아래 능선이 낮게 누워 있습니다. 오로라, 능선 높이, 별 슬라이더.',
   'studio.idea.city.label': '네온시티',
   'studio.idea.city.text':
-    '비 온 뒤 밤의 네온 도시. 스카이라인은 나의 스펙트럼입니다. 각 타워는 음악의 고유한 부분으로 솟아오릅니다. 왼쪽은 저음, 오른쪽은 고음이며, 파도의 높이와 위치에 따라 서 있습니다. 창문은 중간 소리와 함께 깜박이고, 옥상 신호등은 박자에 맞춰 깜박이며, 매 순간마다 기차가 앞쪽의 다리를 건너갑니다. 젖은 거리는 모든 것을 반영하고 파형으로 잔물결을 일으킵니다. 침묵 속에서 오직 교통만이 기어다닌다. 비, 창문 및 네온 불빛을 위한 슬라이더. 주변 모드의 앱 주변: 부드러운 도시의 불빛이 보케처럼 떠다닙니다.',
+    '비 갠 밤의 네온 도시. 스카이라인이 내 스펙트럼입니다: 각 빌딩이 그래프 격자의 자기 주파수 바로 위에 서 있고, 왼쪽은 저음, 오른쪽은 고음이며, 자기 음역에 맞춰 솟아오릅니다. 창문은 중음에 켜지고, 옥상 경고등은 비트에 깜박이며, 젖은 거리가 모든 것을 비춥니다. 큰 순간마다 앞쪽 다리를 기차가 건넙니다. 조용할 때는 차량 행렬만 천천히 움직입니다. 비, 창문, 네온 빛 슬라이더.',
   'studio.idea.sea.label': '심해',
   'studio.idea.sea.text':
-    '밤에는 바다 깊은 곳. 빛나는 해파리가 내 파도 속에 떠다니고, 저음과 함께 종소리가 울리고, 중음과 함께 긴 촉수가 흔들리고, 고음과 함께 반짝이는 플랑크톤과 희미한 광선이 위에서 아래로 표류합니다. 작은 물고기 떼가 비트에 맞춰 빠르게 지나가고, 중요한 순간마다 고래의 그림자가 등을 가로질러 미끄러지듯 움직입니다. 모든 것이 침묵 속에서 잔잔한 표류로 느려집니다. 빛, 깊이 및 해파리 수에 대한 슬라이더입니다. 대기 모드의 앱 주변: 거품이 천천히 올라갑니다.',
-  'studio.idea.vinyl.label': '바이닐',
-  'studio.idea.vinyl.text':
-    '어둡고 따뜻한 방에서 위에서 본 레코드 플레이어. 레코드는 일정한 속도로 회전하며 그루브는 링 모양으로 빛나고 라벨 근처에서는 베이스가, 가장자리에서는 고음이 켜집니다. 스타일러스는 박자마다 빛을 내며 작은 불꽃을 일으키며, 라벨의 색상은 중간 부분에 따라 바뀌고, 고음 부분에서는 램프 조명에 먼지가 떠다닙니다. 매 순간마다 빛의 고리가 음반 전체를 휩쓸고 지나갑니다. 침묵 속에서 그것은 계속 회전하고, 은은한 조명을 받습니다. 회전 속도, 빛 및 먼지를 위한 슬라이더. 대기 모드의 앱 주변: 음표가 위쪽으로 표류합니다.',
+    '밤의 깊은 바다. 해저를 가로지르는 빛나는 산호초가 내 스펙트럼입니다: 각 가지가 그래프 격자의 자기 주파수 바로 위에 서 있고 자기 음역에 맞춰 자랍니다. 산호초 위의 해파리는 저음에 맞춰 고동치고, 플랑크톤은 고음에 반짝이며, 빛줄기는 중음에 맞춰 내려옵니다. 큰 순간마다 고래의 그림자가 뒤쪽을 미끄러지듯 지나갑니다. 조용할 때는 산호초가 희미하게 빛나며 흔들립니다. 빛, 깊이, 플랑크톤 슬라이더.',
   'studio.idea.fire.label': '캠프파이어',
   'studio.idea.fire.text':
-    '별빛 아래 소나무 숲에서 캠프파이어를 합니다. 불꽃은 나의 스펙트럼이며, 나의 파도 속에 서 있습니다. 각각의 불의 혀는 음악의 고유한 부분에 맞춰 도약합니다. 하이햇 위에서 불씨가 날아오르고, 베이스와 함께 통나무가 더 깊게 빛나고, 중음과 함께 주위의 나무들이 불빛을 받고, 고음과 함께 별들이 반짝입니다. 매 순간마다 나선형의 불꽃이 밤하늘로 올라갑니다. 침묵 속에서 그것은 낮고 꾸준하게 타오른다. 화재 크기, 불씨 및 연기에 대한 슬라이더입니다. 대기 모드의 앱 주변: 반딧불이가 돌아다니고 몇 개의 불꽃이 솟아오릅니다.',
-  'studio.idea.sunset.label': '골든아워',
-  'studio.idea.sunset.text':
-    '황금시간대의 산골짜기. 먼 능선은 나의 스펙트럼이며, 내 파도 안의 음악의 일부로 상승하고 안정되며, 거리가 멀어짐에 따라 안개로 희미해집니다. 낮은 태양은 저음으로 부드럽게 부풀고, 구름은 중음으로 붉게 물들고, 아래 강은 고음으로 반짝입니다. 매 순간마다 새 떼가 매번 다른 방식으로 태양을 가로질러 날아갑니다. 침묵 속에는 구름만이 떠다닌다. 태양 높이, 안개 및 구름에 대한 슬라이더입니다. 대기 모드의 앱 주변: 가끔 새 몇 마리가 활공합니다.',
+    '별빛 아래 소나무 숲의 모닥불. 불꽃이 내 스펙트럼입니다: 각 불길이 그래프 격자의 자기 주파수 바로 위에 서 있고 자기 음역에 맞춰 솟구칩니다. 불티는 심벌에 맞춰 날아오르고, 장작은 저음에 더 깊게 달아오르며, 주변 나무는 중음에 불빛을 받고, 별은 고음에 반짝입니다. 큰 순간마다 불꽃이 나선을 그리며 밤하늘로 올라갑니다. 조용할 때는 낮고 고르게 탑니다. 불 크기, 불티, 연기 슬라이더.',
   'studio.prompt.label': 'AI 프롬프트',
   'studio.hears.level': '전반적인 음량',
   'studio.hears.beat': '모든 비트의 맥박',
@@ -672,6 +720,8 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms}ms',
   'studio.settings.reset': '재설정',
+  'studio.settings.undo': '실행 취소',
+  'studio.settings.undoHint': '재설정하기 전의 설정으로 되돌립니다.',
   'studio.settings.resetsToScene':
     '재설정은 이를 장면의 자체 설정으로 되돌립니다.',
   'studio.settings.resetsToPublished':
@@ -728,9 +778,14 @@ const studio = {
   'studio.grid.label': '그래프 그리드 표시',
   'studio.grid.hint':
     '장면 위의 주파수 및 레벨 선과 그래프에서 공간을 차지하므로 파도와 장면의 각 부분이 어디에 도달하는지 측정할 수 있습니다.',
+  'studio.scale.label': '주파수 범위와 기울기',
+  'studio.scale.hint':
+    '그래프가 보여 주는 주파수와 장면이 듣는 스펙트럼의 기울기',
+  'studio.scale.note':
+    '그래프의 보기 메뉴와 같은 설정입니다. 그곳도 함께 바뀝니다.',
   'studio.performance.title': '성능',
   'studio.performance.hint':
-    '그래프, 이 단계 및 데스크탑에 대한 하나의 선택: 그래프 메뉴와 동일한 행입니다.',
+    '그래프와 이 스테이지에 하나의 선택: 그래프 메뉴와 같은 항목입니다.',
   'studio.cost.full': '원활하게 실행',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size}%',
   'studio.cost.readingRate': '{fps}fps · {size}%',
@@ -891,6 +946,8 @@ const studio = {
     '이 버전에 대한 한 줄입니다. 게시할 때 메모로 제안됩니다.',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': '저장 안 됨',
+  'studio.notes.save': '저장',
+  'studio.notes.discard': '버리기',
   'studio.notes.showFile': '파일 보기',
   'studio.notes.saveFailed': '메모를 저장할 수 없습니다. 다시 시도하세요.',
   'studio.notes.changedOutside':
@@ -943,117 +1000,6 @@ const studio = {
   'studio.agent.hearing': 'AI 듣기',
   'studio.agent.hearingIdle': '장면에 원하는 노래를 재생하세요.',
   'studio.agent.hearingSong': '지금까지 이 노래의 {time}',
-  'studio.edit.switch': '편집',
-  'studio.edit.switchHint':
-    '장면 속 사물을 골라 직접 움직이거나 AI에게 알려 줄 수 있습니다',
-  'studio.edit.tool.move': '이동',
-  'studio.edit.tool.turn': '회전',
-  'studio.edit.tool.size': '크기 조절',
-  'studio.edit.snap': '스냅',
-  'studio.edit.snapHint': '4분의 1 단위로 이동, 15° 단위로 회전',
-  'studio.edit.freeze': '음악 멈추기',
-  'studio.edit.freezeHint': '편집하는 동안 장면을 멈춰 둡니다',
-  'studio.edit.undo': '실행 취소',
-  'studio.edit.redo': '다시 실행',
-  'studio.edit.saving': '저장 중…',
-  'studio.edit.view.free': '둘러보기',
-  'studio.edit.view.freeHint':
-    '드래그하면 둘러보고, Shift+드래그하면 옆으로 이동하고, 휠로 가까이 갑니다. 장면 자체의 카메라는 그대로입니다.',
-  'studio.edit.view.top': '위',
-  'studio.edit.view.front': '앞',
-  'studio.edit.view.side': '옆',
-  'studio.edit.view.keep': '장면의 카메라로 사용',
-  'studio.edit.view.keepHint': '보는 사람이 여기에서 장면을 보게 됩니다',
-  'studio.edit.list.title': '이 장면 안',
-  'studio.edit.list.find': '사물 찾기…',
-  'studio.edit.list.empty': '일치하는 항목이 없습니다.',
-  'studio.edit.kind.mesh': '도형',
-  'studio.edit.kind.instances': '복사본들',
-  'studio.edit.kind.points': '점들',
-  'studio.edit.kind.ribbon': '리본',
-  'studio.edit.kind.terrain': '지면',
-  'studio.edit.kind.model': '3D 모델',
-  'studio.edit.kind.light': '조명',
-  'studio.edit.kind.group': '그룹',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': '숨기기',
-  'studio.edit.rename': '이름 바꾸기',
-  'studio.edit.copy': '복사본 만들기',
-  'studio.edit.group': '그룹으로 묶기',
-  'studio.edit.delete': '삭제',
-  'studio.edit.ask': '이것에 대해 AI에게 묻기',
-  'studio.edit.add': '추가',
-  'studio.edit.add.box': '상자',
-  'studio.edit.add.ball': '공',
-  'studio.edit.add.light': '조명',
-  'studio.edit.add.group': '빈 그룹',
-  'studio.edit.add.ask': 'AI에게 만들어 달라고 하기',
-  'studio.edit.add.askDraft': '장면에 추가해 줘: ',
-  'studio.edit.place': '위치',
-  'studio.edit.turn': '회전',
-  'studio.edit.size': '크기',
-  'studio.edit.shadow': '그림자를 드리움',
-  'studio.edit.follows': '스스로 움직임',
-  'studio.edit.stay': '여기에 고정하기',
-  'studio.edit.stayHint':
-    '움직임을 표시된 숫자로 바꿉니다. 드래그하면 움직임을 유지한 채 옮깁니다.',
-  'studio.edit.hint':
-    '사물을 클릭해 선택하세요. 다시 클릭하면 그 일부를 선택합니다.',
-  'studio.edit.flat.title': '그려진 장면',
-  'studio.edit.flat.body':
-    '이 장면은 코드로 그린 한 장의 그림이라 따로 잡을 수 있는 사물이 없습니다. 원하는 부분을 표시하면 AI가 그 부분만 바꿉니다.',
-  'studio.edit.flat.pin': '지점 표시',
-  'studio.edit.flat.box': '영역 표시',
-  'studio.edit.flat.clear': '표시 지우기',
-  'studio.edit.flat.removeMark': '표시 {number} 지우기',
-  'studio.edit.flat.send': '표시를 AI에게 보내기',
-  'studio.edit.flat.rebuild': 'AI에게 3D로 다시 만들어 달라고 하기',
-  'studio.edit.flat.rebuildWhy':
-    '사물을 직접 드래그하려면 3D 장면이 필요합니다.',
-  'studio.edit.flat.rebuildDraft':
-    '이 장면을 같은 모습의 3D 월드로 다시 만들어서 사물을 직접 움직일 수 있게 해 줘.',
-  'studio.edit.failure.mismatch':
-    '이 장면 파일의 일부 사물이 그려지지 않아 직접 편집할 수 없습니다. AI에게 장면을 고쳐 달라고 하세요.',
-  'studio.edit.failure.formula':
-    '이 값의 수식이 너무 길어 더 옮길 수 없습니다. AI에게 바꿔 달라고 하세요.',
-  'studio.edit.failure.refused': '장면에 그 변경을 담을 수 없습니다.',
-  'studio.edit.failure.missing':
-    '선택한 뒤에 그 사물이 바뀌었습니다. 다시 선택하세요.',
-  'studio.edit.failure.failed': '변경 사항을 저장하지 못했습니다.',
-  'studio.edit.save': '저장',
-  'studio.edit.saveHint': '저장하기 전에는 장면에 아무것도 기록되지 않습니다',
-  'studio.edit.discard': '버리기',
-  'studio.edit.discardHint':
-    '마지막 저장 이후의 모든 변경을 잊고 장면을 원래대로 되돌립니다',
-  'studio.edit.unsaved': '저장 안 됨 {count}개',
-  'studio.edit.many': '{count}개',
-  'studio.edit.show': '보이기',
-  'studio.edit.lockShort': '잠금',
-  'studio.edit.parent': '전체',
-  'studio.edit.parentHint': '이것이 속한 전체를 선택합니다',
-  'studio.edit.solo': '솔로',
-  'studio.edit.soloHint':
-    '작업하는 동안 선택한 것만 보여 주고 나머지는 숨깁니다. 장면은 아무것도 바뀌지 않습니다.',
-  'studio.edit.copyNote':
-    '하나의 규칙이 그리는 여러 복사본 중 하나입니다. 이것만 바꾸려면 AI에게 요청하고, 모두 움직이려면 전체를 선택하세요.',
-  'studio.edit.expand': '펼치기',
-  'studio.edit.collapse': '접기',
-  'studio.edit.unlock': '잠금 해제',
-  'studio.edit.lockedHint':
-    '잠김: 고르고 AI에게 물어볼 수는 있지만 움직일 수는 없습니다. 누르면 잠금이 풀립니다.',
-  'studio.edit.unlockedHint':
-    '잠금 해제됨: 움직일 수 있습니다. 누르면 다시 잠급니다.',
-  'studio.edit.lockedWhy':
-    '잠겨 있습니다. 움직이거나 삭제하려면 잠금을 해제하세요.',
-  'studio.edit.hideHint':
-    '편집하는 동안만 숨깁니다. 장면 자체는 바뀌지 않습니다.',
-  'studio.edit.soloOn': '단독으로 표시 중입니다. 누르면 모두 다시 보입니다.',
-  'studio.edit.soloInside': '안에 있는 것이 단독으로 표시됩니다',
-  'studio.edit.offInScene': '장면에서 꺼짐',
-  'studio.edit.turnOn': '켜기',
-  'studio.edit.turnOnHint':
-    '장면 자체에서 꺼져 있습니다. 다시 켜면 저장할 때 유지됩니다.',
-  'studio.edit.panHint': 'Space를 누른 채 끌면 보기를 옮길 수 있습니다.',
 } satisfies Partial<Dictionary>;
 
 export default studio;

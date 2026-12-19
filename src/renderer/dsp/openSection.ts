@@ -63,3 +63,24 @@ export const writeOpenDspSection = (section: TDspSection): void => {
     // forgets, which is where it started.
   }
 };
+
+/** Asked of a DSP page already open: show this section (`openDspSection`). */
+export const OPEN_DSP_SECTION_EVENT = 'fluideq-open-dsp-section';
+
+/** The section an `OPEN_DSP_SECTION_EVENT` names, if it is one. */
+export const dspSectionOf = (event: Event): TDspSection | undefined => {
+  const { detail } = event as CustomEvent<unknown>;
+  return KNOWN.find((section) => section === detail);
+};
+
+/**
+ * The DSP page on `section`, whether it opens next or is open already: the
+ * choice is remembered for the page that mounts, and told to the one that
+ * is mounted. A preset being made opens on its Curve this way.
+ */
+export const openDspSection = (section: TDspSection): void => {
+  writeOpenDspSection(section);
+  window.dispatchEvent(
+    new CustomEvent<TDspSection>(OPEN_DSP_SECTION_EVENT, { detail: section }),
+  );
+};

@@ -12,6 +12,7 @@ import {
   NORMALIZER_LOUDNESS_PEAK_MARGIN_DB,
 } from '../../common/dsp/chain';
 import { ILibraryNormalizationAnalysis } from '../../common/library/types';
+import createSilentAudioContext from '../audio/silentAudioContext';
 import nextTask from '../../common/nextTask';
 import {
   ABSOLUTE_GATE_LUFS,
@@ -83,7 +84,9 @@ export const analyzeInputTrack = async (
     typeof hinted === 'number' && Number.isFinite(hinted) && hinted >= 8_000
       ? Math.min(192_000, hinted)
       : 48_000;
-  const context = new AudioContext({ sampleRate: analysisRate });
+  // Only decodes: a default sink would open a playback stream per track
+  // measured, beside the one playing it (`silentAudioContext.ts`).
+  const context = createSilentAudioContext({ sampleRate: analysisRate });
   let decoded: AudioBuffer | undefined;
   let resolveAbort: (() => void) | undefined;
   const aborted = new Promise<undefined>((resolve) => {

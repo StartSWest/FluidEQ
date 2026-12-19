@@ -13,10 +13,6 @@ const studio = {
   'studio.stage.demoSong': 'Playing to the demo song',
   'studio.stage.music': 'With the music',
   'studio.stage.calm': 'Calm',
-  'studio.stage.toCalm':
-    'Press for Calm: the slow, quiet animation a desktop background set to Calm plays, ignoring the music. Only this stage changes.',
-  'studio.stage.toMusic':
-    'Press to move with the music again: what is playing, or the demo song while nothing plays.',
   'studio.picture.download': 'Save image',
   'studio.picture.downloaded': 'Image saved',
   'studio.picture.downloadFailed': 'Could not save the image.',
@@ -39,6 +35,8 @@ const studio = {
   'studio.picture.fit': 'Fit',
   'studio.project.previous': 'Previous project',
   'studio.project.next': 'Next project',
+  'studio.project.position': '{at} of {total}',
+  'studio.project.positionNone': '– of {total}',
   'studio.title': 'Studio',
   'studio.description': 'Make scenes with your AI and watch them live',
   'studio.rail.blurb': 'Build your own scenes',
@@ -69,7 +67,6 @@ const studio = {
   'studio.action.addToLooks': 'Add to my looks',
   'studio.action.playOnGraph': 'Play on the graph',
   'studio.action.export': 'Export…',
-  'studio.action.desktop': 'Put on desktop…',
   'studio.action.publish': 'Publish…',
   'studio.action.import': 'Open a scene file…',
 
@@ -210,11 +207,13 @@ const studio = {
   'studio.publish.missing.name': 'your name and @handle, at the top',
   'studio.publish.missing.category': 'a category',
   'studio.publish.missing.size': 'a smaller scene',
+  'studio.publish.missing.grid': 'a passed grid check',
   'studio.publish.missing.note': 'a line on what is new',
   'studio.publish.missing.noteFirst': 'a line about the scene',
   'studio.publish.missing.under': '{what}, under {section}',
   'studio.publish.writingButton': 'Writing the line…',
   'studio.publish.recordingButton': 'Recording the preview…',
+  'studio.publish.gridButton': 'Checking the grid…',
   'studio.publish.needNote': 'Say what is new in this version first',
   'studio.publish.noteFirst': 'About this scene',
   'studio.publish.notePlaceholderFirst':
@@ -274,6 +273,56 @@ const studio = {
   'studio.publish.sizeCode': 'Code and settings',
   'studio.publish.tooLarge':
     'This scene is over {limit}, the most a scene can be published at. Make its artwork smaller (fewer or smaller pictures), or ask your AI to slim it down.',
+  'studio.publish.grid': 'Grid and scale',
+  'studio.publish.gridChecking': 'Checking {done} of {total}',
+  'studio.publish.gridPassed': 'On the grid',
+  'studio.publish.gridFailed': 'Off the grid',
+  'studio.publish.gridStopped': 'Stopped',
+  'studio.publish.gridUnchecked': 'Not checked',
+  'studio.publish.gridCheckingLine':
+    'Each tone and each level is played to the scene and found on the graph and its dB scale: on every panel, at every span and with the wave lowered.',
+  'studio.publish.gridPassedLine':
+    'Every tone lands on its line and every level on the dB scale: on every panel, at every span and with the wave lowered.',
+  'studio.publish.gridStoppedLine':
+    'A graph scene is published once it has been checked.',
+  'studio.publish.gridUncheckedLine':
+    'This computer could not draw the check. The scene can be published without it.',
+  'studio.publish.gridDark':
+    'Nothing lights up where a tone plays. A graph scene draws the sound along the graph: the bass on the left, the treble on the right.',
+  'studio.publish.gridShiftedUp':
+    'Every tone lands {octaves} octaves to the right of its line, toward the treble.',
+  'studio.publish.gridShiftedDown':
+    'Every tone lands {octaves} octaves to the left of its line, toward the bass.',
+  'studio.publish.gridStretchedWide':
+    'The tones stand wider apart than the grid’s lines: the scene spreads the sound over more than the graph.',
+  'studio.publish.gridStretchedNarrow':
+    'The tones stand closer together than the grid’s lines: the scene squeezes the sound into less than the graph.',
+  'studio.publish.gridUneven': 'Some tones land off their lines.',
+  'studio.publish.gridCheckingHeights': 'Checking heights {done} of {total}',
+  'studio.publish.gridHeightsFlat':
+    'Nothing rises when the music plays. A graph scene draws each level up the dB scale beside the graph: 0 dB on its top line, −40 dB at its floor.',
+  'studio.publish.gridHeightsLow':
+    'Every level stands about {db} dB under its line on the dB scale beside the graph.',
+  'studio.publish.gridHeightsHigh':
+    'Every level stands about {db} dB over its line on the dB scale beside the graph.',
+  'studio.publish.gridHeightsSquashed':
+    'Loud and quiet music stand too close together: the scene rises only {percent} as far as the dB scale beside the graph.',
+  'studio.publish.gridHeightsStill':
+    'Loud and quiet music stand at the same height: the scene does not rise along the dB scale beside the graph.',
+  'studio.publish.gridHeightsStretched':
+    'Loud and quiet music stand too far apart: the scene rises {percent} as far as the dB scale beside the graph.',
+  'studio.publish.gridHeightsUneven':
+    'Some levels stand off their lines on the dB scale.',
+  'studio.publish.gridFixHint':
+    'The scene’s chat can run this same check and fix it. The check runs again by itself whenever the scene changes.',
+  'studio.publish.gridOnGraph': 'EQ graph',
+  'studio.publish.gridStop': 'Stop',
+  'studio.publish.gridCheck': 'Check',
+  'studio.publish.gridAgain': 'Check again',
+  'studio.publish.gridAskChat': 'Ask the chat to fix it',
+  'studio.publish.gridChatWorking': 'The chat is working…',
+  'studio.publish.gridRequest':
+    'Publishing is held: this graph scene is off the EQ grid or its dB scale. {problem} ({where}) Run check_grid, fix what it reports, and run check_grid again until it passes.',
   'studio.publish.failed': 'The scene could not be published. Try again.',
   'studio.publish.officialCopy':
     'Most of this scene is one of FluidEQ’s own. Take ideas from them, but make the scene your own before you publish it.',
@@ -340,8 +389,7 @@ const studio = {
   'studio.unfit.heavy': 'It’s too heavy for this computer.',
   'studio.unfit.unavailable': 'This computer can’t draw it.',
   'studio.unfit.file': '{file} needs fixing.',
-  'studio.notice.signedOut':
-    'Sign in to keep this scene in your looks or put it on your desktop.',
+  'studio.notice.signedOut': 'Sign in to keep this scene in your looks.',
   'studio.notice.saveFailed':
     'This version couldn’t be saved to your looks. Try again.',
   'studio.notice.exported':
@@ -395,24 +443,24 @@ const studio = {
     'That file was changed after it was exported, so FluidEQ will not play it.',
   'studio.import.blocked': 'That scene is no longer available.',
 
-  'studio.idea.pet.label': 'My pet, alive',
-  'studio.idea.pet.text':
-    "My pet's photo, alive with the music. It breathes gently with the bass, a soft rim of light traces its outline on every beat, its colours warm with the mids, and tiny sparkles rise around it with the treble. On each big moment, a burst of confetti blooms behind it in a new colour. In silence it only breathes, slowly. Sliders for glow, sparkles and how much it moves. Around the app in Ambient mode: little paw prints and hearts drifting by.",
+  'studio.idea.line.label': 'Studio line',
+  'studio.idea.line.text':
+    "A spectrum analyser as fine as studio gear: one glowing line over the graph's real frequencies, each frequency over its own grid line, smooth and sharp however close I look. A soft fill under it breathes with the music, a dimmer second line lingers where the music just was, and it all reflects in a polished black studio desk. The line warms from blue in the bass to gold in the treble. In silence it rests low and calm. Sliders for glow, smoothness and tilt.",
+  'studio.idea.columns.label': 'Glass columns',
+  'studio.idea.columns.text':
+    "A 3D row of glass columns on a mirror floor, one for each third of an octave, each standing exactly over its frequency on the graph's grid. They leap with the music and drop back quickly, while a bright peak above each one holds and floats down slowly. Their tops glow on loud notes, the floor reflects every column, and a deep blue hall fades into the dark behind them. In silence they rest as short glowing stubs. Sliders for glow, peak hold and colour.",
+  'studio.idea.ridge.label': 'Aurora ridge',
+  'studio.idea.ridge.text':
+    "A night landscape whose mountain ridge is my spectrum: every peak of the skyline stands over its own frequency on the graph's grid, bass on the left and treble on the right, rising and settling with the music. An aurora above it ripples with the mids and the stars twinkle with the treble. On each big moment a wave of light runs along the ridge. In silence the ridge lies low under a still sky. Sliders for aurora, ridge height and stars.",
   'studio.idea.city.label': 'Neon city',
   'studio.idea.city.text':
-    "A neon city at night after the rain. The skyline is my spectrum: each tower rises with its own part of the music, bass on the left and treble on the right, standing where my wave's height and position put it. Windows flicker on with the mids, rooftop beacons blink on the beat, and on each big moment a train crosses the bridge in front. The wet street mirrors it all and ripples with the waveform. In silence only the traffic crawls. Sliders for rain, windows and neon glow. Around the app in Ambient mode: soft city lights drifting like bokeh.",
+    "A neon city at night after the rain. The skyline is my spectrum: each tower stands over its own frequency on the graph's grid, bass on the left and treble on the right, and rises with its part of the music. Windows flicker on with the mids, rooftop beacons blink on the beat, and the wet street mirrors it all. On each big moment a train crosses the bridge in front. In silence only the traffic crawls. Sliders for rain, windows and neon glow.",
   'studio.idea.sea.label': 'Deep sea',
   'studio.idea.sea.text':
-    "Deep in the ocean at night. A glowing jellyfish floats inside my wave, its bell pulsing with the bass and its long tentacles swaying with the mids, while plankton sparkles with the treble and faint light rays drift down from above. A small school of fish darts past on the beat, and on each big moment a whale's shadow glides across the back. Everything slows to a calm drift in silence. Sliders for glow, depth and how many jellyfish. Around the app in Ambient mode: bubbles rising slowly.",
-  'studio.idea.vinyl.label': 'Vinyl',
-  'studio.idea.vinyl.text':
-    "A record player seen from above, in a dim, warm room. The record spins at a steady speed and its grooves light up in rings, bass near the label and treble at the edge. The stylus glows and throws tiny sparks on every beat, the label's colours shift with the mids, and dust floats in the lamp light with the treble. On each big moment a ring of light sweeps out across the record. In silence it keeps turning, softly lit. Sliders for spin speed, glow and dust. Around the app in Ambient mode: musical notes drifting upward.",
+    "Deep in the ocean at night. Across the seabed, a reef of glowing coral is my spectrum: each branch stands over its own frequency on the graph's grid and grows with its part of the music. A jellyfish pulses with the bass above the reef, plankton sparkles with the treble and light rays drift down with the mids. On each big moment a whale's shadow glides across the back. In silence the reef glows faintly and sways. Sliders for glow, depth and plankton.",
   'studio.idea.fire.label': 'Campfire',
   'studio.idea.fire.text':
-    'A campfire in a pine forest under the stars. The flames are my spectrum, standing in my wave: each tongue of fire leaps with its own part of the music. Embers fly up on the hi-hats, the logs glow deeper with the bass, the trees around catch the firelight with the mids, and the stars twinkle with the treble. On each big moment a spiral of sparks climbs into the night. In silence it burns low and steady. Sliders for fire size, embers and smoke. Around the app in Ambient mode: fireflies wandering and a few sparks rising.',
-  'studio.idea.sunset.label': 'Golden hour',
-  'studio.idea.sunset.text':
-    'A mountain valley at golden hour. The far ridgelines are my spectrum, rising and settling with their own parts of the music inside my wave, fading into haze with distance. The low sun swells softly with the bass, the clouds blush with the mids, and the river below glitters with the treble. On each big moment a flock of birds sweeps across the sun, a different way each time. In silence only the clouds drift. Sliders for sun height, haze and clouds. Around the app in Ambient mode: a few birds gliding across now and then.',
+    "A campfire in a pine forest under the stars. The flames are my spectrum: each tongue of fire stands over its own frequency on the graph's grid and leaps with its part of the music. Embers fly up on the hi-hats, the logs glow deeper with the bass, the trees catch the firelight with the mids and the stars twinkle with the treble. On each big moment a spiral of sparks climbs into the night. In silence it burns low and steady. Sliders for fire size, embers and smoke.",
 
   'studio.prompt.label': 'The AI prompt',
 
@@ -703,6 +751,9 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms} ms',
   'studio.settings.reset': 'Reset',
+  'studio.settings.undo': 'Undo',
+  'studio.settings.undoHint':
+    'Undo puts back the settings you had before Reset.',
   'studio.settings.resetsToScene':
     'Reset puts these back to the scene’s own settings.',
   'studio.settings.resetsToPublished':
@@ -768,10 +819,15 @@ const studio = {
   'studio.grid.label': 'Show the graph grid',
   'studio.grid.hint':
     'Its frequency and level lines over the scene, with the room they take on the graph, so you can measure where the wave and each part of the scene land.',
+  'studio.scale.label': 'Frequency range and slope',
+  'studio.scale.hint':
+    'How the graph spans the frequencies and tips the spectrum the scene hears',
+  'studio.scale.note':
+    'The same choice as in the graph’s View menu: it changes there too.',
 
   'studio.performance.title': 'Performance',
   'studio.performance.hint':
-    'One choice for the graph, this stage and the desktop: the same rows as the graph’s menu.',
+    'One choice for the graph and this stage: the same rows as the graph’s menu.',
   'studio.cost.full': 'Runs smoothly',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size}%',
   'studio.cost.readingRate': '{fps} fps · {size}%',
@@ -935,6 +991,8 @@ const studio = {
     'One line about this version. Publish offers it as the note.',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': 'Not saved',
+  'studio.notes.save': 'Save',
+  'studio.notes.discard': 'Discard',
   'studio.notes.showFile': 'Show the file',
   'studio.notes.saveFailed': "The notes couldn't be saved. Try again.",
   'studio.notes.changedOutside':
@@ -989,115 +1047,6 @@ const studio = {
   'studio.agent.hearing': 'Listening for your AI',
   'studio.agent.hearingIdle': 'Play the song you want the scene for.',
   'studio.agent.hearingSong': '{time} of this song so far',
-  'studio.edit.switch': 'Edit',
-  'studio.edit.switchHint':
-    'Pick things in the scene to move them by hand or tell the AI about them',
-  'studio.edit.tool.move': 'Move',
-  'studio.edit.tool.turn': 'Turn',
-  'studio.edit.tool.size': 'Resize',
-  'studio.edit.snap': 'Snap',
-  'studio.edit.snapHint': 'Move in quarter steps, turn in 15° steps',
-  'studio.edit.freeze': 'Freeze the music',
-  'studio.edit.freezeHint': 'Hold the scene still while you edit',
-  'studio.edit.undo': 'Undo',
-  'studio.edit.redo': 'Redo',
-  'studio.edit.saving': 'Saving…',
-  'studio.edit.view.free': 'Look around',
-  'studio.edit.view.freeHint':
-    "Drag to look around, Shift-drag to slide, wheel to move closer. The scene's own camera stays as it is.",
-  'studio.edit.view.top': 'Top',
-  'studio.edit.view.front': 'Front',
-  'studio.edit.view.side': 'Side',
-  'studio.edit.view.keep': "Use as the scene's camera",
-  'studio.edit.view.keepHint': 'Viewers will see the scene from here',
-  'studio.edit.list.title': 'In this scene',
-  'studio.edit.list.find': 'Find a thing…',
-  'studio.edit.list.empty': 'Nothing matches.',
-  'studio.edit.kind.mesh': 'Shape',
-  'studio.edit.kind.instances': 'Copies',
-  'studio.edit.kind.points': 'Points',
-  'studio.edit.kind.ribbon': 'Ribbon',
-  'studio.edit.kind.terrain': 'Ground',
-  'studio.edit.kind.model': '3D model',
-  'studio.edit.kind.light': 'Light',
-  'studio.edit.kind.group': 'Group',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': 'Hide',
-  'studio.edit.rename': 'Rename',
-  'studio.edit.copy': 'Make a copy',
-  'studio.edit.group': 'Group',
-  'studio.edit.delete': 'Delete',
-  'studio.edit.ask': 'Ask the AI about this',
-  'studio.edit.add': 'Add',
-  'studio.edit.add.box': 'Box',
-  'studio.edit.add.ball': 'Ball',
-  'studio.edit.add.light': 'Light',
-  'studio.edit.add.group': 'Empty group',
-  'studio.edit.add.ask': 'Ask the AI to make something',
-  'studio.edit.add.askDraft': 'Add to the scene: ',
-  'studio.edit.place': 'Place',
-  'studio.edit.turn': 'Turn',
-  'studio.edit.size': 'Size',
-  'studio.edit.shadow': 'Casts a shadow',
-  'studio.edit.follows': 'Moves on its own',
-  'studio.edit.stay': 'Make it stay here',
-  'studio.edit.stayHint':
-    'Replaces its motion with the numbers shown. Dragging keeps the motion and shifts it.',
-  'studio.edit.hint':
-    'Click a thing to pick it. Click it again to pick a part of it.',
-  'studio.edit.flat.title': 'A painted scene',
-  'studio.edit.flat.body':
-    'This scene is one picture painted by code, so it has no separate things to grab. Mark the part you mean and the AI changes just that.',
-  'studio.edit.flat.pin': 'Pin a spot',
-  'studio.edit.flat.box': 'Box an area',
-  'studio.edit.flat.clear': 'Clear marks',
-  'studio.edit.flat.removeMark': 'Remove mark {number}',
-  'studio.edit.flat.send': 'Send the marks to the AI',
-  'studio.edit.flat.rebuild': 'Ask the AI to rebuild it in 3D',
-  'studio.edit.flat.rebuildWhy': 'Dragging things by hand needs a 3D scene.',
-  'studio.edit.flat.rebuildDraft':
-    'Rebuild this scene as a 3D world, keeping its look, so I can move its things by hand.',
-  'studio.edit.failure.mismatch':
-    "Some things in this scene's file aren't drawn, so it can't be edited by hand. Ask the AI to fix the scene.",
-  'studio.edit.failure.formula':
-    "This value's formula is too long to shift any further. Ask the AI to change it.",
-  'studio.edit.failure.refused': "The scene can't hold that change.",
-  'studio.edit.failure.missing':
-    'That thing changed since you picked it. Pick it again.',
-  'studio.edit.failure.failed': "The change couldn't be saved.",
-  'studio.edit.save': 'Save',
-  'studio.edit.saveHint': 'Nothing is written to your scene until you save',
-  'studio.edit.discard': 'Discard',
-  'studio.edit.discardHint':
-    'Forget every change since the last save: the scene goes back exactly as it was',
-  'studio.edit.unsaved': '{count} not saved',
-  'studio.edit.many': '{count} things',
-  'studio.edit.show': 'Show',
-  'studio.edit.lockShort': 'Lock',
-  'studio.edit.parent': 'Whole',
-  'studio.edit.parentHint': 'Pick the whole thing this is a part of',
-  'studio.edit.solo': 'Solo',
-  'studio.edit.soloHint':
-    'Show only what is picked and hide the rest while you work. Nothing in the scene is changed.',
-  'studio.edit.copyNote':
-    'One copy of many that a single rule draws. To change just this one, ask the AI; to move them all, pick the whole.',
-  'studio.edit.expand': 'Open',
-  'studio.edit.collapse': 'Close',
-  'studio.edit.unlock': 'Unlock',
-  'studio.edit.lockedHint':
-    'Locked: you can pick it and ask about it, but not move it. Press to unlock.',
-  'studio.edit.unlockedHint':
-    'Unlocked: it can be moved. Press to lock it again.',
-  'studio.edit.lockedWhy': 'Locked. Unlock it to move or delete it.',
-  'studio.edit.hideHint':
-    "Hide while editing. The scene itself doesn't change.",
-  'studio.edit.soloOn': 'Shown alone. Press to show everything again.',
-  'studio.edit.soloInside': 'Something inside is shown alone',
-  'studio.edit.offInScene': 'Off in the scene',
-  'studio.edit.turnOn': 'Turn on',
-  'studio.edit.turnOnHint':
-    'Switched off in the scene itself. Turn it back on; Save keeps it.',
-  'studio.edit.panHint': 'Hold Space and drag to move the view.',
 } as const;
 
 export default studio;

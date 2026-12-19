@@ -85,6 +85,107 @@ to look down and moved in or out, after its own formulas, the way a shader is
 told to read `uCamera`, so the world and its sky turn together. Allow only
 what looks designed from every angle it reaches.
 
+### A graph world
+
+A pack marked `"graph": true` (`src/common/sceneGraph.ts`) draws each
+frequency over the EQ graph's grid line for it: bars, columns or a line laid
+out along the spectrum. FluidEQ draws its grid on top of the scene, and
+keeps the viewer's camera from turning sideways or zooming; looking down
+stays, where `camera` allows it.
+
+A world says where its line runs with `axis`
+(`src/common/sceneWorldAxis.ts`):
+
+```json
+"axis": { "from": [-8, -1, 0], "to": [8, -1, 0] }
+```
+
+`from` is where 20 Hz stands and `to` where 20 kHz does, in world units,
+with the frequencies between them evenly in octaves (`u` along the line, as
+`spec(u)` reads them). Every frame, after the camera's own formulas and the
+viewer's tilt, FluidEQ magnifies and shifts the picture as a lens would, so
+the two ends land on the graph's 20 Hz and 20 kHz
+(`src/renderer/graph/world/worldGraphFit.ts`): never a stretch, so nothing
+is squashed, and never a move of the camera, so the world's perspective is
+its author's. The magnification is taken about the axis's own height, which
+stays where the camera framed it, and stays between a sixteenth and sixteen
+times. An end behind the camera, a line seen end on, or 20 kHz landing left
+of 20 Hz leaves the lens alone for that frame.
+
+The fit holds the two ends. Between them a frequency lands on its grid line
+only where it is placed through the camera: a camera that looks down, sways
+or stands off to one side draws what stands higher, nearer or further spread
+out or drawn in, so a column rising straight up from its place on the line
+leans off its grid line as it rises, and a row that bows puts every
+frequency between the ends off its line however exact the ends are.
+Anything that must read as a frequency — a column and its top, a summit, a
+marker, a label — solves its own x in its `worldDisplace`, at its own
+height and depth, from the camera the frame is drawn with; and what rises
+with the music solves its height the same way.
+
+What rises with the music stands on the graph's dB scale too: a level `v`
+belongs on the line `mix(r.z, r.w, v)` of the panel, as in a flat graph
+scene (`src/common/sceneGridHeights.ts`, which the grid check holds every
+graph scene to). The camera looks down on the row, so that height is solved
+in the material's `worldDisplace`, never guessed with a formula. Every
+material is handed `uWorldGraphCamera`
+(`src/renderer/graph/world/worldGraphCamera.ts`): the camera the frame is
+drawn with, after the fit, with the canvas round the panel under the
+Backdrop taken back off, so `c = uWorldGraphCamera * vec4(p, 1.0)` puts a
+point at `c.xy / c.w = 2.0 * panelUv - 1.0` — the measure `uSpectrumRect` is
+in. Three's own `viewMatrix` and `projectionMatrix` will not do: in a
+shadow's pass they are the light's. `c.y / c.w` is a ratio of two lines in
+the point's height, so the height at which a point at `(x, z)` lands on
+level `v`'s line is solved in one step:
+
+```glsl
+uniform vec4 uSpectrumRect;
+uniform mat4 uWorldGraphCamera;
+
+float levelHeight(vec2 xz, float level, float before) {
+  float t = 2.0 * mix(uSpectrumRect.z, uSpectrumRect.w, level) - 1.0;
+  vec4 c0 = uWorldGraphCamera * vec4(xz.x, 0.0, xz.y, 1.0);
+  vec4 c1 = uWorldGraphCamera[1];
+  float slope = c1.y - t * c1.w;
+  return abs(slope) < 1e-6 ? before : (t * c0.w - c0.y) / slope;
+}
+```
+
+The contract declares neither uniform, so a hook declares both itself, and
+an older FluidEQ, which sets no `uWorldGraphCamera`, compiles that hook all
+the same and hands it zeros: the slope is 0 and the hook's own height
+stands. The matrix is zeros until the first fit as well. A copy's level
+that only a formula keeps (a `decay`, a held peak) travels in the copy's own
+height and is read back in the hook from
+`modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)`: a material that
+dresses instances alone may read `instanceMatrix` directly, as Coral's,
+Bloom's and Ridgeline's hooks do, since hooks refuse preprocessor
+directives and `#ifdef USE_INSTANCING` is not theirs to write.
+
+The x at which a point at height `y` and depth `z` lands on frequency
+`u`'s grid line is solved the same way, `c.x / c.w` being a ratio of two
+lines in the point's x:
+
+```glsl
+float lineX(float y, float z, float u, float before) {
+  float t = 2.0 * mix(uSpectrumRect.x, uSpectrumRect.y, u) - 1.0;
+  vec4 c0 = uWorldGraphCamera * vec4(0.0, y, z, 1.0);
+  vec4 cx = uWorldGraphCamera[0];
+  float slope = cx.x - t * cx.w;
+  return abs(slope) < 1e-6 ? before : (t * c0.w - c0.x) / slope;
+}
+```
+
+Solved at the foot and at the top of a column, the x between them is exact
+along its whole spine (`mix(footX, topX, along)`, because the solved x
+moves in a straight line with the height), so the column stands on its grid
+line from the floor to its summit whatever the camera does. A point that is
+both a frequency and a level — a column's top, a point of a line of light —
+solves the two together, two equations in its x and height
+(`graphPoint` in the Studio's fluideq-graph-3d skill). The world's own
+placement is the `before` of both recipes, and it is what an older FluidEQ
+draws: keep it a good picture on its own.
+
 Per copy (instances, points, ribbons) also: `i`, `n`, `u` (0..1 along the
 set), `rand`, `rand2`, `rand3` (repeatable per copy), `x`, `y`, `z` (the
 layout's place) and `angle` (round the vertical axis).
@@ -141,6 +242,20 @@ held within ±10,000. Kinds:
   faces, put it in a `group` that moves and give it a target in the group's
   own space.
 - `group` — only its transform and children.
+- `words` — fixed lettering standing in the world as a flat plane of its
+  `material`, lit, glowing and moving like any mesh: `text` (several lines
+  split on `\n`), `font`, `weight` (400 or 700), `italic`, `height` (the
+  letters' size in world units, as a font's size; a formula), `align`
+  (`start`, `centre`, `end`), `anchor` (`top`, `middle`, `bottom`: which part
+  stands at the node's position), `lineSpacing` (0.6 to 4, default 1.2) and
+  `letterSpacing` (-0.2 to 1) in the letters' size, and `faceCamera` to turn
+  it toward the camera every frame. The text is fixed: nothing a scene reads
+  can change what it says. Fonts are only those FluidEQ ships, so a scene
+  looks the same on every PC — `montserrat` (the default), `open-sans`,
+  `eb-garamond`, `rokkitt`, `jetbrains-mono` and `oswald`, each under the SIL
+  Open Font License 1.1 — and a character none of them has is drawn in the
+  system's font for it. A FluidEQ before words leaves the node out and keeps
+  the rest of the world.
 
 Geometry kinds: `box` (`size`), `sphere`, `icosahedron`, `octahedron`,
 `tetrahedron`, `dodecahedron` (`radius`, `detail` 0 to 6), `torus`
@@ -292,7 +407,8 @@ a vertex every grid three builds draws.
 
 512 nodes, 8 deep; 60,000 copies and points in all; 64 materials; 16 lights,
 2 casting shadows; ribbons of up to 2048 segments, geometry of up to 256,
-terrain up to 256 by 256 with 256 rows. Models: 16, and between them 6 MB,
+terrain up to 256 by 256 with 256 rows; 8 words nodes of up to 200
+characters, drawn into 16 million texture pixels between them. Models: 16, and between them 6 MB,
 500,000 triangles and 16 million pixels of pictures; each at most 1024
 nodes, 8 morph targets a mesh and 1024 channels in a clip. 32 KB per GLSL
 piece and 256 KB for all of a world's GLSL together; material and model ids

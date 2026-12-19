@@ -80,6 +80,8 @@ const library: Partial<Dictionary> = {
   'library.column.format': '形式',
   'library.column.plays': '再生回数',
   'library.columns.choose': '列を選択',
+  'library.columns.resize':
+    'ドラッグして{column}の幅を変更。ダブルクリックで幅をリセット。',
   'library.kind.album': 'アルバム',
   'library.kind.artist': 'アーティスト',
   'library.kind.genre': 'ジャンル',
@@ -366,6 +368,7 @@ const library: Partial<Dictionary> = {
   'library.playlist.removeFrom': 'このプレイリストから削除',
   'library.playlist.new': '新しいプレイリスト',
   'library.playlist.newName': 'プレイリスト名',
+  'library.playlist.actions': 'このプレイリストをどうしますか',
   'library.playlist.create': '作成',
   'library.playlist.rename': '名前を変更',
   'library.playlist.keep': 'そのままにする',

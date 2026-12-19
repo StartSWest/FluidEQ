@@ -292,6 +292,18 @@ $pulse-edge: 0.0004;
   height: 24px;
   overflow: visible;
   pointer-events: none;
+  // The header's is a canvas, drawn on every frame the music moves it
+  // (`useWordmarkTail`), and on a layer of its own: a canvas this small is
+  // not always given one, and drawn into the titlebar's layer each of those
+  // frames had the titlebar's whole strip rastered again, the full width of
+  // the window, for a flourish 24 px tall.
+  will-change: transform;
+  // Its ink, for the canvas to paint with: the word's last colour, and a
+  // transition that ends at once, whose end is the signal that the colour
+  // changed, from wherever it changed (as the pet's probe, `SupportPet.scss`).
+  // Not a wait: nothing waits on it but the event.
+  color: var(--wordmark-to);
+  transition: color 1ms linear;
 }
 
 // *** Still *******************************************************************

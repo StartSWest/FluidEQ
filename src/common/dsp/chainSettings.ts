@@ -395,6 +395,11 @@ export interface IDspSettings {
   enabled: boolean;
   /** Which whole-rack profile is loaded, or '' after any stage is edited. */
   presetId: string;
+  /**
+   * The profile an edit started from, while `presetId` is '' (`rackEdited.ts`):
+   * the picker names it "(modified)" and offers it back. Never on the wire.
+   */
+  modifiedFrom?: string;
   normalizer: IInputNormalizerSettings;
   denoise: IDenoiseSettings;
   /** The De-esser, between the repair and the Exciter (`deEsser.ts`). */

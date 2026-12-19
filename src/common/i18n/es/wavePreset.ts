@@ -15,6 +15,12 @@ export default {
   'wavePreset.backToMusic': 'Volver al sonido de música',
   'wavePreset.gameOn': '{game} suena con su propio sonido.',
   'wavePreset.yours': 'Uno de tus propios presets',
+  'wavePreset.modified': '(modificado)',
+  'wavePreset.modifiedLabel':
+    'Preset en uso: {name}, modificado. Pulsa para cambiarlo',
+  'wavePreset.modifiedLine': 'Cambiado desde que lo elegiste',
+  'wavePreset.reset': 'Restablecer',
+  'wavePreset.resetHint': 'Devolver {name} a como era',
   'wavePreset.noneHint': 'Solo tu EQ',
   'wavePreset.openTab': 'Abrir la pestaña Preset',
   'wavePreset.playingNow': 'Sonando ahora',

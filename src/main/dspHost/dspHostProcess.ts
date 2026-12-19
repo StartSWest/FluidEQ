@@ -22,6 +22,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
 import { roomHeadsDir } from '../roomHead';
+import { raiseDspHostPriority } from './dspHostPriority';
 import { ANALYSIS_HEADER_BYTES } from '../../common/dsp/analysisWire';
 import {
   DSP_DIAGNOSTIC_CODES,
@@ -516,6 +517,8 @@ export abstract class DspHostProcess {
       return false;
     }
     this.child = child;
+    // Above every wallpaper's processes before it has opened a device.
+    raiseDspHostPriority(child.pid);
     this.childLifecycles.set(child, {
       generation,
       startedAt: Date.now(),

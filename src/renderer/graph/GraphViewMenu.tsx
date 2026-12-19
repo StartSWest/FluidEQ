@@ -26,10 +26,11 @@ import {
 import { OWN_GROUP_TITLE, SETTINGS_GROUP_TITLE } from 'common/settingsGroups';
 import { TranslationKey } from '../../common/i18n';
 import { useTranslation } from '../utils/I18nContext';
+import { runsOnLinux } from '../utils/platform';
 import useExitAnimation from '../utils/useExitAnimation';
 import ViewMenuSwitch from './ViewMenuSwitch';
 import GraphScaleChoices from './GraphScaleChoices';
-import { WallpaperMenuAction } from '../wallpaper/WallpaperControls';
+import { FluidWallpapersMenuLine } from '../fluidWallpapers/FluidWallpapersPointers';
 import {
   MIN_GRAPH_WAVE_HEIGHT,
   toggleGraphBandLabels,
@@ -292,9 +293,11 @@ const GraphViewMenu = ({
                 )}
               </>
             )}
-            {sceneLookId && (
-              <WallpaperMenuAction
-                lookId={sceneLookId}
+            {/* FluidWallpapers is a Windows app: Linux is not pointed to
+                something it cannot install. */}
+            {sceneLookId && !runsOnLinux() && (
+              <FluidWallpapersMenuLine
+                sceneLookId={sceneLookId}
                 onChoose={() => setIsOpen(false)}
               />
             )}

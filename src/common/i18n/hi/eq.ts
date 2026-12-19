@@ -108,6 +108,7 @@ const eq: Partial<Dictionary> = {
   'eq.mode.yourEq': 'आपका EQ',
   'eq.mode.curves': 'सुधार',
   'graph.resize': 'ग्राफ़ का आकार बदलने के लिए खींचें',
+  'graph.foldHint': 'ग्राफ़ छिपाने के लिए छोड़ें',
   'graph.view.title': 'ग्राफ़ को मिलने वाली स्क्रीन की जगह',
   'graph.view.normal': 'दृश्य',
   'graph.view.fullscreen': 'पूर्ण स्क्रीन',
@@ -143,7 +144,7 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeValue': '{value} dB/ऑक्टेव',
   'graph.legend.slope': 'ढलान {value} dB/ऑक्टेव',
   'graph.analyserSlopeLookHint':
-    'केवल विश्लेषण वाले रूप ही ऐसा स्पेक्ट्रम बनाते हैं जिसे झुकाया जा सके',
+    'केवल विश्लेषण वाले रूप और सीन ही ऐसा स्पेक्ट्रम बनाते हैं जिसे झुकाया जा सके',
   'graph.item.grid': 'ग्रिड',
   'graph.item.meter': 'स्तर मीटर',
   'graph.waveHeight': 'तरंग की ऊँचाई',
@@ -366,6 +367,12 @@ const eq: Partial<Dictionary> = {
   'graph.picker.emptyCategory': 'इस श्रेणी में अभी आपका कोई सीन नहीं है।',
   'graph.picker.browseCategory': 'यह श्रेणी गैलरी में देखें',
   'graph.picker.everything': 'सब कुछ',
+  'graph.picker.favorites': 'पसंदीदा',
+  'graph.picker.star': '“{name}” को पसंदीदा में जोड़ें',
+  'graph.picker.unstar': '“{name}” को पसंदीदा से हटाएँ',
+  'graph.picker.noFavorites': 'अभी कोई पसंदीदा नहीं',
+  'graph.picker.noFavoritesHint':
+    'किसी भी स्टाइल या सीन का तारा दबाएँ, वह यहाँ रहेगा।',
   'graph.picker.fresh': 'नए और अपडेट किए गए',
   'graph.picker.allScenes': 'सभी सीन',
   'graph.picker.places': 'शैलियाँ और सीन देखें',
@@ -567,6 +574,28 @@ const eq: Partial<Dictionary> = {
   'output.mapping.live': 'चालू ट्यूनिंग जुड़ी है',
   'output.hint':
     'बदलाव चालू प्रोफ़ाइल में सहेजे जाते हैं और Windows जब भी इस आउटपुट को चुनेगा, उसके साथ रहेंगे।',
+  'output.own.title': 'इस आउटपुट के अपने इफ़ेक्ट',
+  'output.own.on': 'FluidEQ के साथ चल रहे हैं',
+  'output.own.off': 'बंद। केवल FluidEQ इस आउटपुट को प्रोसेस करता है',
+  'output.own.about':
+    'वह सब जो इस आउटपुट का निर्माता और Windows इसकी ध्वनि पर लगाते हैं, जैसे THX या साउंड कार्ड का सॉफ़्टवेयर। बंद करने पर केवल FluidEQ इस आउटपुट को प्रोसेस करता है; वापस चालू करने पर सब ठीक पहले जैसा हो जाता है।',
+  'output.own.showEffects': 'इफ़ेक्ट दिखाएँ',
+  'output.own.hideEffects': 'इफ़ेक्ट छिपाएँ',
+  'output.own.prompt':
+    'Windows हर बार अनुमति माँगता है, और ध्वनि एक पल के लिए रुकती है।',
+  'output.own.working': 'Windows की प्रतीक्षा…',
+  'output.own.declined': 'Windows ने अनुमति नहीं दी, इसलिए कुछ नहीं बदला।',
+  'output.own.failed': 'इस आउटपुट पर इसे बदला नहीं जा सका।',
+  'output.own.windows': 'Windows का हिस्सा',
+  'output.own.unnamed': 'बिना नाम का इफ़ेक्ट',
+  'output.own.inside': 'डिवाइस या उसके निर्माता के ऐप के अंदर',
+  'output.own.insideAbout':
+    'वहाँ जो भी सेट है, वह दोनों हालत में चलता रहता है। उसे उसी ऐप में बंद करें।',
+  'output.spatial.title': 'Windows स्पेशियल साउंड',
+  'output.spatial.on': 'Windows स्पेशियल साउंड, इस आउटपुट पर चालू',
+  'output.spatial.unnamed': 'स्पेशियल साउंड',
+  'output.spatial.about':
+    'यह FluidEQ के साथ चलता है, और इसे सिर्फ़ Windows बंद कर सकता है: साउंड सेटिंग्स में, इस आउटपुट के पेज पर।',
   'extraOutput.singlePlayer': 'एक समय पर एक प्लेयर',
   'extraOutput.singlePlayerHint':
     'यहाँ कुछ चलाने पर बाकी सिस्टम रुक जाता है, और इसका उल्टा भी।',
@@ -729,8 +758,6 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'EQ परतें',
   'eq.tabs.bands': 'आपका EQ',
   'eq.tabs.preset': 'प्रीसेट',
-  'eq.tabs.toneOn': 'चालू',
-  'eq.tabs.toneOff': 'बंद',
   'eq.tone.reset': 'टोन रीसेट करें',
   'eq.tone.note':
     'बास, मिड, ट्रेबल और टिल्ट अपनी अलग परत हैं, जो ग्राफ़ पर टोन रेखा के रूप में दिखती है। आपके बैंड वैसे ही रहते हैं जैसे आपने सेट किए।',

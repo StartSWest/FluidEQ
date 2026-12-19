@@ -496,14 +496,12 @@ it under the terms of the GNU General Public License version 3 or later.
 .graph-wrapper.is-eq-bypassed {
   .graph-edit-point {
     opacity: 0.4;
-    // Not editable either, and that is a decision rather than a side effect.
-    //
-    // Leaving them draggable would let somebody spend a minute shaping a curve
-    // that is not connected to anything — the bands would move, the graph would
-    // follow, and the sound would not, with only a dimmed handle to explain
-    // why. Switching the layer back on is one press and it is right there on
-    // the chip.
-    pointer-events: none;
+    // Not draggable either, and that is a decision rather than a side effect:
+    // leaving them draggable would let somebody spend a minute shaping a curve
+    // that is not connected to anything. A press on one switches the layer
+    // back on instead and moves nothing (`useLayerWake`, Ivan, 2026-12-02),
+    // so it keeps the pointer.
+    cursor: pointer;
   }
 
   .graph-edit-point__halo,
@@ -524,9 +522,18 @@ it under the terms of the GNU General Public License version 3 or later.
 // everything else on the tab still is — the Tone and the two cuts beside it
 // are a layer and a setting of their own, and went dim and dead with the
 // bands while they still played. What stops the bands being edited is
-// `inert` on them (`EqPageView`), which the keyboard obeys as well.
+// `useLayerWake` on the rail (`EqPageView`): a press, key or wheel there
+// switches the layer back on instead, which the pointer says.
 .main-content.is-eq-bypassed > :not(.eq-flat-editor--tone) {
   opacity: 0.45;
+}
+
+.main-content.is-eq-bypassed .bands-rail {
+  cursor: pointer;
+
+  * {
+    cursor: pointer;
+  }
 }
 
 // What Ctrl+W just did, said once in the middle of the plot.

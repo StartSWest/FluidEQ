@@ -28,7 +28,6 @@ jest.mock('../../../renderer/utils/I18nContext', () => ({
 // The gallery's listing and pictures, which these places only show beside
 // the offer: nothing here is about them.
 jest.mock('../../../renderer/plus/galleryStore', () => ({
-  OPENING_KIND: {},
   useGalleryList: () => ({ list: { scenes: [] } }),
   useGalleryFinder: () => () => undefined,
 }));

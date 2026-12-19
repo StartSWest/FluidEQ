@@ -53,12 +53,18 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 interface IChatDraftsDeps {
   root: string;
+  /** Each project's chat folder; under `root` by the project's id when left out. */
+  dirOf?: (projectId: string) => string;
   handle: ReturnType<typeof createChatWindow>['handle'];
 }
 
-const createChatDrafts = ({ root, handle }: IChatDraftsDeps) => {
+const createChatDrafts = ({
+  root,
+  dirOf = (projectId) => path.join(root, encodeURIComponent(projectId)),
+  handle,
+}: IChatDraftsDeps) => {
   const fileOf = (projectId: string, name: string) =>
-    path.join(root, encodeURIComponent(projectId), name);
+    path.join(dirOf(projectId), name);
 
   /** The file made to hold `contents`, or removed for none. */
   const put = (file: string, contents: string | Uint8Array | undefined) =>

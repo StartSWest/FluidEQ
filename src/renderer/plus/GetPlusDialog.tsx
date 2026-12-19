@@ -15,16 +15,28 @@ import { useTranslation } from '../utils/I18nContext';
 import useModalKeys from '../utils/useModalKeys';
 import { creditsText } from './credits';
 import { ScenePicture } from './GalleryParts';
-import { OPENING_KIND, useGalleryList } from './galleryStore';
+import { useGalleryList } from './galleryStore';
 import { OPENING_SORT, openPlusPlace } from './plusNavigation';
 import PlusConfirming from './PlusConfirming';
 import PlusMark from './PlusMark';
 import { holdPlusSheet, usePlusSubscription } from './plusSubscriptionStore';
-import { planName, planNote, planPriceText, planSaving } from './plusWords';
+import {
+  planName,
+  planNote,
+  planPriceText,
+  planSaving,
+  plusDate,
+} from './plusWords';
 import BuySceneDialog from './BuySceneDialog';
 import { addGalleryScene } from './galleryActions';
 import StoreTermsDialog from './StoreTermsDialog';
 import { useGetPlusCheckout, useManagePlus } from './useGetPlus';
+import {
+  PlusTrialOffer,
+  PlusTrialStarted,
+  useStartTrial,
+} from './PlusTrialOffer';
+import { usePlusTrial } from './plusTrialStore';
 import '../styles/Gallery.scss';
 
 /** How many of the newest scenes stand behind the sheet's rail. */
@@ -37,7 +49,7 @@ const RAIL_PICTURES = 10;
  * covered whatever the count.
  */
 function PlusRailPictures() {
-  const { list } = useGalleryList({ sort: OPENING_SORT, ...OPENING_KIND });
+  const { list } = useGalleryList({ sort: OPENING_SORT });
   const { scenes } = list;
   const wall =
     scenes.length === 0
@@ -308,9 +320,14 @@ function GetPlusBody({
 }: IGetPlusBodyProps) {
   const { t, locale } = useTranslation();
   const plus = usePlusSubscription();
+  const trial = usePlusTrial();
   // The hooks run whatever the state, so the sheet keeps its place in the
   // checkout while main's answer changes under it.
   const manage = useManagePlus();
+  const startTrial = useStartTrial();
+  // The offer leads while it stands; "See the plans" sets it aside for the
+  // life of this sheet.
+  const [plansAsked, setPlansAsked] = useState(false);
   const checkout = useGetPlusCheckout(
     plus ?? { signedIn: true, plans: [], subscribed: false, manageable: false },
     plan,
@@ -332,11 +349,35 @@ function GetPlusBody({
       </div>
     );
   }
+  if (trial && startTrial.startedNow) {
+    return <PlusTrialStarted trial={trial} onExplore={onDone} />;
+  }
+  if (trial?.offerable && !plansAsked) {
+    return (
+      <>
+        <PlusTrialOffer
+          days={trial.days}
+          starting={startTrial.starting}
+          failure={startTrial.failure}
+          onStart={startTrial.start}
+          onPlans={() => setPlansAsked(true)}
+          onReadTerms={onReadTerms}
+        />
+        {keep && <KeepOne scene={keep.scene} name={keep.name} />}
+      </>
+    );
+  }
   const chosen = plus.plans.find((each) => each.id === checkout.selected);
   return (
     <>
       <h3 className="plus-sheet__heading">{t('subscription.sheet.heading')}</h3>
-      <p className="plus-sheet__lead">{t('subscription.sheet.lead')}</p>
+      <p className="plus-sheet__lead">
+        {plus.trial
+          ? t('subscription.trial.during', {
+              date: plusDate(plus.trial.endsAt, locale),
+            })
+          : t('subscription.sheet.lead')}
+      </p>
       {plus.plans.length === 0 ? (
         <p className="store-status">
           {t(

@@ -34,7 +34,7 @@ import {
 } from '../../common/headphone';
 import { getSmartEqFilters, getSmartEqGraphicEq } from '../../common/smartEq';
 import { hasCustomFxCurve } from '../../common/customFx';
-import { hasEqCut } from '../../common/eqCuts';
+import { eqCutsHeard, hasEqCut } from '../../common/eqCuts';
 import { getToneFilters, hasTone } from '../../common/tone';
 import type { TMatchedDesign } from './useMatchedDesign';
 import withEqCuts from './eqCutLine';
@@ -173,7 +173,7 @@ export const buildChartData = ({
   eqBandQ,
   curveBandQ,
   curveSmoothing,
-  eqCuts,
+  eqCuts: storedCuts,
   matchedDesign,
   preAmp,
   prevFilterLines,
@@ -185,6 +185,8 @@ export const buildChartData = ({
   tone,
   voicing,
 }: IBuildChartDataParams): IGraphData => {
+  // Drawn as they play: none while the Tone is switched off (`eqCutsHeard`).
+  const eqCuts = eqCutsHeard({ eqCuts: storedCuts, bypassed });
   // A call handed no memory works everything out afresh, as every call did.
   const kept = curveCache ?? createChartCurveCache();
   const lines = kept.lines(

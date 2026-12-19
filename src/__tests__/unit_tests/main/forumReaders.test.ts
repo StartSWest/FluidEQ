@@ -424,3 +424,46 @@ describe('small readers', () => {
     expect(excerptOf('short')).toBe('short');
   });
 });
+
+describe('whose preset post a topic is', () => {
+  const discussion = (fields: Record<string, unknown>) => ({
+    id: 'D_1',
+    number: 41,
+    title: 'My car tuning',
+    bodyText: 'words',
+    body: 'words',
+    bodyHTML: '<p>words</p>',
+    createdAt: '2026-11-30T00:00:00Z',
+    updatedAt: '2026-11-30T00:00:00Z',
+    url: 'https://github.com/StartSWest/FluidEQ/discussions/41',
+    locked: false,
+    author: { login: 'night-owl' },
+    category: { slug: 'presets' },
+    comments: { totalCount: 0 },
+    thread: { totalCount: 0, nodes: [], pageInfo: { hasNextPage: false } },
+    viewerCanUpdate: true,
+    viewerCanDelete: false,
+    viewerDidAuthor: true,
+    ...fields,
+  });
+
+  it('lets the reader delete their own preset post', () => {
+    expect(readTopic(discussion({}), true)?.canDeleteOwnPreset).toBe(true);
+  });
+
+  it('never somebody else’s, even one GitHub would let the reader delete', () => {
+    const topic = readTopic(
+      discussion({ viewerDidAuthor: false, viewerCanDelete: true }),
+      true,
+    );
+    expect(topic?.canDeleteOwnPreset).toBeUndefined();
+    expect(topic?.post.viewer?.canDelete).toBe(true);
+  });
+
+  it('never the reader’s own post on another board', () => {
+    expect(
+      readTopic(discussion({ category: { slug: 'general' } }), true)
+        ?.canDeleteOwnPreset,
+    ).toBeUndefined();
+  });
+});

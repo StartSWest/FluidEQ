@@ -100,6 +100,11 @@ export interface IStudioProjectsIpcDeps {
   tidyProject?: (folder: string) => void;
   /** The member trusted a scene from outside FluidEQ (`studioChat.ts`). */
   onTrusted?: (id: string) => void;
+  /**
+   * A project's folder was renamed: its chat, shared with FluidWallpapers
+   * by its folder (`studioShare/sharedChats.ts`), follows it.
+   */
+  onFolderMoved?: (from: string, to: string) => void;
 }
 
 export interface IStudioProjectsIpcRegistration {
@@ -117,6 +122,8 @@ export interface IStudioProjectsIpcRegistration {
   openInspection(pack: IScenePack): Promise<TInspection>;
   /** The project the member's AI names by folder, or the open one (`agentProject.ts`). */
   agentProject(folder?: string): TAgentProject;
+  /** A listed project's folder, by its id: where its chat is kept, shared with FluidWallpapers. */
+  folderOf(id: string): string | undefined;
   /** Whether a project's chat must ask before every command (`projectOrigin.ts`). */
   chatMustAsk(id: string): boolean;
   /** The folders of the member's own projects, never one only opened (`sceneRecovery.ts`). */
@@ -160,6 +167,7 @@ export const registerStudioProjectsIpc = ({
   adoptPublished,
   tidyProject,
   onTrusted,
+  onFolderMoved,
 }: IStudioProjectsIpcDeps): IStudioProjectsIpcRegistration => {
   const studioPath = path.join(userDataDir, STUDIO_FILE);
 
@@ -383,6 +391,7 @@ export const registerStudioProjectsIpc = ({
     list: () => projects,
     adopt,
     bench,
+    ...(onFolderMoved ? { onFolderMoved } : {}),
     ...(logger ? { logger } : {}),
   });
 
@@ -429,6 +438,8 @@ export const registerStudioProjectsIpc = ({
     restoreOwnProject,
     openInspection,
     agentProject: (folder) => findAgentProject(projects, folder, usable),
+    folderOf: (id) =>
+      projects.projects.find((entry) => entry.id === id)?.folder,
     chatMustAsk: (id) => {
       const project = projects.projects.find((entry) => entry.id === id);
       return project === undefined || originOf(project) === 'outside';

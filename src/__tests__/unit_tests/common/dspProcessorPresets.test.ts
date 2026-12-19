@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** Every processor-local profile must be exactly what the engine accepts. */
 import { DSP_DEFAULTS, clampDspSettings } from '../../../common/dsp/chain';
 import {
+  DENOISE_PRESET_BY_ID,
   DENOISE_PRESETS,
   denoisePresetSettings,
   isDenoisePresetId,
@@ -62,16 +63,27 @@ describe('denoise profiles', () => {
     );
   });
 
-  it('keeps spectral reduction conservative', () => {
+  // The depth is the floor dial's: the strength only says how much of it is
+  // reached (`denoisePresets.ts`). The strength was held to 0.35 while the
+  // floor read music as noise, and Strong then took out 3.4 dB of the 12 it
+  // promised; no profile goes past -12.
+  it('keeps spectral reduction within a -12 dB floor', () => {
     DENOISE_PRESETS.filter((preset) => preset.settings.hiss.enabled).forEach(
       (preset) => {
         expect({ id: preset.id, amount: preset.settings.hiss.amount }).toEqual({
           id: preset.id,
           amount: expect.any(Number),
         });
-        expect(preset.settings.hiss.amount).toBeLessThanOrEqual(0.35);
+        expect(preset.settings.hiss.amount).toBeGreaterThan(0);
+        expect(preset.settings.hiss.amount).toBeLessThanOrEqual(1);
         expect(preset.settings.hiss.floorDb).toBeGreaterThanOrEqual(-12);
       },
+    );
+  });
+
+  it('starts the stage at the Default profile', () => {
+    expect(DSP_DEFAULTS.denoise.hiss).toEqual(
+      DENOISE_PRESET_BY_ID.default.settings.hiss,
     );
   });
 });

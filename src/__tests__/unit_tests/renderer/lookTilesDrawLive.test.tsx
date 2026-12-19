@@ -194,6 +194,7 @@ const tiles = () => (
         key={each.id}
         row={each}
         selected={false}
+        starred={false}
         tabbable={each.id === 'echo'}
         onChoose={jest.fn()}
       />

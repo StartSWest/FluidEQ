@@ -8,6 +8,8 @@ const studioStarter = {
   'studioStarter.label.spectrum': "L'anello: bassi in basso, acuti in alto",
   'studioStarter.label.beat': "Un'onda attraversa il pavimento",
   'studioStarter.label.drop': "L'anello si apre e cambia colori",
+  'studioStarter.label.bars': 'Barre sulla loro frequenza, bassi a sinistra',
+  'studioStarter.label.barsDrop': 'Le barre balzano e cambiano colori',
   'studioStarter.title': 'Inizia da qui',
   'studioStarter.count': '{done} di {total}',
   'studioStarter.close': 'Chiudi la guida',

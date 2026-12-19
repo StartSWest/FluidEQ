@@ -27,9 +27,9 @@ import { sceneRulesFor } from '../../../renderer/graph/sceneRules';
  * work the same way"). It was written out once per place, and the places
  * disagreed — the Studio's stage showed a scene as it is while
  * the graph and the gallery showed the same scene ghosted — and once that was
- * put in one decision, the desktop still stated its own: told only that a
- * member had made its scene, it ran the listener's own Dancing Cat through the
- * limiter beside a clean Studio. The size ladder and resting in silence had
+ * put in one decision, the desktop background (gone since 2026-12-04) still
+ * stated its own: told only that a member had made its scene, it ran the
+ * listener's own Dancing Cat through the limiter beside a clean Studio. The size ladder and resting in silence had
  * drifted the same way. So a place now states one fact, who made its scene,
  * and the runner alone reads what follows from `sceneRules.ts`. Pinned here
  * because nothing else can see it: the decision ends up as arguments to a
@@ -45,9 +45,6 @@ const wiring = (file: string) =>
 const SURFACES = [
   'graph/SceneCanvas.tsx',
   'plus/ScenePreview.tsx',
-  // The desktop page draws each visualizer in a layer of its own, which is
-  // where its source is stated (`sceneCrossfade.ts`).
-  'wallpaper/WallpaperSceneLayer.tsx',
   'studio/StudioStage.tsx',
 ];
 
@@ -108,7 +105,7 @@ describe('how a scene is run', () => {
     expect(sceneMakerOf({ member: true, own: false })).toBe('member');
   });
 
-  it('asks every place for the same fact, the desktop included', () => {
+  it('asks every place for the same fact', () => {
     // The graph's canvas and Auto's scene built ahead of it ask one place,
     // so the two agree on how the scene they share is run.
     expect(wiring('graph/sceneIdentity.ts')).toContain('sceneMakerOf(');
@@ -116,10 +113,6 @@ describe('how a scene is run', () => {
     expect(wiring('graph/scenePreload.ts')).toContain('sceneMakerOfDrawable(');
     expect(wiring('plus/ScenePage.tsx')).toContain('sceneMakerOf(');
     expect(wiring('player/useGraphScenePack.ts')).toContain('sceneMakerOf(');
-    // Main's word, never worked out by the page (`wallpaperScenes.test.ts`).
-    expect(wiring('wallpaper/WallpaperSceneLayer.tsx')).toContain(
-      'madeBy: bootstrap.madeBy',
-    );
     // The stage and the publish camera are the author's own work by
     // definition.
     expect(wiring('studio/StudioStage.tsx')).toContain("madeBy: 'listener'");

@@ -1,0 +1,294 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License version 3 or later.
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'libraryTokens' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// The week of Plus with no card (`plus/PlusTrial.tsx`): its one picture is
+// the week itself, seven arcs lit in Plus's tones from the accent to the
+// purple of the active state, the days gone in ink. The offer leads the Get
+// Plus sheet; the line stands in the gallery's head while it runs; the end
+// is a card of its own. No shadow anywhere: the dial's gradient is the light.
+
+// ---------------------------------------------------------------- the dial
+
+.week-dial {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  aspect-ratio: 1;
+}
+
+.week-dial__ring {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+}
+
+.week-dial__from {
+  stop-color: $secondary-light;
+}
+
+.week-dial__to {
+  stop-color: $active;
+}
+
+.week-dial__day {
+  fill: none;
+  stroke: color-mix(in srgb, $text-muted 32%, transparent);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+// Filling in once, a day at a time, as the offer opens.
+.week-dial--fill .week-dial__day.is-lit {
+  animation: week-dial-day 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--day) * 70ms);
+}
+
+@keyframes week-dial-day {
+  from {
+    opacity: 0;
+    stroke-dasharray: 0 60;
+  }
+
+  to {
+    opacity: 1;
+    stroke-dasharray: 60 0;
+  }
+}
+
+.week-dial__middle {
+  display: grid;
+  grid-area: 1 / 1;
+  justify-items: center;
+  line-height: 1;
+}
+
+// ---------------------------------------------------------------- the offer
+
+.plus-trial {
+  display: grid;
+  gap: 16px;
+}
+
+.plus-trial__head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.plus-trial__dial {
+  width: 112px;
+}
+
+.plus-trial__count {
+  color: $text-primary;
+  font-size: 2.1rem;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.plus-trial__count-word {
+  margin-top: 3px;
+  color: $text-muted;
+  font-size: $text-small;
+}
+
+.plus-trial__words {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.plus-trial__title {
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-title;
+  font-weight: $weight-bold;
+  text-wrap: balance;
+}
+
+.plus-trial__lead {
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-body;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.plus-trial__promises {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, $secondary-default 28%, transparent);
+  border-radius: $radius-l;
+  background: color-mix(in srgb, $secondary-default 7%, $surface-panel);
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    color: $text-muted;
+    font-size: $text-small;
+    line-height: 1.45;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    color: $text-accent;
+  }
+
+  strong {
+    display: block;
+    color: $text-primary;
+    font-size: $text-body;
+    font-weight: $weight-bold;
+  }
+}
+
+.plus-trial__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.plus-trial__start {
+  gap: 8px;
+}
+
+// Started: centred, the dial full with Plus's mark in its middle.
+.plus-trial--started {
+  justify-items: center;
+  padding-block: 8px;
+  text-align: center;
+
+  .plus-trial__lead {
+    max-width: 44ch;
+  }
+}
+
+.plus-trial__dial--started {
+  width: 128px;
+}
+
+.plus-trial__dial-mark.plus-mark {
+  width: 40px;
+  height: 40px;
+  color: $text-accent;
+}
+
+// ---------------------------------------------------------------- the line
+
+.plus-trial-line__dial {
+  width: 30px;
+}
+
+.plus-trial-line__dial .week-dial__day {
+  stroke-width: 10;
+}
+
+// ---------------------------------------------------------------- the end
+
+.plus-trial-ended {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, $active 38%, transparent);
+  border-radius: $radius-l;
+  background: color-mix(in srgb, $active 7%, $surface-panel);
+}
+
+.plus-trial-ended__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.plus-trial-ended__dial {
+  width: 52px;
+}
+
+.plus-trial-ended__words {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.plus-trial-ended__title {
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-title;
+  font-weight: $weight-bold;
+}
+
+.plus-trial-ended__body {
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-body;
+}
+
+.plus-trial-ended__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.plus-trial-exit {
+  display: grid;
+  gap: 8px;
+}
+
+.plus-trial-exit__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-bold;
+
+  span {
+    color: $text-muted;
+    font-size: $text-small;
+    font-weight: $weight-regular;
+  }
+}
+
+.plus-trial-exit__reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.plus-trial-exit__thanks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: $text-accent;
+  font-size: $text-body;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}

@@ -226,7 +226,8 @@ export const HelpEqTabRow = () => {
       id: 'tone',
       icon: 'waveform' as const,
       word: t('eq.tone'),
-      meta: t('eq.tabs.toneOff'),
+      // No chip, as on the page (`EqLayerTabs`).
+      meta: undefined,
     },
   ];
   return (
@@ -242,11 +243,9 @@ export const HelpEqTabRow = () => {
           >
             <MenuIcon name={tab.icon} className="eq-toolbar__icon" />
             <span className="eq-layer-tabs__word">{tab.word}</span>
-            <span
-              className={`eq-layer-tabs__meta${tab.id === 'tone' ? ' is-off' : ''}`}
-            >
-              {tab.meta}
-            </span>
+            {tab.meta !== undefined && (
+              <span className="eq-layer-tabs__meta">{tab.meta}</span>
+            )}
           </button>
         ))}
       </div>

@@ -91,6 +91,7 @@ const eq = {
   'eq.mode.yourEq': '내 EQ',
   'eq.mode.curves': '보정',
   'graph.resize': '그래프 크기를 조정하려면 드래그하세요.',
+  'graph.foldHint': '놓으면 그래프가 숨겨집니다',
   'graph.view.title': '그래프가 차지하는 화면의 양',
   'graph.view.normal': '보기',
   'graph.view.fullscreen': '전체 화면',
@@ -125,7 +126,7 @@ const eq = {
   'graph.analyserSlopeValue': '{value}dB/oct',
   'graph.legend.slope': '경사 {value}dB/oct',
   'graph.analyserSlopeLookHint':
-    '기울일 수 있는 스펙트럼은 분석 스타일만 그립니다',
+    '기울일 수 있는 스펙트럼은 분석 스타일과 장면만 그립니다',
   'graph.item.grid': '그리드',
   'graph.item.meter': '레벨 미터',
   'graph.waveHeight': '파형 높이',
@@ -335,6 +336,12 @@ const eq = {
   'graph.picker.emptyCategory': '이 카테고리에는 아직 장면이 없습니다.',
   'graph.picker.browseCategory': '갤러리에서 이 카테고리 보기',
   'graph.picker.everything': '전체',
+  'graph.picker.favorites': '즐겨찾기',
+  'graph.picker.star': '“{name}”을(를) 즐겨찾기에 추가',
+  'graph.picker.unstar': '“{name}”을(를) 즐겨찾기에서 제거',
+  'graph.picker.noFavorites': '아직 즐겨찾기가 없습니다',
+  'graph.picker.noFavoritesHint':
+    '스타일이나 장면의 별을 누르면 여기에 남습니다.',
   'graph.picker.fresh': '새 항목과 업데이트',
   'graph.picker.allScenes': '모든 장면',
   'graph.picker.places': '스타일과 장면 둘러보기',
@@ -537,6 +544,28 @@ const eq = {
   'output.mapping.live': '라이브 튜닝 첨부',
   'output.hint':
     '편집 내용은 현재 있는 프로필에 저장되며 Windows에서 선택할 때마다 이 출력을 따릅니다.',
+  'output.own.title': '이 출력의 자체 효과',
+  'output.own.on': 'FluidEQ와 함께 작동 중',
+  'output.own.off': '꺼짐. FluidEQ만 이 출력을 처리합니다',
+  'output.own.about':
+    '이 출력의 제조사와 Windows가 소리에 거는 처리입니다. THX나 사운드 카드 소프트웨어 같은 것이 여기에 해당합니다. 끄면 FluidEQ만 이 출력을 처리하고, 다시 켜면 그대로 돌아옵니다.',
+  'output.own.showEffects': '효과 보기',
+  'output.own.hideEffects': '효과 숨기기',
+  'output.own.prompt': 'Windows가 매번 권한을 묻고, 소리가 잠깐 멈춥니다.',
+  'output.own.working': 'Windows를 기다리는 중…',
+  'output.own.declined':
+    'Windows가 권한을 주지 않아 아무것도 바뀌지 않았습니다.',
+  'output.own.failed': '이 출력에서는 바꿀 수 없었습니다.',
+  'output.own.windows': 'Windows 기본 제공',
+  'output.own.unnamed': '이름 없는 효과',
+  'output.own.inside': '장치 내부 또는 제조사 앱',
+  'output.own.insideAbout':
+    '그곳에서 설정한 것은 어느 쪽이든 계속 적용됩니다. 해당 앱에서 끄세요.',
+  'output.spatial.title': 'Windows 공간 음향',
+  'output.spatial.on': 'Windows 공간 음향, 이 출력에서 켜짐',
+  'output.spatial.unnamed': '공간 음향',
+  'output.spatial.about':
+    'FluidEQ와 함께 작동하며 Windows에서만 끌 수 있습니다. 소리 설정의 이 출력 페이지에서 끄세요.',
   'extraOutput.singlePlayer': '한 번에 한 플레이어만 재생',
   'extraOutput.singlePlayerHint':
     '여기에서 무언가를 시작하면 나머지 시스템이 일시 중지되고 그 반대의 경우도 마찬가지입니다.',
@@ -701,8 +730,6 @@ const eq = {
   'eq.tabs.aria': 'EQ 레이어',
   'eq.tabs.bands': '내 EQ',
   'eq.tabs.preset': '프리셋',
-  'eq.tabs.toneOn': '켜짐',
-  'eq.tabs.toneOff': '꺼짐',
   'eq.tone.reset': '톤 초기화',
   'eq.tone.note':
     '저음, 중음, 고음, 틸트는 별도의 레이어로, 그래프에 톤 선으로 그려집니다. 밴드는 설정한 그대로 유지됩니다.',

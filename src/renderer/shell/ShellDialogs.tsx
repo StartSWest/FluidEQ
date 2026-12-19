@@ -36,6 +36,7 @@ import FeatureTour from '../components/featureTour/FeatureTour';
 import { featureTourFor } from '../components/featureTour/slides';
 import MandatoryUpdateModal from '../components/MandatoryUpdateModal';
 import MemberNotice from '../components/MemberNotice';
+import DesktopMovedNotice from '../fluidWallpapers/DesktopMovedNotice';
 import StarterWelcome from '../components/StarterWelcome';
 import SuspensionScreen from '../account/SuspensionScreen';
 import PlusTermsNotice from '../components/PlusTermsNotice';
@@ -54,9 +55,11 @@ import WhatsNewDialog from '../components/WhatsNewDialog';
 import SceneReportHost from '../plus/SceneReportHost';
 import PrereqMissingModal from '../PrereqMissingModal';
 import SupportDialog from '../SupportDialog';
+import SupportNoteHost from '../support/SupportNoteHost';
 import { prereqBannerEngine } from '../utils/audioEngineApi';
 import { useFluidEqShell } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
+import { runsOnLinux } from '../utils/platform';
 import { resetRhythmRun } from '../utils/rhythmRun';
 import type { TWorkspaceTab } from '../workspaceTabs';
 import { ImportNotice, RecoverableErrorNotice } from './ShellNotices';
@@ -78,6 +81,11 @@ export interface IShellDialogsProps {
    */
   isEngineUnchosen: boolean;
   isNewsObscured?: boolean;
+  /**
+   * Karaoke or Online Media in front, or a page full screen: someone singing
+   * or watching, whom the maker's note waits for.
+   */
+  isSupportNoteHeld?: boolean;
   selectTopWorkspaceTab: (tab: TWorkspaceTab) => void;
 }
 
@@ -90,6 +98,7 @@ const ShellDialogs = ({
   engine,
   isEngineUnchosen,
   isNewsObscured = false,
+  isSupportNoteHeld = false,
   selectTopWorkspaceTab,
 }: IShellDialogsProps) => {
   const { globalError, isBlockingError, isLoading, setGlobalError } =
@@ -113,6 +122,29 @@ const ShellDialogs = ({
     whatsNewScope,
     setWhatsNewScope,
   } = dialogs;
+  const markContributed = () => {
+    localStorage.setItem(SUPPORT_CONTRIBUTED_KEY, 'true');
+    dialogs.setHasContributed(true);
+  };
+  // Everything the shell knows of that the maker's note must not cover. It
+  // asks again as each of these closes, so on a first launch it follows the
+  // licence gate and the welcome tour rather than landing on top of them.
+  const isSupportNoteBlocked =
+    isSupportNoteHeld ||
+    gateOpen ||
+    isLoading ||
+    isEngineUnchosen ||
+    Boolean(globalError && isBlockingError) ||
+    engine.showEngineDialog ||
+    engine.audioRestart.isOpen ||
+    showFeatureTour ||
+    whatsNewScope !== null ||
+    showBugReport ||
+    showAbout ||
+    showTroubleshooter ||
+    dialogs.showSupportDialog ||
+    dialogs.showProcessesDialog ||
+    dialogs.accountDialogPage !== undefined;
   return (
     <>
       {/* Only a genuinely fatal condition takes the screen. Anything else is
@@ -121,7 +153,12 @@ const ShellDialogs = ({
       {showBugReport && (
         <BugReportDialog onClose={() => setShowBugReport(false)} />
       )}
-      {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
+      {showAbout && (
+        <AboutDialog
+          hasContributed={dialogs.hasContributed}
+          onClose={() => setShowAbout(false)}
+        />
+      )}
       {/* The repairs are the same handlers the menu calls directly. Passed
           in rather than imported there, so there is one definition of what
           "reinstall Equalizer APO" does — including the confirmation and the
@@ -262,6 +299,10 @@ const ShellDialogs = ({
       {/* What the server tells an account about its scenes: a scene gone
           and its credit back, a takedown, a restore, a refunded buy. */}
       <MemberNotice />
+      {/* Desktop backgrounds moved to FluidWallpapers: said once, on
+          whichever tab is open, to a listener who had one playing. Not on
+          Linux, where there is no FluidWallpapers to send them to. */}
+      {!runsOnLinux() && <DesktopMovedNotice />}
       {/* The starter credits, offered once a new member is in, then once
           more if put away (`StarterWelcome`). */}
       <StarterWelcome />
@@ -342,10 +383,7 @@ const ShellDialogs = ({
           onShowReleaseNotes={() => setWhatsNewScope('all')}
           isCovered={whatsNewScope !== null}
           hasContributed={dialogs.hasContributed}
-          onContributed={() => {
-            localStorage.setItem(SUPPORT_CONTRIBUTED_KEY, 'true');
-            dialogs.setHasContributed(true);
-          }}
+          onContributed={markContributed}
           // Development only — the button that calls this is compiled out of
           // a release build. Both halves have to go: the badge is what gates
           // the game, and a run left standing would carry its streak into an
@@ -358,6 +396,12 @@ const ShellDialogs = ({
           onClose={() => dialogs.setShowSupportDialog(false)}
         />
       )}
+      <SupportNoteHost
+        blocked={isSupportNoteBlocked}
+        hasContributed={dialogs.hasContributed}
+        onSupported={markContributed}
+      />
+
       {/* Last, and in this order, because these two are the only things that
           arrive over the top of the workspace on their own.
 

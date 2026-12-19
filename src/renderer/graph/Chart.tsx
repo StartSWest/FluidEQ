@@ -52,6 +52,7 @@ import {
 import { toggleChromeNow } from '../utils/idleChrome';
 import CoverageOverlay from './CoverageOverlay';
 import SmartEqDust from './SmartEqDust';
+import SmartEqChip from './SmartEqChip';
 import SlopeLine from './SlopeLine';
 import Curve from './Curve';
 import EditablePoint from './EditablePoint';
@@ -64,24 +65,22 @@ import ScenePlot from './ScenePlot';
 import SceneTroubleState from './SceneTroubleState';
 import { useSceneTrouble } from './sceneTrouble';
 import {
-  FOOT_ROW_REACH,
   frequencyGridFor,
   frequencyLabelTicksFor,
-  SIDE_LABEL_INSET,
-  gainAxisTicksFor,
   GAIN_GRID_TICKS,
   getAxisPadding,
   getDrawingPadding,
   levelTickFormat,
   liveLevelScaleFor,
-  liveLevelTicksFor,
   MINOR_RULE_INK,
   sceneSpectrumRectFor,
   UNITY_RULE_INK,
   UNITY_TICKS,
 } from './graphPaper';
+import { gainAxisTicksFor, liveLevelTicksFor } from './sideFigureTicks';
 import { graphLevelTickFormat } from './liveGraphBand';
 import axisLabelWidth from './axisLabelWidth';
+import { footRowRoom } from './footRowRoom';
 import { registerGraphLabels } from './graphLabelInk';
 
 export interface ChartDimensions {
@@ -283,48 +282,42 @@ const Chart = ({
   const showsLevelAxis =
     levelAxisSuitsLook(look.style) && liveCurves.length > 0;
   const levelFormat = hasScene ? levelTickFormat : graphLevelTickFormat;
-  // The foot's row is shared: each side scale's lowest figures stand on it,
-  // on the same baseline as the frequency names (`_graphThemeChart.scss`).
-  // The names keep clear of whichever of those figures are drawn there, by
-  // their widths in the font on screen (`frequencyLabelTicksFor`).
-  const frequencyLabelTicks = useMemo(() => {
-    const floor = svgHeight - padding.bottom;
-    const onFootRow = (y: number) => Math.abs(floor - y) < FOOT_ROW_REACH;
-    const reservedBy = (
-      values: readonly number[],
-      scale: (value: number) => number,
-      format: (value: number) => string,
-    ) => {
-      const widest = Math.max(
-        0,
-        ...values
-          .filter((value) => onFootRow(Number(scale(value))))
-          .map((value) => axisLabelWidth(format(value))),
-      );
-      return SIDE_LABEL_INSET + widest;
-    };
-    return frequencyLabelTicksFor(xScaleFreq, {
-      nameWidth: (hz) => axisLabelWidth(xTickFormat(hz)),
-      reserved: [
-        reservedBy(gainTickValues, yScaleEq, yTickFormat),
-        showsLevelAxis
-          ? reservedBy(liveLevelTickValues, liveLevelScale, levelFormat)
-          : SIDE_LABEL_INSET,
-      ],
-    });
-  }, [
-    xScaleFreq,
-    svgHeight,
-    padding.bottom,
-    gainTickValues,
-    yScaleEq,
-    yTickFormat,
-    xTickFormat,
-    showsLevelAxis,
-    liveLevelTickValues,
-    liveLevelScale,
-    levelFormat,
-  ]);
+  // The foot's row is shared with the side scales' lowest figures
+  // (`footRowRoom`).
+  const frequencyLabelTicks = useMemo(
+    () =>
+      frequencyLabelTicksFor(
+        xScaleFreq,
+        footRowRoom({
+          floor: svgHeight - padding.bottom,
+          sides: [
+            { values: gainTickValues, scale: yScaleEq, format: yTickFormat },
+            showsLevelAxis
+              ? {
+                  values: liveLevelTickValues,
+                  scale: liveLevelScale,
+                  format: levelFormat,
+                }
+              : undefined,
+          ],
+          nameFormat: xTickFormat,
+          measure: axisLabelWidth,
+        }),
+      ),
+    [
+      xScaleFreq,
+      svgHeight,
+      padding.bottom,
+      gainTickValues,
+      yScaleEq,
+      yTickFormat,
+      xTickFormat,
+      showsLevelAxis,
+      liveLevelTickValues,
+      liveLevelScale,
+      levelFormat,
+    ],
+  );
   const eqGradientStops: IChartGradientStop[] =
     data.find((curve) => curve.id === 'EQ Response')?.line.gradientStops || [];
 
@@ -498,17 +491,23 @@ const Chart = ({
       {/* Smart correction's curve forming, where the coverage bars are: over
           the curves' plot, and not while the response is off it. */}
       {!isLiveOutputForeground && (
-        <SmartEqDust
-          xScale={xScaleFreq}
-          yScale={yScaleEq}
-          width={svgWidth}
-          height={svgHeight}
-          offsetLeft={margins.left}
-          offsetTop={margins.top}
-          plotLeft={padding.left}
-          plotRight={padding.left + plotWidth}
-          plotBottom={drawingFloor}
-        />
+        <>
+          <SmartEqDust
+            xScale={xScaleFreq}
+            yScale={yScaleEq}
+            width={svgWidth}
+            height={svgHeight}
+            offsetLeft={margins.left}
+            offsetTop={margins.top}
+            plotLeft={padding.left}
+            plotRight={padding.left + plotWidth}
+            plotBottom={drawingFloor}
+          />
+          <SmartEqChip
+            left={margins.left + padding.left + plotWidth / 2}
+            top={margins.top}
+          />
+        </>
       )}
       <svg
         ref={svgRef}

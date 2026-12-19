@@ -196,6 +196,8 @@ export interface IWorldBudget {
   shadowPasses: number;
   /** Every node that casts a shadow, in reading order, and its vertices. */
   casters: { node: { castShadow: boolean }; vertices: number }[];
+  /** Texture pixels the world's words take so far (`wordsTextureSize`). */
+  wordsPixels: number;
 }
 
 export const createWorldBudget = (passes: IWorldPasses): IWorldBudget => ({
@@ -205,7 +207,30 @@ export const createWorldBudget = (passes: IWorldPasses): IWorldBudget => ({
   formulaState: 0,
   shadowPasses: 0,
   casters: [],
+  wordsPixels: 0,
 });
+
+/**
+ * Takes a words node's texture and the plane it is drawn on, or says there
+ * is no room for them, and takes nothing. A words texture is drawn once and
+ * kept on the GPU for as long as the world plays, mipmapped: what it costs
+ * is memory, not time, and that is what is counted.
+ */
+export const affordWords = (
+  budget: IWorldBudget,
+  texture: { width: number; height: number },
+): boolean => {
+  const pixels = texture.width * texture.height;
+  if (budget.wordsPixels + pixels > WORLD_LIMITS.wordsPixels) {
+    return false;
+  }
+  // A plane: four vertices.
+  if (!affordInFrame(budget, 4)) {
+    return false;
+  }
+  budget.wordsPixels += pixels;
+  return true;
+};
 
 /**
  * Takes a node's share of the frame, or says there is no room for it: then

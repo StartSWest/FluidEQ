@@ -11,7 +11,6 @@ import { useTranslation } from '../../utils/I18nContext';
 import FeatureFilmLarge from './FeatureFilmLarge';
 import ShowcaseSlide from './ShowcaseSlide';
 import StudioCodeVisual from './StudioCodeVisual';
-import StudioEditVisual from './StudioEditVisual';
 import StudioFullscreenVisual from './StudioFullscreenVisual';
 import StudioMakersVisual from './StudioMakersVisual';
 import StudioWatchVisual from './StudioWatchVisual';
@@ -20,9 +19,9 @@ import type { ISlideActions } from './slides';
 
 /**
  * What 2.5 brings the visualizers, all of it in the Visualizers' own What's
- * New (Ivan, 2026-11-11: yes to 2.5's Studio news as slides there): Edit
- * mode, full screen with the work pane and the chat, the AI that watches a
- * scene move, Higgsfield as the Studio's maker,
+ * New (Ivan, 2026-11-11: yes to 2.5's Studio news as slides there): full
+ * screen with the work pane and the chat, the AI that watches a scene move,
+ * Higgsfield as the Studio's maker,
  * and the Code tab's every file, with the rest of the release for makers and
  * listeners listed under that last one.
  */
@@ -89,28 +88,20 @@ function VisualsFilmSection() {
   );
 }
 
-export function EditSlide({ actions }: ISlideProps) {
+export function FullscreenSlide({ actions }: ISlideProps) {
   return (
     // 2.4's slide-and-section column (`_tour-release24b.scss`), as under the
-    // last slide.
+    // last slide. The film stands under the first of these slides; Edit
+    // mode's stood first until the Studio let it go (Ivan, 2026-12-08:
+    // "remove the edit feature from the studio we want to keep this simple").
     <div className="tour-release24">
       <ShowcaseSlide
-        prefix="tour.edit"
+        prefix="tour.fullscreen"
         onOpen={() => actions.openTab('community')}
-        visual={<StudioEditVisual />}
+        visual={<StudioFullscreenVisual />}
       />
       <VisualsFilmSection />
     </div>
-  );
-}
-
-export function FullscreenSlide({ actions }: ISlideProps) {
-  return (
-    <ShowcaseSlide
-      prefix="tour.fullscreen"
-      onOpen={() => actions.openTab('community')}
-      visual={<StudioFullscreenVisual />}
-    />
   );
 }
 

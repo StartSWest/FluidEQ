@@ -311,20 +311,6 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.imageAlt':
     '阿尔卑斯：一个描绘夜晚湖上群山的场景，正在图表上的 EQ 曲线下方播放，下面还有另外四个场景。',
 
-  'tour.desktop.kicker': '桌面背景',
-  'tour.desktop.title': '让音乐在你的桌面背后律动',
-  'tour.desktop.subtitle': '每台显示器一个场景',
-  'tour.desktop.lead':
-    '把场景放到桌面图标后面。它会随你正在听的内容而动，也可以独自平静地播放，而且每台显示器都能显示自己的场景。',
-  'tour.desktop.point1': '在显示器排布图上挑选显示器，每台都能显示自己的场景。',
-  'tour.desktop.point2': '窗口盖住显示器、电脑锁定或使用电池供电时，它会暂停。',
-  'tour.desktop.point3': '下次启动 FluidEQ 时，它会自动恢复。',
-  'tour.desktop.how':
-    '图表上显示场景时，按下其名称旁的显示器按钮，或选择“视图 → 设为桌面背景”。',
-  'tour.desktop.open': '打开均衡器',
-  'tour.desktop.imageAlt':
-    '三台显示器，各自在桌面图标和任务栏后方显示一个场景：极光、阿尔卑斯和霓虹之城。',
-
   'tour.lighting.kicker': '动态灯效',
   'tour.lighting.title': '你的桌面随场景亮起',
   'tour.lighting.subtitle': 'Beta · 你的 RGB 设备跟随场景',

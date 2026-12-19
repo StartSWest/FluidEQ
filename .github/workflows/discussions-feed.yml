@@ -467,10 +467,11 @@ jobs:
           console.log(`${issues.issues.length} issue(s), ${JSON.stringify(issues).length} bytes`);
           NODE
 
-      # Community presets for the app's Preset tab, in a file of their own so
+      # Community presets for the app's Preset tab, and the Gaming presets
+      # board's profiles for the Gaming Lab, each in a file of its own so
       # listing them never downloads the whole forum.
       - name: Shape the community presets
-        run: node repo/.github/scripts/presets-feed.cjs raw.json out/presets.json
+        run: node repo/.github/scripts/presets-feed.cjs raw.json out/presets.json out/gaming-presets.json
 
       - name: Publish it to its own branch
         env:
@@ -481,7 +482,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q -b discussions-data
-          git add discussions.json issues.json presets.json
+          git add discussions.json issues.json presets.json gaming-presets.json
           git commit -q -m "Publish discussions feed"
           # Force-pushed on purpose: this branch is a file, not a history.
           git push -q --force \

@@ -319,6 +319,7 @@ it('shows official details with likes but no adds or reports', async () => {
       sort: 'liked',
       authorId: FLUIDEQ_CREATOR_ID,
       offset: 0,
+      kind: 'fluideq',
     }),
   );
   expect(screen.getByText('plus.maker.scenes')).toBeInTheDocument();

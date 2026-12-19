@@ -13,7 +13,11 @@ import {
   dspPresetCurve,
   dspPresetSettings,
 } from '../../common/dsp/presets';
-import { gameCurveOfVoicing } from '../../common/dsp/gameCurves';
+import {
+  GAME_OWN_CURVE_ID,
+  gameCurveOfVoicing,
+} from '../../common/dsp/gameCurves';
+import withListenerStages from './listenerStages';
 import { dspVoicingPresetId } from '../../common/dsp/presetVoicing';
 import type { IVoicingSettings } from '../../common/constants';
 import type { Translate } from '../../common/i18n';
@@ -180,16 +184,11 @@ export const resolveDspPreset = (
   const saved = findUserDspPreset(id);
   return saved
     ? clampDspSettings({
-        ...saved.settings,
+        // Kept out of a saved chain like the crossfade (`presets.ts`).
+        ...withListenerStages(saved.settings, current),
         enabled: true,
         presetId: saved.id,
         gameMode: saved.settings.gameMode,
-        crossfade: current.crossfade,
-        // Kept out of a saved chain like the crossfade (`presets.ts`).
-        normalizer: current.normalizer,
-        master: current.master,
-        surround: current.surround,
-        eq: { ...saved.settings.eq, treble: current.eq.treble },
         // Its oversampling as it was saved: the listener chose it.
         room: chainRoom(current.room, saved.settings.room),
       })
@@ -244,6 +243,10 @@ export const presetLayerNameOf = (id: string, t: Translate): string => {
   const gameCurve = gameCurveOfVoicing(id);
   if (gameCurve) {
     return t(gameCurve.labelKey);
+  }
+  // The curve a game's own bands were moved into (`gameCurveFold.ts`).
+  if (id === GAME_OWN_CURVE_ID) {
+    return t('gaming.curve.own');
   }
   const saved = findUserDspPreset(id);
   const factory = DSP_PRESETS.find((preset) => preset.id === id);

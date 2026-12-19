@@ -11,6 +11,7 @@ import {
   type IScenePackEnvelope,
 } from '../../common/scenePacks';
 import storedScenePack from '../../common/sceneStoredPack';
+import { worldKeptWhole } from '../../common/sceneWorldKept';
 import { verifyMemberSceneEnvelope } from '../scenePackVerify';
 
 /**
@@ -144,10 +145,33 @@ export const signMemberScene = async ({
   const envelope = isRecord(body) ? body.envelope : undefined;
   // What came back must be a member file the app itself would import — a
   // server answering with something else is not a success.
-  if (!isScenePackEnvelope(envelope) || !verifyMemberSceneEnvelope(envelope)) {
+  if (!isScenePackEnvelope(envelope)) {
     return { ok: false, reason: 'server' };
   }
+  const payload = verifyMemberSceneEnvelope(envelope);
+  if (!payload) {
+    return { ok: false, reason: 'server' };
+  }
+  // The server signs the world its own reader rebuilt. One that does not
+  // know a kind of object signs the rest without a word, and a file written
+  // from it would lose that object for good: what was sent is counted
+  // against what came back, and nothing is written short.
+  if (!worldKeptWhole(storedScenePack(pack).world, signedWorldOf(payload))) {
+    return { ok: false, reason: 'refused' };
+  }
   return { ok: true, envelope };
+};
+
+/** The world inside a signed payload, as the JSON holds it. */
+const signedWorldOf = (payload: string): unknown => {
+  try {
+    const parsed: unknown = JSON.parse(payload);
+    return isRecord(parsed) && isRecord(parsed.pack)
+      ? parsed.pack.world
+      : undefined;
+  } catch {
+    return undefined;
+  }
 };
 
 export type TReadFailure = 'unreadable' | 'changed';

@@ -24,10 +24,12 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type { IScenePack } from 'common/scenePacks';
 import { worldHasMirror, worldVarUniform } from 'common/sceneWorld';
 import { controlDeclarations } from 'common/sceneUniformContract';
+import { worldWordsFonts } from 'common/sceneWorldWords';
 import type { TSceneArtworkArrival, TWorldCompileResult } from '../sceneGl';
 import { markSceneStep, timeSceneStep } from '../sceneLoadMarks';
 import { createWorldBloom } from './worldBloom';
 import createWorldCamera from './worldCamera';
+import createWorldGraphFit from './worldGraphFit';
 import { createWorldComposite } from './worldComposite';
 import { createWorldSceneProgram } from './worldDraw';
 import { createFormula } from './worldFormula';
@@ -35,7 +37,6 @@ import { createWorldInputs } from './worldInputs';
 import type { IWorldMaterialContext } from './worldMaterials';
 import { createWorldMirror } from './worldMirror';
 import { parseWorldModels, type IWorldModelAsset } from './worldModels';
-import createWorldEditor, { worldKeyOf } from './worldEditor';
 import { buildWorldNodes } from './worldNodes';
 import { createWorldPass } from './worldPasses';
 import {
@@ -52,6 +53,7 @@ import {
   drawWithEverythingShown,
   silentTrialFrame,
 } from './worldTrial';
+import { loadWorldFonts } from './worldWords';
 
 /**
  * A 3D world as a scene program: the same `draw`, on the same context, into
@@ -201,9 +203,15 @@ const compileWorld = async (
 
     const inputs = createWorldInputs(pack, contractArtwork);
     disposables.push(inputs);
-    const read = await timeSceneStep('world-models', () =>
-      parseWorldModels(world.models),
-    );
+    // The fonts of its words, if it has any, beside its models: the words
+    // are drawn as they are built, and only once (`worldWords.ts`).
+    const fonts = worldWordsFonts(world.nodes);
+    const [read] = await Promise.all([
+      timeSceneStep('world-models', () => parseWorldModels(world.models)),
+      fonts.length > 0
+        ? timeSceneStep('world-fonts', () => loadWorldFonts(fonts))
+        : undefined,
+    ]);
     const buildStartedAt = performance.now();
     models = read.parsed;
     const { notes } = read;
@@ -254,12 +262,6 @@ const compileWorld = async (
     const build = buildWorldNodes(world, inputs, context, models, camera);
     disposables.push(build);
     scene.add(build.root);
-    // The Studio's Edit mode; idle unless a frame asks for it.
-    const editor = createWorldEditor(
-      build.root,
-      camera,
-      worldKeyOf([world.nodes, world.camera]),
-    );
     renderer.shadowMap.enabled = build.shadows;
     const aim = createWorldCamera(
       world.camera,
@@ -267,6 +269,7 @@ const compileWorld = async (
       inputs,
       pack.camera?.pivot,
     );
+    const fit = createWorldGraphFit(world.axis, camera, inputs);
 
     // Only the colour is read after the world is drawn, so only the colour
     // is resolved out of the samples. Three resolves the depth as well unless
@@ -459,21 +462,12 @@ const compileWorld = async (
       renderer,
       inputs,
       camera,
-      aim: (aspect) => {
-        aim(aspect);
-        editor.aim();
-      },
-      advance: (seconds) => {
-        build.update(seconds);
-        editor.place();
-      },
+      aim,
+      fit,
+      advance: (seconds) => build.update(seconds),
       prepare,
       renderMain,
-      finish: (width, height) => {
-        finish(width, height);
-        editor.measure();
-      },
-      editor,
+      finish,
       composite,
       pass,
       shown,

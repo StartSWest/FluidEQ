@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { resolveSceneName } from 'common/scenePacks';
 import { useAccount } from '../account/accountStore';
 import { useTranslation } from '../utils/I18nContext';
-import { WallpaperStatus } from '../wallpaper/WallpaperControls';
 import { useGalleryNotice, type IGalleryNotice } from './galleryActions';
 import { refreshGalleryOnShow } from './galleryStore';
 import GalleryToolbar from './GalleryToolbar';
@@ -142,7 +141,6 @@ export default function VisualizersView({
         ) : (
           <PageBar page={page} />
         )}
-        <WallpaperStatus />
         <PlusToastStack<IGalleryNotice>
           sources={{ gallery: notice }}
           text={(entry) => t(entry.key, entry.vars)}

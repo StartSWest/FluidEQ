@@ -51,6 +51,7 @@ import {
   ILibraryQueue,
 } from '../../../common/library/queue';
 import type { ILibraryTrack } from '../../../common/library/types';
+import type { TTrackRenames } from '../../../common/library/trackRenames';
 import { useDspEngine } from '../../dsp/useDspEngine';
 import { usePlaybackDspSettings } from '../../dsp/store';
 import { usePlaybackHandoff } from '../../audio/playbackHandoff';
@@ -84,6 +85,7 @@ import { useTrackAnalysis } from './useTrackAnalysis';
 import { useTransportControls } from './useTransportControls';
 import { useUpNext } from './useUpNext';
 import useQueueFollowsMoves from './useQueueFollowsMoves';
+import { useSongAcrossRenames } from './useSongAcrossRenames';
 import { useVideoElement } from './useVideoElement';
 import useTrackEnd from './useTrackEnd';
 import usePlayCounter from './usePlayCounter';
@@ -212,7 +214,13 @@ export const LibraryPlayerProvider = ({
     });
     return found;
   }, [lookup]);
-  const track = trackId ? trackById.get(trackId) : undefined;
+  /** Which id became which as tag writes renamed songs, this session. */
+  const renamesRef = useRef<TTrackRenames>(new Map());
+  const { track, renamedFromPath } = useSongAcrossRenames(
+    trackId ? trackById.get(trackId) : undefined,
+    trackId,
+    renamesRef.current,
+  );
 
   const analysisJobRef = useRef<
     | {
@@ -267,6 +275,7 @@ export const LibraryPlayerProvider = ({
     positionMs,
     durationMs,
     upcoming,
+    renamedFromPath,
   });
   // The Library's Plays column, from the clock the transport publishes.
   usePlayCounter({
@@ -413,6 +422,7 @@ export const LibraryPlayerProvider = ({
     trackId,
     track,
     loadRequest,
+    renames: renamesRef.current,
     audioElements,
     audioElementRef,
     dspSettingsRef,
@@ -477,7 +487,11 @@ export const LibraryPlayerProvider = ({
     trackById,
     setQueue,
   });
-  useQueueFollowsMoves({ setQueue, setAddedIds });
+  useQueueFollowsMoves({
+    setQueue,
+    setAddedIds,
+    renames: renamesRef.current,
+  });
   /**
    * Start, stop and suspend — the three commands that decide whether there
    * is anything playing at all. See `usePlaybackCommands`.
@@ -686,7 +700,7 @@ export const LibraryPlayerProvider = ({
     isGuess,
   });
   // And its playlists and Favourites, for the amp's Playlists and its heart.
-  usePublishedPlaylistDeck(playTracks);
+  usePublishedPlaylistDeck(playTracks, appendToQueue);
   // Publish the handoff lease before giving up audible ownership. Otherwise
   // the synchronous owner update can let another tab's paused bar flash for
   // one render between tracks. The next real play event/telemetry frame claims

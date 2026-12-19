@@ -15,7 +15,6 @@ describe("What's new in 2.4", () => {
       'studio-stage',
       'studio-ai',
       'scene-controls',
-      'scene-camera',
     ]);
     expect(featureTourFor('2.4.0')[0].id).toBe('studio-animations');
     expect(idsOf('2.4.0', '2.3')).toEqual(idsOf('2.3.0', '2.3'));
@@ -123,7 +122,7 @@ describe("What's new in 2.1", () => {
   });
 
   it('stands 1.7’s slides first among the rest, ahead of the tabs', () => {
-    expect(idsOf('2.1.0').slice(0, 5)).toEqual(idsOf('2.0.0', '1.7'));
+    expect(idsOf('2.1.0').slice(0, 4)).toEqual(idsOf('2.0.0', '1.7'));
   });
 
   it('shows every slide once and loses nothing 2.0 showed', () => {
@@ -170,7 +169,6 @@ describe("What's new, slide by slide", () => {
       'fluideq-engine',
       'fluideq-plus',
       'visualizers',
-      'desktop-visualizer',
       'dynamic-lighting',
     ]);
   });

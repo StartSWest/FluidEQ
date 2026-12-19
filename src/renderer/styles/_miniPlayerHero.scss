@@ -133,6 +133,37 @@ SPDX-License-Identifier: GPL-3.0-or-later
   );
 }
 
+// Smart correction's curve forming (`PlayerSmartEqDust`): over the picture
+// and its shade, in the band above the song and under the keys. Its own
+// stacking context, because the graph's canvas carries a z-index over the
+// chart's svg (`chart-smart-dust`) that would otherwise lift it over them.
+.player-smart-dust {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+// Softer than on the graph: there it is the plot's subject, here it lies on
+// the picture with the song under it (Ivan, 2026-12-06: "show it less
+// visible, that curve is too popped out"). Faded into both edges, so the
+// spray of a range still unsure thins out rather than stopping on a line.
+.player-smart-dust__band {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  opacity: 0.72;
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #{$black} 12px,
+    #{$black} calc(100% - 12px),
+    transparent 100%
+  );
+}
+
 // ========================================================= the keys ========
 //
 // The picture's keys in its top right corner, and nothing else over it: the

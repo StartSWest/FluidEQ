@@ -21,6 +21,7 @@ import {
 import type { ISceneTuning } from '../graph/useSceneRunner';
 import { markStarterStep } from './studioStarterGuide';
 import type { IStudioBaseline } from './useStudioBaseline';
+import useResetUndo from './useResetUndo';
 
 /** What the last save came to, for the card's line under its sliders. */
 export type TTuningSaved = 'saving' | 'saved' | 'look' | 'failed' | undefined;
@@ -336,17 +337,43 @@ export default function useStudioTuning(
   const waveAtReset =
     published?.wave ?? opened.current.wave ?? DEFAULT_SCENE_WAVE;
 
-  const resetParams = useCallback(() => {
-    const next = { ...pending, params: { ...paramsAtReset } };
-    setPending(next);
-    write(next);
-  }, [pending, paramsAtReset, write]);
+  const paramsMoved = (pack?.params ?? []).some(
+    (param) =>
+      Math.abs((paramsAtReset[param.id] ?? param.value) - values[param.id]) >
+      1e-6,
+  );
+  const responseMoved = !sameResponse(response, responseAtReset);
+  const waveMoved = !sameSceneWave(wave, waveAtReset);
 
-  const resetResponse = useCallback(() => {
-    const next = { ...pending, response: responseAtReset };
+  /** On the stage and into the scene in one go, as a Reset is. */
+  const apply = (next: IPending) => {
     setPending(next);
     write(next);
-  }, [pending, responseAtReset, write]);
+  };
+  // Each group's Reset can be undone while the group stands where it put it.
+  const paramsUndo = useResetUndo<Record<string, number>>(
+    project,
+    !paramsMoved,
+    (before) => apply({ ...pending, params: before }),
+  );
+  const responseUndo = useResetUndo<ISceneResponse>(
+    project,
+    !responseMoved,
+    (before) => apply({ ...pending, response: before }),
+  );
+  const waveUndo = useResetUndo<ISceneWave>(project, !waveMoved, (before) =>
+    apply({ ...pending, wave: before }),
+  );
+
+  const resetParams = () => {
+    paramsUndo.remember({ ...values });
+    apply({ ...pending, params: { ...paramsAtReset } });
+  };
+
+  const resetResponse = () => {
+    responseUndo.remember(response);
+    apply({ ...pending, response: responseAtReset });
+  };
 
   // Where a palette's Reset puts it: the published version's colours, else
   // the ones the project was opened with - the scene's own, before the
@@ -411,17 +438,10 @@ export default function useStudioTuning(
     }
   };
 
-  const resetWave = useCallback(() => {
-    const next = { ...pending, wave: waveAtReset };
-    setPending(next);
-    write(next);
-  }, [pending, waveAtReset, write]);
-
-  const paramsMoved = (pack?.params ?? []).some(
-    (param) =>
-      Math.abs((paramsAtReset[param.id] ?? param.value) - values[param.id]) >
-      1e-6,
-  );
+  const resetWave = () => {
+    waveUndo.remember(wave);
+    apply({ ...pending, wave: waveAtReset });
+  };
 
   return {
     tuning,
@@ -455,8 +475,12 @@ export default function useStudioTuning(
     wave,
     saved,
     canResetParams: paramsMoved,
-    canResetResponse: !sameResponse(response, responseAtReset),
-    canResetWave: !sameSceneWave(wave, waveAtReset),
+    canResetResponse: responseMoved,
+    canResetWave: waveMoved,
+    /** Present right after a Reset, until the group is changed again. */
+    undoParams: paramsUndo.undo,
+    undoResponse: responseUndo.undo,
+    undoWave: waveUndo.undo,
     /** The published version Reset goes back to, when there is one. */
     publishedVersion: baseline.version,
     setParam,

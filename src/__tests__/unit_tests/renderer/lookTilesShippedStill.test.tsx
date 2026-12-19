@@ -152,6 +152,7 @@ const grid = (rows: IStyleRow[]) =>
           key={each.id}
           row={each}
           selected={false}
+          starred={false}
           tabbable={false}
           onChoose={jest.fn()}
         />
@@ -284,6 +285,7 @@ it('lays no colour on the plate until its picture is in, then the whole still', 
       <LookPickerStyleTile
         row={STANDARD}
         selected={false}
+        starred={false}
         tabbable={false}
         onChoose={jest.fn()}
       />

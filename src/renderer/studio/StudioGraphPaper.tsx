@@ -77,8 +77,13 @@ export default function StudioGraphPaper({ paper }: { paper: IStudioPaper }) {
         transform={`translate(${padding.left}, 0)`}
         disableAnimation
       />
+      {/* Inside the plot's edges, reading inwards, as the graph draws them
+          (Ivan, 2026-12-07: "studio needs to show the labels inside like the
+          graph when the grid is on"): they hung outside the stage, over
+          the Studio's desk. */}
       <Axis
-        type="left"
+        type="right"
+        className="chart-axis--inside"
         scale={gain}
         transform={`translate(${padding.left}, 0)`}
         tickValues={paper.gainTicks}
@@ -86,7 +91,8 @@ export default function StudioGraphPaper({ paper }: { paper: IStudioPaper }) {
         disableAnimation
       />
       <Axis
-        type="right"
+        type="left"
+        className="chart-axis--inside"
         scale={level}
         transform={`translate(${padding.left + plotWidth}, 0)`}
         tickValues={paper.levelTicks}

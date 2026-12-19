@@ -8,10 +8,10 @@ import { HELP_CHAPTERS } from 'common/helpGuide';
 import { runsOnLinux } from '../utils/platform';
 
 /**
- * Chapters about what only Windows has: desktop backgrounds sit behind
- * Windows' own desktop icons, Dynamic lighting goes through Windows Dynamic
- * Lighting and Razer Chroma's Windows service, and the Mic tab's voice rack
- * runs inside the Windows engine on the microphone.
+ * Chapters about what only Windows has: the desktop chapter sends a reader
+ * to FluidWallpapers, a Windows app, Dynamic lighting goes through Windows
+ * Dynamic Lighting and Razer Chroma's Windows service, and the Mic tab's
+ * voice rack runs inside the Windows engine on the microphone.
  */
 const WINDOWS_ONLY = new Set<string>(['desktop', 'lighting', 'mic']);
 

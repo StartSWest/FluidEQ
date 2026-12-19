@@ -83,6 +83,11 @@ $bp-lg: 1024px;
 // placed and clamped against it.
 $bp-md: 768px;
 
+// The phone-width step of the same scale, needed once: the DSP header's chain
+// group with its way back beside the arrows outgrew a 360px page by 22px, so
+// below this the picker's caption goes and its title says the same.
+$bp-sm: 640px;
+
 // The next step up of the same scale, needed once: the rack's header carries a
 // title, a preset field with two arrows, four file actions and two switches,
 // and their words stop fitting on one row at about 1150px of panel. Everything

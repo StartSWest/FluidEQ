@@ -342,10 +342,10 @@ uint32_t feq_denoise_latency_frames(const FeqDenoise* denoise) {
     return 0;
   }
   uint32_t latency = 0;
-  if (denoise->settings.click.enabled != 0 && !denoise->click.empty()) {
+  if (denoise->settings.click.enabled != 0) {
     /*
-     * The whole buffer LESS ONE. The read head is the write head plus one, so
-     * a sample leaving is `capacity - 1` old, not `capacity`.
+     * The lookahead exactly. A sample written at `count` leaves when the
+     * count is `lookahead` further on.
      *
      * One sample sounds like a rounding argument and is not. Isolate takes a
      * difference, and the difference of a signal against itself shifted by a
@@ -353,7 +353,7 @@ uint32_t feq_denoise_latency_frames(const FeqDenoise* denoise) {
      * whole programme comes through it. Reported as hearing the song in
      * Isolate, which is precisely what a one-sample error produces.
      */
-    latency += denoise->click[0].capacity - 1;
+    latency += denoise_click_latency(denoise);
   }
   if (denoise->settings.hiss.enabled != 0 && denoise->window > 0) {
     /*
@@ -381,7 +381,7 @@ uint32_t feq_denoise_max_latency_frames(double sample_rate) {
     return 0;
   }
   // Each term as `feq_denoise_latency_frames` counts it, at its largest.
-  return (kDenoiseClickMaxRun + kDenoiseClickSearch - 1) +
+  return denoise_click_lookahead_for(sample_rate) +
          denoise_spectral_window_for(sample_rate) +
          denoise_voice_latency_for(sample_rate, kDenoiseVoiceLatencyFrames);
 }

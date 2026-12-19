@@ -40,9 +40,28 @@ export default {
   'gaming.save.resetHint':
     'このゲームの調整を破棄して、プロファイルからやり直します。',
   'gaming.save.rename': 'このコピーの名前を変更…',
+  'gaming.save.renameProfile': '{profile} の名前を変更…',
+  'gaming.save.renameProfileHint':
+    'これをもとにしたすべてのゲームに新しい名前が表示されます。',
+  'gaming.save.share': '{profile} を共有',
+  'gaming.save.shareHint': 'リンク、ファイル、コミュニティ、フォーラム。',
+  'gaming.save.shareTuned':
+    '{profile} を保存されたとおりに共有します。このゲームの調整は、プロファイルを更新すると含まれます。',
+  'gaming.save.back': '戻る',
   'gaming.save.delete': 'このコピーを削除',
   'gaming.save.deleteHint':
     'このゲームとその調整を削除します。プロファイルはそのまま残ります。',
+  'gaming.edit.copy': '{profile} のコピーを編集',
+  'gaming.edit.copyHint':
+    'ここで整えて、自分のプロファイルとして残します。「破棄」でこのゲームは元に戻ります。',
+  'gaming.edit.own': '{profile} を編集',
+  'gaming.edit.ownHint':
+    'このゲームのコピーだけでなく、プロファイル自体を変えます。「破棄」で両方とも元に戻ります。',
+  'gaming.edit.save': 'プロファイルを保存',
+  'gaming.edit.descCopy':
+    'プロファイルのコピーのカーブです。「プロファイルを保存」で自分のプロファイルとして残り、このゲームはそこから始まります。',
+  'gaming.edit.descOwn':
+    'プロファイルのカーブです。「プロファイルを保存」でプロファイルに残ります。そこから始めたゲームは自分のコピーを保ちます。',
   'gaming.action.unload': 'アンロード',
   'gaming.action.unloadHint': '音楽用のサウンドが今すぐ戻ります。',
   'gaming.action.try': '今すぐ試す',
@@ -52,16 +71,20 @@ export default {
     'このゲーム用の {profile} のコピー。調整済み: {parts}。プロファイル自体は変わっていません。',
   'gaming.status.tunedNamed':
     '{copy}: このゲーム用の {profile} のコピー。調整済み: {parts}。プロファイル自体は変わっていません。',
+  'gaming.status.gone':
+    'このゲームの元のプロファイルは削除されました。音はこのゲームに残ります。「新しいプロファイルとして保存」で再びプロファイルにできます。',
+  'gaming.status.sameNamed':
+    '{copy}：プロファイルと同じです。ここで変えたものはこのゲームにだけ残り、プロファイル自体は変わりません。',
   'gaming.status.same':
     'プロファイルと同じです。ここで変えたものはこのゲームにだけ残り、プロファイル自体は変わりません。',
   'gaming.rail.game': 'ゲーム',
-  'gaming.rail.sound': 'サウンド',
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': '調整済み',
   'gaming.stage.footsteps': 'ゲームフィルター',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'カーブ',
   'gaming.curve.any': 'どのゲームでも',
+  'gaming.curve.own': 'あなたのカーブ',
   'gaming.editor.notLoaded': '{game} 専用のサウンドは再生されていません',
   'gaming.sheet.lead':
     '音楽用のサウンドが再生中です。下は {game} が鳴らす内容です。今すぐ試すか、各パートの「調整」で、聴きながらここで調整できます。',
@@ -71,8 +94,6 @@ export default {
   'gaming.sheet.tuneRackHint':
     '{game} 専用のサウンドをオンにして DSP ステージを開きます。',
   'gaming.sheet.off': 'オフ',
-  'gaming.sheet.none': 'なし',
-  'gaming.sheet.flat': 'フラット',
   'gaming.sheet.asMixed': 'ミックスのまま',
   'gaming.sheet.filterOff':
     'このゲームのサウンドではゲームフィルターがオフです。',
@@ -85,22 +106,11 @@ export default {
   'gaming.sheet.environmentAsMixed': '雨・風・ハムはゲームが作ったまま',
   'gaming.sheet.calm': '抑制 最大 {db}',
   'gaming.sheet.alsoOn': 'ほかにオン：{parts}',
-  'gaming.sheet.bands': 'バンド',
-  'gaming.sheet.bandsNone': '再生中に追加したバンドはこのゲームに残ります',
-  'gaming.sheet.bandsSome': 'このゲーム専用のバンド（カーブの上に重なります）',
-  'gaming.sheet.toneOn': '設定済み',
-  'gaming.sheet.toneFlat': '低音・中音・高音・チルトとも 0 dB',
-  'gaming.sheet.toneSet':
-    '低音 {bass} · 中音 {mid} · 高音 {treble} · チルト {tilt}',
   'gaming.sheet.correction': 'ヘッドホン補正も一緒に再生されます。',
   'gaming.sheet.rackOff': 'ラックのステージはすべてオフです。',
   'gaming.sheet.gameMode': 'ゲームモード オン',
   'gaming.sheet.restOff': 'オフ：{stages}',
   'gaming.sheet.dbUnit': 'dB',
-  'gaming.editor.eqNote':
-    'このゲーム専用のバンドです。上のグラフが表示されているときはそこに描かれます。',
-  'gaming.editor.curveNote':
-    'このゲームで鳴るヘッドホン補正(あなたのカーブ、またはヘッドホンのもの)と、一緒にかかっているすべてのカーブ。それぞれの × で外せます。',
   'gaming.saveDialog.title': 'ゲーミングプロファイルとして保存',
   'gaming.saveDialog.hint':
     'ゲーミングプロファイルの一覧から、ほかのゲームもここから始められます。',

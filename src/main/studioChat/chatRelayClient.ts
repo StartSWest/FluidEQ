@@ -123,6 +123,16 @@ const START_THROUGH_THE_SHELL = [
   '-WindowStyle Hidden',
 ].join(' ');
 
+/**
+ * The id of the relay host this FluidEQ is connected to, for the Processes
+ * list (`ipc/processes.ts`): the host is started through the shell so it
+ * inherits nothing of main's, which also makes it nobody's child that the
+ * list could find by asking what main started.
+ */
+let connectedHostPid: number | undefined;
+
+export const chatRelayHostPid = (): number | undefined => connectedHostPid;
+
 export interface IRelayLauncherDeps {
   /** The chat's own folder, where the host's address and leftovers are kept. */
   dir: string;
@@ -149,6 +159,10 @@ export const relayLauncher = ({
    * Windows has since given to somebody else's program.
    */
   let live: IRecord | undefined;
+  const setLive = (record: IRecord | undefined) => {
+    live = record;
+    connectedHostPid = record?.pid;
+  };
   /** The connection to it, being made or made; none once it is lost. */
   let connected: Promise<IConnection> | undefined;
   // electronmon restarts FluidEQ by sending 'reset' and then quitting it;
@@ -220,7 +234,7 @@ export const relayLauncher = ({
           if (!welcomed) {
             if (report.type === 'welcome') {
               welcomed = true;
-              live = record;
+              setLive(record);
               resolve({ connection: { send }, children: report.children });
             }
             return;
@@ -239,7 +253,7 @@ export const relayLauncher = ({
         socket.on('close', () => {
           if (welcomed) {
             if (live === record) {
-              live = undefined;
+              setLive(undefined);
             }
             lost();
           } else {
@@ -464,7 +478,7 @@ export const relayLauncher = ({
       // reaches them even so. The address goes with them.
       if (live) {
         endProcessTreeById(live.pid);
-        live = undefined;
+        setLive(undefined);
         fs.rmSync(recordFile, { force: true });
       }
     },

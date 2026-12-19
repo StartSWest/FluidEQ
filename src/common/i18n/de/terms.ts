@@ -24,7 +24,7 @@ const terms = {
   'terms.subscription.p1':
     'Plus ist das Abonnement, das jede Szene abspielt, monatlich oder jährlich. Es spielt jede Szene aus „Szenen“ ab — FluidEQs eigene und die, die Mitglieder veröffentlichen — in FluidEQ und in FluidWallpapers, auf jedem Computer, an dem Sie sich mit diesem Konto anmelden, solange es läuft: im Diagramm, auf Ihrem Desktop, an Ihren Lichtern und als Live-Hintergründe, jede in ihrer aktuellen Version. Frühere Versionen und Szenen, die nicht mehr unter „Szenen“ stehen, gehören nicht dazu.',
   'terms.subscription.p2':
-    'Es wird monatlich oder jährlich verkauft, zu dem Preis und in der Währung, die vor dem Bezahlen und noch einmal auf der Seite von Stripe angezeigt werden, und über Stripe bezahlt, unter dessen eigenen Bedingungen; FluidEQ sieht weder Ihre Karte noch Ihre Bankdaten. Es verlängert sich am Ende jedes bezahlten Zeitraums, bis Sie es kündigen. Es gibt keine Gratis-Testphase, und ein Konto hat jeweils nur ein Plus-Abonnement: Ein zweites wird abgelehnt.',
+    'Es wird monatlich oder jährlich verkauft, zu dem Preis und in der Währung, die vor dem Bezahlen und noch einmal auf der Seite von Stripe angezeigt werden, und über Stripe bezahlt, unter dessen eigenen Bedingungen; FluidEQ sieht weder Ihre Karte noch Ihre Bankdaten. Es verlängert sich am Ende jedes bezahlten Zeitraums, bis Sie es kündigen. Ein Konto hat jeweils nur ein Plus-Abonnement: Ein zweites wird abgelehnt. Einem Konto, das noch nie Plus hatte, kann einmal ein kostenloser Test von Plus angeboten werden: sieben Tage, ohne Karte. Ihn zu starten kostet nichts, und er wird nie von selbst zu einem bezahlten Abonnement: Nach den sieben Tagen endet er einfach, wenn Sie Plus nicht holen. Während des Tests funktioniert Plus wie hier beschrieben, nur bringt es Mitgliedern für ihre Szenen nichts ein; wenn er endet, stoppen die Szenen, die er abgespielt hat, und ihre Downloads werden gelöscht, wie wenn Plus endet, und die Szenen, die Sie mit Credits bekommen haben, bleiben Ihre. Wenn Sie während des Tests Plus holen, können die restlichen Tage vor Ihrer ersten Zahlung erhalten bleiben, wie die Seite von Stripe vor dem Bezahlen zeigt. Der Test kann jederzeit nicht mehr angeboten werden; ein bereits gestarteter behält seine Tage.',
   'terms.subscription.p3':
     'Sie können jederzeit kündigen, Ihre Karte ändern oder zwischen monatlich und jährlich wechseln, auf der Seite von Stripe für Plus, die „Plus verwalten“ öffnet. Gekündigt läuft Plus bis zum Ende des bezahlten Zeitraums weiter, und es wird nichts mehr abgebucht. Kann eine Verlängerung nicht bezahlt werden, versucht Stripe es bis zu etwa zwei Wochen lang erneut, während Plus weiterläuft; kann sie dann immer noch nicht bezahlt werden, endet Plus.',
   'terms.subscription.p4':
@@ -64,7 +64,7 @@ const terms = {
   'terms.sent.subscriptionPayment.what':
     'Der gewählte Plan, die App, über die Sie Plus holen, Ihre Sprache und die Version der Bedingungen, der Sie zugestimmt haben; dann von Stripe: die E-Mail-Adresse, mit der Sie zahlen, Plan, Status und Zeitraum Ihres Plus-Abonnements, ob es sich verlängert, und die IDs von Stripe für Sie als Kunden, für Ihr Plus-Abonnement und seine Zahlungen',
   'terms.sent.subscriptionPayment.when':
-    'Wenn Sie einen Plan wählen und zur Zahlung weitergehen, wenn Sie „Plus verwalten“ öffnen, und wenn Stripe es bestätigt, verlängert, ändert, kündigt, erstattet oder anficht',
+    'Wenn Sie einen Plan wählen und zur Zahlung weitergehen, wenn Sie den kostenlosen Test starten, wenn Sie „Plus verwalten“ öffnen, und wenn Stripe es bestätigt, verlängert, ändert, kündigt, erstattet oder anficht',
   'terms.sent.subscriptionPayment.who':
     'Der Macher, um Ihr Plus ein- und auszuschalten. Ihre Karte geht nur an Stripe.',
   'terms.sent.subscriptionClaim.what':
@@ -76,7 +76,7 @@ const terms = {
   'terms.sent.agreement.what':
     'Welcher Version dieser Bedingungen Sie zugestimmt haben, und wann',
   'terms.sent.agreement.when':
-    'Wenn Sie zur Zahlung für Credits oder Plus weitergehen, eine Szene exportieren oder veröffentlichen',
+    'Wenn Sie zur Zahlung für Credits oder Plus weitergehen, den kostenlosen Test starten, eine Szene exportieren oder veröffentlichen',
   'terms.sent.agreement.who':
     'Der Macher. Die Angabe wird bei Ihrem Konto gespeichert, auch wenn Sie danach nicht bezahlen.',
   'terms.sent.looks.what':
@@ -176,7 +176,7 @@ const terms = {
   'terms.never.p4':
     'Ihre Studio-Projekte, deren Fotos und 3D-Modelle und Ihre Notizen, es sei denn, Sie exportieren oder veröffentlichen eine Szene. Der Prompt, den Sie für Ihren KI-Assistenten kopieren, und der Liedtext, den der Karaoke Maker für einen kopiert, gelangen nur dorthin, wo Sie sie einfügen.',
   'terms.never.p5':
-    'Was sich FluidEQ auf Ihrem Computer merkt, um zu funktionieren: Ihre Desktophintergründe und Beleuchtung, Ihre Bibliothek (die Ordner, die Sie hinzugefügt haben, was aus deren Dateien gelesen wurde, und die Coverbilder), die Szenenversionen, die Sie gesehen haben, und jede Szene, die ein Zurücksetzen Ihres Grafiktreibers ausgelöst hat.',
+    'Was sich FluidEQ auf Ihrem Computer merkt, um zu funktionieren: Ihre Beleuchtung, Ihre Bibliothek (die Ordner, die Sie hinzugefügt haben, was aus deren Dateien gelesen wurde, und die Coverbilder), die Szenenversionen, die Sie gesehen haben, und jede Szene, die ein Zurücksetzen Ihres Grafiktreibers ausgelöst hat.',
 
   'terms.protect.title': 'Wie es geschützt ist',
   'terms.protect.p1': 'Jede Anfrage wird verschlüsselt übertragen.',
@@ -277,7 +277,7 @@ const terms = {
   'terms.elsewhere.p6':
     '„Problem melden“: Öffnet ein öffentliches GitHub-Issue in Ihrem Browser oder eine private E-Mail an den Macher von FluidEQ in Ihrem E-Mail-Programm oder kopiert den Bericht für Sie, mit aktuellen Logzeilen, die Sie lesen können, bevor Sie ihn senden. FluidEQ selbst sendet nichts.',
   'terms.elsewhere.p7':
-    'Beleuchtung und Desktophintergründe: Die Beleuchtung kommuniziert nur mit Razer Chroma und Windows auf diesem Computer, und Desktophintergründe gehen nie online.',
+    'Beleuchtung: Sie kommuniziert nur mit Razer Chroma und Windows auf diesem Computer.',
   'terms.elsewhere.p8':
     'Ihr Browser: Die Zahlung für Credits und für Plus bei Stripe, die Seite von Stripe zum Verwalten Ihres Plus und die Seite, zu der sie zurückführt, die Support-Links, die GitHub-Anmeldung des Forums und eine Suche nach Liedtexten oder Untertiteln, die LRCLIB, Genius, Musixmatch oder eine Untertitelseite nur mit Interpret und Titel des Songs oder dem Titel des Videos öffnet, öffnen sich dort, unter den Bedingungen dieser Seiten.',
   'terms.elsewhere.p8Payouts':

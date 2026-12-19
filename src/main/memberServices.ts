@@ -34,6 +34,7 @@ import registerSharedPresetLinksIpc from './ipc/sharedPresetLinks';
 import registerSharedPresetRatingsIpc from './ipc/sharedPresetRatings';
 import { registerPlusGalleryIpc } from './ipc/plusGallery';
 import { registerGalleryClipIpc } from './ipc/plusGalleryClip';
+import { registerPublicScenesIpc } from './ipc/plusPublicScenes';
 import registerSceneDownloadsPausedNotice from './ipc/sceneDownloadsPaused';
 import { registerPlusProfileIpc } from './ipc/plusProfile';
 import { registerPlusPublishingIpc } from './ipc/plusPublishing';
@@ -70,12 +71,11 @@ import { createPublishedAdoption } from './memberScenes/publishedAdoption';
 import { createPublishedRecords } from './memberScenes/publishedRecords';
 import { sceneIdOf } from './studioChat/noteDue';
 import { chatLauncherFor } from './studioChat/chatRelayClient';
-import { getTrayLocale, onTrayLocale } from './tray';
-import { createArrangementStore } from './wallpaper/arrangement';
-import registerWallpaperIpc from './wallpaper/register';
-import { createWallpaperScenes } from './wallpaper/scenes';
-import { createAppDesktopShare } from './desktopShare/appDesktopShare';
+import registerFluidWallpapersIpc from './fluidWallpapers/register';
+import { createMovedNotice } from './fluidWallpapers/movedNotice';
+import { createSceneLookLoader } from './sceneLooks';
 import registerSceneBuildsIpc from './ipc/sceneBuilds';
+import { moveSharedChat, sharedChatsRoot } from './studioShare/sharedChats';
 import { createSceneBuilds, type ISceneBuilds } from './sceneBuilds';
 import { registerSceneFailureIpc } from './sceneFailures';
 
@@ -269,9 +269,16 @@ const registerMemberServices = ({
   // The Studio's chat is made after the projects it works in, so the trust
   // a project is given reaches it through this, once it exists.
   const chatTrust: { trusted?: (id: string) => void } = {};
+  // The Studio's chats, kept in the member's own folder by each project's
+  // folder and shared with FluidWallpapers: the same chat in either app
+  // (`studioShare/sharedChats.ts`).
+  const sharedChats = sharedChatsRoot(app.getPath('home'));
   const memberScenesIpc = registerMemberScenesIpc({
     onPlayed: (lookId) => galleryCatalog.played(lookId),
     onTrusted: (id) => chatTrust.trusted?.(id),
+    onFolderMoved: (from, to) => {
+      moveSharedChat(sharedChats, from, to, 'fluideq');
+    },
     forgetBuild: (lookId) => sceneBuilds?.forget(lookId),
     getMainWindow,
     userDataDir,
@@ -305,42 +312,24 @@ const registerMemberServices = ({
     })(),
   });
 
-  const looks = createWallpaperScenes(scenePacksIpc, memberScenesIpc);
+  const loadLook = createSceneLookLoader(scenePacksIpc, memberScenesIpc);
   const builds = createSceneBuilds({
     dir: path.join(userDataDir, 'scene-builds'),
     // A look this account may not play has no last build to hand out either:
     // FluidEQ's own store loads a pack whatever the membership.
     loadScene: (lookId) =>
-      sceneOwnership.owns(lookId) ? looks.loadScene(lookId) : undefined,
+      sceneOwnership.owns(lookId) ? loadLook(lookId) : undefined,
     logger: log,
   });
   sceneBuilds = builds;
   const disposeSceneBuilds = registerSceneBuildsIpc(builds);
   const disposeSceneFailures = registerSceneFailureIpc();
 
-  // Made below, once the gallery's access exists; a desktop background
-  // asks for a repair only after a scene has run, long after that.
-  let recoverLook:
-    ((lookId: string) => Promise<{ recovered: boolean }>) | undefined;
-  const wallpaperIpc = registerWallpaperIpc({
+  // Desktop wallpapers are FluidWallpapers' (Ivan, 2026-12-04): the places
+  // that say so ask whether it is installed, and open it or its download.
+  const disposeFluidWallpapers = registerFluidWallpapersIpc({
     getMainWindow,
-    ownership: sceneOwnership,
-    arrangement: createArrangementStore(userDataDir, log),
-    ...looks,
-    loadScene: builds.loadScene,
-    sceneDrawn: builds.drawn,
-    sceneWouldNotBuild: builds.wouldNotBuild,
-    recoverScene: async (lookId) =>
-      (await recoverLook?.(lookId))?.recovered === true,
-    locale: getTrayLocale,
-    onLocale: onTrayLocale,
-    // One engine on the desktop with FluidWallpapers, while it is installed;
-    // without it, nothing more than one install check at launch.
-    sharing: createAppDesktopShare({
-      official: scenePacksIpc,
-      member: memberScenesIpc,
-      locale: getTrayLocale,
-    }),
+    movedNotice: createMovedNotice(userDataDir, log),
   });
 
   // Sharing them between members: export signed by the server, import
@@ -445,7 +434,6 @@ const registerMemberServices = ({
         ?.unpublished?.find((scene) => scene.lookId === lookId)?.version,
     logger: log,
   });
-  recoverLook = sceneRecoveryIpc.recover;
   // Scenes this account owns that their makers unpublished, brought onto
   // this computer from the copy kept for their owners (premium 0103).
   const keptSceneSync = createKeptSceneSync({
@@ -464,6 +452,13 @@ const registerMemberServices = ({
       memberScenesIpc.store.isBlocked(authorId, sceneId),
     clipDir: path.join(userDataDir, 'gallery-clips'),
     catalog: galleryCatalog.catalog,
+    logger: log,
+  });
+  // Signed out: the gallery's public posters and clips, from the catalog
+  // (`ipc/plusPublicScenes.ts`).
+  const publicScenesIpc = registerPublicScenesIpc({
+    catalog: galleryCatalog.catalog,
+    posterDir: path.join(userDataDir, 'gallery-public-posters'),
     logger: log,
   });
   // The server's daily download allowance, said in words (server 0117).
@@ -513,6 +508,8 @@ const registerMemberServices = ({
   // pictures, videos and models made with the member's own Higgsfield.
   const studioChat = createStudioChat({
     userDataDir,
+    sharedRoot: sharedChats,
+    folderOf: (id) => memberScenesIpc.folderOf(id),
     getMainWindow,
     agentProject: (folder) => memberScenesIpc.agentProject(folder),
     door: {
@@ -625,11 +622,13 @@ const registerMemberServices = ({
     disposeStudioInspect();
     disposeSceneBuilds();
     disposeSceneFailures();
+    disposeFluidWallpapers();
     plusPublishingIpc.dispose();
     plusGalleryIpc.dispose();
     sceneRecoveryIpc.dispose();
     keptSceneSync.dispose();
     galleryClipIpc.dispose();
+    publicScenesIpc.dispose();
     galleryCatalog.dispose();
     disposeDownloadsPaused();
     memberSharingIpc.dispose();
@@ -659,7 +658,6 @@ const registerMemberServices = ({
     plusGalleryIpc,
     plusReviewIpc,
     sceneAnnouncementsIpc,
-    wallpaperIpc,
     dispose,
   };
 };

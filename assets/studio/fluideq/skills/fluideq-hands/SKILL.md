@@ -6,8 +6,8 @@ description: The reference for what a listener's hand does to a FluidEQ scene - 
 THE VIEWER'S HANDS
 The listener can reach into a scene: point at it, tap it, and turn a 3D one
 with the mouse. It is a gift, never the point. Most of the time nobody
-touches it, and nobody ever can on the desktop background or the desk
-lights, so the scene is whole with uPointer.w at 0, and whatever the pointer
+touches it, and nobody ever can on the desk lights, so the scene is whole
+with uPointer.w at 0, and whatever the pointer
 does fades with uPointer.w.
 - uPointer: light that follows the hand, eyes that watch it, fur that parts
   or water that ripples under it, the world leaning towards it. xy is where

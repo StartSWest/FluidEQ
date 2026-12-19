@@ -20,7 +20,7 @@ const store: Partial<Dictionary> = {
   'store.credits.lead':
     '1 クレジットで 1 つのシーンをずっと持てます。支払いは 1 回きりで、更新はありません。',
   'store.credits.what':
-    '各クレジットでギャラリーのシーンを 1 つずっと持てます。グラフでも、デスクトップでも、ライトでも。',
+    '各クレジットでギャラリーのシーンを 1 つずっと持てます。グラフとライトで、FluidWallpapers ならデスクトップでも。',
   'store.credits.half':
     '0.5 クレジットが待っています。支払い済みのクレジットであなたのシーンがもう 1 つ手に入れられると、1 クレジットになります。',
   'store.credits.buy': 'クレジットを追加で入手',
@@ -58,7 +58,7 @@ const store: Partial<Dictionary> = {
   'store.pack.best': '最安値',
   'store.buy.title': '「{name}」をずっと持ちますか？',
   'store.buy.lead':
-    'あなたのものになります。グラフでも、デスクトップでも、ライトでも、サインインするすべてのコンピューターで。',
+    'あなたのものになります。グラフとライトで、FluidWallpapers ならデスクトップでも、サインインしたどのコンピューターでも。',
   'store.buy.keep':
     'ずっとあなたのもの。作者が公開するすべての更新も届きます。',
   'store.buy.balance': '残り {credits}。この後：{after}。',

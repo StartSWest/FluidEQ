@@ -170,16 +170,49 @@ describe('the end the host reports', () => {
 
 describe('the song the host clock is about', () => {
   const pressed = { id: PRESSED, path: 'C:/Music/02 It’s Gonna Be Me.mp3' };
+  // The last frame of the song before, held by the transport as the mirror
+  // named the pressed one, and the first frame taken after.
+  const before = {
+    hasSource: true,
+    positionSeconds: 229,
+    durationSeconds: 231,
+    ended: false,
+  };
+  const after = {
+    hasSource: true,
+    positionSeconds: 0.25,
+    durationSeconds: 191,
+    ended: false,
+  };
+  const named = (path: string | undefined) => ({ path, namedOver: before });
 
-  it('is the player’s song once the mirror has its file there', () => {
-    expect(hostClockTrackOf(pressed.path, pressed)).toBe(PRESSED);
+  it('is the player’s song from the first reading after the mirror named it', () => {
+    expect(hostClockTrackOf(named(pressed.path), after, pressed)).toBe(PRESSED);
+  });
+
+  it('is none on the reading the mirror named it over, the song before’s', () => {
+    // A crossfade read this frame as the new song two seconds from its end
+    // and skipped it: every second song of an album while Crossfade was on.
+    expect(
+      hostClockTrackOf(named(pressed.path), before, pressed),
+    ).toBeUndefined();
+    // The positive control: the same frame of values, arrived afterwards.
+    expect(hostClockTrackOf(named(pressed.path), { ...before }, pressed)).toBe(
+      PRESSED,
+    );
   });
 
   it('is none while the mirror is on another file or none', () => {
     expect(
-      hostClockTrackOf('C:/Music/06 This I Promise You.mp3', pressed),
+      hostClockTrackOf(
+        named('C:/Music/06 This I Promise You.mp3'),
+        after,
+        pressed,
+      ),
     ).toBeUndefined();
-    expect(hostClockTrackOf(undefined, pressed)).toBeUndefined();
-    expect(hostClockTrackOf(pressed.path, undefined)).toBeUndefined();
+    expect(hostClockTrackOf(named(undefined), after, pressed)).toBeUndefined();
+    expect(
+      hostClockTrackOf(named(pressed.path), after, undefined),
+    ).toBeUndefined();
   });
 });

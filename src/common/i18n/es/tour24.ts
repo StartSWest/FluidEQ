@@ -118,24 +118,8 @@ const tour24 = {
   'tour.controls.glow': 'Brillo de la luna',
   'tour.controls.snowfall': 'Nevada',
 
-  'tour.camera.kicker': 'ESCENAS',
-  'tour.camera.title':
-    'Muévete por una escena, en la gráfica y en el escritorio',
-  'tour.camera.subtitle':
-    'Tu tecla de cámara y un escritorio que responde al ratón',
-  'tour.camera.lead':
-    'Elige la tecla que mueve la cámara de una escena 3D —Ctrl, Alt, Mayús o la que quieras— y si mantienes y arrastras, o solo mantienes y mueves.',
-  'tour.camera.point1':
-    'Activa Seguir al ratón y la escena se inclina tras tu puntero, o deja que gire sola. Restablecer vista solo aparece mientras mantienes la tecla.',
-  'tour.camera.point2':
-    'Una escena en tu escritorio responde al ratón sobre el escritorio vacío, cada monitor tiene su propia hora del día, y el Estudio pone en el escritorio tu versión más nueva.',
-  'tour.camera.point3':
-    'Los destellos de ritmo caen en el bombo, las vistas previas de la Galería se mueven con la canción de la demo cuando no suena nada, y una escena que se rompe reproduce su última versión que funcionaba en lugar del aspecto simple.',
   'tour.camera.how':
     'Los ajustes de la cámara están en el menú Vista de la gráfica, bajo la escena.',
-  'tour.camera.open': 'Abrir EQ',
-  'tour.camera.imageAlt':
-    'Dos monitores con una escena en cada escritorio: en el primero la escena se inclina tras el puntero y aparece Restablecer vista mientras se mantiene Ctrl, cada uno con su hora del día, sobre los ajustes de la cámara.',
 
   'tour.v24.also': 'También en 2.4',
   'tour.v24.heroes':
@@ -173,23 +157,6 @@ const tour24 = {
     'Un rack que ya tienes conserva sus ajustes hasta que vuelvas a elegir su preajuste de fábrica en la página DSP.',
   'tour.level.open': 'Abrir DSP',
 
-  'tour.edit.kicker': 'ESTUDIO · MODO EDICIÓN',
-  'tour.edit.title': 'Mueve las cosas de tu escena a mano',
-  'tour.edit.subtitle':
-    'Todo bloqueado hasta que lo liberes, nada se guarda hasta Guardar',
-  'tour.edit.lead':
-    'Pulsa Editar en el escenario y elige cualquier cosa de una escena 3D: una forma, una luz, un modelo 3D o un grupo. Todo empieza bloqueado, así que nada se mueve por accidente; una pulsación en su candado lo libera.',
-  'tour.edit.point1':
-    'Muévela, gírala o cámbiale el tamaño con sus controles, con Ajustar para pasos de un cuarto y giros de 15°. Mantén Espacio para mover el lienzo; el modo Editar sigue abierto en todas las vistas del escenario, incluidas la Gráfica ultrapanorámica y el Reproductor compacto.',
-  'tour.edit.point2':
-    'Todo está en una lista donde puedes buscar, renombrar, agrupar, bloquear, poner en Solo y ocultar. Solo y Ocultar son solo para trabajar y nunca cambian la escena para quien escucha, y Solo se marca incluso dentro de un grupo.',
-  'tour.edit.point3':
-    'Nada toca tu escena hasta que pulsas Guardar. Descartar tira los cambios, y Deshacer y Rehacer los recorren.',
-  'tour.edit.how':
-    'Abre una escena 3D en el Estudio y pulsa Editar en su escenario.',
-  'tour.edit.open': 'Abrir Escenas',
-  'tour.edit.imageAlt':
-    'Una escena en el escenario del Estudio con una forma elegida, su candado abierto y sus controles a la vista, las herramientas Mover, Girar y Tamaño encima, y al lado la lista con todo lo demás bloqueado y la forma elegida mostrada sola.',
   'tour.watch.kicker': 'ESTUDIO · TU IA',
   'tour.watch.title': 'Una IA que mira cómo se mueve tu escena',
   'tour.watch.subtitle': 'Fotogramas con la música, tres vistas, la canción',

@@ -38,6 +38,24 @@ import { LOCALES, LocaleCode, loadLocale, translate } from 'common/i18n';
 import { I18nProvider } from 'renderer/utils/I18nContext';
 import AboutDialog from '../../renderer/components/AboutDialog';
 
+// The rail's pet listens through the live audio boundary (`usePetAudio`);
+// here she renders against a silent one, as in the support panels' test,
+// without starting capture or needing the app's provider hierarchy.
+jest.mock('renderer/audio/LiveAudioContext', () => {
+  const frame = { waveform: [], points: [], outputLevels: undefined };
+  const control = { isActive: false, isPaused: false };
+  return {
+    ...jest
+      .requireActual<typeof import('../utils/liveFrameHooks')>(
+        '../utils/liveFrameHooks',
+      )
+      .liveFrameHooks(() => frame),
+    useLiveAudioFrame: () => frame,
+    useLiveAudioControl: () => control,
+    useLiveAudioCapture: jest.fn(),
+  };
+});
+
 /**
  * The four disclosures, and that they are actually on screen.
  *
@@ -58,7 +76,7 @@ describe('AboutDialog', () => {
   beforeAll(() => Promise.all(LOCALES.map(({ code }) => loadLocale(code))));
 
   const openAndRead = () => {
-    render(<AboutDialog onClose={() => undefined} />);
+    render(<AboutDialog hasContributed={false} onClose={() => undefined} />);
     return screen.getByRole('dialog').textContent ?? '';
   };
 
@@ -67,7 +85,7 @@ describe('AboutDialog', () => {
     window.localStorage.setItem('fluideq.locale', locale);
     render(
       <I18nProvider>
-        <AboutDialog onClose={() => undefined} />
+        <AboutDialog hasContributed={false} onClose={() => undefined} />
       </I18nProvider>,
     );
     return screen.getByRole('dialog').textContent ?? '';
@@ -88,9 +106,14 @@ describe('AboutDialog', () => {
 
   it('introduces Fluid with the product version and official project links', () => {
     const text = openAndReadIn('es');
-    expect(
-      screen.getByRole('img', { name: translate('es', 'about.mascot') }),
-    ).toBeVisible();
+    const portrait = screen.getByRole('img', {
+      name: translate('es', 'about.mascot'),
+    });
+    expect(portrait).toBeVisible();
+    // Fluid is the live pet the titlebar draws, never a picture of an older
+    // design (Ivan, 2026-12-02: "thats not our pet").
+    expect(portrait.querySelector('canvas')).not.toBeNull();
+    expect(portrait.querySelector('img')).toBeNull();
     expect(screen.getByRole('heading', { name: PRODUCT_NAME })).toBeVisible();
     expect(text).toContain(`v${PRODUCT_VERSION}`);
     expect(text).toContain(
@@ -172,7 +195,7 @@ describe('AboutDialog keyboard', () => {
   // Marked modal, it used to let Tab walk out into the window behind, and
   // closing it left focus nowhere.
   it('keeps Tab inside the panel, through its links', () => {
-    render(<AboutDialog onClose={() => undefined} />);
+    render(<AboutDialog hasContributed={false} onClose={() => undefined} />);
     const dialog = screen.getByRole('dialog');
     const reached = new Set<Element | null>();
     const stops = dialog.querySelectorAll('button, a[href]').length;
@@ -195,7 +218,9 @@ describe('AboutDialog keyboard', () => {
     document.body.append(opener);
     opener.focus();
     const onClose = jest.fn();
-    const view = render(<AboutDialog onClose={onClose} />);
+    const view = render(
+      <AboutDialog hasContributed={false} onClose={onClose} />,
+    );
     expect(opener).not.toHaveFocus();
     fireEvent.keyDown(document.activeElement ?? document.body, {
       key: 'Escape',

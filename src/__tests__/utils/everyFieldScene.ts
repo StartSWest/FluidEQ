@@ -41,6 +41,7 @@ export const EVERY_PACK_FIELD: Record<keyof IScenePack, true> = {
   ambient: true,
   world: true,
   camera: true,
+  graph: true,
   framing: true,
   pointer: true,
   windowColours: true,
@@ -148,6 +149,7 @@ const world = () =>
         },
         { type: 'model', model: 'ship' },
       ],
+      axis: { from: [-8, -1, 0], to: [8, -1, 0] },
     },
     ['glow'],
   ) as ISceneWorld;
@@ -225,7 +227,7 @@ const fullPack = (): IScenePack =>
 
 /**
  * The scene with every field: `fullPack` with a choice, a palette, a single
- * colour and a camera, read once through the pack's own reader so it is
+ * colour, a camera and the graph mark, read once through the pack's own reader so it is
  * exactly what the app holds for it.
  */
 export const everyFieldPack = (): IScenePack => {
@@ -270,6 +272,7 @@ export const everyFieldPack = (): IScenePack => {
       },
     ],
     camera: { yaw: [-0.6, 0.6], pitch: [-0.2, 0.4], zoom: [0.8, 1.6] },
+    graph: true,
   });
   if (!pack) {
     throw new Error('the every-field scene is not a scene');

@@ -80,6 +80,8 @@ const library: Partial<Dictionary> = {
   'library.column.format': 'Формат',
   'library.column.plays': 'Прослушивания',
   'library.columns.choose': 'Выбрать столбцы',
+  'library.columns.resize':
+    'Перетащите, чтобы изменить ширину столбца «{column}». Двойной щелчок сбрасывает ширину.',
   'library.kind.album': 'Альбом',
   'library.kind.artist': 'Исполнитель',
   'library.kind.genre': 'Жанр',
@@ -367,6 +369,7 @@ const library: Partial<Dictionary> = {
   'library.playlist.removeFrom': 'Убрать из этого плейлиста',
   'library.playlist.new': 'Новый плейлист',
   'library.playlist.newName': 'Название плейлиста',
+  'library.playlist.actions': 'Что сделать с этим плейлистом',
   'library.playlist.create': 'Создать',
   'library.playlist.rename': 'Переименовать',
   'library.playlist.keep': 'Оставить',

@@ -116,6 +116,23 @@ the backdrop reach well past what the panel shows, downward most of all,
 and keep fog and the backdrop colour agreeing so the far edge of the
 ground is not a line.
 
+## A graph scene in the three views
+
+A graph scene ("graph": true) is laid by the band, so each view moves its
+frequencies with the grid, and the views judge everything else:
+
+- **STANDARD** and **ULTRA WIDE**: the spectrum runs the band's whole width,
+  from 20 Hz to 20 kHz; on the ultra wide every bar is wider in pixels and
+  the line longer, so a line's thickness and a bar's gap, given in pixels,
+  stay as they were. The place round the graph - the floor, the hall, the
+  sky - carries on past both ends.
+- **MOBILE**: the player's picture is narrower, so an octave is fewer
+  pixels: bars at their fewest per octave, a line smoothed rather than
+  spiky. Under the panel, the graph's floor or its reflection carries on
+  down, never black.
+- Whether every frequency is on its line in each of them is check_grid's to
+  say, not a picture's (the fluideq-graph-check skill).
+
 ## Framing, briefly
 
 `pack.json`'s `framing` says what the scene keeps in view on a panel

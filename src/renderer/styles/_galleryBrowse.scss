@@ -254,10 +254,11 @@ it under the terms of the GNU General Public License version 3 or later.
   white-space: nowrap;
 }
 
-// The member's own pages at the toolbar's end. One group, so a wrap takes
-// them to the next line together instead of splitting them.
+// The member's own pages at the filters' end, on the right. Never squeezed:
+// the categories beside it scroll in their own track instead.
 .gallery-toolbar__own {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   gap: $spacing-s;
   margin-inline-start: auto;

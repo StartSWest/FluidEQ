@@ -24,7 +24,7 @@ const terms = {
   'terms.subscription.p1':
     'Plus es la suscripción que reproduce todas las escenas, por meses o por años. Reproduce todas las escenas de Escenas —las propias de FluidEQ y las que publican los miembros— en FluidEQ y en FluidWallpapers, en cada ordenador donde inicies sesión con esta cuenta, mientras dure: en la gráfica, en tu escritorio, en tus luces y como fondos animados, cada una en su versión actual. Las versiones anteriores, y las escenas que ya no están en Escenas, no forman parte de Plus.',
   'terms.subscription.p2':
-    'Se vende por meses o por años, al precio y en la moneda que se muestran antes de pagar y de nuevo en la página de Stripe, y se paga con Stripe, según sus propias condiciones; FluidEQ nunca ve tu tarjeta ni tus datos bancarios. Se renueva al final de cada periodo pagado hasta que lo canceles. No hay prueba gratuita, y una cuenta tiene una sola suscripción Plus a la vez: una segunda se rechaza.',
+    'Se vende por meses o por años, al precio y en la moneda que se muestran antes de pagar y de nuevo en la página de Stripe, y se paga con Stripe, según sus propias condiciones; FluidEQ nunca ve tu tarjeta ni tus datos bancarios. Se renueva al final de cada periodo pagado hasta que lo canceles. Una cuenta tiene una sola suscripción Plus a la vez: una segunda se rechaza. A una cuenta que nunca ha tenido Plus se le puede ofrecer una prueba gratuita de Plus, una sola vez: siete días, sin tarjeta. Empezarla no cobra nada, y nunca se convierte por sí sola en una suscripción Plus de pago: al terminar los siete días, simplemente termina, salvo que te hagas Plus. Durante la prueba, Plus funciona como se describe aquí, salvo que no hace ganar nada a los miembros por sus escenas; al terminar, las escenas que reproducía se detienen y sus descargas se eliminan, como cuando termina Plus, y las escenas que conseguiste con créditos siguen siendo tuyas. Si te haces Plus durante la prueba, los días que queden pueden conservarse antes de tu primer pago, como muestra la página de Stripe antes de pagar. La prueba puede dejar de ofrecerse en cualquier momento; una ya empezada conserva sus días.',
   'terms.subscription.p3':
     'Puedes cancelarlo cuando quieras, cambiar tu tarjeta o pasar de mensual a anual, o al revés, en la página de Stripe para Plus, que abre Gestionar Plus. Plus, una vez cancelado, sigue funcionando hasta el final del periodo pagado, y no se cobra nada más. Si una renovación no se puede pagar, Stripe lo vuelve a intentar durante unas dos semanas como mucho, y mientras tanto Plus sigue funcionando; si aun así no se puede pagar, Plus termina.',
   'terms.subscription.p4':
@@ -64,7 +64,7 @@ const terms = {
   'terms.sent.subscriptionPayment.what':
     'El plan que eliges, la aplicación desde la que te haces Plus, tu idioma y la versión de las condiciones que aceptaste; y luego, desde Stripe: el correo con el que pagas, el plan, el estado y el periodo de tu suscripción Plus, si se renueva, y los ids de Stripe de ti como cliente, de tu suscripción Plus y de sus pagos',
   'terms.sent.subscriptionPayment.when':
-    'Cuando eliges un plan y continúas al pago, cuando abres Gestionar Plus, y cuando Stripe lo confirma, lo renueva, lo cambia, lo cancela, lo reembolsa o se disputa',
+    'Cuando eliges un plan y continúas al pago, cuando empiezas la prueba gratuita, cuando abres Gestionar Plus, y cuando Stripe lo confirma, lo renueva, lo cambia, lo cancela, lo reembolsa o se disputa',
   'terms.sent.subscriptionPayment.who':
     'El creador, para activar y desactivar tu Plus. Tu tarjeta solo va a Stripe.',
   'terms.sent.subscriptionClaim.what':
@@ -76,7 +76,7 @@ const terms = {
   'terms.sent.agreement.what':
     'Qué versión de estas condiciones aceptaste, y cuándo',
   'terms.sent.agreement.when':
-    'Cuando continúas al pago de créditos o de Plus, exportas una escena o publicas una',
+    'Cuando continúas al pago de créditos o de Plus, empiezas la prueba gratuita, exportas una escena o publicas una',
   'terms.sent.agreement.who':
     'El creador. Se guarda con tu cuenta, aunque no llegues a pagar.',
   'terms.sent.looks.what':
@@ -175,7 +175,7 @@ const terms = {
   'terms.never.p4':
     'Tus proyectos del Estudio, sus fotos, sus modelos 3D y tus notas, salvo que exportes o publiques una escena. El prompt que copias para tu asistente de IA, y la letra que el Karaoke Maker copia para uno, solo van adonde los pegues.',
   'terms.never.p5':
-    'Lo que FluidEQ recuerda en tu ordenador para funcionar: tus fondos de escritorio y tu iluminación, tu Biblioteca (las carpetas que añadiste, lo que leyó de los archivos que contienen y sus carátulas), las versiones de escenas que has visto y cualquier escena que haya hecho reiniciarse tu controlador gráfico.',
+    'Lo que FluidEQ recuerda en tu ordenador para funcionar: tu iluminación, tu Biblioteca (las carpetas que añadiste, lo que leyó de los archivos que contienen y sus carátulas), las versiones de escenas que has visto y cualquier escena que haya hecho reiniciarse tu controlador gráfico.',
 
   'terms.protect.title': 'Cómo se protege',
   'terms.protect.p1': 'Cada petición viaja cifrada.',
@@ -276,7 +276,7 @@ const terms = {
   'terms.elsewhere.p6':
     'Informar de un problema: abre una incidencia pública de GitHub en tu navegador o un correo privado para el creador de FluidEQ en tu aplicación de correo, o te copia el informe, con líneas recientes del registro que puedes leer antes de enviarlo. FluidEQ no envía nada por su cuenta.',
   'terms.elsewhere.p7':
-    'Iluminación y fondos de escritorio: la iluminación solo se comunica con Razer Chroma y con Windows en este ordenador, y los fondos de escritorio nunca salen a internet.',
+    'Iluminación: solo se comunica con Razer Chroma y con Windows en este ordenador.',
   'terms.elsewhere.p8':
     'Tu navegador: el pago de créditos y de Plus en Stripe, la página de Stripe para gestionar tu Plus y la página a la que vuelve, los enlaces de soporte, el inicio de sesión con GitHub del Foro y una búsqueda de letras o subtítulos, que abre LRCLIB, Genius, Musixmatch o un sitio de subtítulos solo con el artista y el título de la canción o el título del vídeo, se abren ahí, según las condiciones de esos sitios.',
   'terms.elsewhere.p8Payouts':

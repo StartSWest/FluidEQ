@@ -6,14 +6,16 @@ import {
   REPOSITORY_URL,
 } from 'common/branding';
 import { getSupportMethods, SUPPORT_CONFIG } from 'common/support';
-import fluid from '../../../assets/brand/fluid-mascot.svg';
 import supportQrImage from '../../../assets/support-qr.png';
+import { SupportPetHero } from '../SupportPet';
 import { useTranslation } from '../utils/I18nContext';
 import MenuIcon from '../icons/MenuIcon';
 import SponsorLink from './SponsorLink';
 
 /**
- * Who FluidEQ is, under the About panel's name in its rail: the mascot, what
+ * Who FluidEQ is, under the About panel's name in its rail: Fluid herself -
+ * the pet the titlebar and the Support dialog draw, never the flat drawing
+ * that stood here before her (Ivan, 2026-12-02: "thats not our pet") - what
  * the app is for, who made it, the two ways to find it, and the way to
  * support it — the Buy Me a Coffee code the support window shows, the same
  * artwork, so the same scan lands on the same page (Ivan, 2026-11-04: "add
@@ -21,13 +23,21 @@ import SponsorLink from './SponsorLink';
  * modal"). The coffee is the rail's one loud button; the website and the
  * source are the quiet ones beside each other.
  */
-export default function AboutBrand() {
+export default function AboutBrand({
+  hasContributed,
+}: {
+  hasContributed: boolean;
+}) {
   const { t } = useTranslation();
   const hasCoffee = getSupportMethods().includes('coffee');
   return (
     <div className="about-brand">
-      <div className="about-brand__portrait">
-        <img src={fluid} width="240" height="240" alt={t('about.mascot')} />
+      <div
+        className="about-brand__portrait"
+        role="img"
+        aria-label={t('about.mascot')}
+      >
+        <SupportPetHero hasContributed={hasContributed} />
       </div>
       <p className="about-brand__description">{t('about.description')}</p>
       <p className="about-brand__author">

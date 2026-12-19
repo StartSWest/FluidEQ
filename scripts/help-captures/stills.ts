@@ -55,7 +55,6 @@ const STEADY_FRAMES = 60;
 const PLAIN = new Set([
   'config-page',
   'convolution-page',
-  'desktop-dialog',
   'dsp-denoise',
   'dsp-dynamics',
   'dsp-overview',

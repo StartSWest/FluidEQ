@@ -4,6 +4,7 @@ import type { TranslationKey } from 'common/i18n/en';
 import { STARTER_CREDITS } from 'common/sceneStore';
 import Glyph, { type TCommunityGlyph } from '../community/Glyph';
 import BrandMark from '../icons/BrandMark';
+import WordmarkLetters from '../shell/wordmark/WordmarkLetters';
 import CreditCoin from '../plus/CreditCoin';
 import hyperdrive from '../../../assets/plus/hyperdrive.jpg';
 import lanternLake from '../../../assets/plus/lantern-lake.jpg';
@@ -53,9 +54,7 @@ function Brand() {
   return (
     <span className="account-welcome__brand">
       <BrandMark className="account-welcome__mark" />
-      <span className="account-welcome__word">
-        Fluid<span className="account-welcome__eq">EQ</span>
-      </span>
+      <WordmarkLetters className="account-welcome__word" />
     </span>
   );
 }

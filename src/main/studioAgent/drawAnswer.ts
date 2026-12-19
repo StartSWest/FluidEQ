@@ -14,6 +14,7 @@ import {
   type TStudioAgentDrawAnswer,
 } from '../../common/studioAgent';
 import type { IWorldReport, TWorldNote } from '../../common/worldNotes';
+import readGridReadings from './gridAnswer';
 
 /**
  * What goes into a look and what comes back from one, checked here and
@@ -126,7 +127,7 @@ const readWorldReport = (raw: unknown): IWorldReport | undefined => {
  */
 export const readDrawAnswer = (
   raw: unknown,
-  ask: Pick<IStudioAgentDrawAsk, 'shape'>,
+  ask: Pick<IStudioAgentDrawAsk, 'shape' | 'grid'>,
 ): TStudioAgentDrawAnswer => {
   const unavailable: TStudioAgentDrawAnswer = {
     ok: false,
@@ -163,6 +164,12 @@ export const readDrawAnswer = (
       return unavailable;
     }
     const world = readWorldReport(answer.world);
+    // Asked for and not there is a window from before check_grid, or one
+    // that could not measure: either way nothing the AI can judge.
+    const grid = ask.grid ? readGridReadings(answer.grid) : undefined;
+    if (ask.grid && !grid) {
+      return unavailable;
+    }
     return {
       ok: true,
       image,
@@ -179,6 +186,7 @@ export const readDrawAnswer = (
       ],
       moment,
       ...(world ? { world } : {}),
+      ...(grid ? { grid } : {}),
     };
   }
   switch (answer.reason) {

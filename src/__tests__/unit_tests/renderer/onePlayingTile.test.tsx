@@ -76,6 +76,7 @@ const tilesOf = (from: number, count: number) =>
       row={scene(from + offset)}
       fresh={undefined}
       selected={false}
+      starred={false}
       tabbable={offset === 0}
       onChoose={jest.fn()}
     />

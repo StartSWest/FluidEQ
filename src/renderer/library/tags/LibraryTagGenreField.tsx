@@ -21,6 +21,7 @@ import { useTranslation } from '../../utils/I18nContext';
 import { useLibrary } from '../LibraryContext';
 import { countText } from '../libraryFormat';
 import { LibraryTagInput } from './LibraryTagField';
+import { searchMatcher } from '../../../common/searchText';
 
 interface IGenreCount {
   name: string;
@@ -95,11 +96,12 @@ const LibraryTagGenreField = ({
   const [isOpen, setIsOpen] = useState(false);
   const genres = useLibraryGenres(isOpen);
   const typed = value.trim().toLocaleLowerCase();
+  // The app's one smart search: "jpop" offers J-pop (`common/searchText.ts`).
+  const matchesTyped = searchMatcher(typed);
   const shown = genres
     .filter(
       (genre) =>
-        genre.name.toLocaleLowerCase() !== typed &&
-        (typed === '' || genre.name.toLocaleLowerCase().includes(typed)),
+        genre.name.toLocaleLowerCase() !== typed && matchesTyped(genre.name),
     )
     .slice(0, SHOWN);
 

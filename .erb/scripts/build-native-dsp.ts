@@ -518,10 +518,6 @@ if (isWindows) {
     version,
     path.join(ROOT, 'assets', 'icons'),
   );
-  const wallpaperPath = path.join(BUILD_DIR, 'bin', 'FluidEQ-Wallpaper.exe');
-  if (!existsSync(wallpaperPath)) {
-    fail(`the desktop visualizer helper was not produced at ${wallpaperPath}`);
-  }
   // Packaged beside the others (`extraResources` in package.json): without it
   // the installed Processes list has nothing to measure its rows with.
   const meterPath = path.join(BUILD_DIR, 'bin', 'FluidEQ-Meter.exe');

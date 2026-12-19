@@ -27,8 +27,6 @@ interface ISceneWaysProps {
   primary: ReactNode;
   /** The heart, as this account may use it. */
   heart: ReactNode;
-  /** Set as desktop background, under Add or Play, for a scene it plays. */
-  desktop?: ReactNode;
 }
 
 /**
@@ -47,7 +45,6 @@ export default function SceneWays({
   keeps,
   primary,
   heart,
-  desktop,
 }: ISceneWaysProps) {
   const { t, locale } = useTranslation();
   const plus = usePlusSubscription();
@@ -110,7 +107,6 @@ export default function SceneWays({
         {primary}
         {heart}
       </div>
-      {desktop}
       {throughPlus && (
         <>
           <p className="gallery-fine">{t('subscription.scene.member.note')}</p>

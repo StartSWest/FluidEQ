@@ -142,40 +142,6 @@ describe('the last build of a look', () => {
     expect(builds.lastBuilt(LOOK)).toBeUndefined();
   });
 
-  it('puts the last build on the desktop in place of a version that will not build, until a newer one comes', () => {
-    const { store, open, revision } = setup();
-    store.save(ME, pack(WORKS));
-    const builds = open();
-    builds.built(LOOK, revision());
-    store.save(ME, pack(BROKEN, 2));
-    const broken = store.load(ME, 'glacier');
-    if (!broken) {
-      throw new Error('not kept');
-    }
-    // The control: before the desktop says it would not build, it plays it.
-    expect(builds.loadScene(LOOK)?.pack.source).toBe(BROKEN);
-
-    expect(builds.wouldNotBuild(LOOK, broken)).toBe(true);
-    expect(builds.loadScene(LOOK)?.pack.source).toBe(WORKS);
-
-    // The author fixes it: the new version gets its own try at once.
-    const fixed = WORKS.replace('0.5', '0.6');
-    store.save(ME, pack(fixed, 3));
-    expect(builds.loadScene(LOOK)?.pack.source).toBe(fixed);
-  });
-
-  it('gives up when what would not build is the last build itself', () => {
-    const { store, open, revision } = setup();
-    store.save(ME, pack(WORKS));
-    const builds = open();
-    builds.built(LOOK, revision());
-    const kept = store.load(ME, 'glacier');
-    if (!kept) {
-      throw new Error('not kept');
-    }
-    expect(builds.wouldNotBuild(LOOK, kept)).toBe(false);
-  });
-
   it('keeps one of FluidEQ’s own looks in memory only', () => {
     const official = premiumLookId('alpine');
     const alpine = { ...pack(WORKS), id: 'alpine' };
@@ -186,7 +152,7 @@ describe('the last build of a look', () => {
           ? { pack: alpine, madeBy: 'fluideq' as const }
           : undefined,
     });
-    builds.drawn(official, alpine);
+    builds.built(official, sceneRevisionOf(alpine));
     expect(builds.lastBuilt(official)).toBe(alpine);
     expect(fs.existsSync(path.join(userDataDir, 'scene-builds'))).toBe(false);
   });

@@ -8,14 +8,6 @@ import { Dictionary } from '../en';
 
 /** Spanish of `./en.ts`, the Linux wording; see there. */
 const es: Partial<Dictionary> = {
-  'wallpaper.manage.empty':
-    'Todos los monitores muestran su fondo de escritorio habitual.',
-  'wallpaper.monitor.ordinary': 'Fondo de escritorio',
-  'wallpaper.pause.locked': 'En pausa mientras la pantalla está bloqueada',
-  'wallpaper.error.unsupported':
-    'Los fondos de escritorio requieren GNOME y la extensión FluidEQ Desktop.',
-  'wallpaper.error.host':
-    'La escena no pudo acceder al escritorio. Activa FluidEQ Desktop en Extensiones e inténtalo de nuevo.',
   'app.menu.restartAudio': 'Reiniciar el audio',
   'restart.title': 'Reiniciar el audio',
   'restart.failed': 'No se pudo reiniciar el audio.',
@@ -45,7 +37,7 @@ const es: Partial<Dictionary> = {
   'convolution.notice.fluid':
     'El catálogo descargable lo proporciona AutoEq. Cada descarga coincide con la frecuencia a la que funciona tu salida, y el Motor FluidEQ convierte él mismo cualquier otra frecuencia.',
   'settingsReset.body':
-    'La gráfica y sus escenas, Colores de la ventana, el reproductor, la Biblioteca, dónde quedó cada página, Animaciones, Iniciar con la sesión y el fondo de escritorio vuelven a como empieza FluidEQ recién instalado.',
+    'La gráfica y sus escenas, Colores de la ventana, el reproductor, la Biblioteca, dónde quedó cada página, Animaciones e Iniciar con la sesión vuelven a como empieza FluidEQ recién instalado.',
   'app.processes.hint':
     'Tu sistema llama a todos estos igual que a la aplicación, porque son el mismo programa. Esto es lo que hace cada uno en realidad para FluidEQ.',
   'app.processes.what.engine':
@@ -89,9 +81,9 @@ const es: Partial<Dictionary> = {
   'help.start.tip':
     'El EQ para todo el sistema en Linux necesita PipeWire o PulseAudio, que usan todos los escritorios actuales. Mientras FluidEQ está abierto, todo lo que reproduces pasa por él; al salir, tu sonido vuelve intacto.',
   'help.window.tip':
-    'El menú Ayuda abre esta guía, Novedades, el solucionador de problemas de audio e Informar de un problema. El menú ≡ que hay a su lado tiene dos columnas. A la izquierda: la tarjeta del motor, Solucionar problemas de audio, Reiniciar el audio, la Tecla de encendido/apagado, la importación de ajustes de EQ o de una respuesta al impulso, Procesos, que muestra qué está usando cada parte de FluidEQ, Restablecer todos los ajustes, las animaciones, Iniciar con la sesión (FluidEQ arranca entonces en la bandeja y da forma a tu sonido sin abrir ninguna ventana) y el idioma. A la derecha, el aspecto de la ventana: Brillo, Tono (sus dos muestras son el color de la ventana y un segundo color para un degradado), Teñir el icono (desactivado al principio; pone el icono de la bandeja y el de su menú con los colores de la ventana), los deslizadores del EQ y Usar como fondo de escritorio. Los avisos se apilan abajo a la derecha de la ventana. El interruptor que sigue a los menús convierte la ventana en el Reproductor compacto. Con el zoom más grande, las pestañas que ya no caben pasan a lo alto del menú ≡, las menos usadas primero.',
+    'El menú Ayuda abre esta guía, Novedades, el solucionador de problemas de audio e Informar de un problema. El menú ≡ que hay a su lado tiene dos columnas. A la izquierda: la tarjeta del motor, Solucionar problemas de audio, Reiniciar el audio, la Tecla de encendido/apagado, la importación de ajustes de EQ o de una respuesta al impulso, Procesos, que muestra qué está usando cada parte de FluidEQ, Restablecer todos los ajustes, las animaciones, Iniciar con la sesión (FluidEQ arranca entonces en la bandeja y da forma a tu sonido sin abrir ninguna ventana) y el idioma. A la derecha, el aspecto de la ventana: Brillo, Tono (sus dos muestras son el color de la ventana y un segundo color para un degradado), Teñir el icono (desactivado al principio; pone el icono de la bandeja y el de su menú con los colores de la ventana) y los deslizadores del EQ. Los avisos se apilan abajo a la derecha de la ventana. El interruptor que sigue a los menús convierte la ventana en el Reproductor compacto. Con el zoom más grande, las pestañas que ya no caben pasan a lo alto del menú ≡, las menos usadas primero.',
   'help.window.actions':
-    'Dos columnas. Órdenes y comportamiento: el motor, Solucionar problemas de audio, Reiniciar el audio, la Tecla de encendido/apagado (un atajo que apaga y enciende todo el procesamiento de FluidEQ mientras otra app está delante; al principio no hay ninguno, y una tarjeta sobre tus otras ventanas confirma cada cambio), la importación de ajustes de EQ o de una respuesta al impulso, Procesos, Restablecer todos los ajustes, las animaciones, Iniciar con la sesión y el idioma. Aspecto: Brillo, Tono y su segundo color, Teñir el icono, los deslizadores del EQ y Usar como fondo de escritorio.',
+    'Dos columnas. Órdenes y comportamiento: el motor, Solucionar problemas de audio, Reiniciar el audio, la Tecla de encendido/apagado (un atajo que apaga y enciende todo el procesamiento de FluidEQ mientras otra app está delante; al principio no hay ninguno, y una tarjeta sobre tus otras ventanas confirma cada cambio), la importación de ajustes de EQ o de una respuesta al impulso, Procesos, Restablecer todos los ajustes, las animaciones, Iniciar con la sesión y el idioma. Aspecto: Brillo, Tono y su segundo color, Teñir el icono y los deslizadores del EQ.',
   'help.player.tip':
     'El volumen del reproductor es el de tu ordenador, así que ajusta el nivel de todo lo que suena en el ordenador. Si el reproductor acaba fuera de la pantalla, haz clic derecho en el icono de FluidEQ en la barra superior y elige Recuperar la ventana.',
   'help.player.volume':
@@ -138,7 +130,7 @@ const es: Partial<Dictionary> = {
     '¿Sigue fallando después de eso? Usa **{report}** en el mismo menú: reúne los registros, quita todo lo que pueda identificarte y te lo muestra completo antes de enviar nada.',
   'help.window.plus': 'Escenas: la galería y el Estudio.',
   'help.plus.intro':
-    'La cuenta es opcional: todo lo que era gratis funciona en este equipo sin ella. Con la sesión iniciada, la pestaña Escenas reúne la Galería, el Estudio y el fondo de escritorio. Plus, la suscripción de escenas, reproduce todas las escenas de la Galería mientras seas miembro, tanto en FluidEQ como en FluidWallpapers. Un crédito conserva una escena para siempre, con o sin Plus; una cuenta confirmada recibe 1 crédito gratis, y los paquetes de créditos se pagan una sola vez.',
+    'La cuenta es opcional: todo lo que era gratis funciona en este equipo sin ella. Con la sesión iniciada, la pestaña Escenas reúne la Galería y el Estudio. Plus, la suscripción de escenas, reproduce todas las escenas de la Galería mientras seas miembro, tanto en FluidEQ como en FluidWallpapers. Un crédito conserva una escena para siempre, con o sin Plus; una cuenta confirmada recibe 1 crédito gratis, y los paquetes de créditos se pagan una sola vez.',
 };
 
 export default es;

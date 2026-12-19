@@ -34,12 +34,18 @@ import {
 } from '../common/gaming';
 import { clampDspSettings } from '../common/dsp/chain';
 import { gameCurveVoicing } from '../common/dsp/gameCurves';
+import foldGameBands from '../common/dsp/gameCurveFold';
+import { curveGainsOf } from '../common/dsp/curveOrigin';
 import {
   dspPresetVoicing,
   dspVoicingPresetId,
 } from '../common/dsp/presetVoicing';
 import { scheduleWrite } from './asyncWriter';
 import neutralProfileSound from './neutralProfileSound';
+import {
+  gamingProfileExtras,
+  type TGamingProfileExtras,
+} from '../common/gamingShare/gamingProfileExtras';
 
 /**
  * Hidden like the automatic profiles, by the same prefix, so no profile list
@@ -197,6 +203,21 @@ export const hasGameMode = (sound: IPresetV2): boolean =>
   sound.dsp?.gameMode === true;
 
 /**
+ * A game's copy as it has to be when it loads, or undefined when it already
+ * is: Game mode on (a copy made before that rule, or switched off by hand
+ * last time, gets it back), and its own bands and Tone in its curve, where
+ * the Lab shows and edits them (`gameCurveFold.ts`).
+ */
+export const gameCopyAsItLoads = (sound: IPresetV2): IPresetV2 | undefined => {
+  const folded = foldGameBands(sound);
+  const base = folded ?? sound;
+  if (hasGameMode(base)) {
+    return folded;
+  }
+  return withGameMode(base);
+};
+
+/**
  * A game's copy as its Gaming profile makes it: the first one, and again on
  * Reset to the profile.
  *
@@ -238,6 +259,10 @@ interface IYoursFile extends IYoursGamingProfile {
 
 const SAFE_ID = /^[a-f0-9-]{8,64}$/;
 
+/** What Community adds to a profile (`gamingProfileExtras.ts`). */
+export type TYoursExtras = TGamingProfileExtras;
+const yoursExtras = gamingProfileExtras;
+
 /**
  * What a saved sound plays, for its card: its curve, its chain and the Game
  * filter's dials while the filter is on (`IYoursSoundSummary`).
@@ -262,9 +287,11 @@ export const yoursSummary = (sound: IPresetV2): IYoursSoundSummary => {
  */
 export const gameCopySound = (sound: IPresetV2): IGameCopySound => {
   const curveId = dspVoicingPresetId(sound.voicing);
+  const curveGains = curveGainsOf(sound.voicing);
   return {
     dsp: clampDspSettings(sound.dsp),
     ...(curveId ? { curveId } : {}),
+    ...(curveGains ? { curveGains } : {}),
     bands: Object.values(sound.filters).filter(
       (band) => isBandEnabled(band) && band.gain !== 0,
     ).length,
@@ -319,12 +346,13 @@ export const createYoursGamingProfiles = (userDataDir: string) => {
       .filter((name) => name.endsWith('.json'))
       .map((name) => readFile(name.slice(0, -'.json'.length)))
       .filter((file): file is IYoursFile => file !== undefined)
-      .map(({ id, name, from, savedAt, sound }) => ({
-        id,
-        name,
-        from,
-        savedAt,
-        summary: yoursSummary(sound),
+      .map((file) => ({
+        id: file.id,
+        name: file.name,
+        from: file.from,
+        savedAt: file.savedAt,
+        summary: yoursSummary(file.sound),
+        ...yoursExtras(file),
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
   };
@@ -335,6 +363,7 @@ export const createYoursGamingProfiles = (userDataDir: string) => {
       name: string,
       from: string,
       sound: IPresetV2,
+      extras: TYoursExtras = {},
     ): Promise<IYoursGamingProfile> => {
       const kept = gamingProfileName(name);
       if (!kept) {
@@ -346,6 +375,7 @@ export const createYoursGamingProfiles = (userDataDir: string) => {
         from: from.slice(0, 200),
         savedAt: Date.now(),
         sound,
+        ...yoursExtras(extras),
       };
       await write(file);
       return {
@@ -353,6 +383,7 @@ export const createYoursGamingProfiles = (userDataDir: string) => {
         name: file.name,
         from: file.from,
         savedAt: file.savedAt,
+        ...yoursExtras(file),
       };
     },
     update: async (id: string, sound: IPresetV2): Promise<void> => {
@@ -369,6 +400,18 @@ export const createYoursGamingProfiles = (userDataDir: string) => {
         throw new Error('That Gaming profile cannot take that name.');
       }
       await write({ ...file, name: kept });
+    },
+    /** Community's word on a profile: its post, or listed in Yours. */
+    mark: async (id: string, extras: TYoursExtras): Promise<void> => {
+      const file = readFile(id);
+      if (!file) {
+        throw new Error('That Gaming profile is gone.');
+      }
+      const next: IYoursFile = { ...file, ...extras };
+      if (extras.forumPost === undefined && 'forumPost' in extras) {
+        delete next.forumPost;
+      }
+      await write(next);
     },
     remove: (id: string): void => {
       fs.rmSync(fileOf(id), { force: true });

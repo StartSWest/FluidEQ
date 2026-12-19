@@ -3,6 +3,12 @@ import { SCENE_SETTLED_EVENT } from '../../../renderer/graph/sceneCanvasHold';
 import type { IScenePack } from '../../../common/scenePacks';
 import type { ISceneFrame } from '../../../renderer/graph/sceneGl';
 import type { TSceneWorkerReply } from '../../../renderer/graph/sceneWorkerMessages';
+import { reportWorkerError } from '../../../renderer/utils/logger';
+
+jest.mock('../../../renderer/utils/logger', () => ({
+  ...jest.requireActual('../../../renderer/utils/logger'),
+  reportWorkerError: jest.fn(),
+}));
 
 const worker = {
   postMessage: jest.fn(),
@@ -253,6 +259,69 @@ it('settles pending loads and stops drawing after a worker failure', async () =>
   expect(failed).toHaveBeenCalledWith('unavailable', 'driver failed');
   expect(worker.terminate).toHaveBeenCalledTimes(1);
   expect(host.querySelector('canvas')).toBeNull();
+});
+
+it('reports what the worker could not handle with its stack, and fails saying where', () => {
+  const failed = jest.fn();
+  const host = document.createElement('div');
+  createSceneWorkerClient(host, failed, jest.fn());
+  const script = 'file:///C:/Users/ana/app/renderer/scene-renderer.js';
+  const stack = `TypeError: x is undefined\n    at draw (${script}:1:812)`;
+  reply({
+    kind: 'worker-uncaught',
+    error: {
+      name: 'TypeError',
+      message: 'x is undefined',
+      stack,
+      filename: script,
+      lineno: 1,
+      colno: 812,
+      rejection: false,
+    },
+  });
+  expect(reportWorkerError).toHaveBeenCalledTimes(1);
+  const [name, error, how] = (reportWorkerError as jest.Mock).mock.calls[0];
+  expect(name).toBe('scene');
+  expect(error).toBeInstanceOf(Error);
+  expect((error as Error).stack).toBe(stack);
+  expect(how).toBe('error');
+  // Relaying is not failing: the browser's own event still ends the scene.
+  expect(failed).not.toHaveBeenCalled();
+  const preventDefault = jest.fn();
+  worker.onerror?.({
+    message: 'Uncaught TypeError: x is undefined',
+    filename: script,
+    lineno: 1,
+    colno: 812,
+    preventDefault,
+  } as unknown as ErrorEvent);
+  expect(preventDefault).toHaveBeenCalledTimes(1);
+  expect(failed).toHaveBeenCalledWith(
+    'unavailable',
+    'Uncaught TypeError: x is undefined (scene-renderer.js:1:812)',
+  );
+  expect(reportWorkerError).toHaveBeenCalledTimes(1);
+});
+
+it('reports a frame that threw with the worker’s stack', () => {
+  const failed = jest.fn();
+  createSceneWorkerClient(document.createElement('div'), failed, jest.fn());
+  reply({
+    kind: 'error',
+    log: 'Error: no program',
+    error: {
+      name: 'Error',
+      message: 'no program',
+      stack: 'Error: no program\n    at draw (scene-renderer.js:1:5)',
+      rejection: false,
+    },
+  });
+  expect(reportWorkerError).toHaveBeenCalledWith(
+    'scene',
+    expect.any(Error),
+    'error',
+  );
+  expect(failed).toHaveBeenCalledWith('unavailable', 'Error: no program');
 });
 
 it('declines to start where a canvas cannot be handed to a worker', () => {

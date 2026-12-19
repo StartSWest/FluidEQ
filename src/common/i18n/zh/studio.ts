@@ -5,10 +5,6 @@ const studio = {
   'studio.stage.demoSong': '正随演示歌曲播放',
   'studio.stage.music': '随音乐',
   'studio.stage.calm': '平静',
-  'studio.stage.toCalm':
-    '按下切换到“平静”：与设为“平静”的桌面背景相同的缓慢安静动画，不受音乐影响。只改变这个舞台。',
-  'studio.stage.toMusic':
-    '按下恢复随音乐而动：随正在播放的音乐，没有播放时随演示歌曲。',
   'studio.picture.download': '保存图片',
   'studio.picture.downloaded': '图片已保存',
   'studio.picture.downloadFailed': '无法保存图片。',
@@ -30,6 +26,8 @@ const studio = {
   'studio.picture.fit': '适应窗口',
   'studio.project.previous': '上一个项目',
   'studio.project.next': '下一个项目',
+  'studio.project.position': '{at} / {total}',
+  'studio.project.positionNone': '– / {total}',
   'studio.title': '工作室',
   'studio.description': '用你的 AI 创作场景，并实时观看',
   'studio.rail.blurb': '创作你自己的场景',
@@ -59,7 +57,6 @@ const studio = {
   'studio.action.addToLooks': '添加到我的外观',
   'studio.action.playOnGraph': '在图表上播放',
   'studio.action.export': '导出…',
-  'studio.action.desktop': '设为桌面背景…',
   'studio.action.import': '打开场景文件…',
   'studio.action.publish': '发布…',
 
@@ -182,11 +179,13 @@ const studio = {
   'studio.publish.missing.name': '你的名字和 @用户名（在最上方）',
   'studio.publish.missing.category': '一个分类',
   'studio.publish.missing.size': '更小的场景',
+  'studio.publish.missing.grid': '通过的网格检查',
   'studio.publish.missing.note': '一句新内容说明',
   'studio.publish.missing.noteFirst': '一句场景介绍',
   'studio.publish.missing.under': '{what}（在“{section}”中）',
   'studio.publish.writingButton': '正在写这一句…',
   'studio.publish.recordingButton': '正在录制预览…',
+  'studio.publish.gridButton': '正在检查网格…',
   'studio.publish.needNote': '请先写下这一版有什么新变化',
   'studio.publish.noteFirst': '关于这个场景',
   'studio.publish.notePlaceholderFirst':
@@ -241,6 +240,54 @@ const studio = {
   'studio.publish.sizeCode': '代码和设置',
   'studio.publish.tooLarge':
     '此场景超过了 {limit}，即场景可发布的上限。请缩小其美术图（减少图片或使用更小的图片），或让你的 AI 为它瘦身。',
+  'studio.publish.grid': '网格与刻度',
+  'studio.publish.gridChecking': '检查中 {done}/{total}',
+  'studio.publish.gridPassed': '对齐网格',
+  'studio.publish.gridFailed': '偏离网格',
+  'studio.publish.gridStopped': '已停止',
+  'studio.publish.gridUnchecked': '未检查',
+  'studio.publish.gridCheckingLine':
+    '每个音调和每个电平都会播放给场景，并在图表和它的 dB 刻度上找出位置：每个面板、每个范围，以及调低波形后的画面。',
+  'studio.publish.gridPassedLine':
+    '每个音调都落在自己的线上，每个电平都落在 dB 刻度上：每个面板、每个范围，以及调低波形后的画面都是。',
+  'studio.publish.gridStoppedLine': '图表场景要检查过才会发布。',
+  'studio.publish.gridUncheckedLine':
+    '这台电脑无法绘制检查。场景仍可在没有检查的情况下发布。',
+  'studio.publish.gridDark':
+    '音调响起的地方没有任何亮起。图表场景会沿着图表绘制声音：低音在左，高音在右。',
+  'studio.publish.gridShiftedUp':
+    '每个音调都落在自己线的右边 {octaves} 个八度，偏向高音。',
+  'studio.publish.gridShiftedDown':
+    '每个音调都落在自己线的左边 {octaves} 个八度，偏向低音。',
+  'studio.publish.gridStretchedWide':
+    '音调之间比网格的线更分散：场景把声音铺在比图表更宽的范围。',
+  'studio.publish.gridStretchedNarrow':
+    '音调之间比网格的线更紧密：场景把声音挤在比图表更窄的范围。',
+  'studio.publish.gridUneven': '部分音调没有落在自己的线上。',
+  'studio.publish.gridCheckingHeights': '检查高度 {done}/{total}',
+  'studio.publish.gridHeightsFlat':
+    '音乐播放时没有任何东西升起。图表场景会沿着图表旁的 dB 刻度画出每个电平：最上面的线是 0 dB，底部是 −40 dB。',
+  'studio.publish.gridHeightsLow':
+    '每个电平都比图表旁 dB 刻度上自己的线低约 {db} dB。',
+  'studio.publish.gridHeightsHigh':
+    '每个电平都比图表旁 dB 刻度上自己的线高约 {db} dB。',
+  'studio.publish.gridHeightsSquashed':
+    '响的音乐和轻的音乐挨得太近：场景只升到图表旁 dB 刻度的 {percent}。',
+  'studio.publish.gridHeightsStill':
+    '响的音乐和轻的音乐在同一高度：场景没有沿着图表旁的 dB 刻度升起。',
+  'studio.publish.gridHeightsStretched':
+    '响的音乐和轻的音乐隔得太远：场景升到图表旁 dB 刻度的 {percent}。',
+  'studio.publish.gridHeightsUneven': '部分电平没有落在 dB 刻度上自己的线上。',
+  'studio.publish.gridFixHint':
+    '场景的聊天可以运行同样的检查并修正它。场景每次改变，检查都会自动重新运行。',
+  'studio.publish.gridOnGraph': 'EQ 图表',
+  'studio.publish.gridStop': '停止',
+  'studio.publish.gridCheck': '检查',
+  'studio.publish.gridAgain': '重新检查',
+  'studio.publish.gridAskChat': '让聊天修正',
+  'studio.publish.gridChatWorking': '聊天正在处理…',
+  'studio.publish.gridRequest':
+    '发布已暂停：这个图表场景偏离了 EQ 网格或它的 dB 刻度。{problem}（{where}）运行 check_grid，修正它报告的问题，再运行 check_grid，直到通过为止。',
   'studio.publish.failed': '无法发布场景。请重试。',
   'studio.publish.officialCopy':
     '这个场景的大部分内容与 FluidEQ 的某个场景相同。可以从中汲取灵感，但请先把它变成你自己的场景再发布。',
@@ -296,7 +343,7 @@ const studio = {
   'studio.unfit.heavy': '对这台电脑来说太重了。',
   'studio.unfit.unavailable': '这台电脑无法绘制它。',
   'studio.unfit.file': '需要修复：{file}。',
-  'studio.notice.signedOut': '登录后才能将此场景保存到你的外观或设为桌面背景。',
+  'studio.notice.signedOut': '登录后才能将此场景保存到你的外观。',
   'studio.notice.saveFailed': '此版本未能保存到你的外观。请重试。',
 
   'studio.notice.exported':
@@ -343,24 +390,24 @@ const studio = {
   'studio.import.changed': '这个文件在导出后被修改过，FluidEQ 不会播放它。',
   'studio.import.blocked': '那个场景已不再可用。',
 
-  'studio.idea.pet.label': '我的宠物，活起来',
-  'studio.idea.pet.text':
-    '我的宠物照片，随音乐活起来。它随低音轻轻呼吸，每个节拍都有一圈柔光勾勒轮廓，颜色随中音变暖，细小的火花随高音在它周围升起。每到高光时刻，身后都会炸开一团彩纸，每次颜色都不一样。安静时它只是慢慢呼吸。滑块可调光晕、火花和它动得多明显。在氛围模式下，应用四周：小小的爪印和爱心缓缓飘过。',
+  'studio.idea.line.label': '录音室曲线',
+  'studio.idea.line.text':
+    '像录音室设备一样精细的频谱分析仪：一条发光的线落在图表的真实频率上，每个频率都在网格上属于它的那条线上，无论我放大多少都平滑清晰。线下柔和的填充随音乐呼吸，一条较暗的第二条线停留在音乐刚刚经过的地方，一切都倒映在抛光的黑色录音台上。线条从低音的蓝色渐暖为高音的金色。安静时它低低地、平静地休息。滑块可调光晕、平滑度和倾斜。',
+  'studio.idea.columns.label': '玻璃柱',
+  'studio.idea.columns.text':
+    '镜面地板上一排3D玻璃柱，每三分之一倍频程一根，每根都正好立在图表网格上它的频率处。它们随音乐跃起又迅速落下，而每根柱子上方的亮峰会停留片刻再缓缓落下。响亮的音符让柱顶发光，地板倒映出每一根柱子，身后深蓝色的大厅隐入黑暗。安静时它们是一排短短的发光矮柱。滑块可调光晕、峰值保持和颜色。',
+  'studio.idea.ridge.label': '极光山脊',
+  'studio.idea.ridge.text':
+    '一片夜景，山脊就是我的频谱：天际线上的每座山峰都立在图表网格上它自己的频率处，低音在左、高音在右，随音乐升起又落下。上方的极光随中音起伏，星星随高音闪烁。每到高光时刻，一道光波沿山脊掠过。安静时山脊低伏在静止的夜空下。滑块可调极光、山脊高度和星星。',
   'studio.idea.city.label': '霓虹城市',
   'studio.idea.city.text':
-    '雨后夜晚的霓虹城市。天际线就是我的频谱：每栋高楼随各自那段音乐升起，低音在左、高音在右，位置和高度跟随我的波形设置。窗户随中音亮起，楼顶的航标灯在每个节拍上闪烁，每到高光时刻，前方的桥上驶过一列火车。湿漉漉的街道倒映一切，随波形泛起涟漪。安静时只有车流缓缓移动。滑块可调雨量、窗户和霓虹光晕。在氛围模式下，应用四周：柔和的城市光斑像散景一样飘浮。',
+    '雨后夜晚的霓虹城市。天际线就是我的频谱：每栋高楼都立在图表网格上它自己的频率处，低音在左、高音在右，随各自那段音乐升起。窗户随中音亮起，楼顶的航标灯在每个节拍上闪烁，湿漉漉的街道倒映一切。每到高光时刻，前方的桥上驶过一列火车。安静时只有车流缓缓移动。滑块可调雨量、窗户和霓虹光晕。',
   'studio.idea.sea.label': '深海',
   'studio.idea.sea.text':
-    '夜晚的深海。一只发光的水母漂浮在我的波形里：伞盖随低音搏动，长长的触须随中音摇曳，浮游生物随高音闪烁，微弱的光束从上方缓缓落下。每个节拍都有一小群鱼倏地游过，每到高光时刻，一头鲸的影子从远处滑过。安静时一切都放慢，平静地漂流。滑块可调光晕、深度和水母数量。在氛围模式下，应用四周：气泡缓缓上升。',
-  'studio.idea.vinyl.label': '黑胶',
-  'studio.idea.vinyl.text':
-    '俯视一台唱机，房间昏暗而温暖。唱片匀速旋转，纹路一圈圈亮起：低音靠近标签，高音在边缘。唱针发光，在每个节拍上迸出细小的火花，标签的颜色随中音变化，灰尘随高音在台灯光里飘浮。每到高光时刻，一圈光从唱片中心向外扫过。安静时它继续转动，柔和地亮着。滑块可调转速、光晕和灰尘。在氛围模式下，应用四周：音符缓缓向上飘。',
+    '夜晚的深海。海床上一片发光的珊瑚礁就是我的频谱：每根枝条都立在图表网格上它自己的频率处，随各自那段音乐生长。礁石上方的水母随低音搏动，浮游生物随高音闪烁，光束随中音缓缓落下。每到高光时刻，一头鲸的影子从远处滑过。安静时珊瑚礁微微发光、轻轻摇摆。滑块可调光晕、深度和浮游生物。',
   'studio.idea.fire.label': '篝火',
   'studio.idea.fire.text':
-    '星空下松林里的篝火。火焰就是我的频谱，立在我的波形里：每一簇火苗随各自那段音乐跃起。火星随镲片飞起，木柴随低音烧得更红，周围的树随中音映上火光，星星随高音闪烁。每到高光时刻，一股螺旋状的火花升入夜空。安静时它低低地、稳稳地燃烧。滑块可调火焰大小、火星和烟雾。在氛围模式下，应用四周：萤火虫四处游荡，几点火星向上飘。',
-  'studio.idea.sunset.label': '黄金时刻',
-  'studio.idea.sunset.text':
-    '黄金时刻的山谷。远处的山脊就是我的频谱：它们随各自那段音乐在我的波形里起伏，越远越融进薄雾。低垂的太阳随低音柔和地变大，云朵随中音泛红，山下的河流随高音闪闪发光。每到高光时刻，一群飞鸟从太阳前掠过，每次路线都不同。安静时只有云在飘。滑块可调太阳高度、雾气和云量。在氛围模式下，应用四周：偶尔有几只鸟滑翔而过。',
+    '星空下松林里的篝火。火焰就是我的频谱：每一簇火苗都立在图表网格上它自己的频率处，随各自那段音乐跃起。火星随镲片飞起，木柴随低音烧得更红，周围的树随中音映上火光，星星随高音闪烁。每到高光时刻，一股螺旋状的火花升入夜空。安静时它低低地、稳稳地燃烧。滑块可调火焰大小、火星和烟雾。',
 
   'studio.prompt.label': 'AI 提示词',
 
@@ -621,6 +668,8 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms} 毫秒',
   'studio.settings.reset': '重置',
+  'studio.settings.undo': '撤销',
+  'studio.settings.undoHint': '恢复重置之前的设置。',
   'studio.settings.resetsToScene': '“重置”会恢复为场景自身的设置。',
   'studio.settings.resetsToPublished': '“重置”会恢复为你发布的版本 {version}。',
   'studio.settings.carries': '松开时保存到场景里：你的外观和图库也会一起更新。',
@@ -674,10 +723,12 @@ const studio = {
   'studio.grid.label': '显示图表网格',
   'studio.grid.hint':
     '在场景上叠加图表的频率线和电平线，并保留它们在图表上占用的边距，方便测量波形和场景各部分的位置。',
+  'studio.scale.label': '频率范围与斜率',
+  'studio.scale.hint': '图表显示的频率范围，以及场景所听频谱的倾斜程度',
+  'studio.scale.note': '与图表“视图”菜单中的选项相同：那里也会一起改变。',
 
   'studio.performance.title': '性能',
-  'studio.performance.hint':
-    '图表、此舞台和桌面共用一个选择，与图表菜单中的行相同。',
+  'studio.performance.hint': '图表和此舞台共用一个选择：与图表菜单中的行相同。',
   'studio.cost.full': '运行流畅',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size}%',
   'studio.cost.readingRate': '{fps} fps · {size}%',
@@ -823,6 +874,8 @@ const studio = {
   'studio.notes.whatsNewHint': '关于此版本的一句话。发布时会作为说明提供。',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': '未保存',
+  'studio.notes.save': '保存',
+  'studio.notes.discard': '放弃',
   'studio.notes.showFile': '显示文件',
   'studio.notes.saveFailed': '无法保存说明。请重试。',
   'studio.notes.changedOutside':
@@ -876,108 +929,6 @@ const studio = {
   'studio.agent.hearing': '正在为你的 AI 聆听',
   'studio.agent.hearingIdle': '请播放你想为其制作场景的歌曲。',
   'studio.agent.hearingSong': '这首歌已听 {time}',
-  'studio.edit.switch': '编辑',
-  'studio.edit.switchHint': '选取场景中的物体，手动移动它们或告诉 AI',
-  'studio.edit.tool.move': '移动',
-  'studio.edit.tool.turn': '旋转',
-  'studio.edit.tool.size': '缩放',
-  'studio.edit.snap': '吸附',
-  'studio.edit.snapHint': '按四分之一步移动，按 15° 步旋转',
-  'studio.edit.freeze': '冻结音乐',
-  'studio.edit.freezeHint': '编辑时让场景保持静止',
-  'studio.edit.undo': '撤销',
-  'studio.edit.redo': '重做',
-  'studio.edit.saving': '正在保存…',
-  'studio.edit.view.free': '环顾四周',
-  'studio.edit.view.freeHint':
-    '拖动可环顾，按住 Shift 拖动可平移，滚轮可靠近。场景自己的摄像机保持不变。',
-  'studio.edit.view.top': '顶部',
-  'studio.edit.view.front': '正面',
-  'studio.edit.view.side': '侧面',
-  'studio.edit.view.keep': '用作场景的摄像机',
-  'studio.edit.view.keepHint': '观看者将从这里看到场景',
-  'studio.edit.list.title': '此场景中',
-  'studio.edit.list.find': '查找物体…',
-  'studio.edit.list.empty': '没有匹配项。',
-  'studio.edit.kind.mesh': '形状',
-  'studio.edit.kind.instances': '副本组',
-  'studio.edit.kind.points': '点',
-  'studio.edit.kind.ribbon': '丝带',
-  'studio.edit.kind.terrain': '地面',
-  'studio.edit.kind.model': '3D 模型',
-  'studio.edit.kind.light': '灯光',
-  'studio.edit.kind.group': '组',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': '隐藏',
-  'studio.edit.rename': '重命名',
-  'studio.edit.copy': '制作副本',
-  'studio.edit.group': '编组',
-  'studio.edit.delete': '删除',
-  'studio.edit.ask': '就此询问 AI',
-  'studio.edit.add': '添加',
-  'studio.edit.add.box': '方块',
-  'studio.edit.add.ball': '球',
-  'studio.edit.add.light': '灯光',
-  'studio.edit.add.group': '空组',
-  'studio.edit.add.ask': '让 AI 制作内容',
-  'studio.edit.add.askDraft': '在场景中添加：',
-  'studio.edit.place': '位置',
-  'studio.edit.turn': '旋转',
-  'studio.edit.size': '大小',
-  'studio.edit.shadow': '投射阴影',
-  'studio.edit.follows': '会自行运动',
-  'studio.edit.stay': '让它停在这里',
-  'studio.edit.stayHint':
-    '用显示的数值替换它的运动。拖动则保留运动并整体偏移。',
-  'studio.edit.hint': '点击物体即可选取。再点一次可选取它的一个部分。',
-  'studio.edit.flat.title': '绘制的场景',
-  'studio.edit.flat.body':
-    '此场景是由代码绘制的一整幅画面，没有可以单独抓取的物体。标记你指的部分，AI 就只改那里。',
-  'studio.edit.flat.pin': '标记一个点',
-  'studio.edit.flat.box': '框选一个区域',
-  'studio.edit.flat.clear': '清除标记',
-  'studio.edit.flat.removeMark': '移除标记 {number}',
-  'studio.edit.flat.send': '把标记发送给 AI',
-  'studio.edit.flat.rebuild': '让 AI 用 3D 重建它',
-  'studio.edit.flat.rebuildWhy': '手动拖动物体需要 3D 场景。',
-  'studio.edit.flat.rebuildDraft':
-    '把这个场景重建为 3D 世界，保持原来的样子，这样我就能手动移动里面的物体。',
-  'studio.edit.failure.mismatch':
-    '此场景文件中的某些物体没有被绘制，因此无法手动编辑。请让 AI 修复场景。',
-  'studio.edit.failure.formula':
-    '这个值的公式太长，无法再偏移。请让 AI 修改它。',
-  'studio.edit.failure.refused': '场景容纳不了这项更改。',
-  'studio.edit.failure.missing': '该物体在你选取后发生了变化。请重新选取。',
-  'studio.edit.failure.failed': '无法保存更改。',
-  'studio.edit.save': '保存',
-  'studio.edit.saveHint': '在你保存之前，不会向场景写入任何内容',
-  'studio.edit.discard': '放弃',
-  'studio.edit.discardHint': '忘掉上次保存以来的所有更改：场景恢复原样',
-  'studio.edit.unsaved': '{count} 项未保存',
-  'studio.edit.many': '{count} 个物体',
-  'studio.edit.show': '显示',
-  'studio.edit.lockShort': '锁定',
-  'studio.edit.parent': '整体',
-  'studio.edit.parentHint': '选取它所属的整个物体',
-  'studio.edit.solo': '单独显示',
-  'studio.edit.soloHint':
-    '工作时只显示选取的物体并隐藏其余部分。场景不会有任何更改。',
-  'studio.edit.copyNote':
-    '由同一条规则绘制的众多副本之一。只想改这一个，请让 AI 来改；要移动全部，请选取整体。',
-  'studio.edit.expand': '展开',
-  'studio.edit.collapse': '收起',
-  'studio.edit.unlock': '解锁',
-  'studio.edit.lockedHint':
-    '已锁定：可以选取它并向 AI 询问，但不能移动。按下即可解锁。',
-  'studio.edit.unlockedHint': '已解锁：可以移动。按下可再次锁定。',
-  'studio.edit.lockedWhy': '已锁定。解锁后才能移动或删除。',
-  'studio.edit.hideHint': '仅在编辑时隐藏。场景本身不会改变。',
-  'studio.edit.soloOn': '正在单独显示。按下可重新显示全部。',
-  'studio.edit.soloInside': '其中有物体正在单独显示',
-  'studio.edit.offInScene': '在场景中已关闭',
-  'studio.edit.turnOn': '打开',
-  'studio.edit.turnOnHint': '它在场景本身中已关闭。重新打开后，保存即可保留。',
-  'studio.edit.panHint': '按住空格键并拖动即可移动视图。',
 } as const;
 
 export default studio;

@@ -1,6 +1,10 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import {
+  FORUM_PRESETS_BOARD,
+  isCommunityBoard,
+} from '../../common/forum/forumTypes';
+import {
   SHARED_PRESET_PAGE,
   isSharedPresetId,
 } from '../../common/presetShare/sharedPresetLink';
@@ -16,7 +20,7 @@ import { NEW_TOPIC_DRAFT, writeDraft } from './forumDrafts';
  * GitHub like Tips & tricks. Until it exists a preset goes to Show and tell,
  * which is the board GitHub made for showing what somebody built.
  */
-export const PRESETS_BOARD = 'presets';
+export const PRESETS_BOARD = FORUM_PRESETS_BOARD;
 const STAND_IN_BOARD = 'show-and-tell';
 
 /** Asked of the window: the Forum's page, on the new topic (`App.tsx`). */
@@ -93,7 +97,8 @@ export const readTopicPreset = (value: unknown): ITopicPreset | undefined => {
 
 /**
  * Where a topic picked for `picked` goes, among the boards this reader can
- * start one in: the Presets board, or its stand-in while it does not exist.
+ * start one in: a Community board (Presets, Gaming presets), or the
+ * stand-in while it does not exist yet on GitHub.
  * Anything else as `NewTopicForm` always chose it.
  */
 export const boardForTopic = (
@@ -101,8 +106,9 @@ export const boardForTopic = (
   canStartIn: readonly string[],
 ): string | undefined => {
   if (
-    picked === PRESETS_BOARD &&
-    !canStartIn.includes(PRESETS_BOARD) &&
+    picked !== undefined &&
+    isCommunityBoard(picked) &&
+    !canStartIn.includes(picked) &&
     canStartIn.includes(STAND_IN_BOARD)
   ) {
     return STAND_IN_BOARD;

@@ -37,7 +37,7 @@ const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const isCleanText = (value: unknown): value is string =>
+export const isCleanText = (value: unknown): value is string =>
   typeof value === 'string' &&
   value.trim() !== '' &&
   value.length <= NAME_MAX &&
@@ -46,14 +46,14 @@ const isCleanText = (value: unknown): value is string =>
 export const isShareCode = (value: unknown): value is string =>
   typeof value === 'string' && SHARE_CODE.test(value);
 
-const headers = (config: IAccountConfig, bearer: string) => ({
+export const headers = (config: IAccountConfig, bearer: string) => ({
   apikey: config.supabaseAnonKey,
   Authorization: `Bearer ${bearer}`,
   'Content-Type': 'application/json',
   Accept: 'application/json',
 });
 
-const rpcUrl = (config: IAccountConfig, name: string) =>
+export const rpcUrl = (config: IAccountConfig, name: string) =>
   new URL(`/rest/v1/rpc/${name}`, config.supabaseUrl).toString();
 
 /** What `share_preset` raises, read from PostgREST's error body. */
@@ -67,7 +67,7 @@ const REFUSALS: ReadonlyArray<[string, TSharePresetLinkRefusal]> = [
   ['bad_code', 'invalid'],
 ];
 
-const refusalOf = (body: unknown): TSharePresetLinkRefusal => {
+export const refusalOf = (body: unknown): TSharePresetLinkRefusal => {
   const message =
     isRecord(body) && typeof body.message === 'string' ? body.message : '';
   return REFUSALS.find(([word]) => message === word)?.[1] ?? 'offline';
@@ -158,5 +158,41 @@ export const fetchSharedPreset = async ({
     return preset ? { ok: true, preset } : { ok: false, problem: 'missing' };
   } catch {
     return { ok: false, problem: 'offline' };
+  }
+};
+
+/**
+ * Takes back a short link (`unshare_preset`): the page then says the preset
+ * is gone, within the five minutes the site keeps a found one. The server
+ * takes back only a link of the signed-in member's own, and answers false for
+ * anybody else's or one already taken back. Used when a member deletes their
+ * preset's post on the forum (`forumPresetPosts.ts`).
+ */
+export const unsharePresetLink = async ({
+  config,
+  accessToken,
+  id,
+  fetchImpl = fetch,
+}: {
+  config: IAccountConfig;
+  accessToken: string;
+  id: string;
+  fetchImpl?: typeof fetch;
+}): Promise<boolean> => {
+  if (!isSharedPresetId(id)) {
+    return false;
+  }
+  try {
+    const response = await fetchImpl(rpcUrl(config, 'unshare_preset'), {
+      method: 'POST',
+      headers: headers(config, accessToken),
+      body: JSON.stringify({ p_id: id }),
+    });
+    if (!response.ok) {
+      return false;
+    }
+    return (await response.json()) === true;
+  } catch {
+    return false;
   }
 };

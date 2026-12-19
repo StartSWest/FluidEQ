@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { FilterTypeEnum, IEqCuts, IFilter } from './constants';
+import { FilterTypeEnum, IEqCuts, IFilter, type TApoLayer } from './constants';
 
 /**
  * The two cuts at the edges of the whole EQ, below 20 Hz and above 20 kHz:
@@ -86,6 +86,19 @@ export const isEqCutSlope = (value: unknown): value is number =>
 
 export const hasEqCut = (cuts: IEqCuts | undefined): boolean =>
   cuts !== undefined && (cuts.low > 0 || cuts.high > 0);
+
+/**
+ * The cuts that play: none while the Tone is switched off. They stand on the
+ * Tone tab and its chip names them, so switching the Tone off in the curves
+ * menu stops them with the dials (Ivan, 2026-12-02: "does low cut and high
+ * cut count? it needs to"). Kept as they were, like every bypassed layer's
+ * settings, and back the moment the Tone is.
+ */
+export const eqCutsHeard = (sound: {
+  eqCuts?: IEqCuts;
+  bypassed?: readonly TApoLayer[];
+}): IEqCuts | undefined =>
+  sound.bypassed?.includes('tone') ? undefined : sound.eqCuts;
 
 /**
  * Stored cuts as the dials can set them, or undefined while neither is on.

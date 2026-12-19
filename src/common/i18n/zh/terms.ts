@@ -23,7 +23,7 @@ const terms = {
   'terms.subscription.p1':
     'Plus 是可以播放所有场景的订阅，按月或按年。只要订阅有效，它就会在 FluidEQ 和 FluidWallpapers 中，在你用这个账户登录的每台电脑上，播放“场景”里的每一个场景——FluidEQ 自己的场景和会员发布的场景：在图表、桌面、灯光上，以及作为动态壁纸，每个场景都是当前版本。旧版本以及已不在“场景”中的场景不包括在内。',
   'terms.subscription.p2':
-    '它按月或按年出售，价格和币种会在你付款前显示，并在 Stripe 页面上再次显示，通过 Stripe 付款，适用 Stripe 自己的条款；FluidEQ 永远看不到你的银行卡或银行信息。在你取消之前，它会在每个已付费周期结束时续费。没有免费体验，一个账户同一时间只能有一个 Plus 订阅：第二个会被拒绝。',
+    '它按月或按年出售，价格和币种会在你付款前显示，并在 Stripe 页面上再次显示，通过 Stripe 付款，适用 Stripe 自己的条款；FluidEQ 永远看不到你的银行卡或银行信息。在你取消之前，它会在每个已付费周期结束时续费。一个账户同一时间只能有一个 Plus 订阅：第二个会被拒绝。从未拥有过 Plus 的账户可能获得一次 Plus 免费试用：七天，无需银行卡。开始试用不收任何费用，也绝不会自动变成付费订阅：七天结束时，除非你开通 Plus，否则它会直接结束。试用期间，Plus 按这里所述运作，只是不会让成员因其场景获得任何收益；试用结束时，它播放的场景会停止，其下载内容会被删除，与 Plus 结束时相同，而你用点数获得的场景仍然属于你。如果你在试用期间开通 Plus，剩余天数可能会保留到你的首次付款之前，付款前 Stripe 页面会显示这一点。免费试用可能随时停止提供；已经开始的试用保留其剩余天数。',
   'terms.subscription.p3':
     '你可以随时在 Plus 的 Stripe 页面上取消、更换银行卡，或在按月和按年之间切换，这个页面由“管理 Plus”打开。Plus 取消后会继续有效到已付费周期结束，不会再扣款。如果续费无法支付，Stripe 会在大约两周内重试，期间 Plus 继续有效；如果仍然无法支付，Plus 就会结束。',
   'terms.subscription.p4':
@@ -61,7 +61,7 @@ const terms = {
   'terms.sent.subscriptionPayment.what':
     '你选择的方案、你开通 Plus 所用的应用、你的语言和你同意的条款版本；之后来自 Stripe 的：你付款使用的电子邮箱、你的 Plus 订阅的方案、状态和周期、是否续费，以及 Stripe 为你这位客户、你的 Plus 订阅及其付款生成的 ID',
   'terms.sent.subscriptionPayment.when':
-    '当你选择方案并继续付款时、当你打开“管理 Plus”时，以及 Stripe 确认、续费、更改、取消、退款或对其提出争议时',
+    '当你选择方案并继续付款时、当你开始免费试用时、当你打开“管理 Plus”时，以及 Stripe 确认、续费、更改、取消、退款或对其提出争议时',
   'terms.sent.subscriptionPayment.who':
     '作者，用于开启和关闭你的 Plus。你的银行卡信息只发给 Stripe。',
   'terms.sent.subscriptionClaim.what':
@@ -71,7 +71,8 @@ const terms = {
   'terms.sent.subscriptionClaim.who':
     '与你的账户一起保存，确保只计算一次。在你的 Plus 已付费期间，该场景的作者会从中获得 0.5 点数，但永远不会知道是谁。',
   'terms.sent.agreement.what': '你同意了哪个版本的条款，以及同意的时间',
-  'terms.sent.agreement.when': '当你继续支付点数或 Plus、导出或发布场景时',
+  'terms.sent.agreement.when':
+    '当你继续支付点数或 Plus、开始免费试用、导出或发布场景时',
   'terms.sent.agreement.who': '作者。它会随你的账户保存，即使你最终没有付款。',
   'terms.sent.looks.what':
     '你的登录令牌，以及你已安装且有新版本的 FluidEQ 场景的 ID，用于下载这些新版本',
@@ -160,7 +161,7 @@ const terms = {
   'terms.never.p4':
     '你的工作室项目、其中的照片和 3D 模型以及你的备注，除非你导出或发布场景。你为 AI 助手复制的提示词，以及 Karaoke Maker 为 AI 复制的歌词，只会去往你粘贴的地方。',
   'terms.never.p5':
-    'FluidEQ 为了正常工作而在你电脑上记住的内容：你的桌面背景和灯光、你的媒体库（你添加的文件夹、从其中文件读取的内容，以及封面图片）、你看过的场景版本，以及任何曾导致你的显卡驱动重置的场景。',
+    'FluidEQ 为了正常工作而在你电脑上记住的内容：你的灯光、你的媒体库（你添加的文件夹、从其中文件读取的内容，以及封面图片）、你看过的场景版本，以及任何曾导致你的显卡驱动重置的场景。',
 
   'terms.protect.title': '如何保护',
   'terms.protect.p1': '每个请求在传输中都经过加密。',
@@ -260,8 +261,7 @@ const terms = {
     '“在线媒体”：YouTube、Bandcamp、Twitch 以及你在 FluidEQ 中打开的其他网站，会按其自身条款接收你在那里进行的操作。',
   'terms.elsewhere.p6':
     '“报告问题”：在你的浏览器中打开一个公开的 GitHub 议题，或在你的邮件应用中打开一封发给 FluidEQ 作者的私密邮件，或为你复制报告，其中附有最近的日志行，你可以在发送前阅读。FluidEQ 本身不发送任何内容。',
-  'terms.elsewhere.p7':
-    '灯光和桌面背景：灯光只与这台电脑上的 Razer Chroma 和 Windows 通信，桌面背景从不联网。',
+  'terms.elsewhere.p7': '灯光：只与这台电脑上的 Razer Chroma 和 Windows 通信。',
   'terms.elsewhere.p8':
     '你的浏览器：在 Stripe 上为点数和 Plus 付款、用于管理你的 Plus 的 Stripe 页面及其返回的页面、支持链接、论坛的 GitHub 登录，以及歌词或字幕搜索（只带歌曲的艺术家和标题或视频标题打开 LRCLIB、Genius、Musixmatch 或字幕网站）都会在浏览器中打开，适用这些网站自己的条款。',
   'terms.elsewhere.p8Payouts':

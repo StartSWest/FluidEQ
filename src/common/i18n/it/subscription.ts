@@ -42,7 +42,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.scene.plus.body':
     'Questa e tutte le altre, finché sei membro. {prices}.',
   'subscription.scene.member.note':
-    'Si vede sul tuo grafico, sul desktop e sulle tue luci finché hai Plus.',
+    'Suona sul grafico e sulle tue luci, e sul desktop con FluidWallpapers, finché hai Plus.',
   'subscription.scene.member.keep':
     'La vuoi anche se Plus finisce? Tienila con un credito, tua per sempre.',
   'subscription.scene.member.keepButton': 'Tienila per sempre · {credits}',
@@ -59,7 +59,7 @@ const subscription: Partial<Dictionary> = {
     'Tutte le scene di Scene, quelle di FluidEQ e quelle della community.',
   'subscription.sheet.heading': 'Tutte le scene, finché hai Plus',
   'subscription.sheet.lead':
-    'Si vedono sul tuo grafico, sul desktop e sulle tue luci, qui e in FluidWallpapers, su ogni computer in cui accedi.',
+    'Suonano qui sul grafico e sulle tue luci, e sul desktop con FluidWallpapers, su ogni computer in cui accedi.',
   'subscription.sheet.choose': 'Come pagare',
   'subscription.sheet.renews':
     'Plus si rinnova finché non lo disdici. Disdici quando vuoi sulla pagina di Stripe.',
@@ -129,6 +129,67 @@ const subscription: Partial<Dictionary> = {
   'subscription.everyScene.body':
     'Questo account possiede tutte le scene della galleria, quindi Plus non gli aggiunge nulla.',
   'subscription.chip.until': 'Plus fino al {date}',
+  'subscription.trial.button': 'Prova Plus gratis per {days} giorni',
+  'subscription.trial.dialFree': 'giorni gratis',
+  'subscription.trial.title': 'Plus, gratis per {days} giorni',
+  'subscription.trial.lead':
+    'Ogni scena di Scene, in FluidEQ e in FluidWallpapers, per una settimana intera.',
+  'subscription.trial.noCard': 'Nessuna carta',
+  'subscription.trial.noCardDetail': 'Niente da inserire, niente da pagare.',
+  'subscription.trial.ends': 'Finisce e basta',
+  'subscription.trial.endsDetail':
+    'Il {date}, a meno che tu non scelga Plus prima.',
+  'subscription.trial.kept': 'Le tue scene restano',
+  'subscription.trial.keptDetail':
+    'Le scene comprate con i crediti sono tue per sempre.',
+  'subscription.trial.start': 'Inizia la mia settimana gratis',
+  'subscription.trial.starting': 'Avvio…',
+  'subscription.trial.plans': 'Vedi invece i piani',
+  'subscription.trial.once':
+    'Una settimana gratis per account. Iniziandola accetti i',
+  'subscription.trial.startedTitle': 'La tua settimana gratis è iniziata',
+  'subscription.trial.startedBody':
+    'Ogni scena è disponibile fino al {date}. Non verrà addebitato nulla.',
+  'subscription.trial.explore': 'Esplora le scene',
+  'subscription.trial.daysLeft': 'Settimana gratis · {count} giorni rimasti',
+  'subscription.trial.lastDay': 'Settimana gratis · ultimo giorno',
+  'subscription.trial.lineEnds': 'Finisce il {date}. Nessun addebito.',
+  'subscription.trial.keep': 'Tieni Plus',
+  'subscription.trial.during':
+    'Sei nella tua settimana gratis. Scegli un piano per tenere Plus dopo il {date}.',
+  'subscription.trial.reminderTitle':
+    'La tua settimana gratis finisce il {date}',
+  'subscription.trial.reminderBody':
+    'Scegli Plus per tenere ogni scena. Altrimenti finisce e basta, senza addebiti.',
+  'subscription.trial.reminderDismiss': 'Nascondi',
+  'subscription.trial.endedTitle': 'La tua settimana gratis è finita',
+  'subscription.trial.endedBody':
+    'Non è stato addebitato nulla. Le scene comprate con i crediti restano tue.',
+  'subscription.trial.endedDismiss': 'Non ora',
+  'subscription.trial.exitTitle': 'Cosa ti ha frenato da Plus?',
+  'subscription.trial.exitHint': 'Facoltativo, un tocco.',
+  'subscription.trial.exitThanks': 'Grazie, ci aiuta.',
+  'subscription.trial.reasonPrice': 'Il prezzo',
+  'subscription.trial.reasonNotEnough': 'Poche scene che mi piacciono',
+  'subscription.trial.reasonFreeIsEnough': 'Mi bastano le scene gratuite',
+  'subscription.trial.reasonNoTime': 'Non ho avuto tempo di provarlo',
+  'subscription.trial.reasonProblems': 'Qualcosa non ha funzionato',
+  'subscription.trial.reasonPayment': 'Non sono riuscito a pagare',
+  'subscription.trial.reasonOther': 'Altro',
+  'subscription.trial.ineligible':
+    'Questo account ha già avuto la sua settimana gratis.',
+  'subscription.trial.unavailable':
+    'La settimana gratis non è disponibile in questo momento.',
+  // A gift of Plus (premium 0144).
+  'subscription.pass.gift': 'Un regalo',
+  'subscription.gift.lineUntil':
+    'Tutte le scene sono tue, un regalo fino al {date} · anche in FluidWallpapers',
+  'subscription.gift.line':
+    'Tutte le scene sono tue, un regalo · anche in FluidWallpapers',
+  'subscription.gift.accountUntil':
+    'Un regalo fino al {date} · anche in FluidWallpapers',
+  'subscription.gift.account':
+    'Un regalo senza data di fine · anche in FluidWallpapers',
 };
 
 export default subscription;

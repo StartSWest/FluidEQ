@@ -116,23 +116,8 @@ const tour24 = {
   'tour.controls.glow': 'Bagliore lunare',
   'tour.controls.snowfall': 'Nevicata',
 
-  'tour.camera.kicker': 'SCENE',
-  'tour.camera.title': 'Muoviti in una scena, sul grafico e sul desktop',
-  'tour.camera.subtitle':
-    'Il tuo tasto per la telecamera, e un desktop che risponde al mouse',
-  'tour.camera.lead':
-    'Scegli il tasto che muove la telecamera di una scena 3D — Ctrl, Alt, Maiusc o quello che preferisci — e se tenere premuto e trascinare, o solo tenere premuto e muovere.',
-  'tour.camera.point1':
-    'Attiva Segui il mouse e la scena si inclina dietro al puntatore, oppure lasciala ruotare da sola. Ripristina vista compare solo mentre tieni premuto il tasto.',
-  'tour.camera.point2':
-    'Una scena sul desktop risponde al mouse sopra il desktop vuoto, ogni monitor ha la sua ora del giorno, e lo Studio mette sul desktop la tua versione più recente.',
-  'tour.camera.point3':
-    'I lampi del ritmo cadono sulla cassa, le anteprime della Galleria si muovono sul brano della demo quando non suona niente, e una scena che si rompe riproduce l’ultima versione funzionante invece dell’aspetto semplice.',
   'tour.camera.how':
     'Le impostazioni della telecamera sono nel menu Vista del grafico, sotto la scena.',
-  'tour.camera.open': 'Apri l’EQ',
-  'tour.camera.imageAlt':
-    'Due monitor con una scena su ogni desktop: sul primo la scena si inclina dietro al puntatore e Ripristina vista compare mentre si tiene premuto Ctrl, ognuno con la sua ora del giorno, sopra le impostazioni della telecamera.',
 
   'tour.v24.also': 'Anche nella 2.4',
   'tour.v24.heroes':
@@ -170,23 +155,6 @@ const tour24 = {
     'Un rack che hai già mantiene le sue impostazioni finché non scegli di nuovo il suo preset di fabbrica nella pagina DSP.',
   'tour.level.open': 'Apri DSP',
 
-  'tour.edit.kicker': 'STUDIO · MODALITÀ MODIFICA',
-  'tour.edit.title': 'Sposta a mano le cose della tua scena',
-  'tour.edit.subtitle':
-    'Tutto bloccato finché non lo liberi, niente resta finché non salvi',
-  'tour.edit.lead':
-    'Premi Modifica sul palco e scegli qualsiasi cosa in una scena 3D: una forma, una luce, un modello 3D o un gruppo. Tutto parte bloccato, così niente si sposta per sbaglio; una pressione sul suo lucchetto lo libera.',
-  'tour.edit.point1':
-    'Spostala, ruotala o ridimensionala con le sue maniglie, con Aggancia per passi di un quarto e rotazioni di 15°. Tieni premuto Spazio per spostare la tela; la modalità Modifica resta aperta in ogni vista del palco, compresi il Grafico ultrapanoramico e il Lettore compatto.',
-  'tour.edit.point2':
-    'Tutto sta in un elenco dove cercare, rinominare, raggruppare, bloccare, mettere in Solo e nascondere. Solo e Nascondi servono solo per lavorare e non cambiano mai la scena per chi ascolta, e Solo è segnato anche dentro un gruppo.',
-  'tour.edit.point3':
-    'Niente tocca la tua scena finché non premi Salva. Scarta butta via le modifiche, Annulla e Ripeti le ripercorrono.',
-  'tour.edit.how':
-    'Apri una scena 3D nello Studio e premi Modifica sul suo palco.',
-  'tour.edit.open': 'Apri Scene',
-  'tour.edit.imageAlt':
-    'Una scena sul palco dello Studio con una forma scelta, il lucchetto aperto e le maniglie visibili, gli strumenti Sposta, Ruota e Dimensione sopra, e accanto l’elenco con tutto il resto bloccato e la forma scelta mostrata da sola.',
   'tour.watch.kicker': 'STUDIO · LA TUA IA',
   'tour.watch.title': 'Un’IA che guarda la tua scena muoversi',
   'tour.watch.subtitle': 'Fotogrammi lungo la musica, tre viste, il brano',

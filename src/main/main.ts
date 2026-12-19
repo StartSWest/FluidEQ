@@ -58,6 +58,7 @@ import startEngineAnalysisPipe, {
   measureEngineProcesses,
 } from './engineAnalysisPipe';
 import { createProcessMeter } from './processMeter';
+import { chatRelayHostPid } from './studioChat/chatRelayClient';
 import ChannelEnum from '../common/channels';
 import { IState, OUTPUT_STATE_CHANGED_EVENT } from '../common/constants';
 import { TSuccess } from '../renderer/utils/equalizerApi';
@@ -120,6 +121,8 @@ import { registerMotionPreferenceIpc } from './ipc/motionPreference';
 import registerClipboardTextIpc from './ipc/clipboardText';
 import { registerGamesIpc } from './ipc/games';
 import { registerGameSoundIpc } from './ipc/gameSound';
+import registerGamingShareIpc from './ipc/gamingShare';
+import { createGameTrials } from './gameTrials';
 import {
   createGameLoans,
   createYoursGamingProfiles,
@@ -179,6 +182,7 @@ import registerMemberServices from './memberServices';
 import { applyLaunchSwitches, isDebug } from './launchSwitches';
 import applyLinuxIdentity from './linuxIdentity';
 import claimTheOnlyCopy from './onlyCopy';
+import { isBesideCopy } from './besideCopy';
 import { registerAppLinks } from './appLinks';
 import { registerPresetLinks } from './presetLinks';
 import { chooseLaunchEngine, registerEngineServices } from './engineServices';
@@ -600,7 +604,7 @@ registerSmartEqStepIpc({
   handleError,
   applyingLayer: profiles.applyingLayer,
 });
-registerGameSoundIpc({
+const gameSoundDeps = {
   state,
   session,
   deviceProfileSettings,
@@ -608,6 +612,7 @@ registerGameSoundIpc({
   presetDirForDevice: profiles.presetDirForDevice,
   loans: gameLoans,
   yours: yoursGamingProfiles,
+  trials: createGameTrials(),
   runProfileMutation: profiles.runProfileMutation,
   attachPresetToActiveDevice: profiles.attachPresetToActiveDevice,
   createEmptyProfileForActiveDevice: profiles.createEmptyProfileForActiveDevice,
@@ -616,7 +621,9 @@ registerGameSoundIpc({
   notifyOutputStateChanged,
   handleUpdate,
   handleError,
-});
+};
+registerGameSoundIpc(gameSoundDeps);
+registerGamingShareIpc(gameSoundDeps, getMainWindow);
 
 registerSongEqHandlers(userDataDir);
 // One store for Auto EQ's song and album sounds, read by the song that plays
@@ -745,13 +752,7 @@ const stopOutputMirrors = registerOutputMirrorIpc(getMainWindow, secondOutputs);
 // Game profiles: what the launchers have installed, and which program
 // Windows has put in front. The watcher behind it runs only while the window
 // asks for it — see `ipc/games.ts`.
-registerGamesIpc({
-  getMainWindow,
-  // A game in front holds the desktop backgrounds still: they and the game
-  // draw on the same graphics card, and the one being played is the one that
-  // matters.
-  onPlaying: (playing) => members.wallpaperIpc.setGameInFront(playing),
-});
+registerGamesIpc({ getMainWindow });
 
 // The system volume, for the compact player's slider when what is playing is
 // another program's. The helper behind it runs only while the window shows
@@ -787,6 +788,8 @@ const forumIpc = registerForumIpc({
   getMainWindow,
   userDataDir,
   logger: log,
+  // Only so a member deleting their preset's post takes its short link back.
+  account: { session: members.accountIpc.session },
 });
 
 registerKaraokeIpc({
@@ -866,7 +869,6 @@ registerSettingsResetIpc({
     mainWindow && !mainWindow.isDestroyed()
       ? mainWindow.webContents
       : undefined,
-  resetDesktopBackgrounds: () => members.wallpaperIpc.reset(),
   resetLighting: () => lighting.setSettings(DEFAULT_LIGHTING_SETTINGS),
   resetEngineKey,
   unpinWindow: () => {
@@ -905,6 +907,7 @@ const processList = registerProcessIpc({
   getNativeHostPid: dspHostPid,
   getNativeHostStats: dspHostStats,
   getLightingHelperPid: () => lighting.helperPid(),
+  getChatRelayPid: chatRelayHostPid,
   measureSystemEngineProcesses: measureEngineProcesses,
   meter: createProcessMeter(),
 });
@@ -1205,7 +1208,11 @@ const onAppReady = async () => {
   // which is how a FluidEQ ended from Task Manager stops shaping the audio.
   // See `engineOwnerPipe.ts`. Never rejects.
   await startEngineAnalysisPipe(getMainWindow);
-  await startEngineOwnerPipe();
+  // Not from a copy run beside the one in use: that one holds the pipe, and
+  // with it gone the engine must not take this copy for it (`besideCopy.ts`).
+  if (!isBesideCopy()) {
+    await startEngineOwnerPipe();
+  }
   if (process.platform === 'linux') {
     // Linux's engine is this app's child, started before the window as the
     // Windows engine's pipe is served before it (`linux/linuxEngineProcess`).

@@ -230,10 +230,6 @@ const libraryTags = {
   'library.tags.problems.title': 'Требуют внимания: {count}',
   'library.tags.problems.titleOne': '1 файл требует внимания',
   'library.tags.problems.allHandled': 'Всё решено',
-  'library.tags.problems.waiting': 'Ждут конца песни: {count}',
-  'library.tags.problems.waitingOne': '1 ждёт конца песни',
-  'library.tags.problems.held':
-    'Сейчас играет в FluidEQ — будет записан, как только песня закончится.',
   'library.tags.problems.locked':
     'Открыт в другой программе. Закройте его там и повторите.',
   'library.tags.problems.readOnly':
@@ -263,7 +259,6 @@ const libraryTags = {
   'library.tags.problems.options': 'Действия с файлом',
   'library.tags.problems.openTags': 'Показать теги',
   'library.tags.problems.reveal': 'Показать в проводнике',
-  'library.tags.problems.nothingToDo': 'Ничего делать не нужно.',
   'library.tags.problems.everythingElse': 'Всё остальное записано',
   'library.tags.problems.undoCovers': '«Отменить» действует и на них',
   'library.tags.menu.fix': 'Исправить теги автоматически…',

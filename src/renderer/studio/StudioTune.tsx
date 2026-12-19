@@ -18,6 +18,7 @@ interface IStudioTuneProps {
   /** Back to the wave the scene was published with, or opened with. */
   onWaveReset: () => void;
   canResetWave: boolean;
+  onWaveUndo?: (() => void) | undefined;
   /** Nothing is on the stage: the controls stay where they will be, unlit. */
   idle: boolean;
   /** The colours the scene lends the window (`StudioWindowColours.tsx`). */
@@ -48,6 +49,7 @@ export default function StudioTune({
   onWaveCommit,
   onWaveReset,
   canResetWave,
+  onWaveUndo,
   idle,
   windowColours,
   settings,
@@ -66,6 +68,7 @@ export default function StudioTune({
           onCommit={onWaveCommit}
           onReset={onWaveReset}
           canReset={canResetWave}
+          onUndo={onWaveUndo}
           idle={idle}
         />
       </div>

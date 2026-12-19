@@ -21,7 +21,10 @@ import { DEFAULT_CURVE_SMOOTHING } from '../../common/eqShape';
 import { APO_LAYERS, IState, TApoLayer } from '../../common/constants';
 import { ErrorCode } from '../../common/errors';
 import ChannelEnum from '../../common/channels';
-import { getVoicingProfile } from '../../common/voicing';
+import {
+  getVoicingProfile,
+  voicingIntensityCeiling,
+} from '../../common/voicing';
 import { dspPresetVoicing } from '../../common/dsp/presetVoicing';
 import { clampPresetCurve } from '../../common/dsp/presetCurveClamp';
 import { getDriverProfile } from '../../common/driver';
@@ -205,15 +208,18 @@ export const registerLayersIpc = ({
       dspEq !== null &&
       typeof dspEq === 'object' &&
       !Array.isArray(dspEq) &&
-      intensity === 1
+      Number.isFinite(intensity) &&
+      intensity >= 0 &&
+      intensity <= voicingIntensityCeiling(true)
     ) {
       applyingLayer('voicing');
       // As many bands as the main EQ takes, not the rack's budget: the curve
-      // plays here (`presetCurveClamp.ts`).
-      state.voicing = dspPresetVoicing(
-        profileId.slice(4),
-        clampPresetCurve(dspEq),
-      );
+      // plays here (`presetCurveClamp.ts`). At the strength it is sent with,
+      // so the Curve card's edits keep the Strength it shows.
+      state.voicing = {
+        ...dspPresetVoicing(profileId.slice(4), clampPresetCurve(dspEq)),
+        intensity,
+      };
       await handleUpdate(event, channel, false, true);
       return;
     }
@@ -237,7 +243,10 @@ export const registerLayersIpc = ({
     // The voicing is a layer of its own, so this never touches state.filters.
     state.voicing = {
       profileId,
-      intensity: Math.min(1, Math.max(0, intensity)),
+      intensity: Math.min(
+        voicingIntensityCeiling(isExistingApoOverride),
+        Math.max(0, intensity),
+      ),
       ...(isExistingApoOverride
         ? { apoOverride: state.voicing?.apoOverride }
         : {}),
@@ -310,7 +319,10 @@ export const registerLayersIpc = ({
     // user's bands survive switching driver types and switching back.
     state.driver = {
       profileId,
-      intensity: Math.min(1, Math.max(0, intensity)),
+      intensity: Math.min(
+        voicingIntensityCeiling(isExistingApoOverride),
+        Math.max(0, intensity),
+      ),
       ...(isExistingApoOverride
         ? { apoOverride: state.driver?.apoOverride }
         : {}),

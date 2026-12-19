@@ -46,6 +46,12 @@ declare module '*.css' {
   export default content;
 }
 
+// A world's fonts: a data URL in the worker build, a file's URL elsewhere.
+declare module '*.woff2' {
+  const url: string;
+  export default url;
+}
+
 declare module '*.worklet' {
   const url: string;
   export default url;

@@ -6,10 +6,6 @@ const studio = {
   'studio.stage.demoSong': 'デモ曲に合わせて再生中',
   'studio.stage.music': '音楽に合わせる',
   'studio.stage.calm': '穏やか',
-  'studio.stage.toCalm':
-    '押すと「穏やか」になります。「穏やか」に設定したデスクトップ背景と同じ、音楽に反応しないゆっくりとした静かなアニメーションです。変わるのはこのステージだけです。',
-  'studio.stage.toMusic':
-    '押すと再び音楽に合わせて動きます。再生中の曲に、何も再生していないときはデモ曲に合わせます。',
   'studio.picture.download': '画像を保存',
   'studio.picture.downloaded': '画像を保存しました',
   'studio.picture.downloadFailed': '画像を保存できませんでした。',
@@ -31,6 +27,8 @@ const studio = {
   'studio.picture.fit': '全体表示',
   'studio.project.previous': '前のプロジェクト',
   'studio.project.next': '次のプロジェクト',
+  'studio.project.position': '{at} / {total}',
+  'studio.project.positionNone': '– / {total}',
   'studio.title': 'スタジオ',
   'studio.description': 'AI でシーンを作り、ライブで確かめる',
   'studio.rail.blurb': '自分だけのシーンを作る',
@@ -61,7 +59,6 @@ const studio = {
   'studio.action.addToLooks': 'マイ表示に追加',
   'studio.action.playOnGraph': 'グラフで再生',
   'studio.action.export': 'エクスポート…',
-  'studio.action.desktop': 'デスクトップに設定…',
   'studio.action.import': 'シーンファイルを開く…',
   'studio.action.publish': '公開…',
 
@@ -201,11 +198,13 @@ const studio = {
   'studio.publish.missing.name': '名前と @ハンドル（いちばん上）',
   'studio.publish.missing.category': 'カテゴリ',
   'studio.publish.missing.size': 'もっと小さいシーン',
+  'studio.publish.missing.grid': 'グリッドの確認の合格',
   'studio.publish.missing.note': '新しい点の一文',
   'studio.publish.missing.noteFirst': 'シーンについての一文',
   'studio.publish.missing.under': '{what}（「{section}」）',
   'studio.publish.writingButton': '一文を書いています…',
   'studio.publish.recordingButton': 'プレビューを録画しています…',
+  'studio.publish.gridButton': 'グリッドを確認しています…',
   'studio.publish.needNote': '先にこのバージョンの新しい点を書いてください',
   'studio.publish.noteFirst': 'このシーンについて',
   'studio.publish.notePlaceholderFirst':
@@ -266,6 +265,56 @@ const studio = {
   'studio.publish.sizeCode': 'コードと設定',
   'studio.publish.tooLarge':
     'このシーンは公開できる上限の {limit} を超えています。アートワークを小さくする（画像を減らす・小さくする）か、AI に軽量化を頼んでください。',
+  'studio.publish.grid': 'グリッドと目盛り',
+  'studio.publish.gridChecking': '確認中 {done}/{total}',
+  'studio.publish.gridPassed': 'グリッドどおり',
+  'studio.publish.gridFailed': 'グリッドからずれています',
+  'studio.publish.gridStopped': '中止しました',
+  'studio.publish.gridUnchecked': '未確認',
+  'studio.publish.gridCheckingLine':
+    '各トーンと各レベルをシーンに鳴らし、グラフとその dB 目盛りの上で位置を探します。すべてのパネル、すべての範囲、波形を下げた表示で確認します。',
+  'studio.publish.gridPassedLine':
+    'すべてのトーンが自分の線の上に、すべてのレベルが dB 目盛りの上に来ています。すべてのパネル、すべての範囲、波形を下げた表示でも同じです。',
+  'studio.publish.gridStoppedLine':
+    'グラフのシーンは確認が済んでから公開されます。',
+  'studio.publish.gridUncheckedLine':
+    'このコンピューターでは確認を描画できませんでした。シーンは確認なしでも公開できます。',
+  'studio.publish.gridDark':
+    'トーンが鳴っている場所で何も光りません。グラフのシーンは音をグラフに沿って描きます。低音は左、高音は右です。',
+  'studio.publish.gridShiftedUp':
+    'すべてのトーンが自分の線より {octaves} オクターブ右（高音側）に来ています。',
+  'studio.publish.gridShiftedDown':
+    'すべてのトーンが自分の線より {octaves} オクターブ左（低音側）に来ています。',
+  'studio.publish.gridStretchedWide':
+    'トーンの間隔がグリッドの線より広がっています。シーンが音をグラフより広い範囲に描いています。',
+  'studio.publish.gridStretchedNarrow':
+    'トーンの間隔がグリッドの線より詰まっています。シーンが音をグラフより狭い範囲に描いています。',
+  'studio.publish.gridUneven': '一部のトーンが自分の線からずれています。',
+  'studio.publish.gridCheckingHeights': '高さを確認中 {done}/{total}',
+  'studio.publish.gridHeightsFlat':
+    '音楽が鳴っても何も上がりません。グラフのシーンは各レベルをグラフ横の dB 目盛りに沿って描きます。一番上の線が 0 dB、底が −40 dB です。',
+  'studio.publish.gridHeightsLow':
+    'どのレベルも、グラフ横の dB 目盛りの線より約 {db} dB 低く描かれています。',
+  'studio.publish.gridHeightsHigh':
+    'どのレベルも、グラフ横の dB 目盛りの線より約 {db} dB 高く描かれています。',
+  'studio.publish.gridHeightsSquashed':
+    '大きな音と小さな音の差が小さすぎます。シーンはグラフ横の dB 目盛りの {percent} しか上がりません。',
+  'studio.publish.gridHeightsStill':
+    '大きな音と小さな音が同じ高さです。シーンがグラフ横の dB 目盛りに沿って上がりません。',
+  'studio.publish.gridHeightsStretched':
+    '大きな音と小さな音の差が大きすぎます。シーンはグラフ横の dB 目盛りの {percent} まで上がります。',
+  'studio.publish.gridHeightsUneven':
+    '一部のレベルが dB 目盛りの線からずれています。',
+  'studio.publish.gridFixHint':
+    'シーンのチャットは同じ確認を実行して直せます。シーンが変わるたびに、確認は自動でやり直されます。',
+  'studio.publish.gridOnGraph': 'EQ のグラフ',
+  'studio.publish.gridStop': '中止',
+  'studio.publish.gridCheck': '確認する',
+  'studio.publish.gridAgain': 'もう一度確認',
+  'studio.publish.gridAskChat': 'チャットに直してもらう',
+  'studio.publish.gridChatWorking': 'チャットが作業中…',
+  'studio.publish.gridRequest':
+    '公開が止まっています。このグラフのシーンは EQ のグリッドか dB 目盛りからずれています。{problem}（{where}）check_grid を実行して、指摘されたところを直し、合格するまで check_grid をもう一度実行して。',
   'studio.publish.failed':
     'シーンを公開できませんでした。もう一度お試しください。',
   'studio.publish.officialCopy':
@@ -333,7 +382,7 @@ const studio = {
   'studio.unfit.unavailable': 'このコンピューターでは描画できません。',
   'studio.unfit.file': '修正が必要です：{file}。',
   'studio.notice.signedOut':
-    'このシーンを保存したりデスクトップに設定したりするには、サインインしてください。',
+    'このシーンを保存するには、サインインしてください。',
   'studio.notice.saveFailed':
     'このバージョンを保存できませんでした。もう一度お試しください。',
 
@@ -389,24 +438,24 @@ const studio = {
     'このファイルはエクスポート後に変更されているため、FluidEQ では再生しません。',
   'studio.import.blocked': 'そのシーンは利用できなくなりました。',
 
-  'studio.idea.pet.label': 'うちのペットを動かす',
-  'studio.idea.pet.text':
-    'うちのペットの写真が音楽で生きる。低音でやさしく呼吸し、ビートのたびに光の縁取りが輪郭をなぞり、中音で色が温かくなり、高音で小さなきらめきがまわりに立ちのぼる。大きな山場のたびに、背後で紙吹雪がはじけ、毎回ちがう色になる。静かなときは、ゆっくり呼吸するだけ。光、きらめき、動きの大きさのスライダー付き。環境光モードではアプリのまわりに、小さな足あとやハートがふわりと流れる。',
+  'studio.idea.line.label': 'スタジオライン',
+  'studio.idea.line.text':
+    'スタジオ機材のように繊細なスペクトラムアナライザー。グラフの実際の周波数の上に光る線が一本走り、どの周波数もグリッドの自分の線の真上にあって、どれだけ拡大しても滑らかでくっきりしている。線の下ではやわらかな塗りが音楽に合わせて呼吸し、少し暗い二本目の線がさっきまで音楽があった場所に残り、すべてが磨かれた黒いスタジオデスクに映り込む。線は低音の青から高音の金色へと暖かくなる。静かなときは低く穏やかに休む。光、滑らかさ、傾きのスライダー付き。',
+  'studio.idea.columns.label': 'ガラスの柱',
+  'studio.idea.columns.text':
+    '鏡の床に並ぶ3Dのガラスの柱。1/3オクターブごとに一本ずつ、それぞれがグラフのグリッド上の自分の周波数の真上に立つ。柱は音楽に合わせて跳ね上がってすぐに戻り、その上の明るいピークはしばらく留まってからゆっくり降りてくる。大きな音で柱の先が光り、床がすべての柱を映し、背後では深い青のホールが闇に溶けていく。静かなときは短く光る柱の列として休む。光、ピークホールド、色のスライダー付き。',
+  'studio.idea.ridge.label': 'オーロラの稜線',
+  'studio.idea.ridge.text':
+    '山の稜線が私のスペクトルになった夜の風景。スカイラインの峰の一つひとつがグラフのグリッド上の自分の周波数の真上に立ち、左が低音、右が高音で、音楽に合わせて盛り上がっては落ち着く。上空ではオーロラが中音で揺らめき、星は高音でまたたく。大きな山場のたびに、光の波が稜線を走り抜ける。静かなときは、止まった空の下で稜線が低く横たわる。オーロラ、稜線の高さ、星のスライダー付き。',
   'studio.idea.city.label': 'ネオンの街',
   'studio.idea.city.text':
-    '雨上がりの夜のネオンの街。スカイラインが私のスペクトラムで、ビルの一つひとつがそれぞれの音域で伸び、左が低音、右が高音。位置は私の波形の高さと位置に合わせる。窓は中音で灯り、屋上の航空灯はビートで点滅し、大きな山場のたびに手前の橋を電車が渡る。濡れた通りがすべてを映し、波形でさざめく。静かなときは車の流れだけがゆっくり進む。雨、窓の数、ネオンの光のスライダー付き。環境光モードではアプリのまわりに、街の光がボケのようにふわりと漂う。',
+    '雨上がりの夜のネオン街。スカイラインが私のスペクトルになり、ビルの一つひとつがグラフのグリッド上の自分の周波数の真上に立って、左が低音、右が高音で、それぞれの音域で伸びる。窓は中音で灯り、屋上の航空灯はビートで点滅し、濡れた通りがすべてを映す。大きな山場のたびに手前の橋を電車が渡る。静かなときは車の流れだけがゆっくり進む。雨、窓の数、ネオンの光のスライダー付き。',
   'studio.idea.sea.label': '深海',
   'studio.idea.sea.text':
-    '夜の深海。光るクラゲが私の波形の中に浮かび、傘は低音で脈打ち、長い触手は中音で揺れる。プランクトンは高音できらめき、上からかすかな光の筋が差し込む。ビートのたびに小さな魚の群れがすっと横切り、大きな山場のたびに奥をクジラの影がすべっていく。静かなときは、すべてがゆったり漂う。光、深さ、クラゲの数のスライダー付き。環境光モードではアプリのまわりに、泡がゆっくり昇っていく。',
-  'studio.idea.vinyl.label': 'レコード',
-  'studio.idea.vinyl.text':
-    '薄暗くあたたかい部屋で、真上から見たレコードプレーヤー。レコードは一定の速さで回り、溝が輪になって光る。低音はラベルの近く、高音は外周。針が光ってビートのたびに小さな火花を散らし、ラベルの色は中音で移ろい、ランプの光の中でほこりが高音に合わせて舞う。大きな山場のたびに、光の輪がレコードを外へ走る。静かなときも、やわらかな光の中で回り続ける。回転速度、光、ほこりのスライダー付き。環境光モードではアプリのまわりに、音符がふわりと昇っていく。',
+    '夜の深海。海底に広がる光るサンゴ礁が私のスペクトルになり、枝の一つひとつがグラフのグリッド上の自分の周波数の真上に立って、それぞれの音域で伸びる。サンゴ礁の上ではクラゲが低音で脈打ち、プランクトンは高音できらめき、光の筋が中音で降りてくる。大きな山場のたびに、奥をクジラの影がすべっていく。静かなときはサンゴ礁がほのかに光って揺れる。光、深さ、プランクトンのスライダー付き。',
   'studio.idea.fire.label': 'たき火',
   'studio.idea.fire.text':
-    '星空の下、松林のたき火。炎が私のスペクトラムで、私の波形の中に立ちのぼり、炎の舌の一つひとつがそれぞれの音域で跳ねる。火の粉はシンバルで舞い上がり、薪は低音で赤く深まり、まわりの木々は中音で火明かりを受け、星は高音でまたたく。大きな山場のたびに、火の粉がらせんを描いて夜空へ昇る。静かなときは、低く穏やかに燃える。炎の大きさ、火の粉、煙のスライダー付き。環境光モードではアプリのまわりに、ホタルがさまよい、火の粉がいくつか昇っていく。',
-  'studio.idea.sunset.label': 'ゴールデンアワー',
-  'studio.idea.sunset.text':
-    'ゴールデンアワーの山あいの谷。遠くの尾根が私のスペクトラムで、それぞれの音域に合わせて私の波形の中で高くなったり低くなったりし、遠いものほどもやに溶ける。低い太陽は低音でやわらかくふくらみ、雲は中音で赤らみ、下を流れる川は高音できらめく。大きな山場のたびに、鳥の群れが太陽の前を横切り、毎回ちがう向きに飛ぶ。静かなときは雲だけが流れる。太陽の高さ、もや、雲のスライダー付き。環境光モードではアプリのまわりに、ときどき鳥がすうっと滑空していく。',
+    '星空の下、松林のたき火。炎が私のスペクトルになり、炎の舌の一つひとつがグラフのグリッド上の自分の周波数の真上に立って、それぞれの音域で跳ねる。火の粉はシンバルで舞い上がり、薪は低音で赤く深まり、まわりの木々は中音で火明かりを受け、星は高音でまたたく。大きな山場のたびに、火の粉がらせんを描いて夜空へ昇る。静かなときは、低く穏やかに燃える。炎の大きさ、火の粉、煙のスライダー付き。',
 
   'studio.prompt.label': 'AI プロンプト',
 
@@ -695,6 +744,8 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms} ms',
   'studio.settings.reset': 'リセット',
+  'studio.settings.undo': '元に戻す',
+  'studio.settings.undoHint': 'リセットする前の設定に戻します。',
   'studio.settings.resetsToScene': '「リセット」でシーン本来の設定に戻ります。',
   'studio.settings.resetsToPublished':
     '「リセット」で公開したバージョン {version} に戻ります。',
@@ -753,10 +804,14 @@ const studio = {
   'studio.grid.label': 'グラフのグリッドを表示',
   'studio.grid.hint':
     'グラフと同じ余白で、周波数とレベルの線をシーンに重ねます。波形やシーンの各部分がどこに来るかを測れます。',
+  'studio.scale.label': '周波数範囲と傾き',
+  'studio.scale.hint': 'グラフが表示する周波数と、シーンが聞くスペクトルの傾き',
+  'studio.scale.note':
+    'グラフの表示メニューと同じ設定です。そちらも変わります。',
 
   'studio.performance.title': 'パフォーマンス',
   'studio.performance.hint':
-    'グラフ、このステージ、デスクトップで共通の設定です。グラフのメニューと同じ行です。',
+    'グラフとこのステージで共通の選択です。グラフのメニューと同じ項目です。',
   'studio.cost.full': 'なめらかに動作中',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size}%',
   'studio.cost.readingRate': '{fps} fps · {size}%',
@@ -923,6 +978,8 @@ const studio = {
     'このバージョンについての 1 行。公開時にメモとして提示されます。',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': '未保存',
+  'studio.notes.save': '保存',
+  'studio.notes.discard': '破棄',
   'studio.notes.showFile': 'ファイルを表示',
   'studio.notes.saveFailed':
     'メモを保存できませんでした。もう一度お試しください。',
@@ -979,116 +1036,6 @@ const studio = {
   'studio.agent.hearing': 'AI のために聴いています',
   'studio.agent.hearingIdle': 'シーンを作りたい曲を再生してください。',
   'studio.agent.hearingSong': 'この曲をここまで {time}',
-  'studio.edit.switch': '編集',
-  'studio.edit.switchHint':
-    'シーン内のものを選んで、手で動かしたり AI に伝えたりできます',
-  'studio.edit.tool.move': '移動',
-  'studio.edit.tool.turn': '回転',
-  'studio.edit.tool.size': 'サイズ変更',
-  'studio.edit.snap': 'スナップ',
-  'studio.edit.snapHint': '4 分の 1 刻みで移動、15° 刻みで回転',
-  'studio.edit.freeze': '音楽を止める',
-  'studio.edit.freezeHint': '編集中はシーンを静止させます',
-  'studio.edit.undo': '元に戻す',
-  'studio.edit.redo': 'やり直す',
-  'studio.edit.saving': '保存中…',
-  'studio.edit.view.free': '見回す',
-  'studio.edit.view.freeHint':
-    'ドラッグで見回し、Shift + ドラッグでスライド、ホイールで近づきます。シーン自体のカメラは変わりません。',
-  'studio.edit.view.top': '上',
-  'studio.edit.view.front': '正面',
-  'studio.edit.view.side': '横',
-  'studio.edit.view.keep': 'シーンのカメラにする',
-  'studio.edit.view.keepHint': '視聴者はここからシーンを見ることになります',
-  'studio.edit.list.title': 'このシーンの中身',
-  'studio.edit.list.find': 'ものを探す…',
-  'studio.edit.list.empty': '一致するものがありません。',
-  'studio.edit.kind.mesh': '形',
-  'studio.edit.kind.instances': 'コピー群',
-  'studio.edit.kind.points': '点群',
-  'studio.edit.kind.ribbon': 'リボン',
-  'studio.edit.kind.terrain': '地面',
-  'studio.edit.kind.model': '3D モデル',
-  'studio.edit.kind.light': 'ライト',
-  'studio.edit.kind.group': 'グループ',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': '隠す',
-  'studio.edit.rename': '名前を変更',
-  'studio.edit.copy': 'コピーを作成',
-  'studio.edit.group': 'グループ化',
-  'studio.edit.delete': '削除',
-  'studio.edit.ask': 'これについて AI に聞く',
-  'studio.edit.add': '追加',
-  'studio.edit.add.box': '箱',
-  'studio.edit.add.ball': '球',
-  'studio.edit.add.light': 'ライト',
-  'studio.edit.add.group': '空のグループ',
-  'studio.edit.add.ask': 'AI に何か作ってもらう',
-  'studio.edit.add.askDraft': 'シーンに追加して: ',
-  'studio.edit.place': '位置',
-  'studio.edit.turn': '回転',
-  'studio.edit.size': 'サイズ',
-  'studio.edit.shadow': '影を落とす',
-  'studio.edit.follows': '自動で動いています',
-  'studio.edit.stay': 'ここに固定する',
-  'studio.edit.stayHint':
-    '動きを表示中の数値に置き換えます。ドラッグした場合は動きを保ったままずらします。',
-  'studio.edit.hint':
-    'クリックして選択します。もう一度クリックすると、その一部を選択できます。',
-  'studio.edit.flat.title': '描かれたシーン',
-  'studio.edit.flat.body':
-    'このシーンはコードで描かれた 1 枚の絵なので、つかめる個別のものはありません。変えたい部分に印を付けると、AI がそこだけを変更します。',
-  'studio.edit.flat.pin': '点に印を付ける',
-  'studio.edit.flat.box': '範囲を囲む',
-  'studio.edit.flat.clear': '印を消す',
-  'studio.edit.flat.removeMark': 'マーク {number} を削除',
-  'studio.edit.flat.send': '印を AI に送る',
-  'studio.edit.flat.rebuild': 'AI に 3D で作り直してもらう',
-  'studio.edit.flat.rebuildWhy':
-    'ものを手でドラッグするには 3D シーンが必要です。',
-  'studio.edit.flat.rebuildDraft':
-    'このシーンを見た目はそのままに 3D ワールドとして作り直して、中のものを手で動かせるようにして。',
-  'studio.edit.failure.mismatch':
-    'このシーンのファイルには描画されていないものがあるため、手で編集できません。AI にシーンの修正を依頼してください。',
-  'studio.edit.failure.formula':
-    'この値の数式は長すぎて、これ以上ずらせません。AI に変更を依頼してください。',
-  'studio.edit.failure.refused': 'シーンにはその変更を収められません。',
-  'studio.edit.failure.missing':
-    '選択した後にそのものが変更されました。もう一度選択してください。',
-  'studio.edit.failure.failed': '変更を保存できませんでした。',
-  'studio.edit.save': '保存',
-  'studio.edit.saveHint': '保存するまで、シーンには何も書き込まれません',
-  'studio.edit.discard': '破棄',
-  'studio.edit.discardHint':
-    '前回の保存以降の変更をすべて取り消し、シーンを元どおりに戻します',
-  'studio.edit.unsaved': '未保存 {count} 件',
-  'studio.edit.many': '{count} 個',
-  'studio.edit.show': '表示',
-  'studio.edit.lockShort': 'ロック',
-  'studio.edit.parent': '全体',
-  'studio.edit.parentHint': 'これを含む全体を選択します',
-  'studio.edit.solo': 'ソロ',
-  'studio.edit.soloHint':
-    '作業中、選択したものだけを表示し、ほかを隠します。シーンは何も変更されません。',
-  'studio.edit.copyNote':
-    '1 つのルールが描く多数のコピーの 1 つです。これだけを変えるには AI に依頼し、すべてを動かすには全体を選択してください。',
-  'studio.edit.expand': '開く',
-  'studio.edit.collapse': '閉じる',
-  'studio.edit.unlock': 'ロック解除',
-  'studio.edit.lockedHint':
-    'ロック中: 選んだり AI に尋ねたりはできますが、動かせません。押すとロックを解除します。',
-  'studio.edit.unlockedHint':
-    'ロック解除中: 動かせます。押すと再びロックします。',
-  'studio.edit.lockedWhy':
-    'ロック中です。動かしたり削除したりするにはロックを解除してください。',
-  'studio.edit.hideHint': '編集中だけ隠します。シーン自体は変わりません。',
-  'studio.edit.soloOn': '単独で表示中。押すとすべてを再び表示します。',
-  'studio.edit.soloInside': '中のものが単独で表示されています',
-  'studio.edit.offInScene': 'シーンでオフ',
-  'studio.edit.turnOn': 'オンにする',
-  'studio.edit.turnOnHint':
-    'シーン自体でオフになっています。オンに戻すと、保存で残ります。',
-  'studio.edit.panHint': 'Space を押したままドラッグすると表示を動かせます。',
 } as const;
 
 export default studio;

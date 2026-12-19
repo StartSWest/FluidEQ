@@ -15,6 +15,12 @@ export default {
   'wavePreset.backToMusic': 'संगीत वाली साउंड पर लौटें',
   'wavePreset.gameOn': '{game} अपनी साउंड चला रहा है।',
   'wavePreset.yours': 'आपका अपना प्रीसेट',
+  'wavePreset.modified': '(बदला गया)',
+  'wavePreset.modifiedLabel':
+    'चल रहा प्रीसेट: {name}, बदला गया। बदलने के लिए दबाएँ',
+  'wavePreset.modifiedLine': 'चुनने के बाद बदला गया',
+  'wavePreset.reset': 'रीसेट',
+  'wavePreset.resetHint': '{name} को पहले जैसा करें',
   'wavePreset.noneHint': 'सिर्फ़ आपका EQ',
   'wavePreset.openTab': 'प्रीसेट टैब खोलें',
   'wavePreset.playingNow': 'अभी चल रहा है',

@@ -10,6 +10,7 @@ import { useTranslation } from '../utils/I18nContext';
 import EqCutKnob from './EqCutKnob';
 import ToneTiltEnds from './ToneTiltEnds';
 import { TONE_CONTROLS } from './useTone';
+import useLayerWake from './useLayerWake';
 import { type TEqPageActions } from './useEqPageActions';
 
 /**
@@ -25,9 +26,20 @@ import { type TEqPageActions } from './useEqPageActions';
 const EqToneTab = ({ actions }: { actions: TEqPageActions }) => {
   const { t } = useTranslation();
   const { tone, isToneDisabled, turnTone, resetTone } = actions;
+  // The six dials, cuts included, are the Tone (`eqCutsHeard`): switched off
+  // in the curves menu they go quiet and the first press on one switches it
+  // back on, as Your EQ's bands do (`useLayerWake`).
+  const toneWake = useLayerWake('tone');
   return (
     <div className="eq-tone-tab">
-      <div className="eq-flat-editor eq-flat-editor--tone">
+      <div
+        className={`eq-flat-editor eq-flat-editor--tone${
+          toneWake.isOff ? ' is-layer-off' : ''
+        }`}
+        onPointerDownCapture={toneWake.onPointerDownCapture}
+        onWheelCapture={toneWake.onWheelCapture}
+        onKeyDownCapture={toneWake.onKeyDownCapture}
+      >
         <EqCutKnob cut="low" />
         {TONE_CONTROLS.map(({ knob, labelKey }) => {
           const dial = (

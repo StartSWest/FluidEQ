@@ -18,14 +18,20 @@ import {
   isUnseenSceneVersion,
   seenSceneVersion,
 } from '../utils/seenSceneVersions';
-import { matchesSearch, type IPlusRow, type IStyleRow } from './lookPickerRows';
+import {
+  favoriteKeyOfStyle,
+  matchesSearch,
+  type IPlusRow,
+  type IStyleRow,
+} from './lookPickerRows';
 
 /**
  * What the look picker shows, as three separate questions (Ivan, 2026-11-19:
  * "made by you, made by FluidEQ, made by whatever ... I don't know").
  *
- * WHERE, the rail's place: everything, what is new, a family of styles, or a
- * category of scenes - only ever what a look IS. FROM, the tabs over the
+ * WHERE, the rail's place: everything, the listener's favourites, what is
+ * new, a family of styles, or a category of scenes - only ever what a look
+ * IS, or what the listener made of it. FROM, the tabs over the
  * grid: who made it. HOW, the sort. The makers used to be two more pills at
  * the end of the categories, so "Made by you" sat beside "Water" as if it
  * were a kind of picture, and choosing it threw the category away.
@@ -33,7 +39,12 @@ import { matchesSearch, type IPlusRow, type IStyleRow } from './lookPickerRows';
 
 /** `all-scenes` is not a family: the styles' own `scenes` family is Animated. */
 export type TPickerPlace =
-  'everything' | 'fresh' | 'all-scenes' | TGraphStyleFamily | TPlusCategory;
+  | 'everything'
+  | 'favorites'
+  | 'fresh'
+  | 'all-scenes'
+  | TGraphStyleFamily
+  | TPlusCategory;
 
 export type TPickerFrom = 'all' | 'fluideq' | 'members' | 'yours';
 
@@ -136,20 +147,37 @@ export const isStylePlace = (place: TPickerPlace): place is TGraphStyleFamily =>
 
 /** Whether the place holds styles at all, or only scenes. */
 export const placeHoldsStyles = (place: TPickerPlace) =>
-  place === 'everything' || isStylePlace(place);
+  place === 'everything' || place === 'favorites' || isStylePlace(place);
 
 export const placeHoldsScenes = (place: TPickerPlace) => !isStylePlace(place);
 
-export const keepStyleIn = (row: IStyleRow, place: TPickerPlace) =>
-  place === 'everything' || row.family === place;
+/**
+ * Favourites holds whatever is starred and still in the picker, styles and
+ * scenes together (`lookFavorites.ts`): a star on a scene that has since
+ * been removed shows nothing, and counts nothing.
+ */
+export const keepStyleIn = (
+  row: IStyleRow,
+  place: TPickerPlace,
+  favorites: ReadonlySet<string>,
+) => {
+  if (place === 'favorites') {
+    return favorites.has(favoriteKeyOfStyle(row));
+  }
+  return place === 'everything' || row.family === place;
+};
 
 export const keepSceneIn = (
   row: IPlusRow,
   place: TPickerPlace,
   fresh: TFreshness | undefined,
+  favorites: ReadonlySet<string>,
 ) => {
   if (place === 'everything' || place === 'all-scenes') {
     return true;
+  }
+  if (place === 'favorites') {
+    return favorites.has(row.id);
   }
   if (place === 'fresh') {
     return fresh !== undefined;
@@ -201,6 +229,7 @@ export const selectLooks = (
   styleRows: readonly IStyleRow[],
   plusRows: readonly IPlusRow[],
   freshness: ReadonlyMap<string, TFreshness>,
+  favorites: ReadonlySet<string>,
   place: TPickerPlace | undefined,
   from: TPickerFrom,
   query: string,
@@ -216,12 +245,13 @@ export const selectLooks = (
       (row) =>
         keep(row) &&
         (place === undefined ||
-          (placeHoldsStyles(place) && keepStyleIn(row, place))),
+          (placeHoldsStyles(place) && keepStyleIn(row, place, favorites))),
     ),
     scenes: plusRows.filter(
       (row) =>
         keep(row) &&
-        (place === undefined || keepSceneIn(row, place, freshness.get(row.id))),
+        (place === undefined ||
+          keepSceneIn(row, place, freshness.get(row.id), favorites)),
     ),
   };
 };

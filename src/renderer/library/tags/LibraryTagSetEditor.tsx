@@ -21,7 +21,6 @@ import { isPlaceholderName } from '../../../common/library/tagFix';
 import type { TTagFieldKey } from '../../../common/library/tagFields';
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
-import { useLibraryPlayerSessionIfAny } from '../player/LibraryPlayerContext';
 import { useLibraryTracks } from '../useLibraryTracks';
 import {
   LibraryTagAlbumField,
@@ -97,7 +96,6 @@ const LibraryTagSetEditor = () => {
   const ids = useMemo(() => (view?.kind === 'set' ? view.ids : []), [view]);
   const sheets = useTagSheets(ids);
   const tracks = useLibraryTracks(ids);
-  const session = useLibraryPlayerSessionIfAny();
   const [state, setState] = useState<ISetState>(() => initialSetState(ids));
   const [finding, setFinding] = useState<IFindReplace>({
     find: '',
@@ -174,7 +172,7 @@ const LibraryTagSetEditor = () => {
       return;
     }
     setIsSaving(true);
-    write(requestOfSet(state, ordered, session?.track?.id, renames))
+    write(requestOfSet(state, ordered, renames))
       .then((taken) => {
         setIsSaving(false);
         if (taken) {

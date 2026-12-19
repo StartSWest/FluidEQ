@@ -234,8 +234,31 @@ $ask-mark-gap: 10px;
   }
 }
 
+// FluidWallpapers answering in this shared chat (`StudioChatElsewhere`):
+// the ask card's face, its body a <p> of spans, with a lamp at the end
+// saying the other app is at work right now.
+.studio-chat__ask.is-elsewhere {
+  align-items: center;
+  margin-bottom: 8px;
+
+  .studio-chat__ask-content {
+    gap: 2px;
+  }
+}
+
+.studio-chat__elsewhere-lamp {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $text-accent;
+  box-shadow: 0 0 0 3px color-mix(in srgb, $text-accent 22%, transparent);
+  animation: studio-chat-pulse 1.4s $ease-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .studio-chat__ask,
+  .studio-chat__elsewhere-lamp,
   .studio-chat__queue-sent::before {
     animation: none;
   }

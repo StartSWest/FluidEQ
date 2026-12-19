@@ -14,14 +14,6 @@ import { Dictionary } from '../en';
  * is not here at all.
  */
 const en: Partial<Dictionary> = {
-  'wallpaper.manage.empty':
-    'Every monitor is showing its ordinary desktop background.',
-  'wallpaper.monitor.ordinary': 'Desktop background',
-  'wallpaper.pause.locked': 'Paused while the screen is locked',
-  'wallpaper.error.unsupported':
-    'Desktop backgrounds require GNOME and the FluidEQ Desktop extension.',
-  'wallpaper.error.host':
-    'The scene could not reach the desktop. Enable FluidEQ Desktop in Extensions and try again.',
   'app.menu.restartAudio': 'Restart audio',
   'restart.title': 'Restart audio',
   'restart.failed': 'The audio could not be restarted.',
@@ -49,7 +41,7 @@ const en: Partial<Dictionary> = {
   'convolution.notice.fluid':
     'AutoEq provides the downloadable catalogue. Each download matches the rate your output runs at, and the FluidEQ Engine converts any other rate itself.',
   'settingsReset.body':
-    'The graph and its scenes, Window colours, the player, the Library, where each page was left, Animations, Start when you sign in and the desktop background go back to how a new install of FluidEQ starts.',
+    'The graph and its scenes, Window colours, the player, the Library, where each page was left, Animations and Start when you sign in go back to how a new install of FluidEQ starts.',
   'app.processes.hint':
     'Your system names every one of these after the app, because they are all the same program. This is what each one actually does for FluidEQ.',
   'app.processes.what.engine':
@@ -92,9 +84,9 @@ const en: Partial<Dictionary> = {
   'help.start.tip':
     'System-wide EQ on Linux needs PipeWire or PulseAudio, which every current desktop uses. While FluidEQ is open everything you play goes through it; quitting gives your sound back untouched.',
   'help.window.tip':
-    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has two columns. On the left: the engine card, Fix audio problems, Restart audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start when you sign in (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. On the right, the window’s looks: Brightness, Tint (its two swatches are the window’s colour and a second one for a gradient), Tint app icon (off at first; it puts the tray and tray-menu icons in the window’s colours), the EQ sliders and Set as desktop background. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.',
+    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has two columns. On the left: the engine card, Fix audio problems, Restart audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start when you sign in (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. On the right, the window’s looks: Brightness, Tint (its two swatches are the window’s colour and a second one for a gradient), Tint app icon (off at first; it puts the tray and tray-menu icons in the window’s colours) and the EQ sliders. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.',
   'help.window.actions':
-    'Two columns. Commands and behaviour: the engine, Fix audio problems, Restart audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start when you sign in and the language. Looks: Brightness, Tint and its second colour, Tint app icon, the EQ sliders and Set as desktop background.',
+    'Two columns. Commands and behaviour: the engine, Fix audio problems, Restart audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start when you sign in and the language. Looks: Brightness, Tint and its second colour, Tint app icon and the EQ sliders.',
   'help.player.tip':
     'The player’s volume is your computer’s own, so it sets the level of everything the computer plays. If the player ends up off the screen, right-click FluidEQ’s icon in the top bar and choose Recover the window.',
   'help.player.volume':
@@ -141,7 +133,7 @@ const en: Partial<Dictionary> = {
     'Still wrong after that? Use **{report}** in the same menu — it collects the logs, with anything identifying you stripped out, and shows you the whole thing before it goes anywhere.',
   'help.window.plus': 'Scenes: the gallery and the Studio.',
   'help.plus.intro':
-    'An account is optional: everything that was free runs on this computer without one. Signed in, the Scenes tab holds the Gallery, the Studio and the desktop background. Plus, the scene subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.',
+    'An account is optional: everything that was free runs on this computer without one. Signed in, the Scenes tab holds the Gallery and the Studio. Plus, the scene subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.',
 };
 
 export default en;

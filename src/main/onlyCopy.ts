@@ -20,21 +20,77 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { app, BrowserWindow } from 'electron';
 import log from 'electron-log';
 import { sweepAbandonedWrites } from './asyncWriter';
-import { appLinkInArgs, deliverAppLink } from './appLinks';
-import { presetLinkInArgs, receivePresetLink } from './presetLinks';
+import { appLinkInArgs, appLinkOf, deliverAppLink } from './appLinks';
+import {
+  gamingLinkIdOf,
+  gamingLinkInArgs,
+  presetLinkIdOf,
+  presetLinkInArgs,
+  receiveGamingLink,
+  receivePresetLink,
+} from './presetLinks';
 import { karaokeMakerDraftDir } from './karaokeMakerStorage';
 import { karaokeStemsDir } from './karaokeSeparation';
+import profileFolders from './profileFolders';
 import { START_IN_TRAY_ARG } from './startWithWindows';
+import { isBesideCopy } from './besideCopy';
 import {
   claimInstance,
   describeInstanceHolder,
   instanceLockPath,
+  TInstanceClaim,
 } from './singleInstance';
 
 export interface IOnlyCopyDeps {
   userDataDir: string;
   getMainWindow: () => BrowserWindow | null;
 }
+
+/**
+ * The `fluideq://` links among a launch's arguments, exactly as the copy that
+ * stays reads them: nothing else of a launch is handed over.
+ */
+export const linksInLaunch = (argv: readonly string[]): string[] =>
+  argv.filter(
+    (arg) =>
+      appLinkOf(arg) !== undefined ||
+      presetLinkIdOf(arg) !== undefined ||
+      gamingLinkIdOf(arg) !== undefined,
+  );
+
+/**
+ * A launch's links, handed to this copy: by Electron for a second launch of
+ * this build, and over the instance lock for a launch of the other build.
+ * Each is read by the same exact parsers as an argument of this launch.
+ * Answers whether there was one.
+ */
+const takeLaunchLinks = (argv: readonly string[]): boolean => {
+  // A `fluideq://` link a page opened arrives as the second launch's
+  // argument (`appLinks.ts`): handed on whether or not a window exists.
+  const link = appLinkInArgs(argv);
+  if (link) {
+    deliverAppLink(link);
+  }
+  const preset = presetLinkInArgs(argv);
+  if (preset) {
+    receivePresetLink(preset);
+  }
+  const gaming = gamingLinkInArgs(argv);
+  if (gaming) {
+    receiveGamingLink(gaming);
+  }
+  return link !== undefined || preset !== undefined || gaming !== undefined;
+};
+
+const bringForward = (mainWindow: BrowserWindow | null) => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isMinimized()) {
+      mainWindow.restore();
+    }
+    mainWindow.show();
+    mainWindow.focus();
+  }
+};
 
 /**
  * ONE COPY, WHICH THE TRAY MADE NECESSARY.
@@ -85,14 +141,36 @@ const claimTheOnlyCopy = ({
       app.quit();
       return false;
     }
-    const claim = await claimInstance(lockPath);
+    // A copy started to run beside the one in use takes no part in the
+    // cross-build lock: it has a data folder of its own, so Electron's lock
+    // above still stops two of them, and it can reach neither engine
+    // (`besideCopy.ts`), which is the fight this lock exists to prevent.
+    const claim: TInstanceClaim = isBesideCopy()
+      ? { status: 'claimed', release: () => undefined }
+      : await claimInstance(lockPath, {
+          // A link this launch carries goes to the copy that stays, which
+          // Windows may not have been the one to send it to.
+          handOver: linksInLaunch(process.argv),
+          onHandedOver: (lines) => {
+            log.info(
+              'The other FluidEQ build was opened with a link while this one runs, and handed it over.',
+            );
+            if (takeLaunchLinks(lines)) {
+              bringForward(getMainWindow());
+            }
+          },
+        });
     if (claim.status === 'taken') {
       // Electron's lock did not catch this one, so it is the other build: dev
       // started while the installed copy is running, or the other way round.
       // Said out loud rather than quitting blankly — a window that never
       // appears is the sort of thing somebody spends an evening on.
       log.warn(
-        `Another copy of FluidEQ is already running; this one is quitting so the two do not fight over the Equalizer APO config. ${claim.holder}`,
+        `Another copy of FluidEQ is already running; this one is quitting so the two do not fight over the Equalizer APO config${
+          linksInLaunch(process.argv).length > 0
+            ? ', and handed it the link it was opened with'
+            : ''
+        }. ${claim.holder}`,
       );
       app.quit();
       return false;
@@ -108,21 +186,26 @@ const claimTheOnlyCopy = ({
     // each one for good — tens of megabytes for the index or a stem. Swept
     // here, once this copy holds the app, so a second launch handing over can
     // never sweep a write the first is still making; not waited for. The
-    // engine's folder is swept by `engineOwnerPipe.ts`.
-    [userDataDir, karaokeStemsDir(), karaokeMakerDraftDir(userDataDir)].forEach(
-      (directory) => {
-        sweepAbandonedWrites(directory)
-          .then((swept) => {
-            if (swept > 0) {
-              log.info(
-                `Swept ${swept} unfinished write(s) an earlier run left in ${directory}.`,
-              );
-            }
-            return swept;
-          })
-          .catch(() => undefined);
-      },
-    );
+    // engine's folder is swept by `engineOwnerPipe.ts`. The profile folders
+    // too: a profile saved that way left "Kraken V4 Pro.55996-..." beside the
+    // profile, listed as one of its own (Ivan, 2026-12-08).
+    [
+      userDataDir,
+      karaokeStemsDir(),
+      karaokeMakerDraftDir(userDataDir),
+      ...profileFolders(userDataDir),
+    ].forEach((directory) => {
+      sweepAbandonedWrites(directory)
+        .then((swept) => {
+          if (swept > 0) {
+            log.info(
+              `Swept ${swept} unfinished write(s) an earlier run left in ${directory}.`,
+            );
+          }
+          return swept;
+        })
+        .catch(() => undefined);
+    });
     return true;
   };
 
@@ -133,23 +216,10 @@ const claimTheOnlyCopy = ({
     // Windows' sign-in launch finding FluidEQ already running asks for the
     // tray, which it already has: the window stays where it is.
     const wantsWindow = !argv.includes(START_IN_TRAY_ARG);
-    if (wantsWindow && mainWindow && !mainWindow.isDestroyed()) {
-      if (mainWindow.isMinimized()) {
-        mainWindow.restore();
-      }
-      mainWindow.show();
-      mainWindow.focus();
+    if (wantsWindow) {
+      bringForward(mainWindow);
     }
-    // A `fluideq://` link a page opened arrives as the second launch's
-    // argument (`appLinks.ts`): handed on whether or not a window exists.
-    const link = appLinkInArgs(argv);
-    if (link) {
-      deliverAppLink(link);
-    }
-    const preset = presetLinkInArgs(argv);
-    if (preset) {
-      receivePresetLink(preset);
-    }
+    takeLaunchLinks(argv);
   });
 
   app.on('will-quit', () => {

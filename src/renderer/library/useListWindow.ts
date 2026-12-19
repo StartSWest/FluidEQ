@@ -29,6 +29,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useLibraryPlace } from './useLibraryPlace';
 
 /**
  * Viewports mounted beyond the visible one, each way — more than a flick can
@@ -102,41 +103,6 @@ export const rowWindowFor = ({
   };
 };
 
-/**
- * Where each table was left, keyed by what it was showing.
- *
- * Module-level and deliberately not React state: opening an album unmounts
- * the whole view — the drill-in replaces it rather than covering it — so
- * anything held inside the component is gone by the time the reader presses
- * Back. Capped, because the key holds the search text and the box writes a
- * new one on every keystroke.
- */
-const rememberedListState = new Map<
-  string,
-  { scrollTop: number; activeId?: string }
->();
-
-/** Tables whose place is worth keeping. Past this the least recently
- * written one goes. */
-const REMEMBERED_LISTS = 200;
-
-/** Writes a place. Re-inserting rather than assigning makes `Map`'s
- * insertion order a recency order, so what is evicted is what nobody came
- * back to. */
-const rememberList = (
-  key: string,
-  value: { scrollTop: number; activeId?: string },
-): void => {
-  rememberedListState.delete(key);
-  rememberedListState.set(key, value);
-  if (rememberedListState.size > REMEMBERED_LISTS) {
-    const oldest = rememberedListState.keys().next();
-    if (!oldest.done) {
-      rememberedListState.delete(oldest.value);
-    }
-  }
-};
-
 export interface IListWindow {
   /** The half-open slice of rows that is mounted. */
   readonly start: number;
@@ -164,11 +130,14 @@ export const useListWindow = ({
   count,
   resetKey,
   onReset,
+  isAnswered,
 }: {
   bodyRef: RefObject<HTMLDivElement | null>;
   count: number;
   resetKey: string;
   onReset?: () => void;
+  /** The list asked for under `resetKey` has answered (`useLibraryPlace`). */
+  isAnswered: boolean;
 }): IListWindow => {
   const [rowWindow, setRowWindow] = useState({
     start: 0,
@@ -181,14 +150,6 @@ export const useListWindow = ({
   /** The row count the mounted window was last worked out for. */
   const windowCountRef = useRef(-1);
   const rowHeightRef = useRef(ROW_HEIGHT);
-  /** True while the restore below is assigning, so the scroll events that
-   * assignment fires do not write a half-restored value back. */
-  const isRestoringRef = useRef(false);
-  const [activeId, setActiveId] = useState<string | undefined>(
-    () => rememberedListState.get(resetKey)?.activeId,
-  );
-  const onResetRef = useRef(onReset);
-  onResetRef.current = onReset;
 
   const windowFor = useCallback((element: HTMLElement) => {
     windowCountRef.current = countRef.current;
@@ -212,59 +173,17 @@ export const useListWindow = ({
     setRowWindow(next);
   }, []);
 
-  /**
-   * Where the reader is, recorded as they go — never off an element being
-   * torn down, whose `scrollTop` an ancestor collapsing for one frame has
-   * already zeroed. Saving zero looks exactly like never having scrolled.
-   */
-  const remember = useCallback(
-    (element: HTMLDivElement) => {
-      if (isRestoringRef.current) {
-        return;
-      }
-      rememberList(resetKey, {
-        scrollTop: element.scrollTop,
-        activeId: rememberedListState.get(resetKey)?.activeId,
-      });
-    },
-    [resetKey],
-  );
-
-  const rememberActive = useCallback(
-    (id: string) => {
-      setActiveId(id);
-      rememberList(resetKey, {
-        scrollTop:
-          bodyRef.current?.scrollTop ??
-          rememberedListState.get(resetKey)?.scrollTop ??
-          0,
-        activeId: id,
-      });
-    },
-    [bodyRef, resetKey],
-  );
-
-  /**
-   * Back to where the reader left this table, or to the top. A layout effect:
-   * coming back is a fresh mount, and restoring after paint shows one frame
-   * of the top before it jumps. Keyed on what the table MEANS, never on its
-   * rows, which change under a scan several times a second.
-   */
-  useLayoutEffect(() => {
-    const element = bodyRef.current;
-    const remembered = rememberedListState.get(resetKey);
-    if (!element) {
-      return;
-    }
-    isRestoringRef.current = true;
-    setActiveId(remembered?.activeId);
-    onResetRef.current?.();
-    // `scrollTop` rather than `scrollTo`, which jsdom does not implement.
-    element.scrollTop = remembered?.scrollTop ?? 0;
-    applyWindow(windowFor(element));
-    isRestoringRef.current = false;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new table, and only that
-  }, [resetKey]);
+  // Where the table was left, kept across a restart and put back once the
+  // rows it needs have arrived (`useLibraryPlace`).
+  const { activeId, setActiveId, rememberActive, remember, settle, release } =
+    useLibraryPlace({
+      surface: 'list',
+      resetKey,
+      elementRef: bodyRef,
+      onPlaced: (element) => applyWindow(windowFor(element)),
+      onReset,
+      isAnswered,
+    });
 
   /** A real row's height and the pane's, measured and watched: a pane that
    * changes height without the window doing so is caught too. */
@@ -280,12 +199,13 @@ export const useListWindow = ({
         rowHeightRef.current = height;
       }
       applyWindow(windowFor(element));
+      settle();
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [applyWindow, bodyRef, windowFor]);
+  }, [applyWindow, bodyRef, settle, windowFor]);
 
   /**
    * A window worked out for a different number of rows than there now are:
@@ -314,6 +234,7 @@ export const useListWindow = ({
       if (!element) {
         return;
       }
+      release();
       const rowHeight = rowHeightRef.current;
       // Centred, and never past either end.
       element.scrollTop = Math.max(
@@ -323,7 +244,7 @@ export const useListWindow = ({
       applyWindow(windowFor(element));
       remember(element);
     },
-    [applyWindow, bodyRef, remember, windowFor],
+    [applyWindow, bodyRef, release, remember, windowFor],
   );
 
   const start = Math.min(rowWindow.start, count);

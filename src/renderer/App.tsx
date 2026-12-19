@@ -17,7 +17,14 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { Activity, useEffect, useEffectEvent, useRef, useState } from 'react';
+import {
+  Activity,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 import { ErrorCode, ErrorDescription } from 'common/errors';
 import { useKaraokeBackgroundChoice } from './karaoke/karaokeWorkspacePrefs';
 import usePerformanceContext from './utils/performanceContext';
@@ -36,6 +43,7 @@ import RackFollowsEngine from './dsp/RackFollowsEngine';
 import useMainEditorWhile from './utils/useMainEditorWhile';
 import PresetToneFeed from './dsp/PresetToneFeed';
 import PresetEditLive from './eq/ownPresets/PresetEditLive';
+import GamingProfileEditGuard from './games/GamingProfileEditGuard';
 import './styles/App.scss';
 // After App.scss: these are the accents in their rainbow form, and they have to
 // win against the cyan ones they replace without reaching for `!important`.
@@ -50,10 +58,6 @@ import { watchStudioChat } from './studio/chat/studioChatStore';
 import { watchStudioMakers } from './studio/chat/studioMakersStore';
 import DynamicLightingLoop from './lighting/DynamicLightingLoop';
 import HeardSongNames from './graph/HeardSongNames';
-import WallpaperAudio from './wallpaper/WallpaperAudio';
-import WallpaperGraphLook from './wallpaper/WallpaperGraphLook';
-import WallpaperTuning from './wallpaper/WallpaperTuning';
-import { WallpaperDialogHost } from './wallpaper/WallpaperControls';
 import { GenreNotesHost } from './dsp/GenreNotesDialog';
 import CoinCelebration from './plus/CoinCelebration';
 import { FluidEqProvider, useFluidEqShell } from './utils/FluidEqContext';
@@ -79,6 +83,7 @@ import type { IHelpHandlers } from './help/helpMenuActions';
 import MiniPlayer from './player/MiniPlayer';
 import { useWindowMode } from './player/windowModeStore';
 import PresetLinkReceiver from './eq/ownPresets/share/PresetLinkReceiver';
+import GamingLinkReceiver from './games/people/GamingLinkReceiver';
 import { applyThemeScope } from './utils/theme';
 import {
   applyBackdropVeilScope,
@@ -109,7 +114,6 @@ import {
   SOUND_PANE_DRAWER_QUERY,
 } from './shell/workspaceGroups';
 import {
-  GraphPaneResizer,
   GraphPaneSplitter,
   MiddleContent,
   useGraphPaneResize,
@@ -386,6 +390,8 @@ const AppContent = () => {
     showsGraph,
     graphView,
     setActiveTabGraphVisibility,
+    isFilmBehindGraph:
+      mounts.showsMediaGraphBackdrop || mounts.showsLibraryGraphBackdrop,
   });
   const {
     mediaFullScreenOwner,
@@ -470,7 +476,13 @@ const AppContent = () => {
   } else if (isShortWindow && activeWorkspaceTab !== 'eq') {
     paneKey = shortWindowPaneKey(activeWorkspaceTab);
   }
-  const resize = useGraphPaneResize(paneKey, isGraphFirst);
+  // A graph under its page dragged to the column's foot is put away, as its
+  // switch puts it away (`useGraphPaneResize`).
+  const foldGraph = useCallback(
+    () => setActiveTabGraphVisibility(false),
+    [setActiveTabGraphVisibility],
+  );
+  const resize = useGraphPaneResize(paneKey, isGraphFirst, foldGraph);
 
   // The live capture's own failure, read once and reported once.
   //
@@ -660,7 +672,9 @@ const AppContent = () => {
               : ''
           }${
             resize.isResizingPanes ? ' is-resizing' : ''
-          }${isGraphFirst ? ' is-graph-first' : ''}`}
+          }${resize.isFoldingGraph ? ' is-graph-folding' : ''}${
+            isGraphFirst ? ' is-graph-first' : ''
+          }`}
           onDoubleClickCapture={(event) => {
             if (!isGraphAppFullScreen) {
               return;
@@ -766,31 +780,29 @@ const AppContent = () => {
               {/* A preset of the listener's own being edited, heard as it
                   is shaped, whichever page it is shaped on. */}
               <PresetEditLive />
+              {/* A Gaming profile's copy closed once its game is no longer
+                  the sound on. */}
+              <GamingProfileEditGuard />
               {/* A shared preset opened from fluideq.com, asked about over
                   whichever page is open. */}
               <PresetLinkReceiver />
+              <GamingLinkReceiver />
             </MiddleContent>
           </EqGraphAboveContext.Provider>
-          {/* One divider, both tabs, always in the same place: the seam between
-              whatever is above and the graph. In full screen there is nothing
-              above the graph, so there is nothing to divide. */}
+          {/* One divider on every page, always at the seam between the graph
+              and its page, above or below it. In full screen there is
+              nothing beside the graph, so there is nothing to divide. */}
           {/* Asleep behind the amp, like the pages: hiding the graph on a tab
               already unmounts it, so its loops and its claim on the capture
               are known to stop and start cleanly. */}
           <Activity mode={behindAmp}>
-            {showsGraph && !isGraphFullScreen && isGraphFirst && (
+            {showsGraph && !isGraphFullScreen && (
               <GraphPaneSplitter
                 paneKey={paneKey}
                 ariaLabel={t('graph.resize')}
-                onStart={resize.handleGraphResizeStart}
-                onDrag={resize.handleGraphResizeDrag}
-                onEnd={resize.handleGraphResizeEnd}
-              />
-            )}
-            {showsGraph && !isGraphFullScreen && !isGraphFirst && (
-              <GraphPaneResizer
-                paneKey={paneKey}
-                ariaLabel={t('graph.resize')}
+                foldHint={
+                  resize.isFoldingGraph ? t('graph.foldHint') : undefined
+                }
                 onStart={resize.handleGraphResizeStart}
                 onDrag={resize.handleGraphResizeDrag}
                 onEnd={resize.handleGraphResizeEnd}
@@ -858,6 +870,11 @@ const AppContent = () => {
           engine={engine}
           isNewsObscured={isSoundPaneOverPage && isSoundPaneShown}
           isEngineUnchosen={isEngineUnchosen}
+          isSupportNoteHeld={
+            activeWorkspaceTab === 'karaoke' ||
+            activeWorkspaceTab === 'video' ||
+            isAppFullScreen
+          }
           selectTopWorkspaceTab={selectTopWorkspaceTab}
         />
         {/* The on/off key: here, outside every page and the amp, because it
@@ -918,14 +935,6 @@ export default function App() {
             {/* Which song the players say is playing, so the songs kept for
                 the member's AI are told apart. Renders nothing. */}
             <HeardSongNames />
-            {/* The desktop background's music, read for its monitors while
-                any plays; what every visualizer is set to, for the monitors
-                showing one; the graph's own, for the monitors following it;
-                and its dialogs, which outlive the menus that open them. */}
-            <WallpaperAudio />
-            <WallpaperTuning />
-            <WallpaperGraphLook />
-            <WallpaperDialogHost />
             {/* A genre's notes, for the same reason: two of the places that
                 open them are menus, which close when pressed. */}
             <GenreNotesHost />

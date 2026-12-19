@@ -2,8 +2,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AUTOMATIC_PRESET_PREFIX, type IAudioDevice } from 'common/constants';
 import Dropdown from './widgets/Dropdown';
+import IconButton, { IconName } from './widgets/IconButton';
+import OutputProfileRename from './OutputProfileRename';
 import { useTranslation } from './utils/I18nContext';
-import { assignDeviceProfile } from './utils/equalizerApi';
+import { assignDeviceProfile, renamePreset } from './utils/equalizerApi';
 import { reportError } from './utils/logger';
 
 interface IProps {
@@ -25,6 +27,7 @@ const OutputProfileSelect = ({
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
+  const [isRenaming, setIsRenaming] = useState(false);
   const generation = useRef(0);
   const saving = useRef(false);
   const refresh = useCallback(async () => {
@@ -88,6 +91,25 @@ const OutputProfileSelect = ({
   const names = [...new Set([catalogue.current, ...catalogue.names])].filter(
     Boolean,
   );
+  // Only a profile somebody named: neutral is no profile, and the automatic
+  // one is the output's own live tuning, which has no name to change.
+  const canRename =
+    loaded &&
+    catalogue.current !== '' &&
+    !catalogue.current.startsWith(AUTOMATIC_PRESET_PREFIX);
+  const rename = async (newName: string) => {
+    try {
+      await renamePreset(catalogue.current, newName, device.id);
+    } catch (failure) {
+      reportError('Could not rename second output profile', failure);
+      throw failure;
+    }
+    // Every other place showing this output's profiles reads it again: the
+    // Second output list and the editing bar are two pickers on one profile.
+    window.dispatchEvent(new Event('fluideq-presets-changed'));
+    await refresh();
+    await onChanged();
+  };
   const options = names.map((name) => {
     const label = name.startsWith(AUTOMATIC_PRESET_PREFIX)
       ? t('output.mapping.live')
@@ -103,24 +125,48 @@ const OutputProfileSelect = ({
       display: t('output.mapping.neutral'),
     });
   }
+  if (isRenaming && canRename) {
+    return (
+      <OutputProfileRename
+        name={catalogue.current}
+        names={names}
+        rename={rename}
+        close={() => setIsRenaming(false)}
+      />
+    );
+  }
   return (
     <div className="output-profile-select" aria-busy={busy || !loaded}>
-      <Dropdown
-        name={`${t('extraOutput.profile')} — ${device.name}`}
-        menuClassName="device-profiles-menu output-profile-menu"
-        options={options.map((option) => ({
-          ...option,
-          display: (
-            <span className="output-profile-select__name" title={option.label}>
-              {option.label}
-            </span>
-          ),
-        }))}
-        value={catalogue.current}
-        emptyOptionsPlaceholder={t('extraOutput.profile')}
-        isDisabled={busy || !loaded || names.length === 0}
-        handleChange={select}
-      />
+      <div className="output-profile-select__row">
+        <Dropdown
+          name={`${t('extraOutput.profile')} — ${device.name}`}
+          menuClassName="device-profiles-menu output-profile-menu"
+          options={options.map((option) => ({
+            ...option,
+            display: (
+              <span
+                className="output-profile-select__name"
+                title={option.label}
+              >
+                {option.label}
+              </span>
+            ),
+          }))}
+          value={catalogue.current}
+          emptyOptionsPlaceholder={t('extraOutput.profile')}
+          isDisabled={busy || !loaded || names.length === 0}
+          handleChange={select}
+        />
+        {canRename && (
+          <IconButton
+            icon={IconName.EDIT}
+            className="output-profile-select__rename"
+            ariaLabel="profiles.edit"
+            handleClick={() => setIsRenaming(true)}
+            isDisabled={busy}
+          />
+        )}
+      </div>
       {error && (
         <span className="extra-outputs__obstacle" role="alert">
           {error}

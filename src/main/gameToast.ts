@@ -48,7 +48,7 @@ let sessionReady = false;
  * On its own session the only policy is the one the page declares, which is
  * `default-src 'none'` plus the hash of that one script. Nothing here may
  * ask for a camera, a microphone or a place on the disk, so nothing is
- * granted, the way the wallpaper's surfaces already do it.
+ * granted.
  */
 const cardSession = (): Electron.Session => {
   const isolated = session.fromPartition(PARTITION);

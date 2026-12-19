@@ -8,14 +8,6 @@ import { Dictionary } from '../en';
 
 /** German of `./en.ts`, the Linux wording; see there. */
 const de: Partial<Dictionary> = {
-  'wallpaper.manage.empty':
-    'Jeder Monitor zeigt seinen normalen Desktop-Hintergrund.',
-  'wallpaper.monitor.ordinary': 'Desktop-Hintergrund',
-  'wallpaper.pause.locked': 'Pausiert, während der Bildschirm gesperrt ist',
-  'wallpaper.error.unsupported':
-    'Desktop-Hintergründe benötigen GNOME und die Erweiterung FluidEQ Desktop.',
-  'wallpaper.error.host':
-    'Die Szene konnte den Desktop nicht erreichen. Aktivieren Sie FluidEQ Desktop unter Erweiterungen und versuchen Sie es erneut.',
   'app.menu.restartAudio': 'Audio neu starten',
   'restart.title': 'Audio neu starten',
   'restart.failed': 'Audio konnte nicht neu gestartet werden.',
@@ -45,7 +37,7 @@ const de: Partial<Dictionary> = {
   'convolution.notice.fluid':
     'Den herunterladbaren Katalog stellt AutoEq bereit. Jeder Download passt zur Abtastrate, mit der Ihr Ausgang läuft, und die FluidEQ-Engine rechnet jede andere Rate selbst um.',
   'settingsReset.body':
-    'Diagramm und seine Szenen, Fensterfarben, Player, Bibliothek, die zuletzt geöffneten Stellen jeder Seite, Animationen, „Beim Anmelden starten“ und der Desktophintergrund werden so eingestellt wie bei einer neuen Installation von FluidEQ.',
+    'Diagramm und seine Szenen, Fensterfarben, Player, Bibliothek, die zuletzt geöffneten Stellen jeder Seite, Animationen und „Beim Anmelden starten“ werden so eingestellt wie bei einer neuen Installation von FluidEQ.',
   'app.processes.hint':
     'Ihr System benennt jeden davon nach der App, weil es dasselbe Programm ist. Hier steht, was jeder davon tatsächlich für FluidEQ tut.',
   'app.processes.what.engine':
@@ -88,9 +80,9 @@ const de: Partial<Dictionary> = {
   'help.start.tip':
     'Systemweiter EQ braucht unter Linux PipeWire oder PulseAudio, die jeder aktuelle Desktop verwendet. Solange FluidEQ geöffnet ist, läuft alles, was Sie abspielen, durch FluidEQ; beim Beenden bekommen Sie Ihren Ton unverändert zurück.',
   'help.window.tip':
-    'Hilfe öffnet dieses Handbuch, Neuerungen, die Audioreparatur und Problem melden. Das Menü ≡ daneben hat zwei Spalten. Links: die Karte der Engine, Audioprobleme beheben, Audio neu starten, die Ein/Aus-Taste, der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, wo Sie sehen, was jeder Teil von FluidEQ gerade nutzt, Alle Einstellungen zurücksetzen, die Animationen, Beim Anmelden starten (FluidEQ startet dann im Infobereich und formt Ihren Klang, ohne ein Fenster zu öffnen) und die Sprache. Rechts das Aussehen des Fensters: Helligkeit, Farbton (seine zwei Farbfelder sind die Farbe des Fensters und eine zweite für einen Verlauf), App-Symbol einfärben (anfangs aus; färbt die Symbole im Infobereich und in dessen Menü in den Farben des Fensters), die EQ-Schieberegler und Als Desktophintergrund festlegen. Hinweise stapeln sich unten rechts im Fenster. Mit dem Schalter nach den Menüs wechselt das Fenster in die Ansicht Kompakter Player. Beim größten Zoom wandern Tabs, die nicht mehr passen, oben ins Menü ≡, die am wenigsten genutzten zuerst.',
+    'Hilfe öffnet dieses Handbuch, Neuerungen, die Audioreparatur und Problem melden. Das Menü ≡ daneben hat zwei Spalten. Links: die Karte der Engine, Audioprobleme beheben, Audio neu starten, die Ein/Aus-Taste, der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, wo Sie sehen, was jeder Teil von FluidEQ gerade nutzt, Alle Einstellungen zurücksetzen, die Animationen, Beim Anmelden starten (FluidEQ startet dann im Infobereich und formt Ihren Klang, ohne ein Fenster zu öffnen) und die Sprache. Rechts das Aussehen des Fensters: Helligkeit, Farbton (seine zwei Farbfelder sind die Farbe des Fensters und eine zweite für einen Verlauf), App-Symbol einfärben (anfangs aus; färbt die Symbole im Infobereich und in dessen Menü in den Farben des Fensters) und die EQ-Schieberegler. Hinweise stapeln sich unten rechts im Fenster. Mit dem Schalter nach den Menüs wechselt das Fenster in die Ansicht Kompakter Player. Beim größten Zoom wandern Tabs, die nicht mehr passen, oben ins Menü ≡, die am wenigsten genutzten zuerst.',
   'help.window.actions':
-    'Zwei Spalten. Befehle und Verhalten: die Engine, Audioprobleme beheben, Audio neu starten, die Ein/Aus-Taste (ein Kürzel, das die ganze Verarbeitung von FluidEQ aus- und einschaltet, während eine andere App vorne ist; anfangs keines, und eine Karte über Ihren anderen Fenstern bestätigt jeden Wechsel), der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, Alle Einstellungen zurücksetzen, die Animationen, Beim Anmelden starten und die Sprache. Aussehen: Helligkeit, Farbton und seine zweite Farbe, App-Symbol einfärben, die EQ-Schieberegler und Als Desktophintergrund festlegen.',
+    'Zwei Spalten. Befehle und Verhalten: die Engine, Audioprobleme beheben, Audio neu starten, die Ein/Aus-Taste (ein Kürzel, das die ganze Verarbeitung von FluidEQ aus- und einschaltet, während eine andere App vorne ist; anfangs keines, und eine Karte über Ihren anderen Fenstern bestätigt jeden Wechsel), der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, Alle Einstellungen zurücksetzen, die Animationen, Beim Anmelden starten und die Sprache. Aussehen: Helligkeit, Farbton und seine zweite Farbe, App-Symbol einfärben und die EQ-Schieberegler.',
   'help.player.tip':
     'Die Lautstärke des Players ist die Ihres Computers und regelt daher den Pegel von allem, was der Computer abspielt. Landet der Player außerhalb des Bildschirms, klicken Sie in der oberen Leiste mit der rechten Maustaste auf das Symbol von FluidEQ und wählen Sie Fenster wiederherstellen.',
   'help.player.volume':
@@ -137,7 +129,7 @@ const de: Partial<Dictionary> = {
     'Stimmt danach immer noch etwas nicht? Nutzen Sie **{report}** im selben Menü – es sammelt die Protokolle, entfernt alles, was Sie identifizieren könnte, und zeigt Ihnen alles, bevor etwas gesendet wird.',
   'help.window.plus': 'Szenen: die Galerie und das Studio.',
   'help.plus.intro':
-    'Ein Konto ist optional: Alles, was kostenlos war, läuft auf diesem Computer auch ohne. Angemeldet bündelt der Tab Szenen die Galerie, das Studio und den Desktop-Hintergrund. Plus, das Szenen-Abo, spielt jede Szene der Galerie, solange Sie Mitglied sind, in FluidEQ wie in FluidWallpapers. Ein Credit behält eine Szene für immer, mit oder ohne Plus; ein bestätigtes Konto erhält 1 Credit gratis, und Credit-Pakete werden einmalig bezahlt.',
+    'Ein Konto ist optional: Alles, was kostenlos war, läuft auf diesem Computer auch ohne. Angemeldet bündelt der Tab Szenen die Galerie und das Studio. Plus, das Szenen-Abo, spielt jede Szene der Galerie, solange Sie Mitglied sind, in FluidEQ wie in FluidWallpapers. Ein Credit behält eine Szene für immer, mit oder ohne Plus; ein bestätigtes Konto erhält 1 Credit gratis, und Credit-Pakete werden einmalig bezahlt.',
 };
 
 export default de;

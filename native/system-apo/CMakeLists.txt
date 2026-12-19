@@ -329,8 +329,20 @@ add_library(fluideq-engine-setup-core STATIC
   setup/fx_list.cpp setup/fx_modes.cpp setup/json.cpp setup/multi_sz.cpp
   setup/attach_outcome.cpp setup/com_paths.cpp setup/service_restart.cpp
   setup/retry.cpp setup/slot_report.cpp setup/capture_slots.cpp
-  setup/own_effects.cpp setup/apo_names.cpp)
+  setup/own_effects.cpp setup/apo_names.cpp setup/output_effects.cpp
+  setup/value_guard.cpp)
 target_link_libraries(fluideq-engine-setup-core PRIVATE feq_strict)
+
+# An output's own effects taken off and put back (`output_effects.h`): the
+# plan in each generation the engine can sit in, what the writer's guard lets
+# it remove and what it refuses, and the way back after somebody else wrote
+# to the output in between.
+add_executable(fluideq-engine-output-effects-test
+  tests/output_effects_test.cpp)
+target_link_libraries(fluideq-engine-output-effects-test
+  PRIVATE fluideq-engine-setup-core feq_strict)
+add_test(NAME engine-output-effects
+  COMMAND fluideq-engine-output-effects-test)
 
 # A microphone's own effects taken off and put back (`own_effects.h`): the
 # plan against the shapes real mics have, the vendor's values never
@@ -442,7 +454,7 @@ add_executable(fluideq-engine-setup
   setup/com_registration.cpp setup/endpoints.cpp
   setup/elevate.cpp setup/services.cpp setup/acl.cpp setup/backup.cpp
   setup/slot_memory.cpp setup/digest.cpp setup/own_effects_commands.cpp
-  setup/fs.cpp setup/console.cpp setup/apo_lookup.cpp
+  setup/output_effects_commands.cpp setup/fs.cpp setup/console.cpp setup/apo_lookup.cpp
   # The version resource is what the consent prompt shows the user before
   # they decide whether to let this program change their machine.
   setup/setup.rc)

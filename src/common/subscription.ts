@@ -112,6 +112,24 @@ export const libraryPlanOfRow = (
 ): TLibraryPlanId | undefined =>
   plan === undefined ? undefined : ROW_PLANS.get(plan);
 
+/**
+ * The plan of a gift's row (premium 0144, Ivan, 2026-11-30: "I want to give
+ * subs"): Plus the admin gave, every scene while it lasts, with no Stripe
+ * subscription behind it. The server writes it `active`, ending when the
+ * gift ends, and never renewing; taking it back cancels it.
+ */
+export const GIFT_ROW_PLAN = 'library-gift';
+
+/**
+ * Past this, a gift's end is the server's stand-in for "until taken back"
+ * (`plus_gift_forever`, 2999-12-31), not a date anyone chose.
+ */
+export const GIFT_FOREVER_AFTER = Date.UTC(2900, 0, 1);
+
+/** Whether a row's plan is Plus: a subscription's two, or a gift's. */
+export const isPlusRowPlan = (plan: string | undefined): boolean =>
+  libraryPlanOfRow(plan) !== undefined || plan === GIFT_ROW_PLAN;
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -306,6 +324,13 @@ export interface ILapseOffer {
 /** How the account stands with Plus, for its status line. */
 export interface ISubscriptionStatus {
   plan?: TLibraryPlanId;
+  /**
+   * Plus is a gift (premium 0144): nothing renews, there is no Stripe
+   * subscription to manage, and `until` is absent for one that runs until
+   * the admin takes it back. A subscription the account also pays for is
+   * what the status says instead.
+   */
+  gift?: true;
   /** ISO instant it renews (`renewing`) or ends. */
   until?: string;
   renewing?: boolean;
@@ -345,6 +370,12 @@ export interface ISubscriptionState {
   everyScene?: true;
   /** The account plays every scene in Scenes through Plus now. */
   subscribed: boolean;
+  /**
+   * The Plus playing is the week with no card (`common/plusTrial.ts`):
+   * nothing renews, nothing is managed, and getting Plus is still on offer
+   * (the server lets a checkout replace the trial). Absent otherwise.
+   */
+  trial?: { endsAt: string };
   /**
    * Stripe's page said this account's checkout was paid and the server has
    * not said so yet (its webhook can be late, or fail): every place that

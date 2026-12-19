@@ -19,7 +19,7 @@ const store: Partial<Dictionary> = {
   'store.credits.buyTitle': '获取点数',
   'store.credits.lead': '每 1 点数可永久保留一个场景。只付一次，不会续费。',
   'store.credits.what':
-    '每 1 点数都能永久保留画廊中的一个场景：在图表、桌面和你的灯光上。',
+    '每 1 点数都能永久保留画廊中的一个场景：在图表和灯光上，并在 FluidWallpapers 中于桌面。',
   'store.credits.half':
     '有 0.5 点数在等待：你的下一个场景被人用付费点数获取后，就会凑成 1 点数。',
   'store.credits.buy': '获取更多点数',
@@ -50,7 +50,7 @@ const store: Partial<Dictionary> = {
   'store.pack.best': '最优价格',
   'store.buy.title': '永久保留「{name}」？',
   'store.buy.lead':
-    '它将归你所有：在图表、桌面和你的灯光上，在你登录的每台电脑上。',
+    '它归你所有：在图表和灯光上，并在 FluidWallpapers 中于桌面，在你登录的每台电脑上都可以。',
   'store.buy.keep': '永久归你，并获得作者发布的每次更新。',
   'store.buy.balance': '你有 {credits}。之后：{after}。',
   'store.buy.final': '此操作无法撤销。确认后立即扣除点数。',

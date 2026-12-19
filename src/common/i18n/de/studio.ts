@@ -6,10 +6,6 @@ const studio = {
   'studio.stage.demoSong': 'Läuft zum Demosong',
   'studio.stage.music': 'Mit der Musik',
   'studio.stage.calm': 'Ruhig',
-  'studio.stage.toCalm':
-    'Drücken für „Ruhig“: die langsame, ruhige Animation, die ein auf „Ruhig“ gestellter Desktophintergrund zeigt und die die Musik ignoriert. Nur diese Bühne ändert sich.',
-  'studio.stage.toMusic':
-    'Drücken, um wieder mit der Musik zu laufen: mit dem, was gerade spielt, oder mit dem Demosong, solange nichts läuft.',
   'studio.picture.download': 'Bild speichern',
   'studio.picture.downloaded': 'Bild gespeichert',
   'studio.picture.downloadFailed': 'Das Bild konnte nicht gespeichert werden.',
@@ -31,6 +27,8 @@ const studio = {
   'studio.picture.fit': 'Einpassen',
   'studio.project.previous': 'Vorheriges Projekt',
   'studio.project.next': 'Nächstes Projekt',
+  'studio.project.position': '{at} von {total}',
+  'studio.project.positionNone': '– von {total}',
   'studio.title': 'Studio',
   'studio.description': 'Szenen mit Ihrer KI bauen und live ansehen',
   'studio.rail.blurb': 'Eigene Szenen bauen',
@@ -62,7 +60,6 @@ const studio = {
   'studio.action.addToLooks': 'Zu meinen Darstellungen',
   'studio.action.playOnGraph': 'Im Diagramm abspielen',
   'studio.action.export': 'Exportieren…',
-  'studio.action.desktop': 'Auf den Desktop…',
   'studio.action.import': 'Szenendatei öffnen…',
   'studio.action.publish': 'Veröffentlichen…',
 
@@ -206,11 +203,13 @@ const studio = {
   'studio.publish.missing.name': 'Ihr Name und @Handle, ganz oben',
   'studio.publish.missing.category': 'eine Kategorie',
   'studio.publish.missing.size': 'eine kleinere Szene',
+  'studio.publish.missing.grid': 'eine bestandene Rasterprüfung',
   'studio.publish.missing.note': 'eine Zeile zu den Neuerungen',
   'studio.publish.missing.noteFirst': 'eine Zeile über die Szene',
   'studio.publish.missing.under': '{what}, unter {section}',
   'studio.publish.writingButton': 'Zeile wird geschrieben …',
   'studio.publish.recordingButton': 'Vorschau wird aufgenommen …',
+  'studio.publish.gridButton': 'Raster wird geprüft …',
   'studio.publish.needNote': 'Sagen Sie zuerst, was in dieser Version neu ist',
   'studio.publish.noteFirst': 'Über diese Szene',
   'studio.publish.notePlaceholderFirst':
@@ -275,6 +274,56 @@ const studio = {
   'studio.publish.sizeCode': 'Code und Einstellungen',
   'studio.publish.tooLarge':
     'Diese Szene ist größer als {limit}, die maximale Größe für eine Veröffentlichung. Machen Sie das Artwork kleiner (weniger oder kleinere Bilder) oder bitten Sie Ihre KI, sie zu verschlanken.',
+  'studio.publish.grid': 'Raster und Skala',
+  'studio.publish.gridChecking': 'Prüfung {done} von {total}',
+  'studio.publish.gridPassed': 'Auf dem Raster',
+  'studio.publish.gridFailed': 'Neben dem Raster',
+  'studio.publish.gridStopped': 'Angehalten',
+  'studio.publish.gridUnchecked': 'Nicht geprüft',
+  'studio.publish.gridCheckingLine':
+    'Jeder Ton und jeder Pegel wird der Szene vorgespielt und im Diagramm und auf seiner dB-Skala gesucht: in jeder Ansicht, in jedem Bereich und mit abgesenkter Welle.',
+  'studio.publish.gridPassedLine':
+    'Jeder Ton landet auf seiner Linie und jeder Pegel auf der dB-Skala: in jeder Ansicht, in jedem Bereich und mit abgesenkter Welle.',
+  'studio.publish.gridStoppedLine':
+    'Eine Diagramm-Szene wird erst veröffentlicht, wenn sie geprüft wurde.',
+  'studio.publish.gridUncheckedLine':
+    'Dieser Computer konnte die Prüfung nicht zeichnen. Die Szene kann auch ohne sie veröffentlicht werden.',
+  'studio.publish.gridDark':
+    'Wo ein Ton spielt, leuchtet nichts auf. Eine Diagramm-Szene zeichnet den Klang entlang des Diagramms: die Bässe links, die Höhen rechts.',
+  'studio.publish.gridShiftedUp':
+    'Jeder Ton landet {octaves} Oktaven rechts von seiner Linie, zu den Höhen hin.',
+  'studio.publish.gridShiftedDown':
+    'Jeder Ton landet {octaves} Oktaven links von seiner Linie, zu den Bässen hin.',
+  'studio.publish.gridStretchedWide':
+    'Die Töne liegen weiter auseinander als die Linien des Rasters: Die Szene verteilt den Klang über mehr als das Diagramm.',
+  'studio.publish.gridStretchedNarrow':
+    'Die Töne liegen enger beieinander als die Linien des Rasters: Die Szene drängt den Klang auf weniger als das Diagramm zusammen.',
+  'studio.publish.gridUneven': 'Einige Töne landen neben ihren Linien.',
+  'studio.publish.gridCheckingHeights': 'Prüfung der Höhen {done} von {total}',
+  'studio.publish.gridHeightsFlat':
+    'Nichts steigt, wenn die Musik spielt. Eine Diagramm-Szene zeichnet jeden Pegel die dB-Skala neben dem Diagramm hinauf: 0 dB auf ihrer obersten Linie, −40 dB an ihrem Boden.',
+  'studio.publish.gridHeightsLow':
+    'Jeder Pegel steht etwa {db} dB unter seiner Linie auf der dB-Skala neben dem Diagramm.',
+  'studio.publish.gridHeightsHigh':
+    'Jeder Pegel steht etwa {db} dB über seiner Linie auf der dB-Skala neben dem Diagramm.',
+  'studio.publish.gridHeightsSquashed':
+    'Laute und leise Musik stehen zu dicht beieinander: Die Szene steigt nur {percent} so weit wie die dB-Skala neben dem Diagramm.',
+  'studio.publish.gridHeightsStill':
+    'Laute und leise Musik stehen gleich hoch: Die Szene steigt nicht mit der dB-Skala neben dem Diagramm.',
+  'studio.publish.gridHeightsStretched':
+    'Laute und leise Musik stehen zu weit auseinander: Die Szene steigt {percent} so weit wie die dB-Skala neben dem Diagramm.',
+  'studio.publish.gridHeightsUneven':
+    'Einige Pegel stehen neben ihren Linien auf der dB-Skala.',
+  'studio.publish.gridFixHint':
+    'Der Chat der Szene kann dieselbe Prüfung ausführen und es beheben. Die Prüfung läuft von selbst erneut, sobald sich die Szene ändert.',
+  'studio.publish.gridOnGraph': 'EQ-Diagramm',
+  'studio.publish.gridStop': 'Anhalten',
+  'studio.publish.gridCheck': 'Prüfen',
+  'studio.publish.gridAgain': 'Erneut prüfen',
+  'studio.publish.gridAskChat': 'Den Chat um eine Korrektur bitten',
+  'studio.publish.gridChatWorking': 'Der Chat arbeitet …',
+  'studio.publish.gridRequest':
+    'Die Veröffentlichung ist angehalten: Diese Diagramm-Szene liegt neben dem EQ-Raster oder seiner dB-Skala. {problem} ({where}) Führe check_grid aus, behebe, was es meldet, und führe check_grid erneut aus, bis es besteht.',
   'studio.publish.failed':
     'Die Szene konnte nicht veröffentlicht werden. Versuchen Sie es erneut.',
   'studio.publish.officialCopy':
@@ -344,7 +393,7 @@ const studio = {
   'studio.unfit.unavailable': 'Dieser Computer kann sie nicht zeichnen.',
   'studio.unfit.file': 'Zu beheben: {file}.',
   'studio.notice.signedOut':
-    'Melden Sie sich an, um diese Szene in Ihren Darstellungen zu behalten oder auf Ihren Desktop zu bringen.',
+    'Melden Sie sich an, um diese Szene in Ihren Darstellungen zu behalten.',
   'studio.notice.saveFailed':
     'Diese Version konnte nicht in Ihren Darstellungen gespeichert werden. Versuchen Sie es erneut.',
 
@@ -403,24 +452,24 @@ const studio = {
     'Diese Datei wurde nach dem Export verändert, daher spielt FluidEQ sie nicht ab.',
   'studio.import.blocked': 'Diese Szene ist nicht mehr verfügbar.',
 
-  'studio.idea.pet.label': 'Mein Haustier, lebendig',
-  'studio.idea.pet.text':
-    'Das Foto meines Haustiers, lebendig zur Musik. Es atmet sanft mit dem Bass, bei jedem Schlag zieht ein feiner Lichtsaum seine Umrisse nach, seine Farben werden mit den Mitten wärmer und kleine Funken steigen mit den Höhen um es herum auf. Bei jedem großen Moment platzt hinter ihm eine Konfettiwolke, jedes Mal in einer neuen Farbe. In der Stille atmet es nur, ganz langsam. Regler für Leuchten, Funken und wie stark es sich bewegt. Rund um die App im Ambiente-Modus: kleine Pfotenabdrücke und Herzen, die vorbeischweben.',
+  'studio.idea.line.label': 'Studiolinie',
+  'studio.idea.line.text':
+    'Ein Spektrumanalysator so fein wie Studiotechnik: eine einzige leuchtende Linie über den echten Frequenzen des Graphen, jede Frequenz über ihrer eigenen Rasterlinie, glatt und scharf, wie nah ich auch hinsehe. Darunter atmet eine weiche Füllung mit der Musik, eine zweite, schwächere Linie verweilt dort, wo die Musik gerade war, und alles spiegelt sich in einem polierten schwarzen Studiotisch. Die Linie wird von Blau im Bass zu Gold in den Höhen wärmer. In der Stille ruht sie tief und ruhig. Regler für Leuchten, Glätte und Neigung.',
+  'studio.idea.columns.label': 'Glassäulen',
+  'studio.idea.columns.text':
+    'Eine 3D-Reihe aus Glassäulen auf einem Spiegelboden, eine pro Terz, jede genau über ihrer Frequenz im Raster des Graphen. Sie springen mit der Musik und fallen schnell zurück, während über jeder eine helle Spitze stehen bleibt und langsam herabschwebt. Ihre Spitzen leuchten bei lauten Tönen, der Boden spiegelt jede Säule, und hinter ihnen verliert sich eine tiefblaue Halle im Dunkel. In der Stille ruhen sie als kurze leuchtende Stümpfe. Regler für Leuchten, Spitzenhaltung und Farbe.',
+  'studio.idea.ridge.label': 'Polarlicht-Grat',
+  'studio.idea.ridge.text':
+    'Eine Nachtlandschaft, deren Bergkamm mein Spektrum ist: Jeder Gipfel der Silhouette steht über seiner eigenen Frequenz im Raster des Graphen, Bässe links und Höhen rechts, und hebt und senkt sich mit der Musik. Darüber wogt ein Polarlicht mit den Mitten, und die Sterne funkeln mit den Höhen. Bei jedem großen Moment läuft eine Lichtwelle den Kamm entlang. In der Stille liegt der Kamm tief unter einem stillen Himmel. Regler für Polarlicht, Kammhöhe und Sterne.',
   'studio.idea.city.label': 'Neonstadt',
   'studio.idea.city.text':
-    'Eine Neonstadt bei Nacht, nach dem Regen. Die Skyline ist mein Spektrum: Jeder Turm wächst mit seinem eigenen Teil der Musik, der Bass links und die Höhen rechts, dort, wo Wellenhöhe und Wellenposition sie hinstellen. Fenster gehen mit den Mitten an, Leuchtfeuer auf den Dächern blinken bei jedem Schlag, und bei jedem großen Moment fährt ein Zug über die Brücke im Vordergrund. Die nasse Straße spiegelt alles und kräuselt sich mit der Wellenform. In der Stille kriecht nur der Verkehr. Regler für Regen, Fenster und Neonglanz. Rund um die App im Ambiente-Modus: weiche Stadtlichter, die wie Bokeh schweben.',
+    'Eine Neonstadt bei Nacht nach dem Regen. Die Skyline ist mein Spektrum: Jeder Turm steht über seiner eigenen Frequenz im Raster des Graphen, Bässe links und Höhen rechts, und wächst mit seinem Teil der Musik. Fenster flackern mit den Mitten auf, Dachleuchten blinken im Takt, und die nasse Straße spiegelt alles. Bei jedem großen Moment fährt ein Zug über die Brücke im Vordergrund. In der Stille kriecht nur der Verkehr. Regler für Regen, Fenster und Neonglanz.',
   'studio.idea.sea.label': 'Tiefsee',
   'studio.idea.sea.text':
-    'Tief im Ozean bei Nacht. Eine leuchtende Qualle schwebt in meiner Welle: Ihr Schirm pulsiert mit dem Bass, ihre langen Tentakel wiegen sich mit den Mitten, während Plankton mit den Höhen funkelt und schwache Lichtstrahlen von oben herabsinken. Ein kleiner Fischschwarm huscht bei jedem Schlag vorbei, und bei jedem großen Moment gleitet der Schatten eines Wals durch den Hintergrund. In der Stille wird alles zu einem ruhigen Treiben. Regler für Leuchten, Tiefe und die Zahl der Quallen. Rund um die App im Ambiente-Modus: langsam aufsteigende Blasen.',
-  'studio.idea.vinyl.label': 'Vinyl',
-  'studio.idea.vinyl.text':
-    'Ein Plattenspieler von oben, in einem gedämpft warmen Zimmer. Die Platte dreht sich gleichmäßig und ihre Rillen leuchten in Ringen auf, der Bass nahe am Etikett und die Höhen am Rand. Die Nadel glüht und sprüht bei jedem Schlag kleine Funken, die Farben des Etiketts wandeln sich mit den Mitten und Staub schwebt mit den Höhen im Licht der Lampe. Bei jedem großen Moment läuft ein Lichtring über die Platte nach außen. In der Stille dreht sie sich weiter, sanft beleuchtet. Regler für Drehtempo, Leuchten und Staub. Rund um die App im Ambiente-Modus: Musiknoten, die nach oben schweben.',
+    'Tief im Ozean bei Nacht. Über den Meeresboden zieht sich ein Riff aus leuchtenden Korallen, und es ist mein Spektrum: Jeder Ast steht über seiner eigenen Frequenz im Raster des Graphen und wächst mit seinem Teil der Musik. Über dem Riff pulsiert eine Qualle mit dem Bass, Plankton glitzert mit den Höhen, und Lichtstrahlen sinken mit den Mitten herab. Bei jedem großen Moment gleitet hinten der Schatten eines Wals vorbei. In der Stille glimmt das Riff schwach und wiegt sich. Regler für Leuchten, Tiefe und Plankton.',
   'studio.idea.fire.label': 'Lagerfeuer',
   'studio.idea.fire.text':
-    'Ein Lagerfeuer in einem Kiefernwald unter den Sternen. Die Flammen sind mein Spektrum und stehen in meiner Welle: Jede Flammenzunge springt mit ihrem eigenen Teil der Musik. Glut fliegt mit den Becken auf, die Scheite glühen mit dem Bass tiefer rot, die Bäume ringsum fangen mit den Mitten den Feuerschein ein, und die Sterne funkeln mit den Höhen. Bei jedem großen Moment steigt eine Funkenspirale in die Nacht. In der Stille brennt es niedrig und ruhig. Regler für Feuergröße, Glut und Rauch. Rund um die App im Ambiente-Modus: umherstreifende Glühwürmchen und ein paar aufsteigende Funken.',
-  'studio.idea.sunset.label': 'Goldene Stunde',
-  'studio.idea.sunset.text':
-    'Ein Bergtal zur goldenen Stunde. Die fernen Grate sind mein Spektrum: Sie heben und senken sich mit ihrem eigenen Teil der Musik in meiner Welle und verschwimmen mit der Entfernung im Dunst. Die tiefe Sonne schwillt sanft mit dem Bass, die Wolken erröten mit den Mitten und der Fluss unten glitzert mit den Höhen. Bei jedem großen Moment zieht ein Vogelschwarm vor der Sonne vorbei, jedes Mal auf einem anderen Weg. In der Stille ziehen nur die Wolken. Regler für Sonnenstand, Dunst und Wolken. Rund um die App im Ambiente-Modus: ab und zu ein paar gleitende Vögel.',
+    'Ein Lagerfeuer in einem Kiefernwald unter den Sternen. Die Flammen sind mein Spektrum: Jede Flammenzunge steht über ihrer eigenen Frequenz im Raster des Graphen und springt mit ihrem Teil der Musik. Glut fliegt mit den Becken auf, die Scheite glühen mit dem Bass tiefer, die Bäume fangen mit den Mitten den Feuerschein ein, und die Sterne funkeln mit den Höhen. Bei jedem großen Moment steigt eine Funkenspirale in die Nacht. In der Stille brennt es niedrig und gleichmäßig. Regler für Feuergröße, Glut und Rauch.',
 
   'studio.prompt.label': 'Der KI-Prompt',
 
@@ -711,6 +760,9 @@ const studio = {
   'studio.settings.percent': '{percent} %',
   'studio.settings.ms': '{ms} ms',
   'studio.settings.reset': 'Zurücksetzen',
+  'studio.settings.undo': 'Rückgängig',
+  'studio.settings.undoHint':
+    'Rückgängig stellt die Einstellungen wieder her, die vor dem Zurücksetzen galten.',
   'studio.settings.resetsToScene':
     'Zurücksetzen bringt sie auf die eigenen Einstellungen der Szene.',
   'studio.settings.resetsToPublished':
@@ -771,10 +823,15 @@ const studio = {
   'studio.grid.label': 'Raster des Diagramms zeigen',
   'studio.grid.hint':
     'Seine Frequenz- und Pegellinien über der Szene, mit dem Platz, den sie im Diagramm einnehmen – so messen Sie, wo die Welle und jeder Teil der Szene liegen.',
+  'studio.scale.label': 'Frequenzbereich und Neigung',
+  'studio.scale.hint':
+    'Welche Frequenzen das Diagramm zeigt und wie es das Spektrum neigt, das die Szene hört',
+  'studio.scale.note':
+    'Dieselbe Wahl wie im Ansicht-Menü des Diagramms: Sie ändert sich dort mit.',
 
   'studio.performance.title': 'Leistung',
   'studio.performance.hint':
-    'Eine Wahl für das Diagramm, diese Bühne und den Desktop: dieselben Zeilen wie im Menü des Diagramms.',
+    'Eine Wahl für das Diagramm und diese Bühne: dieselben Zeilen wie im Menü des Diagramms.',
   'studio.cost.full': 'Läuft flüssig',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size} %',
   'studio.cost.readingRate': '{fps} fps · {size} %',
@@ -947,6 +1004,8 @@ const studio = {
     'Eine Zeile zu dieser Version. Beim Veröffentlichen wird sie als Hinweis angeboten.',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': 'Nicht gespeichert',
+  'studio.notes.save': 'Speichern',
+  'studio.notes.discard': 'Verwerfen',
   'studio.notes.showFile': 'Datei anzeigen',
   'studio.notes.saveFailed':
     'Die Notizen konnten nicht gespeichert werden. Versuchen Sie es erneut.',
@@ -1004,122 +1063,6 @@ const studio = {
   'studio.agent.hearingIdle':
     'Spielen Sie den Song ab, für den die Szene gedacht ist.',
   'studio.agent.hearingSong': '{time} dieses Songs bisher',
-  'studio.edit.switch': 'Bearbeiten',
-  'studio.edit.switchHint':
-    'Wählen Sie Dinge in der Szene aus, um sie von Hand zu bewegen oder der KI zu zeigen',
-  'studio.edit.tool.move': 'Bewegen',
-  'studio.edit.tool.turn': 'Drehen',
-  'studio.edit.tool.size': 'Größe ändern',
-  'studio.edit.snap': 'Einrasten',
-  'studio.edit.snapHint':
-    'In Viertelschritten bewegen, in 15°-Schritten drehen',
-  'studio.edit.freeze': 'Musik einfrieren',
-  'studio.edit.freezeHint': 'Hält die Szene beim Bearbeiten still',
-  'studio.edit.undo': 'Rückgängig',
-  'studio.edit.redo': 'Wiederholen',
-  'studio.edit.saving': 'Wird gespeichert…',
-  'studio.edit.view.free': 'Umsehen',
-  'studio.edit.view.freeHint':
-    'Ziehen zum Umsehen, mit Umschalt ziehen zum Verschieben, Mausrad zum Annähern. Die Kamera der Szene bleibt, wie sie ist.',
-  'studio.edit.view.top': 'Oben',
-  'studio.edit.view.front': 'Vorn',
-  'studio.edit.view.side': 'Seite',
-  'studio.edit.view.keep': 'Als Kamera der Szene verwenden',
-  'studio.edit.view.keepHint': 'Zuschauer sehen die Szene dann von hier',
-  'studio.edit.list.title': 'In dieser Szene',
-  'studio.edit.list.find': 'Ding suchen…',
-  'studio.edit.list.empty': 'Keine Treffer.',
-  'studio.edit.kind.mesh': 'Form',
-  'studio.edit.kind.instances': 'Kopien',
-  'studio.edit.kind.points': 'Punkte',
-  'studio.edit.kind.ribbon': 'Band',
-  'studio.edit.kind.terrain': 'Boden',
-  'studio.edit.kind.model': '3D-Modell',
-  'studio.edit.kind.light': 'Licht',
-  'studio.edit.kind.group': 'Gruppe',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': 'Ausblenden',
-  'studio.edit.rename': 'Umbenennen',
-  'studio.edit.copy': 'Kopie erstellen',
-  'studio.edit.group': 'Gruppieren',
-  'studio.edit.delete': 'Löschen',
-  'studio.edit.ask': 'Die KI dazu fragen',
-  'studio.edit.add': 'Hinzufügen',
-  'studio.edit.add.box': 'Würfel',
-  'studio.edit.add.ball': 'Kugel',
-  'studio.edit.add.light': 'Licht',
-  'studio.edit.add.group': 'Leere Gruppe',
-  'studio.edit.add.ask': 'Die KI etwas erstellen lassen',
-  'studio.edit.add.askDraft': 'Füge der Szene hinzu: ',
-  'studio.edit.place': 'Position',
-  'studio.edit.turn': 'Drehung',
-  'studio.edit.size': 'Größe',
-  'studio.edit.shadow': 'Wirft einen Schatten',
-  'studio.edit.follows': 'Bewegt sich von selbst',
-  'studio.edit.stay': 'Hier stehen lassen',
-  'studio.edit.stayHint':
-    'Ersetzt die Bewegung durch die angezeigten Zahlen. Ziehen behält die Bewegung und verschiebt sie.',
-  'studio.edit.hint':
-    'Klicken Sie ein Ding an, um es auszuwählen. Klicken Sie erneut, um einen Teil davon auszuwählen.',
-  'studio.edit.flat.title': 'Eine gemalte Szene',
-  'studio.edit.flat.body':
-    'Diese Szene ist ein einziges, per Code gemaltes Bild und hat keine einzelnen Dinge zum Greifen. Markieren Sie die gemeinte Stelle, und die KI ändert nur diese.',
-  'studio.edit.flat.pin': 'Punkt markieren',
-  'studio.edit.flat.box': 'Bereich einrahmen',
-  'studio.edit.flat.clear': 'Markierungen löschen',
-  'studio.edit.flat.removeMark': 'Markierung {number} entfernen',
-  'studio.edit.flat.send': 'Markierungen an die KI senden',
-  'studio.edit.flat.rebuild': 'Die KI bitten, sie in 3D neu zu bauen',
-  'studio.edit.flat.rebuildWhy':
-    'Dinge von Hand zu ziehen braucht eine 3D-Szene.',
-  'studio.edit.flat.rebuildDraft':
-    'Baue diese Szene als 3D-Welt neu, mit demselben Aussehen, damit ich ihre Dinge von Hand bewegen kann.',
-  'studio.edit.failure.mismatch':
-    'Einige Dinge in der Datei dieser Szene werden nicht gezeichnet, daher lässt sie sich nicht von Hand bearbeiten. Bitten Sie die KI, die Szene zu reparieren.',
-  'studio.edit.failure.formula':
-    'Die Formel dieses Werts ist zu lang, um sie weiter zu verschieben. Bitten Sie die KI, sie zu ändern.',
-  'studio.edit.failure.refused':
-    'Die Szene kann diese Änderung nicht aufnehmen.',
-  'studio.edit.failure.missing':
-    'Dieses Ding hat sich seit der Auswahl geändert. Wählen Sie es erneut aus.',
-  'studio.edit.failure.failed': 'Die Änderung konnte nicht gespeichert werden.',
-  'studio.edit.save': 'Speichern',
-  'studio.edit.saveHint':
-    'Bis zum Speichern wird nichts in Ihre Szene geschrieben',
-  'studio.edit.discard': 'Verwerfen',
-  'studio.edit.discardHint':
-    'Vergisst alle Änderungen seit dem letzten Speichern: Die Szene ist wieder genau wie zuvor',
-  'studio.edit.unsaved': '{count} nicht gespeichert',
-  'studio.edit.many': '{count} Dinge',
-  'studio.edit.show': 'Einblenden',
-  'studio.edit.lockShort': 'Sperren',
-  'studio.edit.parent': 'Ganzes',
-  'studio.edit.parentHint':
-    'Das ganze Ding auswählen, zu dem dieses Teil gehört',
-  'studio.edit.solo': 'Solo',
-  'studio.edit.soloHint':
-    'Zeigt nur das Ausgewählte und blendet den Rest beim Arbeiten aus. An der Szene wird nichts geändert.',
-  'studio.edit.copyNote':
-    'Eine von vielen Kopien, die eine einzige Regel zeichnet. Um nur diese zu ändern, fragen Sie die KI; um alle zu bewegen, wählen Sie das Ganze.',
-  'studio.edit.expand': 'Öffnen',
-  'studio.edit.collapse': 'Schließen',
-  'studio.edit.unlock': 'Entsperren',
-  'studio.edit.lockedHint':
-    'Gesperrt: Sie können es auswählen und danach fragen, aber nicht bewegen. Zum Entsperren drücken.',
-  'studio.edit.unlockedHint':
-    'Entsperrt: Es lässt sich bewegen. Zum erneuten Sperren drücken.',
-  'studio.edit.lockedWhy':
-    'Gesperrt. Entsperren Sie es, um es zu bewegen oder zu löschen.',
-  'studio.edit.hideHint':
-    'Beim Bearbeiten ausblenden. Die Szene selbst ändert sich nicht.',
-  'studio.edit.soloOn': 'Allein angezeigt. Drücken, um wieder alles zu zeigen.',
-  'studio.edit.soloInside': 'Etwas darin wird allein angezeigt',
-  'studio.edit.offInScene': 'In der Szene aus',
-  'studio.edit.turnOn': 'Einschalten',
-  'studio.edit.turnOnHint':
-    'In der Szene selbst ausgeschaltet. Schalten Sie es wieder ein; Speichern behält es.',
-  'studio.edit.panHint':
-    'Halten Sie die Leertaste und ziehen Sie, um die Ansicht zu verschieben.',
 } as const;
 
 export default studio;

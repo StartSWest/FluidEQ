@@ -254,11 +254,7 @@ const LiveTraceCanvas = ({
   const visibleRef = useRef(true);
   const intersectionRef = useRef<IntersectionObserver | null>(null);
   const transitionRef = useRef(scenes.transition);
-  // Held rather than fetched per frame: the computed style is a live object
-  // bound to the element, and it goes stale with the context if the canvas is
-  // ever replaced, so the two are taken together.
   const contextRef = useRef<CanvasRenderingContext2D | null>(null);
-  const computedRef = useRef<CSSStyleDeclaration | null>(null);
 
   // Only the live trace has a look; every other curve on this chart is the
   // user's own tuning and has one right way to be drawn.
@@ -468,7 +464,6 @@ const LiveTraceCanvas = ({
             isGridHiddenRef,
             projectedRef,
             liveProjectedRef,
-            computedRef,
             playingRef,
             channelLabelsRef,
             legendRef,
@@ -613,7 +608,6 @@ const LiveTraceCanvas = ({
       intersectionRef.current = null;
       canvasRef.current = canvas;
       contextRef.current = canvas ? canvas.getContext('2d') : null;
-      computedRef.current = canvas ? window.getComputedStyle(canvas) : null;
       // A driven drawing draws when its caller says, seen or not.
       if (canvas && !isDrivenRef.current) {
         // A loss of the GPU empties this canvas, and the frame loop hides it
@@ -626,7 +620,19 @@ const LiveTraceCanvas = ({
           visibleRef.current = entries.some((entry) => entry.isIntersecting);
           if (visibleRef.current) {
             kickFrames();
+            return;
           }
+          // Out of sight, its pixels are let go. The amp keeps the full
+          // window's page mounted but hidden (`App.tsx`'s Activity), and this
+          // canvas kept its backing store there at the full window's size:
+          // 2096x646 on Ivan's screen, 21 MB in the window and four 5 MB
+          // copies in the graphics process (memory dump, 2026-11-30), for a
+          // plot nobody could see. Chromium frees a canvas's pixels by itself
+          // only when the whole window is hidden, not a part of the page. Each
+          // frame sizes the backing store before it draws (`drawLiveTraceFrame`),
+          // so the first frame after it is seen again puts it back.
+          canvas.width = 0;
+          canvas.height = 0;
         });
         intersectionRef.current.observe(canvas);
       }

@@ -152,6 +152,7 @@ const LibraryShelfViews = ({
         query={query}
         surpriseStageRef={surpriseStageRef}
         centreRequest={centreRequest}
+        resetKey={listResetKey}
       />
     );
   }

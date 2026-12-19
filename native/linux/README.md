@@ -89,9 +89,6 @@ their measured preset evidence. A direct CMake build needs
 `-DCMAKE_TOOLCHAIN_FILE=/absolute/path/to/native/linux/toolchain.cmake`;
 the normal pnpm commands select it automatically.
 
-The wallpaper input helper also needs `libx11-dev libxext-dev` (Debian/Ubuntu)
-or `libX11-devel libXext-devel` (Fedora) when building. Their runtime libraries
-are already part of the supported GNOME/XWayland desktop.
 
 Release binaries come from `linux/build-portable.sh`, which builds inside
 AlmaLinux 8 (glibc 2.28) with a current compiler and pinned PipeWire headers,

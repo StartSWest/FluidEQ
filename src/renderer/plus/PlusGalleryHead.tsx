@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { FLUIDWALLPAPERS_DOWNLOAD } from 'common/fluidWallpapers';
 import type { ISubscriptionState } from 'common/subscription';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
@@ -17,14 +18,8 @@ import {
 } from './plusSubscriptionStore';
 import { planPriceText, plusDate } from './plusWords';
 import { useManagePlus } from './useGetPlus';
-
-/**
- * Where FluidWallpapers is downloaded: its site's own download section.
- * Scenes are made there, and Plus is the same subscription in both apps
- * (Ivan, 2026-11-28: "make users aware they need to download fluidwalerp to
- * make scenes"). Opened in the browser by the window's link policy.
- */
-export const FLUIDWALLPAPERS_DOWNLOAD = 'https://fluidwallpapers.com/#download';
+import { PlusTrialLine } from './PlusTrial';
+import { usePlusTrial } from './plusTrialStore';
 
 /**
  * Whether a member's Plus was cancelled to end at its period's end: it still
@@ -153,7 +148,12 @@ function PlusMemberLine({ plus }: { plus: ISubscriptionState }) {
   const ending = plusEnding(plus);
   const date = status?.until ? plusDate(status.until, locale) : undefined;
   let said = t('subscription.line.plain');
-  if (date) {
+  if (status?.gift) {
+    // A gift (premium 0144): never renewing, perhaps with no end at all.
+    said = date
+      ? t('subscription.gift.lineUntil', { date })
+      : t('subscription.gift.line');
+  } else if (date) {
     said = t(ending ? 'subscription.line.ends' : 'subscription.line.renews', {
       date,
     });
@@ -199,8 +199,12 @@ function PlusMemberLine({ plus }: { plus: ISubscriptionState }) {
  */
 export default function PlusGalleryHead() {
   const plus = usePlusSubscription();
+  const trial = usePlusTrial();
   if (!plus) {
     return null;
+  }
+  if (plus.subscribed && trial?.active) {
+    return <PlusTrialLine active={trial.active} days={trial.days} />;
   }
   if (plus.subscribed) {
     return <PlusMemberLine plus={plus} />;

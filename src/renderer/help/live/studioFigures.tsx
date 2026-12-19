@@ -297,8 +297,6 @@ const StudioDrawing = () => {
                 onPublish={nothing}
                 exporting={false}
                 onExport={nothing}
-                onSetDesktop={nothing}
-                settingDesktop={false}
                 unfitReason={undefined}
                 onShowProblems={nothing}
                 publishCall={LINE === 'asking' ? 'quiet' : LINE.publish}

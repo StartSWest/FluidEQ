@@ -6,12 +6,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useRef } from 'react';
 import { clampDspSettings, IDspSettings } from '../../common/dsp/chain';
-import MainContent from '../MainContent';
-import ActiveLayerChips from '../components/ActiveLayerChips';
-import useActiveLayers from '../components/useActiveLayers';
+import DspCurveStage from '../dsp/DspCurveStage';
 import DspStageCards from '../dsp/DspStageCards';
 import { DspPresetScopeProvider } from '../dsp/presetScope';
-import type { TDspSection } from '../dsp/sections';
+import { isRackStage, type TRackStage } from '../dsp/sections';
 import {
   applyDspSettings,
   persistDspSettings,
@@ -20,12 +18,10 @@ import {
 } from '../dsp/store';
 import useNativeMeters from '../dsp/useNativeMeters';
 import { useDspPageRoomLive } from '../dsp/useRoomLive';
-import MyCurvesPanel from '../eq/MyCurvesPanel';
-import ResponseCurvesGraph from '../graph/ResponseCurvesGraph';
-import { useTranslation } from '../utils/I18nContext';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
 import { useListenedOutput } from '../utils/useListenedOutput';
 import type { TGamingStage } from './gamingStages';
+import { editedRack } from '../../common/dsp/rackEdited';
 
 /** The stages that can be soloed, and switching every one of them off. */
 const withoutIsolate = (rack: IDspSettings): IDspSettings => ({
@@ -61,7 +57,7 @@ export const patchPlayingRack = (
     clampDspSettings({
       ...rack,
       ...next,
-      presetId: preservePreset ? rack.presetId : '',
+      ...(preservePreset ? {} : editedRack(rack)),
     }),
   );
 };
@@ -84,7 +80,7 @@ export const patchPlayingRack = (
  * `DspPresetScopeProvider`, Ivan, 2026-11-03: the Gaming tab's rack shows
  * only gaming-tuned presets); the DSP page keeps the music ones.
  */
-const GamingRackStage = ({ section }: { section: TDspSection }) => {
+const GamingRackStage = ({ section }: { section: TRackStage }) => {
   useNativeMeters();
   const rack = useDspSettings();
   const audioEngine = useKnownAudioEngineStatus();
@@ -120,41 +116,10 @@ const GamingRackStage = ({ section }: { section: TDspSection }) => {
   );
 };
 
-/**
- * Every curve this game plays, as the EQ page's chips show them, each with
- * the × that takes it off, over the listener's own curves to choose from —
- * My curves, as the EQ Presets page lists them, adding and importing
- * included (discussion 52: a game asked for one of My curves). Over them,
- * every curve drawn as the main graph draws it, so a pick is seen landing
- * beside the rest (Ivan, 2026-11-02: "I wanna show all curves graph on
- * curves"). No correction picker of its own: beside My curves it was a
- * second way to the same choice (Ivan, 2026-11-03: "we don't need this thing
- * for my curves"); the EQ mode card keeps it.
- */
-const GamingCurve = () => {
-  const { t } = useTranslation();
-  const active = useActiveLayers();
-  return (
-    <div className="gaming-editor__card">
-      <p className="gaming-editor__note">{t('gaming.editor.curveNote')}</p>
-      <ResponseCurvesGraph
-        className="gaming-curve__graph"
-        ariaLabel={t('graph.curves')}
-      />
-      {active.layers.length > 0 && (
-        <div className="active-layers__menu gaming-curve__layers">
-          <ActiveLayerChips active={active} />
-        </div>
-      )}
-      <div className="gaming-curve__mine">
-        <MyCurvesPanel />
-      </div>
-    </div>
-  );
-};
-
 interface IGamingStageEditorProps {
   stage: TGamingStage;
+  /** The game whose copy is the sound on, named on its curve. */
+  gameName: string;
 }
 
 /**
@@ -162,38 +127,31 @@ interface IGamingStageEditorProps {
  * the game's own sound is the one on (`GamingStageWaiting` stands here
  * otherwise).
  *
- * Every editor here is the one the rest of the app uses — the DSP page's
- * cards, the EQ page's bands and Tone, its correction picker — working on
- * the sound playing now, which is the game's copy: every edit is saved into
- * it.
+ * Every editor here is the one the DSP page uses — its stage cards and its
+ * Curve card — working on the sound playing now, which is the game's copy:
+ * every edit is saved into it. The EQ page's editor and the old Curve part
+ * (the curve chips over My curves) were taken out with the Lab's Sound group
+ * (Ivan, 2026-12-02, "One Curve filter"): a game has one curve, edited here,
+ * and My curves are one of the places it can start from.
  */
-const GamingStageEditor = ({ stage }: IGamingStageEditorProps) => {
-  const { t } = useTranslation();
-  if (stage === 'mainEq') {
+const GamingStageEditor = ({ stage, gameName }: IGamingStageEditorProps) => {
+  if (stage === 'curve') {
     return (
-      <div className="gaming-editor gaming-editor--eq">
-        <p className="gaming-editor__note">{t('gaming.editor.eqNote')}</p>
-        {/* The EQ page's own editor, in the box the EQ page gives it: its
-            rows fold by that box's width (`eq-panel`). The Tone is its row
-            under the bands with no band selected, so the Lab has no Tone
-            part of its own (Ivan, 2026-11-03: "remove tone ... since we have
-            that on eq already"). */}
-        <div className="gaming-eq">
-          <MainContent />
+      <div className="gaming-editor gaming-editor--rack">
+        <div className="dsp-stage">
+          <DspCurveStage id="gaming-curve" game={gameName} />
         </div>
       </div>
     );
   }
-  if (stage === 'curve') {
-    return (
-      <div className="gaming-editor">
-        <GamingCurve />
-      </div>
-    );
+  // The EQ part has no editor of its own any more: a game's bands are in its
+  // curve. Nothing lists it, so nothing opens it.
+  if (stage === 'mainEq' || !isRackStage(stage)) {
+    return null;
   }
   return (
     <div className="gaming-editor gaming-editor--rack">
-      <GamingRackStage section={stage as TDspSection} />
+      <GamingRackStage section={stage} />
     </div>
   );
 };

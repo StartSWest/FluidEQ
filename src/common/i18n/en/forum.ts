@@ -195,6 +195,17 @@ const forum = {
     'That topic is not there any more — it may have been deleted or moved.',
   'forum.error.rejected': 'GitHub turned that down.',
   'forum.error.unconfigured': 'This build cannot sign in to GitHub.',
+  'forum.error.unavailable':
+    'Deleting presets is not available right now. Try again later.',
+  'forum.error.name_taken':
+    'A preset with this name is already in Community. Give yours a name of its own and post it again.',
+  'forum.presetDelete.title': 'Delete this preset from the forum?',
+  'forum.presetDelete.body':
+    '“{name}” is removed for everyone, with its likes and replies, and its fluideq.com link stops opening it. This cannot be undone.',
+  'forum.presetDelete.kept':
+    'People who already added it keep their copy, and it stays in your own presets.',
+  'forum.presetDelete.action': 'Delete preset',
+  'forum.presetDelete.deleting': 'Deleting…',
   'forum.error.dismiss': 'Dismiss',
 
   'forum.signInPage.successTitle': 'You are signed in',

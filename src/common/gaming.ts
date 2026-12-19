@@ -27,6 +27,7 @@ import {
 } from './dsp/footstepsPresets';
 import type { TRoomPresetId } from './dsp/roomPresets';
 import type { ITone } from './tone';
+import type { IPresetForumPost } from './userPresetsFile';
 
 /** A ready-made profile's id: its Game filter preset's, prefixed. */
 const READY = 'ready:';
@@ -252,7 +253,42 @@ export interface IYoursGamingProfile {
   /** Milliseconds since the epoch. */
   savedAt: number;
   summary?: IYoursSoundSummary;
+  /** Taken from somebody's post in Community: whose, and which post. */
+  people?: IGamingPeopleSource;
+  /**
+   * False for a profile a game keeps after Use on a Community one: it plays
+   * for that game and stays out of Yours until Add to Yours. Absent is true,
+   * which every profile saved before Community is.
+   */
+  listed?: boolean;
+  /** The listener's own post of it in Community, as presets keep theirs. */
+  forumPost?: IGamingForumPost;
 }
+
+/**
+ * A profile's post, with what the poster chose to send in it: Update in
+ * Community sends the profile's new sound with the same choices, and only a
+ * sound changed under those choices offers it.
+ */
+export interface IGamingForumPost extends IPresetForumPost {
+  /** Absent is true: the Room went with it. */
+  room?: boolean;
+  /** Absent is false: the correction stayed home. */
+  headphone?: boolean;
+  madeFor?: string[];
+}
+
+/** The Community post a profile came from. */
+export interface IGamingPeopleSource {
+  /** The discussion's number on GitHub. */
+  post: number;
+  /** Its poster's GitHub login. */
+  author: string;
+}
+
+/** Whether a profile shows in Yours (`IYoursGamingProfile.listed`). */
+export const isListedGamingProfile = (profile: IYoursGamingProfile): boolean =>
+  profile.listed !== false;
 
 /**
  * What a game's copy plays on this output, for the page to show while that
@@ -266,6 +302,12 @@ export interface IGameCopySound {
   dsp: IDspSettings;
   /** The Preset layer's preset id (`dsp:` taken off): a game curve or a chain. */
   curveId?: string;
+  /**
+   * What that curve does at the canonical rack's fifteen frequencies, at the
+   * strength it plays at (`curveGainsOf`), for the page to draw it as
+   * played, tuned or not. Absent from a main older than the Curve filter.
+   */
+  curveGains?: number[];
   /** Your EQ's bands that are on and do something. */
   bands: number;
   tone: ITone;

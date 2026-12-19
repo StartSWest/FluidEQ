@@ -80,6 +80,7 @@ describe("the Mic rail's own-effects row", () => {
         live={false}
         ownEffects={{ on: true, available: true }}
         onOwnToggle={jest.fn()}
+        ownWarnings={0}
       />,
     );
 
@@ -117,7 +118,14 @@ describe("the Mic rail's own-effects row", () => {
 
 describe("the mic's own-effects card", () => {
   const renderCard = (value: IFluidEngineMicrophone) =>
-    render(<MicOwnEffectsCard mic={value} press="idle" onSwitch={jest.fn()} />);
+    render(
+      <MicOwnEffectsCard
+        mic={value}
+        press="idle"
+        onSwitch={jest.fn()}
+        around={{ facts: undefined, asking: false, again: jest.fn() }}
+      />,
+    );
 
   const entry = (name: string) => {
     const item = screen.getByText(name).closest('li');

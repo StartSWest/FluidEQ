@@ -343,8 +343,8 @@ it under the terms of the GNU General Public License version 3 or later.
   // 1024px window with the chat as the Studio's tab the stage is 284 by 121,
   // and the plate wrapped into two rows over two thirds of it — the part the
   // stage exists to show). Under 440px the plate is one row of drawings: the
-  // reading folds to its light, what the scene hears to its glyph or the
-  // demo song's dot, and a new version to its ring, so the plate covers
+  // reading folds to its light, the demo song's tag to its glyph and dot,
+  // and a new version to its ring, so the plate covers
   // under a quarter of the smallest stage.
   // The words are made sizeless, never removed, so the demo song and a new
   // version are still announced; the reading's words are the Performance
@@ -359,7 +359,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
     .studio-stage__reading,
     .studio-stage__updating,
-    .studio-stage-motion__button {
+    .studio-stage-demo {
       display: inline-flex;
       gap: 0;
       padding: 0 5px;
@@ -384,13 +384,51 @@ it under the terms of the GNU General Public License version 3 or later.
   gap: 4px;
 }
 
+// The graph's scale, opened from the plate (`StudioScaleMenu`): the View
+// menu's own list over the window, from an anchor laid exactly on the
+// button (the stage clips what it holds), as the band menu's is. Named with
+// the View menu's own classes, whose sheet loads after this one.
+.graph-view-menu.studio-scale-menu {
+  position: fixed;
+  z-index: 1000;
+  display: block;
+  pointer-events: none;
+}
+
+// Hung under the plate's edge rather than the button's.
+.graph-view-menu__list.studio-scale-menu__list {
+  top: calc(100% + 9px);
+  right: -5px;
+  pointer-events: auto;
+
+  &.is-above {
+    top: auto;
+    bottom: calc(100% + 9px);
+  }
+
+  &.is-left {
+    right: auto;
+    left: -5px;
+  }
+}
+
+// That one choice serves the graph as well, said once over the rows.
+.studio-scale-menu__note {
+  max-width: 340px;
+  margin: 0;
+  padding: 4px 8px 6px;
+  color: $text-faint;
+  font-size: $text-small;
+  line-height: 1.4;
+}
+
 // The closer look and the stage's controls, one row on the plate, parted by
 // the plate's own hairline.
 .studio-stage__tools {
   display: flex;
   // Never the part that gives way: where the plate is short of room, the
-  // words of what the scene hears are cut short instead
-  // (`.studio-stage-motion__label`). Free to shrink, the drawings wrapped
+  // words of the demo song's tag are cut short instead
+  // (`.studio-stage-demo__label`). Free to shrink, the drawings wrapped
   // into three rows on a 546px stage in es while those words still fitted.
   flex: none;
   flex-wrap: wrap;

@@ -10,8 +10,11 @@
  *
  * The preview video is not among them: it is recorded by the press itself
  * (Ivan, 2026-11-23), so there is nothing to have done about it before.
+ *
+ * A graph scene off the EQ's grid is (`usePublishGridCheck.ts`), and so is
+ * one whose check was stopped before it answered.
  */
-export type TPublishPart = 'name' | 'category' | 'size' | 'note';
+export type TPublishPart = 'name' | 'category' | 'size' | 'grid' | 'note';
 
 export interface IPublishGaps {
   /** The account has no public name and @handle yet. */
@@ -19,12 +22,20 @@ export interface IPublishGaps {
   category: boolean;
   /** Over the most a scene can be published at. */
   size: boolean;
+  /** A graph scene off the grid, or not checked. */
+  grid: boolean;
   /** No line about the scene, or about what changed. */
   note: boolean;
 }
 
 /** The dialog's own order, top to bottom. */
-const ORDER: readonly TPublishPart[] = ['name', 'category', 'size', 'note'];
+const ORDER: readonly TPublishPart[] = [
+  'name',
+  'category',
+  'size',
+  'grid',
+  'note',
+];
 
 export const missingParts = (gaps: IPublishGaps): TPublishPart[] =>
   ORDER.filter((part) => gaps[part]);

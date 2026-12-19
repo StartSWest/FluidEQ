@@ -72,6 +72,8 @@ export default {
     '先にフォーラムで GitHub にサインインしてください。',
   'presetCommunity.rateLimited':
     'GitHub から少し待つよう求められています。後でもう一度お試しください。',
+  'presetCommunity.nameTaken':
+    'コミュニティの別のプリセットがすでにこの名前を使っています。名前を変えてから、もう一度表示してください。',
   'presetCommunity.unconfigured':
     'この FluidEQ のビルドはフォーラムに投稿できません。',
   'presetCommunity.failed':

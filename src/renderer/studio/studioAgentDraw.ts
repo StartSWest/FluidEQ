@@ -4,7 +4,9 @@ import {
   type IStudioAgentDrawAsk,
   type TStudioAgentDrawAnswer,
 } from 'common/studioAgent';
+import { pageDaylight } from '../graph/sceneDaylight';
 import { drawForAgentInWorker } from '../graph/sceneStillClient';
+import { checkSceneGrid } from './studioGridCheck';
 import { studioSpectrumRect } from './studioWave';
 
 /**
@@ -65,6 +67,20 @@ export const drawForAgent = async (
     // shader, and nothing it could change.
     return { ok: false, reason: 'unavailable' };
   }
+  // After the picture, which says first why a scene cannot be drawn at all.
+  const grid = ask.grid
+    ? await checkSceneGrid(ask.pack, ask.wave, {
+        daylight: ask.daylight ?? pageDaylight(),
+      })
+    : undefined;
+  if (grid && !grid.ok) {
+    return grid.reason === 'compile'
+      ? { ok: false, reason: 'compile', log: grid.log ?? '' }
+      : {
+          ok: false,
+          reason: grid.reason === 'aborted' ? 'unavailable' : grid.reason,
+        };
+  }
   return {
     ok: true,
     image: new Uint8Array(await reply.image.arrayBuffer()),
@@ -76,5 +92,6 @@ export const drawForAgent = async (
     spectrumRect,
     moment: reply.moment,
     ...(reply.world ? { world: reply.world } : {}),
+    ...(grid ? { grid: grid.readings } : {}),
   };
 };

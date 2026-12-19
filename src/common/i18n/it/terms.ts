@@ -24,7 +24,7 @@ const terms = {
   'terms.subscription.p1':
     'Plus è l’abbonamento che riproduce ogni scena, al mese o all’anno. Riproduce ogni scena di Scene — quelle di FluidEQ e quelle che pubblicano i membri — in FluidEQ e in FluidWallpapers, su ogni computer in cui accedi con questo account, finché dura: sul grafico, sul desktop, sulle tue luci e come sfondi animati, ognuna nella sua versione attuale. Le versioni precedenti, e le scene che non sono più in Scene, non ne fanno parte.',
   'terms.subscription.p2':
-    'Si vende al mese o all’anno, al prezzo e nella valuta mostrati prima di pagare e di nuovo sulla pagina di Stripe, e si paga tramite Stripe, secondo le sue condizioni; FluidEQ non vede mai la tua carta né i tuoi dati bancari. Si rinnova alla fine di ogni periodo pagato finché non lo disdici. Non c’è una prova gratuita, e un account ha un solo abbonamento Plus alla volta: un secondo viene rifiutato.',
+    'Si vende al mese o all’anno, al prezzo e nella valuta mostrati prima di pagare e di nuovo sulla pagina di Stripe, e si paga tramite Stripe, secondo le sue condizioni; FluidEQ non vede mai la tua carta né i tuoi dati bancari. Si rinnova alla fine di ogni periodo pagato finché non lo disdici. Un account ha un solo abbonamento Plus alla volta: un secondo viene rifiutato. A un account che non ha mai avuto Plus può essere offerta una prova gratuita di Plus, una sola volta: sette giorni, senza carta. Iniziarla non costa nulla, e non diventa mai da sola un abbonamento a pagamento: alla fine dei sette giorni finisce e basta, a meno che tu non passi a Plus. Durante la prova Plus funziona come descritto qui, ma non fa guadagnare nulla ai membri per le loro scene; quando finisce, le scene che riproduceva si fermano e i loro download vengono eliminati, come quando finisce Plus, e le scene che hai ottenuto con i crediti restano tue. Se passi a Plus durante la prova, i giorni rimasti possono essere conservati prima del tuo primo pagamento, come mostra la pagina di Stripe prima di pagare. La prova può smettere di essere offerta in qualsiasi momento; una già iniziata mantiene i suoi giorni.',
   'terms.subscription.p3':
     'Puoi disdirlo in qualsiasi momento, cambiare carta o passare dal mensile all’annuale, o viceversa, sulla pagina di Stripe per Plus, che apre Gestisci Plus. Una volta disdetto, Plus continua a funzionare fino alla fine del periodo pagato, e non viene addebitato altro. Se un rinnovo non si può pagare, Stripe riprova per circa due settimane al massimo, e intanto Plus continua a funzionare; se ancora non si può pagare, Plus termina.',
   'terms.subscription.p4':
@@ -64,7 +64,7 @@ const terms = {
   'terms.sent.subscriptionPayment.what':
     'Il piano che scegli, l’app da cui prendi Plus, la tua lingua e la versione delle condizioni che hai accettato; poi, da Stripe: l’email con cui paghi, il piano, lo stato e il periodo del tuo abbonamento Plus, se si rinnova, e gli id di Stripe per te come cliente, per il tuo abbonamento Plus e per i suoi pagamenti',
   'terms.sent.subscriptionPayment.when':
-    'Quando scegli un piano e prosegui al pagamento, quando apri Gestisci Plus, e quando Stripe lo conferma, lo rinnova, lo cambia, lo disdice, lo rimborsa o lo contesta',
+    'Quando scegli un piano e prosegui al pagamento, quando inizi la prova gratuita, quando apri Gestisci Plus, e quando Stripe lo conferma, lo rinnova, lo cambia, lo disdice, lo rimborsa o lo contesta',
   'terms.sent.subscriptionPayment.who':
     'Il creatore, per attivare e disattivare il tuo Plus. La tua carta va solo a Stripe.',
   'terms.sent.subscriptionClaim.what':
@@ -76,7 +76,7 @@ const terms = {
   'terms.sent.agreement.what':
     'Quale versione di queste condizioni hai accettato, e quando',
   'terms.sent.agreement.when':
-    'Quando prosegui verso il pagamento dei crediti o di Plus, esporti una scena o ne pubblichi una',
+    'Quando prosegui verso il pagamento dei crediti o di Plus, inizi la prova gratuita, esporti una scena o ne pubblichi una',
   'terms.sent.agreement.who':
     'Il creatore. L’informazione viene conservata con il tuo account, anche se poi non procedi al pagamento.',
   'terms.sent.looks.what':
@@ -175,7 +175,7 @@ const terms = {
   'terms.never.p4':
     'I tuoi progetti dello Studio, le loro foto, i loro modelli 3D e le tue note, a meno che tu non esporti o pubblichi una scena. Il prompt che copi per il tuo assistente IA, e il testo che il Karaoke Maker copia per uno, vanno solo dove li incolli.',
   'terms.never.p5':
-    'Ciò che FluidEQ ricorda sul tuo computer per funzionare: i tuoi sfondi del desktop e l’illuminazione, la tua Libreria (le cartelle che hai aggiunto, ciò che ha letto dai file al loro interno e le copertine), le versioni delle scene che hai visto, e ogni scena che ha fatto ripristinare il tuo driver grafico.',
+    'Ciò che FluidEQ ricorda sul tuo computer per funzionare: l’illuminazione, la tua Libreria (le cartelle che hai aggiunto, ciò che ha letto dai file al loro interno e le copertine), le versioni delle scene che hai visto, e ogni scena che ha fatto ripristinare il tuo driver grafico.',
 
   'terms.protect.title': 'Come è protetto',
   'terms.protect.p1': 'Ogni richiesta viaggia cifrata.',
@@ -276,7 +276,7 @@ const terms = {
   'terms.elsewhere.p6':
     'Segnala un problema: apre una issue pubblica di GitHub nel tuo browser o un’email privata al creatore di FluidEQ nella tua app di posta, oppure copia la segnalazione per te, con le righe di log recenti che puoi leggere prima di inviarla. FluidEQ non invia nulla da sé.',
   'terms.elsewhere.p7':
-    'Illuminazione e sfondi del desktop: l’illuminazione comunica solo con Razer Chroma e Windows su questo computer, e gli sfondi del desktop non vanno mai online.',
+    'Illuminazione: comunica solo con Razer Chroma e Windows su questo computer.',
   'terms.elsewhere.p8':
     'Il tuo browser: il pagamento dei crediti e di Plus su Stripe, la pagina di Stripe per gestire il tuo Plus e la pagina a cui riporta, i link di supporto, l’accesso con GitHub del Forum e una ricerca di testi o sottotitoli, che apre LRCLIB, Genius, Musixmatch o un sito di sottotitoli solo con l’artista e il titolo del brano o il titolo del video, si aprono lì, secondo le condizioni di quei siti.',
   'terms.elsewhere.p8Payouts':

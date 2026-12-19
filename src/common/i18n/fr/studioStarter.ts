@@ -9,6 +9,9 @@ const studioStarter = {
     "L'anneau : les basses en bas, les aigus en haut",
   'studioStarter.label.beat': 'Une onde traverse le sol',
   'studioStarter.label.drop': "L'anneau s'ouvre et change de couleurs",
+  'studioStarter.label.bars': 'Barres sur leur fréquence, graves à gauche',
+  'studioStarter.label.barsDrop':
+    'Les barres bondissent, leurs couleurs tournent',
   'studioStarter.title': 'Commencez ici',
   'studioStarter.count': '{done} sur {total}',
   'studioStarter.close': 'Fermer le guide',

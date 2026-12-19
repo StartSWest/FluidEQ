@@ -439,8 +439,7 @@ export const createMainWindowFactory = ({
       // of ours that carries a policy of its own needs a session of its own:
       // two policies both have to allow a thing, and this one refuses inline
       // script. The game card got its words from an inline script and was
-      // drawn blank until it was given one (`gameToast.ts`), and the wallpaper
-      // surfaces have had theirs from the start (`wallpaper/window.ts`).
+      // drawn blank until it was given one (`gameToast.ts`).
       callback({
         responseHeaders: {
           ...details.responseHeaders,

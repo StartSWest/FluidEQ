@@ -40,9 +40,28 @@ export default {
   'gaming.save.resetHint':
     'Descarta o ajuste deste jogo e começa de novo a partir do perfil.',
   'gaming.save.rename': 'Renomear esta cópia…',
+  'gaming.save.renameProfile': 'Renomear {profile}…',
+  'gaming.save.renameProfileHint':
+    'Todo jogo que parte dele mostra o novo nome.',
+  'gaming.save.share': 'Compartilhar {profile}',
+  'gaming.save.shareHint': 'Um link, um arquivo, a Comunidade ou o fórum.',
+  'gaming.save.shareTuned':
+    'Compartilha {profile} como está salvo. O ajuste deste jogo entra quando você atualizar o perfil.',
+  'gaming.save.back': 'Voltar',
   'gaming.save.delete': 'Excluir esta cópia',
   'gaming.save.deleteHint':
     'Remove este jogo e o ajuste dele. O perfil fica como está.',
+  'gaming.edit.copy': 'Editar uma cópia de {profile}',
+  'gaming.edit.copyHint':
+    'Molde aqui e guarde como um perfil seu. Descartar deixa este jogo como estava.',
+  'gaming.edit.own': 'Editar {profile}',
+  'gaming.edit.ownHint':
+    'Muda o próprio perfil, não só a cópia deste jogo. Descartar deixa os dois como estavam.',
+  'gaming.edit.save': 'Salvar perfil',
+  'gaming.edit.descCopy':
+    'A curva da cópia do seu perfil. Salvar perfil a guarda como um perfil seu, e este jogo parte dele.',
+  'gaming.edit.descOwn':
+    'A curva do seu perfil. Salvar perfil a guarda no perfil; os jogos que partiram dele mantêm suas próprias cópias.',
   'gaming.action.unload': 'Descarregar',
   'gaming.action.unloadHint': 'Seu som de música volta agora.',
   'gaming.action.try': 'Experimentar agora',
@@ -52,16 +71,20 @@ export default {
     'A cópia de {profile} deste jogo. Ajustado: {parts}. O perfil em si não é tocado.',
   'gaming.status.tunedNamed':
     '{copy}: a cópia de {profile} deste jogo. Ajustado: {parts}. O perfil em si não é tocado.',
+  'gaming.status.gone':
+    'O perfil de onde este jogo partiu foi apagado. O som fica com este jogo; Salvar como novo perfil o torna um perfil de novo.',
+  'gaming.status.sameNamed':
+    '{copy}: igual ao perfil. O que você mudar aqui fica com este jogo; o perfil em si nunca muda.',
   'gaming.status.same':
     'Igual ao perfil. O que você mudar aqui fica com este jogo; o perfil em si nunca muda.',
   'gaming.rail.game': 'Jogo',
-  'gaming.rail.sound': 'Som',
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': 'ajustado',
   'gaming.stage.footsteps': 'Filtro Jogo',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Curva',
   'gaming.curve.any': 'Qualquer jogo',
+  'gaming.curve.own': 'Sua própria curva',
   'gaming.editor.notLoaded': 'O som próprio de {game} não está tocando',
   'gaming.sheet.lead':
     'Seu som de música está tocando. Abaixo está o que {game} toca: Experimentar agora, ou Ajustar em qualquer parte, para ouvir e ajustar aqui mesmo.',
@@ -70,8 +93,6 @@ export default {
   'gaming.sheet.tuneRackHint':
     'Coloca o som próprio de {game} e abre seus estágios DSP.',
   'gaming.sheet.off': 'Desligado',
-  'gaming.sheet.none': 'Nenhuma',
-  'gaming.sheet.flat': 'Plano',
   'gaming.sheet.asMixed': 'Como mixado',
   'gaming.sheet.filterOff': 'O Filtro Jogo está desligado no som deste jogo.',
   'gaming.sheet.footstepsOn': 'Um passo baixo sobe enquanto chega',
@@ -84,23 +105,11 @@ export default {
     'Chuva, vento e zumbido como o jogo os fez',
   'gaming.sheet.calm': 'Acalmar até {db}',
   'gaming.sheet.alsoOn': 'Também ligado: {parts}',
-  'gaming.sheet.bands': 'Bandas',
-  'gaming.sheet.bandsNone':
-    'As bandas que você adicionar enquanto toca ficam com este jogo',
-  'gaming.sheet.bandsSome': 'As bandas próprias deste jogo, sobre a curva dele',
-  'gaming.sheet.toneOn': 'Ajustado',
-  'gaming.sheet.toneFlat': 'Graves, médios, agudos e inclinação em 0 dB',
-  'gaming.sheet.toneSet':
-    'Graves {bass} · Médios {mid} · Agudos {treble} · Inclinação {tilt}',
   'gaming.sheet.correction': 'Toca com uma correção de fones.',
   'gaming.sheet.rackOff': 'Todos os estágios do rack estão desligados.',
   'gaming.sheet.gameMode': 'Modo jogo ligado',
   'gaming.sheet.restOff': 'Desligados: {stages}',
   'gaming.sheet.dbUnit': 'dB',
-  'gaming.editor.eqNote':
-    'As bandas próprias deste jogo, desenhadas no gráfico acima quando ele aparece.',
-  'gaming.editor.curveNote':
-    'A correção de fone que este jogo toca, das suas curvas ou a de um fone, e cada curva aplicada com ela, cada uma com seu × para tirá-la.',
   'gaming.saveDialog.title': 'Salvar como perfil gamer',
   'gaming.saveDialog.hint':
     'Outros jogos podem partir dele, na lista de perfis gamer.',

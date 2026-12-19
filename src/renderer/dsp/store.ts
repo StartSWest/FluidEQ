@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react';
 import type { IEqualizerSnapshot } from '../../common/outputSettings';
 import { readOutputEditor } from '../utils/outputEditor';
 import { presetToneOf } from '../../common/dsp/presetTone';
+import withListenerStages from './listenerStages';
 import { setDspSourcePlayback } from './sourceAnalysis';
 
 import {
@@ -361,6 +362,15 @@ export const readDspSettings = (): IDspSettings => {
  */
 export const applyDspSettings = (next: IDspSettings): void => {
   settings = clampDspSettings(next);
+  // While a song's rack is lent, what is written down is the listener's own
+  // (`ownRack`), and the stages that are the listener's and no preset's go
+  // into it as they are set: switched on during a lent song, the Normalizer,
+  // the Crossfade and the Master were heard, never saved, and came back off
+  // at every reload (Ivan, 2026-12-06: "why normalizer and crossfade keep
+  // disabling ... and master, those are independent of presets").
+  if (ownRack) {
+    ownRack = withListenerStages(ownRack, settings);
+  }
   const id = readOutputEditor().editor?.device.id;
   if (id) {
     outputRacks.set(id, settings);

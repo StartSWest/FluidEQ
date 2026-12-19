@@ -31,6 +31,7 @@ import { TLibraryRepeat } from '../../../common/library/queue';
 import useTransportStrip from '../../audio/useTransportStrip';
 import useMediaQuery from '../../utils/useMediaQuery';
 import { useTranslation } from '../../utils/I18nContext';
+import useLetGoAnywhere from '../../utils/useLetGoAnywhere';
 import AnchoredMenu from '../../widgets/AnchoredMenu';
 import MenuIcon from '../../icons/MenuIcon';
 import SongEqBadge from '../../components/SongEqBadge';
@@ -472,6 +473,7 @@ const NowPlayingBar = ({
     setScrubMs(undefined);
     onSeek(value);
   }, [onSeek]);
+  const holdScrub = useLetGoAnywhere(commitScrub);
 
   if (!track) {
     return null;
@@ -536,9 +538,10 @@ const NowPlayingBar = ({
         // playhead straight back off the element, so by the time this
         // renders again `positionMs` is already the number the thumb is
         // showing and there is nothing to jump back from.
+        // Let go anywhere, over the line or off it: a release off it used
+        // to leave the drag held and the line frozen (`useLetGoAnywhere`).
         onChange={(event) => startScrub(Number(event.target.value))}
-        onPointerUp={commitScrub}
-        onPointerCancel={commitScrub}
+        onPointerDown={holdScrub}
         onKeyUp={commitScrub}
         onBlur={commitScrub}
       />

@@ -157,6 +157,9 @@ const studioChat = {
     'Сцена участника: ИИ спрашивает перед каждой командой',
   'studioChat.memberCopy.body':
     'Текст в её файлах может велеть ИИ что-то запустить, поэтому он спрашивает вас перед каждой командой. Сцену участника нельзя отметить как доверенную.',
+  'studioChat.elsewhere.title': 'FluidWallpapers отвечает в этом чате.',
+  'studioChat.elsewhere.body':
+    'То, что вы отправите, подождёт, пока ответ не закончится.',
   'studioChat.past.title': 'Прошлые чаты',
   'studioChat.past.empty':
     'Прошлых чатов пока нет. Когда вы начнёте новый чат, этот сохранится здесь.',
@@ -257,10 +260,6 @@ const studioChat = {
   'studioChat.queue.sendNowHint':
     'Останавливает текущий шаг Claude и передаёт всё это сейчас одним сообщением',
   'studioChat.step.times': '×{count}',
-  'studioChat.picked.lead':
-    'Выбрано в сцене (меняй только это, если я не скажу иначе):',
-  'studioChat.picked.label': 'Выбрано в сцене',
-  'studioChat.picked.remove': 'Убрать {name}',
   'studioChat.accounts.higgsfield': 'Higgsfield',
   'studioChat.accounts.higgsfieldReady': 'Подключён через ваш Claude Code',
   'studioChat.accounts.higgsfieldNote':

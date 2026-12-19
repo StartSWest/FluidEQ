@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { OFFICIAL_SITE_URL } from '../../common/branding';
 import { parseGalleryRow, type IGalleryScene } from '../../common/plusGallery';
+import { isPublicSceneMediaUrl } from '../../common/publicScenes';
 import { replaceFileNow } from '../asyncWriter';
 
 /**
@@ -48,6 +49,13 @@ export interface ICatalogScene extends IGalleryScene {
    * its file name carries; absent when it has none.
    */
   clip?: string;
+  /**
+   * The version's picture and clip as public copies (`common/publicScenes`),
+   * for somebody not signed in; absent until the site has copied them, and
+   * for any URL off the public prefix.
+   */
+  posterUrl?: string;
+  clipUrl?: string;
 }
 
 const UPLOAD_ID =
@@ -110,7 +118,15 @@ export const readCatalog = (body: unknown): ICatalogScene[] | undefined => {
       typeof row.clip === 'string' && UPLOAD_ID.test(row.clip)
         ? { clip: row.clip }
         : {};
-    return [{ ...scene, liked: false, added: false, ...clip }];
+    const poster = isPublicSceneMediaUrl(row.poster_url)
+      ? { posterUrl: row.poster_url }
+      : {};
+    const clipUrl = isPublicSceneMediaUrl(row.clip_url)
+      ? { clipUrl: row.clip_url }
+      : {};
+    return [
+      { ...scene, liked: false, added: false, ...clip, ...poster, ...clipUrl },
+    ];
   });
 };
 

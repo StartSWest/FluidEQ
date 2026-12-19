@@ -41,7 +41,7 @@ const subscription = {
   'subscription.scene.plus.body':
     '這個和其他所有場景，會員期間都可以。{prices}。',
   'subscription.scene.member.note':
-    '只要你有 Plus，它就會在圖表、桌面和燈光上播放。',
+    '只要你有 Plus，就能在圖表和燈光上播放，並在 FluidWallpapers 中於桌面播放。',
   'subscription.scene.member.keep':
     '希望 Plus 結束後也能保留？用一個點數保留它，永遠屬於你。',
   'subscription.scene.member.keepButton': '永久保留 · {credits}',
@@ -58,7 +58,7 @@ const subscription = {
     '場景中的所有場景，包括 FluidEQ 的和社群的。',
   'subscription.sheet.heading': '只要有 Plus，所有場景都能用',
   'subscription.sheet.lead':
-    '它們會在你的圖表、桌面和燈光上播放，在這裡和 FluidWallpapers 中，在你登入的每台電腦上。',
+    '它們在這裡於圖表和燈光上播放，在 FluidWallpapers 中於桌面播放，在你登入的每台電腦上都可以。',
   'subscription.sheet.choose': '付款方式',
   'subscription.sheet.renews':
     'Plus 會一直續訂，直到你取消。隨時可在 Stripe 頁面上取消。',
@@ -120,6 +120,60 @@ const subscription = {
   'subscription.everyScene.body':
     '此帳戶擁有畫廊中的所有場景，因此 Plus 不會為它增加任何內容。',
   'subscription.chip.until': 'Plus 至 {date}',
+  'subscription.trial.button': '免費試用 Plus {days} 天',
+  'subscription.trial.dialFree': '天免費',
+  'subscription.trial.title': 'Plus 免費 {days} 天',
+  'subscription.trial.lead':
+    '「場景」中的每個場景，在 FluidEQ 和 FluidWallpapers 中，整整一週。',
+  'subscription.trial.noCard': '不需信用卡',
+  'subscription.trial.noCardDetail': '不需填寫，不會扣款。',
+  'subscription.trial.ends': '到期就結束',
+  'subscription.trial.endsDetail': '{date} 結束，除非你在那之前選擇 Plus。',
+  'subscription.trial.kept': '你的場景會保留',
+  'subscription.trial.keptDetail': '用點數購買的場景永遠屬於你。',
+  'subscription.trial.start': '開始免費一週',
+  'subscription.trial.starting': '正在開始…',
+  'subscription.trial.plans': '改為查看方案',
+  'subscription.trial.once': '每個帳戶可免費試用一週。開始即表示你同意',
+  'subscription.trial.startedTitle': '你的免費一週已開始',
+  'subscription.trial.startedBody':
+    '在 {date} 之前所有場景都能播放。不會扣款。',
+  'subscription.trial.explore': '瀏覽場景',
+  'subscription.trial.daysLeft': '免費試用 · 還剩 {count} 天',
+  'subscription.trial.lastDay': '免費試用 · 最後一天',
+  'subscription.trial.lineEnds': '{date} 結束。不會扣款。',
+  'subscription.trial.keep': '繼續使用 Plus',
+  'subscription.trial.during':
+    '你正在免費試用中。選擇一個方案，{date} 之後繼續使用 Plus。',
+  'subscription.trial.reminderTitle': '你的免費一週將於 {date} 結束',
+  'subscription.trial.reminderBody':
+    '選擇 Plus 以保留所有場景。否則到期就結束，不會扣款。',
+  'subscription.trial.reminderDismiss': '收起',
+  'subscription.trial.endedTitle': '你的免費一週已結束',
+  'subscription.trial.endedBody': '沒有扣款。用點數購買的場景仍屬於你。',
+  'subscription.trial.endedDismiss': '以後再說',
+  'subscription.trial.exitTitle': '是什麼讓你沒有選擇 Plus？',
+  'subscription.trial.exitHint': '可選，點一下即可。',
+  'subscription.trial.exitThanks': '謝謝，這很有幫助。',
+  'subscription.trial.reasonPrice': '價格',
+  'subscription.trial.reasonNotEnough': '喜歡的場景不夠多',
+  'subscription.trial.reasonFreeIsEnough': '免費場景就夠了',
+  'subscription.trial.reasonNoTime': '沒時間試用',
+  'subscription.trial.reasonProblems': '有些功能不正常',
+  'subscription.trial.reasonPayment': '無法付款',
+  'subscription.trial.reasonOther': '其他',
+  'subscription.trial.ineligible': '這個帳戶已用過免費一週。',
+  'subscription.trial.unavailable': '免費一週目前無法使用。',
+  // A gift of Plus (premium 0144).
+  'subscription.pass.gift': '贈禮',
+  'subscription.gift.lineUntil':
+    '所有場景任你播放，贈禮至 {date} · 在 FluidWallpapers 中同樣有效',
+  'subscription.gift.line':
+    '所有場景任你播放，贈禮 · 在 FluidWallpapers 中同樣有效',
+  'subscription.gift.accountUntil':
+    '贈禮至 {date} · 在 FluidWallpapers 中同樣有效',
+  'subscription.gift.account':
+    '贈禮，無結束日期 · 在 FluidWallpapers 中同樣有效',
 } satisfies Partial<Dictionary>;
 
 export default subscription;

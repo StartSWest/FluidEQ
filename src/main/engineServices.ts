@@ -41,6 +41,7 @@ import { readAudioEngineStatus } from './engineStatus';
 import { registerAudioEngineIpc, TReflushResult } from './ipc/audioEngine';
 import { registerCurveComparisonIpc } from './ipc/curveComparison';
 import { registerMicSoundIpc } from './ipc/micSound';
+import { createMicFacts } from './micFacts';
 import { registerTrebleDesignIpc } from './ipc/trebleDesign';
 import type { IMainSession } from './mainSession';
 import {
@@ -299,6 +300,7 @@ export const registerEngineServices = ({
   });
   session.installedEngineVersion = engineIpc.installedEngineVersion;
 
+  const micFacts = createMicFacts();
   const micSound = registerMicSoundIpc({
     userDataDir,
     getEngine: () => session.audioEngine,
@@ -306,6 +308,7 @@ export const registerEngineServices = ({
     isEngineInstalled,
     getConfigPath,
     readMicEffects: readMicEffectsEnabled,
+    readMicFacts: micFacts.read,
     engineReads: async () => {
       try {
         return engineReadsOf(await engineIpc.installedEngineVersion());

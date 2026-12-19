@@ -37,6 +37,7 @@ import {
   LibraryUpNextStart,
 } from './LibraryUpNextControls';
 import { ROW_HEIGHT, SCROLL_STEP, upNextWindowFor } from './upNextWindow';
+import LibraryUpNextMenu, { type IUpNextMenuTarget } from './LibraryUpNextMenu';
 
 /**
  * How long the queue really is, as the header and the folded chip both say it.
@@ -257,6 +258,9 @@ const LibraryUpNext = ({
   }, []);
   const [paneHeight, setPaneHeight] = useState(0);
   const [draggingAt, setDraggingAt] = useState<number | undefined>(undefined);
+  // The row a right click landed on (`LibraryUpNextMenu`).
+  const [menu, setMenu] = useState<IUpNextMenuTarget>();
+  const closeMenu = useCallback(() => setMenu(undefined), []);
 
   // The scrollport's own height, watched rather than read once: this panel
   // folds and is resized by its edge, and the window is not a fixed size.
@@ -451,8 +455,16 @@ const LibraryUpNext = ({
                 key={entry.key}
                 className={`library-up-next__entry${
                   draggingAt === entry.position ? ' is-dragging' : ''
-                }`}
+                }${menu?.position === entry.position ? ' is-menu-open' : ''}`}
                 draggable
+                onContextMenu={(event) => {
+                  event.preventDefault();
+                  setMenu({
+                    anchor: event.currentTarget,
+                    track: entry.track,
+                    position: entry.position,
+                  });
+                }}
                 onDragStart={() => setDraggingAt(entry.position)}
                 onDragEnd={() => setDraggingAt(undefined)}
                 onDragOver={(event) => event.preventDefault()}
@@ -518,6 +530,11 @@ const LibraryUpNext = ({
           isQueueEmpty={trackCount === 0 && !isDrawingMore && !isUpNextSettling}
         />
       )}
+      <LibraryUpNextMenu
+        target={menu}
+        onPlay={jumpToQueuePosition}
+        onClose={closeMenu}
+      />
     </div>
   );
 };

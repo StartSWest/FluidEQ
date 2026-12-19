@@ -7,11 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useMemo } from 'react';
 import type { ScaleLinear, ScaleLogarithmic } from 'd3';
 import GridLine from '../graph/GridLine';
-import {
-  frequencyGridFor,
-  MINOR_RULE_INK,
-  liveLevelTicksFor,
-} from '../graph/graphPaper';
+import { frequencyGridFor, MINOR_RULE_INK } from '../graph/graphPaper';
+import { liveLevelRulesFor } from '../graph/sideFigureTicks';
 import type { IPlayerPaper } from './paperRules';
 
 interface IPlayerPaperProps {
@@ -44,7 +41,7 @@ const PlayerPaper = ({
   const [low, high] = frequency.domain().map(Number);
   const grid = frequencyGridFor(low, high);
   const levelTicks = useMemo(
-    () => liveLevelTicksFor(level).filter((tick) => level(tick) > 1),
+    () => liveLevelRulesFor(level).filter((tick) => level(tick) > 1),
     [level],
   );
 

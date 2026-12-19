@@ -58,10 +58,8 @@ import EqPresetSearch from './EqPresetSearch';
 import EqToneTab from './EqToneTab';
 import NewPresetButton from './ownPresets/NewPresetButton';
 import NewPresetDialog from './ownPresets/NewPresetDialog';
-import PresetCurveRail from './ownPresets/PresetCurveRail';
-import PresetEditStrip from './ownPresets/PresetEditStrip';
 import { useNewPresetDialogOpen } from './ownPresets/newPresetDialogState';
-import { usePresetEditSession } from './ownPresets/presetEditSession';
+import useLayerWake from './useLayerWake';
 
 type TEqPageViewProps = {
   bands: TEqPageBands;
@@ -85,17 +83,15 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
   // On the EQ page the row stands above the scrolling page, on the graph's
   // surface (`eqRowSlot.ts`); elsewhere it stays inline over the bands.
   const rowSlot = useEqRowSlot();
-  // One of the listener's presets open: its strip stands where the tab row
-  // stood and its bands where the open tab's page was (own presets,
-  // Direction A). Your EQ's bands, hooks and all, wait untouched underneath.
-  const isEditingPreset = usePresetEditSession() !== undefined;
+  // A preset of the listener's own being edited is not shown here: its curve
+  // is the DSP page's Curve filter and its bar stands over that page (Ivan,
+  // 2026-12-02, "One Curve filter"). This page is only Your EQ.
   const isNewPresetOpen = useNewPresetDialogOpen();
   const {
     filters,
     isLoading,
     selectedFilterIds,
     hoveredFilterId,
-    bypassed,
     t,
     frequencySortedFilters,
     density,
@@ -118,7 +114,6 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
     handleBandFrequencyReset,
     resetToneTab,
     isToneTabInUse,
-    toneCutCorners,
     addFilter,
     addFilterBeside,
     setFiltersEnabled,
@@ -130,9 +125,10 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
     setBandMenu,
   } = actions;
   const bandMenuFilter = bandMenu ? filters[bandMenu.filterId] : undefined;
-  // The EQ layer switched off from its chip: the bands stay where they are
-  // and edit nothing until it is back on.
-  const isEqOff = bypassed.includes('eq');
+  // The EQ layer switched off from its chip: the bands stay where they are,
+  // quiet, and the first press on them switches it back on (`useLayerWake`).
+  const eqWake = useLayerWake('eq');
+  const isEqOff = eqWake.isOff;
   // The bands the menu acts on: the whole selection when the clicked band is
   // in it, otherwise just the clicked band.
   let bandMenuFilters: IFilter[] = [];
@@ -188,29 +184,32 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
         <NewPresetButton />
       </>
     ),
+    // The curves menu here too: it is where the Tone's own line is switched
+    // off, and with no On on the tab this is the Tone page's way to do it
+    // without resetting the dials (Ivan, 2026-12-02).
     tone: (
-      <Button
-        ariaLabel={t('eq.tone.reset')}
-        title={t('eq.tone.reset')}
-        isDisabled={isToneDisabled || !isToneTabInUse}
-        className="small subtle"
-        handleChange={() => {
-          resetToneTab().catch(() => undefined);
-        }}
-      >
-        <MenuIcon name="reset" className="eq-toolbar__icon" />
-        <span>{t('eq.tone.reset')}</span>
-      </Button>
+      <>
+        <CurvesPicker />
+        {rule}
+        <Button
+          ariaLabel={t('eq.tone.reset')}
+          title={t('eq.tone.reset')}
+          isDisabled={isToneDisabled || !isToneTabInUse}
+          className="small subtle"
+          handleChange={() => {
+            resetToneTab().catch(() => undefined);
+          }}
+        >
+          <MenuIcon name="reset" className="eq-toolbar__icon" />
+          <span>{t('eq.tone.reset')}</span>
+        </Button>
+      </>
     ),
   };
-  const row = isEditingPreset ? (
-    <PresetEditStrip page="eq" />
-  ) : (
+  const row = (
     <EqLayerTabs
       active={tab}
       bandCount={frequencySortedFilters.length}
-      isToneOn={isToneTabInUse}
-      toneCutCorners={toneCutCorners}
       tools={tools[tab]}
     />
   );
@@ -253,17 +252,10 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
       <OutputEditingNotice />
       {/* The same popover beside a handle on the graph, whichever layer tab is
           open: the graph's handles are the bands on every one of them. */}
-      {!isEditingPreset && (
-        <EqBandPopoverOnGraph
-          bands={bands}
-          actions={actions}
-          popover={popover}
-        />
-      )}
+      <EqBandPopoverOnGraph bands={bands} actions={actions} popover={popover} />
       {rowSlot === undefined ? row : rowSlot && createPortal(row, rowSlot)}
       {isNewPresetOpen && <NewPresetDialog />}
-      {isEditingPreset && <PresetCurveRail />}
-      {!isEditingPreset && tab === 'bands' && (
+      {tab === 'bands' && (
         <div
           id={eqLayerPanelId('bands')}
           role="tabpanel"
@@ -287,13 +279,16 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
             could aim at. Each band keeps a floor of its own instead and the
             row runs past the edge, which is a thing you can scroll. */}
           <BandLevels row={bandsElement} />
-          {/* With the EQ layer off its bands edit nothing, by pointer or by
-            key: `inert`, where the stylesheet alone left every slider a
+          {/* With the EQ layer off its bands edit nothing, by pointer, key
+            or wheel: each is spent on switching the layer back on
+            (`useLayerWake`), where the stylesheet alone left every slider a
             tab stop that still moved its band. */}
           <div
             className="bands-rail"
             ref={attachRail}
-            inert={isEqOff || undefined}
+            onPointerDownCapture={eqWake.onPointerDownCapture}
+            onWheelCapture={eqWake.onWheelCapture}
+            onKeyDownCapture={eqWake.onKeyDownCapture}
           >
             {/* No arrows while the bands are placed across the plot: every one
               of them is inside its width by construction, and the few pixels
@@ -400,7 +395,7 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
           </div>
         </div>
       )}
-      {!isEditingPreset && tab === 'preset' && (
+      {tab === 'preset' && (
         <div
           id={eqLayerPanelId('preset')}
           role="tabpanel"
@@ -410,7 +405,7 @@ const EqPageView = ({ bands, actions, tab }: TEqPageViewProps) => {
           <EqPresetTab />
         </div>
       )}
-      {!isEditingPreset && tab === 'tone' && (
+      {tab === 'tone' && (
         <div
           id={eqLayerPanelId('tone')}
           role="tabpanel"

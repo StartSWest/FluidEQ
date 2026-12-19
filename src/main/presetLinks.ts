@@ -6,6 +6,11 @@ import {
   PRESET_LINK_ARRIVED,
   PRESET_LINK_TAKE,
 } from '../common/presetLinkChannels';
+import {
+  GAMING_LINK_ARRIVED,
+  GAMING_LINK_TAKE,
+  sharedGamingIdOfAppLink,
+} from '../common/gamingShare/sharedGamingLink';
 import { sharedPresetIdOfAppLink } from '../common/presetShare/sharedPresetLink';
 
 /**
@@ -26,6 +31,11 @@ import { sharedPresetIdOfAppLink } from '../common/presetShare/sharedPresetLink'
  * can do is put up "Add this preset?": nothing is saved or played until the
  * listener presses Add there, so a page that opens a link on its own costs a
  * card, nothing more.
+ *
+ * `fluideq://gaming/<id>` is a shared Gaming profile's link
+ * (`https://fluideq.com/g/<id>`), held to the same exact shape and kept
+ * and handed over the same way, on channels of its own: the window asks
+ * "Add this Gaming profile?" for one and "Add this preset?" for the other.
  *
  * A link can arrive before the window is there to ask — FluidEQ started by
  * the link itself — so the last one waits here until the window takes it.
@@ -61,10 +71,50 @@ export const presetLinkInArgs = (
   return found;
 };
 
+const NAMES_GAMING_LINK = /^fluideq:\/*gaming/i;
+
+/** The id a whole `fluideq://gaming/<id>` address carries; undefined otherwise. */
+export const gamingLinkIdOf = (value: string): string | undefined =>
+  sharedGamingIdOfAppLink(value);
+
+/** The Gaming profile link among a launch's arguments, read as a preset's is. */
+export const gamingLinkInArgs = (
+  argv: readonly string[],
+): string | undefined => {
+  let found: string | undefined;
+  argv.forEach((arg) => {
+    const id = gamingLinkIdOf(arg);
+    if (id) {
+      found ??= id;
+    } else if (NAMES_GAMING_LINK.test(arg)) {
+      log.warn(
+        `A Gaming profile link that is not exactly fluideq://gaming/<id> was dropped: ${JSON.stringify(
+          arg.slice(0, 80),
+        )}`,
+      );
+    }
+  });
+  return found;
+};
+
 type TWindowOf = () => BrowserWindow | null | undefined;
 
 let waiting: string | undefined;
+let waitingGaming: string | undefined;
 let windowOf: TWindowOf = () => undefined;
+
+/** The window brought forward and told a link came, if it is up. */
+const tellWindow = (channel: string): void => {
+  const target = windowOf();
+  if (target && !target.isDestroyed()) {
+    if (target.isMinimized()) {
+      target.restore();
+    }
+    target.show();
+    target.focus();
+    target.webContents.send(channel);
+  }
+};
 
 /**
  * A preset link arrived: kept for the window, the window brought forward and
@@ -74,15 +124,13 @@ let windowOf: TWindowOf = () => undefined;
  */
 export const receivePresetLink = (id: string): void => {
   waiting = id;
-  const target = windowOf();
-  if (target && !target.isDestroyed()) {
-    if (target.isMinimized()) {
-      target.restore();
-    }
-    target.show();
-    target.focus();
-    target.webContents.send(PRESET_LINK_ARRIVED);
-  }
+  tellWindow(PRESET_LINK_ARRIVED);
+};
+
+/** A Gaming profile link arrived: kept and told as a preset's is. */
+export const receiveGamingLink = (id: string): void => {
+  waitingGaming = id;
+  tellWindow(GAMING_LINK_ARRIVED);
 };
 
 /**
@@ -93,6 +141,14 @@ export const receivePresetLink = (id: string): void => {
 export const registerPresetLinks = (getMainWindow: TWindowOf): void => {
   windowOf = getMainWindow;
   app.on('open-url', (event, url) => {
+    if (NAMES_GAMING_LINK.test(url)) {
+      event.preventDefault();
+      const gaming = gamingLinkInArgs([url]);
+      if (gaming) {
+        receiveGamingLink(gaming);
+      }
+      return;
+    }
     if (!NAMES_PRESET_LINK.test(url)) {
       return;
     }
@@ -106,6 +162,15 @@ export const registerPresetLinks = (getMainWindow: TWindowOf): void => {
   if (launched) {
     receivePresetLink(launched);
   }
+  const launchedGaming = gamingLinkInArgs(process.argv);
+  if (launchedGaming) {
+    receiveGamingLink(launchedGaming);
+  }
+  ipcMain.handle(GAMING_LINK_TAKE, () => {
+    const id = waitingGaming;
+    waitingGaming = undefined;
+    return id;
+  });
   ipcMain.handle(PRESET_LINK_TAKE, () => {
     const id = waiting;
     waiting = undefined;

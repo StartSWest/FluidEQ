@@ -8,14 +8,6 @@ import { Dictionary } from '../en';
 
 /** Portuguese of `./en.ts`, the Linux wording; see there. */
 const pt: Partial<Dictionary> = {
-  'wallpaper.manage.empty':
-    'Todos os monitores mostram o fundo habitual da área de trabalho.',
-  'wallpaper.monitor.ordinary': 'Fundo da área de trabalho',
-  'wallpaper.pause.locked': 'Em pausa enquanto o ecrã está bloqueado',
-  'wallpaper.error.unsupported':
-    'Os fundos do ambiente de trabalho requerem GNOME e a extensão FluidEQ Desktop.',
-  'wallpaper.error.host':
-    'A cena não conseguiu aceder ao ambiente de trabalho. Ative FluidEQ Desktop em Extensões e tente novamente.',
   'app.menu.restartAudio': 'Reiniciar o áudio',
   'restart.title': 'Reiniciar o áudio',
   'restart.failed': 'Não foi possível reiniciar o áudio.',
@@ -45,7 +37,7 @@ const pt: Partial<Dictionary> = {
   'convolution.notice.fluid':
     'O catálogo para download é fornecido pelo AutoEq. Cada download corresponde à taxa em que sua saída funciona, e o Motor FluidEQ converte sozinho qualquer outra taxa.',
   'settingsReset.body':
-    'O gráfico e suas cenas, Cores da janela, o player, a Biblioteca, onde cada página ficou, Animações, Iniciar com a sessão e o fundo da área de trabalho voltam a ser como em uma nova instalação do FluidEQ.',
+    'O gráfico e suas cenas, Cores da janela, o player, a Biblioteca, onde cada página ficou, Animações e Iniciar com a sessão voltam a ser como em uma nova instalação do FluidEQ.',
   'app.processes.hint':
     'O seu sistema dá a todos eles o nome do app, porque são o mesmo programa. Isto é o que cada um faz na realidade pelo FluidEQ.',
   'app.processes.what.engine':
@@ -89,9 +81,9 @@ const pt: Partial<Dictionary> = {
   'help.start.tip':
     'O EQ em todo o sistema no Linux precisa do PipeWire ou do PulseAudio, que todos os ambientes de trabalho atuais usam. Com o FluidEQ aberto, tudo o que você toca passa por ele; ao sair, seu som volta intacto.',
   'help.window.tip':
-    'O menu Ajuda abre este guia, Novidades, a solução de problemas de áudio e Relatar um problema. O menu ≡ ao lado dele tem duas colunas. À esquerda: o cartão do motor, Corrigir problemas de áudio, Reiniciar o áudio, a Tecla liga/desliga, a importação de configurações de EQ ou de uma resposta ao impulso, Processos, que mostra o que cada parte do FluidEQ está usando, Redefinir todas as configurações, as animações, Iniciar com a sessão (o FluidEQ então inicia na bandeja e molda o seu som sem abrir nenhuma janela) e o idioma. À direita, a aparência da janela: Brilho, Tom (as duas amostras dele são a cor da janela e uma segunda cor para um degradê), Colorir o ícone (desligado no início; deixa os ícones da bandeja e do menu dela nas cores da janela), os deslizantes do EQ e Definir como fundo da área de trabalho. Os avisos se empilham no canto inferior direito da janela. O botão depois dos menus transforma a janela no Player compacto. No maior zoom, as abas que não cabem mais vão para o topo do menu ≡, as menos usadas primeiro.',
+    'O menu Ajuda abre este guia, Novidades, a solução de problemas de áudio e Relatar um problema. O menu ≡ ao lado dele tem duas colunas. À esquerda: o cartão do motor, Corrigir problemas de áudio, Reiniciar o áudio, a Tecla liga/desliga, a importação de configurações de EQ ou de uma resposta ao impulso, Processos, que mostra o que cada parte do FluidEQ está usando, Redefinir todas as configurações, as animações, Iniciar com a sessão (o FluidEQ então inicia na bandeja e molda o seu som sem abrir nenhuma janela) e o idioma. À direita, a aparência da janela: Brilho, Tom (as duas amostras dele são a cor da janela e uma segunda cor para um degradê), Colorir o ícone (desligado no início; deixa os ícones da bandeja e do menu dela nas cores da janela) e os deslizantes do EQ. Os avisos se empilham no canto inferior direito da janela. O botão depois dos menus transforma a janela no Player compacto. No maior zoom, as abas que não cabem mais vão para o topo do menu ≡, as menos usadas primeiro.',
   'help.window.actions':
-    'Duas colunas. Comandos e comportamento: o motor, Corrigir problemas de áudio, Reiniciar o áudio, a Tecla liga/desliga (um atalho que desliga e liga todo o processamento do FluidEQ enquanto outro app está na frente; nenhum no início, e um cartão sobre as outras janelas confirma cada troca), a importação de configurações de EQ ou de uma resposta ao impulso, Processos, Redefinir todas as configurações, as animações, Iniciar com a sessão e o idioma. Aparência: Brilho, Tom e a segunda cor dele, Colorir o ícone, os deslizantes do EQ e Definir como fundo da área de trabalho.',
+    'Duas colunas. Comandos e comportamento: o motor, Corrigir problemas de áudio, Reiniciar o áudio, a Tecla liga/desliga (um atalho que desliga e liga todo o processamento do FluidEQ enquanto outro app está na frente; nenhum no início, e um cartão sobre as outras janelas confirma cada troca), a importação de configurações de EQ ou de uma resposta ao impulso, Processos, Redefinir todas as configurações, as animações, Iniciar com a sessão e o idioma. Aparência: Brilho, Tom e a segunda cor dele, Colorir o ícone e os deslizantes do EQ.',
   'help.player.tip':
     'O volume do player é o do seu computador, então ele ajusta o nível de tudo o que o computador toca. Se o player acabar fora da tela, clique com o botão direito no ícone do FluidEQ na barra superior e escolha Recuperar a janela.',
   'help.player.volume':
@@ -138,7 +130,7 @@ const pt: Partial<Dictionary> = {
     'Ainda com problema depois disso? Use **{report}** no mesmo menu: ele reúne os registros, remove tudo o que possa identificar você e mostra tudo antes de enviar.',
   'help.window.plus': 'Cenas: a galeria e o Estúdio.',
   'help.plus.intro':
-    'A conta é opcional: tudo o que era gratuito funciona neste computador sem ela. Conectado, a aba Cenas reúne a Galeria, o Estúdio e o fundo da área de trabalho. O Plus, a assinatura de cenas, toca todas as cenas da Galeria enquanto você for membro, tanto no FluidEQ quanto no FluidWallpapers. Um crédito guarda uma cena para sempre, com ou sem o Plus; uma conta confirmada recebe 1 crédito grátis, e os pacotes de créditos são pagos uma única vez.',
+    'A conta é opcional: tudo o que era gratuito funciona neste computador sem ela. Conectado, a aba Cenas reúne a Galeria e o Estúdio. O Plus, a assinatura de cenas, toca todas as cenas da Galeria enquanto você for membro, tanto no FluidEQ quanto no FluidWallpapers. Um crédito guarda uma cena para sempre, com ou sem o Plus; uma conta confirmada recebe 1 crédito grátis, e os pacotes de créditos são pagos uma única vez.',
 };
 
 export default pt;

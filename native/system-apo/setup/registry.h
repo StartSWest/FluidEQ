@@ -68,9 +68,16 @@ bool read_fx_values(const std::wstring& guid, FxValues& out,
  * the vendor's own registration in the two older shapes, and this program has
  * no business editing them — the guarantee lives here rather than in the
  * planner so that no future rule can quietly break it.
+ *
+ * `own_record` is the record of an output's own effects somebody switched
+ * off (`output_effects.h`), and only those two commands pass one: with it, a
+ * vendor's value may be removed while the record holds exactly that value,
+ * and written back into an absent one exactly as the record has it. Without
+ * it, as everywhere else, neither.
  */
 bool write_fx_values(const std::wstring& guid, const FxValues& before,
-                     const FxValues& after, std::wstring& error);
+                     const FxValues& after, std::wstring& error,
+                     const FxValues* own_record = nullptr);
 
 }  // namespace fluideq_engine::setup
 

@@ -106,6 +106,7 @@ const eq = {
   'eq.mode.yourEq': 'Your EQ',
   'eq.mode.curves': 'Corrections',
   'graph.resize': 'Drag to resize the graph',
+  'graph.foldHint': 'Release to hide the graph',
   'graph.view.title': 'How much of the screen the graph gets',
   'graph.view.normal': 'View',
   'graph.view.fullscreen': 'Full screen',
@@ -142,7 +143,7 @@ const eq = {
   'graph.analyserSlopeValue': '{value} dB/oct',
   'graph.legend.slope': 'Slope {value} dB/oct',
   'graph.analyserSlopeLookHint':
-    'Only the Analysis looks draw a spectrum this can tip',
+    'Only the Analysis looks and the scenes draw a spectrum this can tip',
   'graph.item.grid': 'grid',
   'graph.item.meter': 'level meter',
   'graph.waveHeight': 'Wave height',
@@ -385,6 +386,12 @@ const eq = {
   'graph.picker.emptyCategory': 'None of your scenes are in this category yet.',
   'graph.picker.browseCategory': 'See this category in the gallery',
   'graph.picker.everything': 'Everything',
+  'graph.picker.favorites': 'Favourites',
+  'graph.picker.star': 'Add “{name}” to Favourites',
+  'graph.picker.unstar': 'Remove “{name}” from Favourites',
+  'graph.picker.noFavorites': 'No favourites yet',
+  'graph.picker.noFavoritesHint':
+    'Press the star on any style or scene to keep it here.',
   'graph.picker.fresh': 'New and updated',
   'graph.picker.allScenes': 'All scenes',
   'graph.picker.places': 'Browse styles and scenes',
@@ -587,6 +594,28 @@ const eq = {
   'output.mapping.live': 'Live tuning attached',
   'output.hint':
     'Edits save to the profile that is on and follow this output whenever Windows selects it.',
+  'output.own.title': 'This output’s own effects',
+  'output.own.on': 'Running alongside FluidEQ',
+  'output.own.off': 'Off. Only FluidEQ processes this output',
+  'output.own.about':
+    'What this output’s maker and Windows put on its sound, such as THX or a sound card’s software. Off, only FluidEQ processes this output; back on, they are exactly as they were.',
+  'output.own.showEffects': 'Show the effects',
+  'output.own.hideEffects': 'Hide the effects',
+  'output.own.prompt':
+    'Windows asks for permission each time, and sound stops for a moment.',
+  'output.own.working': 'Waiting for Windows…',
+  'output.own.declined': 'Windows did not give permission, so nothing changed.',
+  'output.own.failed': 'It could not be changed on this output.',
+  'output.own.windows': 'Part of Windows',
+  'output.own.unnamed': 'Unnamed effect',
+  'output.own.inside': 'Inside the device or its maker’s app',
+  'output.own.insideAbout':
+    'Anything set there keeps playing either way. Turn it off in that app.',
+  'output.spatial.title': 'Windows spatial sound',
+  'output.spatial.on': 'Windows spatial sound, on for this output',
+  'output.spatial.unnamed': 'Spatial sound',
+  'output.spatial.about':
+    'It plays alongside FluidEQ, and only Windows can turn it off: in Sound settings, on this output’s page.',
   'extraOutput.singlePlayer': 'One player at a time',
   'extraOutput.singlePlayerHint':
     'Starting something here pauses the rest of the machine, and the other way round.',
@@ -749,8 +778,6 @@ const eq = {
   'eq.tabs.aria': 'EQ layers',
   'eq.tabs.bands': 'Your EQ',
   'eq.tabs.preset': 'Preset',
-  'eq.tabs.toneOn': 'On',
-  'eq.tabs.toneOff': 'Off',
   'eq.tone.reset': 'Reset Tone',
   'eq.tone.note':
     'Bass, Mid, Treble and Tilt are a layer of their own, drawn as the Tone line on the graph. Your bands stay as you set them.',

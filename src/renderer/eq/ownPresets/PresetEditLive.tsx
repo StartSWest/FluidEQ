@@ -10,9 +10,13 @@ import { dspPresetVoicing } from '../../../common/dsp/presetVoicing';
 import type { ErrorDescription } from '../../../common/errors';
 import { useDspSettings } from '../../dsp/store';
 import { useFluidEqLayers } from '../../utils/FluidEqContext';
-import { queueDraftCurve } from './draftCurveSend';
+import { queueDraftCurve, settleDraftCurve } from './draftCurveSend';
 import { draftCurveOf } from './presetEditBands';
-import { markPresetEditDirty, usePresetEditSession } from './presetEditSession';
+import {
+  endPresetEditSession,
+  markPresetEditDirty,
+  usePresetEditSession,
+} from './presetEditSession';
 
 /**
  * What makes a preset being edited audible, mounted once in the shell so it
@@ -47,6 +51,22 @@ const PresetEditLive = () => {
       onError: (error) => setGlobalError(error as ErrorDescription),
     });
   }, [curve, presetId, setGlobalError, setVoicing]);
+
+  // Another preset picked while a copy is open — the chain's picker, the
+  // title plate, the amp's — throws the copy away and takes its bar down,
+  // and what was picked keeps playing (Ivan, 2026-12-03: the bar said
+  // "Editing Pop Rock (copy)" over Dance-pop). Not Discard: that puts back
+  // the sound from before the session, over the pick. The rack names the
+  // session's id all session long, and an edit of it names none (`''`, the
+  // rack modified), so only a pick names another. The curve still waiting to
+  // go out is dropped, or it would land on the engine after the pick's.
+  const pickedId = dsp.presetId;
+  useEffect(() => {
+    if (presetId !== undefined && pickedId !== '' && pickedId !== presetId) {
+      settleDraftCurve(true).catch(() => undefined);
+      endPresetEditSession();
+    }
+  }, [pickedId, presetId]);
 
   // The rack the session started on, read on the render that began it: the
   // session puts its rack on in the same turn it opens (`usePresetEditActions`).

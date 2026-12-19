@@ -42,12 +42,7 @@ if (process.platform === 'linux') {
 require('./build-native-dsp');
 
 if (process.platform === 'linux') {
-  [
-    'FluidEQ-Engine',
-    'FluidEQ-Volume',
-    'FluidEQ-Media',
-    'FluidEQ-Wallpaper',
-  ].forEach((name) => {
+  ['FluidEQ-Engine', 'FluidEQ-Volume', 'FluidEQ-Media'].forEach((name) => {
     if (!fs.existsSync(path.join(root, 'native/.build/bin', name))) {
       throw new Error(`The Linux native build did not produce ${name}.`);
     }

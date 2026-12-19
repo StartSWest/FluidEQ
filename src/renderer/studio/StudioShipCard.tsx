@@ -14,13 +14,10 @@ interface IStudioShipCardProps {
   onPublish: () => void;
   exporting: boolean;
   onExport: () => void;
-  /** Absent on a computer that cannot put a visualizer on its desktop. */
-  onSetDesktop: (() => void) | undefined;
-  settingDesktop: boolean;
   /**
    * Why the scene does not play yet, in plain words (`unfitReason.ts`):
-   * said under "Put on desktop" while it is off, so the press is never one
-   * that does nothing. Absent while the scene is only still being built.
+   * said under Export while it is off, so the press is never one that does
+   * nothing. Absent while the scene is only still being built.
    */
   unfitReason: string | undefined;
   /** Brings the scene's problems under the stage into view. */
@@ -65,8 +62,6 @@ export default function StudioShipCard({
   onPublish,
   exporting,
   onExport,
-  onSetDesktop,
-  settingDesktop,
   unfitReason,
   onShowProblems,
   publishCall,
@@ -88,22 +83,8 @@ export default function StudioShipCard({
           onExport();
         }
       },
-    },
-  ];
-  if (onSetDesktop) {
-    more.push({
-      key: 'desktop',
-      glyph: 'monitor',
-      label: t('studio.action.desktop'),
-      busy: settingDesktop,
-      disabled: unfit,
-      onSelect: () => {
-        if (!settingDesktop) {
-          onSetDesktop();
-        }
-      },
       // Said only while the item is off: the menu shows a why for nothing else.
-      ...(unfitReason
+      ...(unfit && unfitReason
         ? {
             why: {
               reason: t('studio.unfit.lead', { reason: unfitReason }),
@@ -113,8 +94,8 @@ export default function StudioShipCard({
             },
           }
         : {}),
-    });
-  }
+    },
+  ];
   return (
     <div
       className="studio-ship"

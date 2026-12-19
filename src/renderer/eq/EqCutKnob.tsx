@@ -12,6 +12,7 @@ import SteppedKnob from '../widgets/SteppedKnob';
 import { setEqCut } from '../utils/equalizerApi';
 import { useFluidEqLayers } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
+import useLayerWake from './useLayerWake';
 
 const LABELS: Readonly<
   Record<TEqCut, Readonly<Record<'name' | 'hint', TranslationKey>>>
@@ -43,8 +44,12 @@ export default function EqCutKnob({ cut }: { cut: TEqCut }) {
   const [turnedTo, setTurnedTo] = useState<number>();
   const wanted = useRef<number | undefined>(undefined);
   const writing = useRef(false);
+  // The cuts play with the Tone (`eqCutsHeard`): a turn while it is switched
+  // off switches it back on, so the change is heard.
+  const { wake } = useLayerWake('tone');
 
   const write = async (slope: number) => {
+    wake();
     wanted.current = slope;
     setTurnedTo(slope);
     if (writing.current) {

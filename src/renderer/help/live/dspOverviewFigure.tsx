@@ -42,6 +42,8 @@ const ENABLED: Record<TDspSection, boolean> = {
   deEsser: true,
   exciter: true,
   bassForge: false,
+  // Pop plays its tone as a curve in the main EQ.
+  curve: true,
   eq: true,
   footsteps: false,
   bassPunch: true,
@@ -176,6 +178,7 @@ export default function DspOverviewDrawing() {
           active="maximizer"
           onSelect={nothing}
           enabled={ENABLED}
+          changed={[]}
           onToggle={nothing}
           filtersDisabled={false}
           playbackDisabled={false}

@@ -19,6 +19,7 @@ import {
 import { isAmbientMode, useWindowTintMode } from '../utils/sceneTintStore';
 import StudioAmbientIcon from './StudioAmbientIcon';
 import StudioInfo from './StudioInfo';
+import StudioResetButton from './StudioResetButton';
 import StudioPalette from './StudioPalette';
 import StudioColour from './StudioColour';
 import SceneChoice from '../graph/SceneChoice';
@@ -140,6 +141,8 @@ function Group({
   canReset,
   resetsTo,
   onReset,
+  onUndo,
+  idle,
   children,
 }: {
   title: string;
@@ -151,23 +154,22 @@ function Group({
   /** Where Reset puts these, said on the button so it is read before it is pressed. */
   resetsTo: string;
   onReset: () => void;
+  onUndo?: (() => void) | undefined;
+  idle: boolean;
   children: ReactNode;
 }) {
-  const { t } = useTranslation();
   return (
     <section className="studio-settings__group">
       <div className="studio-tune__head">
         <span className="studio-card__eyebrow">{title}</span>
         <StudioInfo text={lead} />
-        <button
-          type="button"
-          className="studio-settings__reset"
-          title={resetsTo}
-          disabled={!canReset}
-          onClick={onReset}
-        >
-          {t('studio.settings.reset')}
-        </button>
+        <StudioResetButton
+          canReset={canReset}
+          resetsTo={resetsTo}
+          onReset={onReset}
+          onUndo={onUndo}
+          idle={idle}
+        />
       </div>
       {note && <span className="studio-tune__lead">{note}</span>}
       {children}
@@ -207,6 +209,9 @@ interface IStudioSettingsProps {
   onCommit: () => void;
   onResetParams: () => void;
   onResetResponse: () => void;
+  /** Right after a Reset of either group, until it is changed again. */
+  onUndoParams?: (() => void) | undefined;
+  onUndoResponse?: (() => void) | undefined;
   /**
    * The scene's ambient controls (`useStudioAmbientTuning.ts`), when it has
    * any: its elements in the window, shown in the Ambient mode.
@@ -261,6 +266,8 @@ export default function StudioSettings({
   onCommit,
   onResetParams,
   onResetResponse,
+  onUndoParams,
+  onUndoResponse,
   ambient,
   palettes,
   colours,
@@ -307,9 +314,11 @@ export default function StudioSettings({
           <Group
             title={t('studio.settings.controls')}
             lead={t('studio.settings.controlsLead')}
-            canReset={canResetParams && !idle}
+            canReset={canResetParams}
             resetsTo={resetsTo}
             onReset={onResetParams}
+            onUndo={onUndoParams}
+            idle={idle}
           >
             {controls.map((param) => {
               const value = values[param.id] ?? param.value;
@@ -405,9 +414,11 @@ export default function StudioSettings({
         <Group
           title={t('studio.settings.response')}
           lead={t('studio.settings.responseLead')}
-          canReset={canResetResponse && !idle}
+          canReset={canResetResponse}
           resetsTo={resetsTo}
           onReset={onResetResponse}
+          onUndo={onUndoResponse}
+          idle={idle}
         >
           {RESPONSE_KEYS.map((key) => (
             <Setting
@@ -436,9 +447,11 @@ export default function StudioSettings({
             title={t('studio.settings.ambient')}
             lead={t('studio.settings.ambientLead')}
             note={ambientShows ? undefined : t('studio.settings.ambientOff')}
-            canReset={ambient.canReset && !idle}
+            canReset={ambient.canReset}
             resetsTo={resetsTo}
             onReset={ambient.reset}
+            onUndo={ambient.undo}
+            idle={idle}
           >
             {ambient.params.map((param) => {
               const value = ambient.values[param.id] ?? param.value;

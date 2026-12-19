@@ -70,14 +70,14 @@ docker run --rm \
       -DCMAKE_TOOLCHAIN_FILE=/src/linux/toolchain.cmake \
       -DFEQ_BUILD_REVISION=portable -DFEQ_PIPEWIRE_HEADERS=/tmp/pwh >/dev/null
     cmake --build /tmp/build -j2 \
-      --target fluideq-linux-engine fluideq-dsp-host fluideq-linux-volume fluideq-linux-media fluideq-linux-wallpaper
+      --target fluideq-linux-engine fluideq-dsp-host fluideq-linux-volume fluideq-linux-media
     install -m 0755 /tmp/build/bin/FluidEQ-Engine /tmp/build/bin/FluidEQ-DSP \
-      /tmp/build/bin/FluidEQ-Volume /tmp/build/bin/FluidEQ-Media /tmp/build/bin/FluidEQ-Wallpaper /out/
-    chown "$OWNER" /out/FluidEQ-Engine /out/FluidEQ-DSP /out/FluidEQ-Volume /out/FluidEQ-Media /out/FluidEQ-Wallpaper
+      /tmp/build/bin/FluidEQ-Volume /tmp/build/bin/FluidEQ-Media /out/
+    chown "$OWNER" /out/FluidEQ-Engine /out/FluidEQ-DSP /out/FluidEQ-Volume /out/FluidEQ-Media
     echo "highest glibc symbol each binary needs:"
-    for binary in /out/FluidEQ-Engine /out/FluidEQ-DSP /out/FluidEQ-Volume /out/FluidEQ-Media /out/FluidEQ-Wallpaper; do
+    for binary in /out/FluidEQ-Engine /out/FluidEQ-DSP /out/FluidEQ-Volume /out/FluidEQ-Media; do
       printf "  %s: " "$(basename "$binary")"
       objdump -T "$binary" | grep -o "GLIBC_[0-9.]*" | sort -uV | tail -1
     done
   '
-echo "build-portable: $out/FluidEQ-Engine, $out/FluidEQ-DSP, $out/FluidEQ-Volume, $out/FluidEQ-Media and $out/FluidEQ-Wallpaper"
+echo "build-portable: $out/FluidEQ-Engine, $out/FluidEQ-DSP, $out/FluidEQ-Volume and $out/FluidEQ-Media"

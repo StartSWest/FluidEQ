@@ -91,6 +91,12 @@ vec3 worldTerrainNormal(vec2 at) {
  * sRGB values), so a hook can tile textures of its own from it: a material's
  * `map` repeats the artwork only when its region is the whole picture, and a
  * world with bark and ground in one atlas had no way to tile either.
+ *
+ * `uSpectrumRect` is handed to every material but deliberately NOT declared
+ * here: a hook that reads it declares it itself, as Glacier's tubes,
+ * Galaxy's arms and Hyperdrive's metal always have. Declaring it here too
+ * made each of those a redefinition, and the three worlds failed to compile
+ * and played their skies (2026-12-07).
  */
 const CONTRACT_UNIFORMS = `
 uniform float uTime;

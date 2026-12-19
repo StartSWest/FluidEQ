@@ -344,23 +344,6 @@ const tour = {
   'tour.visualizers.imageAlt':
     'Alpine, a scene of mountains over a lake at night, playing on the graph under the EQ curves, with four more scenes below it.',
 
-  'tour.desktop.kicker': 'DESKTOP BACKGROUND',
-  'tour.desktop.title': 'Your music behind your desktop',
-  'tour.desktop.subtitle': 'A scene on every monitor',
-  'tour.desktop.lead':
-    'Put a scene behind your desktop icons. It moves with whatever you are listening to, or calmly on its own, and every monitor can show a scene of its own.',
-  'tour.desktop.point1':
-    'Pick monitors on a map of your desk, each with its own scene.',
-  'tour.desktop.point2':
-    'It pauses while windows cover the monitor, when the PC is locked and on battery.',
-  'tour.desktop.point3':
-    'It comes back by itself the next time FluidEQ starts.',
-  'tour.desktop.how':
-    'With a scene on the graph, press the monitor button beside its name, or choose View → Set as desktop background.',
-  'tour.desktop.open': 'Open EQ',
-  'tour.desktop.imageAlt':
-    'Three monitors, each showing a scene — Aurora, Alpine and Neon City — behind its desktop icons and taskbar.',
-
   'tour.lighting.kicker': 'DYNAMIC LIGHTING',
   'tour.lighting.title': 'Your desk lights up with the scene',
   'tour.lighting.subtitle': 'Beta · your RGB devices follow the scene',

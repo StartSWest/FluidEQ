@@ -1,0 +1,130 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+@use 'libraryTokens' as *;
+
+// A look's star in the picker and the Favorites place it fills
+// (`LookFavoriteStar.tsx`, `lookFavorites.ts`). Filled in `$ink-star` when
+// on, as the Library's favourite star is, so the same fact reads the same
+// way in both.
+@mixin styles {
+  // Laid over the picture exactly - the item's width at the stills' 16:9,
+  // the same box the trash can's question covers - so the star finds the
+  // picture's lower corner on a tile of any width. The other three corners
+  // are taken: the flags at the top start, the trash can and report flag at
+  // the top end, "Playing" at the bottom end. Only the star takes the
+  // pointer; the rest of the picture is still the tile's to pick.
+  .look-picker__star-spot {
+    position: absolute;
+    inset: 0 0 auto;
+    display: grid;
+    box-sizing: border-box;
+    aspect-ratio: 16 / 9;
+    align-items: end;
+    justify-items: start;
+    padding: 6px;
+    pointer-events: none;
+  }
+
+  .look-picker__star {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    color: $text-primary;
+    border: 0;
+    border-radius: $radius-xs;
+    background: color-mix(in srgb, $surface-menu-top 86%, transparent);
+    opacity: 0;
+    pointer-events: auto;
+    cursor: pointer;
+    transition:
+      opacity 120ms ease,
+      color 120ms ease;
+
+    &:hover {
+      color: $ink-star;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+      opacity: 1;
+    }
+
+    // On a starred look the star stays, so a grid's favourites can be
+    // picked out at a glance.
+    &.is-on {
+      color: $ink-star;
+      opacity: 1;
+
+      .look-picker__star-icon {
+        fill: currentcolor;
+      }
+    }
+  }
+
+  .look-picker__star-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .look-picker__item:hover .look-picker__star,
+  .look-picker__item:focus-within .look-picker__star {
+    opacity: 1;
+  }
+
+  // In Details the star is a column of its own at the row's end, always
+  // there, ahead of the room the report flag and the trash can arrive in.
+  .look-picker__details .look-picker__star-spot {
+    inset-block: 50% auto;
+    inset-inline: auto 66px;
+    aspect-ratio: auto;
+    padding: 0;
+    translate: 0 -50%;
+  }
+
+  .look-picker__details .look-picker__star {
+    color: $text-faint;
+    background: transparent;
+    opacity: 1;
+
+    &:hover,
+    &.is-on {
+      color: $ink-star;
+    }
+  }
+
+  // An empty Favorites says how to fill it, under the star it is filled by.
+  .look-picker__empty--favorites {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $spacing-s;
+
+    > p {
+      display: grid;
+      max-width: 34ch;
+      gap: 4px;
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    strong {
+      color: $text-primary;
+      font-weight: $weight-semibold;
+    }
+  }
+
+  .look-picker__empty-star {
+    width: 28px;
+    height: 28px;
+    color: $text-faint;
+  }
+}

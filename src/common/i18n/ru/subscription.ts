@@ -42,7 +42,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.scene.plus.body':
     'Эта и все остальные, пока вы участник. {prices}.',
   'subscription.scene.member.note':
-    'Работает на графике, рабочем столе и в подсветке, пока у вас есть Plus.',
+    'Играет на графике и в подсветке, а на рабочем столе — в FluidWallpapers, пока у вас есть Plus.',
   'subscription.scene.member.keep':
     'Хотите её и после Plus? Оставьте её за кредит — навсегда вашей.',
   'subscription.scene.member.keepButton': 'Оставить навсегда · {credits}',
@@ -59,7 +59,7 @@ const subscription: Partial<Dictionary> = {
     'Все сцены из раздела «Сцены»: от FluidEQ и от сообщества.',
   'subscription.sheet.heading': 'Все сцены, пока у вас есть Plus',
   'subscription.sheet.lead':
-    'Они работают на графике, рабочем столе и в подсветке — здесь и в FluidWallpapers, на каждом компьютере, где вы входите в аккаунт.',
+    'Они играют здесь на графике и в подсветке, а на рабочем столе — в FluidWallpapers, на каждом компьютере, где вы входите в аккаунт.',
   'subscription.sheet.choose': 'Как платить',
   'subscription.sheet.renews':
     'Plus продлевается, пока вы его не отмените. Отменить можно в любой момент на странице Stripe.',
@@ -131,6 +131,66 @@ const subscription: Partial<Dictionary> = {
   'subscription.everyScene.body':
     'Этому аккаунту принадлежат все сцены галереи, поэтому Plus ему ничего не добавляет.',
   'subscription.chip.until': 'Plus до {date}',
+  'subscription.trial.button': 'Попробовать Plus бесплатно ({days} дн.)',
+  'subscription.trial.dialFree': 'дн. бесплатно',
+  'subscription.trial.title': 'Plus бесплатно на {days} дн.',
+  'subscription.trial.lead':
+    'Каждая сцена в разделе «Сцены», в FluidEQ и FluidWallpapers, целую неделю.',
+  'subscription.trial.noCard': 'Без карты',
+  'subscription.trial.noCardDetail':
+    'Ничего не нужно вводить, ничего не списывается.',
+  'subscription.trial.ends': 'Она просто закончится',
+  'subscription.trial.endsDetail': '{date}, если вы не выберете Plus раньше.',
+  'subscription.trial.kept': 'Ваши сцены останутся',
+  'subscription.trial.keptDetail':
+    'Сцены, купленные за кредиты, остаются вашими навсегда.',
+  'subscription.trial.start': 'Начать бесплатную неделю',
+  'subscription.trial.starting': 'Запуск…',
+  'subscription.trial.plans': 'Посмотреть тарифы',
+  'subscription.trial.once':
+    'Одна бесплатная неделя на аккаунт. Начиная её, вы принимаете',
+  'subscription.trial.startedTitle': 'Ваша бесплатная неделя началась',
+  'subscription.trial.startedBody':
+    'Все сцены доступны до {date}. Ничего не будет списано.',
+  'subscription.trial.explore': 'Смотреть сцены',
+  'subscription.trial.daysLeft': 'Бесплатная неделя · осталось дней: {count}',
+  'subscription.trial.lastDay': 'Бесплатная неделя · последний день',
+  'subscription.trial.lineEnds': 'Закончится {date}. Ничего не списывается.',
+  'subscription.trial.keep': 'Оставить Plus',
+  'subscription.trial.during':
+    'У вас бесплатная неделя. Выберите тариф, чтобы сохранить Plus после {date}.',
+  'subscription.trial.reminderTitle':
+    'Ваша бесплатная неделя закончится {date}',
+  'subscription.trial.reminderBody':
+    'Выберите Plus, чтобы сохранить все сцены. Иначе она просто закончится, и ничего не будет списано.',
+  'subscription.trial.reminderDismiss': 'Скрыть',
+  'subscription.trial.endedTitle': 'Ваша бесплатная неделя закончилась',
+  'subscription.trial.endedBody':
+    'Ничего не было списано. Сцены, купленные за кредиты, остаются вашими.',
+  'subscription.trial.endedDismiss': 'Не сейчас',
+  'subscription.trial.exitTitle': 'Что помешало вам выбрать Plus?',
+  'subscription.trial.exitHint': 'Необязательно, одно касание.',
+  'subscription.trial.exitThanks': 'Спасибо, это помогает.',
+  'subscription.trial.reasonPrice': 'Цена',
+  'subscription.trial.reasonNotEnough': 'Мало сцен, которые мне нравятся',
+  'subscription.trial.reasonFreeIsEnough': 'Мне хватает бесплатных сцен',
+  'subscription.trial.reasonNoTime': 'Не было времени попробовать',
+  'subscription.trial.reasonProblems': 'Что-то не работало',
+  'subscription.trial.reasonPayment': 'Не получилось оплатить',
+  'subscription.trial.reasonOther': 'Другое',
+  'subscription.trial.ineligible':
+    'У этого аккаунта уже была бесплатная неделя.',
+  'subscription.trial.unavailable': 'Бесплатная неделя сейчас недоступна.',
+  // A gift of Plus (premium 0144).
+  'subscription.pass.gift': 'Подарок',
+  'subscription.gift.lineUntil':
+    'Все сцены доступны вам, подарок до {date} · работает и в FluidWallpapers',
+  'subscription.gift.line':
+    'Все сцены доступны вам, подарок · работает и в FluidWallpapers',
+  'subscription.gift.accountUntil':
+    'Подарок до {date} · работает и в FluidWallpapers',
+  'subscription.gift.account':
+    'Подарок без даты окончания · работает и в FluidWallpapers',
 };
 
 export default subscription;

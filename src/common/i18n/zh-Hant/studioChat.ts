@@ -150,6 +150,8 @@ const studioChat = {
   'studioChat.memberCopy.title': '成員的場景：AI 每個指令前都會詢問',
   'studioChat.memberCopy.body':
     '它檔案中的文字可能讓 AI 執行某些內容，因此每個指令前都會先詢問你。成員的場景無法標記為可信。',
+  'studioChat.elsewhere.title': 'FluidWallpapers 正在這個聊天中回覆。',
+  'studioChat.elsewhere.body': '你傳送的內容會等它結束後再送出。',
   'studioChat.past.title': '過去的聊天記錄',
   'studioChat.past.empty':
     '還沒有更早的聊天記錄。開始新的聊天會將這個聊天保留在這裡。',
@@ -246,9 +248,6 @@ const studioChat = {
   'studioChat.queue.sendNowHint':
     '停止克勞德正在進行的步驟並立即閱讀這些內容，作為一條訊息',
   'studioChat.step.times': '×{count}',
-  'studioChat.picked.lead': '在場景中選取（除非我另有說明，只改這些）：',
-  'studioChat.picked.label': '在場景中選取',
-  'studioChat.picked.remove': '移除 {name}',
   'studioChat.accounts.higgsfield': 'Higgsfield',
   'studioChat.accounts.higgsfieldReady': '已透過您的 Claude Code 連線',
   'studioChat.accounts.higgsfieldNote':

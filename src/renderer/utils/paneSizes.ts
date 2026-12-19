@@ -90,15 +90,15 @@ const LEGACY_EDITOR_SHARE_KEY = 'fluideq.editorShare';
 const LEGACY_EDITOR_HEIGHT_KEY = 'fluideq.editorHeight';
 
 /**
- * How the window is divided the very first time it opens: seven parts to the
- * editor above, three to the graph below.
- *
- * Seventy is where the editing goes: bands, voicing, a video. The graph is a
- * reading of what those are doing and thirty per cent of a window is plenty to
- * read it in — and it is the pane with a mouse-friendly divider right above it
- * for anyone who disagrees.
+ * How a page other than the EQ's divides the window until its divider is
+ * moved: six parts to the page above, four to the graph under it, the two
+ * one card (Ivan's pick A, 2026-12-05). At three parts, the old default, a
+ * 1600x950 window gave the graph 255px, under the 300 its legend needs to
+ * stand written out (`GraphCornerLegend`), so on every such page it opened
+ * folded to dots with the looks' capsule over the curve. A short window
+ * still opens the graph as a strip (`shortWindowPaneKey`).
  */
-const EDITOR_DEFAULT_SHARE = 0.7;
+const EDITOR_DEFAULT_SHARE = 0.6;
 
 interface ISplittable {
   /** What the two panes have between them right now. */
@@ -166,11 +166,9 @@ const measureHead = (column: HTMLElement) => {
  */
 const measureSeam = (column: HTMLElement) => {
   const gap = parseFloat(getComputedStyle(column).rowGap) || 0;
-  // The EQ page with its graph above divides with the Library's splitter
-  // (`GraphPaneSplitter`), every other page with `PaneResizer`.
-  const divider = column.querySelector(
-    ':scope > :is(.pane-resizer, .graph-pane-splitter)',
-  );
+  // Every page divides with the Library's splitter (`GraphPaneSplitter`),
+  // which takes no room where the graph and the page are one card.
+  const divider = column.querySelector(':scope > .graph-pane-splitter');
   if (!(divider instanceof HTMLElement)) {
     return gap * 2;
   }
@@ -265,6 +263,16 @@ let cachedSplittable = measureSplittableHeight();
  */
 const ceilingForSinglePane = () =>
   Math.max(PANE_MIN_HEIGHT, cachedSplittable.room - PANE_MIN_HEIGHT);
+
+/**
+ * Whether a divider carried to `asked` — the page's height the pointer asks
+ * for, before any clamp — has taken the graph under the page half its floor
+ * past that floor: where a drag puts the graph away rather than resizes it
+ * (`useGraphPaneResize`). Half the floor, so a drag that only meant to make
+ * the graph as small as it goes, and overshot a little, keeps it.
+ */
+export const foldsGraphBelow = (asked: number) =>
+  asked > ceilingForSinglePane() + PANE_MIN_HEIGHT / 2;
 
 /** Floor only. Used where a second pane is absorbing the difference. */
 export const clampToMinimum = (value: number) =>

@@ -173,7 +173,33 @@ export interface IForumTopic extends IForumTopicSummary {
   commentsCursor?: string;
   /** The reader may edit the title. Absent when read signed out. */
   canEditTitle?: boolean;
+  /**
+   * The reader wrote this post and it is a preset's, on the Presets board:
+   * they may delete it, the whole topic with its likes and replies (Ivan,
+   * 2026-12-01: "users should be able to delete their own presets from the
+   * forums"). Never set on somebody else's post, even for a maintainer whom
+   * GitHub would let delete it: the Forum deletes only what is the reader's.
+   */
+  canDeleteOwnPreset?: boolean;
 }
+
+/**
+ * The Presets board's slug: the repository's own "Presets" category, where a
+ * shared preset is a post (`presetTopic.ts`, `forumPresetPosts.ts`, and the
+ * site's delete route, which deletes nothing outside it).
+ */
+export const FORUM_PRESETS_BOARD = 'presets';
+
+/**
+ * The Gaming presets board's slug, beside Presets: a shared Gaming profile
+ * is a post there (Ivan, 2026-12-03), held to the same rules — one name per
+ * post, the author's own to take out, update or delete.
+ */
+export const FORUM_GAMING_PRESETS_BOARD = 'gaming-presets';
+
+/** A board whose posts carry a code Community lists. */
+export const isCommunityBoard = (board: string): boolean =>
+  board === FORUM_PRESETS_BOARD || board === FORUM_GAMING_PRESETS_BOARD;
 
 export interface IForumTopicPage {
   topics: IForumTopicSummary[];
@@ -212,6 +238,10 @@ export type TForumFailure =
   | 'not_found'
   | 'rejected'
   | 'unconfigured'
+  /** FluidEQ's own server, which deletes a member's preset post, is off. */
+  | 'unavailable'
+  /** A preset post named like one Community already lists (`presetNames.ts`). */
+  | 'name_taken'
   | 'cancelled';
 
 export interface IForumFailure {

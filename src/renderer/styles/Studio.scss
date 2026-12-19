@@ -542,6 +542,18 @@ $studio-stage-floor: 148px;
   }
 }
 
+// "3 of 23" between the arrows: the arrows' own place in the list. Never
+// wraps or shrinks; the picker beside it gives up the width instead, since a
+// project's name already truncates.
+.studio-projects-position {
+  flex: none;
+  padding-inline: 3px;
+  color: $text-muted;
+  font-size: $text-small;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .studio-projects-step.button.small {
   flex: 0 0 30px;
   width: 30px;

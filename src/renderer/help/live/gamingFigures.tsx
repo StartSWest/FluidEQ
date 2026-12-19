@@ -59,7 +59,7 @@ const GAMES: readonly IGameProfile[] = [
   },
 ];
 
-const TUNED: readonly TGamingStage[] = ['footsteps', 'mainEq', 'curve'];
+const TUNED: readonly TGamingStage[] = ['footsteps', 'curve'];
 
 /**
  * What a ready-made profile's first copy plays, as main makes it from the
@@ -142,7 +142,11 @@ const GamingLabDrawing = () => {
                     onSaveNew={nothing}
                     onUpdate={nothing}
                     onReset={nothing}
-                    onRename={nothing}
+                    rename={{
+                      target: 'copy',
+                      current: profile.name,
+                      onRename: nothing,
+                    }}
                     onDelete={nothing}
                   />
                   <button type="button" className="button small">
@@ -179,15 +183,11 @@ export const GamingPartsDrawing = () => {
           <div className="gaming-lab__main">
             <section className="gaming-panel" aria-label={shown.name}>
               <div className="dsp-body gaming-panel__body">
-                <GamingStageRail
-                  active="footsteps"
-                  onSelect={nothing}
-                  tuned={TUNED}
-                />
+                <GamingStageRail onSelect={nothing} tuned={TUNED} />
                 <GamingStageWaiting
                   game={shown}
                   sound={soundOfProfile(gamingProfileOf(shown))}
-                  stage="footsteps"
+                  tuned={TUNED}
                   isBusy={false}
                   onTune={nothing}
                 />

@@ -28,6 +28,7 @@ import {
   readSurfaceAlpha,
 } from '../utils/theme';
 import { spectrumInk } from './dspInks';
+import curveInkRgba from './curveInk';
 import { drawEarTag, isHeardOn, rackPlaysEars } from './dspEqEars';
 import {
   GRAB_RADIUS,
@@ -85,6 +86,13 @@ interface IDspEqGraphProps {
    * band of the main EQ opens, so the two EQs are worked the same way.
    */
   onMenu: (index: number, x: number, y: number) => void;
+  /**
+   * The colour the curve and its handles are drawn in, as CSS: the theme's
+   * accent when absent. The Curve card draws a draft in the preset's violet.
+   */
+  ink?: string;
+  /** A curve drawn faintly dashed behind, as it was before it was changed. */
+  original?: IEqSettings;
 }
 
 /**
@@ -118,6 +126,8 @@ const DspEqGraph = ({
   onChange,
   onCommit,
   onMenu,
+  ink,
+  original,
 }: IDspEqGraphProps) => {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -136,6 +146,8 @@ const DspEqGraph = ({
     sampleRate: number;
     matched: boolean;
     selected: number;
+    ink?: string;
+    original?: IEqSettings;
     /** The strings the canvas draws. Through the ref like everything else,
      * so switching language repaints without rebuilding the observer. */
     t: (
@@ -154,6 +166,8 @@ const DspEqGraph = ({
   view.current.matched = matched;
   view.current.selected = selected;
   view.current.t = t;
+  view.current.ink = ink;
+  view.current.original = original;
 
   /** CSS pixels of the drawing area, read from the element each paint. */
   const boxRef = useRef({ width: 0, height: HEIGHT });
@@ -195,6 +209,7 @@ const DspEqGraph = ({
     /** The right ear's curve, while a band is kept to one ear. */
     let plotRight = new Float64Array(0);
     const responsesFor = createEqResponses();
+    const originalResponsesFor = createEqResponses();
     /** The live spectrum's reading and its ballistics (`dspEqSpectrum.ts`). */
     const spectrum = createEqSpectrum();
     const canvas = canvasRef.current;
@@ -338,7 +353,17 @@ const DspEqGraph = ({
         matched: playsMatched,
         selected: pick,
         t: translate,
+        ink: inkCss,
+        original: originalEq,
       } = view.current;
+      const accent = (alpha: number, fallback: string) =>
+        inkCss === undefined
+          ? readAccent(alpha, fallback)
+          : curveInkRgba(inkCss, alpha, false);
+      const accentLight = (alpha: number, fallback: string) =>
+        inkCss === undefined
+          ? readAccentLight(alpha, fallback)
+          : curveInkRgba(inkCss, alpha, true);
       // Local to the paint, from the box just measured: the module-scope maths
       // takes the size rather than closing over it.
       const W = boxRef.current.width;
@@ -359,8 +384,8 @@ const DspEqGraph = ({
         ratio,
         textInk,
         readInk(1),
-        readAccent(1, '#00e5cf'),
-        readAccentLight(1, '#a1fcff'),
+        accent(1, '#00e5cf'),
+        accentLight(1, '#a1fcff'),
         readSurface('--surface-block', ''),
         readSurface('--surface-base', ''),
         liveEq,
@@ -368,6 +393,7 @@ const DspEqGraph = ({
         playsMatched,
         pick,
         translate,
+        originalEq,
       ];
       const overStale =
         settling ||
@@ -520,7 +546,7 @@ const DspEqGraph = ({
           }
           const isPick = index === pick;
           pen.strokeStyle = isPick
-            ? readAccentLight(0.55, 'rgba(156,255,244,0.55)')
+            ? accentLight(0.55, 'rgba(156,255,244,0.55)')
             : readInk(0.15);
           pen.lineWidth = isPick ? 1.5 : 1;
           pen.stroke();
@@ -614,6 +640,36 @@ const DspEqGraph = ({
           plotRight[i] = twoEared ? right : total;
         }
 
+        // Where the curve came from, under it: faint and dashed in the
+        // window's own ink, so it reads as a trace of what was, never as a
+        // second curve to drag.
+        if (originalEq) {
+          const was = originalResponsesFor(
+            originalEq,
+            rate,
+            playsMatched,
+            steps,
+          );
+          pen.beginPath();
+          for (let i = 0; i <= steps; i += 1) {
+            let level = was.subsonic ? was.subsonic[i] : 0;
+            was.bands.forEach((response) => {
+              level += response ? response[i] : 0;
+            });
+            const y = Y(level);
+            if (i === 0) {
+              pen.moveTo(X(was.hz[i]), y);
+            } else {
+              pen.lineTo(X(was.hz[i]), y);
+            }
+          }
+          pen.strokeStyle = readInk(0.5);
+          pen.lineWidth = 1.5;
+          pen.setLineDash([5, 4]);
+          pen.stroke();
+          pen.setLineDash([]);
+        }
+
         // The right ear first, so the left — the solid line — is painted over
         // it where the two meet. Dashed longer and fuller than the at-rest
         // twin, which is a third of the curve's weight: the two must not be
@@ -628,7 +684,7 @@ const DspEqGraph = ({
               pen.lineTo(X(plotHz[i]), y);
             }
           }
-          pen.strokeStyle = readAccent(0.9, 'rgba(0,229,207,0.9)');
+          pen.strokeStyle = accent(0.9, 'rgba(0,229,207,0.9)');
           pen.lineWidth = 2.5;
           pen.setLineDash([9, 7]);
           pen.stroke();
@@ -648,7 +704,7 @@ const DspEqGraph = ({
           }
           // The curve's own colour at a third of its weight, so it reads as the
           // same line somewhere else rather than as a second, unrelated trace.
-          pen.strokeStyle = readAccent(0.32, 'rgba(0,229,207,0.32)');
+          pen.strokeStyle = accent(0.32, 'rgba(0,229,207,0.32)');
           pen.lineWidth = 1.5;
           pen.setLineDash([6, 4]);
           pen.stroke();
@@ -665,7 +721,7 @@ const DspEqGraph = ({
             pen.lineTo(X(hz), y);
           }
         }
-        pen.strokeStyle = readAccent(1, '#00e5cf');
+        pen.strokeStyle = accent(1, '#00e5cf');
         pen.lineWidth = 2.5;
         pen.lineJoin = 'round';
         pen.stroke();
@@ -686,8 +742,8 @@ const DspEqGraph = ({
         pen.lineTo(X(MIN_HZ), Y(0));
         pen.closePath();
         const boostShade = pen.createLinearGradient(0, PAD_T, 0, Y(0));
-        boostShade.addColorStop(0, readAccent(0.16, 'rgba(0,229,207,0.16)'));
-        boostShade.addColorStop(1, readAccent(0.035, 'rgba(0,229,207,0.035)'));
+        boostShade.addColorStop(0, accent(0.16, 'rgba(0,229,207,0.16)'));
+        boostShade.addColorStop(1, accent(0.035, 'rgba(0,229,207,0.035)'));
         pen.fillStyle = boostShade;
         pen.fill();
 
@@ -829,12 +885,12 @@ const DspEqGraph = ({
           [
             {
               phase: 0.6,
-              colour: readAccent(0.42, 'rgba(0,229,207,0.42)'),
+              colour: accent(0.42, 'rgba(0,229,207,0.42)'),
               width: 1.2,
             },
             {
               phase: -0.9,
-              colour: readAccentLight(0.28, 'rgba(156,255,244,0.28)'),
+              colour: accentLight(0.28, 'rgba(156,255,244,0.28)'),
               width: 1,
             },
           ].forEach(({ phase, colour, width }) => {
@@ -894,7 +950,7 @@ const DspEqGraph = ({
           // plot rather than as a knob standing on it. The cyan ring below is
           // what marks it; the fill only has to hide the curve behind it.
           pen.fillStyle = isPick
-            ? readAccent(1, '#00e5cf')
+            ? accent(1, '#00e5cf')
             : readSurfaceAlpha(
                 '--surface-block',
                 0.92,
@@ -903,7 +959,7 @@ const DspEqGraph = ({
           pen.fill();
           pen.strokeStyle = isPick
             ? readInk(1)
-            : readAccent(0.7, 'rgba(0,229,207,0.7)');
+            : accent(0.7, 'rgba(0,229,207,0.7)');
           pen.lineWidth = 2;
           pen.stroke();
           // Which ear, beside the handle, on a band kept to one.
@@ -917,7 +973,7 @@ const DspEqGraph = ({
                   ? 'eq.channels.letter.left'
                   : 'eq.channels.letter.right',
               ),
-              readAccentLight(1, '#a1fcff'),
+              accentLight(1, '#a1fcff'),
               readSurfaceAlpha('--surface-base', 1, '#061821'),
               one.ear === 'left',
             );

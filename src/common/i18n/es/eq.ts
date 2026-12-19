@@ -108,6 +108,7 @@ const eq: Partial<Dictionary> = {
   'eq.mode.yourEq': 'Tu EQ',
   'eq.mode.curves': 'Correcciones',
   'graph.resize': 'Arrastra para cambiar el tamaño de la gráfica',
+  'graph.foldHint': 'Suelta para ocultar la gráfica',
   'graph.view.title': 'Cuánto espacio ocupa la gráfica',
   'graph.view.normal': 'Vista',
   'graph.view.fullscreen': 'Pantalla completa',
@@ -144,7 +145,7 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeValue': '{value} dB/oct',
   'graph.legend.slope': 'Pendiente {value} dB/oct',
   'graph.analyserSlopeLookHint':
-    'Solo los estilos de Análisis dibujan un espectro que se pueda inclinar',
+    'Solo los estilos de Análisis y las escenas dibujan un espectro que se pueda inclinar',
   'graph.item.grid': 'la cuadrícula',
   'graph.item.meter': 'el medidor de nivel',
   'graph.waveHeight': 'Altura de la onda',
@@ -378,6 +379,12 @@ const eq: Partial<Dictionary> = {
   'graph.picker.emptyCategory': 'Todavía no tienes escenas en esta categoría.',
   'graph.picker.browseCategory': 'Ver esta categoría en la galería',
   'graph.picker.everything': 'Todo',
+  'graph.picker.favorites': 'Favoritos',
+  'graph.picker.star': 'Añadir “{name}” a Favoritos',
+  'graph.picker.unstar': 'Quitar “{name}” de Favoritos',
+  'graph.picker.noFavorites': 'Aún no hay favoritos',
+  'graph.picker.noFavoritesHint':
+    'Pulsa la estrella de cualquier estilo o escena para guardarlo aquí.',
   'graph.picker.fresh': 'Nuevas y actualizadas',
   'graph.picker.allScenes': 'Todas las escenas',
   'graph.picker.places': 'Explorar estilos y escenas',
@@ -581,6 +588,28 @@ const eq: Partial<Dictionary> = {
   'output.mapping.live': 'Ajuste en directo asociado',
   'output.hint':
     'Los cambios se guardan en el perfil activo y acompañan a esta salida siempre que Windows la seleccione.',
+  'output.own.title': 'Efectos propios de esta salida',
+  'output.own.on': 'Funcionan junto a FluidEQ',
+  'output.own.off': 'Desactivados. Solo FluidEQ procesa esta salida',
+  'output.own.about':
+    'Lo que el fabricante de esta salida y Windows ponen en su sonido, como THX o el software de una tarjeta de sonido. Desactivados, solo FluidEQ procesa esta salida; al volver a activarlos quedan exactamente como estaban.',
+  'output.own.showEffects': 'Mostrar los efectos',
+  'output.own.hideEffects': 'Ocultar los efectos',
+  'output.own.prompt':
+    'Windows pide permiso cada vez y el sonido se corta un momento.',
+  'output.own.working': 'Esperando a Windows…',
+  'output.own.declined': 'Windows no dio permiso, así que no cambió nada.',
+  'output.own.failed': 'No se pudo cambiar en esta salida.',
+  'output.own.windows': 'Parte de Windows',
+  'output.own.unnamed': 'Efecto sin nombre',
+  'output.own.inside': 'Dentro del dispositivo o de la app de su fabricante',
+  'output.own.insideAbout':
+    'Lo que se ajuste ahí sigue sonando de todos modos. Desactívalo en esa app.',
+  'output.spatial.title': 'Sonido espacial de Windows',
+  'output.spatial.on': 'Sonido espacial de Windows, activado en esta salida',
+  'output.spatial.unnamed': 'Sonido espacial',
+  'output.spatial.about':
+    'Suena junto con FluidEQ, y solo Windows puede desactivarlo: en la configuración de sonido, en la página de esta salida.',
   'extraOutput.singlePlayer': 'Un solo reproductor',
   'extraOutput.singlePlayerHint':
     'Si empieza algo aquí, se pausa lo demás del sistema, y al revés.',
@@ -746,8 +775,6 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'Capas del EQ',
   'eq.tabs.bands': 'Tu EQ',
   'eq.tabs.preset': 'Preset',
-  'eq.tabs.toneOn': 'Activado',
-  'eq.tabs.toneOff': 'Apagado',
   'eq.tone.reset': 'Restablecer tono',
   'eq.tone.note':
     'Graves, Medios, Agudos e Inclinación son una capa propia, dibujada como la línea de Tono en la gráfica. Tus bandas se quedan como las dejaste.',

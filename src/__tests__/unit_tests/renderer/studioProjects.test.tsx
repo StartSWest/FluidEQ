@@ -20,6 +20,7 @@ import {
   MAX_VERSION_NOTE,
   notesAsWritten,
 } from '../../../common/sceneVersionNote';
+import { DEFAULT_STUDIO_WAVE } from '../../../renderer/studio/studioWave';
 
 // The recorder's own tests cover media/lifecycle. Dialog cases receive a
 // completed camera result while exercising the real category/note/cover gates.
@@ -286,6 +287,7 @@ describe('the publish dialog', () => {
         identity={CITY}
         pack={pack}
         tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
         draft={draft({ suggestedNotes: FIRST_LINE })}
@@ -331,6 +333,7 @@ describe('the publish dialog', () => {
         identity={CITY}
         pack={pack}
         tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
         draft={draft({ published, ...extra })}
@@ -379,6 +382,7 @@ describe('the publish dialog', () => {
         identity={CITY}
         pack={pack}
         tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
         draft={draft({ suggestedNotes: FIRST_LINE })}
@@ -433,6 +437,7 @@ describe('the publish dialog', () => {
         identity={CITY}
         pack={pack}
         tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
         draft={draft({ held: 7 })}
@@ -449,6 +454,7 @@ describe('the publish dialog', () => {
         identity={CITY}
         pack={pack}
         tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
         draft={draft()}
@@ -470,6 +476,7 @@ describe('the publish dialog', () => {
         identity={CITY}
         pack={pack}
         tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
         onCapture={jest.fn()}
         onChoose={onChoose}
         draft={draft()}
@@ -489,6 +496,7 @@ describe('the publish dialog', () => {
         identity={CITY}
         pack={pack}
         tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
         draft={draft({
@@ -517,6 +525,7 @@ describe('the publish dialog', () => {
         identity={CITY}
         pack={pack}
         tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
         draft={draft({
@@ -600,6 +609,7 @@ describe('the publish dialog', () => {
         identity={CITY}
         pack={pack}
         tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
         draft={draft({ published, ...extra })}
@@ -774,6 +784,7 @@ describe('the publish dialog', () => {
         identity={CITY}
         pack={pack}
         tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
         draft={draft({

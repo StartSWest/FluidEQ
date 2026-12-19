@@ -3,16 +3,16 @@
 import { useState } from 'react';
 import { useAccount } from '../account/accountStore';
 import Glyph from '../community/Glyph';
-import { OPENING_KIND, useGalleryList } from '../plus/galleryStore';
+import { useGalleryList } from '../plus/galleryStore';
 import { gallerySeenAt, scenesNewSince } from '../plus/gallerySeen';
 import { useTranslation } from '../utils/I18nContext';
 import openLookPickerPlace from './lookPickerPlaces';
 
 /**
  * The gallery's newest page, the one the count is read from: the list a
- * visit to the gallery opens on, types and all, so it is asked once.
+ * visit to the gallery opens on, so it is asked once.
  */
-const NEWEST = { sort: 'new', ...OPENING_KIND } as const;
+const NEWEST = { sort: 'new' } as const;
 
 /**
  * The Visualizers column's last line, under the reader's own scenes: the way

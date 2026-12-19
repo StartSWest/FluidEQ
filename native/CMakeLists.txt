@@ -113,9 +113,14 @@ add_library(fluideq-dsp-core STATIC
   dsp-core/src/denoise.cpp
   dsp-core/src/denoise_transfer.cpp
   dsp-core/src/denoise_spectral.cpp
+  dsp-core/src/denoise_spectral_gain.cpp
+  dsp-core/src/denoise_floor.cpp
+  dsp-core/src/denoise_floor_gap.cpp
   dsp-core/src/denoise_hum.cpp
   dsp-core/src/denoise_live_hum.cpp
   dsp-core/src/denoise_click.cpp
+  dsp-core/src/denoise_click_ar.cpp
+  dsp-core/src/denoise_click_rebuild.cpp
   dsp-core/src/denoise_voice.cpp
   dsp-core/src/denoise_voice_blend.cpp
   dsp-core/src/denoise_voice_model.cpp
@@ -350,6 +355,14 @@ add_executable(fluideq-denoise-live-test dsp-core/tests/denoise_live_test.cpp)
 target_link_libraries(fluideq-denoise-live-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME denoise-live COMMAND fluideq-denoise-live-test)
 
+add_executable(fluideq-denoise-floor-test dsp-core/tests/denoise_floor_test.cpp)
+target_link_libraries(fluideq-denoise-floor-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME denoise-floor COMMAND fluideq-denoise-floor-test)
+
+add_executable(fluideq-denoise-click-test dsp-core/tests/denoise_click_test.cpp)
+target_link_libraries(fluideq-denoise-click-test PRIVATE fluideq-dsp-core feq_strict)
+add_test(NAME denoise-click COMMAND fluideq-denoise-click-test)
+
 add_executable(fluideq-meters-test dsp-core/tests/meters_test.cpp)
 target_link_libraries(fluideq-meters-test PRIVATE fluideq-dsp-core feq_strict)
 add_test(NAME meters COMMAND fluideq-meters-test)
@@ -536,11 +549,6 @@ if(WIN32)
   add_subdirectory(system-apo)
 endif()
 
-# The desktop visualizer's helper, which puts a monitor's background window
-# behind Explorer's icons, and its test: after `enable_testing`, which a test
-# added before it is not registered by.
-add_subdirectory(wallpaper)
-
 add_executable(fluideq-dsp-host
   dsp-host/src/main.cpp
   dsp-host/src/host_audio.cpp
@@ -685,14 +693,16 @@ if(WIN32)
   add_test(NAME capture-args COMMAND fluideq-capture-args-test)
 endif()
 
-# The Processes list's meter: private working set and CPU time for each of the
-# app's processes, which Node cannot read (process-meter/src/main.cpp). Runs
-# only while that list is open.
+# The Processes list's meter: private working set, CPU time, reads and writes
+# and the graphics card's figures for each of the app's processes, which Node
+# cannot read (process-meter/src/main.cpp). Runs only while that list is open.
 if(WIN32)
   add_executable(fluideq-process-meter
     process-meter/src/main.cpp
+    process-meter/src/gpu_counters.cpp
+    process-meter/src/process_tree.cpp
     process-meter/src/process-meter.rc)
-  target_link_libraries(fluideq-process-meter PRIVATE feq_strict psapi)
+  target_link_libraries(fluideq-process-meter PRIVATE feq_strict psapi pdh)
   set_source_files_properties(process-meter/src/process-meter.rc
     PROPERTIES COMPILE_DEFINITIONS
       "FEQ_METER_VERSION_STRING=\"${FEQ_CORE_VERSION}\"")
@@ -703,6 +713,13 @@ if(WIN32)
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin"
   )
 endif()
+
+# How the meter reads the GPU counters' instance names: plain C++, so it runs
+# wherever the tree builds.
+add_executable(fluideq-gpu-instance-test process-meter/tests/gpu_instance_test.cpp)
+target_link_libraries(fluideq-gpu-instance-test PRIVATE feq_strict)
+target_include_directories(fluideq-gpu-instance-test PRIVATE process-meter/src)
+add_test(NAME gpu-instance COMMAND fluideq-gpu-instance-test)
 
 # Game profiles' eyes: which program is in front, told by Windows itself
 # (foreground-watch/src/main.cpp). Runs only while there are profiles to
@@ -747,10 +764,17 @@ endif()
 # so the app follows a new headset with its window hidden and nothing polls.
 # Runs for as long as the app does, and exits when its input closes.
 if(WIN32)
+  # spatial_watch.cpp hears Windows' spatial sound events through C++/WinRT
+  # from the SDK, like the media helper below: WindowsApp, and Microsoft's
+  # projection compiled as external so /W4 /WX holds for this code alone.
   add_executable(fluideq-output-watch
     output-watch/src/main.cpp
+    output-watch/src/spatial_watch.cpp
     output-watch/src/output-watch.rc)
-  target_link_libraries(fluideq-output-watch PRIVATE feq_strict ole32 advapi32)
+  target_link_libraries(fluideq-output-watch PRIVATE
+    feq_strict ole32 advapi32 WindowsApp)
+  target_compile_options(fluideq-output-watch PRIVATE
+    /external:anglebrackets /external:W0 /bigobj)
   set_source_files_properties(output-watch/src/output-watch.rc
     PROPERTIES COMPILE_DEFINITIONS
       "FEQ_OUTPUTS_VERSION_STRING=\"${FEQ_CORE_VERSION}\"")

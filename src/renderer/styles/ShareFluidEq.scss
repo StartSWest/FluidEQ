@@ -1,0 +1,71 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'dialog' as dialog;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// The share window with FluidEQ's own card (`ShareFluidEqDialog`): where it
+// can go down the rail, the card on the right, the three ways to take it in
+// the foot.
+//
+// In front of everything it opens from: the support note (1400), What's New
+// (1425) and the release notes (1450).
+.share-fluid-backdrop {
+  @include dialog.backdrop(1500);
+}
+
+// Wide enough that the card is read at a useful size beside the rail, and
+// no taller than what it holds.
+.dialog-frame.share-fluid {
+  @include dialog.size(1000px, 720px);
+}
+
+.share-fluid__networks {
+  display: grid;
+  gap: $spacing-s;
+}
+
+// The card at whatever width the body gives it, holding its 1200 x 630 shape
+// from the first frame: the ground under it is the card's own night, so the
+// moment before the window is decoded reads as the card arriving, not as a
+// box changing size.
+.share-fluid__canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 630;
+  border: 1px solid color-mix(in srgb, $secondary-default 18%, transparent);
+  border-radius: $radius-s;
+  background: #03101a;
+}
+
+.share-fluid__note {
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.45;
+}
+
+// A label and the word that says it worked in one cell, the other hidden, so
+// the button keeps the wider one's width and nothing beside it moves.
+.support-share__swap {
+  display: inline-grid;
+
+  > span {
+    grid-area: 1 / 1;
+    text-align: center;
+  }
+
+  > .is-hidden {
+    visibility: hidden;
+  }
+}
+
+// Stacked, the networks go side by side under the title.
+@media (max-width: $bp-md) {
+  .share-fluid__networks {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

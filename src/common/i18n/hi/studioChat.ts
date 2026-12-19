@@ -154,6 +154,9 @@ const studioChat = {
   'studioChat.memberCopy.title': 'सदस्य का सीन: AI हर कमांड से पहले पूछता है',
   'studioChat.memberCopy.body':
     'इसकी फ़ाइलों का टेक्स्ट AI से कुछ चलाने को कह सकता है, इसलिए वह हर कमांड से पहले आपसे पूछता है। किसी सदस्य के सीन को भरोसेमंद नहीं बनाया जा सकता।',
+  'studioChat.elsewhere.title': 'FluidWallpapers इस चैट में जवाब दे रहा है।',
+  'studioChat.elsewhere.body':
+    'आप जो भेजेंगे, वह जवाब पूरा होने तक रुका रहेगा।',
   'studioChat.past.title': 'पिछली चैट',
   'studioChat.past.empty':
     'अभी कोई पिछली चैट नहीं। नई चैट शुरू करने पर यह चैट यहाँ रखी जाती है।',
@@ -256,10 +259,6 @@ const studioChat = {
   'studioChat.queue.sendNowHint':
     'Claude का मौजूदा चरण रोककर इन्हें अभी एक संदेश के रूप में पढ़वाता है',
   'studioChat.step.times': '×{count}',
-  'studioChat.picked.lead':
-    'दृश्य में चुना गया (जब तक मैं कुछ और न कहूँ, केवल इन्हें बदलो):',
-  'studioChat.picked.label': 'दृश्य में चुना गया',
-  'studioChat.picked.remove': '{name} हटाएँ',
   'studioChat.accounts.higgsfield': 'Higgsfield',
   'studioChat.accounts.higgsfieldReady': 'आपके Claude Code के ज़रिए जुड़ा है',
   'studioChat.accounts.higgsfieldNote':

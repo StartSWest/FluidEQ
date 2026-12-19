@@ -741,7 +741,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
   // Nothing left to drag: the graph is out of the flow, so the handle would
   // resize one pane against no other.
-  > .pane-resizer {
+  > .graph-pane-splitter {
     display: none;
   }
 

@@ -5,26 +5,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSmartEqRun, useSmartEqStatus } from '../../utils/smartEqRun';
+import { useSmartEqRun } from '../../utils/smartEqRun';
 import useIsAutoEqRunning from '../../utils/autoEqRunning';
-import {
-  endCorrectionFlash,
-  useCorrectionFlash,
-} from '../../utils/correctionFlash';
-import useBubblePlacement from '../useBubblePlacement';
 import { isInsideAnchoredMenu } from '../../widgets/AnchoredMenu';
 import { useNoticeClaim } from '../../utils/noticeTurn';
 import { useAutoEqOpenRequest } from './autoEqOpen';
 
 /**
- * Auto EQ's button on the EQ page: whether its panel is open, and what the
- * pet's bubble beside it says while Smart correction measures. Moved out of
- * the bands' hook with the button that was Smart EQ's: nothing about the
- * bands depends on it.
+ * Auto EQ's button on the EQ page: whether its panel is open, and whether
+ * Smart correction is measuring. Moved out of the bands' hook with the button
+ * that was Smart EQ's: nothing about the bands depends on it.
  */
 const useAutoEqButton = () => {
-  const { listeningFor, isRunning: isBalancing } = useSmartEqRun();
-  const balanceStatus = useSmartEqStatus();
+  const { isRunning: isBalancing } = useSmartEqRun();
   const [isOpen, setIsOpen] = useState(false);
   const holder = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -38,35 +31,6 @@ const useAutoEqButton = () => {
    * claiming to be doing something it is not.
    */
   const isContinuousRunning = useIsAutoEqRunning();
-  /**
-   * A correction landing, for as long as the bubble's text holds the applied
-   * colour — its own animation, whose end is what clears the flash.
-   */
-  const correctionFlash = useCorrectionFlash();
-  /**
-   * What the bubble says: an announcement if there is one, the measurement
-   * otherwise. `balanceStatus` is a remark held for a moment — a correction
-   * landing, a voicing change rebuilding the layer, a run finishing — and
-   * outranks the rest because somebody is waiting to hear about it.
-   * Underneath is the running measurement. Nothing while the panel is open:
-   * the panel says the same in its Smart correction line.
-   */
-  const bubbleText = isOpen
-    ? ''
-    : balanceStatus?.text || (isContinuousRunning ? listeningFor : '');
-  // The bubble is the only thing that shows a flash, and its animation is the
-  // only thing that ends one. A correction landing with no bubble to show it
-  // would otherwise arrive green on the next bubble, over a write minutes old.
-  const flashId = correctionFlash?.id;
-  useEffect(() => {
-    if (flashId !== undefined && !bubbleText) {
-      endCorrectionFlash(flashId);
-    }
-  }, [bubbleText, flashId]);
-  // Somewhere free around the button, chosen from what the header holds at
-  // this width: see `eq/bubblePlacement.ts`.
-  const bubbleRef = useRef<HTMLSpanElement>(null);
-  const bubbleSpot = useBubblePlacement(holder, bubbleRef, bubbleText);
 
   // Every notice waits while the panel is open (`noticeTurn.ts`): one came up
   // over its top and covered its Forget.
@@ -111,12 +75,6 @@ const useAutoEqButton = () => {
     trigger,
     isBalancing,
     isContinuousRunning,
-    listeningFor,
-    balanceStatus,
-    correctionFlash,
-    bubbleText,
-    bubbleRef,
-    bubbleSpot,
   };
 };
 

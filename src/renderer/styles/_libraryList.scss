@@ -207,6 +207,39 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// Widths the reader dragged (`libraryColumnWidths.ts`): the table is as
+// wide as its columns, and the rows' scroller scrolls sideways where the
+// window is narrower. Every row is the table's whole width, so its stripe,
+// hover and mark reach the last column. The headings are a scroller of their
+// own, moved with the rows (`useHeaderFollowsScroll`); both keep the
+// vertical bar's gutter whether or not the rows need it, or the headings
+// would end 8px short of the rows at the far right.
+.library-list--sized {
+  .library-list__header {
+    @include slim-scrollbar;
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  .library-list__body {
+    scrollbar-gutter: stable;
+  }
+
+  .library-list__row {
+    min-width: var(--library-table-width);
+  }
+
+  // A label over the rows names them wherever the reader has scrolled to:
+  // scrolled with the rows, a folder's name went off the left edge and left
+  // an empty band above its songs.
+  .library-list__folder-heading,
+  .library-list__more,
+  .library-section--row {
+    position: sticky;
+    left: 0;
+  }
+}
+
 .library-list__header {
   flex: 0 0 auto;
   margin-inline: 6px;
@@ -235,6 +268,55 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   .library-list__col.is-sorted {
     color: $text-primary;
+  }
+
+  // The line a heading's width is dragged by stands on its trailing edge.
+  .library-list__col[data-column] {
+    position: relative;
+  }
+}
+
+// A 9px grip (a hairline is too thin to catch) drawing a 1px line: faint
+// while the pointer is anywhere on the headings, so the reader can see the
+// widths can be dragged, and the accent under the pointer, while it is
+// dragged and when the keyboard is on it.
+.library-list__resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+
+  &::after {
+    position: absolute;
+    top: 9px;
+    right: 0;
+    bottom: 7px;
+    width: 1px;
+    background: $studio-hair;
+    content: '';
+    opacity: 0;
+    transition:
+      opacity 120ms ease,
+      background-color 120ms ease;
+  }
+
+  .library-list__header:hover &::after {
+    opacity: 1;
+  }
+
+  &:hover::after,
+  &:focus-visible::after,
+  &.is-dragging::after {
+    width: 2px;
+    background: $secondary-light;
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: none;
   }
 }
 
@@ -889,6 +971,24 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     min-width: 0;
     flex: 1 1 auto;
   }
+}
+
+// A question's two answers, at the menu's far edge as a dialog's are.
+.library-list__menu-field--end {
+  justify-content: flex-end;
+}
+
+// What a page of the menu asks before an irreversible press ("Delete …? The
+// songs stay in your library."). Wraps, unlike an entry: it is read once, not
+// scanned, and a question cut short by an ellipsis is not a question. The
+// menu's own width holds it, so a long name never widens the menu past it.
+.library-list__menu-question {
+  contain: inline-size;
+  margin: 2px 10px 4px;
+  color: $secondary-light;
+  font-size: $text-small;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 // The busy "Sending to Karaoke…" entry. The glyph breathes rather than

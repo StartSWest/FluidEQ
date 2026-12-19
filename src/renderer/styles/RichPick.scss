@@ -228,6 +228,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   text-transform: uppercase;
 }
 
+// How many rows the heading heads (`countGroups`): quieter than the name, so
+// the heading still reads as a name with a number, not as two labels.
+.rich-pick__group-count {
+  margin-inline-start: 6px;
+  color: $text-muted;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+}
+
 .rich-pick__item {
   display: grid;
   align-items: center;

@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ILibraryTrack } from '../../common/library/types';
 import type { ITransportSource } from '../../renderer/audio/transportSource';
@@ -103,6 +103,67 @@ describe('the now playing bar', () => {
     expect(onSkip).toHaveBeenCalledWith(1);
     await userEvent.click(screen.getByRole('button', { name: 'Previous' }));
     expect(onSkip).toHaveBeenCalledWith(-1);
+  });
+
+  // Ivan, 2026-12-07: a drag let go off the line never seeked, and the line
+  // stood frozen where the hand had left it while the song played to its end.
+  it('seeks once when a drag is let go off the line, and follows the song again', () => {
+    const onSeek = jest.fn();
+    const { rerender } = bar({ onSeek, positionMs: 162_000 });
+    const seek = screen.getByRole('slider', { name: 'Position' });
+    fireEvent.pointerDown(seek);
+    fireEvent.change(seek, { target: { value: '0' } });
+    fireEvent.pointerUp(document.body);
+    expect(onSeek).toHaveBeenCalledTimes(1);
+    expect(onSeek).toHaveBeenCalledWith(0);
+    fireEvent.blur(seek);
+    expect(onSeek).toHaveBeenCalledTimes(1);
+    rerender(
+      <I18nProvider>
+        <NowPlayingBar
+          track={track}
+          isPlaying={false}
+          positionMs={92000}
+          durationMs={92000}
+          repeat="off"
+          isShuffled={false}
+          onToggle={jest.fn()}
+          onSkip={jest.fn()}
+          onStop={jest.fn()}
+          onSeek={onSeek}
+          onShuffle={jest.fn()}
+          onRepeat={jest.fn()}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole('slider', { name: 'Position' })).toHaveValue(
+      '92000',
+    );
+  });
+
+  it('seeks a source once when a drag is let go off its line', () => {
+    const seekSource = jest.fn();
+    const source: ITransportSource = {
+      owner: 'media',
+      title: 'A video',
+      isPlaying: true,
+      positionMs: 30_000,
+      durationMs: 60_000,
+      toggle: jest.fn(),
+      seek: seekSource,
+    };
+    render(
+      <I18nProvider>
+        <SourceTransportBar source={source} />
+      </I18nProvider>,
+    );
+    const seek = screen.getByRole('slider', { name: 'Position' });
+    fireEvent.pointerDown(seek);
+    fireEvent.change(seek, { target: { value: '45000' } });
+    fireEvent.pointerUp(document.body);
+    fireEvent.blur(seek);
+    expect(seekSource).toHaveBeenCalledTimes(1);
+    expect(seekSource).toHaveBeenCalledWith(45_000);
   });
 
   it('renders nothing at all when nothing is loaded', () => {

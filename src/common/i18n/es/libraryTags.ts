@@ -228,10 +228,6 @@ const libraryTags = {
   'library.tags.problems.title': '{count} archivos te necesitan',
   'library.tags.problems.titleOne': '1 archivo te necesita',
   'library.tags.problems.allHandled': 'Todo resuelto',
-  'library.tags.problems.waiting': '{count} esperan a que termine su canción',
-  'library.tags.problems.waitingOne': '1 espera a que termine su canción',
-  'library.tags.problems.held':
-    'Suena ahora en FluidEQ: se escribe en cuanto termine la canción.',
   'library.tags.problems.locked':
     'Está abierto en otro programa. Ciérralo allí y vuelve a intentarlo.',
   'library.tags.problems.readOnly':
@@ -261,7 +257,6 @@ const libraryTags = {
   'library.tags.problems.options': 'Opciones de este archivo',
   'library.tags.problems.openTags': 'Ver sus etiquetas',
   'library.tags.problems.reveal': 'Mostrar en el Explorador',
-  'library.tags.problems.nothingToDo': 'No hay nada que hacer.',
   'library.tags.problems.everythingElse': 'Todo lo demás está escrito',
   'library.tags.problems.undoCovers': 'Deshacer también los incluye',
   'library.tags.menu.fix': 'Corregir etiquetas automáticamente…',

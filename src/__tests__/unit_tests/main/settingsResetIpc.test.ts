@@ -92,7 +92,6 @@ describe('resetting the settings main keeps', () => {
     deps = {
       userDataDir: folder,
       ownerContents: () => owner,
-      resetDesktopBackgrounds: jest.fn(),
       resetLighting: jest.fn(),
       resetEngineKey: jest.fn(() => Promise.resolve()),
       unpinWindow: jest.fn(),
@@ -111,7 +110,6 @@ describe('resetting the settings main keeps', () => {
 
     expect(readMotionPreference(folder)).toBe('full');
     expect(mockLogin.openAtLogin).toBe(false);
-    expect(deps.resetDesktopBackgrounds).toHaveBeenCalledTimes(1);
     expect(deps.resetLighting).toHaveBeenCalledTimes(1);
     expect(deps.resetEngineKey).toHaveBeenCalledTimes(1);
     expect(deps.unpinWindow).toHaveBeenCalledTimes(1);
@@ -131,7 +129,6 @@ describe('resetting the settings main keeps', () => {
       expect.any(Error),
     );
     expect(readMotionPreference(folder)).toBe('full');
-    expect(deps.resetDesktopBackgrounds).toHaveBeenCalledTimes(1);
     expect(deps.unpinWindow).toHaveBeenCalledTimes(1);
   });
 
@@ -147,17 +144,17 @@ describe('resetting the settings main keeps', () => {
   });
 
   it('resets the rest when one part throws', () => {
-    jest.mocked(deps.resetDesktopBackgrounds).mockImplementation(() => {
+    jest.mocked(deps.resetLighting).mockImplementation(() => {
       throw new Error('disposed');
     });
 
     askFrom(owner);
 
     expect(deps.logger.error).toHaveBeenCalledWith(
-      'Settings reset: could not reset the desktop backgrounds',
+      'Settings reset: could not reset the desk lights',
       expect.any(Error),
     );
-    expect(deps.resetLighting).toHaveBeenCalledTimes(1);
+    expect(deps.resetEngineKey).toHaveBeenCalledTimes(1);
     expect(deps.unpinWindow).toHaveBeenCalledTimes(1);
   });
 
@@ -213,7 +210,6 @@ describe('resetting the settings main keeps', () => {
 
     expect(readMotionPreference(folder)).toBe('reduced');
     expect(mockLogin.openAtLogin).toBe(true);
-    expect(deps.resetDesktopBackgrounds).not.toHaveBeenCalled();
     expect(deps.resetEngineKey).not.toHaveBeenCalled();
   });
 });
@@ -228,12 +224,7 @@ describe('resetting the settings main keeps', () => {
 const REPO = path.resolve(__dirname, '../../../..');
 
 /** Put back by "Reset all settings" (`main/ipc/settingsReset.ts`). */
-const RESET_FILES = [
-  'motion.json',
-  'desktop-backgrounds.json',
-  'lighting.json',
-  'engine-key.json',
-];
+const RESET_FILES = ['motion.json', 'lighting.json', 'engine-key.json'];
 
 /** Kept on purpose, with why. */
 const KEPT_FILES = [
@@ -279,6 +270,9 @@ const KEPT_FILES = [
   // (`subscriptionRecord.ts`): reset away, a member would read as not
   // subscribed and their scenes' downloads would be judged ended.
   'plus-subscription.json',
+  // The week of Plus with no card (`trialRecord.ts`): which reminder and
+  // ending were put away. Reset away, both would come back.
+  'plus-trial.json',
   'scene-store.json',
   'publications.json',
   // Which version went out from each project folder here, and what the
@@ -352,6 +346,10 @@ const NOT_SETTING_FILES = [
   // (`oldAnimatorChats.ts`).
   'allowed-tools.json',
   'retired-sessions.json',
+  // A chat shared with FluidWallpapers marks which apps it has been used in
+  // and its project's folder (`sharedChats.ts`): the chat's own record,
+  // inside its folder, never a choice of the app's.
+  'project.json',
   // The settings file a chat in a scene from outside starts with, which
   // puts every command and outside tool to the member (`chatLaunch.ts`):
   // written by FluidEQ at each launch, never chosen by the member.
@@ -374,6 +372,12 @@ const NOT_SETTING_FILES = [
   // in FluidWallpapers' data folder and never written by FluidEQ
   // (`fluidWallpapersStudio.ts`): another program's file, not a choice.
   'studio-adopted.json',
+  // Where 2.5 kept the desktop backgrounds it played, before they moved to
+  // FluidWallpapers, and the same record once its one notice was answered
+  // (`fluidWallpapers/movedNotice.ts`): read only to tell that listener
+  // once, and never written by a choice made in this FluidEQ.
+  'desktop-backgrounds.json',
+  'desktop-backgrounds.moved.json',
   // The gallery's public catalog as last downloaded (`sceneCatalog.ts`): a
   // copy of what the server publishes, fetched again when it changes.
   'scene-catalog.json',

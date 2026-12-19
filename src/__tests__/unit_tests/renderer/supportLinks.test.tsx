@@ -33,7 +33,10 @@ const SPONSOR = 'https://github.com/sponsors/StartSWest';
 const originalCoffee = SUPPORT_CONFIG.coffeeUrl;
 
 const panels = [
-  { name: 'About', render: () => <AboutDialog onClose={jest.fn()} /> },
+  {
+    name: 'About',
+    render: () => <AboutDialog hasContributed={false} onClose={jest.fn()} />,
+  },
   {
     name: 'Support',
     render: () => (

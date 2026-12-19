@@ -9,6 +9,7 @@ import { ErrorDescription } from 'common/errors';
 import { FLAT_TONE, ITone, toTone, TToneKnob } from 'common/tone';
 import { setTone as setToneApi } from '../utils/equalizerApi';
 import { useFluidEqLayers } from '../utils/FluidEqContext';
+import useLayerWake from './useLayerWake';
 
 /** Low to high, the order a tone stack is read in, then Tilt over all of it. */
 export const TONE_CONTROLS: readonly {
@@ -40,6 +41,11 @@ export const TONE_CONTROLS: readonly {
 const useTone = () => {
   const { tone, setTone, isBlockingError, refreshState, setGlobalError } =
     useFluidEqLayers();
+  // A dial turned while the Tone is switched off in the curves menu switches
+  // it back on, so the change is one that is heard (Ivan, 2026-12-02). The
+  // page's dials spend their first press on that already; the player's, and
+  // any other way in, land here.
+  const { wake } = useLayerWake('tone');
   const [turnedTo, setTurnedTo] = useState<ITone>();
   const wanted = useRef<ITone | undefined>(undefined);
   const writing = useRef(false);
@@ -84,8 +90,10 @@ const useTone = () => {
   return {
     tone: shown,
     isDisabled: isBlockingError,
-    turnTone: (knob: TToneKnob, value: number) =>
-      write({ ...shown, [knob]: value }),
+    turnTone: (knob: TToneKnob, value: number) => {
+      wake();
+      return write({ ...shown, [knob]: value });
+    },
     resetTone: (knob: TToneKnob) => write({ ...shown, [knob]: 0 }),
     /** Every dial back to flat in one write: four resets in a row would each
      * start from the values shown before the last one landed. */

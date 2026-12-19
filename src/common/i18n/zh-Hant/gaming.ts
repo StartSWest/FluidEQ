@@ -37,8 +37,26 @@ export default {
   'gaming.save.reset': '重設為 {profile}',
   'gaming.save.resetHint': '捨棄這個遊戲的調整，從設定檔重新開始。',
   'gaming.save.rename': '重新命名此副本…',
+  'gaming.save.renameProfile': '重新命名 {profile}…',
+  'gaming.save.renameProfileHint': '從它開始的每個遊戲都會顯示新名稱。',
+  'gaming.save.share': '分享 {profile}',
+  'gaming.save.shareHint': '連結、檔案、社群或論壇。',
+  'gaming.save.shareTuned':
+    '依儲存時的樣子分享 {profile}。更新設定檔後，這個遊戲的調整才會包含在內。',
+  'gaming.save.back': '返回',
   'gaming.save.delete': '刪除此副本',
   'gaming.save.deleteHint': '移除這個遊戲及其調整。設定檔本身維持不變。',
+  'gaming.edit.copy': '編輯 {profile} 的副本',
+  'gaming.edit.copyHint':
+    '在這裡調整，並另存為你自己的設定檔。捨棄會讓這個遊戲恢復原樣。',
+  'gaming.edit.own': '編輯 {profile}',
+  'gaming.edit.ownHint':
+    '修改設定檔本身，而不只是這個遊戲的副本。捨棄會讓兩者都恢復原樣。',
+  'gaming.edit.save': '儲存設定檔',
+  'gaming.edit.descCopy':
+    '你設定檔副本的曲線。按「儲存設定檔」會把它存為你自己的設定檔，這個遊戲從它開始。',
+  'gaming.edit.descOwn':
+    '你設定檔的曲線。按「儲存設定檔」會存入設定檔；從它開始的遊戲保留各自的副本。',
   'gaming.action.unload': '卸載',
   'gaming.action.unloadHint': '您的音樂聲音現在恢復。',
   'gaming.action.try': '立即試聽',
@@ -47,16 +65,20 @@ export default {
     '這個遊戲的 {profile} 副本。已調整：{parts}。設定檔本身未被更動。',
   'gaming.status.tunedNamed':
     '{copy}：這個遊戲的 {profile} 副本。已調整：{parts}。設定檔本身未被更動。',
+  'gaming.status.gone':
+    '這個遊戲所根據的設定檔已被刪除。它的聲音仍留在這個遊戲中；「另存為新設定檔」可以再次把它存為設定檔。',
+  'gaming.status.sameNamed':
+    '{copy}：與設定檔相同。您在這裡的任何變更都只屬於這個遊戲；設定檔本身永遠不會改變。',
   'gaming.status.same':
     '與設定檔相同。您在這裡的任何變更都只屬於這個遊戲；設定檔本身永遠不會改變。',
   'gaming.rail.game': '遊戲',
-  'gaming.rail.sound': '聲音',
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': '已調整',
   'gaming.stage.footsteps': '遊戲濾鏡',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': '曲線',
   'gaming.curve.any': '任何遊戲',
+  'gaming.curve.own': '你自己的曲線',
   'gaming.editor.notLoaded': '{game} 自己的聲音沒有在播放',
   'gaming.sheet.lead':
     '正在播放您的音樂聲音。下面是 {game} 播放的內容：立即試聽，或在任一部分點「調整」，就能在這裡邊聽邊調。',
@@ -64,8 +86,6 @@ export default {
   'gaming.sheet.tuneHint': '開啟 {game} 自己的聲音並進入{part}。',
   'gaming.sheet.tuneRackHint': '開啟 {game} 自己的聲音並進入它的 DSP 級。',
   'gaming.sheet.off': '關',
-  'gaming.sheet.none': '無',
-  'gaming.sheet.flat': '平直',
   'gaming.sheet.asMixed': '保持原混音',
   'gaming.sheet.filterOff': '這個遊戲的聲音裡，遊戲濾鏡是關閉的。',
   'gaming.sheet.footstepsOn': '輕微的腳步聲在到來時被抬高',
@@ -77,21 +97,11 @@ export default {
   'gaming.sheet.environmentAsMixed': '雨聲、風聲和嗡嗡聲保持遊戲原樣',
   'gaming.sheet.calm': '緩和最多 {db}',
   'gaming.sheet.alsoOn': '同時開啟：{parts}',
-  'gaming.sheet.bands': '頻段',
-  'gaming.sheet.bandsNone': '播放時新增的頻段會留在這個遊戲裡',
-  'gaming.sheet.bandsSome': '這個遊戲自己的頻段，疊在曲線之上',
-  'gaming.sheet.toneOn': '已設定',
-  'gaming.sheet.toneFlat': '低音、中音、高音和傾斜都是 0 dB',
-  'gaming.sheet.toneSet':
-    '低音 {bass} · 中音 {mid} · 高音 {treble} · 傾斜 {tilt}',
   'gaming.sheet.correction': '同時播放一條耳機校正。',
   'gaming.sheet.rackOff': '效果鏈的所有級都已關閉。',
   'gaming.sheet.gameMode': '遊戲模式已開',
   'gaming.sheet.restOff': '已關：{stages}',
   'gaming.sheet.dbUnit': 'dB',
-  'gaming.editor.eqNote': '這個遊戲自己的頻段，顯示上方圖表時會畫在圖上。',
-  'gaming.editor.curveNote':
-    '這個遊戲播放的耳機校正（來自您的曲線或某款耳機），以及與它一起套用的每條曲線——每條都有自己的 × 可以移除。',
   'gaming.saveDialog.title': '另存為遊戲設定檔',
   'gaming.saveDialog.hint': '其他遊戲可以在遊戲設定檔清單中從它開始。',
   'gaming.saveDialog.placeholder': '設定檔名稱',

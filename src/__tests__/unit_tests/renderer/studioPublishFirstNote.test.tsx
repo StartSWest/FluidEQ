@@ -59,6 +59,7 @@ import type { IScenePack } from '../../../common/scenePacks';
 import { VERSION_NOTE_LOCALES } from '../../../common/sceneVersionNote';
 import StudioPublishDialog from '../../../renderer/studio/StudioPublishDialog';
 import type { IPublishDraft } from '../../../renderer/studio/useStudioPublish';
+import { DEFAULT_STUDIO_WAVE } from '../../../renderer/studio/studioWave';
 /* eslint-enable import/first */
 
 const pack = {
@@ -87,6 +88,7 @@ const open = () =>
       identity="balloon-dawn"
       pack={pack}
       tuning={{}}
+      wave={DEFAULT_STUDIO_WAVE}
       onCapture={jest.fn()}
       onChoose={jest.fn()}
       draft={draft}
@@ -149,6 +151,7 @@ describe('a first publication', () => {
         identity="balloon-dawn"
         pack={pack}
         tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
         draft={draft}
@@ -178,6 +181,7 @@ describe('a first publication', () => {
         identity="balloon-dawn"
         pack={pack}
         tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
         draft={{
@@ -214,6 +218,7 @@ describe('an update', () => {
         identity="balloon-dawn"
         pack={pack}
         tuning={{}}
+        wave={DEFAULT_STUDIO_WAVE}
         onCapture={jest.fn()}
         onChoose={jest.fn()}
         draft={{

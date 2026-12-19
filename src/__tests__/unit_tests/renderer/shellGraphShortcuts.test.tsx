@@ -56,6 +56,7 @@ function Shell({
     showsGraph,
     graphView: 'normal',
     setActiveTabGraphVisibility: enableGraph,
+    isFilmBehindGraph: false,
   });
   return null;
 }

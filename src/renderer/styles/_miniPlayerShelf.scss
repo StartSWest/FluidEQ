@@ -341,19 +341,36 @@ SPDX-License-Identifier: GPL-3.0-or-later
     opacity: 1;
   }
 
+  // The song playing: its playing bars, its name in the light and the accent
+  // edge, and no wash (Ivan, 2026-12-06: "we show the playing bars in the
+  // one playing and the highlight colour on the selected one, to not confuse
+  // the user"). A wash was its mark, and the row a right click opened its
+  // menu on wore a fainter one beside it: two lit rows, and which was which
+  // had to be guessed.
   &.is-now {
-    background: color-mix(in srgb, var(--accent) 11%, transparent);
     box-shadow: inset 2px 0 0 var(--accent);
 
     .player-queue__title {
       color: var(--player-ink-bright);
     }
-
-    .player-queue__grip {
-      color: var(--accent);
-      opacity: 1;
-    }
   }
+
+  // The SELECTED row: the one its right-click menu is about
+  // (`PlayerQueueMenu`), or the keyboard's. The highlight is the accent's
+  // wash, and it is the only row that wears it.
+  &.is-menu-open,
+  &:focus-visible {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+}
+
+// The playing bars in the grip's column (`LibraryPlayingBars`), the size of
+// the grip they stand in for.
+.player-queue__bars {
+  display: block;
+  width: 12px;
+  height: 11px;
+  justify-self: center;
 }
 
 // "More like this" over Keep playing's songs (`_miniPlayerQueue.scss`), on
@@ -439,6 +456,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   &:hover {
     background: color-mix(in srgb, var(--player-text) 5%, transparent);
+  }
+
+  // The playlist its menu is open on, lit as the queue's row is.
+  &.is-menu-open {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
   }
 }
 

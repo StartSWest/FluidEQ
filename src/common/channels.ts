@@ -144,6 +144,13 @@ enum ChannelEnum {
   GAMING_PROFILE_UPDATE = 'gamingProfileUpdate',
   GAMING_PROFILE_RENAME = 'gamingProfileRename',
   GAMING_PROFILE_DELETE = 'gamingProfileDelete',
+  GAMING_PROFILE_CODE = 'gamingProfileCode',
+  GAMING_PROFILE_ADD = 'gamingProfileAdd',
+  GAMING_PROFILE_EXPORT = 'gamingProfileExport',
+  GAMING_PROFILE_MARK = 'gamingProfileMark',
+  GAME_SOUND_TRY = 'gameSoundTry',
+  GAME_SOUND_TRY_STOP = 'gameSoundTryStop',
+  GAME_SOUND_TRY_KEEP = 'gameSoundTryKeep',
   IMPORT_CONVOLUTION_FILE = 'importConvolutionFile',
   CHECK_OPRA_UPDATE = 'checkOpraUpdate',
   UPDATE_OPRA_DATABASE = 'updateOpraDatabase',
@@ -280,6 +287,11 @@ enum ChannelEnum {
   // (`own_effects.h` in the setup helper). One Windows prompt each way.
   SUSPEND_MIC_OWN_EFFECTS = 'suspendMicOwnEffects',
   RESTORE_MIC_OWN_EFFECTS = 'restoreMicOwnEffects',
+  // The same for an output: a headset's or a sound card's own effects (THX,
+  // Nahimic, the maker's software) off so only the FluidEQ Engine processes
+  // it, and back exactly (`output_effects.h`). Pressed on the Output card.
+  SUSPEND_OUTPUT_OWN_EFFECTS = 'suspendOutputOwnEffects',
+  RESTORE_OUTPUT_OWN_EFFECTS = 'restoreOutputOwnEffects',
   // Each microphone's own sound (`micSound.ts`): read them all, set one
   // mic's (saved, and written to that mic's rack file under the FluidEQ
   // Engine), and remember which mic the Mic tab shows. A mic goes on and off
@@ -290,6 +302,10 @@ enum ChannelEnum {
   // Whether Windows' "Audio enhancements" are on for one mic: off, Windows
   // loads no effect there and the engine never runs on it.
   GET_MIC_EFFECTS = 'getMicEffects',
+  // What Windows itself does with one mic, beside its registered effects:
+  // default places, Bluetooth call mode, boost, the apps recording it
+  // (`common/micFacts.ts`). Read only.
+  GET_MIC_FACTS = 'getMicFacts',
   // The DSP rack, system-wide. The renderer already builds this array for the
   // Library player's host; under the FluidEQ Engine the same array is written
   // beside the config so the DLL runs the rack on every output.

@@ -158,7 +158,7 @@ export const gainsOf = (
  */
 const MOVED_DB = 0.5;
 
-/** The ranges a write moved, for the graph to light and the bubble to name. */
+/** The ranges a write moved, for the graph to light and the remark to name. */
 export const movedRanges = (
   regions: IBalanceRegionReport[],
   gains: Record<string, number>,

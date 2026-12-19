@@ -28,6 +28,11 @@ import type {
   TSceneWorkerReply,
   TSceneWorkerRequest,
 } from './sceneWorkerMessages';
+import {
+  relayUncaughtErrors,
+  workerErrorOf,
+  type IWorkerScope,
+} from './workerErrors';
 
 const scope = globalThis as unknown as {
   onmessage: (event: MessageEvent<TSceneWorkerRequest>) => void;
@@ -35,6 +40,9 @@ const scope = globalThis as unknown as {
   requestAnimationFrame(callback: (now: number) => void): number;
   cancelAnimationFrame(handle: number): void;
 };
+// What this worker cannot handle reaches the page with its stack, the 3D
+// world's engine included (`workerErrors.ts`).
+relayUncaughtErrors(globalThis as unknown as IWorkerScope);
 
 type TDrawRequest = Extract<TSceneWorkerRequest, { kind: 'draw' }>;
 
@@ -409,14 +417,10 @@ const render = (request: TDrawRequest, now: number): TSceneWorkerReply => {
     };
   }
 
-  // Frozen by the Studio's Edit mode: the same moment drawn again, with
-  // whatever a hand has moved since.
-  const frame: ISceneFrame = request.frame.edit?.frozen
-    ? { ...request.frame, ...sceneClock.hold(now) }
-    : carriedOn(
-        { ...request.frame, ...sceneClock.advance(now, request.frame.deltaMs) },
-        now - latestAt,
-      );
+  const frame: ISceneFrame = carriedOn(
+    { ...request.frame, ...sceneClock.advance(now, request.frame.deltaMs) },
+    now - latestAt,
+  );
 
   // A GPU that refuses the finishing chain draws straight onto a canvas of
   // the drawn size.
@@ -598,13 +602,12 @@ scope.onmessage = ({ data }) => {
     return;
   }
   try {
-    const reply = draw(data);
-    // What Edit mode asked of the newest frame drawn, answered with it.
-    const edit = data.frame.edit ? program?.editReport?.() : undefined;
-    scope.postMessage(
-      edit && reply.kind === 'drawn' ? { ...reply, edit } : reply,
-    );
+    scope.postMessage(draw(data));
   } catch (error) {
-    scope.postMessage({ kind: 'error', log: String(error) });
+    scope.postMessage({
+      kind: 'error',
+      log: String(error),
+      error: workerErrorOf(error),
+    });
   }
 };

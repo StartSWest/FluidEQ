@@ -380,3 +380,30 @@ describe('GraphViewMenu listening bands', () => {
     expect(screen.queryByText(/listening bands/i)).toBeNull();
   });
 });
+
+// Where "Desktop background…" stood: desktop backgrounds are FluidWallpapers'
+// (Ivan, 2026-12-04), so a scene on the graph points there, in one press.
+describe('GraphViewMenu and FluidWallpapers', () => {
+  const ask = /^Want a scene on your desktop\?\s*Get FluidWallpapers$/;
+
+  it('points a Plus scene on the graph to FluidWallpapers, and closes on the press', () => {
+    const open = jest.fn(() => Promise.resolve());
+    window.electron = {
+      ipcRenderer: { openFluidWallpapers: open },
+    } as unknown as typeof window.electron;
+    renderMenuForSizing({ sceneLookId: 'premium:aurora' });
+    fireEvent.click(screen.getByRole('button', { name: 'View' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: ask }));
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('menuitem', { name: ask })).toBeNull();
+  });
+
+  it('says nothing of it without a scene, where there is nothing to put there', () => {
+    renderMenuForSizing();
+    fireEvent.click(screen.getByRole('button', { name: 'View' }));
+    // The control: the menu is open.
+    expect(screen.getByRole('checkbox', { name: 'Grid' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: ask })).toBeNull();
+    expect(screen.queryByText(/FluidWallpapers/)).toBeNull();
+  });
+});

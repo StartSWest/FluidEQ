@@ -94,7 +94,9 @@ describe('the amp’s sound rows', () => {
   it('has Your EQ before the Tone in its head, each saying what it holds, and the fold at the end', () => {
     const { container } = render(<PlayerSound onOpenPage={() => undefined} />);
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((tab) => tab.textContent)).toEqual(['Your EQ3', 'ToneOff']);
+    // The Tone tab says no state: an On there could not follow its curve
+    // being switched off in the curves menu (Ivan, 2026-12-02).
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['Your EQ3', 'Tone']);
     const head = container.querySelector('.player-sound__head');
     expect(head?.lastElementChild).toHaveClass('player-sound__fold');
   });

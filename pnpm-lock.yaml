@@ -15,7 +15,7 @@ overrides:
 patchedDependencies:
   '@huggingface/transformers@3.7.6': 4ba113edbe267abe76a580169922d01d263fff5f3c0651caaafb85a481399275
   electronmon@2.0.4: 87db56187c54d79ccbdf8cf9093d0840dc8c4db5a6a2dfcf6b3c502419f25877
-  music-metadata@11.14.0: 72bb58a6ec2f697221c65bd5cef07a65c4c916ba6702d21c37b62b3c8110b57b
+  music-metadata@11.14.0: c5cf0e99094fd2b7da327c56d0cb4be907bb32cd739054288f34429bc1c514ba
   node-taglib-sharp@6.0.3: c9ed7f8a49be7960f45226d11fbc10eaf854b4153aa2a0ad40e2630a542cc0b6
   watchboy@0.4.3: 901f3bf3d93f421b0d602e820dcbf4a60a7902c6bd481f9928cab60fa4565634
 
@@ -49,7 +49,7 @@ importers:
         version: 6.8.11
       music-metadata:
         specifier: ^11.14.0
-        version: 11.14.0(patch_hash=72bb58a6ec2f697221c65bd5cef07a65c4c916ba6702d21c37b62b3c8110b57b)
+        version: 11.14.0(patch_hash=c5cf0e99094fd2b7da327c56d0cb4be907bb32cd739054288f34429bc1c514ba)
       node-taglib-sharp:
         specifier: 6.0.3
         version: 6.0.3(patch_hash=c9ed7f8a49be7960f45226d11fbc10eaf854b4153aa2a0ad40e2630a542cc0b6)
@@ -13107,7 +13107,7 @@ snapshots:
       dns-packet: 5.6.1
       thunky: 1.1.0
 
-  music-metadata@11.14.0(patch_hash=72bb58a6ec2f697221c65bd5cef07a65c4c916ba6702d21c37b62b3c8110b57b):
+  music-metadata@11.14.0(patch_hash=c5cf0e99094fd2b7da327c56d0cb4be907bb32cd739054288f34429bc1c514ba):
     dependencies:
       '@borewit/text-codec': 0.2.2
       '@tokenizer/token': 0.3.0

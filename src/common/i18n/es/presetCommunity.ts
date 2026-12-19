@@ -71,6 +71,8 @@ export default {
   'presetCommunity.signedOut': 'Primero inicia sesión en GitHub en el Foro.',
   'presetCommunity.rateLimited':
     'GitHub pide esperar un poco. Vuelve a intentarlo más tarde.',
+  'presetCommunity.nameTaken':
+    'Otro preset de la Comunidad ya tiene este nombre. Cámbiale el nombre al tuyo y vuelve a mostrarlo.',
   'presetCommunity.unconfigured':
     'Esta versión de FluidEQ no puede publicar en el foro.',
   'presetCommunity.failed': 'El foro no respondió. Vuelve a intentarlo.',

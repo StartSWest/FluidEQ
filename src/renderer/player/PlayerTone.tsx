@@ -12,6 +12,7 @@ import useAutoPreAmp from '../components/useAutoPreAmp';
 import EqToolGroup from '../eq/EqToolGroup';
 import ToneTiltEnds from '../eq/ToneTiltEnds';
 import { isToneInUse, resetToneAndCuts } from '../eq/toneCuts';
+import useLayerWake from '../eq/useLayerWake';
 import useTone, { TONE_CONTROLS } from '../eq/useTone';
 import MenuIcon from '../icons/MenuIcon';
 import { useCurrentEngine } from '../utils/audioEngineContext';
@@ -53,6 +54,10 @@ const PlayerTone = ({
     useFluidEqContext();
   const { eqCuts, refreshState } = useFluidEqLayers();
   const auto = useAutoPreAmp();
+  // The four dials are the Tone, the preamp is not: switched off in the
+  // curves menu they go quiet and a press on one switches it back on, as on
+  // the EQ page's Tone tab (`useLayerWake`).
+  const toneWake = useLayerWake('tone');
   const isFluid = useCurrentEngine() === 'fluid';
   useEnginePreampReader(isFluid && isAutoPreAmpOn);
   const livePreamp = useEnginePreamp();
@@ -120,30 +125,41 @@ const PlayerTone = ({
           defaultValue={0}
           handleChange={setGain}
         />
-        {TONE_CONTROLS.map(({ knob, labelKey }) => {
-          const dial = (
-            <ToneKnob
-              key={knob}
-              name={t(labelKey)}
-              value={tone[knob]}
-              min={-toneTravel(knob)}
-              max={toneTravel(knob)}
-              isDisabled={isDisabled}
-              step={0.1}
-              unit="dB"
-              defaultValue={0}
-              onReset={() => resetTone(knob)}
-              handleChange={(value) => turnTone(knob, value)}
-            />
-          );
-          return knob === 'tilt' ? (
-            <ToneTiltEnds key={knob} value={tone.tilt} isDisabled={isDisabled}>
-              {dial}
-            </ToneTiltEnds>
-          ) : (
-            dial
-          );
-        })}
+        <div
+          className={`player-tone__layer${toneWake.isOff ? ' is-layer-off' : ''}`}
+          onPointerDownCapture={toneWake.onPointerDownCapture}
+          onWheelCapture={toneWake.onWheelCapture}
+          onKeyDownCapture={toneWake.onKeyDownCapture}
+        >
+          {TONE_CONTROLS.map(({ knob, labelKey }) => {
+            const dial = (
+              <ToneKnob
+                key={knob}
+                name={t(labelKey)}
+                value={tone[knob]}
+                min={-toneTravel(knob)}
+                max={toneTravel(knob)}
+                isDisabled={isDisabled}
+                step={0.1}
+                unit="dB"
+                defaultValue={0}
+                onReset={() => resetTone(knob)}
+                handleChange={(value) => turnTone(knob, value)}
+              />
+            );
+            return knob === 'tilt' ? (
+              <ToneTiltEnds
+                key={knob}
+                value={tone.tilt}
+                isDisabled={isDisabled}
+              >
+                {dial}
+              </ToneTiltEnds>
+            ) : (
+              dial
+            );
+          })}
+        </div>
       </div>
       <PlayerToolRow>
         <EqToolGroup caption={t('eq.tone')}>

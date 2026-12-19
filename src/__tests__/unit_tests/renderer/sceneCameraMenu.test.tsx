@@ -135,24 +135,4 @@ describe('the camera rows in the View menu', () => {
     fireEvent.click(orbit);
     expect(readSceneCameraControl().orbit).toBe('off');
   });
-
-  it('tells main the choice, so the desktop follows it', () => {
-    const told = jest.fn();
-    Object.defineProperty(window, 'electron', {
-      configurable: true,
-      value: { ipcRenderer: { setSceneCameraControl: told } },
-    });
-    setUp();
-    fireEvent.click(moveRow());
-    expect(told).toHaveBeenLastCalledWith({
-      key: 'ctrl',
-      move: 'move',
-      follow: false,
-      orbit: 'off',
-    });
-    Object.defineProperty(window, 'electron', {
-      configurable: true,
-      value: undefined,
-    });
-  });
 });

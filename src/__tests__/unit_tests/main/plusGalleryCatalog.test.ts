@@ -190,7 +190,6 @@ it("answers lists from the catalog with the account's likes, never the gallery q
   });
   expect(first).toMatchObject({
     ok: true,
-    typed: true,
     scenes: [{ sceneId: 'neon-city', liked: true }],
   });
   expect(

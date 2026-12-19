@@ -16,7 +16,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { EXECUTABLE_ROLES, roleForExecutable } from 'main/processRoles';
+import {
+  EXECUTABLE_ROLES,
+  isGameCardPage,
+  isOwnTool,
+  roleForExecutable,
+} from 'main/processRoles';
 
 const NATIVE = join(__dirname, '../../../../native');
 
@@ -65,9 +70,11 @@ describe('the Processes list and the programs the app ships', () => {
     const built = new Set(
       builtPrograms.map((name) => `${name.toLowerCase()}.exe`),
     );
-    // Windows' own PowerShell is the one program in the table not ours.
+    // The member's own Claude Code, which a Studio chat runs, is the one
+    // program in the table not ours.
+    const NOT_OURS = new Set(['claude.exe']);
     const stale = Object.keys(EXECUTABLE_ROLES).filter(
-      (executable) => executable !== 'powershell.exe' && !built.has(executable),
+      (executable) => !NOT_OURS.has(executable) && !built.has(executable),
     );
     expect(stale).toEqual([]);
   });
@@ -80,5 +87,45 @@ describe('the Processes list and the programs the app ships', () => {
     expect(roleForExecutable('FluidEQ-LAN-Playback.exe', 'FluidEQ.exe')).toBe(
       'sharePlayback',
     );
+  });
+
+  it('calls an unlisted copy of the app its crash reporter, and leaves strangers out', () => {
+    expect(roleForExecutable('FluidEQ.exe', 'FluidEQ.exe')).toBe(
+      'crashReporter',
+    );
+    expect(roleForExecutable('fluideq.EXE', 'FluidEQ.exe')).toBe(
+      'crashReporter',
+    );
+    // The control: a program of nobody's that the app happens to have
+    // started gets no row of its own.
+    expect(roleForExecutable('conhost.exe', 'FluidEQ.exe')).toBeUndefined();
+    expect(roleForExecutable(undefined, 'FluidEQ.exe')).toBeUndefined();
+  });
+
+  it('gives a Studio chat a row by its Claude Code', () => {
+    expect(roleForExecutable('claude.exe', 'FluidEQ.exe')).toBe('studioChat');
+  });
+
+  it('knows the app’s own tools from a program it only opened', () => {
+    expect(isOwnTool('PowerShell.exe')).toBe(true);
+    expect(isOwnTool('conhost.exe')).toBe(true);
+    expect(isOwnTool('FluidEQ-Engine-Setup.exe')).toBe(true);
+    // The control: a browser opened for a link, and nothing at all.
+    expect(isOwnTool('chrome.exe')).toBe(false);
+    expect(isOwnTool(undefined)).toBe(false);
+  });
+
+  it('knows the game card’s page wherever the app is installed', () => {
+    expect(
+      isGameCardPage('file:///C:/Program%20Files/FluidEQ/game-toast.html'),
+    ).toBe(true);
+    expect(isGameCardPage('http://localhost:1212/game-toast.html')).toBe(true);
+    // The control: the app's own window, a page carrying the name in its
+    // query, and an address that does not parse.
+    expect(isGameCardPage('http://localhost:1212/index.html')).toBe(false);
+    expect(
+      isGameCardPage('https://example.com/watch?next=/game-toast.html'),
+    ).toBe(false);
+    expect(isGameCardPage('not a url')).toBe(false);
   });
 });

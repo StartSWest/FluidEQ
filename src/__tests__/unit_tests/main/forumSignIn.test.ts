@@ -180,6 +180,7 @@ describe('the forum session', () => {
     feedUrl: 'https://example.test/feed.json',
     issuesUrl: 'https://example.test/issues.json',
     presetsUrl: 'https://example.test/presets.json',
+    gamingPresetsUrl: 'https://example.test/gaming-presets.json',
     clientId: 'Iv23liEXAMPLE',
     tokenUrl: 'https://project.supabase.co/functions/v1/github-token',
   };

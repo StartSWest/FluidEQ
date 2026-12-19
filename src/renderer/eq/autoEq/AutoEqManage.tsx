@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useState } from 'react';
 import log from 'electron-log/renderer';
 import { libraryTrackIdentity } from 'common/songIdentity';
-import { normalizeForSearch } from 'common/library/grouping';
+import { searchMatcher, searchTerms } from 'common/searchText';
 import MenuIcon from '../../icons/MenuIcon';
 import TextInput from '../../widgets/TextInput';
 import { useTranslation } from '../../utils/I18nContext';
@@ -63,10 +63,12 @@ const AutoEqManage = ({
   const [search, setSearch] = useState('');
   // Forget all asks once more before it removes anything: there is no undo.
   const [isConfirming, setIsConfirming] = useState(false);
-  const needle = normalizeForSearch(search);
+  // The app's one smart search, the words in any order across the fields:
+  // "jpop" finds J-pop (`common/searchText.ts`).
+  const isFound = searchMatcher(search);
+  const isSearching = searchTerms(search).length > 0;
   const matches = (...words: Array<string | undefined>) =>
-    needle === '' ||
-    words.some((word) => word && normalizeForSearch(word).includes(needle));
+    isFound(words.filter(Boolean).join(' '));
 
   const songs = (index?.songs ?? [])
     .filter((song) => matches(song.title, song.artist))
@@ -195,7 +197,7 @@ const AutoEqManage = ({
               </button>
             </li>
           ))}
-        {tab === 'songs' && otherCount > 0 && needle === '' && (
+        {tab === 'songs' && otherCount > 0 && !isSearching && (
           <li className="eq-auto-manage__others">
             <span className="eq-auto-manage__words">
               <strong>
@@ -243,10 +245,10 @@ const AutoEqManage = ({
           ))}
         {((tab === 'songs' &&
           songs.length === 0 &&
-          (otherCount === 0 || needle !== '')) ||
+          (otherCount === 0 || isSearching)) ||
           (tab === 'albums' && albums.length === 0)) && (
           <li className="eq-auto-manage__empty">
-            {t(needle === '' ? 'autoEq.manage.empty' : 'autoEq.manage.noMatch')}
+            {t(isSearching ? 'autoEq.manage.noMatch' : 'autoEq.manage.empty')}
           </li>
         )}
       </ul>

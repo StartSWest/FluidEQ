@@ -67,10 +67,15 @@ it under the terms of the GNU General Public License version 3 or later.
   line-height: 1.35;
 }
 
+// Across the middle of the page it stands over, not tucked against its left
+// edge, where it read as one more toolbar line (Ivan, 2026-12-02: "center
+// those yellow editing second output options so they are more visible").
 .device-profiles__editing {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
+  text-align: center;
   gap: 4px 6px;
   min-width: 0;
   color: $neon-yellow;
@@ -102,6 +107,48 @@ it under the terms of the GNU General Public License version 3 or later.
   min-width: 0;
 }
 
+// The picker and its pencil, the pencil never squeezed out by a long name.
+.output-profile-select__row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+
+  > .dropdown {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  > .iconButton {
+    flex: 0 0 auto;
+  }
+}
+
+// The profile's name on a line, not in a box (Ivan, 2026-12-03: "put it as
+// under line not a box"): it is the output's name for its sound, read more
+// than changed, and a field's frame under the output's name stood a second
+// box in a card. The pick keeps its pointer answers on that one edge: lit
+// while open, brighter under the pointer, the focus ring as every control.
+.output-profile-select .dropdown > [role='menu'] {
+  min-height: 28px;
+  padding: 4px 2px;
+  border-color: transparent;
+  border-bottom-color: $edge-rest;
+  border-radius: 0;
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    border-color: transparent;
+    border-bottom-color: $edge-hover;
+    background: none;
+  }
+
+  &[aria-expanded='true'] {
+    border-color: transparent;
+    border-bottom-color: $edge-lit;
+    background: none;
+  }
+}
+
 .output-profile-select__name {
   display: block;
   min-width: 0;
@@ -131,6 +178,11 @@ it under the terms of the GNU General Public License version 3 or later.
   > .output-profile-select {
     min-width: 70px;
     max-width: 220px;
+  }
+
+  > .output-profile-rename {
+    width: 240px;
+    max-width: 100%;
   }
 
   .dropdown > [role='menu'] {
@@ -213,6 +265,16 @@ it under the terms of the GNU General Public License version 3 or later.
   overflow-wrap: anywhere;
 }
 
+// The profile under the output's name in the list, quiet beside the name.
+// The face says it in its own line (`.device-option__sub`) and hides this.
+.device-option__profile {
+  @include truncate;
+  min-width: 0;
+  color: $text-muted;
+  font-size: $text-small;
+  font-weight: $weight-regular;
+}
+
 // The face. A taller field than the app's other pickers because it carries
 // two lines, and its text is white rather than the picker's accent: it is
 // the name of a thing, and the accent is kept for the line saying what it
@@ -234,7 +296,8 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 
   .device-dot,
-  .device-option__battery {
+  .device-option__battery,
+  .device-option__profile {
     display: none;
   }
 

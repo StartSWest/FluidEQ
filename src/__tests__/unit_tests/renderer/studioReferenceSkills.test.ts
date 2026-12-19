@@ -137,8 +137,21 @@ it('halves nothing by accident: the chat reads a third less at its start', () =>
   // compile on Windows joined it (`aiPromptCraft.ts`, cbec8dc8a): about
   // 2,200 more, and for every scene, because Ivan asked that every scene a
   // member's AI writes be written fast ("update system prompt to always do
-  // that optimization"), never only when a skill is loaded.
-  expect(CHAT.length).toBeLessThan(84000);
+  // that optimization"), never only when a skill is loaded. 84,000 until
+  // 2026-12-06, when graph scenes joined it: the rule a graph scene is held
+  // to (`aiPromptGraph.ts`, 82d8d61cb), about 3,000, and FluidEQ's Studio
+  // made a graph specialist (Ivan: "fluid eq studio needs to especialize in
+  // vizualizers for the grahps"), YOUR SPECIALITY and GRAPH CRAFT
+  // (`aiPromptGraphCraft.ts`) and the three graph skills listed, about 4,200
+  // more. Every scene again: what the AI makes when an idea gives no
+  // direction is decided before any skill is loaded; the recipes stay in the
+  // skills. 91,000 until 2026-12-07, when a graph scene's heights joined the
+  // rule it is held to (HEIGHTS and check_grid's levels in `aiPromptGraph.ts`),
+  // about 800: Publish holds a graph scene that is off the dB scale (Ivan:
+  // "wave height 100% to reach 0 db always"), so every graph scene is told
+  // before any skill is loaded; the recipes, a 3D world's solve through
+  // uWorldGraphCamera included, stay in the graph skills.
+  expect(CHAT.length).toBeLessThan(92000);
   // The control: everything else the chat is told is still there.
   [
     'WHAT THE SCENE RECEIVES',

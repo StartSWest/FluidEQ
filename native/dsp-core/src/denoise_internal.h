@@ -15,12 +15,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define FLUIDEQ_DENOISE_INTERNAL_H
 
 #include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <string>
 #include <vector>
 
 #include "fluideq/biquad.h"
 #include "fluideq/denoise.h"
+#include "denoise_click.h"
+#include "denoise_floor.h"
 #include "denoise_live_hum.h"
 
 /**
@@ -72,13 +75,18 @@ constexpr uint32_t kDenoiseVoiceLatencyFrames = 4;
 /** Floor shared with `NOISE_PROFILE_SILENCE_DB`. */
 constexpr double kDenoiseSilenceDb = -120.0;
 
-/**
- * The click repairer's longest repairable run, and the room past it for the
- * forward search and the predictor's history: its buffer at its largest, and
- * its lookahead one sample less.
- */
-constexpr uint32_t kDenoiseClickMaxRun = 128;
-constexpr uint32_t kDenoiseClickSearch = 16;
+/** Below this a power is treated as silence rather than as a number. */
+constexpr double kDenoisePowerEpsilon = 1e-30;
+
+inline double denoise_db_to_power(double db) {
+  return std::pow(10.0, db / 10.0);
+}
+
+inline double denoise_power_to_db(double power) {
+  return power > kDenoisePowerEpsilon ? 10.0 * std::log10(power)
+                                      : kDenoiseSilenceDb;
+}
+
 
 /**
  * One channel's short-time transform state.
@@ -98,34 +106,6 @@ struct DenoiseSpectralChannel {
   std::vector<double> previous_magnitude;
   /** The gain that reached the audio on the latest frame, per bin. */
   std::vector<double> applied_gain;
-  /**
-   * The live floor estimate: minimum statistics over OVERLAPPING subwindows.
-   *
-   * The quietest thing seen in a bin over the last couple of seconds is the
-   * noise in that bin, because music stops and noise does not. How that
-   * look-back is organised is the difference between a floor that glides and
-   * one that lurches, and it was organised the crude way: one running minimum
-   * over a whole 1.5-second block, adopted and reset at the block boundary.
-   *
-   * That estimate is constant for 281 frames and then jumps. Worse, inside a
-   * block a running minimum can only FALL, so when the noise rises the stage
-   * over-suppresses for up to a second and a half and then snaps out of it.
-   * Both halves were audible and both were reported: sticky, and digital.
-   *
-   * Martin's actual method keeps V shorter subwindows and takes the minimum
-   * across them, retiring the oldest as each one closes. The estimate then
-   * refreshes every U frames instead of every U x V, and it can rise as well
-   * as fall, because a loud subwindow eventually ages out of the set.
-   *
-   * `subwindow_minimum` is the one still being filled, `subwindow_history`
-   * holds the V that have closed (laid out bin-major, V per bin), and
-   * `history_minimum` is their minimum — recomputed only when a subwindow
-   * closes, so the per-frame cost stays at one comparison per bin.
-   */
-  std::vector<double> adaptive_db;
-  std::vector<double> subwindow_minimum;
-  std::vector<double> subwindow_history;
-  std::vector<double> history_minimum;
   /**
    * A priori SNR before it is smoothed across neighbouring bins.
    *
@@ -147,106 +127,22 @@ struct DenoiseSpectralChannel {
    */
   std::vector<double> posterior;
   std::vector<double> log_noise;
+  /** The live floor; `denoise_floor.h`. */
+  DenoiseFloorTracker floor;
   /**
-   * The periodogram smoothed in time, which is what the minimum is taken of.
+   * Frames analysed since a reset, up to the overlap.
    *
-   * Not the raw one. A raw bin's power is exponentially distributed, so over a
-   * second and a half of noise its minimum lands ten to fifteen decibels under
-   * its mean — while a steady tone, which barely fluctuates at all, has a
-   * minimum equal to its own level. Taking minima of the raw periodogram
-   * therefore estimates the noise far too low and the tone exactly right,
-   * which is precisely backwards: it removed a 1 kHz tone by the full 30 dB
-   * and left the noise floor within a decibel of where it started.
-   *
-   * Smoothing first collapses the noise's variance, so its minimum approaches
-   * its mean and a small bias correction is enough.
+   * A reset leaves the analysis window full of zeros and each frame brings
+   * one hop of signal, so the first seven frames are mostly silence that is
+   * not the signal's. The tracker seeded itself on the first of them and
+   * kept a floor 30 dB under the hiss for the whole look-back.
    */
-  std::vector<double> smoothed_power;
-  /** Frames into the subwindow currently being filled. */
-  uint32_t subwindow_age = 0;
-  /** Which of the V history slots the next closed subwindow overwrites. */
-  uint32_t subwindow_slot = 0;
-  /**
-   * Whether any subwindow has closed yet.
-   *
-   * Until one has, the stage publishes no floor at all and passes the signal
-   * through. The alternative is an estimate built from a few milliseconds of
-   * whatever the track opens with, glided onto within a fraction of a second —
-   * which is a stage that suppresses its own first note.
-   */
-  bool floor_ready = false;
-  /**
-   * Whether a first frame has been seen.
-   *
-   * `smoothed_power` starting at zero means the first several frames report a
-   * floor far below the real one, and a running minimum keeps that. Seeding
-   * the smoother with the first frame's actual power instead costs one branch
-   * and removes a wrong estimate that used to survive a whole look-back.
-   */
-  bool primed = false;
+  uint32_t analysed = 0;
 };
 
 struct DenoiseHumChannel {
   /** One biquad per notched partial, in cascade. */
   std::vector<FeqBiquadState> states;
-};
-
-/**
- * One channel's click detector.
- *
- * `history` is the lookahead: a click is only repairable while the samples
- * after it are still in hand, because the repair interpolates across the
- * damaged run from both sides.
- */
-struct DenoiseClickChannel {
-  std::vector<float> history;
-  /**
-   * One flag per stored sample, set at the write head, consumed at the read.
-   *
-   * Detection and repair are deliberately at opposite ends of the buffer. A
-   * click is repaired by interpolating ACROSS it, which needs good samples on
-   * both sides — and the samples after a click have not arrived yet when the
-   * click is detected. Delaying the repair until the sample reaches the read
-   * head means both sides are always in hand.
-   */
-  std::vector<uint8_t> flags;
-  /**
-   * How many of `flags` are set, kept as a running total.
-   *
-   * The isolation test needs to know how much of the neighbourhood is in
-   * question, and it needs to know it per sample. Counting the buffer each time
-   * would be fifty comparisons on the audio thread for every sample; carried
-   * incrementally it is two additions, as long as every write and every clear
-   * goes through it.
-   */
-  uint32_t flagged_count = 0;
-  uint32_t capacity = 0;
-  uint32_t cursor = 0;
-  /**
-   * The scale the threshold is set on: a running median of |prediction error|.
-   *
-   * A MEDIAN, tracked by stepping up when the sample is above it and down when
-   * below. That is what makes it robust: a click is rare, so it nudges the
-   * estimate up by one step and the ordinary error level pulls it straight
-   * back, where a mean would be dragged up by the very outliers it exists to
-   * find.
-   *
-   * It was first written as a mean updated only from UNFLAGGED samples, which
-   * cannot bootstrap: the scale starts at zero, so every sample is above the
-   * threshold, so nothing is ever unflagged, so the scale stays at zero
-   * forever and the detector flags the entire track and repairs none of it.
-   */
-  double median_error = 0.0;
-  /**
-   * Samples still to be seen before the tracker is trusted.
-   *
-   * A detector with no scale yet must not detect. Without this the threshold
-   * sweeps up through the material's own error level on the way to converging,
-   * and finds "clicks" in clean audio while it passes through.
-   */
-  uint32_t warmup = 0;
-  /** Whether the previous read sample was flagged, so runs count once. */
-  bool in_run = false;
 };
 
 struct FeqDenoise {
@@ -275,6 +171,8 @@ struct FeqDenoise {
   std::vector<DenoiseSpectralChannel> spectral;
   std::vector<DenoiseHumChannel> hum;
   std::vector<DenoiseClickChannel> click;
+  /** The click repairer's fit and interpolation scratch; see its header. */
+  DenoiseClickWorkspace click_work;
 
   /** The notch coefficients, shared by both channels. */
   std::vector<FeqBiquadCoefficients> hum_coefficients;
@@ -290,9 +188,18 @@ struct FeqDenoise {
   FeqNoiseProfile profile{};
   bool profile_ready = false;
 
-  /** The per-bin floor the spectral module actually subtracts against. */
-  std::vector<double> profile_bins_db;
+  /**
+   * The profile per bin, and the highest `floor_shape` lets it stand there
+   * (no limit is infinity), both as bin powers. Kept apart because a gap
+   * heard live can lift the limit (`denoise_floor_limit_power`), which is
+   * decided frame by frame. Powers, converted once a configure: converted
+   * every frame they were two thousand powers of ten a frame per channel.
+   */
+  std::vector<double> profile_bins_power;
+  std::vector<double> profile_cap_power;
   bool profile_bins_valid = false;
+  /** The shape every floor is held to, for this window and rate. */
+  DenoiseFloorShape floor_shape;
 
   /**
    * How much of the reduction each bin is allowed to receive, 0 to 1.
@@ -300,8 +207,8 @@ struct FeqDenoise {
    * This exists because the floor estimator is wrong at low frequencies, in
    * BOTH modes, and for one reason: every method here decides what the noise
    * is by finding the quietest thing a band ever does. Adaptive takes the
-   * minimum over a second and a half; the scan takes the tenth percentile over
-   * the whole file. Both assume a band goes quiet sometimes.
+   * minimum over eighteen seconds; the scan takes a low percentile over the
+   * whole file. Both assume a band goes quiet sometimes.
    *
    * Bass does not. A held note runs longer than the look-back, a kick pattern
    * repeats without a gap, and the quietest thing the 60 Hz band ever does is
@@ -410,6 +317,21 @@ void denoise_spectral_reset(FeqDenoise* denoise);
 double denoise_spectral_process(FeqDenoise* denoise,
                                 float* const* channels,
                                 uint32_t frames);
+/**
+ * The expected power in one bin of noise with this density, in the profile's
+ * units (`denoise_spectral_gain.cpp`).
+ */
+double denoise_density_power(const FeqDenoise* denoise, double density_db);
+/**
+ * One frame's gains: each bin's SNR against the floor in use, the gain
+ * decided from it, applied to the frame's spectrum in place. `posterior`
+ * holds the frame's periodogram on the way in and `log_noise` the floor's
+ * bin powers, from whichever source is in use; both leave holding the SNR's
+ * terms. Returns the sum of the applied gains in dB.
+ */
+double denoise_spectral_decide(FeqDenoise* denoise,
+                               DenoiseSpectralChannel& channel,
+                               double amount);
 
 void denoise_hum_configure(FeqDenoise* denoise);
 void denoise_hum_reset(FeqDenoise* denoise);
@@ -419,6 +341,13 @@ void denoise_hum_process(FeqDenoise* denoise,
 
 void denoise_click_configure(FeqDenoise* denoise);
 void denoise_click_reset(FeqDenoise* denoise);
+/**
+ * Hand the "Longest repair" dial to channels that came from another
+ * restoration: the dial changes what is repaired, never the delay.
+ */
+void denoise_click_apply_dial(FeqDenoise* denoise);
+/** What the click repairer delays by while it is on: its lookahead. */
+uint32_t denoise_click_latency(const FeqDenoise* denoise);
 /** Returns how many impulses were repaired in this block. */
 uint32_t denoise_click_process(FeqDenoise* denoise,
                                float* const* channels,

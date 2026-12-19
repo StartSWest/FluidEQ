@@ -1,5 +1,12 @@
 # GNOME desktop adapter
 
+> From 2.7 FluidEQ no longer plays scenes on the desktop (main, d7770b2c2:
+> desktop backgrounds left for FluidWallpapers), so the source host
+> (`host.js`) and the `FluidEQ-Wallpaper` input helper are gone. What is
+> still used from this folder is the panel colour: `colours.js` and the
+> extension's `SetColour`. The extension's desktop-source methods have no
+> caller left; the sections on them below are history.
+
 This Linux-only companion places the existing FluidEQ wallpaper renderer behind
 GNOME's desktop icons. It introduces no scenes, alternate renderer, account gate,
 audio capture or wallpaper settings. Windows keeps its existing native helper.

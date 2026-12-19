@@ -24,7 +24,7 @@ import { useSyncExternalStore } from 'react';
  * The continuous modes spend nearly all of their time listening and finding
  * nothing to fix, so the one instant worth marking is the one where the config
  * on disk actually changed — which is also the only instant where the sound
- * changed. The bubble goes green on it.
+ * changed. Smart correction's remark in Auto EQ's panel lights on it.
  *
  * Set when the write settles rather than when it is decided, so it cannot claim
  * a correction that never reached Equalizer APO.
@@ -48,8 +48,8 @@ export interface ICorrectionFlash {
 }
 
 /**
- * How long the moment lasts is the stylesheet's: the bubble's text holds the
- * applied colour for its `eq-bubble-applied` animation (`MainContent.scss`),
+ * How long the moment lasts is the stylesheet's: the remark's face holds the
+ * applied colour for its `eq-remark-applied` animation (`EqAutoPanel.scss`),
  * and the end of that animation is what ends the flash (`endCorrectionFlash`).
  *
  * It was a timer here, a second and a half from the write. A timer runs
@@ -65,7 +65,7 @@ const emit = () => listeners.forEach((listener) => listener());
 
 export const flashCorrection = (regions: readonly IFlashedRange[]) => {
   // With nothing mounted to show it, a landing is shown to nobody — and kept,
-  // it would turn the bubble green over an old write whenever the EQ page next
+  // it would light the next remark over an old write whenever the panel next
   // opened, which is the one thing the colour must never say.
   if (regions.length === 0 || listeners.size === 0) {
     return;

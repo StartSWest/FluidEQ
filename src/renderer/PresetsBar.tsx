@@ -31,13 +31,12 @@ import {
   AUTOMATIC_PRESET_PREFIX,
   IDeviceProfileAssignment,
 } from 'common/constants';
-import { isRestrictedPresetName } from 'common/utils';
-import type { TranslationKey } from 'common/i18n/en';
 import { keepSongSound, yieldSongSound } from './audio/songSoundSession';
 import { useSoundingGame } from './games/useGameSound';
 import { useFluidEqShell } from './utils/FluidEqContext';
 import { useTranslation } from './utils/I18nContext';
 import { readOutputEditor } from './utils/outputEditor';
+import { PRESET_NAME_ERRORS, presetRenameProblem } from './utils/presetRename';
 import useMainOutputEditor from './utils/useMainOutputEditor';
 import Button from './widgets/Button';
 import List, { IOptionEntry } from './widgets/List';
@@ -49,18 +48,7 @@ import {
   restorePresetBaseline,
 } from './utils/equalizerApi';
 
-/**
- * Why a rename is refused, as the key of the line the name field shows.
- *
- * These were English sentences, shown as written in every language while their
- * translations sat unused in the dictionaries. The field prints whatever
- * `validate` returns, so the sentence is translated here, before it gets there.
- */
-export const PRESET_NAME_ERRORS = {
-  EMPTY: 'profiles.error.empty',
-  RESTRICTED: 'profiles.error.restricted',
-  DUPLICATE: 'profiles.error.duplicate',
-} as const satisfies Record<string, TranslationKey>;
+export { PRESET_NAME_ERRORS };
 
 export enum PresetActionEnum {
   INIT,
@@ -420,49 +408,18 @@ const PresetsBar = ({
     ],
   );
 
-  // Validating a new preset name
-  const validatePresetName = useCallback(
-    (newValue: string) => {
-      if (isRestrictedPresetName(newValue)) {
-        return t(PRESET_NAME_ERRORS.RESTRICTED);
-      }
-
-      return '';
-    },
-    [t],
-  );
-
   // Validating a preset rename
   const validatePresetRename = useCallback(
     (oldName: string) => (newName: string) => {
-      if (!newName) {
-        return t(PRESET_NAME_ERRORS.EMPTY);
-      }
-
-      /**
-       *  Should cover the following cases for duplicate detection and case sensitivity:
-       *   - rename "apple" to "Apple" -> Case Insensitive: allowed, Case Sensitive: allowed
-       *   - rename "banana" to "Apple" when another "apple" preset exists -> Case Insensitive: DUPLICATE, Case Sensitive: allowed
-       */
-      if (
-        isCaseSensitiveFs
-          ? presetNames.some(
-              (existingName) =>
-                existingName !== oldName && existingName === newName,
-            )
-          : presetNames.some(
-              (existingName) =>
-                existingName !== oldName &&
-                existingName.toLocaleLowerCase() ===
-                  newName.toLocaleLowerCase(),
-            )
-      ) {
-        return t(PRESET_NAME_ERRORS.DUPLICATE);
-      }
-
-      return validatePresetName(newName);
+      const problem = presetRenameProblem(
+        oldName,
+        newName,
+        presetNames,
+        isCaseSensitiveFs,
+      );
+      return problem === undefined ? '' : t(problem);
     },
-    [isCaseSensitiveFs, presetNames, t, validatePresetName],
+    [isCaseSensitiveFs, presetNames, t],
   );
 
   // Restore targets the profile attached to this output, falling back to the

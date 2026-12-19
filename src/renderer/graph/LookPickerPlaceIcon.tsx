@@ -39,7 +39,8 @@ const CATEGORY_PATHS: Record<TPlusCategory, string> = {
 const GLYPHS: Record<TPickerPlace, { menu: MenuIconName } | { path: string }> =
   {
     everything: { menu: 'viewGrid' },
-    fresh: { menu: 'star' },
+    favorites: { menu: 'star' },
+    fresh: { menu: 'sparkle' },
     'all-scenes': { menu: 'scene' },
     analysis: { menu: 'graph' },
     scenes: { menu: 'eqBars' },

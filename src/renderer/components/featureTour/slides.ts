@@ -11,6 +11,7 @@ import type { TranslationKey } from '../../../common/i18n';
 import { featureTourKey, type TTourPart } from '../../../common/featureTour';
 import { runsOnLinux } from '../../utils/platform';
 import ShareAudioSlide from './ShareAudioSlide';
+import SupportSlide from './SupportSlide';
 import {
   CustomLooksSlide,
   DspSlide,
@@ -21,7 +22,6 @@ import {
   SecondOutputSlide,
 } from './evergreen';
 import {
-  DesktopVisualizerSlide,
   DynamicLightingSlide,
   FluidEngineSlide,
   PlusSlide,
@@ -55,7 +55,6 @@ import KaraokeBackgroundSlide, { LanguagesSlide, TraySlide } from './release22';
 import GamingLabSlide from './release23';
 import {
   AnimationsSlide,
-  CameraSlide,
   PicturesSlide,
   SceneControlsSlide,
   StageSlide,
@@ -65,7 +64,6 @@ import SignedSlide from './release25Sound';
 import SongLevelSlide from './release24Sound';
 import {
   CodeSlide,
-  EditSlide,
   FullscreenSlide,
   MakersSlide,
   WatchSlide,
@@ -129,7 +127,7 @@ export interface ITourSlide {
   /**
    * Which What's New the slide is in. Absent is the sound's, which opens
    * after an update; `visuals` is the Visualizers tab's own: scenes, the
-   * Gallery, the Studio, desktop backgrounds and lighting (Ivan, 2026-11-11:
+   * Gallery, the Studio and lighting (Ivan, 2026-11-11:
    * "nothing to do with the visualizer, never").
    */
   part?: TTourPart;
@@ -208,13 +206,6 @@ const RELEASE_17: TSlideEntry[] = [
     titleKey: 'tour.visualizers.title',
     subtitleKey: 'tour.visualizers.subtitle',
     Body: VisualizersSlide,
-  },
-  {
-    id: 'desktop-visualizer',
-    part: 'visuals',
-    titleKey: 'tour.desktop.title',
-    subtitleKey: 'tour.desktop.subtitle',
-    Body: DesktopVisualizerSlide,
   },
   {
     id: 'dynamic-lighting',
@@ -395,8 +386,8 @@ const RELEASE_23: TSlideEntry[] = [GAMING_LAB];
  * 2.4: the Studio first and most of all (Ivan, 2026-11-09: "whats new very
  * big the new studio capability and all that is posible to do with it") -
  * its animations, the pictures in its chat, its stage, its AI and what a
- * scene hands the member to tune - then the visualizers' camera, on the
- * graph and the desktop, with the rest of the release listed under it.
+ * scene hands the member to tune - with the rest of the release listed
+ * under the last of them.
  */
 const RELEASE_24: TSlideEntry[] = [
   {
@@ -434,13 +425,6 @@ const RELEASE_24: TSlideEntry[] = [
     subtitleKey: 'tour.controls.subtitle',
     Body: SceneControlsSlide,
   },
-  {
-    id: 'scene-camera',
-    part: 'visuals',
-    titleKey: 'tour.camera.title',
-    subtitleKey: 'tour.camera.subtitle',
-    Body: CameraSlide,
-  },
 ];
 
 /**
@@ -456,18 +440,11 @@ const SONG_LEVEL: TSlideEntry = {
 };
 
 /**
- * 2.5's visualizers, all of them in the Visualizers' own What's New: Edit
- * mode, full screen, the AI that watches a scene, Higgsfield and the Code tab,
+ * 2.5's visualizers, all of them in the Visualizers' own What's New: full
+ * screen, the AI that watches a scene, Higgsfield and the Code tab,
  * with the rest of the release listed under the last.
  */
 const RELEASE_25: TSlideEntry[] = [
-  {
-    id: 'studio-edit',
-    part: 'visuals',
-    titleKey: 'tour.edit.title',
-    subtitleKey: 'tour.edit.subtitle',
-    Body: EditSlide,
-  },
   {
     id: 'studio-fullscreen',
     part: 'visuals',
@@ -702,8 +679,8 @@ const STANDING_17: TSlideEntry[] = RELEASE_17.filter(
  * never opened it. A release's new slides join this list once the next
  * release takes their place, so nothing announced once disappears from the
  * tour. Always after the new ones, always in this order: the most recent
- * arrivals first, then the tabs, ending on Online Media so the tour closes on
- * the thing most people came for.
+ * arrivals first, then the tabs, ending on Online Media, the thing most
+ * people came for; only the maker's note (`SUPPORT_PAGES`) comes after it.
  */
 const ALWAYS: TSlideEntry[] = [
   ...STANDING_17,
@@ -749,9 +726,29 @@ const ALWAYS: TSlideEntry[] = [
 ];
 
 /**
- * What only Windows has: desktop backgrounds are drawn behind Windows' own
- * desktop icons, and Dynamic lighting goes through Windows Dynamic Lighting
- * and Razer Chroma's Windows service. Linux has neither, so neither is shown.
+ * The last page of both What's News, for whoever reads to the end: the
+ * maker's note asking for support (Ivan, 2026-12-08). One entry per part, as
+ * a slide belongs to one part only.
+ */
+const SUPPORT_PAGES: TSlideEntry[] = [
+  {
+    id: 'support-the-work',
+    titleKey: 'supportNote.tour.name',
+    subtitleKey: 'supportNote.tour.subtitle',
+    Body: SupportSlide,
+  },
+  {
+    id: 'support-the-work-visuals',
+    part: 'visuals',
+    titleKey: 'supportNote.tour.name',
+    subtitleKey: 'supportNote.tour.subtitle',
+    Body: SupportSlide,
+  },
+];
+
+/**
+ * What only Windows has: Dynamic lighting goes through Windows Dynamic
+ * Lighting and Razer Chroma's Windows service, so Linux does not show it.
  * The tray slide draws Windows' taskbar corner and says "sign in to
  * Windows"; Linux starts in the tray too, but only on a desktop that draws
  * tray icons, which that picture cannot promise. The 2.2 walkthrough was
@@ -760,12 +757,7 @@ const ALWAYS: TSlideEntry[] = [
  * rack runs inside the Windows engine on the microphone, and the Linux
  * engine processes no microphone.
  */
-const WINDOWS_ONLY = new Set([
-  'desktop-visualizer',
-  'dynamic-lighting',
-  'mic-26',
-  'tray-start',
-]);
+const WINDOWS_ONLY = new Set(['dynamic-lighting', 'mic-26', 'tray-start']);
 
 export const featureTourFor = (version: string): ITourSlide[] => {
   const featured = NEW_BY_RELEASE[featureTourKey(version)] ?? [];
@@ -773,6 +765,7 @@ export const featureTourFor = (version: string): ITourSlide[] => {
   const slides = [
     ...featured,
     ...ALWAYS.filter((entry) => !featuredIds.has(entry.id)),
+    ...SUPPORT_PAGES,
   ];
   return runsOnLinux()
     ? slides.filter((entry) => !WINDOWS_ONLY.has(entry.id))

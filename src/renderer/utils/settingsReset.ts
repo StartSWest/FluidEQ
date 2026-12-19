@@ -156,6 +156,7 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.library.browseMode',
   // The details table's columns, and which tab the right pane stands on.
   'fluideq.library.columns',
+  'fluideq.library.columnWidths',
   'fluideq.library.paneTab',
   // The shelf rail's dragged width, and whether it is pinned open or folded
   // to its glyphs.
@@ -227,6 +228,8 @@ export const SETTING_STEMS: readonly string[] = [
   // playlists, queue and projects — is never touched.
   'fluideq.workspaceTab',
   'fluideq.dsp.openSection',
+  // Whether the Output card's own-effects list is unfolded under its switch.
+  'fluideq.outputOwnEffects.open',
   // The EQ page's open tab under its graph: the bands, the preset, the Tone.
   'fluideq.eqLayerTab',
   'fluideq.plusPlace',
@@ -243,6 +246,15 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.library.openGenre',
   'fluideq.library.openPlaylist',
   'fluideq.library.folderTree',
+  // The Library's search as it was left, whether its order and an opened
+  // folder were the reader's, the rail's unfolded folders and where each
+  // view was scrolled to (`libraryWorkspacePrefs.ts`, `libraryPlaces.ts`):
+  // where the page was left, so a reset opens it at its start.
+  'fluideq.library.search',
+  'fluideq.library.searchSortChosen',
+  'fluideq.library.searchFolderOpened',
+  'fluideq.library.treeOpen',
+  'fluideq.library.places',
   'fluideq.karaoke.maker-open',
   'fluideq.karaoke.maker-preview-open',
   // The Maker preview's dragged height, kept for every song alike.

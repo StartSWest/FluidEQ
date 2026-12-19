@@ -40,6 +40,7 @@ import {
   refreshAudioEngineStatus,
   resetAudioEngineStatus,
 } from '../../../renderer/utils/useAudioEngineStatus';
+import { refreshTrebleDesigns } from '../../../renderer/utils/useTrebleDesigns';
 import {
   animationName,
   baseRules,
@@ -52,6 +53,20 @@ jest.mock('../../../renderer/utils/audioEngineApi', () => ({
   ...jest.requireActual('../../../renderer/utils/audioEngineApi'),
   getAudioEngineStatus: jest.fn(),
 }));
+// The EQ and Curve pages draw their graphs at the output's rate and in the
+// Treble choice, both asked of main: answered here, or each case's read
+// fails on the missing bridge and prints to the console mid-case.
+jest.mock('../../../renderer/utils/equalizerApi', () => ({
+  ...jest.requireActual('../../../renderer/utils/equalizerApi'),
+  readKnownAudioDevices: jest.fn(() => Promise.resolve([])),
+}));
+jest.mock('../../../renderer/utils/trebleDesignApi', () => ({
+  getTrebleDesigns: async () => ({ eq: 'precise', curves: 'precise' }),
+  setTrebleDesign: jest.fn(),
+}));
+// One answer for the whole window, asked before any case renders: left to
+// the first mount, it lands after that case ends and re-renders outside act.
+beforeAll(() => refreshTrebleDesigns());
 
 const APO_STATUS: IAudioEngineStatus = {
   engine: 'apo',
@@ -206,7 +221,7 @@ describe('a DSP processor page arriving', () => {
     ...DSP_PLAYBACK_SECTIONS,
   ])(
     '$id: the card holds still, every row arrives, and nothing arrives twice',
-    ({ id: section, labelKey }) => {
+    async ({ id: section, labelKey }) => {
       const { container } = renderPanel();
       const tab = Array.from(
         container.querySelectorAll<HTMLButtonElement>('.dsp-rail-tab'),
@@ -215,6 +230,9 @@ describe('a DSP processor page arriving', () => {
         throw new Error(`no rail tab for ${section}`);
       }
       fireEvent.click(tab);
+      // What a page reads as it opens (the Curve page's graph and lists, the
+      // output's rate) answers inside the case, never after it.
+      await act(async () => Promise.resolve());
       const card = container.querySelector('.dsp-stage > .dsp-card');
       if (!card) {
         throw new Error(`no card for ${section}`);

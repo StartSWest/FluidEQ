@@ -75,7 +75,7 @@ import {
   useLiveAudioFrameSelector,
 } from './audio/LiveAudioContext';
 import LiveFigure from './components/LiveFigure';
-import writeLiveText from './utils/liveText';
+import writeLiveText, { writePacedLiveText } from './utils/liveText';
 import type { IChartPointData } from './graph/ChartController';
 import {
   SILENT_WAVEFORM,
@@ -122,6 +122,16 @@ export const PEAK_WIDEST = ['-00.0 dB', '—'];
 /** The held peak as the readout prints it, a dash before there is one. */
 const heldPeakText = (held: number | undefined) =>
   held === undefined ? '—' : `${held.toFixed(1)} dB`;
+
+/**
+ * The held peak, on its figure: the music's own number at a readout's pace
+ * (`writePacedLiveText` has why), and the dash it rests on at once, so a
+ * figure that has let go never stands a moment behind its last number.
+ */
+const showHeldPeak = (figure: Element | null, held: number | undefined) =>
+  held === undefined
+    ? writeLiveText(figure, heldPeakText(held))
+    : writePacedLiveText(figure, heldPeakText(held));
 
 /** The keyframes that hold the style's name up (WaveformVisualizer.scss). */
 const ANNOUNCEMENT_HOLD = 'waveform-visualizer-announcement-hold';
@@ -543,7 +553,7 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
       }
       if (held !== heldPeakRef.current) {
         heldPeakRef.current = held;
-        writeLiveText(peakTextRef.current, heldPeakText(held));
+        showHeldPeak(peakTextRef.current, held);
       }
       moving = moving || held !== undefined;
     }
@@ -755,7 +765,7 @@ const WaveformVisualizer = ({ overlay }: IWaveformVisualizerProps) => {
       const shown = nextHeldPeak(heldPeakRef.current, peakDbOf(waveform));
       if (shown !== heldPeakRef.current) {
         heldPeakRef.current = shown;
-        writeLiveText(peakTextRef.current, heldPeakText(shown));
+        showHeldPeak(peakTextRef.current, shown);
       }
     },
     [kickFrames],

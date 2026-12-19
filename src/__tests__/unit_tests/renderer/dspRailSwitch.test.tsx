@@ -25,7 +25,7 @@ import {
 import DspPanel from '../../../renderer/dsp/DspPanel';
 import { dspStageSwitch } from '../../../renderer/dsp/dspStageSwitch';
 import { DSP_OPEN_SECTION_KEY } from '../../../renderer/dsp/openSection';
-import type { TDspSection } from '../../../renderer/dsp/sections';
+import type { TRackStage } from '../../../renderer/dsp/sections';
 import { setDspNativeState } from '../../../renderer/dsp/store';
 import { getAudioEngineStatus } from '../../../renderer/utils/audioEngineApi';
 import { FluidEqProviderWrapper } from '../../../renderer/utils/FluidEqContext';
@@ -205,7 +205,9 @@ describe('a stage switch on the DSP rail', () => {
 });
 
 describe('dspStageSwitch', () => {
-  const SECTIONS: TDspSection[] = [
+  // The rack's stages: the Curve is the Preset layer, switched by its own
+  // bypass (`useCurveSwitch`), not by a patch to the rack.
+  const SECTIONS: TRackStage[] = [
     'normalizer',
     'denoise',
     'deEsser',

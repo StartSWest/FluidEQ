@@ -32,6 +32,7 @@ import { execFile } from 'child_process';
 import { existsSync } from 'fs';
 import path from 'path';
 import log from 'electron-log';
+import { BESIDE_SETUP_REFUSAL, isBesideCopy } from './besideCopy';
 import { startHelper } from './helperSpawn';
 import { IFluidEngineEndpoint } from '../common/audioEngine';
 import { runLinuxEngineSetup } from './linux/linuxEngineStatus';
@@ -59,6 +60,13 @@ export type TEngineSetupCommand =
   // reads (`own_effects.h`).
   | 'suspend-mic-effects'
   | 'restore-mic-effects'
+  // The same for an output — a headset's own software (THX, Nahimic, a
+  // sound card's effects) — where the engine may sit in a value that holds
+  // one effect, so a vendor's value is removed under the record rather than
+  // shadowed by a list (`output_effects.h`). The helper refuses an output
+  // the FluidEQ Engine is not on.
+  | 'suspend-output-effects'
+  | 'restore-output-effects'
   | 'restart-audio'
   | 'settle';
 
@@ -249,6 +257,20 @@ const runHelper = (
   exePath: string,
 ): Promise<IEngineSetupResult> =>
   new Promise((resolve) => {
+    if (isBesideCopy()) {
+      // The engine, its outputs and Windows audio are the other copy's
+      // (`besideCopy.ts`): nothing here may prompt, attach or restart.
+      log.info(
+        `FluidEQ Engine Setup (${command}) not run: ${BESIDE_SETUP_REFUSAL}`,
+      );
+      resolve({
+        ok: false,
+        declined: false,
+        error: BESIDE_SETUP_REFUSAL,
+        endpoints: [],
+      });
+      return;
+    }
     let stdout = '';
     let stdoutBytes = 0;
     let stdoutOverflowed = false;

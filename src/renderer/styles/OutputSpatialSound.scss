@@ -1,0 +1,59 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// The Output card's word on Windows' spatial sound. It stands under the
+// own-effects switch and is laid out on that block's columns — a 42px column
+// where the switch is, then the words — so the two read as one list of what
+// else plays on this output, and this one still stands straight when the
+// switch above is not shown.
+
+@use 'color' as *;
+@use 'theme' as *;
+
+// Fenced above, as the own-effects block is: one more rule about the sound.
+.output-spatial {
+  display: grid;
+  min-width: 0;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid $border-panel;
+  gap: 6px;
+}
+
+// The switch's column (42px) with a light in the middle of it, as tall as the
+// first line of the name beside it.
+.output-spatial__light {
+  display: grid;
+  flex: 0 0 42px;
+  height: 1.25em;
+  font-size: $text-body;
+  place-items: center;
+}
+
+// A sentence, not a name: it wraps (the row's quiet line clips by default).
+.output-spatial__state {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+// Under the words of the row, not under the light: 50px is the light's column
+// and the row's gap, the same figure the own-effects list stands at.
+.output-spatial__about {
+  margin: 0;
+  padding-left: 50px;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.35;
+}
+
+// As wide as its words, never the pane: it is the quiet way out, not the
+// card's action.
+.output-spatial__open {
+  justify-self: start;
+  max-width: calc(100% - 50px);
+  margin-left: 50px;
+}

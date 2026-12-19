@@ -78,6 +78,8 @@ const library: Partial<Dictionary> = {
   'library.column.format': 'Formato',
   'library.column.plays': 'Reproduções',
   'library.columns.choose': 'Escolher colunas',
+  'library.columns.resize':
+    'Arraste para redimensionar {column}. Clique duas vezes para repor as larguras.',
   'library.kind.album': 'Álbum',
   'library.kind.artist': 'Artista',
   'library.kind.genre': 'Gênero',
@@ -369,6 +371,7 @@ const library: Partial<Dictionary> = {
   'library.playlist.removeFrom': 'Remover desta playlist',
   'library.playlist.new': 'Nova playlist',
   'library.playlist.newName': 'Nome da playlist',
+  'library.playlist.actions': 'O que fazer com esta playlist',
   'library.playlist.create': 'Criar',
   'library.playlist.rename': 'Renomear',
   'library.playlist.keep': 'Manter',

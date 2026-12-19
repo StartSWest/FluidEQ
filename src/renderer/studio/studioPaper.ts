@@ -9,19 +9,28 @@ it under the terms of the GNU General Public License version 3 or later.
 import { useSyncExternalStore } from 'react';
 import type { ScaleLinear, ScaleLogarithmic } from 'd3';
 import type { IScenePack } from 'common/scenePacks';
+import axisLabelWidth from '../graph/axisLabelWidth';
 import {
   frequencyScale,
+  frequencyTickFormat,
   gainScale,
+  gainTickFormat,
+  graphFrequencyRange,
   type IMarginLike,
 } from '../graph/ChartController';
 import {
+  footRowRoom,
+  sideFiguresReach,
+  type ISideScale,
+} from '../graph/footRowRoom';
+import {
   frequencyLabelTicksFor,
-  gainAxisTicksFor,
   getAxisPadding,
+  levelTickFormat,
   liveLevelScaleFor,
-  liveLevelTicksFor,
   sceneSpectrumRectFor,
 } from '../graph/graphPaper';
+import { gainAxisTicksFor, liveLevelTicksFor } from '../graph/sideFigureTicks';
 import {
   GRID_BOTTOM_MARGIN,
   GRID_SIDE_MARGIN,
@@ -58,17 +67,69 @@ export interface IStudioPaper {
   /** The gain labels down the left: as many as fit one above another. */
   gainTicks: number[];
   levelTicks: number[];
-  /** The decades named along the bottom: those that fit side by side. */
+  /**
+   * The decades named along the bottom: those that fit side by side and
+   * beside the side scales' corner figures on the same row.
+   */
   frequencyLabels: number[];
+  /**
+   * How far in from the plot's left and right edges the side scales'
+   * figures reach. They stand inside the plot, as on the graph, and the
+   * stage's plate and corner buttons keep clear of them.
+   */
+  sideReach: readonly [number, number];
   /** The band the scene is handed, `[left, right, bottom, top]`. */
   spectrumRect: readonly [number, number, number, number];
 }
 
+/**
+ * What the paper names along its scales, and how far the side scales'
+ * figures reach, measured in the font on screen as the graph measures them
+ * (`footRowRoom`).
+ */
+const labelsFor = (
+  frequency: ScaleLogarithmic<number, number>,
+  gain: ScaleLinear<number, number>,
+  level: ScaleLinear<number, number>,
+  floor: number,
+) => {
+  const gainTicks = gainAxisTicksFor(gain);
+  const levelTicks = liveLevelTicksFor(level);
+  const sides: readonly [ISideScale, ISideScale] = [
+    { values: gainTicks, scale: gain, format: gainTickFormat },
+    { values: levelTicks, scale: level, format: levelTickFormat },
+  ];
+  return {
+    gainTicks,
+    levelTicks,
+    frequencyLabels: frequencyLabelTicksFor(
+      frequency,
+      footRowRoom({
+        floor,
+        sides,
+        nameFormat: frequencyTickFormat,
+        measure: axisLabelWidth,
+      }),
+    ),
+    sideReach: [
+      sideFiguresReach(sides[0], axisLabelWidth),
+      sideFiguresReach(sides[1], axisLabelWidth),
+    ] as const,
+  };
+};
+
+/**
+ * `range` is the span the graph's View menu shows, so a line on the stage is
+ * where the member's own graph draws it: the stage used to rule the default
+ * span whatever they had chosen, and a scene measured there sat elsewhere on
+ * their graph.
+ */
 export const studioPaper = (
   width: number,
   height: number,
   pack: Pick<IScenePack, 'spectrumRange'>,
   wave: IStudioWave,
+  range: readonly [number, number] = graphFrequencyRange(false),
 ): IStudioPaper => {
   const margins: IMarginLike = {
     top: plotTopMargin(false),
@@ -79,7 +140,12 @@ export const studioPaper = (
   const padding = getAxisPadding(false);
   const drawnWidth = Math.max(width - margins.left - margins.right, 0);
   const drawnHeight = Math.max(height - margins.top - margins.bottom, 0);
-  const frequency = frequencyScale(drawnWidth, padding.left, padding.right);
+  const frequency = frequencyScale(
+    drawnWidth,
+    padding.left,
+    padding.right,
+    range,
+  );
   const gain = gainScale(drawnHeight, padding.top, padding.bottom);
   const level = liveLevelScaleFor({
     gain,
@@ -96,9 +162,7 @@ export const studioPaper = (
     frequency,
     gain,
     level,
-    gainTicks: gainAxisTicksFor(gain),
-    levelTicks: liveLevelTicksFor(level),
-    frequencyLabels: frequencyLabelTicksFor(frequency),
+    ...labelsFor(frequency, gain, level, drawnHeight - padding.bottom),
     spectrumRect: sceneSpectrumRectFor({
       frequency,
       level,
@@ -106,6 +170,52 @@ export const studioPaper = (
       width,
       height,
     }),
+  };
+};
+
+const grow = (margin: IMarginLike, scale: number): IMarginLike => ({
+  top: margin.top * scale,
+  right: margin.right * scale,
+  bottom: margin.bottom * scale,
+  left: margin.left * scale,
+});
+
+/**
+ * The paper as a closer look at the stage shows it: every rule at `scale`
+ * times its place and the type at its own size, with as many names along each
+ * scale as the larger plot has room for.
+ *
+ * The band stays the unmagnified paper's. A closer look is the same picture
+ * drawn larger — the scene is handed the same band at every zoom — so a
+ * frequency stays under its line however far in the member looks. The grid
+ * used to be taken off the stage the moment it was zoomed, which left nothing
+ * to measure a wave against exactly when somebody was looking closely.
+ */
+export const magnifiedPaper = (
+  paper: IStudioPaper,
+  scale: number,
+): IStudioPaper => {
+  const frequency = paper.frequency
+    .copy()
+    .range(paper.frequency.range().map((x) => x * scale));
+  const gain = paper.gain
+    .copy()
+    .range(paper.gain.range().map((y) => y * scale));
+  const level = paper.level
+    .copy()
+    .range(paper.level.range().map((y) => y * scale));
+  const padding = grow(paper.padding, scale);
+  const height = paper.height * scale;
+  return {
+    margins: grow(paper.margins, scale),
+    padding,
+    width: paper.width * scale,
+    height,
+    frequency,
+    gain,
+    level,
+    ...labelsFor(frequency, gain, level, height - padding.bottom),
+    spectrumRect: paper.spectrumRect,
   };
 };
 

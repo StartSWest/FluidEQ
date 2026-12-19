@@ -208,6 +208,52 @@ export default {
   'mic.own.working': '正在等待 Windows…',
   'mic.own.declined': 'Windows 沒有授予權限，因此沒有任何變更。',
   'mic.own.failed': '無法在這支麥克風上變更。',
+  'mic.around.group': 'Windows 裡與這支麥克風有關的設定',
+  'mic.around.warn': 'Windows：{count} 項需要查看',
+  'mic.around.asking': '正在詢問 Windows…',
+  'mic.around.unread': '無法向 Windows 詢問這支麥克風。',
+  'mic.around.source':
+    '這些是 Windows 自己的設定。FluidEQ 只讀取，不做任何變更。',
+  'mic.around.again': '重新查看',
+  'mic.around.muted': '已在 Windows 中靜音',
+  'mic.around.muted.body':
+    'Windows 沒有從這支麥克風錄到任何聲音。請在 Windows 音效設定中取消靜音。',
+  'mic.around.silent': 'Windows 中的音量為 0',
+  'mic.around.silent.body':
+    'Windows 以零音量錄製這支麥克風。請在 Windows 音效設定中調高。',
+  'mic.around.handsFree': '藍牙通話模式',
+  'mic.around.handsFree.body':
+    '這是藍牙耳機的麥克風。只要有應用程式在錄它，耳機就會切換到通話模式：無論 FluidEQ 做什麼，麥克風的聲音都會變窄，耳機也會降到通話音質。使用獨立的麥克風，耳機才能保持完整音質。',
+  'mic.around.listen': '「聆聽此裝置」已開啟',
+  'mic.around.listen.body':
+    'Windows 正透過你的喇叭或耳機播放這支麥克風，所以你會延遲聽到自己的聲音。',
+  'mic.around.notDefault': '不是 Windows 的預設麥克風',
+  'mic.around.notDefault.body':
+    '不讓你選擇麥克風的應用程式錄的是 {name}，而不是這支。',
+  'mic.around.notDefaultForCalls': '不是通話的預設麥克風',
+  'mic.around.notDefaultForCalls.body':
+    '停留在「預設」的通話應用程式錄的是 {name}，而不是這支。',
+  'mic.around.boost': '麥克風增量：+{db} dB',
+  'mic.around.boost.body':
+    '驅動程式最先加上它，它會把房間雜訊和你的聲音一起抬高。如果麥克風有嘶嘶聲，請調低。',
+  'mic.around.automaticGain': '驅動程式的自動增益已開啟',
+  'mic.around.automaticGain.body':
+    '驅動程式在 FluidEQ 的人聲電平之前自行調整電平。兩個電平器會讓聲音忽大忽小：只留一個。',
+  'mic.around.apps': '正在錄製它的應用程式：{apps}',
+  'mic.around.apps.body':
+    '它們聽到的都是經過 FluidEQ 的聲音。應用程式內建的降噪、回音消除或自動增益會再處理一次：請在應用程式裡關掉。',
+  'mic.around.callsMute': '通話時其他聲音全部靜音',
+  'mic.around.callsMute.body':
+    'Windows 偵測到通話時會把遊戲和音樂靜音。該設定在 Windows 音效設定的「通訊」中。',
+  'mic.around.callsDown': '通話時其他聲音降低 {percent}%',
+  'mic.around.callsDown.body':
+    'Windows 偵測到通話時會降低遊戲和音樂的音量。該設定在 Windows 音效設定的「通訊」中。',
+  'mic.around.exclusive': '應用程式可以獨佔這支麥克風',
+  'mic.around.exclusive.body':
+    '應用程式以獨佔模式錄製時，Windows 不會對它執行任何效果，FluidEQ 的也不例外。該設定在 Windows 中麥克風的進階設定裡。',
+  'mic.around.inside': '麥克風內部或廠商的應用程式裡',
+  'mic.around.inside.body':
+    '麥克風自己加上的、或廠商應用程式傳送到麥克風裡的雜訊閘或 EQ，Windows 裡的任何設定都管不到。',
   'mic.empty.title': '找不到麥克風',
   'mic.empty.body': '請插入麥克風，或更新 FluidEQ Engine 讓它能列出麥克風。',
   'mic.stage.lowCut': '低切',

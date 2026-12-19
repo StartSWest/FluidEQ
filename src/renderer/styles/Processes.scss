@@ -7,6 +7,7 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 @use 'color' as *;
+@use 'constant' as *;
 @use 'dialog' as dialog;
 @use 'spacing' as *;
 @use 'theme' as *;
@@ -15,21 +16,41 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'About';
 
 /*
- * Wider than About's body, because every row carries a sentence.
+ * Wide, because every row carries a sentence and six figures.
  *
- * 520px was right while a row was one word: four columns of numbers read worse
- * the wider they are, since the eye has further to travel from a name to its
- * value. A row that explains itself changes the constraint — at 520 the
- * explanations wrapped to three lines each and the table became a wall. The
- * name column takes the extra width; the three number columns are sized by
- * their content and do not move.
+ * Four columns of numbers sat in 960px; seven (PID, memory, CPU, GPU, GPU
+ * memory, reads and writes) left the name column a third of the body and the
+ * sentences four lines deep. The name column takes the extra width; the
+ * number columns are sized by their content and do not move. A window too
+ * narrow for that lays the rows out as cards instead (below).
  */
 .dialog-frame.processes {
-  @include dialog.size(960px, 780px);
+  @include dialog.size(1160px, 1000px);
 }
 
-// The notes on the left of the foot, one per line, and the total on the
-// right under the columns of numbers it adds up.
+/*
+ * The table scrolls inside the body rather than the body scrolling: the heads
+ * then hold at the top of the table and the total at its foot, both clear of
+ * the corner's close button, which sits in the body's top padding — held at
+ * the body's own edge, the heads ran under the ×.
+ */
+.processes .dialog-frame__body {
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.processes__scroll {
+  @include dialog.section-surface;
+  @include slim-scrollbar;
+  min-height: 0;
+  overflow: auto;
+  // The cards' breakpoint is the table's own width, not the window's: the
+  // rail takes a fixed share of the dialog, so the window's width says little
+  // about how much the rows have.
+  container: processes / inline-size;
+}
+
+// The notes on the left of the foot, one per line.
 .processes__notes {
   display: grid;
   gap: 2px;
@@ -41,55 +62,83 @@ it under the terms of the GNU General Public License version 3 or later.
   line-height: 1.4;
 }
 
-.processes__total {
-  margin-left: auto;
-  color: $text-muted;
-  font-size: $text-body;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
+// Opaque, so the rows scrolling under the heads and the total do not show
+// through.
+$head-ground: color-mix(in oklab, $surface-base 82%, $surface-panel);
+$rule: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
 
 .processes__table {
-  @include dialog.section-surface;
   width: 100%;
-  overflow: hidden;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: $text-body;
 
-  th {
+  // Held as one block, the heads at the top and the total at the foot. Held
+  // a cell at a time, each cell was a layer of its own, and the seams between
+  // them drew a hairline down the head between two columns.
+  thead {
     position: sticky;
-    z-index: 1;
-    // The body's top padding, so the heads hold at the scroll's edge.
-    top: -26px;
+    z-index: 2;
+    top: 0;
+  }
+
+  tfoot {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+  }
+
+  th {
     padding: 9px 12px;
-    border-bottom: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
+    border-bottom: $rule;
     color: $text-faint;
-    // Opaque, so the rows scrolling under the heads do not show through.
-    background: color-mix(in oklab, $surface-base 82%, $surface-panel);
+    background: $head-ground;
     font-size: $text-small;
     font-weight: $weight-bold;
     @include tracking(0.08em);
     text-align: left;
     text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  // A head that explains itself on hover says so, quietly.
+  th[title] {
+    cursor: help;
+    text-decoration: underline dotted
+      color-mix(in srgb, $text-faint 55%, transparent);
+    text-underline-offset: 3px;
   }
 
   td {
     padding: 10px 12px;
-    border-bottom: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
+    border-bottom: $rule;
     // Top, not middle: the numbers belong beside the name they describe, and
     // centring them against a two-line cell floats them into the explanation.
     vertical-align: top;
   }
 
-  // The footer draws the rule that closes the table. The last row's own would
-  // hang twenty pixels above it, reading as two lines for one edge.
-  tr:last-child td {
+  tbody tr:last-child td {
     border-bottom: none;
+  }
+
+  // The total, held at the foot of the table while the rows scroll.
+  tfoot td {
+    border-top: 1px solid color-mix(in srgb, $edge-tint 18%, transparent);
+    border-bottom: none;
+    background: $head-ground;
+  }
+
+  tfoot .processes__name {
+    color: $text-accent;
+    font-weight: $weight-bold;
   }
 }
 
 .processes__name {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
   color: $text-primary;
   font-weight: $weight-medium;
 }
@@ -100,13 +149,12 @@ it under the terms of the GNU General Public License version 3 or later.
  * The reason this dialog exists at all: `Utility: video_capture.mojom.
  * VideoCaptureService` is a true label that answers nothing, and the two rows
  * people assume the worst about — the graphics process and the camera service
- * — are innocent for reasons no name can carry.
- *
- * Held to 52 characters' worth of line by the column beside it rather than by
- * a max-width here; dimmed so a column of names still scans as a column.
+ * — are innocent for reasons no name can carry. Dimmed so a column of names
+ * still scans as a column.
  */
 .processes__what {
   display: block;
+  max-width: 62ch;
   margin-top: 3px;
   padding-right: $spacing-m;
   color: $text-faint;
@@ -120,8 +168,13 @@ it under the terms of the GNU General Public License version 3 or later.
  * The shell already sets `font-variant-numeric: tabular-nums`, but a number
  * column is exactly where losing it would show — a 1 narrower than a 0 makes
  * "1024" and "9024" different widths and the column stops lining up.
+ *
+ * The tint is Task Manager's shading: the accent, stronger as the figure
+ * nears its column's full level (`ProcessesTable`), so the busy row is found
+ * before a number is read. Nothing at rest is tinted.
  */
 .processes__number {
+  width: 1%;
   padding-left: $spacing-m;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -130,17 +183,172 @@ it under the terms of the GNU General Public License version 3 or later.
   white-space: nowrap;
 }
 
+/*
+ * How loaded the figure is, as a short bar along the foot of its cell, right
+ * aligned under the number: its column's full level is the cell's width
+ * (`ProcessesTable`). Task Manager tints the whole cell for this; a tint on
+ * every busy cell drew the columns as stripes down the table, and the bar
+ * says the same with a line. An image layer, so it sits over the marked
+ * row's own tint rather than replacing it.
+ */
+.processes__table td.processes__number {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, $secondary-default 45%, transparent),
+    $secondary-default
+  );
+  background-repeat: no-repeat;
+  background-position: right 12px bottom 5px;
+  background-size: calc(var(--processes-load, 0) * (100% - 24px)) 2px;
+}
+
+.processes__figure {
+  display: block;
+  color: $text-muted;
+}
+
+// The engine under a GPU figure, the shared memory under the card's own.
+.processes__under {
+  display: block;
+  margin-top: 3px;
+  color: $text-faint;
+  font-size: $text-small;
+}
+
+.processes__pid {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $text-faint;
+}
+
+// How many more processes the row counts: a console host, a chat's tools.
+// Their names are on hover.
+.processes__started {
+  @include badge-quiet;
+  cursor: help;
+}
+
 // The one row somebody is usually looking for. Marked rather than moved: the
 // order is fixed so that a row found once stays where it was found.
-.processes tr.is-this-window .processes__name {
-  color: $text-primary;
+.processes tr.is-this-window td:first-child {
+  box-shadow: inset 2px 0 0 $secondary-default;
 }
 
 .processes tr.is-this-window td {
-  background: color-mix(in srgb, $secondary-default 5.5%, transparent);
+  background-color: color-mix(in srgb, $secondary-default 5.5%, transparent);
+}
+
+.processes tr.is-this-window .processes__figure {
+  color: $text-primary;
+}
+
+// A process FluidEQ runs in but does not own: shown, quietly, and left out of
+// the total, which its tag says.
+.processes tr.is-shared .processes__figure {
+  color: $text-faint;
 }
 
 .processes__tag {
-  margin-left: 8px;
   @include badge;
+}
+
+.processes__tag--quiet {
+  @include badge-quiet;
+}
+
+/*
+ * A table narrower than its seven columns can hold: each row a card, the
+ * name and its sentence across the top and the figures in a row of small
+ * labelled cells under them, which wrap. The heads go — each figure carries
+ * its own label — and the total stays held at the foot.
+ */
+@container processes (max-width: #{$bp-md}) {
+  .processes__table {
+    display: block;
+
+    tbody,
+    tfoot {
+      display: block;
+    }
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
+      border-bottom: $rule;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    td,
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    td.processes__who {
+      grid-column: 1 / -1;
+      padding-bottom: 6px;
+    }
+
+    td.processes__number {
+      width: auto;
+      padding: 6px 12px 10px;
+      background-position: left 12px bottom 5px;
+      text-align: left;
+    }
+
+    td.processes__number::before {
+      display: block;
+      margin-bottom: 2px;
+      color: $text-faint;
+      content: attr(data-label);
+      font-size: $text-eyebrow;
+      font-weight: $weight-bold;
+      @include tracking(0.08em);
+      text-transform: uppercase;
+    }
+
+    // A total has no id of its own; its place is kept, so its figures stand
+    // under the rows' own.
+    td.processes__blank {
+      visibility: hidden;
+    }
+
+    // The whole foot is held, not each cell of it: a held row would only
+    // be held inside the foot, which sits at the end of the table.
+    tfoot {
+      position: sticky;
+      z-index: 2;
+      bottom: 0;
+      border-top: 1px solid color-mix(in srgb, $edge-tint 18%, transparent);
+      background: $head-ground;
+    }
+
+    tfoot tr {
+      border-bottom: none;
+    }
+
+    tfoot td {
+      border-top: none;
+    }
+
+    tfoot .processes__what {
+      display: none;
+    }
+  }
+
+  .processes__what {
+    max-width: none;
+  }
 }

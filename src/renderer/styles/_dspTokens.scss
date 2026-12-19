@@ -76,8 +76,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // De-esser made it eleven, Footsteps twelve, and the Game filter moving to
 // the Gaming tab eleven again (2026-11-02), Dynamics twelve (2026-11-03), and
 // the Normalizer moving to a group of its own above them eleven (2026-11-15),
-// and the Master moving to a group of its own below them ten (2026-11-26).
-$dsp-rail-filters: 10;
+// the Master moving to a group of its own below them ten (2026-11-26), and
+// the Curve filter before the Equaliser eleven (2026-12-02).
+$dsp-rail-filters: 11;
 
 $dsp-rail-step: 26ms;
 

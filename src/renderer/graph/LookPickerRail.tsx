@@ -25,9 +25,11 @@ interface ILookPickerRailProps {
  * to look like the Library, which is better"). It was two rows of pills over
  * each column - twelve of them over the scenes, wrapping, with the makers
  * mixed in at the end. Now each place is a row with its glyph and how much
- * is in it, the open one with the Library's mark: everything, what is new,
- * the families of styles, and every one of the gallery's categories, even
- * those that hold nothing yet, which say so in the place itself.
+ * is in it, the open one with the Library's mark: everything, the looks
+ * the listener starred (Ivan, 2026-12-07: "lets add a new tab favorites"),
+ * what is new, the families of styles, and every one of the gallery's
+ * categories, even those that hold nothing yet, which say so in the place
+ * itself.
  *
  * A `nav` of plain buttons with `aria-current`, as the Library's shelves are,
  * and one Tab stop: the arrows walk it (`walkPicker`).
@@ -73,6 +75,7 @@ export default function LookPickerRail({
       data-anchored-menu-scroll
     >
       {item('everything')}
+      {item('favorites')}
       {item('fresh')}
       <div className="look-picker__rail-heading" aria-hidden="true">
         {t('graph.picker.styles')}

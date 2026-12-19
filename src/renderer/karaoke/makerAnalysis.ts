@@ -8,6 +8,7 @@ import {
   IKaraokeMakerProject,
   karaokeMakerId,
 } from '../../common/karaoke/makerProject';
+import createSilentAudioContext from '../audio/silentAudioContext';
 import analysisWorkerUrl from './maker-analysis.worklet';
 
 const ANALYSIS_SAMPLE_RATE = 12_000;
@@ -62,7 +63,7 @@ export const extractKaraokeMakerWaveform = async (
   peakCount = DEFAULT_WAVEFORM_PEAKS,
 ): Promise<{ waveform: number[]; durationMs: number }> => {
   validateAnalysisFile(file);
-  const context = new AudioContext();
+  const context = createSilentAudioContext();
   try {
     const buffer = await context.decodeAudioData(await file.arrayBuffer());
     validateAnalysisDuration(buffer.duration);
@@ -180,7 +181,7 @@ export const decodeKaraokeMakerAudio = async (
   durationMs: number;
 }> => {
   validateAnalysisFile(file);
-  const context = new AudioContext();
+  const context = createSilentAudioContext();
   try {
     const buffer = await context.decodeAudioData(await file.arrayBuffer());
     validateAnalysisDuration(buffer.duration);

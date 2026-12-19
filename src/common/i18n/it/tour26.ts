@@ -145,7 +145,7 @@ const tour26 = {
   'tour.v26.plus.lead':
     'Plus riproduce ogni scena della galleria, quelle di FluidEQ e quelle della community, anche le nuove, finché sei membro, sia in FluidEQ sia in FluidWallpapers. Un credito tiene una scena per sempre, e un nuovo account parte con uno.',
   'tour.v26.plus.point1':
-    'Ogni scena, sul tuo grafico, sul desktop e sulle tue luci.',
+    'Ogni scena, sul grafico e sulle tue luci, e sul desktop con FluidWallpapers.',
   'tour.v26.plus.point2':
     'Passa a Plus, mensile o annuale, pagato sulla pagina di Stripe nel tuo browser.',
   'tour.v26.plus.point3':

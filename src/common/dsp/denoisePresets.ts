@@ -47,6 +47,20 @@ const settings = (
   voice: { ...DSP_DEFAULTS.denoise.voice, enabled: false },
 });
 
+/*
+ * The music profiles' hiss strengths. The stage's gain is a blend,
+ * `1 - amount * (1 - estimate)`, so an amount of 0.15 could take out 1.4 dB
+ * at most however much hiss there was: the old Default removed 1.1-1.3 dB on
+ * the hiss mixes and Strong (0.35) 2.6-3.4, while the floor dial promised 6
+ * and 12. Held at that while the floor read music as noise; it no longer
+ * does. Measured on three mixes (white, pink and brown hiss under music) and
+ * a clean pop master, each profile now takes out what its floor dial says
+ * (Gentle and Vinyl 5, Default and Tape 6, Hiss 9, Strong 11-12 dB) with no
+ * musical noise and the music within 0.17 dB, and takes 0.6-1.9 dB off the
+ * clean master's top octave, where the old Default took 1.3 and Strong 3.3.
+ * The voice profiles are left where they were: speech is not what this was
+ * measured on.
+ */
 export const DENOISE_PRESET_BY_ID = {
   default: {
     id: 'default',
@@ -56,7 +70,7 @@ export const DENOISE_PRESET_BY_ID = {
       'scanned',
       {
         enabled: true,
-        amount: 0.15,
+        amount: 0.7,
         floorDb: -6,
         sensitivityDb: -1,
         smoothing: 0.95,
@@ -69,12 +83,12 @@ export const DENOISE_PRESET_BY_ID = {
     id: 'gentle',
     labelKey: 'dsp.denoisePreset.gentle',
     group: 'basic',
-    // Barely touches a stable floor and leaves every event repairer off.
+    // Default's floor, reached more gently, and every event repairer off.
     settings: settings(
       'scanned',
       {
         enabled: true,
-        amount: 0.12,
+        amount: 0.5,
         floorDb: -6,
         sensitivityDb: -1,
         smoothing: 0.95,
@@ -94,7 +108,7 @@ export const DENOISE_PRESET_BY_ID = {
       'scanned',
       {
         enabled: true,
-        amount: 0.35,
+        amount: 1,
         floorDb: -12,
         sensitivityDb: 1,
         smoothing: 0.92,
@@ -112,7 +126,7 @@ export const DENOISE_PRESET_BY_ID = {
       'scanned',
       {
         enabled: true,
-        amount: 0.25,
+        amount: 0.9,
         floorDb: -9,
         sensitivityDb: 0,
         smoothing: 0.94,
@@ -151,7 +165,7 @@ export const DENOISE_PRESET_BY_ID = {
       'scanned',
       {
         enabled: true,
-        amount: 0.1,
+        amount: 0.5,
         floorDb: -5,
         sensitivityDb: -1,
         smoothing: 0.96,
@@ -168,7 +182,7 @@ export const DENOISE_PRESET_BY_ID = {
       'scanned',
       {
         enabled: true,
-        amount: 0.12,
+        amount: 0.7,
         floorDb: -6,
         sensitivityDb: 0,
         smoothing: 0.95,

@@ -67,6 +67,30 @@ void restore_mic_own_all(CommandResult& result);
 /** One, for the detach, which puts a mic's effects back before it leaves. */
 bool restore_mic_own_one(const std::wstring& guid, std::wstring& error);
 
+/**
+ * An output's own effects off, recorded first, and back from the record
+ * (`output_effects_commands.cpp`). Taking them off refuses anything but an
+ * output the FluidEQ Engine is on; restoring one with no record is nothing
+ * to do.
+ */
+void suspend_output_own(const std::vector<std::wstring>& guids,
+                        CommandResult& result);
+void restore_output_own(const std::vector<std::wstring>& guids,
+                        CommandResult& result);
+/** Every output with a record, for the uninstall. */
+void restore_output_own_all(CommandResult& result);
+/** Whether one output's own effects are off under a record. */
+bool output_own_is_off(const std::wstring& guid);
+/**
+ * One output's, for the commands that change what else is registered on it
+ * (an attach that moves the engine, a detach, Equalizer APO taken off or put
+ * back): its own effects go back before the change, so the change is planned
+ * against what the vendor really has there, and come off again after it
+ * where the switch is still meant to hold.
+ */
+bool restore_output_own_one(const std::wstring& guid, std::wstring& error);
+bool suspend_output_own_one(const std::wstring& guid, std::wstring& error);
+
 /** The result document, which is both written to disk and printed. */
 std::wstring result_json(const std::wstring& command,
                          const CommandResult& result);

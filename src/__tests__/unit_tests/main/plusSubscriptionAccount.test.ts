@@ -114,6 +114,39 @@ describe('Plus from 0122 on', () => {
     expect(app.account.endConfirmed()).toBe(false);
   });
 
+  it('a disagreement the row has answered is not asked again at every answer', async () => {
+    const { app, backend } = setup();
+    backend.state.aware = true;
+    backend.state.row = liveRow();
+    backend.state.library = library();
+    await app.signIn();
+    const before = backend.count('GET /rest/v1/entitlements');
+
+    // my_store goes on saying none while the row goes on playing Plus.
+    backend.state.library = undefined;
+    await app.ownership.refreshNow();
+    await app.idle();
+    // Control: the first such answer does read the row.
+    expect(backend.count('GET /rest/v1/entitlements')).toBe(before + 1);
+    await app.ownership.refreshNow();
+    await app.idle();
+    await app.ownership.refreshNow();
+    await app.idle();
+    // The row has said it plays: two more answers read it no more (it was
+    // read at every one, 130 times in a day, on 2026-12-03).
+    expect(backend.count('GET /rest/v1/entitlements')).toBe(before + 1);
+    expect(app.account.subscribed()).toBe(true);
+
+    // The two agree again, then part: the new disagreement is asked once.
+    backend.state.library = library();
+    await app.ownership.refreshNow();
+    await app.idle();
+    backend.state.library = undefined;
+    await app.ownership.refreshNow();
+    await app.idle();
+    expect(backend.count('GET /rest/v1/entitlements')).toBe(before + 2);
+  });
+
   it('Plus that starts plays once the row says so', async () => {
     const { app, backend } = setup();
     backend.state.aware = true;

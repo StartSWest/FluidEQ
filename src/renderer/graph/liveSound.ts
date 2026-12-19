@@ -18,6 +18,7 @@ import {
   readEnergy,
   type ISpectrumEnergy,
 } from 'common/spectrumEnergy';
+import { animationFrameStamp, sharesFrameRead } from './frameStamp';
 
 /**
  * A capture's sound as its drawings hear it: every ten milliseconds of it
@@ -131,19 +132,25 @@ export const createLiveSound = (
   { left, right }: ISoundAnalysers,
   /** How much audio has been rendered, in ms; the analysers' own clock by default. */
   audioTimeMs: () => number = () => left.context.currentTime * 1000,
+  /** Which screen frame is being drawn; the page's own by default. */
+  frameStamp: () => number | undefined = animationFrameStamp,
 ): ILiveSound => {
   const leftSamples = new Float32Array(left.fftSize);
   const rightSamples = new Float32Array(right.fftSize);
   const hearing = createSoundHearing(left.context.sampleRate);
   let readAt: number | undefined;
+  let readStamp: number | undefined;
   // The analyser has something new only once another block of audio has been
-  // rendered, so the context's clock is what says a read is worth doing.
+  // rendered, so the context's clock is what says a read is worth doing -
+  // and the drawings of one screen frame take one read (`frameStamp.ts`).
   const refresh = () => {
     const at = audioTimeMs();
-    if (at === readAt) {
+    const stamp = frameStamp();
+    if (sharesFrameRead(at, readAt, stamp, readStamp)) {
       return;
     }
     readAt = at;
+    readStamp = stamp;
     left.getFloatTimeDomainData(leftSamples);
     right.getFloatTimeDomainData(rightSamples);
     hearing.update(leftSamples, rightSamples, at);

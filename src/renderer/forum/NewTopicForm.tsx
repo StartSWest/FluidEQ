@@ -14,6 +14,15 @@ import PresetShareCard from '../eq/ownPresets/share/PresetShareCard';
 import { presetShareText } from '../eq/ownPresets/share/presetShareText';
 import useSharedPreset from '../eq/ownPresets/share/useSharedPreset';
 import { keepPostedPreset } from '../eq/people/communityListing';
+import { keepPostedGamingProfile } from '../games/people/gamingListing';
+import gamingShareText from '../games/people/gamingShareText';
+import GamingTopicAttachment from './GamingTopicAttachment';
+import {
+  GAMING_BOARD,
+  readTopicGaming,
+  type ITopicGaming,
+} from './gamingTopic';
+import useGamingTopicCode from './useGamingTopicCode';
 import {
   backToList,
   createTopic,
@@ -39,6 +48,8 @@ interface ITopicDraft {
   body: string;
   /** A preset Share attached (`presetTopic.ts`). */
   preset?: ITopicPreset;
+  /** A Gaming profile its Share menu attached (`gamingTopic.ts`). */
+  gaming?: ITopicGaming;
 }
 
 /** The topic being started, as it was left (`forumDrafts.ts`). */
@@ -49,6 +60,8 @@ const savedTopic = (): ITopicDraft => {
       typeof value === 'object' && value !== null ? value : {}
     ) as Record<string, unknown>;
     const preset = readTopicPreset(draft.preset);
+    // One attachment at a time: a preset, or else a Gaming profile.
+    const gaming = preset ? undefined : readTopicGaming(draft.gaming);
     return {
       ...(typeof draft.board === 'string' && draft.board
         ? { board: draft.board }
@@ -56,6 +69,7 @@ const savedTopic = (): ITopicDraft => {
       title: typeof draft.title === 'string' ? draft.title : '',
       body: typeof draft.body === 'string' ? draft.body : '',
       ...(preset ? { preset } : {}),
+      ...(gaming ? { gaming } : {}),
     };
   } catch {
     return { title: '', body: '' };
@@ -88,17 +102,21 @@ export default function NewTopicForm({ forum }: INewTopicFormProps) {
   const [title, setTitle] = useState(saved.title);
   const [body, setBody] = useState(saved.body);
   const [preset, setPreset] = useState(saved.preset);
+  const [gaming, setGaming] = useState(saved.gaming);
   // A topic carrying a preset goes to Presets and nowhere else (Ivan,
   // 2026-11-20: "lock on presets so it only can be posted in presets"):
   // the board is not the person's to pick while the preset is attached,
   // and taking the preset off gives the choice back.
-  const board = preset
-    ? (boardForTopic(PRESETS_BOARD, forum.canStartIn) ?? PRESETS_BOARD)
+  // A Gaming profile goes to Gaming presets the same way.
+  const fixedBoard = preset ? PRESETS_BOARD : gaming && GAMING_BOARD;
+  const board = fixedBoard
+    ? (boardForTopic(fixedBoard, forum.canStartIn) ?? fixedBoard)
     : (boardForTopic(picked, forum.canStartIn) ??
       (forum.canStartIn.includes(forum.board) ? forum.board : ''));
   const [posting, setPosting] = useState(false);
   const [copied, setCopied] = useState(false);
   const shared = useSharedPreset(preset?.code ?? '');
+  const gamingCode = useGamingTopicCode(gaming);
   const signedIn = forum.auth.status === 'signed-in';
 
   // Share pressed while this form is already open: the topic it wrote
@@ -110,6 +128,7 @@ export default function NewTopicForm({ forum }: INewTopicFormProps) {
       setTitle(next.title);
       setBody(next.body);
       setPreset(next.preset);
+      setGaming(next.gaming);
       setCopied(false);
     };
     window.addEventListener(OPEN_FORUM_COMPOSE_EVENT, reopen);
@@ -120,11 +139,11 @@ export default function NewTopicForm({ forum }: INewTopicFormProps) {
   useEffect(() => {
     writeDraft(
       NEW_TOPIC_DRAFT,
-      title.trim() || body.trim() || preset
-        ? JSON.stringify({ board: picked, title, body, preset })
+      title.trim() || body.trim() || preset || gaming
+        ? JSON.stringify({ board: picked, title, body, preset, gaming })
         : '',
     );
-  }, [picked, title, body, preset]);
+  }, [picked, title, body, preset, gaming]);
   const guidance = board ? boardGuidance(board, t) : undefined;
   // The words, then the preset as text GitHub shows and FluidEQ reads back:
   // its name, its short link when one was made, and its code
@@ -142,7 +161,13 @@ export default function NewTopicForm({ forum }: INewTopicFormProps) {
           t,
         )
       : '';
-  const fullBody = [body.trim(), presetBlock].filter(Boolean).join('\n\n');
+  const gamingBlock =
+    gaming && gamingCode?.state === 'ready'
+      ? gamingShareText(gamingCode.profile, gamingCode.code, t)
+      : '';
+  const fullBody = [body.trim(), presetBlock, gamingBlock]
+    .filter(Boolean)
+    .join('\n\n');
   const ready =
     board !== '' &&
     title.trim() !== '' &&
@@ -151,7 +176,8 @@ export default function NewTopicForm({ forum }: INewTopicFormProps) {
     fullBody.length <= FORUM_BODY_MAX &&
     // A preset still being read, or one that cannot be, is not posted
     // half-attached.
-    (!preset || shared?.ok === true);
+    (!preset || shared?.ok === true) &&
+    (!gaming || gamingCode?.state === 'ready');
   const hasPolls = forum.boards.some((candidate) => candidate.slug === 'polls');
 
   const submit = async () => {
@@ -175,6 +201,17 @@ export default function NewTopicForm({ forum }: INewTopicFormProps) {
           title: title.trim(),
           author: forum.auth.status === 'signed-in' ? forum.auth.viewer : null,
           preset: shared.preset,
+        }).catch(() => undefined);
+      }
+      // One of the listener's Gaming profiles, posted: in Community now.
+      if (gaming && gamingCode?.state === 'ready') {
+        keepPostedGamingProfile({
+          profileId: gaming.profileId,
+          code: gamingCode.code,
+          choices: gaming,
+          post: posted,
+          title: title.trim(),
+          author: forum.auth.status === 'signed-in' ? forum.auth.viewer : null,
         }).catch(() => undefined);
       }
     }
@@ -218,8 +255,8 @@ export default function NewTopicForm({ forum }: INewTopicFormProps) {
 
         <fieldset className="forum__field">
           <legend className="forum__label">{t('forum.compose.board')}</legend>
-          {preset ? (
-            // Fixed to Presets while a preset is attached: the board lit as
+          {fixedBoard ? (
+            // Fixed to Presets (or Gaming presets) while a preset is attached: the board lit as
             // chosen, and no control beside it to pick another. A dimmed
             // disabled button read as "not chosen" instead.
             <div className="forum__board-picker">
@@ -246,7 +283,7 @@ export default function NewTopicForm({ forum }: INewTopicFormProps) {
               ))}
             </div>
           )}
-          {hasPolls && !preset && (
+          {hasPolls && !fixedBoard && (
             <a
               className="forum__aside"
               href={`${REPOSITORY_URL}/discussions/new?category=polls`}
@@ -324,6 +361,17 @@ export default function NewTopicForm({ forum }: INewTopicFormProps) {
               )
             )}
           </div>
+        )}
+
+        {gaming && (
+          <GamingTopicAttachment
+            key={gaming.profileId}
+            gaming={gaming}
+            code={gamingCode}
+            disabled={posting}
+            onChange={setGaming}
+            onRemove={() => setGaming(undefined)}
+          />
         )}
 
         <div className="forum__compose-foot">

@@ -65,8 +65,6 @@ export type TGalleryListOutcome =
       ok: true;
       scenes: IGalleryScene[];
       more: boolean;
-      /** The server answers each scene's type (fluideq-premium 0130). */
-      typed?: true;
     }
   | { ok: false; reason: TGalleryFailure };
 
@@ -342,7 +340,6 @@ export const registerPlusGalleryIpc = ({
         (scene) => !store.isBlocked(scene.authorId, scene.sceneId),
       ),
       more: listed.more,
-      ...(listed.typed ? { typed: true } : {}),
     };
   };
 

@@ -25,12 +25,16 @@ import usePortalSlot from '../utils/usePortalSlot';
 import StudioPublishCamera from './StudioPublishCamera';
 import StudioPublishCategories from './StudioPublishCategories';
 import StudioPublishCovers from './StudioPublishCovers';
+import StudioPublishGrid from './StudioPublishGrid';
 import StudioPublishHeld from './StudioPublishHeld';
 import StudioPublishNoteAsk from './StudioPublishNoteAsk';
 import { isTakeBusy } from './StudioPublishShapes';
 import StudioPublishSize from './StudioPublishSize';
 import StudioPublishTicks from './StudioPublishTicks';
+import { publishButtonLabel } from './publishButtonLabel';
 import { callPart, missingParts, type TPublishPart } from './publishMissing';
+import type { IStudioWave } from './studioWave';
+import usePublishGridCheck from './usePublishGridCheck';
 import type {
   IPublishDraft,
   IPreparedPublishPreview,
@@ -56,6 +60,8 @@ interface IStudioPublishDialogProps {
   phase?: import('common/scenePreviewMedia').TScenePublishPhase;
   /** The Studio's settings, so the scene plays here as it does on the stage. */
   tuning: ISceneTuning;
+  /** The Studio's wave, which places a graph scene's band for its grid check. */
+  wave: IStudioWave;
   /** A caught moment, at the time of day the stage was showing. */
   onCapture: (frames: ISceneFrame[], daylight: number) => void;
   onChoose: (id: number) => void;
@@ -106,6 +112,7 @@ export default function StudioPublishDialog({
   running,
   phase,
   tuning,
+  wave,
   onCapture,
   onChoose,
   onPublish,
@@ -171,6 +178,10 @@ export default function StudioPublishDialog({
   const source = held?.source ?? liveSource;
   const cameraPack = held?.pack ?? pack;
   const cameraTuning = held?.tuning ?? tuning;
+  // A graph scene goes out only on the EQ's grid: checked from the dialog's
+  // first second, on the scene a press would send.
+  const grid = usePublishGridCheck(cameraPack, wave);
+  const checkingGrid = grid?.state.phase === 'checking';
   const [preview, setPreview] = useState<IPublishPreview>();
   const previewReady = preview?.source === source;
   // The way to start a take, filled by the camera (`StudioPublishCamera`).
@@ -233,13 +244,14 @@ export default function StudioPublishDialog({
   // button, so when they click they can tell which is the error"): a press
   // shows what is missing, now in the alert's voice, and goes to the first.
   // Only something under way holds it, and says what: sending, the chat
-  // writing the line, a take being recorded.
+  // writing the line, a take being recorded, a graph scene's grid check.
   const [pressedMissing, setPressedMissing] = useState(false);
-  const busy = running || waiting || recording || sending;
+  const busy = running || waiting || recording || sending || checkingGrid;
   const missing = missingParts({
     name: publicName.missing,
     category: !category,
     size: tooLarge,
+    grid: grid?.holds === true,
     note: needsNote && !waiting,
   });
   const call = (part: TPublishPart) => {
@@ -339,33 +351,19 @@ export default function StudioPublishDialog({
     recordRef.current?.();
   };
 
-  // A member's publication waits for the admin before anybody sees it
-  // (server migration 0037), and the dialog says so before the press rather
-  // than after it: the button sends it for review, and the first point says
-  // what that means.
-  let go: string;
-  if (!draft.agreed) {
-    go = t('studio.publish.agreeReview');
-  } else if (update) {
-    go = t('studio.publish.goReviewUpdate');
-  } else {
-    go = t('studio.publish.goReview');
-  }
-  let buttonLabel = go;
-  if (running) {
-    buttonLabel = t('studio.publish.runningReview');
-    if (phase === 'preparing' || phase === 'uploading') {
-      buttonLabel = t('studio.publish.videoUploading');
-    }
-  } else if (noteSend.translating !== undefined) {
-    buttonLabel = t('studio.publish.noteTranslating', {
-      count: noteSend.translating,
-    });
-  } else if (noteSend.writing) {
-    buttonLabel = t('studio.publish.writingButton');
-  } else if (recording || sending) {
-    buttonLabel = t('studio.publish.recordingButton');
-  }
+  const buttonLabel = publishButtonLabel(
+    {
+      agreed: draft.agreed,
+      update,
+      running,
+      phase,
+      translating: noteSend.translating,
+      writing: noteSend.writing,
+      recording: recording || sending,
+      checkingGrid,
+    },
+    t,
+  );
 
   return createPortal(
     <div
@@ -539,6 +537,13 @@ export default function StudioPublishDialog({
               onPick={pick}
             />
             <StudioPublishSize size={size} />
+            {grid && (
+              <StudioPublishGrid
+                identity={identity}
+                grid={grid}
+                locked={running || sending}
+              />
+            )}
           </div>
 
           <StudioPublishNote

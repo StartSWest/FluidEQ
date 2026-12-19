@@ -15,7 +15,7 @@ const store = {
   'store.credits.buyTitle': '獲得點數',
   'store.credits.lead': '一個點數永久保留一個場景。只需付款一次，不會續訂。',
   'store.credits.what':
-    '每個點數都會永久保留相簿中的一個場景：在圖表、桌面和燈光上。',
+    '每個點數都會永久保留相簿中的一個場景：在圖表和燈光上，並在 FluidWallpapers 中於桌面。',
   'store.credits.half':
     '一半的點數正在等待：您用付費點數獲得的下一個場景使其完整。',
   'store.credits.buy': '取得更多點數',
@@ -47,7 +47,7 @@ const store = {
   'store.pack.best': '最優惠的價格',
   'store.buy.title': '永久保留 {name} 嗎？',
   'store.buy.lead':
-    '它成為您的：在圖表上、您的桌面和燈光上、在您登入的每臺電腦上。',
+    '它歸你所有：在圖表和燈光上，並在 FluidWallpapers 中於桌面，在你登入的每台電腦上都可以。',
   'store.buy.keep': '其製造商發布的每一次更新都將永遠屬於您。',
   'store.buy.balance': '您有 {credits}。之後：{after}。',
   'store.buy.final': '這無法撤消。點數將在您確認後立即使用。',

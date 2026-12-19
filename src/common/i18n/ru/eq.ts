@@ -108,6 +108,7 @@ const eq: Partial<Dictionary> = {
   'eq.mode.yourEq': 'Ваш EQ',
   'eq.mode.curves': 'Коррекции',
   'graph.resize': 'Потяните, чтобы изменить размер графика',
+  'graph.foldHint': 'Отпустите, чтобы скрыть график',
   'graph.view.title': 'Размер графика на экране',
   'graph.view.normal': 'Вид',
   'graph.view.fullscreen': 'Полный экран',
@@ -144,7 +145,7 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeValue': '{value} дБ/окт',
   'graph.legend.slope': 'Наклон {value} дБ/окт',
   'graph.analyserSlopeLookHint':
-    'Наклонить можно только спектр, который рисуют оформления «Анализ»',
+    'Наклонить можно только спектр, который рисуют оформления «Анализ» и сцены',
   'graph.item.grid': 'сетку',
   'graph.item.meter': 'индикатор уровня',
   'graph.waveHeight': 'Высота волны',
@@ -373,6 +374,12 @@ const eq: Partial<Dictionary> = {
   'graph.picker.emptyCategory': 'У вас пока нет сцен в этой категории.',
   'graph.picker.browseCategory': 'Открыть эту категорию в галерее',
   'graph.picker.everything': 'Всё',
+  'graph.picker.favorites': 'Избранное',
+  'graph.picker.star': 'Добавить «{name}» в избранное',
+  'graph.picker.unstar': 'Убрать «{name}» из избранного',
+  'graph.picker.noFavorites': 'В избранном пока пусто',
+  'graph.picker.noFavoritesHint':
+    'Нажмите на звезду у любого стиля или сцены, чтобы оставить их здесь.',
   'graph.picker.fresh': 'Новые и обновлённые',
   'graph.picker.allScenes': 'Все сцены',
   'graph.picker.places': 'Обзор стилей и сцен',
@@ -573,6 +580,30 @@ const eq: Partial<Dictionary> = {
   'output.mapping.live': 'Привязана текущая настройка',
   'output.hint':
     'Изменения сохраняются в активный профиль и следуют за этим выходом всякий раз, когда Windows его выбирает.',
+  'output.own.title': 'Собственные эффекты этого выхода',
+  'output.own.on': 'Работают вместе с FluidEQ',
+  'output.own.off': 'Выключены. Работает только FluidEQ',
+  'output.own.about':
+    'То, что производитель этого выхода и Windows накладывают на его звук, например THX или программа звуковой карты. Когда они выключены, этот выход обрабатывает только FluidEQ; включите обратно, и всё будет точно как было.',
+  'output.own.showEffects': 'Показать эффекты',
+  'output.own.hideEffects': 'Скрыть эффекты',
+  'output.own.prompt':
+    'Windows каждый раз просит разрешения, и звук на мгновение пропадает.',
+  'output.own.working': 'Ждём Windows…',
+  'output.own.declined':
+    'Windows не дала разрешения, поэтому ничего не изменилось.',
+  'output.own.failed': 'Не удалось изменить на этом выходе.',
+  'output.own.windows': 'Часть Windows',
+  'output.own.unnamed': 'Эффект без названия',
+  'output.own.inside': 'Внутри устройства или приложения производителя',
+  'output.own.insideAbout':
+    'Всё, что настроено там, работает в любом случае. Отключите это в том приложении.',
+  'output.spatial.title': 'Пространственный звук Windows',
+  'output.spatial.on':
+    'Пространственный звук Windows, включён для этого выхода',
+  'output.spatial.unnamed': 'Пространственный звук',
+  'output.spatial.about':
+    'Он работает вместе с FluidEQ, и отключить его может только Windows: в параметрах звука, на странице этого выхода.',
   'extraOutput.singlePlayer': 'Только один проигрыватель',
   'extraOutput.singlePlayerHint':
     'Запуск здесь ставит остальное на паузу, и наоборот.',
@@ -738,8 +769,6 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'Слои эквалайзера',
   'eq.tabs.bands': 'Ваш EQ',
   'eq.tabs.preset': 'Пресет',
-  'eq.tabs.toneOn': 'Вкл.',
-  'eq.tabs.toneOff': 'Выкл.',
   'eq.tone.reset': 'Сбросить тембр',
   'eq.tone.note':
     'Низкие, средние, высокие и наклон — отдельный слой, на графике это линия тембра. Ваши полосы остаются такими, как вы их настроили.',

@@ -5,7 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useEffect, useRef } from 'react';
-import { isStarterSource } from 'common/studioStarterSource';
+import {
+  isRingStarterSource,
+  isStarterSource,
+} from 'common/studioStarterSource';
 import { useSceneStore } from '../plus/sceneStore';
 import type { TStageHeard } from './StudioStage';
 import {
@@ -29,8 +32,9 @@ const HEARD_LEVEL = 0.04;
  * are moved (`useStudioTuning`).
  *
  * `untouched` is whether the stage's labels can be trusted: they name where
- * the starter puts its orb, ring and floor, and an edited scene may have
- * moved any of them.
+ * the starter puts its orb, spectrum and floor, and an edited scene may have
+ * moved any of them. `ring` is whether it is an earlier starter, whose
+ * spectrum is a ring round the orb rather than bars on the horizon.
  */
 export default function useStudioStarter(
   projectId: string | undefined,
@@ -39,6 +43,7 @@ export default function useStudioStarter(
   sourceText: string | undefined,
 ) {
   const untouched = sourceText !== undefined && isStarterSource(sourceText);
+  const ring = sourceText !== undefined && isRingStarterSource(sourceText);
   // Published as the store's own list says, never as the draft's mark reads
   // it: until the store has answered, a Plus member's own scene counts as
   // playable (`mayPlayLook`), and taken for published that closed every new
@@ -83,5 +88,5 @@ export default function useStudioStarter(
     labels.current?.(frame, heard, accent);
   });
 
-  return { untouched, hear, labels };
+  return { untouched, ring, hear, labels };
 }

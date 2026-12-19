@@ -71,6 +71,8 @@ export default {
   'presetCommunity.signedOut': '먼저 포럼에서 GitHub에 로그인하세요.',
   'presetCommunity.rateLimited':
     'GitHub가 잠시 기다려 달라고 합니다. 나중에 다시 시도하세요.',
+  'presetCommunity.nameTaken':
+    '커뮤니티의 다른 프리셋이 이미 이 이름을 쓰고 있습니다. 이름을 바꾼 뒤 다시 표시하세요.',
   'presetCommunity.unconfigured':
     '이 FluidEQ 빌드는 포럼에 게시할 수 없습니다.',
   'presetCommunity.failed': '포럼이 응답하지 않았습니다. 다시 시도하세요.',

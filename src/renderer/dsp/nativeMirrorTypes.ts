@@ -62,6 +62,15 @@ export interface INativeMirrorState {
    */
   followPosition?: boolean;
   /**
+   * The path the track on the deck had before a tag write renamed it. A
+   * change of `mediaPath` from exactly this path is no change of track: the
+   * host already plays the file from its new name, at the same second, put
+   * back there by main after the write (`deckRelease.ts`), so the mirror
+   * only takes the new name. A deck found empty (main logs why) is loaded
+   * as any change of track is.
+   */
+  renamedFrom?: string;
+  /**
    * The level the host plays at and a layer on the deck in use, for a player
    * that has a fader of its own. Absent is the Library's: full level, no
    * layer — the system's fader is its only one (`nativeMirrorMix.ts`).

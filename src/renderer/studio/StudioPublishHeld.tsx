@@ -11,12 +11,14 @@ const WHAT: Record<TPublishPart, TranslationKey> = {
   name: 'studio.publish.missing.name',
   category: 'studio.publish.missing.category',
   size: 'studio.publish.missing.size',
+  grid: 'studio.publish.missing.grid',
   note: 'studio.publish.missing.note',
 };
 
 const UNDER: Record<Exclude<TPublishPart, 'name'>, TranslationKey> = {
   category: 'studio.publish.category',
   size: 'studio.publish.size',
+  grid: 'studio.publish.grid',
   note: 'studio.publish.note',
 };
 

@@ -270,19 +270,6 @@ const tour = {
   'tour.visualizers.open': '開啟等化器',
   'tour.visualizers.imageAlt':
     'Alpine，夜間湖邊山脈的場景，在 EQ 曲線下的圖表上播放，下面還有四個場景。',
-  'tour.desktop.kicker': '桌面背景',
-  'tour.desktop.title': '桌面背後的音樂',
-  'tour.desktop.subtitle': '每個監視器上都有一個場景',
-  'tour.desktop.lead':
-    '將場景放在桌面圖示後面。它會隨著您正在聆聽的內容而移動，或安靜地自行移動，並且每個監視器都可以顯示自己的場景。',
-  'tour.desktop.point1': '在辦公桌地圖上選擇顯示器，每個顯示器都有自己的場景。',
-  'tour.desktop.point2': '當視窗覆蓋顯示器、電腦鎖定且使用電池時，它會暫停。',
-  'tour.desktop.point3': '下次 FluidEQ 啟動時它會自行回傳。',
-  'tour.desktop.how':
-    '對於圖表上的場景，按下其名稱旁的監視器按鈕，或選擇「檢視」→「設定為桌面背景」。',
-  'tour.desktop.open': '開啟等化器',
-  'tour.desktop.imageAlt':
-    '三臺顯示器，每臺顯示器的桌面圖示和工作列後面都顯示一個場景－極光、高山和霓虹城。',
   'tour.lighting.kicker': '動態燈光',
   'tour.lighting.title': '你的辦公桌隨著場景亮起',
   'tour.lighting.subtitle': 'Beta · 您的 RGB 裝置跟隨場景',

@@ -157,6 +157,9 @@ const studioChat = {
     'Escena de un miembro: la IA pregunta antes de cada comando',
   'studioChat.memberCopy.body':
     'El texto de sus archivos podría pedirle a la IA que ejecute algo, así que te pregunta antes de cada comando. Una escena de un miembro no se puede marcar como de confianza.',
+  'studioChat.elsewhere.title':
+    'FluidWallpapers está respondiendo en este chat.',
+  'studioChat.elsewhere.body': 'Lo que envíes espera hasta que termine.',
   'studioChat.past.title': 'Chats anteriores',
   'studioChat.past.empty':
     'Aún no hay chats anteriores. Al empezar un chat nuevo, este se guarda aquí.',
@@ -259,10 +262,6 @@ const studioChat = {
   'studioChat.queue.sendNowHint':
     'Detiene el paso en que está Claude y los lee ahora, como un solo mensaje',
   'studioChat.step.times': '×{count}',
-  'studioChat.picked.lead':
-    'Elegido en la escena (cambia solo esto salvo que diga otra cosa):',
-  'studioChat.picked.label': 'Elegido en la escena',
-  'studioChat.picked.remove': 'Quitar {name}',
   'studioChat.accounts.higgsfield': 'Higgsfield',
   'studioChat.accounts.higgsfieldReady': 'Conectado a través de tu Claude Code',
   'studioChat.accounts.higgsfieldNote':

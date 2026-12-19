@@ -263,6 +263,11 @@ interface IMicStageRailProps {
   ownEffects: { on: boolean; available: boolean };
   /** Their switch, which asks Windows (`MicOwnEffectsCard`). */
   onOwnToggle: () => void;
+  /**
+   * How many things in Windows stop or spoil this mic's voice now
+   * (`micNotes`): marked on the own-effects row, whose card lists them.
+   */
+  ownWarnings: number;
 }
 
 const MicStageRail = ({
@@ -277,6 +282,7 @@ const MicStageRail = ({
   live,
   ownEffects,
   onOwnToggle,
+  ownWarnings,
 }: IMicStageRailProps) => {
   const { t } = useTranslation();
   const meters = useRef<Partial<Record<TMicStage, HTMLSpanElement | null>>>({});
@@ -451,6 +457,14 @@ const MicStageRail = ({
             <span className="dsp-rail-name studio-rail__word">
               {t('mic.stage.own')}
             </span>
+            {ownWarnings > 0 && (
+              <span
+                className="mic-rail__warn"
+                role="img"
+                aria-label={t('mic.around.warn', { count: ownWarnings })}
+                title={t('mic.around.warn', { count: ownWarnings })}
+              />
+            )}
           </button>
         </DspRailRow>
       </div>

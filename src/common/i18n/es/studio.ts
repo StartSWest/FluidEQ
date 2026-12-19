@@ -6,10 +6,6 @@ const studio = {
   'studio.stage.demoSong': 'Al ritmo de la canción de la demo',
   'studio.stage.music': 'Con la música',
   'studio.stage.calm': 'Tranquilo',
-  'studio.stage.toCalm':
-    'Pulsa para Tranquilo: la animación lenta y serena que reproduce un fondo de escritorio puesto en Tranquilo, sin hacer caso de la música. Solo cambia este escenario.',
-  'studio.stage.toMusic':
-    'Pulsa para volver a moverte con la música: lo que esté sonando o la canción de la demo mientras no suena nada.',
   'studio.picture.download': 'Guardar imagen',
   'studio.picture.downloaded': 'Imagen guardada',
   'studio.picture.downloadFailed': 'No se pudo guardar la imagen.',
@@ -31,6 +27,8 @@ const studio = {
   'studio.picture.fit': 'Ajustar',
   'studio.project.previous': 'Proyecto anterior',
   'studio.project.next': 'Proyecto siguiente',
+  'studio.project.position': '{at} de {total}',
+  'studio.project.positionNone': '– de {total}',
   'studio.title': 'Estudio',
   'studio.description': 'Crea escenas con tu IA y míralas en vivo',
   'studio.rail.blurb': 'Crea tus propias escenas',
@@ -62,7 +60,6 @@ const studio = {
   'studio.action.addToLooks': 'Añadir a mis estilos',
   'studio.action.playOnGraph': 'Poner en la gráfica',
   'studio.action.export': 'Exportar…',
-  'studio.action.desktop': 'Poner en el escritorio…',
   'studio.action.import': 'Abrir un archivo de escena…',
   'studio.action.publish': 'Publicar…',
 
@@ -203,11 +200,13 @@ const studio = {
   'studio.publish.missing.name': 'tu nombre y @usuario, arriba',
   'studio.publish.missing.category': 'una categoría',
   'studio.publish.missing.size': 'una escena más pequeña',
+  'studio.publish.missing.grid': 'una comprobación de la cuadrícula superada',
   'studio.publish.missing.note': 'una línea sobre lo nuevo',
   'studio.publish.missing.noteFirst': 'una línea sobre la escena',
   'studio.publish.missing.under': '{what}, en {section}',
   'studio.publish.writingButton': 'Escribiendo la línea…',
   'studio.publish.recordingButton': 'Grabando la vista previa…',
+  'studio.publish.gridButton': 'Comprobando la cuadrícula…',
   'studio.publish.needNote': 'Di primero qué hay de nuevo en esta versión',
   'studio.publish.noteFirst': 'Sobre esta escena',
   'studio.publish.notePlaceholderFirst':
@@ -271,6 +270,56 @@ const studio = {
   'studio.publish.sizeCode': 'Código y ajustes',
   'studio.publish.tooLarge':
     'Esta escena supera {limit}, lo máximo con que se puede publicar una escena. Haz su arte más ligero (menos imágenes o más pequeñas) o pídele a tu IA que la aligere.',
+  'studio.publish.grid': 'Cuadrícula y escala',
+  'studio.publish.gridChecking': 'Comprobando {done} de {total}',
+  'studio.publish.gridPassed': 'En la cuadrícula',
+  'studio.publish.gridFailed': 'Fuera de la cuadrícula',
+  'studio.publish.gridStopped': 'Detenida',
+  'studio.publish.gridUnchecked': 'Sin comprobar',
+  'studio.publish.gridCheckingLine':
+    'Se le toca cada tono y cada nivel a la escena y se busca en la gráfica y en su escala en dB: en cada panel, en cada rango y con la onda bajada.',
+  'studio.publish.gridPassedLine':
+    'Cada tono cae sobre su línea y cada nivel sobre la escala en dB: en cada panel, en cada rango y con la onda bajada.',
+  'studio.publish.gridStoppedLine':
+    'Una escena de gráfica se publica una vez comprobada.',
+  'studio.publish.gridUncheckedLine':
+    'Este equipo no pudo dibujar la comprobación. La escena se puede publicar sin ella.',
+  'studio.publish.gridDark':
+    'Nada se ilumina donde suena un tono. Una escena de gráfica dibuja el sonido a lo largo de la gráfica: los graves a la izquierda, los agudos a la derecha.',
+  'studio.publish.gridShiftedUp':
+    'Cada tono cae {octaves} octavas a la derecha de su línea, hacia los agudos.',
+  'studio.publish.gridShiftedDown':
+    'Cada tono cae {octaves} octavas a la izquierda de su línea, hacia los graves.',
+  'studio.publish.gridStretchedWide':
+    'Los tonos quedan más separados que las líneas de la cuadrícula: la escena reparte el sonido sobre más que la gráfica.',
+  'studio.publish.gridStretchedNarrow':
+    'Los tonos quedan más juntos que las líneas de la cuadrícula: la escena aprieta el sonido en menos que la gráfica.',
+  'studio.publish.gridUneven': 'Algunos tonos caen fuera de sus líneas.',
+  'studio.publish.gridCheckingHeights': 'Comprobando alturas {done} de {total}',
+  'studio.publish.gridHeightsFlat':
+    'Nada sube cuando suena la música. Una escena de gráfica dibuja cada nivel subiendo por la escala en dB junto a la gráfica: 0 dB en su línea de arriba, −40 dB en su base.',
+  'studio.publish.gridHeightsLow':
+    'Cada nivel queda unos {db} dB por debajo de su línea en la escala en dB junto a la gráfica.',
+  'studio.publish.gridHeightsHigh':
+    'Cada nivel queda unos {db} dB por encima de su línea en la escala en dB junto a la gráfica.',
+  'studio.publish.gridHeightsSquashed':
+    'La música fuerte y la suave quedan demasiado juntas: la escena sube solo un {percent} de lo que sube la escala en dB junto a la gráfica.',
+  'studio.publish.gridHeightsStill':
+    'La música fuerte y la suave quedan a la misma altura: la escena no sube con la escala en dB junto a la gráfica.',
+  'studio.publish.gridHeightsStretched':
+    'La música fuerte y la suave quedan demasiado separadas: la escena sube un {percent} de lo que sube la escala en dB junto a la gráfica.',
+  'studio.publish.gridHeightsUneven':
+    'Algunos niveles quedan fuera de sus líneas en la escala en dB.',
+  'studio.publish.gridFixHint':
+    'El chat de la escena puede hacer esta misma comprobación y arreglarlo. La comprobación vuelve a hacerse sola cada vez que la escena cambia.',
+  'studio.publish.gridOnGraph': 'Gráfica del EQ',
+  'studio.publish.gridStop': 'Detener',
+  'studio.publish.gridCheck': 'Comprobar',
+  'studio.publish.gridAgain': 'Comprobar de nuevo',
+  'studio.publish.gridAskChat': 'Pedirle al chat que lo arregle',
+  'studio.publish.gridChatWorking': 'El chat está trabajando…',
+  'studio.publish.gridRequest':
+    'La publicación está detenida: esta escena de gráfica está fuera de la cuadrícula del EQ o de su escala en dB. {problem} ({where}) Ejecuta check_grid, arregla lo que indique, y vuelve a ejecutar check_grid hasta que pase.',
   'studio.publish.failed':
     'No se pudo publicar la escena. Vuelve a intentarlo.',
   'studio.publish.officialCopy':
@@ -339,7 +388,7 @@ const studio = {
   'studio.unfit.unavailable': 'Este equipo no puede dibujarla.',
   'studio.unfit.file': 'Hay que arreglar: {file}.',
   'studio.notice.signedOut':
-    'Inicia sesión para guardar esta escena en tus estilos o ponerla en tu escritorio.',
+    'Inicia sesión para guardar esta escena en tus estilos.',
   'studio.notice.saveFailed':
     'Esta versión no se pudo guardar en tus estilos. Inténtalo de nuevo.',
 
@@ -394,24 +443,24 @@ const studio = {
     'Ese archivo se modificó después de exportarse, así que FluidEQ no lo reproducirá.',
   'studio.import.blocked': 'Esa escena ya no está disponible.',
 
-  'studio.idea.pet.label': 'Mi mascota, viva',
-  'studio.idea.pet.text':
-    'La foto de mi mascota, viva con la música. Respira suave con los graves, un borde de luz recorre su silueta en cada golpe, sus colores se calientan con los medios y pequeñas chispas suben a su alrededor con los agudos. En cada gran momento, una lluvia de confeti estalla detrás de ella, de un color distinto cada vez. En silencio solo respira, despacio. Controles para el brillo, las chispas y cuánto se mueve. Alrededor de la app, en modo Ambiente: pequeñas huellas de patas y corazones que pasan flotando.',
+  'studio.idea.line.label': 'Línea de estudio',
+  'studio.idea.line.text':
+    'Un analizador de espectro tan fino como un equipo de estudio: una sola línea luminosa sobre las frecuencias reales del gráfico, cada frecuencia sobre su propia línea de la cuadrícula, suave y nítida por mucho que me acerque. Debajo, un relleno suave respira con la música, una segunda línea más tenue se queda donde la música acaba de estar, y todo se refleja en una mesa de estudio negra y pulida. La línea pasa del azul en los graves al dorado en los agudos. En silencio descansa baja y tranquila. Controles para el brillo, la suavidad y la inclinación.',
+  'studio.idea.columns.label': 'Columnas de cristal',
+  'studio.idea.columns.text':
+    'Una fila en 3D de columnas de cristal sobre un suelo de espejo, una por cada tercio de octava, cada una justo sobre su frecuencia en la cuadrícula del gráfico. Saltan con la música y bajan rápido, mientras un pico brillante sobre cada una se queda arriba y cae despacio. Sus cimas brillan con las notas fuertes, el suelo refleja cada columna y una sala de azul profundo se pierde en la oscuridad detrás. En silencio reposan como tocones cortos y luminosos. Controles para el brillo, la retención de picos y el color.',
+  'studio.idea.ridge.label': 'Cresta de aurora',
+  'studio.idea.ridge.text':
+    'Un paisaje nocturno cuya cresta de montañas es mi espectro: cada pico del horizonte está sobre su propia frecuencia en la cuadrícula del gráfico, graves a la izquierda y agudos a la derecha, y sube y se asienta con la música. Encima, una aurora ondula con los medios y las estrellas titilan con los agudos. En cada gran momento una ola de luz recorre la cresta. En silencio la cresta queda baja bajo un cielo quieto. Controles para la aurora, la altura de la cresta y las estrellas.',
   'studio.idea.city.label': 'Ciudad de neón',
   'studio.idea.city.text':
-    'Una ciudad de neón de noche, después de la lluvia. El horizonte de edificios es mi espectro: cada torre sube con su propia parte de la música, los graves a la izquierda y los agudos a la derecha, justo donde lo ponen la altura y la posición de mi onda. Las ventanas se encienden con los medios, las balizas de las azoteas parpadean con cada golpe y en cada gran momento un tren cruza el puente de delante. La calle mojada lo refleja todo y ondula con la forma de onda. En silencio solo avanza lento el tráfico. Controles para la lluvia, las ventanas y el brillo del neón. Alrededor de la app, en modo Ambiente: luces suaves de la ciudad flotando como bokeh.',
+    'Una ciudad de neón de noche tras la lluvia. El horizonte es mi espectro: cada torre está sobre su propia frecuencia en la cuadrícula del gráfico, graves a la izquierda y agudos a la derecha, y sube con su parte de la música. Las ventanas se encienden con los medios, las balizas de las azoteas parpadean con el ritmo y la calle mojada lo refleja todo. En cada gran momento un tren cruza el puente de delante. En silencio solo avanza lento el tráfico. Controles para la lluvia, las ventanas y el brillo del neón.',
   'studio.idea.sea.label': 'Mar profundo',
   'studio.idea.sea.text':
-    'Lo profundo del océano de noche. Una medusa luminosa flota dentro de mi onda: su campana late con los graves y sus largos tentáculos se mecen con los medios, mientras el plancton destella con los agudos y tenues rayos de luz bajan desde lo alto. Un pequeño banco de peces pasa rápido con cada golpe y en cada gran momento la sombra de una ballena cruza al fondo. En silencio todo se calma y flota despacio. Controles para el brillo, la profundidad y cuántas medusas hay. Alrededor de la app, en modo Ambiente: burbujas que suben despacio.',
-  'studio.idea.vinyl.label': 'Vinilo',
-  'studio.idea.vinyl.text':
-    'Un tocadiscos visto desde arriba, en una habitación cálida y en penumbra. El disco gira a velocidad constante y sus surcos se encienden en anillos: los graves cerca de la etiqueta y los agudos en el borde. La aguja brilla y lanza chispitas en cada golpe, los colores de la etiqueta cambian con los medios y el polvo flota en la luz de la lámpara con los agudos. En cada gran momento un anillo de luz recorre el disco hacia fuera. En silencio sigue girando, con una luz suave. Controles para la velocidad de giro, el brillo y el polvo. Alrededor de la app, en modo Ambiente: notas musicales que suben flotando.',
+    'En lo profundo del océano, de noche. Sobre el fondo marino, un arrecife de coral luminoso es mi espectro: cada rama está sobre su propia frecuencia en la cuadrícula del gráfico y crece con su parte de la música. Una medusa late con los graves sobre el arrecife, el plancton centellea con los agudos y los rayos de luz bajan con los medios. En cada gran momento la sombra de una ballena se desliza al fondo. En silencio el arrecife brilla tenue y se mece. Controles para el brillo, la profundidad y el plancton.',
   'studio.idea.fire.label': 'Fogata',
   'studio.idea.fire.text':
-    'Una fogata en un bosque de pinos bajo las estrellas. Las llamas son mi espectro y se alzan dentro de mi onda: cada lengua de fuego salta con su propia parte de la música. Las brasas vuelan con los platillos, los troncos brillan más rojos con los graves, los árboles de alrededor reciben el resplandor con los medios y las estrellas titilan con los agudos. En cada gran momento una espiral de chispas sube hacia la noche. En silencio arde bajo y sereno. Controles para el tamaño del fuego, las brasas y el humo. Alrededor de la app, en modo Ambiente: luciérnagas que vagan y algunas chispas que suben.',
-  'studio.idea.sunset.label': 'Hora dorada',
-  'studio.idea.sunset.text':
-    'Un valle entre montañas a la hora dorada. Las crestas lejanas son mi espectro: suben y bajan con su propia parte de la música dentro de mi onda y se funden en la bruma con la distancia. El sol bajo se hincha suavemente con los graves, las nubes se sonrojan con los medios y el río de abajo centellea con los agudos. En cada gran momento una bandada de pájaros cruza delante del sol, cada vez por un camino distinto. En silencio solo se mueven las nubes. Controles para la altura del sol, la bruma y las nubes. Alrededor de la app, en modo Ambiente: algunos pájaros que planean de vez en cuando.',
+    'Una fogata en un pinar bajo las estrellas. Las llamas son mi espectro: cada lengua de fuego está sobre su propia frecuencia en la cuadrícula del gráfico y salta con su parte de la música. Las brasas vuelan con los platillos, los troncos brillan más hondo con los graves, los árboles reciben la luz del fuego con los medios y las estrellas titilan con los agudos. En cada gran momento una espiral de chispas sube a la noche. En silencio arde bajo y constante. Controles para el tamaño del fuego, las brasas y el humo.',
 
   'studio.prompt.label': 'El prompt para IA',
 
@@ -702,6 +751,9 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms} ms',
   'studio.settings.reset': 'Restablecer',
+  'studio.settings.undo': 'Deshacer',
+  'studio.settings.undoHint':
+    'Deshacer vuelve a poner los ajustes que tenías antes de restablecer.',
   'studio.settings.resetsToScene':
     'Restablecer los devuelve a los ajustes propios de la escena.',
   'studio.settings.resetsToPublished':
@@ -761,10 +813,15 @@ const studio = {
   'studio.grid.label': 'Mostrar la cuadrícula de la gráfica',
   'studio.grid.hint':
     'Sus líneas de frecuencia y nivel sobre la escena, con el espacio que ocupan en la gráfica, para medir dónde caen la onda y cada parte de la escena.',
+  'studio.scale.label': 'Rango de frecuencias y pendiente',
+  'studio.scale.hint':
+    'Cómo abarca el gráfico las frecuencias e inclina el espectro que oye la escena',
+  'studio.scale.note':
+    'La misma opción que en el menú Vista del gráfico: también cambia allí.',
 
   'studio.performance.title': 'Rendimiento',
   'studio.performance.hint':
-    'Una sola elección para la gráfica, este escenario y el escritorio: las mismas filas que el menú de la gráfica.',
+    'Una sola elección para la gráfica y este escenario: las mismas filas que el menú de la gráfica.',
   'studio.cost.full': 'Funciona con fluidez',
   'studio.cost.reading': '{ms} ms · {fps} fps · {size} %',
   'studio.cost.readingRate': '{fps} fps · {size} %',
@@ -931,6 +988,8 @@ const studio = {
     'Una línea sobre esta versión. Publicar la ofrece como nota.',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': 'Sin guardar',
+  'studio.notes.save': 'Guardar',
+  'studio.notes.discard': 'Descartar',
   'studio.notes.showFile': 'Ver el archivo',
   'studio.notes.saveFailed':
     'No se pudieron guardar las notas. Inténtalo de nuevo.',
@@ -987,116 +1046,6 @@ const studio = {
   'studio.agent.hearing': 'Escuchando para tu IA',
   'studio.agent.hearingIdle': 'Pon la canción para la que quieres la escena.',
   'studio.agent.hearingSong': '{time} de esta canción hasta ahora',
-  'studio.edit.switch': 'Editar',
-  'studio.edit.switchHint':
-    'Elige cosas de la escena para moverlas a mano o hablarle de ellas a la IA',
-  'studio.edit.tool.move': 'Mover',
-  'studio.edit.tool.turn': 'Girar',
-  'studio.edit.tool.size': 'Cambiar tamaño',
-  'studio.edit.snap': 'Ajustar',
-  'studio.edit.snapHint': 'Mueve en pasos de un cuarto y gira en pasos de 15°',
-  'studio.edit.freeze': 'Congelar la música',
-  'studio.edit.freezeHint': 'Deja la escena quieta mientras editas',
-  'studio.edit.undo': 'Deshacer',
-  'studio.edit.redo': 'Rehacer',
-  'studio.edit.saving': 'Guardando…',
-  'studio.edit.view.free': 'Mirar alrededor',
-  'studio.edit.view.freeHint':
-    'Arrastra para mirar alrededor, Mayús y arrastra para desplazarte, la rueda para acercarte. La cámara de la escena no cambia.',
-  'studio.edit.view.top': 'Arriba',
-  'studio.edit.view.front': 'Frente',
-  'studio.edit.view.side': 'Lado',
-  'studio.edit.view.keep': 'Usar como cámara de la escena',
-  'studio.edit.view.keepHint': 'Quien la vea verá la escena desde aquí',
-  'studio.edit.list.title': 'En esta escena',
-  'studio.edit.list.find': 'Buscar una cosa…',
-  'studio.edit.list.empty': 'Nada coincide.',
-  'studio.edit.kind.mesh': 'Forma',
-  'studio.edit.kind.instances': 'Copias',
-  'studio.edit.kind.points': 'Puntos',
-  'studio.edit.kind.ribbon': 'Cinta',
-  'studio.edit.kind.terrain': 'Suelo',
-  'studio.edit.kind.model': 'Modelo 3D',
-  'studio.edit.kind.light': 'Luz',
-  'studio.edit.kind.group': 'Grupo',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': 'Ocultar',
-  'studio.edit.rename': 'Cambiar nombre',
-  'studio.edit.copy': 'Hacer una copia',
-  'studio.edit.group': 'Agrupar',
-  'studio.edit.delete': 'Eliminar',
-  'studio.edit.ask': 'Preguntar a la IA por esto',
-  'studio.edit.add': 'Añadir',
-  'studio.edit.add.box': 'Caja',
-  'studio.edit.add.ball': 'Bola',
-  'studio.edit.add.light': 'Luz',
-  'studio.edit.add.group': 'Grupo vacío',
-  'studio.edit.add.ask': 'Pedir a la IA que haga algo',
-  'studio.edit.add.askDraft': 'Añade a la escena: ',
-  'studio.edit.place': 'Lugar',
-  'studio.edit.turn': 'Giro',
-  'studio.edit.size': 'Tamaño',
-  'studio.edit.shadow': 'Proyecta sombra',
-  'studio.edit.follows': 'Se mueve sola',
-  'studio.edit.stay': 'Dejarla quieta aquí',
-  'studio.edit.stayHint':
-    'Cambia su movimiento por los números que ves. Arrastrar mantiene el movimiento y lo desplaza.',
-  'studio.edit.hint':
-    'Haz clic en una cosa para elegirla. Haz clic otra vez para elegir una parte.',
-  'studio.edit.flat.title': 'Una escena pintada',
-  'studio.edit.flat.body':
-    'Esta escena es una sola imagen pintada con código, así que no tiene cosas sueltas que agarrar. Marca la parte que quieres y la IA cambia solo eso.',
-  'studio.edit.flat.pin': 'Marcar un punto',
-  'studio.edit.flat.box': 'Recuadrar una zona',
-  'studio.edit.flat.clear': 'Borrar marcas',
-  'studio.edit.flat.removeMark': 'Quitar la marca {number}',
-  'studio.edit.flat.send': 'Enviar las marcas a la IA',
-  'studio.edit.flat.rebuild': 'Pedir a la IA que la rehaga en 3D',
-  'studio.edit.flat.rebuildWhy':
-    'Para arrastrar cosas a mano hace falta una escena 3D.',
-  'studio.edit.flat.rebuildDraft':
-    'Rehaz esta escena como un mundo 3D, con el mismo aspecto, para que pueda mover sus cosas a mano.',
-  'studio.edit.failure.mismatch':
-    'Hay cosas en el archivo de esta escena que no se dibujan, así que no se puede editar a mano. Pide a la IA que arregle la escena.',
-  'studio.edit.failure.formula':
-    'La fórmula de este valor es demasiado larga para desplazarla más. Pide a la IA que la cambie.',
-  'studio.edit.failure.refused': 'La escena no admite ese cambio.',
-  'studio.edit.failure.missing':
-    'Esa cosa cambió desde que la elegiste. Elígela otra vez.',
-  'studio.edit.failure.failed': 'No se pudo guardar el cambio.',
-  'studio.edit.save': 'Guardar',
-  'studio.edit.saveHint': 'Nada se escribe en tu escena hasta que guardas',
-  'studio.edit.discard': 'Descartar',
-  'studio.edit.discardHint':
-    'Olvida todos los cambios desde el último guardado: la escena vuelve a estar exactamente como estaba',
-  'studio.edit.unsaved': '{count} sin guardar',
-  'studio.edit.many': '{count} cosas',
-  'studio.edit.show': 'Mostrar',
-  'studio.edit.lockShort': 'Bloquear',
-  'studio.edit.parent': 'Conjunto',
-  'studio.edit.parentHint': 'Elige la cosa entera de la que esto forma parte',
-  'studio.edit.solo': 'Solo',
-  'studio.edit.soloHint':
-    'Muestra solo lo elegido y oculta el resto mientras trabajas. No cambia nada en la escena.',
-  'studio.edit.copyNote':
-    'Una copia de muchas que dibuja una sola regla. Para cambiar solo esta, pídeselo a la IA; para moverlas todas, elige el conjunto.',
-  'studio.edit.expand': 'Abrir',
-  'studio.edit.collapse': 'Cerrar',
-  'studio.edit.unlock': 'Desbloquear',
-  'studio.edit.lockedHint':
-    'Bloqueado: puedes elegirlo y preguntar por él, pero no moverlo. Pulsa para desbloquear.',
-  'studio.edit.unlockedHint':
-    'Desbloqueado: se puede mover. Pulsa para bloquearlo otra vez.',
-  'studio.edit.lockedWhy': 'Bloqueado. Desbloquéalo para moverlo o eliminarlo.',
-  'studio.edit.hideHint': 'Ocultar mientras editas. La escena en sí no cambia.',
-  'studio.edit.soloOn': 'Se muestra solo. Pulsa para volver a mostrarlo todo.',
-  'studio.edit.soloInside': 'Algo de dentro se muestra solo',
-  'studio.edit.offInScene': 'Apagado en la escena',
-  'studio.edit.turnOn': 'Encender',
-  'studio.edit.turnOnHint':
-    'Está apagado en la propia escena. Vuelve a encenderlo; Guardar lo conserva.',
-  'studio.edit.panHint':
-    'Mantén pulsado Espacio y arrastra para mover la vista.',
 } as const;
 
 export default studio;

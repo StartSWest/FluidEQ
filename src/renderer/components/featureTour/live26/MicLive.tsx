@@ -90,6 +90,7 @@ export default function MicLive() {
           live
           ownEffects={{ on: false, available: true }}
           onOwnToggle={nothing}
+          ownWarnings={0}
         />
       </StudioRail>
       <div className="mic-page__main">

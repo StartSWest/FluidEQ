@@ -8,6 +8,8 @@ const studioStarter = {
   'studioStarter.label.spectrum': 'リング：低音は下、高音は上',
   'studioStarter.label.beat': '床に波紋が走る',
   'studioStarter.label.drop': 'リングが開き、色が変わる',
+  'studioStarter.label.bars': 'バーはそれぞれの周波数に、低音は左',
+  'studioStarter.label.barsDrop': 'バーが跳ね、色が変わる',
   'studioStarter.title': 'ここから始めよう',
   'studioStarter.count': '{done} / {total}',
   'studioStarter.close': 'ガイドを閉じる',

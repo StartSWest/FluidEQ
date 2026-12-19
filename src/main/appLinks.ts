@@ -5,6 +5,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { app } from 'electron';
+import log from 'electron-log';
+import { isBesideCopy } from './besideCopy';
+import takeLinksWhileDeveloping from './devAppLinks';
 
 /**
  * Links that open FluidEQ: `fluideq://…`, the one thing a web page can hand
@@ -96,15 +99,22 @@ export const deliverAppLink = (link: TAppLink): void => {
 };
 
 /**
- * Tells the system FluidEQ opens `fluideq://`, installed builds only. A
- * development copy would take the links from the installed FluidEQ, which
- * shares the per-user registration. The installer registers the scheme as
- * well (`protocols` in the build config); this covers a copy installed before
- * it did, and is skipped when FluidEQ already holds it.
+ * Tells the system FluidEQ opens `fluideq://`. The installer registers the
+ * scheme as well (`protocols` in the build config); this covers a copy
+ * installed before it did, and one development held last, and is skipped
+ * when FluidEQ already holds it. Development takes it while it runs and
+ * gives it back when it quits (`devAppLinks.ts`); a copy run beside the one
+ * in use leaves it alone.
  */
 export const registerAppLinks = (): void => {
-  if (app.isPackaged && !app.isDefaultProtocolClient(APP_LINK_SCHEME)) {
-    app.setAsDefaultProtocolClient(APP_LINK_SCHEME);
+  if (app.isPackaged) {
+    if (!app.isDefaultProtocolClient(APP_LINK_SCHEME)) {
+      app.setAsDefaultProtocolClient(APP_LINK_SCHEME);
+    }
+  } else if (!isBesideCopy()) {
+    takeLinksWhileDeveloping(APP_LINK_SCHEME).catch((error: unknown) => {
+      log.warn(`Development could not take ${APP_LINK_SCHEME}:// links`, error);
+    });
   }
   // macOS hands a link to the running app as an event, not an argument.
   app.on('open-url', (event, url) => {

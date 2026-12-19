@@ -40,13 +40,6 @@ export const eqLayerTabId = (tab: TEqLayerTab) => `eq-layer-tab-${tab}`;
 interface IEqLayerTabsProps {
   active: TEqLayerTab;
   bandCount: number;
-  /** Anything on the Tone tab in use: a dial, or a cut (`toneCuts.ts`). */
-  isToneOn: boolean;
-  /**
-   * Where the cuts that are on stand ("20 Hz"), said instead of On when the
-   * cuts are all the Tone is doing.
-   */
-  toneCutCorners?: string;
   /** The open tab's tools, Clear EQ among them (`EqPageView`). */
   tools: ReactNode;
 }
@@ -62,13 +55,7 @@ interface IEqLayerTabsProps {
  * "grouped by job"), and the row is one line at every width: as it narrows
  * the groups' captions go, then the tools' words (`useToolRowFit`).
  */
-const EqLayerTabs = ({
-  active,
-  bandCount,
-  isToneOn,
-  toneCutCorners,
-  tools,
-}: IEqLayerTabsProps) => {
+const EqLayerTabs = ({ active, bandCount, tools }: IEqLayerTabsProps) => {
   const { t } = useTranslation();
   const settings = useDspSettings();
   const { voicing } = useFluidEqLayers();
@@ -79,18 +66,18 @@ const EqLayerTabs = ({
       ? t('voicing.none')
       : (catalog.find((preset) => preset.id === chosen)?.name ??
         t('dsp.eqPreset.custom'));
-  const meta: Record<TEqLayerTab, string> = {
+  // The Tone tab says nothing: an On there could not follow its curve being
+  // switched off in the curves menu, and stayed On over a Tone nobody heard
+  // (Ivan, 2026-12-02). The other two say a value, never a state.
+  const meta: Partial<Record<TEqLayerTab, string>> = {
     bands: String(bandCount),
     preset: presetName,
-    tone: isToneOn
-      ? (toneCutCorners ?? t('eq.tabs.toneOn'))
-      : t('eq.tabs.toneOff'),
   };
   const tabRefs = useRef<Partial<Record<TEqLayerTab, HTMLButtonElement>>>({});
   const row = useRef<HTMLDivElement>(null);
   const slot = useRef<HTMLDivElement>(null);
   const toolBox = useRef<HTMLDivElement>(null);
-  useToolRowFit(row, slot, toolBox);
+  useToolRowFit(row, slot, toolBox, active);
 
   // The arrows walk the tabs and open the one they land on, as every tab row
   // does; Home and End go to either end.
@@ -141,14 +128,11 @@ const EqLayerTabs = ({
           >
             <MenuIcon name={TAB_ICON[tab]} className="eq-toolbar__icon" />
             <span className="eq-layer-tabs__word">{t(TAB_LABEL[tab])}</span>
-            <span
-              className={`eq-layer-tabs__meta${
-                tab === 'tone' && !isToneOn ? ' is-off' : ''
-              }`}
-              title={meta[tab]}
-            >
-              {meta[tab]}
-            </span>
+            {meta[tab] !== undefined && (
+              <span className="eq-layer-tabs__meta" title={meta[tab]}>
+                {meta[tab]}
+              </span>
+            )}
           </button>
         ))}
       </div>

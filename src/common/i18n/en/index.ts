@@ -43,6 +43,7 @@ import karaoke from './karaoke';
 import karaokeScore from './karaokeScore';
 import eq from './eq';
 import app from './app';
+import appProcesses from './appProcesses';
 import look from './look';
 import video from './video';
 import library from './library';
@@ -51,11 +52,13 @@ import songSound from './songSound';
 import autoEq from './autoEq';
 import dsp from './dsp';
 import dspDeEsser from './dspDeEsser';
+import dspCurve from './dspCurve';
 import dspFootsteps from './dspFootsteps';
 import dspDynamics from './dspDynamics';
 import dspStageSave from './dspStageSave';
 import ownPresets from './ownPresets';
 import presetShare from './presetShare';
+import gamingShare from './gamingShare';
 import presetRating from './presetRating';
 import presetCommunity from './presetCommunity';
 import wavePreset from './wavePreset';
@@ -84,7 +87,7 @@ import dspOff from './dspOff';
 import lyricsHandoff from './lyricsHandoff';
 import engineUpdate from './engineUpdate';
 import lighting from './lighting';
-import wallpaper from './wallpaper';
+import fluidWallpapers from './fluidWallpapers';
 import bugReport from './bugReport';
 import review from './review';
 import announce from './announce';
@@ -106,12 +109,14 @@ import mic from './mic';
 import libraryTags from './libraryTags';
 import edit from './edit';
 import scene from './scene';
+import supportNote from './supportNote';
 
 const en = {
   ...karaoke,
   ...karaokeScore,
   ...eq,
   ...app,
+  ...appProcesses,
   ...look,
   ...video,
   ...library,
@@ -120,11 +125,13 @@ const en = {
   ...autoEq,
   ...dsp,
   ...dspDeEsser,
+  ...dspCurve,
   ...dspFootsteps,
   ...dspDynamics,
   ...dspStageSave,
   ...ownPresets,
   ...presetShare,
+  ...gamingShare,
   ...presetRating,
   ...presetCommunity,
   ...wavePreset,
@@ -153,7 +160,7 @@ const en = {
   ...lyricsHandoff,
   ...engineUpdate,
   ...lighting,
-  ...wallpaper,
+  ...fluidWallpapers,
   ...bugReport,
   ...review,
   ...announce,
@@ -175,6 +182,7 @@ const en = {
   ...libraryTags,
   ...edit,
   ...scene,
+  ...supportNote,
 };
 
 export type TranslationKey = keyof typeof en;

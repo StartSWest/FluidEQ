@@ -28,6 +28,7 @@ import type {
   TForumResult,
 } from '../common/forum/forumTypes';
 import {
+  FORUM_GAMING_FEED,
   FORUM_PRESET_FEED,
   type TPresetFeedFetch,
 } from '../common/presetShare/presetCommunity';
@@ -93,12 +94,19 @@ const forumPreview = (body: string) =>
 // and a member's own post taken out, shown again or given a new sound.
 const forumPresetFeed = () =>
   ipcRenderer.invoke(FORUM_PRESET_FEED) as Promise<TPresetFeedFetch>;
+// The same for the Gaming presets board's Gaming profiles.
+const forumGamingFeed = () =>
+  ipcRenderer.invoke(FORUM_GAMING_FEED) as Promise<TPresetFeedFetch>;
 const forumSetPresetClosed = (number: number, closed: boolean) =>
   ipcRenderer.invoke('forum-preset-closed', number, closed) as Promise<
     TForumResult<{ closed: boolean }>
   >;
 const forumSetPresetCode = (number: number, code: string) =>
   ipcRenderer.invoke('forum-preset-code', number, code) as Promise<
+    TForumResult<void>
+  >;
+const forumDeletePreset = (number: number) =>
+  ipcRenderer.invoke('forum-preset-delete', number) as Promise<
     TForumResult<void>
   >;
 const onForumState = (listener: (state: TForumAuthState) => void) => {
@@ -127,8 +135,10 @@ const communityBridge = {
   forumMarkAnswer,
   forumPreview,
   forumPresetFeed,
+  forumGamingFeed,
   forumSetPresetClosed,
   forumSetPresetCode,
+  forumDeletePreset,
   onForumState,
 };
 

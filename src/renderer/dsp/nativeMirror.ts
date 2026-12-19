@@ -409,6 +409,20 @@ const createNativeMirror = (
     if (want.mediaPath !== loadedPath) {
       const previous = loadedPath;
       const incoming = want.mediaPath;
+      // The song on the deck renamed by a tag write, which main has already
+      // put back on the deck under its new name: only the name changes. A
+      // deck found empty takes the ordinary road below.
+      if (
+        incoming !== undefined &&
+        previous !== undefined &&
+        want.renamedFrom === previous &&
+        deckPath === previous &&
+        readHostPosition() !== undefined
+      ) {
+        loadedPath = incoming;
+        deckPath = incoming;
+        return async () => settleClock();
+      }
       loadedPath = incoming;
       tellClock(undefined);
       if (incoming === undefined) {

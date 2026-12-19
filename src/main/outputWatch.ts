@@ -13,9 +13,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * PowerShell run each time — and not at all while it was hidden or in the
  * tray. A headset plugged in then went on playing the speakers' profile until
  * somebody opened FluidEQ. Now Windows says when (an endpoint added, removed,
- * made the default, or its effects, enhancements switch, format or name
- * changed), the helper writes `outputs`, and main reads the list once for
- * however many of those lines arrived while it was reading.
+ * made the default, or its effects, enhancements switch, format, name or
+ * spatial sound changed), the helper writes `outputs`, and main reads the
+ * list once for however many of those lines arrived while it was reading.
  *
  * Its input closing is what ends the helper, so quitting or a crash ends it
  * too; `stop` closes it on purpose. A helper that ends by itself, or never

@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { PLUS_OFFLINE_GRACE_DAYS } from '../../common/plusTerms';
-import { libraryPlanOfRow } from '../../common/subscription';
+import { isPlusRowPlan } from '../../common/subscription';
 
 /**
  * What a Plus record means, whenever it is asked: the record's shape, the
@@ -15,7 +15,8 @@ import { libraryPlanOfRow } from '../../common/subscription';
  * `entitlement.ts`.
  *
  * Plus is the scene subscription (premium 0122), and a row is Plus only
- * under its two plans (`libraryPlanOfRow`). The membership that carried the
+ * under its two plans (`libraryPlanOfRow`), or a gift of it (premium 0144,
+ * `library-gift`, `isPlusRowPlan`). The membership that carried the
  * name before it — Buy Me a Coffee, trials, gifts, months earned by
  * publishing — is gone and nobody holds it (Ivan, 2026-11-27), so no other
  * plan is read as anything: an old row still on the server, like the one an
@@ -109,7 +110,7 @@ export const resolveEntitlementState = (
   if (
     !record ||
     !PAID_STATUSES.has(record.status) ||
-    libraryPlanOfRow(record.plan) === undefined
+    !isPlusRowPlan(record.plan)
   ) {
     return NONE;
   }

@@ -24,7 +24,7 @@ const terms = {
   'terms.subscription.p1':
     'Plus est l’abonnement qui lance toutes les scènes, au mois ou à l’année. Il lance toutes les scènes de Scènes — celles de FluidEQ et celles que publient les membres — dans FluidEQ et dans FluidWallpapers, sur chaque ordinateur où vous vous connectez avec ce compte, tant qu’il dure : sur le graphique, sur votre Bureau, sur vos éclairages et en fonds d’écran animés, chacune dans sa version actuelle. Les versions précédentes, et les scènes qui ne sont plus dans Scènes, n’en font pas partie.',
   'terms.subscription.p2':
-    'Il est vendu au mois ou à l’année, au prix et dans la devise affichés avant que vous payiez et de nouveau sur la page de Stripe, et payé via Stripe, selon ses propres conditions ; FluidEQ ne voit jamais votre carte ni vos coordonnées bancaires. Il se renouvelle à la fin de chaque période payée jusqu’à ce que vous le résiliiez. Il n’y a pas d’essai gratuit, et un compte n’a qu’un abonnement Plus à la fois : un second est refusé.',
+    'Il est vendu au mois ou à l’année, au prix et dans la devise affichés avant que vous payiez et de nouveau sur la page de Stripe, et payé via Stripe, selon ses propres conditions ; FluidEQ ne voit jamais votre carte ni vos coordonnées bancaires. Il se renouvelle à la fin de chaque période payée jusqu’à ce que vous le résiliiez. Un compte n’a qu’un abonnement Plus à la fois : un second est refusé. Un compte qui n’a jamais eu Plus peut se voir proposer un essai gratuit de Plus, une seule fois : sept jours, sans carte. Le commencer ne coûte rien, et il ne devient jamais de lui-même un abonnement payant : au bout des sept jours, il s’arrête tout seul, sauf si vous passez à Plus. Pendant l’essai, Plus fonctionne comme décrit ici, sauf qu’il ne fait rien gagner aux membres pour leurs scènes ; à la fin, les scènes qu’il lisait s’arrêtent et leurs téléchargements sont supprimés, comme quand Plus prend fin, et les scènes que vous avez obtenues avec des crédits restent à vous. Si vous passez à Plus pendant l’essai, les jours restants peuvent être gardés avant votre premier paiement, comme le montre la page de Stripe avant que vous payiez. L’essai peut cesser d’être proposé à tout moment ; un essai déjà commencé garde ses jours.',
   'terms.subscription.p3':
     'Vous pouvez résilier à tout moment, changer de carte ou passer du mensuel à l’annuel, ou l’inverse, sur la page de Stripe pour Plus, qu’ouvre Gérer Plus. Une fois résilié, Plus continue de fonctionner jusqu’à la fin de la période payée, et plus rien n’est prélevé. Si un renouvellement ne peut pas être payé, Stripe réessaie pendant environ deux semaines au plus, et Plus continue de fonctionner entre-temps ; s’il ne peut toujours pas être payé, Plus prend fin.',
   'terms.subscription.p4':
@@ -64,7 +64,7 @@ const terms = {
   'terms.sent.subscriptionPayment.what':
     'La formule que vous choisissez, l’application depuis laquelle vous prenez Plus, votre langue et la version des conditions que vous avez acceptée ; puis, de la part de Stripe : l’e-mail avec lequel vous payez, la formule, l’état et la période de votre abonnement Plus, s’il se renouvelle, et les identifiants Stripe de vous comme client, de votre abonnement Plus et de ses paiements',
   'terms.sent.subscriptionPayment.when':
-    'Quand vous choisissez une formule et continuez vers le paiement, quand vous ouvrez Gérer Plus, et quand Stripe le confirme, le renouvelle, le modifie, le résilie, le rembourse ou le conteste',
+    'Quand vous choisissez une formule et continuez vers le paiement, quand vous commencez l’essai gratuit, quand vous ouvrez Gérer Plus, et quand Stripe le confirme, le renouvelle, le modifie, le résilie, le rembourse ou le conteste',
   'terms.sent.subscriptionPayment.who':
     'Le créateur, pour activer et désactiver votre Plus. Votre carte ne va qu’à Stripe.',
   'terms.sent.subscriptionClaim.what':
@@ -76,7 +76,7 @@ const terms = {
   'terms.sent.agreement.what':
     'La version de ces conditions que vous avez acceptée, et quand',
   'terms.sent.agreement.when':
-    'Quand vous continuez vers le paiement de crédits ou de Plus, exportez une scène ou en publiez une',
+    'Quand vous continuez vers le paiement de crédits ou de Plus, commencez l’essai gratuit, exportez une scène ou en publiez une',
   'terms.sent.agreement.who':
     'Le créateur. Cette information est conservée avec votre compte, même si vous n’allez pas jusqu’au paiement.',
   'terms.sent.looks.what':
@@ -179,7 +179,7 @@ const terms = {
   'terms.never.p4':
     'Vos projets du Studio, leurs photos, leurs modèles 3D et vos notes, sauf si vous exportez ou publiez une scène. Le prompt que vous copiez pour votre assistant IA, et les paroles que le Karaoke Maker copie pour l’un d’eux, ne vont que là où vous les collez.',
   'terms.never.p5':
-    'Ce que FluidEQ mémorise sur votre ordinateur pour fonctionner : vos arrière-plans du Bureau et votre éclairage, votre Bibliothèque (les dossiers que vous avez ajoutés, ce qu’il a lu dans leurs fichiers et leurs pochettes), les versions de scènes que vous avez vues, et toute scène qui a provoqué la réinitialisation de votre pilote graphique.',
+    'Ce que FluidEQ mémorise sur votre ordinateur pour fonctionner : votre éclairage, votre Bibliothèque (les dossiers que vous avez ajoutés, ce qu’il a lu dans leurs fichiers et leurs pochettes), les versions de scènes que vous avez vues, et toute scène qui a provoqué la réinitialisation de votre pilote graphique.',
 
   'terms.protect.title': 'Comment c’est protégé',
   'terms.protect.p1': 'Chaque requête voyage chiffrée.',
@@ -280,7 +280,7 @@ const terms = {
   'terms.elsewhere.p6':
     'Signaler un problème : ouvre une issue GitHub publique dans votre navigateur ou un e-mail privé au créateur de FluidEQ dans votre application de messagerie, ou copie le rapport pour vous, avec des lignes récentes du journal que vous pouvez lire avant de l’envoyer. FluidEQ n’envoie rien lui-même.',
   'terms.elsewhere.p7':
-    'Éclairage et arrière-plans du Bureau : l’éclairage ne communique qu’avec Razer Chroma et Windows sur cet ordinateur, et les arrière-plans du Bureau ne passent jamais par Internet.',
+    'Éclairage : il ne communique qu’avec Razer Chroma et Windows sur cet ordinateur.',
   'terms.elsewhere.p8':
     'Votre navigateur : le paiement des crédits et de Plus sur Stripe, la page de Stripe pour gérer votre Plus et la page vers laquelle elle revient, les liens d’assistance, la connexion GitHub du Forum et une recherche de paroles ou de sous-titres, qui ouvre LRCLIB, Genius, Musixmatch ou un site de sous-titres avec seulement l’artiste et le titre de la chanson ou le titre de la vidéo, s’y ouvrent, selon les conditions de ces sites.',
   'terms.elsewhere.p8Payouts':

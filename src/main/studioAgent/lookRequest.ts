@@ -18,6 +18,13 @@ import {
   type TStudioAgentShape,
   type TStudioAgentSound,
 } from '../../common/studioAgent';
+import {
+  isNumber,
+  isRecord,
+  readCamera,
+  readPointer,
+  readTap,
+} from './lookValues';
 import { MIN_SCENE_WAVE_HEIGHT, type ISceneWave } from '../../common/sceneWave';
 import { MAX_TEMPO, MIN_TEMPO } from '../../common/sceneRhythm';
 import {
@@ -53,6 +60,11 @@ export interface ILookRequest {
   camera?: Partial<ISceneCamera>;
   pointer?: IStudioAgentPointer;
   tap?: IStudioAgentTap;
+  /**
+   * check_grid's look (`gridTool.ts`): the picture, and where the scene
+   * lights up for each grid tone. Never an argument a caller can pass.
+   */
+  grid?: true;
 }
 
 /** Long enough for any real folder; nothing past it is a path. */
@@ -67,22 +79,6 @@ const shapeLine = (shape: TStudioAgentShape) => {
 };
 const SLIDER_ID = /^[a-z][a-z0-9_]{0,23}$/;
 
-/**
- * Wide enough for any angle a caller could mean, and past what any scene
- * allows: the scene's own limits are what hold the camera in the end.
- */
-const CAMERA_RANGES = {
-  yaw: [-10, 10],
-  pitch: [-10, 10],
-  zoom: [0.01, 100],
-} as const;
-const POINTER_RANGES = { x: [0, 1], y: [0, 1] } as const;
-const TAP_RANGES = {
-  x: [0, 1],
-  y: [0, 1],
-  seconds: [0, SCENE_TAP_AGE_LIMIT_S],
-} as const;
-
 export const LOOK_SCHEMA = {
   type: 'object',
   properties: {
@@ -95,7 +91,7 @@ export const LOOK_SCHEMA = {
     shape: {
       type: 'string',
       enum: SHAPES,
-      description: `Where FluidEQ shows the scene - these six and no other shape. graph ${shapeLine('graph')} (the EQ graph, the Studio stage's own shape); ultra-wide-graph ${shapeLine('ultra-wide-graph')} (the graph on an ultra-wide monitor: this is what "ultra wide" means, and the shape a scene composed for 16:9 most often comes apart in); ultra-wide-window ${shapeLine('ultra-wide-window')} (the whole ultra-wide window that graph stands in, at half size: the graph is the band from 4% to 90% across and 12% to 50% down, and everything round it is your scene running on behind the app, uv past 0 and 1 - look here to see that the picture covers the window to its foot and does not stop short); compact-player ${shapeLine('compact-player')} (the Compact player's picture, its top panel alone); compact-player-column ${shapeLine('compact-player-column')} (the Compact player's whole column: the picture is the panel near the top, and everything under it is your scene running on past the panel's foot, uv.y below 0, behind the player's controls - look here to see that nothing is left black); full-screen ${shapeLine('full-screen')} (a visualizer full screen or on the desktop). Leave it out to look at the shape the member's Studio stage shows now. The subject must stay whole in every one.`,
+      description: `Where FluidEQ shows the scene - these six and no other shape. graph ${shapeLine('graph')} (the EQ graph, the Studio stage's own shape); ultra-wide-graph ${shapeLine('ultra-wide-graph')} (the graph on an ultra-wide monitor: this is what "ultra wide" means, and the shape a scene composed for 16:9 most often comes apart in); ultra-wide-window ${shapeLine('ultra-wide-window')} (the whole ultra-wide window that graph stands in, at half size: the graph is the band from 4% to 90% across and 12% to 50% down, and everything round it is your scene running on behind the app, uv past 0 and 1 - look here to see that the picture covers the window to its foot and does not stop short); compact-player ${shapeLine('compact-player')} (the Compact player's picture, its top panel alone); compact-player-column ${shapeLine('compact-player-column')} (the Compact player's whole column: the picture is the panel near the top, and everything under it is your scene running on past the panel's foot, uv.y below 0, behind the player's controls - look here to see that nothing is left black); full-screen ${shapeLine('full-screen')} (the graph's visualizer full screen). Leave it out to look at the shape the member's Studio stage shows now. The subject must stay whole in every one.`,
     },
     sound: {
       type: 'string',
@@ -212,90 +208,6 @@ export const LOOK_SCHEMA = {
     },
   },
   additionalProperties: false,
-};
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const isNumber = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value);
-
-/**
- * `value` as an object with no key but those in `ranges` (and `extra`),
- * every one it has a number inside its range and every one in `required`
- * there; or nothing.
- */
-const readNumbers = <K extends string>(
-  value: unknown,
-  ranges: Readonly<Record<K, readonly [number, number]>>,
-  required: readonly NoInfer<K>[],
-  extra: readonly string[] = [],
-): Partial<Record<K, number>> | undefined => {
-  if (!isRecord(value)) {
-    return undefined;
-  }
-  const known = (key: string): key is K =>
-    Object.prototype.hasOwnProperty.call(ranges, key);
-  const keys = Object.keys(value);
-  if (
-    keys.some((key) => !known(key) && !extra.includes(key)) ||
-    required.some((key) => !keys.includes(key))
-  ) {
-    return undefined;
-  }
-  const read: Partial<Record<K, number>> = {};
-  const fine = keys.every((key) => {
-    if (!known(key)) {
-      return true;
-    }
-    const field = value[key];
-    const [low, high] = ranges[key];
-    if (!isNumber(field) || field < low || field > high) {
-      return false;
-    }
-    read[key] = field;
-    return true;
-  });
-  return fine ? read : undefined;
-};
-
-const readCamera = (value: unknown): Partial<ISceneCamera> | undefined => {
-  const read = readNumbers(value, CAMERA_RANGES, []);
-  if (!read) {
-    return undefined;
-  }
-  return {
-    ...(read.yaw === undefined ? {} : { yaw: read.yaw }),
-    ...(read.pitch === undefined ? {} : { pitch: read.pitch }),
-    ...(read.zoom === undefined ? {} : { zoom: read.zoom }),
-  };
-};
-
-const readPointer = (value: unknown): IStudioAgentPointer | undefined => {
-  const read = readNumbers(value, POINTER_RANGES, ['x', 'y'], ['pressed']);
-  if (
-    !read ||
-    read.x === undefined ||
-    read.y === undefined ||
-    !isRecord(value) ||
-    (value.pressed !== undefined && typeof value.pressed !== 'boolean')
-  ) {
-    return undefined;
-  }
-  return { x: read.x, y: read.y, pressed: value.pressed === true };
-};
-
-const readTap = (value: unknown): IStudioAgentTap | undefined => {
-  const read = readNumbers(value, TAP_RANGES, ['x', 'y', 'seconds']);
-  if (
-    !read ||
-    read.x === undefined ||
-    read.y === undefined ||
-    read.seconds === undefined
-  ) {
-    return undefined;
-  }
-  return { x: read.x, y: read.y, seconds: read.seconds };
 };
 
 /**

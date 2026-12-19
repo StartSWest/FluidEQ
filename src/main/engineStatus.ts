@@ -45,7 +45,7 @@ import { isEqualizerAPOInstalled, noteFluidEngineRegistered } from './registry';
 import { getEngineSetupPath } from './engineSetup';
 import { planEngineUpdate } from './engineUpdate';
 import { readLinuxEngineStatus } from './linux/linuxEngineStatus';
-import parseMicEffects from './micEffects';
+import parseOwnEffects from './ownEffects';
 
 /**
  * Windows 10 build 17134 (version 1803, "April 2018 Update") is the first to
@@ -100,6 +100,9 @@ interface IGuardedStatusEndpoint {
   modeMissing?: unknown;
   slotsTried?: unknown;
   slotsHeld?: unknown;
+  runs?: unknown;
+  ownEffectsOff?: unknown;
+  ownEffectsTaken?: unknown;
 }
 
 /**
@@ -208,6 +211,11 @@ const parseStatusEndpoints = (value: unknown): IFluidEngineEndpoint[] =>
         const slot = parseSlot(endpoint.slot);
         const slotsTried = parseSlotList(endpoint.slotsTried);
         const slotsHeld = parseSlotList(endpoint.slotsHeld);
+        // An output's and a microphone's alike: what runs there by name, and
+        // what the own-effects switch took off (`output_effects.h`,
+        // `own_effects.h`). Absent from a helper that does not report them.
+        const runs = parseOwnEffects(endpoint.runs);
+        const taken = parseOwnEffects(endpoint.ownEffectsTaken);
         return {
           guid: endpoint.guid,
           attached: endpoint.attached,
@@ -220,6 +228,9 @@ const parseStatusEndpoints = (value: unknown): IFluidEngineEndpoint[] =>
           ...(typeof emptySlots === 'number' && Number.isInteger(emptySlots)
             ? { emptySlots }
             : {}),
+          ...(runs ? { runs } : {}),
+          ...(endpoint.ownEffectsOff === true ? { ownEffectsOff: true } : {}),
+          ...(taken ? { ownEffectsTaken: taken } : {}),
         };
       })
     : [];
@@ -244,32 +255,10 @@ const parseStatusMicrophones = (value: unknown): IFluidEngineMicrophone[] => {
         : [];
     }),
   );
-  const raw = new Map<string, Record<string, unknown>>(
-    value.flatMap((entry: unknown): [string, Record<string, unknown>][] =>
-      typeof entry === 'object' &&
-      entry !== null &&
-      typeof (entry as Record<string, unknown>).guid === 'string'
-        ? [
-            [
-              String((entry as Record<string, unknown>).guid),
-              entry as Record<string, unknown>,
-            ],
-          ]
-        : [],
-    ),
-  );
-  return parseStatusEndpoints(value).map((endpoint) => {
-    const own = raw.get(endpoint.guid);
-    const runs = parseMicEffects(own?.runs);
-    const taken = parseMicEffects(own?.ownEffectsTaken);
-    return {
-      ...endpoint,
-      name: names.get(endpoint.guid) ?? '',
-      ...(runs ? { runs } : {}),
-      ...(own?.ownEffectsOff === true ? { ownEffectsOff: true } : {}),
-      ...(taken ? { ownEffectsTaken: taken } : {}),
-    };
-  });
+  return parseStatusEndpoints(value).map((endpoint) => ({
+    ...endpoint,
+    name: names.get(endpoint.guid) ?? '',
+  }));
 };
 
 interface IRawStatus {
@@ -284,6 +273,7 @@ interface IRawStatus {
   runtimeBeside?: unknown;
   everRan?: unknown;
   serviceCanWrite?: unknown;
+  outputOwnEffects?: unknown;
 }
 
 /**
@@ -338,6 +328,11 @@ export const parseFluidEngineStatus = (stdout: string): IFluidEngineStatus => {
   }
   if (typeof raw.serviceCanWrite === 'boolean') {
     status.serviceCanWrite = raw.serviceCanWrite;
+  }
+  // Only the helper's own word: an older one has no such commands, and says
+  // nothing here while reporting every output's effects all the same.
+  if (raw.outputOwnEffects === true) {
+    status.outputOwnEffects = true;
   }
   // Only from a helper that lists them: none at all is not "no mics".
   if (Array.isArray(raw.microphones)) {

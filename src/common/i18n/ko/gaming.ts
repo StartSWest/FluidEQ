@@ -40,9 +40,28 @@ export default {
   'gaming.save.resetHint':
     '이 게임의 조정을 버리고 프로필에서 다시 시작합니다.',
   'gaming.save.rename': '이 복사본 이름 바꾸기…',
+  'gaming.save.renameProfile': '{profile} 이름 바꾸기…',
+  'gaming.save.renameProfileHint':
+    '이 프로필에서 시작한 모든 게임에 새 이름이 표시됩니다.',
+  'gaming.save.share': '{profile} 공유',
+  'gaming.save.shareHint': '링크, 파일, 커뮤니티 또는 포럼.',
+  'gaming.save.shareTuned':
+    '{profile}을(를) 저장된 그대로 공유합니다. 이 게임의 조정은 프로필을 업데이트해야 들어갑니다.',
+  'gaming.save.back': '뒤로',
   'gaming.save.delete': '이 복사본 삭제',
   'gaming.save.deleteHint':
     '이 게임과 그 조정을 지웁니다. 프로필은 그대로 남습니다.',
+  'gaming.edit.copy': '{profile} 사본 편집',
+  'gaming.edit.copyHint':
+    '여기서 다듬어 나만의 프로필로 남깁니다. 버리기를 누르면 이 게임이 원래대로 돌아갑니다.',
+  'gaming.edit.own': '{profile} 편집',
+  'gaming.edit.ownHint':
+    '이 게임의 사본뿐 아니라 프로필 자체를 바꿉니다. 버리기를 누르면 둘 다 원래대로 돌아갑니다.',
+  'gaming.edit.save': '프로필 저장',
+  'gaming.edit.descCopy':
+    '프로필 사본의 커브입니다. 프로필 저장을 누르면 나만의 프로필로 남고, 이 게임은 거기서 시작합니다.',
+  'gaming.edit.descOwn':
+    '프로필의 커브입니다. 프로필 저장을 누르면 프로필에 남고, 거기서 시작한 게임은 각자의 사본을 유지합니다.',
   'gaming.action.unload': '언로드',
   'gaming.action.unloadHint': '음악용 사운드가 지금 돌아옵니다.',
   'gaming.action.try': '지금 사용해 보기',
@@ -52,16 +71,20 @@ export default {
     '이 게임용 {profile} 복사본. 조정됨: {parts}. 프로필 자체는 그대로입니다.',
   'gaming.status.tunedNamed':
     '{copy}: 이 게임용 {profile} 복사본. 조정됨: {parts}. 프로필 자체는 그대로입니다.',
+  'gaming.status.gone':
+    '이 게임이 시작한 프로필이 삭제되었습니다. 소리는 이 게임에 그대로 남고, 새 프로필로 저장하면 다시 프로필이 됩니다.',
+  'gaming.status.sameNamed':
+    '{copy}: 프로필과 같습니다. 여기서 바꾼 것은 이 게임에만 남고, 프로필 자체는 절대 바뀌지 않습니다.',
   'gaming.status.same':
     '프로필과 같습니다. 여기서 바꾼 것은 이 게임에만 남고, 프로필 자체는 절대 바뀌지 않습니다.',
   'gaming.rail.game': '게임',
-  'gaming.rail.sound': '사운드',
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': '조정됨',
   'gaming.stage.footsteps': '게임 필터',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': '커브',
   'gaming.curve.any': '어떤 게임이든',
+  'gaming.curve.own': '나만의 커브',
   'gaming.editor.notLoaded': '{game} 전용 사운드가 재생되고 있지 않습니다',
   'gaming.sheet.lead':
     '음악용 사운드가 재생 중입니다. 아래는 {game}이(가) 재생하는 내용입니다. 지금 사용해 보거나 각 부분의 조정을 눌러 들으면서 바로 여기서 조정하세요.',
@@ -69,8 +92,6 @@ export default {
   'gaming.sheet.tuneHint': '{game} 전용 사운드를 켜고 {part}을(를) 엽니다.',
   'gaming.sheet.tuneRackHint': '{game} 전용 사운드를 켜고 DSP 단계를 엽니다.',
   'gaming.sheet.off': '끔',
-  'gaming.sheet.none': '없음',
-  'gaming.sheet.flat': '플랫',
   'gaming.sheet.asMixed': '믹스 그대로',
   'gaming.sheet.filterOff': '이 게임의 사운드에서는 게임 필터가 꺼져 있습니다.',
   'gaming.sheet.footstepsOn': '작은 발소리가 들려오는 동안 커집니다',
@@ -82,22 +103,11 @@ export default {
   'gaming.sheet.environmentAsMixed': '비, 바람, 웅웅거림은 게임이 만든 그대로',
   'gaming.sheet.calm': '억제 최대 {db}',
   'gaming.sheet.alsoOn': '함께 켜짐: {parts}',
-  'gaming.sheet.bands': '밴드',
-  'gaming.sheet.bandsNone': '재생 중에 추가한 밴드는 이 게임에 남습니다',
-  'gaming.sheet.bandsSome': '이 게임 전용 밴드, 커브 위에 더해짐',
-  'gaming.sheet.toneOn': '설정됨',
-  'gaming.sheet.toneFlat': '베이스, 미드, 트레블, 틸트 모두 0 dB',
-  'gaming.sheet.toneSet':
-    '베이스 {bass} · 미드 {mid} · 트레블 {treble} · 틸트 {tilt}',
   'gaming.sheet.correction': '헤드폰 보정이 함께 재생됩니다.',
   'gaming.sheet.rackOff': '랙의 모든 단계가 꺼져 있습니다.',
   'gaming.sheet.gameMode': '게임 모드 켜짐',
   'gaming.sheet.restOff': '꺼짐: {stages}',
   'gaming.sheet.dbUnit': 'dB',
-  'gaming.editor.eqNote':
-    '이 게임 전용 밴드로, 위 그래프가 보일 때 그 위에 그려집니다.',
-  'gaming.editor.curveNote':
-    '이 게임이 재생하는 헤드폰 보정(내 커브 또는 헤드폰용)과 함께 적용된 모든 커브. 각각의 ×로 뺄 수 있습니다.',
   'gaming.saveDialog.title': '게이밍 프로필로 저장',
   'gaming.saveDialog.hint':
     '게이밍 프로필 목록에서 다른 게임도 여기서 시작할 수 있습니다.',

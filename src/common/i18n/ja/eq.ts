@@ -110,6 +110,7 @@ const eq: Partial<Dictionary> = {
   'eq.mode.yourEq': 'ユーザーEQ',
   'eq.mode.curves': '補正',
   'graph.resize': 'ドラッグしてグラフの大きさを変更',
+  'graph.foldHint': '離すとグラフを隠します',
   'graph.view.title': 'グラフが使用する画面領域',
   'graph.view.normal': '表示',
   'graph.view.fullscreen': '全画面',
@@ -144,7 +145,7 @@ const eq: Partial<Dictionary> = {
   'graph.analyserSlopeValue': '{value} dB/oct',
   'graph.legend.slope': '傾き {value} dB/oct',
   'graph.analyserSlopeLookHint':
-    '傾けられるスペクトルを描くのは解析の表示だけです',
+    '傾けられるスペクトルを描くのは解析の表示とシーンだけです',
   'graph.item.grid': 'グリッド',
   'graph.item.meter': 'レベルメーター',
   'graph.waveHeight': '波形の高さ',
@@ -371,6 +372,12 @@ const eq: Partial<Dictionary> = {
   'graph.picker.emptyCategory': 'このカテゴリのシーンはまだありません。',
   'graph.picker.browseCategory': 'ギャラリーでこのカテゴリを見る',
   'graph.picker.everything': 'すべて',
+  'graph.picker.favorites': 'お気に入り',
+  'graph.picker.star': '「{name}」をお気に入りに追加',
+  'graph.picker.unstar': '「{name}」をお気に入りから外す',
+  'graph.picker.noFavorites': 'お気に入りはまだありません',
+  'graph.picker.noFavoritesHint':
+    'スタイルやシーンの星を押すと、ここに残ります。',
   'graph.picker.fresh': '新着と更新',
   'graph.picker.allScenes': 'すべてのシーン',
   'graph.picker.places': 'スタイルとシーンを見る',
@@ -570,6 +577,27 @@ const eq: Partial<Dictionary> = {
   'output.mapping.live': '現在の調整を割り当て済み',
   'output.hint':
     '変更はオンのプロファイルに保存され、Windows がこの出力を選ぶたびに付いてきます。',
+  'output.own.title': 'この出力独自のエフェクト',
+  'output.own.on': 'FluidEQ と一緒に動作中',
+  'output.own.off': 'オフ。処理するのは FluidEQ だけです',
+  'output.own.about':
+    'この出力のメーカーや Windows が音にかける処理です。THX やサウンドカードのソフトウェアなどがこれにあたります。オフにすると FluidEQ だけがこの出力を処理し、オンに戻すと元どおりになります。',
+  'output.own.showEffects': 'エフェクトを表示',
+  'output.own.hideEffects': 'エフェクトを隠す',
+  'output.own.prompt': 'Windows は毎回許可を求め、音が一瞬止まります。',
+  'output.own.working': 'Windows を待っています…',
+  'output.own.declined': 'Windows が許可しなかったため、何も変わっていません。',
+  'output.own.failed': 'この出力では変更できませんでした。',
+  'output.own.windows': 'Windows の一部',
+  'output.own.unnamed': '名前のないエフェクト',
+  'output.own.inside': 'デバイス本体またはメーカーのアプリの中',
+  'output.own.insideAbout':
+    'そこで設定したものは、どちらの状態でも効き続けます。そのアプリでオフにしてください。',
+  'output.spatial.title': 'Windows の立体音響',
+  'output.spatial.on': 'Windows の立体音響、この出力でオン',
+  'output.spatial.unnamed': '立体音響',
+  'output.spatial.about':
+    'FluidEQ と並んで働き、オフにできるのは Windows だけです。サウンド設定の、この出力のページで切り替えます。',
   'extraOutput.singlePlayer': '再生はひとつだけ',
   'extraOutput.singlePlayerHint':
     'ここで再生すると他のアプリが一時停止し、その逆も同じです。',
@@ -732,8 +760,6 @@ const eq: Partial<Dictionary> = {
   'eq.tabs.aria': 'EQ のレイヤー',
   'eq.tabs.bands': 'あなたの EQ',
   'eq.tabs.preset': 'プリセット',
-  'eq.tabs.toneOn': 'オン',
-  'eq.tabs.toneOff': 'オフ',
   'eq.tone.reset': 'トーンをリセット',
   'eq.tone.note':
     '低音・中音・高音・チルトは独立したレイヤーで、グラフにはトーンの線として描かれます。バンドは設定したまま変わりません。',

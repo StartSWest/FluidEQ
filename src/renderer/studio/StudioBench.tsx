@@ -50,6 +50,7 @@ import StudioStageArea from './StudioStageArea';
 import StudioStageControls from './StudioStageControls';
 import StudioStageStart from './StudioStageStart';
 import StudioStarterLabels from './StudioStarterLabels';
+import { RING_STARTER_PARTS, STARTER_PARTS } from './studioStarterParts';
 import StudioStarterLabelsToggle from './StudioStarterLabelsToggle';
 import { studioBenchCost, studioBenchStatus } from './studioBenchStatus';
 import { useStarterLabelsShown } from './studioStarterGuide';
@@ -77,7 +78,6 @@ import useStudioSize from './useStudioSize';
 import useFullscreenPanes from './useFullscreenPanes';
 import useFullscreenShown from './useFullscreenShown';
 import useStageViewForAgent from './useStageViewForAgent';
-import { useStageMotion } from './stageMotion';
 import type { TStageHeard, TStageTrouble } from './StudioStage';
 import StudioStageSound from './StudioStageSound';
 import type { TStudioSignal } from './studioSignals';
@@ -125,7 +125,6 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
   const isScreenFull = useFullscreenShown(gridRef);
   const fullPanes = useFullscreenPanes(isScreenFull);
   useStageViewForAgent(preview);
-  const { motion, toggleMotion } = useStageMotion();
   const isGridShown = useStudioGridShown();
   // A Code tab file's unsaved draft, once main has built it, plays in place
   // of what is saved (`codeDraftStore.ts`). Each draft is a version of its
@@ -302,7 +301,7 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
   const newProject = () => setNaming(true);
   const closeNaming = useCallback(() => setNaming(false), []);
 
-  const keeping = useStudioKeep(name, tuner.wave, setNotice, onShowGraph);
+  const keeping = useStudioKeep(name, setNotice, onShowGraph);
 
   // "Open a folder…" from the bar and from the empty stage.
   const linkFolder = () => {
@@ -333,8 +332,6 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
         onPublish={publishing.begin}
         exporting={sharing.exporting}
         onExport={sharing.startExport}
-        onSetDesktop={keeping.setDesktop}
-        settingDesktop={keeping.settingDesktop}
         unfitReason={unfitWords}
         onShowProblems={showProblems}
         publishCall={benchPublishCall(versionLine, chatAtRest)}
@@ -381,8 +378,6 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
         size={size}
         preview={preview}
         hasPlayerParts={hasPlayerParts}
-        motion={motion}
-        onToggleMotion={toggleMotion}
         wave={tuner.wave}
         isGridShown={isGridShown}
         tuning={tuner.tuning}
@@ -420,7 +415,12 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
         }
         labels={
           starter.untouched &&
-          labelsShown && <StudioStarterLabels feed={starter.labels} />
+          labelsShown && (
+            <StudioStarterLabels
+              feed={starter.labels}
+              parts={starter.ring ? RING_STARTER_PARTS : STARTER_PARTS}
+            />
+          )
         }
       />
     );
@@ -460,6 +460,7 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
         onWaveCommit={tuner.commit}
         onWaveReset={tuner.resetWave}
         canResetWave={tuner.canResetWave}
+        onWaveUndo={tuner.undoWave}
         idle={idle}
         windowColours={
           <StudioWindowColours state={windowColours} idle={idle} />
@@ -480,6 +481,8 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
             onCommit={tuner.commit}
             onResetParams={tuner.resetParams}
             onResetResponse={tuner.resetResponse}
+            onUndoParams={tuner.undoParams}
+            onUndoResponse={tuner.undoResponse}
             ambient={ambient}
             palettes={palettes}
             colours={colourControls}
@@ -703,6 +706,7 @@ export default function StudioBench({ view, onShowGraph }: IStudioBenchProps) {
           running={publishing.publishing}
           phase={publishing.phase}
           tuning={tuner.tuning}
+          wave={tuner.wave}
           onCapture={publishing.capture}
           onChoose={publishing.choose}
           onPublish={publishing.publish}

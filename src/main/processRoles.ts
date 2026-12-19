@@ -11,7 +11,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * Pure, so the classification can be tested without Electron; the IPC that
  * gathers the processes is `ipc/processes.ts`.
  */
-import type { IMeterReading } from './processMeter';
 import {
   LIBRARY_SCAN_PROCESS_NAME,
   MODEL_PROCESS_NAME,
@@ -38,16 +37,6 @@ export type TProcessRole =
    * visualizers' WebGL actually executes; runs no models.
    */
   | 'graphics'
-  /**
-   * A desktop visualizer's page: a Plus scene drawn as one monitor's
-   * background, in a window of its own — so one of these per monitor.
-   */
-  | 'desktop'
-  /**
-   * `FluidEQ-Wallpaper.exe`, one per monitor: places that monitor's desktop
-   * visualizer behind the icons and says when a full-screen app covers it.
-   */
-  | 'desktopHost'
   /** Our karaoke models (voice separation, pitch), forked on first use. */
   | 'models'
   /** Our library scan, forked for one scan and closed when it finishes. */
@@ -76,9 +65,13 @@ export type TProcessRole =
    */
   | 'games'
   /**
+   * The card that says a game got a sound of its own, a window of its own on
+   * the desktop for a few seconds (`gameToast.ts`).
+   */
+  | 'gameCard'
+  /**
    * `FluidEQ-Media.exe`, which is told what other apps are playing for the
-   * transport bar (`systemMedia.ts`), and the short-lived PowerShell that
-   * sends them a command.
+   * transport bar (`systemMedia.ts`).
    */
   | 'mediaWatch'
   /** Chromium's audio service, which is what the browser-side player uses. */
@@ -107,6 +100,24 @@ export type TProcessRole =
   | 'meter'
   /** Dynamic lighting's helper, which reaches Windows Dynamic Lighting. */
   | 'lighting'
+  /**
+   * Chromium's crash reporter (crashpad), a copy of the app's own executable
+   * started beside it that `getAppMetrics` does not list. It sleeps until a
+   * process crashes and then writes the report.
+   */
+  | 'crashReporter'
+  /**
+   * In development only: the helper that keeps the Studio's chats running
+   * while the app restarts on a change to its own code
+   * (`studioChat/chatRelayClient.ts`). Started through the shell, so it is
+   * nobody's child and is found by the id it reported.
+   */
+  | 'chatRelay'
+  /**
+   * A Studio chat: the member's own Claude Code, with every program it runs
+   * for the chat (its tools, its servers) counted in its row.
+   */
+  | 'studioChat'
   /** Something Chromium started that we have no app-level sentence for. */
   | 'helper';
 
@@ -148,6 +159,38 @@ export interface IAppProcess {
    * FluidEQ's to add up. Only the Windows audio service hosting the engine.
    */
   isShared?: boolean;
+  /**
+   * The running totals of every process this row stands for: its own first,
+   * then each process it started that has no row of its own — the console
+   * host Windows gives every console helper, the tools a chat runs. The
+   * window works each one's rates out on its own and adds the rates, so a
+   * tool that ends mid-span takes only its own share with it instead of
+   * making the row's total go backwards. Absent where the meter is not.
+   */
+  parts?: IProcessPart[];
+  /** GPU memory in megabytes: Task Manager's "Dedicated GPU memory". */
+  gpuMemoryMb?: number;
+  /** And its "Shared GPU memory", which lives in the PC's own RAM. */
+  gpuSharedMb?: number;
+  /**
+   * Filled in by the window from `parts`: the share of its busiest GPU
+   * engine, which is Task Manager's GPU column, and that engine's type.
+   */
+  gpuPercent?: number;
+  gpuEngine?: string;
+  /** Filled in by the window from `parts`: megabytes read and written a second. */
+  ioMbPerSecond?: number;
+}
+
+/** One process's running totals inside a row (`IAppProcess.parts`). */
+export interface IProcessPart {
+  pid: number;
+  executable?: string;
+  cpuSeconds?: number;
+  /** Bytes read plus bytes written since the process started. */
+  ioBytes?: number;
+  /** Seconds each GPU engine has run its work, by the counters' engine name. */
+  gpuEngines?: Readonly<Record<string, number>>;
 }
 
 /**
@@ -177,19 +220,6 @@ const OWN_UTILITY_ROLES: Record<string, TProcessRole> = {
   [LIBRARY_SCAN_PROCESS_NAME]: 'libraryScan',
 };
 
-/**
- * Whether a page is a desktop visualizer's, by the document every one loads
- * (`wallpaper/window.ts`, `wallpaperUrl`). Its renderer is an Electron tab
- * like a Video page, and was listed as one.
- */
-export const isDesktopVisualizerPage = (url: string): boolean => {
-  try {
-    return new URL(url).pathname.endsWith('/wallpaper.html');
-  } catch {
-    return false;
-  }
-};
-
 export interface IElectronProcess {
   type: string;
   serviceName?: string;
@@ -200,13 +230,26 @@ export interface IElectronProcess {
 export interface IRoleContext {
   /** The renderer of the app's own window. */
   appWindowPid: number;
-  /** The renderers drawing desktop visualizers. */
-  desktopPids: ReadonlySet<number>;
+  /** The renderer of the game card, while one is on the desktop. */
+  gameCardPids?: ReadonlySet<number>;
 }
+
+/**
+ * Whether a page is the game card's, by the document it loads
+ * (`gameToast.ts`). Its renderer is an Electron tab like an Online Media page,
+ * and was listed as one: "A page open in the Online Media tab".
+ */
+export const isGameCardPage = (url: string): boolean => {
+  try {
+    return new URL(url).pathname.endsWith('/game-toast.html');
+  } catch {
+    return false;
+  }
+};
 
 export const roleFor = (
   metric: IElectronProcess,
-  { appWindowPid, desktopPids }: IRoleContext,
+  { appWindowPid, gameCardPids }: IRoleContext,
 ): TProcessRole => {
   if (metric.type === 'Browser') {
     return 'core';
@@ -215,7 +258,7 @@ export const roleFor = (
     if (metric.pid === appWindowPid) {
       return 'window';
     }
-    return desktopPids.has(metric.pid) ? 'desktop' : 'page';
+    return gameCardPids?.has(metric.pid) ? 'gameCard' : 'page';
   }
   if (metric.type === 'GPU') {
     return 'graphics';
@@ -236,32 +279,64 @@ export const roleFor = (
  *
  * Found by asking which processes the app started (`FluidEQ-Meter.exe`,
  * `c<pid>`), not by each feature registering its own: the list otherwise shows
- * only what somebody remembered to add, and three desktop visualizer helpers
- * and a PowerShell were running unlisted, their memory missing from the total.
+ * only what somebody remembered to add, and three helpers and a PowerShell
+ * were running unlisted, their memory missing from the total.
  * The setup helper is left out on purpose — it runs for a moment at a time,
  * and a row that blinks in and out says nothing anybody can read.
  */
 export const EXECUTABLE_ROLES: Readonly<Record<string, TProcessRole>> = {
-  'fluideq-wallpaper.exe': 'desktopHost',
   'fluideq-lan-capture.exe': 'shareCapture',
   'fluideq-lan-playback.exe': 'sharePlayback',
   'fluideq-volume.exe': 'volume',
   'fluideq-outputs.exe': 'outputs',
   'fluideq-games.exe': 'games',
-  'powershell.exe': 'mediaWatch',
   'fluideq-media.exe': 'mediaWatch',
   'fluideq-dsp.exe': 'engine',
   'fluideq-lighting.exe': 'lighting',
   'fluideq-meter.exe': 'meter',
+  // Not ours, but started by the Studio for a chat and run on the member's
+  // own account (`studioChat/claudeCode.ts`).
+  'claude.exe': 'studioChat',
 };
+
+/**
+ * The programs the app runs for a moment of work and gives no row: Windows'
+ * own tools (the PowerShell scripts that read the audio devices and the
+ * microphone, send a media command or check an update's signature; the
+ * console host Windows starts beside every console program; `tar`, `fsutil`,
+ * `taskkill`) and the engine's setup helper. Each is part of what the process
+ * that started it costs, and is counted in its row.
+ *
+ * Anything else the app started that has no role is a program it only
+ * opened for the listener — the browser for a link, FluidWallpapers,
+ * Equalizer APO's editor or installer, Razer's app — and is that program's,
+ * never FluidEQ's: counted, one browser started by a link put a whole
+ * browser in FluidEQ's total. PowerShell used to be the media watcher's row
+ * by its name alone, so every device scan appeared as "Other apps' media".
+ */
+const OWN_TOOLS: ReadonlySet<string> = new Set([
+  'powershell.exe',
+  'cmd.exe',
+  'conhost.exe',
+  'openconsole.exe',
+  'taskkill.exe',
+  'tar.exe',
+  'fsutil.exe',
+  'fluideq-engine-setup.exe',
+]);
+
+export const isOwnTool = (executable: string | undefined): boolean =>
+  executable !== undefined && OWN_TOOLS.has(executable.toLowerCase());
 
 /**
  * The role of a process the app started that Electron did not list.
  *
- * A copy of the app's own executable is one of Chromium's — its crash
- * reporter is started that way and is not in `getAppMetrics` — and is a
- * helper like any other Chromium service. Anything else unknown is left out
- * rather than dressed up as one of ours.
+ * A copy of the app's own executable that Electron did not list is Chromium's
+ * crash reporter: it is the one process Chromium starts that way and keeps
+ * out of `getAppMetrics`. (The Studio's chat relay is a copy too, but is
+ * found by its id, before this is asked.) Anything else unknown has no row of
+ * its own: one of the app's tools joins the row of the process that started
+ * it, and any other program is left out (`processRows.ts`).
  */
 export const roleForExecutable = (
   executable: string | undefined,
@@ -275,7 +350,7 @@ export const roleForExecutable = (
     return known;
   }
   return executable.toLowerCase() === appExecutable.toLowerCase()
-    ? 'helper'
+    ? 'crashReporter'
     : undefined;
 };
 
@@ -296,8 +371,6 @@ const ROLE_ORDER: readonly TProcessRole[] = [
   'systemEngine',
   'lighting',
   'graphics',
-  'desktop',
-  'desktopHost',
   'models',
   'libraryScan',
   'shareCapture',
@@ -305,12 +378,16 @@ const ROLE_ORDER: readonly TProcessRole[] = [
   'volume',
   'outputs',
   'games',
+  'gameCard',
   'mediaWatch',
+  'chatRelay',
+  'studioChat',
   'sound',
   'network',
   'devices',
   'page',
   'helper',
+  'crashReporter',
   'meter',
 ];
 
@@ -319,39 +396,3 @@ export const byRole = (a: IAppProcess, b: IAppProcess): number =>
 
 export const megabytes = (bytes: number): number =>
   Math.round(bytes / (1024 * 1024));
-
-/**
- * Every row measured the one way that adds up, where the meter can.
- *
- * Electron's working set counts Chromium's shared DLL pages once per process,
- * and summed over the list that overstated the app by 800 MB of 2.8 GB. The
- * meter's private working set counts each page once and is Task Manager's own
- * Memory column; its CPU time comes from one call for every process, where
- * Electron's is estimated from CPU cycles and read ten percent above Windows'
- * own figure. A process the meter did not answer for — one that started after
- * the question was asked — shows a dash rather than a working set measured
- * the other way, which would jump when the next answer arrives. A reading
- * without a private figure — Windows 10 before 21H2 cannot give one — keeps
- * the working set, which is the best that machine can say.
- */
-export const applyReadings = (
-  rows: readonly IAppProcess[],
-  readings: ReadonlyMap<number, IMeterReading>,
-): IAppProcess[] =>
-  rows.map((row) => {
-    const reading = readings.get(row.pid);
-    if (!reading) {
-      return {
-        ...row,
-        memoryMb: undefined,
-        cpuPercent: undefined,
-        cpuSeconds: undefined,
-      };
-    }
-    const bytes = reading.privateBytes ?? reading.workingSetBytes;
-    return {
-      ...row,
-      memoryMb: bytes === undefined ? row.memoryMb : megabytes(bytes),
-      cpuSeconds: reading.cpuSeconds ?? row.cpuSeconds,
-    };
-  });

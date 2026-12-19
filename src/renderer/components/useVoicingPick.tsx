@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { ReactNode } from 'react';
+import { rackModifiedFrom } from '../../common/dsp/rackEdited';
 import {
   NONE_CHAIN_ID,
   QUICK_DSP_PRESETS,
@@ -99,6 +100,13 @@ export const usePlayingPreset = () => {
       group: PEOPLE_GROUP,
     };
   }
+  // A rack edited since its preset went on: the preset it came from, while
+  // the catalogue still holds it (a saved chain deleted since is Custom).
+  const fromId = tried ? undefined : rackModifiedFrom(settings);
+  const original =
+    settings.enabled && fromId !== undefined
+      ? catalog.find((preset) => preset.id === fromId)
+      : undefined;
   return {
     settings,
     favorites,
@@ -106,6 +114,11 @@ export const usePlayingPreset = () => {
     activeId,
     /** The playing preset, or undefined for none or a curve nobody named. */
     active,
+    /**
+     * The preset the rack was changed from, named "(modified)" and offered
+     * back, or undefined while a preset plays as it was.
+     */
+    original,
     /** Equalizer APO is the engine: a preset plays its curve and no rack. */
     isApo: status?.engine === 'apo',
   };
@@ -117,7 +130,7 @@ export const usePlayingPreset = () => {
  */
 const useVoicingPick = () => {
   const { t } = useTranslation();
-  const { settings, favorites, catalog, activeId, active, isApo } =
+  const { settings, favorites, catalog, activeId, active, isApo, original } =
     usePlayingPreset();
   const { isEnabled, isBlockingError } = useFluidEqLayers();
   const people = usePeoplePresets();
@@ -238,6 +251,8 @@ const useVoicingPick = () => {
     activeId,
     /** The playing preset, or undefined for none or a curve nobody named. */
     active,
+    /** The preset the rack was changed from, offered back (`rackEdited.ts`). */
+    original,
     entries,
     groupLabel,
     favourites,

@@ -4,6 +4,8 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { IWorldAxis } from './sceneWorldAxis';
+
 /**
  * A 3D scene, as data: what a scene pack's optional `world` holds.
  *
@@ -331,6 +333,52 @@ export interface IWorldGroupNode extends IWorldNodeCommon {
   type: 'group';
 }
 
+/** Where each line sits across the words: the reading's start, or its end. */
+export type TWorldWordsAlign = 'start' | 'centre' | 'end';
+/** Which part of the words stands at the node's position. */
+export type TWorldWordsAnchor = 'top' | 'middle' | 'bottom';
+
+/**
+ * The fonts a words node may name, each one the app ships
+ * (`sceneWorldWords.ts` lists them). Declared here, with the node, so this
+ * file imports nothing: the server flattens these modules into one file
+ * and refuses two that need each other.
+ */
+export type TWorldFont =
+  | 'montserrat'
+  | 'open-sans'
+  | 'eb-garamond'
+  | 'rokkitt'
+  | 'jetbrains-mono'
+  | 'oswald';
+
+/**
+ * Fixed lettering standing in the world (`sceneWorldWords.ts`): flat, on a
+ * plane facing the node's +z, made of its material with the words as the
+ * material's alpha, so they can glow, be lit like any surface, or be flat
+ * colour. Optional to every older reader, which leaves it out.
+ */
+export interface IWorldWordsNode extends IWorldNodeCommon {
+  type: 'words';
+  /** One line, or several split on `\n`; at most `wordsCharacters`. */
+  text: string;
+  font: TWorldFont;
+  weight: 400 | 700;
+  italic: boolean;
+  /** The letters' size in world units, as a font's size: a capital is about 0.7 of it. */
+  height: TWorldExpr;
+  /** `start` is the left in a left-to-right script. */
+  align: TWorldWordsAlign;
+  anchor: TWorldWordsAnchor;
+  /** From one line's middle to the next, in the letters' size. */
+  lineSpacing: number;
+  /** Added between letters, in the letters' size. */
+  letterSpacing: number;
+  material: string;
+  /** Turned to face the camera every frame, wherever the camera goes. */
+  faceCamera: boolean;
+}
+
 export type TWorldNode =
   | IWorldMeshNode
   | IWorldInstancesNode
@@ -339,7 +387,8 @@ export type TWorldNode =
   | IWorldTerrainNode
   | IWorldModelNode
   | IWorldLightNode
-  | IWorldGroupNode;
+  | IWorldGroupNode
+  | IWorldWordsNode;
 
 export interface IWorldModel {
   /** A binary glTF, base64: everything embedded, nothing fetched. */
@@ -371,6 +420,8 @@ export interface ISceneWorld {
   materials: Readonly<Record<string, IWorldMaterial>>;
   models: Readonly<Record<string, IWorldModel>>;
   nodes: TWorldNode[];
+  /** A graph world's line from 20 Hz to 20 kHz (`sceneWorldAxis.ts`). */
+  axis?: IWorldAxis;
 }
 
 /** Bounds on what a world may ask a GPU for, whatever its author wrote. */
@@ -424,6 +475,16 @@ export const WORLD_LIMITS = {
   frameFormulas: 100_000,
   /** Slots `smooth`, `decay` and `integrate` keep across every copy (8 MB). */
   formulaState: 1_000_000,
+  /** Words nodes across the whole world (`IWorldWordsNode`). */
+  wordsNodes: 8,
+  /** Characters in one words node's text. */
+  wordsCharacters: 200,
+  /**
+   * Texture pixels across every words node (`wordsTextureSize`): eight short
+   * titles, or four of the largest blocks. A byte a pixel (the words are a
+   * mask), so about 21 MB of the GPU's memory with their mipmaps.
+   */
+  wordsPixels: 16 * 1024 * 1024,
 } as const;
 
 /**

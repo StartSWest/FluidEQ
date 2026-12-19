@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { TranslationKey } from 'common/i18n';
 import type { IGalleryScene } from 'common/plusGallery';
+import { FluidWallpapersCard } from '../fluidWallpapers/FluidWallpapersPointers';
 import { useTranslation } from '../utils/I18nContext';
+import { runsOnLinux } from '../utils/platform';
 import useGalleryLocalScenes from './useGalleryLocalScenes';
 import GalleryCard from './GalleryCard';
 import GalleryList from './GalleryList';
@@ -16,6 +18,7 @@ import {
 } from './plusNavigation';
 import PlusGalleryHead from './PlusGalleryHead';
 import PlusLapseCard from './PlusLapseCard';
+import PlusTrialEndedCard from './PlusTrialEndedCard';
 import StarterCard from './StarterCard';
 
 interface IGalleryViewProps {
@@ -93,6 +96,7 @@ export default function GalleryView({ me }: IGalleryViewProps) {
       {/* What stopped when Plus ended, and otherwise, for an account without
           it, the two ways a scene is had: a credit or Plus. */}
       <PlusLapseCard />
+      <PlusTrialEndedCard />
       <PlusGalleryHead />
 
       <GalleryList
@@ -137,6 +141,13 @@ export default function GalleryView({ me }: IGalleryViewProps) {
           />
         ))}
       </GalleryList>
+      {/* Where somebody looking for a desktop background ends up: past the
+          last scene, once the list has answered. FluidEQ draws scenes in its
+          graph and never on the desktop (Ivan, 2026-12-04). Not on Linux:
+          FluidWallpapers is a Windows app. */}
+      {list.loaded && list.scenes.length > 0 && !runsOnLinux() && (
+        <FluidWallpapersCard />
+      )}
     </div>
   );
 }

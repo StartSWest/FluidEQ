@@ -330,23 +330,6 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.imageAlt':
     'Alpin, une scène montrant des montagnes au-dessus d’un lac de nuit, en lecture sur le graphique sous les courbes d’EQ, avec quatre autres scènes en dessous.',
 
-  'tour.desktop.kicker': 'FOND DU BUREAU',
-  'tour.desktop.title': 'Votre musique derrière votre Bureau',
-  'tour.desktop.subtitle': 'Une scène sur chaque écran',
-  'tour.desktop.lead':
-    'Placez une scène derrière les icônes du Bureau. Elle bouge avec ce que vous écoutez, ou calmement d’elle-même, et chaque écran peut afficher sa propre scène.',
-  'tour.desktop.point1':
-    'Choisissez les écrans sur une carte de votre bureau, chacun avec sa propre scène.',
-  'tour.desktop.point2':
-    'Il se met en pause tant que des fenêtres couvrent l’écran, quand le PC est verrouillé et sur batterie.',
-  'tour.desktop.point3':
-    'Il revient tout seul au prochain démarrage de FluidEQ.',
-  'tour.desktop.how':
-    'Avec une scène sur le graphique, appuyez sur le bouton en forme d’écran à côté de son nom, ou choisissez Affichage → Définir comme arrière-plan du Bureau.',
-  'tour.desktop.open': 'Ouvrir l’Égaliseur',
-  'tour.desktop.imageAlt':
-    'Trois écrans, chacun avec une scène — Aurore, Alpin et Ville néon — derrière ses icônes du Bureau et sa barre des tâches.',
-
   'tour.lighting.kicker': 'ÉCLAIRAGE DYNAMIQUE',
   'tour.lighting.title': 'Votre bureau s’illumine avec la scène',
   'tour.lighting.subtitle': 'Bêta · vos appareils RVB suivent la scène',

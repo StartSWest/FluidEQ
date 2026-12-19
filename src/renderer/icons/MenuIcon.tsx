@@ -139,6 +139,11 @@ const PATHS: Record<string, string> = {
   // so a favourited row can be picked out of a hundred at a glance rather
   // than compared stroke by stroke against its neighbours.
   star: 'M12 4l2.3 4.7 5.2.8-3.75 3.65.9 5.15L12 15.9l-4.65 2.4.9-5.15L4.5 9.5l5.2-.8L12 4z',
+  // A four-pointed sparkle and a small one beside it: something new. The
+  // look picker's New and updated wore the star until Favorites took it, so
+  // the star means one thing only (Ivan, 2026-12-07).
+  sparkle:
+    'M11 4c.6 4 2.9 6.4 7 7-4.1.6-6.4 3-7 7-.6-4-2.9-6.4-7-7 4.1-.6 6.4-3 7-7zM18.5 15c.2 1.4 1.1 2.3 2.5 2.5-1.4.2-2.3 1.1-2.5 2.5-.2-1.4-1.1-2.3-2.5-2.5 1.4-.2 2.3-1.1 2.5-2.5z',
   // Rails with a note hanging off the end: a named run of songs, distinct
   // from the plain `menu` rails which mean "more actions".
   playlist:
@@ -263,6 +268,10 @@ const PATHS: Record<string, string> = {
     'M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5l1.5-1.5zM10 20.5h4M4 4l16 16',
   // Two ticks: everything read.
   checkAll: 'M2.5 12.5l4.5 4.5 9.5-9.5M11 17l9.5-9.5',
+  // One node linked to two: pass it on. The game's share button's glyph,
+  // drawn as rings so it stands at this table's stroke weight.
+  share:
+    'M18 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM18 16.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1',
 };
 
 /**

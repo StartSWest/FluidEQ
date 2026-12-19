@@ -111,24 +111,8 @@ const tour24 = {
   'tour.controls.glow': 'Lueur de la lune',
   'tour.controls.snowfall': 'Chute de neige',
 
-  'tour.camera.kicker': 'SCÈNES',
-  'tour.camera.title':
-    'Déplacez-vous dans une scène, sur le graphique et le bureau',
-  'tour.camera.subtitle':
-    'Votre touche de caméra, et un bureau qui répond à la souris',
-  'tour.camera.lead':
-    'Choisissez la touche qui déplace la caméra d’une scène 3D — Ctrl, Alt, Maj ou celle que vous voulez — et si vous maintenez et faites glisser, ou maintenez et bougez simplement.',
-  'tour.camera.point1':
-    'Activez Suivre la souris et la scène se penche vers votre pointeur, ou laissez-la tourner seule. Réinitialiser la vue n’apparaît que tant que vous tenez la touche.',
-  'tour.camera.point2':
-    'Une scène sur votre bureau répond à la souris au-dessus du bureau vide, chaque écran garde son heure du jour, et le Studio met votre version la plus récente sur le bureau.',
-  'tour.camera.point3':
-    'Les éclairs de rythme tombent sur la grosse caisse, les aperçus de la Galerie bougent sur la chanson de la démo quand rien ne joue, et une scène qui casse joue sa dernière version qui fonctionnait au lieu de l’aspect simple.',
   'tour.camera.how':
     'Les réglages de la caméra sont dans le menu Affichage du graphique, sous la scène.',
-  'tour.camera.open': 'Ouvrir l’Égaliseur',
-  'tour.camera.imageAlt':
-    'Deux écrans avec une scène sur chaque bureau : sur le premier, la scène se penche vers le pointeur et Réinitialiser la vue apparaît tant que Ctrl est tenue, chacun avec son heure du jour, au-dessus des réglages de la caméra.',
 
   'tour.v24.also': 'Aussi dans la 2.4',
   'tour.v24.heroes':
@@ -167,23 +151,6 @@ const tour24 = {
     'Un rack que vous avez déjà garde ses réglages jusqu’à ce que vous choisissiez de nouveau son préréglage d’usine sur la page DSP.',
   'tour.level.open': 'Ouvrir le DSP',
 
-  'tour.edit.kicker': 'STUDIO · MODE MODIFICATION',
-  'tour.edit.title': 'Déplacez les choses de votre scène à la main',
-  'tour.edit.subtitle':
-    'Tout est verrouillé jusqu’à ce que vous le libériez, rien n’est gardé avant Enregistrer',
-  'tour.edit.lead':
-    'Appuyez sur Modifier sur la scène et choisissez n’importe quoi dans une scène 3D : une forme, une lumière, un modèle 3D ou un groupe. Tout commence verrouillé, donc rien ne bouge par accident ; un appui sur son cadenas le libère.',
-  'tour.edit.point1':
-    'Déplacez-le, tournez-le ou redimensionnez-le avec ses poignées, avec Aimanter pour des pas d’un quart et des rotations de 15°. Maintenez Espace pour déplacer le canevas ; le mode Modifier reste ouvert dans toutes les vues de la scène, Graphique ultra-large et Lecteur compact compris.',
-  'tour.edit.point2':
-    'Tout est dans une liste où chercher, renommer, grouper, verrouiller, mettre en Solo et masquer. Solo et Masquer servent seulement au travail et ne changent jamais la scène pour ceux qui écoutent, et Solo est marqué même dans un groupe.',
-  'tour.edit.point3':
-    'Rien ne touche votre scène tant que vous n’appuyez pas sur Enregistrer. Abandonner jette les changements, Annuler et Rétablir les parcourent.',
-  'tour.edit.how':
-    'Ouvrez une scène 3D dans le Studio et appuyez sur Modifier sur sa scène.',
-  'tour.edit.open': 'Ouvrir Scènes',
-  'tour.edit.imageAlt':
-    'Une scène sur la scène du Studio avec une forme choisie, son cadenas ouvert et ses poignées visibles, les outils Déplacer, Tourner et Taille au-dessus, et à côté la liste avec tout le reste verrouillé et la forme choisie montrée seule.',
   'tour.watch.kicker': 'STUDIO · VOTRE IA',
   'tour.watch.title': 'Une IA qui regarde votre scène bouger',
   'tour.watch.subtitle':

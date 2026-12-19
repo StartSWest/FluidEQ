@@ -64,6 +64,8 @@ export default {
   'presetCommunity.notYours': '它来自其他成员的帖子，分享权属于对方。',
   'presetCommunity.signedOut': '请先在论坛中登录 GitHub。',
   'presetCommunity.rateLimited': 'GitHub 要求稍等片刻。请稍后再试。',
+  'presetCommunity.nameTaken':
+    '社区中另一个预设已使用此名称。请重命名你的预设，然后再次展示。',
   'presetCommunity.unconfigured': '此版本的 FluidEQ 无法在论坛发帖。',
   'presetCommunity.failed': '论坛没有响应。请重试。',
 } as const;

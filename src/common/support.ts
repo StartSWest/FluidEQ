@@ -20,8 +20,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  * Optional "support the work" configuration.
  *
  * FluidEQ is GPLv3 and every feature is free. Contributing is a thank-you, not
- * a purchase: nothing in the app is gated behind it and the app never asks
- * twice on its own.
+ * a purchase: nothing in the app is gated behind it. The maker's note asks on
+ * its own once a week until it is answered (`supportNote.ts`), and "I already
+ * support FluidEQ" there sets the same flag as "I contributed" here.
  *
  * Deliberately nothing to do with the optional account in `accountConfig.ts`.
  * These are two separate things that would be easy to conflate later: a

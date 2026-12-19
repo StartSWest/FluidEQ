@@ -32,6 +32,21 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --dial-size: 84px;
 }
 
+// The Tone switched off in the curves menu: its six dials, the cuts with
+// them (`eqCutsHeard`), go as quiet as Your EQ's bands do when that layer is
+// off (`.main-content.is-eq-bypassed`), and a press on one switches it back
+// on (`useLayerWake`), which the pointer says.
+.eq-tone-tab .eq-flat-editor--tone.is-layer-off {
+  > .eq-flat-editor__control {
+    opacity: 0.45;
+  }
+
+  &,
+  * {
+    cursor: pointer;
+  }
+}
+
 .eq-tone-tab__note {
   display: flex;
   max-width: 640px;

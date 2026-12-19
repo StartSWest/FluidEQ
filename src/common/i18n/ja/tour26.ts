@@ -142,7 +142,8 @@ const tour26 = {
   'tour.v26.plus.title': 'ひとつのサブスクリプションで、すべてのシーンを',
   'tour.v26.plus.lead':
     'Plus なら、FluidEQ のシーンもコミュニティのシーンも、新作も含めてギャラリーのすべてのシーンを、メンバーでいる間ずっと再生できます。FluidEQ でも FluidWallpapers でも使えます。クレジットはシーンを 1 つずっと残すためのもので、新しいアカウントは 1 つ付いてきます。',
-  'tour.v26.plus.point1': 'すべてのシーンを、グラフ、デスクトップ、ライトで。',
+  'tour.v26.plus.point1':
+    'すべてのシーンを、グラフとライトで、FluidWallpapers ならデスクトップでも。',
   'tour.v26.plus.point2':
     'Plus に登録。月払いか年払いで、ブラウザーの Stripe のページで支払います。',
   'tour.v26.plus.point3':

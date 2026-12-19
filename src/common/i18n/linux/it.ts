@@ -8,14 +8,6 @@ import { Dictionary } from '../en';
 
 /** Italian of `./en.ts`, the Linux wording; see there. */
 const it: Partial<Dictionary> = {
-  'wallpaper.manage.empty':
-    'Ogni monitor mostra il suo normale sfondo del desktop.',
-  'wallpaper.monitor.ordinary': 'Sfondo del desktop',
-  'wallpaper.pause.locked': 'In pausa mentre lo schermo è bloccato',
-  'wallpaper.error.unsupported':
-    'Gli sfondi del desktop richiedono GNOME e l’estensione FluidEQ Desktop.',
-  'wallpaper.error.host':
-    'La scena non ha potuto accedere al desktop. Attiva FluidEQ Desktop in Estensioni e riprova.',
   'app.menu.restartAudio': 'Riavvia l’audio',
   'restart.title': 'Riavvia l’audio',
   'restart.failed': 'Impossibile riavviare l’audio.',
@@ -45,7 +37,7 @@ const it: Partial<Dictionary> = {
   'convolution.notice.fluid':
     'Il catalogo scaricabile è fornito da AutoEq. Ogni download corrisponde alla frequenza a cui funziona la tua uscita, e il motore FluidEQ converte da solo qualsiasi altra frequenza.',
   'settingsReset.body':
-    'Il grafico e le sue scene, Colori della finestra, il lettore, la Libreria, il punto in cui era rimasta ogni pagina, le Animazioni, Avvia all’accesso e lo sfondo del desktop tornano come in una nuova installazione di FluidEQ.',
+    'Il grafico e le sue scene, Colori della finestra, il lettore, la Libreria, il punto in cui era rimasta ogni pagina, le Animazioni e Avvia all’accesso tornano come in una nuova installazione di FluidEQ.',
   'app.processes.hint':
     'Il sistema chiama ognuno di questi come l’app, perché sono lo stesso programma. Questo è ciò che ciascuno fa davvero per FluidEQ.',
   'app.processes.what.engine':
@@ -88,9 +80,9 @@ const it: Partial<Dictionary> = {
   'help.start.tip':
     'L’EQ di sistema su Linux richiede PipeWire o PulseAudio, che ogni desktop attuale usa. Mentre FluidEQ è aperto, tutto ciò che riproduci passa da lì; uscendo ti restituisce il suono intatto.',
   'help.window.tip':
-    'Il menu Aiuto apre questa guida, Novità, la risoluzione dei problemi audio e Segnala un problema. Il menu ≡ accanto ha due colonne. A sinistra: la scheda del motore, Risolvi problemi audio, Riavvia l’audio, il Tasto acceso/spento, l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, che mostra cosa sta usando ogni parte di FluidEQ, Ripristina tutte le impostazioni, le animazioni, Avvia all’accesso (FluidEQ parte allora nell’area di notifica e modella il tuo suono senza aprire finestre) e la lingua. A destra, l’aspetto della finestra: Luminosità, Tinta (i suoi due campioni sono il colore della finestra e un secondo colore per una sfumatura), Colora l’icona (spenta all’inizio; dà alle icone dell’area di notifica e del suo menu i colori della finestra), i cursori dell’EQ e Imposta come sfondo del desktop. Gli avvisi si impilano in basso a destra nella finestra. L’interruttore dopo i menu trasforma la finestra nel Lettore compatto. Con lo zoom più grande, le schede che non ci stanno più passano in cima al menu ≡, prima le meno usate.',
+    'Il menu Aiuto apre questa guida, Novità, la risoluzione dei problemi audio e Segnala un problema. Il menu ≡ accanto ha due colonne. A sinistra: la scheda del motore, Risolvi problemi audio, Riavvia l’audio, il Tasto acceso/spento, l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, che mostra cosa sta usando ogni parte di FluidEQ, Ripristina tutte le impostazioni, le animazioni, Avvia all’accesso (FluidEQ parte allora nell’area di notifica e modella il tuo suono senza aprire finestre) e la lingua. A destra, l’aspetto della finestra: Luminosità, Tinta (i suoi due campioni sono il colore della finestra e un secondo colore per una sfumatura), Colora l’icona (spenta all’inizio; dà alle icone dell’area di notifica e del suo menu i colori della finestra) e i cursori dell’EQ. Gli avvisi si impilano in basso a destra nella finestra. L’interruttore dopo i menu trasforma la finestra nel Lettore compatto. Con lo zoom più grande, le schede che non ci stanno più passano in cima al menu ≡, prima le meno usate.',
   'help.window.actions':
-    'Due colonne. Comandi e comportamento: il motore, Risolvi problemi audio, Riavvia l’audio, il Tasto acceso/spento (una scorciatoia che spegne e riaccende tutta l’elaborazione di FluidEQ mentre un’altra app è in primo piano; all’inizio nessuna, e una scheda sopra le altre finestre conferma ogni cambio), l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, Ripristina tutte le impostazioni, le animazioni, Avvia all’accesso e la lingua. Aspetto: Luminosità, Tinta e il suo secondo colore, Colora l’icona, i cursori dell’EQ e Imposta come sfondo del desktop.',
+    'Due colonne. Comandi e comportamento: il motore, Risolvi problemi audio, Riavvia l’audio, il Tasto acceso/spento (una scorciatoia che spegne e riaccende tutta l’elaborazione di FluidEQ mentre un’altra app è in primo piano; all’inizio nessuna, e una scheda sopra le altre finestre conferma ogni cambio), l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, Ripristina tutte le impostazioni, le animazioni, Avvia all’accesso e la lingua. Aspetto: Luminosità, Tinta e il suo secondo colore, Colora l’icona e i cursori dell’EQ.',
   'help.player.tip':
     'Il volume del lettore è quello del tuo computer, quindi regola il livello di tutto ciò che il computer riproduce. Se il lettore finisce fuori dallo schermo, fai clic destro sull’icona di FluidEQ nella barra superiore e scegli Ripristina la finestra.',
   'help.player.volume':
@@ -137,7 +129,7 @@ const it: Partial<Dictionary> = {
     'Ancora qualcosa non va dopo questo? Usa **{report}** nello stesso menu: raccoglie i log, toglie tutto ciò che potrebbe identificarti e te li mostra per intero prima di inviarli.',
   'help.window.plus': 'Scene: la galleria e lo Studio.',
   'help.plus.intro':
-    'L’account è facoltativo: tutto ciò che era gratuito funziona su questo computer anche senza. Con l’accesso, la scheda Scene raccoglie la Galleria, lo Studio e lo sfondo del desktop. Plus, l’abbonamento alle scene, riproduce ogni scena della Galleria finché sei membro, sia in FluidEQ sia in FluidWallpapers. Un credito tiene una scena per sempre, con o senza Plus; un account confermato riceve 1 credito gratis, e i pacchetti di crediti si pagano una sola volta.',
+    'L’account è facoltativo: tutto ciò che era gratuito funziona su questo computer anche senza. Con l’accesso, la scheda Scene raccoglie la Galleria e lo Studio. Plus, l’abbonamento alle scene, riproduce ogni scena della Galleria finché sei membro, sia in FluidEQ sia in FluidWallpapers. Un credito tiene una scena per sempre, con o senza Plus; un account confermato riceve 1 credito gratis, e i pacchetti di crediti si pagano una sola volta.',
 };
 
 export default it;

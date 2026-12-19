@@ -33,6 +33,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import './ConfigInspector.scss';
 import './RichPick.scss';
 import './Games.scss';
+import './GamingShare.scss';
+import './GamingShareActions.scss';
 import './App.scss';
 // The cover full screen changes behind, and the transitions it holds.
 import './WindowRefit.scss';
@@ -95,6 +97,8 @@ import './MemoryTrace.scss';
 import './ShareScore.scss';
 import './RhythmGame.scss';
 import './Support.scss';
+import './SupportNote.scss';
+import './ShareFluidEq.scss';
 import './SponsorLink.scss';
 import './ProfileNameForm.scss';
 import './SceneHands.scss';
@@ -117,8 +121,6 @@ import './CoinCelebration.scss';
 import './AccountWelcome.scss';
 import './VisualizersSignedOutOffer.scss';
 import './VisualizersSignedOut.scss';
-import './WallpaperMonitors.scss';
-import './WallpaperControls.scss';
 import './Studio.scss';
 import './StudioVersionLine.scss';
 import './StudioControls.scss';
@@ -136,12 +138,12 @@ import './StudioPublishNote.scss';
 import './StudioPublishCovers.scss';
 import './StudioPublishSize.scss';
 import './StudioPublishShapes.scss';
+import './StudioPublishGrid.scss';
 import './StudioPictures.scss';
 import './StudioPictureLightbox.scss';
 import './StudioPictureCopy.scss';
 import './StudioAnimations.scss';
 import './StudioAnimationImport.scss';
-import './StudioEdit.scss';
 import './StudioAsk.scss';
 import './PaneResizer.scss';
 import './ColumnResizer.scss';
@@ -280,6 +282,15 @@ import './EngineKeyDialog.scss';
 // and checked against it winning a tie. A dialog's own rule that has to win
 // is written against the frame's class as well.
 import './DialogFrame.scss';
+// The Output card's own-effects switch and its spatial sound line. Each
+// reached the window only through its component, which placed it after
+// every sheet above; listed here at that same place, so no tie changes.
+import './OutputOwnEffects.scss';
+import './OutputSpatialSound.scss';
+// Where desktop backgrounds went (FluidWallpapers): the graph menu's line,
+// the gallery's card and the notice for the one who used them, over the
+// menu, the gallery and the dialog frame they sit in.
+import './FluidWallpapersPointers.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.

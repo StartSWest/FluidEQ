@@ -74,6 +74,18 @@ export const LIBRARY_UNPLAYABLE_EXTENSIONS = [
   'divx',
 ] as const;
 
+/**
+ * The mark in the name of the copy a tag write makes beside a song
+ * (`.<song>.<random>.fluideq-tags.<ext>`). The copy keeps the song's
+ * extension so the reader checks it the way it reads the song, which makes
+ * it look like a song to a scan: a copy a crash left behind is skipped by
+ * this mark, never listed.
+ */
+export const TAG_WRITE_COPY_MARK = '.fluideq-tags';
+
+export const isTagWriteCopy = (name: string): boolean =>
+  name.startsWith('.') && name.includes(`${TAG_WRITE_COPY_MARK}.`);
+
 export const libraryFileExtension = (name: string): string => {
   const lastDot = name.lastIndexOf('.');
   return lastDot >= 0 ? name.slice(lastDot + 1).toLowerCase() : '';

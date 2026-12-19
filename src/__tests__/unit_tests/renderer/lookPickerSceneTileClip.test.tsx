@@ -111,6 +111,7 @@ const picker = (ids: string[]) =>
           row={scene(id)}
           fresh={undefined}
           selected={false}
+          starred={false}
           tabbable={false}
           onChoose={jest.fn()}
         />

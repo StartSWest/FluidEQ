@@ -20,6 +20,8 @@ interface IDspSideTabsProps {
   onSelect: (section: TDspSection) => void;
   /** Which processors are switched on, so the rail can show it at a glance. */
   enabled: Record<TDspSection, boolean>;
+  /** The filters changed since their preset was picked (`changedStages`). */
+  changed: readonly TDspSection[];
   /** A stage's own switch on its row: what the card's power switch does. */
   onToggle: (section: TDspSection) => void;
   /** Root bypass disables filter pages, but never the playback transition. */
@@ -49,13 +51,20 @@ const DspSideTabs = ({
   active,
   onSelect,
   enabled,
+  changed,
   onToggle,
   filtersDisabled,
   playbackDisabled,
 }: IDspSideTabsProps) => {
   const { t } = useTranslation();
   const renderTab = ({ id, labelKey }: (typeof DSP_SECTIONS)[number]) => {
-    const disabled = id === 'crossfade' ? playbackDisabled : filtersDisabled;
+    // The Curve plays with the rack off (`DspPanel`), so it stays in reach.
+    let disabled = filtersDisabled;
+    if (id === 'crossfade') {
+      disabled = playbackDisabled;
+    } else if (id === 'curve') {
+      disabled = false;
+    }
     return (
       <DspRailRow
         key={id}
@@ -88,6 +97,15 @@ const DspSideTabs = ({
           {/* A word only the open rail says (`StudioRail`); folded to its
               glyphs, the title above names the button. */}
           <span className="dsp-rail-name studio-rail__word">{t(labelKey)}</span>
+          {/* Changed since the preset was picked: the mockup's dot. */}
+          {changed.includes(id) && (
+            <span
+              className="dsp-rail-changed studio-rail__word"
+              role="img"
+              aria-label={t('dsp.rail.changed')}
+              title={t('dsp.rail.changed')}
+            />
+          )}
           {/* Seen only folded, on the glyph's corner, where the switch beside
               it has gone with the words. */}
           <span

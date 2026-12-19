@@ -11,9 +11,15 @@ import { useTranslation } from '../utils/I18nContext';
 import { useOnePlaying, useTileAttention } from '../utils/onePlaying';
 import GraphSceneRemove from './GraphSceneRemove';
 import GraphSceneReport from './GraphSceneReport';
+import LookFavoriteStar from './LookFavoriteStar';
 import { originOf, type TFreshness } from './lookPickerFilter';
 import { openLookPickerMaker } from './lookPickerPlaces';
-import { FAMILY_KEYS, type IPlusRow, type IStyleRow } from './lookPickerRows';
+import {
+  FAMILY_KEYS,
+  favoriteKeyOfStyle,
+  type IPlusRow,
+  type IStyleRow,
+} from './lookPickerRows';
 import { LockBadge, SceneThumbnail } from './lookPickerParts';
 import useTileClip from './lookTileClips';
 import LookTileArt from './LookTileArt';
@@ -165,6 +171,8 @@ interface ISceneTileProps {
   row: IPlusRow;
   fresh: TFreshness | undefined;
   selected: boolean;
+  /** Starred into Favorites (`lookFavorites.ts`). */
+  starred: boolean;
   /** The grid's one Tab stop: the chosen look, or the first. */
   tabbable: boolean;
   onChoose: (lookId: string) => void;
@@ -176,6 +184,7 @@ export function LookPickerSceneTile({
   row,
   fresh,
   selected,
+  starred,
   tabbable,
   onChoose,
   onLeave,
@@ -243,6 +252,12 @@ export function LookPickerSceneTile({
       </span>
       {/* Another member's scene: theirs to be reported, from where it is
           played. Never one's own, which has no author name here. */}
+      <LookFavoriteStar
+        favoriteKey={row.id}
+        name={row.name}
+        starred={starred}
+        tabbable={tabbable || attention}
+      />
       {row.author && <GraphSceneReport lookId={row.id} name={row.name} />}
       <GraphSceneRemove lookId={row.id} name={row.name} />
     </div>
@@ -252,6 +267,7 @@ export function LookPickerSceneTile({
 interface IStyleTileProps {
   row: IStyleRow;
   selected: boolean;
+  starred: boolean;
   tabbable: boolean;
   onChoose: (lookId: string) => void;
 }
@@ -264,44 +280,58 @@ interface IStyleTileProps {
 export function LookPickerStyleTile({
   row,
   selected,
+  starred,
   tabbable,
   onChoose,
 }: IStyleTileProps) {
   const { t } = useTranslation();
   const { attention, handlers } = useTileAttention();
   const playing = useOnePlaying(attention);
+  // The item, as a scene's is, so the star can stand beside the pick.
   return (
-    <button
+    <div
+      className="look-picker__item"
       onPointerEnter={handlers.onPointerEnter}
       onPointerLeave={handlers.onPointerLeave}
       onFocus={handlers.onFocus}
       onBlur={handlers.onBlur}
-      type="button"
-      className={`look-picker__pick look-picker__tile look-picker__tile--style${
-        selected ? ' is-selected' : ''
-      }`}
-      aria-pressed={selected}
-      tabIndex={tabbable ? 0 : -1}
-      title={row.name}
-      onClick={() => onChoose(row.id)}
     >
-      <span className="look-picker__art look-picker__art--style">
-        <LookTileArt look={row.look} playing={playing} />
-        {selected && <PlayingChip />}
-      </span>
-      <span
-        className={`look-picker__name${
-          row.yours ? ' graph-look-name--custom' : ''
+      <button
+        type="button"
+        className={`look-picker__pick look-picker__tile look-picker__tile--style${
+          selected ? ' is-selected' : ''
         }`}
+        aria-pressed={selected}
+        tabIndex={tabbable ? 0 : -1}
+        title={row.name}
+        onClick={() => onChoose(row.id)}
       >
-        {row.name}
-      </span>
-      <span className="look-picker__caption">
-        {row.yours && <OriginMark row={row} />}
-        <span className="look-picker__caption-text">
-          {row.yours ? t('graph.picker.yourStyle') : t(FAMILY_KEYS[row.family])}
+        <span className="look-picker__art look-picker__art--style">
+          <LookTileArt look={row.look} playing={playing} />
+          {selected && <PlayingChip />}
         </span>
-      </span>
-    </button>
+        <span
+          className={`look-picker__name${
+            row.yours ? ' graph-look-name--custom' : ''
+          }`}
+        >
+          {row.name}
+        </span>
+        <span className="look-picker__caption">
+          {row.yours && <OriginMark row={row} />}
+          <span className="look-picker__caption-text">
+            {row.yours
+              ? t('graph.picker.yourStyle')
+              : t(FAMILY_KEYS[row.family])}
+          </span>
+        </span>
+      </button>
+      <LookFavoriteStar
+        favoriteKey={favoriteKeyOfStyle(row)}
+        name={row.name}
+        starred={starred}
+        tabbable={tabbable || attention}
+      />
+    </div>
   );
 }

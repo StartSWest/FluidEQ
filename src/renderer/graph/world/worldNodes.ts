@@ -42,27 +42,13 @@ import {
 import type { IWorldModelAsset } from './worldModels';
 import { buildRibbon } from './worldRibbon';
 import { buildTerrain } from './worldTerrain';
+import { buildWords } from './worldWords';
 
 /**
  * A world's objects, built into a three.js scene graph, with the list of
  * things that change every frame beside it. Anything whose formulas are all
  * fixed is placed once and never touched again.
  */
-
-/** Where an object keeps which node it is (`IWorldNodeTag`). */
-export const WORLD_NODE_TAG = 'worldNode';
-
-/**
- * Which node an object was built from and how it is put where its formulas
- * say. `live` is whether that is done every frame anyway; a node whose
- * formulas are all fixed is placed once, and whoever moves it has to place
- * it again to have it back.
- */
-export interface IWorldNodeTag {
-  path: readonly number[];
-  place(): void;
-  live: boolean;
-}
 
 export interface IWorldBuild {
   root: Group;
@@ -82,6 +68,8 @@ interface IBuildState {
   models: Readonly<Record<string, IWorldModelAsset>>;
   camera: Camera;
   frame: ((dt: number) => void)[];
+  /** Run after `frame`, once every node is placed: words facing the camera. */
+  late: ((dt: number) => void)[];
   disposers: (() => void)[];
   materials: Map<string, IWorldMaterialHandle>;
   shadows: boolean;
@@ -291,7 +279,6 @@ const placeNode = (
   if (live) {
     state.frame.push(apply);
   }
-  return { place: apply, live };
 };
 
 /**
@@ -331,11 +318,7 @@ const whileShown = (
   });
 };
 
-const buildNode = (
-  node: TWorldNode,
-  state: IBuildState,
-  path: readonly number[],
-): Object3D => {
+const buildNode = (node: TWorldNode, state: IBuildState): Object3D => {
   const { inputs, context } = state;
   let object: Object3D;
   /** The material a shadow of this object has to be drawn like. */
@@ -411,10 +394,15 @@ const buildNode = (
     case 'light':
       object = buildLight(node, state);
       break;
+    case 'words':
+      // Its plane casts and takes shadows itself (`worldWords.ts`): three
+      // reads that from each mesh, never from the group placed here.
+      object = buildWords(node, state);
+      break;
     default:
       object = new Group();
   }
-  if (node.type !== 'light' && node.type !== 'model') {
+  if (node.type !== 'light' && node.type !== 'model' && node.type !== 'words') {
     object.castShadow = node.castShadow;
     object.receiveShadow = node.receiveShadow;
   }
@@ -434,12 +422,9 @@ const buildNode = (
       customDistanceMaterial: shaped.shadow.distance,
     });
   }
-  const placed = placeNode(object, node, state, node.type !== 'light');
-  // Which node this is, for the Studio's Edit mode (`worldEditor.ts`).
-  const tag: IWorldNodeTag = { path, ...placed };
-  object.userData[WORLD_NODE_TAG] = tag;
-  node.children.forEach((child, index) => {
-    object.add(buildNode(child, state, [...path, index]));
+  placeNode(object, node, state, node.type !== 'light');
+  node.children.forEach((child) => {
+    object.add(buildNode(child, state));
   });
   return node.type === 'light' ? withTarget(object) : object;
 };
@@ -458,14 +443,15 @@ export const buildWorldNodes = (
     models,
     camera,
     frame: [],
+    late: [],
     disposers: [],
     materials: new Map(),
     shadows: false,
     mirror: null,
   };
   const root = new Group();
-  world.nodes.forEach((node, index) => {
-    root.add(buildNode(node, state, [index]));
+  world.nodes.forEach((node) => {
+    root.add(buildNode(node, state));
   });
   const shared = [...state.materials.values()];
   return {
@@ -473,6 +459,7 @@ export const buildWorldNodes = (
     update: (dt) => {
       shared.forEach((handle) => handle.update());
       state.frame.forEach((step) => step(dt));
+      state.late.forEach((step) => step(dt));
     },
     dispose: () => {
       state.disposers.forEach((dispose) => dispose());

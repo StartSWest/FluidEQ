@@ -118,8 +118,8 @@ describe('the "on" colour', () => {
   // (e52f106ca).
   it('says "on" in words with the token’s readable ink', () => {
     const values = valuesFor(
-      compileStylesheet('MainContent.scss'),
-      '.eq-mode__bubble-text',
+      compileStylesheet('EqAutoPanel.scss'),
+      '.eq-auto-smart__remark-face',
       'color',
     );
     expect(values).toContain(ACTIVE_INK);

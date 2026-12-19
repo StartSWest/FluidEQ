@@ -43,6 +43,8 @@ import AboutBrand from './AboutBrand';
 import '../styles/About.scss';
 
 interface IAboutDialogProps {
+  /** A supporter's pet wears her star here too, as in the titlebar. */
+  hasContributed: boolean;
   onClose: () => void;
 }
 
@@ -74,7 +76,10 @@ interface IAboutDialogProps {
  * language must not find a different-looking English version of it here. See
  * `common/disclaimer`.
  */
-export default function AboutDialog({ onClose }: IAboutDialogProps) {
+export default function AboutDialog({
+  hasContributed,
+  onClose,
+}: IAboutDialogProps) {
   const { t } = useTranslation();
   const surfaceRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -112,7 +117,7 @@ export default function AboutDialog({ onClose }: IAboutDialogProps) {
           )
         }
         description={t('app.tagline')}
-        rail={<AboutBrand />}
+        rail={<AboutBrand hasContributed={hasContributed} />}
         closeLabel={t('support.close')}
         onClose={onClose}
         closeRef={closeRef}

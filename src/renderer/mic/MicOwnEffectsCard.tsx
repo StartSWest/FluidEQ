@@ -26,6 +26,8 @@ import {
 import type { TranslationKey } from '../../common/i18n';
 import { ProcessorCard } from '../dsp/DspControls';
 import { useTranslation } from '../utils/I18nContext';
+import MicAroundBand from './MicAroundBand';
+import type { TMicFactsRead } from './useMicFacts';
 
 export type TOwnEffectsPress = 'idle' | 'working' | 'declined' | 'failed';
 
@@ -107,12 +109,15 @@ interface IMicOwnEffectsCardProps {
   mic: IFluidEngineMicrophone;
   press: TOwnEffectsPress;
   onSwitch: (on: boolean) => void;
+  /** What else Windows does with the mic (`useMicFacts`). */
+  around: { facts: TMicFactsRead; asking: boolean; again: () => void };
 }
 
 const MicOwnEffectsCard = ({
   mic,
   press,
   onSwitch,
+  around,
 }: IMicOwnEffectsCardProps) => {
   const { t } = useTranslation();
   const { on, effects, known } = micOwnEffects(mic);
@@ -164,6 +169,12 @@ const MicOwnEffectsCard = ({
           {t(PRESS_WORDS[press])}
         </p>
       </div>
+      {/* Last, so an answer arriving moves nothing under it. */}
+      <MicAroundBand
+        facts={around.facts}
+        asking={around.asking}
+        onAgain={around.again}
+      />
     </ProcessorCard>
   );
 };

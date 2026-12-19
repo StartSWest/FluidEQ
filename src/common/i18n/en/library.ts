@@ -75,6 +75,8 @@ const library = {
   'library.column.format': 'Format',
   'library.column.plays': 'Plays',
   'library.columns.choose': 'Choose columns',
+  'library.columns.resize':
+    'Drag to resize {column}. Double-click to reset the widths.',
   'library.kind.album': 'Album',
   'library.kind.artist': 'Artist',
   'library.kind.genre': 'Genre',
@@ -359,6 +361,7 @@ const library = {
   'library.playlist.removeFrom': 'Remove from this playlist',
   'library.playlist.new': 'New playlist',
   'library.playlist.newName': 'Playlist name',
+  'library.playlist.actions': 'What to do with this playlist',
   'library.playlist.create': 'Create',
   'library.playlist.rename': 'Rename',
   'library.playlist.keep': 'Keep it',

@@ -20,7 +20,7 @@ const store: Partial<Dictionary> = {
   'store.credits.lead':
     'Ein Credit behält eine Szene für immer. Sie zahlen einmal, nichts verlängert sich.',
   'store.credits.what':
-    'Jeder Credit behält eine Szene aus der Galerie für immer: im Diagramm, auf Ihrem Desktop und an Ihren Lichtern.',
+    'Jeder Credit behält eine Szene aus der Galerie für immer: im Diagramm und an Ihren Lichtern und mit FluidWallpapers auf Ihrem Desktop.',
   'store.credits.half':
     'Ein halber Credit wartet: Die nächste Ihrer Szenen, die jemand mit einem bezahlten Credit holt, macht ihn voll.',
   'store.credits.buy': 'Mehr Credits holen',
@@ -60,7 +60,7 @@ const store: Partial<Dictionary> = {
   'store.pack.best': 'Bester Preis',
   'store.buy.title': '{name} für immer behalten?',
   'store.buy.lead':
-    'Sie gehört dann Ihnen: im Diagramm, auf Ihrem Desktop und an Ihren Lichtern, auf jedem Computer, an dem Sie sich anmelden.',
+    'Sie gehört Ihnen: im Diagramm und an Ihren Lichtern und mit FluidWallpapers auf Ihrem Desktop, auf jedem Computer, an dem Sie sich anmelden.',
   'store.buy.keep':
     'Für immer Ihre, mit jedem Update, das ihr Ersteller veröffentlicht.',
   'store.buy.balance': 'Sie haben {credits}. Danach: {after}.',

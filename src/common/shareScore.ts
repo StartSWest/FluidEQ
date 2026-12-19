@@ -149,6 +149,26 @@ export const buildShareText = (
 };
 
 /**
+ * The same post with no score in it, for sharing FluidEQ itself: the maker's
+ * note offers it to whoever cannot give money (Ivan, 2026-12-08: "those who
+ * cannot donate can still share fluideq on the social networks"). The posts
+ * already end on the score's clause, so leaving it empty keeps every
+ * language's tested wording, X's character budget included.
+ */
+export const buildAppShareText = (
+  t: Translate,
+  audience: ShareAudience = 'copy',
+): string => {
+  const keys: Record<ShareAudience, Parameters<Translate>[0]> = {
+    x: 'support.game.postX',
+    linkedin: 'support.game.postLinkedIn',
+    facebook: 'support.game.postFacebook',
+    copy: 'support.game.postCopy',
+  };
+  return t(keys[audience], { name: PRODUCT_NAME, run: '' }).trim();
+};
+
+/**
  * Where the share button sends them.
  *
  * None of these can carry the image. Every one of the three strips anything

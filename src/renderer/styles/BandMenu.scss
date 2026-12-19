@@ -53,11 +53,18 @@ $band-menu-width: 200px;
     cursor: pointer;
     transition: $transition-control;
 
-    &:hover,
+    &:hover:not(:disabled),
     &:focus-visible {
       color: $ink;
       background: $hover-accent;
       outline: none;
+    }
+
+    // A row that cannot be pressed yet (Copy link before the short-link
+    // page exists) read and lit up exactly as a live one.
+    &:disabled {
+      color: $text-faint;
+      cursor: default;
     }
   }
 }

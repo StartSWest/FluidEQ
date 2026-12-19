@@ -20,6 +20,10 @@ import {
   STUDIO_CHAT_SAID_MAX,
 } from '../../common/studioChatStop';
 import writeFileAtomically from '../atomicWrite';
+import {
+  readChatHistoryMark,
+  type IChatHistoryMark,
+} from '../studioShare/sharedChats';
 import { readChatContext } from './chatUsage';
 import { settledMade } from './higgsfieldJobs';
 import { PICTURE_HASH } from './picturesOnce';
@@ -43,6 +47,12 @@ export interface IChatTranscript {
    * they go aside with it and come back with it (`pastChats.ts`).
    */
   picks?: IStudioChatPicks;
+  /**
+   * FluidEQ's own old chat this one goes on from, as FluidWallpapers wrote
+   * it while it read that chat in place (`studioShare/sharedChats.ts`):
+   * kept as read, so bringing the old chat in joins the two.
+   */
+  history?: IChatHistoryMark;
 }
 
 /** A long chat keeps its latest entries; the session itself keeps the rest. */
@@ -227,9 +237,20 @@ export const readEntry = (raw: unknown): TStudioChatEntry | undefined => {
   };
 };
 
-export const createTranscripts = (root: string) => {
+/**
+ * Each project's chat file: under `root`, in a folder named for the
+ * project's id, or in the folder `root` names for it (the chats shared
+ * with FluidEQ are kept by the project's folder, `studioShare/sharedChats.ts`).
+ */
+export const createTranscripts = (
+  root: string | ((projectId: string) => string),
+) => {
+  const dirOf =
+    typeof root === 'string'
+      ? (projectId: string) => path.join(root, encodeURIComponent(projectId))
+      : root;
   const fileOf = (projectId: string) =>
-    path.join(root, encodeURIComponent(projectId), 'chat.json');
+    path.join(dirOf(projectId), 'chat.json');
 
   const read = (projectId: string): IChatTranscript => {
     try {
@@ -241,7 +262,9 @@ export const createTranscripts = (root: string) => {
       }
       const context = readChatContext(raw.context);
       const picks = readStudioChatPicks(raw.picks);
+      const history = readChatHistoryMark(raw.history);
       return {
+        ...(history ? { history } : {}),
         ...(context ? { context } : {}),
         ...(picks ? { picks } : {}),
         ...(typeof raw.sessionId === 'string' &&
@@ -266,9 +289,9 @@ export const createTranscripts = (root: string) => {
 
   /** Where the versions of a project's replies are kept. */
   const versionsOf = (projectId: string) =>
-    path.join(root, encodeURIComponent(projectId), 'versions');
+    path.join(dirOf(projectId), 'versions');
 
-  return { read, write, versionsOf };
+  return { read, write, versionsOf, fileOf, dirOf };
 };
 
 export type TTranscripts = ReturnType<typeof createTranscripts>;

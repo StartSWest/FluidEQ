@@ -9,10 +9,6 @@ const studio = {
   'studio.stage.demoSong': '正隨示範歌曲播放',
   'studio.stage.music': '隨著音樂',
   'studio.stage.calm': '冷靜',
-  'studio.stage.toCalm':
-    '按下切換到「冷靜」：與設為「冷靜」的桌面背景相同的緩慢安靜動畫，不受音樂影響。只改變這個舞臺。',
-  'studio.stage.toMusic':
-    '按下恢復隨著音樂而動：隨正在播放的音樂，沒有播放時隨示範歌曲。',
   'studio.picture.download': '儲存影像',
   'studio.picture.downloaded': '影像已儲存',
   'studio.picture.downloadFailed': '無法儲存影像。',
@@ -34,6 +30,8 @@ const studio = {
   'studio.picture.fit': '適合',
   'studio.project.previous': '以前的專案',
   'studio.project.next': '下一個專案',
+  'studio.project.position': '{at} / {total}',
+  'studio.project.positionNone': '– / {total}',
   'studio.title': '工作室',
   'studio.description': '使用 AI 製作場景並觀看直播',
   'studio.rail.blurb': '建構自己的場景',
@@ -61,7 +59,6 @@ const studio = {
   'studio.action.addToLooks': '新增到我的外觀',
   'studio.action.playOnGraph': '在圖表上播放',
   'studio.action.export': '出口…',
-  'studio.action.desktop': '放到桌面上...',
   'studio.action.publish': '發布...',
   'studio.action.import': '開啟場景檔...',
   'studio.project.label': '專案',
@@ -182,11 +179,13 @@ const studio = {
   'studio.publish.missing.name': '您的名字和 @帳號（在最上方）',
   'studio.publish.missing.category': '一個分類',
   'studio.publish.missing.size': '更小的場景',
+  'studio.publish.missing.grid': '通過的網格檢查',
   'studio.publish.missing.note': '一句新內容說明',
   'studio.publish.missing.noteFirst': '一句場景介紹',
   'studio.publish.missing.under': '{what}（在「{section}」中）',
   'studio.publish.writingButton': '正在寫這一句…',
   'studio.publish.recordingButton': '正在錄製預覽…',
+  'studio.publish.gridButton': '正在檢查網格…',
   'studio.publish.needNote': '先說一下這個版本有什麼新內容',
   'studio.publish.noteFirst': '關於這個場景',
   'studio.publish.notePlaceholderFirst':
@@ -241,6 +240,54 @@ const studio = {
   'studio.publish.sizeCode': '程式碼與設定',
   'studio.publish.tooLarge':
     '此場景超過了 {limit}，即場景可發佈的上限。請縮小其美術圖（減少圖片或使用更小的圖片），或請你的 AI 為它瘦身。',
+  'studio.publish.grid': '網格與刻度',
+  'studio.publish.gridChecking': '檢查中 {done}/{total}',
+  'studio.publish.gridPassed': '對齊網格',
+  'studio.publish.gridFailed': '偏離網格',
+  'studio.publish.gridStopped': '已停止',
+  'studio.publish.gridUnchecked': '未檢查',
+  'studio.publish.gridCheckingLine':
+    '每個音調和每個電平都會播放給場景，並在圖表和它的 dB 刻度上找出位置：每個面板、每個範圍，以及調低波形後的畫面。',
+  'studio.publish.gridPassedLine':
+    '每個音調都落在自己的線上，每個電平都落在 dB 刻度上：每個面板、每個範圍，以及調低波形後的畫面都是。',
+  'studio.publish.gridStoppedLine': '圖表場景要檢查過才會發佈。',
+  'studio.publish.gridUncheckedLine':
+    '這台電腦無法繪製檢查。場景仍可在沒有檢查的情況下發佈。',
+  'studio.publish.gridDark':
+    '音調響起的地方沒有任何亮起。圖表場景會沿著圖表繪製聲音：低音在左，高音在右。',
+  'studio.publish.gridShiftedUp':
+    '每個音調都落在自己線的右邊 {octaves} 個八度，偏向高音。',
+  'studio.publish.gridShiftedDown':
+    '每個音調都落在自己線的左邊 {octaves} 個八度，偏向低音。',
+  'studio.publish.gridStretchedWide':
+    '音調之間比網格的線還要分散：場景把聲音鋪在比圖表更寬的範圍。',
+  'studio.publish.gridStretchedNarrow':
+    '音調之間比網格的線還要緊密：場景把聲音擠在比圖表更窄的範圍。',
+  'studio.publish.gridUneven': '部分音調沒有落在自己的線上。',
+  'studio.publish.gridCheckingHeights': '檢查高度 {done}/{total}',
+  'studio.publish.gridHeightsFlat':
+    '音樂播放時沒有任何東西升起。圖表場景會沿著圖表旁的 dB 刻度畫出每個電平：最上面的線是 0 dB，底部是 −40 dB。',
+  'studio.publish.gridHeightsLow':
+    '每個電平都比圖表旁 dB 刻度上自己的線低約 {db} dB。',
+  'studio.publish.gridHeightsHigh':
+    '每個電平都比圖表旁 dB 刻度上自己的線高約 {db} dB。',
+  'studio.publish.gridHeightsSquashed':
+    '響的音樂和輕的音樂挨得太近：場景只升到圖表旁 dB 刻度的 {percent}。',
+  'studio.publish.gridHeightsStill':
+    '響的音樂和輕的音樂在同一高度：場景沒有沿著圖表旁的 dB 刻度升起。',
+  'studio.publish.gridHeightsStretched':
+    '響的音樂和輕的音樂隔得太遠：場景升到圖表旁 dB 刻度的 {percent}。',
+  'studio.publish.gridHeightsUneven': '部分電平沒有落在 dB 刻度上自己的線上。',
+  'studio.publish.gridFixHint':
+    '場景的聊天可以執行同樣的檢查並修正它。場景每次改變，檢查都會自動重新執行。',
+  'studio.publish.gridOnGraph': 'EQ 圖表',
+  'studio.publish.gridStop': '停止',
+  'studio.publish.gridCheck': '檢查',
+  'studio.publish.gridAgain': '重新檢查',
+  'studio.publish.gridAskChat': '請聊天修正',
+  'studio.publish.gridChatWorking': '聊天正在處理…',
+  'studio.publish.gridRequest':
+    '發佈已暫停：這個圖表場景偏離了 EQ 網格或它的 dB 刻度。{problem}（{where}）執行 check_grid，修正它回報的問題，再執行 check_grid，直到通過為止。',
   'studio.publish.failed': '該場景無法發布。再試一次。',
   'studio.publish.officialCopy':
     '該場景大部分是 FluidEQ 自己的場景之一。從他們那裡獲取想法，但在發布之前將場景變成你自己的。',
@@ -295,7 +342,7 @@ const studio = {
   'studio.unfit.heavy': '對這台電腦來說太重了。',
   'studio.unfit.unavailable': '這台電腦無法繪製它。',
   'studio.unfit.file': '需要修正：{file}。',
-  'studio.notice.signedOut': '登入後才能將這個場景保存到您的外觀或放到桌面上。',
+  'studio.notice.signedOut': '登入後才能將這個場景保存到您的外觀。',
   'studio.notice.saveFailed': '這個版本未能保存到您的外觀。請再試一次。',
   'studio.notice.exported':
     '{file} 已準備就緒。無論您將其傳送給誰，都可以在 FluidEQ 中開啟它。',
@@ -337,24 +384,24 @@ const studio = {
   'studio.new.signedOut': '登入以啟動專案。',
   'studio.import.changed': '該檔案在匯出後已更改，因此 FluidEQ 將無法播放它。',
   'studio.import.blocked': '那個場景已不再可用。',
-  'studio.idea.pet.label': '我的寵物還活著',
-  'studio.idea.pet.text':
-    '我的寵物的照片隨著音樂而生動。它隨著低音輕柔地呼吸，柔和的光邊在每一個節拍上描繪出它的輪廓，它的色彩隨著中音而溫暖，隨著高音，它周圍升起微小的火花。在每一個重要時刻，背後都會綻放出新顏色的五彩紙屑。在寂靜中，它只有緩慢的呼吸。用於控制發光、閃光和移動程度的滑桿。環境模式下的應用程式周圍：小爪印和心形飄過。',
+  'studio.idea.line.label': '錄音室曲線',
+  'studio.idea.line.text':
+    '像錄音室設備一樣精細的頻譜分析儀：一條發光的線落在圖表的真實頻率上，每個頻率都在網格上屬於它的那條線上，無論我放大多少都平滑清晰。線下柔和的填充隨音樂呼吸，一條較暗的第二條線停留在音樂剛剛經過的地方，一切都倒映在拋光的黑色錄音台上。線條從低音的藍色漸暖為高音的金色。安靜時它低低地、平靜地休息。滑桿可調光暈、平滑度和傾斜。',
+  'studio.idea.columns.label': '玻璃柱',
+  'studio.idea.columns.text':
+    '鏡面地板上一排3D玻璃柱，每三分之一倍頻程一根，每根都正好立在圖表網格上它的頻率處。它們隨音樂躍起又迅速落下，而每根柱子上方的亮峰會停留片刻再緩緩落下。響亮的音符讓柱頂發光，地板倒映出每一根柱子，身後深藍色的大廳隱入黑暗。安靜時它們是一排短短的發光矮柱。滑桿可調光暈、峰值保持和顏色。',
+  'studio.idea.ridge.label': '極光山脊',
+  'studio.idea.ridge.text':
+    '一片夜景，山脊就是我的頻譜：天際線上的每座山峰都立在圖表網格上它自己的頻率處，低音在左、高音在右，隨音樂升起又落下。上方的極光隨中音起伏，星星隨高音閃爍。每到高光時刻，一道光波沿山脊掠過。安靜時山脊低伏在靜止的夜空下。滑桿可調極光、山脊高度和星星。',
   'studio.idea.city.label': '霓虹城',
   'studio.idea.city.text':
-    '雨後的夜晚，霓虹閃爍的城市。天際線是我的光譜：每座塔都隨著自己的音樂部分而升起，低音在左邊，高音在右邊，站在我的波浪的高度和位置所放置的地方。視窗隨著中頻閃爍，屋頂燈塔隨著節拍閃爍，在每個重要時刻，有一列火車穿過前面的橋梁。潮濕的街道反映了這一切，並隨著波形波動。寂靜無聲，只有車流緩慢行駛。用於雨、視窗和霓虹燈的滑塊。在環境模式下的應用程式周圍：柔和的城市燈光像散景一樣飄逸。',
+    '雨後夜晚的霓虹城市。天際線就是我的頻譜：每棟高樓都立在圖表網格上它自己的頻率處，低音在左、高音在右，隨各自那段音樂升起。窗戶隨中音亮起，樓頂的航標燈在每個節拍上閃爍，濕漉漉的街道倒映一切。每到高光時刻，前方的橋上駛過一列火車。安靜時只有車流緩緩移動。滑桿可調雨量、窗戶和霓虹光暈。',
   'studio.idea.sea.label': '深海',
   'studio.idea.sea.text':
-    '夜晚的海洋深處。一隻發光的水母漂浮在我的波浪中，它的鐘聲隨著低音而脈動，長長的觸手隨著中音而搖擺，而浮游生物則隨著高音而閃閃發光，微弱的光線從上方飄落。一小群魚隨著節拍飛快地遊過，每到一個重要時刻，鯨魚的影子就從背上滑過。一切都在寂靜中慢慢歸於平靜。用於發光、深度和水母數量的滑塊。環境模式下的應用程式周圍：氣泡緩慢升起。',
-  'studio.idea.vinyl.label': '黑膠',
-  'studio.idea.vinyl.text':
-    '在昏暗而溫暖的房間裡，從上方看的電唱機。唱片以穩定的速度旋轉，其凹槽呈環形亮起，低音靠近標籤，高音位於邊緣。手寫筆在每個節拍上都會發光並發出微小的火花，標籤的顏色會隨著中音而變化，灰塵會隨著高音而漂浮在燈光中。在每一個重要時刻，都會有一道光環掃過唱片。它靜靜地轉動著，發出柔和的光芒。用於旋轉速度、發光和灰塵的滑塊。環境模式下的應用程式周圍：音符向上飄移。',
+    '夜晚的深海。海床上一片發光的珊瑚礁就是我的頻譜：每根枝條都立在圖表網格上它自己的頻率處，隨各自那段音樂生長。礁石上方的水母隨低音搏動，浮游生物隨高音閃爍，光束隨中音緩緩落下。每到高光時刻，一頭鯨的影子從遠處滑過。安靜時珊瑚礁微微發光、輕輕搖擺。滑桿可調光暈、深度和浮游生物。',
   'studio.idea.fire.label': '營火',
   'studio.idea.fire.text':
-    '星空下松林中的營火。火焰是我的光譜，站在我的波浪中：每條火舌都帶著自己的音樂部分跳躍。踩鈸上的餘燼飛揚，原木在低音中發出更深的光芒，周圍的樹木在中音中捕捉到火光，星星在高音中閃爍。在每一個重要時刻，都會有螺旋狀的火花爬入夜色中。它靜靜地燃燒著，低沉而穩定。用於火勢大小、餘燼和煙霧的滑塊。環境模式下的應用程式周圍：螢火蟲徘徊，一些火花升起。',
-  'studio.idea.sunset.label': '黃金時段',
-  'studio.idea.sunset.text':
-    '黃金時段的山谷。遠處的山脊線是我的頻譜，在我的波浪中隨著音樂的自己的部分而上升和下降，隨著距離的遠去而消失在薄霧中。低處的太陽隨著低音而柔和地膨脹，雲彩隨著中音而變紅，下面的河流隨著高音而閃閃發光。在每一個重要的時刻，一群鳥兒都會以不同的方式掠過太陽。寂靜無聲，只有雲在飄動。用於太陽高度、霧霾和雲的滑塊。在環境模式下的應用程式周圍：時不時有幾隻鳥滑過。',
+    '星空下松林裡的營火。火焰就是我的頻譜：每一簇火苗都立在圖表網格上它自己的頻率處，隨各自那段音樂躍起。火星隨鈸片飛起，木柴隨低音燒得更紅，周圍的樹隨中音映上火光，星星隨高音閃爍。每到高光時刻，一股螺旋狀的火花升入夜空。安靜時它低低地、穩穩地燃燒。滑桿可調火焰大小、火星和煙霧。',
   'studio.prompt.label': 'AI提示',
   'studio.hears.level': '整體響度',
   'studio.hears.beat': '每個節拍都有一個脈搏',
@@ -605,6 +652,8 @@ const studio = {
   'studio.settings.percent': '{percent}%',
   'studio.settings.ms': '{ms} 毫秒',
   'studio.settings.reset': '重設',
+  'studio.settings.undo': '復原',
+  'studio.settings.undoHint': '恢復重設之前的設定。',
   'studio.settings.resetsToScene': '重設將它們恢復為場景自己的設定。',
   'studio.settings.resetsToPublished':
     '重設會將這些還原到您發布的版本 {version}。',
@@ -658,9 +707,11 @@ const studio = {
   'studio.grid.label': '顯示圖表網格',
   'studio.grid.hint':
     '它在場景上的頻率線和電平以及它們在圖表上所佔的空間，因此您可以測量波浪和場景的每個部分的著陸位置。',
+  'studio.scale.label': '頻率範圍與斜率',
+  'studio.scale.hint': '圖表顯示的頻率範圍，以及場景所聽頻譜的傾斜程度',
+  'studio.scale.note': '與圖表「檢視」選單中的選項相同：那裡也會一起改變。',
   'studio.performance.title': '效能',
-  'studio.performance.hint':
-    '圖形、此階段和桌面的一種選擇：與圖形選單相同的行。',
+  'studio.performance.hint': '圖表和此舞台共用一個選擇：與圖表選單中的列相同。',
   'studio.cost.full': '執行流暢',
   'studio.cost.reading': '{ms} 毫秒 {fps} 每秒 {size}%',
   'studio.cost.readingRate': '{fps} fps · {size}%',
@@ -805,6 +856,8 @@ const studio = {
   'studio.notes.whatsNewHint': '關於此版本的一句話。發布時會作為說明提供。',
   'studio.notes.count': '{count} / {max}',
   'studio.notes.unsaved': '未儲存',
+  'studio.notes.save': '儲存',
+  'studio.notes.discard': '放棄',
   'studio.notes.showFile': '顯示檔案',
   'studio.notes.saveFailed': '無法儲存說明。請重試。',
   'studio.notes.changedOutside':
@@ -855,108 +908,6 @@ const studio = {
   'studio.agent.hearing': '傾聽你的人工智慧',
   'studio.agent.hearingIdle': '播放您想要場景的歌曲。',
   'studio.agent.hearingSong': '到目前為止這首歌的 {time}',
-  'studio.edit.switch': '編輯',
-  'studio.edit.switchHint': '選取場景中的物件，手動移動它們或告訴 AI',
-  'studio.edit.tool.move': '移動',
-  'studio.edit.tool.turn': '旋轉',
-  'studio.edit.tool.size': '縮放',
-  'studio.edit.snap': '貼齊',
-  'studio.edit.snapHint': '以四分之一步移動，以 15° 步旋轉',
-  'studio.edit.freeze': '凍結音樂',
-  'studio.edit.freezeHint': '編輯時讓場景保持靜止',
-  'studio.edit.undo': '復原',
-  'studio.edit.redo': '重做',
-  'studio.edit.saving': '正在儲存…',
-  'studio.edit.view.free': '環顧四周',
-  'studio.edit.view.freeHint':
-    '拖曳可環顧，按住 Shift 拖曳可平移，滾輪可靠近。場景自己的攝影機維持不變。',
-  'studio.edit.view.top': '頂部',
-  'studio.edit.view.front': '正面',
-  'studio.edit.view.side': '側面',
-  'studio.edit.view.keep': '用作場景的攝影機',
-  'studio.edit.view.keepHint': '觀看者將從這裡看到場景',
-  'studio.edit.list.title': '此場景中',
-  'studio.edit.list.find': '尋找物件…',
-  'studio.edit.list.empty': '沒有相符項目。',
-  'studio.edit.kind.mesh': '形狀',
-  'studio.edit.kind.instances': '複本組',
-  'studio.edit.kind.points': '點',
-  'studio.edit.kind.ribbon': '絲帶',
-  'studio.edit.kind.terrain': '地面',
-  'studio.edit.kind.model': '3D 模型',
-  'studio.edit.kind.light': '燈光',
-  'studio.edit.kind.group': '群組',
-  'studio.edit.unnamed': '{kind} {number}',
-  'studio.edit.hide': '隱藏',
-  'studio.edit.rename': '重新命名',
-  'studio.edit.copy': '製作複本',
-  'studio.edit.group': '組成群組',
-  'studio.edit.delete': '刪除',
-  'studio.edit.ask': '就此詢問 AI',
-  'studio.edit.add': '新增',
-  'studio.edit.add.box': '方塊',
-  'studio.edit.add.ball': '球',
-  'studio.edit.add.light': '燈光',
-  'studio.edit.add.group': '空群組',
-  'studio.edit.add.ask': '請 AI 製作內容',
-  'studio.edit.add.askDraft': '在場景中加入：',
-  'studio.edit.place': '位置',
-  'studio.edit.turn': '旋轉',
-  'studio.edit.size': '大小',
-  'studio.edit.shadow': '投射陰影',
-  'studio.edit.follows': '會自行運動',
-  'studio.edit.stay': '讓它停在這裡',
-  'studio.edit.stayHint':
-    '以顯示的數值取代它的運動。拖曳則保留運動並整體偏移。',
-  'studio.edit.hint': '點一下物件即可選取。再點一次可選取它的一個部分。',
-  'studio.edit.flat.title': '繪製的場景',
-  'studio.edit.flat.body':
-    '此場景是由程式碼繪製的一整幅畫面，沒有可以單獨抓取的物件。標記你指的部分，AI 就只改那裡。',
-  'studio.edit.flat.pin': '標記一個點',
-  'studio.edit.flat.box': '框選一個區域',
-  'studio.edit.flat.clear': '清除標記',
-  'studio.edit.flat.removeMark': '移除標記 {number}',
-  'studio.edit.flat.send': '把標記傳送給 AI',
-  'studio.edit.flat.rebuild': '請 AI 用 3D 重建它',
-  'studio.edit.flat.rebuildWhy': '手動拖曳物件需要 3D 場景。',
-  'studio.edit.flat.rebuildDraft':
-    '把這個場景重建為 3D 世界，保持原來的樣子，這樣我就能手動移動裡面的物件。',
-  'studio.edit.failure.mismatch':
-    '此場景檔案中的某些物件沒有被繪製，因此無法手動編輯。請讓 AI 修復場景。',
-  'studio.edit.failure.formula':
-    '這個值的公式太長，無法再偏移。請讓 AI 修改它。',
-  'studio.edit.failure.refused': '場景容納不了這項變更。',
-  'studio.edit.failure.missing': '該物件在你選取後發生了變化。請重新選取。',
-  'studio.edit.failure.failed': '無法儲存變更。',
-  'studio.edit.save': '儲存',
-  'studio.edit.saveHint': '在你儲存之前，不會向場景寫入任何內容',
-  'studio.edit.discard': '放棄',
-  'studio.edit.discardHint': '忘掉上次儲存以來的所有變更：場景恢復原樣',
-  'studio.edit.unsaved': '{count} 項未儲存',
-  'studio.edit.many': '{count} 個物件',
-  'studio.edit.show': '顯示',
-  'studio.edit.lockShort': '鎖定',
-  'studio.edit.parent': '整體',
-  'studio.edit.parentHint': '選取它所屬的整個物件',
-  'studio.edit.solo': '單獨顯示',
-  'studio.edit.soloHint':
-    '工作時只顯示選取的物件並隱藏其餘部分。場景不會有任何變更。',
-  'studio.edit.copyNote':
-    '由同一條規則繪製的眾多複本之一。只想改這一個，請讓 AI 來改；要移動全部，請選取整體。',
-  'studio.edit.expand': '展開',
-  'studio.edit.collapse': '收合',
-  'studio.edit.unlock': '解鎖',
-  'studio.edit.lockedHint':
-    '已鎖定：可以選取它並向 AI 詢問，但不能移動。按下即可解鎖。',
-  'studio.edit.unlockedHint': '已解鎖：可以移動。按下可再次鎖定。',
-  'studio.edit.lockedWhy': '已鎖定。解鎖後才能移動或刪除。',
-  'studio.edit.hideHint': '僅在編輯時隱藏。場景本身不會改變。',
-  'studio.edit.soloOn': '正在單獨顯示。按下可重新顯示全部。',
-  'studio.edit.soloInside': '其中有物件正在單獨顯示',
-  'studio.edit.offInScene': '在場景中已關閉',
-  'studio.edit.turnOn': '開啟',
-  'studio.edit.turnOnHint': '它在場景本身中已關閉。重新開啟後，儲存即可保留。',
-  'studio.edit.panHint': '按住空白鍵並拖曳即可移動檢視。',
 } satisfies Partial<Dictionary>;
 
 export default studio;

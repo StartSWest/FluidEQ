@@ -1,5 +1,8 @@
 import animationSkill from '../../../assets/studio/fluideq/skills/fluideq-animation/SKILL.md';
 import finishSkill from '../../../assets/studio/fluideq/skills/fluideq-finish/SKILL.md';
+import graphSkill from '../../../assets/studio/fluideq/skills/fluideq-graph/SKILL.md';
+import graphCheckSkill from '../../../assets/studio/fluideq/skills/fluideq-graph-check/SKILL.md';
+import graphWorldSkill from '../../../assets/studio/fluideq/skills/fluideq-graph-3d/SKILL.md';
 import higgsfieldSkill from '../../../assets/studio/fluideq/skills/fluideq-higgsfield/SKILL.md';
 import motionSkill from '../../../assets/studio/fluideq/skills/fluideq-motion/SKILL.md';
 import nightSkill from '../../../assets/studio/fluideq/skills/fluideq-night-and-day/SKILL.md';
@@ -32,6 +35,10 @@ import { REFERENCE_SKILLS, referenceSkillFile } from './aiPromptReference';
  * here, and the chat's brief names each where its section stood.
  */
 const CRAFT_SKILL_TEXTS: readonly string[] = [
+  // FluidEQ's speciality first (`aiPromptGraphCraft.ts`).
+  graphSkill,
+  graphWorldSkill,
+  graphCheckSkill,
   worldSkill,
   photoSkill,
   animationSkill,

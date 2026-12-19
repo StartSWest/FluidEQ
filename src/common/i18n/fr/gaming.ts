@@ -40,9 +40,28 @@ export default {
   'gaming.save.resetHint':
     'Abandonne les réglages de ce jeu et repart du profil.',
   'gaming.save.rename': 'Renommer cette copie…',
+  'gaming.save.renameProfile': 'Renommer {profile}…',
+  'gaming.save.renameProfileHint':
+    'Chaque jeu qui en part affiche le nouveau nom.',
+  'gaming.save.share': 'Partager {profile}',
+  'gaming.save.shareHint': 'Un lien, un fichier, la Communauté ou le forum.',
+  'gaming.save.shareTuned':
+    'Partage {profile} tel qu’il est enregistré. Les réglages de ce jeu n’y entrent qu’une fois le profil mis à jour.',
+  'gaming.save.back': 'Retour',
   'gaming.save.delete': 'Supprimer cette copie',
   'gaming.save.deleteHint':
     'Retire ce jeu et ses réglages. Le profil reste tel quel.',
+  'gaming.edit.copy': 'Modifier une copie de {profile}',
+  'gaming.edit.copyHint':
+    'Façonnez-la ici et gardez-la comme profil à vous. Abandonner remet ce jeu comme il était.',
+  'gaming.edit.own': 'Modifier {profile}',
+  'gaming.edit.ownHint':
+    'Change le profil lui-même, pas seulement la copie de ce jeu. Abandonner remet les deux comme avant.',
+  'gaming.edit.save': 'Enregistrer le profil',
+  'gaming.edit.descCopy':
+    'La courbe de la copie de votre profil. Enregistrer le profil la garde comme profil à vous, et ce jeu part de lui.',
+  'gaming.edit.descOwn':
+    'La courbe de votre profil. Enregistrer le profil la garde dans le profil ; les jeux partis de lui gardent leurs propres copies.',
   'gaming.action.unload': 'Décharger',
   'gaming.action.unloadHint': 'Votre son musique revient maintenant.',
   'gaming.action.try': 'Essayer maintenant',
@@ -52,16 +71,20 @@ export default {
     'La copie de {profile} propre à ce jeu. Ajusté : {parts}. Le profil lui-même reste intact.',
   'gaming.status.tunedNamed':
     '{copy} : la copie de {profile} propre à ce jeu. Ajusté : {parts}. Le profil lui-même reste intact.',
+  'gaming.status.gone':
+    'Le profil dont ce jeu est parti a été supprimé. Son son reste avec ce jeu ; Enregistrer comme nouveau profil en refait un profil.',
+  'gaming.status.sameNamed':
+    '{copy} : identique au profil. Ce que vous changez ici reste avec ce jeu ; le profil lui-même ne change jamais.',
   'gaming.status.same':
     'Identique au profil. Ce que vous changez ici reste avec ce jeu ; le profil lui-même ne change jamais.',
   'gaming.rail.game': 'Jeu',
-  'gaming.rail.sound': 'Son',
   'gaming.rail.dsp': 'DSP',
   'gaming.rail.tuned': 'ajusté',
   'gaming.stage.footsteps': 'Filtre Jeu',
   'gaming.stage.mainEq': 'EQ',
   'gaming.stage.curve': 'Courbe',
   'gaming.curve.any': 'Tout jeu',
+  'gaming.curve.own': 'Votre propre courbe',
   'gaming.editor.notLoaded': 'Le son propre de {game} n’est pas en lecture',
   'gaming.sheet.lead':
     'Votre son musique est en lecture. Voici ce que joue {game} : Essayer maintenant, ou Ajuster sur une partie, pour l’écouter et l’ajuster ici même.',
@@ -70,8 +93,6 @@ export default {
   'gaming.sheet.tuneRackHint':
     'Met le son propre de {game} et ouvre ses étages DSP.',
   'gaming.sheet.off': 'Désactivé',
-  'gaming.sheet.none': 'Aucune',
-  'gaming.sheet.flat': 'Neutre',
   'gaming.sheet.asMixed': 'Tel que mixé',
   'gaming.sheet.filterOff':
     'Le Filtre Jeu est désactivé dans le son de ce jeu.',
@@ -86,23 +107,11 @@ export default {
     'Pluie, vent et bourdonnement tels que le jeu les a faits',
   'gaming.sheet.calm': 'Apaiser jusqu’à {db}',
   'gaming.sheet.alsoOn': 'Aussi activé : {parts}',
-  'gaming.sheet.bands': 'Bandes',
-  'gaming.sheet.bandsNone':
-    'Les bandes que vous ajoutez pendant la lecture restent avec ce jeu',
-  'gaming.sheet.bandsSome': 'Les bandes propres à ce jeu, par-dessus sa courbe',
-  'gaming.sheet.toneOn': 'Réglée',
-  'gaming.sheet.toneFlat': 'Graves, médiums, aigus et bascule à 0 dB',
-  'gaming.sheet.toneSet':
-    'Graves {bass} · Médiums {mid} · Aigus {treble} · Bascule {tilt}',
   'gaming.sheet.correction': 'Une correction de casque joue avec.',
   'gaming.sheet.rackOff': 'Tous les étages du rack sont désactivés.',
   'gaming.sheet.gameMode': 'Mode jeu activé',
   'gaming.sheet.restOff': 'Désactivés : {stages}',
   'gaming.sheet.dbUnit': 'dB',
-  'gaming.editor.eqNote':
-    'Les bandes propres à ce jeu, tracées sur le graphique ci-dessus quand il est affiché.',
-  'gaming.editor.curveNote':
-    'La correction de casque que joue ce jeu, tirée de vos courbes ou de celle d’un casque, et chaque courbe appliquée avec elle, chacune avec son × pour la retirer.',
   'gaming.saveDialog.title': 'Enregistrer comme profil gaming',
   'gaming.saveDialog.hint':
     'D’autres jeux peuvent partir de lui, dans la liste des profils gaming.',
