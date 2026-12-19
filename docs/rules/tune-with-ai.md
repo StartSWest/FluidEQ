@@ -22,3 +22,12 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   invents" rests on. New files stay out of `src/common/dsp`, whose every
   file is in the DSP receipts' fingerprint. Under Equalizer APO only the
   Curve plays system-wide; the card says so (`curveOnly`).
+- **A chat's folders are named by its short folder name, never by its raw
+  key** (`chatFolderName.ts`, `soundChatFolderName`). A record's key carries
+  what the player says about the record, so a YouTube song's key, escaped,
+  ran to 382 characters; Windows refuses a folder name over 255, the chat's
+  own folder could not be made, and every chat about a YouTube song stayed
+  silent on its first message with nothing in the log (2026-12-18). Any new
+  per-chat folder or file (brief, settings, facts) goes under that name, and
+  `soundChatFolderAndFacts.test.ts` holds the real key that broke. A start
+  that throws ends as a failed reply the member can retry, never as nothing.
