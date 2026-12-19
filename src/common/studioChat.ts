@@ -133,6 +133,24 @@ export interface IStudioChatMade {
 
 export type { TStudioChatFailure };
 
+/**
+ * What a restart of FluidEQ's main did to a reply, in development, where a
+ * change to its own code restarts main and the chats' Claude Code runs on
+ * beneath it (`main/studioChat/chatSessions.ts`):
+ * - went-on: its Claude Code was still answering, and the reply was taken up
+ *   where it was;
+ * - sent-again: its Claude Code ended in the middle of it, and the member's
+ *   message was sent again, once, on a Claude Code started afresh.
+ */
+export const STUDIO_CHAT_RESTARTS = ['went-on', 'sent-again'] as const;
+export type TStudioChatRestart = (typeof STUDIO_CHAT_RESTARTS)[number];
+
+export const isStudioChatRestart = (
+  value: unknown,
+): value is TStudioChatRestart =>
+  typeof value === 'string' &&
+  (STUDIO_CHAT_RESTARTS as readonly string[]).includes(value);
+
 export type TStudioChatEntry =
   | {
       kind: 'me';
@@ -153,6 +171,8 @@ export type TStudioChatEntry =
       limit?: IStudioChatLimitHit;
       /** Claude Code's own words, on a stop the chat has no notice for. */
       said?: string;
+      /** A restart of main came in the middle of it, and what followed. */
+      restarted?: TStudioChatRestart;
       /**
        * The version the project stood at when the reply ended, where the
        * reply changed the scene: the card that can bring it back.

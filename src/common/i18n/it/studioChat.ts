@@ -110,6 +110,10 @@ const studioChat = {
   'studioChat.effortXhigh': 'Molto alto',
   'studioChat.effortMax': 'Massimo',
   'studioChat.carryOn': 'Continua',
+  'studioChat.restartedWentOn':
+    'FluidEQ si è riavviato durante questa risposta. È ripresa da dove era rimasta.',
+  'studioChat.restartedSentAgain':
+    'FluidEQ si è riavviato e ha interrotto questa risposta. Il tuo messaggio è stato inviato di nuovo.',
   'studioChat.carryOnMessage': 'Per favore, continua da dove ti eri fermato.',
   'studioChat.resize': 'Trascina per ridimensionare la chat',
   'studioChat.effortHint':

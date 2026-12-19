@@ -18,6 +18,7 @@ import type { IStudioLook } from '../studioAgent/studioTools';
 import {
   readChatMessage,
   readChatPicks,
+  resendOf,
   retryOf,
   type IChatMessage,
 } from './chatMessage';
@@ -59,10 +60,8 @@ import createTranscriptCache from './transcriptCache';
 import { stageViewLine } from '../studioAgent/viewsTool';
 import createAccountSwitch from './accountSwitch';
 import { SOUND_CHAT_KEY } from '../../common/soundChat/soundChat';
-import {
-  isSoundChatKey,
-  soundChatFolderName,
-} from '../../common/soundChat/soundChatKeys';
+import { isSoundChatKey } from '../../common/soundChat/soundChatKeys';
+import chatFolderNameOf from './chatFolderName';
 import { createSoundChat, type ISoundLibrary } from '../soundChat/soundChat';
 import {
   claudeConfigFolder,
@@ -160,14 +159,9 @@ export const createStudioChat = ({
   const sharing = path.resolve(shared) !== path.resolve(root);
   /**
    * A project's chat folder: the shared one, by its folder; FluidEQ's own,
-   * by its id, for a project no list names a folder for. A record's tuning
-   * (`soundChatKeys.ts`) by its folder's name beside the general one's: an
-   * album's key is longer than a folder's name may be.
+   * by the chat's folder name (`chatFolderName.ts`), for a project no list
+   * names a folder for.
    */
-  const chatFolderNameOf = (projectId: string) =>
-    isSoundChatKey(projectId) && projectId !== SOUND_CHAT_KEY
-      ? `${encodeURIComponent(SOUND_CHAT_KEY)}-${soundChatFolderName(projectId)}`
-      : encodeURIComponent(projectId);
   const chatDirOf = (projectId: string) => {
     const folder = sharing ? folderOf(projectId) : undefined;
     return folder
@@ -470,6 +464,16 @@ export const createStudioChat = ({
 
   const chatSessions = createChatSessions({
     root,
+    ownDirOf: (projectId) => path.join(root, chatFolderNameOf(projectId)),
+    resend: (projectId, folder, replyId, picks) => {
+      resendAfterRestart(projectId, folder, replyId, picks).catch(
+        (error: unknown) => {
+          logger?.warn(
+            `A Studio reply cut off by a restart was not sent again: ${String(error)}`,
+          );
+        },
+      );
+    },
     // A reply left running across a restart writes on: the chat is ours.
     onResumed: (projectId, folder) => {
       claimChat(projectId, folder);
@@ -745,6 +749,50 @@ export const createStudioChat = ({
       session,
       [...again.messages, ...stageView(chat.key)],
       again.replyId,
+    );
+  };
+
+  /**
+   * A reply a restart of main cut off - its Claude Code ended in the middle
+   * of it - answered again in its place, once, on the member's words before
+   * it and the picks its Claude Code was started with: the member asked
+   * once and is answered without asking again. Not while the chat answers
+   * something else, nor once the member has written since.
+   */
+  const resendAfterRestart = async (
+    projectId: string,
+    folder: string,
+    replyId: string,
+    picks: Pick<IChatMessage, 'brief' | 'model' | 'effort'>,
+  ): Promise<void> => {
+    await chatSessions.ready;
+    if (
+      isBusy(projectId) ||
+      !resendOf(transcriptOf(projectId).entries, replyId) ||
+      !claimChat(projectId, folder)
+    ) {
+      return;
+    }
+    const session = await sessionFor(projectId, folder, picks);
+    // The member may have written while it was being opened: theirs goes.
+    const again = resendOf(transcriptOf(projectId).entries, replyId);
+    if (!session || !again || isBusy(projectId)) {
+      if (!isBusy(projectId)) {
+        letGoOfChat(projectId);
+      }
+      return;
+    }
+    const transcript = transcriptOf(projectId);
+    transcript.entries = transcript.entries.filter(({ id }) => id !== replyId);
+    turns.begin(
+      projectId,
+      session,
+      [...again.messages, ...stageView(projectId)],
+      replyId,
+      'sent-again',
+    );
+    logger?.info(
+      `The Studio chat for ${projectId} sent its message again: a restart cut its reply off.`,
     );
   };
 

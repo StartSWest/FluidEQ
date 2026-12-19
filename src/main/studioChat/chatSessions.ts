@@ -5,12 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { randomUUID } from 'crypto';
+import fs from 'fs';
 import path from 'path';
 import type {
   TStudioChatEffort,
   TStudioChatEntry,
   TStudioChatFailure,
   TStudioChatModel,
+  TStudioChatRestart,
 } from '../../common/studioChat';
 import {
   doorAt,
@@ -18,8 +20,10 @@ import {
   takeKeptSessions,
   takenUpEvents,
   writeKeptSessions,
+  type IKeptSession,
 } from './chatAdopt';
 import {
+  BRIEF_FILE,
   briefKey,
   claudeCodeCommand,
   claudeCodeEvents,
@@ -40,6 +44,24 @@ import { findClaudeCode, systemEnv } from './claudeCode';
 
 interface IChatSessionsDeps {
   root: string;
+  /**
+   * The chat's own folder for a project, where its brief and its door's
+   * address are written for its Claude Code; under `root` by the project's
+   * id when left out. A sound chat's key holds a record's whole id, longer
+   * than a folder's name may be: its folder goes by the chat's folder name.
+   */
+  ownDirOf?: (projectId: string) => string;
+  /**
+   * A reply was cut off by a restart: its Claude Code ended meanwhile, in
+   * the middle of it. The member's message goes again, once, on the picks
+   * its Claude Code was started with (`studioChat.ts`).
+   */
+  resend?: (
+    projectId: string,
+    folder: string,
+    replyId: string,
+    picks: Pick<IChatMessage, 'brief' | 'model' | 'effort'>,
+  ) => void;
   /**
    * A reply left running by the app before this one goes on here: its chat
    * is this app's to write again (`studioShare/sharedChats.ts`).
@@ -116,6 +138,8 @@ interface IChatSessionsDeps {
  */
 const createChatSessions = ({
   root,
+  ownDirOf = (projectId) => path.join(root, encodeURIComponent(projectId)),
+  resend,
   onResumed,
   sessions,
   launcher,
@@ -169,10 +193,6 @@ const createChatSessions = ({
   /** Already aborted: what a project with no reply running is handed. */
   const nothingRunning = new AbortController();
   nothingRunning.abort();
-
-  /** The chat's own folder for a project, where its files are kept. */
-  const ownOf = (projectId: string) =>
-    path.join(root, encodeURIComponent(projectId));
 
   /** What a project's Claude Code says, into its chat. */
   const follow = (projectId: string, sessionOf: () => IChatSession) =>
@@ -284,7 +304,7 @@ const createChatSessions = ({
     const shipped = own ? undefined : skills?.();
     const command = claudeCodeCommand({
       ...(own ? { closed: own.closed } : {}),
-      own: ownOf(projectId),
+      own: ownDirOf(projectId),
       folder,
       executable,
       brief,
@@ -337,6 +357,31 @@ const createChatSessions = ({
   };
 
   /**
+   * A reply cut off by a restart, sent again on the brief its Claude Code
+   * was started with - the file it read it from, which the window wrote -
+   * and the model and effort it was kept with.
+   */
+  const sendAgain = (projectId: string, one: IKeptSession, replyId: string) => {
+    let brief: string;
+    try {
+      brief = fs.readFileSync(
+        path.join(ownDirOf(projectId), BRIEF_FILE),
+        'utf8',
+      );
+    } catch (error) {
+      logger?.warn(
+        `A Studio reply cut off by a restart was not sent again, its brief unread: ${String(error)}`,
+      );
+      return;
+    }
+    resend?.(projectId, one.folder, replyId, {
+      brief,
+      model: one.model,
+      effort: one.effort,
+    });
+  };
+
+  /**
    * A chat a FluidEQ before this one left running: its door opened again
    * where its Claude Code reaches it, its queue put back, the reply it was
    * writing opened again under its own id, and what it said meanwhile read
@@ -353,9 +398,16 @@ const createChatSessions = ({
     }
     const { projectId, folder } = one;
     const transcript = transcriptOf(projectId);
+    // A reply that was itself sent again after an earlier restart stays
+    // the one sent again: it is never sent a second time (`resendOf`).
+    let restarted: TStudioChatRestart = 'went-on';
     if (one.reply) {
       // It reads back from disk as stopped, at the last step it reached.
       const { id } = one.reply;
+      const before = transcript.entries.find((entry) => entry.id === id);
+      if (before?.kind === 'claude' && before.restarted === 'sent-again') {
+        restarted = 'sent-again';
+      }
       transcript.entries = transcript.entries.filter(
         (entry) => entry.id !== id,
       );
@@ -386,32 +438,64 @@ const createChatSessions = ({
         },
       );
     }
-    if (one.reply) {
+    const { reply } = one;
+    if (reply) {
       onResumed?.(projectId, folder);
-      turns.resume(projectId, session, one.reply.id);
-      session.replyFrom = one.reply.from;
+      turns.resume(projectId, session, reply.id, restarted);
+      session.replyFrom = reply.from;
     }
+    const events = follow(projectId, () => session);
+    // One that ended while FluidEQ was away, with the reply still open when
+    // its stream ran out, died in the middle of it: what it said is read
+    // in, the reply ends as failed, and the member's message goes again.
+    // Only then: one that ends later, live, ends as any reply does.
+    const end =
+      (ending: () => void): (() => void) =>
+      () => {
+        const cut = session.reply?.id === reply?.id && !session.stopping;
+        ending();
+        if (reply && cut) {
+          sendAgain(projectId, one, reply.id);
+        }
+      };
     attach(
       takenUpEvents(
-        follow(projectId, () => session),
+        child.ended && reply
+          ? {
+              ...events,
+              closed: end(events.closed),
+              failed: end(events.failed),
+            }
+          : events,
         process.position,
         one,
       ),
     );
     logger?.info(`The Studio chat for ${projectId} went on across a restart.`);
   };
-  // A line handed to a Claude Code nobody took up will never be read: its
-  // messages wait again.
+  // Once every chat a host still held is taken up, what is left was not.
+  const afterTakeUp = () => {
+    // A chat kept with a reply that nothing took up - its Claude Code gone
+    // with the helper that held it - had that reply cut off: the member's
+    // message goes again. Stop pressed before the restart: it was ending.
+    kept.forEach((one) => {
+      if (one.reply && !one.stopping) {
+        sendAgain(one.projectId, one, one.reply.id);
+      }
+    });
+    kept.clear();
+    // A line handed to a Claude Code nobody took up will never be read: its
+    // messages wait again.
+    [...queue.all().keys()].forEach((projectId) => {
+      if (!sessions.has(projectId)) {
+        queue.unsend(projectId);
+      }
+    });
+  };
   const takenUp = launcher
     .takeUp(adopt)
     .catch(() => undefined)
-    .then(() =>
-      [...queue.all().keys()].forEach((projectId) => {
-        if (!sessions.has(projectId)) {
-          queue.unsend(projectId);
-        }
-      }),
-    );
+    .then(afterTakeUp);
 
   /** The project's Claude Code on the picks given, as `sessionFor` hands it. */
   const openFor = async (
@@ -469,16 +553,28 @@ const createChatSessions = ({
       // Claude still answers; it cannot look, hear or make pictures.
       logger?.warn(`The Studio chat's tools did not open: ${String(error)}`);
     }
-    return start(
-      projectId,
-      folder,
-      executable,
-      picks.brief,
-      tools,
-      picks.model,
-      picks.effort,
-      careful,
-    );
+    try {
+      return start(
+        projectId,
+        folder,
+        executable,
+        picks.brief,
+        tools,
+        picks.model,
+        picks.effort,
+        careful,
+      );
+    } catch (error) {
+      // Its brief or its door's address could not be written beside the
+      // chat: the member's message would sit there unanswered, and nothing
+      // said why (the sound chat's folder for a YouTube song, named for the
+      // whole key, was longer than Windows lets a folder's name be).
+      logger?.warn(
+        `The Studio chat's Claude Code for ${projectId} was not started: ${String(error)}`,
+      );
+      failNow(projectId, 'crashed');
+      return undefined;
+    }
   };
 
   return {

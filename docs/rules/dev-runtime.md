@@ -48,7 +48,13 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   could open DevTools - and
   the main that follows reconnects through `studio-chat/relay.json` and
   takes every chat up where it was: the reply being written, a question
-  still waiting, the queue (`chatSessions.ts`, `chatAdopt.ts`). Electronmon's
+  still waiting, the queue (`chatSessions.ts`, `chatAdopt.ts`). A reply
+  whose Claude Code ended in the gap with the reply still open, or was gone
+  with its helper, is sent again once, on the brief file it was started
+  with; the reply says which happened (`restarted`), and one already sent
+  again is never sent a second time. Tune with AI's tunings keep what their
+  conversation measured on disk (`sound-chat/facts`), so a reply taken up
+  can still put on a measured draft. Electronmon's
   `reset` message is what tells a restart from a quit; any other quit kills
   the helper by its pid with everything under it. With no main connected,
   the helper lets a chat between turns go at once and one mid-turn at its

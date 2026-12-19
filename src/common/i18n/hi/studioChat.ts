@@ -108,6 +108,10 @@ const studioChat = {
   'studioChat.effortXhigh': 'बहुत ज़्यादा',
   'studioChat.effortMax': 'अधिकतम',
   'studioChat.carryOn': 'जारी रखें',
+  'studioChat.restartedWentOn':
+    'इस जवाब के दौरान FluidEQ फिर से शुरू हुआ। जवाब वहीं से जारी रहा।',
+  'studioChat.restartedSentAgain':
+    'FluidEQ फिर से शुरू हुआ और यह जवाब बीच में कट गया। आपका संदेश फिर से भेजा गया।',
   'studioChat.carryOnMessage': 'कृपया जहाँ रुके थे वहीं से जारी रखें।',
   'studioChat.resize': 'चैट की चौड़ाई बदलने के लिए खींचें',
   'studioChat.effortHint':

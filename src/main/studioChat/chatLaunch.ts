@@ -204,6 +204,13 @@ export interface IClaudeLaunch {
 }
 
 /**
+ * The brief's file in the chat's own folder: what a Claude Code was started
+ * with, read again to send a message again after a restart cut its reply
+ * (`chatSessions.ts`).
+ */
+export const BRIEF_FILE = 'brief.txt';
+
+/**
  * How the member's Claude Code is started on a project: the brief in a file
  * beside the chat, the door in another that only this account reads, and
  * the project's folder as its world.
@@ -221,7 +228,7 @@ export const claudeCodeCommand = ({
   careful = false,
   closed,
 }: IClaudeLaunch): IChatCommand => {
-  const briefFile = path.join(own, 'brief.txt');
+  const briefFile = path.join(own, BRIEF_FILE);
   writeFileAtomically(briefFile, brief, 0o600);
   const args = [
     '-p',

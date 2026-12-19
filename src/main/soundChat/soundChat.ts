@@ -101,6 +101,8 @@ export const createSoundChat = ({
   // each tuning's folder under it, the general one where it always was.
   const root = path.join(userDataDir, 'sound-chat');
   const folderOf = (key: string) => path.join(root, soundChatFolderName(key));
+  /** What a tuning's conversation measured and heard (`soundTuning.ts`). */
+  const factsOf = (name: string) => path.join(root, 'facts', `${name}.json`);
 
   const asks = createWindowAsks<TSoundAsk, TSoundAnswer>({
     channel: 'sound-chat-ask',
@@ -217,6 +219,7 @@ export const createSoundChat = ({
       key,
       name: () => nameOf(key),
       folder: folderOf(key),
+      factsFile: factsOf(soundChatFolderName(key)),
       ask: askFor(key),
       songs,
       output,
@@ -325,6 +328,7 @@ export const createSoundChat = ({
     key: OWN_AI_OUTPUT_KEY,
     name: () => nameOf(OWN_AI_OUTPUT_KEY),
     folder: folderOf(SOUND_CHAT_KEY),
+    factsFile: factsOf('own-ai'),
     ask: askFor(SOUND_CHAT_KEY),
     songs,
     output,

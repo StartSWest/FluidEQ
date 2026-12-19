@@ -318,6 +318,19 @@ export default function StudioChatReply({
       aria-busy={working}
       aria-label={t('studioChat.claude')}
     >
+      {/* Set as the reply opens, so it is there from its first frame. */}
+      {reply.restarted && (
+        <p className="studio-chat__restarted">
+          <span className="studio-chat__restarted-mark" aria-hidden="true">
+            <Glyph name="refresh" />
+          </span>
+          {t(
+            reply.restarted === 'went-on'
+              ? 'studioChat.restartedWentOn'
+              : 'studioChat.restartedSentAgain',
+          )}
+        </p>
+      )}
       {steps.length > 0 && (
         <ol className="studio-chat__steps">
           {steps.map(({ step, count }) => (

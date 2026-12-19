@@ -160,7 +160,7 @@ describe('a chat taken up across a restart', () => {
       stopping: false,
       sendingNow: false,
     };
-    turns.resume('lake', session, 'r-1');
+    turns.resume('lake', session, 'r-1', 'went-on');
     const questions: string[] = [];
     const events = takenUpEvents(
       claudeCodeEvents(

@@ -511,6 +511,36 @@ it under the terms of the GNU General Public License version 3 or later.
   font-size: $text-small;
 }
 
+// A restart of main came in the middle of the reply (development only):
+// a quiet note at its head, the version card's mark at a smaller size, so
+// it reads as FluidEQ's word on the reply and not as part of Claude's.
+.studio-chat__restarted {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: $text-faint;
+  font-size: $text-small;
+  line-height: 1.4;
+}
+
+.studio-chat__restarted-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: $active-ink;
+  border-radius: 50%;
+  background: color-mix(in srgb, $active 12%, transparent);
+
+  svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+
 .studio-chat__failure {
   display: flex;
   flex-wrap: wrap;

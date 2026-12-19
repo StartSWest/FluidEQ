@@ -8,6 +8,7 @@ import { randomUUID } from 'crypto';
 import type {
   TStudioChatEntry,
   TStudioChatFailure,
+  TStudioChatRestart,
 } from '../../common/studioChat';
 import type { IChatSession } from './chatLaunch';
 import { userLine, type IChatMessage } from './chatMessage';
@@ -102,7 +103,12 @@ const createChatTurns = ({
   });
 
   /** A new reply, working, shown before Claude has said a word. */
-  const open = (projectId: string, session: IChatSession, id?: string) => {
+  const open = (
+    projectId: string,
+    session: IChatSession,
+    id?: string,
+    restarted?: TStudioChatRestart,
+  ) => {
     session.replyFrom = session.process.position();
     session.reply = {
       kind: 'claude',
@@ -110,6 +116,7 @@ const createChatTurns = ({
       text: '',
       steps: [],
       state: 'working',
+      ...(restarted ? { restarted } : {}),
     };
     session.controller = new AbortController();
     tell(projectId, session.reply);
@@ -262,6 +269,8 @@ const createChatTurns = ({
       messages: readonly TWords[],
       /** The failed reply this one takes the place of, by its id. */
       replacing?: string,
+      /** Sent again by main itself, its reply's Claude Code gone in a restart. */
+      restarted?: 'sent-again',
     ) => {
       // Taken once until the note is settled: turns that end with more
       // waiting, or stopped, are judged together at the next good end. Only
@@ -271,7 +280,7 @@ const createChatTurns = ({
         clearOldNote(session.folder, galleryAt);
         session.noteMark = noteMarkOf(session.folder);
       }
-      open(projectId, session, replacing);
+      open(projectId, session, replacing, restarted);
       write(session, userLine(randomUUID(), ...messages));
     },
 
@@ -279,10 +288,15 @@ const createChatTurns = ({
      * A reply a FluidEQ before this one left running, open again under its
      * own id and empty, for what Claude Code said from where it began to be
      * read into it again (`chatAdopt.ts`). Nothing is written: Claude Code
-     * has its turn already.
+     * has its turn already. It says so: went on, or - a reply that was
+     * itself sent again after an earlier restart - still that one.
      */
-    resume: (projectId: string, session: IChatSession, id: string) =>
-      open(projectId, session, id),
+    resume: (
+      projectId: string,
+      session: IChatSession,
+      id: string,
+      restarted: TStudioChatRestart,
+    ) => open(projectId, session, id, restarted),
 
     /** The member's messages as one, joining the conversation as written. */
     show: (projectId: string, messages: readonly TWords[]) => {

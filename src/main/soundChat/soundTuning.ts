@@ -16,6 +16,7 @@ import { createSoundRender } from './soundRender';
 import type createSoundLibrary from './soundLibrary';
 import createSoundTools from './soundTools';
 import type { TOutputLock } from './outputLock';
+import createSoundFacts from './soundFacts';
 
 /**
  * ONE RECORD'S TUNING (`soundChatKeys.ts`): what a single sound chat used to
@@ -49,6 +50,8 @@ export interface ISoundTuningDeps {
   name(): string;
   /** Where its draft is kept and its Claude Code works. */
   folder: string;
+  /** Where what its conversation measured and heard is kept (`soundFacts.ts`). */
+  factsFile: string;
   /** Work the window does for this tuning. */
   ask(what: TSoundAskWhat): Promise<TSoundAnswer>;
   songs: ReturnType<typeof createSoundLibrary>;
@@ -64,6 +67,7 @@ export const createSoundTuning = ({
   key,
   name,
   folder,
+  factsFile,
   ask,
   songs,
   output,
@@ -99,7 +103,7 @@ export const createSoundTuning = ({
   // Its own player: a measurement in one tuning never stops another's.
   const render = createSoundRender(logger);
   let measure: AbortController | undefined;
-  const facts = { measured: false, heard: false };
+  const facts = createSoundFacts(factsFile, logger);
 
   const tools = createSoundTools({
     ask,
@@ -126,16 +130,7 @@ export const createSoundTuning = ({
       };
     },
     progress,
-    facts: {
-      measured: () => facts.measured,
-      heard: () => facts.heard,
-      noteMeasured: () => {
-        facts.measured = true;
-      },
-      noteHeard: () => {
-        facts.heard = true;
-      },
-    },
+    facts,
     kept,
     output: {
       take: (why, signal) => output.take(key, name(), why, signal),
@@ -198,8 +193,7 @@ export const createSoundTuning = ({
      * or bring their sound back.
      */
     forget: () => {
-      facts.measured = false;
-      facts.heard = false;
+      facts.forget();
       output.doneListening(key);
     },
     /** A reply ended: nothing is being measured, and its host goes. */

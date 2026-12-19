@@ -112,6 +112,10 @@ const studioChat = {
   'studioChat.effortXhigh': 'Extra high',
   'studioChat.effortMax': 'Max',
   'studioChat.carryOn': 'Carry on',
+  'studioChat.restartedWentOn':
+    'FluidEQ restarted during this answer. It carried on where it was.',
+  'studioChat.restartedSentAgain':
+    'FluidEQ restarted and cut this answer off. Your message was sent again.',
   'studioChat.carryOnMessage': 'Please carry on where you stopped.',
   'studioChat.resize': 'Drag to resize the chat',
   'studioChat.effortHint': 'How hard Claude thinks. Medium suits most changes.',

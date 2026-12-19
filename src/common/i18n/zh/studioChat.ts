@@ -102,6 +102,10 @@ const studioChat = {
   'studioChat.effortXhigh': '很高',
   'studioChat.effortMax': '最高',
   'studioChat.carryOn': '继续',
+  'studioChat.restartedWentOn':
+    'FluidEQ 在这条回答进行中重新启动了，回答从原处继续。',
+  'studioChat.restartedSentAgain':
+    'FluidEQ 重新启动，这条回答被中断了，你的消息已重新发送。',
   'studioChat.carryOnMessage': '请从停下的地方继续。',
   'studioChat.resize': '拖动以调整聊天宽度',
   'studioChat.effortHint': 'Claude 思考的深度。大多数改动选「中」即可。',
