@@ -348,11 +348,19 @@ $signed-out-face: color-mix(in srgb, $surface-panel 85%, $surface-base);
 }
 
 // The free week, said where Plus is offered ("mention get plus free trial 7
-// days no card"): the accent, so it is read before the price.
+// days no card"), then "ponlo en bold o más visible" (Ivan, 2026-12-19): a
+// tag of its own in the accent, bold, at body size, read before the price.
 .signed-out__plus-trial {
+  justify-self: start;
+  max-width: 100%;
+  padding: 5px 12px;
+  border: 1px solid color-mix(in oklab, #{$text-accent} 45%, transparent);
+  border-radius: $radius-pill;
+  background: color-mix(in oklab, #{$text-accent} 14%, transparent);
   color: $text-accent;
-  font-size: $text-small;
-  font-weight: $weight-semibold;
+  font-size: $text-body;
+  font-weight: $weight-bold;
+  line-height: 1.35;
 }
 
 .signed-out__plus-foot {
