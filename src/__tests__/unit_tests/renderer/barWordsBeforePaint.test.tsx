@@ -196,6 +196,34 @@ describe('a bar’s words, decided before the bar is painted', () => {
     expect(getByTestId('line').dataset.fit).toBe('tight');
   });
 
+  it('settles where giving a step up makes the bar itself wider', () => {
+    // The chain's bar at a 1600px window (Fluid Admin's Studio bench,
+    // 2026-12-20): with its caption gone it stood wider than the width it
+    // broke at with it, so it stepped back, broke, stepped again, and React
+    // stopped the page at its maximum update depth.
+    const widthOf = (fit: string | undefined) => (fit === 'tight' ? 1612 : 1600);
+    jest
+      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+      .mockImplementation(function measured(this: HTMLElement) {
+        return widthOf(this.dataset.fit);
+      });
+    const needs = { words: 2000, glyphs: 1605, tight: 0 };
+    const shifting = (element: HTMLElement) =>
+      element.clientWidth <
+      needs[element.dataset.fit as 'words' | 'glyphs' | 'tight'];
+    const ShiftingBar = () => {
+      const bar = useBarWords('en', shifting, 2);
+      return (
+        <div data-testid="line" data-fit={fitOf(bar)} ref={bar.lineRef} />
+      );
+    };
+    const { getByTestId } = render(<ShiftingBar />);
+    expect(getByTestId('line').dataset.fit).toBe('tight');
+    // The same window again moves nothing.
+    speak();
+    expect(getByTestId('line').dataset.fit).toBe('tight');
+  });
+
   it('keeps a bar of one step at its glyphs however narrow it gets', () => {
     lineWidth = 100;
     const { getByTestId } = render(<StableBar words="en" />);

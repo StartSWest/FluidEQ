@@ -70,8 +70,15 @@ const useBarWords = (
   // How many of its steps the bar has taken: 0 says everything.
   const [given, setGiven] = useState(0);
   const taken = useRef(0);
-  // The width each step was last taken at: the bar broke there without it.
+  // The width each step was last taken at: the bar broke there without it,
+  // measured once the step is drawn (see `arriving`).
   const tooNarrowAt = useRef<number[]>([]);
+  // A step just taken and not yet drawn: the width it lands at is recorded
+  // after its render, never the width the bar had before it.
+  const arriving = useRef(false);
+  // The step the document shows: until it is the one asked for, the line
+  // measures the bar as it was, and nothing is decided from it.
+  const drawn = useRef(0);
   const line = useRef<HTMLElement | null>(null);
   const observer = useRef<ResizeObserver | null>(null);
   const triedWords = useRef(words);
@@ -81,11 +88,11 @@ const useBarWords = (
     (element: HTMLElement): number | undefined => {
       const width = element.clientWidth;
       const now = taken.current;
+      if (now !== drawn.current) {
+        return undefined;
+      }
       if (now < steps && wraps(element)) {
-        tooNarrowAt.current[now] = Math.max(
-          tooNarrowAt.current[now] ?? 0,
-          width,
-        );
+        arriving.current = true;
         return now + 1;
       }
       return now > 0 && width > (tooNarrowAt.current[now - 1] ?? 0)
@@ -148,6 +155,29 @@ const useBarWords = (
     if (triedWords.current !== words) {
       triedWords.current = words;
       tooNarrowAt.current = [];
+    }
+    // The step just taken is drawn now: the width it stands at is where the
+    // one before it broke, in the same state the width will be read in when
+    // it is asked whether to step back. Read before the step was drawn, the
+    // two widths came from two different bars: at a 1600px window the chain's
+    // bar stood wider with its caption gone than the width it broke at with
+    // it, stepped back, broke, stepped again, and React stopped the page
+    // (maximum update depth; Fluid Admin's Studio bench, 2026-12-20).
+    // `given === taken.current`: this commit draws the step. The one that
+    // attaches the line runs this effect too, with the step only asked for.
+    drawn.current = given;
+    if (
+      arriving.current &&
+      line.current &&
+      given === taken.current &&
+      taken.current > 0
+    ) {
+      arriving.current = false;
+      const step = taken.current - 1;
+      tooNarrowAt.current[step] = Math.max(
+        tooNarrowAt.current[step] ?? 0,
+        line.current.clientWidth,
+      );
     }
     if (line.current) {
       settle(line.current);
