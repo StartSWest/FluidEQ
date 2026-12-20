@@ -216,11 +216,22 @@ $shell: '#{$framed} .app-workspace:not(.is-app-full)';
   // pane's, so the meter keeps the column's own 10px under it inside the
   // pane, as it keeps them over the bar with no theme. Joined, the foot is
   // 0 and nothing changes.
+  //
+  // AND UNDER THE PANE'S HEAD WHEN IT SCROLLS (Ivan, 2026-12-19, the power
+  // key circled over the pane's top in Blued Steel: "lo arreglaste en el
+  // bottom, pero no en el top. El scroller no puede salirse ni el contenido
+  // tampoco"). The pane's head stands `$pane-top` and its two rim lines
+  // below the column's top, and the column scrolled up to its own top: the
+  // power key and the scrollbar ran out over the pane's edge. The column's
+  // top border is the pane's head too, so what scrolls is cut at the pane's
+  // inner edge, as its foot already is; its padding keeps the controls the
+  // 4px under that edge they stood at rest in the larger windows.
   #{$shell} > .side-bar {
     border: solid transparent;
-    border-width: calc(var(--plate-seam-room, 0px) * 0.7)
+    border-width: calc(#{$pane-top} + 2px + var(--plate-seam-room, 0px) * 0.7)
       calc(var(--plate-seam-room, 0px) / 2)
       calc(#{$pane-foot} + 2px + var(--plate-seam-room, 0px) * 0.9);
+    padding-top: 4px;
     background: none;
     box-shadow: none;
   }
