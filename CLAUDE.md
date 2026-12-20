@@ -90,10 +90,10 @@ satisfied does the suite get run, read or added to.
 
 ## Response format
 
-**Ivan does not read the code.** He is not looking at the diff, the files or
-the symbols, so a report written in those terms tells him nothing and costs him
-a round trip to ask what it meant. Write every answer for somebody who will
-only ever see the running app.
+**Ivan is a programmer of thirty years who hands the code over and judges the
+app.** While an assistant works he is not reading the diff, the files or the
+symbols, so a report written in those terms makes him stop and dig to find
+out what changed. Write every answer about the running app.
 
 - **Say what changed in terms of what he can see, hear or do** — "the loudness
   readout showed a plus in front of a minus number", not the identifier of the
