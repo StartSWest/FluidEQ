@@ -225,8 +225,12 @@ function YourScenesList({ me }: IYourScenesProps) {
             >
               <span className="gallery-picture gallery-picture--loading gallery-row__picture" />
               <span className="gallery-row__text">
-                <span className="gallery-row__name">
-                  <span className="gallery-ghost-bar" />
+                {/* The real row's name line, the suggestion tag's home
+                    (`ReviewSuggestion`), so the placeholder is that row. */}
+                <span className="review-row__name-line">
+                  <span className="gallery-row__name">
+                    <span className="gallery-ghost-bar" />
+                  </span>
                 </span>
                 <span className="gallery-row__meta">
                   <span className="gallery-ghost-bar gallery-ghost-bar--short" />
