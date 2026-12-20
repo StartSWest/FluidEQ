@@ -358,8 +358,8 @@ const LiveTraceCanvas = ({
   // Picking a look against silence shows nothing, so changing one plays a
   // single frame of spectrum and then lets go. Placed here rather than at the
   // source because it is a property of the drawing, not of the measurement:
-  // nothing else reading the analyser — the meter, the Smart EQ solver, the
-  // rhythm game — should ever see an invented frame.
+  // nothing else reading the analyser — the meter, the Smart EQ solver —
+  // should ever see an invented frame.
   // Silence on the frequencies the music was last measured at, so the trace
   // falls where it was heard (`silentFloor.ts`).
   const silentFloor = useSilentFloor(livePoints);
@@ -420,6 +420,8 @@ const LiveTraceCanvas = ({
   // Where the music has carried the look's texture, kept per graph like the
   // peaks: a new look picks the travel up where the last one left it.
   const textureMotionRef = useRef(scenes.textureMotion);
+  // The finish's flare and the particles in the air, kept per graph too.
+  const finishStateRef = useRef(scenes.finish);
   // How hard the halo is being driven, carried between frames.
   const pumpRef = useRef(0);
   // The trace coming forward and going back — see the constant above. Opacity
@@ -507,6 +509,7 @@ const LiveTraceCanvas = ({
             pumpRef,
             accentStateRef,
             textureMotionRef,
+            finishStateRef,
             shownOpacityRef,
             shownStrokeWidthRef,
             nightRef,

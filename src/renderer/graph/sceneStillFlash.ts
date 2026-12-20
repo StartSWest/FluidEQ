@@ -9,7 +9,6 @@ import {
   createFlashTally,
   type IFlashSummary,
 } from './sceneFlashMeter';
-import { createFilmstripKeeper, flipRows } from './sceneFlashStrip';
 import { watchDraws, type IBuiltScene } from './sceneStillKeep';
 import type {
   TSceneStillRefusal,
@@ -18,7 +17,7 @@ import type {
 import { createSceneTuner } from './sceneTuner';
 
 /**
- * The review's flash measurement as the scene still worker runs it
+ * The flash measurement as the scene still worker runs it
  * (`sceneStill.worker.ts`): the demo song's frames played through the
  * scene's own response and at its controls' values, as the graph would draw
  * them and as the showcase pictures are drawn (`sceneShowcaseRun.ts`), each
@@ -28,39 +27,10 @@ import { createSceneTuner } from './sceneTuner';
 
 /** Progress is told every this many frames: a second of music. */
 const PROGRESS_EVERY = 30;
-/** The filmstrip's pictures are this wide, their height in proportion. */
-const STRIP_WIDTH = 320;
 const FALLBACK_STEP_MS = 1000 / 30;
-
-/** One kept frame as a small PNG, the right way up. */
-const encodeStripFrame = async (
-  pixels: Uint8Array,
-  width: number,
-  height: number,
-): Promise<Blob | undefined> => {
-  const full = new OffscreenCanvas(width, height);
-  const fullContext = full.getContext('2d');
-  const small = new OffscreenCanvas(
-    STRIP_WIDTH,
-    Math.max(1, Math.round((STRIP_WIDTH * height) / width)),
-  );
-  const smallContext = small.getContext('2d');
-  if (!fullContext || !smallContext) {
-    return undefined;
-  }
-  fullContext.putImageData(
-    new ImageData(flipRows(pixels, width, height), width, height),
-    0,
-    0,
-  );
-  smallContext.drawImage(full, 0, 0, small.width, small.height);
-  return small.convertToBlob({ type: 'image/png' });
-};
 
 export interface IStillFlashResult {
   summary?: IFlashSummary;
-  filmstrip?: Blob[];
-  worst?: number;
 }
 
 export const measureBuiltFlashing = async (
@@ -75,7 +45,6 @@ export const measureBuiltFlashing = async (
   const meter = createFlashMeter(width, height);
   const tally = createFlashTally();
   const pixels = new Uint8Array(width * height * 4);
-  const keeper = createFilmstripKeeper(pixels.length);
   const tuner = createSceneTuner();
   const base = Object.fromEntries(
     pack.params.map((param) => [param.id, param.value]),
@@ -93,7 +62,6 @@ export const measureBuiltFlashing = async (
       gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
       const reading = meter.frame(pixels, stepMs);
       tally.add(reading, heard.musicSeconds ?? heard.timeSeconds);
-      keeper.push(pixels, reading.area);
       if ((index + 1) % PROGRESS_EVERY === 0 || index === frames.length - 1) {
         progress(index + 1, frames.length);
       }
@@ -101,15 +69,5 @@ export const measureBuiltFlashing = async (
   } finally {
     program.dispose();
   }
-  const strip = keeper.strip();
-  const encoded = await Promise.all(
-    strip.frames.map((kept) => encodeStripFrame(kept, width, height)),
-  );
-  const filmstrip = encoded.filter((blob): blob is Blob => blob !== undefined);
-  return {
-    summary: tally.summary(),
-    ...(filmstrip.length === encoded.length
-      ? { filmstrip, worst: strip.worst }
-      : {}),
-  };
+  return { summary: tally.summary() };
 };

@@ -6,9 +6,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
 import type { TDialView } from './dialGesture';
-import KnobDial from './KnobDial';
+import KnobDrawing, { knobClassOf } from './KnobDrawing';
 import parseTypedNumber from './typedNumber';
 import { useTranslation } from '../utils/I18nContext';
+import { useKnobDesign } from '../utils/knobDesign';
 import '../styles/Knob.scss';
 
 interface IKnobViewProps {
@@ -34,6 +35,10 @@ interface ITyping {
  * detents of `SteppedKnob` — the dial looks the same, so only the hand can
  * tell which one it is turning.
  *
+ * Which dial that is, is the listener's choice (`knobDesign.ts`, picked in
+ * the titlebar menu's Controls): the same box, reading and gesture round
+ * the app's own drawing or a Store pack's (`KnobDrawing`).
+ *
  * The reading stands under the knob, never on it: with a number printed on
  * its face a knob reads as a readout, and a row of them at rest was a row of
  * dark discs with digits on ("I dont even see the nobs").
@@ -55,6 +60,7 @@ interface ITyping {
  */
 const KnobView = ({ view, unit, isDisabled }: IKnobViewProps) => {
   const { t } = useTranslation();
+  const design = useKnobDesign();
   const {
     inputRef,
     clampedProgress,
@@ -121,11 +127,12 @@ const KnobView = ({ view, unit, isDisabled }: IKnobViewProps) => {
       className={`knob-readout${isLit ? ' is-lit' : ''}${isDisabled ? ' is-disabled' : ''}`}
     >
       <div
-        className={`knob${isDisabled ? ' knob--disabled' : ''}`}
+        className={`knob ${knobClassOf(design)}${isDisabled ? ' knob--disabled' : ''}`}
         // eslint-disable-next-line react/jsx-props-no-spreading -- the dial gesture is one group of handlers, named together
         {...dialProps}
       >
-        <KnobDial
+        <KnobDrawing
+          design={design}
           progress={clampedProgress}
           arcStart={arcStart}
           arcLength={arcLength}

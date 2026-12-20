@@ -32,9 +32,17 @@ import {
  *
  * The bars are drawn three times — a cyan ghost to one side, a magenta one
  * to the other, the true bars over both — and the split widens on the kick
- * and shivers with the treble. Every beat tears a few strips of the picture
- * sideways for a moment, and scanlines run across every bar. With Lit peaks
- * a split cap is held over each bar and falls back.
+ * and shivers with the treble. Every beat tears a couple of strips of the
+ * picture, which slide sideways and back, and scanlines run across every
+ * bar. With Lit peaks a split cap is held over each bar and falls back.
+ *
+ * NOTHING HERE JUMPS IN A FRAME (Ivan, 2026-12-16, of the Arcade theme's
+ * graph: "too flashy ... not good for people"). The split used to follow the
+ * beat's pulse, which is 1 the frame a beat lands, so both ghosts leapt 7 px
+ * across every bar at once, and a torn strip appeared pushed and vanished
+ * 170 ms later: the whole graph strobed on the beat, 43 % of it at once by
+ * the scenes' flash meter (WCAG's line is 25 %). The split now eases towards
+ * the beat and back, and a tear slides out and returns over half a second.
  *
  * Pieces is how many bars and Gap the space between them; Colour by colours
  * the true bars across the row, up their height, in one colour, or each by
@@ -48,14 +56,28 @@ import {
  * functions below for the look's GPU painting (`engineLooks/glitchBarsLook.ts`).
  */
 export const MIN_PITCH = 4;
-/** How long a torn strip stays torn, and how many a beat tears. */
-const TEAR_MS = 170;
-const TEARS_PER_BEAT = 3;
+/**
+ * How long a torn strip stays torn, and how many a beat tears: long enough
+ * that its slide out and back is a movement, not a flicker.
+ */
+const TEAR_MS = 520;
+const TEARS_PER_BEAT = 2;
+/** The farthest a strip is pushed, in CSS pixels, before the bass widens it. */
+const TEAR_REACH = 36;
+/**
+ * How fast the ghosts' split follows the beat, as time constants: up within
+ * about a tenth of a second, back over a third, so a kick opens it without a
+ * leap.
+ */
+const SPLIT_RISE_MS = 110;
+const SPLIT_FALL_MS = 340;
 
 export interface ITear {
-  /** Where the strip is, as shares of the band, and how far it is pushed. */
+  /** Where the strip is, as shares of the band. */
   from: number;
   depth: number;
+  /** How far it is pushed at the height of its slide, and now. */
+  reach: number;
   shift: number;
   age: number;
 }
@@ -65,14 +87,20 @@ export interface IGlitchBarsState {
   peaks: IPeakHold;
   tears: ITear[];
   seed: number;
+  /** How far the ghosts stand apart now, eased (`stepGlitchSplit`). */
+  split: number;
   scanlines?: CanvasPattern | null;
 }
+
+/** The ghosts' split with no beat and no treble. */
+const SPLIT_REST = 1.5;
 
 export const createGlitchBarsState = (): IGlitchBarsState => ({
   row: createPieceRow(),
   peaks: createPeakHold(),
   tears: [],
   seed: 0,
+  split: SPLIT_REST,
 });
 
 /** One dark line every three pixels, as a pattern to fill bars with. */
@@ -98,9 +126,25 @@ export const glitchStand = (band: IAnalysisBand): ISceneStand => ({
   reach: (band.bottom - band.top) * 0.9,
 });
 
-/** How far the ghosts split, wider on the kick and shivering with the treble. */
-export const glitchSplit = (music: Pick<ISceneMusic, 'pulse' | 'treble'>) =>
-  1.5 + music.pulse * 7 + music.treble * 2.5;
+/** How far the ghosts would split now: wider on the kick, with the treble. */
+export const glitchSplitTarget = (
+  music: Pick<ISceneMusic, 'pulse' | 'treble'>,
+) => SPLIT_REST + music.pulse * 5 + music.treble * 2;
+
+/**
+ * The ghosts' split this frame, eased towards `glitchSplitTarget` so the
+ * beat's pulse, which is 1 the frame it lands, opens it without a leap.
+ */
+export const stepGlitchSplit = (
+  state: IGlitchBarsState,
+  music: Pick<ISceneMusic, 'pulse' | 'treble'>,
+  deltaMs: number,
+): number => {
+  const target = glitchSplitTarget(music);
+  const time = target > state.split ? SPLIT_RISE_MS : SPLIT_FALL_MS;
+  state.split += (target - state.split) * (1 - Math.exp(-deltaMs / time));
+  return state.split;
+};
 
 /** How bright the ghosts burn. */
 export const ghostLight = (glow: number): number => 0.5 + glow * 0.35;
@@ -109,7 +153,11 @@ export const ghostLight = (glow: number): number => 0.5 + glow * 0.35;
 export const GHOST_LEFT: readonly [number, number, number] = [0, 240, 255];
 export const GHOST_RIGHT: readonly [number, number, number] = [255, 0, 200];
 
-/** A beat tears a few strips; a tear lasts a moment and heals. */
+/**
+ * A beat tears a couple of strips; each slides sideways and back, its push
+ * following a sine's square from nothing to `reach` and back to nothing
+ * over `TEAR_MS`, so no frame moves it much further than the last.
+ */
 export const tearSignal = (
   state: IGlitchBarsState,
   music: Pick<ISceneMusic, 'onBeat' | 'bass'>,
@@ -120,14 +168,17 @@ export const tearSignal = (
       state.seed += 1;
       state.tears.push({
         from: hash01(state.seed * 1.9) * 0.9,
-        depth: 0.015 + 0.06 * hash01(state.seed * 3.3),
-        shift: (hash01(state.seed * 5.1) - 0.5) * 60 * (0.4 + music.bass),
+        depth: 0.015 + 0.05 * hash01(state.seed * 3.3),
+        reach:
+          (hash01(state.seed * 5.1) - 0.5) * TEAR_REACH * (0.4 + music.bass),
+        shift: 0,
         age: 0,
       });
     }
   }
   state.tears = state.tears.filter((tear) => {
     tear.age += deltaMs;
+    tear.shift = tear.reach * Math.sin((Math.PI * tear.age) / TEAR_MS) ** 2;
     return tear.age < TEAR_MS;
   });
 };
@@ -138,7 +189,7 @@ const drawCopy = (
   state: IGlitchBarsState,
   body: Path2D | undefined,
 ): void => {
-  const { context, plot, colours, music, look } = frame;
+  const { context, plot, colours, look } = frame;
   const { row } = state;
   const depth = band.bottom - band.top;
   const { floor, up, reach } = glitchStand(band);
@@ -173,7 +224,7 @@ const drawCopy = (
     }
   }
   const whole = figureInk(context, frame, span, 1);
-  const split = glitchSplit(music);
+  const { split } = state;
   const ghost = ghostLight(frame.glow);
 
   /** The whole picture once, pushed `shift` pixels sideways. */
@@ -252,6 +303,7 @@ export const drawGlitchBars = (
   const row = layPieces(frame, state.row, MIN_PITCH);
   const falling = holdPeaks(state.peaks, row.levels, row.count, frame.deltaMs);
   tearSignal(state, music, frame.deltaMs);
+  stepGlitchSplit(state, music, frame.deltaMs);
   const body = frame.look.textured ? new Path2D() : undefined;
   frame.bands.forEach((band) => drawCopy(frame, band, state, body));
   return {

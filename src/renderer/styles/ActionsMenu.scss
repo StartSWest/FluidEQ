@@ -4,6 +4,7 @@
 @use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+@use 'themeColourReset';
 
 // The actions menu: the engine, the commands, then the settings tray.
 //
@@ -52,11 +53,36 @@
   column-rule: 1px solid $menu-rule;
 }
 
+// The look and the Features column (`FeaturesSection`), as one item of the row
+// above: it starts at one column's width, so beside the commands it takes
+// whatever room is left, and the Features column wraps under the look when
+// that room holds only one of them.
+// The commands keep their own width; the room left over is the side's, so
+// the look and the Features column stand beside each other whenever the
+// window holds them both.
+.actions-menu__columns > .actions-menu__column {
+  flex-grow: 0;
+}
+
+.actions-menu__side {
+  display: flex;
+  min-width: 280px;
+  flex: 1 1 280px;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px 16px;
+  column-rule: 1px solid $menu-rule;
+}
+
 .actions-menu__column {
   display: grid;
   min-width: 280px;
   flex: 1 1 auto;
   gap: 2px;
+  // Packed at the top: with the look and the Features column stacked beside
+  // it, the commands' column is the shorter, and stretched rows stood the
+  // commands apart by a hundred pixels each (Russian, 1500 wide).
+  align-content: start;
 
   // The look's tray heads its column, level with the engine card beside it,
   // and runs down to the foot of the other column, where its last row (Set
@@ -360,58 +386,6 @@
   justify-self: end;
 }
 
-// Two small keys side by side, for a choice between two looks
-// (`SliderHandlePicker`): the tray's 28px, the language list's edge and
-// well, the chosen one lit in the accent like a pressed key.
-.menu-preference__choices {
-  display: flex;
-  justify-self: end;
-  gap: 4px;
-}
-
-.menu-preference__choice {
-  display: grid;
-  width: 36px;
-  height: $control-height-xs;
-  place-items: center;
-  padding: 0;
-  border-radius: $radius-xs;
-  cursor: pointer;
-  // The line tier, the chosen look lit (`_buttonFaces.scss`); it had a
-  // white hairline over the switches' well and a tint of its own.
-  @include button-line;
-
-  &.is-on {
-    @include button-on;
-  }
-}
-
-// What each key puts on the sliders: a ring round a dot, a cap with its line
-// across.
-.slider-handle-glyph {
-  box-sizing: border-box;
-  border: 1.6px solid currentColor;
-
-  &--round {
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle,
-      currentColor 0 1.8px,
-      transparent 2.4px
-    );
-  }
-
-  &--rect {
-    width: 17px;
-    height: 10px;
-    border-radius: 2.5px;
-    background: linear-gradient(currentColor, currentColor) center / 100% 1.6px
-      no-repeat;
-  }
-}
-
 // Under the switch while the choice and the running window differ: it is how
 // the window launches, so a new choice needs a restart, and that is an
 // instruction, not decoration — readable ink, not the disabled grey.
@@ -496,5 +470,150 @@
   .arrow {
     margin-left: 8px;
     color: $text-accent;
+  }
+}
+
+// The looks from the Store the window wears (`WornLooksSection`): a heading
+// as the Controls picker's groups have, then one row each in the tray's
+// grid, its name a key that opens the Store and a cross that takes it off.
+.worn-looks__title {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  color: $text-faint;
+  font-size: $text-micro;
+  font-weight: $weight-bold;
+  text-transform: uppercase;
+  @include tracking(0.06em);
+}
+
+// Above the Sliders row and under its Size and Texture rows: the three read
+// as the sliders' own section, not as settings of the whole menu. The menu's
+// own hairline, across the tray's full width.
+.worn-looks__rule {
+  height: 0;
+  margin: 4px 0;
+  grid-column: 1 / -1;
+  border-top: 1px solid $menu-rule;
+}
+
+.worn-looks__control {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-self: end;
+  gap: 2px;
+}
+
+.worn-looks__choose {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 13em;
+  height: $control-height-xs;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 4px;
+  border-radius: $radius-xs;
+  color: $text-primary;
+  cursor: pointer;
+  font-size: $text-small;
+  @include button-line;
+
+  // No picture (FluidEQ's own theme, skin or graph style): the name keeps
+  // the key's even inset.
+  &:not(:has(.worn-looks__thumb)) {
+    padding-left: 10px;
+  }
+}
+
+.worn-looks__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &.is-own {
+    color: $text-muted;
+  }
+}
+
+.worn-looks__off {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-xs;
+  background: none;
+  color: $text-muted;
+  cursor: pointer;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: 1.6;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: $text-primary;
+    background: color-mix(in srgb, $edge-tint 10%, transparent);
+  }
+
+  // Nothing to take off: the place stays, so the names line up, unseen.
+  &.is-empty {
+    visibility: hidden;
+  }
+}
+
+// What a row wears, seen (`WornThumb`): a Store look's picture in a small
+// frame of the key's own height, or the handle and the knob drawn as worn.
+//
+// Two classes deep, and its own place in the row said outright: a Store
+// picture also wears `.look-picture` (`_galleryLooks.scss`), whose full width
+// and own shape would otherwise win or lose by which sheet loaded last.
+.worn-looks__choose .worn-looks__thumb {
+  position: relative;
+  display: inline-flex;
+  width: 34px;
+  height: 20px;
+  aspect-ratio: auto;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 3px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &.is-art {
+    width: 26px;
+    // What is worn, not how large: the handle at the app's own size.
+    --handle-size: 1;
+    --handle-size-across: 1;
+
+    .slider-art,
+    .knob-art {
+      zoom: 0.6;
+    }
+
+    // The handle alone: no travel, so no rail and no fill.
+    .slider-art {
+      --art-slot: var(--art-across);
+      --art-length: var(--art-thumb);
+    }
+
+    .slider-art__groove,
+    .slider-art__fill {
+      display: none;
+    }
   }
 }

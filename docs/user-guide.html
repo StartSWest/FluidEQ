@@ -443,32 +443,36 @@
           ><a href="#songs">14 &nbsp; Auto EQ: each song’s sound</a
           ><a href="#config">15 &nbsp; Inspect &amp; back up a chain</a
           ><a href="#dsp">16 &nbsp; Explore the DSP rack</a
-          ><a href="#normalizer">17 &nbsp; Normalizer and live level control</a
-          ><a href="#denoise">18 &nbsp; Denoise &amp; source analysis</a
-          ><a href="#deesser">19 &nbsp; De-esser: soften sharp voices</a
-          ><a href="#dynamics">20 &nbsp; Dynamics: quiet and loud passages</a
-          ><a href="#room">21 &nbsp; The Room: surround on headphones</a
-          ><a href="#crossfade">22 &nbsp; Crossfade and custom fade curves</a
-          ><a href="#mic">23 &nbsp; Your microphone’s sound</a
+          ><a href="#smarteq">17 &nbsp; Smart EQ: a preset with no AI</a
+          ><a href="#tune">18 &nbsp; Tune with AI</a
+          ><a href="#ownai">19 &nbsp; Use your own AI</a
+          ><a href="#normalizer">20 &nbsp; Normalizer and live level control</a
+          ><a href="#denoise">21 &nbsp; Denoise &amp; source analysis</a
+          ><a href="#deesser">22 &nbsp; De-esser: soften sharp voices</a
+          ><a href="#knobeq">23 &nbsp; Knob EQ: shape the sound by ear</a
+          ><a href="#dynamics">24 &nbsp; Dynamics: quiet and loud passages</a
+          ><a href="#room">25 &nbsp; The Room: surround on headphones</a
+          ><a href="#crossfade">26 &nbsp; Crossfade and custom fade curves</a
+          ><a href="#mic">27 &nbsp; Your microphone’s sound</a
           ><span class="part">See your music</span
-          ><a href="#graph">24 &nbsp; The graph and its controls</a
-          ><a href="#looks">25 &nbsp; Styles and scenes</a
+          ><a href="#graph">28 &nbsp; The graph and its controls</a
+          ><a href="#looks">29 &nbsp; Styles and scenes</a
           ><span class="part">Scenes and your account</span
-          ><a href="#plus">26 &nbsp; Your account, Plus and credits</a
-          ><a href="#gallery">27 &nbsp; The Scenes gallery</a
-          ><a href="#studio">28 &nbsp; Make scenes in the Studio</a
-          ><a href="#desktop">29 &nbsp; The desktop background</a
-          ><a href="#lighting">30 &nbsp; Dynamic lighting (beta)</a
+          ><a href="#plus">30 &nbsp; Your account, Plus and credits</a
+          ><a href="#gallery">31 &nbsp; The Scenes gallery</a
+          ><a href="#studio">32 &nbsp; Make scenes in the Studio</a
+          ><a href="#desktop">33 &nbsp; Desktop backgrounds</a
+          ><a href="#lighting">34 &nbsp; Dynamic lighting (beta)</a
           ><span class="part">Listen, sing and share</span
-          ><a href="#online">31 &nbsp; Listen with Online Media</a
-          ><a href="#library">32 &nbsp; Browse and tidy your Library</a
-          ><a href="#queue">33 &nbsp; Records, Up next and lyrics</a
-          ><a href="#karaoke">34 &nbsp; Sing with Karaoke</a
-          ><a href="#maker">35 &nbsp; Create in Karaoke Maker</a
-          ><a href="#share">36 &nbsp; Share audio between computers</a
+          ><a href="#online">35 &nbsp; Listen with Online Media</a
+          ><a href="#library">36 &nbsp; Browse and tidy your Library</a
+          ><a href="#queue">37 &nbsp; Records, Up next and lyrics</a
+          ><a href="#karaoke">38 &nbsp; Sing with Karaoke</a
+          ><a href="#maker">39 &nbsp; Create in Karaoke Maker</a
+          ><a href="#share">40 &nbsp; Share audio between computers</a
           ><span class="part">When you need help</span
-          ><a href="#trouble">37 &nbsp; When something sounds wrong</a
-          ><a href="#forum">38 &nbsp; Ask in the Forum</a>
+          ><a href="#trouble">41 &nbsp; When something sounds wrong</a
+          ><a href="#forum">42 &nbsp; Ask in the Forum</a>
         </nav>
       </aside>
       <main>
@@ -481,7 +485,7 @@
             at your own pace.
           </p>
           <span class="badge"
-            >38 chapters · 60 pictures of the interface · Offline</span
+            >42 chapters · 70 pictures of the interface · Offline</span
           >
           <p><strong>In FluidEQ: Help → User guide, or press F1.</strong></p>
           <button type="button" id="print">Print / Save as PDF</button>
@@ -512,8 +516,8 @@
               aria-label="Enlarge screenshot: Your first five minutes"
               ><img
                 src="help/eq-page.png"
-                width="2124"
-                height="1530"
+                width="1992"
+                height="1432"
                 alt="Your first five minutes"
                 loading="lazy"
             /></a>
@@ -557,7 +561,8 @@
                 ><span class="name"><strong>Processing delay</strong></span
                 ><span class="text"
                   >How late the engine plays the sound on this output. Press it
-                  to see which stage adds what.</span
+                  for every filter that is on and the delay it adds; a filter
+                  switched off adds none.</span
                 ></span
               >
             </li>
@@ -639,8 +644,8 @@
               aria-label="Enlarge screenshot: The header, up to the signal"
               ><img
                 src="help/header-left.png"
-                width="2124"
-                height="224"
+                width="1992"
+                height="282"
                 alt="The header, up to the signal"
                 loading="lazy"
             /></a>
@@ -650,9 +655,10 @@
             <li>
               <span class="n">1</span
               ><span
-                ><span class="name"><strong>Scenes</strong></span
+                ><span class="name"><strong>Plus</strong></span
                 ><span class="text"
-                  >Scenes: the gallery, the Studio and Dynamic lighting.</span
+                  >Scenes and their Studio, looks for FluidEQ itself, the Plus
+                  subscription and Dynamic lighting.</span
                 ></span
               >
             </li>
@@ -714,8 +720,8 @@
               aria-label="Enlarge screenshot: The header, after the signal"
               ><img
                 src="help/header-right.png"
-                width="1774"
-                height="216"
+                width="1860"
+                height="350"
                 alt="The header, after the signal"
                 loading="lazy"
             /></a>
@@ -765,7 +771,10 @@
               ><span
                 ><span class="name"><strong>Support the work</strong></span
                 ><span class="text"
-                  >Ways to support the work on FluidEQ.</span
+                  >Fluid, FluidEQ’s pet. A press opens the maker’s note, with
+                  the ways to support the work. Each way has a QR code a phone
+                  can scan, and Share FluidEQ makes a card that carries a code
+                  to the support page.</span
                 ></span
               >
             </li>
@@ -774,28 +783,41 @@
               ><span
                 ><span class="name"><strong>FluidEQ actions</strong></span
                 ><span class="text"
-                  >Two columns. Commands and behaviour: the engine, Fix audio
+                  >Three columns. Commands and behaviour: the engine, Fix audio
                   problems, Restart Windows audio, the On/off key (a shortcut
                   that turns all FluidEQ processing off and on while another app
                   is in front; none at first, and a card above your other
                   windows confirms each switch), importing EQ settings or an
                   impulse response, Processes, Reset all settings, animations,
-                  Start with Windows and the language. Looks: Brightness, Tint
-                  and its second colour, Tint app icon, the EQ sliders and Set
-                  as desktop background.</span
+                  Start with Windows and the language. Look: every part the
+                  window wears, each with its picture, to choose another in Plus
+                  or take it off; Brightness, Tint and its second colour, Tint
+                  app icon and Zoom. Features: the parts of FluidEQ that
+                  run.</span
                 ></span
               >
             </li>
             <li>
               <span class="n">7</span
               ><span
+                ><span class="name"
+                  ><strong>Share a picture of FluidEQ</strong></span
+                ><span class="text"
+                  >Takes a picture of FluidEQ’s window and puts it on your
+                  clipboard, ready to paste in the forum.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">8</span
+              ><span
                 ><span class="name"><strong>Help</strong></span
                 ><span class="text"
                   >This guide, What’s new, Full release notes, Forum, the audio
-                  troubleshooter, Report a problem and About FluidEQ. Full
-                  release notes opens all the notes directly. About has links to
-                  its sections and, where the support link is available, a Buy
-                  Me a Coffee card with a QR code.</span
+                  troubleshooter, Report a problem, Support the work and About
+                  FluidEQ. Full release notes opens all the notes directly.
+                  About has links to its sections and, where the support link is
+                  available, a Buy Me a Coffee card with a QR code.</span
                 ></span
               >
             </li>
@@ -807,7 +829,7 @@
               aria-label="Enlarge screenshot: The left rail"
               ><img
                 src="help/rail-left.png"
-                width="428"
+                width="504"
                 height="2020"
                 alt="The left rail"
                 loading="lazy"
@@ -855,7 +877,9 @@
               ><span
                 ><span class="name"><strong>Response graph</strong></span
                 ><span class="text"
-                  >Shows or hides the response graph.</span
+                  >Shows or hides the response graph on this page. Under any
+                  page but EQ, the tabs along the graph’s top open Your EQ,
+                  Preset and Tone in its place.</span
                 ></span
               >
             </li>
@@ -871,10 +895,58 @@
               >
             </li>
           </ol>
+          <h3>Features, in the ≡ menu</h3>
+          <figure>
+            <a
+              href="help/menu-features.png"
+              aria-label="Enlarge screenshot: Features, in the ≡ menu"
+              ><img
+                src="help/menu-features.png"
+                width="914"
+                height="1602"
+                alt="Features, in the ≡ menu"
+                loading="lazy"
+            /></a>
+            <figcaption>Features, in the ≡ menu · FluidEQ</figcaption>
+          </figure>
+          <ol class="controls">
+            <li>
+              <span class="n">1</span
+              ><span
+                ><span class="name"><strong>Ways to start</strong></span
+                ><span class="text"
+                  >Everything, Sound and player, Audio processing only or
+                  Headphone EQ only sets every switch at once. Your own choice
+                  lights up when the switches match none of them.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">2</span
+              ><span
+                ><span class="name"><strong>A part</strong></span
+                ><span class="text"
+                  >Switches one part on or off, at once and with no restart.
+                  Off, its tab leaves the header, nothing of it runs, and its
+                  settings wait for it. Point at it to read what stops.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">3</span
+              ><span
+                ><span class="name"><strong>EQ and audio engine</strong></span
+                ><span class="text"
+                  >The EQ and the audio engine never go off, and neither does
+                  Plus.</span
+                ></span
+              >
+            </li>
+          </ol>
           <h3>Try it</h3>
           <ol>
             <li>
-              Open a page from the header: Scenes, Share Audio, Mic, Gaming Lab,
+              Open a page from the header: Plus, Share Audio, Mic, Gaming Lab,
               EQ, DSP, Library, Karaoke, Online Media.
             </li>
             <li>
@@ -901,25 +973,50 @@
               Searches ignore case, accents, spaces and punctuation: typing kpop
               matches K-pop.
             </li>
+            <li>
+              Press the preset’s name over the audio signal to pick another;
+              Last used also lists the sound a song or an album put on.
+            </li>
+            <li>
+              Zoom, in the ≡ menu’s Look column, sizes everything to 75%, 100%,
+              125% or 150%, and Ctrl with +, − or 0 steps through the same four.
+              On a screen narrower than 2K FluidEQ already draws its controls
+              smaller, so as much fits at 100%.
+            </li>
+            <li>
+              In the ≡ menu’s Features column, switch off the parts of FluidEQ
+              you do not use: DSP, Mic, Gaming Lab, Library, Karaoke, Online
+              Media or Share Audio. Off, a part leaves the header and runs
+              nothing, at once and with no restart, and its settings wait for
+              you. Everything, Sound and player, Audio processing only and
+              Headphone EQ only switch several at once; the EQ, the audio engine
+              and Plus are always on.
+            </li>
           </ol>
           <aside class="tip">
             <strong>Good to know</strong>
             <p>
               Help opens this guide, What’s new, the audio troubleshooter and
-              Report a problem. The ≡ menu beside it has two columns. On the
+              Report a problem. The ≡ menu beside it has three columns. On the
               left: the engine card, Fix audio problems, Restart Windows audio,
               the On/off key, importing EQ settings or an impulse response,
               Processes, which shows what each part of FluidEQ is using, Reset
               all settings, animations, Start with Windows (FluidEQ then starts
               in the tray, shaping your sound with no window open) and the
-              language. On the right, the window’s looks: Brightness, Tint (its
-              two swatches are the window’s colour and a second one for a
-              gradient), Tint app icon (off at first; it puts the taskbar, tray
-              and tray-menu icons in the window’s colours), the EQ sliders and
-              Set as desktop background. Notices stack at the bottom right of
-              the window. The switch after the menus turns the window into the
-              Compact player. At the largest zoom, tabs that no longer fit move
-              into the top of the ≡ menu, the least used first.
+              language. Then Look, what the window wears, each part with its
+              picture: the window theme with Brightness and Tint under it
+              (Tint’s two swatches are the window’s colour and a second one for
+              a gradient), the DSP skin, the graph style, the top wave, the
+              meter, the sliders with their size, and the knobs. Press a part to
+              choose another in Plus, or its × to take it off. Under them, Tint
+              app icon (off at first; it puts the taskbar, tray and tray-menu
+              icons in the window’s colours) and Zoom. FluidEQ starts wearing
+              Blued Steel, a theme that comes with it: its × gives you the plain
+              window for good, and Reset all settings puts it on again. Last,
+              Features, the parts of FluidEQ that run. Notices stack at the
+              bottom right of the window. The switch after the menus turns the
+              window into the Compact player. At the largest zoom, tabs that no
+              longer fit move into the top of the ≡ menu, the least used first.
             </p>
           </aside>
         </section>
@@ -958,9 +1055,9 @@
                 ><span class="name"><strong>Player menu</strong></span
                 ><span class="text"
                   >Back to the full app or to one of its pages; the player’s own
-                  Brightness, Transparency or Tint, a scene’s Daylight, Tint app
-                  icon and the EQ sliders; Always on top, Fold to one line and
-                  Show the pet.</span
+                  Brightness, Transparency or Tint, over a scene its Blur and
+                  Daylight, and Tint app icon; Always on top, Fold to one line
+                  and Show the pet.</span
                 ></span
               >
             </li>
@@ -1070,7 +1167,7 @@
               ><img
                 src="help/player-sound.png"
                 width="1432"
-                height="890"
+                height="1056"
                 alt="Sound, your equaliser"
                 loading="lazy"
             /></a>
@@ -1146,6 +1243,17 @@
             <li>
               <span class="n">7</span
               ><span
+                ><span class="name"><strong>Punch</strong></span
+                ><span class="text"
+                  >How hard the music is pushed into the limiter: fuller between
+                  the hits, never over the ceiling. At 0 it is Auto normalize
+                  alone.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">8</span
+              ><span
                 ><span class="name"><strong>Quick layouts</strong></span
                 ><span class="text"
                   >How many bands: band counts that start every band at one Q,
@@ -1154,17 +1262,17 @@
               >
             </li>
             <li>
-              <span class="n">8</span
+              <span class="n">9</span
               ><span
                 ><span class="name"><strong>Clear EQ</strong></span
                 ><span class="text"
-                  >Sets every gain, and the Tone, to 0 dB and keeps your bands.
-                  Asks first.</span
+                  >Sets every gain to 0 dB and keeps your bands. Asks
+                  first.</span
                 ></span
               >
             </li>
             <li>
-              <span class="n">9</span
+              <span class="n">10</span
               ><span
                 ><span class="name"><strong>EQ mode</strong></span
                 ><span class="text"
@@ -1174,7 +1282,7 @@
               >
             </li>
             <li>
-              <span class="n">10</span
+              <span class="n">11</span
               ><span
                 ><span class="name"><strong>Auto EQ</strong></span
                 ><span class="text"
@@ -1192,7 +1300,7 @@
               ><img
                 src="help/player-queue.png"
                 width="1432"
-                height="984"
+                height="902"
                 alt="Up next"
                 loading="lazy"
             /></a>
@@ -1275,8 +1383,8 @@
               aria-label="Enlarge screenshot: The player’s menu"
               ><img
                 src="help/player-menu.png"
-                width="1054"
-                height="1316"
+                width="1056"
+                height="1320"
                 alt="The player’s menu"
                 loading="lazy"
             /></a>
@@ -1308,24 +1416,14 @@
                 ><span class="text"
                   >The player’s own Brightness, apart from the full app’s;
                   Transparency over a scene, or the window’s Tint over a
-                  standard style; a scene’s Daylight; and Tint app icon, off at
-                  first, for the taskbar icon, the tray icon and the icon in the
-                  tray’s menu in the window’s colours.</span
+                  standard style; a scene’s Blur and Daylight; and Tint app
+                  icon, off at first, for the taskbar icon, the tray icon and
+                  the icon in the tray’s menu in the window’s colours.</span
                 ></span
               >
             </li>
             <li>
               <span class="n">4</span
-              ><span
-                ><span class="name"><strong>EQ sliders</strong></span
-                ><span class="text"
-                  >Round handles or rectangular caps on the EQ’s sliders, here
-                  and on the EQ page.</span
-                ></span
-              >
-            </li>
-            <li>
-              <span class="n">5</span
               ><span
                 ><span class="name"><strong>Always on top</strong></span
                 ><span class="text"
@@ -1334,7 +1432,7 @@
               >
             </li>
             <li>
-              <span class="n">6</span
+              <span class="n">5</span
               ><span
                 ><span class="name"><strong>Fold to one line</strong></span
                 ><span class="text">Folds the player to one line.</span></span
@@ -1434,6 +1532,15 @@
               gallery in the full window, and Auto, in the look picker’s bar,
               switches scenes by itself in the Compact player too.
             </li>
+            <li>
+              Right-click a song in Up next for its menu, and a playlist to play
+              it, add it to Up next, rename it or delete it.
+            </li>
+            <li>
+              Over a scene, the grid key or Ctrl+G shows the graph’s grid on the
+              picture, and Blur in the mark’s menu softens what is behind the
+              keys.
+            </li>
           </ol>
           <aside class="tip">
             <strong>Good to know</strong>
@@ -1468,11 +1575,10 @@
             </li>
             <li>
               Play scenes: any graphics card or built-in graphics from 2013
-              onwards. At 1080p built-in graphics are enough; 4K, or a desktop
-              background on several screens at once, is happier with a dedicated
-              card. On a PC with two graphics cards scenes draw on the fast one,
-              and on a busy card FluidEQ draws the scene smaller and lets go of
-              the ones you cannot see.
+              onwards. At 1080p built-in graphics are enough; 4K is happier with
+              a dedicated card. On a PC with two graphics cards scenes draw on
+              the fast one, and on a busy card FluidEQ draws the scene smaller
+              and lets go of the ones you cannot see.
             </li>
             <li>
               Try the karaoke AI: separating a voice downloads a 713 MB model
@@ -1514,7 +1620,7 @@
               ><img
                 src="help/engine-dialog.png"
                 width="1730"
-                height="1522"
+                height="2104"
                 alt="The FluidEQ Engine"
                 loading="lazy"
             /></a>
@@ -1597,7 +1703,8 @@
             band acts, Gain sets the boost or cut, and Q sets its width: higher
             Q is narrower. Under the graph three tabs share the page: Your EQ,
             Preset and Tone, each a layer of its own. Begin with small, broad
-            changes and compare often.
+            changes and compare often. A small light beside a tab’s name says
+            that layer is shaping your sound now.
           </p>
           <h3>The tabs under the graph, on Your EQ</h3>
           <figure>
@@ -1606,8 +1713,8 @@
               aria-label="Enlarge screenshot: The tabs under the graph, on Your EQ"
               ><img
                 src="help/eq-tab-row.png"
-                width="2124"
-                height="170"
+                width="1992"
+                height="164"
                 alt="The tabs under the graph, on Your EQ"
                 loading="lazy"
             /></a>
@@ -1641,8 +1748,7 @@
                 ><span class="name"><strong>Tone</strong></span
                 ><span class="text"
                   >Low cut, High cut, Bass, Mid, Treble and Tilt: quick tone
-                  that leaves your bands as they are. It says Off while none is
-                  in use.</span
+                  that leaves your bands as they are.</span
                 ></span
               >
             </li>
@@ -1671,8 +1777,8 @@
               ><span
                 ><span class="name"><strong>Clear EQ</strong></span
                 ><span class="text"
-                  >Sets every gain, and the Tone, to 0 dB and keeps your bands.
-                  Asks first.</span
+                  >Sets every gain to 0 dB and keeps your bands. Asks
+                  first.</span
                 ></span
               >
             </li>
@@ -1739,8 +1845,8 @@
               aria-label="Enlarge screenshot: Your bands"
               ><img
                 src="help/eq-bands.png"
-                width="2124"
-                height="844"
+                width="1992"
+                height="788"
                 alt="Your bands"
                 loading="lazy"
             /></a>
@@ -1793,7 +1899,7 @@
               ><img
                 src="help/eq-band-popover.png"
                 width="1552"
-                height="1116"
+                height="1118"
                 alt="A band’s popover, while Shift is held"
                 loading="lazy"
             /></a>
@@ -1891,7 +1997,7 @@
               ><img
                 src="help/eq-band-menu.png"
                 width="652"
-                height="832"
+                height="940"
                 alt="A band&#39;s right-click menu"
                 loading="lazy"
             /></a>
@@ -1955,6 +2061,175 @@
               >
             </li>
           </ol>
+          <h3>The Preset tab, on Genre</h3>
+          <figure>
+            <a
+              href="help/eq-preset-tab.png"
+              aria-label="Enlarge screenshot: The Preset tab, on Genre"
+              ><img
+                src="help/eq-preset-tab.png"
+                width="1992"
+                height="982"
+                alt="The Preset tab, on Genre"
+                loading="lazy"
+            /></a>
+            <figcaption>The Preset tab, on Genre · FluidEQ</figcaption>
+          </figure>
+          <ol class="controls">
+            <li>
+              <span class="n">1</span
+              ><span
+                ><span class="name"><strong>Preset groups</strong></span
+                ><span class="text"
+                  >Yours, where New preset is, your Favourites, the classic
+                  presets and every genre, each with how many it holds.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">2</span
+              ><span
+                ><span class="name"><strong>From people</strong></span
+                ><span class="text"
+                  >Presets members share on the forum: Featured, the ones
+                  FluidEQ’s maker picks, and Community, all of them, by Top, New
+                  or This week. Try one before you keep it.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">3</span
+              ><span
+                ><span class="name"><strong>A preset</strong></span
+                ><span class="text"
+                  >Press it to play it; the one playing is lit. Its curve runs
+                  along its foot, its star keeps it in Favourites, and its menu
+                  has Edit a copy.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">4</span
+              ><span
+                ><span class="name"><strong>What it does</strong></span
+                ><span class="text"
+                  >The preset under the pointer, or the one playing: its curve,
+                  what its rack does stage by stage and, for a genre, its notes
+                  and records to hear it in.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">5</span
+              ><span
+                ><span class="name"><strong>Search presets</strong></span
+                ><span class="text"
+                  >Finds a preset by its name in every group at once, Featured
+                  and Community included.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">6</span
+              ><span
+                ><span class="name"><strong>New preset</strong></span
+                ><span class="text"
+                  >Makes a preset of your own, starting from one of these or
+                  from flat.</span
+                ></span
+              >
+            </li>
+          </ol>
+          <h3>The Tone tab</h3>
+          <figure>
+            <a
+              href="help/eq-tone-tab.png"
+              aria-label="Enlarge screenshot: The Tone tab"
+              ><img
+                src="help/eq-tone-tab.png"
+                width="1992"
+                height="672"
+                alt="The Tone tab"
+                loading="lazy"
+            /></a>
+            <figcaption>The Tone tab · FluidEQ</figcaption>
+          </figure>
+          <ol class="controls">
+            <li>
+              <span class="n">1</span
+              ><span
+                ><span class="name"><strong>Low cut</strong></span
+                ><span class="text"
+                  >Low cut at 20 Hz. At 0 it is off; turn it up for a steeper
+                  cut, 12 or 24 dB per octave.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">2</span
+              ><span
+                ><span class="name"><strong>Bass, Mid and Treble</strong></span
+                ><span class="text"
+                  >The bottom, the middle and the top, as a hi-fi amplifier’s
+                  dials: shelves at 100 Hz and 10 kHz and a broad bell at 1 kHz,
+                  up to 16 dB either way. Ctrl+click puts a dial back at
+                  0.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">3</span
+              ><span
+                ><span class="name"><strong>Tilt</strong></span
+                ><span class="text"
+                  >Turns the whole balance around 700 Hz at once: right is
+                  brighter, more treble and less bass; left is warmer. Up to 6
+                  dB at each end.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">4</span
+              ><span
+                ><span class="name"><strong>High cut</strong></span
+                ><span class="text"
+                  >High cut at 20 kHz. At 0 it is off; turn it up for a steeper
+                  cut, 12 or 24 dB per octave.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">5</span
+              ><span
+                ><span class="name"><strong>The Tone line</strong></span
+                ><span class="text"
+                  >Bass, Mid, Treble and Tilt are a layer of their own, drawn as
+                  the Tone line on the graph. Your bands stay as you set
+                  them.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">6</span
+              ><span
+                ><span class="name"><strong>Curves</strong></span
+                ><span class="text"
+                  >Where the Tone’s own line is switched off and on, without
+                  touching the dials.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">7</span
+              ><span
+                ><span class="name"><strong>Reset Tone</strong></span
+                ><span class="text"
+                  >Puts every dial and both cuts back to 0. Clear, on Your EQ,
+                  leaves the Tone as it is.</span
+                ></span
+              >
+            </li>
+          </ol>
           <h3>Try it</h3>
           <ol>
             <li>
@@ -1996,15 +2271,20 @@
             </li>
             <li>
               A preset of your own (Preset → New preset) starts its curve from a
-              preset or flat; you shape it on the graph and its rack on the DSP
-              page. Its card’s Share menu posts it with Share with the
-              community…, makes a short link that opens it on fluideq.com and in
-              FluidEQ with Copy share link, and writes it as a file or an
-              Equalizer APO curve with Export…; Import on the Preset tab reads a
-              pasted post, a link or a file. A shared preset shows its ratings
-              in its notes on the Preset tab: Rate gives it one to five stars
-              and a few words, and Report sends one that breaks the rules to
-              FluidEQ’s maker.
+              preset or flat; you shape its curve and its rack on the DSP page,
+              where it opens on the Curve under a violet bar with Save preset
+              and Discard; with DSP switched off, the curve opens right on the
+              Preset tab under the same bar. Pick another preset or open another
+              page and the unsaved curve is kept, on a bar with Back to it, Save
+              preset and Discard, and it is still there after FluidEQ closes.
+              Its card’s Share menu posts it with Share with the community…,
+              makes a short link that opens it on fluideq.com and in FluidEQ
+              with Copy share link, and writes it as a file or an Equalizer APO
+              curve with Export…; Import on the Preset tab reads a pasted post,
+              a link or a file. A shared preset shows its ratings in its notes
+              on the Preset tab: Rate gives it one to five stars and a few
+              words, and Report sends one that breaks the rules to FluidEQ’s
+              maker.
             </li>
           </ol>
           <aside class="tip">
@@ -2041,7 +2321,7 @@
               ><img
                 src="help/eqmode-card.png"
                 width="1030"
-                height="1294"
+                height="1392"
                 alt="The EQ mode card"
                 loading="lazy"
             /></a>
@@ -2116,8 +2396,8 @@
               aria-label="Enlarge screenshot: Band designs"
               ><img
                 src="help/eqmode-designs.png"
-                width="972"
-                height="1104"
+                width="1048"
+                height="1106"
                 alt="Band designs"
                 loading="lazy"
             /></a>
@@ -2225,8 +2505,8 @@
               aria-label="Enlarge screenshot: Gaming Lab"
               ><img
                 src="help/gaming-lab.png"
-                width="2124"
-                height="558"
+                width="1992"
+                height="530"
                 alt="Gaming Lab"
                 loading="lazy"
             /></a>
@@ -2295,9 +2575,10 @@
               ><span
                 ><span class="name"><strong>Save as profile</strong></span
                 ><span class="text"
-                  >Saves the copy as a new profile or updates one of yours,
-                  resets it to its profile, renames it or deletes it. The
-                  profile itself never changes.</span
+                  >Saves the copy as a new profile or updates one of yours;
+                  edits one of yours, or a copy of a ready-made one, under the
+                  violet bar; renames, shares, resets or deletes. A ready-made
+                  profile never changes.</span
                 ></span
               >
             </li>
@@ -2329,8 +2610,8 @@
               aria-label="Enlarge screenshot: Gaming Lab"
               ><img
                 src="help/gaming-parts.png"
-                width="2124"
-                height="1842"
+                width="1992"
+                height="1670"
                 alt="Gaming Lab"
                 loading="lazy"
             /></a>
@@ -2356,8 +2637,8 @@
               aria-label="Enlarge screenshot: Gaming profiles"
               ><img
                 src="help/gaming-profiles.png"
-                width="2124"
-                height="488"
+                width="1992"
+                height="530"
                 alt="Gaming profiles"
                 loading="lazy"
             /></a>
@@ -2370,10 +2651,10 @@
                 ><span class="name"><strong>Gaming profiles</strong></span
                 ><span class="text"
                   >Open Gaming profiles to search by profile, game, curve or
-                  chain. The filters stay on one line and each kind of game has
-                  its own colour. Your saved profiles show their curve, Game
-                  filter levels and chain too. Use for a game starts a new
-                  copy.</span
+                  chain. FluidEQ’s own, Featured and Community each have their
+                  place, and each kind of game its colour. Your saved profiles
+                  show their curve, Game filter levels and chain, and Share. Use
+                  for a game starts a new copy.</span
                 ></span
               >
             </li>
@@ -2390,13 +2671,27 @@
             </li>
             <li>
               Press Try it now to put the game’s sound on. Pick a part on the
-              left — the Game filter, EQ, Curve or any DSP stage — and tune it
-              right there. Every change stays in this game’s copy.
+              left — the Game filter, the Curve or any other stage, grouped as
+              on the DSP page — and tune it right there. Every change stays in
+              this game’s copy. While the game’s sound is off no part is marked,
+              and pressing one puts the sound on and opens it.
             </li>
             <li>
               Save as profile keeps the copy as one of your own Gaming profiles
-              for other games, updates yours, resets the copy to its profile,
-              renames the copy or deletes it.
+              for other games, or updates yours. Edit opens one of yours, or a
+              copy of a ready-made profile, under the same violet bar as a
+              preset copy, with Save profile and Discard. Rename on one of yours
+              renames the profile itself, Share shares it, and the menu also
+              resets the copy to its profile or deletes it.
+            </li>
+            <li>
+              Open Gaming profiles for FluidEQ’s own, Featured (the ones FluidEQ
+              picks) and Community (what members share). Try on puts a shared
+              profile on the game being played, with a bar over the Lab: Use
+              keeps it as one of yours, Stop trying puts the game back as it
+              was. Share, on each of yours, shows it in Community, posts it on
+              the forum, copies a link or exports a file; Import takes a pasted
+              code or a file, and a link opens in the Gaming Lab.
             </li>
             <li>
               Start the game. A card on the desktop says its sound is on, and
@@ -2426,7 +2721,71 @@
             its background and dialogue. Start from that game’s profile, then
             tune its own copy while listening.
           </p>
-
+          <figure>
+            <a
+              href="help/dsp-gamefilter.png"
+              aria-label="Enlarge screenshot: The Game filter: steps, surroundings and voices"
+              ><img
+                src="help/dsp-gamefilter.png"
+                width="1992"
+                height="2022"
+                alt="The Game filter: steps, surroundings and voices"
+                loading="lazy"
+            /></a>
+            <figcaption>
+              The Game filter: steps, surroundings and voices · FluidEQ
+            </figcaption>
+          </figure>
+          <ol class="controls">
+            <li>
+              <span class="n">1</span
+              ><span
+                ><span class="name"><strong>Isolate</strong></span
+                ><span class="text"
+                  >Plays only what the filter changes.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">2</span
+              ><span
+                ><span class="name"><strong>What it did</strong></span
+                ><span class="text"
+                  >The last eight seconds: the quiet sounds it lifted and the
+                  blasts it held.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">3</span
+              ><span
+                ><span class="name"><strong>Footsteps</strong></span
+                ><span class="text"
+                  >Lift brings up quiet steps, reloads and doors; Calm holds
+                  loud blasts.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">4</span
+              ><span
+                ><span class="name"><strong>Dialogue</strong></span
+                ><span class="text"
+                  >Brings a centred voice forward; Make room lowers the rest
+                  while it speaks.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">5</span
+              ><span
+                ><span class="name"><strong>Environment</strong></span
+                ><span class="text"
+                  >Turns the game’s background down or up.</span
+                ></span
+              >
+            </li>
+          </ol>
           <h3>Try it</h3>
           <ol>
             <li>
@@ -2485,8 +2844,8 @@
               aria-label="Enlarge screenshot: Headphone correction &amp; imports"
               ><img
                 src="help/headphones-page.png"
-                width="2124"
-                height="814"
+                width="1992"
+                height="798"
                 alt="Headphone correction &amp; imports"
                 loading="lazy"
             /></a>
@@ -2664,8 +3023,8 @@
               aria-label="Enlarge screenshot: Use an impulse response"
               ><img
                 src="help/convolution-page.png"
-                width="2124"
-                height="1060"
+                width="1992"
+                height="1118"
                 alt="Use an impulse response"
                 loading="lazy"
             /></a>
@@ -2764,7 +3123,7 @@
               ><img
                 src="help/sound-panel.png"
                 width="1030"
-                height="1680"
+                height="2844"
                 alt="Devices, profiles &amp; second output"
                 loading="lazy"
             /></a>
@@ -2778,9 +3137,10 @@
               ><span
                 ><span class="name"><strong>Output device</strong></span
                 ><span class="text"
-                  >The output you are listening on, with its battery for
-                  Bluetooth headphones. OFF means your EQ does not reach it;
-                  ACTIVE, that Windows is playing through it.</span
+                  >The output you are listening on, with the profile it plays
+                  and the battery of Bluetooth headphones. OFF means your EQ
+                  does not reach it; ACTIVE, that Windows is playing through
+                  it.</span
                 ></span
               >
             </li>
@@ -2817,6 +3177,30 @@
             <li>
               <span class="n">5</span
               ><span
+                ><span class="name"
+                  ><strong>This output’s own effects</strong></span
+                ><span class="text"
+                  >What the output’s maker and Windows run on it beside the
+                  FluidEQ Engine, each by its name. The switch takes them all
+                  off or puts them back exactly, with Windows’ permission each
+                  way.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">6</span
+              ><span
+                ><span class="name"><strong>Windows spatial sound</strong></span
+                ><span class="text"
+                  >Windows’ spatial sound on this output, by its name. It plays
+                  beside FluidEQ, and only Windows’ Sound page turns it
+                  off.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">7</span
+              ><span
                 ><span class="name"><strong>One player at a time</strong></span
                 ><span class="text"
                   >Starting something in FluidEQ pauses what plays elsewhere on
@@ -2825,7 +3209,7 @@
               >
             </li>
             <li>
-              <span class="n">6</span
+              <span class="n">8</span
               ><span
                 ><span class="name"><strong>Second output</strong></span
                 ><span class="text"
@@ -2837,7 +3221,7 @@
               >
             </li>
             <li>
-              <span class="n">7</span
+              <span class="n">9</span
               ><span
                 ><span class="name"><strong>Driver type</strong></span
                 ><span class="text"
@@ -2872,6 +3256,19 @@
               milliseconds; with Share Audio, another computer’s sound shows its
               own delay, the network included.
             </li>
+            <li>
+              Under the FluidEQ Engine, This output’s own effects lists what the
+              headset’s or sound card’s maker runs on it beside FluidEQ. Switch
+              it off to hear FluidEQ alone and on again to put everything back
+              exactly; Windows asks for permission each way. What plays inside
+              the device or its maker’s app is past any switch in Windows: turn
+              it off in that app. Windows’ spatial sound, when it is on, is
+              named under it, and only Windows’ Sound page turns it off.
+            </li>
+            <li>
+              A second output’s profile is renamed with the pencil beside it,
+              where it is picked.
+            </li>
           </ol>
           <aside class="tip">
             <strong>Good to know</strong>
@@ -2894,15 +3291,86 @@
             correction adds a measured correction on top. A song’s sound follows
             it to every output; the headphone correction stays the output’s.
           </p>
-
+          <figure>
+            <a
+              href="help/auto-eq.png"
+              aria-label="Enlarge screenshot: Auto EQ: each song’s sound"
+              ><img
+                src="help/auto-eq.png"
+                width="1464"
+                height="1782"
+                alt="Auto EQ: each song’s sound"
+                loading="lazy"
+            /></a>
+            <figcaption>Auto EQ: each song’s sound · FluidEQ</figcaption>
+          </figure>
+          <ol class="controls">
+            <li>
+              <span class="n">1</span
+              ><span
+                ><span class="name"><strong>The song playing</strong></span
+                ><span class="text"
+                  >The song, and what decides its sound. Press the preset’s name
+                  to see it.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">2</span
+              ><span
+                ><span class="name"><strong>Song sounds</strong></span
+                ><span class="text"
+                  >Save for this song keeps the sound you hear; it comes back
+                  when the song plays again.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">3</span
+              ><span
+                ><span class="name"><strong>Album sounds</strong></span
+                ><span class="text"
+                  >The sound the Library keeps for the song’s album. A song’s
+                  own sound comes first.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">4</span
+              ><span
+                ><span class="name"><strong>Smart correction</strong></span
+                ><span class="text"
+                  >A measured correction on top of whichever sound plays.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">5</span
+              ><span
+                ><span class="name"><strong>Tune with Smart EQ</strong></span
+                ><span class="text"
+                  >Makes a whole preset for the song or its album, with no AI.
+                  Tune with AI opens the chat instead.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">6</span
+              ><span
+                ><span class="name"><strong>Manage</strong></span
+                ><span class="text"
+                  >Every song and album with a saved sound, each with
+                  Forget.</span
+                ></span
+              >
+            </li>
+          </ol>
           <h3>Try it</h3>
           <ol>
             <li>
               Open Auto EQ at the end of Your EQ’s tools (it fills while any of
               its parts is on) and switch on Song sounds, Album sounds and Smart
-              correction as you like; each one turns off on its own. Measure
-              once, at the panel’s foot beside Manage, measures what plays one
-              time and applies it at once.
+              correction as you like; each one turns off on its own.
             </li>
             <li>
               While a song plays, press Save for this song to keep the sound you
@@ -2925,6 +3393,13 @@
               only in the Library.
             </li>
             <li>
+              A preset you edit while a song’s or album’s sound plays it, so
+              that it reads “Disco (modified)”, keeps playing as edited when the
+              next song asks for the same preset, from that album or any other.
+              Another preset, or None, still switches; when the loan ends your
+              own sound comes back as it was, and nothing is saved by itself.
+            </li>
+            <li>
               Manage lists every saved song and album, with Forget. Reset all
               settings turns Auto EQ off and keeps them.
             </li>
@@ -2933,6 +3408,17 @@
               what plays as a named EQ, update the one that is on, put another
               on, or open Manage saved EQs…. A song saved while a saved EQ is on
               follows it: update that EQ and the song plays the new version.
+            </li>
+            <li>
+              A song that arrives over Share Audio can bring its sound: Auto EQ
+              plays it as Shared, with that computer’s name, only where you keep
+              none of your own, and Save for this song keeps it.
+            </li>
+            <li>
+              A song or an album can have a preset of its own, made with Smart
+              EQ or Tune with AI and kept in a small file beside the music. It
+              comes first in that record’s Choose a sound and is in no other
+              list. It plays while Song sounds or Album sounds is on.
             </li>
           </ol>
           <aside class="tip">
@@ -2963,8 +3449,8 @@
               aria-label="Enlarge screenshot: Inspect &amp; back up a chain"
               ><img
                 src="help/config-page.png"
-                width="2124"
-                height="1604"
+                width="1992"
+                height="1772"
                 alt="Inspect &amp; back up a chain"
                 loading="lazy"
             /></a>
@@ -3075,8 +3561,8 @@
               aria-label="Enlarge screenshot: Explore the DSP rack"
               ><img
                 src="help/dsp-overview.png"
-                width="2124"
-                height="1104"
+                width="1992"
+                height="1156"
                 alt="Explore the DSP rack"
                 loading="lazy"
             /></a>
@@ -3145,6 +3631,16 @@
             <li>
               <span class="n">7</span
               ><span
+                ><span class="name"><strong>Knob EQ</strong></span
+                ><span class="text"
+                  >Bass, mid and treble on knobs, with Texture for analogue
+                  colour.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">8</span
+              ><span
                 ><span class="name"><strong>Bass Punch</strong></span
                 ><span class="text"
                   >Shapes the attack, sustain and bloom of the bass.</span
@@ -3152,7 +3648,7 @@
               >
             </li>
             <li>
-              <span class="n">8</span
+              <span class="n">9</span
               ><span
                 ><span class="name"><strong>Dimension</strong></span
                 ><span class="text"
@@ -3162,7 +3658,7 @@
               >
             </li>
             <li>
-              <span class="n">9</span
+              <span class="n">10</span
               ><span
                 ><span class="name"><strong>Room</strong></span
                 ><span class="text"
@@ -3172,7 +3668,7 @@
               >
             </li>
             <li>
-              <span class="n">10</span
+              <span class="n">11</span
               ><span
                 ><span class="name"><strong>Dynamics</strong></span
                 ><span class="text"
@@ -3183,7 +3679,7 @@
               >
             </li>
             <li>
-              <span class="n">11</span
+              <span class="n">12</span
               ><span
                 ><span class="name"><strong>Maximizer</strong></span
                 ><span class="text"
@@ -3193,7 +3689,7 @@
               >
             </li>
             <li>
-              <span class="n">12</span
+              <span class="n">13</span
               ><span
                 ><span class="name"><strong>Master</strong></span
                 ><span class="text"
@@ -3202,7 +3698,17 @@
               >
             </li>
             <li>
-              <span class="n">13</span
+              <span class="n">14</span
+              ><span
+                ><span class="name"><strong>Curve</strong></span
+                ><span class="text"
+                  >A preset’s or a game’s tone, played on top of Your EQ. Drag a
+                  dot to change it.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">15</span
               ><span
                 ><span class="name"><strong>Crossfade</strong></span
                 ><span class="text"
@@ -3211,7 +3717,7 @@
               >
             </li>
             <li>
-              <span class="n">14</span
+              <span class="n">16</span
               ><span
                 ><span class="name"><strong>Whole chain</strong></span
                 ><span class="text"
@@ -3221,18 +3727,31 @@
               >
             </li>
             <li>
-              <span class="n">15</span
+              <span class="n">17</span
               ><span
-                ><span class="name"><strong>Chain actions</strong></span
+                ><span class="name"><strong>Tune with AI</strong></span
                 ><span class="text"
-                  >Reset puts the chain back; Save keeps the rack as a chain of
-                  your own; Export and Import carry it to another
-                  computer.</span
+                  >A chat that measures a reference you name and puts a draft of
+                  the rack on for you to hear. It has a chapter of its
+                  own.</span
                 ></span
               >
             </li>
             <li>
-              <span class="n">16</span
+              <span class="n">18</span
+              ><span
+                ><span class="name"><strong>Chain actions</strong></span
+                ><span class="text"
+                  >Reset puts the chain back; Save keeps the rack as a chain of
+                  your own; Export and Import carry it to another computer.
+                  Update shows while one of your own presets plays changed, and
+                  puts the sound that is playing into it; FluidEQ’s own presets
+                  are never changed.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">19</span
               ><span
                 ><span class="name"><strong>Rack switches</strong></span
                 ><span class="text"
@@ -3243,7 +3762,7 @@
               >
             </li>
             <li>
-              <span class="n">17</span
+              <span class="n">20</span
               ><span
                 ><span class="name"><strong>Stage preset</strong></span
                 ><span class="text"
@@ -3262,8 +3781,10 @@
             </li>
             <li>
               Press a stage in the rail to open it, and switch it on with its
-              own switch. Its preset picker sets that stage alone, and Save
-              beside it keeps just that stage.
+              own switch; switched off, it is out of the chain and adds no
+              delay, and switching crosses over without a jump. Its preset
+              picker sets that stage alone, and Save beside it keeps just that
+              stage.
             </li>
             <li>
               The Normalizer stands apart from the chains: picking a chain never
@@ -3281,12 +3802,21 @@
             </li>
             <li>
               All channels runs the rack on every channel of a surround output;
-              the switch beside it turns the whole rack on or off.
+              the switch beside it turns the whole rack on or off, and the
+              preset’s Curve with it.
             </li>
             <li>
-              Dynamics, De-esser, Denoise, the Room and Crossfade have chapters
-              of their own. The Game filter is on the Gaming Lab; while a game’s
-              own sound is on, this page rests so nothing here can overwrite it.
+              Dynamics, De-esser, Denoise, the Knob EQ, the Room and Crossfade
+              have chapters of their own. The Game filter is on the Gaming Lab;
+              while a game’s own sound is on, this page rests so nothing here
+              can overwrite it.
+            </li>
+            <li>
+              The Curve, first of the filters, is the preset’s tone: drag its
+              dots, Add band, Start from another curve, or set its Strength. A
+              dot on the rail marks each stage changed since the chain was
+              picked. The Normalizer, Crossfade and Master stay as you set them,
+              even while a song or an album lends its own rack.
             </li>
           </ol>
           <aside class="tip">
@@ -3297,9 +3827,428 @@
             </p>
           </aside>
         </section>
-        <section id="normalizer">
+        <section id="smarteq">
           <header class="chapter-heading">
             <span class="number">17</span>
+            <h2>Smart EQ: a preset with no AI</h2>
+          </header>
+          <p>
+            Smart EQ measures a song or an album of yours and makes a whole
+            preset for it, the Curve and the filters, by FluidEQ’s own rules. No
+            AI, no account and nothing to type.
+          </p>
+          <figure>
+            <a
+              href="help/smart-eq.png"
+              aria-label="Enlarge screenshot: Smart EQ: a preset with no AI"
+              ><img
+                src="help/smart-eq.png"
+                width="1272"
+                height="2130"
+                alt="Smart EQ: a preset with no AI"
+                loading="lazy"
+            /></a>
+            <figcaption>Smart EQ: a preset with no AI · FluidEQ</figcaption>
+          </figure>
+          <ol class="controls">
+            <li>
+              <span class="n">1</span
+              ><span
+                ><span class="name"><strong>The record</strong></span
+                ><span class="text"
+                  >The song or album being tuned. Measuring is silent, and your
+                  music plays on.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">2</span
+              ><span
+                ><span class="name"><strong>Style</strong></span
+                ><span class="text"
+                  >The genre preset it starts from, read from the record’s tags.
+                  Pick another, or none.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">3</span
+              ><span
+                ><span class="name"><strong>Retouches</strong></span
+                ><span class="text"
+                  >Warmer or brighter, less or more bass, gentler or stronger.
+                  Press one again to take it off.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">4</span
+              ><span
+                ><span class="name"><strong>Draft</strong></span
+                ><span class="text"
+                  >What the preset changes, and why.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">5</span
+              ><span
+                ><span class="name"><strong>Keep</strong></span
+                ><span class="text"
+                  >Compare with your sound from before, then keep it for the
+                  record or as a preset of your own.</span
+                ></span
+              >
+            </li>
+          </ol>
+          <h3>Try it</h3>
+          <ol>
+            <li>
+              Right-click a song or an album in the Library and choose Smart EQ,
+              or press Tune with Smart EQ in Auto EQ for the song playing; Its
+              album, beside it, tunes the whole record. The pane opens beside
+              the Library or the DSP page. With the graph on screen, points
+              gather over it while the music is measured and close into the
+              preset’s curve.
+            </li>
+            <li>
+              It starts from the style in the record’s tags. Pick another under
+              Style, or No style to go by the measurement alone.
+            </li>
+            <li>
+              Read the draft’s card: every change says why. Before and Draft
+              switch between the sound you had and the new one.
+            </li>
+            <li>
+              Retouch it with one press: Warmer or Brighter, Less bass or More
+              bass, Gentler or Stronger. Each one makes the preset again and
+              checks it; press it again to take it off.
+            </li>
+            <li>
+              Keep it for this song or this album, and it plays whenever the
+              record does; your own sound comes back after. The small key beside
+              it keeps it as a preset of your own.
+            </li>
+          </ol>
+          <aside class="tip">
+            <strong>Good to know</strong>
+            <p>
+              An album’s preset is made from every song of it, the first twenty
+              of a longer one; when its songs are far apart, the pane says it is
+              a compromise. For words such as “less harsh”, use Tune with AI,
+              the other side of the same pane.
+            </p>
+          </aside>
+        </section>
+        <section id="tune">
+          <header class="chapter-heading">
+            <span class="number">18</span>
+            <h2>Tune with AI</h2>
+          </header>
+          <p>
+            Tune with AI builds a sound profile from a reference you name, in a
+            chat beside the DSP page or the Library. It is free, and runs on
+            your own Claude Code, signed in on this computer, as the Studio’s
+            chat does. Only numbers about your music reach the assistant, never
+            the audio.
+          </p>
+          <figure>
+            <a
+              href="help/tune-chat.png"
+              aria-label="Enlarge screenshot: Tune with AI"
+              ><img
+                src="help/tune-chat.png"
+                width="1272"
+                height="2770"
+                alt="Tune with AI"
+                loading="lazy"
+            /></a>
+            <figcaption>Tune with AI · FluidEQ</figcaption>
+          </figure>
+          <ol class="controls">
+            <li>
+              <span class="n">1</span
+              ><span
+                ><span class="name"><strong>Who tunes</strong></span
+                ><span class="text"
+                  >The pane’s two sides: Smart EQ tunes by FluidEQ’s own rules,
+                  with no AI; Tune with AI is the chat.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">2</span
+              ><span
+                ><span class="name"><strong>Chat options</strong></span
+                ><span class="text"
+                  >The size of the text, your Claude accounts, and Use your own
+                  AI.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">3</span
+              ><span
+                ><span class="name"><strong>Draft playing</strong></span
+                ><span class="text"
+                  >Keep it for the song or the album, or as a preset. Bring back
+                  plays your sound from before the chat.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">4</span
+              ><span
+                ><span class="name"><strong>Draft</strong></span
+                ><span class="text"
+                  >What it changed and why, with Before and Draft to compare. An
+                  earlier draft’s card has Play this one.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">5</span
+              ><span
+                ><span class="name"><strong>Pin</strong></span
+                ><span class="text"
+                  >What the message is about: a song, an album, an artist, a
+                  genre, a preset or what is playing.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">6</span
+              ><span
+                ><span class="name"><strong>Tune with AI chat</strong></span
+                ><span class="text"
+                  >Say what you want in your own words, or type @ to pin a
+                  reference. The ring beside Send says how full Claude’s context
+                  is; press it to see what fills it.</span
+                ></span
+              >
+            </li>
+          </ol>
+          <h3>Try it</h3>
+          <ol>
+            <li>
+              Open DSP and press Tune with AI at the top, or in the Library
+              right-click a song, an album or several selected songs, or open
+              the ⋯ menu of a folder, a playlist or a genre, and choose Tune
+              with AI: the chat opens beside the page, in the Library to the
+              right of Up next, and starts on that record by itself. The sound
+              panel folds away while it is open. Drag its edge to resize it; its
+              × closes it. In the Library, the key beside Up next opens it again
+              and turns a ring while the chat or Smart EQ is at work.
+            </li>
+            <li>
+              Name a reference: a song from your Library, an artist, a genre,
+              what is playing now, or just words, like “metal, but less harsh”.
+              Type @ in the box, or press Pin over it, to pin a Library song,
+              what is playing, a preset, a genre, an artist or a sound you name
+              to the message. A pinned song stays the reference even when the
+              player moves on to the next one, and “The output, as it sounds
+              now” tunes whatever is playing. Pin an album and FluidEQ measures
+              every song of it, the first twenty of a longer one, so the
+              assistant tunes one preset for all of it. From your words it tells
+              whether to build a new preset or to change the one playing. Before
+              the first message the pane lists every kind of reference: press
+              one to open its list.
+            </li>
+            <li>
+              The assistant measures the songs it picks without playing them,
+              listens for a few seconds to what is playing when it needs to, and
+              reads FluidEQ’s genre notes and presets. Its cards show what it
+              measured, and each draft says what it rests on: measured, heard,
+              FluidEQ’s notes, or knowledge alone. If the music stops, or
+              another song takes over, the listening pauses and asks you to play
+              it again, then goes on.
+            </li>
+            <li>
+              A draft changes the Curve and the rack’s stages, never the
+              Normalizer, the Room or Crossfade. Before it goes on it can be
+              checked on one of your songs, and is refused if it would peak over
+              −1 dBTP or move the loudness too far. If three in a row are
+              refused, the assistant plays the closest it has and says what it
+              does not meet.
+            </li>
+            <li>
+              While a draft plays, Before and Draft on its card let you compare.
+              Keep for this song or Keep for this album makes it that record’s
+              own sound: it plays whenever the record does, your own sound comes
+              back after, and a small file beside the music takes it to another
+              computer. As a preset keeps it among your own. Bring back plays
+              your sound from before the chat, and every earlier draft keeps a
+              Play this one. For a folder, a playlist, a genre or several songs,
+              Keep for these songs saves the draft as a preset of your own and
+              gives it to each of them.
+            </li>
+            <li>
+              Each record you tune has a tab of its own under the pane’s head,
+              and they work side by side; a tab at rest can be closed, and its
+              conversation stays in Past chats. One at a time plays on the
+              output: a tuning that has to wait says who has it and goes on by
+              itself once it is free, with Go to that tuning, Discard that draft
+              and Stop waiting. In the Library, an album being tuned wears a
+              mark on its cover.
+            </li>
+            <li>
+              A draft that changes a preset plays as that preset, named “Disco
+              (modified)”, and stays on when the next song asks for the same
+              preset. When it changes one of your own, Update, beside Save, puts
+              the sound into the preset itself; FluidEQ’s own presets are never
+              changed.
+            </li>
+            <li>
+              A conversation follows its record: tune the same song or album
+              again and it comes back. The ⋯ menu at the top holds the size of
+              the text, your Claude accounts, and Use your own AI, which lets an
+              AI assistant you already use tune your sound with the same tools:
+              its own chapter, Use your own AI, follows.
+            </li>
+            <li>
+              Under Equalizer APO only the Curve is heard across the system; the
+              rest of the draft plays in the Library player.
+            </li>
+          </ol>
+          <aside class="tip">
+            <strong>Good to know</strong>
+            <p>
+              After a draft, say what to change in your own words, “less bass”
+              or “brighter voices”, or name another reference. A draft left
+              playing when FluidEQ closes is still playing at the next start.
+            </p>
+          </aside>
+        </section>
+        <section id="ownai">
+          <header class="chapter-heading">
+            <span class="number">19</span>
+            <h2>Use your own AI</h2>
+          </header>
+          <p>
+            Let an AI assistant you already use – Codex, Claude Code, VS Code’s
+            Copilot and others – tune your sound with the same tools as Tune
+            with AI. It works on this computer only, behind your key, and the
+            assistant gets numbers about your music, never the audio.
+          </p>
+          <figure>
+            <a
+              href="help/own-ai.png"
+              aria-label="Enlarge screenshot: Use your own AI"
+              ><img
+                src="help/own-ai.png"
+                width="1272"
+                height="2228"
+                alt="Use your own AI"
+                loading="lazy"
+            /></a>
+            <figcaption>Use your own AI · FluidEQ</figcaption>
+          </figure>
+          <ol class="controls">
+            <li>
+              <span class="n">1</span
+              ><span
+                ><span class="name"><strong>Use your own AI</strong></span
+                ><span class="text"
+                  >Adds FluidEQ to every AI assistant on this computer; off
+                  takes it out again.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">2</span
+              ><span
+                ><span class="name"
+                  ><strong>AI assistants on this computer</strong></span
+                ><span class="text"
+                  >Where FluidEQ stands in each assistant: Connected, Updated,
+                  Not installed, or what went wrong, with Retry or Update.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">3</span
+              ><span
+                ><span class="name"><strong>Open</strong></span
+                ><span class="text"
+                  >Starts that assistant on a new conversation.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">4</span
+              ><span
+                ><span class="name"><strong>Other AI</strong></span
+                ><span class="text"
+                  >The address and key, for an assistant FluidEQ does not
+                  know.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">5</span
+              ><span
+                ><span class="name"><strong>Your request</strong></span
+                ><span class="text"
+                  >Written for the song or album you pressed Tune with AI on.
+                  Press it to copy it, then paste it into your assistant.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">6</span
+              ><span
+                ><span class="name"><strong>New key</strong></span
+                ><span class="text"
+                  >A new key stops every copy of the old one at once.</span
+                ></span
+              >
+            </li>
+          </ol>
+          <h3>Try it</h3>
+          <ol>
+            <li>
+              In Tune with AI, open the ⋯ menu, choose Use your own AI and turn
+              its switch on. FluidEQ adds itself to every AI assistant on this
+              computer and lists where it stands in each.
+            </li>
+            <li>
+              Press Open beside an assistant to start it on a new conversation:
+              the Codex app, Claude Code in a terminal, VS Code’s chat. A
+              conversation that was already open does not see FluidEQ.
+            </li>
+            <li>
+              Under How to use it, the request is written for what you are
+              tuning: press Tune with AI on a song or an album, or on the DSP
+              bar, and it names that record. Press it to copy it, or ask in your
+              own words. With music playing, “tune the current album” is enough:
+              the assistant knows what is playing.
+            </li>
+            <li>
+              Watch it work in the pane: everything it reads, measures and
+              tries, as it does it, but never its chat. The title says how many
+              assistants are connected, and names one only while it works. Keep
+              or Bring back over the pane, as in Tune with AI.
+            </li>
+            <li>
+              FluidEQ keeps every connection up to date by itself. An older one
+              is rewritten, with a copy of the settings file kept beside it, and
+              its line says Updated; one you changed by hand is left alone, with
+              Update. New tools and instructions reach your assistant in its
+              next new conversation.
+            </li>
+            <li>Switched off, FluidEQ takes itself out of every assistant.</li>
+          </ol>
+          <aside class="tip">
+            <strong>Good to know</strong>
+            <p>
+              Start a new conversation in your assistant after switching on: one
+              that was already open does not have FluidEQ’s tools.
+            </p>
+          </aside>
+        </section>
+        <section id="normalizer">
+          <header class="chapter-heading">
+            <span class="number">20</span>
             <h2>Normalizer and live level control</h2>
           </header>
           <p>
@@ -3308,7 +4257,67 @@
             while it plays. It stands apart from the chains: picking one never
             changes it.
           </p>
-
+          <figure>
+            <a
+              href="help/dsp-normalizer.png"
+              aria-label="Enlarge screenshot: Normalizer and live level control"
+              ><img
+                src="help/dsp-normalizer.png"
+                width="1646"
+                height="1866"
+                alt="Normalizer and live level control"
+                loading="lazy"
+            /></a>
+            <figcaption>Normalizer and live level control · FluidEQ</figcaption>
+          </figure>
+          <ol class="controls">
+            <li>
+              <span class="n">1</span
+              ><span
+                ><span class="name"><strong>Normalization mode</strong></span
+                ><span class="text"
+                  >Off, True Peak, which only lowers, or Loudness, which lowers
+                  or raises.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">2</span
+              ><span
+                ><span class="name"><strong>Peak ceiling</strong></span
+                ><span class="text"
+                  >The highest peak it lets through.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">3</span
+              ><span
+                ><span class="name"><strong>Loudness target</strong></span
+                ><span class="text"
+                  >How loud the strongest passages are made.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">4</span
+              ><span
+                ><span class="name"><strong>Source analysis</strong></span
+                ><span class="text"
+                  >What it measured in the song, and the gain it applies.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">5</span
+              ><span
+                ><span class="name"><strong>Live before / after</strong></span
+                ><span class="text"
+                  >The level before and after, left and right.</span
+                ></span
+              >
+            </li>
+          </ol>
           <h3>Try it</h3>
           <ol>
             <li>
@@ -3354,7 +4363,7 @@
         </section>
         <section id="denoise">
           <header class="chapter-heading">
-            <span class="number">18</span>
+            <span class="number">21</span>
             <h2>Denoise &amp; source analysis</h2>
           </header>
           <p>
@@ -3369,8 +4378,8 @@
               aria-label="Enlarge screenshot: Denoise &amp; source analysis"
               ><img
                 src="help/dsp-denoise.png"
-                width="2124"
-                height="1430"
+                width="1992"
+                height="1402"
                 alt="Denoise &amp; source analysis"
                 loading="lazy"
             /></a>
@@ -3501,7 +4510,7 @@
         </section>
         <section id="deesser">
           <header class="chapter-heading">
-            <span class="number">19</span>
+            <span class="number">22</span>
             <h2>De-esser: soften sharp voices</h2>
           </header>
           <p>
@@ -3515,8 +4524,8 @@
               aria-label="Enlarge screenshot: De-esser: soften sharp voices"
               ><img
                 src="help/dsp-deesser.png"
-                width="2124"
-                height="604"
+                width="1992"
+                height="620"
                 alt="De-esser: soften sharp voices"
                 loading="lazy"
             /></a>
@@ -3608,9 +4617,177 @@
             </p>
           </aside>
         </section>
+        <section id="knobeq">
+          <header class="chapter-heading">
+            <span class="number">23</span>
+            <h2>Knob EQ: shape the sound by ear</h2>
+          </header>
+          <p>
+            The Knob EQ is an equaliser you play like an analogue console: bass,
+            mid and treble on knobs, no curve to watch, and Texture for the
+            colour of valves, tape or transformers. It plays right after the
+            Equaliser in the rack and adds no delay.
+          </p>
+          <figure>
+            <a
+              href="help/dsp-knob-eq.png"
+              aria-label="Enlarge screenshot: Knob EQ: shape the sound by ear"
+              ><img
+                src="help/dsp-knob-eq.png"
+                width="1992"
+                height="868"
+                alt="Knob EQ: shape the sound by ear"
+                loading="lazy"
+            /></a>
+            <figcaption>Knob EQ: shape the sound by ear · FluidEQ</figcaption>
+          </figure>
+          <ol class="controls">
+            <li>
+              <span class="n">1</span
+              ><span
+                ><span class="name"><strong>Preset</strong></span
+                ><span class="text"
+                  >Seven presets to start from, with the ones you saved listed
+                  first. The arrows step through them; turn any knob and it
+                  reads Custom.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">2</span
+              ><span
+                ><span class="name"><strong>Reset</strong></span
+                ><span class="text"
+                  >Reset puts every range flat and Texture at none, leaving the
+                  switch as it is. Save keeps the knobs as a preset of your
+                  own.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">3</span
+              ><span
+                ><span class="name"><strong>Isolate</strong></span
+                ><span class="text"
+                  >Plays only what the Knob EQ changes: what a boost and Texture
+                  add, and what a cut takes away. A way of listening, never kept
+                  in a preset.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">4</span
+              ><span
+                ><span class="name"
+                  ><strong>Output level, left and right</strong></span
+                ><span class="text"
+                  >The output’s level, left and right, as you hear it. The light
+                  behind the scales warms as Texture rises.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">5</span
+              ><span
+                ><span class="name"><strong>Bass</strong></span
+                ><span class="text"
+                  >Gain lifts or cuts the bass by up to 12 dB, Freq sets where,
+                  from 30 to 300 Hz, and Focus goes from a shelf to a
+                  bell.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">6</span
+              ><span
+                ><span class="name"><strong>Mid</strong></span
+                ><span class="text"
+                  >The same three knobs for the middle, from 200 Hz to 6 kHz.
+                  Here Focus goes from a wide bell to a narrow one.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">7</span
+              ><span
+                ><span class="name"><strong>Treble</strong></span
+                ><span class="text"
+                  >The top, from 2 to 20 kHz. Focus goes from a shelf, which
+                  moves all the treble above Freq, to a bell.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">8</span
+              ><span
+                ><span class="name"><strong>Texture</strong></span
+                ><span class="text"
+                  >How much analogue colour is added, from none to 100 %. At
+                  none, the sound passes untouched.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">9</span
+              ><span
+                ><span class="name"><strong>Sound texture</strong></span
+                ><span class="text"
+                  >The colour’s kind: Valve is warm and round, Tape softens
+                  peaks, Iron gives the bass weight, Transistor adds edge and
+                  Silk adds air. The lit lamp is the one playing.</span
+                ></span
+              >
+            </li>
+          </ol>
+          <h3>Try it</h3>
+          <ol>
+            <li>
+              Open DSP → Knob EQ and switch it on. Start from a preset such as
+              Warm vinyl or Open air; the arrows beside it step through them.
+            </li>
+            <li>
+              Each range has three knobs. Gain lifts or cuts it by up to 12 dB.
+              Freq sets where it acts: 30 to 300 Hz for the bass, 200 Hz to 6
+              kHz for the mid, 2 to 20 kHz for the treble.
+            </li>
+            <li>
+              Focus sets the shape. For the bass and the treble it goes from a
+              shelf, which moves everything beyond Freq, to a bell around it;
+              for the mid, from a wide bell to a narrow one. Whatever the Focus,
+              Gain is what you hear at Freq.
+            </li>
+            <li>
+              Turn up Texture to add analogue colour, and pick its kind with the
+              lamps beside it: Valve, Tape, Iron, Transistor or Silk. Point at a
+              name to read what it does; the lit lamp glows brighter as Texture
+              rises.
+            </li>
+            <li>
+              The two needles show the output’s level, left and right, as you
+              hear it.
+            </li>
+            <li>
+              Reset puts every range flat and Texture at none; Save keeps the
+              knobs as a preset of your own. Ctrl-click a knob to put it back.
+            </li>
+            <li>
+              With an older FluidEQ Engine the page says the Knob EQ needs the
+              newest one, and offers the update once it is ready; the rest of
+              the rack keeps playing meanwhile.
+            </li>
+          </ol>
+          <aside class="tip">
+            <strong>Good to know</strong>
+            <p>
+              Compare at a similar volume: a boost often sounds better only
+              because it is louder. A little Texture goes a long way; the
+              presets use between 15 and 50 %.
+            </p>
+          </aside>
+        </section>
         <section id="dynamics">
           <header class="chapter-heading">
-            <span class="number">20</span>
+            <span class="number">24</span>
             <h2>Dynamics: quiet and loud passages</h2>
           </header>
           <p>
@@ -3624,8 +4801,8 @@
               aria-label="Enlarge screenshot: Dynamics: quiet and loud passages"
               ><img
                 src="help/dsp-dynamics.png"
-                width="2124"
-                height="1312"
+                width="1992"
+                height="1354"
                 alt="Dynamics: quiet and loud passages"
                 loading="lazy"
             /></a>
@@ -3717,7 +4894,7 @@
         </section>
         <section id="room">
           <header class="chapter-heading">
-            <span class="number">21</span>
+            <span class="number">25</span>
             <h2>The Room: surround on headphones</h2>
           </header>
           <p>
@@ -3734,8 +4911,8 @@
               aria-label="Enlarge screenshot: The Room: surround on headphones"
               ><img
                 src="help/dsp-room.png"
-                width="2124"
-                height="1452"
+                width="1992"
+                height="1494"
                 alt="The Room: surround on headphones"
                 loading="lazy"
             /></a>
@@ -3878,7 +5055,7 @@
         </section>
         <section id="crossfade">
           <header class="chapter-heading">
-            <span class="number">22</span>
+            <span class="number">26</span>
             <h2>Crossfade and custom fade curves</h2>
           </header>
           <p>
@@ -3886,7 +5063,47 @@
             are separate from the DSP filters and do not crossfade other apps or
             Karaoke.
           </p>
-
+          <figure>
+            <a
+              href="help/dsp-crossfade.png"
+              aria-label="Enlarge screenshot: Crossfade and custom fade curves"
+              ><img
+                src="help/dsp-crossfade.png"
+                width="1992"
+                height="644"
+                alt="Crossfade and custom fade curves"
+                loading="lazy"
+            /></a>
+            <figcaption>Crossfade and custom fade curves · FluidEQ</figcaption>
+          </figure>
+          <ol class="controls">
+            <li>
+              <span class="n">1</span
+              ><span
+                ><span class="name"><strong>Crossfade</strong></span
+                ><span class="text"
+                  >The song ending and the one starting, as they cross.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">2</span
+              ><span
+                ><span class="name"><strong>Duration</strong></span
+                ><span class="text">How long the two songs overlap.</span></span
+              >
+            </li>
+            <li>
+              <span class="n">3</span
+              ><span
+                ><span class="name"><strong>Fade curve</strong></span
+                ><span class="text"
+                  >Equal power, Smooth or Linear, or Custom to draw your
+                  own.</span
+                ></span
+              >
+            </li>
+          </ol>
           <h3>Try it</h3>
           <ol>
             <li>
@@ -3922,7 +5139,7 @@
         </section>
         <section id="mic">
           <header class="chapter-heading">
-            <span class="number">23</span>
+            <span class="number">27</span>
             <h2>Your microphone’s sound</h2>
           </header>
           <p>
@@ -3937,8 +5154,8 @@
               aria-label="Enlarge screenshot: Your microphone’s sound"
               ><img
                 src="help/mic-page.png"
-                width="2124"
-                height="1992"
+                width="1992"
+                height="2074"
                 alt="Your microphone’s sound"
                 loading="lazy"
             /></a>
@@ -3970,8 +5187,9 @@
               ><span
                 ><span class="name"><strong>Mic’s own effects</strong></span
                 ><span class="text"
-                  >What the mic’s maker puts on your voice before FluidEQ. Its
-                  switch asks Windows for permission each way.</span
+                  >What the mic’s maker puts on your voice before FluidEQ, and
+                  what Windows does around the mic. Its switch asks Windows for
+                  permission each way.</span
                 ></span
               >
             </li>
@@ -3980,9 +5198,9 @@
               ><span
                 ><span class="name"><strong>Microphone</strong></span
                 ><span class="text"
-                  >The microphone you are shaping; each one keeps its own sound.
-                  The line under it says whether the engine is working on it
-                  now.</span
+                  >The microphone you are shaping, and the one Windows’ apps and
+                  calls record; each one keeps its own sound. The line under it
+                  says whether the engine is working on it now.</span
                 ></span
               >
             </li>
@@ -4021,7 +5239,9 @@
           <h3>Try it</h3>
           <ol>
             <li>
-              Open Mic in the header and choose your microphone at the top. If
+              Open Mic in the header and choose your microphone at the top: it
+              becomes the mic Windows’ apps and calls record, and a notice says
+              when they record another, with one press to put yours back. If
               FluidEQ is not on it yet, press Set up on this mic; Windows asks
               for permission once.
             </li>
@@ -4048,6 +5268,16 @@
               twice; Windows asks for permission, and switched on again they
               come back exactly as they were.
             </li>
+            <li>
+              Under them, In Windows, around this mic shows what Windows itself
+              does with the mic: whether it is the default and the default for
+              calls, Bluetooth call mode, a boost or the driver’s automatic
+              gain, Listen to this device, the apps recording it now, an app
+              that can take it for itself, and calls turning other sounds down.
+              FluidEQ only reads them: the ones that spoil your voice light up
+              the rail’s last row, Look again reads them afresh, and Windows’
+              sound settings are where to change them.
+            </li>
           </ol>
           <aside class="tip">
             <strong>Good to know</strong>
@@ -4061,17 +5291,16 @@
         <section id="graph">
           <span class="eyebrow part">See your music</span>
           <header class="chapter-heading">
-            <span class="number">24</span>
+            <span class="number">28</span>
             <h2>The graph and its controls</h2>
           </header>
           <p>
             The response graph draws your EQ curves over the live sound. Its
             options rest out of sight and come back under the pointer: the
-            legend in one corner, View and full screen in the other, and along
-            the foot the gallery of looks, the one on the graph in the middle
-            with its switches, the ones before and after it at the ends. What
-            the gallery offers changes with the look: a standard style or a
-            scene.
+            legend in one corner, and along the foot the gallery of looks, the
+            one on the graph in the middle with its switches, View and full
+            screen, the ones before and after it at the ends. What the gallery
+            offers changes with the look: a standard style or a scene.
           </p>
           <h3>With a standard style</h3>
           <figure>
@@ -4080,8 +5309,8 @@
               aria-label="Enlarge screenshot: With a standard style"
               ><img
                 src="help/graph-style.png"
-                width="2124"
-                height="872"
+                width="1992"
+                height="828"
                 alt="With a standard style"
                 loading="lazy"
             /></a>
@@ -4139,9 +5368,11 @@
             <li>
               <span class="n">6</span
               ><span
-                ><span class="name"><strong>New look</strong></span
+                ><span class="name"><strong>Edit look</strong></span
                 ><span class="text"
-                  >Designs a look of your own from this style.</span
+                  >Changes this style’s colours, motion and peaks. Save changes
+                  the style, Save as copy makes one of your own, and Restore
+                  original brings FluidEQ’s back.</span
                 ></span
               >
             </li>
@@ -4157,6 +5388,25 @@
             <li>
               <span class="n">8</span
               ><span
+                ><span class="name"><strong>View</strong></span
+                ><span class="text"
+                  >What the graph draws and how: every curve, the labels, the
+                  legend, the wave, the grid, the frequency range and the
+                  meter.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">9</span
+              ><span
+                ><span class="name"
+                  ><strong>Full screen</strong><kbd>Ctrl+F</kbd></span
+                ><span class="text">The graph fills the screen.</span></span
+              >
+            </li>
+            <li>
+              <span class="n">10</span
+              ><span
                 ><span class="name"
                   ><strong>How to edit on the graph</strong></span
                 ><span class="text"
@@ -4167,30 +5417,11 @@
               >
             </li>
             <li>
-              <span class="n">9</span
+              <span class="n">11</span
               ><span
                 ><span class="name"
                   ><strong>Next style</strong><kbd>Space</kbd></span
                 ><span class="text">Steps forward to the next look.</span></span
-              >
-            </li>
-            <li>
-              <span class="n">10</span
-              ><span
-                ><span class="name"><strong>View</strong></span
-                ><span class="text"
-                  >What the graph draws and how: every curve, the labels, the
-                  legend, the wave, the grid, the frequency range and the
-                  meter.</span
-                ></span
-              >
-            </li>
-            <li>
-              <span class="n">11</span
-              ><span
-                ><span class="name"
-                  ><strong>Full screen</strong><kbd>Ctrl+F</kbd></span
-                ><span class="text">The graph fills the screen.</span></span
               >
             </li>
           </ol>
@@ -4201,8 +5432,8 @@
               aria-label="Enlarge screenshot: With a scene"
               ><img
                 src="help/graph-scene.png"
-                width="1792"
-                height="246"
+                width="1992"
+                height="232"
                 alt="With a scene"
                 loading="lazy"
             /></a>
@@ -4233,19 +5464,19 @@
             <li>
               <span class="n">3</span
               ><span
-                ><span class="name"><strong>Dynamic lighting</strong></span
+                ><span class="name"><strong>Edit look</strong></span
                 ><span class="text"
-                  >Lights your RGB devices with this scene.</span
+                  >What this scene lets you change: its controls, its colours,
+                  how it answers the music and the window’s colours.</span
                 ></span
               >
             </li>
             <li>
               <span class="n">4</span
               ><span
-                ><span class="name"
-                  ><strong>Set as desktop background</strong></span
+                ><span class="name"><strong>Dynamic lighting</strong></span
                 ><span class="text"
-                  >Puts this scene behind your desktop icons.</span
+                  >Lights your RGB devices with this scene.</span
                 ></span
               >
             </li>
@@ -4257,8 +5488,8 @@
               aria-label="Enlarge screenshot: The View menu"
               ><img
                 src="help/graph-view-menu.png"
-                width="1084"
-                height="1414"
+                width="1090"
+                height="1550"
                 alt="The View menu"
                 loading="lazy"
             /></a>
@@ -4321,9 +5552,10 @@
               ><span
                 ><span class="name"><strong>Analyzer slope</strong></span
                 ><span class="text"
-                  >Tilts the analyzer by up to 6 dB per octave, so music, which
-                  falls towards the treble, reads flatter. Off by default; only
-                  on styles that draw the analyzer.</span
+                  >Tilts the analyzer, and the spectrum every scene hears, by up
+                  to 6 dB per octave, so music, which falls towards the treble,
+                  reads flatter. Off by default; standard styles that do not
+                  draw the analyzer ignore it.</span
                 ></span
               >
             </li>
@@ -4362,9 +5594,10 @@
               choices, apart from scenes.
             </li>
             <li>
-              A scene adds its own controls to View — whatever its author left
-              for you to set — and Use its own wave puts the wave back to the
-              height and position that author chose.
+              A scene’s own controls — whatever its author left for you to set —
+              its colours and the window’s are in Edit look, beside its name;
+              Use its own wave, in View, puts the wave back to the height and
+              position that author chose.
             </li>
             <li>
               Double-click the plot to fill the screen with it, and double-click
@@ -4384,6 +5617,13 @@
               drawing. This leaves the sound unchanged. Remove or change the
               layer under Curves when you want to change what you hear.
             </li>
+            <li>
+              Under any page but EQ the graph shares one card with the page,
+              with tabs along its top: Graph, then Your EQ, Preset and Tone, the
+              EQ page’s own. Each opens in the graph’s place, so your bands, a
+              preset or the Tone are at hand without leaving the page, and each
+              page remembers its tab.
+            </li>
           </ol>
           <aside class="tip">
             <strong>Good to know</strong>
@@ -4392,7 +5632,7 @@
         </section>
         <section id="looks">
           <header class="chapter-heading">
-            <span class="number">25</span>
+            <span class="number">29</span>
             <h2>Styles and scenes</h2>
           </header>
           <p>
@@ -4409,8 +5649,8 @@
               aria-label="Enlarge screenshot: Styles and scenes"
               ><img
                 src="help/look-picker.png"
-                width="2124"
-                height="1422"
+                width="1992"
+                height="1332"
                 alt="Styles and scenes"
                 loading="lazy"
             /></a>
@@ -4431,8 +5671,9 @@
               ><span
                 ><span class="name"><strong>Places</strong></span
                 ><span class="text"
-                  >Everything, New and updated, the kinds of style and every
-                  category of scene, each with how many it holds.</span
+                  >Everything, Favourites (every look you starred), New and
+                  updated, the kinds of style and every category of scene, each
+                  with how many it holds.</span
                 ></span
               >
             </li>
@@ -4488,39 +5729,55 @@
               how to get it.
             </li>
             <li>
-              On a standard style, press New look to change its colours, motion
-              and peaks, then save it; it appears under From: Yours. Its colours
-              are a gradient: pick a ready-made one, or press the bar to add a
-              point, drag it and click it for its colour. Texture lays a pattern
-              or a picture over it at the Tile size you choose, and Moves with
-              the music lets it move.
+              On a standard style, press Edit look to change its colours, motion
+              and peaks. Save changes the style itself, Save as copy makes a
+              look of your own under From: Yours, and Restore original brings
+              FluidEQ’s back. Its colours are a gradient: pick a ready-made one,
+              or press the bar to add a point, drag it and click it for its
+              colour. Texture lays a pattern or a picture over it at the Tile
+              size you choose, and Moves with the music lets it move. Body cuts
+              the figure into Segments, Pixels, Lamps or Strata at the Cell size
+              you choose, Light makes it Glass, Satin or a moving Sheen, Beat
+              pulse flares it on every beat, and Particles throws Sparks, Motes
+              or Flakes.
+            </li>
+            <li>
+              Point at a look and press its star to keep it in Favourites, under
+              Everything; Favourites are kept on this computer, and New and
+              updated wears a sparkle. A style’s editor shows only the settings
+              that style uses, and the Spectrogram takes a texture or a picture
+              too.
             </li>
           </ol>
           <aside class="tip">
             <strong>Good to know</strong>
             <p>
-              A scene brings its own colours: set its attack and release in
-              View. Standard styles have graphics settings of their own in View,
-              apart from scenes, both on Auto quality to start with, and scenes
-              draw on the fast graphics card. If a scene cannot run on this
-              computer, the graph draws a free style instead of a blank plot.
+              A scene brings its own colours: its controls, its colours and its
+              attack and release are in Edit look, beside its name. Standard
+              styles have graphics settings of their own in View, apart from
+              scenes, both on Auto quality to start with, and scenes draw on the
+              fast graphics card. If a scene cannot run on this computer, the
+              graph draws a free style instead of a blank plot.
             </p>
           </aside>
         </section>
         <section id="plus">
           <span class="eyebrow part">Scenes and your account</span>
           <header class="chapter-heading">
-            <span class="number">26</span>
+            <span class="number">30</span>
             <h2>Your account, Plus and credits</h2>
           </header>
           <p>
             An account is optional: everything that was free runs on this
-            computer without one. Signed in, the Scenes tab holds the Gallery,
-            the Studio, Dynamic lighting and the desktop background. Plus, the
-            scene subscription, plays every scene in the Gallery for as long as
-            you are a member, in FluidEQ and FluidWallpapers alike. A credit
-            keeps one scene for good, with or without Plus; a confirmed account
-            gets 1 credit free, and packs of credits are paid once.
+            computer without one. Signed in, Plus, on the title bar, holds
+            Featured, the Gallery of scenes, where Create scene opens the
+            Studio, a shelf for every kind of look for FluidEQ itself, and
+            Dynamic lighting. The Plus subscription plays every scene in the
+            Gallery for as long as you are a member, in FluidEQ and
+            FluidWallpapers alike, and gives you each look from the day it joins
+            Plus. A credit keeps one scene for good, with or without Plus; a
+            confirmed account gets 1 credit free, and packs of credits are paid
+            once.
           </p>
           <figure>
             <a
@@ -4528,8 +5785,8 @@
               aria-label="Enlarge screenshot: Your account, Plus and credits"
               ><img
                 src="help/visualizers-rail.png"
-                width="2124"
-                height="644"
+                width="1992"
+                height="604"
                 alt="Your account, Plus and credits"
                 loading="lazy"
             /></a>
@@ -4539,7 +5796,7 @@
             <li>
               <span class="n">1</span
               ><span
-                ><span class="name"><strong>Gallery</strong></span
+                ><span class="name"><strong>Scenes</strong></span
                 ><span class="text"
                   >Scenes by FluidEQ and members, ready for your music.</span
                 ></span
@@ -4548,9 +5805,10 @@
             <li>
               <span class="n">2</span
               ><span
-                ><span class="name"><strong>Studio</strong></span
+                ><span class="name"><strong>DSP skins</strong></span
                 ><span class="text"
-                  >Make your own scenes with your AI.</span
+                  >Looks for FluidEQ itself, got with credits, or with Plus from
+                  the day each joins it.</span
                 ></span
               >
             </li>
@@ -4581,8 +5839,8 @@
               aria-label="Enlarge screenshot: Plus, at the head of the gallery"
               ><img
                 src="help/plus-offer.png"
-                width="2124"
-                height="552"
+                width="1992"
+                height="662"
                 alt="Plus, at the head of the gallery"
                 loading="lazy"
             /></a>
@@ -4622,12 +5880,12 @@
           <h3>Try it</h3>
           <ol>
             <li>
-              Open the Scenes tab and press Sign in, or Create your free account
-              and type the six-digit code sent to your email. Once you are in,
-              your account is the card at the foot of the tab’s left rail.
+              Open Plus and press Sign in, or Create your free account and type
+              the six-digit code sent to your email. Once you are in, your
+              account is the card at the foot of the tab’s left rail.
             </li>
             <li>
-              Choose Gallery. Open a scene, watch it, and press Get to keep it
+              Choose Scenes. Open a scene, watch it, and press Get to keep it
               for good with a credit, or take Plus for every scene.
             </li>
             <li>
@@ -4640,21 +5898,42 @@
               For more credits, open your account from that card and choose a
               pack. It is paid once on Stripe, in your browser.
             </li>
+            <li>
+              Never had Plus? Try Plus free, on the same page, gives you a whole
+              week of it with no card. It simply ends.
+            </li>
+            <li>
+              Window themes, DSP skins, graph styles, knobs, sliders, top waves
+              and meters are looks for FluidEQ itself, each kind on a shelf of
+              its own; Featured opens on a parade of the newest. Wear one you
+              have from its card, its page or Yours; Buy keeps one for good with
+              credits, and one still on its way, under Coming soon, can be
+              bought before its day and arrives on it. A look never changes the
+              sound.
+            </li>
+            <li>
+              A window theme dresses the whole window, its keys, switches,
+              sliders, menus and dialogs included, and puts on the graph style,
+              knobs, sliders, top wave and meter it brings. The ≡ menu’s Look
+              column lists what you wear: press a part to choose another, or its
+              × to take it off.
+            </li>
           </ol>
           <aside class="tip">
             <strong>Good to know</strong>
             <p>
               The app never sees your card. Packs of credits are paid once; Plus
               renews until you cancel it, and once cancelled every scene still
-              plays until the date shown. When Plus ends, the scenes it played
-              stop and leave this computer, and a scene you kept with a credit
-              stays yours. An account stays signed in on up to five computers.
+              plays until the date shown. When Plus ends, the scenes and looks
+              it gave stop and leave this computer, and what you kept with
+              credits stays yours. An account stays signed in on up to five
+              computers.
             </p>
           </aside>
         </section>
         <section id="gallery">
           <header class="chapter-heading">
-            <span class="number">27</span>
+            <span class="number">31</span>
             <h2>The Scenes gallery</h2>
           </header>
           <p>
@@ -4672,8 +5951,8 @@
               aria-label="Enlarge screenshot: The Scenes gallery"
               ><img
                 src="help/visualizers-gallery.png"
-                width="2124"
-                height="866"
+                width="1992"
+                height="742"
                 alt="The Scenes gallery"
                 loading="lazy"
             /></a>
@@ -4701,11 +5980,24 @@
               <span class="n">3</span
               ><span
                 ><span class="name"><strong>Categories</strong></span
-                ><span class="text">Shows one kind of scene.</span></span
+                ><span class="text"
+                  >Opens a panel of every category, its mark and how many scenes
+                  it holds; pick one to show only that kind.</span
+                ></span
               >
             </li>
             <li>
               <span class="n">4</span
+              ><span
+                ><span class="name"><strong>Made for</strong></span
+                ><span class="text"
+                  >Shows the scenes made for FluidEQ, those made for
+                  FluidWallpapers, or both.</span
+                ></span
+              >
+            </li>
+            <li>
+              <span class="n">5</span
               ><span
                 ><span class="name"><strong>A scene</strong></span
                 ><span class="text"
@@ -4715,28 +6007,12 @@
               >
             </li>
             <li>
-              <span class="n">5</span
+              <span class="n">6</span
               ><span
                 ><span class="name"><strong>Your scenes</strong></span
                 ><span class="text"
                   >The scenes you published, with their likes.</span
                 ></span
-              >
-            </li>
-            <li>
-              <span class="n">6</span
-              ><span
-                ><span class="name"><strong>Manage</strong></span
-                ><span class="text"
-                  >What each monitor shows as a desktop background.</span
-                ></span
-              >
-            </li>
-            <li>
-              <span class="n">7</span
-              ><span
-                ><span class="name"><strong>Stop</strong></span
-                ><span class="text">Stops every desktop background.</span></span
               >
             </li>
           </ol>
@@ -4747,8 +6023,8 @@
               aria-label="Enlarge screenshot: A scene&#39;s page"
               ><img
                 src="help/gallery-scene.png"
-                width="2124"
-                height="1698"
+                width="1992"
+                height="1584"
                 alt="A scene&#39;s page"
                 loading="lazy"
             /></a>
@@ -4769,16 +6045,6 @@
             <li>
               <span class="n">2</span
               ><span
-                ><span class="name"
-                  ><strong>Set as desktop background</strong></span
-                ><span class="text"
-                  >Puts the scene behind your desktop icons.</span
-                ></span
-              >
-            </li>
-            <li>
-              <span class="n">3</span
-              ><span
                 ><span class="name"><strong>Open in Studio</strong></span
                 ><span class="text"
                   >Opens FluidEQ’s scene in the Studio to see how it is
@@ -4787,7 +6053,7 @@
               >
             </li>
             <li>
-              <span class="n">4</span
+              <span class="n">3</span
               ><span
                 ><span class="name"><strong>Back</strong></span
                 ><span class="text"
@@ -4799,8 +6065,9 @@
           <h3>Try it</h3>
           <ol>
             <li>
-              Open Scenes → Gallery. Search, sort by Most liked, This week or
-              Newest, or pick a category.
+              Open Plus → Scenes. Search, sort by Most liked, This week or
+              Newest, or press the categories key for a panel of every category
+              and pick one.
             </li>
             <li>
               Open a scene and press Get to keep it with a credit, then Play on
@@ -4819,14 +6086,15 @@
               version plays. A scene you publish appears once FluidEQ’s maker
               has approved it. Open in Studio shows how FluidEQ’s own scenes are
               made. A 3D scene says so on its card and its page, with the keys
-              that move its camera. While a scene plays, View → Window colours
-              chooses what the window wears: Original, Colours or Ambient.
+              that move its camera. While a scene plays, Edit look → Window
+              colours chooses what the window wears: Original, Colours or
+              Ambient.
             </p>
           </aside>
         </section>
         <section id="studio">
           <header class="chapter-heading">
-            <span class="number">28</span>
+            <span class="number">32</span>
             <h2>Make scenes in the Studio</h2>
           </header>
           <p>
@@ -4841,8 +6109,8 @@
               aria-label="Enlarge screenshot: Make scenes in the Studio"
               ><img
                 src="help/studio-bench.png"
-                width="2124"
-                height="1588"
+                width="1992"
+                height="1496"
                 alt="Make scenes in the Studio"
                 loading="lazy"
             /></a>
@@ -4864,7 +6132,8 @@
                 ><span class="name"><strong>Stage</strong></span
                 ><span class="text"
                   >The scene, playing on your music. Double-click for full
-                  screen.</span
+                  screen. Its plate opens the graph’s frequency range and slope,
+                  and Ctrl+G shows or hides its grid.</span
                 ></span
               >
             </li>
@@ -4910,8 +6179,9 @@
               ><span
                 ><span class="name"><strong>What it hears now</strong></span
                 ><span class="text"
-                  >What the scene receives: level, beat, bass, mids,
-                  treble.</span
+                  >What the scene receives: level, beat, bass, mids, treble. The
+                  spectrum runs from 10 Hz up to the output’s limit, hatched
+                  where nothing was measured.</span
                 ></span
               >
             </li>
@@ -4919,8 +6189,8 @@
           <h3>Try it</h3>
           <ol>
             <li>
-              Open Scenes → Studio and press New project…. Give it a name;
-              FluidEQ makes its folder with a scene that already moves.
+              Open Plus → Scenes, press Create scene, then New project…. Give it
+              a name; FluidEQ makes its folder with a scene that already moves.
             </li>
             <li>
               Describe your idea, open the folder in your AI assistant, and
@@ -4930,7 +6200,12 @@
               Or type what should change in the chat beside the stage: Claude
               Code on this computer, signed in with your own plan, edits the
               scene and plays each version. Every reply keeps its version, with
-              Bring back.
+              Bring back. An empty chat offers ideas to start from, mostly audio
+              displays, and on an open scene, changes to try. The + in its
+              message box adds a picture, shows four ideas that move with your
+              music so you can pick or mix them, or picks a skill for that
+              message, such as LED meters or glass. Ask for something open and
+              it asks which way to go first.
             </li>
             <li>
               Watch the stage as files are saved and try the test signals. Then
@@ -4940,6 +6215,25 @@
               In Publish…, write a line about the scene or press Write with AI,
               then Send for review: FluidEQ records the silent ten-second
               preview for the Gallery on the demo song as it sends.
+            </li>
+            <li>
+              The arrows beside the project’s name step through your projects,
+              with where you are between them, such as 3 of 23. The stage’s
+              plate opens the graph’s frequency range and slope, the same
+              setting as the graph’s View menu, and Ctrl+G shows or hides the
+              stage’s grid.
+            </li>
+            <li>
+              As Publish… opens, a graph scene is checked for Grid and scale:
+              every frequency on its grid line and every level on the dB scale,
+              in ten places at three levels, one of them with the slope on, and
+              out to the graph’s ends past 20 Hz and 20 kHz. If something is
+              off, Publish says what in your language, and Ask the chat to fix
+              it hands it to the scene’s chat.
+            </li>
+            <li>
+              In Tune, right after a Reset, the same button reads Undo and puts
+              back what was there, the AI’s work included.
             </li>
           </ol>
           <aside class="tip">
@@ -4951,118 +6245,51 @@
               back. A scene you publish is read by FluidEQ’s maker first, and
               once it is approved it plays free for you everywhere. A scene can
               be published at up to 10 MB, and a chat opens again where you left
-              it.
+              it. The Studio’s AI specialises in visualizers for your music on
+              the EQ grid, and still builds whatever you ask. A project’s chat
+              is the same chat in FluidWallpapers’ Studio; while FluidWallpapers
+              answers in it, what you send waits its turn.
             </p>
           </aside>
         </section>
         <section id="desktop">
           <header class="chapter-heading">
-            <span class="number">29</span>
-            <h2>The desktop background</h2>
+            <span class="number">33</span>
+            <h2>Desktop backgrounds</h2>
           </header>
           <p>
-            The desktop background puts a scene behind your desktop icons, on
-            one monitor or on each of them, for as long as FluidEQ runs.
+            FluidEQ draws scenes in its graph, its players and the Studio.
+            Desktop backgrounds, 3D wallpapers and scenes with words live in
+            FluidWallpapers, its companion app, on one monitor or on all of
+            them.
           </p>
-          <figure>
-            <a
-              href="help/desktop-dialog.png"
-              aria-label="Enlarge screenshot: The desktop background"
-              ><img
-                src="help/desktop-dialog.png"
-                width="2124"
-                height="1742"
-                alt="The desktop background"
-                loading="lazy"
-            /></a>
-            <figcaption>The desktop background · FluidEQ</figcaption>
-          </figure>
-          <ol class="controls">
-            <li>
-              <span class="n">1</span
-              ><span
-                ><span class="name"><strong>Monitors</strong></span
-                ><span class="text"
-                  >Your monitors as Windows arranges them. Press the ones to
-                  use.</span
-                ></span
-              >
-            </li>
-            <li>
-              <span class="n">2</span
-              ><span
-                ><span class="name"><strong>With the music</strong></span
-                ><span class="text">Moves to whatever is playing.</span></span
-              >
-            </li>
-            <li>
-              <span class="n">3</span
-              ><span
-                ><span class="name"><strong>Calm</strong></span
-                ><span class="text"
-                  >A slow, quiet animation that ignores the music.</span
-                ></span
-              >
-            </li>
-            <li>
-              <span class="n">4</span
-              ><span
-                ><span class="name"><strong>Follow graph</strong></span
-                ><span class="text"
-                  >Changes with the scene on the graph, whether you pick it or
-                  automatic switching does.</span
-                ></span
-              >
-            </li>
-            <li>
-              <span class="n">5</span
-              ><span
-                ><span class="name"
-                  ><strong>Pause on battery power</strong></span
-                ><span class="text"
-                  >Saves power while the computer is unplugged.</span
-                ></span
-              >
-            </li>
-            <li>
-              <span class="n">6</span
-              ><span
-                ><span class="name"><strong>Set background</strong></span
-                ><span class="text"
-                  >Starts it on the monitors you chose.</span
-                ></span
-              >
-            </li>
-          </ol>
+
           <h3>Try it</h3>
           <ol>
             <li>
-              Put a scene on the graph and press the monitor button beside its
-              name, or choose View → Set as desktop background. A scene’s page
-              in Scenes → Gallery has Set as desktop background too, for any
-              scene you play; it adds the scene to your looks first.
+              Get FluidWallpapers from fluidwallpapers.com. While a scene is on
+              the graph, Want a scene on your desktop? in the graph’s View menu
+              opens that scene there; the foot of Plus’s rail goes there too.
             </li>
             <li>
-              Press the monitors on the map, choose With the music or Calm, and
-              press Set background.
+              Sign in to FluidWallpapers with the same account: Plus plays every
+              scene there too.
             </li>
             <li>
-              To change or stop it, open Scenes → Gallery and use Manage or Stop
-              at the top.
+              Once FluidWallpapers is installed, those same buttons open it.
             </li>
           </ol>
           <aside class="tip">
             <strong>Good to know</strong>
             <p>
-              It pauses while windows cover the monitor, while the PC is locked
-              and, if you choose, on battery power, and returns when FluidEQ
-              starts. Quitting FluidEQ stops it. Windows only.
+              One Plus subscription and one balance of credits for FluidEQ and
+              FluidWallpapers: with the same account they count in both apps.
             </p>
           </aside>
         </section>
         <section id="lighting">
           <header class="chapter-heading">
-            <span class="number">30</span>
+            <span class="number">34</span>
             <h2>Dynamic lighting (beta)</h2>
           </header>
           <p>
@@ -5076,8 +6303,8 @@
               aria-label="Enlarge screenshot: Dynamic lighting (beta)"
               ><img
                 src="help/lighting-page.png"
-                width="2124"
-                height="948"
+                width="1992"
+                height="964"
                 alt="Dynamic lighting (beta)"
                 loading="lazy"
             /></a>
@@ -5119,8 +6346,8 @@
               aria-label="Enlarge screenshot: Dynamic lighting (beta)"
               ><img
                 src="help/lighting-tuning.png"
-                width="2124"
-                height="1296"
+                width="1992"
+                height="1270"
                 alt="Dynamic lighting (beta)"
                 loading="lazy"
             /></a>
@@ -5151,7 +6378,7 @@
           <h3>Try it</h3>
           <ol>
             <li>
-              Open Scenes → Dynamic lighting and switch it on, or press the
+              Open Plus → Dynamic lighting and switch it on, or press the
               lighting button beside a scene on the graph.
             </li>
             <li>
@@ -5175,7 +6402,7 @@
         <section id="online">
           <span class="eyebrow part">Listen, sing and share</span>
           <header class="chapter-heading">
-            <span class="number">31</span>
+            <span class="number">35</span>
             <h2>Listen with Online Media</h2>
           </header>
           <p>
@@ -5191,8 +6418,8 @@
               aria-label="Enlarge screenshot: Listen with Online Media"
               ><img
                 src="help/online-page.png"
-                width="2124"
-                height="1120"
+                width="1992"
+                height="1128"
                 alt="Listen with Online Media"
                 loading="lazy"
             /></a>
@@ -5293,7 +6520,7 @@
         </section>
         <section id="library">
           <header class="chapter-heading">
-            <span class="number">32</span>
+            <span class="number">36</span>
             <h2>Browse and tidy your Library</h2>
           </header>
           <p>
@@ -5308,8 +6535,8 @@
               aria-label="Enlarge screenshot: Browse and tidy your Library"
               ><img
                 src="help/library-page.png"
-                width="2124"
-                height="1202"
+                width="1992"
+                height="1132"
                 alt="Browse and tidy your Library"
                 loading="lazy"
             /></a>
@@ -5424,8 +6651,8 @@
               aria-label="Enlarge screenshot: An album in the tag editor, after Fix tags"
               ><img
                 src="help/library-tags.png"
-                width="2124"
-                height="2046"
+                width="1992"
+                height="1916"
                 alt="An album in the tag editor, after Fix tags"
                 loading="lazy"
             /></a>
@@ -5528,7 +6755,7 @@
               ><img
                 src="help/library-tags-changes.png"
                 width="1146"
-                height="1290"
+                height="1424"
                 alt="Changes: what Save will write"
                 loading="lazy"
             /></a>
@@ -5600,6 +6827,19 @@
               background, and the card in the corner offers Undo, which puts the
               old tags back.
             </li>
+            <li>
+              Drag the edge of a column’s heading to widen that column alone;
+              the list scrolls sideways once it is wider than the page, and a
+              double-click on an edge brings back the table that fits.
+              Right-click a playlist, in the rail or among the playlists, to
+              play it, add it to Up next, rename it or delete it.
+            </li>
+            <li>
+              The song playing takes new tags at once: it pauses for a moment
+              and plays on. An album artist you type fills in the songs with no
+              artist, and the cover’s menu gives any cover the album shows to
+              every song.
+            </li>
           </ol>
           <aside class="tip">
             <strong>Good to know</strong>
@@ -5607,13 +6847,14 @@
               Hover FluidEQ’s button on the Windows taskbar for Previous, Play
               and Next, even while it is minimized. Drop music on the Library to
               play it. The Library needs the files where it found them: plug a
-              drive back in, or add a moved folder again.
+              drive back in, or add a moved folder again. A song whose file will
+              not open is passed over, and the bar says which.
             </p>
           </aside>
         </section>
         <section id="queue">
           <header class="chapter-heading">
-            <span class="number">33</span>
+            <span class="number">37</span>
             <h2>Records, Up next and lyrics</h2>
           </header>
           <p>
@@ -5628,8 +6869,8 @@
               aria-label="Enlarge screenshot: A record, open"
               ><img
                 src="help/library-record.png"
-                width="2124"
-                height="1550"
+                width="1992"
+                height="1452"
                 alt="A record, open"
                 loading="lazy"
             /></a>
@@ -5716,8 +6957,8 @@
               aria-label="Enlarge screenshot: The right pane, on Up next"
               ><img
                 src="help/library-queue.png"
-                width="878"
-                height="1836"
+                width="880"
+                height="1912"
                 alt="The right pane, on Up next"
                 loading="lazy"
             /></a>
@@ -5779,8 +7020,8 @@
               ><span
                 ><span class="name"><strong>Surprise me</strong></span
                 ><span class="text"
-                  >A random song from your Library now, then more of its
-                  style.</span
+                  >A random song from your Library now, then more of its style.
+                  The arrow beside it takes you back to what was playing.</span
                 ></span
               >
             </li>
@@ -5793,7 +7034,7 @@
               ><img
                 src="help/library-lyrics.png"
                 width="1816"
-                height="1680"
+                height="1682"
                 alt="Lyrics, and Find other lyrics"
                 loading="lazy"
             /></a>
@@ -5896,6 +7137,14 @@
               words, or drop the file on the tab; FluidEQ keeps them with the
               song.
             </li>
+            <li>
+              Right-click a song in Up next to play it, star it, show it in
+              Explorer or take it out.
+            </li>
+            <li>
+              A song’s or an album’s menu also chooses its sound: a preset, your
+              saved EQ, Smart EQ or Tune with AI.
+            </li>
           </ol>
           <aside class="tip">
             <strong>Good to know</strong>
@@ -5911,7 +7160,7 @@
         </section>
         <section id="karaoke">
           <header class="chapter-heading">
-            <span class="number">34</span>
+            <span class="number">38</span>
             <h2>Sing with Karaoke</h2>
           </header>
           <p>
@@ -5928,8 +7177,8 @@
               aria-label="Enlarge screenshot: The stage: the words, the chords, your pitch and your score"
               ><img
                 src="help/karaoke-stage.png"
-                width="2096"
-                height="1854"
+                width="1992"
+                height="1764"
                 alt="The stage: the words, the chords, your pitch and your score"
                 loading="lazy"
             /></a>
@@ -6054,7 +7303,7 @@
               ><img
                 src="help/karaoke-playlist.png"
                 width="882"
-                height="1010"
+                height="1090"
                 alt="Your songs, beside the stage"
                 loading="lazy"
             /></a>
@@ -6123,7 +7372,7 @@
               ><img
                 src="help/karaoke-mix.png"
                 width="930"
-                height="1058"
+                height="1080"
                 alt="Mix settings, on the player bar at the foot of the window"
                 loading="lazy"
             /></a>
@@ -6194,7 +7443,7 @@
               ><img
                 src="help/karaoke-mic.png"
                 width="1112"
-                height="702"
+                height="762"
                 alt="Microphone settings"
                 loading="lazy"
             /></a>
@@ -6247,8 +7496,8 @@
               aria-label="Enlarge screenshot: The summary at the end of a song"
               ><img
                 src="help/karaoke-score.png"
-                width="2124"
-                height="1506"
+                width="1992"
+                height="1534"
                 alt="The summary at the end of a song"
                 loading="lazy"
             /></a>
@@ -6385,7 +7634,7 @@
         </section>
         <section id="maker">
           <header class="chapter-heading">
-            <span class="number">35</span>
+            <span class="number">39</span>
             <h2>Create in Karaoke Maker</h2>
           </header>
           <p>
@@ -6402,8 +7651,8 @@
               aria-label="Enlarge screenshot: The editor: the song&#39;s sound, its words and its notes"
               ><img
                 src="help/maker-editor.png"
-                width="2124"
-                height="1500"
+                width="1992"
+                height="1400"
                 alt="The editor: the song&#39;s sound, its words and its notes"
                 loading="lazy"
             /></a>
@@ -6486,8 +7735,8 @@
               aria-label="Enlarge screenshot: The tools along the top of the Maker"
               ><img
                 src="help/maker-bar.png"
-                width="2124"
-                height="364"
+                width="1992"
+                height="350"
                 alt="The tools along the top of the Maker"
                 loading="lazy"
             /></a>
@@ -6601,8 +7850,8 @@
               aria-label="Enlarge screenshot: The words, and when each one is sung"
               ><img
                 src="help/maker-lyrics.png"
-                width="2124"
-                height="1388"
+                width="1992"
+                height="1304"
                 alt="The words, and when each one is sung"
                 loading="lazy"
             /></a>
@@ -6651,7 +7900,7 @@
               ><img
                 src="help/maker-tools.png"
                 width="1224"
-                height="1316"
+                height="1412"
                 alt="Repair tools, and the AI models they need"
                 loading="lazy"
             /></a>
@@ -6780,7 +8029,7 @@
         </section>
         <section id="share">
           <header class="chapter-heading">
-            <span class="number">36</span>
+            <span class="number">40</span>
             <h2>Share audio between computers</h2>
           </header>
           <p>
@@ -6798,8 +8047,8 @@
               aria-label="Enlarge screenshot: Share audio between computers"
               ><img
                 src="help/share-page.png"
-                width="2124"
-                height="1298"
+                width="1992"
+                height="1424"
                 alt="Share audio between computers"
                 loading="lazy"
             /></a>
@@ -6901,6 +8150,13 @@
               the link; if the other computer’s address changed, copy and paste
               its current code.
             </li>
+            <li>
+              A song played over Share Audio brings the sound its Auto EQ plays
+              for it, its song sound or its album sound. Here it plays only
+              where you keep no sound of your own for that song or its album;
+              otherwise yours plays, and Auto EQ says so. Each computer’s row
+              says which sound went out or arrived.
+            </li>
           </ol>
           <aside class="tip">
             <strong>Good to know</strong>
@@ -6916,7 +8172,7 @@
         <section id="trouble">
           <span class="eyebrow part">When you need help</span>
           <header class="chapter-heading">
-            <span class="number">37</span>
+            <span class="number">41</span>
             <h2>When something sounds wrong</h2>
           </header>
           <p>
@@ -6931,8 +8187,8 @@
               aria-label="Enlarge screenshot: When something sounds wrong"
               ><img
                 src="help/trouble-notice.png"
-                width="1336"
-                height="846"
+                width="1886"
+                height="688"
                 alt="When something sounds wrong"
                 loading="lazy"
             /></a>
@@ -6945,7 +8201,9 @@
                 ><span class="name"><strong>The engine’s notice</strong></span
                 ><span class="text"
                   >Says which output the engine is not reaching and why, at the
-                  bottom right of the window, once sound is heard there.</span
+                  top of the window over a dimmed page, once sound is heard
+                  there. The window waits for your answer; Esc puts the notice
+                  off.</span
                 ></span
               >
             </li>
@@ -7007,7 +8265,7 @@
         </section>
         <section id="forum">
           <header class="chapter-heading">
-            <span class="number">38</span>
+            <span class="number">42</span>
             <h2>Ask in the Forum</h2>
           </header>
           <p>
@@ -7022,8 +8280,8 @@
               aria-label="Enlarge screenshot: Ask in the Forum"
               ><img
                 src="help/forum-page.png"
-                width="2124"
-                height="1128"
+                width="1992"
+                height="1052"
                 alt="Ask in the Forum"
                 loading="lazy"
             /></a>
@@ -7103,6 +8361,10 @@
             <li>
               Press Sign in with GitHub, finish in your browser, then post a New
               topic or a reply.
+            </li>
+            <li>
+              Presets and Gaming presets hold what members share: a post there
+              shows its preset or Gaming profile as a card.
             </li>
           </ol>
           <aside class="tip">

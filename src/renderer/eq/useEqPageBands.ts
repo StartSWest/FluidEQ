@@ -224,7 +224,7 @@ const useEqPageBands = () => {
         event.defaultPrevented ||
         !(
           target === document.body ||
-          target?.closest?.('.workspace-tab-panel--eq')
+          target?.closest?.('.workspace-tab-panel--eq, .graph-card-panel')
         )
       ) {
         return;

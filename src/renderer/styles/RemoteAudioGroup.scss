@@ -172,6 +172,21 @@ $group-end-slot: 34px;
   }
 }
 
+// The sound a song travels with (`RemoteAudioSongSound`), in the lag line's
+// own look. A preset's name may be forty characters, which in Chinese or
+// Japanese is wider than the narrow card: it gives way with an ellipsis
+// rather than running out of the row, and says itself whole on hover.
+.remote-audio__lag--sound > span {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.remote-audio__lag--sound strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 // *** Linking a computer *******************************************************
 
 .remote-audio__add-backdrop {

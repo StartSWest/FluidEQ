@@ -105,6 +105,21 @@ export const rackSuspension = (
 };
 
 /**
+ * Whether the main EQ plays nowhere either, so its own layers on the DSP page
+ * (the Curve, the headset correction) are out of reach with the rack.
+ *
+ * They are curves in the main EQ and play with the rack off, which is why
+ * their rows stay live then. FluidEQ switched off or its engine not running
+ * stops the main EQ too, and two live rows in a rail of dimmed ones said
+ * otherwise (Ivan, 2026-12-14: "this two also needs to be disabled if system
+ * engine is off"). Sending raw audio is Equalizer APO's case: the main EQ
+ * goes on playing there, so they stay.
+ */
+export const mainEqSilent = (
+  suspension: TRackSuspension | undefined,
+): boolean => suspension === 'switched-off' || suspension === 'engine-off';
+
+/**
  * Whether the FluidEQ Engine's copy of the rack should run.
  *
  * FluidEQ's switch counts here whichever engine the window believes runs.

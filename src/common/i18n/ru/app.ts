@@ -175,11 +175,6 @@ const app: Partial<Dictionary> = {
   'app.media.previous': 'Предыдущий трек',
   'app.media.playPause': 'Воспроизведение или пауза',
   'app.media.next': 'Следующий трек',
-  'app.media.previousAria':
-    'Предыдущий трек в любой программе на этом компьютере',
-  'app.media.playPauseAria':
-    'Воспроизведение или пауза в любой программе на этом компьютере',
-  'app.media.nextAria': 'Следующий трек в любой программе на этом компьютере',
   'app.dismiss': 'Скрыть',
   'common.search': 'Поиск…',
   'common.recentSearches': 'Недавние запросы',
@@ -203,7 +198,8 @@ const app: Partial<Dictionary> = {
   'tabs.media': 'Онлайн-медиа',
   'tabs.mediaShort': 'Медиа',
   'tabs.karaoke': 'Караоке',
-  'tabs.plus': 'Сцены',
+  'tabs.plus': 'Магазин',
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': 'Прокрутить вкладки назад',
   'tabs.scrollForward': 'Прокрутить вкладки вперёд',
   'notice.apoReconfigured':
@@ -263,6 +259,20 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'Системный эквалайзер',
   'sidebar.state.on': '{engine} · вкл.',
   'sidebar.state.off': 'Выключен',
+  'sidebar.state.onShort': 'Включён',
+  'sidebar.punch': 'Панч',
+  'sidebar.punch.hint':
+    'Насколько сильно музыка прижимается к лимитеру: плотнее между ударами и никогда не выше потолка. На 0 работает только «Авто-нормализация».',
+  'sidebar.punch.return': 'Как музыка возвращается после удара',
+  'sidebar.punch.tight': 'Плотно',
+  'sidebar.punch.tightHint': 'Плотно: возвращается сразу после каждого удара',
+  'sidebar.punch.breathe': 'Дыхание',
+  'sidebar.punch.breatheHint': 'Дыхание: плавно нарастает к следующей доле',
+  'sidebar.punch.needsFluid': 'Панч работает с движком FluidEQ',
+  'sidebar.punch.needsAuto':
+    'Панч работает, когда включена «Авто-нормализация»',
+  'sidebar.punch.needsEngine':
+    'Для Панча нужен более новый движок: обновите движок',
   'sidebar.state.notOnOutput': 'Не на этом выходе',
   'sidebar.preamp': 'Предусиление',
   'sidebar.autoLabel': 'АВТО',

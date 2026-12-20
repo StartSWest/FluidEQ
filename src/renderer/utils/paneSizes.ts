@@ -155,6 +155,19 @@ const measureHead = (column: HTMLElement) => {
 };
 
 /**
+ * The tab row along the top of the graph's card under a page (`GraphCard`;
+ * 2026-12-09). It is in the graph's card but it is not graph, so it comes off
+ * the room the two panes divide as the EQ pages' head does: with the graph at
+ * its floor the plot under the row still has its `PANE_MIN_HEIGHT` — its
+ * legend at the top, the looks' reel at its foot — instead of losing the
+ * row's 40px to it, and the page above is not pushed for it either.
+ */
+const measureCardRow = (column: HTMLElement) => {
+  const row = column.querySelector(':scope > .graph-wrapper .graph-card-tabs');
+  return row instanceof HTMLElement ? row.offsetHeight : 0;
+};
+
+/**
  * What the divider takes out of the column: itself, the two gaps either side
  * of it, and its own margins (`App.scss`). On the open floor the column has no
  * gap and the divider no margins, so the seam is the divider's own hairline:
@@ -212,8 +225,8 @@ const measureGraphMargins = (column: HTMLElement) => {
  * down.
  *
  * The divider's seam is not part of the split either, so it comes off the top,
- * and nor is the EQ pages' head when it stands above the graph, nor the
- * floor round the graph's card.
+ * and nor is the EQ pages' head when it stands above the graph, nor the tab
+ * row on the graph's card under a page, nor the floor round the graph's card.
  */
 const measureSplittableHeight = (): ISplittable => {
   if (typeof document !== 'undefined') {
@@ -224,6 +237,7 @@ const measureSplittableHeight = (): ISplittable => {
         column.clientHeight -
           measureSeam(column) -
           measureHead(column) -
+          measureCardRow(column) -
           measureGraphMargins(column),
       );
       return { room, base: room + measureTransportStrip() };

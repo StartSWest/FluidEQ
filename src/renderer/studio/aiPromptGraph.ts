@@ -14,7 +14,15 @@ const hz = (value: number) =>
  * Written from what went wrong on the first graph scenes members made: a wave
  * stretched over the whole panel (the band is the spectrum's, and the plot
  * runs past it), bars spread evenly over the panel rather than over the band,
- * and a 3D row of columns fitted by eye with the camera.
+ * a 3D row of columns fitted by eye with the camera, and - told never to draw
+ * under 20 Hz - "Afterglow Wave" stopping at 20 Hz with the octave of plot
+ * under it empty (Ivan, 2026-12-09: "is the agent taking into consideration
+ * all freq ranges and slopes?"). Told then to carry the edge's value on, the
+ * agent said so to Ivan the same day, and he asked for the real spectrum
+ * there instead ("is the what to listen broken not providing the full 10 Hz
+ * to 30k spectrum for all graph modes? fix it"): THE WHOLE SPECTRUM is
+ * `uSpectrumFull` (`common/sceneSpectrumFull.ts`), and check_grid's tones
+ * past both ends fail an edge filled by invention.
  *
  * English, like the rest of the prompt: it is read by a model.
  */
@@ -29,24 +37,32 @@ exactly over the grid's line for it, or the grid measures the wrong thing.
 A picture that only moves with the music - a landscape, a dancer, a sky - is
 not a graph, and is never marked one.
 Mark it "graph": true in pack.json, and FluidEQ:
-- moves r with the span chosen on the graph's View menu (10 Hz to 30 kHz at
-  its widest, 20 Hz to 16 kHz at its narrowest), so r.y can lie past 1, the
-  band reaching
-  past the panel. Draw by r alone: never clamp r into the panel, never assume
-  r.x >= 0 or r.y <= 1, and never fade or stop the spectrum at the panel's
-  sides - what lies outside is simply not seen.
+- moves r with the span chosen on the graph's View menu (10 Hz to 20 kHz by
+  default, 10 Hz to 30 kHz at its widest, 20 Hz to 16 kHz at its narrowest),
+  so r.y can lie past 1, the band reaching past the panel. Draw by r alone:
+  never clamp r into the panel, never assume r.x >= 0 or r.y <= 1, and never
+  fade or stop the spectrum at the panel's sides.
 - holds the viewer's camera to looking up and down (where "camera" allows
   it): turning sideways or zooming would move every frequency off its line.
-THE RULE. The spectrum runs from 20 Hz at its left end (u = 0) to 20 kHz at
-its right end (u = 1), evenly in octaves. Frequency hz is at
+THE RULE. r.x is 20 Hz and r.y 20 kHz, evenly in octaves: frequency hz is at
     float u = log(hz / 20.0) / log(1000.0);   // and uv.x = mix(r.x, r.y, u)
-and texture(uSpectrum, vec2(u, 0.5)) is the level there. A bar, a column or
-a point of the line stands with its CENTRE at its frequency's uv.x: for n
-bars across the spectrum, bar i is centred at mix(r.x, r.y, (i + 0.5) / n)
-and reads the spectrum at (i + 0.5) / n. Never spread bars over the panel
-instead of the band, never add margins of your own at the sides, never
-stretch, curve or warp the frequency axis, and never draw a frequency below
-20 Hz or above 20 kHz: there is no sound there to draw.
+and uSpectrum holds 20 Hz-20 kHz there. A bar, a column or a point of the
+line stands with its CENTRE at its frequency's uv.x. Never spread bars over
+the panel instead, never add margins of your own at the sides, never
+stretch, curve or warp the frequency axis.
+THE WHOLE SPECTRUM. The plot runs past r.x and r.y (by default an octave
+under 20 Hz), and uSpectrumFull carries the real music out there. Read the
+whole width from it, the band too, with d = uSpectrumFullData:
+    float hz = 20.0 * pow(1000.0, (x - r.x) / (r.y - r.x));   // x across
+    float v = texture(uSpectrumFull, vec2(max(log2(hz / 10.0) / 12.0, d.x), 0.5)).r;
+Never fill past r.x or r.y with uSpectrum's edge value carried on. Above
+d.y nothing was measured (Nyquist: 24 kHz at 48 kHz, 22.05 at 44.1) and
+it reads 0: there the music rests on its floor, the scenery runs on to the
+panel's side - never hold the last value, never a bare strip. Eased, it is
+uSpectrumFullSlow.
+THE SLOPE. The graph's analyser slope (View menu, up to 6 dB an octave about
+1 kHz) tips the spectrum the scene hears: never assume it flat or the bass
+loudest, and add no threshold or floor that hides the quieter end.
 HEIGHTS. r.z and r.w are also the dB scale beside the graph - r.z 40 dB under
 the peak, r.w the peak - and move and shrink with the wave on my View menu.
 The spectrum is on that scale, so the top of whatever stands for a level v
@@ -77,7 +93,9 @@ the grid's line, on the graph's panels and spans - "shifted" or
 "stretched" when the whole layout is off, and by how many octaves. Then it
 plays the whole spectrum at ${GRID_CHECK_LEVELS.map((db) => `${db} dB`).join(', ')}, with the wave full and lowered,
 and says how high the scene rose against the scale - "low", "high",
-"squashed". Run it after anything that moves where or how high the spectrum
+"squashed" - and how much of the plot past 20 Hz and 20 kHz moved ("stops at
+20 Hz"); and plays the tones again with the slope on. Its 14 Hz and 22 kHz
+tones are in uSpectrumFull alone: an edge carried on lights nothing there. Run it after anything that moves where or how high the spectrum
 is drawn, fix what it reports, and run it again until it passes: FluidEQ
 will not publish a graph scene that does not.
 

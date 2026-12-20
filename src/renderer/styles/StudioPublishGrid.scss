@@ -158,6 +158,29 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
+// A strip of the plot past the spectrum (under 20 Hz, over 20 kHz), behind
+// the rules: the scene's colour where it carries on there, the miss's
+// hatching where it leaves the strip empty.
+.studio-publish-grid__strip {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: $radius-xs;
+
+  &.is-on {
+    background: color-mix(in srgb, $secondary-default 14%, transparent);
+  }
+
+  &.is-off {
+    border: 1px dashed color-mix(in srgb, $ink-removed 55%, transparent);
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, $ink-removed 22%, transparent) 0 3px,
+      transparent 3px 6px
+    );
+  }
+}
+
 // The miss, between a tone's line and where the scene lit for it.
 .studio-publish-grid__miss {
   position: absolute;

@@ -177,10 +177,6 @@ const app: Partial<Dictionary> = {
   'app.media.previous': 'Pista anterior',
   'app.media.playPause': 'Reproducir o pausar',
   'app.media.next': 'Pista siguiente',
-  'app.media.previousAria': 'Pista anterior, en cualquier parte de este equipo',
-  'app.media.playPauseAria':
-    'Reproducir o pausar, en cualquier parte de este equipo',
-  'app.media.nextAria': 'Pista siguiente, en cualquier parte de este equipo',
   'app.dismiss': 'Descartar',
   'common.search': 'Buscar…',
   'common.recentSearches': 'Búsquedas recientes',
@@ -204,7 +200,8 @@ const app: Partial<Dictionary> = {
   'tabs.media': 'Multimedia en línea',
   'tabs.mediaShort': 'Multimedia',
   'tabs.karaoke': 'Karaoke',
-  'tabs.plus': 'Escenas',
+  'tabs.plus': 'Tienda',
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': 'Desplazar pestañas atrás',
   'tabs.scrollForward': 'Desplazar pestañas adelante',
   'notice.apoReconfigured':
@@ -266,6 +263,20 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'EQ del sistema',
   'sidebar.state.on': '{engine} · activo',
   'sidebar.state.off': 'Apagado',
+  'sidebar.state.onShort': 'Activo',
+  'sidebar.punch': 'Fuerza',
+  'sidebar.punch.hint':
+    'Cuánto se empuja la música contra el limitador: más llena entre golpe y golpe, sin pasar nunca del tope. En 0 solo actúa «Normalizar automáticamente».',
+  'sidebar.punch.return': 'Cómo vuelve la música después de un golpe',
+  'sidebar.punch.tight': 'Firme',
+  'sidebar.punch.tightHint': 'Firme: vuelve enseguida después de cada golpe',
+  'sidebar.punch.breathe': 'Respira',
+  'sidebar.punch.breatheHint': 'Respira: vuelve creciendo con el ritmo',
+  'sidebar.punch.needsFluid': 'Fuerza actúa con el Motor FluidEQ',
+  'sidebar.punch.needsAuto':
+    'Fuerza actúa con «Normalizar automáticamente» activado',
+  'sidebar.punch.needsEngine':
+    'Fuerza necesita el motor nuevo: actualiza el motor para usarla',
   'sidebar.state.notOnOutput': 'No está en esta salida',
   'sidebar.preamp': 'Preamplificación',
   'sidebar.autoLabel': 'AUTO',

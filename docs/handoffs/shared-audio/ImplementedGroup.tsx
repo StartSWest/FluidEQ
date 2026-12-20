@@ -163,6 +163,11 @@ export default function ImplementedGroup({
           />
         </div>
       }
+      bar={
+        <header className="remote-audio__bar">
+          <h2>Share audio between your computers</h2>
+        </header>
+      }
     >
       <RemoteAudioGroup
         remote={remote}

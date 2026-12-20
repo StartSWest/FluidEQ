@@ -105,7 +105,6 @@ const show = (lookId: string, isIdle = false) =>
     <I18nProvider>
       <GraphGallery
         selectedLookId={lookId}
-        isDisabled={false}
         isIdle={isIdle}
         onStep={jest.fn()}
         onChoose={jest.fn()}
@@ -254,7 +253,6 @@ it('paints nothing while the bar is away, and paints once it has been shown', ()
     <I18nProvider>
       <GraphGallery
         selectedLookId={mine.id}
-        isDisabled={false}
         isIdle={false}
         onStep={jest.fn()}
         onChoose={jest.fn()}

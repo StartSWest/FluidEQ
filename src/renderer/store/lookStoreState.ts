@@ -1,0 +1,288 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import { useSyncExternalStore } from 'react';
+import type { ILookPack } from '../../common/lookPack';
+import type {
+  ILookListing,
+  ILookStore,
+  TLookStoreFailure,
+} from '../../common/lookStore';
+
+/**
+ * The Store's looks as the window knows them (`main/plus/lookStore.ts`): the
+ * listing, the packs this account has, ready to draw, and whether the
+ * server has answered yet. Asked once, and kept current by main's word on
+ * every change (a buy, another account, a new version).
+ */
+
+export interface ILookStoreState {
+  /** False until main has said what it knows, so nothing is drawn as missing. */
+  known: boolean;
+  listing: ILookListing[];
+  packs: ILookPack[];
+  /** The account's looks a newer FluidEQ draws (`ILookStore.newer`). */
+  newer: string[];
+  /** Whether the account has Plus now (`ILookStore.plusMember`). */
+  plusMember: boolean;
+  failure?: TLookStoreFailure;
+}
+
+const EMPTY: ILookStoreState = {
+  known: false,
+  listing: [],
+  packs: [],
+  newer: [],
+  plusMember: false,
+};
+const bridge = () => window.electron?.ipcRenderer;
+
+let state: ILookStoreState = EMPTY;
+let started = false;
+const listeners = new Set<() => void>();
+
+/**
+ * The looks that come with the app (`main/plus/bundledLooks.ts`): every
+ * account's and nobody's, drawn signed out, without Plus and offline. They
+ * are among `packs` whatever the Store answers; one the Store also gives
+ * this account is drawn in the Store's version.
+ */
+let bundled: readonly ILookPack[] = [];
+
+const withBundled = (packs: ILookPack[]): ILookPack[] => [
+  ...packs,
+  ...bundled.filter(({ id }) => !packs.some((pack) => pack.id === id)),
+];
+
+const set = (next: ILookStoreState) => {
+  state = { ...next, packs: withBundled(next.packs) };
+  listeners.forEach((listener) => listener());
+};
+
+/** Whether a look comes with the app: it is never lost with an account or Plus. */
+export const isBundledLook = (id: string): boolean =>
+  bundled.some((pack) => pack.id === id);
+
+/** Whether the app's own looks have been read (`watchLookStore` hears when they are). */
+let bundledKnown = false;
+export const areBundledLooksKnown = (): boolean => bundledKnown;
+
+const askBundled = async () => {
+  const api = bridge();
+  try {
+    bundled = api?.getBundledLooks ? await api.getBundledLooks() : [];
+  } catch {
+    bundled = [];
+  }
+  bundledKnown = true;
+  set(state);
+};
+
+const adopt = (store: ILookStore) => {
+  set({
+    known: true,
+    listing: store.listing,
+    packs: store.packs,
+    newer: store.newer,
+    plusMember: store.plusMember,
+  });
+};
+
+/** Asks main again: on opening the Store's shelves, and after a buy. */
+export const refreshLookStore = async (): Promise<void> => {
+  const api = bridge();
+  if (!api?.getLookStore) {
+    set({
+      known: true,
+      listing: [],
+      packs: [],
+      newer: [],
+      plusMember: false,
+      failure: 'unavailable',
+    });
+    return;
+  }
+  const outcome = await api.getLookStore();
+  if (outcome.ok) {
+    adopt(outcome.store);
+  } else {
+    set({ ...state, known: true, failure: outcome.reason });
+  }
+};
+
+let asking: Promise<void> | undefined;
+
+/** One question at a time: the first listener and the shelves opening share it. */
+const askOnce = (): Promise<void> => {
+  asking ??= refreshLookStore()
+    .catch(() => set({ ...state, known: true, failure: 'server' }))
+    .finally(() => {
+      asking = undefined;
+    });
+  return asking;
+};
+
+/**
+ * What main pushes: the account's looks, or nothing known for the account
+ * that is now signed in. Nothing known is not an empty Store: it was drawn
+ * as one, so somebody just signed in saw every shelf say the looks were "on
+ * their way" and Featured without a single look row until main's answer
+ * came (Ivan, 2026-12-16: "urgen bug when new users enters ... it was
+ * becasue they were loading"). It is the Store loading again, and the
+ * window asks for itself, so a question main lost still ends in the looks
+ * or in a failure the Store can show.
+ */
+const adoptPushed = (store: ILookStore | null) => {
+  if (store) {
+    adopt(store);
+    return;
+  }
+  set(EMPTY);
+  askOnce();
+};
+
+const start = () => {
+  if (started) {
+    return;
+  }
+  started = true;
+  bridge()?.onLookStoreChanged?.(adoptPushed);
+  askBundled().catch(() => undefined);
+  askOnce();
+};
+
+/**
+ * The Store's shelves opening. The listing used to be asked once in the
+ * window's life, so a look put on sale while FluidEQ was open stayed
+ * unlisted until a restart: every shelf said "on their way" over a server
+ * that was selling seventeen. What is already listed stays drawn while the
+ * answer comes.
+ */
+export const openLookStore = (): void => {
+  askOnce();
+};
+
+/**
+ * While the Store is open, it asks again each time the window comes back to
+ * the front (Ivan, 2026-12-15: "I choose cathedral to enter now and still
+ * saying enters in plus on jan 13"). It asked only on opening, so a look set
+ * in Fluid Admin, or bought on another computer, kept its old terms in a
+ * Store left open behind it until it was closed and opened again. Returns
+ * what stops it.
+ */
+export const askWhenWindowReturns = (): (() => void) => {
+  const onFocus = () => askOnce();
+  const onVisible = () => {
+    if (document.visibilityState === 'visible') {
+      askOnce();
+    }
+  };
+  window.addEventListener('focus', onFocus);
+  document.addEventListener('visibilitychange', onVisible);
+  return () => {
+    window.removeEventListener('focus', onFocus);
+    document.removeEventListener('visibilitychange', onVisible);
+  };
+};
+
+const subscribe = (listener: () => void) => {
+  start();
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+
+export const useLookStore = (): ILookStoreState =>
+  useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => EMPTY,
+  );
+
+/**
+ * Whether the listing has been read and the server answered: before it, or
+ * while it cannot be reached, a pack missing from the list is not gone.
+ */
+export const isLookStoreSettled = (): boolean =>
+  state.known && state.failure === undefined;
+
+/** A look as the Store's listing last had it, or none listed. */
+export const listedLook = (id: string): ILookListing | undefined =>
+  state.listing.find((look) => look.id === id);
+
+/** Whether the account has Plus, as main last said. */
+export const isLookStorePlusMember = (): boolean => state.plusMember;
+
+/** Every pack this account has, for the drawers that list them. */
+export const ownedLookPacks = (): readonly ILookPack[] => state.packs;
+
+/** The packs this account has, by id, for the drawers. */
+export const ownedLookPack = (id: string | undefined): ILookPack | undefined =>
+  id === undefined ? undefined : state.packs.find((pack) => pack.id === id);
+
+let requestedLook: string | undefined;
+const requestListeners = new Set<() => void>();
+
+/**
+ * Asks the Store to open a look's page (its notice's "See it"). Held until
+ * the Store shows it, which may mount only after the tab opens.
+ */
+export const requestLookPage = (id: string) => {
+  requestedLook = id;
+  requestListeners.forEach((listener) => listener());
+};
+
+/** The Store showed the asked-for page. */
+export const clearLookPageRequest = () => {
+  requestedLook = undefined;
+  requestListeners.forEach((listener) => listener());
+};
+
+const watchRequests = (listener: () => void) => {
+  requestListeners.add(listener);
+  return () => {
+    requestListeners.delete(listener);
+  };
+};
+
+/** The look whose page somebody asked for, until the Store shows it. */
+export const useRequestedLook = (): string | undefined =>
+  useSyncExternalStore(watchRequests, () => requestedLook);
+
+/**
+ * Every press on the Store's rail, counted. A look's page belongs to the
+ * visit it was opened in: the next press on the rail, on another place or on
+ * the same one, is a new visit and shows that place's shelf. The page used
+ * to be the shelves' own state and outlived the press, so choosing Knobs
+ * from a slider's page left the slider's page up (Ivan, 2026-12-13: "when
+ * switching to another menu item it needs to go there").
+ */
+let railVisit = 0;
+const visitListeners = new Set<() => void>();
+
+export const noteStoreRailPress = () => {
+  railVisit += 1;
+  visitListeners.forEach((listener) => listener());
+};
+
+const watchVisits = (listener: () => void) => {
+  visitListeners.add(listener);
+  return () => {
+    visitListeners.delete(listener);
+  };
+};
+
+export const useStoreRailVisit = (): number =>
+  useSyncExternalStore(
+    watchVisits,
+    () => railVisit,
+    () => 0,
+  );
+
+/** Starts listening without a component, for the drawers that wear a pack from the first frame. */
+export const watchLookStore = (listener: () => void): (() => void) =>
+  subscribe(listener);

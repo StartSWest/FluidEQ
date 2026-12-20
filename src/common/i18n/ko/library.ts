@@ -40,6 +40,7 @@ const library = {
   'library.roots.manage': '폴더 관리',
   'library.rail.resize': '목록 너비',
   'library.tree.more': '{count}개 더…',
+  'library.tree.goToPlaying': '재생 중인 곡으로 이동',
   'library.history': '뒤로 및 앞으로',
   'library.forward': '앞으로',
   'library.length.minutes': '{minutes}분',
@@ -269,6 +270,9 @@ const library = {
   'library.reveal': '탐색기에 표시',
   'library.trackMenu': '추가 작업',
   'library.unplayable': 'FluidEQ는 이 형식을 재생할 수 없습니다.',
+  'library.unplayableSkipped': '“{title}”을(를) 재생할 수 없어 건너뛰었습니다',
+  'library.unplayableStopped':
+    '“{title}”을(를) 재생할 수 없습니다: 파일이 손상되었거나 없습니다',
   'library.metadataError': 'FluidEQ가 이 파일의 태그를 읽을 수 없습니다.',
   'library.pending': '이 파일을 찾았으며 해당 세부정보를 아직 읽는 중입니다.',
   'library.indexReset': '라이브러리 인덱스를 읽을 수 없어 다시 작성되었습니다.',
@@ -289,6 +293,7 @@ const library = {
   'library.upNext.keepPlayingHint':
     '목록이 끝나면 같은 장르의 곡을 이어서 재생하고, 그마저 없으면 깜짝 선곡으로 이어갑니다',
   'library.upNext.surprise': '깜짝 선곡',
+  'library.upNext.surpriseBack': '듣던 곡으로 돌아가기',
   'library.upNext.surpriseHint':
     '라이브러리에서 무작위로 한 곡을 재생하고, 이어서 비슷한 스타일의 곡을 재생합니다',
   'library.upNext.surpriseStart':
@@ -386,6 +391,14 @@ const library = {
   'library.sound.turnOnAlbums': '앨범 사운드 켜기',
   'library.sound.turnOnSongs': '노래 사운드 켜기',
   'library.sound.offWhere': 'EQ 페이지의 Auto EQ에서 다시 끌 수 있습니다.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': '이 곡 전용',
+  'library.sound.ownAlbum': '이 앨범 전용',
+  'library.sound.ownGone':
+    '필터 중 {count}개는 이 FluidEQ에 없어 재생되지 않습니다.',
+  'library.sound.ownDelete': '이 프리셋 삭제',
+  'library.sound.ownAdded':
+    '이 FluidEQ에는 이 조정보다 새로운 필터가 {count}개 있습니다. 사용하려면 다시 조정하세요.',
 } satisfies Partial<Dictionary>;
 
 export default library;

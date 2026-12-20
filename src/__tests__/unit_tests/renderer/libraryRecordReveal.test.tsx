@@ -66,3 +66,40 @@ describe('Show in Explorer on a record', () => {
     expect(onRevealFolder).not.toHaveBeenCalled();
   });
 });
+
+describe('Tune with AI on a folder, a playlist or a selection', () => {
+  const tuneItems = () =>
+    screen.queryAllByRole('button', { name: 'Tune with AI' });
+
+  it('is offered for songs that are not one album, as one set', () => {
+    render(
+      <LibraryTrackMenu
+        anchor={anchor}
+        isOpen
+        trackIds={['a', 'b', 'c']}
+        songSet={{ name: 'Baladas', scope: { folder: 'D:/Music/Baladas' } }}
+        onClose={() => undefined}
+      />,
+    );
+    expect(tuneItems()).toHaveLength(1);
+  });
+
+  it('is offered for a folder past what the menu holds, which is tuned whole', () => {
+    render(
+      <LibraryTrackMenu
+        anchor={anchor}
+        isOpen
+        trackIds={['a', 'b']}
+        songCount={900}
+        songSet={{ name: 'Baladas', scope: { beneath: 'D:/Music/Baladas' } }}
+        onClose={() => undefined}
+      />,
+    );
+    expect(tuneItems()).toHaveLength(1);
+  });
+
+  it('is not offered for several songs with no set to tune (control)', () => {
+    menu(['a', 'b', 'c']);
+    expect(tuneItems()).toHaveLength(0);
+  });
+});

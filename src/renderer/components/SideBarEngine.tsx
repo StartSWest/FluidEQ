@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import PowerGlyph from '../icons/PowerGlyph';
 import { useTranslation } from '../utils/I18nContext';
 import { useCurrentEngine } from '../utils/audioEngineContext';
+import usePowerKey from '../utils/powerKey';
 import useEqualizerPower from '../utils/useEqualizerPower';
 
 interface ISideBarEngineProps {
@@ -30,7 +31,7 @@ interface ISideBarEngineProps {
  * The side bar's power: FluidEQ's own switch, and whether it is reaching the
  * sound at all.
  *
- * A round power button with the engine's name and state written under it,
+ * A round power button with its name and On or Off written under it,
  * rather than the eyebrow, title and pill switch it was. It is the one master
  * control in the column, and a switch made it read as one setting among the
  * others; the state line is what used to need a separate card to say.
@@ -67,13 +68,23 @@ const SideBarEngine = ({
     onAskAboutEngine();
   };
 
+  // The key that goes with the knob the window wears (`powerKey.tsx`).
+  const powerKey = usePowerKey();
   let state = t('sidebar.state.off');
+  // The same state with the engine's name, for the key's tooltip.
+  let stateInFull = state;
   let stateClass = ' is-off';
   if (isBroken) {
     state = t('sidebar.state.notOnOutput');
+    stateInFull = state;
     stateClass = ' is-broken';
   } else if (isEnabled) {
-    state = t('sidebar.state.on', {
+    // On or Off under the name, and nothing else (Ivan, 2026-12-14: "on the
+    // power button show System EQ and below on off"). It said which engine
+    // too, "FluidEQ Engine · on" and then "Engine · on": the strip's widest
+    // line for a thing the meter's badge already names. The tooltip keeps it.
+    state = t('sidebar.state.onShort');
+    stateInFull = t('sidebar.state.on', {
       engine: t(engine === 'apo' ? 'engine.apo.name' : 'engine.fluid.name'),
     });
     stateClass = '';
@@ -84,15 +95,16 @@ const SideBarEngine = ({
       <button
         type="button"
         id="equalizerEnabler"
-        className={`side-bar__power-button${isOn ? ' is-on' : ''}${
+        className={`side-bar__power-button${powerKey.className}${isOn ? ' is-on' : ''}${
           isBroken ? ' is-broken' : ''
         }`}
         aria-pressed={isOn}
         aria-label={t('sidebar.systemEq')}
-        title={state}
+        title={stateInFull}
         disabled={isBlockingError}
         onClick={press}
       >
+        {powerKey.layers}
         <PowerGlyph />
       </button>
       <span className="side-bar__power-name">{t('sidebar.systemEq')}</span>

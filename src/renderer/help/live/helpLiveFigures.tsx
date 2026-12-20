@@ -10,13 +10,21 @@ import {
 import BandDesignsDrawing from './bandDesignsFigure';
 import ConfigDrawing from './configFigure';
 import ConvolutionDrawing from './convolutionFigure';
+import FeaturesDrawing from './featuresFigure';
 import {
   BandMenuDrawing,
   EqBandPopoverDrawing,
+  EqEditorDrawing,
   EqPageDrawing,
 } from './eqPageFigures';
 import { DynamicsDrawing, DeEsserDrawing } from './dspFigures';
+import {
+  CrossfadeDrawing,
+  GameFilterDrawing,
+  NormalizerDrawing,
+} from './dspLevelFigures';
 import DspOverviewDrawing from './dspOverviewFigure';
+import { EqPresetDrawing, EqToneDrawing } from './eqLayerFigures';
 import EngineDialogDrawing from './engineFigure';
 import { DenoiseDrawing, RoomDrawing } from './dspStageFigures';
 import ForumDrawing from './forumFigures';
@@ -26,6 +34,7 @@ import { LibraryPageDrawing, LibraryRecordDrawing } from './libraryFigures';
 import { LibraryLyricsDrawing } from './libraryPaneFigures';
 import LibraryTagsDrawing from './libraryTagFigure';
 import KaraokeDrawing from './karaokeFigures';
+import KnobEqDrawing from './knobEqFigure';
 import {
   KaraokeMicDrawing,
   KaraokeMixDrawing,
@@ -43,6 +52,7 @@ import LookPickerDrawing from './lookFigures';
 import RailDrawing from './railFigures';
 import MicPageDrawing from './micFigures';
 import OnlineMediaDrawing from './onlineFigure';
+import OwnAiDrawing from './ownAiFigure';
 import {
   PlusOfferDrawing,
   SceneDrawing,
@@ -53,6 +63,7 @@ import SoundPanelDrawing from './soundPanelFigures';
 import StudioDrawing from './studioFigures';
 import TroubleDrawing from './troubleFigure';
 import HeadphonesDrawing from './headphonesFigure';
+import { AutoEqDrawing, SmartEqDrawing, TuneChatDrawing } from './tuneFigures';
 import WindowHeaderDrawing from './windowFigures';
 
 /**
@@ -70,19 +81,26 @@ import WindowHeaderDrawing from './windowFigures';
  * language and fails on a drawing that throws or a control it cannot find.
  */
 const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
+  'auto-eq': AutoEqDrawing,
   'config-page': ConfigDrawing,
   'convolution-page': ConvolutionDrawing,
+  'dsp-crossfade': CrossfadeDrawing,
   'dsp-deesser': DeEsserDrawing,
   'dsp-denoise': DenoiseDrawing,
   'dsp-dynamics': DynamicsDrawing,
+  'dsp-gamefilter': GameFilterDrawing,
+  'dsp-knob-eq': KnobEqDrawing,
+  'dsp-normalizer': NormalizerDrawing,
   'dsp-overview': DspOverviewDrawing,
   'dsp-room': RoomDrawing,
   'engine-dialog': EngineDialogDrawing,
   'eq-band-menu': BandMenuDrawing,
   'eq-band-popover': EqBandPopoverDrawing,
-  'eq-bands': EqPageDrawing,
+  'eq-bands': EqEditorDrawing,
   'eq-page': EqPageDrawing,
-  'eq-tab-row': EqPageDrawing,
+  'eq-preset-tab': EqPresetDrawing,
+  'eq-tab-row': EqEditorDrawing,
+  'eq-tone-tab': EqToneDrawing,
   'eqmode-card': SoundPanelDrawing,
   'eqmode-designs': BandDesignsDrawing,
   'forum-page': ForumDrawing,
@@ -114,8 +132,10 @@ const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
   'maker-editor': MakerDrawing,
   'maker-lyrics': MakerLyricsDrawing,
   'maker-tools': MakerToolsDrawing,
+  'menu-features': FeaturesDrawing,
   'mic-page': MicPageDrawing,
   'online-page': OnlineMediaDrawing,
+  'own-ai': OwnAiDrawing,
   'player-folded': PlayerFoldDrawing,
   'player-menu': PlayerMenuDrawing,
   'player-queue': PlayerDrawing,
@@ -124,8 +144,10 @@ const HELP_LIVE_FIGURES: Readonly<Record<THelpLiveId, ComponentType>> = {
   'plus-offer': PlusOfferDrawing,
   'rail-left': RailDrawing,
   'share-page': ShareDrawing,
+  'smart-eq': SmartEqDrawing,
   'sound-panel': SoundPanelDrawing,
   'studio-bench': StudioDrawing,
+  'tune-chat': TuneChatDrawing,
   'trouble-notice': TroubleDrawing,
   'visualizers-gallery': VisualizersDrawing,
   'visualizers-rail': VisualizersDrawing,

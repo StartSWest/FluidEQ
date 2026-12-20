@@ -18,6 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { ipcRenderer, IpcRendererEvent } from 'electron';
+import type { TProjectStart } from '../common/studioProjectStart';
 import type { IStudioNotes } from '../common/studioNotes';
 import type { IScenePacksListing } from './ipc/scenePacks';
 import type {
@@ -162,11 +163,12 @@ const renameStudioProject = (id: string, name: string) =>
     name,
   ) as Promise<TRenameProjectResult>;
 
-/** Only the name goes: the folder is made from it in the main process. */
-const createStudioProject = (name: string) =>
+/** Only the name and what it starts with go: the folder is made in main. */
+const createStudioProject = (name: string, start: TProjectStart) =>
   ipcRenderer.invoke(
     'studio-create-project',
     name,
+    start,
   ) as Promise<TNewProjectResult>;
 
 const chooseStudioProjectsRoot = () =>
@@ -312,6 +314,12 @@ const saveStudioNotes = (id: string, notes: IStudioNotes) =>
 /** A picture of the scene beside its files, for the member's AI to look at. */
 const writeStudioPreview = (id: string, bytes: Uint8Array) =>
   ipcRenderer.invoke('studio-write-preview', id, bytes) as Promise<boolean>;
+
+/** That picture back, for the project list's thumbnails. */
+const readStudioPreview = (id: string) =>
+  ipcRenderer.invoke('studio-read-preview', id) as Promise<
+    Uint8Array | undefined
+  >;
 
 const studioTermsAgreed = () =>
   ipcRenderer.invoke('studio-terms-agreed') as Promise<number>;
@@ -466,6 +474,7 @@ const studioBridge = {
   readStudioNotes,
   saveStudioNotes,
   writeStudioPreview,
+  readStudioPreview,
   studioTermsAgreed,
   readStudioDemoMusic,
   exportStudioScene,

@@ -78,7 +78,8 @@ describe('the folded strip’s song line', () => {
     expect(thumb).toMatch(/box-shadow: 0 0 0 \d+px /);
     expect(
       bodyOf('.one-slider::-webkit-slider-runnable-track', SLIDER),
-    ).toMatch(/box-shadow: inset 0 0 0 1px /);
+      // Its own hairline, unless a worn theme lends its switch's slot.
+    ).toMatch(/box-shadow: var\(--dress-switch-relief, inset 0 0 0 1px /);
     // Nothing on the line itself brings one back.
     lineRules().forEach(({ body }) => {
       expect(body).not.toMatch(/--glow|--thumb-halo|box-shadow/);

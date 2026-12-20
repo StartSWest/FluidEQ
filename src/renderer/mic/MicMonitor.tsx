@@ -67,7 +67,7 @@ const MicMonitor = ({ stream }: IMicMonitorProps) => {
         className={listening ? 'button small' : 'button small subtle'}
         aria-pressed={listening}
         disabled={!stream}
-        title={t('mic.monitor.hint')}
+        title={`${t('mic.monitor.hint')}\n${t('mic.monitor.warning')}`}
         onClick={() => setListening((was) => !was)}
       >
         <HeadphonesGlyph />

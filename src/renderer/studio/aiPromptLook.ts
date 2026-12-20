@@ -98,9 +98,9 @@ The whole list, for a new or rebuilt scene:
   across a beat. Nothing may jump between them: whatever moves there has to
   be arriving at rest, or it glitches on every beat;
 - beats ${STUDIO_TEST_DROP_BEAT - 2} and ${STUDIO_TEST_DROP_BEAT - 0.5}: the song building towards its drop (uSong.y); beats
-  ${STUDIO_TEST_DROP_BEAT}, ${STUDIO_TEST_DROP_BEAT}.5 and ${STUDIO_TEST_DROP_BEAT + 1.5}: the drop landing on the first beat of a bar, and
-  after it; beat ${SECOND_DROP}: the second drop, which should not look like the
-  first;
+  ${STUDIO_TEST_DROP_BEAT - 0.05}, ${STUDIO_TEST_DROP_BEAT}, ${STUDIO_TEST_DROP_BEAT}.5 and ${STUDIO_TEST_DROP_BEAT + 1.5}: the drop landing - light may burst,
+  nothing may jump - and after it; beat ${SECOND_DROP}: the second drop,
+  unlike the first;
 - "tempo" 75 and 160 with the plain bar's beats: a slow song and a fast one (the
   test music is ${STUDIO_TEST_BPM} BPM otherwise);
 - seconds 0.7: uMusicAccent.x near its peak;

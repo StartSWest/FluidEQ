@@ -117,6 +117,12 @@ export interface IPublishDraft {
    */
   suggestedNotes?: TVersionNotes;
   /**
+   * The categories the member's AI would file the scene under, the better
+   * first (`sceneCategoryGuide.ts`): chosen until the member picks, and
+   * passed over for a scene in the gallery, which opens on its own.
+   */
+  suggestedCategories?: readonly TPlusCategory[];
+  /**
    * The scene's chat was asked for the line because the notes had none, and
    * has not answered yet (`usePublishNote.ts`).
    */

@@ -52,6 +52,12 @@ import {
 } from './dynamicsPresets';
 import type { IDynamicsSettings } from './dynamicsStage';
 import {
+  IKnobEqPreset,
+  KNOB_EQ_PRESETS,
+  knobEqSettingsOf,
+} from './knobEqPresets';
+import type { IKnobEqSettings } from './knobEqStage';
+import {
   DIMENSION_PRESETS,
   IDimensionPreset,
   dimensionSettingsOf,
@@ -166,3 +172,9 @@ export const DYNAMICS_CATALOGUE: IStageCatalogue<
   IDynamicsPreset,
   IDynamicsSettings
 > = catalogue(DYNAMICS_PRESETS, [], dynamicsSettingsOf);
+
+/** Nor the knob EQ: it is the listener's own, as the Equaliser is. */
+export const KNOB_EQ_CATALOGUE: IStageCatalogue<
+  IKnobEqPreset,
+  IKnobEqSettings
+> = catalogue(KNOB_EQ_PRESETS, [], knobEqSettingsOf);

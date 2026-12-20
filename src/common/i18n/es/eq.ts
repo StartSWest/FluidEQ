@@ -122,6 +122,8 @@ const eq: Partial<Dictionary> = {
   'graph.show': 'Mostrar {item}',
   'graph.hide': 'Ocultar {item}',
   'graph.item.wave': 'la onda',
+  'graph.lookHidden': 'Estilo oculto',
+  'graph.lookHidden.show': 'Mostrar',
   // The View menu's switches name the drawing itself.
   'graph.switch.eqLabels': 'Etiquetas del EQ',
   'graph.switch.legend': 'Leyenda',
@@ -158,6 +160,11 @@ const eq: Partial<Dictionary> = {
   'graph.orientation.mirror': 'Reflejar la onda',
   'graph.orientation.centre': 'Reflejar desde el centro',
   'graph.orientation.up': 'Levantar la onda',
+  'graph.orientation.title': 'Dirección de la onda',
+  'graph.orientation.choice.up': 'Arriba',
+  'graph.orientation.choice.down': 'Abajo',
+  'graph.orientation.choice.mirrored': 'Ambos',
+  'graph.orientation.choice.centred': 'Centro',
   'graph.autoSwitch.label': 'Cambio automático de escenas',
   'graph.autoSwitch.off': 'Auto: No',
   'graph.autoSwitch.every': 'Auto: {seconds}s',
@@ -224,6 +231,10 @@ const eq: Partial<Dictionary> = {
   'graph.sceneColours.pick': 'Cambiar el color de {role}',
   'graph.windowLook.heldByStudio':
     'El Studio está coloreando la ventana con su escena. Ponlo en Tema para cambiar esto aquí.',
+  'graph.windowLook.zoom': 'Zoom',
+  'graph.windowLook.zoomStep': '{percent} %',
+  'graph.windowLook.zoomHint':
+    'El tamaño de toda la ventana. Ctrl + y Ctrl − pasan de un tamaño a otro, Ctrl 0 vuelve al 100 %.',
   'graph.sceneColours.surfaceUnused': 'No se usa mientras la ventana es blanca',
   'graph.sceneColours.glowUnused':
     'Demasiado cerca del rojo: FluidEQ mantiene su «activado»',
@@ -313,9 +324,6 @@ const eq: Partial<Dictionary> = {
   'graph.scene.ownControls': 'Usar sus propios ajustes',
   'graph.scene.ownControlsHint':
     'Volver a los ajustes con los que vino esta escena',
-  'graph.scene.ownTiming': 'Usar su ritmo original',
-  'graph.scene.ownTimingHint':
-    'Vuelve al ataque y la liberación con los que viene esta escena',
   'graph.scene.frameRate': 'Fotogramas',
   'graph.scene.camera.key': 'Mover la vista con',
   'graph.scene.camera.keyHint':
@@ -458,10 +466,9 @@ const eq: Partial<Dictionary> = {
   'graph.design.showWave':
     'Muestra primero la onda; no hay nada sobre lo que diseñar',
   'graph.design.closeHint': 'Cerrar el diseñador de estilos (Esc)',
-  'graph.design.createHint': 'Crear un estilo propio a partir de este',
-  'graph.design.close': 'Cerrar',
+  'graph.design.editHint':
+    'Cambiar este estilo: sus colores, su movimiento y cómo se dibuja',
   'graph.design.edit': 'Editar estilo',
-  'graph.design.new': 'Nuevo estilo',
   'graph.styleName.analyzer': 'Analizador',
   'graph.styleName.compare': 'Antes y después',
   'graph.styleName.spectrogram': 'Espectrograma',
@@ -774,7 +781,10 @@ const eq: Partial<Dictionary> = {
   'eq.popover.next': 'Banda siguiente (Tab)',
   'eq.tabs.aria': 'Capas del EQ',
   'eq.tabs.bands': 'Tu EQ',
+  'eq.tabs.shaping': 'Está cambiando tu sonido',
   'eq.tabs.preset': 'Preset',
+  'graph.card.aria': 'Gráfica y EQ',
+  'graph.card.graph': 'Gráfica',
   'eq.tone.reset': 'Restablecer tono',
   'eq.tone.note':
     'Graves, Medios, Agudos e Inclinación son una capa propia, dibujada como la línea de Tono en la gráfica. Tus bandas se quedan como las dejaste.',
@@ -846,32 +856,9 @@ const eq: Partial<Dictionary> = {
   'eq.smart.range.highTreble': 'agudos altos',
   'eq.smart.range.air': 'aire',
   'eq.smart.range.separator': ', ',
-  'eq.smart.shape.lifted': 'realce de {range}',
-  'eq.smart.shape.eased': 'reducción de {range}',
   'eq.smart.need.more': 'falta de {range}',
   'eq.smart.need.less': 'exceso de {range}',
-  'eq.smart.status.listening': 'Escuchando',
-  'eq.smart.status.listeningPercent': 'Escuchando {percent}%',
-  'eq.smart.status.settling': 'Escuchando {percent}% - estabilizando',
-  'eq.smart.status.waitingOn': 'Escuchando {percent}% - esperando {ranges}',
-  'eq.smart.status.waitingOnMore':
-    'Escuchando {percent}% - esperando {ranges} +{count}',
-  'eq.smart.status.paused': 'En pausa',
-  'eq.smart.status.pausedResume': 'En pausa - reanuda para terminar',
-  'eq.smart.status.pausedSilent': 'En pausa - no suena nada',
-  'eq.smart.status.waitingForSound': 'Esperando sonido',
-  'eq.smart.status.bandLimited':
-    'Pasaje filtrado - esperando el rango completo',
-  'eq.smart.status.notEnoughRange': 'No hay suficiente rango para medir',
-  'eq.smart.status.alreadyBalanced': 'Ya está equilibrado',
-  'eq.smart.status.applying': 'Aplicando…',
-  'eq.smart.status.cancelled': 'Cancelado - no cambió nada',
   'eq.smart.status.failed': 'No se pudo medir la fuente.',
-  'eq.smart.result.fullRange': 'Equilibrado - rango completo',
-  'eq.smart.result.range': 'Equilibrado - solo de {low} a {high}',
-  'eq.smart.result.withShape': '{result} · {shape}',
-  'eq.smart.frequency.hz': '{value} Hz',
-  'eq.smart.frequency.khz': '{value} kHz',
   'eq.smart.error.noCapture':
     'La captura de audio no está disponible en este entorno.',
   'eq.smart.error.noSource':

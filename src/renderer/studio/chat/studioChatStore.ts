@@ -20,9 +20,12 @@ import {
 } from 'common/studioChat';
 import { readStored, writeStored } from '../../utils/graphStorage';
 import chatBrief from './chatBrief';
+import SOUND_BRIEF from '../../../common/soundChat/soundBrief';
+import { isSoundChatKey } from '../../../common/soundChat/soundChatKeys';
 import { chatPicksOf, noteChatPicks, setChatModel } from './chatPicks';
 import packArtwork from './chatPack';
 import videoFrames from './chatVideo';
+import tryIdeas from '../ideas/ideaTrial';
 
 const ZOOM_KEY = 'fluideq.studio.chatZoom';
 
@@ -137,6 +140,15 @@ const initialState = (): IChatState => ({
 });
 
 let state: IChatState = initialState();
+
+/**
+ * The brief a message goes with: the chat in front's own. The sound chat is
+ * the Studio's chat on another brief (`soundChat/SoundChat.tsx`), and a
+ * scene's brief sent with its messages would start its Claude Code as a
+ * scene maker.
+ */
+const briefNow = (): string =>
+  isSoundChatKey(state.chat?.projectId) ? SOUND_BRIEF : chatBrief();
 
 /**
  * Every account's last reading heard in this window, by its key
@@ -298,6 +310,17 @@ const listen = () => {
         .then((answer) => api.studioChatPacked?.(ask.id, answer))
         .catch(() => undefined);
     }),
+    // Claude's show_ideas: each idea's picture built, drawn and measured
+    // as a scene is, before the member sees any of them.
+    api?.onStudioChatIdeas?.((ask) => {
+      tryIdeas(ask)
+        .catch((error: unknown): { ok: false; reason: 'failed' } => {
+          console.error('Trying the chat ideas failed:', error);
+          return { ok: false, reason: 'failed' };
+        })
+        .then((answer) => api.studioChatIdeasTried?.(ask.id, answer))
+        .catch(() => undefined);
+    }),
     // Claude's video_frames: only a page decodes video, so the page draws
     // the frames main asked for and hands them back as PNGs.
     api?.onStudioChatVideo?.((ask) => {
@@ -334,8 +357,41 @@ export const watchStudioChat = () => {
 
 const snapshot = () => state;
 
+/** The chat in front, read at the moment it is asked. */
+export const readStudioChat = (): IStudioChat | undefined => state.chat;
+
 export const useStudioChat = (): IChatState =>
   useSyncExternalStore(subscribe, snapshot, snapshot);
+
+/**
+ * What one chat is doing, for something that draws nothing else of it: the
+ * chat itself changes with every word Claude writes.
+ */
+/**
+ * The most urgent work of the chats `which` answers yes for: waiting on the
+ * member first, then working, then a reply to read. Every tuning's at once
+ * (`soundChatKeys.ts`), for the keys that open their pane.
+ */
+export const useStudioChatWorkOf = (
+  which: (projectId: string) => boolean,
+): TStudioChatWork | undefined => {
+  const read = () => {
+    const mine = Object.entries(state.work)
+      .filter(([projectId]) => which(projectId))
+      .map(([, work]) => work);
+    return (['waiting', 'working', 'replied'] as const).find((work) =>
+      mine.includes(work),
+    );
+  };
+  return useSyncExternalStore(subscribe, read, read);
+};
+
+export const useStudioChatWork = (
+  projectId: string,
+): TStudioChatWork | undefined => {
+  const read = () => state.work[projectId];
+  return useSyncExternalStore(subscribe, read, read);
+};
 
 /**
  * Whether a project's chat is answering now, or waits on a card of its,
@@ -373,7 +429,7 @@ export const signInToStudioChat = async () => {
  */
 export const retryStudioChat = () =>
   bridge()?.studioChatRetry?.({
-    brief: chatBrief(),
+    brief: briefNow(),
     ...scenePicks(),
   }) ?? Promise.resolve();
 
@@ -448,7 +504,7 @@ export const stepStudioChatZoom = (direction: -1 | 0 | 1) => {
 export const sendToStudioChat = (text: string, stage?: Uint8Array) =>
   bridge()?.studioChatSend?.({
     text,
-    brief: chatBrief(),
+    brief: briefNow(),
     ...scenePicks(),
     ...(stage ? { stage } : {}),
   }) ?? Promise.resolve();
@@ -459,7 +515,18 @@ export const sendToStudioChat = (text: string, stage?: Uint8Array) =>
  */
 export const compactStudioChat = () =>
   bridge()?.studioChatCompact?.({
-    brief: chatBrief(),
+    brief: briefNow(),
+    ...scenePicks(),
+  }) ?? Promise.resolve();
+
+/**
+ * What fills the open chat's context window, asked of its Claude Code: it
+ * comes back as the chat's own context. Settles once it has, or when there
+ * is nothing to come.
+ */
+export const readStudioChatContext = (): Promise<void> =>
+  bridge()?.studioChatContext?.({
+    brief: briefNow(),
     ...scenePicks(),
   }) ?? Promise.resolve();
 
@@ -469,17 +536,21 @@ export const compactStudioChat = () =>
  */
 export const askStudioChatForNote = ({
   first,
+  categories = false,
   pressed = false,
 }: {
   /** A first publication: the line says what the scene is, not what changed. */
   first: boolean;
+  /** The gallery categories alone: the line is there already. */
+  categories?: boolean;
   /** The member's press: it may start the scene's first conversation. */
   pressed?: boolean;
 }): Promise<boolean> =>
   bridge()?.studioChatAskNote?.({
-    brief: chatBrief(),
+    brief: briefNow(),
     ...scenePicks(),
     ...(first ? { first: true } : {}),
+    ...(categories ? { categories: true } : {}),
     ...(pressed ? { pressed: true } : {}),
   }) ?? Promise.resolve(false);
 
@@ -499,7 +570,7 @@ export const askStudioChatToTranslateNote = (
   from: string,
 ): Promise<boolean> =>
   bridge()?.studioChatAskNote?.({
-    brief: chatBrief(),
+    brief: briefNow(),
     ...scenePicks(),
     translate: { line, from },
     pressed: true,
@@ -509,7 +580,7 @@ export const askStudioChatToTranslateNote = (
 /** What waits in the queue, read by Claude now, on the member's picks. */
 export const sendNowStudioChat = () =>
   bridge()?.studioChatSendNow?.({
-    brief: chatBrief(),
+    brief: briefNow(),
     ...scenePicks(),
   }) ?? Promise.resolve();
 

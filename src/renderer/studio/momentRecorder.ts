@@ -33,8 +33,36 @@ export interface IMomentRecorder {
 const copyOf = (slot: TMomentSlot): ISceneFrame => ({
   ...slot,
   spectrum: slot.spectrum.slice(),
+  ...(slot.spectrumFull
+    ? {
+        spectrumFull: {
+          texels: slot.spectrumFull.texels.slice(),
+          data: slot.spectrumFull.data,
+        },
+      }
+    : {}),
   waveform: slot.waveform.slice(),
 });
+
+/**
+ * The frame's whole spectrum kept in `slot`'s own texels where it has them:
+ * the runner rewrites the frame's every frame, as it does the spectrum.
+ */
+const keptFull = (
+  frame: ISceneFrame,
+  slot: TMomentSlot | undefined,
+): ISceneFrame['spectrumFull'] => {
+  if (!frame.spectrumFull) {
+    return undefined;
+  }
+  const { texels, data } = frame.spectrumFull;
+  const own = slot?.spectrumFull?.texels;
+  if (own && own.length === texels.length) {
+    own.set(texels);
+    return { texels: own, data };
+  }
+  return { texels: texels.slice(), data };
+};
 
 /**
  * What a scene heard, frame by frame, for as long as a capture needs, so the
@@ -70,6 +98,7 @@ export const createMomentRecorder = (): IMomentRecorder => {
         ...frame,
         deltaMs: frame.deltaMs ?? 0,
         spectrum,
+        spectrumFull: keptFull(frame, slot),
         waveform,
       };
       next = (next + 1) % MAX_FRAMES;

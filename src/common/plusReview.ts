@@ -5,11 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
-  isPlusCategory,
+  readCategories,
   readCount,
   readDate,
   readNames,
-  readSecondCategory,
   readSwatch,
   type TPlusCategory,
 } from './plusGallery';
@@ -95,6 +94,13 @@ export interface ISceneSubmission {
    * sent. Absent from a server before it.
    */
   sha256?: string;
+  /**
+   * One of FluidEQ's own, sent by an official publisher (server 0165): its
+   * files wait under the reserved creator, not the sender, and it is
+   * withdrawn by its look id. Absent for a member's own, and from a server
+   * before 0165, which never listed FluidEQ's own here.
+   */
+  official?: true;
 }
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -134,13 +140,14 @@ export const parseSubmissionRow = (
   const swatch = readSwatch(value.swatch);
   const version = readCount(value.version);
   const submittedAt = readDate(value.submitted_at);
+  const filed = readCategories(value);
   if (
     !/^[a-z][a-z0-9-]{1,47}$/.test(sceneId) ||
     !names ||
     !swatch ||
     !version ||
     !submittedAt ||
-    !isPlusCategory(value.category) ||
+    !filed ||
     !isSubmissionState(value.state)
   ) {
     return undefined;
@@ -162,8 +169,7 @@ export const parseSubmissionRow = (
   return {
     sceneId,
     version,
-    category: value.category,
-    ...readSecondCategory(value.category2, value.category),
+    ...filed,
     names,
     swatch,
     state: value.state,
@@ -180,5 +186,6 @@ export const parseSubmissionRow = (
     SHA256.test(value.payload_sha256)
       ? { sha256: value.payload_sha256 }
       : {}),
+    ...(value.official === true ? { official: true as const } : {}),
   };
 };

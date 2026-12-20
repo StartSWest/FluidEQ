@@ -41,6 +41,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     border: 0;
     border-radius: $radius-xs;
     background: none;
+    // Nor a worn theme's slot edge, which is drawn as a shadow inside the
+    // half: the readout was a slot inside the capsule's slot. The focus
+    // ring, a shadow too, stays.
+    &:not(:focus-visible) {
+      box-shadow: none;
+    }
     // Both halves stretch to the taller one — the switch — so the well runs
     // the full height of the capsule's face and the two share one centre
     // line. The two pixels above and below keep the capsule at the 28px the
@@ -150,7 +156,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   display: inline-flex;
   align-items: center;
-  padding: 2px 2px 2px 10px;
+  // Air over it, under the header, and a slimmer crystal round its row
+  // (Ivan, 2026-12-17: "give it a top margin and less top padding"), at the
+  // row's right end as on the window's face.
+  margin-top: 8px;
+  margin-left: auto;
+  padding: 1px 2px 1px 10px;
   gap: 8px;
 
   // No engine to name (neither is installed and usable): no crystal either.
@@ -158,8 +169,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
     display: none;
   }
 
-  // The crystal is the face: the strip draws none of its own inside it.
+  // Its name sits in the crystal's row, not pushed along it as on the
+  // window's face (`App.scss`).
+  .eq-engine-label {
+    margin: 0;
+  }
+
+  // The crystal is the face: the strip draws none of its own inside it, nor
+  // the head row's 4px over and under it, which stood the crystal 8px taller
+  // than its switch.
   .engine-strip {
+    margin-block: 0;
     padding: 0;
     border-color: transparent;
     background: none;

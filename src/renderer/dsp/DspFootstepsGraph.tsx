@@ -10,7 +10,7 @@ import { useTranslation } from '../utils/I18nContext';
 import writeLiveText from '../utils/liveText';
 import { readTextInk } from '../utils/theme';
 import { isLightWindow } from '../utils/windowSide';
-import { appliedInk, outputInk } from './dspInks';
+import { amberInk, appliedInk, outputInk } from './dspInks';
 import { readDspFootstepsReport } from './footstepsTelemetry';
 import { drawFootsteps, IFootstepsInks } from './footstepsPlot';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
@@ -51,12 +51,10 @@ const PAD_X = 12;
 // The calm in the amber, and the steps band in a fixed pale grey, on a dark
 // window. On a white one both were lights on white - the band at 1.3:1 all
 // but gone, the calm at 1.8:1 - so there the calm is the caution ink
-// (`--ink-caution`, App.scss) and the band a cool grey of the same family
-// that stands about 4:1 off the white (2026-11-24, the white theme). The
-// legend's keys follow (`_dspFootsteps.scss`).
-const CALMED_INK = '255, 176, 89';
+// (`amberInk`, as every DSP graph's amber) and the band a cool grey of the
+// same family that stands about 4:1 off the white (2026-11-24, the white
+// theme). The legend's keys follow (`_dspFootsteps.scss`).
 const CUE_INK = '206, 218, 228';
-const CALMED_INK_ON_WHITE = '143, 86, 0';
 const CUE_INK_ON_WHITE = '112, 124, 134';
 
 const formatLift = (db: number): string =>
@@ -200,7 +198,7 @@ const DspFootstepsGraph = ({ enabled, isolate }: IDspFootstepsGraphProps) => {
         level: outputInk(),
         cue: onWhite ? CUE_INK_ON_WHITE : CUE_INK,
         lifted: appliedInk(),
-        calmed: onWhite ? CALMED_INK_ON_WHITE : CALMED_INK,
+        calmed: amberInk(),
         text: readTextInk(),
       };
       drawFootsteps(

@@ -39,4 +39,10 @@ export default {
   'eq.own.emptyTitle': 'अभी आपका कुछ नहीं',
   'eq.own.emptyHint':
     'नया प्रीसेट एक बनाता है: मुख्य EQ के लिए एक कर्व और DSP पेज के लिए एक रैक।',
+  'eq.own.draft': 'बिना सेव किया कर्व',
+  'eq.own.draftPlaying': 'चल रहा है',
+  'eq.own.draftParked': 'रखा गया, नहीं चल रहा',
+  'eq.own.backTo': 'उस पर लौटें',
+  'eq.own.draftFirst':
+    'दूसरा प्रीसेट संपादित करने से पहले इसे सेव करें या छोड़ दें।',
 } as const;

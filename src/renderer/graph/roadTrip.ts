@@ -447,5 +447,4 @@ export const createRoadTripPaths = (
   };
 };
 
-export type RoadTripPaths = ReturnType<typeof createRoadTripPaths>;
 export type { ICarPose };

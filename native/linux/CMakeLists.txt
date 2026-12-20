@@ -51,12 +51,14 @@ add_library(fluideq-linux-engine-core STATIC
   ${FEQ_APO_SRC}/eq_phase.cpp
   ${FEQ_APO_SRC}/linear_bands.cpp
   ${FEQ_APO_SRC}/output_guard.cpp
+  ${FEQ_APO_SRC}/output_guard_level.cpp
   ${FEQ_APO_SRC}/leveling_board.cpp
   ${FEQ_APO_SRC}/channel_layout.cpp
   ${FEQ_APO_SRC}/room_head.cpp
   ${FEQ_APO_SRC}/input_history.cpp
   ${FEQ_APO_SRC}/source_analysis.cpp
   ${FEQ_APO_SRC}/level_prediction.cpp
+  ${FEQ_APO_SRC}/level_quick_look.cpp
   ${FEQ_APO_SRC}/block_timing.cpp
   ${FEQ_APO_SRC}/status_json.cpp
   ${FEQ_LINUX_SOURCE_DIR}/engine/paths_linux.cpp
@@ -71,6 +73,9 @@ target_link_libraries(fluideq-linux-engine-core
 # `wav.cpp` includes <windows.h> inside its namespace; see windows_prelude.h.
 set_source_files_properties(${FEQ_APO_SRC}/wav.cpp PROPERTIES COMPILE_OPTIONS
   "-include;${FEQ_LINUX_SOURCE_DIR}/compat/windows_prelude.h")
+# `config.cpp` calls `_wcsicmp`; see msvc_names.h for why it is not edited.
+set_source_files_properties(${FEQ_APO_SRC}/config.cpp PROPERTIES COMPILE_OPTIONS
+  "-include;${FEQ_LINUX_SOURCE_DIR}/compat/msvc_names.h")
 
 # PipeWire's headers, for declarations only: the library is opened at run
 # time (pipewire/pw_api.h) and never linked, so this binary starts on a

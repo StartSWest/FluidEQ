@@ -19,14 +19,6 @@ export type TGlobalPreset = Pick<
   'voicing' | 'bypassed' | 'eqMode' | 'isEqDoubleOn' | 'eqBandQ'
 >;
 
-export const globalPresetOf = (state: IState): TGlobalPreset => ({
-  voicing: state.voicing,
-  bypassed: state.bypassed?.includes('voicing') ? ['voicing'] : [],
-  eqMode: state.eqMode,
-  isEqDoubleOn: state.isEqDoubleOn,
-  eqBandQ: state.eqBandQ,
-});
-
 /**
  * A preset's tone as the Preset layer of the main EQ.
  *

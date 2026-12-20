@@ -30,6 +30,8 @@ import { resetScenePackStore } from '../../../renderer/utils/scenePacks';
 const SOMEONE = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
 
 let mockEntitled = true;
+/** Whether the Store counts the account a Plus member (`useLookStore`). */
+let mockPlusMember = false;
 
 jest.mock('../../../renderer/utils/I18nContext', () => ({
   useTranslation: () => ({
@@ -38,6 +40,19 @@ jest.mock('../../../renderer/utils/I18nContext', () => ({
       vars ? `${key}:${Object.values(vars).join(',')}` : key,
   }),
 }));
+
+jest.mock('../../../renderer/store/lookStoreState', () => {
+  const actual = jest.requireActual<
+    typeof import('../../../renderer/store/lookStoreState')
+  >('../../../renderer/store/lookStoreState');
+  return {
+    ...actual,
+    useLookStore: () => ({
+      ...actual.useLookStore(),
+      plusMember: mockPlusMember,
+    }),
+  };
+});
 
 jest.mock('../../../renderer/account/entitlementStore', () => ({
   useEntitlement: () => ({ state: mockEntitled ? 'active' : 'none' }),
@@ -52,6 +67,7 @@ jest.mock('../../../renderer/account/accountStore', () => ({
     status: 'signed-in',
     identity: { id: '4f1c2b9e-8d3a-4e7b-9c11-2a6f0d5e7b30' },
   }),
+  getAccountSignIns: () => 0,
   getAccountSnapshot: () => ({
     status: 'signed-in',
     identity: { id: '4f1c2b9e-8d3a-4e7b-9c11-2a6f0d5e7b30' },
@@ -154,6 +170,7 @@ const bridge = {
 beforeEach(() => {
   jest.clearAllMocks();
   mockEntitled = true;
+  mockPlusMember = false;
   resetPlusNavigation();
   resetGalleryStore();
   resetGalleryActions();
@@ -369,46 +386,62 @@ describe('Visualizers', () => {
     });
   });
 
-  // Desktop backgrounds are FluidWallpapers' (Ivan, 2026-12-04): somebody
-  // looking for one ends up past the last scene, and is told where they are.
-  it('says where desktop wallpapers are, after the last scene', async () => {
+  // It loads more the nearer its end comes, so nothing can stand after its
+  // last scene: the way to FluidWallpapers is at the rail's foot instead
+  // (plusRailFold.test.tsx).
+  it('keeps nothing after its last scene', async () => {
     renderGallery();
     await screen.findByRole('button', { name: 'Neon City' });
-    const card = screen.getByRole('region', {
-      name: 'fluidWallpapers.card.title',
-    });
-    // After the list, never among the cards, nor inside the last of them.
-    const lastCard = screen.getByRole('button', { name: 'Deep Sea' });
-    expect(lastCard.compareDocumentPosition(card)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(card.closest('.gallery-grid')).toBeNull();
     expect(
-      within(card).getByRole('button', { name: 'fluidWallpapers.get' }),
-    ).toHaveClass('button', 'small');
+      screen.queryByRole('button', { name: /^fluidWallpapers\./ }),
+    ).toBeNull();
   });
 
-  it('says nothing of them over a list that has not answered or is empty', async () => {
-    let answer: (outcome: unknown) => void = () => undefined;
-    bridge.listGallery.mockReturnValueOnce(
-      new Promise((resolve) => {
-        answer = resolve;
-      }),
-    );
+  // Ivan, 2026-12-17: "show me destacados on each page", "Scenes too".
+  it("opens a member's gallery on its newest scenes, on its front page only", async () => {
+    mockPlusMember = true;
     renderGallery();
-    await waitFor(() => expect(bridge.listGallery).toHaveBeenCalled());
+    const parade = await screen.findByRole('region', {
+      name: 'lookStore.shelfParade.title.scene',
+    });
+    await waitFor(() =>
+      expect(
+        [...parade.querySelectorAll('.themes-flow__name')].map(
+          (name) => name.textContent,
+        ),
+      ).toEqual(['Neon City', 'Deep Sea']),
+    );
+    // A search is a list of its own: no parade over it.
+    await userEvent.type(
+      screen.getByRole('searchbox', { name: 'plus.gallery.search' }),
+      'deep',
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('region', {
+          name: 'lookStore.shelfParade.title.scene',
+        }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it('gives somebody without Plus no parade (the control)', async () => {
+    renderGallery();
+    await screen.findByRole('button', { name: 'Neon City' });
     expect(
-      screen.queryByRole('region', { name: 'fluidWallpapers.card.title' }),
-    ).toBeNull();
-    await act(async () => answer({ ok: true, scenes: [], more: false }));
-    expect(
-      screen.queryByRole('region', { name: 'fluidWallpapers.card.title' }),
-    ).toBeNull();
+      screen.queryByRole('region', {
+        name: 'lookStore.shelfParade.title.scene',
+      }),
+    ).not.toBeInTheDocument();
   });
 
   it('asks again for a category, and for a sort', async () => {
     renderGallery();
     await screen.findByRole('button', { name: 'Neon City' });
+    // From the category key's panel (Ivan, 2026-12-16: "B boton y panel").
+    await userEvent.click(
+      screen.getByRole('button', { name: 'plus.gallery.allCategories' }),
+    );
     await userEvent.click(
       screen.getByRole('button', { name: 'plus.category.water' }),
     );
@@ -834,9 +867,15 @@ describe('the member’s own published scenes', () => {
       });
       bridge.unpublishScene.mockResolvedValue({ ok: true });
       renderGallery();
+      // Under Create scene's arrow since 2026-12-17; the item's name carries
+      // how many scenes it holds once that is known.
       await userEvent.click(
-        // Its name carries how many scenes it holds once that is known.
-        await screen.findByRole('button', { name: /^plus\.gallery\.mine/ }),
+        await screen.findByRole('button', { name: 'plus.gallery.mine' }),
+      );
+      await userEvent.click(
+        within(screen.getByRole('menu')).getByRole('menuitem', {
+          name: /^plus\.gallery\.mine/,
+        }),
       );
       await userEvent.click(
         await screen.findByRole('button', { name: 'plus.mine.unpublish' }),

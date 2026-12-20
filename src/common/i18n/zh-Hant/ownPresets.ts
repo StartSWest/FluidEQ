@@ -39,4 +39,9 @@ export default {
   'eq.own.emptyTitle': '還沒有你自己的預設組',
   'eq.own.emptyHint':
     '「新增預設組」會建立一個：用於主 EQ 的曲線和用於 DSP 頁面的效果架。',
+  'eq.own.draft': '未儲存的曲線',
+  'eq.own.draftPlaying': '正在播放',
+  'eq.own.draftParked': '已保留，未播放',
+  'eq.own.backTo': '回到曲線',
+  'eq.own.draftFirst': '編輯其他預設前，請先儲存或放棄它。',
 } as const;

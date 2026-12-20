@@ -84,7 +84,9 @@ import { registerTransferIpc } from './ipc/transfer';
 import { registerReferencesIpc } from './ipc/references';
 import { registerKaraokeIpc } from './ipc/karaoke';
 import { registerWindowIpc } from './ipc/window';
+import { hearTrayMenuWindow } from './trayMenu';
 import { createWindowModes } from './windowMode';
+import { createWindowZoom } from './windowZoom';
 import { registerFiltersIpc } from './ipc/filters';
 import registerBandDesignsIpc from './ipc/bandDesigns';
 import { registerLayersIpc } from './ipc/layers';
@@ -118,7 +120,11 @@ import { registerLightingIpc } from './ipc/lighting';
 import { registerRemoteAudioIpc } from './ipc/remoteAudio';
 import { registerForumIpc } from './ipc/forum';
 import { registerMotionPreferenceIpc } from './ipc/motionPreference';
+import { registerFeatureSwitches, turned } from './featureSwitches';
 import registerClipboardTextIpc from './ipc/clipboardText';
+import registerWindowCaptureIpc from './ipc/windowCapture';
+import registerRecordPresetsIpc from './recordPresets';
+import findKaraokeSongFile from './karaokeSongFile';
 import { registerGamesIpc } from './ipc/games';
 import { registerGameSoundIpc } from './ipc/gameSound';
 import registerGamingShareIpc from './ipc/gamingShare';
@@ -179,6 +185,7 @@ import registerNativeDialogsIpc from './ipc/nativeDialogs';
 import registerWindowsAudioIpc from './ipc/windowsAudio';
 import registerSystemMediaIpc from './ipc/systemMedia';
 import registerMemberServices from './memberServices';
+import type { ISoundLibrary } from './soundChat/soundChat';
 import { applyLaunchSwitches, isDebug } from './launchSwitches';
 import applyLinuxIdentity from './linuxIdentity';
 import claimTheOnlyCopy from './onlyCopy';
@@ -220,6 +227,7 @@ const memoryTrace = registerDevMemoryTrace(getMainWindow);
  * happens after a switch is attached below, at `windowModes.listen`.
  */
 const windowModes = createWindowModes();
+const windowZoom = createWindowZoom(windowModes.mode);
 
 // A sandbox for running from a checkout on macOS or Linux, where neither engine
 // can be installed. Only there: a packaged build took it too and kept every
@@ -248,6 +256,11 @@ const userDataDir = app.getPath('userData');
 // effects" happens to be set (`motionPreference.ts`): with that off, every
 // motion in the app stood down and came back only when the setting did.
 const motionAtLaunch = readMotionPreference(userDataDir);
+
+// Which parts of FluidEQ are switched off in the main menu
+// (`common/features.ts`), read before anything that costs is started: a part
+// switched off starts nothing at all.
+const features = registerFeatureSwitches({ userDataDir, logger: log });
 app.commandLine.appendSwitch(MOTION_SWITCHES[motionAtLaunch]);
 
 // On the fast graphics card of a computer with two, always
@@ -290,6 +303,7 @@ const placement = createWindowPlacement({
   userDataDir,
   getMainWindow,
   windowModes,
+  windowZoom,
 });
 
 const state: IState = fetchSettings(userDataDir);
@@ -464,13 +478,14 @@ registerEngineStateIpc({
   syncCustomFxFromConfig,
 });
 
-const { apoGuard, republishMicRacks } = registerEngineServices({
+const { apoGuard, republishMicRacks, stageOutputDsp } = registerEngineServices({
   userDataDir,
   state,
   session,
   deviceProfileSettings,
   presetDirForDevice: profiles.presetDirForDevice,
   reflush: reflushCurrentState,
+  isMicOn: () => features.isOn('mic'),
   onEngineSwitched: () => {
     Promise.all([
       secondOutputs.reroute(),
@@ -597,6 +612,7 @@ registerLayersIpc({
   handleUpdate,
   handleError,
   applyingLayer: profiles.applyingLayer,
+  stageOutputDsp,
 });
 registerSmartEqStepIpc({
   state,
@@ -636,6 +652,7 @@ registerSongSoundIpc({
   holder: songSounds,
   handleUpdateHelper,
   getOutputEditor: () => outputEditorOf(session),
+  stageOutputDsp,
 });
 registerSongSoundLibraryIpc(songSounds);
 
@@ -692,7 +709,7 @@ registerSystemMediaIpc({ onMedia: songProgramme.onMedia });
 windowModes.listen(() => {
   placement.saveWindowState();
   placement.sendWindowState();
-});
+}, windowZoom.apply);
 
 // Handlers that own a subject rather than a slice of this file's scope.
 //
@@ -700,6 +717,9 @@ windowModes.listen(() => {
 // "what does the Karaoke tab touch in the main process" is a type signature
 // instead of a reading of this whole file. `mainWindow` goes across as a
 // getter because it is replaced over the life of the process.
+// From the start, before there is a tray: the window says what the tray's
+// menu shows of it as it loads (`trayMenu.ts`).
+hearTrayMenuWindow(getMainWindow);
 registerWindowIpc({
   getMainWindow,
   sendWindowState: placement.sendWindowState,
@@ -759,10 +779,14 @@ registerGamesIpc({ getMainWindow });
 // that slider — see `systemVolume.ts`.
 registerSystemVolumeIpc(getMainWindow);
 
+// The Library is opened further down; the sound chat asks for it only once
+// a member measures a song, long after.
+const soundLibrary: { ipc?: ISoundLibrary } = {};
 const members = registerMemberServices({
   getMainWindow,
   userDataDir,
   getEngine: () => session.audioEngine,
+  getLibrary: () => soundLibrary.ipc,
 });
 
 // The tools menu's animations row: the saved choice, and the one this launch
@@ -780,6 +804,20 @@ const startWithWindowsIpc = registerStartWithWindowsIpc({ logger: log });
 // The window's Paste buttons: whether the clipboard holds text, and the text
 // on a press.
 const clipboardTextIpc = registerClipboardTextIpc(getMainWindow);
+
+// The window's own picture, for the forum: taken, on the clipboard, and
+// stored nowhere (`common/windowCapture.ts`).
+const windowCaptureIpc = registerWindowCaptureIpc(getMainWindow);
+
+// A song's or an album's own preset: kept in FluidEQ's folder and beside
+// the music (`common/recordPresets.ts`).
+const recordPresetsIpc = registerRecordPresetsIpc({
+  getMainWindow,
+  userDataDir,
+  getLibrary: () => soundLibrary.ipc,
+  karaokeFile: (songId) => findKaraokeSongFile(userDataDir, songId),
+  logger: log,
+});
 
 // The forum: the project's GitHub Discussions. Independent of the FluidEQ
 // account — reading needs nothing and writing needs a GitHub sign-in — and
@@ -825,6 +863,11 @@ const sourceAnalysis = createSourceAnalysisPublisher({
   },
 });
 session.systemRackEnabled = (deviceId) => {
+  // The DSP part switched off: no output runs the rack, whatever each one's
+  // own settings say, and they are kept for when it is switched on again.
+  if (!features.isOn('dsp')) {
+    return false;
+  }
   const device = session.secondOutputDevices?.find(
     (one) => one.id === deviceId,
   );
@@ -870,6 +913,7 @@ registerSettingsResetIpc({
       ? mainWindow.webContents
       : undefined,
   resetLighting: () => lighting.setSettings(DEFAULT_LIGHTING_SETTINGS),
+  resetFeatures: () => features.reset(),
   resetEngineKey,
   unpinWindow: () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -926,6 +970,7 @@ const libraryIpc = registerLibraryIpc({
   userDataDir,
   getMainWindow,
 });
+soundLibrary.ipc = libraryIpc;
 
 registerLibraryPlaylistsIpc({
   userDataDir,
@@ -1016,6 +1061,7 @@ const createMainWindow = createMainWindowFactory({
   sendWindowState: placement.sendWindowState,
   sendFullScreenState: placement.sendFullScreenState,
   windowModes,
+  windowZoom,
   setActiveAutoUpdater: updates.setActiveAutoUpdater,
   setMainWindow: (next) => {
     mainWindow = next;
@@ -1024,7 +1070,10 @@ const createMainWindow = createMainWindowFactory({
     next?.on('session-end', resetActiveEngineAtSessionEnd);
     if (next) {
       comeBack.watchWindow(next);
-      libraryIpc.watchWindow(next);
+      // The Library's rescan of every folder waits for the part to be on.
+      if (features.isOn('library')) {
+        libraryIpc.watchWindow(next);
+      }
     }
   },
   setUpAutoUpdates: updates.setUpAutoUpdates,
@@ -1032,6 +1081,42 @@ const createMainWindow = createMainWindowFactory({
   startMemoryProbe: memoryTrace.startMemoryProbe,
   startsHidden: () => didRestartForUnattendedUpdate || startedInTray,
   syncDatabasesOnStartup,
+});
+
+/**
+ * Online Media's own browser session, built the first time the part is on:
+ * at launch, or when it is switched on later. Never twice — it hooks every
+ * web contents the app makes.
+ */
+let isVideoBrowserReady = false;
+const readyVideoBrowser = () => {
+  if (!isVideoBrowserReady && features.isOn('video')) {
+    isVideoBrowserReady = true;
+    setUpVideoBrowser();
+  }
+};
+
+// Each part follows its switch at once, with no restart: what it runs stops
+// when it goes off, and what a launch would have started starts when it
+// comes back.
+features.onChange((off, before) => {
+  if (turned('dsp', off, before)) {
+    reflushCurrentState().catch((error: unknown) =>
+      log.error('Could not write the racks after the DSP switch', error),
+    );
+  }
+  if (turned('mic', off, before)) {
+    republishMicRacks();
+  }
+  if (turned('share', off, before) === 'off') {
+    stopRemoteAudioLan.stopSharing();
+  }
+  if (turned('library', off, before) === 'on' && mainWindow) {
+    libraryIpc.watchWindow(mainWindow);
+  }
+  if (turned('video', off, before) === 'on' && app.isReady()) {
+    readyVideoBrowser();
+  }
 });
 
 // At module scope rather than inside `whenReady`: the window that never opens
@@ -1139,7 +1224,10 @@ app.on('will-quit', () => {
   members.dispose();
   forumIpc.dispose();
   motionPreferenceIpc.dispose();
+  features.dispose();
   clipboardTextIpc.dispose();
+  windowCaptureIpc.dispose();
+  recordPresetsIpc.dispose();
   startWithWindowsIpc.dispose();
 });
 
@@ -1194,7 +1282,7 @@ const onAppReady = async () => {
   }
   // Before any window exists, so the player's session and the rules its web
   // contents run under are in place by the time one can be attached.
-  setUpVideoBrowser();
+  readyVideoBrowser();
   // Before any window too: every page it opens, the window's own and the
   // Media tab's, gets a text field's right-click menu as it is created.
   installEditContextMenus({ canInspect: hasDevelopmentMenu() });
@@ -1243,6 +1331,16 @@ const onAppReady = async () => {
     // happen in the milliseconds before this runs.
     setUpTray({
       getMainWindow,
+      // The menu FluidEQ draws itself (`trayMenu.ts`), which shows which of
+      // the two the window is and switches between them.
+      drawnMenu: {
+        mode: () => windowModes.mode(),
+        setMode: (mode) =>
+          mainWindow && !mainWindow.isDestroyed()
+            ? windowModes.setMode(mainWindow, mode)
+            : Promise.resolve(),
+        version: appVersion(),
+      },
       // The full app, in the middle of the screen. Both halves matter: a
       // player that cannot be reached cannot be switched back from its own
       // titlebar, and a window put back in the middle as a player is still a

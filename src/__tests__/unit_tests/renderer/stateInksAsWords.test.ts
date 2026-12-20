@@ -18,8 +18,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * Held on the source, where a new rule would bring a light back: no
  * stylesheet gives `color` one of the three lights outright, except those
  * whose words stand on a dark picture of their own whatever the window -
- * What's New's slides, the desktop's controls over the wallpaper, the
- * rhythm game and the support celebration.
+ * What's New's slides and the desktop's controls over the wallpaper.
  */
 
 import fs from 'fs';
@@ -27,7 +26,7 @@ import path from 'path';
 import { compileStylesheet, styleRules } from '../../utils/stylesheetRules';
 
 const STYLES = path.join(__dirname, '..', '..', '..', 'renderer', 'styles');
-const OWN_DARK_STAGE = /^(_tour-|Wallpaper|RhythmGame|Support\.scss)/;
+const OWN_DARK_STAGE = /^(_tour-|Wallpaper)/;
 const LIGHT_AS_WORDS = /^\s*color: (\$amber|\$red|\$analogous-2);/gm;
 const INK_AS_WORDS = /^\s*color: (\$ink-caution|\$ink-removed|\$ink-added);/gm;
 

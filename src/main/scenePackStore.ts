@@ -58,9 +58,6 @@ const REMOVED_FILE = 'removed.json';
  */
 export type TSceneFailure = 'compile' | 'context-lost' | 'gpu-reset';
 
-export const isSceneFailure = (value: unknown): value is TSceneFailure =>
-  value === 'compile' || value === 'context-lost' || value === 'gpu-reset';
-
 export interface IScenePackSummary {
   id: string;
   version: number;

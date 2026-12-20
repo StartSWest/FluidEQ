@@ -344,7 +344,7 @@ export const isSongSoundLent = (): boolean => state.session?.hasLoan === true;
 
 /**
  * Smart correction is done with the playing song, and `layer` is what it
- * wrote for it: a running mode's hold, Measure again's, or Measure once. Called
+ * wrote for it: a running mode's hold, or Measure again's. Called
  * by `SmartEqEngine.tsx` at that moment and by nothing else; the reducer
  * saves it for the song at once where saving is on, and takes it off at the
  * song's end either way.

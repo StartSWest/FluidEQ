@@ -62,22 +62,40 @@ describe('the suggested action on a light window', () => {
   it('is the accent, solid, with the accent’s own label', () => {
     const face = solidFace('Button.scss', '.button');
     expect(face).toHaveLength(1);
-    expect(face[0].get('background')).toBe('var(--accent)');
-    expect(face[0].get('color')).toBe('var(--on-accent)');
+    // A worn theme may dress it (`_dress.scss`); with none, the accent.
+    expect(face[0].get('background')).toBe(
+      'var(--dress-lit-face, var(--accent))',
+    );
+    expect(face[0].get('color')).toBe('var(--dress-lit-ink, var(--on-accent))');
     expect(face[0].get('border-color')).toBe('transparent');
     // On a dark window the same button keeps its tint: the rule above is
     // the only one that fills it.
     const dark = declared('Button.scss', '.button').find((rule) =>
       rule.has('background'),
     );
-    expect(dark?.get('background')).not.toBe('var(--accent)');
+    expect(dark?.get('background')).not.toContain('var(--accent))');
   });
 
-  it('is red, solid, under the panes’ white for an answer that cannot be taken back', () => {
-    const face = solidFace('Button.scss', '.button.danger');
-    expect(face).toHaveLength(1);
-    expect(face[0].get('background')).toMatch(/^var\(--ink-removed/);
-    expect(face[0].get('color')).toBe('var(--surface-panel)');
+  it('is one deep red with white on it, on every window, for an answer that cannot be taken back', () => {
+    const [face] = declared('Button.scss', '.button.danger');
+    expect(face.get('background')).toBe('#b42b2b');
+    expect(face.get('color')).toBe('#ffffff');
+    // No window and no theme gives it another face.
+    expect(lightRulesNaming('Button.scss', '.button.danger')).toEqual([]);
+    // The question's own answer is the same red.
+    const inQuestion = rulesOf('DialogFrame.scss').filter((rule) =>
+      rule.selectors.some(
+        (one) =>
+          one.includes('aria-modal') &&
+          one.endsWith('.button.danger:not(.subtle, .plain)'),
+      ),
+    );
+    expect(
+      inQuestion.map((rule) => rule.declarations.get('background')),
+    ).toEqual(['#b42b2b']);
+    // Control: the quiet Delete stays an outline.
+    const [quiet] = declared('Button.scss', '.button.subtle.danger');
+    expect(quiet.get('background')).not.toBe('#b42b2b');
   });
 
   it('rings the credit’s coin in the word’s colour', () => {
@@ -99,7 +117,6 @@ describe('the suggested action on a light window', () => {
 
   it.each([
     ['MyCurveRow.scss', '.my-curve__actions .button.is-armed'],
-    ['EqAutoPanel.scss', '.eq-auto__save'],
     ['Library.scss', '.library-hero__button.is-go'],
     [
       'Karaoke.scss',
@@ -110,13 +127,16 @@ describe('the suggested action on a light window', () => {
   });
 
   it.each([
+    // The end of Auto EQ's button, which opens a panel and so is a state:
+    // the face of the half it ends, never a solid key beside a tinted one.
+    ['EqAutoPanel.scss', '.eq-auto__save'],
     ['Dsp.scss', '.dsp-eq-pick.is-active'],
     ['Library.scss', '.library-toolbar__chip.is-active'],
     [
       'Library.scss',
       '.library-pane__drawer-head > .library-up-next__chip.is-active',
     ],
-    ['ActionsMenu.scss', '.menu-preference__choice.is-on'],
+    ['ControlsPicker.scss', '.controls-tile.is-on'],
     ['ForumPost.scss', '.forum-post__vote.is-on'],
     ['Gallery.scss', '.gallery-like.is-on'],
     [

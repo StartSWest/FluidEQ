@@ -171,6 +171,53 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   @include studio-rail-icon;
 }
 
+// The Folders shelf and, over the end of its row where the other shelves
+// say their count, the way to what is playing. Laid over the row, so a song
+// loading or ending takes no room from the name and moves nothing.
+.library-rail__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  // The name ends short of the button in every language, never under it.
+  &:has(> .library-rail__locate) > .library-rail__item {
+    padding-right: 32px;
+  }
+}
+
+.library-rail__locate {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-xs;
+  background: none;
+  color: $secondary-light;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: $transition-control;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover {
+    background: $fill-hover;
+    color: $text-primary;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    outline: none;
+  }
+}
+
 .library-rail__label {
   min-width: 0;
   @include truncate;
@@ -348,9 +395,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// Hidden in place: gone from the folded rail it moved the playlists up, and
+// down again as the rail opened (Ivan, 2026-12-17: "I don't like that when I expand they move down, I
+// want it as in Plus: leave the space so the items that don't show when
+// collapsed don't move them").
 .library-tree {
   @include folded-at-rest {
-    display: none;
+    visibility: hidden;
   }
 }
 
@@ -360,12 +411,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
-// The playlists stand apart from the shelves by a hairline, where the
-// heading's word used to part them.
-.library-rail__heading--link {
-  @include folded-at-rest {
-    margin-top: 8px;
-    padding-top: 14px;
-    border-top: 1px solid $studio-hair;
-  }
-}
+// No hairline over the playlists while folded: it came and went as the
+// rail opened over the page and moved the rows under it (Ivan, 2026-12-17:
+// "a splitter between playlists and video that glitches, delete it"). The
+// Playlists glyph keeps the heading's own place, folded or open.

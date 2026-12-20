@@ -13,13 +13,13 @@ const CLEARANCE_GAP = 4;
  * The graph's own gallery pieces (`GraphGallery`) and the curves' legend in
  * the top corner (`GraphCornerLegend`), and the strip they hang in.
  */
-const PIECES = '.graph-gallery-reel, .graph-gallery-keys, .graph-corner-legend';
+const PIECES = '.graph-gallery-reel, .graph-corner-legend';
 const STRIP = '.live-output-controls';
 
 /**
- * Keeps a layer laid over the graph clear of the looks' gallery: the corner
- * (View, full screen) and the curves' legend at the plot's top, and the reel
- * at its foot. The layer
+ * Keeps a layer laid over the graph clear of the looks' gallery: the curves'
+ * legend at the plot's top, and the reel at its foot, View and full screen
+ * included. The layer
  * gets `--gallery-clear-top` and `--gallery-clear-bottom`, how far each
  * reaches into it, for its own padding; where it is not on a graph (the
  * player's stage) nothing is written.

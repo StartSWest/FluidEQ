@@ -13,6 +13,7 @@ import LibraryCoverArt from '../../library/LibraryCoverArt';
 import { formatDuration } from '../../library/player/NowPlayingBar';
 import { bandLabel } from '../../player/MiniBands';
 import PlayerFader from '../../player/PlayerFader';
+import { PlayerPunchLine } from '../../player/PlayerPunch';
 import PlayerIcon, { type TPlayerIconName } from '../../player/PlayerIcon';
 import { formatQueueTime } from '../../player/playerText';
 import useFaderRow from '../../player/useFaderRow';
@@ -26,6 +27,7 @@ import {
   PICTURE_OUTPUT,
   PICTURE_PLAYLIST_COUNT,
   PICTURE_PREAMP_DB,
+  PICTURE_PUNCH,
   PICTURE_QUEUE,
   PICTURE_QUEUE_COUNT,
   PICTURE_QUEUE_LEFT_MS,
@@ -45,6 +47,16 @@ import {
 
 const nothing = () => undefined;
 const nothingAsync = async () => undefined;
+
+/** Punch's line, as the player draws it under either face. */
+const PicturePunch = () => (
+  <PlayerPunchLine
+    shown={PICTURE_PUNCH}
+    isLocked={false}
+    hint="sidebar.punch.hint"
+    onWrite={nothingAsync}
+  />
+);
 
 /** Every band's fader, in the band colours the player paints them in. */
 const PictureBands = () => {
@@ -101,6 +113,7 @@ const PictureBands = () => {
           </div>
         </div>
       </div>
+      <PicturePunch />
       <PictureBandsTools />
     </>
   );
@@ -161,6 +174,7 @@ const PictureTone = () => {
           );
         })}
       </div>
+      <PicturePunch />
       <PictureToneTools />
     </>
   );

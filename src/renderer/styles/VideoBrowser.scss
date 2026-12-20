@@ -100,8 +100,48 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  // The Library's main column: 14px over its bar, 12 at the sides, 10 under.
-  padding: 14px 12px 10px;
+  // The page's top row, as the Mic page's and the Library's (Ivan,
+  // 2026-12-17: "Online media too, with the border at the top and the same
+  // shape as the other pages"): one 32px row centred in the 48px band the
+  // rail's head has, its line on the band's last pixel.
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 8px 12px;
+}
+
+:root:not([data-theme-frame]) .video-browser__bar,
+:root:not([data-theme-frame]) .video-browser .studio-rail__head {
+  box-shadow: inset 0 -1px 0 $studio-hair;
+}
+
+// The rail's heading is the rack's title, in capitals, centred in the band.
+.video-browser .studio-rail__head {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.video-browser .studio-rail__heading {
+  text-transform: uppercase;
+}
+
+// The line between the rail and the page starts under the top line.
+:root:not([data-theme-frame]) .video-browser .studio-rail {
+  --rail-open-edge: transparent;
+  border-right-color: transparent;
+}
+
+// Drawn on the rail, not its places: folded, the places are laid out at
+// the open width and clipped, and a line on their edge went with them.
+// 48px down: the head's band, so the line starts under the top line.
+:root:not([data-theme-frame]) .video-browser .studio-rail::after {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  background: $studio-hair;
+  content: '';
+  pointer-events: none;
 }
 
 // The bar arrives with the page, as the Library's does: the rail and the bar

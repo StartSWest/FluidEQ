@@ -103,7 +103,7 @@ const DspDynamicsBand = ({
       role={tabbed ? 'tabpanel' : undefined}
       aria-labelledby={tabbed?.tabId}
     >
-      <div className="dsp-dynamics-band__head">
+      <div className="dsp-band-head dsp-dynamics-band__head">
         <span className="dsp-dynamics-band__name" title={t(meta.hint)}>
           <span className="dsp-band-title">{name}</span>
           <span className="dsp-dynamics-band__range">{t(meta.range)}</span>

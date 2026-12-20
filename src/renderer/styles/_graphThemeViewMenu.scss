@@ -86,7 +86,11 @@ it under the terms of the GNU General Public License version 3 or later.
     --menu-origin: bottom left;
   }
 
-  button {
+  // Not the controls that come with a face of their own, the scene's colour
+  // strips and the window's swatches (`.graph-view-menu__own`): as rows, a
+  // strip's handles were as wide as the menu and had no colour. In `:where`,
+  // so the rule weighs what it always did.
+  button:not(:where(.graph-view-menu__own *)) {
     display: flex;
     width: 100%;
     align-items: center;
@@ -151,6 +155,19 @@ it under the terms of the GNU General Public License version 3 or later.
   height: 1px;
   margin: 4px 2px;
   background: color-mix(in srgb, $edge-tint 10%, transparent);
+}
+
+// Controls the menu shows as they are everywhere else, in its rows' inset.
+.graph-view-menu__own {
+  display: grid;
+  gap: 12px;
+  padding: 4px 8px 8px;
+
+  .scene-window-colours {
+    // As wide as the menu's rows and never wider: its lines wrap here.
+    width: 0;
+    min-width: 100%;
+  }
 }
 
 // What the rows under it are about. The same four groups, in the same order,
@@ -319,6 +336,59 @@ it under the terms of the GNU General Public License version 3 or later.
   pointer-events: none;
 }
 
+// THE SIDE A WORN THEME BARS (`WindowBrightnessSlider`, `themeShadeSide.ts`;
+// Ivan, 2026-12-16: "some themes shall not allow set light and some dark").
+// The stretch of the track the thumb cannot reach is struck through: the
+// menu's own floor over the track, the fill under it too (on a light-only
+// theme the fill runs from the slider's start), ruled with fine slants,
+// the way a closed lane is marked, so it reads as there and shut, not as a
+// part of the scale missing. Over the track, under no pointer: the thumb
+// never enters it, and a press there still moves the thumb to the side's
+// end.
+.graph-view-menu__barred {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  height: 8px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, $edge-tint 42%, transparent) 0 1.5px,
+      transparent 1.5px 4.5px
+    ),
+    $surface-menu-floor;
+  // The lane's own edge, as the track's well has one.
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, $edge-tint 20%, transparent);
+  transform: translateY(-50%);
+  pointer-events: none;
+
+  // From its edge to the track's end, the side it bars; its edge placed as
+  // the snaps are, half a thumb in from each end.
+  &.is-dark {
+    right: 0;
+    left: calc(5px + var(--barred-edge, 1) * (100% - 10px));
+  }
+
+  &.is-light {
+    right: calc(5px + (1 - var(--barred-edge, 0)) * (100% - 10px));
+    left: 0;
+  }
+}
+
+// Under the row, from the track's column to the value's: which theme keeps
+// the window where it is. Read with the slider, not a warning: the faint
+// ink of the menu's notes, one line that wraps in a longer language.
+.graph-view-menu__slider > .graph-view-menu__limit {
+  grid-column: 2 / -1;
+  margin-top: -2px;
+  color: $text-faint;
+  font-size: $text-micro;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
 // A Plus visualizer's attack and release (`SceneResponseMenu.tsx`): the same
 // slider as the rest of the menu, with its value beside it — a timing is read
 // as a number, where a height is judged by eye — and a mark on the track where
@@ -371,6 +441,21 @@ it under the terms of the GNU General Public License version 3 or later.
   .segmented__option {
     padding: 3px 8px;
     font-size: $text-small;
+  }
+}
+
+// The window's zoom sizes (`WindowZoomChoice`): four equal segments, each as
+// wide as the widest ("100 %" in German), so the chosen one is a highlight
+// that moves and never a width that changes, in any language's percent sign.
+.window-zoom__steps.segmented {
+  display: inline-grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  .segmented__option {
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
   }
 }
 
@@ -589,5 +674,91 @@ it under the terms of the GNU General Public License version 3 or later.
   // is no longer there.
   .graph-edit-hint-mark {
     display: none;
+  }
+}
+
+// Edit look's list (`SceneLookMenu`): View's, hung on the window itself
+// (`AnchoredMenu`), which says where it stands and how tall it may be.
+.graph-view-menu__list.scene-look-menu {
+  z-index: 1000;
+  top: auto;
+  right: auto;
+  overflow-y: auto;
+}
+
+// One panel with the graph's bar (`lookBar.ts`): its rows scroll inside it, so
+// its edge, where the bar meets it, stays where it is.
+.graph-view-menu__list.scene-look-menu.look-bar-menu {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 0;
+  overflow: clip;
+  overflow-clip-margin: 1px;
+}
+
+.scene-look-menu__scroll {
+  container-type: inline-size;
+
+  .look-bar-menu > & {
+    @include slim-scrollbar;
+
+    min-height: 0;
+    flex: 0 1 auto;
+    padding: 8px 9px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+// Two columns where there is room for two: what the scene looks like and how
+// it moves, then what it puts round itself and lends the window.
+@container (min-width: 660px) {
+  .scene-look-menu__columns {
+    display: grid;
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scene-look-menu__column {
+    padding-inline: 4px;
+
+    + .scene-look-menu__column {
+      border-inline-start: 1px solid
+        color-mix(in srgb, $edge-tint 10%, transparent);
+
+      > .graph-view-menu__divider:first-child {
+        display: none;
+
+        // Its heading tops the column, level with the other one's.
+        + button.graph-view-menu__group {
+          padding-top: 2px;
+        }
+      }
+    }
+
+    // The column's width goes to the tracks, which are what is moved.
+    .graph-view-menu__slider {
+      grid-template-columns: auto minmax(0, 1fr) minmax(96px, 46%) 6ch;
+    }
+  }
+}
+
+// View on the graph's bar (`GraphViewMenu`, Ivan, 2026-12-17: "this menu to
+// also come from the pane like edit look"): as wide as Edit look, its groups
+// run in columns where the width gives room for two, each row kept whole.
+// The panel is the box asked, its scroller being the one laid in columns.
+.graph-view-menu__list.look-bar-menu:has(> .graph-view-menu__groups) {
+  container-type: inline-size;
+}
+
+.graph-view-menu__groups {
+  @container (min-width: 660px) {
+    column-gap: 28px;
+    column-width: 300px;
+
+    > * {
+      break-inside: avoid;
+    }
   }
 }

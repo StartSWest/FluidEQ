@@ -15,4 +15,10 @@ export default {
   'songSound.albumNoticeBody': '{title} toca {preset}, o som do álbum',
   'songSound.noPresetName': 'Seu preset',
   'songSound.undo': 'Desfazer',
+  'songSound.linkedNoticeTitle': 'Som de {name}',
+  'songSound.linkedNoticeBody': '{title} toca com o som de {name}: {preset}',
+  'songSound.linkedAlbumNoticeBody':
+    '{album} toca com o som de {name}: {preset}',
+  'songSound.linkedOtherBody':
+    '{name} tem outro som para ela. O seu está tocando.',
 };

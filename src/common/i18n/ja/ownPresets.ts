@@ -39,4 +39,10 @@ export default {
   'eq.own.emptyTitle': 'まだ自分のプリセットはありません',
   'eq.own.emptyHint':
     '「新しいプリセット」で作れます。メイン EQ のカーブと DSP ページのラックです。',
+  'eq.own.draft': '未保存のカーブ',
+  'eq.own.draftPlaying': '再生中',
+  'eq.own.draftParked': '保持中（再生していません）',
+  'eq.own.backTo': '編集に戻る',
+  'eq.own.draftFirst':
+    '別のプリセットを編集する前に、保存するか破棄してください。',
 } as const;

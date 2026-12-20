@@ -207,6 +207,16 @@ const forum = {
   'forum.signInPage.cancelledTitle': 'साइन इन रद्द किया गया',
   'forum.signInPage.cancelledBody':
     'कुछ भी नहीं बदला गया। आप यह टैब बंद कर सकते हैं।',
+  // The titlebar camera: the window pictured for a forum topic.
+  'forum.capture.key': 'FluidEQ की तस्वीर साझा करें',
+  'forum.capture.title': 'यह तस्वीर फ़ोरम पर साझा करें',
+  'forum.capture.alt': 'FluidEQ की ली गई तस्वीर',
+  'forum.capture.body':
+    'तस्वीर आपके क्लिपबोर्ड पर है। नया विषय खोलिए और वहाँ {paste} से चिपकाइए: फ़ोरम GitHub पर है, जो तस्वीर रखता है।',
+  'forum.capture.public':
+    'पहले देख लीजिए: पोस्ट होने के बाद इसे कोई भी देख सकता है।',
+  'forum.capture.post': 'नया विषय खोलें',
+  'forum.capture.failed': 'तस्वीर नहीं ली जा सकी।',
 } as const;
 
 export default forum;

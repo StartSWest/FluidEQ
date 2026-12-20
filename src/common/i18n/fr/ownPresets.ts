@@ -39,4 +39,10 @@ export default {
   'eq.own.emptyTitle': 'Rien à vous pour l’instant',
   'eq.own.emptyHint':
     '« Nouveau préréglage » en crée un : une courbe pour l’égaliseur principal et un rack pour la page DSP.',
+  'eq.own.draft': 'Courbe non enregistrée',
+  'eq.own.draftPlaying': 'En cours',
+  'eq.own.draftParked': 'Gardée, en pause',
+  'eq.own.backTo': 'Y revenir',
+  'eq.own.draftFirst':
+    'Enregistrez-la ou abandonnez-la avant de modifier un autre preset.',
 } as const;

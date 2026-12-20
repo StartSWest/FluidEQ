@@ -10,30 +10,55 @@
 using namespace fluideq_engine_test;
 using fluideq_engine::Graph;
 
-void smoothing_keeps_history() {
+/**
+ * A sampled curve arriving, changing and leaving never leaves a hole.
+ *
+ * With no sampled curve there is no curves stage and no delay: it used to be
+ * kept in place empty, 11 ms for a filter that was not there (Ivan,
+ * 2026-12-16: off means out of the chain). So the first curve and the last
+ * one move the sound in time and the graph crosses over; between two curves
+ * the stage hands its history over as it always did. The control is the same
+ * graph started cold: its first block is the stage's delay of silence, which
+ * is the hole the handover and the crossing are there to keep out.
+ */
+void a_curve_arriving_changing_or_leaving_leaves_no_hole() {
+  // As the app writes a page: the Auto normalize line is always there, on or
+  // off, so the graph is one that plays and can be crossed from.
+  constexpr const char* kPage =
+      "Preamp: 0 dB\n# FluidEQAutoPreamp: OFF\n# FluidEQCurveStage: ON\n";
   for (const uint32_t block : {127u, 480u, 512u}) {
-    auto running = std::make_unique<Graph>(chain_from("Preamp: 0 dB\n# FluidEQCurveStage: ON\n"), kRate, 2, block);
+    auto running = std::make_unique<Graph>(chain_from(kPage), kRate, 2, block);
+    CHECK(running->latency_frames() == 0u && !running->is_passthrough());
     std::vector<std::vector<float>> warm(2, tone(1000, 0.2, kRate, 0));
     run_blocks(*running, warm, block);
     uint32_t position = kRate;
-    for (const char* curve : {"GraphicEQ: 20 -6; 20000 -6\n", "", "GraphicEQ: 20 -3; 20000 -3\n", ""}) {
-      const auto chain = chain_from(std::string("Preamp: 0 dB\n# FluidEQCurveStage: ON\n") + curve);
+    bool had_curve = false;
+    for (const char* curve : {"GraphicEQ: 20 -6; 20000 -6\n", "GraphicEQ: 20 -3; 20000 -3\n", "",
+                              "GraphicEQ: 20 -3; 20000 -3\n", ""}) {
+      const bool has_curve = curve[0] != 0;
+      const auto chain = chain_from(std::string(kPage) + curve);
       auto next = std::make_unique<Graph>(chain, kRate, 2, block);
       Graph cold(chain, kRate, 2, block);
-      CHECK(next->latency_frames() == running->latency_frames());
+      CHECK((next->latency_frames() > 0u) == has_curve);
       next->request_state_transfer();
       next->adopt_state(running.get());
-      running.reset();
-      std::vector<std::vector<float>> audio(2, tone(1000, 0.2, block * 30, position));
+      // Crossed to when the stage comes or goes; handed over between curves.
+      CHECK((next->crossing_from() == running.get()) == (has_curve != had_curve));
+      // Long enough for a crossing to end: the graph before stays until then.
+      std::vector<std::vector<float>> audio(2, tone(1000, 0.2, block * 60, position));
       auto control = audio;
       run_blocks(cold, control, block);
       run_blocks(*next, audio, block);
-      CHECK(rms_db(control[0], 0, 127) < -60);
+      CHECK(next->crossing_from() == nullptr);
+      if (has_curve) CHECK(rms_db(control[0], 0, 127) < -60);
+      // No block is a hole. Two copies of one tone a few milliseconds apart
+      // meet inside a crossing, so a block there may dip; a hole is silence.
       for (uint32_t offset = 0; offset < audio[0].size(); offset += block) {
-        CHECK(rms_db(audio[0], offset, offset + block) > -28);
+        CHECK(rms_db(audio[0], offset, offset + block) > -36);
       }
       CHECK(audio[0] == audio[1]);
-      position += block * 30;
+      position += block * 60;
+      had_curve = has_curve;
       running = std::move(next);
     }
   }
@@ -176,7 +201,7 @@ void actual_eq_edits_reassess_quickly() {
   }
 }
 int main() {
-  smoothing_keeps_history();
+  a_curve_arriving_changing_or_leaving_leaves_no_hole();
   guard_follows_final_samples();
   guard_follows_impulse_response();
   actual_eq_edits_reassess_quickly();

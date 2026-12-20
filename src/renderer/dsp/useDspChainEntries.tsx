@@ -26,11 +26,16 @@ import {
 import {
   IUserDspPreset,
   ensureUserDspPresetsLoaded,
+  findUserDspPreset,
   readUserDspPresets,
 } from './userDspPresets';
+import { SOUND_DRAFT_ID } from '../../common/soundChat/soundChat';
 
 /** None's own place, first and without a heading. */
 const NONE_GROUP = '';
+
+/** Where the sound chat's draft stands: under None, over everything kept. */
+const DRAFT_GROUP = 'tune-draft';
 
 /** Where the starred presets file: above the listener's own, under None. */
 const FAVOURITE_GROUP = 'favourites';
@@ -49,7 +54,7 @@ const QUICK_GROUP = 'quick';
  * (`DspChainPresetBar`) and a sound picked in the Library
  * (`LibrarySoundMenu`). `ordered` is the order the arrows beside a pill walk.
  */
-const useDspChainEntries = (scope: TDspPresetScope) => {
+const useDspChainEntries = (scope: TDspPresetScope, withDraft = false) => {
   const { t } = useTranslation();
   const [userPresets, setUserPresets] = useState<readonly IUserDspPreset[]>(
     () => readUserDspPresets(),
@@ -123,8 +128,26 @@ const useDspChainEntries = (scope: TDspPresetScope) => {
     )
     .map((entry) => entry.id);
   const usual = QUICK_DSP_PRESETS.filter((id) => !starred.includes(id));
+  // The sound chat's draft, where the list is the DSP page's own: a sound
+  // made there and not yet kept is still one to come back to after another
+  // chain took its place (Ivan, 2026-12-09: "we need a way to show or list
+  // user tuned or made presets there too"). Not in a list a song's sound is
+  // picked from: a song must not remember a sound that the next draft
+  // replaces.
+  const draft = withDraft ? findUserDspPreset(SOUND_DRAFT_ID) : undefined;
   const entries: IRichPickEntry[] = [
     ...lifted([NONE_CHAIN_ID], NONE_GROUP),
+    ...(draft
+      ? [
+          {
+            id: draft.id,
+            name: draft.name,
+            hint: t('soundChat.draft.listed'),
+            group: DRAFT_GROUP,
+            icon: <VoicingIcon className="rich-pick__glyph" />,
+          },
+        ]
+      : []),
     ...lifted(starred, FAVOURITE_GROUP),
     ...lifted(usual, QUICK_GROUP),
     ...filed.filter(
@@ -138,6 +161,9 @@ const useDspChainEntries = (scope: TDspPresetScope) => {
   const groupLabel = (group: string): string => {
     if (group === NONE_GROUP) {
       return '';
+    }
+    if (group === DRAFT_GROUP) {
+      return t('soundChat.title');
     }
     if (group === FAVOURITE_GROUP) {
       return t('library.playlist.favorites');

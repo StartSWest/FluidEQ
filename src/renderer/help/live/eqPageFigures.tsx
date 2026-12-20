@@ -1,6 +1,13 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   MAX_FREQUENCY,
   MAX_GAIN,
@@ -48,18 +55,26 @@ const EDITOR_HEIGHT = 470;
 const VALUE = helpEqState();
 const SELECTED_VALUE = helpEqState([HELP_EQ_SELECTED]);
 
-const EqPage = ({ selected }: { selected?: readonly string[] }) => (
-  <div
-    className="center-workspace is-graph-first"
-    style={{
-      width: PAGE_WIDTH,
-      height: 49 + GRAPH.height + 10 + EDITOR_HEIGHT,
-    }}
-  >
+/** The page's column: its head, the bands under their tabs, and `children`. */
+const EqColumn = ({
+  width,
+  height,
+  editor,
+  selected,
+  children,
+}: {
+  width: number;
+  height: number;
+  /** How much of it the bands take. */
+  editor: number;
+  selected?: readonly string[];
+  children?: ReactNode;
+}) => (
+  <div className="center-workspace is-graph-first" style={{ width, height }}>
     <HelpEqHead />
     <div
       className="middle-content"
-      style={{ '--editor-height': `${EDITOR_HEIGHT}px` } as CSSProperties}
+      style={{ '--editor-height': `${editor}px` } as CSSProperties}
     >
       <div className="workspace-tab-panel workspace-tab-panel--eq">
         <div className="workspace-tab-panel__row">
@@ -70,15 +85,65 @@ const EqPage = ({ selected }: { selected?: readonly string[] }) => (
         </div>
       </div>
     </div>
-    <HelpEqGraphCard size={GRAPH} isIdle selected={selected} />
+    {children}
   </div>
+);
+
+/** The page at the size asked for; Help's own where none is. */
+export const HelpEqPage = ({
+  selected,
+  width = PAGE_WIDTH,
+  height = 49 + GRAPH.height + 10 + EDITOR_HEIGHT,
+  editor = EDITOR_HEIGHT,
+  graph,
+}: {
+  /** What its graph is in besides: a look, a scene, its bar. */
+  graph?: Pick<
+    ComponentProps<typeof HelpEqGraphCard>,
+    'look' | 'still' | 'panel' | 'children'
+  >;
+  selected?: readonly string[];
+  width?: number;
+  height?: number;
+  /** How much of it the bands take, under the graph. */
+  editor?: number;
+}) => (
+  <EqColumn width={width} height={height} editor={editor} selected={selected}>
+    <HelpEqGraphCard
+      size={{ width, height: height - 59 - editor }}
+      isIdle={graph?.children === undefined}
+      selected={selected}
+      look={graph?.look}
+      still={graph?.still}
+      panel={graph?.panel}
+    >
+      {graph?.children}
+    </HelpEqGraphCard>
+  </EqColumn>
 );
 
 /** The whole page, nothing selected. */
 export function EqPageDrawing() {
   return (
     <FluidEqProviderWrapper value={VALUE}>
-      <EqPage />
+      <HelpEqPage />
+    </FluidEqProviderWrapper>
+  );
+}
+
+/**
+ * Your EQ with no graph over it, for the figures that frame its tab row and
+ * its bands: drawn with the whole page behind them, each kept a graph playing
+ * its music where nobody could see it.
+ */
+export function EqEditorDrawing() {
+  return (
+    <FluidEqProviderWrapper value={VALUE}>
+      <EqColumn
+        width={PAGE_WIDTH}
+        height={49 + EDITOR_HEIGHT}
+        editor={EDITOR_HEIGHT}
+      />
     </FluidEqProviderWrapper>
   );
 }

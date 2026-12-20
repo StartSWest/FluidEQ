@@ -81,9 +81,9 @@ const pt: Partial<Dictionary> = {
   'help.start.tip':
     'O EQ em todo o sistema no Linux precisa do PipeWire ou do PulseAudio, que todos os ambientes de trabalho atuais usam. Com o FluidEQ aberto, tudo o que você toca passa por ele; ao sair, seu som volta intacto.',
   'help.window.tip':
-    'O menu Ajuda abre este guia, Novidades, a solução de problemas de áudio e Relatar um problema. O menu ≡ ao lado dele tem duas colunas. À esquerda: o cartão do motor, Corrigir problemas de áudio, Reiniciar o áudio, a Tecla liga/desliga, a importação de configurações de EQ ou de uma resposta ao impulso, Processos, que mostra o que cada parte do FluidEQ está usando, Redefinir todas as configurações, as animações, Iniciar com a sessão (o FluidEQ então inicia na bandeja e molda o seu som sem abrir nenhuma janela) e o idioma. À direita, a aparência da janela: Brilho, Tom (as duas amostras dele são a cor da janela e uma segunda cor para um degradê), Colorir o ícone (desligado no início; deixa os ícones da bandeja e do menu dela nas cores da janela) e os deslizantes do EQ. Os avisos se empilham no canto inferior direito da janela. O botão depois dos menus transforma a janela no Player compacto. No maior zoom, as abas que não cabem mais vão para o topo do menu ≡, as menos usadas primeiro.',
+    'O menu Ajuda abre este guia, Novidades, a solução de problemas de áudio e Relatar um problema. O menu ≡ ao lado dele tem três colunas. À esquerda: o cartão do motor, Corrigir problemas de áudio, Reiniciar o áudio, a Tecla liga/desliga, a importação de configurações de EQ ou de uma resposta ao impulso, Processos, que mostra o que cada parte do FluidEQ está usando, Redefinir todas as configurações, as animações, Iniciar com a sessão (o FluidEQ então inicia na bandeja e molda o seu som sem abrir nenhuma janela) e o idioma. Depois Aparência, o que a janela veste, cada parte com a sua imagem: o tema de janela com Brilho e Tom embaixo (as duas amostras do Tom são a cor da janela e uma segunda cor para um degradê), a skin do DSP, o estilo de gráfico, a onda do topo, o medidor, os deslizantes com o tamanho deles e os botões giratórios. Pressione uma parte para escolher outra no Plus, ou o × dela para tirá-la. Embaixo, Colorir o ícone (desligado no início; deixa os ícones da bandeja e do menu dela nas cores da janela) e Zoom. O FluidEQ começa com Aço azulado, um tema que vem com ele: o × dele deixa a janela simples para sempre, e Redefinir todas as configurações o coloca de novo. Por último, Recursos, as partes do FluidEQ que rodam. Os avisos se empilham no canto inferior direito da janela. O botão depois dos menus transforma a janela no Player compacto. No maior zoom, as abas que não cabem mais vão para o topo do menu ≡, as menos usadas primeiro.',
   'help.window.actions':
-    'Duas colunas. Comandos e comportamento: o motor, Corrigir problemas de áudio, Reiniciar o áudio, a Tecla liga/desliga (um atalho que desliga e liga todo o processamento do FluidEQ enquanto outro app está na frente; nenhum no início, e um cartão sobre as outras janelas confirma cada troca), a importação de configurações de EQ ou de uma resposta ao impulso, Processos, Redefinir todas as configurações, as animações, Iniciar com a sessão e o idioma. Aparência: Brilho, Tom e a segunda cor dele, Colorir o ícone e os deslizantes do EQ.',
+    'Três colunas. Comandos e comportamento: o motor, Corrigir problemas de áudio, Reiniciar o áudio, a Tecla liga/desliga (um atalho que desliga e liga todo o processamento do FluidEQ enquanto outro app está na frente; nenhum no início, e um cartão sobre as outras janelas confirma cada troca), a importação de configurações de EQ ou de uma resposta ao impulso, Processos, Redefinir todas as configurações, as animações, Iniciar com a sessão e o idioma. Aparência: cada parte que a janela veste, com a sua imagem, para escolher outra no Plus ou tirá-la; Brilho, Tom e a segunda cor dele, Colorir o ícone e Zoom. Recursos: as partes do FluidEQ que rodam.',
   'help.player.tip':
     'O volume do player é o do seu computador, então ele ajusta o nível de tudo o que o computador toca. Se o player acabar fora da tela, clique com o botão direito no ícone do FluidEQ na barra superior e escolha Recuperar a janela.',
   'help.player.volume':
@@ -109,7 +109,7 @@ const pt: Partial<Dictionary> = {
   'help.convolution.tip':
     'O Motor FluidEQ converte sozinho qualquer taxa do impulso. Os downloads do catálogo precisam de conexão; o guia não.',
   'help.profiles.output':
-    'A saída pela qual você está ouvindo, com a bateria em fones Bluetooth. DESLIG. significa que seu EQ não chega a ela; ATIVO, que é a saída tocando agora.',
+    'A saída pela qual você está ouvindo, com o perfil que ela toca e a bateria em fones Bluetooth. DESLIG. significa que seu EQ não chega a ela; ATIVO, que é a saída tocando agora.',
   'help.config.tip':
     'Os arquivos de camadas gerados são reescritos quando os ajustes deles mudam; coloque linhas manuais permanentes no arquivo personalizado de cada saída. O Motor FluidEQ lê as linhas Filter, Preamp, GraphicEQ e Convolution desse arquivo; linhas Plugin: e plugins VST não funcionam no Linux.',
   'help.dsp.intro':
@@ -119,7 +119,7 @@ const pt: Partial<Dictionary> = {
   'help.online.tip':
     'Com o Motor FluidEQ, a Mídia online passa pelo seu EQ e pelo rack DSP como qualquer outro app.',
   'help.library.tip':
-    'Solte músicas na Biblioteca para tocá-las. A Biblioteca precisa dos arquivos onde os encontrou: reconecte a unidade ou adicione de novo uma pasta movida.',
+    'Solte músicas na Biblioteca para tocá-las. A Biblioteca precisa dos arquivos onde os encontrou: reconecte a unidade ou adicione de novo uma pasta movida. Uma música cujo arquivo não abre é pulada, e a barra diz qual.',
   'help.share.tip':
     'Mantenha o código de conexão privado: ele autoriza o vínculo. Este computador mantém o DSP enquanto compartilha, e o computador que toca o som dele aplica o próprio. Tocar e enviar ao mesmo tempo exige Windows, ou o Motor FluidEQ no Linux, nesse computador; em outros, um vínculo funciona em um sentido só.',
   'help.trouble.steps':
@@ -128,9 +128,10 @@ const pt: Partial<Dictionary> = {
     'No Linux um único passo resolve quase todos os problemas: reiniciar o Motor FluidEQ, que leva alguns segundos.',
   'troubleshoot.footer':
     'Ainda com problema depois disso? Use **{report}** no mesmo menu: ele reúne os registros, remove tudo o que possa identificar você e mostra tudo antes de enviar.',
-  'help.window.plus': 'Cenas: a galeria e o Estúdio.',
+  'help.window.plus':
+    'As cenas e o Estúdio delas, looks para o próprio FluidEQ e a assinatura Plus.',
   'help.plus.intro':
-    'A conta é opcional: tudo o que era gratuito funciona neste computador sem ela. Conectado, a aba Cenas reúne a Galeria e o Estúdio. O Plus, a assinatura de cenas, toca todas as cenas da Galeria enquanto você for membro, tanto no FluidEQ quanto no FluidWallpapers. Um crédito guarda uma cena para sempre, com ou sem o Plus; uma conta confirmada recebe 1 crédito grátis, e os pacotes de créditos são pagos uma única vez.',
+    'A conta é opcional: tudo o que era gratuito funciona neste computador sem ela. Conectado, o Plus, na barra de título, reúne Destaques, a Galeria de cenas, onde Criar cena abre o Estúdio, e uma prateleira para cada tipo de look para o próprio FluidEQ. A assinatura Plus toca todas as cenas da Galeria enquanto você for membro, tanto no FluidEQ quanto no FluidWallpapers, e dá a você cada look a partir do dia em que entra no Plus. Um crédito guarda uma cena para sempre, com ou sem o Plus; uma conta confirmada recebe 1 crédito grátis, e os pacotes de créditos são pagos uma única vez.',
 };
 
 export default pt;

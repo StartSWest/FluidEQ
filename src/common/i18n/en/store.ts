@@ -53,7 +53,7 @@ const store = {
   'store.notice.takenDown': '{name} left the gallery',
   'store.notice.returnedBody': 'Your credit for it has been returned.',
   'store.notice.returned': 'This scene is no longer available.',
-  'store.pack.each': '{price} a scene',
+  'store.pack.each': '{price} a credit',
   'store.pack.best': 'Best price',
   'store.buy.title': 'Keep {name} for good?',
   'store.buy.lead':

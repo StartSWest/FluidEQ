@@ -15,6 +15,8 @@ import {
 } from 'common/scenePalette';
 import { colourLinear, uniformNameForColour } from 'common/sceneColourControl';
 import { createSlowSpectrum, frameSignals, frameStepMs } from './sceneSignals';
+import { createSpectrumFullGl } from './sceneSpectrumFullGl';
+import type { ISceneSpectrumFull } from './sceneSpectrumFullFrame';
 import { createScenePaletteSlots } from './scenePalettes';
 import { framedFrame } from './sceneFramingView';
 import { FULL_VIEW, panelSize, type TSceneView } from './sceneView';
@@ -63,6 +65,13 @@ export interface ISceneFrame {
    */
   playing?: boolean;
   spectrum: Uint8Array;
+  /**
+   * Contract 11: the whole spectrum, 10 Hz to wherever the measurement
+   * stops (`common/sceneSpectrumFull.ts`). Absent where its producer
+   * measured nothing wider than `spectrum`: that is laid on the full axis
+   * instead, with nothing past 20 Hz-20 kHz (`sceneSpectrumFullFrame.ts`).
+   */
+  spectrumFull?: ISceneSpectrumFull;
   spectrumRect?: readonly [number, number, number, number];
   /**
    * Where the scene's panel stands on the canvas (`sceneView.ts`). Absent is
@@ -272,10 +281,18 @@ const compileShaderScene = async (
   const slowTexture = slowLocation
     ? createDataTexture(gl, SPECTRUM_TEXELS)
     : null;
-  if (!spectrumTexture || !waveformTexture || (slowLocation && !slowTexture)) {
+  // Contract 11, only for a scene that reads it.
+  const full = createSpectrumFullGl(gl, program);
+  if (
+    !spectrumTexture ||
+    !waveformTexture ||
+    (slowLocation && !slowTexture) ||
+    full === null
+  ) {
     gl.deleteTexture(spectrumTexture);
     gl.deleteTexture(waveformTexture);
     gl.deleteTexture(slowTexture);
+    full?.dispose();
     gl.deleteProgram(program);
     return { ok: false, log: 'could not create textures' };
   }
@@ -285,6 +302,7 @@ const compileShaderScene = async (
     gl.deleteTexture(spectrumTexture);
     gl.deleteTexture(waveformTexture);
     gl.deleteTexture(slowTexture);
+    full?.dispose();
     gl.deleteProgram(program);
     return { ok: false, log: 'could not create artwork texture' };
   }
@@ -446,6 +464,7 @@ const compileShaderScene = async (
           );
           gl.uniform1i(slowLocation, 3);
         }
+        full?.upload(frame);
 
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, waveformTexture);
@@ -553,10 +572,11 @@ const compileShaderScene = async (
         gl.deleteTexture(waveformTexture);
         gl.deleteTexture(artworkTexture);
         gl.deleteTexture(slowTexture);
+        full?.dispose();
         paletteTextures.forEach((palette) => gl.deleteTexture(palette.texture));
         gl.deleteProgram(program);
       },
-      isSettled: () => slow.settled(),
+      isSettled: () => slow.settled() && (full?.settled() ?? true),
       musicAccent: () => lastAccent,
     },
   };

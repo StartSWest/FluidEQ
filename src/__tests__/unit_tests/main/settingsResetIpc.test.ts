@@ -94,6 +94,7 @@ describe('resetting the settings main keeps', () => {
       ownerContents: () => owner,
       resetLighting: jest.fn(),
       resetEngineKey: jest.fn(() => Promise.resolve()),
+      resetFeatures: jest.fn(),
       unpinWindow: jest.fn(),
       showGraph: jest.fn(),
       logger: { error: jest.fn() },
@@ -112,6 +113,8 @@ describe('resetting the settings main keeps', () => {
     expect(mockLogin.openAtLogin).toBe(false);
     expect(deps.resetLighting).toHaveBeenCalledTimes(1);
     expect(deps.resetEngineKey).toHaveBeenCalledTimes(1);
+    // Every part of FluidEQ on again, as a new install has them.
+    expect(deps.resetFeatures).toHaveBeenCalledTimes(1);
     expect(deps.unpinWindow).toHaveBeenCalledTimes(1);
     // The graph's on/off switch, from the checklist (Ivan, 2026-10-26).
     expect(deps.showGraph).toHaveBeenCalledTimes(1);
@@ -224,7 +227,13 @@ describe('resetting the settings main keeps', () => {
 const REPO = path.resolve(__dirname, '../../../..');
 
 /** Put back by "Reset all settings" (`main/ipc/settingsReset.ts`). */
-const RESET_FILES = ['motion.json', 'lighting.json', 'engine-key.json'];
+const RESET_FILES = [
+  'motion.json',
+  'lighting.json',
+  'engine-key.json',
+  // Which parts of FluidEQ are switched off: all on again, as a new install.
+  'features.json',
+];
 
 /** Kept on purpose, with why. */
 const KEPT_FILES = [
@@ -261,8 +270,12 @@ const KEPT_FILES = [
   'studio.json',
   'studio-notes.json',
   'studio-agent.json',
+  // Tune with AI's, the same.
+  'sound-agent.json',
   'my-curves.json',
   'user-presets.json',
+  // A song's or an album's own preset, the copy in FluidEQ's own folder.
+  'record-presets.json',
   // The account, what it owns, and what it has agreed to or been told.
   'account.json',
   'entitlement.json',
@@ -274,6 +287,9 @@ const KEPT_FILES = [
   // ending were put away. Reset away, both would come back.
   'plus-trial.json',
   'scene-store.json',
+  // The Store's looks this account bought, and their signed files: what it
+  // owns, which a reset must never take away.
+  'look-store.json',
   'publications.json',
   // Which version went out from each project folder here, and what the
   // folder held then: a record of what was published, not a choice.
@@ -281,6 +297,10 @@ const KEPT_FILES = [
   // And which folders were compared with what came back and found edited
   // since: bookkeeping that spares reading a whole scene at every launch.
   'studio-published-checked.json',
+  // Every idea the Studio's chat has shown this member (`ideasShown.ts`): a
+  // record of what was seen, so the chat never proposes the same one twice;
+  // reset away, the old ideas would come back.
+  'studio-ideas-shown.json',
   'catalogue.json',
   'rejected.json',
   'removed.json',
@@ -320,6 +340,9 @@ const NOT_SETTING_FILES = [
   // What 2.4 and 2.5 pinned an older scene version with: named now only so
   // the launch can take it away (`keptVersions.ts`, 22a9cb0a0), never kept.
   'version-pins.json',
+  // A song's own preset beside the song, in the member's music folder and
+  // not in the app's (`recordPresets.ts`): the end of its file's name.
+  '.fluideq.json',
   // Inside a Studio project, a scene or a chat's own folder.
   'pack.json',
   'scene.json',
@@ -346,6 +369,25 @@ const NOT_SETTING_FILES = [
   // (`oldAnimatorChats.ts`).
   'allowed-tools.json',
   'retired-sessions.json',
+  // The draft the sound chat is trying, in that chat's own folder
+  // (`soundChat/soundChat.ts`): what its versions keep and bring back, part
+  // of the conversation as a scene's files are part of a scene's.
+  'profile.json',
+  // Which of the tunings' drafts is on the output, beside their folders
+  // (`soundChat/soundChat.ts`): the state of the conversations running at
+  // once, not a choice the member made.
+  'output.json',
+  // The folders and selections Tune with AI tuned as one record, kept so a
+  // conversation about one comes back (`soundChat/soundSongSets.ts`): the
+  // chat's own record, not a choice.
+  'song-sets.json',
+  // The window theme that comes with the app, read from its own resources
+  // (`plus/bundledLooks.ts`): part of the install, never the member's.
+  'blued-steel.look-pack.json',
+  // What the member's own AI did in its last sitting, shown again in Tune
+  // with AI's pane after a restart (`soundChat/soundChat.ts`): the record of
+  // a conversation, like a chat's own file, never a choice of the app's.
+  'own-ai-sitting.json',
   // A chat shared with FluidWallpapers marks which apps it has been used in
   // and its project's folder (`sharedChats.ts`): the chat's own record,
   // inside its folder, never a choice of the app's.
@@ -381,6 +423,17 @@ const NOT_SETTING_FILES = [
   // The gallery's public catalog as last downloaded (`sceneCatalog.ts`): a
   // copy of what the server publishes, fetched again when it changes.
   'scene-catalog.json',
+  // Other AI assistants' own settings, in their own folders, where FluidEQ
+  // keeps only its sound server's entry (`agentProviders/fileProviders.ts`):
+  // never FluidEQ's to reset, and taken out by the member's own switch.
+  'mcp-config.json',
+  'mcp.json',
+  'settings.json',
+  'mcp_config.json',
+  // Where Cursor and Devin keep which tools the member allowed, beside the
+  // sound server's entry in the same assistants' folders.
+  'permissions.json',
+  'config.json',
   // Exports and project files the listener saves where they choose.
   'fluideq.json',
   'fluideq-dsp.json',

@@ -92,3 +92,13 @@ it('ignores what a tool keeps in a dot-folder', async () => {
   fs.writeFileSync(path.join(project, 'notes.json'), '{}');
   expect((await records.stateOf(project))?.unchanged).toBe(false);
 });
+
+it('is not changed by the picture FluidEQ draws when it is opened', async () => {
+  const records = createPublishedRecords(userData);
+  records.record(project, 'lake', 3);
+  fs.writeFileSync(path.join(project, 'preview.png'), 'drawn on opening');
+  expect((await records.stateOf(project))?.unchanged).toBe(true);
+  // The control: the same name further in is a picture of the scene's own.
+  fs.writeFileSync(path.join(project, 'art', 'preview.png'), 'png');
+  expect((await records.stateOf(project))?.unchanged).toBe(false);
+});

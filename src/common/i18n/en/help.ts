@@ -53,7 +53,7 @@ const help = {
   'help.start.engine':
     'Which engine plays your EQ: the FluidEQ Engine or Equalizer APO. A red dot means it is not reaching the output you are listening to.',
   'help.start.delay':
-    'How late the engine plays the sound on this output. Press it to see which stage adds what.',
+    'How late the engine plays the sound on this output. Press it for every filter that is on and the delay it adds; a filter switched off adds none.',
   'help.start.graphName': 'The graph',
   'help.start.graph':
     'Your EQ’s curve and a point on every band, with what you hear moving behind it. Drag a point to shape the sound; the graph chapter has the rest.',
@@ -73,14 +73,23 @@ const help = {
   'help.window.intro':
     'The header takes you between FluidEQ’s pages and shows the sound as it plays. The left rail holds FluidEQ’s power key, the preamp and the level meter; the sound panel on the right follows your output and its profiles.',
   'help.window.steps':
-    'Open a page from the header: Scenes, Share Audio, Mic, Gaming Lab, EQ, DSP, Library, Karaoke, Online Media.\nPress the power key at the top of the left rail to turn FluidEQ on, and leave Auto normalize on, so no boost can clip.\nPress the level meter for its next style; Ctrl+press goes back one.\nIn the ≡ menu, slide Brightness anywhere from fully dark to fully white, and give Tint a second colour to draw the bands, the title and the lit controls in a gradient between the two.\nTo switch processing from another app, open the ≡ menu → On/off key and choose your own key combination. No key is assigned at first; the confirmation above other windows says whether FluidEQ is on or off.\nRight-click any text field for Cut, Copy, Paste and Select all. Searches ignore case, accents, spaces and punctuation: typing kpop matches K-pop.',
+    'Open a page from the header: Plus, Share Audio, Mic, Gaming Lab, EQ, DSP, Library, Karaoke, Online Media.\nPress the power key at the top of the left rail to turn FluidEQ on, and leave Auto normalize on, so no boost can clip.\nPress the level meter for its next style; Ctrl+press goes back one.\nIn the ≡ menu, slide Brightness anywhere from fully dark to fully white, and give Tint a second colour to draw the bands, the title and the lit controls in a gradient between the two.\nTo switch processing from another app, open the ≡ menu → On/off key and choose your own key combination. No key is assigned at first; the confirmation above other windows says whether FluidEQ is on or off.\nRight-click any text field for Cut, Copy, Paste and Select all. Searches ignore case, accents, spaces and punctuation: typing kpop matches K-pop.\nPress the preset’s name over the audio signal to pick another; Last used also lists the sound a song or an album put on.\nZoom, in the ≡ menu’s Look column, sizes everything to 75%, 100%, 125% or 150%, and Ctrl with +, − or 0 steps through the same four. On a screen narrower than 2K FluidEQ already draws its controls smaller, so as much fits at 100%.\nIn the ≡ menu’s Features column, switch off the parts of FluidEQ you do not use: DSP, Mic, Gaming Lab, Library, Karaoke, Online Media or Share Audio. Off, a part leaves the header and runs nothing, at once and with no restart, and its settings wait for you. Everything, Sound and player, Audio processing only and Headphone EQ only switch several at once; the EQ, the audio engine and Plus are always on.',
   'help.window.tip':
-    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has two columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. On the right, the window’s looks: Brightness, Tint (its two swatches are the window’s colour and a second one for a gradient), Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours) and the EQ sliders. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.',
+    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has three columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. Then Look, what the window wears, each part with its picture: the window theme with Brightness and Tint under it (Tint’s two swatches are the window’s colour and a second one for a gradient), the DSP skin, the graph style, the top wave, the meter, the sliders with their size, and the knobs. Press a part to choose another in Plus, or its × to take it off. Under them, Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours) and Zoom. FluidEQ starts wearing Blued Steel, a theme that comes with it: its × gives you the plain window for good, and Reset all settings puts it on again. Last, Features, the parts of FluidEQ that run. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.',
   'help.window.keywords':
-    'header, tabs, pages, menu, navigation, interface, layout, toolbar, sidebar, top bar, bottom bar, player bar, meter, tint, colour, color, second colour, gradient, theme, dark mode, light mode, dark theme, light theme, language, start with windows, autostart, startup, search, find names, accents, spaces, punctuation, case insensitive, power, power key, on off, brightness, white window, right-click, context menu, cut, copy, paste, notices, mic',
+    'header, tabs, pages, menu, navigation, interface, layout, toolbar, sidebar, top bar, bottom bar, player bar, meter, tint, colour, color, second colour, gradient, theme, dark mode, light mode, dark theme, light theme, language, start with windows, autostart, startup, search, find names, accents, spaces, punctuation, case insensitive, power, power key, on off, brightness, white window, right-click, context menu, cut, copy, paste, notices, mic, zoom, size, bigger, smaller, scale, features, switch off, turn off, disable, hide tabs, look, take off, window theme, default theme, blued steel, plain window',
   'help.window.headerLeftCaption': 'The header, up to the signal',
   'help.window.headerRightCaption': 'The header, after the signal',
   'help.window.railCaption': 'The left rail',
+  'help.window.featuresCaption': 'Features, in the ≡ menu',
+  'help.window.featuresPresetsName': 'Ways to start',
+  'help.window.featuresPresets':
+    'Everything, Sound and player, Audio processing only or Headphone EQ only sets every switch at once. Your own choice lights up when the switches match none of them.',
+  'help.window.featuresPartName': 'A part',
+  'help.window.featuresPart':
+    'Switches one part on or off, at once and with no restart. Off, its tab leaves the header, nothing of it runs, and its settings wait for it. Point at it to read what stops.',
+  'help.window.featuresFixed':
+    'The EQ and the audio engine never go off, and neither does Plus.',
   'help.window.media':
     'YouTube, YouTube Music, Bandcamp, Twitch and Suno, played inside FluidEQ with your EQ on them.',
   'help.window.share':
@@ -98,19 +107,22 @@ const help = {
     'The effects rack: presets, the Room and every stage of the chain.',
   'help.window.library': 'Your music files, albums and play queue.',
   'help.window.karaoke': 'Sing along, and make karaoke out of your own songs.',
-  'help.window.plus': 'Scenes: the gallery, the Studio and Dynamic lighting.',
-  'help.window.support': 'Ways to support the work on FluidEQ.',
+  'help.window.plus':
+    'Scenes and their Studio, looks for FluidEQ itself, the Plus subscription and Dynamic lighting.',
+  'help.window.support':
+    'Fluid, FluidEQ’s pet. A press opens the maker’s note, with the ways to support the work. Each way has a QR code a phone can scan, and Share FluidEQ makes a card that carries a code to the support page.',
   'help.window.help':
-    'This guide, What’s new, Full release notes, Forum, the audio troubleshooter, Report a problem and About FluidEQ. Full release notes opens all the notes directly. About has links to its sections and, where the support link is available, a Buy Me a Coffee card with a QR code.',
+    'This guide, What’s new, Full release notes, Forum, the audio troubleshooter, Report a problem, Support the work and About FluidEQ. Full release notes opens all the notes directly. About has links to its sections and, where the support link is available, a Buy Me a Coffee card with a QR code.',
   'help.window.actions':
-    'Two columns. Commands and behaviour: the engine, Fix audio problems, Restart Windows audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start with Windows and the language. Looks: Brightness, Tint and its second colour, Tint app icon and the EQ sliders.',
+    'Three columns. Commands and behaviour: the engine, Fix audio problems, Restart Windows audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start with Windows and the language. Look: every part the window wears, each with its picture, to choose another in Plus or take it off; Brightness, Tint and its second colour, Tint app icon and Zoom. Features: the parts of FluidEQ that run.',
   'help.window.systemEq':
     'FluidEQ’s power key: turns its processing on or off for everything the PC plays. The line under it names the engine; it turns red when the engine is not reaching the output you are listening to, and a press then asks about the engine.',
   'help.window.preamp':
     'Lowers the level before the EQ so boosts have room. While Auto normalize holds it, it reads AUTO; with it off, turn the dial or press its number to type a level. Ctrl+click returns it to 0 dB.',
   'help.window.autoNormalize':
     'Keeps the preamp just low enough that nothing you boost can clip.',
-  'help.window.responseGraph': 'Shows or hides the response graph.',
+  'help.window.responseGraph':
+    'Shows or hides the response graph on this page. Under any page but EQ, the tabs along the graph’s top open Your EQ, Preset and Tone in its place.',
   'help.window.meterName': 'Level meter',
   'help.window.meter':
     'The output level, left and right, in real decibels, with the louder channel’s peak above it. Press it for its next style; Ctrl+press goes back one.',
@@ -118,7 +130,7 @@ const help = {
   'help.player.intro':
     'One switch turns FluidEQ’s window into the Compact player, a single narrow column: a scene or style at the top with the song over it and the play controls under it, then Sound, your equaliser, then Up next and your playlists. Whatever is playing keeps playing, and the same switch brings the full app back on the page you left.',
   'help.player.steps':
-    'Press the Compact player switch in the title bar, beside Help. On the player, the same switch brings the full app back.\nFold Sound, or Up next and Playlists, down to its header, and the picture takes the room; press the header to open it again. Drag the player’s top or bottom edge to make it taller or shorter.\nPress the look’s name beside shuffle and repeat to choose from every style and scene.\nChoose Fold to one line in the FluidEQ mark’s menu to fold the player down to one line; the mark unfolds it.\nIn the same menu, set the player’s own Brightness, the Transparency over a scene or the window’s Tint over a standard style, and a scene’s Daylight. Always on top, there or in the header, keeps it above other windows.\nDrop music files anywhere on the player: they join the Library and the end of Up next or, over the list, the place where you let go.\nIn Sound, the power key turns your EQ on or off, and beside it Your EQ, the preset and Tone sit on one line, as on the EQ page: Your EQ and Tone open the bands or the Bass, Mid, Treble and Tilt dials. The row under them holds the EQ page’s own tools as icons, then the curves, EQ mode and, at the right end, Auto EQ; their menus open over the player, and they change the same output as the full app. A press that leads to a page, such as the preset Auto EQ names, opens the full window on it. Explore scenes opens the gallery in the full window, and Auto, in the look picker’s bar, switches scenes by itself in the Compact player too.',
+    'Press the Compact player switch in the title bar, beside Help. On the player, the same switch brings the full app back.\nFold Sound, or Up next and Playlists, down to its header, and the picture takes the room; press the header to open it again. Drag the player’s top or bottom edge to make it taller or shorter.\nPress the look’s name beside shuffle and repeat to choose from every style and scene.\nChoose Fold to one line in the FluidEQ mark’s menu to fold the player down to one line; the mark unfolds it.\nIn the same menu, set the player’s own Brightness, the Transparency over a scene or the window’s Tint over a standard style, and a scene’s Daylight. Always on top, there or in the header, keeps it above other windows.\nDrop music files anywhere on the player: they join the Library and the end of Up next or, over the list, the place where you let go.\nIn Sound, the power key turns your EQ on or off, and beside it Your EQ, the preset and Tone sit on one line, as on the EQ page: Your EQ and Tone open the bands or the Bass, Mid, Treble and Tilt dials. The row under them holds the EQ page’s own tools as icons, then the curves, EQ mode and, at the right end, Auto EQ; their menus open over the player, and they change the same output as the full app. A press that leads to a page, such as the preset Auto EQ names, opens the full window on it. Explore scenes opens the gallery in the full window, and Auto, in the look picker’s bar, switches scenes by itself in the Compact player too.\nRight-click a song in Up next for its menu, and a playlist to play it, add it to Up next, rename it or delete it.\nOver a scene, the grid key or Ctrl+G shows the graph’s grid on the picture, and Blur in the mark’s menu softens what is behind the keys.',
   'help.player.tip':
     'The player’s volume is your computer’s own, the same as in Windows, so it sets the level of everything the computer plays. If the player ends up off the screen, right-click FluidEQ in the taskbar’s tray and choose Recover the window. While a game’s sound is on, the game button shows just the game’s name so it fits the Compact player.',
   'help.player.keywords':
@@ -129,7 +141,7 @@ const help = {
   'help.player.menuCaption': 'The player’s menu',
   'help.player.foldedCaption': 'Folded to one line',
   'help.player.menu':
-    'Back to the full app or to one of its pages; the player’s own Brightness, Transparency or Tint, a scene’s Daylight, Tint app icon and the EQ sliders; Always on top, Fold to one line and Show the pet.',
+    'Back to the full app or to one of its pages; the player’s own Brightness, Transparency or Tint, over a scene its Blur and Daylight, and Tint app icon; Always on top, Fold to one line and Show the pet.',
   'help.player.pin': 'Keeps the player above every other window.',
   'help.player.switch': 'Back to the full app, on the page you left.',
   'help.player.clock': 'Time played. Click it for the time left.',
@@ -157,7 +169,7 @@ const help = {
     'What plays next. Click a song to play it, drag it to move it, or drop music files here to add them where you let go.',
   'help.player.openIn': 'Opens the full app on one of its pages.',
   'help.player.theme':
-    'The player’s own Brightness, apart from the full app’s; Transparency over a scene, or the window’s Tint over a standard style; a scene’s Daylight; and Tint app icon, off at first, for the taskbar icon, the tray icon and the icon in the tray’s menu in the window’s colours.',
+    'The player’s own Brightness, apart from the full app’s; Transparency over a scene, or the window’s Tint over a standard style; a scene’s Blur and Daylight; and Tint app icon, off at first, for the taskbar icon, the tray icon and the icon in the tray’s menu in the window’s colours.',
   'help.player.fold': 'Folds the player to one line.',
   'help.player.unfold':
     'Unfolds the player. The arrow at the other end does too.',
@@ -180,8 +192,6 @@ const help = {
   'help.player.engineName': 'Engine',
   'help.player.engine':
     'Which engine is shaping the sound, lit while FluidEQ is on.',
-  'help.player.sliders':
-    'Round handles or rectangular caps on the EQ’s sliders, here and on the EQ page.',
 
   'help.requirements.title': 'What your PC needs',
   'help.requirements.intro':
@@ -214,9 +224,9 @@ const help = {
 
   'help.eq.title': 'Shape your sound with EQ',
   'help.eq.intro':
-    'Your EQ is the bands you shape yourself. Frequency chooses where a band acts, Gain sets the boost or cut, and Q sets its width: higher Q is narrower. Under the graph three tabs share the page: Your EQ, Preset and Tone, each a layer of its own. Begin with small, broad changes and compare often.',
+    'Your EQ is the bands you shape yourself. Frequency chooses where a band acts, Gain sets the boost or cut, and Q sets its width: higher Q is narrower. Under the graph three tabs share the page: Your EQ, Preset and Tone, each a layer of its own. Begin with small, broad changes and compare often. A small light beside a tab’s name says that layer is shaping your sound now.',
   'help.eq.steps':
-    'Open EQ → Bands. Your EQ holds your bands; Preset puts a ready-made sound under them, and New preset makes one of your own; Tone has Low cut, High cut, Bass, Mid, Treble and Tilt, drawn as a line of their own.\nDrag a band’s slider, or its point on the graph, to boost or cut; the curve follows as you move. Click a band’s frequency, or its point, to select it. Ctrl+scroll over a band changes its Q.\nHold Shift with a band selected to bring up its popover beside it: its filter, the Frequency, Gain and Q dials, Active and the bin. Shift+Tab and Shift+← → step to the band before or after; Esc or × puts it away.\nEverything works from the keyboard too: Tab to a slider, a dial or a point on the graph, and the arrow keys step it; Page Up and Page Down take bigger steps.\nRight-click a band to reset it, switch it off, delete it (it asks for a second press), add a band beside it, or choose Left + right: one band for each ear at the same frequency, the left ear’s curve drawn solid and the right’s dashed. Both ears joins the two again.\nSelect several bands with Ctrl or Shift, or drag a box round them, to move them together; Ctrl+A on the graph selects every band.\nSave EQ keeps what plays as a saved EQ you can put on again, update or manage. Clear sets every gain to 0 dB and keeps your bands; it asks first.\nA preset of your own (Preset → New preset) starts its curve from a preset or flat; you shape it on the graph and its rack on the DSP page. Its card’s Share menu posts it with Share with the community…, makes a short link that opens it on fluideq.com and in FluidEQ with Copy share link, and writes it as a file or an Equalizer APO curve with Export…; Import on the Preset tab reads a pasted post, a link or a file. A shared preset shows its ratings in its notes on the Preset tab: Rate gives it one to five stars and a few words, and Report sends one that breaks the rules to FluidEQ’s maker.',
+    'Open EQ → Bands. Your EQ holds your bands; Preset puts a ready-made sound under them, and New preset makes one of your own; Tone has Low cut, High cut, Bass, Mid, Treble and Tilt, drawn as a line of their own.\nDrag a band’s slider, or its point on the graph, to boost or cut; the curve follows as you move. Click a band’s frequency, or its point, to select it. Ctrl+scroll over a band changes its Q.\nHold Shift with a band selected to bring up its popover beside it: its filter, the Frequency, Gain and Q dials, Active and the bin. Shift+Tab and Shift+← → step to the band before or after; Esc or × puts it away.\nEverything works from the keyboard too: Tab to a slider, a dial or a point on the graph, and the arrow keys step it; Page Up and Page Down take bigger steps.\nRight-click a band to reset it, switch it off, delete it (it asks for a second press), add a band beside it, or choose Left + right: one band for each ear at the same frequency, the left ear’s curve drawn solid and the right’s dashed. Both ears joins the two again.\nSelect several bands with Ctrl or Shift, or drag a box round them, to move them together; Ctrl+A on the graph selects every band.\nSave EQ keeps what plays as a saved EQ you can put on again, update or manage. Clear sets every gain to 0 dB and keeps your bands; it asks first.\nA preset of your own (Preset → New preset) starts its curve from a preset or flat; you shape its curve and its rack on the DSP page, where it opens on the Curve under a violet bar with Save preset and Discard; with DSP switched off, the curve opens right on the Preset tab under the same bar. Pick another preset or open another page and the unsaved curve is kept, on a bar with Back to it, Save preset and Discard, and it is still there after FluidEQ closes. Its card’s Share menu posts it with Share with the community…, makes a short link that opens it on fluideq.com and in FluidEQ with Copy share link, and writes it as a file or an Equalizer APO curve with Export…; Import on the Preset tab reads a pasted post, a link or a file. A shared preset shows its ratings in its notes on the Preset tab: Rate gives it one to five stars and a few words, and Report sends one that breaks the rules to FluidEQ’s maker.',
   'help.eq.tip':
     'Curves lists what shapes this output besides your bands, each with its own strength and ×. Game mode, beside the engine’s name over the graph, cuts the delay FluidEQ adds, for games and calls; Gaming presets turn it on. While the EQ is switched off from its chip, its bands are dimmed and cannot be changed by accident; the Tone tab still works.',
   'help.eq.keywords':
@@ -226,7 +236,7 @@ const help = {
   'help.eq.tabPreset':
     'The preset under your bands, and the presets to pick from: by genre, by use, and your own.',
   'help.eq.tabTone':
-    'Low cut, High cut, Bass, Mid, Treble and Tilt: quick tone that leaves your bands as they are. It says Off while none is in use.',
+    'Low cut, High cut, Bass, Mid, Treble and Tilt: quick tone that leaves your bands as they are.',
   'help.eq.bandsCaption': 'Your bands',
   'help.eq.bandCaption': 'A band’s popover, while Shift is held',
   'help.eq.gameMode':
@@ -252,8 +262,7 @@ const help = {
     'A ready-made chain for the sound, such as Music or a genre. None leaves only your own bands.',
   'help.eq.smart':
     'Auto EQ: each song’s saved sound, its album’s sound from the Library, and Smart correction on top.',
-  'help.eq.clear':
-    'Sets every gain, and the Tone, to 0 dB and keeps your bands. Asks first.',
+  'help.eq.clear': 'Sets every gain to 0 dB and keeps your bands. Asks first.',
   'help.eq.loadEq':
     'The saved EQ that is on, by name. Opens your saved EQs to load one, takes the one on back to how it was saved, or opens them all to manage.',
   'help.eq.saveEq':
@@ -279,6 +288,30 @@ const help = {
   'help.eq.disable': 'Takes the band out of the sound and keeps its settings.',
   'help.eq.addLeft': 'Adds a band halfway to its lower neighbour.',
   'help.eq.addRight': 'Adds a band halfway to its higher neighbour.',
+  'help.eq.presetCaption': 'The Preset tab, on Genre',
+  'help.eq.presetGroups':
+    'Yours, where New preset is, your Favourites, the classic presets and every genre, each with how many it holds.',
+  'help.eq.presetPeople':
+    'Presets members share on the forum: Featured, the ones FluidEQ’s maker picks, and Community, all of them, by Top, New or This week. Try one before you keep it.',
+  'help.eq.presetTileName': 'A preset',
+  'help.eq.presetTile':
+    'Press it to play it; the one playing is lit. Its curve runs along its foot, its star keeps it in Favourites, and its menu has Edit a copy.',
+  'help.eq.presetNotesName': 'What it does',
+  'help.eq.presetNotes':
+    'The preset under the pointer, or the one playing: its curve, what its rack does stage by stage and, for a genre, its notes and records to hear it in.',
+  'help.eq.presetSearch':
+    'Finds a preset by its name in every group at once, Featured and Community included.',
+  'help.eq.presetNew':
+    'Makes a preset of your own, starting from one of these or from flat.',
+  'help.eq.toneCaption': 'The Tone tab',
+  'help.eq.toneDialsName': 'Bass, Mid and Treble',
+  'help.eq.toneDials':
+    'The bottom, the middle and the top, as a hi-fi amplifier’s dials: shelves at 100 Hz and 10 kHz and a broad bell at 1 kHz, up to 16 dB either way. Ctrl+click puts a dial back at 0.',
+  'help.eq.toneLineName': 'The Tone line',
+  'help.eq.toneCurves':
+    'Where the Tone’s own line is switched off and on, without touching the dials.',
+  'help.eq.toneReset':
+    'Puts every dial and both cuts back to 0. Clear, on Your EQ, leaves the Tone as it is.',
 
   'help.eqmode.title': 'EQ mode and band designs',
   'help.eqmode.intro':
@@ -315,13 +348,13 @@ const help = {
   'help.games.intro':
     'Give each game its own sound. A game starts from a Gaming profile made for it and gets its own copy: you tune the copy in the Gaming Lab, and the profile never changes. When the game comes to the front, FluidEQ puts its sound on and keeps it until you close the game, whatever you alt-tab to in between. Then your music sound comes back.',
   'help.games.steps':
-    'Open the Gaming Lab in the title bar and press Add a game. Pick one from your launchers, a program that is open now, or browse for its program. It starts from the Gaming profile suggested for it; pick another in its Gaming profile list any time. The list has 32 title-specific profiles, including Counter-Strike 2, Valorant and Fortnite, plus 9 kinds of game.\nPress Try it now to put the game’s sound on. Pick a part on the left — the Game filter, EQ, Curve or any DSP stage — and tune it right there. Every change stays in this game’s copy.\nSave as profile keeps the copy as one of your own Gaming profiles for other games, updates yours, resets the copy to its profile, renames the copy or deletes it.\nStart the game. A card on the desktop says its sound is on, and another says your music sound is back when you close it. The card shows the loaded profile’s name, and names the music profile when it returns.',
+    'Open the Gaming Lab in the title bar and press Add a game. Pick one from your launchers, a program that is open now, or browse for its program. It starts from the Gaming profile suggested for it; pick another in its Gaming profile list any time. The list has 32 title-specific profiles, including Counter-Strike 2, Valorant and Fortnite, plus 9 kinds of game.\nPress Try it now to put the game’s sound on. Pick a part on the left — the Game filter, the Curve or any other stage, grouped as on the DSP page — and tune it right there. Every change stays in this game’s copy. While the game’s sound is off no part is marked, and pressing one puts the sound on and opens it.\nSave as profile keeps the copy as one of your own Gaming profiles for other games, or updates yours. Edit opens one of yours, or a copy of a ready-made profile, under the same violet bar as a preset copy, with Save profile and Discard. Rename on one of yours renames the profile itself, Share shares it, and the menu also resets the copy to its profile or deletes it.\nOpen Gaming profiles for FluidEQ’s own, Featured (the ones FluidEQ picks) and Community (what members share). Try on puts a shared profile on the game being played, with a bar over the Lab: Use keeps it as one of yours, Stop trying puts the game back as it was. Share, on each of yours, shows it in Community, posts it on the forum, copies a link or exports a file; Import takes a pasted code or a file, and a link opens in the Gaming Lab.\nStart the game. A card on the desktop says its sound is on, and another says your music sound is back when you close it. The card shows the loaded profile’s name, and names the music profile when it returns.',
   'help.games.tip':
     'While a game’s sound is on, the DSP page shows your music rack paused with a button to tune the game, and the profile list rests, so nothing done there can overwrite your music profile with the game’s sound. The Game filter brings up quiet steps and reloads as they happen and puts voices forward.',
   'help.games.list':
     'Your games run down the left and scroll on their own. Drag the rail’s edge to change its width. The pin folds it to the games’ icons, which open it over the page while the pointer is on them; press the pin again to keep it open. Its width and fold are remembered.',
   'help.games.keywords':
-    'gaming, gaming lab, gaming profile, game profile, game presets, per game, per-game, per app, copy, automatic, auto switch, steam, epic, launcher, fps, shooter, footsteps, competitive, alt-tab, game mode, game filter, dialogue, voices, ambience, environment, hooves, resize, splitter, collapse, game list, scrolling',
+    'gaming, gaming lab, gaming profile, game profile, game presets, per game, per-game, per app, copy, automatic, auto switch, steam, epic, launcher, fps, shooter, footsteps, competitive, alt-tab, game mode, game filter, dialogue, voices, ambience, environment, hooves, resize, splitter, collapse, game list, scrolling, share, sharing, community, featured, copy link, import, export, try, gaming presets',
   'help.games.switch':
     'Lets a game in front put its own sound on. Off, your games keep your music sound.',
   'help.games.add':
@@ -332,7 +365,7 @@ const help = {
   'help.games.profile':
     'The Gaming profile this game’s copy starts from. Picking another gives the game a fresh copy of it.',
   'help.games.save':
-    'Saves the copy as a new profile or updates one of yours, resets it to its profile, renames it or deletes it. The profile itself never changes.',
+    'Saves the copy as a new profile or updates one of yours; edits one of yours, or a copy of a ready-made one, under the violet bar; renames, shares, resets or deletes. A ready-made profile never changes.',
   'help.games.try':
     'Puts the game’s sound on now, so you hear what you tune. While it is on, Unload stands here and brings your music sound back.',
   'help.games.statusName': 'What was tuned',
@@ -393,24 +426,28 @@ const help = {
   'help.profiles.intro':
     'Every output keeps its own sound: the EQ, the preset, the Tone, the cuts, the DSP rack, the Room and the leveling are saved with it and come back the moment you switch to it. Profiles keep other sounds for the same output. Second output plays on another device at the same time, with a sound and a level of its own.',
   'help.profiles.steps':
-    'Check the output at the top of the Output card before editing; Bluetooth headphones show their battery beside it. Use New profile for a sound you want to keep; Update saves changes to that profile, and Restore brings its saved settings back.\nEach song’s own sound is in Auto EQ on the EQ page now: a song keeps its preset, Tone and EQ on every output, and the Library sets one for an album.\nOpen Second output, switch on a device and set its level. Choose its profile beneath it, or press Edit sound to change its sound on the EQ page without switching the main output; Done or Edit main takes you back.\nEach second output keeps itself in time and shows its delay in milliseconds; with Share Audio, another computer’s sound shows its own delay, the network included.',
+    'Check the output at the top of the Output card before editing; Bluetooth headphones show their battery beside it. Use New profile for a sound you want to keep; Update saves changes to that profile, and Restore brings its saved settings back.\nEach song’s own sound is in Auto EQ on the EQ page now: a song keeps its preset, Tone and EQ on every output, and the Library sets one for an album.\nOpen Second output, switch on a device and set its level. Choose its profile beneath it, or press Edit sound to change its sound on the EQ page without switching the main output; Done or Edit main takes you back.\nEach second output keeps itself in time and shows its delay in milliseconds; with Share Audio, another computer’s sound shows its own delay, the network included.\nUnder the FluidEQ Engine, This output’s own effects lists what the headset’s or sound card’s maker runs on it beside FluidEQ. Switch it off to hear FluidEQ alone and on again to put everything back exactly; Windows asks for permission each way. What plays inside the device or its maker’s app is past any switch in Windows: turn it off in that app. Windows’ spatial sound, when it is on, is named under it, and only Windows’ Sound page turns it off.\nA second output’s profile is renamed with the pencil beside it, where it is picked.',
   'help.profiles.tip':
     'Under the FluidEQ Engine a second output plays straight from the engine, and the main output never waits for it. Auto EQ starts switched off. On the EQ page the panel starts with the EQ mode card; fold it to reach your outputs sooner.',
   'help.profiles.keywords':
-    'output, output device, device, speakers, switch device, device switching, auto switch, profile, save settings, named profile, second output, mirror, multiple outputs, two outputs, bluetooth, sync, delay, latency, per device, per output, every output, own sound, battery, edit sound, edit main',
+    'output, output device, device, speakers, switch device, device switching, auto switch, profile, save settings, named profile, second output, mirror, multiple outputs, two outputs, bluetooth, sync, delay, latency, per device, per output, every output, own sound, battery, edit sound, edit main, own effects, maker effects, thx, nahimic, audio enhancements, spatial sound, windows sonic, dolby atmos, dts headphone:x',
   'help.profiles.list':
     'Sounds you saved. ON marks the one this output uses; press another to switch. A profile’s pencil renames it and its bin deletes it, after asking.',
   'help.profiles.update':
     'Saves your changes into the profile you are on. Restore, beside it, brings the profile back as you last saved it.',
   'help.profiles.new': 'Starts a new profile from the EQ you have now.',
   'help.profiles.output':
-    'The output you are listening on, with its battery for Bluetooth headphones. OFF means your EQ does not reach it; ACTIVE, that Windows is playing through it.',
+    'The output you are listening on, with the profile it plays and the battery of Bluetooth headphones. OFF means your EQ does not reach it; ACTIVE, that Windows is playing through it.',
   'help.profiles.onePlayer':
     'Starting something in FluidEQ pauses what plays elsewhere on the PC, and the other way round.',
   'help.profiles.outputs':
     'Your other outputs. Switch one on to play there too, with its own sound, level and delay in milliseconds. Edit sound changes its sound on the EQ page without switching the main output.',
   'help.profiles.driver':
     'A gentle starting point for what you listen on — headphones, earphones, a driver size or material. Leave it at No compensation if the sound is already right.',
+  'help.profiles.own':
+    'What the output’s maker and Windows run on it beside the FluidEQ Engine, each by its name. The switch takes them all off or puts them back exactly, with Windows’ permission each way.',
+  'help.profiles.spatial':
+    'Windows’ spatial sound on this output, by its name. It plays beside FluidEQ, and only Windows’ Sound page turns it off.',
   'help.profiles.sampleHeadset': 'Headphones (USB Audio)',
   'help.profiles.sampleSpeakers': 'Speakers (Realtek Audio)',
   'help.profiles.sampleMusic': 'Music',
@@ -447,11 +484,11 @@ const help = {
   'help.dsp.intro':
     'The DSP rack is a chain of studio stages. Under the FluidEQ Engine it processes everything the PC plays; under Equalizer APO it processes Library audio tracks. It is off while FluidEQ is switched off.',
   'help.dsp.steps':
-    'Open DSP and pick a chain under Whole chain, at the top: it sets every stage at once. About opens a genre chain’s notes, with listening examples on YouTube.\nPress a stage in the rail to open it, and switch it on with its own switch. Its preset picker sets that stage alone, and Save beside it keeps just that stage.\nThe Normalizer stands apart from the chains: picking a chain never changes it.\nCompare with a stage off at a similar volume. Isolate, where a stage has it, plays only what that stage changes. Ctrl-click a dial to put it back.\nSave keeps the whole rack as a chain of your own; Export and Import carry it to another computer, and Reset puts the chain back as it was.\nAll channels runs the rack on every channel of a surround output; the switch beside it turns the whole rack on or off.\nDynamics, De-esser, Denoise, the Room and Crossfade have chapters of their own. The Game filter is on the Gaming Lab; while a game’s own sound is on, this page rests so nothing here can overwrite it.',
+    'Open DSP and pick a chain under Whole chain, at the top: it sets every stage at once. About opens a genre chain’s notes, with listening examples on YouTube.\nPress a stage in the rail to open it, and switch it on with its own switch; switched off, it is out of the chain and adds no delay, and switching crosses over without a jump. Its preset picker sets that stage alone, and Save beside it keeps just that stage.\nThe Normalizer stands apart from the chains: picking a chain never changes it.\nCompare with a stage off at a similar volume. Isolate, where a stage has it, plays only what that stage changes. Ctrl-click a dial to put it back.\nSave keeps the whole rack as a chain of your own; Export and Import carry it to another computer, and Reset puts the chain back as it was.\nAll channels runs the rack on every channel of a surround output; the switch beside it turns the whole rack on or off, and the preset’s Curve with it.\nDynamics, De-esser, Denoise, the Knob EQ, the Room and Crossfade have chapters of their own. The Game filter is on the Gaming Lab; while a game’s own sound is on, this page rests so nothing here can overwrite it.\nThe Curve, first of the filters, is the preset’s tone: drag its dots, Add band, Start from another curve, or set its Strength. A dot on the rail marks each stage changed since the chain was picked. The Normalizer, Crossfade and Master stay as you set them, even while a song or an album lends its own rack.',
   'help.dsp.tip':
     'Louder often sounds better simply because it is louder, so compare at matched levels. Ctrl-click a dial to return it to its default.',
   'help.dsp.keywords':
-    'effects, fx, audio effects, rack, chain, plugins, limiter, loudness, normalizer, leveler, volume leveling, exciter, harmonics, enhancer, stereo widener, widen, stereo width, bass enhancer, sub bass, subharmonic, punch, transient, mastering, clipping, peak limiter, crossfade, gapless, de-esser, deesser, sibilance, harsh s, sharp s, ess, voice, speech, podcast, profiles, save profile, footsteps, footstep, hear footsteps, steps, gaming, game audio, reloads, loudness equalization, game, game filter, dialogue, voice clarity, voices forward, ambience, environment, rain, wind, hooves, horses',
+    'effects, fx, audio effects, rack, chain, plugins, delay, latency, lag, processing delay, limiter, loudness, normalizer, leveler, volume leveling, exciter, harmonics, enhancer, stereo widener, widen, stereo width, bass enhancer, sub bass, subharmonic, punch, transient, mastering, clipping, peak limiter, crossfade, gapless, de-esser, deesser, sibilance, harsh s, sharp s, ess, voice, speech, podcast, profiles, save profile, footsteps, footstep, hear footsteps, steps, gaming, game audio, reloads, loudness equalization, game, game filter, dialogue, voice clarity, voices forward, ambience, environment, rain, wind, hooves, horses',
   'help.dsp.normalizer':
     'Evens out the source’s level before every effect: Loudness, True Peak or off. Picking a chain never changes it.',
   'help.dsp.denoise':
@@ -461,6 +498,8 @@ const help = {
     'Adds a real octave below the bass, or its harmonics for small speakers.',
   'help.dsp.equaliser':
     'Fifteen parametric bands, with minimum or linear phase.',
+  'help.dsp.knobEq':
+    'Bass, mid and treble on knobs, with Texture for analogue colour.',
   'help.dsp.bassPunch': 'Shapes the attack, sustain and bloom of the bass.',
   'help.dsp.dimension':
     'Widens the stereo picture without changing the mono sum.',
@@ -476,13 +515,15 @@ const help = {
     'Ready-made chains for music, genres, devices and repairs. Picking one sets every stage at once.',
   'help.dsp.chainActionsName': 'Chain actions',
   'help.dsp.chainActions':
-    'Reset puts the chain back; Save keeps the rack as a chain of your own; Export and Import carry it to another computer.',
+    'Reset puts the chain back; Save keeps the rack as a chain of your own; Export and Import carry it to another computer. Update shows while one of your own presets plays changed, and puts the sound that is playing into it; FluidEQ’s own presets are never changed.',
   'help.dsp.switchesName': 'Rack switches',
   'help.dsp.switches':
     'All channels runs the rack on every channel of a surround output, or on the front pair alone; On switches the whole rack.',
   'help.dsp.stagePresetName': 'Stage preset',
   'help.dsp.stagePreset':
     'The open stage’s own presets, with its arrows, Reset and Save, which keep this stage alone.',
+  'help.dsp.tune':
+    'A chat that measures a reference you name and puts a draft of the rack on for you to hear. It has a chapter of its own.',
 
   'help.room.title': 'The Room: surround on headphones',
   'help.room.intro':
@@ -545,13 +586,13 @@ const help = {
 
   'help.graph.title': 'The graph and its controls',
   'help.graph.intro':
-    'The response graph draws your EQ curves over the live sound. Its options rest out of sight and come back under the pointer: the legend in one corner, View and full screen in the other, and along the foot the gallery of looks, the one on the graph in the middle with its switches, the ones before and after it at the ends. What the gallery offers changes with the look: a standard style or a scene.',
+    'The response graph draws your EQ curves over the live sound. Its options rest out of sight and come back under the pointer: the legend in one corner, and along the foot the gallery of looks, the one on the graph in the middle with its switches, View and full screen, the ones before and after it at the ends. What the gallery offers changes with the look: a standard style or a scene.',
   'help.graph.steps':
-    'Click the look’s name to choose a style or scene. The arrows beside it, Space and Ctrl+Space step through them.\nOpen View for what the graph draws — every drawing has its switch, each curve its own — the frequency range, the wave’s height and position, and How it is drawn: the frame rate (every frame your display offers, or 60, 30 or 15, held at 60 on battery) and the Quality: Auto, Balanced or Full. Standard styles keep their own choices, apart from scenes.\nA scene adds its own controls to View — whatever its author left for you to set — and Use its own wave puts the wave back to the height and position that author chose.\nDouble-click the plot to fill the screen with it, and double-click again to come back. In full screen the window’s top edge brings the header and its bottom edge the transport; a click puts them away.\nKeys: Ctrl+F full screen, Esc back, Ctrl+G the grid, Ctrl+W and Ctrl+S walk Wave only, Wave with curves and Curves only, Ctrl+I which way the wave faces, Ctrl+A every band. On a band’s point, drag to move it, use the arrow keys to step it, and right-click for its menu; Ctrl+scroll changes the Q of a selected point.\nPress a curve’s name in the graph legend to hide or show its drawing. This leaves the sound unchanged. Remove or change the layer under Curves when you want to change what you hear.',
+    'Click the look’s name to choose a style or scene. The arrows beside it, Space and Ctrl+Space step through them.\nOpen View for what the graph draws — every drawing has its switch, each curve its own — the frequency range, the wave’s height and position, and How it is drawn: the frame rate (every frame your display offers, or 60, 30 or 15, held at 60 on battery) and the Quality: Auto, Balanced or Full. Standard styles keep their own choices, apart from scenes.\nA scene’s own controls — whatever its author left for you to set — its colours and the window’s are in Edit look, beside its name; Use its own wave, in View, puts the wave back to the height and position that author chose.\nDouble-click the plot to fill the screen with it, and double-click again to come back. In full screen the window’s top edge brings the header and its bottom edge the transport; a click puts them away.\nKeys: Ctrl+F full screen, Esc back, Ctrl+G the grid, Ctrl+W and Ctrl+S walk Wave only, Wave with curves and Curves only, Ctrl+I which way the wave faces, Ctrl+A every band. On a band’s point, drag to move it, use the arrow keys to step it, and right-click for its menu; Ctrl+scroll changes the Q of a selected point.\nPress a curve’s name in the graph legend to hide or show its drawing. This leaves the sound unchanged. Remove or change the layer under Curves when you want to change what you hear.\nUnder any page but EQ the graph shares one card with the page, with tabs along its top: Graph, then Your EQ, Preset and Tone, the EQ page’s own. Each opens in the graph’s place, so your bands, a preset or the Tone are at hand without leaving the page, and each page remembers its tab.',
   'help.graph.tip':
     'Everything here changes only the drawing, never your sound.',
   'help.graph.keywords':
-    'graph, spectrum, spectrum analyzer, analyzer, analyser, frequency response, curve, full screen, fullscreen, frame rate, fps, refresh rate, wave, waveform, grid, view, shortcuts, keyboard shortcuts, hotkeys, double-click, expanded, expand, labels, band labels, eq labels, keyboard, arrow keys, graphics, resolution, smoothing, gallery, legend, frequency range, analyzer slope, tilt, place, edit hint',
+    'graph, spectrum, spectrum analyzer, analyzer, analyser, frequency response, curve, full screen, fullscreen, frame rate, fps, refresh rate, wave, waveform, grid, view, shortcuts, keyboard shortcuts, hotkeys, double-click, expanded, expand, labels, band labels, eq labels, keyboard, arrow keys, graphics, resolution, smoothing, gallery, legend, frequency range, analyzer slope, tilt, place, edit hint, tabs, your eq, preset, tone, graph card, eq on every page',
   'help.graph.stripCaption': 'With a standard style',
   'help.graph.legend':
     'The name of every curve drawn, and Live output for the wave. Press one to hide or show its drawing; the sound stays the same.',
@@ -564,7 +605,8 @@ const help = {
   'help.graph.auto': 'Changes the look every 10 seconds to 2 minutes.',
   'help.graph.colouring':
     'Colours the style: Auto, Flat, Frequency, Level or Heat.',
-  'help.graph.newLook': 'Designs a look of your own from this style.',
+  'help.graph.newLook':
+    'Changes this style’s colours, motion and peaks. Save changes the style, Save as copy makes one of your own, and Restore original brings FluidEQ’s back.',
   'help.graph.gridName': 'Grid',
   'help.graph.grid': 'Shows or hides the grid and scales.',
   'help.graph.hintName': 'How to edit on the graph',
@@ -580,6 +622,8 @@ const help = {
   'help.graph.likeName': 'Like',
   'help.graph.like':
     'Likes the scene playing, which gives its maker points. On a scene of your own it shows how many likes it has.',
+  'help.graph.editLook':
+    'What this scene lets you change: its controls, its colours, how it answers the music and the window’s colours.',
   'help.graph.lighting': 'Lights your RGB devices with this scene.',
   'help.graph.viewCaption': 'The View menu',
   'help.graph.fullscreen': 'The graph fills the screen.',
@@ -591,7 +635,7 @@ const help = {
   'help.graph.range':
     'How much of the spectrum the graph spans: 10 Hz–20 kHz to start with, 20 Hz–20 kHz, 10 Hz–30 kHz, or 20 Hz–16 kHz where records have sound. With the grid off it spans 20 Hz–16 kHz.',
   'help.graph.slope':
-    'Tilts the analyzer by up to 6 dB per octave, so music, which falls towards the treble, reads flatter. Off by default; only on styles that draw the analyzer.',
+    'Tilts the analyzer, and the spectrum every scene hears, by up to 6 dB per octave, so music, which falls towards the treble, reads flatter. Off by default; standard styles that do not draw the analyzer ignore it.',
   'help.graph.meter': 'The output meter in the left rail.',
   'help.graph.drawing':
     'Frame rate and Quality, kept apart for standard styles and scenes.',
@@ -604,16 +648,16 @@ const help = {
   'help.looks.intro':
     'Standard styles are free drawings of the live sound that you can colour and design yourself: Spectrum wave for a clean trace, LED bars and Neon bars for punch, Skyline, Glass towers and Echo for whole scenes. Scenes are living pictures drawn on the graphics card, such as Alpine, Aurora, Bloom and Neon City, where the bass, the beat and the treble each move something different.',
   'help.looks.steps':
-    'Click the look’s name on the graph. Choose a place on the left, or search everything at once.\nUse From to see only FluidEQ’s looks, members’ scenes or your own. A scene that is not yours yet is locked, and choosing it explains how to get it.\nOn a standard style, press New look to change its colours, motion and peaks, then save it; it appears under From: Yours. Its colours are a gradient: pick a ready-made one, or press the bar to add a point, drag it and click it for its colour. Texture lays a pattern or a picture over it at the Tile size you choose, and Moves with the music lets it move.',
+    'Click the look’s name on the graph. Choose a place on the left, or search everything at once.\nUse From to see only FluidEQ’s looks, members’ scenes or your own. A scene that is not yours yet is locked, and choosing it explains how to get it.\nOn a standard style, press Edit look to change its colours, motion and peaks. Save changes the style itself, Save as copy makes a look of your own under From: Yours, and Restore original brings FluidEQ’s back. Its colours are a gradient: pick a ready-made one, or press the bar to add a point, drag it and click it for its colour. Texture lays a pattern or a picture over it at the Tile size you choose, and Moves with the music lets it move. Body cuts the figure into Segments, Pixels, Lamps or Strata at the Cell size you choose, Light makes it Glass, Satin or a moving Sheen, Beat pulse flares it on every beat, and Particles throws Sparks, Motes or Flakes.\nPoint at a look and press its star to keep it in Favourites, under Everything; Favourites are kept on this computer, and New and updated wears a sparkle. A style’s editor shows only the settings that style uses, and the Spectrogram takes a texture or a picture too.',
   'help.looks.tip':
-    'A scene brings its own colours: set its attack and release in View. Standard styles have graphics settings of their own in View, apart from scenes, both on Auto quality to start with, and scenes draw on the fast graphics card. If a scene cannot run on this computer, the graph draws a free style instead of a blank plot.',
+    'A scene brings its own colours: its controls, its colours and its attack and release are in Edit look, beside its name. Standard styles have graphics settings of their own in View, apart from scenes, both on Auto quality to start with, and scenes draw on the fast graphics card. If a scene cannot run on this computer, the graph draws a free style instead of a blank plot.',
   'help.looks.keywords':
-    'styles, style, skins, skin, appearance, scene, scenes, visualizer, visualiser, visualization, colours, colors, look, customize, customise, animation, graphics, graphics settings, resolution, quality',
+    'styles, style, skins, skin, appearance, scene, scenes, visualizer, visualiser, visualization, colours, colors, look, customize, customise, animation, graphics, graphics settings, resolution, quality, favourites, favorites, star, starred, body, segments, pixels, lamps, led, strata, light, glass, satin, sheen, beat pulse, particles, sparks, motes, flakes',
   'help.looks.searchName': 'Search',
   'help.looks.search': 'Finds styles and scenes by name, maker or category.',
   'help.looks.placesName': 'Places',
   'help.looks.places':
-    'Everything, New and updated, the kinds of style and every category of scene, each with how many it holds.',
+    'Everything, Favourites (every look you starred), New and updated, the kinds of style and every category of scene, each with how many it holds.',
   'help.looks.from': 'Who made it: FluidEQ, members, or you.',
   'help.looks.viewName': 'View and order',
   'help.looks.view':
@@ -623,17 +667,18 @@ const help = {
 
   'help.plus.title': 'Your account, Plus and credits',
   'help.plus.intro':
-    'An account is optional: everything that was free runs on this computer without one. Signed in, the Scenes tab holds the Gallery, the Studio and Dynamic lighting. Plus, the scene subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.',
+    'An account is optional: everything that was free runs on this computer without one. Signed in, Plus, on the title bar, holds Featured, the Gallery of scenes, where Create scene opens the Studio, a shelf for every kind of look for FluidEQ itself, and Dynamic lighting. The Plus subscription plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike, and gives you each look from the day it joins Plus. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.',
   'help.plus.steps':
-    'Open the Scenes tab and press Sign in, or Create your free account and type the six-digit code sent to your email. Once you are in, your account is the card at the foot of the tab’s left rail.\nChoose Gallery. Open a scene, watch it, and press Get to keep it for good with a credit, or take Plus for every scene.\nFor Plus, press Get Plus at the head of the Gallery and choose monthly or yearly; it is paid on Stripe, in your browser. Manage Plus, in your account, changes or cancels it, and Renew Plus takes a cancelled one up again.\nFor more credits, open your account from that card and choose a pack. It is paid once on Stripe, in your browser.',
+    'Open Plus and press Sign in, or Create your free account and type the six-digit code sent to your email. Once you are in, your account is the card at the foot of the tab’s left rail.\nChoose Scenes. Open a scene, watch it, and press Get to keep it for good with a credit, or take Plus for every scene.\nFor Plus, press Get Plus at the head of the Gallery and choose monthly or yearly; it is paid on Stripe, in your browser. Manage Plus, in your account, changes or cancels it, and Renew Plus takes a cancelled one up again.\nFor more credits, open your account from that card and choose a pack. It is paid once on Stripe, in your browser.\nNever had Plus? Try Plus free, on the same page, gives you a whole week of it with no card. It simply ends.\nWindow themes, DSP skins, graph styles, knobs, sliders, top waves and meters are looks for FluidEQ itself, each kind on a shelf of its own; Featured opens on a parade of the newest. Wear one you have from its card, its page or Yours; Buy keeps one for good with credits, and one still on its way, under Coming soon, can be bought before its day and arrives on it. A look never changes the sound.\nA window theme dresses the whole window, its keys, switches, sliders, menus and dialogs included, and puts on the graph style, knobs, sliders, top wave and meter it brings. The ≡ menu’s Look column lists what you wear: press a part to choose another, or its × to take it off.',
   'help.plus.tip':
-    'The app never sees your card. Packs of credits are paid once; Plus renews until you cancel it, and once cancelled every scene still plays until the date shown. When Plus ends, the scenes it played stop and leave this computer, and a scene you kept with a credit stays yours. An account stays signed in on up to five computers.',
+    'The app never sees your card. Packs of credits are paid once; Plus renews until you cancel it, and once cancelled every scene still plays until the date shown. When Plus ends, the scenes and looks it gave stop and leave this computer, and what you kept with credits stays yours. An account stays signed in on up to five computers.',
   'help.plus.keywords':
     'account, sign in, login, log in, sign up, register, credits, credit, pack, buy, price, pricing, cost, payment, pay, premium, paid, scene, subscription, cancel, membership, member, email code, plus, get plus, manage plus, renew plus, monthly, yearly, fluidwallpapers',
   'help.plus.visualizers':
     'Scenes by FluidEQ and members, ready for your music.',
-  'help.plus.studio': 'Make your own scenes with your AI.',
   'help.plus.lighting': 'Your RGB devices follow the scene.',
+  'help.plus.looks':
+    'Looks for FluidEQ itself, got with credits, or with Plus from the day each joins it.',
   'help.plus.fold': 'Folds the rail to its pictures; it opens again on hover.',
   'help.plus.offerCaption': 'Plus, at the head of the gallery',
   'help.plus.offer':
@@ -647,16 +692,19 @@ const help = {
   'help.gallery.intro':
     'The gallery brings together FluidEQ’s own scenes and scenes published by members. Anyone with an account can browse the gallery. If a scene has a published preview, its silent ten-second clip loops until you move on. Scenes without a clip show their cover. A scene you get with a credit plays with your music and stays in your looks. With Plus every scene in it plays; without it, the gallery opens on Plus.',
   'help.gallery.steps':
-    'Open Scenes → Gallery. Search, sort by Most liked, This week or Newest, or pick a category.\nOpen a scene and press Get to keep it with a credit, then Play on the graph. The arrows, or ← and →, step between scenes.\nLike the scenes you have with the heart, and report one that should not be there.',
+    'Open Plus → Scenes. Search, sort by Most liked, This week or Newest, or press the categories key for a panel of every category and pick one.\nOpen a scene and press Get to keep it with a credit, then Play on the graph. The arrows, or ← and →, step between scenes.\nLike the scenes you have with the heart, and report one that should not be there.',
   'help.gallery.tip':
-    'Scenes in your looks update themselves, and a scene’s page shows the version it is on and what is new in it; only the latest version plays. A scene you publish appears once FluidEQ’s maker has approved it. Open in Studio shows how FluidEQ’s own scenes are made. A 3D scene says so on its card and its page, with the keys that move its camera. While a scene plays, View → Window colours chooses what the window wears: Original, Colours or Ambient.',
+    'Scenes in your looks update themselves, and a scene’s page shows the version it is on and what is new in it; only the latest version plays. A scene you publish appears once FluidEQ’s maker has approved it. Open in Studio shows how FluidEQ’s own scenes are made. A 3D scene says so on its card and its page, with the keys that move its camera. While a scene plays, Edit look → Window colours chooses what the window wears: Original, Colours or Ambient.',
   'help.gallery.keywords':
     'scenes, scene, scene gallery, download scenes, visualizers, download visualizers, browse, community scenes, likes, like, report, samples',
   'help.gallery.search': 'Finds scenes and makers.',
   'help.gallery.sortName': 'Sort',
   'help.gallery.sort': 'Most liked, liked this week, or newest.',
   'help.gallery.categoriesName': 'Categories',
-  'help.gallery.categories': 'Shows one kind of scene.',
+  'help.gallery.categories':
+    'Opens a panel of every category, its mark and how many scenes it holds; pick one to show only that kind.',
+  'help.gallery.app':
+    'Shows the scenes made for FluidEQ, those made for FluidWallpapers, or both.',
   'help.gallery.mine': 'The scenes you published, with their likes.',
   'help.gallery.cardName': 'A scene',
   'help.gallery.card':
@@ -672,17 +720,17 @@ const help = {
   'help.studio.intro':
     'The Studio turns a description into a scene. Your own AI assistant writes the scene in a project folder, and FluidEQ plays each version on your music the moment it is saved. The Studio is free for every account.',
   'help.studio.steps':
-    'Open Scenes → Studio and press New project…. Give it a name; FluidEQ makes its folder with a scene that already moves.\nDescribe your idea, open the folder in your AI assistant, and paste the prompt from Copy AI prompt.\nOr type what should change in the chat beside the stage: Claude Code on this computer, signed in with your own plan, edits the scene and plays each version. Every reply keeps its version, with Bring back.\nWatch the stage as files are saved and try the test signals. Then Add to my looks, Publish… or Export….\nIn Publish…, write a line about the scene or press Write with AI, then Send for review: FluidEQ records the silent ten-second preview for the Gallery on the demo song as it sends.',
+    'Open Plus → Scenes, press Create scene, then New project…. Give it a name; FluidEQ makes its folder with a scene that already moves.\nDescribe your idea, open the folder in your AI assistant, and paste the prompt from Copy AI prompt.\nOr type what should change in the chat beside the stage: Claude Code on this computer, signed in with your own plan, edits the scene and plays each version. Every reply keeps its version, with Bring back. An empty chat offers ideas to start from, mostly audio displays, and on an open scene, changes to try. The + in its message box adds a picture, shows four ideas that move with your music so you can pick or mix them, or picks a skill for that message, such as LED meters or glass. Ask for something open and it asks which way to go first.\nWatch the stage as files are saved and try the test signals. Then Add to my looks, Publish… or Export….\nIn Publish…, write a line about the scene or press Write with AI, then Send for review: FluidEQ records the silent ten-second preview for the Gallery on the demo song as it sends.\nThe arrows beside the project’s name step through your projects, with where you are between them, such as 3 of 23. The stage’s plate opens the graph’s frequency range and slope, the same setting as the graph’s View menu, and Ctrl+G shows or hides the stage’s grid.\nAs Publish… opens, a graph scene is checked for Grid and scale: every frequency on its grid line and every level on the dB scale, in ten places at three levels, one of them with the slope on, and out to the graph’s ends past 20 Hz and 20 kHz. If something is off, Publish says what in your language, and Ask the chat to fix it hands it to the scene’s chat.\nIn Tune, right after a Reset, the same button reads Undo and puts back what was there, the AI’s work included.',
   'help.studio.tip':
-    'Double-click the stage for full screen. Look inside a FluidEQ scene… opens one of FluidEQ’s own scenes to learn from; it cannot be published. Scenes that flash hard or run too heavy are held back. A scene you publish is read by FluidEQ’s maker first, and once it is approved it plays free for you everywhere. A scene can be published at up to 10 MB, and a chat opens again where you left it.',
+    'Double-click the stage for full screen. Look inside a FluidEQ scene… opens one of FluidEQ’s own scenes to learn from; it cannot be published. Scenes that flash hard or run too heavy are held back. A scene you publish is read by FluidEQ’s maker first, and once it is approved it plays free for you everywhere. A scene can be published at up to 10 MB, and a chat opens again where you left it. The Studio’s AI specialises in visualizers for your music on the EQ grid, and still builds whatever you ask. A project’s chat is the same chat in FluidWallpapers’ Studio; while FluidWallpapers answers in it, what you send waits its turn.',
   'help.studio.keywords':
-    'create a scene, make a scene, create visualizer, make visualizer, shader, glsl, code, ai, chatgpt, claude, prompt, publish, export scene, scene editor, creator, chat, studio chat, ask for a change, claude code, bring back, versions',
+    'create a scene, make a scene, create visualizer, make visualizer, shader, glsl, code, ai, chatgpt, claude, prompt, publish, export scene, scene editor, creator, chat, studio chat, ask for a change, claude code, bring back, versions, grid and scale, frequency range, slope, ctrl+g, undo, reset, fluidwallpapers chat',
   'help.studio.project': 'Your projects, and FluidEQ scenes to look inside.',
   'help.studio.stageName': 'Stage',
   'help.studio.stage':
-    'The scene, playing on your music. Double-click for full screen.',
+    'The scene, playing on your music. Double-click for full screen. Its plate opens the graph’s frequency range and slope, and Ctrl+G shows or hides its grid.',
   'help.studio.hears':
-    'What the scene receives: level, beat, bass, mids, treble.',
+    'What the scene receives: level, beat, bass, mids, treble. The spectrum runs from 10 Hz up to the output’s limit, hatched where nothing was measured.',
   'help.studio.tabs':
     'Tune tries the wave and the scene’s own settings, Code shows its code as your AI saves it, Performance how it runs here, and What it hears now is open below.',
   'help.studio.chat':
@@ -692,11 +740,11 @@ const help = {
 
   'help.desktop.title': 'Desktop backgrounds',
   'help.desktop.intro':
-    'FluidEQ draws scenes in its graph, its players and the Studio. To put one behind your desktop icons, on one monitor or on all of them, use FluidWallpapers, its companion app.',
+    'FluidEQ draws scenes in its graph, its players and the Studio. Desktop backgrounds, 3D wallpapers and scenes with words live in FluidWallpapers, its companion app, on one monitor or on all of them.',
   'help.desktop.steps':
-    'Get FluidWallpapers from fluidwallpapers.com. FluidEQ points to it from the graph’s View menu while a scene is on the graph, and at the end of Scenes → Gallery.\nSign in to FluidWallpapers with the same account: Plus plays every scene there too.\nOnce FluidWallpapers is installed, those same buttons open it.',
+    'Get FluidWallpapers from fluidwallpapers.com. While a scene is on the graph, Want a scene on your desktop? in the graph’s View menu opens that scene there; the foot of Plus’s rail goes there too.\nSign in to FluidWallpapers with the same account: Plus plays every scene there too.\nOnce FluidWallpapers is installed, those same buttons open it.',
   'help.desktop.tip':
-    'One subscription for FluidEQ and FluidWallpapers: get it in either app and it counts in both.',
+    'One Plus subscription and one balance of credits for FluidEQ and FluidWallpapers: with the same account they count in both apps.',
   'help.desktop.keywords':
     'wallpaper, live wallpaper, animated wallpaper, desktop background, background, multiple monitors, second monitor, screens, fluidwallpapers',
 
@@ -704,7 +752,7 @@ const help = {
   'help.lighting.intro':
     'Dynamic lighting lights your keyboard, mouse, mousepad, headset and stand with the scene on the graph, through Windows Dynamic Lighting and Razer Chroma. It is in beta, so tell us how your devices behave.',
   'help.lighting.steps':
-    'Open Scenes → Dynamic lighting and switch it on, or press the lighting button beside a scene on the graph.\nChoose this scene’s lighting style — Scene, Colour wave, Spectrum or Beat ripple — and set its brightness and what it responds to.\nClick a device under Your devices to tune it alone; All devices goes back to every device.',
+    'Open Plus → Dynamic lighting and switch it on, or press the lighting button beside a scene on the graph.\nChoose this scene’s lighting style — Scene, Colour wave, Spectrum or Beat ripple — and set its brightness and what it responds to.\nClick a device under Your devices to tune it alone; All devices goes back to every device.',
   'help.lighting.tip':
     'If Windows keeps a device for another app, the page names the setting to change and opens it for you. Razer devices need Razer Synapse running, with Chroma Apps allowed.',
   'help.lighting.keywords':
@@ -745,11 +793,11 @@ const help = {
   'help.library.intro':
     'The Library gathers the music and videos on your drives in one page: the shelves down the rail, a bar to find and lay them out, and where you are under it. Covers and details come from the files’ tags, which the tag editor puts right.',
   'help.library.steps':
-    'Press Add folder at the foot of the rail and choose the folder with your music. The status line under the page says when the Library is up to date.\nPick a shelf: Albums, Artists, Genres, Songs, Folders (your folders open as a tree under it), Videos, or a playlist. A video plays in the page, with a Subtitles tab for its captions.\nSearch from the bar, show the shelf in Details, Grid or Cover Flow, and order it with Sort. The arrows step back and forward through where you have been.\nOpen a record, an artist or a folder for its songs. An artist’s name, wherever it is shown, opens their page: their records and every song they are on.\nTo fix tags, right-click a song, several songs or a record and choose Edit tags (Ctrl+I) or Fix tags automatically (Ctrl+Shift+I). One song opens beside the page; an album, a folder or a selection opens as the page.\nLook the changes over and press Save. The files are written in the background, and the card in the corner offers Undo, which puts the old tags back.',
+    'Press Add folder at the foot of the rail and choose the folder with your music. The status line under the page says when the Library is up to date.\nPick a shelf: Albums, Artists, Genres, Songs, Folders (your folders open as a tree under it), Videos, or a playlist. A video plays in the page, with a Subtitles tab for its captions.\nSearch from the bar, show the shelf in Details, Grid or Cover Flow, and order it with Sort. The arrows step back and forward through where you have been.\nOpen a record, an artist or a folder for its songs. An artist’s name, wherever it is shown, opens their page: their records and every song they are on.\nTo fix tags, right-click a song, several songs or a record and choose Edit tags (Ctrl+I) or Fix tags automatically (Ctrl+Shift+I). One song opens beside the page; an album, a folder or a selection opens as the page.\nLook the changes over and press Save. The files are written in the background, and the card in the corner offers Undo, which puts the old tags back.\nDrag the edge of a column’s heading to widen that column alone; the list scrolls sideways once it is wider than the page, and a double-click on an edge brings back the table that fits. Right-click a playlist, in the rail or among the playlists, to play it, add it to Up next, rename it or delete it.\nThe song playing takes new tags at once: it pauses for a moment and plays on. An album artist you type fills in the songs with no artist, and the cover’s menu gives any cover the album shows to every song.',
   'help.library.tip':
-    'Hover FluidEQ’s button on the Windows taskbar for Previous, Play and Next, even while it is minimized. Drop music on the Library to play it. The Library needs the files where it found them: plug a drive back in, or add a moved folder again.',
+    'Hover FluidEQ’s button on the Windows taskbar for Previous, Play and Next, even while it is minimized. Drop music on the Library to play it. The Library needs the files where it found them: plug a drive back in, or add a moved folder again. A song whose file will not open is passed over, and the bar says which.',
   'help.library.keywords':
-    'music player, player, local files, local music, mp3, flac, wav, aac, folders, folder tree, albums, artists, artist page, genres, playlist, video, videos, subtitles, scan, rescan, cover flow, grid, sort, tags, tag editor, edit tags, fix tags, id3, rename files, cover art, album art, musicbrainz, undo, Playlists, New playlist',
+    'music player, player, local files, local music, mp3, flac, wav, aac, folders, folder tree, albums, artists, artist page, genres, playlist, video, videos, subtitles, scan, rescan, cover flow, grid, sort, tags, tag editor, edit tags, fix tags, id3, rename files, cover art, album art, musicbrainz, undo, Playlists, New playlist, columns, column width, resize columns, right-click, playlist menu, rename playlist, delete playlist',
   'help.library.shelvesName': 'Shelves',
   'help.library.shelves':
     'What the Library holds, with how much is on each. Folders opens a tree of your folders under it.',
@@ -799,7 +847,7 @@ const help = {
   'help.queue.intro':
     'A record opens under its cover without stopping what plays. Beside it, the right pane holds the song playing over three tabs: Up next, the song’s Details and its Lyrics.',
   'help.queue.steps':
-    'Open a record and press Play, or press a song to start there. A second press on a song starts it again from the top.\nRight-click a song for Add to up next, Add to Favourites or Add to playlist; pick several with Ctrl or Shift.\nIn Up next, press a song to play it now, drag it to change the order, or point at it and press × to take it out.\nTurn on Keep playing to go on with more of the same genre when the list runs out. Surprise me, at Up next’s foot and on the playing bar, starts a random song from your Library and carries on in its style.\nLyrics shows the song’s words from its tags, or from a .lrc or .txt file of the same name beside it. Timed lines follow the song word by word.\nNo lyrics, or the wrong ones? Find other lyrics searches the song online in your browser. Import the file you download, paste the words, or drop the file on the tab; FluidEQ keeps them with the song.',
+    'Open a record and press Play, or press a song to start there. A second press on a song starts it again from the top.\nRight-click a song for Add to up next, Add to Favourites or Add to playlist; pick several with Ctrl or Shift.\nIn Up next, press a song to play it now, drag it to change the order, or point at it and press × to take it out.\nTurn on Keep playing to go on with more of the same genre when the list runs out. Surprise me, at Up next’s foot and on the playing bar, starts a random song from your Library and carries on in its style.\nLyrics shows the song’s words from its tags, or from a .lrc or .txt file of the same name beside it. Timed lines follow the song word by word.\nNo lyrics, or the wrong ones? Find other lyrics searches the song online in your browser. Import the file you download, paste the words, or drop the file on the tab; FluidEQ keeps them with the song.\nRight-click a song in Up next to play it, star it, show it in Explorer or take it out.\nA song’s or an album’s menu also chooses its sound: a preset, your saved EQ, Smart EQ or Tune with AI.',
   'help.queue.tip':
     'Open in Karaoke turns a song’s lyrics into a karaoke in the Karaoke Maker, where their timing can be fixed. On Windows, drop music files or folders on the Compact player to add them to the Library and queue them. A song with lyrics in other languages offers them in the Lyrics tab too, as one choice kept for the song.',
   'help.queue.keywords':
@@ -833,7 +881,7 @@ const help = {
   'help.queue.picks':
     'Songs you added, after the rest of the record, in the order you added them.',
   'help.queue.surprise':
-    'A random song from your Library now, then more of its style.',
+    'A random song from your Library now, then more of its style. The arrow beside it takes you back to what was playing.',
   'help.queue.lyricsCaption': 'Lyrics, and Find other lyrics',
   'help.queue.lyricsLine':
     'The line being sung, lit word by word. Press any line to play from it.',
@@ -997,7 +1045,7 @@ const help = {
   'help.share.intro':
     'Share Audio links computers on the same private network into one group, and each one plays the others’ sound: whichever one you sit at, you hear the rest. Each computer sends its own sound straight to the others, untouched, and never sends back what it receives, so there is no echo; the computer you listen on applies its own EQ, curves and DSP. This is separate from mirroring to a second device on one computer.',
   'help.share.steps':
-    'On one computer, open Share Audio, press Add computer and then Copy code. Start at a low volume.\nOn the other computer, press Add computer, paste the code under The other computer’s code and press Link. Both computers play each other right away. Link more computers the same way: each one joins the whole group, and computers that join through another one appear with Receive off until you turn it on.\nIn The whole group, each computer has two switches, Receive and Send; Share turns this computer’s sound off for all of them. Your mix sets This PC’s volume and a level for each computer.\nPause, Resume and Unlink are in each computer’s menu. A computer that is away stays listed as Offline, and the group finds itself again after a restart, sleep, a network drop or an engine switch.\nTurn Fluid on beside Share for music over a connection that stalls. It adds a small playback cushion; switch it off when lower delay matters more.\nFor a saved computer that stays Offline, open its ••• menu and choose Reconnect. It tries the saved code again without forgetting the link; if the other computer’s address changed, copy and paste its current code.',
+    'On one computer, open Share Audio, press Add computer and then Copy code. Start at a low volume.\nOn the other computer, press Add computer, paste the code under The other computer’s code and press Link. Both computers play each other right away. Link more computers the same way: each one joins the whole group, and computers that join through another one appear with Receive off until you turn it on.\nIn The whole group, each computer has two switches, Receive and Send; Share turns this computer’s sound off for all of them. Your mix sets This PC’s volume and a level for each computer.\nPause, Resume and Unlink are in each computer’s menu. A computer that is away stays listed as Offline, and the group finds itself again after a restart, sleep, a network drop or an engine switch.\nTurn Fluid on beside Share for music over a connection that stalls. It adds a small playback cushion; switch it off when lower delay matters more.\nFor a saved computer that stays Offline, open its ••• menu and choose Reconnect. It tries the saved code again without forgetting the link; if the other computer’s address changed, copy and paste its current code.\nA song played over Share Audio brings the sound its Auto EQ plays for it, its song sound or its album sound. Here it plays only where you keep no sound of your own for that song or its album; otherwise yours plays, and Auto EQ says so. Each computer’s row says which sound went out or arrived.',
   'help.share.tip':
     'Keep the connection code private: it authorizes linking. Under the FluidEQ Engine this computer keeps its DSP on while it shares, and the computer playing its sound applies its own. Playing and sending at once needs Windows on that computer; elsewhere a link runs one way.',
   'help.share.keywords':
@@ -1027,7 +1075,7 @@ const help = {
     "no sound, not working, doesn't work, silent, silence, problem, issue, bug, broken, crackling, crackle, popping, distortion, distorted, clipping, too loud, too quiet, quiet, fix, troubleshoot, troubleshooting, report a problem, support, shortcuts, keyboard shortcuts, hotkeys, f1, zoom, reset zoom",
   'help.trouble.noticeName': 'The engine’s notice',
   'help.trouble.notice':
-    'Says which output the engine is not reaching and why, at the bottom right of the window, once sound is heard there.',
+    'Says which output the engine is not reaching and why, at the top of the window over a dimmed page, once sound is heard there. The window waits for your answer; Esc puts the notice off.',
   'help.trouble.useApo':
     'Switches to Equalizer APO instead, through the engine dialog.',
   'help.trouble.restart':
@@ -1037,7 +1085,7 @@ const help = {
   'help.forum.intro':
     'The Forum brings FluidEQ’s GitHub Discussions into the app: announcements, ideas, questions and tunings people are proud of. Anyone can read; posting uses your GitHub account, not a FluidEQ one.',
   'help.forum.steps':
-    'Open Help → Forum and pick a board: Announcements, General, Ideas, Polls, Q&A, Show and tell, Tips & tricks or Support FluidEQ. New for you gathers what came in since you last looked, and Issues lists the problems reported on GitHub.\nSearch the forum, or open a topic to read the replies.\nPress Sign in with GitHub, finish in your browser, then post a New topic or a reply.',
+    'Open Help → Forum and pick a board: Announcements, General, Ideas, Polls, Q&A, Show and tell, Tips & tricks or Support FluidEQ. New for you gathers what came in since you last looked, and Issues lists the problems reported on GitHub.\nSearch the forum, or open a topic to read the replies.\nPress Sign in with GitHub, finish in your browser, then post a New topic or a reply.\nPresets and Gaming presets hold what members share: a post there shows its preset or Gaming profile as a card.',
   'help.forum.tip':
     'Everything posted is public on GitHub under your GitHub name. On Q&A, mark the answer that worked so the next person finds it. Each board’s yellow count shows topics with activity you have not seen; Issues counts open issues. Half-written topics and replies are kept when you leave. Press a post’s picture to enlarge it inside FluidEQ.',
   'help.forum.keywords':
@@ -1057,24 +1105,24 @@ const help = {
   'help.forum.topics':
     'Latest activity first, each with its board, its state, its replies and its votes. Open one to read it and reply.',
   'help.games.profiles':
-    'Open Gaming profiles to search by profile, game, curve or chain. The filters stay on one line and each kind of game has its own colour. Your saved profiles show their curve, Game filter levels and chain too. Use for a game starts a new copy.',
+    'Open Gaming profiles to search by profile, game, curve or chain. FluidEQ’s own, Featured and Community each have their place, and each kind of game its colour. Your saved profiles show their curve, Game filter levels and chain, and Share. Use for a game starts a new copy.',
   'help.mic.title': 'Your microphone’s sound',
   'help.mic.intro':
     'The Mic tab gives each microphone a voice rack of its own. The FluidEQ Engine runs it on the microphone itself, so Discord, OBS, a game or a call hears your voice as you shaped it. It needs the FluidEQ Engine.',
   'help.mic.steps':
-    'Open Mic in the header and choose your microphone at the top. If FluidEQ is not on it yet, press Set up on this mic; Windows asks for permission once.\nPick a Mic profile by use — Streaming, Podcast, Game chat, Meetings — by mic, for singing, or a voice effect. It sets every stage for a voice; a stage you change marks the profile tuned, and Reset brings it back.\nPress a stage in the rail to open it. Each has its own switch, a meter that moves with your voice and the delay it adds; a stage switched off is gone from the sound completely.\nSpeak and watch the picture: faint is what the mic picks up, bright is what others hear, and grey showing is what the filters took. Hear the final result plays it back to you; wear headphones, or it howls.\nMic’s own effects shows what the mic’s maker puts on your voice before FluidEQ. Switching them off stops the voice being cleaned twice; Windows asks for permission, and switched on again they come back exactly as they were.',
+    'Open Mic in the header and choose your microphone at the top: it becomes the mic Windows’ apps and calls record, and a notice says when they record another, with one press to put yours back. If FluidEQ is not on it yet, press Set up on this mic; Windows asks for permission once.\nPick a Mic profile by use — Streaming, Podcast, Game chat, Meetings — by mic, for singing, or a voice effect. It sets every stage for a voice; a stage you change marks the profile tuned, and Reset brings it back.\nPress a stage in the rail to open it. Each has its own switch, a meter that moves with your voice and the delay it adds; a stage switched off is gone from the sound completely.\nSpeak and watch the picture: faint is what the mic picks up, bright is what others hear, and grey showing is what the filters took. Hear the final result plays it back to you; wear headphones, or it howls.\nMic’s own effects shows what the mic’s maker puts on your voice before FluidEQ. Switching them off stops the voice being cleaned twice; Windows asks for permission, and switched on again they come back exactly as they were.\nUnder them, In Windows, around this mic shows what Windows itself does with the mic: whether it is the default and the default for calls, Bluetooth call mode, a boost or the driver’s automatic gain, Listen to this device, the apps recording it now, an app that can take it for itself, and calls turning other sounds down. FluidEQ only reads them: the ones that spoil your voice light up the rail’s last row, Look again reads them afresh, and Windows’ sound settings are where to change them.',
   'help.mic.tip':
     'A stage switched off leaves the voice untouched and adds no delay, so if Delay reads high, switch off what you do not need. Under Equalizer APO the Mic tab has nothing to run on.',
   'help.mic.keywords':
-    'microphone, mic, voice, streaming, obs, discord, podcast, calls, meetings, noise cancelling, noise suppression, noise gate, gate, de-esser, compressor, limiter, reverb, voice effects, singing, usb mic, headset mic, own effects',
+    'microphone, mic, voice, streaming, obs, discord, podcast, calls, meetings, noise cancelling, noise suppression, noise gate, gate, de-esser, compressor, limiter, reverb, voice effects, singing, usb mic, headset mic, own effects, default microphone, calls, bluetooth hands-free, call mode, mic boost, automatic gain, listen to this device, exclusive mode, ducking',
   'help.mic.own':
-    'What the mic’s maker puts on your voice before FluidEQ. Its switch asks Windows for permission each way.',
+    'What the mic’s maker puts on your voice before FluidEQ, and what Windows does around the mic. Its switch asks Windows for permission each way.',
   'help.mic.master': 'Turns the whole voice rack on or off for this mic.',
   'help.mic.stagesName': 'The stages',
   'help.mic.stages':
     'In the order your voice meets them, each with its switch, a meter that moves with your voice and the delay it adds. Press one to open it.',
   'help.mic.pick':
-    'The microphone you are shaping; each one keeps its own sound. The line under it says whether the engine is working on it now.',
+    'The microphone you are shaping, and the one Windows’ apps and calls record; each one keeps its own sound. The line under it says whether the engine is working on it now.',
   'help.mic.pictureName': 'Your voice',
   'help.mic.picture':
     'Faint is what the mic picks up, bright is what others hear, and grey showing is what the filters took.',
@@ -1082,6 +1130,8 @@ const help = {
     'Ready-made voice sounds by use, by mic, for singing and as voice effects. A change marks the profile tuned; Reset brings it back.',
   'help.mic.delay':
     'How much the whole rack delays your voice, as the engine measures it.',
+  'help.window.camera':
+    'Takes a picture of FluidEQ’s window and puts it on your clipboard, ready to paste in the forum.',
 };
 
 export default help;

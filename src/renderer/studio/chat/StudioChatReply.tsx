@@ -12,6 +12,9 @@ import type {
   TStudioChatRestore,
 } from 'common/studioChat';
 import Glyph from '../../community/Glyph';
+import SoundStepCard from '../../soundChat/SoundStepCard';
+import StudioIdeaBoard from '../ideas/StudioIdeaBoard';
+import StudioQuestionCard from '../ideas/StudioQuestionCard';
 import { useTranslation } from '../../utils/I18nContext';
 import ChatText from './ChatText';
 import StudioChatCopy from './StudioChatCopy';
@@ -21,6 +24,16 @@ import { isCutOut, pictureKey, stepLabel } from './chatPictureList';
 import '../../styles/StudioChatReply.scss';
 
 type TReply = Extract<TStudioChatEntry, { kind: 'claude' }>;
+
+/**
+ * A draft of Tune with AI's that FluidEQ measured on the song and sent back
+ * to be adjusted: too loud, or over the peak it may reach. Nothing failed -
+ * it is the check at work, and the assistant tries again - so it is not
+ * marked as a failure (Ivan, 2026-12-11: "is this a failure? what does this
+ * icon mean?").
+ */
+const isSentBack = ({ sound, state }: IStudioChatStep) =>
+  sound?.tool === 'try_draft' && state === 'failed';
 
 /**
  * Steps that would read the same twice in a row - the scene file changed in
@@ -44,6 +57,12 @@ const shownSteps = (steps: readonly IStudioChatStep[]) =>
       !last.step.picture &&
       !step.made &&
       !last.step.made &&
+      // Nor a card of its own: ideas, a question.
+      !step.ideas &&
+      !step.question &&
+      // Nor one of the sound chat's: each measurement and draft is its own,
+      // but for the drafts sent back one after another (`isSentBack`).
+      (!step.sound || (isSentBack(step) && isSentBack(last.step))) &&
       last.step.kind === step.kind &&
       (quiet || last.step.file === step.file)
     ) {
@@ -135,6 +154,8 @@ function Step({
   step,
   count,
   replyWorking,
+  answer,
+  onSay,
   onOpen,
 }: {
   step: IStudioChatStep;
@@ -142,6 +163,9 @@ function Step({
   count: number;
   /** The reply is still being written: a job may still come back in it. */
   replyWorking: boolean;
+  /** What the member said after this reply, once they have. */
+  answer?: string;
+  onSay?: (text: string) => void;
   onOpen: () => void;
 }) {
   const { t, locale } = useTranslation();
@@ -158,6 +182,7 @@ function Step({
     state = 'failed';
   }
   const running = state === 'running';
+  const sentBack = isSentBack(step);
   // Nothing came of a job Higgsfield refused, or one the reply ended
   // before: its line says it was asked for, never that it was made.
   const asked =
@@ -166,10 +191,14 @@ function Step({
     ? t('studioChat.step.makeAsked')
     : stepLabel(t, { ...step, state });
   return (
-    <li className={`studio-chat__step is-${state}`}>
+    <li
+      className={`studio-chat__step is-${sentBack ? 'again' : state}`}
+      title={sentBack ? t('soundChat.step.try_draftAgainHint') : undefined}
+    >
       <span className="studio-chat__step-mark" aria-hidden="true">
         {state === 'done' && <Glyph name="check" />}
-        {state === 'failed' && <Glyph name="alert" />}
+        {sentBack && <Glyph name="refresh" />}
+        {state === 'failed' && !sentBack && <Glyph name="alert" />}
       </span>
       <span>{label}</span>
       {count > 1 && (
@@ -208,6 +237,27 @@ function Step({
           <img src={step.picture} alt={label} />
         </button>
       )}
+      {/* What a sound tool answered with: a measurement, a draft. */}
+      {step.sound?.card && (
+        <div className="studio-chat__sound">
+          <SoundStepCard card={step.sound.card} />
+        </div>
+      )}
+      {/* Ideas and the question before a new scene, once they are whole. */}
+      {step.ideas && state === 'done' && onSay && (
+        <div className="studio-chat__card">
+          <StudioIdeaBoard ideas={step.ideas} onSay={onSay} />
+        </div>
+      )}
+      {step.question && state === 'done' && onSay && (
+        <div className="studio-chat__card">
+          <StudioQuestionCard
+            question={step.question}
+            answer={answer}
+            onSay={onSay}
+          />
+        </div>
+      )}
     </li>
   );
 }
@@ -224,6 +274,10 @@ interface IStudioChatReplyProps {
    * signed in with claude it needs to auto refresh").
    */
   onRetry?: () => void;
+  /** What the member said after this reply, once they have. */
+  answer?: string;
+  /** Says something as the member's own message, from a card's press. */
+  onSay?: (text: string) => void;
   /** Opens the viewer on one of the chat's pictures, by its key. */
   onOpenPicture: (key: string) => void;
   /** Brings the project back to how this reply left it, in this reply's chat. */
@@ -235,6 +289,8 @@ export default function StudioChatReply({
   playing,
   onCarryOn,
   onRetry,
+  answer,
+  onSay,
   onOpenPicture,
   onRestore,
 }: IStudioChatReplyProps) {
@@ -270,6 +326,8 @@ export default function StudioChatReply({
               step={step}
               count={count}
               replyWorking={working}
+              answer={answer}
+              onSay={onSay}
               onOpen={() => onOpenPicture(pictureKey(reply.id, step.id))}
             />
           ))}

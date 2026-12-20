@@ -23,6 +23,7 @@ import { useTranslation } from '../utils/I18nContext';
 import Button from '../widgets/Button';
 import ToneKnob from '../widgets/ToneKnob';
 import type { TPlayerPage } from './PlayerMarkMenu';
+import PlayerPunch from './PlayerPunch';
 import PlayerToolRow from './PlayerToolRow';
 import PlayerViewTools from './PlayerViewTools';
 
@@ -32,7 +33,8 @@ import PlayerViewTools from './PlayerViewTools';
  * (`useTone`), so a dial turned here stands where it was left when the full
  * app comes back — and the preamp before them, the side bar's own (Ivan,
  * 2026-10-25, the one amp: "your three tone knobs and the preamp").
- * Ctrl+click puts one back to flat. Under them, the EQ page's Tone tools:
+ * Ctrl+click puts one back to flat. Under them Punch's line, as under the
+ * faders (`PlayerPunch`), and then the EQ page's Tone tools:
  * Reset Tone, which puts the three dials and the cuts back together, as the
  * page's does, where the faders' face has its band tools, and then the same
  * right half as under the faders (Ivan, 2026-11-28: "en tone muestra lo
@@ -50,8 +52,13 @@ const PlayerTone = ({
 }) => {
   const { t } = useTranslation();
   const { tone, isDisabled, turnTone, resetTone, resetAllTone } = useTone();
-  const { isAutoPreAmpOn, preAmp, setGlobalError, setPreAmp } =
+  const { isAutoPreAmpOn, isEnabled, preAmp, setGlobalError, setPreAmp } =
     useFluidEqContext();
+  // With the equalizer switched off nothing here is heard, so nothing here
+  // turns: the faders' face locks the same way (`MiniBands`). The dials
+  // turned with the power off (Ivan, 2026-12-18: "if engine is off I cannot
+  // change tone, it needs to be disabled").
+  const isLocked = !isEnabled || isDisabled;
   const { eqCuts, refreshState } = useFluidEqLayers();
   const auto = useAutoPreAmp();
   // The four dials are the Tone, the preamp is not: switched off in the
@@ -88,7 +95,7 @@ const PlayerTone = ({
 
   return (
     <>
-      <div className="player-tone">
+      <div className={`player-tone${isLocked ? ' is-locked' : ''}`}>
         {/* The preamp first, at the left, and its name is its Auto switch, as
           the word under the faders' preamp is (Ivan, 2026-10-25: "no sense
           showing preamp if not able to set it as manual, and put it on the
@@ -119,7 +126,7 @@ const PlayerTone = ({
           min={PREAMP_MIN_GAIN}
           max={MAX_GAIN}
           centre={0}
-          isDisabled={isDisabled || isAutoPreAmpOn}
+          isDisabled={isLocked || isAutoPreAmpOn}
           step={0.1}
           unit={isAutoPreAmpOn ? t('sidebar.autoLabel') : 'dB'}
           defaultValue={0}
@@ -139,7 +146,7 @@ const PlayerTone = ({
                 value={tone[knob]}
                 min={-toneTravel(knob)}
                 max={toneTravel(knob)}
-                isDisabled={isDisabled}
+                isDisabled={isLocked}
                 step={0.1}
                 unit="dB"
                 defaultValue={0}
@@ -148,11 +155,7 @@ const PlayerTone = ({
               />
             );
             return knob === 'tilt' ? (
-              <ToneTiltEnds
-                key={knob}
-                value={tone.tilt}
-                isDisabled={isDisabled}
-              >
+              <ToneTiltEnds key={knob} value={tone.tilt} isDisabled={isLocked}>
                 {dial}
               </ToneTiltEnds>
             ) : (
@@ -161,12 +164,13 @@ const PlayerTone = ({
           })}
         </div>
       </div>
+      <PlayerPunch />
       <PlayerToolRow>
         <EqToolGroup caption={t('eq.tone')}>
           <Button
             ariaLabel={t('eq.tone.reset')}
             title={t('eq.tone.reset')}
-            isDisabled={isDisabled || !isToneInUse(tone, eqCuts)}
+            isDisabled={isLocked || !isToneInUse(tone, eqCuts)}
             className="small subtle"
             handleChange={() => {
               resetToneTab().catch(() => undefined);

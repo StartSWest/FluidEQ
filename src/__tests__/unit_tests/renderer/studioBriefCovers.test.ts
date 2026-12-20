@@ -64,6 +64,9 @@ const TOOLS = [
   'look_at_animation',
   'video_frames',
   'watch_the_song',
+  'see_my_scenes',
+  'show_ideas',
+  'ask_member',
 ];
 
 /**

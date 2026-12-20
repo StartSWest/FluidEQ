@@ -30,6 +30,7 @@ import {
   toEqCuts,
 } from '../common/eqCuts';
 import { toTone } from '../common/tone';
+import { toPunch } from '../common/punch';
 import { clampDspSettings } from '../common/dsp/chain';
 import presetLayerForRack from '../common/dsp/presetLayerForRack';
 import { isCurveComparison } from '../common/curveComparison';
@@ -836,6 +837,9 @@ export const getStateForAudioDevice = (
     curveSmoothing: (preset ?? {}).curveSmoothing,
     eqBandDesign: normalizeBandDesign(preset?.eqBandDesign),
     eqCuts: toEqCuts(preset?.eqCuts),
+    // The profile's own Punch, or none: one left from the output before
+    // would follow somebody from the headphones to the speakers.
+    punch: toPunch(preset?.punch),
     trebleDesigns:
       preset?.trebleDesigns === undefined
         ? undefined

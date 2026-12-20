@@ -308,9 +308,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // One row, centred: the selected band's controls and nothing else. Centring
 // is the point — the strip belongs to the graph above it, not to an edge.
 //
-// Four groups that wrap whole — dynamics, shape, the three dials, then the
-// insert pair with the band's own switch — so a narrow card breaks it between
-// two groups and never leaves one button alone on a line.
+// Five groups that wrap whole — the band's Saturation, dynamics, shape, the
+// three dials, then the insert pair with the band's own switch — so a narrow
+// card breaks it between two groups and never leaves one button alone on a
+// line.
 .dsp-eq-strip {
   display: flex;
   flex: 1 1 860px;
@@ -406,7 +407,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   gap: 4px;
 }
 
-.dsp-eq-dynamic {
+// The band's Saturation sits in a box of its own, like its dynamics: two
+// things the band does beyond its curve, each read apart from the other.
+.dsp-eq-dynamic,
+.dsp-eq-band-drive {
   display: flex;
   flex: 0 0 auto;
   align-items: center;

@@ -244,6 +244,8 @@ const KaraokeWorkspaceView = ({
     </button>
   );
 
+  // Over the graph in full screen the graph's own bar stands instead.
+  const hasStageToolbar = !(isFullScreen && isGraphOverlay);
   const stageToolbar = (
     <KaraokeStageToolbar
       leading={playlistExpand}
@@ -575,7 +577,10 @@ const KaraokeWorkspaceView = ({
               isGraphOverlay={isGraphOverlay}
             />
           )}
-          {!(isFullScreen && isGraphOverlay) && stageToolbar}
+          {/* The stage's options float at its top centre, as the graph's
+              float over its plot (Ivan, 2026-12-18: "a floating bar like the
+              graph's", then "move it to the top centre"). */}
+          {hasStageToolbar && stageToolbar}
           {song ? (
             <>
               {/* Beside the words, because it is about the words.

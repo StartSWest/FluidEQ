@@ -19,6 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import {
   CSSProperties,
   ReactNode,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -31,8 +32,10 @@ import {
   type IMenuFrame,
   MENU_GAP,
   MENU_MARGIN,
+  type IMenuPlaced,
   menuRoom,
   placeFrame,
+  type TMenuAlign,
   type TMenuSide,
 } from './menuFrame';
 
@@ -97,13 +100,24 @@ const MARGIN = MENU_MARGIN;
  * part of every row in it was cut off the screen. The second term is the
  * furthest right it can sit before that happens, which is the window less a
  * margin and its own width.
+ *
+ * A menu centred on its trigger has no edge of its own to be nudged from.
  */
 const horizontalFrom = (
   rect: DOMRect,
   menuWidth: number,
-  align: 'left' | 'right',
+  align: TMenuAlign,
   nudge: number,
-) => {
+): { left: number } | { right: number } => {
+  if (align === 'center') {
+    const left = rect.left + (rect.width - menuWidth) / 2;
+    return {
+      left: Math.max(
+        MARGIN,
+        Math.min(left, window.innerWidth - MARGIN - menuWidth),
+      ),
+    };
+  }
   const edge = (align === 'left' ? rect.left : rect.right) + nudge;
   return align === 'left'
     ? {
@@ -148,7 +162,7 @@ const positionFrom = (
   menuHeight: number,
   menuWidth: number,
   heightLimit: number | undefined,
-  align: 'left' | 'right',
+  align: TMenuAlign,
   kept: TMenuSide | undefined,
 ) => {
   const limit = heightLimit ?? Infinity;
@@ -204,11 +218,12 @@ const positionFrom = (
 const framedFrom = (
   rect: DOMRect,
   frame: IMenuFrame,
-  align: 'left' | 'right',
+  align: TMenuAlign,
+  gap: number,
   minHeight: number,
   fit: boolean,
 ) => {
-  const band = bandOf(rect);
+  const band = bandOf(rect, gap);
   const placed = placeFrame(frame, band, menuRoom(), minHeight);
   const width = Math.min(frame.width, window.innerWidth - 2 * MARGIN);
   const up = placed.side === 'up';
@@ -220,6 +235,9 @@ const framedFrom = (
   } else {
     vertical = { top: placed.top };
   }
+  const across = horizontalFrom(rect, width, align, frame.nudge);
+  const left =
+    'left' in across ? across.left : window.innerWidth - across.right - width;
   const style = {
     position: 'fixed' as const,
     ...vertical,
@@ -231,9 +249,9 @@ const framedFrom = (
     '--menu-origin': `${up ? 'bottom' : 'top'} ${align}`,
     '--menu-travel': up ? '6px' : '-6px',
     '--menu-fold': up ? '1' : '-1',
-    ...horizontalFrom(rect, width, align, frame.nudge),
+    ...across,
   };
-  return { style, side: placed.side };
+  return { style, side: placed.side, left, width };
 };
 
 /**
@@ -263,24 +281,31 @@ const AnchoredMenu = ({
   maxHeight,
   align = 'right',
   frame,
+  frameGap = MENU_GAP,
   minFrameHeight = 0,
   fitFrame = false,
+  onPlace,
+  exitName = 'menu-out',
+  style,
   children,
 }: {
   /** The control it hangs off. Its position on screen is the whole input. */
   anchor: HTMLElement | null;
   isOpen: boolean;
   className: string;
-  role?: 'menu' | 'dialog';
+  /** `none` for a frame round something that names itself. */
+  role?: 'menu' | 'dialog' | 'none';
   ariaLabel?: string;
   /** Optional caller cap, still constrained by the available window space. */
   maxHeight?: number;
-  align?: 'left' | 'right';
+  align?: TMenuAlign;
   /**
    * The size and place the reader gave it, for a menu that is a window
    * (`IMenuFrame`). It then stands where it was put, `maxHeight` aside.
    */
   frame?: IMenuFrame;
+  /** How far a framed menu stands from its trigger; under 0, over its edge. */
+  frameGap?: number;
   /**
    * The smallest a framed menu may be: the side it was put on keeps it
    * while that side has room for this much (`placeFrame`).
@@ -288,6 +313,16 @@ const AnchoredMenu = ({
   minFrameHeight?: number;
   /** A framed menu as tall as its content, up to the frame's height. */
   fitFrame?: boolean;
+  /**
+   * Where a framed menu was drawn, each time it is, and nothing once it is
+   * closing: for a control that is one panel with its menu. A stable
+   * function, or the menu is placed again on every render.
+   */
+  onPlace?: (placed: IMenuPlaced | undefined) => void;
+  /** The keyframes it leaves by, when not every menu's own. */
+  exitName?: string;
+  /** Custom properties for the menu's own stylesheet. */
+  style?: CSSProperties;
   children: ReactNode;
 }) => {
   const [placement, setPlacement] = useState<{
@@ -300,9 +335,12 @@ const AnchoredMenu = ({
   const [menu, setMenu] = useState<HTMLDivElement | null>(null);
   // Still drawn while it leaves, so it goes back into its control instead of
   // blinking out.
-  const exit = useExitAnimation(isOpen, 'menu-out', menu);
+  const exit = useExitAnimation(isOpen, exitName, menu);
   // The side chosen when it opened, kept while it stays open.
   const decision = useRef<ISideDecision | undefined>(undefined);
+  // Where it was last drawn, for its way out.
+  const lastPlaced = useRef<IMenuPlaced | undefined>(undefined);
+  const isLeaving = exit.present;
   // Read apart, so a new object with the same numbers places nothing again.
   const frameWidth = frame?.width;
   const frameNudge = frame?.nudge;
@@ -314,6 +352,13 @@ const AnchoredMenu = ({
       // Closed, the choice goes with it: the next opening chooses afresh
       // from the room there is then.
       decision.current = undefined;
+      // Said as leaving while its way out plays, so what it is one panel
+      // with goes with it, and as gone once that ends.
+      const last = lastPlaced.current;
+      onPlace?.(isLeaving && last ? { ...last, closing: true } : undefined);
+      if (!isLeaving) {
+        lastPlaced.current = undefined;
+      }
       return undefined;
     }
     const sized =
@@ -331,7 +376,17 @@ const AnchoredMenu = ({
     const place = () => {
       const rect = anchor.getBoundingClientRect();
       if (sized) {
-        setPlacement(framedFrom(rect, sized, align, minFrameHeight, fitFrame));
+        const { style: placedStyle, ...placed } = framedFrom(
+          rect,
+          sized,
+          align,
+          frameGap,
+          minFrameHeight,
+          fitFrame,
+        );
+        setPlacement({ style: placedStyle, side: placed.side });
+        lastPlaced.current = placed;
+        onPlace?.(placed);
         return;
       }
       const placed = positionFrom(
@@ -390,9 +445,16 @@ const AnchoredMenu = ({
     frameNudge,
     frameSide,
     frameHeight,
+    frameGap,
     minFrameHeight,
     fitFrame,
+    onPlace,
+    isLeaving,
   ]);
+
+  // Taken out of the page while open - its control gone with it - it stands
+  // nowhere any more, which nothing above says.
+  useEffect(() => () => onPlace?.(undefined), [onPlace]);
 
   if (!exit.present || !placement || typeof document === 'undefined') {
     return null;
@@ -402,7 +464,7 @@ const AnchoredMenu = ({
     <div
       ref={setMenu}
       className={className}
-      style={placement.style}
+      style={{ ...style, ...placement.style }}
       role={role}
       aria-label={ariaLabel}
       data-anchored-menu

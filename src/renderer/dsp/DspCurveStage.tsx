@@ -10,7 +10,7 @@ import type { Translate } from '../../common/i18n';
 import {
   sessionCurve,
   setDraftCurve,
-  usePresetEditSession,
+  useLivePresetEditSession,
   type IPresetEditSession,
 } from '../eq/ownPresets/presetEditSession';
 import { useTranslation } from '../utils/I18nContext';
@@ -75,7 +75,7 @@ const draftLine = (session: IPresetEditSession, t: Translate): string => {
  */
 const DspCurveStage = ({ id, game }: { id: string; game?: string }) => {
   const { t } = useTranslation();
-  const session = usePresetEditSession();
+  const session = useLivePresetEditSession();
   const isHere = session && (game === undefined) === !session.gaming;
   return session && isHere ? (
     <DraftCurveCard

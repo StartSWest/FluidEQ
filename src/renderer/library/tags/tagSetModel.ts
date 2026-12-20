@@ -19,10 +19,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 /**
  * The album, folder and selection editor's state, and what it writes.
  *
- * Three layers, the later winning: what each file says, a value typed into
- * a shared field (it goes to every song), and a cell of the sheet (that song
- * only). Typing a shared value takes back the cells of that field, so "for
- * all" means for all.
+ * Four layers, the later winning: what each file says, the album its folder
+ * names when "Album name" is set to a folder, a value typed into a shared
+ * field (it goes to every song), and a cell of the sheet (that song only).
+ * Typing a shared value takes back the cells of that field, so "for all"
+ * means for all.
  */
 
 import {
@@ -37,20 +38,7 @@ import { isPlaceholderName } from '../../../common/library/tagFix';
 import { isVariousArtists } from '../../../common/library/tagFolder';
 import { countValues } from '../../../common/library/tagText';
 import type { IDraftCover } from './tagDrafts';
-
-/** The fields shown above the sheet, for every song at once. */
-export const SHARED_FIELDS: readonly TTagFieldKey[] = [
-  'album',
-  'albumArtist',
-  'artist',
-  'year',
-  'genre',
-  'trackTotal',
-  'discNo',
-  'publisher',
-  'composer',
-  'comment',
-];
+import type { IAlbumFrom } from './tagFolderAlbum';
 
 /** The sheet's editable columns, per song. */
 export const SHEET_FIELDS: readonly TTagFieldKey[] = [
@@ -73,6 +61,8 @@ export interface ISetState {
   /** The pattern the files are renamed by (`fileNamePattern.ts`); absent
    * keeps every name. */
   fileNames?: string;
+  /** Each song's album from its folder; absent keeps the tags' albums. */
+  albumFrom?: IAlbumFrom;
 }
 
 /** A song the write renames, in the order the renames must run. */
@@ -118,7 +108,8 @@ export const followedAlbumArtist = (
 };
 
 /** What a song shows for a field: its cell, else the shared value, else the
- * album artist it follows (artist only), else the file's own. */
+ * album artist it follows (artist only) or its folder's album (album only),
+ * else the file's own. */
 export const effectiveValue = (
   state: ISetState,
   sheet: ITrackTagSheet,
@@ -127,6 +118,7 @@ export const effectiveValue = (
   state.cells.get(sheet.trackId)?.[key] ??
   state.shared[key] ??
   (key === 'artist' ? followedAlbumArtist(state, sheet) : undefined) ??
+  (key === 'album' ? state.albumFrom?.albums.get(sheet.trackId) : undefined) ??
   sheet.fields[key] ??
   '';
 
@@ -191,6 +183,8 @@ export const changedFields = (
     ...(state.shared.albumArtist === undefined
       ? []
       : (['artist'] as TTagFieldKey[])),
+    // The folder's album reaches every song it names one for.
+    ...(state.albumFrom === undefined ? [] : (['album'] as TTagFieldKey[])),
   ]);
   sheets.forEach((sheet) => {
     const fields: TTagFields = {};

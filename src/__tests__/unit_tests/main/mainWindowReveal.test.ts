@@ -21,6 +21,7 @@ import { GROUP_MEDIA_WATCH } from 'common/groupMediaTransport';
 import { ENGINE_KEY_GET, ENGINE_KEY_SET } from 'common/engineKey';
 import type { IMainWindowDeps } from '../../../main/mainWindow';
 import type { TWindowModes } from '../../../main/windowMode';
+import type { TWindowZoom } from '../../../main/windowZoom';
 
 type TListener = (...args: unknown[]) => unknown;
 const ipcListeners = new Map<string, Set<TListener>>();
@@ -164,6 +165,10 @@ const deps = (): IMainWindowDeps => ({
     followWindow: jest.fn(),
     mode: () => 'app',
   } as unknown as TWindowModes,
+  windowZoom: {
+    restore: jest.fn(),
+    apply: jest.fn(() => false),
+  } as unknown as TWindowZoom,
   startsHidden: () => false,
   syncDatabasesOnStartup: () => Promise.resolve(),
   setUpAutoUpdates: () => Promise.resolve(),

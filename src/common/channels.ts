@@ -226,6 +226,7 @@ enum ChannelEnum {
   SET_EQ_SHAPE = 'setEqShape',
   SET_EQ_CUT = 'setEqCut',
   SET_TONE = 'setTone',
+  SET_PUNCH = 'setPunch',
   RESET_EQ_MODE = 'resetEqMode',
   // Clearing a reference clears the bands it wrote, because applying one wrote
   // them. The layers stacked after them are untouched: none of them came from
@@ -306,6 +307,10 @@ enum ChannelEnum {
   // default places, Bluetooth call mode, boost, the apps recording it
   // (`common/micFacts.ts`). Read only.
   GET_MIC_FACTS = 'getMicFacts',
+  // Windows' microphone for apps and for calls (`common/windowsMic.ts`); the
+  // set makes one mic Windows' microphone for every role.
+  GET_WINDOWS_MIC = 'getWindowsMic',
+  SET_WINDOWS_MIC = 'setWindowsMic',
   // The DSP rack, system-wide. The renderer already builds this array for the
   // Library player's host; under the FluidEQ Engine the same array is written
   // beside the config so the DLL runs the rack on every output.

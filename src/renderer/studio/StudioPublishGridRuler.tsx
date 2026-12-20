@@ -8,6 +8,7 @@ import { Fragment, type CSSProperties } from 'react';
 import {
   type ICheckingTone,
   type IRulerLines,
+  type IRulerStrip,
   type IRulerTone,
 } from './publishGridWords';
 
@@ -26,6 +27,12 @@ interface IStudioPublishGridRulerProps {
    * far it is.
    */
   tones: IRulerTone[] | ICheckingTone[];
+  /**
+   * The plot's ends past the spectrum, shaded: the scene's own colour where
+   * it carries on there, the miss's where it stops short. None on the dB
+   * strip, or on a span inside 20 Hz-20 kHz.
+   */
+  strips?: IRulerStrip[];
 }
 
 /**
@@ -54,6 +61,7 @@ const isChecking = (
 export default function StudioPublishGridRuler({
   lines,
   tones,
+  strips = [],
 }: IStudioPublishGridRulerProps) {
   const checking = isChecking(tones);
   return (
@@ -62,6 +70,16 @@ export default function StudioPublishGridRuler({
       aria-hidden="true"
     >
       <div className="studio-publish-grid__plot">
+        {strips.map(({ key, left, right, ok }) => (
+          <span
+            key={`strip-${key}`}
+            className={`studio-publish-grid__strip ${ok ? 'is-on' : 'is-off'}`}
+            style={{
+              left: `${left * 100}%`,
+              width: `${(right - left) * 100}%`,
+            }}
+          />
+        ))}
         {lines.minor.map((at) => (
           <span
             key={`minor-${at}`}

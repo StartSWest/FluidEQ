@@ -1,0 +1,182 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+
+// A DSP skin's card (`store/LookCardFace.tsx`), apart from the other kinds'
+// (`_galleryLookCards.scss`) because the bay alone is half their size.
+
+// DSP SKIN: the unit in a rack bay between punched rails, blank panels above
+// and below; its front cut on a slant, the dark window's picture and past the
+// seam the light window's. Metal, whatever the window.
+$rack-steel: color-mix(in srgb, $black 84%, $white);
+$rack-deep: color-mix(in srgb, $black 90%, $white);
+
+.look-face--rack {
+  display: grid;
+  grid-template-columns: 7% 1fr 7%;
+  background: $rack-deep;
+
+  .look-face__rail {
+    border-inline: 1px solid color-mix(in srgb, $black 76%, $white);
+    background:
+      radial-gradient(circle, $black 0 28%, transparent 31%) center / 100%
+        14px repeat-y,
+      $rack-steel;
+  }
+
+  .look-face__bay {
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    gap: 2px;
+  }
+
+  .look-face__blank {
+    position: relative;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, $black 80%, $white),
+      $rack-steel
+    );
+
+    &::before,
+    &::after {
+      position: absolute;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: color-mix(in srgb, $black 45%, $white);
+      content: '';
+      translate: 0 -50%;
+    }
+
+    &::before {
+      left: 3%;
+    }
+
+    &::after {
+      right: 3%;
+    }
+  }
+
+  .look-face__unit {
+    display: grid;
+    grid-template-columns: 7% 1fr 7%;
+    aspect-ratio: 1.9;
+    border-block: 2px solid $rack-deep;
+  }
+
+  .look-face__ear {
+    position: relative;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, $black 50%, $white),
+      color-mix(in srgb, $black 12%, $white) 42%,
+      color-mix(in srgb, $black 22%, $white) 60%,
+      color-mix(in srgb, $black 54%, $white)
+    );
+  }
+
+  .look-face__screw {
+    position: absolute;
+    left: 50%;
+    width: 62%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, $black 68%, $white) 0 35%,
+      color-mix(in srgb, $black 38%, $white) 38% 62%,
+      color-mix(in srgb, $black 62%, $white) 66%
+    );
+    translate: -50% 0;
+
+    &::after {
+      position: absolute;
+      top: calc(50% - 1px);
+      right: 18%;
+      left: 18%;
+      height: 2px;
+      background: color-mix(in srgb, $black 80%, $white);
+      content: '';
+      rotate: 25deg;
+    }
+
+    &:first-child {
+      top: 9%;
+    }
+
+    &:last-child {
+      bottom: 9%;
+
+      &::after {
+        rotate: -35deg;
+      }
+    }
+  }
+
+  .look-face__front {
+    position: relative;
+    overflow: hidden;
+    background: $black;
+
+    img {
+      object-position: left top;
+    }
+  }
+
+  .look-face__light-half {
+    clip-path: polygon(64% 0, 100% 0, 100% 100%, 40% 100%);
+  }
+
+  .look-face__seam {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      112deg,
+      transparent calc(52% - 1px),
+      rgba($white, 0.85) 52%,
+      transparent calc(52% + 1px)
+    );
+  }
+
+  .look-face__mark {
+    position: absolute;
+    bottom: 5px;
+    display: grid;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    place-items: center;
+
+    svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke-linecap: round;
+      stroke-width: 2;
+    }
+  }
+
+  .look-face__mark--dark {
+    left: 5px;
+    background: rgba($black, 0.6);
+
+    svg {
+      stroke: $white;
+    }
+  }
+
+  .look-face__mark--light {
+    right: 5px;
+    background: rgba($white, 0.85);
+
+    svg {
+      stroke: color-mix(in srgb, $black 85%, $white);
+    }
+  }
+}

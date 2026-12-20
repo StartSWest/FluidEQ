@@ -37,6 +37,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "fluideq/exciter_oversample.h"
 #include "fluideq/footsteps.h"
 #include "fluideq/meters.h"
+#include "fluideq/knob_eq.h"
 #include "fluideq/reverb.h"
 #include "fluideq/voice.h"
 #include "fluideq/live_normalizer.h"
@@ -100,6 +101,14 @@ typedef struct FeqChainEqBand {
    * stream, every band is on both (`chain_band_ear`).
    */
   int ear;
+  /**
+   * The band's own Saturation, 0 to 1 (`drive.h`): what it shapes, driven
+   * alone, in parallel with the stage's (Ivan, 2026-12-15). On the wire in a
+   * tagged trailer of its own (`FEQ_CHAIN_BAND_DRIVE_TAG`), written only
+   * while a band has some, so no band's offset moves; 0 on any line
+   * without it.
+   */
+  double drive;
 } FeqChainEqBand;
 
 typedef struct FeqChainExciterBand {
@@ -177,6 +186,11 @@ typedef struct FeqChainEqSettings {
   /** 1, 2 or 4. Structural: changing it rebuilds the oversampler's views. */
   uint32_t oversample;
   double subsonic_hz;
+  /**
+   * The stage's Saturation, 0 to 1 (`drive.h`): the body of the mix driven
+   * and level-matched. Named for the Fuzz it was until engine 1.37, whose
+   * wire word it keeps: an older engine plays the Fuzz from it.
+   */
   double fuzz_amount;
   /**
    * The Treble choice: non-zero builds the bands analog-matched (Precise),
@@ -250,6 +264,12 @@ typedef struct FeqChainSettings {
    * (`FEQ_CHAIN_REVERB_TAG`), written only while the stage is on.
    */
   FeqReverbSettings reverb;
+  /**
+   * The knob EQ (`knob_eq.h`), right after the Equaliser. On the wire in a
+   * tagged trailer of its own (`FEQ_CHAIN_KNOB_EQ_TAG`), written only while
+   * the stage is on.
+   */
+  FeqKnobEqSettings knob_eq;
   /**
    * Stereo width per band. Touches the side signal only, so the mono sum is
    * unchanged at every setting — `dimension_test.cpp` asserts that as equality.
@@ -391,16 +411,16 @@ typedef struct FeqChainSettings {
    */
   int surround_all_channels;
   /**
-   * Game mode: the rack gives up the delay it only carries for comfort.
+   * Game mode: the rack gives up the delay a stage that is ON can do
+   * without.
    *
-   * Two stages spend time on something a player does not want paid for.
-   * Bass Punch keeps its FIR's alignment even when it is off, so that
-   * switching it on never moves the audio — 549 frames, 11 ms at 48 kHz, on
-   * every rack whether Punch runs or not. And the room's convolution is
-   * partitioned, so it hands its output back one partition late — 512
-   * frames. With this on, a Punch that is off costs nothing, and the room
-   * runs its first partition as a direct FIR so the rest of it lands exactly
-   * where it belongs: the same sound, with no delay of its own.
+   * The room's convolution is partitioned, so it hands its output back one
+   * partition late — 512 frames. With this on, the room runs its first
+   * partition as a direct FIR so the rest of it lands exactly where it
+   * belongs: the same sound, with no delay of its own; and the restoration
+   * and the EQ take their short paths. A stage that is OFF costs nothing in
+   * either mode (`chain_bass_punch_idle`): game mode used to be the only way
+   * to be rid of an off Punch's 11 ms of alignment.
    *
    * The last value on the wire, after the normalizer's three, and only
    * written when it is on — so an engine that has never heard of it still
@@ -523,6 +543,29 @@ typedef struct FeqChainSettings {
 #define FEQ_CHAIN_REVERB_FIELDS 10
 #define FEQ_CHAIN_REVERB_TRAILER 13
 /**
+ * KNOB tag, schema version, field count, then the knob EQ's switch, its
+ * Isolate, each of its three ranges' gain, frequency and focus, the
+ * texture's amount and the number of its voice. After the Reverb's trailer
+ * when there is one, before the tone; written only while the stage is on
+ * (`knobEqTrailer` in `knobEqWire.ts`). An engine before 1.35 refuses the
+ * line, so the app takes the trailer off for one. Schema 1, without Isolate,
+ * was 1.34's and in no release: it is refused like any other unknown one.
+ */
+#define FEQ_CHAIN_KNOB_EQ_TAG 1263423298
+#define FEQ_CHAIN_KNOB_EQ_SCHEMA 2
+#define FEQ_CHAIN_KNOB_EQ_FIELDS 13
+#define FEQ_CHAIN_KNOB_EQ_TRAILER 16
+/**
+ * DRIV tag, schema version, band count, then each band's own Saturation, 0
+ * to 1, in the order of the line's bands. After the knob EQ's trailer when
+ * there is one, before the tone; written only while a band has some
+ * (`bandDriveTrailer` in `bandDriveWire.ts`). An engine before 1.37
+ * refuses the line, so the app takes the trailer off for one.
+ */
+#define FEQ_CHAIN_BAND_DRIVE_TAG 1146243414
+#define FEQ_CHAIN_BAND_DRIVE_SCHEMA 1
+#define FEQ_CHAIN_BAND_DRIVE_HEADER 3
+/**
  * TONE tag, schema version, band count and design, then each band's type,
  * frequency, gain and Q. Last on the line, after the low-latency word, the
  * Room's trailer and Footsteps' when there are those: `appendPresetTone` in
@@ -534,12 +577,14 @@ typedef struct FeqChainSettings {
 #define FEQ_CHAIN_TONE_BAND_PARAMS 4
 /**
  * Normalizer (3), explicit low latency (1), tagged Room (11), tagged
- * Footsteps at its longest (11), Dynamics (23), and the tone at its longest.
+ * Footsteps at its longest (11), Dynamics (23), a mic's Voice and Reverb,
+ * the knob EQ (16), every band's Saturation, and the tone at its longest.
  */
 #define FEQ_CHAIN_MAX_TRAILER                                        \
   (15 + FEQ_CHAIN_GAME_TRAILER + FEQ_CHAIN_DYNAMICS_TRAILER +        \
    FEQ_CHAIN_VOICE_LEVEL_TRAILER + FEQ_CHAIN_REVERB_TRAILER +        \
-   FEQ_CHAIN_TONE_HEADER +                                           \
+   FEQ_CHAIN_KNOB_EQ_TRAILER + FEQ_CHAIN_BAND_DRIVE_HEADER +         \
+   FEQ_CHAIN_MAX_EQ_BANDS + FEQ_CHAIN_TONE_HEADER +                  \
    FEQ_CHAIN_MAX_TONE_BANDS * FEQ_CHAIN_TONE_BAND_PARAMS)
 #define FEQ_CHAIN_MAX_PARAMS (FEQ_CHAIN_PARAM_LEAD + FEQ_CHAIN_MAX_EQ_BANDS * FEQ_CHAIN_BAND_PARAMS + FEQ_CHAIN_MAX_TRAILER)
 
@@ -735,21 +780,34 @@ typedef struct FeqChainLatencyParts {
   uint32_t eq;
   /** The restoration's modules that are on. */
   uint32_t restoration;
-  /** The De-esser's look-ahead, on or off; nothing in game mode when off. */
+  /** The De-esser's look-ahead; nothing while it is off. */
   uint32_t deesser;
-  /** Live leveling's look-ahead. */
+  /** Live leveling's look-ahead; nothing while the Normalizer is off. */
   uint32_t leveler;
   /** The room's convolution partition; nothing in game mode. */
   uint32_t room;
-  /** Bass Punch's FIR, running or on standby; nothing in game mode when off. */
+  /** Bass Punch's FIR; nothing while it is off. */
   uint32_t bass_punch;
-  /** The Maximizer's look-ahead, which runs whether it is on or not. */
+  /** The Maximizer's look-ahead; nothing while it is off. */
   uint32_t maximizer;
-  /** The Master's auto headroom look-ahead, likewise. */
+  /** The Master's auto headroom look-ahead; nothing while it holds nothing. */
   uint32_t headroom;
 } FeqChainLatencyParts;
 
 void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out);
+
+/**
+ * Whether two racks hold the sound back by the same amount at every stage.
+ *
+ * What a host asks before handing one rack's state to the next
+ * (`feq_chain_transfer_state`): each stage's line comes across the length
+ * it was, so a rack whose delays differ anywhere is crossed to instead — the
+ * one playing goes on, fed the same input, while the new one fills, and the
+ * sound crosses from one to the other. By stage and not by the total: one
+ * look-ahead out and another in can leave the sum where it was.
+ */
+int feq_chain_latency_parts_equal(const FeqChainLatencyParts* one,
+                                  const FeqChainLatencyParts* other);
 
 /** Active processors, including those with no fixed buffering. Bit order is
  * leveler, restoration, exciter, bass forge, EQ, bass punch, room, dimension,
@@ -758,6 +816,8 @@ void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out);
  * read before publishing a prepared chain. Room protection reflects the planned
  * configuration, not an audio-owned Room report during a handover. */
 uint32_t feq_chain_active_stages(const FeqChain* chain);
+/** How many bits that mask has: the list above, then Knob EQ and Dynamics. */
+#define FEQ_CHAIN_STAGE_BITS 15u
 /** AUDIO snapshot: Room and Dimension reflect the last actually processed block. */
 uint32_t feq_chain_processed_stages(const FeqChain* chain);
 

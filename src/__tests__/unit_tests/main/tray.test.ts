@@ -60,6 +60,8 @@ interface IFakeImage {
   resize: () => IFakeImage;
   addRepresentation: jest.Mock;
   toPNG: () => Buffer;
+  /** The head of FluidEQ's own menu takes its mark as an address. */
+  toDataURL: () => string;
 }
 
 const fakeImage = (
@@ -73,6 +75,7 @@ const fakeImage = (
     resize: () => image,
     addRepresentation: jest.fn(),
     toPNG: () => Buffer.alloc(0),
+    toDataURL: () => `data:${source}`,
   };
   return image;
 };

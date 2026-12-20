@@ -9,7 +9,7 @@ const studioStarter = {
   'studioStarter.label.beat': '涟漪掠过地面',
   'studioStarter.label.drop': '光环张开，颜色变换',
   'studioStarter.label.bars': '柱条各在自己的频率上，低音在左',
-  'studioStarter.label.barsDrop': '柱条跃起，颜色变换',
+  'studioStarter.label.barsDrop': '柱条闪亮，颜色变换',
   'studioStarter.title': '从这里开始',
   'studioStarter.count': '{done} / {total}',
   'studioStarter.close': '关闭引导',
@@ -24,11 +24,11 @@ const studioStarter = {
   'studioStarter.step.publishHint':
     '完成并在你的图表上试过之后发布：别人就能在画廊里找到它。',
   'studioStarter.ideas': '可以提的点子',
-  'studioStarter.idea.planet': '把光球变成一颗带光环的行星',
-  'studioStarter.idea.rain': '让天空下雨，每次底鼓都下得更大',
+  'studioStarter.idea.line': '把柱条变成一条发光曲线',
+  'studioStarter.idea.peaks': '给柱条加上会停留并缓缓落下的峰帽',
+  'studioStarter.idea.led': '把柱条变成 LED 电平表的格子',
+  'studioStarter.idea.mirror': '把柱条镜像成一道波形',
   'studioStarter.idea.sunset': '把天空换成日落的颜色',
-  'studioStarter.idea.city': '加一排随低音亮起的城市天际线',
-  'studioStarter.idea.galaxy': '在光球后面放一个缓缓旋转的星系',
   'studioStarter.idea.calm': '让它在慢歌里更安静',
 } as const;
 

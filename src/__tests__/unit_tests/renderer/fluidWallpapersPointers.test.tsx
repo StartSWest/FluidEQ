@@ -16,7 +16,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import DesktopMovedNotice from '../../../renderer/fluidWallpapers/DesktopMovedNotice';
 import {
   FluidWallpapersButton,
-  FluidWallpapersCard,
+  FluidWallpapersRailRow,
   FluidWallpapersMenuLine,
 } from '../../../renderer/fluidWallpapers/FluidWallpapersPointers';
 import { resetFluidWallpapersStoreForTesting } from '../../../renderer/fluidWallpapers/fluidWallpapersStore';
@@ -86,7 +86,7 @@ describe('the button that sends a listener to FluidWallpapers', () => {
     render(
       <>
         <FluidWallpapersButton className="button small" />
-        <FluidWallpapersCard />
+        <FluidWallpapersRailRow />
       </>,
     );
     await settle();

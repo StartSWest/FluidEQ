@@ -23,7 +23,12 @@ import { useTranslation } from '../utils/I18nContext';
 import useExitAnimation from '../utils/useExitAnimation';
 import type { TTitlebarPlace } from '../utils/titlebarPlaces';
 import { useTitlebarToolsShed } from '../utils/useTitlebarRoom';
+import { openPlusPlace } from '../plus/plusNavigation';
+import { requestLookPage } from '../store/lookStoreState';
+import { requestPlusTab } from '../plus/plusTabRequest';
+import ActionsMenuLook from './ActionsMenuLook';
 import ActionsMenuPlaces from './ActionsMenuPlaces';
+import FeaturesSection from './FeaturesSection';
 import ForumNewsBadge, {
   forumNewsText,
   useForumNewsCount,
@@ -38,9 +43,7 @@ import LanguagePicker from './LanguagePicker';
 import MotionPicker from './MotionPicker';
 import ResetSettingsDialog from './ResetSettingsDialog';
 import EngineKeyDialog from './EngineKeyDialog';
-import SliderHandlePicker from './SliderHandlePicker';
 import StartupPicker from './StartupPicker';
-import WindowLookSection from './WindowLookSection';
 import '../styles/ActionsMenu.scss';
 
 /**
@@ -464,13 +467,17 @@ const ActionsMenu = ({
               </Item>
               {/* What left the titlebar for want of room, so nothing it held is
               out of reach (Ivan, 2026-09-28: "shed small things"): Help's
-              entries, less fixing audio, which heads this menu already, and
-              the switch to the compact player, in its own drawing. */}
+              entries, less fixing audio and supporting the work, which this
+              menu has rows of its own for, and the switch to the compact
+              player, in its own drawing. */}
               {isToolsShed && help && (
                 <>
                   <hr className="actions-menu__rule" />
                   {helpMenuActions(t, help, requestHelpGuide)
-                    .filter((action) => action.id !== 'fixAudio')
+                    .filter(
+                      (action) =>
+                        action.id !== 'fixAudio' && action.id !== 'support',
+                    )
                     .map((action) => (
                       <Fragment key={action.id}>
                         <Item icon={action.icon} onSelect={run(action.run)}>
@@ -526,14 +533,23 @@ const ActionsMenu = ({
                 <LanguagePicker />
               </div>
             </div>
-            <div className="actions-menu__column is-look">
-              {/* The window's look, all of it (`WindowLookSection`): the
-                graph's Window colours menu moved here whole (Ivan,
-                2026-11-16). */}
-              <div className="actions-menu__prefs">
-                <WindowLookSection />
-                <SliderHandlePicker />
-              </div>
+            {/* How it looks, then which parts of FluidEQ run: side by side
+                where there is room, the parts under the look where there is
+                not, so a narrow window stacks them under each other rather
+                than under the commands with a hole beside them. */}
+            <div className="actions-menu__side">
+              <ActionsMenuLook
+                onStorePlace={(place, packId) =>
+                  run(() => {
+                    if (packId !== undefined) {
+                      requestLookPage(packId);
+                    }
+                    openPlusPlace(place);
+                    requestPlusTab();
+                  })()
+                }
+              />
+              <FeaturesSection />
             </div>
           </div>
         </div>

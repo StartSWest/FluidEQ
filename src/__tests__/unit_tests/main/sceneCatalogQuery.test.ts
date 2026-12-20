@@ -19,6 +19,7 @@ import {
   type IGalleryScene,
 } from '../../../common/plusGallery';
 import {
+  countCatalogCategories,
   queryCatalog,
   type ICatalogAsker,
   searchMatches,
@@ -91,6 +92,8 @@ const WORLD = [
     likes: 1,
     adds: 0,
     kind: 'wallpaper',
+    // Written against what FluidEQ draws (premium 0169): listed here.
+    contract: 9,
     updated_at: daysAgo(2),
     first_published_at: null,
   }),
@@ -206,5 +209,60 @@ describe('the gallery answered from the catalog', () => {
     expect(second.scenes).toHaveLength(5);
     expect(second.more).toBe(false);
     expect(ask(many.slice(0, GALLERY_PAGE_SIZE), {}).more).toBe(false);
+  });
+});
+
+describe("FluidWallpapers' scenes FluidEQ draws, and each category's count", () => {
+  // Two more wallpapers: one past what FluidEQ draws, one whose contract the
+  // listing does not say (a member's). Both left out; the control, pink-sky
+  // at 9, stays.
+  const WITH_UNDRAWN = [
+    ...WORLD,
+    scene('overlays', {
+      author_id: FLUIDEQ_CREATOR_ID,
+      official: true,
+      kind: 'wallpaper',
+      contract: 10,
+      category: 'minimal',
+    }),
+    scene('unsaid', {
+      author_id: OTHER,
+      kind: 'wallpaper',
+      category: 'minimal',
+    }),
+  ];
+
+  it('lists a wallpaper only once its contract is one FluidEQ draws whole', () => {
+    expect(ids(ask(WITH_UNDRAWN, { kind: 'wallpaper' }).scenes)).toEqual([
+      'pink-sky',
+    ]);
+    expect(ids(ask(WITH_UNDRAWN, {}).scenes)).not.toContain('overlays');
+    expect(ids(ask(WITH_UNDRAWN, {}).scenes)).not.toContain('unsaid');
+  });
+
+  it('counts every category under the same app and search, whatever category is asked', () => {
+    const counts = countCatalogCategories(
+      WITH_UNDRAWN,
+      { sort: 'liked', kind: 'fluideq', category: 'water' },
+      nobody,
+      NOW,
+    );
+    // Under either of a scene's two categories, never under the asked one alone.
+    expect(counts.water).toBe(1);
+    expect(counts.nature).toBe(
+      ids(ask(WITH_UNDRAWN, { kind: 'fluideq', category: 'nature' }).scenes)
+        .length,
+    );
+    expect(counts.minimal).toBe(0);
+    expect(Object.keys(counts)).toHaveLength(22);
+    const wallpapers = countCatalogCategories(
+      WITH_UNDRAWN,
+      { sort: 'liked', kind: 'wallpaper' },
+      nobody,
+      NOW,
+    );
+    // The undrawn ones are not counted either.
+    expect(wallpapers.minimal).toBe(0);
+    expect(wallpapers.nature).toBe(1);
   });
 });

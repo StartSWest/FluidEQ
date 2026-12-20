@@ -13,7 +13,7 @@ const studioStarter = {
   'studioStarter.label.beat': '地板上泛起漣漪',
   'studioStarter.label.drop': '戒指開啟，顏色轉變',
   'studioStarter.label.bars': '柱條各在自己的頻率上，低音在左',
-  'studioStarter.label.barsDrop': '柱條躍起，顏色轉變',
+  'studioStarter.label.barsDrop': '柱條閃亮，顏色轉變',
   'studioStarter.title': '從這裡開始',
   'studioStarter.count': '{done} 的 {total}',
   'studioStarter.close': '關閉指南',
@@ -27,11 +27,11 @@ const studioStarter = {
   'studioStarter.step.publishHint':
     '當它完成並在您的圖表上進行測試時：其他人可以在相簿中找到它。',
   'studioStarter.ideas': '有想法要問',
-  'studioStarter.idea.planet': '將球體變成有環的行星',
-  'studioStarter.idea.rain': '讓雨下得更猛烈',
+  'studioStarter.idea.line': '把柱條變成一條發光曲線',
+  'studioStarter.idea.peaks': '給柱條加上會停留並緩緩落下的峰帽',
+  'studioStarter.idea.led': '把柱條變成 LED 電平表的格子',
+  'studioStarter.idea.mirror': '把柱條鏡像成一道波形',
   'studioStarter.idea.sunset': '給天空日落顏色',
-  'studioStarter.idea.city': '新增隨著低音照亮的城市天際線',
-  'studioStarter.idea.galaxy': '在球體後面放置一個緩慢旋轉的星系',
   'studioStarter.idea.calm': '讓慢歌變得平靜',
 } satisfies Partial<Dictionary>;
 

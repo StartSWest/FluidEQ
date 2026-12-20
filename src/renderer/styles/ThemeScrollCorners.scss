@@ -1,0 +1,53 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'themeTokens' as *;
+
+// A WORN THEME'S CORNERS AND SCROLLBARS (Ivan, 2026-12-16: "not good review
+// themes that offer a sharp border and then that rounded rocner ... this one
+// should be squere"; "also watch on themes for scroller and overflows this
+// cannot happen"). Measured in the harness on Bauhaus, framed square: the
+// sound panel's cards stood at 8px round inside the square pane, and a pill
+// of a scrollbar ran down the panel's edge in the theme's red.
+//
+// Every rule waits on a worn frame (`data-theme-frame`); with no theme the
+// window keeps its own corners and its own scrollbars.
+
+// Nothing inside a pane is rounder than the pane: a card takes the frame's
+// corner where it is the smaller. A theme that sets no corner keeps the card's.
+:root[data-theme-frame] .sidebar-section {
+  border-radius: min(#{$radius-l}, var(--frame-radius, #{$radius-l}));
+}
+
+// A scrollbar's thumb takes the frame's corner too: square in a square frame,
+// the window's pill where the theme names no corner.
+:root[data-theme-frame] *::-webkit-scrollbar-thumb {
+  border-radius: var(--frame-radius, #{$radius-pill});
+}
+
+// The two panes the theme dresses whole, the strip on the left and the sound
+// panel on the right, show no scrollbar at rest: the strip fits every window
+// it is made for (`SideBarSmallScreen.scss`), and the sound panel's long
+// list scrolls under the wheel as before. Its bar comes up while the pointer
+// is over the panel, so it can still be found and dragged. Only the thumb's
+// colour changes: the gutter it stands in keeps its width, so nothing in the
+// panel moves when it comes or goes.
+:root[data-theme-frame] {
+  .app-workspace > .side-bar,
+  .right-content__scroll {
+    &::-webkit-scrollbar-thumb {
+      background-color: transparent;
+    }
+
+    &:hover::-webkit-scrollbar-thumb {
+      background-color: $scrollbar-thumb;
+    }
+
+    &:hover::-webkit-scrollbar-thumb:hover {
+      background-color: $scrollbar-thumb-hover;
+    }
+  }
+}

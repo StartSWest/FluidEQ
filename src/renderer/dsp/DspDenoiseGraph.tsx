@@ -23,7 +23,7 @@ import {
   readDspSampleRate,
 } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
-import { appliedInk, outputInk } from './dspInks';
+import { amberInk, appliedInk, outputInk } from './dspInks';
 
 /**
  * The spectrum leaving the stage, with everything acting on it drawn on top.
@@ -136,8 +136,6 @@ const GRID_HZ: [number, string][] = [
 
 const GRID_DB = [-30, -60, -90, -120];
 
-/** Warm, matching the amber this app already uses for "pay attention". */
-const FLOOR_INK = '255, 176, 89';
 const HUM_INK = '84, 200, 255';
 /** Green, because this lane reports activity rather than a level. */
 const CLICK_INK = '150, 222, 143';
@@ -430,7 +428,9 @@ const DspDenoiseGraph = ({
             context.lineTo(PAD_L + x, y);
           }
         }
-        context.strokeStyle = `rgba(${FLOOR_INK}, 0.85)`;
+        // Warm, matching the amber this app already uses for "pay attention".
+        const floorInk = amberInk();
+        context.strokeStyle = `rgba(${floorInk}, 0.85)`;
         context.lineWidth = 1.5;
         context.stroke();
 
@@ -439,7 +439,7 @@ const DspDenoiseGraph = ({
         context.lineTo(PAD_L + plotW, floorY);
         context.lineTo(PAD_L, floorY);
         context.closePath();
-        context.fillStyle = `rgba(${FLOOR_INK}, 0.08)`;
+        context.fillStyle = `rgba(${floorInk}, 0.08)`;
         context.fill();
 
         /*

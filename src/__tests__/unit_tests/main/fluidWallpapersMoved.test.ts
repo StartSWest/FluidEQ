@@ -18,9 +18,9 @@ import os from 'os';
 import path from 'path';
 import type { BrowserWindow, IpcMainInvokeEvent, WebContents } from 'electron';
 import {
-  FLUIDWALLPAPERS_APP_LINK,
   FLUIDWALLPAPERS_CHANNELS as C,
   FLUIDWALLPAPERS_DOWNLOAD,
+  FLUIDWALLPAPERS_GALLERY_LINK,
 } from 'common/fluidWallpapers';
 import {
   createMovedNotice,
@@ -28,7 +28,6 @@ import {
   DESKTOP_BACKGROUNDS_FILE,
 } from 'main/fluidWallpapers/movedNotice';
 import registerFluidWallpapersIpc from 'main/fluidWallpapers/register';
-import { FLUIDWALLPAPERS_GALLERY_LINK } from 'common/fluidWallpapersSceneLink';
 import { memberLookId } from 'common/memberScenes';
 import log from 'electron-log';
 
@@ -175,7 +174,9 @@ describe('sending a listener to FluidWallpapers', () => {
   it('opens the app when it is installed', async () => {
     const { owner, openExternal } = setup(true);
     await ask(C.open, owner);
-    expect(openExternal.mock.calls).toEqual([[FLUIDWALLPAPERS_APP_LINK]]);
+    expect(openExternal.mock.calls).toEqual([[FLUIDWALLPAPERS_GALLERY_LINK]]);
+    // The gallery, never Settings, which is where `//desktop` goes.
+    expect(FLUIDWALLPAPERS_GALLERY_LINK).toBe('fluidwallpapers://gallery');
   });
 
   it('opens its download page when it is not', async () => {
@@ -198,7 +199,7 @@ describe('sending a listener to FluidWallpapers', () => {
     );
     await ask(C.open, owner);
     expect(openExternal.mock.calls).toEqual([
-      [FLUIDWALLPAPERS_APP_LINK],
+      [FLUIDWALLPAPERS_GALLERY_LINK],
       [FLUIDWALLPAPERS_DOWNLOAD],
     ]);
   });

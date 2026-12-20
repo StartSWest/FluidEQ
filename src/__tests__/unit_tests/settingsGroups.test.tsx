@@ -48,7 +48,6 @@ const renderMenu = (
       wavePosition={0}
       onChangeWavePosition={jest.fn()}
       waveOrientation="up"
-      onCycleOrientation={jest.fn()}
       overlayOpacity={1}
       onChangeOverlayOpacity={jest.fn()}
       overlayBlur={0}
@@ -134,6 +133,8 @@ describe('the graph View menu', () => {
     // The drawing choices are the GPU engine's, which draws the standard
     // looks as well (Ivan, 2026-11-16: "how the scenes are drawn, not the
     // styles"), so the heading no longer changes with the look.
+    // What the scene itself lets be changed is on its own bar, in Edit look
+    // (`SceneLookMenu`; Ivan, 2026-12-11), and not here.
     renderMenu({ sceneLookId: 'aurora' });
     openMenu();
     expect(headingsShown()).toEqual([

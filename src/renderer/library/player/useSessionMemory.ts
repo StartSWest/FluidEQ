@@ -34,15 +34,14 @@ import {
   restorablePositionMs,
   writePlaybackMemory,
 } from './playbackMemory';
+import type { IPendingRestore } from './pendingRestore';
 
 export interface ISessionMemory {
   /**
    * Where the last session left off, offered to the loader rather than
    * applied here — see the ref's own comment.
    */
-  pendingRestore: MutableRefObject<
-    { trackId: string; positionMs: number } | undefined
-  >;
+  pendingRestore: MutableRefObject<IPendingRestore | undefined>;
   /**
    * Whether the last session's queue has been read back - put in place, or
    * found not to be there. Until then an empty queue is not yet an answer,
@@ -90,9 +89,7 @@ export const useSessionMemory = (options: {
    * loader's own comment. Cleared as soon as it is used, so it can only ever
    * move the playhead once.
    */
-  const pendingRestore = useRef<
-    { trackId: string; positionMs: number } | undefined
-  >(undefined);
+  const pendingRestore = useRef<IPendingRestore | undefined>(undefined);
   /** True until the stored session has been read back. No EMPTY queue is
    * written before that, or the first render's would erase the very thing
    * being restored (`isWorthWriting`). */

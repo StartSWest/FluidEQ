@@ -120,6 +120,8 @@ it('replaces the legacy voicing with the preset curve before enabling its rack',
     'dsp:gaming',
     1,
     dspPresetCurve('gaming'),
+    // The rack it carries for an output being edited; none is, here.
+    undefined,
   );
   expect(readDspSettings().enabled).toBe(false);
   await act(async () => {
@@ -232,6 +234,7 @@ it('applies an APO tonal curve and keeps DSP and Game mode off for a quick Gamin
     'dsp:gaming',
     1,
     expect.objectContaining({ enabled: true }),
+    undefined,
   );
   expect(readDspSettings()).toMatchObject({
     presetId: 'gaming',

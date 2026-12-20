@@ -11,7 +11,6 @@ import type { IHostAnalysis } from 'common/dsp/analysisWire';
 import { describeSmartEqLayer } from 'common/smartEq';
 import SmartEqEngine from 'renderer/SmartEqEngine';
 import { getSmartEqPreview } from 'renderer/utils/smartEqPreview';
-import { cancelSmartEq, runSmartEq } from 'renderer/utils/smartEqRun';
 import { LIVE_STEP_DB, heardDistance } from 'renderer/utils/smartEqLiveApply';
 
 /**
@@ -106,9 +105,8 @@ jest.mock('renderer/audio/transportSource', () => ({
   useLastPlayingOwner: () => 'library',
 }));
 /** A running mode by default; Measure once where a case says so. */
-const mockMode = { isOnce: false };
 jest.mock('renderer/utils/continuousEq', () => ({
-  useContinuousEq: () => !mockMode.isOnce,
+  useContinuousEq: () => true,
   setContinuousEq: () => undefined,
 }));
 
@@ -234,7 +232,6 @@ const sameLayer = (
 beforeEach(() => {
   deliver = undefined;
   now = 0;
-  mockMode.isOnce = false;
   jest.spyOn(performance, 'now').mockImplementation(() => now);
   Object.defineProperty(window, 'electron', {
     configurable: true,
@@ -361,53 +358,5 @@ describe('Smart correction put on while it measures', () => {
     // The control: at full strength the same engine does write as it goes.
     const heard = await play('fluid');
     expect(heard.writes.length).toBeGreaterThan(3);
-  });
-});
-
-describe('Measure once put on while it measures', () => {
-  /** Press Measure once and play `seconds` of the record under it. */
-  const pressAndPlay = async (seconds: number) => {
-    mockMode.isOnce = true;
-    mockEngine = 'fluid';
-    mockLayer = undefined;
-    mockWrites.length = 0;
-    mockHeld.length = 0;
-    const view = render(<SmartEqEngine />);
-    await act(async () => {
-      runSmartEq();
-      for (let tick = 0; tick < 4; tick += 1) {
-        // eslint-disable-next-line no-await-in-loop
-        await Promise.resolve();
-      }
-    });
-    const perBatch = Math.round(500 / FRAME_MS);
-    const total = Math.round((seconds * 1000) / FRAME_MS);
-    for (let start = 0; start < total; start += perBatch) {
-      // eslint-disable-next-line no-await-in-loop
-      await act(async () => {
-        deliverFrames(start, perBatch, -6);
-        await Promise.resolve();
-      });
-    }
-    return view;
-  };
-
-  it('puts the sound back as it found it when cancelled', async () => {
-    // Inside the one-shot's first four seconds, which it always listens.
-    const { unmount } = await pressAndPlay(3.5);
-    // The control: still measuring, and its correction was coming in.
-    expect(mockHeld).toHaveLength(0);
-    expect(mockWrites.length).toBeGreaterThan(1);
-    expect(heardDistance(undefined, mockLayer)).toBeGreaterThan(LIVE_STEP_DB);
-
-    await act(async () => {
-      cancelSmartEq();
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-
-    expect(mockLayer).toBeUndefined();
-    expect(mockWrites[mockWrites.length - 1].layer).toBeUndefined();
-    unmount();
   });
 });

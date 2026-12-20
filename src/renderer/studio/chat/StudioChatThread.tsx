@@ -5,17 +5,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { IStudioChat, TStudioChatRestore } from 'common/studioChat';
+import type {
+  IStudioChat,
+  TStudioChatEntry,
+  TStudioChatRestore,
+} from 'common/studioChat';
+import { readSkillPicks } from 'common/studioSkillPicks';
 import Glyph from '../../community/Glyph';
 import { useTranslation } from '../../utils/I18nContext';
-import { AI_IDEAS } from '../aiPrompt';
+import { AI_IDEAS, type IStudioIdea } from '../aiIdeas';
 import useStudioPictureMenu from '../useStudioPictureMenu';
 import ChatText from './ChatText';
+import StudioChatIdeas from './StudioChatIdeas';
 import StudioChatCopy from './StudioChatCopy';
 import type { IZoomView } from '../pictureZoom';
 import StudioChatPictureDraw from './StudioChatPictureDraw';
 import StudioChatPictureViewer from './StudioChatPictureViewer';
 import StudioChatReply from './StudioChatReply';
+import StudioSkillTags from './StudioSkillTags';
 import {
   chatPicturesOf,
   pictureKey,
@@ -37,6 +44,10 @@ interface IStudioChatThreadProps {
   version?: number;
   /** An idea chosen to start from: it goes into the message box. */
   onIdea: (idea: string) => void;
+  /** Asks for ideas to look at, where there is no scene yet. */
+  onIdeas?: () => void;
+  /** Says something as the member's own message, from a card's press. */
+  onSay?: (text: string) => void;
   /** Asks Claude to carry on a reply that was cut short. */
   onCarryOn: () => void;
   /** Answers the last reply again, when it failed. */
@@ -51,11 +62,32 @@ interface IStudioChatThreadProps {
    */
   sceneName?: string | undefined;
   /**
+   * Changes to offer in that empty chat on an open scene (`AI_CHANGES`), each
+   * into the message box like an idea; none where the new project's guide
+   * above already offers its own.
+   */
+  changes?: readonly IStudioIdea[];
+  /**
    * A picture from the chat, drawn on in the picture viewer, for this chat's
    * message box: the viewer offers Draw only where it is given.
    */
   onAttachPicture?: (image: Uint8Array) => void;
 }
+
+/** What the member wrote, with the skills they picked for it as tags. */
+function MyWords({ text }: { text: string }) {
+  const { picks, words } = readSkillPicks(text);
+  return (
+    <>
+      <StudioSkillTags picks={picks} />
+      {words.trim() && <ChatText text={words} />}
+    </>
+  );
+}
+
+/** What the member said after the entry at `at`, once they have. */
+const answerAfter = (entries: readonly TStudioChatEntry[], at: number) =>
+  entries.slice(at + 1).find((entry) => entry.kind === 'me')?.text;
 
 /**
  * The conversation, newest at the foot. It follows a reply as it is written
@@ -67,10 +99,13 @@ export default function StudioChatThread({
   chat,
   version,
   onIdea,
+  onIdeas,
+  onSay,
   onCarryOn,
   onRetry,
   onRestore,
   sceneName,
+  changes = [],
   onAttachPicture,
 }: IStudioChatThreadProps) {
   const { t } = useTranslation();
@@ -224,28 +259,33 @@ export default function StudioChatThread({
             <>
               <h3>{t('studioChat.welcomeSceneTitle', { name: sceneName })}</h3>
               <p>{t('studioChat.welcomeSceneBody')}</p>
+              {changes.length > 0 && (
+                <StudioChatIdeas
+                  label={t('studioChat.changeIdeas')}
+                  ideas={changes}
+                  onIdea={onIdea}
+                />
+              )}
             </>
           ) : (
             <>
               <h3>{t('studioChat.welcomeTitle')}</h3>
               <p>{t('studioChat.welcomeBody')}</p>
-              <div
-                className="studio-chat__ideas"
-                role="group"
-                aria-label={t('studio.maker.examples')}
-              >
-                {AI_IDEAS.map((entry) => (
-                  <button
-                    key={entry.label}
-                    type="button"
-                    className="studio-idea"
-                    title={t(entry.idea)}
-                    onClick={() => onIdea(t(entry.idea))}
-                  >
-                    {t(entry.label)}
-                  </button>
-                ))}
-              </div>
+              <StudioChatIdeas
+                label={t('studioChat.startIdeas')}
+                ideas={AI_IDEAS}
+                onIdea={onIdea}
+              />
+              {onIdeas && (
+                <button
+                  type="button"
+                  className="button small studio-chat__welcome-ideas"
+                  onClick={onIdeas}
+                >
+                  <Glyph name="feature-requests" />
+                  {t('studioChat.ideas.start')}
+                </button>
+              )}
             </>
           )}
         </div>
@@ -275,16 +315,16 @@ export default function StudioChatThread({
         }}
         onScroll={hearMember}
       >
-        {entries.map((entry) =>
+        {entries.map((entry, at) =>
           entry.kind === 'me' ? (
             <div
               key={entry.id}
               className="studio-chat__mine"
               data-entry={entry.id}
             >
-              <StudioChatCopy text={entry.text} />
+              <StudioChatCopy text={readSkillPicks(entry.text).words} />
               <div className="studio-chat__me" aria-label={t('studioChat.you')}>
-                <ChatText text={entry.text} />
+                <MyWords text={entry.text} />
                 {entry.picture && (
                   <button
                     type="button"
@@ -321,6 +361,8 @@ export default function StudioChatThread({
                   ? onRetry
                   : undefined
               }
+              answer={answerAfter(entries, at)}
+              onSay={onSay}
               onOpenPicture={setViewing}
             />
           ),

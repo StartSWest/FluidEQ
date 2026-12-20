@@ -305,10 +305,11 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
               }
               onCommit={onCommit}
             />
-            {/* The only colour in the rack that filters cannot make. Zero is off
-              and costs nothing; the stage is skipped entirely. */}
+            {/* The only colour in the rack that filters cannot make: the body of
+              the mix driven, at the same loudness. Zero is off and costs
+              nothing; the stage is skipped entirely. */}
             <LabelledKnob
-              label={t('dsp.eq.fuzz')}
+              label={t('dsp.eq.saturation')}
               value={Math.round(eq.fuzzAmount * 100)}
               min={0}
               max={100}
@@ -347,6 +348,26 @@ const DspEqCard = ({ eq, sampleRate, onChange, onCommit }: IDspEqCardProps) => {
         </div>
 
         <div className="dsp-eq-strip">
+          {/* The band's own Saturation leads its controls, in the place Ivan
+              marked for it (2026-12-15): what this band shapes, driven alone,
+              beside the stage's dial. Zero drives nothing and costs nothing. */}
+          <div className="dsp-eq-band-drive">
+            <LabelledKnob
+              label={t('dsp.eq.saturation')}
+              value={Math.round((band.drive ?? 0) * 100)}
+              min={0}
+              max={100}
+              step={1}
+              unit="%"
+              defaultValue={0}
+              isDisabled={active < 0 || !band.enabled}
+              onChange={(percent) =>
+                patchBand(active, { drive: percent / 100 })
+              }
+              onCommit={onCommit}
+            />
+          </div>
+
           {/* Dynamics belongs to the selected band, so it leads that band's
               controls instead of appearing with the global tone controls. */}
           <div className="dsp-eq-dynamic">

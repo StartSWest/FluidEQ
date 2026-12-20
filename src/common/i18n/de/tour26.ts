@@ -138,7 +138,7 @@ const tour26 = {
     'Das Fenster selbst, wie es in diesen Farben aussehen wird.',
   'tour.v26.colours.point3':
     'Automatisch findet die eigenen Farben der Szene wieder, und Zurücksetzen stellt sie zurück.',
-  'tour.v26.colours.open': 'Szenen öffnen',
+  'tour.v26.colours.open': 'Shop öffnen',
   'tour.v26.plus.name': 'Plus',
   'tour.v26.plus.subtitle': 'Jede Szene der Galerie',
   'tour.v26.plus.kicker': 'SZENEN · PLUS',
@@ -151,7 +151,7 @@ const tour26 = {
     'Plus holen, monatlich oder jährlich, bezahlt auf der Seite von Stripe in Ihrem Browser.',
   'tour.v26.plus.point3':
     'Ein Credit behält eine Szene für immer, mit oder ohne Plus.',
-  'tour.v26.plus.open': 'Szenen öffnen',
+  'tour.v26.plus.open': 'Shop öffnen',
 
   'tour.v26.publish.name': 'Veröffentlichen auf Knopfdruck',
   'tour.v26.publish.subtitle': 'Die Vorschau nimmt sich selbst auf',
@@ -166,7 +166,7 @@ const tour26 = {
     'Eine Zeile, die Sie schreiben, wird in jede Sprache übersetzt, bevor sie hinausgeht.',
   'tour.v26.publish.point3':
     'Senden nimmt den Vorschauclip auf, sodass er nie auf Sie wartet.',
-  'tour.v26.publish.open': 'Szenen öffnen',
+  'tour.v26.publish.open': 'Shop öffnen',
 
   'tour.v26.alsoScenes': 'Außerdem in 2.6',
   'tour.v26.alsoScenes.auto':

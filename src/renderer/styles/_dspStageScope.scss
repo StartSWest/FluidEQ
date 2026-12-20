@@ -1,0 +1,11 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// Where a stage is a device in its card: where it is edited (the DSP page,
+// the Gaming tab, the Mic page). Help's figures draw the same stages in
+// frames of their own. Read by the card's sheets (`_dspStageCard.scss`,
+// `_dspStageScreens.scss`).
+$stage: ':is(.dsp-studio, .gaming-lab, .mic-page) .dsp-stage';

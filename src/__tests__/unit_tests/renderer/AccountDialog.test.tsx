@@ -487,7 +487,6 @@ describe('the name on the board, from the account panel', () => {
     userId: 'u-1',
     handle: 'ivan_c',
     displayName: 'Ivan C',
-    role: 'member',
   };
   const bridge = {
     plusProfile: jest.fn(),

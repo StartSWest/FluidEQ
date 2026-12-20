@@ -26,7 +26,19 @@ const listeners = new Set<() => void>();
 
 const notify = () => listeners.forEach((listener) => listener());
 
+/**
+ * How many times an account has signed in while this window watched: an
+ * identity arriving after the window knew there was none. A session restored
+ * at start-up is the first answer, not a sign-in, and is not counted. The
+ * Store opens on Featured at each one (`plusNavigation.ts`), whether or not
+ * the Store was on screen when it happened.
+ */
+let signIns = 0;
+
 const publish = (next: IAccountState) => {
+  if (known && !state.identity && next.identity) {
+    signIns += 1;
+  }
   state = next;
   known = true;
   notify();
@@ -85,6 +97,9 @@ export const useAccount = (): IAccountState =>
   );
 
 const getAccountKnown = () => known;
+
+/** The sign-ins this window has seen (`signIns`). */
+export const getAccountSignIns = () => signIns;
 
 /**
  * Whether `useAccount` is the main process's answer yet, rather than the

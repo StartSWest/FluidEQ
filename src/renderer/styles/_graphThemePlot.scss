@@ -135,6 +135,64 @@ it under the terms of the GNU General Public License version 3 or later.
   color: $text-faint;
 }
 
+// The look switched off, and the way back (`LookHiddenChip`): the measuring
+// words' place and shape, quieter, as a button. Laid over the plot, so it
+// comes and goes without moving anything.
+.chart-look-hidden {
+  position: absolute;
+  z-index: 2;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 3px 3px 3px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, $text-primary 8%, transparent);
+  color: $text-muted;
+  font: inherit;
+  font-size: $text-small;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color $motion-base,
+    color $motion-base;
+  @include animate(chart-smart-chip-in, $motion-base);
+
+  svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, $text-primary 14%, transparent);
+    color: $text-primary;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $secondary-default;
+    outline-offset: 2px;
+  }
+}
+
+.chart-look-hidden__show {
+  padding: 0 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, $secondary-default 20%, transparent);
+  // The accent's own depth on a light window (`readable-ink`).
+  color: readable-ink($secondary-default);
+  font-weight: $weight-semibold;
+}
+
 @keyframes chart-smart-chip-breathe {
   0%,
   100% {

@@ -128,7 +128,7 @@ const tour26 = {
   'tour.v26.colours.point2': '視窗本身，以這些顏色呈現的樣子。',
   'tour.v26.colours.point3':
     '「自動」重新找回場景自己的顏色，「使用場景的顏色」把它們還原。',
-  'tour.v26.colours.open': '開啟場景',
+  'tour.v26.colours.open': '開啟商店',
   'tour.v26.plus.name': 'Plus',
   'tour.v26.plus.subtitle': '畫廊中的每個場景',
   'tour.v26.plus.kicker': '場景 · PLUS',
@@ -139,7 +139,7 @@ const tour26 = {
     '每個場景，在你的圖表和燈光上，並在 FluidWallpapers 中於桌面。',
   'tour.v26.plus.point2': '開通 Plus，按月或按年，在瀏覽器的 Stripe 頁面付款。',
   'tour.v26.plus.point3': '點數可以永久保留一個場景，有沒有 Plus 都行。',
-  'tour.v26.plus.open': '開啟場景',
+  'tour.v26.plus.open': '開啟商店',
 
   'tour.v26.publish.name': '一按即發布',
   'tour.v26.publish.subtitle': '預覽自動錄製',
@@ -151,7 +151,7 @@ const tour26 = {
   'tour.v26.publish.point2': '你寫的一句話會在送出前翻譯成每種語言。',
   'tour.v26.publish.point3':
     '「傳送以供審核」會錄下預覽片段，不需要你另外準備。',
-  'tour.v26.publish.open': '開啟場景',
+  'tour.v26.publish.open': '開啟商店',
 
   'tour.v26.alsoScenes': '2.6 的其他新功能',
   'tour.v26.alsoScenes.auto':

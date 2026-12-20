@@ -9,7 +9,7 @@ const studioStarter = {
   'studioStarter.label.beat': 'Uma onda atravessa o chão',
   'studioStarter.label.drop': 'O anel se abre e muda de cor',
   'studioStarter.label.bars': 'Barras na sua frequência, graves à esquerda',
-  'studioStarter.label.barsDrop': 'As barras saltam e mudam de cor',
+  'studioStarter.label.barsDrop': 'As barras se acendem e mudam de cor',
   'studioStarter.title': 'Comece aqui',
   'studioStarter.count': '{done} de {total}',
   'studioStarter.close': 'Fechar o guia',
@@ -25,13 +25,11 @@ const studioStarter = {
   'studioStarter.step.publishHint':
     'Quando estiver pronta e testada no seu gráfico: os outros a encontram na galeria.',
   'studioStarter.ideas': 'Ideias para pedir',
-  'studioStarter.idea.planet': 'Transforme o orbe em um planeta com anéis',
-  'studioStarter.idea.rain': 'Faça chover, mais forte a cada bumbo',
+  'studioStarter.idea.line': 'Transforme as barras numa linha luminosa',
+  'studioStarter.idea.peaks': 'Dê às barras tampas que seguram e caem devagar',
+  'studioStarter.idea.led': 'Transforme as barras em segmentos de medidor LED',
+  'studioStarter.idea.mirror': 'Espelhe as barras numa onda',
   'studioStarter.idea.sunset': 'Dê ao céu cores de pôr do sol',
-  'studioStarter.idea.city':
-    'Adicione o contorno de uma cidade que se acende com os graves',
-  'studioStarter.idea.galaxy':
-    'Coloque atrás do orbe uma galáxia girando devagar',
   'studioStarter.idea.calm': 'Deixe a cena mais calma para músicas lentas',
 } as const;
 

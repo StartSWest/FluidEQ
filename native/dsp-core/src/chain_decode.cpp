@@ -218,6 +218,61 @@ int feq_chain_settings_decode(const double* values,
     }
     trailer_at += FEQ_CHAIN_REVERB_TRAILER;
   }
+  const bool has_knob_eq =
+      has_low_latency && count > trailer_at &&
+      values[trailer_at] == FEQ_CHAIN_KNOB_EQ_TAG;
+  if (has_knob_eq) {
+    // The length first: nothing past the line is read. Then two flags, the
+    // switch and Isolate, each range's gain, frequency inside its own sweep
+    // and focus, the texture's amount and a voice the engine knows: anything
+    // else is a knob EQ this engine does not know.
+    const double* k = values + trailer_at;
+    if (count < trailer_at + FEQ_CHAIN_KNOB_EQ_TRAILER ||
+        k[1] != FEQ_CHAIN_KNOB_EQ_SCHEMA ||
+        k[2] != FEQ_CHAIN_KNOB_EQ_FIELDS || (k[3] != 0 && k[3] != 1) ||
+        (k[4] != 0 && k[4] != 1)) {
+      return 0;
+    }
+    static const double kSweeps[FEQ_KNOB_EQ_RANGES][2] = {
+        {30.0, 300.0}, {200.0, 6000.0}, {2000.0, 20000.0}};
+    for (int range = 0; range < FEQ_KNOB_EQ_RANGES; ++range) {
+      const double* read = k + 5 + range * 3;
+      if (read[0] < -FEQ_KNOB_EQ_MAX_GAIN_DB ||
+          read[0] > FEQ_KNOB_EQ_MAX_GAIN_DB || read[1] < kSweeps[range][0] ||
+          read[1] > kSweeps[range][1] || read[2] < 0 || read[2] > 1) {
+        return 0;
+      }
+    }
+    const double* tail_values = k + 5 + FEQ_KNOB_EQ_RANGES * 3;
+    if (tail_values[0] < 0 || tail_values[0] > 1 || tail_values[1] < 0 ||
+        tail_values[1] >= FEQ_KNOB_EQ_VOICES ||
+        std::floor(tail_values[1]) != tail_values[1]) {
+      return 0;
+    }
+    trailer_at += FEQ_CHAIN_KNOB_EQ_TRAILER;
+  }
+  const bool has_band_drive =
+      has_low_latency && count > trailer_at &&
+      values[trailer_at] == FEQ_CHAIN_BAND_DRIVE_TAG;
+  if (has_band_drive) {
+    // The length first: nothing past the line is read. Then one amount for
+    // each of the line's bands, each from none to all: anything else is a
+    // Saturation this engine does not know.
+    const double* d = values + trailer_at;
+    if (count < trailer_at + FEQ_CHAIN_BAND_DRIVE_HEADER ||
+        d[1] != FEQ_CHAIN_BAND_DRIVE_SCHEMA ||
+        d[2] != static_cast<double>(band_count) ||
+        count < trailer_at + FEQ_CHAIN_BAND_DRIVE_HEADER + band_count) {
+      return 0;
+    }
+    for (uint32_t band = 0; band < band_count; ++band) {
+      const double amount = d[FEQ_CHAIN_BAND_DRIVE_HEADER + band];
+      if (amount < 0 || amount > 1) {
+        return 0;
+      }
+    }
+    trailer_at += FEQ_CHAIN_BAND_DRIVE_HEADER + band_count;
+  }
   const bool has_tone = has_low_latency && count > trailer_at;
   uint32_t tone_bands = 0;
   if (has_tone) {
@@ -487,6 +542,8 @@ int feq_chain_settings_decode(const double* values,
     out->eq.bands[band].quality = next();
     out->eq.bands[band].dynamic = flag();
     out->eq.bands[band].threshold_db = next();
+    // A line without the DRIV trailer drives no band.
+    out->eq.bands[band].drive = 0.0;
   }
   if (has_normalizer) {
     const double mode = next();
@@ -569,6 +626,24 @@ int feq_chain_settings_decode(const double* values,
     out->reverb.width = next();
     out->reverb.duck = flag();
     out->reverb.duck_db = next();
+  }
+  if (has_knob_eq) {
+    at += 3;  // validated tag, schema and field count
+    out->knob_eq.enabled = flag();
+    out->knob_eq.isolate = flag();
+    for (FeqKnobEqBand& band : out->knob_eq.bands) {
+      band.gain_db = next();
+      band.frequency_hz = next();
+      band.focus = next();
+    }
+    out->knob_eq.texture = next();
+    out->knob_eq.voice = static_cast<int>(next());
+  }
+  if (has_band_drive) {
+    at += 3;  // validated tag, schema and band count
+    for (uint32_t band = 0; band < out->eq.band_count; ++band) {
+      out->eq.bands[band].drive = next();
+    }
   }
   if (has_tone) {
     at += 3; // validated tag, schema and band count

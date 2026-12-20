@@ -147,9 +147,9 @@ describe('Start here', () => {
       screen.getByText('studioStarter.step.heardHint'),
     ).toBeInTheDocument();
     await userEvent.click(
-      screen.getByRole('button', { name: 'studioStarter.idea.planet' }),
+      screen.getByRole('button', { name: 'studioStarter.idea.line' }),
     );
-    expect(onIdea).toHaveBeenCalledWith('studioStarter.idea.planet');
+    expect(onIdea).toHaveBeenCalledWith('studioStarter.idea.line');
 
     act(() => {
       markStarterStep(PROJECT, 'heard');

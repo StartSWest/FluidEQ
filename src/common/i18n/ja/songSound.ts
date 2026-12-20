@@ -15,4 +15,11 @@ export default {
   'songSound.albumNoticeBody': '{title} はアルバムの {preset} で再生されます',
   'songSound.noPresetName': 'あなたのプリセット',
   'songSound.undo': '元に戻す',
+  'songSound.linkedNoticeTitle': '{name} からのサウンド',
+  'songSound.linkedNoticeBody':
+    '{title} は {name} のサウンドで再生されます：{preset}',
+  'songSound.linkedAlbumNoticeBody':
+    '{album} は {name} のサウンドで再生されます：{preset}',
+  'songSound.linkedOtherBody':
+    '{name} には別のサウンドがあります。あなたのサウンドが使われています。',
 };

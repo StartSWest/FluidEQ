@@ -8,6 +8,7 @@ import { useTranslation } from '../utils/I18nContext';
 import DspRailRow from './DspRailRow';
 import DspSectionIcon from './DspSectionIcon';
 import {
+  DSP_HEADSET_SECTIONS,
   DSP_LEVEL_SECTIONS,
   DSP_OUTPUT_SECTIONS,
   DSP_PLAYBACK_SECTIONS,
@@ -26,6 +27,12 @@ interface IDspSideTabsProps {
   onToggle: (section: TDspSection) => void;
   /** Root bypass disables filter pages, but never the playback transition. */
   filtersDisabled: boolean;
+  /**
+   * The Curve and the headset correction, which are the main EQ's and play
+   * with the rack off: out of reach only while the main EQ plays nowhere
+   * (FluidEQ switched off, or its engine not running).
+   */
+  eqLayersDisabled: boolean;
   /** Transitions belong to Library playback, including its browser fallback. */
   playbackDisabled: boolean;
 }
@@ -54,16 +61,18 @@ const DspSideTabs = ({
   changed,
   onToggle,
   filtersDisabled,
+  eqLayersDisabled,
   playbackDisabled,
 }: IDspSideTabsProps) => {
   const { t } = useTranslation();
   const renderTab = ({ id, labelKey }: (typeof DSP_SECTIONS)[number]) => {
-    // The Curve plays with the rack off (`DspPanel`), so it stays in reach.
+    // The Curve and the headset correction play with the rack off
+    // (`DspPanel`), so they stay in reach while the main EQ plays at all.
     let disabled = filtersDisabled;
     if (id === 'crossfade') {
       disabled = playbackDisabled;
-    } else if (id === 'curve') {
-      disabled = false;
+    } else if (id === 'curve' || id === 'headset') {
+      disabled = eqLayersDisabled;
     }
     return (
       <DspRailRow
@@ -106,8 +115,9 @@ const DspSideTabs = ({
               title={t('dsp.rail.changed')}
             />
           )}
-          {/* Seen only folded, on the glyph's corner, where the switch beside
-              it has gone with the words. */}
+          {/* Seen only where the row's switch is not shown, the rack's
+              narrowest layouts (`_dspEqSizes.scss`); folding the rail swaps
+              nothing (`_dspStudio.scss`). */}
           <span
             className="dsp-rail-lamp"
             aria-hidden="true"
@@ -123,6 +133,12 @@ const DspSideTabs = ({
       <div className="dsp-rail-level">
         <span className="dsp-rail-group-label">{t('dsp.rail.levelGroup')}</span>
         {DSP_LEVEL_SECTIONS.map(renderTab)}
+      </div>
+      <div className="dsp-rail-level dsp-rail-headset">
+        <span className="dsp-rail-group-label">
+          {t('dsp.rail.headsetGroup')}
+        </span>
+        {DSP_HEADSET_SECTIONS.map(renderTab)}
       </div>
       {/* Named as the groups either side are: with no rule between them, a
           heading is what parts the filters from the source level above. A

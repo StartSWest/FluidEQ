@@ -13,15 +13,14 @@ import {
 import isOwnAnimationEnd from '../../utils/ownAnimationEnd';
 
 /**
- * What Smart correction just said — a run finishing, a range too short to
- * measure, a correction made — in Auto EQ's panel, under its Smart part.
+ * What Smart correction just said — a range too short to measure, a
+ * correction made — in Auto EQ's panel, under its Smart part.
  *
  * It was said by the pet in a bubble floating off the Auto EQ button, which
  * Ivan took out (2026-12-06: "remove the floating listing pet and bubble from
  * the app of smart eq"). The running phase was the bubble's other half and
  * already has its own line here (`AutoEqSmartStatus`) and the graph's chip;
- * the remarks had no other place, and Measure once is pressed in this panel,
- * so its answer is said where the press was.
+ * the remarks had no other place.
  *
  * Mounted only while the panel is open, and a remark said to nobody is over
  * (`setSmartEqStatus`): nothing waits to come up over the panel when it next

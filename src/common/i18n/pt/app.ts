@@ -178,11 +178,6 @@ const app: Partial<Dictionary> = {
   'app.media.previous': 'Faixa anterior',
   'app.media.playPause': 'Reproduzir ou pausar',
   'app.media.next': 'Próxima faixa',
-  'app.media.previousAria':
-    'Faixa anterior, em qualquer parte deste computador',
-  'app.media.playPauseAria':
-    'Reproduzir ou pausar, em qualquer parte deste computador',
-  'app.media.nextAria': 'Próxima faixa, em qualquer parte deste computador',
   'app.dismiss': 'Dispensar',
   'common.search': 'Pesquisar…',
   'common.recentSearches': 'Pesquisas recentes',
@@ -206,7 +201,8 @@ const app: Partial<Dictionary> = {
   'tabs.media': 'Mídia online',
   'tabs.mediaShort': 'Mídia',
   'tabs.karaoke': 'Karaokê',
-  'tabs.plus': 'Cenas',
+  'tabs.plus': 'Loja',
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': 'Rolar abas para trás',
   'tabs.scrollForward': 'Rolar abas para a frente',
   'notice.apoReconfigured':
@@ -266,6 +262,20 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'EQ do sistema',
   'sidebar.state.on': '{engine} · ligado',
   'sidebar.state.off': 'Desligado',
+  'sidebar.state.onShort': 'Ligado',
+  'sidebar.punch': 'Pegada',
+  'sidebar.punch.hint':
+    'O quanto a música é empurrada contra o limitador: mais cheia entre as batidas, nunca acima do teto. Em 0, só “Normalizar automaticamente” atua.',
+  'sidebar.punch.return': 'Como a música volta depois de uma batida',
+  'sidebar.punch.tight': 'Firme',
+  'sidebar.punch.tightHint': 'Firme: volta na hora depois de cada batida',
+  'sidebar.punch.breathe': 'Respira',
+  'sidebar.punch.breatheHint': 'Respira: volta crescendo junto com o ritmo',
+  'sidebar.punch.needsFluid': 'Pegada funciona com o Motor FluidEQ',
+  'sidebar.punch.needsAuto':
+    'Pegada funciona com “Normalizar automaticamente” ligado',
+  'sidebar.punch.needsEngine':
+    'Pegada precisa do motor mais novo: atualize o motor para usar',
   'sidebar.state.notOnOutput': 'Não está nesta saída',
   'sidebar.preamp': 'Pré-amplificação',
   'sidebar.autoLabel': 'AUTO',

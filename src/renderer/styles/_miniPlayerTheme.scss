@@ -1,0 +1,212 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'framePanes' as *;
+@use 'frameRails' as *;
+@use 'plateTokens' as *;
+@use 'sliderPaneFace' as *;
+@use 'theme' as *;
+
+// THE AMP WEARS THE WINDOW THEME TOO (Ivan, 2026-12-13: "each look need to
+// come with the amp version too"). A theme's compact-player part paints the
+// amp's own surfaces as its window part paints the window's
+// (`windowSurfacesCss`, `--theme-amp-<surface>-*`): its layers under the
+// surface's own colour laid back over them, so the words keep the contrast
+// the window's colours give them. With no theme worn the veil is the colour
+// itself and nothing changes.
+//
+// - floor: the strip the amp is dragged by, the ground under the picture and
+//   the foot - the amp's floor colour, solid;
+// - panes: the transport, the sound and the queue.
+//
+// Not in the Backdrop: there every pane is glass over the listener's own
+// picture, which is the point of it, and a texture under the glass would
+// turn it solid. Not where a Plus scene plays at the top either: the
+// picture is the scene's, and the transport is open over it.
+//
+// Last in the amp's sheet, and a step more specific than each part's own
+// rule (`:not(.is-backdrop)`), so it replaces their fills.
+
+@mixin amp-theme-surface($name, $colour) {
+  background:
+    linear-gradient(
+      color-mix(
+          in srgb,
+          #{$colour} var(--theme-amp-#{$name}-veil, 100%),
+          transparent
+        )
+        0 0
+    ),
+    var(--theme-amp-#{$name}-layers, linear-gradient(transparent 0 0)),
+    $colour;
+  background-blend-mode: normal, var(--theme-amp-#{$name}-blend, normal);
+}
+
+.mini-player:not(.is-backdrop) {
+  > .player-stage:not(.has-scene),
+  .player-title,
+  .player-foot {
+    @include amp-theme-surface(floor, var(--surface-base));
+  }
+
+  .player-sound,
+  .player-shelf {
+    @include amp-theme-surface(panes, var(--player-pane));
+  }
+}
+
+// The amp's sliders on the pane a Store slider brings, laid on the sound
+// pane's colour (`_sliderPaneFace.scss`); glass in the Backdrop, as above.
+.mini-player:not(.is-backdrop) .player-sound .player-bands {
+  @include slider-pane(var(--player-pane));
+}
+
+// The pane a Store slider brings has an edge of its own, a machined bezel:
+// a dark line round it and a lit line inside that, so a pane of another
+// metal than the sound pane round it stands apart from it rather than
+// bleeding into it (Ivan, 2026-12-18, Blued Steel's blue pane on the grey
+// plate: "add a nice border to the slider card to differentiate the blue
+// from the grey"). Inside its box, so nothing moves; only while the pane is
+// worn, never on the app's own floor.
+// Punch's line under the faders wears the same edge, so the two stand as
+// one set.
+:scope[data-slider-cap]:not([data-slider-pane='app'])
+  .mini-player:not(.is-backdrop)
+  .player-sound
+  :is(.player-bands, .player-punch) {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #{$black} 55%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, #{$white} 12%, transparent);
+}
+
+.mini-player:not(.is-backdrop, .has-scene) .player-dock {
+  @include amp-theme-surface(panes, var(--player-pane));
+}
+
+// THE THEME'S WHOLE MATERIAL ON THE AMP (Ivan, 2026-12-16, of the mockups'
+// option C: "go with c"). Under a theme that dresses the window's frame the
+// amp is dressed as the window is, not laid back under the surfaces' veil:
+// its strip is the title bar's rail, its transport the play bar's, its
+// sound and queue panes the theme's plate with its rim and fittings, and the
+// floor under the picture and the foot the theme's ground, stronger than a
+// surface may be. A theme with no frame keeps the surfaces above, and the
+// Backdrop and a scene keep their glass, as there.
+//
+// The words on each part follow that part's inks (`rail-inks`,
+// `plate-ink`), which the theme made for that ground.
+//
+// `:scope`, never `:root`: this sheet is inside the amp's `@scope`
+// (`MiniPlayer.scss`), where a selector that names no `:scope` is read as
+// under the scope's root, and the root is never under itself - written with
+// `:root` these rules matched in the CSSOM and never applied.
+:scope[data-theme-plate] .mini-player:not(.is-backdrop) {
+  @include plate-ink-outside;
+  // The amp's accent inks, read again here: they are declared on the page's
+  // root (`_miniPlayerShell.scss`), where the accent is the window's own, and
+  // a light window's theme holds its accent words down on the body
+  // (`ThemeSurfaceInk.scss`), under the root. So every accent word outside
+  // the amp's plates and its transport, which read them again too, kept the
+  // accent made for white: "FluidEQ Engine on" stood 2.7:1 on Cork board's
+  // foot (2026-12-17, measured in all 40). On a dark window the ceiling is 1
+  // and nothing changes.
+  --player-ink: oklch(from var(--accent) min(l, var(--ink-ceiling, 1)) c h);
+  --player-ink-bright: var(--accent-light);
+  --player-ink-dim: color-mix(in srgb, var(--player-ink) 45%, transparent);
+
+  .player-title {
+    @include rail-ground(header);
+    @include rail-inks(header);
+    // The amp's own quiet inks follow the rail's, as on the transport's rail
+    // below: set once at the amp's root they were the window's grey at 62%,
+    // never the header's ink, and the pin and the menu's caret stood under
+    // 2:1 on a light theme's title (2026-12-17, measured in all 40).
+    --player-text-muted: var(--text-muted);
+    --player-text-soft: var(--text-muted);
+    box-shadow: inset 0 -1px 0
+      var(--frame-header-edge, var(--plate-rule, #{$card-edge}));
+  }
+
+  > .player-stage:not(.has-scene) {
+    // The ground under 30% of the window's colour: the surfaces' cap (a
+    // veil of 65% at least, 35% of the texture showing) is what left the
+    // amp plain.
+    --theme-ground-veil: 30%;
+    @include window-floor;
+  }
+
+  // The foot is a line of small words, read on the ground as the window's
+  // own words are: at the theme's own veil, which its inks were measured
+  // on. Under 30% it was Cork board's cork at its darkest, a mid brown no
+  // ink reached 4.5:1 on: the output's name stood 2.6:1, "FluidEQ Engine
+  // on" 1.6:1 (2026-12-17, measured in all 40).
+  .player-foot {
+    @include window-floor;
+    // Its quiet words in the window's quiet ink as the theme holds it, not
+    // the amp's own grey at 62%, made for no ground in particular.
+    --player-text-muted: var(--text-muted);
+    --player-text-soft: var(--text-muted);
+  }
+
+  .player-sound,
+  .player-shelf {
+    @include plate-tokens(plate);
+    @include plate-ink(plate);
+    // The theme's own inks for quiet words on its plate, as the window's
+    // plate takes them (`DevicePlate.scss`): the window's greys, made for a
+    // near-white ground, came to 3.8:1 on a light theme's darker gold or
+    // cork, and its quiet buttons to 2.9.
+    --text-muted: var(--plate-ink-muted, #{$text-muted});
+    --text-faint: var(--plate-ink-faint, #{$text-faint});
+    // And the amp's own inks (`_miniPlayerShell.scss`), which are set once
+    // at its root and so never saw the plate: its quiet words (the shelf's
+    // tabs, the empty queue's line, the bands' scale) take the plate's quiet
+    // ink, and its accent words (Library, Auto) the accent as the plate
+    // holds it (`plate-ink` above), named again here so it is read here.
+    --player-text-muted: var(--plate-ink-muted, var(--text-muted));
+    --player-text-soft: var(--plate-ink-muted, var(--text-muted));
+    --player-ink-bright: var(--accent-light);
+    // The accent's glyphs too (the voicing's, the queue's tab), held to the
+    // plate's ceiling as its words are: set at the amp's root as the bare
+    // accent, they were Cork board's orange on its cork, 1.6:1.
+    --player-ink: oklch(from var(--accent) min(l, var(--ink-ceiling, 1)) c h);
+    background:
+      var(--frame-fitting, none) left var(--frame-fitting-inset, 5px) top
+        var(--frame-fitting-inset, 5px) / var(--frame-fitting-size, 9px)
+        no-repeat,
+      var(--frame-fitting, none) right var(--frame-fitting-inset, 5px) top
+        var(--frame-fitting-inset, 5px) / var(--frame-fitting-size, 9px)
+        no-repeat,
+      var(--frame-fitting, none) left var(--frame-fitting-inset, 5px) bottom
+        var(--frame-fitting-inset, 5px) / var(--frame-fitting-size, 9px)
+        no-repeat,
+      var(--frame-fitting, none) right var(--frame-fitting-inset, 5px) bottom
+        var(--frame-fitting-inset, 5px) / var(--frame-fitting-size, 9px)
+        no-repeat,
+      // Not the plate's frame (`--plate-frame`): its slots are placed for
+      // the whole plate's corners, and a theme that names it empty left an
+      // empty layer here that made the whole list invalid.
+      var(--plate-skin, none),
+      var(--plate-base, var(--player-pane));
+    background-blend-mode: normal;
+    box-shadow: inset 0 0 0 1px var(--stage-edge);
+  }
+}
+
+// The transport, the play bar's rail, unless a scene plays behind it.
+:scope[data-theme-plate] .mini-player:not(.is-backdrop, .has-scene) .player-dock {
+  // As strong as the window's play bar wears it (`ThemeRails.scss`).
+  --frame-bar-veil: 12%;
+  --theme-bars-veil: 20%;
+  @include rail-ground(bar);
+  @include rail-inks(bar);
+  // The amp's own quiet inks follow the rail's, as on the panes above: the
+  // times either side of the seek came to 3.9:1 on a light theme's rail.
+  --player-text-muted: var(--text-muted);
+  --player-text-soft: var(--text-muted);
+  --player-ink-bright: var(--accent-light);
+  box-shadow: inset 0 1px 0 var(--frame-bar-edge, var(--plate-rule, #{$card-edge}));
+}

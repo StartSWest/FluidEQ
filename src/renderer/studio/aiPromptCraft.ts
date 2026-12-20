@@ -49,6 +49,16 @@ that cut through haze and pool on a glossy floor, dancing with steps that
 land on the beat and an energy that follows the song, framed like a music
 video. Before the first line of code, decide - in your head, not in a
 message to me:
+- THE CONCEPT, FIRST: what the sound IS in this picture, in one sentence of
+  your own, about one real thing. Everything below is chosen for that
+  sentence, not from habit: a structure, a motion, a material and colours
+  that could only belong to it. The first concept that comes to you is the
+  one every model reaches for: in the Studio's chat, see_my_scenes hands
+  you three real things drawn at random to start from instead.
+- NEW EVERY TIME. Hold the concept against the member's other scenes and the
+  ideas already shown to them (see_my_scenes). If it is close to one - the
+  same structure, the same kind of world, the same light - change the
+  concept, not only its colours, before any code.
 - THE SUBJECT, designed: silhouette, proportions, materials, and the two or
   three details that make it recognisable at a glance, and lovable.
 - THE WORLD: a foreground, the subject, a far distance; ground, sky or walls,

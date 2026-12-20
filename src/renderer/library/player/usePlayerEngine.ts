@@ -132,6 +132,9 @@ export const usePlayerEngine = (options: {
   /** The path the song on the deck had before a tag write renamed it
    * (`useSongAcrossRenames`). */
   renamedFromPath?: string;
+  /** Where the song on the deck picks up, for one gone back to mid-way
+   * (`useSurpriseReturn`). */
+  resumeMs?: number;
 }): IPlayerEngine => {
   const {
     dspSettings,
@@ -142,6 +145,7 @@ export const usePlayerEngine = (options: {
     durationMs,
     upcoming,
     renamedFromPath,
+    resumeMs,
   } = options;
 
   /**
@@ -254,6 +258,7 @@ export const usePlayerEngine = (options: {
     {
       mediaPath: track?.path,
       renamedFrom: renamedFromPath,
+      resumeMs,
       isPlaying,
       positionMs,
       upcoming:

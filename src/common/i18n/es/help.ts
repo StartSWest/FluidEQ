@@ -49,7 +49,7 @@ const help: Record<keyof typeof en, string> = {
   'help.start.engine':
     'Qué motor reproduce tu EQ: el Motor FluidEQ o Equalizer APO. Un punto rojo significa que no llega a la salida que estás escuchando.',
   'help.start.delay':
-    'Con cuánto retraso reproduce el motor el sonido en esta salida. Púlsalo para ver qué añade cada etapa.',
+    'Con cuánto retraso reproduce el motor el sonido en esta salida. Púlsalo para ver cada filtro encendido y el retardo que añade; un filtro apagado no añade ninguno.',
   'help.start.graphName': 'El gráfico',
   'help.start.graph':
     'La curva de tu EQ y un punto en cada banda, con lo que oyes moviéndose detrás. Arrastra un punto para dar forma al sonido; el resto está en el capítulo del gráfico.',
@@ -69,14 +69,23 @@ const help: Record<keyof typeof en, string> = {
   'help.window.intro':
     'El encabezado te lleva de una página de FluidEQ a otra y muestra el sonido mientras suena. El panel izquierdo tiene el botón de encendido de FluidEQ, la preamplificación y el medidor de nivel; el panel de sonido de la derecha sigue a tu salida y sus perfiles.',
   'help.window.steps':
-    'Abre una página desde la cabecera: Escenas, Compartir audio, Micrófono, Laboratorio gaming, EQ, DSP, Biblioteca, Karaoke, Multimedia en línea.\nPulsa el botón de encendido arriba del panel izquierdo para activar FluidEQ, y deja Normalizar automáticamente activado, para que ningún realce sature.\nPulsa el medidor de nivel para pasar a su siguiente estilo; con Ctrl vuelves al anterior.\nEn el menú ≡, lleva Brillo a donde quieras, de oscuro del todo a blanco del todo, y dale a Tono un segundo color para dibujar las bandas, el título y los controles encendidos en un degradado entre los dos.\nPara conmutar el procesamiento desde otra app, abre ≡ → Tecla de encendido/apagado y elige una combinación. No hay ninguna asignada al principio; un aviso sobre las ventanas confirma si FluidEQ está encendido o apagado.\nHaz clic derecho en cualquier campo de texto para Cortar, Copiar, Pegar y Seleccionar todo. Las búsquedas ignoran mayúsculas, tildes, espacios y puntuación: escribir kpop encuentra K-pop.',
+    'Abre una página desde la cabecera: Plus, Compartir audio, Micrófono, Laboratorio gaming, EQ, DSP, Biblioteca, Karaoke, Multimedia en línea.\nPulsa el botón de encendido arriba del panel izquierdo para activar FluidEQ, y deja Normalizar automáticamente activado, para que ningún realce sature.\nPulsa el medidor de nivel para pasar a su siguiente estilo; con Ctrl vuelves al anterior.\nEn el menú ≡, lleva Brillo a donde quieras, de oscuro del todo a blanco del todo, y dale a Tono un segundo color para dibujar las bandas, el título y los controles encendidos en un degradado entre los dos.\nPara conmutar el procesamiento desde otra app, abre ≡ → Tecla de encendido/apagado y elige una combinación. No hay ninguna asignada al principio; un aviso sobre las ventanas confirma si FluidEQ está encendido o apagado.\nHaz clic derecho en cualquier campo de texto para Cortar, Copiar, Pegar y Seleccionar todo. Las búsquedas ignoran mayúsculas, tildes, espacios y puntuación: escribir kpop encuentra K-pop.\nPulsa el nombre del preset sobre la señal de audio para elegir otro; Últimos usados también muestra el sonido que puso una canción o un álbum.\nZoom, en la columna Aspecto del menú ≡, pone todo al 75 %, 100 %, 125 % o 150 %, y Ctrl con +, − o 0 recorre esos mismos cuatro tamaños. En una pantalla más estrecha que 2K FluidEQ ya dibuja sus controles más pequeños, para que al 100 % quepa lo mismo.\nEn la columna Funciones del menú ≡, apaga las partes de FluidEQ que no usas: DSP, Micrófono, Laboratorio gaming, Biblioteca, Karaoke, Multimedia en línea o Compartir audio. Apagada, una parte sale de la cabecera y deja de funcionar, al instante y sin reiniciar, y sus ajustes te esperan. Todo, Sonido y reproductor, Solo procesado de audio y Solo EQ de auriculares cambian varias a la vez; el EQ, el motor de audio y Plus están siempre encendidos.',
   'help.window.tip':
-    'El menú Ayuda abre esta guía, Novedades, el solucionador de problemas de audio e Informar de un problema. El menú ≡ que hay a su lado tiene dos columnas. A la izquierda: la tarjeta del motor, Solucionar problemas de audio, Reiniciar el audio de Windows, la Tecla de encendido/apagado, la importación de ajustes de EQ o de una respuesta al impulso, Procesos, que muestra qué está usando cada parte de FluidEQ, Restablecer todos los ajustes, las animaciones, Iniciar con Windows (FluidEQ arranca entonces en la bandeja y da forma a tu sonido sin abrir ninguna ventana) y el idioma. A la derecha, el aspecto de la ventana: Brillo, Tono (sus dos muestras son el color de la ventana y un segundo color para un degradado), Teñir el icono (desactivado al principio; pone el icono de la barra de tareas, el de la bandeja y el de su menú con los colores de la ventana) y los deslizadores del EQ. Los avisos se apilan abajo a la derecha de la ventana. El interruptor que sigue a los menús convierte la ventana en el Reproductor compacto. Con el zoom más grande, las pestañas que ya no caben pasan a lo alto del menú ≡, las menos usadas primero.',
+    'El menú Ayuda abre esta guía, Novedades, el solucionador de problemas de audio e Informar de un problema. El menú ≡ que hay a su lado tiene tres columnas. A la izquierda: la tarjeta del motor, Solucionar problemas de audio, Reiniciar el audio de Windows, la Tecla de encendido/apagado, la importación de ajustes de EQ o de una respuesta al impulso, Procesos, que muestra qué está usando cada parte de FluidEQ, Restablecer todos los ajustes, las animaciones, Iniciar con Windows (FluidEQ arranca entonces en la bandeja y da forma a tu sonido sin abrir ninguna ventana) y el idioma. Después Aspecto, lo que lleva la ventana, cada parte con su imagen: el tema de ventana con Brillo y Tono debajo (las dos muestras de Tono son el color de la ventana y un segundo color para un degradado), la piel del DSP, el estilo de gráfica, la onda de arriba, el medidor, los deslizadores con su tamaño y las perillas. Pulsa una parte para elegir otra en Plus, o su × para quitártela. Debajo, Teñir el icono (desactivado al principio; pone el icono de la barra de tareas, el de la bandeja y el de su menú con los colores de la ventana) y Zoom. FluidEQ empieza con Acero pavonado, un tema que viene con él: su × te deja la ventana sencilla para siempre, y Restablecer todos los ajustes lo vuelve a poner. Por último, Funciones, las partes de FluidEQ que funcionan. Los avisos se apilan abajo a la derecha de la ventana. El interruptor que sigue a los menús convierte la ventana en el Reproductor compacto. Con el zoom más grande, las pestañas que ya no caben pasan a lo alto del menú ≡, las menos usadas primero.',
   'help.window.keywords':
-    'interfaz, pestañas, cabecera, secciones, navegación, barra superior, barra inferior, barra de reproducción, panel lateral, botones, vúmetro, tono, color, segundo color, degradado, tint, colour, second colour, gradient, tour, donar, donaciones, tema, modo oscuro, modo claro, tema oscuro, tema claro, modo nocturno, idioma, lenguaje, cambiar idioma, iniciar con windows, arrancar con windows, inicio automático, arranque automático, al iniciar windows, buscar, búsqueda, mayúsculas, minúsculas, tildes, espacios, puntuación, search, accents, spaces, punctuation, case insensitive, encendido, botón de encendido, brillo, ventana blanca, clic derecho, menú contextual, cortar, copiar, pegar, avisos, micrófono',
+    'interfaz, pestañas, cabecera, secciones, navegación, barra superior, barra inferior, barra de reproducción, panel lateral, botones, vúmetro, tono, color, segundo color, degradado, tint, colour, second colour, gradient, tour, donar, donaciones, tema, modo oscuro, modo claro, tema oscuro, tema claro, modo nocturno, idioma, lenguaje, cambiar idioma, iniciar con windows, arrancar con windows, inicio automático, arranque automático, al iniciar windows, buscar, búsqueda, mayúsculas, minúsculas, tildes, espacios, puntuación, search, accents, spaces, punctuation, case insensitive, encendido, botón de encendido, brillo, ventana blanca, clic derecho, menú contextual, cortar, copiar, pegar, avisos, micrófono, zoom, tamaño, más grande, más pequeño, escala, funciones, apagar, desactivar, ocultar pestañas, aspecto, quitar, tema de ventana, tema predeterminado, acero pavonado, ventana sencilla',
   'help.window.headerLeftCaption': 'El encabezado, hasta la señal',
   'help.window.headerRightCaption': 'El encabezado, después de la señal',
   'help.window.railCaption': 'El panel izquierdo',
+  'help.window.featuresCaption': 'Funciones, en el menú ≡',
+  'help.window.featuresPresetsName': 'Formas de empezar',
+  'help.window.featuresPresets':
+    'Todo, Sonido y reproductor, Solo procesado de audio o Solo EQ de auriculares cambia todos los interruptores a la vez. Tu propia selección se enciende cuando los interruptores no coinciden con ninguna.',
+  'help.window.featuresPartName': 'Una parte',
+  'help.window.featuresPart':
+    'Enciende o apaga una parte, al instante y sin reiniciar. Apagada, su pestaña sale de la cabecera, nada de ella funciona y sus ajustes la esperan. Pasa el puntero por encima para leer qué se detiene.',
+  'help.window.featuresFixed':
+    'El EQ y el motor de audio nunca se apagan, y Plus tampoco.',
   'help.window.media':
     'YouTube, YouTube Music, Bandcamp, Twitch y Suno, reproducidos dentro de FluidEQ con tu EQ aplicado.',
   'help.window.share':
@@ -97,19 +106,21 @@ const help: Record<keyof typeof en, string> = {
   'help.window.karaoke':
     'Canta con la música y convierte tus propias canciones en karaoke.',
   'help.window.plus':
-    'Escenas: la galería, el Estudio y la Iluminación dinámica.',
-  'help.window.support': 'Formas de apoyar el desarrollo de FluidEQ.',
+    'Las escenas y su Estudio, looks para el propio FluidEQ, la suscripción Plus y la Iluminación dinámica.',
+  'help.window.support':
+    'Fluid, la mascota de FluidEQ. Al pulsarla se abre la nota de su creador, con las formas de apoyar el desarrollo. Cada forma tiene un código QR que se escanea con el móvil, y Compartir FluidEQ crea una tarjeta con un código a la página de apoyo.',
   'help.window.help':
-    'Esta guía, Novedades, Notas de la versión completas, Foro, el diagnóstico de audio, Informar de un problema y Acerca de FluidEQ. Las notas completas se abren directamente. Acerca de incluye enlaces a sus secciones y, si el enlace de apoyo está disponible, una tarjeta de Buy Me a Coffee con código QR.',
+    'Esta guía, Novedades, Notas de la versión completas, Foro, el diagnóstico de audio, Informar de un problema, Apoya el proyecto y Acerca de FluidEQ. Las notas completas se abren directamente. Acerca de incluye enlaces a sus secciones y, si el enlace de apoyo está disponible, una tarjeta de Buy Me a Coffee con código QR.',
   'help.window.actions':
-    'Dos columnas. Órdenes y comportamiento: el motor, Solucionar problemas de audio, Reiniciar el audio de Windows, la Tecla de encendido/apagado (un atajo que apaga y enciende todo el procesamiento de FluidEQ mientras otra app está delante; al principio no hay ninguno, y una tarjeta sobre tus otras ventanas confirma cada cambio), la importación de ajustes de EQ o de una respuesta al impulso, Procesos, Restablecer todos los ajustes, las animaciones, Iniciar con Windows y el idioma. Aspecto: Brillo, Tono y su segundo color, Teñir el icono y los deslizadores del EQ.',
+    'Tres columnas. Órdenes y comportamiento: el motor, Solucionar problemas de audio, Reiniciar el audio de Windows, la Tecla de encendido/apagado (un atajo que apaga y enciende todo el procesamiento de FluidEQ mientras otra app está delante; al principio no hay ninguno, y una tarjeta sobre tus otras ventanas confirma cada cambio), la importación de ajustes de EQ o de una respuesta al impulso, Procesos, Restablecer todos los ajustes, las animaciones, Iniciar con Windows y el idioma. Aspecto: cada parte que lleva la ventana, con su imagen, para elegir otra en Plus o quitártela; Brillo, Tono y su segundo color, Teñir el icono y Zoom. Funciones: las partes de FluidEQ que funcionan.',
   'help.window.systemEq':
     'El botón de encendido de FluidEQ: activa o desactiva su procesamiento para todo lo que suena en el PC. La línea de debajo nombra el motor; se pone en rojo cuando el motor no llega a la salida que estás escuchando, y entonces una pulsación pregunta por el motor.',
   'help.window.preamp':
     'Baja el nivel antes del EQ para que los realces tengan margen. Mientras Normalizar automáticamente la controla, indica AUTO; con él desactivado, gira el dial o pulsa su número para escribir un nivel. Ctrl+clic la devuelve a 0 dB.',
   'help.window.autoNormalize':
     'Mantiene la preamplificación justo lo bastante baja para que nada de lo que realces sature.',
-  'help.window.responseGraph': 'Muestra u oculta la gráfica de respuesta.',
+  'help.window.responseGraph':
+    'Muestra u oculta la gráfica de respuesta en la página abierta. Bajo cualquier página salvo EQ, las pestañas de la parte superior de la gráfica abren Tu EQ, Preset y Tono en su lugar.',
   'help.window.meterName': 'Medidor de nivel',
   'help.window.meter':
     'El nivel de salida, izquierdo y derecho, en decibelios reales, con el pico del canal más fuerte encima. Púlsalo para pasar a su siguiente estilo; con Ctrl vuelves al anterior.',
@@ -117,7 +128,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.intro':
     'Un interruptor convierte la ventana de FluidEQ en el Reproductor compacto, una sola columna estrecha: arriba, una escena o un estilo con la canción encima y los controles de reproducción debajo; luego Sonido, tu ecualizador; y luego A continuación y tus listas. Lo que esté sonando sigue sonando, y el mismo interruptor te devuelve a la app completa, en la página que dejaste.',
   'help.player.steps':
-    'Pulsa el interruptor del Reproductor compacto en la barra de título, junto a Ayuda. En el reproductor, el mismo interruptor te devuelve a la app completa.\nPliega Sonido, o A continuación y Listas, hasta su cabecera, y la imagen ocupa el espacio; pulsa la cabecera para volver a abrirlo. Arrastra el borde superior o inferior del reproductor para hacerlo más alto o más bajo.\nPulsa el nombre del estilo, junto a Aleatorio y Repetir, para elegir entre todos los estilos y escenas.\nElige Plegar en una línea en el menú del logotipo de FluidEQ para plegar el reproductor en una sola línea; el logotipo lo despliega.\nEn ese mismo menú, ajusta el Brillo propio del reproductor, la Transparencia sobre una escena o el Tono de la ventana sobre un estilo estándar, y la Luz del día de una escena. Siempre visible, ahí o en la cabecera, lo mantiene por encima de las demás ventanas.\nSuelta archivos de música en cualquier parte del reproductor: se suman a la Biblioteca y al final de A continuación o, sobre la lista, al punto donde los sueltes.\nEn Sonido, el botón de encendido activa o desactiva tu EQ, y a su lado Tu EQ, el preset y Tono van en una sola línea, como en la página EQ: Tu EQ y Tono abren las bandas o los diales de graves, medios, agudos e inclinación. La fila de debajo tiene las herramientas de la página EQ como iconos, luego las curvas, Modo EQ y, al final a la derecha, EQ automático; sus menús se abren sobre el reproductor y cambian la misma salida que la app completa. Lo que lleva a una página, como el preset que nombra EQ automático, abre la ventana completa en esa página. Explorar escenas abre la galería en la ventana completa, y Auto, en la barra del selector de aspectos, cambia de escena solo también en el reproductor compacto.',
+    'Pulsa el interruptor del Reproductor compacto en la barra de título, junto a Ayuda. En el reproductor, el mismo interruptor te devuelve a la app completa.\nPliega Sonido, o A continuación y Listas, hasta su cabecera, y la imagen ocupa el espacio; pulsa la cabecera para volver a abrirlo. Arrastra el borde superior o inferior del reproductor para hacerlo más alto o más bajo.\nPulsa el nombre del estilo, junto a Aleatorio y Repetir, para elegir entre todos los estilos y escenas.\nElige Plegar en una línea en el menú del logotipo de FluidEQ para plegar el reproductor en una sola línea; el logotipo lo despliega.\nEn ese mismo menú, ajusta el Brillo propio del reproductor, la Transparencia sobre una escena o el Tono de la ventana sobre un estilo estándar, y la Luz del día de una escena. Siempre visible, ahí o en la cabecera, lo mantiene por encima de las demás ventanas.\nSuelta archivos de música en cualquier parte del reproductor: se suman a la Biblioteca y al final de A continuación o, sobre la lista, al punto donde los sueltes.\nEn Sonido, el botón de encendido activa o desactiva tu EQ, y a su lado Tu EQ, el preset y Tono van en una sola línea, como en la página EQ: Tu EQ y Tono abren las bandas o los diales de graves, medios, agudos e inclinación. La fila de debajo tiene las herramientas de la página EQ como iconos, luego las curvas, Modo EQ y, al final a la derecha, EQ automático; sus menús se abren sobre el reproductor y cambian la misma salida que la app completa. Lo que lleva a una página, como el preset que nombra EQ automático, abre la ventana completa en esa página. Explorar escenas abre la galería en la ventana completa, y Auto, en la barra del selector de aspectos, cambia de escena solo también en el reproductor compacto.\nHaz clic derecho en una canción de A continuación para su menú, y en una lista de reproducción para reproducirla, añadirla a A continuación, cambiarle el nombre o eliminarla.\nSobre una escena, el botón de la cuadrícula o Ctrl+G muestra la cuadrícula de la gráfica sobre la imagen, y Desenfoque, en el menú de la marca, suaviza lo que hay detrás de los botones.',
   'help.player.tip':
     'El volumen del reproductor es el de tu ordenador, el mismo que en Windows, así que ajusta el nivel de todo lo que suena en el ordenador. Si el reproductor acaba fuera de la pantalla, haz clic derecho en el icono de FluidEQ en la bandeja del sistema y elige Recuperar la ventana. Mientras suena un juego, su botón muestra solo el nombre del juego para caber en el reproductor compacto.',
   'help.player.keywords':
@@ -128,7 +139,7 @@ const help: Record<keyof typeof en, string> = {
   'help.player.menuCaption': 'El menú del reproductor',
   'help.player.foldedCaption': 'Plegado en una línea',
   'help.player.menu':
-    'Volver a la app completa o a una de sus páginas; el Brillo propio del reproductor, la Transparencia o el Tono, la Luz del día de una escena, Teñir el icono y los deslizadores del EQ; Siempre visible, Plegar en una línea y Mostrar la mascota.',
+    'Volver a la app completa o a una de sus páginas; el Brillo propio del reproductor, la Transparencia o el Tono, sobre una escena su Desenfoque y su Luz del día, y Teñir el icono; Siempre visible, Plegar en una línea y Mostrar la mascota.',
   'help.player.pin':
     'Mantiene el reproductor por encima de las demás ventanas.',
   'help.player.switch': 'Volver a la app completa, en la página que dejaste.',
@@ -159,7 +170,7 @@ const help: Record<keyof typeof en, string> = {
     'Lo que suena después. Haz clic en una canción para reproducirla, arrástrala para moverla, o suelta aquí archivos de música para añadirlos donde los sueltes.',
   'help.player.openIn': 'Abre la app completa en una de sus páginas.',
   'help.player.theme':
-    'El Brillo propio del reproductor, independiente del de la app completa; la Transparencia sobre una escena, o el Tono de la ventana sobre un estilo estándar; la Luz del día de una escena; y Teñir el icono, desactivado al principio, para el icono de la barra de tareas, el de la bandeja y el de su menú en los colores de la ventana.',
+    'El Brillo propio del reproductor, independiente del de la app completa; la Transparencia sobre una escena, o el Tono de la ventana sobre un estilo estándar; el Desenfoque y la Luz del día de una escena; y Teñir el icono, desactivado al principio, para el icono de la barra de tareas, el de la bandeja y el de su menú en los colores de la ventana.',
   'help.player.fold': 'Pliega el reproductor en una línea.',
   'help.player.unfold':
     'Despliega el reproductor. La flecha del otro extremo también.',
@@ -183,8 +194,6 @@ const help: Record<keyof typeof en, string> = {
   'help.player.engineName': 'Motor',
   'help.player.engine':
     'Qué motor da forma al sonido; se ilumina mientras FluidEQ está activado.',
-  'help.player.sliders':
-    'Tiradores redondos o tapas rectangulares en los deslizadores del EQ, aquí y en la página del EQ.',
 
   'help.requirements.title': 'Qué necesita tu PC',
   'help.requirements.intro':
@@ -217,9 +226,9 @@ const help: Record<keyof typeof en, string> = {
 
   'help.eq.title': 'Moldea el sonido con EQ',
   'help.eq.intro':
-    'Tu EQ son las bandas que moldeas tú. La frecuencia elige dónde actúa una banda, la ganancia fija el realce o el corte, y Q su anchura: cuanto más alto, más estrecha. Bajo el gráfico, tres pestañas comparten la página: Tu EQ, Preset y Tono, cada una una capa propia. Empieza con cambios pequeños y amplios, y compara a menudo.',
+    'Tu EQ son las bandas que moldeas tú. La frecuencia elige dónde actúa una banda, la ganancia fija el realce o el corte, y Q su anchura: cuanto más alto, más estrecha. Bajo el gráfico, tres pestañas comparten la página: Tu EQ, Preset y Tono, cada una una capa propia. Empieza con cambios pequeños y amplios, y compara a menudo. Una pequeña luz junto al nombre de una pestaña indica que esa capa está cambiando tu sonido ahora.',
   'help.eq.steps':
-    'Abre EQ → Bandas. Tu EQ tiene tus bandas; Preset pone un sonido listo debajo de ellas, y Nuevo preset crea uno tuyo; Tono tiene Corte graves, Corte agudos, Graves, Medios, Agudos e Inclinación, dibujados como una línea propia.\nArrastra el deslizador de una banda, o su punto en el gráfico, para realzar o cortar; la curva te sigue mientras mueves. Haz clic en la frecuencia de una banda, o en su punto, para seleccionarla. Ctrl+rueda sobre una banda cambia su Q.\nMantén Mayús con una banda seleccionada y aparece su ventana emergente al lado: su filtro, los diales de Frecuencia, Ganancia y Q, Activa y la papelera. Mayús+Tab y Mayús+← → pasan a la banda anterior o siguiente; Esc o × la cierran.\nTodo funciona también con el teclado: ve con Tab a un deslizador, un dial o un punto del gráfico, y las flechas lo mueven; Re Pág y Av Pág dan pasos más grandes.\nHaz clic derecho en una banda para restablecerla, desactivarla, eliminarla (pide una segunda pulsación), añadir una banda al lado o elegir Izquierdo + derecho: una banda para cada oído en la misma frecuencia, con la curva del oído izquierdo continua y la del derecho discontinua. Ambos oídos las vuelve a unir.\nSelecciona varias bandas con Ctrl o Mayús, o arrastra un recuadro alrededor, para moverlas juntas; Ctrl+A en el gráfico selecciona todas.\nGuardar EQ guarda lo que suena como un EQ guardado que puedes volver a poner, actualizar o gestionar. Vaciar pone cada ganancia a 0 dB y conserva tus bandas; pregunta antes.\nUn preset tuyo (Preset → Nuevo preset) empieza su curva desde un preset o plana; la moldeas en el gráfico y su rack en la página DSP. El menú Compartir de su tarjeta lo publica con Compartir con la comunidad…, crea con Copiar enlace para compartir un enlace corto que lo abre en fluideq.com y en FluidEQ, y lo escribe como archivo o curva de Equalizer APO con Exportar…; Importar en la pestaña Preset lee una publicación pegada, un enlace o un archivo. Un preset compartido muestra sus valoraciones en sus notas, en la pestaña Preset: Valorar le da de una a cinco estrellas y unas palabras, y Reportar envía al creador de FluidEQ uno que rompa las reglas.',
+    'Abre EQ → Bandas. Tu EQ tiene tus bandas; Preset pone un sonido listo debajo de ellas, y Nuevo preset crea uno tuyo; Tono tiene Corte graves, Corte agudos, Graves, Medios, Agudos e Inclinación, dibujados como una línea propia.\nArrastra el deslizador de una banda, o su punto en el gráfico, para realzar o cortar; la curva te sigue mientras mueves. Haz clic en la frecuencia de una banda, o en su punto, para seleccionarla. Ctrl+rueda sobre una banda cambia su Q.\nMantén Mayús con una banda seleccionada y aparece su ventana emergente al lado: su filtro, los diales de Frecuencia, Ganancia y Q, Activa y la papelera. Mayús+Tab y Mayús+← → pasan a la banda anterior o siguiente; Esc o × la cierran.\nTodo funciona también con el teclado: ve con Tab a un deslizador, un dial o un punto del gráfico, y las flechas lo mueven; Re Pág y Av Pág dan pasos más grandes.\nHaz clic derecho en una banda para restablecerla, desactivarla, eliminarla (pide una segunda pulsación), añadir una banda al lado o elegir Izquierdo + derecho: una banda para cada oído en la misma frecuencia, con la curva del oído izquierdo continua y la del derecho discontinua. Ambos oídos las vuelve a unir.\nSelecciona varias bandas con Ctrl o Mayús, o arrastra un recuadro alrededor, para moverlas juntas; Ctrl+A en el gráfico selecciona todas.\nGuardar EQ guarda lo que suena como un EQ guardado que puedes volver a poner, actualizar o gestionar. Vaciar pone cada ganancia a 0 dB y conserva tus bandas; pregunta antes.\nUn preset tuyo (Preset → Nuevo preset) empieza su curva desde un preset o plana; moldeas su curva y su rack en la página DSP, donde se abre en la Curva bajo una barra violeta con Guardar preset y Descartar; con el DSP apagado, la curva se abre en la misma pestaña Preset, bajo esa barra. Elige otro preset o abre otra página y la curva sin guardar se conserva, en una barra con Volver a ella, Guardar preset y Descartar, y sigue ahí después de cerrar FluidEQ. El menú Compartir de su tarjeta lo publica con Compartir con la comunidad…, crea con Copiar enlace para compartir un enlace corto que lo abre en fluideq.com y en FluidEQ, y lo escribe como archivo o curva de Equalizer APO con Exportar…; Importar en la pestaña Preset lee una publicación pegada, un enlace o un archivo. Un preset compartido muestra sus valoraciones en sus notas, en la pestaña Preset: Valorar le da de una a cinco estrellas y unas palabras, y Reportar envía al creador de FluidEQ uno que rompa las reglas.',
   'help.eq.tip':
     'Curvas enumera lo que da forma a esta salida además de tus bandas, cada cosa con su intensidad y su ×. Modo juego, junto al nombre del motor sobre el gráfico, reduce el retardo que añade FluidEQ, para juegos y llamadas; los presets de gaming lo activan. Mientras el EQ está apagado desde su chip, sus bandas se atenúan y no se pueden cambiar por accidente; la pestaña Tono sigue funcionando.',
   'help.eq.keywords':
@@ -229,7 +238,7 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.tabPreset':
     'El preset bajo tus bandas, y los presets para elegir: por género, por uso y los tuyos.',
   'help.eq.tabTone':
-    'Corte graves, Corte agudos, Graves, Medios, Agudos e Inclinación: tono rápido que deja tus bandas como están. Dice Apagado mientras no se usa ninguno.',
+    'Corte graves, Corte agudos, Graves, Medios, Agudos e Inclinación: tono rápido que deja tus bandas como están.',
   'help.eq.bandsCaption': 'Tus bandas',
   'help.eq.bandCaption':
     'La ventana emergente de una banda, mientras mantienes Mayús',
@@ -258,7 +267,7 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.smart':
     'EQ automático: el sonido guardado de cada canción, el sonido de su álbum desde la Biblioteca y, por encima, la Corrección inteligente.',
   'help.eq.clear':
-    'Pone cada ganancia, y el Tono, a 0 dB y conserva tus bandas. Pregunta antes.',
+    'Pone cada ganancia a 0 dB y conserva tus bandas. Pregunta antes.',
   'help.eq.loadEq':
     'El EQ guardado que está puesto, por su nombre. Abre tus EQ guardados para cargar uno, devuelve el puesto a como se guardó o los abre todos para gestionarlos.',
   'help.eq.saveEq':
@@ -284,6 +293,30 @@ const help: Record<keyof typeof en, string> = {
   'help.eq.disable': 'Saca la banda del sonido y conserva sus ajustes.',
   'help.eq.addLeft': 'Añade una banda a medio camino de su vecina más grave.',
   'help.eq.addRight': 'Añade una banda a medio camino de su vecina más aguda.',
+  'help.eq.presetCaption': 'La pestaña Preset, en Género',
+  'help.eq.presetGroups':
+    'Tuyos, donde está Nuevo preset, tus Favoritos, los presets clásicos y todos los géneros, cada uno con cuántos tiene.',
+  'help.eq.presetPeople':
+    'Presets que comparten los miembros en el foro: Destacados, los que elige el creador de FluidEQ, y Comunidad, todos, por Más gustados, Nuevos o Esta semana. Prueba uno antes de quedártelo.',
+  'help.eq.presetTileName': 'Un preset',
+  'help.eq.presetTile':
+    'Púlsalo para que suene; el que suena está iluminado. Su curva corre por su pie, su estrella lo guarda en Favoritos y su menú tiene Editar una copia.',
+  'help.eq.presetNotesName': 'Qué hace',
+  'help.eq.presetNotes':
+    'El preset bajo el puntero, o el que suena: su curva, lo que hace su rack etapa por etapa y, en un género, sus notas y discos donde oírlo.',
+  'help.eq.presetSearch':
+    'Encuentra un preset por su nombre en todos los grupos a la vez, Destacados y Comunidad incluidos.',
+  'help.eq.presetNew':
+    'Crea un preset tuyo, a partir de uno de estos o desde plano.',
+  'help.eq.toneCaption': 'La pestaña Tono',
+  'help.eq.toneDialsName': 'Graves, Medios y Agudos',
+  'help.eq.toneDials':
+    'Abajo, en medio y arriba, como los mandos de un amplificador de alta fidelidad: estantes en 100 Hz y 10 kHz y una campana ancha en 1 kHz, hasta 16 dB en cada sentido. Ctrl+clic devuelve un mando a 0.',
+  'help.eq.toneLineName': 'La línea del Tono',
+  'help.eq.toneCurves':
+    'Donde se apaga y se enciende la línea del Tono, sin tocar los mandos.',
+  'help.eq.toneReset':
+    'Devuelve todos los mandos y los dos cortes a 0. Vaciar, en Tu EQ, deja el Tono como está.',
 
   'help.eqmode.title': 'Modo EQ y diseños de bandas',
   'help.eqmode.intro':
@@ -321,13 +354,13 @@ const help: Record<keyof typeof en, string> = {
   'help.games.intro':
     'Dale a cada juego su propio sonido. Un juego parte de un perfil gaming hecho para él y recibe su propia copia: ajustas la copia en el Laboratorio gaming y el perfil nunca cambia. Cuando el juego pasa al frente, FluidEQ pone su sonido y lo mantiene hasta que cierras el juego, aunque cambies con Alt+Tab entre medias. Después vuelve tu sonido de música.',
   'help.games.steps':
-    'Abre el Laboratorio gaming en la barra de título y pulsa Añadir un juego. Elige uno de tus launchers, un programa abierto ahora, o busca su programa. Parte del perfil gaming que se le sugiere; elige otro en su lista de perfiles gaming cuando quieras. La lista ofrece 32 perfiles para títulos concretos, incluidos Counter-Strike 2, Valorant y Fortnite, además de 9 tipos de juego.\nPulsa Probar ahora para poner el sonido del juego. Elige una parte a la izquierda —el Filtro Juego, EQ, Curva o cualquier etapa DSP— y ajústala ahí mismo. Cada cambio se queda en la copia de este juego.\nGuardar como perfil conserva la copia como uno de tus propios perfiles gaming para otros juegos, actualiza el tuyo, devuelve la copia a su perfil, la renombra o la borra.\nInicia el juego. Una tarjeta en el escritorio dice que su sonido está puesto, y otra dice que tu sonido de música ha vuelto cuando lo cierras. La notificación muestra el nombre del perfil cargado y el del perfil de música cuando se restaura.',
+    'Abre el Laboratorio gaming en la barra de título y pulsa Añadir un juego. Elige uno de tus launchers, un programa abierto ahora, o busca su programa. Parte del perfil gaming que se le sugiere; elige otro en su lista de perfiles gaming cuando quieras. La lista ofrece 32 perfiles para títulos concretos, incluidos Counter-Strike 2, Valorant y Fortnite, además de 9 tipos de juego.\nPulsa Probar ahora para poner el sonido del juego. Elige una parte a la izquierda —el Filtro Juego, la Curva o cualquier otra etapa, agrupadas como en la página DSP— y ajústala ahí mismo. Cada cambio se queda en la copia de este juego. Mientras el sonido del juego está apagado no hay ninguna parte marcada, y pulsar una pone el sonido y la abre.\nGuardar como perfil conserva la copia como uno de tus perfiles gaming para otros juegos, o actualiza el tuyo. Editar abre uno de los tuyos, o una copia de un perfil listo, bajo la misma barra violeta que la copia de un preset, con Guardar perfil y Descartar. Renombrar, en uno de los tuyos, cambia el nombre del propio perfil, Compartir lo comparte, y el menú también devuelve la copia a su perfil o la borra.\nAbre Perfiles de juego para ver los de FluidEQ, Destacados (los que elige FluidEQ) y Comunidad (lo que comparten los miembros). Probar en pone un perfil compartido en el juego que tienes abierto, con una barra sobre el Laboratorio: Usar lo conserva como tuyo, Dejar de probar deja el juego como estaba. Compartir, en cada uno de los tuyos, lo muestra en Comunidad, lo publica en el foro, copia un enlace o lo exporta a un archivo; Importar acepta un código pegado o un archivo, y un enlace se abre en el Laboratorio gaming.\nInicia el juego. Una tarjeta en el escritorio dice que su sonido está puesto, y otra dice que tu sonido de música ha vuelto cuando lo cierras. La notificación muestra el nombre del perfil cargado y el del perfil de música cuando se restaura.',
   'help.games.tip':
     'Mientras suena el sonido de un juego, la página DSP muestra tu rack de música en pausa con un botón para ajustar el juego, y la lista de perfiles queda en reposo, así que nada de lo que hagas ahí puede sobrescribir tu perfil de música con el sonido del juego. El Filtro Juego sube los pasos y las recargas bajos en el momento en que suenan y pasa las voces al frente.',
   'help.games.list':
     'Tus juegos van a la izquierda, con su propio desplazamiento. Arrastra el borde del panel para cambiar su anchura. La chincheta lo pliega a los iconos de los juegos, que lo abren sobre la página mientras el puntero está encima; pulsa la chincheta otra vez para dejarlo abierto. Se recuerdan su anchura y si está plegado.',
   'help.games.keywords':
-    'gaming, gamer, videojuegos, agregar juego, perfiles de juego, por aplicación, automático, launcher, FPS, shooter, competitivo, pasos, pisadas, escuchar pasos, oír pasos, game filter, dialogue, voices, ambience, environment, hooves, laboratorio gaming, gaming lab, perfil gaming, copia',
+    'gaming, gamer, videojuegos, agregar juego, perfiles de juego, por aplicación, automático, launcher, FPS, shooter, competitivo, pasos, pisadas, escuchar pasos, oír pasos, game filter, dialogue, voices, ambience, environment, hooves, laboratorio gaming, gaming lab, perfil gaming, copia, share, sharing, community, featured, copy link, import, export, try, gaming presets',
   'help.games.switch':
     'Deja que un juego al frente ponga su propio sonido. Apagado, tus juegos conservan tu sonido de música.',
   'help.games.add':
@@ -338,7 +371,7 @@ const help: Record<keyof typeof en, string> = {
   'help.games.profile':
     'El perfil gaming del que parte la copia de este juego. Elegir otro le da al juego una copia nueva de él.',
   'help.games.save':
-    'Guarda la copia como perfil nuevo o actualiza uno de los tuyos, la devuelve a su perfil, la renombra o la borra. El perfil en sí nunca cambia.',
+    'Guarda la copia como perfil nuevo o actualiza uno de los tuyos; edita uno de los tuyos, o una copia de uno listo, bajo la barra violeta; renombra, comparte, devuelve la copia a su perfil o la borra. Un perfil listo nunca cambia.',
   'help.games.try':
     'Pone ahora el sonido del juego, para que oigas lo que ajustas. Mientras está puesto, aquí aparece Descargar, que devuelve tu sonido de música.',
   'help.games.statusName': 'Qué se ajustó',
@@ -398,24 +431,28 @@ const help: Record<keyof typeof en, string> = {
   'help.profiles.intro':
     'Cada salida conserva su propio sonido: el EQ, el preset, el Tono, los cortes, el rack DSP, la Sala y la nivelación se guardan con ella y vuelven en cuanto cambias a ella. Los perfiles guardan otros sonidos para la misma salida. Segunda salida suena a la vez en otro dispositivo, con su propio sonido y su propio nivel.',
   'help.profiles.steps':
-    'Comprueba la salida en la parte superior de la tarjeta Salida antes de editar; los auriculares Bluetooth muestran su batería al lado. Nuevo perfil conserva un sonido; Actualizar guarda sus cambios y Restaurar recupera los ajustes guardados.\nEl sonido propio de cada canción está ahora en EQ automático, en la página EQ: una canción conserva su preset, su Tono y su EQ en todas las salidas, y la Biblioteca fija uno para un álbum.\nAbre Segunda salida, activa un dispositivo y ajusta su nivel. Elige su perfil justo debajo, o pulsa Editar sonido para cambiar su sonido en la página EQ sin cambiar la salida principal; Listo o Editar principal te devuelve.\nCada segunda salida sigue el ritmo sola y muestra su retardo en milisegundos; con Compartir audio, el sonido de otro ordenador muestra su propio retardo, red incluida.',
+    'Comprueba la salida en la parte superior de la tarjeta Salida antes de editar; los auriculares Bluetooth muestran su batería al lado. Nuevo perfil conserva un sonido; Actualizar guarda sus cambios y Restaurar recupera los ajustes guardados.\nEl sonido propio de cada canción está ahora en EQ automático, en la página EQ: una canción conserva su preset, su Tono y su EQ en todas las salidas, y la Biblioteca fija uno para un álbum.\nAbre Segunda salida, activa un dispositivo y ajusta su nivel. Elige su perfil justo debajo, o pulsa Editar sonido para cambiar su sonido en la página EQ sin cambiar la salida principal; Listo o Editar principal te devuelve.\nCada segunda salida sigue el ritmo sola y muestra su retardo en milisegundos; con Compartir audio, el sonido de otro ordenador muestra su propio retardo, red incluida.\nCon el FluidEQ Engine, Efectos propios de esta salida enumera lo que el fabricante del auricular o de la tarjeta de sonido pone en ella junto a FluidEQ. Apágalo para oír solo FluidEQ y vuelve a encenderlo para dejarlo todo exactamente como estaba; Windows pide permiso en cada sentido. Lo que suena dentro del dispositivo o en la app de su fabricante queda fuera de cualquier interruptor de Windows: apágalo en esa app. El sonido espacial de Windows, cuando está activado, aparece debajo con su nombre, y solo la página Sonido de Windows lo apaga.\nEl perfil de una segunda salida se renombra con el lápiz que tiene al lado, donde se elige.',
   'help.profiles.tip':
     'Con el Motor FluidEQ, una segunda salida suena directamente desde el motor, y la salida principal nunca la espera. EQ automático empieza desactivado. En la página EQ, el panel empieza con la tarjeta Modo EQ; pliégala para llegar antes a tus salidas.',
   'help.profiles.keywords':
-    'altavoces, bocinas, parlantes, audífonos, cascos, salida de audio, dispositivo de audio, Bluetooth, retraso, desfase, delay, eco, desincronizado, sincronizar audio, varias salidas, múltiples salidas, simultáneo, guardar configuración, salida, perfil, segunda salida, por dispositivo, por salida, cada salida, sonido propio, batería, editar sonido, editar principal',
+    'altavoces, bocinas, parlantes, audífonos, cascos, salida de audio, dispositivo de audio, Bluetooth, retraso, desfase, delay, eco, desincronizado, sincronizar audio, varias salidas, múltiples salidas, simultáneo, guardar configuración, salida, perfil, segunda salida, por dispositivo, por salida, cada salida, sonido propio, batería, editar sonido, editar principal, own effects, maker effects, thx, nahimic, audio enhancements, spatial sound, windows sonic, dolby atmos, dts headphone:x',
   'help.profiles.list':
     'Sonidos que guardaste. ACTIVO marca el que usa esta salida; pulsa otro para cambiar. El lápiz de un perfil lo renombra y su papelera lo elimina, tras preguntar.',
   'help.profiles.update':
     'Guarda tus cambios en el perfil en el que estás. Restaurar, a su lado, devuelve el perfil a como lo guardaste por última vez.',
   'help.profiles.new': 'Crea un perfil nuevo a partir del EQ que tienes ahora.',
   'help.profiles.output':
-    'La salida por la que estás escuchando, con su batería si son auriculares Bluetooth. DESACT. significa que tu EQ no llega a ella; ACTIVO, que Windows está reproduciendo por ella.',
+    'La salida por la que estás escuchando, con el perfil que reproduce y la batería si son auriculares Bluetooth. DESACT. significa que tu EQ no llega a ella; ACTIVO, que Windows está reproduciendo por ella.',
   'help.profiles.onePlayer':
     'Iniciar algo en FluidEQ pausa lo que suena en otra parte del PC, y al revés.',
   'help.profiles.outputs':
     'Tus otras salidas. Activa una para que suene también allí, con su propio sonido, nivel y retardo en milisegundos. Editar sonido cambia su sonido en la página EQ sin cambiar la salida principal.',
   'help.profiles.driver':
     'Un punto de partida suave según con qué escuchas: auriculares de diadema o in-ear, un tamaño o un material de transductor. Déjalo en Sin compensación si el sonido ya está bien.',
+  'help.profiles.own':
+    'Lo que el fabricante de la salida y Windows ponen en ella junto al FluidEQ Engine, cada uno con su nombre. El interruptor los apaga todos o los devuelve exactamente como estaban, con permiso de Windows en cada sentido.',
+  'help.profiles.spatial':
+    'El sonido espacial de Windows en esta salida, por su nombre. Suena junto a FluidEQ, y solo la página Sonido de Windows lo apaga.',
   'help.profiles.sampleHeadset': 'Auriculares (audio USB)',
   'help.profiles.sampleSpeakers': 'Altavoces (Realtek Audio)',
   'help.profiles.sampleMusic': 'Música',
@@ -452,11 +489,11 @@ const help: Record<keyof typeof en, string> = {
   'help.dsp.intro':
     'El rack DSP es una cadena de etapas de estudio. Con el Motor FluidEQ procesa todo lo que suena en el PC; con Equalizer APO, las pistas de audio de la Biblioteca. Mientras FluidEQ está apagado, el rack también lo está.',
   'help.dsp.steps':
-    'Abre DSP y elige una cadena en Cadena completa, arriba: ajusta todas las etapas a la vez. Notas abre las notas de una cadena de género, con ejemplos para escuchar en YouTube.\nPulsa una etapa en el riel para abrirla y enciéndela con su propio interruptor. Su selector de presets ajusta solo esa etapa, y Guardar a su lado guarda solo esa etapa.\nEl Normalizer va aparte de las cadenas: elegir una cadena nunca lo cambia.\nCompara con la etapa apagada a un volumen parecido. Aislar, donde una etapa lo tiene, reproduce solo lo que esa etapa cambia. Ctrl+clic en un dial lo devuelve a su valor.\nGuardar conserva todo el rack como una cadena tuya; Exportar e Importar lo llevan a otro ordenador, y Restablecer devuelve la cadena a como estaba.\nTodos los canales aplica el rack a cada canal de una salida envolvente; el interruptor de al lado enciende o apaga todo el rack.\nDynamics, De-esser, Denoise, la Sala y Crossfade tienen capítulos propios. El filtro de juego está en el Gaming Lab; mientras suena el sonido propio de un juego, esta página descansa para que nada aquí lo sobrescriba.',
+    'Abre DSP y elige una cadena en Cadena completa, arriba: ajusta todas las etapas a la vez. Notas abre las notas de una cadena de género, con ejemplos para escuchar en YouTube.\nPulsa una etapa en el riel para abrirla y enciéndela con su propio interruptor; apagada, sale de la cadena y no añade retardo, y el cambio se funde sin saltos. Su selector de presets ajusta solo esa etapa, y Guardar a su lado guarda solo esa etapa.\nEl Normalizer va aparte de las cadenas: elegir una cadena nunca lo cambia.\nCompara con la etapa apagada a un volumen parecido. Aislar, donde una etapa lo tiene, reproduce solo lo que esa etapa cambia. Ctrl+clic en un dial lo devuelve a su valor.\nGuardar conserva todo el rack como una cadena tuya; Exportar e Importar lo llevan a otro ordenador, y Restablecer devuelve la cadena a como estaba.\nTodos los canales aplica el rack a cada canal de una salida envolvente; el interruptor de al lado enciende o apaga todo el rack, y con él la Curva del preset.\nDynamics, De-esser, Denoise, el EQ de perillas, la Sala y Crossfade tienen capítulos propios. El filtro de juego está en el Gaming Lab; mientras suena el sonido propio de un juego, esta página descansa para que nada aquí lo sobrescriba.\nLa Curva, el primer filtro, es el tono del preset: arrastra sus puntos, usa Añadir banda, Empezar desde otra curva o ajusta su Intensidad. Un punto en el riel marca cada etapa cambiada desde que se eligió la cadena. El Normalizador, el Fundido cruzado y el Master se quedan como los dejaste, incluso mientras una canción o un álbum presta su propio rack.',
   'help.dsp.tip':
     'Lo que suena más fuerte suele parecer mejor solo por sonar más fuerte, así que compara con niveles igualados. Haz Ctrl+clic en un mando para devolverlo a su valor predeterminado.',
   'help.dsp.keywords':
-    'efectos de sonido, limitador, limiter, loudness, LUFS, normalizar volumen, normalización, nivelador de volumen, volumen entre canciones, exciter, amplitud estéreo, ancho estéreo, stereo widener, subgraves, subarmónicos, punch, transitorios, masterización, mastering, clipping, crossfade, gapless, subir volumen, de-esser, desesador, sibilancia, eses, s aguda, voz, pódcast, perfiles, guardar perfil, pasos, oír pasos, footsteps, juegos, sonido de juegos, recargas, ecualización de sonoridad, game, game filter, dialogue, voice clarity, voices forward, ambience, environment, rain, wind, hooves, horses, headset',
+    'efectos de sonido, limitador, limiter, loudness, LUFS, normalizar volumen, normalización, nivelador de volumen, volumen entre canciones, exciter, amplitud estéreo, ancho estéreo, stereo widener, subgraves, subarmónicos, punch, transitorios, masterización, mastering, clipping, crossfade, gapless, subir volumen, de-esser, desesador, sibilancia, eses, s aguda, voz, pódcast, perfiles, guardar perfil, pasos, oír pasos, footsteps, juegos, sonido de juegos, recargas, ecualización de sonoridad, game, game filter, dialogue, voice clarity, voices forward, ambience, environment, rain, wind, hooves, horses, headset, delay, latency, lag, retardo, retraso, latencia, retardo de procesamiento',
   'help.dsp.normalizer':
     'Iguala el nivel de la fuente antes de cualquier efecto: Sonoridad, True Peak o apagado. Elegir una cadena nunca lo cambia.',
   'help.dsp.denoise':
@@ -465,6 +502,8 @@ const help: Record<keyof typeof en, string> = {
   'help.dsp.bassForge':
     'Añade una octava real por debajo del bajo, o sus armónicos para altavoces pequeños.',
   'help.dsp.equaliser': 'Quince bandas paramétricas, con fase mínima o lineal.',
+  'help.dsp.knobEq':
+    'Graves, medios y agudos en perillas, con Textura para dar color analógico.',
   'help.dsp.bassPunch':
     'Moldea el ataque, el sostenimiento y el florecimiento del bajo.',
   'help.dsp.dimension': 'Ensancha la imagen estéreo sin cambiar la suma mono.',
@@ -481,13 +520,15 @@ const help: Record<keyof typeof en, string> = {
     'Cadenas listas para música, géneros, dispositivos y reparaciones. Elegir una ajusta todas las etapas a la vez.',
   'help.dsp.chainActionsName': 'Acciones de la cadena',
   'help.dsp.chainActions':
-    'Restablecer devuelve la cadena; Guardar conserva el rack como una cadena tuya; Exportar e Importar lo llevan a otro ordenador.',
+    'Restablecer devuelve la cadena; Guardar conserva el rack como una cadena tuya; Exportar e Importar lo llevan a otro ordenador. Actualizar aparece mientras uno de tus presets suena modificado, y pone en él el sonido que suena; los presets de FluidEQ nunca se cambian.',
   'help.dsp.switchesName': 'Interruptores del rack',
   'help.dsp.switches':
     'Todos los canales aplica el rack a cada canal de una salida envolvente, o solo al par frontal; Encendido activa todo el rack.',
   'help.dsp.stagePresetName': 'Preset de la etapa',
   'help.dsp.stagePreset':
     'Los presets propios de la etapa abierta, con sus flechas, Restablecer y Guardar, que afectan solo a esta etapa.',
+  'help.dsp.tune':
+    'Un chat que mide una referencia que nombras y pone un borrador del rack para que lo escuches. Tiene su propio capítulo.',
 
   'help.room.title': 'La Sala: surround en los auriculares',
   'help.room.intro':
@@ -551,12 +592,12 @@ const help: Record<keyof typeof en, string> = {
 
   'help.graph.title': 'La gráfica y sus controles',
   'help.graph.intro':
-    'El gráfico de respuesta dibuja tus curvas de EQ sobre el sonido en vivo. Sus opciones descansan fuera de la vista y vuelven bajo el puntero: la leyenda en una esquina, Vista y pantalla completa en la otra, y al pie la galería de aspectos, el del gráfico en el centro con sus interruptores, el anterior y el siguiente en los extremos. Lo que ofrece la galería cambia con el aspecto: un estilo estándar o una escena.',
+    'El gráfico de respuesta dibuja tus curvas de EQ sobre el sonido en vivo. Sus opciones descansan fuera de la vista y vuelven bajo el puntero: la leyenda en una esquina y, al pie, la galería de aspectos, el del gráfico en el centro con sus interruptores, Vista y pantalla completa, el anterior y el siguiente en los extremos. Lo que ofrece la galería cambia con el aspecto: un estilo estándar o una escena.',
   'help.graph.steps':
-    'Haz clic en el nombre del aspecto para elegir un estilo o una escena. Las flechas de al lado, Espacio y Ctrl+Espacio los recorren.\nAbre Vista para lo que dibuja la gráfica —cada dibujo tiene su interruptor, también cada curva—, el rango de frecuencias, la altura y la posición de la onda y Cómo se dibuja: la tasa de fotogramas (todos los que ofrece tu pantalla, o 60, 30 o 15, fija en 60 con batería) y la Calidad: Automática, Equilibrada o Completa. Los estilos estándar guardan sus propias opciones, aparte de las escenas.\nUna escena añade sus propios controles a Vista —lo que su autor dejó para que ajustes— y Usar su onda original devuelve la onda a la altura y posición que eligió ese autor.\nHaz doble clic en la gráfica para que llene la pantalla, y otra vez para volver. En pantalla completa, el borde superior de la ventana trae la cabecera y el inferior los controles de reproducción; un clic los guarda.\nTeclas: Ctrl+F pantalla completa, Esc volver, Ctrl+G la cuadrícula, Ctrl+W y Ctrl+S recorren Solo onda, Onda con curvas y Solo curvas, Ctrl+I hacia dónde mira la onda, Ctrl+A todas las bandas. Sobre el punto de una banda, arrastra para moverla, usa las flechas para ajustarla y haz clic derecho para su menú; Ctrl+rueda cambia la Q de un punto seleccionado.\nPulsa el nombre de una curva en la leyenda de la gráfica para ocultar o mostrar su dibujo. Esto no cambia el sonido. Quita o cambia la capa en Curvas cuando quieras cambiar lo que oyes.',
+    'Haz clic en el nombre del aspecto para elegir un estilo o una escena. Las flechas de al lado, Espacio y Ctrl+Espacio los recorren.\nAbre Vista para lo que dibuja la gráfica —cada dibujo tiene su interruptor, también cada curva—, el rango de frecuencias, la altura y la posición de la onda y Cómo se dibuja: la tasa de fotogramas (todos los que ofrece tu pantalla, o 60, 30 o 15, fija en 60 con batería) y la Calidad: Automática, Equilibrada o Completa. Los estilos estándar guardan sus propias opciones, aparte de las escenas.\nLos controles de una escena —lo que su autor dejó para que ajustes—, sus colores y los de la ventana están en Editar estilo, junto a su nombre; Usar su onda original, en Vista, devuelve la onda a la altura y posición que eligió ese autor.\nHaz doble clic en la gráfica para que llene la pantalla, y otra vez para volver. En pantalla completa, el borde superior de la ventana trae la cabecera y el inferior los controles de reproducción; un clic los guarda.\nTeclas: Ctrl+F pantalla completa, Esc volver, Ctrl+G la cuadrícula, Ctrl+W y Ctrl+S recorren Solo onda, Onda con curvas y Solo curvas, Ctrl+I hacia dónde mira la onda, Ctrl+A todas las bandas. Sobre el punto de una banda, arrastra para moverla, usa las flechas para ajustarla y haz clic derecho para su menú; Ctrl+rueda cambia la Q de un punto seleccionado.\nPulsa el nombre de una curva en la leyenda de la gráfica para ocultar o mostrar su dibujo. Esto no cambia el sonido. Quita o cambia la capa en Curvas cuando quieras cambiar lo que oyes.\nBajo cualquier página salvo EQ, la gráfica comparte una tarjeta con la página, con pestañas en su parte superior: Gráfica, y luego Tu EQ, Preset y Tono, las de la página del EQ. Cada una se abre en el lugar de la gráfica, así que tus bandas, un preset o el Tono están a mano sin salir de la página, y cada página recuerda su pestaña.',
   'help.graph.tip': 'Todo esto cambia solo el dibujo, nunca tu sonido.',
   'help.graph.keywords':
-    'analizador de espectro, FPS, cuadros por segundo, frames, tasa de refresco, forma de onda, rejilla, tiempo real, fullscreen, atajos, atajos de teclado, doble clic, ampliada, etiquetas, etiquetas de bandas, etiquetas del eq, teclado, flechas, teclas de flecha, gráficos, resolución, suavizado, galería, leyenda, rango de frecuencias, inclinación del analizador',
+    'analizador de espectro, FPS, cuadros por segundo, frames, tasa de refresco, forma de onda, rejilla, tiempo real, fullscreen, atajos, atajos de teclado, doble clic, ampliada, etiquetas, etiquetas de bandas, etiquetas del eq, teclado, flechas, teclas de flecha, gráficos, resolución, suavizado, galería, leyenda, rango de frecuencias, inclinación del analizador, pestañas, tu eq, preset, tono, eq en cada página',
   'help.graph.stripCaption': 'Con un estilo estándar',
   'help.graph.legend':
     'El nombre de cada curva dibujada, y Salida en vivo para la onda. Pulsa uno para ocultar o mostrar su dibujo; el sonido no cambia.',
@@ -570,7 +611,8 @@ const help: Record<keyof typeof en, string> = {
     'Cambia de estilo a intervalos de entre 10 segundos y 2 minutos.',
   'help.graph.colouring':
     'Colorea el estilo: Auto, Plano, Frecuencia, Nivel o Calor.',
-  'help.graph.newLook': 'Diseña un estilo propio a partir de este.',
+  'help.graph.newLook':
+    'Cambia los colores, el movimiento y los picos de este estilo. Guardar cambia el estilo, Guardar copia hace uno tuyo y Restaurar original devuelve el de FluidEQ.',
   'help.graph.gridName': 'Cuadrícula',
   'help.graph.grid': 'Muestra u oculta la cuadrícula y las escalas.',
   'help.graph.hintName': 'Cómo editar en el gráfico',
@@ -586,6 +628,8 @@ const help: Record<keyof typeof en, string> = {
   'help.graph.likeName': 'Me gusta',
   'help.graph.like':
     'Da me gusta a la escena que suena y suma puntos a quien la hizo. En una escena tuya muestra cuántos me gusta tiene.',
+  'help.graph.editLook':
+    'Lo que esta escena te deja cambiar: sus controles, sus colores, cómo responde a la música y los colores de la ventana.',
   'help.graph.lighting': 'Ilumina tus dispositivos RGB con esta escena.',
   'help.graph.viewCaption': 'El menú Vista',
   'help.graph.fullscreen': 'La gráfica ocupa toda la pantalla.',
@@ -598,7 +642,7 @@ const help: Record<keyof typeof en, string> = {
   'help.graph.range':
     'Cuánto espectro abarca el gráfico: 10 Hz–20 kHz de entrada, 20 Hz–20 kHz, 10 Hz–30 kHz, o 20 Hz–16 kHz, donde las grabaciones tienen sonido. Sin cuadrícula abarca 20 Hz–16 kHz.',
   'help.graph.slope':
-    'Inclina el analizador hasta 6 dB por octava, para que la música, que cae hacia los agudos, se vea más plana. Desactivado por defecto; solo en estilos que dibujan el analizador.',
+    'Inclina el analizador, y el espectro que oye cada escena, hasta 6 dB por octava, para que la música, que cae hacia los agudos, se vea más plana. Desactivado por defecto; los estilos estándar que no dibujan el analizador lo ignoran.',
   'help.graph.meter': 'El medidor de salida del panel izquierdo.',
   'help.graph.drawing':
     'Fotogramas y Calidad, por separado para los estilos estándar y las escenas.',
@@ -610,17 +654,17 @@ const help: Record<keyof typeof en, string> = {
   'help.looks.intro':
     'Los estilos estándar son dibujos gratuitos del sonido en directo que puedes colorear y diseñar a tu gusto: Onda espectral para un trazo limpio, Barras LED y Barras neón para dar pegada, y Horizonte, Torres de cristal y Eco para escenas completas. Las escenas son imágenes vivas dibujadas en la tarjeta gráfica, como Alpino, Aurora, Floración y Ciudad de neón, en las que los graves, el ritmo y los agudos mueven cada uno algo distinto.',
   'help.looks.steps':
-    'Haz clic en el nombre del estilo que hay sobre la gráfica. Elige una sección a la izquierda, o busca en todo a la vez.\nCon «De» ves solo los de FluidEQ, las escenas de los miembros o los tuyos. Si una escena todavía no es tuya aparece bloqueada, y al elegirla se explica cómo conseguirla.\nCon un estilo estándar, pulsa Nuevo estilo para cambiar sus colores, su movimiento y sus picos, y guárdalo; aparecerá en «De: Tuyos». Sus colores son un degradado: elige uno ya hecho, o pulsa la barra para añadir un punto, arrástralo y haz clic en él para su color. Textura le pone encima un patrón o una imagen con el Tamaño del mosaico que elijas, y Se mueve con la música la hace moverse.',
+    'Haz clic en el nombre del estilo que hay sobre la gráfica. Elige una sección a la izquierda, o busca en todo a la vez.\nCon «De» ves solo los de FluidEQ, las escenas de los miembros o los tuyos. Si una escena todavía no es tuya aparece bloqueada, y al elegirla se explica cómo conseguirla.\nCon un estilo estándar, pulsa Editar estilo para cambiar sus colores, su movimiento y sus picos. Guardar cambia el propio estilo, Guardar copia hace uno tuyo en «De: Tuyos» y Restaurar original devuelve el de FluidEQ. Sus colores son un degradado: elige uno ya hecho, o pulsa la barra para añadir un punto, arrástralo y haz clic en él para su color. Textura le pone encima un patrón o una imagen con el Tamaño del mosaico que elijas, y Se mueve con la música la hace moverse. Cuerpo corta la figura en Segmentos, Píxeles, Lámparas o Estratos con el Tamaño de celda que elijas, Luz la vuelve Cristal, Satén o un Brillo que se mueve, Pulso del ritmo la enciende en cada golpe, y Partículas suelta Chispas, Motas o Copos.\nApunta a un aspecto y pulsa su estrella para guardarlo en Favoritos, bajo Todo; los Favoritos se guardan en este equipo, y Nuevas y actualizadas lleva un destello. El editor de un estilo muestra solo los ajustes que usa ese estilo, y el Espectrograma también acepta una textura o una imagen.',
   'help.looks.tip':
-    'Una escena trae sus propios colores: ajusta su ataque y su liberación en Vista. Los estilos estándar tienen sus propios ajustes de gráficos en Vista, aparte de las escenas, los dos en calidad Automática de entrada, y las escenas se dibujan en la tarjeta gráfica rápida. Si una escena no puede funcionar en este ordenador, la gráfica dibuja un estilo gratuito en lugar de quedarse en blanco.',
+    'Una escena trae sus propios colores: sus controles, sus colores, su ataque y su liberación están en Editar estilo, junto a su nombre. Los estilos estándar tienen sus propios ajustes de gráficos en Vista, aparte de las escenas, los dos en calidad Automática de entrada, y las escenas se dibujan en la tarjeta gráfica rápida. Si una escena no puede funcionar en este ordenador, la gráfica dibuja un estilo gratuito en lugar de quedarse en blanco.',
   'help.looks.keywords':
-    'apariencia, aspecto, look, skins, personalizar, personalización, animaciones, escena, escenas, visualizador, visualización, gráficos, ajustes de gráficos, resolución, calidad',
+    'apariencia, aspecto, look, skins, personalizar, personalización, animaciones, escena, escenas, visualizador, visualización, gráficos, ajustes de gráficos, resolución, calidad, favourites, favorites, star, starred, cuerpo, segmentos, píxeles, lámparas, led, estratos, luz, cristal, satén, brillo, pulso del ritmo, partículas, chispas, motas, copos',
   'help.looks.searchName': 'Buscar',
   'help.looks.search':
     'Encuentra estilos y escenas por nombre, creador o categoría.',
   'help.looks.placesName': 'Secciones',
   'help.looks.places':
-    'Todo, Nuevas y actualizadas, los tipos de estilo y cada categoría de escenas, cada uno con cuántos tiene.',
+    'Todo, Favoritos (todos los aspectos con estrella), Nuevas y actualizadas, los tipos de estilo y cada categoría de escenas, cada uno con cuántos tiene.',
   'help.looks.from': 'Quién lo hizo: FluidEQ, los miembros o tú.',
   'help.looks.viewName': 'Vista y orden',
   'help.looks.view':
@@ -630,17 +674,18 @@ const help: Record<keyof typeof en, string> = {
 
   'help.plus.title': 'Tu cuenta, Plus y los créditos',
   'help.plus.intro':
-    'La cuenta es opcional: todo lo que era gratis funciona en este equipo sin ella. Con la sesión iniciada, la pestaña Escenas reúne la Galería, el Estudio y la Iluminación dinámica. Plus, la suscripción de escenas, reproduce todas las escenas de la Galería mientras seas miembro, tanto en FluidEQ como en FluidWallpapers. Un crédito conserva una escena para siempre, con o sin Plus; una cuenta confirmada recibe 1 crédito gratis, y los paquetes de créditos se pagan una sola vez.',
+    'La cuenta es opcional: todo lo que era gratis funciona en este equipo sin ella. Con la sesión iniciada, Plus, en la barra de título, reúne Destacados, la Galería de escenas, donde Crear escena abre el Estudio, un estante para cada tipo de look para el propio FluidEQ y la Iluminación dinámica. La suscripción Plus reproduce todas las escenas de la Galería mientras seas miembro, tanto en FluidEQ como en FluidWallpapers, y te da cada look desde el día en que entra en Plus. Un crédito conserva una escena para siempre, con o sin Plus; una cuenta confirmada recibe 1 crédito gratis, y los paquetes de créditos se pagan una sola vez.',
   'help.plus.steps':
-    'Abre la pestaña Escenas y pulsa Iniciar sesión, o Crea tu cuenta gratis y escribe el código de seis dígitos que llega a tu correo. Una vez dentro, tu cuenta es la tarjeta al pie de la columna izquierda de la pestaña.\nElige Galería. Abre una escena, mírala y pulsa Conseguir para conservarla para siempre con un crédito, o hazte Plus para tenerlas todas.\nPara Plus, pulsa Hazte Plus en la cabecera de la Galería y elige mensual o anual; se paga en Stripe, en tu navegador. Gestionar Plus, en tu cuenta, lo cambia o lo cancela, y Renovar Plus retoma uno cancelado.\nPara tener más créditos, abre tu cuenta desde esa tarjeta y elige un paquete. Se paga una sola vez en Stripe, en tu navegador.',
+    'Abre Plus y pulsa Iniciar sesión, o Crea tu cuenta gratis y escribe el código de seis dígitos que llega a tu correo. Una vez dentro, tu cuenta es la tarjeta al pie de la columna izquierda de la pestaña.\nElige Escenas. Abre una escena, mírala y pulsa Conseguir para conservarla para siempre con un crédito, o hazte Plus para tenerlas todas.\nPara Plus, pulsa Hazte Plus en la cabecera de la Galería y elige mensual o anual; se paga en Stripe, en tu navegador. Gestionar Plus, en tu cuenta, lo cambia o lo cancela, y Renovar Plus retoma uno cancelado.\nPara tener más créditos, abre tu cuenta desde esa tarjeta y elige un paquete. Se paga una sola vez en Stripe, en tu navegador.\n¿Nunca has tenido Plus? Prueba Plus gratis, en la misma página, te da una semana entera sin tarjeta. Termina sola.\nTemas de ventana, pieles del DSP, estilos de gráfica, perillas, deslizadores, ondas de arriba y medidores son looks para el propio FluidEQ, cada tipo en su propio estante; Destacados abre con un desfile de lo más nuevo. Ponte uno que tengas desde su tarjeta, su página o Tuyos; Comprar se queda uno para siempre con créditos, y uno que aún está en camino, en Próximamente, se puede comprar antes de su día y llega ese día. Un look nunca cambia el sonido.\nUn tema de ventana viste toda la ventana, con sus teclas, interruptores, deslizadores, menús y diálogos, y pone el estilo de gráfica, las perillas, los deslizadores, la onda de arriba y el medidor que trae. La columna Aspecto del menú ≡ lista lo que llevas: pulsa una parte para elegir otra, o su × para quitártela.',
   'help.plus.tip':
-    'La app nunca ve tu tarjeta. Los paquetes de créditos se pagan una sola vez; Plus se renueva hasta que lo canceles, y una vez cancelado todas las escenas siguen sonando hasta la fecha indicada. Cuando Plus termina, las escenas que reproducía se detienen y salen de este equipo, y una escena que conservaste con un crédito sigue siendo tuya. Una cuenta puede tener la sesión abierta en hasta cinco equipos.',
+    'La app nunca ve tu tarjeta. Los paquetes de créditos se pagan una sola vez; Plus se renueva hasta que lo canceles, y una vez cancelado todas las escenas siguen sonando hasta la fecha indicada. Cuando Plus termina, las escenas y los looks que daba se detienen y salen de este equipo, y lo que conservaste con créditos sigue siendo tuyo. Una cuenta puede tener la sesión abierta en hasta cinco equipos.',
   'help.plus.keywords':
     'cuenta, iniciar sesión, entrar, registrarse, crear cuenta, créditos, crédito, paquete, comprar, precio, precios, coste, pago, pagar, premium, de pago, escena, suscripción, cancelar, membresía, miembro, código de correo, plus, hazte plus, gestionar plus, renovar plus, suscripción, mensual, anual, fluidwallpapers',
   'help.plus.visualizers':
     'Escenas de FluidEQ y de los miembros, listas para tu música.',
-  'help.plus.studio': 'Crea tus propias escenas con tu IA.',
   'help.plus.lighting': 'Tus dispositivos RGB siguen la escena.',
+  'help.plus.looks':
+    'Looks para el propio FluidEQ, con créditos, o con Plus desde el día en que cada uno entra.',
   'help.plus.fold':
     'Contrae la barra dejando solo sus iconos; se vuelve a abrir al pasar el ratón por encima.',
   'help.plus.offerCaption': 'Plus, en la cabecera de la galería',
@@ -655,9 +700,9 @@ const help: Record<keyof typeof en, string> = {
   'help.gallery.intro':
     'La galería reúne las escenas de FluidEQ y las que publican los miembros. Cualquier cuenta puede explorar la galería. Si una escena tiene una vista previa publicada, el vídeo de diez segundos sin sonido se repite hasta que cambias de escena. Si no tiene vídeo, verás su portada. Las escenas que consigues con un crédito se reproducen con tu música y se quedan en tus estilos. Con Plus suenan todas sus escenas; sin él, la galería se abre en Plus.',
   'help.gallery.steps':
-    'Abre Escenas → Galería. Busca, ordena por Más gustadas, Esta semana o Más nuevas, o elige una categoría.\nAbre una escena y pulsa Conseguir para quedártela con un crédito, y después Poner en la gráfica. Las flechas, o ← y →, pasan de una escena a otra.\nDale me gusta con el corazón a las escenas que tienes, y denuncia la que no debería estar ahí.',
+    'Abre Plus → Escenas. Busca, ordena por Más gustadas, Esta semana o Más nuevas, o pulsa la tecla de categorías para un panel con todas y elige una.\nAbre una escena y pulsa Conseguir para quedártela con un crédito, y después Poner en la gráfica. Las flechas, o ← y →, pasan de una escena a otra.\nDale me gusta con el corazón a las escenas que tienes, y denuncia la que no debería estar ahí.',
   'help.gallery.tip':
-    'Las escenas de tus estilos se actualizan solas, y la página de cada escena muestra la versión en la que está y sus novedades; solo se reproduce la última versión. Una escena que publicas aparece cuando la aprueba el creador de FluidEQ. Abrir en el Estudio muestra cómo están hechas las escenas de FluidEQ. Una escena 3D lo dice en su tarjeta y en su página, con las teclas que mueven su cámara. Mientras suena una escena, Vista → Colores de la ventana elige lo que lleva la ventana: Original, Colores o Ambiente.',
+    'Las escenas de tus estilos se actualizan solas, y la página de cada escena muestra la versión en la que está y sus novedades; solo se reproduce la última versión. Una escena que publicas aparece cuando la aprueba el creador de FluidEQ. Abrir en el Estudio muestra cómo están hechas las escenas de FluidEQ. Una escena 3D lo dice en su tarjeta y en su página, con las teclas que mueven su cámara. Mientras suena una escena, Editar estilo → Colores de la ventana elige lo que lleva la ventana: Original, Colores o Ambiente.',
   'help.gallery.keywords':
     'descargar escenas, galería de escenas, descargar visualizadores, agregar escenas, gratis, comunidad, likes, reportar, populares, tendencias',
   'help.gallery.search': 'Encuentra escenas y creadores.',
@@ -665,7 +710,10 @@ const help: Record<keyof typeof en, string> = {
   'help.gallery.sort':
     'Las más gustadas, las más gustadas esta semana o las más nuevas.',
   'help.gallery.categoriesName': 'Categorías',
-  'help.gallery.categories': 'Muestra un solo tipo de escena.',
+  'help.gallery.categories':
+    'Abre un panel con todas las categorías, su marca y cuántas escenas tiene cada una; elige una para ver solo ese tipo.',
+  'help.gallery.app':
+    'Muestra las escenas hechas para FluidEQ, las hechas para FluidWallpapers o ambas.',
   'help.gallery.mine': 'Las escenas que has publicado, con sus me gusta.',
   'help.gallery.cardName': 'Una escena',
   'help.gallery.card':
@@ -681,18 +729,18 @@ const help: Record<keyof typeof en, string> = {
   'help.studio.intro':
     'El Estudio convierte una descripción en una escena. Tu propio asistente de IA escribe la escena en una carpeta de proyecto, y FluidEQ reproduce cada versión con tu música en cuanto se guarda. El Estudio es gratis para todas las cuentas.',
   'help.studio.steps':
-    'Abre Escenas → Estudio, pulsa Proyecto nuevo… y ponle un nombre; FluidEQ crea su carpeta con una escena que ya se mueve.\nDescribe tu idea, abre la carpeta en tu asistente de IA y pega el prompt que copias con Copiar prompt para IA.\nO escribe qué debe cambiar en el chat junto al escenario: Claude Code en este equipo, con tu propio plan, edita la escena y reproduce cada versión. Cada respuesta guarda su versión, con Recuperar.\nMira el escenario mientras se guardan los archivos y usa las señales de prueba. Después pulsa Añadir a mis estilos, Publicar… o Exportar…\nEn Publicar…, escribe una línea sobre la escena o pulsa Escribir con IA, y luego Enviar a revisión: FluidEQ graba al enviar la vista previa de diez segundos sin sonido para la Galería con la canción de demostración.',
+    'Abre Plus → Escenas, pulsa Crear escena y luego Proyecto nuevo… y ponle un nombre; FluidEQ crea su carpeta con una escena que ya se mueve.\nDescribe tu idea, abre la carpeta en tu asistente de IA y pega el prompt que copias con Copiar prompt para IA.\nO escribe qué debe cambiar en el chat junto al escenario: Claude Code en este equipo, con tu propio plan, edita la escena y reproduce cada versión. Cada respuesta guarda su versión, con Recuperar. Un chat vacío ofrece ideas para empezar, sobre todo visualizaciones de audio, y con una escena abierta, cambios que probar. El + de su cuadro de mensaje añade una imagen, enseña cuatro ideas que se mueven con tu música para elegir o mezclar, o elige una habilidad para ese mensaje, como medidores LED o vidrio. Si pides algo abierto, primero pregunta por dónde ir.\nMira el escenario mientras se guardan los archivos y usa las señales de prueba. Después pulsa Añadir a mis estilos, Publicar… o Exportar…\nEn Publicar…, escribe una línea sobre la escena o pulsa Escribir con IA, y luego Enviar a revisión: FluidEQ graba al enviar la vista previa de diez segundos sin sonido para la Galería con la canción de demostración.\nLas flechas junto al nombre del proyecto recorren tus proyectos, con dónde estás entre ellos, como 3 de 23. La placa del escenario abre el rango de frecuencias y la pendiente de la gráfica, el mismo ajuste que el menú Vista de la gráfica, y Ctrl+G muestra u oculta la cuadrícula del escenario.\nAl abrir Publicar…, una escena de gráfica se comprueba en Cuadrícula y escala: cada frecuencia en su línea de la cuadrícula y cada nivel en la escala de dB, en diez lugares y a tres niveles, uno de ellos con la pendiente puesta, y hasta los bordes de la gráfica, más allá de 20 Hz y 20 kHz. Si algo falla, Publicar dice qué en tu idioma, y Pedirle al chat que lo arregle se lo pasa al chat de la escena.\nEn Ajustar, justo después de un Restablecer, el mismo botón dice Deshacer y devuelve lo que había, también el trabajo de la IA.',
   'help.studio.tip':
-    'Haz doble clic en el escenario para verlo a pantalla completa. Ver por dentro una escena de FluidEQ… abre una de las escenas de FluidEQ para aprender de ella; no se puede publicar. Las escenas que parpadean demasiado o son demasiado pesadas quedan bloqueadas. Una escena que publicas la lee antes el creador de FluidEQ, y una vez aprobada suena gratis para ti en todas partes. Una escena se puede publicar con hasta 10 MB, y un chat se vuelve a abrir donde lo dejaste.',
+    'Haz doble clic en el escenario para verlo a pantalla completa. Ver por dentro una escena de FluidEQ… abre una de las escenas de FluidEQ para aprender de ella; no se puede publicar. Las escenas que parpadean demasiado o son demasiado pesadas quedan bloqueadas. Una escena que publicas la lee antes el creador de FluidEQ, y una vez aprobada suena gratis para ti en todas partes. Una escena se puede publicar con hasta 10 MB, y un chat se vuelve a abrir donde lo dejaste. La IA del Estudio se especializa en visualizadores para tu música sobre la cuadrícula del EQ, y aun así crea lo que le pidas. El chat de un proyecto es el mismo chat en el Estudio de FluidWallpapers; mientras FluidWallpapers responde en él, lo que envías espera su turno.',
   'help.studio.keywords':
-    'crear escenas, hacer visualizadores, shader, GLSL, programar, ChatGPT, Claude, Gemini, inteligencia artificial, editor de escenas, creador de visualizadores, subir escena, chat, chat del estudio, pedir un cambio, claude code, recuperar, versiones',
+    'crear escenas, hacer visualizadores, shader, GLSL, programar, ChatGPT, Claude, Gemini, inteligencia artificial, editor de escenas, creador de visualizadores, subir escena, chat, chat del estudio, pedir un cambio, claude code, recuperar, versiones, grid and scale, frequency range, slope, ctrl+g, undo, reset, fluidwallpapers chat',
   'help.studio.project':
     'Tus proyectos y escenas de FluidEQ para ver por dentro.',
   'help.studio.stageName': 'Escenario',
   'help.studio.stage':
-    'La escena, reproduciéndose con tu música. Haz doble clic para verla a pantalla completa.',
+    'La escena, reproduciéndose con tu música. Haz doble clic para verla a pantalla completa. Su placa abre el rango de frecuencias y la pendiente de la gráfica, y Ctrl+G muestra u oculta su cuadrícula.',
   'help.studio.hears':
-    'Lo que recibe la escena: nivel, golpe, graves, medios, agudos.',
+    'Lo que recibe la escena: nivel, golpe, graves, medios, agudos. El espectro va desde 10 Hz hasta el límite de la salida, rayado donde no hay medición.',
   'help.studio.tabs':
     'Ajustar prueba la onda y los ajustes propios de la escena, Código muestra su código a medida que tu IA lo guarda, Rendimiento cómo funciona aquí, y debajo está abierto Lo que escucha ahora.',
   'help.studio.chat':
@@ -702,11 +750,11 @@ const help: Record<keyof typeof en, string> = {
 
   'help.desktop.title': 'Fondos de escritorio',
   'help.desktop.intro':
-    'FluidEQ dibuja las escenas en su gráfica, sus reproductores y el Estudio. Para poner una detrás de los iconos del escritorio, en un monitor o en todos, usa FluidWallpapers, su aplicación hermana.',
+    'FluidEQ dibuja escenas en su gráfica, sus reproductores y el Estudio. Los fondos de escritorio, los fondos 3D y las escenas con palabras viven en FluidWallpapers, su app compañera, en un monitor o en todos.',
   'help.desktop.steps':
-    'Descarga FluidWallpapers desde fluidwallpapers.com. FluidEQ te lleva allí desde el menú Vista de la gráfica mientras hay una escena en ella, y desde el final de Escenas → Galería.\nInicia sesión en FluidWallpapers con la misma cuenta: Plus reproduce allí también todas las escenas.\nCon FluidWallpapers instalado, esos mismos botones lo abren.',
+    'Consigue FluidWallpapers en fluidwallpapers.com. Mientras hay una escena en la gráfica, ¿Quieres una escena en tu escritorio? en el menú Vista de la gráfica abre allí esa escena; el pie del panel de Plus también lleva a ella.\nInicia sesión en FluidWallpapers con la misma cuenta: Plus reproduce allí también todas las escenas.\nCuando FluidWallpapers está instalado, esos mismos botones lo abren.',
   'help.desktop.tip':
-    'Una sola suscripción para FluidEQ y FluidWallpapers: hazte Plus en cualquiera de las dos y vale en ambas.',
+    'Una sola suscripción Plus y un solo saldo de créditos para FluidEQ y FluidWallpapers: con la misma cuenta cuentan en las dos apps.',
   'help.desktop.keywords':
     'fondo de pantalla, wallpaper, fondo animado, live wallpaper, varios monitores, segundo monitor, dos monitores, Wallpaper Engine, fluidwallpapers',
 
@@ -714,7 +762,7 @@ const help: Record<keyof typeof en, string> = {
   'help.lighting.intro':
     'Con la Iluminación dinámica, tu teclado, ratón, alfombrilla, auriculares y soporte se iluminan con la escena de la gráfica, mediante Windows Dynamic Lighting y Razer Chroma. Está en beta, así que cuéntanos cómo se comportan tus dispositivos.',
   'help.lighting.steps':
-    'Abre Escenas → Iluminación dinámica y actívala, o pulsa el botón de iluminación junto a una escena en la gráfica.\nElige el estilo de iluminación de esta escena (Escena, Onda de color, Espectro u Onda al ritmo) y ajusta su brillo y a qué responde.\nHaz clic en un dispositivo de Tus dispositivos para ajustarlo por separado; con Todos los dispositivos vuelves a ajustarlos todos.',
+    'Abre Plus → Iluminación dinámica y actívala, o pulsa el botón de iluminación junto a una escena en la gráfica.\nElige el estilo de iluminación de esta escena (Escena, Onda de color, Espectro u Onda al ritmo) y ajusta su brillo y a qué responde.\nHaz clic en un dispositivo de Tus dispositivos para ajustarlo por separado; con Todos los dispositivos vuelves a ajustarlos todos.',
   'help.lighting.tip':
     'Si Windows reserva un dispositivo para otra app, la página te dice qué ajuste cambiar y lo abre por ti. Los dispositivos Razer necesitan Razer Synapse abierto, con Chroma Apps activado.',
   'help.lighting.keywords':
@@ -756,11 +804,11 @@ const help: Record<keyof typeof en, string> = {
   'help.library.intro':
     'La Biblioteca reúne la música y los vídeos de tus unidades en una página: los estantes en la barra lateral, una barra para encontrarlos y ordenarlos, y debajo dónde estás. Las portadas y los datos salen de las etiquetas de los archivos, que el editor de etiquetas corrige.',
   'help.library.steps':
-    'Pulsa Añadir carpeta al pie de la barra lateral y elige la carpeta de tu música. La línea de estado bajo la página dice cuándo la Biblioteca está al día.\nElige un estante: Álbumes, Artistas, Géneros, Canciones, Carpetas (tus carpetas se abren como árbol debajo), Vídeos o una lista. Un vídeo se reproduce en la página, con una pestaña Subtítulos para sus subtítulos.\nBusca desde la barra, muestra el estante en Detalles, Cuadrícula o Cover Flow, y ordénalo con Ordenar. Las flechas vuelven atrás y adelante por donde has estado.\nAbre un álbum, un artista o una carpeta para ver sus canciones. El nombre de un artista, esté donde esté, abre su página: sus álbumes y todas las canciones en las que aparece.\nPara corregir etiquetas, haz clic derecho en una canción, en varias o en un álbum y elige Editar etiquetas (Ctrl+I) o Corregir etiquetas automáticamente (Ctrl+Mayús+I). Una canción se abre junto a la página; un álbum, una carpeta o una selección se abren como la página.\nRevisa los cambios y pulsa Guardar. Los archivos se escriben en segundo plano, y la tarjeta de la esquina ofrece Deshacer, que devuelve las etiquetas anteriores.',
+    'Pulsa Añadir carpeta al pie de la barra lateral y elige la carpeta de tu música. La línea de estado bajo la página dice cuándo la Biblioteca está al día.\nElige un estante: Álbumes, Artistas, Géneros, Canciones, Carpetas (tus carpetas se abren como árbol debajo), Vídeos o una lista. Un vídeo se reproduce en la página, con una pestaña Subtítulos para sus subtítulos.\nBusca desde la barra, muestra el estante en Detalles, Cuadrícula o Cover Flow, y ordénalo con Ordenar. Las flechas vuelven atrás y adelante por donde has estado.\nAbre un álbum, un artista o una carpeta para ver sus canciones. El nombre de un artista, esté donde esté, abre su página: sus álbumes y todas las canciones en las que aparece.\nPara corregir etiquetas, haz clic derecho en una canción, en varias o en un álbum y elige Editar etiquetas (Ctrl+I) o Corregir etiquetas automáticamente (Ctrl+Mayús+I). Una canción se abre junto a la página; un álbum, una carpeta o una selección se abren como la página.\nRevisa los cambios y pulsa Guardar. Los archivos se escriben en segundo plano, y la tarjeta de la esquina ofrece Deshacer, que devuelve las etiquetas anteriores.\nArrastra el borde del encabezado de una columna para ensanchar solo esa columna; la lista se desplaza de lado cuando es más ancha que la página, y un doble clic en un borde recupera la tabla que cabe. Haz clic derecho en una lista de reproducción, en el riel o entre las listas, para reproducirla, añadirla a A continuación, cambiarle el nombre o eliminarla.\nLa canción que suena recibe sus nuevas etiquetas al momento: se pausa un instante y sigue. Un artista del álbum que escribas rellena las canciones sin artista, y el menú de la portada da cualquier portada que muestre el álbum a todas las canciones.',
   'help.library.tip':
-    'Pasa el puntero sobre el botón de FluidEQ en la barra de tareas de Windows para Anterior, Reproducir y Siguiente, incluso minimizado. Suelta música sobre la Biblioteca para reproducirla. La Biblioteca necesita los archivos donde los encontró: vuelve a conectar la unidad o añade de nuevo una carpeta movida.',
+    'Pasa el puntero sobre el botón de FluidEQ en la barra de tareas de Windows para Anterior, Reproducir y Siguiente, incluso minimizado. Suelta música sobre la Biblioteca para reproducirla. La Biblioteca necesita los archivos donde los encontró: vuelve a conectar la unidad o añade de nuevo una carpeta movida. Una canción cuyo archivo no se puede abrir se salta, y la barra dice cuál.',
   'help.library.keywords':
-    'reproductor de música, archivos locales, MP3, FLAC, AAC, WAV, playlist, carátulas, portadas, árbol de carpetas, cover flow, cuadrícula, subtítulos, etiquetas, editar etiquetas, corregir etiquetas, ID3, metadatos, renombrar archivos, musicbrainz, deshacer, escanear, añadir música, Listas, Nueva lista',
+    'reproductor de música, archivos locales, MP3, FLAC, AAC, WAV, playlist, carátulas, portadas, árbol de carpetas, cover flow, cuadrícula, subtítulos, etiquetas, editar etiquetas, corregir etiquetas, ID3, metadatos, renombrar archivos, musicbrainz, deshacer, escanear, añadir música, Listas, Nueva lista, columns, column width, resize columns, right-click, playlist menu, rename playlist, delete playlist',
   'help.library.shelvesName': 'Estantes',
   'help.library.shelves':
     'Lo que tiene la Biblioteca, con cuánto hay en cada uno. Carpetas abre debajo un árbol de tus carpetas.',
@@ -811,7 +859,7 @@ const help: Record<keyof typeof en, string> = {
   'help.queue.intro':
     'Un álbum se abre bajo su portada sin detener lo que suena. A su lado, el panel derecho muestra la canción que suena sobre tres pestañas: A continuación, los Detalles de la canción y su Letra.',
   'help.queue.steps':
-    'Abre un álbum y pulsa Reproducir, o pulsa una canción para empezar por ella. Una segunda pulsación en una canción la vuelve a empezar desde el principio.\nHaz clic derecho en una canción para Añadir a la cola, Añadir a Favoritos o Añadir a una lista; elige varias con Ctrl o Mayús.\nEn A continuación, pulsa una canción para ponerla ya, arrástrala para cambiar el orden, o pasa el puntero y pulsa × para quitarla.\nActiva Seguir sonando para continuar con más del mismo género cuando se acabe la lista. Sorpréndeme, al pie de A continuación y en la barra de reproducción, pone una canción al azar de tu Biblioteca y sigue en su estilo.\nLetra muestra las palabras de la canción desde sus etiquetas, o desde un archivo .lrc o .txt con el mismo nombre a su lado. Las líneas con tiempos siguen la canción palabra por palabra.\n¿Sin letra, o con la equivocada? Buscar otra letra busca la canción en internet desde tu navegador. Importa el archivo que descargues, pega el texto o suelta el archivo en la pestaña; FluidEQ lo guarda con la canción.',
+    'Abre un álbum y pulsa Reproducir, o pulsa una canción para empezar por ella. Una segunda pulsación en una canción la vuelve a empezar desde el principio.\nHaz clic derecho en una canción para Añadir a la cola, Añadir a Favoritos o Añadir a una lista; elige varias con Ctrl o Mayús.\nEn A continuación, pulsa una canción para ponerla ya, arrástrala para cambiar el orden, o pasa el puntero y pulsa × para quitarla.\nActiva Seguir sonando para continuar con más del mismo género cuando se acabe la lista. Sorpréndeme, al pie de A continuación y en la barra de reproducción, pone una canción al azar de tu Biblioteca y sigue en su estilo.\nLetra muestra las palabras de la canción desde sus etiquetas, o desde un archivo .lrc o .txt con el mismo nombre a su lado. Las líneas con tiempos siguen la canción palabra por palabra.\n¿Sin letra, o con la equivocada? Buscar otra letra busca la canción en internet desde tu navegador. Importa el archivo que descargues, pega el texto o suelta el archivo en la pestaña; FluidEQ lo guarda con la canción.\nHaz clic derecho en una canción de A continuación para reproducirla, marcarla con estrella, mostrarla en el Explorador o quitarla.\nEl menú de una canción o de un álbum también elige su sonido: un preset, un EQ guardado, Smart EQ o Afinar con IA.',
   'help.queue.tip':
     'Abrir en Karaoke convierte la letra de una canción en un karaoke en el Creador de karaoke, donde se puede corregir su sincronización. En Windows, suelta archivos o carpetas de música sobre el Reproductor compacto para añadirlos a la Biblioteca y a la cola. Una canción con letra en otros idiomas también los ofrece en la pestaña Letra, como una sola elección que se guarda con la canción.',
   'help.queue.keywords':
@@ -846,7 +894,7 @@ const help: Record<keyof typeof en, string> = {
   'help.queue.picks':
     'Las canciones que añadiste, tras el resto del álbum, en el orden en que las añadiste.',
   'help.queue.surprise':
-    'Una canción al azar de tu Biblioteca ya, y luego más de su estilo.',
+    'Una canción al azar de tu Biblioteca ya, y luego más de su estilo. La flecha de al lado vuelve a lo que sonaba.',
   'help.queue.lyricsCaption': 'Letra, y Buscar otra letra',
   'help.queue.lyricsLine':
     'La línea que se canta, iluminada palabra por palabra. Pulsa cualquier línea para reproducir desde ella.',
@@ -1014,7 +1062,7 @@ const help: Record<keyof typeof en, string> = {
   'help.share.intro':
     'Compartir audio une ordenadores de la misma red privada en un grupo, y cada uno reproduce el sonido de los demás: te sientes en el que te sientes, oyes al resto. Cada ordenador envía su propio sonido directamente a los demás, sin tocar, y nunca reenvía lo que recibe, así que no hay eco; el ordenador en el que escuchas aplica su propio EQ, curvas y DSP. Esto es distinto de duplicar a un segundo dispositivo en un mismo ordenador.',
   'help.share.steps':
-    'En un ordenador, abre Compartir audio, pulsa Añadir ordenador y luego Copiar código. Empieza con poco volumen.\nEn el otro ordenador, pulsa Añadir ordenador, pega el código en Código del otro ordenador y pulsa Enlazar. Los dos ordenadores se reproducen al instante. Enlaza más ordenadores igual: cada uno se une a todo el grupo, y los que llegan a través de otro aparecen con Recibir apagado hasta que lo enciendas.\nEn Todo el grupo, cada ordenador tiene dos interruptores, Recibir y Enviar; Compartir apaga el sonido de este ordenador para todos. Tu mezcla ajusta el volumen de Este PC y uno por ordenador.\nPausar, Reanudar y Desenlazar están en el menú de cada ordenador. Un ordenador ausente sigue en la lista como Sin conexión, y el grupo se vuelve a encontrar tras un reinicio, la suspensión, un corte de red o un cambio de motor.\nActiva Fluid junto a Compartir para música en una conexión con cortes. Añade un pequeño colchón de reproducción; desactívalo si necesitas menos retardo.\nSi un equipo guardado sigue sin conexión, abre su menú ••• y elige Reconectar. Reintenta el código guardado sin olvidar el enlace; si cambió su dirección, copia y pega su código actual.',
+    'En un ordenador, abre Compartir audio, pulsa Añadir ordenador y luego Copiar código. Empieza con poco volumen.\nEn el otro ordenador, pulsa Añadir ordenador, pega el código en Código del otro ordenador y pulsa Enlazar. Los dos ordenadores se reproducen al instante. Enlaza más ordenadores igual: cada uno se une a todo el grupo, y los que llegan a través de otro aparecen con Recibir apagado hasta que lo enciendas.\nEn Todo el grupo, cada ordenador tiene dos interruptores, Recibir y Enviar; Compartir apaga el sonido de este ordenador para todos. Tu mezcla ajusta el volumen de Este PC y uno por ordenador.\nPausar, Reanudar y Desenlazar están en el menú de cada ordenador. Un ordenador ausente sigue en la lista como Sin conexión, y el grupo se vuelve a encontrar tras un reinicio, la suspensión, un corte de red o un cambio de motor.\nActiva Fluid junto a Compartir para música en una conexión con cortes. Añade un pequeño colchón de reproducción; desactívalo si necesitas menos retardo.\nSi un equipo guardado sigue sin conexión, abre su menú ••• y elige Reconectar. Reintenta el código guardado sin olvidar el enlace; si cambió su dirección, copia y pega su código actual.\nUna canción que suena por Compartir audio trae el sonido que su Auto EQ pone para ella, el de la canción o el de su álbum. Aquí solo suena si no tienes un sonido propio para esa canción o su álbum; si lo tienes, suena el tuyo y Auto EQ lo dice. La fila de cada equipo dice qué sonido salió o llegó.',
   'help.share.tip':
     'El código de conexión autoriza el enlace: mantenlo privado. Con el Motor FluidEQ, este ordenador mantiene su DSP mientras comparte, y el ordenador que reproduce su sonido aplica el suyo. Reproducir y enviar a la vez requiere Windows en ese ordenador; en otros, un enlace funciona en una sola dirección.',
   'help.share.keywords':
@@ -1045,7 +1093,7 @@ const help: Record<keyof typeof en, string> = {
     'no se oye, no se escucha, no hay sonido, ecualizador no funciona, suena raro, error, fallo, bug, cortes, se corta, entrecortado, crujidos, chasquidos, distorsionado, saturación, clipping, volumen bajo, demasiado fuerte, arreglar, solucionar, soporte técnico, reportar, diagnóstico, atajos de teclado, ruidos raros',
   'help.trouble.noticeName': 'El aviso del motor',
   'help.trouble.notice':
-    'Dice qué salida no alcanza el motor y por qué, abajo a la derecha de la ventana, en cuanto se oye sonido en ella.',
+    'Dice qué salida no alcanza el motor y por qué, arriba en la ventana sobre la página oscurecida, en cuanto se oye sonido en ella. La ventana espera tu respuesta; Esc lo deja para luego.',
   'help.trouble.useApo': 'Cambia a Equalizer APO, desde el diálogo del motor.',
   'help.trouble.restart':
     'Reinicia el audio de Windows, lo que suele devolver el motor. Windows pide permiso.',
@@ -1054,7 +1102,7 @@ const help: Record<keyof typeof en, string> = {
   'help.forum.intro':
     'El Foro trae a la app las GitHub Discussions de FluidEQ: anuncios, ideas, preguntas y ajustes de los que la gente está orgullosa. Cualquiera puede leer; para publicar se usa tu cuenta de GitHub, no una de FluidEQ.',
   'help.forum.steps':
-    'Abre Ayuda → Foro y elige una categoría: Anuncios, General, Ideas, Encuestas, Q&A, Muestra lo tuyo, Trucos y consejos o Apoya FluidEQ. Nuevo para ti reúne lo que llegó desde la última vez, e Incidencias muestra los problemas reportados en GitHub.\nBusca en el foro o abre un tema para leer las respuestas.\nPulsa Iniciar sesión con GitHub, termina en tu navegador y publica un Nuevo tema o una respuesta.',
+    'Abre Ayuda → Foro y elige una categoría: Anuncios, General, Ideas, Encuestas, Q&A, Muestra lo tuyo, Trucos y consejos o Apoya FluidEQ. Nuevo para ti reúne lo que llegó desde la última vez, e Incidencias muestra los problemas reportados en GitHub.\nBusca en el foro o abre un tema para leer las respuestas.\nPulsa Iniciar sesión con GitHub, termina en tu navegador y publica un Nuevo tema o una respuesta.\nPresets y Gaming presets reúnen lo que comparten los miembros: una publicación allí muestra su preset o su perfil gaming como una tarjeta.',
   'help.forum.tip':
     'Todo lo que se publica es público en GitHub, con tu nombre de GitHub. En Q&A, marca la respuesta que te funcionó para que la encuentre quien venga después. El número amarillo de cada sección indica temas con actividad que no has visto; Problemas cuenta los que siguen abiertos. Los temas y respuestas a medio escribir se guardan al salir. Pulsa una imagen de una publicación para ampliarla dentro de FluidEQ.',
   'help.forum.keywords':
@@ -1074,24 +1122,24 @@ const help: Record<keyof typeof en, string> = {
   'help.forum.topics':
     'La actividad más reciente primero, cada uno con su tablero, su estado, sus respuestas y sus votos. Abre uno para leerlo y responder.',
   'help.games.profiles':
-    'Abre Perfiles de juego para buscar por perfil, juego, curva o cadena. Los filtros siguen en una sola línea y cada tipo de juego tiene su color. Tus perfiles guardados también muestran su curva, los niveles del filtro Juego y su cadena. Usar en un juego crea una copia nueva.',
+    'Abre Perfiles de juego para buscar por perfil, juego, curva o cadena. Los de FluidEQ, Destacados y Comunidad tienen cada uno su sitio, y cada tipo de juego su color. Tus perfiles guardados muestran su curva, los niveles del filtro Juego, su cadena y Compartir. Usar en un juego crea una copia nueva.',
   'help.mic.title': 'El sonido de tu micrófono',
   'help.mic.intro':
     'La pestaña Micrófono da a cada micrófono un rack de voz propio. El FluidEQ Engine lo ejecuta en el propio micrófono, así Discord, OBS, un juego o una llamada oyen tu voz tal como la moldeaste. Necesita el FluidEQ Engine.',
   'help.mic.steps':
-    'Abre Micrófono en la cabecera y elige tu micrófono arriba. Si FluidEQ aún no está en él, pulsa Configurar en este micrófono; Windows pide permiso una vez.\nElige un Perfil de micrófono por uso —Streaming, Podcast, Chat de juego, Reuniones—, por micrófono, para cantar o un efecto de voz. Ajusta cada etapa para una voz; una etapa que cambias marca el perfil como ajustado, y Restablecer lo devuelve.\nPulsa una etapa en el riel para abrirla. Cada una tiene su interruptor, un medidor que se mueve con tu voz y el retardo que añade; una etapa apagada desaparece del sonido por completo.\nHabla y mira el dibujo: lo tenue es lo que capta el micrófono, lo brillante es lo que oyen los demás y el gris que asoma es lo que quitaron los filtros. Escuchar el resultado final te lo reproduce; usa auriculares o se acopla.\nEfectos propios del micro muestra lo que el fabricante del micrófono pone en tu voz antes de FluidEQ. Apagarlos evita limpiar la voz dos veces; Windows pide permiso y, al volver a encenderlos, regresan exactamente como estaban.',
+    'Abre Micrófono en la cabecera y elige tu micrófono arriba: pasa a ser el micrófono que graban las apps y llamadas de Windows, y un aviso te dice cuándo graban otro, con un clic para volver a poner el tuyo. Si FluidEQ aún no está en él, pulsa Configurar en este micrófono; Windows pide permiso una vez.\nElige un Perfil de micrófono por uso —Streaming, Podcast, Chat de juego, Reuniones—, por micrófono, para cantar o un efecto de voz. Ajusta cada etapa para una voz; una etapa que cambias marca el perfil como ajustado, y Restablecer lo devuelve.\nPulsa una etapa en el riel para abrirla. Cada una tiene su interruptor, un medidor que se mueve con tu voz y el retardo que añade; una etapa apagada desaparece del sonido por completo.\nHabla y mira el dibujo: lo tenue es lo que capta el micrófono, lo brillante es lo que oyen los demás y el gris que asoma es lo que quitaron los filtros. Escuchar el resultado final te lo reproduce; usa auriculares o se acopla.\nEfectos propios del micro muestra lo que el fabricante del micrófono pone en tu voz antes de FluidEQ. Apagarlos evita limpiar la voz dos veces; Windows pide permiso y, al volver a encenderlos, regresan exactamente como estaban.\nDebajo, En Windows, alrededor de este micro muestra lo que Windows hace con el micrófono: si es el predeterminado y el predeterminado para llamadas, el modo de llamada Bluetooth, una ganancia o la ganancia automática del driver, Escuchar este dispositivo, las apps que lo graban ahora, una app que puede quedárselo para ella sola y las llamadas que bajan los demás sonidos. FluidEQ solo los lee: los que estropean tu voz iluminan la última fila del riel, Mirar de nuevo los vuelve a leer, y la configuración de sonido de Windows es donde se cambian.',
   'help.mic.tip':
     'Una etapa apagada deja la voz intacta y no añade retardo; si Retardo marca alto, apaga lo que no necesites. Con Equalizer APO, la pestaña Micrófono no tiene dónde ejecutarse.',
   'help.mic.keywords':
-    'micrófono, mic, voz, streaming, obs, discord, pódcast, llamadas, reuniones, cancelación de ruido, supresión de ruido, puerta de ruido, gate, de-esser, compresor, limitador, reverberación, efectos de voz, cantar, micrófono usb, micrófono de auriculares, efectos propios',
+    'micrófono, mic, voz, streaming, obs, discord, pódcast, llamadas, reuniones, cancelación de ruido, supresión de ruido, puerta de ruido, gate, de-esser, compresor, limitador, reverberación, efectos de voz, cantar, micrófono usb, micrófono de auriculares, efectos propios, micrófono predeterminado, llamadas, manos libres bluetooth, modo llamada, amplificación del micrófono, ganancia automática, escuchar este dispositivo, modo exclusivo, ducking',
   'help.mic.own':
-    'Lo que el fabricante del micrófono pone en tu voz antes de FluidEQ. Su interruptor pide permiso a Windows en cada sentido.',
+    'Lo que el fabricante del micrófono pone en tu voz antes de FluidEQ, y lo que Windows hace alrededor del micro. Su interruptor pide permiso a Windows en cada sentido.',
   'help.mic.master': 'Enciende o apaga todo el rack de voz de este micrófono.',
   'help.mic.stagesName': 'Las etapas',
   'help.mic.stages':
     'En el orden en que tu voz las atraviesa, cada una con su interruptor, un medidor que se mueve con tu voz y el retardo que añade. Pulsa una para abrirla.',
   'help.mic.pick':
-    'El micrófono que estás moldeando; cada uno guarda su propio sonido. La línea de debajo dice si el motor está trabajando en él ahora.',
+    'El micrófono que estás moldeando, y el que graban las apps y llamadas de Windows; cada uno guarda su propio sonido. La línea de debajo dice si el motor está trabajando en él ahora.',
   'help.mic.pictureName': 'Tu voz',
   'help.mic.picture':
     'Lo tenue es lo que capta el micrófono, lo brillante es lo que oyen los demás y el gris que asoma es lo que quitaron los filtros.',
@@ -1099,6 +1147,8 @@ const help: Record<keyof typeof en, string> = {
     'Sonidos de voz listos por uso, por micrófono, para cantar y como efectos de voz. Un cambio marca el perfil como ajustado; Restablecer lo devuelve.',
   'help.mic.delay':
     'Cuánto retrasa tu voz todo el rack, según lo mide el motor.',
+  'help.window.camera':
+    'Hace una foto de la ventana de FluidEQ y la deja en el portapapeles, lista para pegar en el foro.',
 };
 
 export default help;

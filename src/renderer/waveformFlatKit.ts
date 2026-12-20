@@ -52,6 +52,11 @@ export interface IFlatMeterInput {
    * meter"). The box's own top for every other style.
    */
   meterTop: number;
+  /**
+   * A worn pack's glow round the figure, as a shadow's blur in device
+   * pixels in the pale accent's colour; none when absent or 0.
+   */
+  glow?: number;
 }
 
 export type TPainter = (
@@ -70,6 +75,33 @@ export const LIGHT_BODY_TINT = 0.38;
 /** Amber and red for the top two cells of a loud band (Segments). */
 export const WARM = '#ffb35c';
 export const HOT = '#ff6b6b';
+
+/**
+ * Paints what stands unlit - a grid's cells, a track, a scale's marks - with
+ * no glow. The glow is a shadow set on the context for the whole frame, and a
+ * shadow falls on every fill: the empty grid of Segments, Waterfall or Dots
+ * glowed with the figure and laid a pale veil over the preset's name and the
+ * level read over it (2026-12-16). Leaves the context as it found it, so the
+ * figure painted next still glows.
+ */
+export const paintUnlit = (
+  context: CanvasRenderingContext2D,
+  input: IFlatMeterInput,
+  paint: () => void,
+): void => {
+  context.fillStyle = input.unlit;
+  // Without a glow there is no shadow to take off, and no state to keep.
+  const glowing = context.shadowBlur > 0;
+  if (!glowing) {
+    paint();
+    return;
+  }
+  context.save();
+  context.shadowBlur = 0;
+  context.shadowColor = 'transparent';
+  paint();
+  context.restore();
+};
 
 export const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 /** A signed wave value held to the pane's two edges. */

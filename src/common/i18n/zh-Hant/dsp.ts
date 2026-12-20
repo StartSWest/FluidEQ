@@ -110,6 +110,8 @@ const dsp = {
     '音效引擎在目前取樣率下回報的處理緩衝，不包含 Windows、裝置與網路的延遲。',
   'dsp.latency.gameNote':
     '遊戲模式減少了可避免的緩衝。主動效應可能仍需要延遲。關閉遊戲模式以恢復正常處理。',
+  'dsp.latency.zeroNote':
+    '已開啟但不增加延遲的濾鏡顯示為 0 ms。已關閉的濾鏡不在鏈路中，不會列出。',
   'dsp.latency.stage.guard': 'EQ峰值保護',
   'dsp.latency.stage.curves': '校正曲線',
   'dsp.scope.useFluid': '使用FluidEQ引擎',
@@ -129,6 +131,7 @@ const dsp = {
     '在峰值和增益限制內，於效果處理前匹配最響的三秒片段。較輕的片段保留相對音量。音樂庫測量整個檔案；即時模式在播放時學習。',
   'dsp.normalizer.mode': '正規化模式',
   'dsp.rail.levelGroup': '音源電平',
+  'dsp.rail.headsetGroup': '耳機',
   'dsp.rail.filtersGroup': '濾鏡',
   'dsp.rail.outputGroup': '輸出電平',
   'dsp.rail.turnOff': '關閉{name}',
@@ -390,7 +393,7 @@ const dsp = {
   'dsp.eq.gain': '增益',
   'dsp.eq.character': '性格',
   'dsp.eq.subsonic': '亞音速',
-  'dsp.eq.fuzz': '法茲',
+  'dsp.eq.saturation': '飽和',
   'dsp.eq.monoBelow': '下面是單聲道',
   'dsp.eq.phase': '相位',
   'dsp.eq.phaseOff': '關閉',
@@ -791,6 +794,13 @@ const dsp = {
   'dsp.scope.rawSender': '正在傳送原始音訊。效果應用於接收 PC。',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': '麥克風',
+  'dsp.chainUpdate.button': '更新',
+  'dsp.chainUpdate.hint': '用目前播放的聲音更新 {name}',
+  'dsp.chainUpdate.title': '更新 {name}？',
+  'dsp.chainUpdate.body': '{name} 會變成目前播放的聲音，不再顯示為已修改。',
+  'dsp.chainUpdate.warning':
+    '它原有的內容會被取代。FluidEQ 內建的預設組永遠不會被更改。',
+  'dsp.chainUpdate.done': '已更新 {name}。',
 } satisfies Partial<Dictionary>;
 
 export default dsp;

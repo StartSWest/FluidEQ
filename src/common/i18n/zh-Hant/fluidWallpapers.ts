@@ -6,7 +6,6 @@ const fluidWallpapers = {
   'fluidWallpapers.open': '開啟 FluidWallpapers',
   'fluidWallpapers.get': '取得 FluidWallpapers',
   'fluidWallpapers.menu.ask': '想把場景放到桌面上？',
-  'fluidWallpapers.card.title': '桌布在 FluidWallpapers 裡',
   'fluidWallpapers.card.line':
     '把場景放到桌面上，每個螢幕都行。同一個 Plus，同一個帳戶。',
   'fluidWallpapers.moved.title': '桌面背景已移到 FluidWallpapers',

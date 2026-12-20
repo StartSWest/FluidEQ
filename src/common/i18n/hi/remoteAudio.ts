@@ -139,6 +139,17 @@ const remoteAudio: Partial<Dictionary> = {
     'FluidEQ लॉसलेस ऑडियो इंजन शुरू नहीं कर सका। FluidEQ को फिर शुरू करके दोबारा कोशिश करें।',
   'remoteAudio.error.connection':
     'एन्क्रिप्टेड ऑडियो कनेक्शन रुक गया। FluidEQ दूसरे कंप्यूटर को ढूँढता रहता है और उसके लौटने पर अपने-आप फिर जुड़ जाता है।',
+  'remoteAudio.sound.inSong': 'गाने की आवाज़ के साथ',
+  'remoteAudio.sound.inAlbum': 'एल्बम की आवाज़ के साथ',
+  'remoteAudio.sound.outSong': 'गाने की आवाज़ के साथ भेजा गया',
+  'remoteAudio.sound.outAlbum': 'एल्बम की आवाज़ के साथ भेजा गया',
+  'remoteAudio.sound.playsHere': 'यहाँ बज रही है',
+  'remoteAudio.sound.ownPlays': 'आपकी आवाज़ बज रही है',
+  'remoteAudio.sound.eqOnly': 'सिर्फ़ EQ',
+  'remoteAudio.sound.inHint':
+    'वह आवाज़ जो उसका ऑटो EQ इस गाने के लिए बजाता है। यहाँ यह तभी बजती है जब आपने गाने या उसके एल्बम के लिए अपनी कोई आवाज़ नहीं सहेजी हो।',
+  'remoteAudio.sound.outHint':
+    'आपका ऑटो EQ इस गाने के लिए जो आवाज़ बजाता है, वह गाने के साथ जाती है, ताकि जिस कंप्यूटर पर वह नहीं है वह भी उसे बजा सके।',
 };
 
 export default remoteAudio;

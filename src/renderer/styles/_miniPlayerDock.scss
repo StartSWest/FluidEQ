@@ -112,8 +112,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
   place-items: center;
 }
 
-// Surprise me: a disc of the accent made as play is, a size under the keys'
-// 40px so play stays the one large key; the glyph in play's own ink.
+// Surprise me: a disc of the accent made as play is (one flat colour, see
+// `.player-dock__play`), a size under the keys' 40px so play stays the one
+// large key; the glyph in play's own ink.
 .player-dock__surprise {
   display: grid;
   flex: none;
@@ -123,12 +124,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: linear-gradient(180deg, var(--accent-light), var(--accent));
+  background-color: var(--accent);
   color: var(--player-play-ink);
   cursor: pointer;
   transition:
     transform 140ms ease,
-    background 160ms ease;
+    background-color 160ms ease;
+  // Under a worn theme a key of the accent, as play is.
+  @include play-key-dress;
 
   .library-surprise__icon {
     width: 17px;
@@ -136,7 +139,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   &:hover {
-    background: var(--player-play-hover-fill);
+    background-color: var(--player-play-hover-fill);
   }
 
   &:active {
@@ -174,6 +177,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     color: var(--player-text);
   }
 
+  // Under a worn theme a round key of its plate, as the play bar's are.
+  @include transport-key-dress(
+    $hover: color-mix(in srgb, var(--player-text) 10%, transparent),
+    $press: color-mix(in srgb, var(--player-text) 10%, transparent),
+    $latch: false
+  );
+
   &:disabled {
     cursor: default;
     opacity: 0.4;
@@ -190,6 +200,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // (`--player-play-hover-fill`: lighter under the dark window's dark glyph,
 // deeper under a white window's white one).
 //
+// ONE COLOUR, AT REST AND UNDER THE POINTER (Ivan, 2026-12-11: "make play
+// button kind more more clean flat", "when I hover on it it kind of glich
+// dispaer and apear"). The face was a gradient from the accent's light to
+// the accent, which on a white window runs from a deep ink to the accent: a
+// bevel. And the cause of the blink: under the pointer a white window swapped
+// that gradient for a plain colour, and a gradient cannot be faded into a
+// colour, so the picture went at once and the colour came up from clear over
+// the 160ms - the disc was gone and back. A colour to a colour fades.
+//
 // A disc, 4px taller than the rounded key it replaced, and the dock's gap 1px
 // shorter above and below it (`.player-dock`), so the transport stays the 129px
 // `PLAYER_PICTURE_HEIGHT` counts and every scene keeps its shape.
@@ -202,12 +221,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: linear-gradient(180deg, var(--accent-light), var(--accent));
+  background-color: var(--accent);
   color: var(--player-play-ink);
   cursor: pointer;
   transition:
     transform 140ms ease,
-    background 160ms ease;
+    background-color 160ms ease;
+  // Under a worn theme a key of the accent (`play-key-dress`).
+  @include play-key-dress;
+
+  // Rainbow mode's span over it, as the play bar's disc wears it
+  // (`play-disc`, `_buttonFaces.scss`): the amp's was the one play key left
+  // flat beside the window's (Ivan, 2026-12-17: "in the main app ... it's
+  // kind of have a gradient, and in the AMP UI it doesn't have it"). Inside
+  // the amp's scope the root is `:scope`.
+  :scope.is-euphoric & {
+    background-image: var(--control-fill);
+    background-origin: border-box;
+  }
 
   .player-icon {
     width: 21px;
@@ -215,7 +246,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   &:hover:not(:disabled) {
-    background: var(--player-play-hover-fill);
+    background-color: var(--player-play-hover-fill);
   }
 
   &:active:not(:disabled) {
@@ -268,6 +299,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
   @include player-round(30px, 16px);
   position: relative;
   border-radius: $radius-m;
+
+  // Under a worn theme a key of its plate, latched in while its mode is on.
+  @include transport-key-dress(
+    $hover: var(--player-hover),
+    $press: var(--player-hover),
+    $latch-colour: transparent,
+    $latch-hover-colour: var(--player-hover),
+    $latch-hover-image: none,
+    $radius: $radius-m
+  );
 
   &[aria-pressed='true']:not(:disabled) {
     color: var(--player-ink-bright);

@@ -142,6 +142,17 @@ const remoteAudio: Partial<Dictionary> = {
     'FluidEQ не удалось запустить аудиодвижок без потерь. Перезапустите FluidEQ и повторите попытку.',
   'remoteAudio.error.connection':
     'Зашифрованное аудиосоединение прервалось. FluidEQ продолжает искать другой компьютер и переподключится сам, когда тот вернётся.',
+  'remoteAudio.sound.inSong': 'Со звуком песни',
+  'remoteAudio.sound.inAlbum': 'Со звуком альбома',
+  'remoteAudio.sound.outSong': 'Отправлена со звуком песни',
+  'remoteAudio.sound.outAlbum': 'Отправлена со звуком альбома',
+  'remoteAudio.sound.playsHere': 'Звучит здесь',
+  'remoteAudio.sound.ownPlays': 'Звучит ваш',
+  'remoteAudio.sound.eqOnly': 'Только EQ',
+  'remoteAudio.sound.inHint':
+    'Звук, который его Авто EQ использует для этой песни. Здесь он звучит, только если у вас нет своего звука для песни или её альбома.',
+  'remoteAudio.sound.outHint':
+    'Звук, который ваш Авто EQ использует для этой песни, отправляется вместе с ней, чтобы компьютер без него тоже мог его использовать.',
 };
 
 export default remoteAudio;

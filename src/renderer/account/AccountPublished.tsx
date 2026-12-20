@@ -10,7 +10,12 @@ import type { ISceneSubmission } from 'common/plusReview';
 import { premiumLookId, resolveSceneName } from 'common/scenePacks';
 import Glyph from '../community/Glyph';
 import { ScenePicture } from '../plus/GalleryParts';
-import { publicationId, sentOnly, type TMine } from '../plus/myScenes';
+import {
+  publicationId,
+  sentOnly,
+  submissionId,
+  type TMine,
+} from '../plus/myScenes';
 import { openPlusPlace } from '../plus/plusNavigation';
 import { requestPlusTab } from '../plus/plusTabRequest';
 import { ReviewState } from '../plus/SubmittedSceneRow';
@@ -39,8 +44,10 @@ const sceneRef = (me: string, scene: IPublishedScene) => ({
 });
 
 const submissionRef = (me: string, submission: ISceneSubmission) => ({
-  lookId: memberLookId(me, submission.sceneId),
-  authorId: me,
+  lookId: submission.official
+    ? premiumLookId(submission.sceneId)
+    : memberLookId(me, submission.sceneId),
+  authorId: submission.official ? FLUIDEQ_CREATOR_ID : me,
   sceneId: submission.sceneId,
   version: submission.version,
 });
@@ -153,7 +160,7 @@ export default function AccountPublished({
             </li>
           ) : (
             <li
-              key={`sent:${row.submission.sceneId}`}
+              key={`sent:${submissionId(row.submission)}`}
               className="account-published__row"
             >
               <ScenePicture

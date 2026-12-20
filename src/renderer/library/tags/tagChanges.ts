@@ -101,6 +101,28 @@ export const pendingChangesOf = (
       songs: followed.length,
     });
   }
+  // Albums named after their folders: one line per album name, however
+  // many folders and songs take it.
+  if (state.albumFrom !== undefined && state.shared.album === undefined) {
+    const byAlbum = new Map<string, ITrackTagSheet[]>();
+    sheets.forEach((sheet) => {
+      const after = changes.get(sheet.trackId)?.album;
+      if (
+        after !== undefined &&
+        state.cells.get(sheet.trackId)?.album === undefined
+      ) {
+        byAlbum.set(after, [...(byAlbum.get(after) ?? []), sheet]);
+      }
+    });
+    byAlbum.forEach((touched, after) =>
+      album.push({
+        field: 'album',
+        before: [...new Set(touched.map((sheet) => sheet.fields.album ?? ''))],
+        after,
+        songs: touched.length,
+      }),
+    );
+  }
   const songs = sheets.flatMap((sheet): ISongChange[] => {
     const own = state.cells.get(sheet.trackId) ?? {};
     const changed = changes.get(sheet.trackId) ?? {};

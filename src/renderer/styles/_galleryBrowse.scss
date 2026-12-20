@@ -7,6 +7,7 @@ it under the terms of the GNU General Public License version 3 or later.
 */
 
 @use 'color' as *;
+@use 'constant' as *;
 @use 'dialog' as dialog;
 @use 'motion' as *;
 @use 'spacing' as *;
@@ -73,6 +74,10 @@ it under the terms of the GNU General Public License version 3 or later.
 // own side insets (`Community.scss`), so the search stands over the cards'
 // left edge.
 .gallery-pinned {
+  // Its own width is what the search's row has to fit in (`.gallery-toolbar`
+  // below). Its parent is a column, so the width is the page's, not its own
+  // content's; the sort menus are portalled out, so nothing fixed is held in it.
+  container: gallery-bar / inline-size;
   position: relative;
   z-index: 3;
   display: flex;
@@ -155,6 +160,78 @@ it under the terms of the GNU General Public License version 3 or later.
   gap: 10px;
 }
 
+// The whole bar on ONE row at the page's top (Ivan, 2026-12-17: "vamos a
+// usar la 3"): the categories', the app's and the switches' keys, the
+// orders, then the search and Create scene at the right. It never wraps:
+// the search gives up its room first, then Create scene keeps only its
+// glyph, then the keys give up their words' ends, then the orders close up.
+// Help's drawing has no such bar around it, so it wraps as it always did.
+.gallery-pinned > .gallery-toolbar {
+  flex-wrap: nowrap;
+  // The bar's width, never its content's: a flex item's automatic minimum is
+  // its content, and the search's field alone held the row 160px past a
+  // narrow gallery's edge instead of giving up its room.
+  min-width: 0;
+
+  // At the row's right, before Create scene, and as wide as every looks
+  // shelf's (`.look-store__head`): every Plus page has its search in one place
+  // (Ivan, 2026-12-17). It still gives up its room first when the row is short.
+  .gallery-search {
+    flex: 0 1 340px;
+    min-width: 96px;
+    margin-left: auto;
+  }
+
+  // The search takes the free room before it now; Create scene stands right
+  // after it, at the row's end, instead of splitting that room with it.
+  .gallery-create-group {
+    margin-left: 0;
+  }
+
+
+  // Measured in French, the longest (keys 361px, orders 352px): the whole
+  // row is 1018px with the search at its least, so under 1024 Create scene
+  // keeps only its glyph and the orders close up.
+  @container gallery-bar (max-width: #{$bp-lg}) {
+    .gallery-create {
+      gap: 0;
+      padding-inline: 8px;
+      // The word goes and the glyph stays; the button keeps its name for
+      // screen readers, and its title says where it goes.
+      font-size: 0;
+    }
+
+    .segmented.gallery-sorts .segmented__option {
+      padding-inline: 8px;
+    }
+  }
+
+  // Beside a side pane the keys and orders fill the row alone: the search
+  // and Create scene go under them, the search as wide as the row leaves.
+  @container gallery-bar (max-width: #{$bp-md}) {
+    flex-wrap: wrap;
+
+    .gallery-search {
+      flex: 1 1 280px;
+    }
+  }
+
+  @container gallery-bar (max-width: #{$bp-sm}) {
+    gap: 6px;
+
+    // Last: the categories' and the app's keys give up the ends of their
+    // names before the row runs past the page.
+    .gallery-category {
+      flex: 0 1 auto;
+      min-width: 72px;
+    }
+
+    .segmented.gallery-sorts .segmented__option {
+      padding-inline: 6px;
+    }
+  }
+}
+
 // `.library-top__search .library-search__field`, to the pixel.
 .gallery-search {
   display: flex;
@@ -186,6 +263,11 @@ it under the terms of the GNU General Public License version 3 or later.
     padding: 6px 0;
     color: $text-primary;
     border: 0;
+    // A worn theme's field relief belongs to the box round it
+    // (`field-surface`), not to this bare field: here it drew a second
+    // edge inside the search box (Ivan, 2026-12-17: "several search input
+    // having double border").
+    box-shadow: none;
     background: transparent;
     font: inherit;
     font-size: $studio-text-row;
@@ -254,28 +336,6 @@ it under the terms of the GNU General Public License version 3 or later.
   white-space: nowrap;
 }
 
-// The member's own pages at the filters' end, on the right. Never squeezed:
-// the categories beside it scroll in their own track instead.
-.gallery-toolbar__own {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  gap: $spacing-s;
-  margin-inline-start: auto;
-}
-
-// How many scenes Your scenes holds, quiet as the look picker's rail counts
-// them (`look-picker__place-count`). Two figures' room from the first frame,
-// held while it is asked, so the button never grows when the number lands.
-.gallery-toolbar__count {
-  min-width: 2ch;
-  color: $studio-t3;
-  font-size: $studio-text-meta;
-  font-variant-numeric: tabular-nums;
-  // One figure in the two's room sits between them, not against the label.
-  text-align: center;
-}
-
 // How many reported scenes wait. Red, the one colour here that asks for
 // attention; zero shows nothing.
 .gallery-toolbar__badge {
@@ -288,18 +348,9 @@ it under the terms of the GNU General Public License version 3 or later.
   @include badge-count($red, $ink);
 }
 
-// Categories, and the category a scene is published under: pills, because
-// they are chosen from a fixed list and never typed.
-// On the gallery's front page only: the Studio's publish dialog uses the same
-// pills, and a row rising inside a dialog that is itself arriving would move
-// twice.
-.gallery-pinned > .gallery-filters {
-  @include animate(rise-in, $motion-base, $ease-out, 80ms);
-}
-
-// The categories and, beside them, the switches that narrow whatever is
-// chosen ("Not mine yet", the live wallpapers).
-.gallery-filters,
+// The category a scene is published under: pills, because they are chosen
+// from a fixed list and never typed (the Studio's publish dialog).
+// The switches that narrow whatever is chosen ("Not mine yet").
 .gallery-switches,
 .gallery-chips {
   display: flex;
@@ -341,30 +392,9 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
-// On the gallery's own page the categories are one segmented choice, the
-// app's toggle (`segmented-track`, `segmented-option`, as the Karaoke and
-// the DSP pages draw theirs): one quiet outline round the row and the chosen
-// category lit inside it (Ivan, 2026-11-17: "fix the filter buttons to be
-// like in the karaoke, a toggle"). Twelve outlined buttons in a row read as
-// twelve separate actions. On one line, scrolling sideways under the pointer
-// where the bar is too narrow, never wrapping into a second track. They live
-// in the pinned bar over the scroller now (`.gallery-pinned`); this rule
-// named the page they used to stand in, and stopped applying when they moved.
-//
-// The switches stand in a track of their own beside the categories, outside
-// their scroll: inside it, "Not mine yet" sat past the track's end at 900px
-// and the live wallpapers' switch past it even at 1280px, a filter on the
-// list that nobody could see. The categories' track gives way; theirs never.
-.gallery-pinned > .gallery-filters {
-  flex: 1 1 100%;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.gallery-pinned > .gallery-filters > .gallery-chips,
-.gallery-pinned > .gallery-filters > .gallery-switches {
+// On the gallery's own bar the switches stand in a track of their own beside
+// the categories' and the app's keys (`_galleryCategories.scss`).
+.gallery-pinned > .gallery-toolbar > .gallery-switches {
   @include segmented-track;
   flex-wrap: nowrap;
   gap: 2px;
@@ -399,38 +429,8 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 // After the shared track, whose own `flex` would otherwise win: the
-// categories give way and scroll, the switches keep their size.
-// The categories that do not fit fade into the edge they scroll past, as the
-// Gaming Lab's filters do, so a cut one reads as more to come.
-.gallery-pinned > .gallery-filters > .gallery-chips {
-  --fade-back: 0px;
-  --fade-forward: 0px;
-
-  flex: 0 1 auto;
-  overflow-x: auto;
-  scrollbar-width: none;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 var(--fade-back),
-    #000 calc(100% - var(--fade-forward)),
-    transparent
-  );
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  &.has-back {
-    --fade-back: 28px;
-  }
-
-  &.has-forward {
-    --fade-forward: 28px;
-  }
-}
-
-.gallery-pinned > .gallery-filters > .gallery-switches {
+// switches keep their size.
+.gallery-pinned > .gallery-toolbar > .gallery-switches {
   flex: none;
 }
 
@@ -781,10 +781,14 @@ it under the terms of the GNU General Public License version 3 or later.
 }
 
 // The name's stretched target covers gaps; these controls retain their actions.
+// A look card's Wear and Buy too: under the target, Wear it opened the look's
+// page instead of putting it on, whatever its own handler said (Ivan,
+// 2026-12-16: "the wear it button ... still sending me inside").
 .gallery-card__by:not(.gallery-card__by--plain),
 .gallery-card .gallery-like,
 .gallery-card__add,
-.gallery-card__get {
+.gallery-card__get,
+.look-card__key {
   position: relative;
   z-index: 2;
 }

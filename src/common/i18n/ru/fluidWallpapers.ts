@@ -6,7 +6,6 @@ const fluidWallpapers = {
   'fluidWallpapers.open': 'Открыть FluidWallpapers',
   'fluidWallpapers.get': 'Скачать FluidWallpapers',
   'fluidWallpapers.menu.ask': 'Хотите сцену на рабочем столе?',
-  'fluidWallpapers.card.title': 'Обои живут в FluidWallpapers',
   'fluidWallpapers.card.line':
     'Сцены на рабочем столе, на каждом мониторе. Тот же Plus, тот же аккаунт.',
   'fluidWallpapers.moved.title':

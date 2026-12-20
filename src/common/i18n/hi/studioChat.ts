@@ -165,6 +165,10 @@ const studioChat = {
   'studioChat.past.fromClaudeHint':
     'Claude Code की अपनी प्रति में मिली: संदेश लौट आते हैं, वापस लाने वाले संस्करण नहीं।',
   'studioChat.past.delete': 'यह चैट हटाएँ',
+  'studioChat.past.clearAll': 'सब हटाएँ',
+  'studioChat.past.clearAllConfirm':
+    'इस सूची की सभी चैट हमेशा के लिए हटाएँ? पिन की गई चैट बनी रहेंगी।',
+  'studioChat.past.clearAllYes': 'सब हटाएँ',
   'studioChat.past.busy':
     'दूसरी चैट खोलने से पहले Claude के पूरा करने तक रुकें।',
   'studioChat.zoom.label': 'चैट के टेक्स्ट का आकार',
@@ -218,6 +222,8 @@ const studioChat = {
   'studioChat.welcomeSceneTitle': '{name} में क्या बदलना है?',
   'studioChat.welcomeSceneBody':
     'Claude को बताएँ क्या बदलना है: यह कैसा दिखता है, संगीत के साथ कैसे चलता है, इसके रंग या इसकी रोशनी। Claude यह दृश्य बदलता है और हर संस्करण स्टेज पर चलाता है।',
+  'studioChat.startIdeas': 'किसी आइडिया से शुरू करें',
+  'studioChat.changeIdeas': 'आज़माने लायक बदलाव',
   'studioChat.queue.title':
     'कतार में · Claude इन्हें अपने अगले चरण में एक साथ पढ़ता है',
   'studioChat.queue.send':
@@ -255,6 +261,24 @@ const studioChat = {
   'studioChat.context.tokensOf': '{window} में से {used} टोकन',
   'studioChat.context.explain':
     'हर संदेश पूरी बातचीत साथ ले जाता है। संक्षिप्त करना अब तक का सार बनाता है, ताकि आगे के संदेश कम भार ले जाएँ।',
+  'studioChat.context.filledBy': 'इसमें क्या भरा है',
+  'studioChat.context.free': 'खाली',
+  'studioChat.context.unsaid':
+    'Claude Code ने अभी नहीं बताया कि इसमें क्या भरा है।',
+  'studioChat.context.part.messages': 'यह बातचीत',
+  'studioChat.context.part.instructions': 'Claude के निर्देश',
+  'studioChat.context.part.tools': 'Claude Code के टूल',
+  'studioChat.context.part.connected': 'जुड़े हुए टूल',
+  'studioChat.context.part.connectedNotes': 'जुड़े हुए टूल के नोट',
+  'studioChat.context.part.agents': 'एजेंट',
+  'studioChat.context.part.memory': 'CLAUDE.md फ़ाइलें',
+  'studioChat.context.part.skills': 'स्किल',
+  'studioChat.context.piece.mine': 'आपके संदेश',
+  'studioChat.context.piece.answers': 'Claude के जवाब',
+  'studioChat.context.piece.calls': 'Claude ने टूल से जो पूछा',
+  'studioChat.context.piece.results': 'टूल ने जो जवाब दिया',
+  'studioChat.context.piece.added': 'Claude Code ने जोड़ा',
+  'studioChat.context.piece.rest': 'बाकी सब',
   'studioChat.queue.sendNow': 'अभी भेजें',
   'studioChat.queue.sendNowHint':
     'Claude का मौजूदा चरण रोककर इन्हें अभी एक संदेश के रूप में पढ़वाता है',
@@ -280,6 +304,48 @@ const studioChat = {
   'studioChat.accounts.higgsfieldChecking':
     'आपके Claude Code में Higgsfield ढूँढा जा रहा है…',
   'studioChat.accounts.checking': 'जाँच हो रही है…',
+  'studioChat.add': 'अपने संदेश में जोड़ें',
+  'studioChat.skills': 'कौशल',
+  'studioChat.skills.analyzers': 'एनालाइज़र',
+  'studioChat.skills.materials': 'असली सामग्री',
+  'studioChat.skills.music': 'संगीत',
+  'studioChat.skills.finish': 'अंतिम रूप',
+  'studioChat.skill.columns': 'बार और स्तंभ',
+  'studioChat.skill.waves': 'तरंगें और रेखाएँ',
+  'studioChat.skill.leds': 'LED मीटर',
+  'studioChat.skill.needles': 'सुइयाँ',
+  'studioChat.skill.scope': 'ऑसिलोस्कोप',
+  'studioChat.skill.glass': 'काँच',
+  'studioChat.skill.metal': 'धातु',
+  'studioChat.skill.glow': 'चमकती रोशनी',
+  'studioChat.skill.beat': 'हर बीट',
+  'studioChat.skill.peaks': 'टिके रहने वाले पीक',
+  'studioChat.skill.colours': 'रंग',
+  'studioChat.skill.grid': 'ग्रिड पर',
+  'studioChat.skill.lighter': 'इसे हल्का बनाएँ',
+  'studioChat.skill.remove': '{name} हटाएँ',
+  'studioChat.ideas.board': 'आइडिया',
+  'studioChat.ideas.hint':
+    'किसी एक पर इशारा करें और उसे अपने संगीत के साथ चलते देखें।',
+  'studioChat.ideas.make': 'यह वाला बनाएँ',
+  'studioChat.ideas.more': 'ऐसे और',
+  'studioChat.ideas.mix': 'दो मिलाएँ',
+  'studioChat.ideas.mixPick': 'मिलाने के लिए दो चुनें।',
+  'studioChat.ideas.mixGo': '{a} और {b} मिलाएँ',
+  'studioChat.ideas.four': 'चार और',
+  'studioChat.ideas.start': 'मुझे चार आइडिया दिखाओ',
+  'studioChat.ideas.firstButton': 'पहले मुझे चार आइडिया दिखाओ',
+  'studioChat.ideas.say.first': 'पहले मुझे चार आइडिया दिखाओ।',
+  'studioChat.ideas.say.make': 'आइडिया {letter}, “{name}” बनाओ।',
+  'studioChat.ideas.say.more': '{letter}, “{name}” जैसे चार और दिखाओ।',
+  'studioChat.ideas.say.mix': '{a} और {b} को एक ही दृश्य में मिलाकर बनाओ।',
+  'studioChat.ideas.say.four': 'मुझे चार अलग आइडिया दिखाओ।',
+  'studioChat.step.ideas': 'चार आइडिया बनाए',
+  'studioChat.step.ideasNow': 'चार आइडिया बना रहा है…',
+  'studioChat.step.question': 'पूछा कि किस दिशा में जाएँ',
+  'studioChat.step.questionNow': 'पूछ रहा है कि किस दिशा में जाएँ…',
+  'studioChat.step.scenes': 'आपके दूसरे दृश्य देखे',
+  'studioChat.step.scenesNow': 'आपके दूसरे दृश्य देख रहा है…',
 } as const;
 
 export default studioChat;

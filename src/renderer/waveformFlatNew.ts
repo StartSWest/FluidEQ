@@ -14,6 +14,7 @@ import {
   HOT,
   WARM,
   across,
+  paintUnlit,
   bandAround,
   clamp01,
   LED_CELL,
@@ -112,8 +113,7 @@ const NEW_PAINTERS: Record<
         groups[group].roundRect(x, y, width, height, 1);
       });
     });
-    context.fillStyle = input.unlit;
-    context.fill(groups.unlit);
+    paintUnlit(context, input, () => context.fill(groups.unlit));
     context.fillStyle = input.ink;
     context.fill(groups.body);
     context.fillStyle = WARM;
@@ -162,8 +162,9 @@ const NEW_PAINTERS: Record<
     const values = resample(input.bands, count);
     const step = box.width / count;
     const centre = snap(box.y + box.height / 2, ratio);
-    context.fillStyle = input.unlit;
-    context.fillRect(box.x, centre, box.width, 1 / ratio);
+    paintUnlit(context, input, () =>
+      context.fillRect(box.x, centre, box.width, 1 / ratio),
+    );
     context.fillStyle = input.ink;
     context.beginPath();
     values.forEach((value, index) => {
@@ -215,12 +216,13 @@ const NEW_PAINTERS: Record<
     // The cells' background runs to the box's top, with no inset there: the
     // floor's inset stood at the top too and read as the grid stopping short
     // (Ivan, 2026-11-16). The light stays in the meter.
-    context.fillStyle = input.unlit;
-    context.beginPath();
-    row.forEach(({ x, width }) => {
-      context.roundRect(x, box.y, width, floor - box.y, 2);
+    paintUnlit(context, input, () => {
+      context.beginPath();
+      row.forEach(({ x, width }) => {
+        context.roundRect(x, box.y, width, floor - box.y, 2);
+      });
+      context.fill();
     });
-    context.fill();
     const top = Math.max(box.y, input.meterTop);
     context.fillStyle = input.ink;
     row.forEach(({ x, width }, index) => {
@@ -242,10 +244,11 @@ const NEW_PAINTERS: Record<
       FLAT_HISTORY_LENGTH,
       rowsInMeter(grid, input.meterTop),
     );
-    context.fillStyle = input.unlit;
-    grid.slice(rows).forEach(({ y, height }) => {
-      row.forEach(({ x, width }) => {
-        context.fillRect(x, y, width, height);
+    paintUnlit(context, input, () => {
+      grid.slice(rows).forEach(({ y, height }) => {
+        row.forEach(({ x, width }) => {
+          context.fillRect(x, y, width, height);
+        });
       });
     });
     context.fillStyle = input.ink;
@@ -272,22 +275,24 @@ const NEW_PAINTERS: Record<
     const top = snap(box.y + (box.height - bar * 2 - gap) / 2, ratio);
     // The scale's marks, under the bars: -40, -20, -10, -6, -3 and 0 dB on
     // the -48..0 scale the levels are drawn on.
-    context.fillStyle = input.unlit;
-    [-40, -20, -10, -6, -3, 0].forEach((db) => {
-      const x = snap(box.x + (1 + db / 48) * box.width, ratio);
-      context.fillRect(
-        Math.min(x, box.x + box.width - 1 / ratio),
-        box.y + 2,
-        1 / ratio,
-        box.height - 4,
-      );
+    paintUnlit(context, input, () => {
+      [-40, -20, -10, -6, -3, 0].forEach((db) => {
+        const x = snap(box.x + (1 + db / 48) * box.width, ratio);
+        context.fillRect(
+          Math.min(x, box.x + box.width - 1 / ratio),
+          box.y + 2,
+          1 / ratio,
+          box.height - 4,
+        );
+      });
     });
     for (let side = 0; side < 2; side += 1) {
       const y = top + side * (bar + gap);
-      context.fillStyle = input.unlit;
-      context.beginPath();
-      context.roundRect(box.x, y, box.width, bar, bar / 2);
-      context.fill();
+      paintUnlit(context, input, () => {
+        context.beginPath();
+        context.roundRect(box.x, y, box.width, bar, bar / 2);
+        context.fill();
+      });
       context.fillStyle = input.ink;
       context.beginPath();
       context.roundRect(

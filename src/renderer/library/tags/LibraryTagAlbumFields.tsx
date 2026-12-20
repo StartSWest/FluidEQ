@@ -17,6 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { useId } from 'react';
+import type { IFolderAlbumName } from '../../../common/library/folderNames';
 import {
   cleanTagValue,
   type ITrackTagSheet,
@@ -35,29 +36,37 @@ interface ISharedProps {
   onShared: (key: TTagFieldKey, value: string | undefined) => void;
 }
 
-/** What a shared field shows: the songs' one value, or what was typed. */
+/**
+ * What a shared field shows: the songs' one value, what was typed, or what
+ * their folders propose (`proposal`: one name, or `null` where the
+ * folders name different albums).
+ */
 const useShared = (
   fieldKey: TTagFieldKey,
   sheets: readonly ITrackTagSheet[],
   state: ISetState,
+  proposal?: string | null,
 ) => {
   const values = fieldValues(sheets, fieldKey);
   const isMixed = values.length > 1;
-  const typed = state.shared[fieldKey];
-  const isEdited = typed !== undefined;
-  const value = typed ?? (isMixed ? '' : (values[0]?.value ?? ''));
+  const typed = state.shared[fieldKey] ?? proposal ?? undefined;
+  const isEdited = typed !== undefined || proposal === null;
+  const value =
+    typed ?? (isMixed || proposal === null ? '' : (values[0]?.value ?? ''));
   // What the songs said before an edit, struck under it where they agreed
   // on something: "<Desconocido>" gone, "Goodbye Lullaby" in its place.
   const was = !isMixed ? (values[0]?.value ?? '') : '';
-  // Every song had nothing here: the value is an addition, shown in green
-  // with nothing struck.
+  // Every song had nothing here, or only a placeholder: the value is an
+  // addition, shown in green. A placeholder it replaces is still struck under
+  // it, as the comment above says (it was not, and Ivan's "Álbum desconocido
+  // (28/09/2010 …)" vanished without a trace, 2026-12-15).
   const isAdded =
     isEdited &&
     value !== '' &&
     values.every(
       (entry) => entry.value === '' || isPlaceholderName(entry.value),
     );
-  const showsWas = isEdited && !isAdded && was !== '' && was !== value;
+  const showsWas = isEdited && was !== '' && was !== value;
   return { values, isMixed, isEdited, isAdded, value, was, showsWas };
 };
 
@@ -94,6 +103,33 @@ const Varies = ({
   );
 };
 
+/** The folder's name under the title: what was taken out of it struck,
+ * what the album keeps lit. */
+const FolderName = ({ name }: { name: IFolderAlbumName }) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <p className="library-tags-album__from">
+        <span>{t('library.tags.albumFrom.from')}</span>{' '}
+        {name.pieces.map((piece, index) =>
+          piece.isKept ? (
+            // eslint-disable-next-line react/no-array-index-key -- the pieces of one name, in its order, never reordered
+            <b key={index}>{piece.text}</b>
+          ) : (
+            // eslint-disable-next-line react/no-array-index-key -- see above
+            <del key={index}>{piece.text}</del>
+          ),
+        )}
+      </p>
+      {name.isDoubtful && (
+        <p className="library-tags__note is-warning library-tags-album__doubt">
+          {t('library.tags.albumFrom.doubt')}
+        </p>
+      )}
+    </>
+  );
+};
+
 /**
  * The album's name, typed over the page's own big title — the album page
  * the Library already shows, made writable.
@@ -103,13 +139,20 @@ export const LibraryTagAlbumTitle = ({
   sheets,
   state,
   onShared,
-}: ISharedProps) => {
+  proposal,
+  folderName,
+}: ISharedProps & {
+  /** What "Album name: from the folder" proposes (`albumProposalOf`). */
+  proposal?: string | null;
+  folderName?: IFolderAlbumName;
+}) => {
   const { t } = useTranslation();
   const id = useId();
   const { isMixed, isEdited, isAdded, value, was, showsWas } = useShared(
     fieldKey,
     sheets,
     state,
+    proposal,
   );
   return (
     <div
@@ -131,7 +174,9 @@ export const LibraryTagAlbumTitle = ({
           spellCheck={false}
           autoComplete="off"
           placeholder={
-            isMixed && !isEdited ? t('library.tags.set.variesPlaceholder') : '—'
+            (isMixed && !isEdited) || proposal === null
+              ? t('library.tags.set.variesPlaceholder')
+              : '—'
           }
           aria-invalid={
             isEdited && cleanTagValue(fieldKey, value) === undefined
@@ -155,6 +200,7 @@ export const LibraryTagAlbumTitle = ({
           <del>{was}</del>
         </p>
       )}
+      {folderName !== undefined && <FolderName name={folderName} />}
       {isMixed && !isEdited && (
         <Varies fieldKey={fieldKey} sheets={sheets} onShared={onShared} />
       )}

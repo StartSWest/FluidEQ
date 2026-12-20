@@ -1,4 +1,5 @@
 import type { IGridToneReading, TGridRect } from 'common/sceneGridCheck';
+import type { IGridEdgeReading } from 'common/sceneGridEdges';
 import type { IGridLevelReading } from 'common/sceneGridHeights';
 import type { IScenePack } from 'common/scenePacks';
 import type { IStudioAgentMoment, TStudioAgentSound } from 'common/studioAgent';
@@ -112,7 +113,14 @@ export type TSceneStillRequest =
         width: number;
         height: number;
         spectrumRect: TGridRect;
+        /** The plot's span, for its strips past the spectrum. */
+        range: readonly [number, number];
       }[];
+      /**
+       * The tones again with the graph's analyser slope on, drawn at the
+       * cases at these indexes (`sceneGridMeasure.ts`). Absent: not asked.
+       */
+      slope?: { dbPerOctave: number; cases: readonly number[] };
     };
 
 /**
@@ -181,10 +189,6 @@ export type TSceneStillReply =
       id: number;
       /** Undefined when it could not be measured: `log` or `refused` say why. */
       summary?: IFlashSummary;
-      /** PNGs of the frames around the worst moment, oldest first. */
-      filmstrip?: Blob[];
-      /** Which of them is the worst moment. */
-      worst?: number;
       /** The shader did not compile, in the driver's words. */
       log?: string;
       refused?: TSceneStillRefusal;
@@ -202,6 +206,10 @@ export type TSceneStillReply =
       readings?: IGridToneReading[][];
       /** For each case, each level in the order asked, where levels were. */
       levelReadings?: IGridLevelReading[][];
+      /** For each case, its strips past the spectrum, where levels were. */
+      edgeReadings?: IGridEdgeReading[][];
+      /** For each slope case, each tone in the order asked, where asked. */
+      slopeReadings?: IGridToneReading[][];
       /** The shader did not compile, in the driver's words. */
       log?: string;
       refused?: TSceneStillRefusal;

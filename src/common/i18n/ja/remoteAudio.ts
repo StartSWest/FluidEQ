@@ -139,6 +139,17 @@ const remoteAudio: Partial<Dictionary> = {
     'ロスレス音声エンジンを開始できませんでした。FluidEQ を再起動して、もう一度お試しください。',
   'remoteAudio.error.connection':
     '暗号化された音声接続が途切れました。FluidEQ はもう一方のコンピューターを探し続け、戻ってきたら自動で再接続します。',
+  'remoteAudio.sound.inSong': '曲のサウンド付き',
+  'remoteAudio.sound.inAlbum': 'アルバムのサウンド付き',
+  'remoteAudio.sound.outSong': '曲のサウンド付きで送信',
+  'remoteAudio.sound.outAlbum': 'アルバムのサウンド付きで送信',
+  'remoteAudio.sound.playsHere': 'ここで使用中',
+  'remoteAudio.sound.ownPlays': 'あなたのサウンドを使用中',
+  'remoteAudio.sound.eqOnly': 'EQ のみ',
+  'remoteAudio.sound.inHint':
+    '相手のオート EQ がこの曲に使うサウンドです。この曲やアルバムに自分のサウンドを保存していない場合だけ、ここで使われます。',
+  'remoteAudio.sound.outHint':
+    'あなたのオート EQ がこの曲に使うサウンドが曲と一緒に送られるので、それを持たないコンピューターでも使えます。',
 };
 
 export default remoteAudio;

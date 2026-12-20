@@ -1,0 +1,174 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import { useState } from 'react';
+import { lookPackName } from '../../common/lookPack';
+import {
+  lookInPlus,
+  lookIsNew,
+  lookIsTheirs,
+  type ILookListing,
+  type TLookListingKind,
+} from '../../common/lookStore';
+import Glyph, { type TCommunityGlyph } from '../community/Glyph';
+import { creditsText } from '../plus/credits';
+import GetPlusButton from '../plus/GetPlusButton';
+import { useTranslation } from '../utils/I18nContext';
+import BuyLookDialog from './BuyLookDialog';
+import LookCardFace from './LookCardFace';
+import { kindKeyOf, LookTerms } from './LookParts';
+import { useLookStore } from './lookStoreState';
+import {
+  buyLook,
+  useLookWear,
+  useWearOnArrival,
+  wearWhenHere,
+} from './lookWear';
+import { useLookWorn } from './lookWorn';
+
+/** Each kind's mark, the one the Store's rail and a look's page give it. */
+export const KIND_GLYPH: Record<TLookListingKind, TCommunityGlyph> = {
+  theme: 'theme',
+  graph: 'graph-style',
+  knob: 'knob',
+  slider: 'slider',
+  wave: 'wave',
+  meter: 'meter',
+  rack: 'rack',
+  newer: 'looks',
+};
+
+/**
+ * A look in a grid: the gallery's own card, so the Store reads as one place,
+ * its picture in the shape of its kind (`LookCardFace`) and the kind named
+ * over its name in the kind's own colour. The one the window wears now says
+ * so at its foot and wears the accent's ring (Ivan, 2026-12-14: worn mark B
+ * of the mockups), so it is found at a glance on its shelf. One of the
+ * account's is put on from its card, and one on sale is bought from it
+ * (2026-12-15: "lets add a button to try right there or buy"), the key at the
+ * foot's end where a scene's card has its Add.
+ */
+export default function LookCard({
+  look,
+  onOpen,
+}: {
+  look: ILookListing;
+  onOpen: (id: string) => void;
+}) {
+  const { t, locale } = useTranslation();
+  const name = lookPackName(look.names, locale);
+  // Only a look of the account's can be worn; a stranger's never reads so.
+  const { plusMember } = useLookStore();
+  const theirs = lookIsTheirs(look, plusMember, Date.now());
+  const worn = useLookWorn(look) && theirs;
+  const wear = useLookWear(look);
+  useWearOnArrival(look, wear);
+  const [buying, setBuying] = useState(false);
+  // Wear on a look whose file is not here yet asks for it and puts it on as
+  // it arrives; disabled only while it is on its way.
+  const onWear = (() => {
+    if (wear.state === 'ready') {
+      return wear.wearHere;
+    }
+    if (wear.state === 'downloading' && !wear.fetching) {
+      return () => {
+        wearWhenHere(look.id);
+        wear.bring();
+      };
+    }
+    return undefined;
+  })();
+  return (
+    <article
+      className={`gallery-card look-card look-card--${look.kind}${worn ? ' look-card--worn' : ''}`}
+    >
+      <button
+        type="button"
+        className="gallery-card__thumb look-card__thumb"
+        aria-label={t('lookStore.open', { name })}
+        onClick={() => onOpen(look.id)}
+      >
+        <LookCardFace look={look} />
+        {lookIsNew(look, Date.now()) && (
+          <span className="gallery-card__new">{t('lookStore.new')}</span>
+        )}
+      </button>
+      <div className="gallery-card__body">
+        <span className="look-card__kind">
+          <Glyph name={KIND_GLYPH[look.kind]} />
+          {t(kindKeyOf(look.kind))}
+        </span>
+        <div className="gallery-card__title">
+          <button
+            type="button"
+            className="gallery-card__name look-card__name"
+            onClick={() => onOpen(look.id)}
+          >
+            {name}
+          </button>
+        </div>
+        <div className="gallery-card__foot look-card__foot">
+          {worn ? (
+            <span className="look-chip look-chip--worn">
+              <Glyph name="check" />
+              {t('lookStore.page.worn')}
+            </span>
+          ) : (
+            <LookTerms look={look} />
+          )}
+          {!worn && theirs && wear.state !== 'newer' && (
+            // Disabled while its file is on its way: the key keeps its place.
+            <button
+              type="button"
+              className="button small subtle look-card__key"
+              aria-label={t('lookStore.card.wear', { name })}
+              aria-busy={wear.state === 'downloading' && wear.fetching}
+              disabled={onWear === undefined}
+              onClick={onWear}
+            >
+              {t('lookStore.page.wear')}
+            </button>
+          )}
+          {/* In Plus and not theirs: Plus is the way to wear it today, so
+              the card offers Plus; credits wait on its page, as the quieter
+              way (Ivan, 2026-12-16: "las perillas deben decir tambien hazte
+              plus"). A member has every look in Plus, so never sees this. */}
+          {!theirs && !look.owned && lookInPlus(look, Date.now()) && (
+            <GetPlusButton
+              label={t('subscription.get')}
+              trialLabel={t('subscription.get')}
+              className="button small subtle look-card__key"
+            />
+          )}
+          {!theirs &&
+            !look.owned &&
+            look.onSale &&
+            !lookInPlus(look, Date.now()) && (
+              <button
+                type="button"
+                className="button small subtle coin-action look-card__key"
+                aria-label={t('lookStore.card.buyName', {
+                  name,
+                  credits: creditsText(t, locale, look.price),
+                })}
+                onClick={() => setBuying(true)}
+              >
+                <Glyph name="credit" />
+                {t('lookStore.card.buy')}
+              </button>
+            )}
+        </div>
+      </div>
+      {buying && (
+        <BuyLookDialog
+          look={look}
+          onBuy={() => buyLook(look)}
+          onClose={() => setBuying(false)}
+        />
+      )}
+    </article>
+  );
+}

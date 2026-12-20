@@ -174,14 +174,20 @@ export const LATENCY_STAGES = [
   'exciter',
   'bassForge',
   'linearEq',
+  'knobEq',
   'footsteps',
   'bassPunch',
   'room',
   'dimension',
+  'dynamics',
   'maximizer',
   'headroom',
   'master',
   'eqPhase',
+  'driver',
+  'headset',
+  'curve',
+  'smart',
   'curvePhase',
   'convolution',
   'curves',
@@ -391,9 +397,6 @@ export const engineRunsVoice = (dllVersion: string | undefined): boolean =>
  * Readings only; an older engine's frames decode without them.
  */
 export const ENGINE_VOICE_METERS_SINCE: readonly [number, number] = [1, 32];
-export const engineReportsVoice = (dllVersion: string | undefined): boolean =>
-  engineAtLeast(dllVersion, ENGINE_VOICE_METERS_SINCE);
-
 /**
  * Voice level on a mic: the Voice trailer's schema 2, which an engine
  * before it refuses with the whole rack, so the app writes schema 1 for one.
@@ -409,6 +412,26 @@ export const engineRunsVoiceLevel = (dllVersion: string | undefined): boolean =>
 export const ENGINE_REVERB_SINCE: readonly [number, number] = [1, 33];
 export const engineRunsReverb = (dllVersion: string | undefined): boolean =>
   engineAtLeast(dllVersion, ENGINE_REVERB_SINCE);
+
+/**
+ * The knob EQ, from its own KNOB trailer. An older engine refuses a line
+ * carrying it and bypasses the whole rack, so the app takes the trailer off
+ * for one (`withoutKnobEq`). 1.35, where the trailer gained Isolate: 1.34
+ * read the trailer without it and was in no release.
+ */
+export const ENGINE_KNOB_EQ_SINCE: readonly [number, number] = [1, 35];
+export const engineRunsKnobEq = (dllVersion: string | undefined): boolean =>
+  engineAtLeast(dllVersion, ENGINE_KNOB_EQ_SINCE);
+
+/**
+ * Each band's own Saturation, from its DRIV trailer, and the stage's dial
+ * played as Saturation rather than the Fuzz. An older engine refuses a line
+ * carrying the trailer and bypasses the whole rack, so the app takes it off
+ * for one (`withoutBandDrive`); its stage dial plays the Fuzz it had.
+ */
+export const ENGINE_BAND_DRIVE_SINCE: readonly [number, number] = [1, 37];
+export const engineRunsBandDrive = (dllVersion: string | undefined): boolean =>
+  engineAtLeast(dllVersion, ENGINE_BAND_DRIVE_SINCE);
 
 /** Versioned Room commands and truthful comparison telemetry. */
 export const ENGINE_ROOM_SINCE: readonly [number, number] = [1, 11];

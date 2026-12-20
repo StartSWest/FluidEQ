@@ -20,6 +20,13 @@ import {
 } from '../../common/userPresetsFile';
 import { readUserPresets, writeUserPresets } from '../utils/equalizerApi';
 import { DSP_PRESETS_CHANGED } from './favouriteDspPresets';
+import { isSoundDraftId } from '../../common/soundChat/soundChat';
+import { isRecordPresetId } from '../../common/recordPresets';
+import {
+  ensureRecordPresetsLoaded,
+  findRecordPreset,
+  putRecordPreset,
+} from './recordPresets';
 
 export type { IUserDspPreset } from '../../common/userPresetsFile';
 export {
@@ -64,9 +71,24 @@ let state: IUserDspPresetsState = UNREAD;
 let loading: Promise<void> | undefined;
 let queue: Promise<unknown> = Promise.resolve();
 
+/**
+ * What every list shows: the presets the listener saved. The sound chat's
+ * draft is kept among them, under an id of its own, so that it plays, comes
+ * back after a restart and follows its output like any chain
+ * (`soundChat.ts`) - and is left out here, because nothing reads as saved
+ * until Keep. `findUserDspPreset` still finds it: what plays has to resolve.
+ */
+let shown: IUserDspPresetsState = UNREAD;
+
 const publish = (next: IUserDspPresetsState) => {
   const isNewList = next.presets !== state.presets;
   state = next;
+  shown = next.presets.some((preset) => isSoundDraftId(preset.id))
+    ? {
+        ...next,
+        presets: next.presets.filter((preset) => !isSoundDraftId(preset.id)),
+      }
+    : next;
   listeners.forEach((listener) => listener());
   // The pickers that read the list through the catalogue listen for this,
   // and only a list that changed is news to them.
@@ -100,6 +122,9 @@ const forgetLeftInWindow = () => {
  * The old storage is forgotten only once main has kept what it held.
  */
 const load = async () => {
+  // With the records' own, so that a song's sound naming one resolves from
+  // the first moment the list says it is read.
+  await ensureRecordPresetsLoaded();
   const kept = readUserPresetList(await readUserPresets());
   const known = new Set(kept.map((preset) => preset.id));
   const left = leftInWindow().filter((preset) => !known.has(preset.id));
@@ -140,17 +165,19 @@ const subscribe = (listener: TListener) => {
   };
 };
 
-const readState = () => state;
+const readState = () => shown;
 
 export const useUserDspPresetsState = (): IUserDspPresetsState =>
   useSyncExternalStore(subscribe, readState, readState);
 
 /** The list as it stands; empty until main has answered. */
 export const readUserDspPresets = (): readonly IUserDspPreset[] =>
-  state.presets;
+  shown.presets;
 
+// A record's own preset is found as any preset is - what plays has to
+// resolve - and is in no list (`recordPresets.ts`).
 export const findUserDspPreset = (id: string): IUserDspPreset | undefined =>
-  state.presets.find((preset) => preset.id === id);
+  state.presets.find((preset) => preset.id === id) ?? findRecordPreset(id);
 
 /**
  * One change to the list: `make` gets the list as it stands and returns the
@@ -318,8 +345,16 @@ export const updateUserDspPreset = (
   id: string,
   settings: IDspSettings,
   curve: IEqSettings | undefined,
-): Promise<IUserDspPreset | undefined> =>
-  change((current) => {
+): Promise<IUserDspPreset | undefined> => {
+  // A record's own is kept where records' presets are kept, and beside its
+  // music again.
+  const ofRecord = isRecordPresetId(id) ? findRecordPreset(id) : undefined;
+  if (ofRecord) {
+    return putRecordPreset(ofRecord.record, settings, curve).then(
+      (put) => put.preset,
+    );
+  }
+  return change((current) => {
     const already = current.find((preset) => preset.id === id);
     if (!already) {
       return { next: current, value: undefined };
@@ -330,6 +365,7 @@ export const updateUserDspPreset = (
       value: saved,
     };
   });
+};
 
 /**
  * A preset named again, in place. A name another preset holds is numbered;
@@ -378,6 +414,63 @@ export const duplicateUserDspPreset = (
       next: [...current.slice(0, at + 1), copy, ...current.slice(at + 1)],
       value: copy,
     };
+  });
+
+/**
+ * A preset kept under an id of the caller's, replaced whole each time: the
+ * sound chat's draft, which has one id for as long as there is a draft.
+ */
+export const putUserDspPresetAt = (
+  id: string,
+  name: string,
+  settings: IDspSettings,
+  curve: IEqSettings | undefined,
+): Promise<IUserDspPreset> => {
+  // A record's own goes where records' presets are kept, never into this
+  // list: Update on a song's preset changed by hand wrote it here, under
+  // the record's id, where every list then showed it (`recordPresets.ts`).
+  const ofRecord = isRecordPresetId(id) ? findRecordPreset(id) : undefined;
+  if (ofRecord) {
+    return putRecordPreset(ofRecord.record, settings, curve).then(
+      (put) => put.preset,
+    );
+  }
+  return change((current) => {
+    const saved = presetOf(id, cleanUserPresetName(name), settings, curve);
+    return {
+      next: [saved, ...current.filter((preset) => preset.id !== id)],
+      value: saved,
+    };
+  });
+};
+
+/**
+ * The preset at `id` kept as one of the listener's own, in one write: a new
+ * id, a name no other of theirs has, and the one at `id` gone. Nothing when
+ * there is none at `id`.
+ *
+ * One write, because saving first and removing after counted the draft's
+ * own name as taken: a draft called "Warm" was kept as "Warm (2)".
+ */
+export const keepUserDspPresetAs = (
+  id: string,
+  name: string,
+): Promise<IUserDspPreset | undefined> =>
+  change((current) => {
+    const from = current.find((preset) => preset.id === id);
+    if (!from) {
+      return { next: current, value: undefined };
+    }
+    const others = current.filter((preset) => preset.id !== id);
+    const saved: IUserDspPreset = {
+      ...from,
+      id: newUserPresetId(),
+      name: uniqueUserPresetName(
+        name,
+        others.map((preset) => preset.name),
+      ),
+    };
+    return { next: [saved, ...others], value: saved };
   });
 
 export const removeUserDspPreset = (id: string): Promise<void> =>

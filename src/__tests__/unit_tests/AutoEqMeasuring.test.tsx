@@ -14,20 +14,19 @@ import {
   measureSource,
   type IMeasurementOptions,
 } from 'renderer/audio/smartEqMeasurement';
-import AutoEqMeasureOnce from 'renderer/eq/autoEq/AutoEqMeasureOnce';
 import AutoEqSmartPart from 'renderer/eq/autoEq/AutoEqSmartPart';
 import useAutoEqButton from 'renderer/eq/autoEq/useAutoEqButton';
 import type { IBalanceResult } from 'renderer/utils/autoBalanceCapture';
 import { setContinuousEq } from 'renderer/utils/continuousEq';
 import { setSmartEq as writeSmartEq } from 'renderer/utils/equalizerApi';
 import { FluidEqProviderWrapper } from 'renderer/utils/FluidEqContext';
-import { setSmartEqRunning } from 'renderer/utils/smartEqRun';
 import defaultFluidEqContext from '__tests__/utils/mockFluidEqProvider';
 
 /**
- * Smart EQ's measurements, now in Auto EQ's panel (2026-11-20): the Smart
- * correction part starts and stops the continuous modes, and Measure once in
- * the panel's foot runs the one-shot. Driven against the real engine, with
+ * Smart correction in Auto EQ's panel (2026-11-20): its part starts and
+ * stops the measuring. Measure once, a single measurement on a press, stood
+ * in the panel's foot until Ivan took it out (2026-12-10). Driven against
+ * the real engine, with
  * the measurement itself stood in for, as the toolbar's suite this replaces
  * was.
  */
@@ -55,15 +54,10 @@ const measurements: {
   fail: (reason: Error) => void;
 }[] = [];
 
-/** The panel's Smart correction part and its foot's Measure once. */
+/** The panel's Smart correction part. */
 const Panel = () => {
   const button = useAutoEqButton();
-  return (
-    <>
-      <AutoEqSmartPart button={button} />
-      <AutoEqMeasureOnce isBalancing={button.isBalancing} />
-    </>
-  );
+  return <AutoEqSmartPart button={button} />;
 };
 
 const renderPanel = (bypassed: 'smart'[] = []) => {
@@ -83,8 +77,6 @@ const renderPanel = (bypassed: 'smart'[] = []) => {
   );
 };
 
-const measureOnce = () =>
-  screen.getByRole('button', { name: en('autoEq.smart.once') });
 const smartSwitch = () =>
   screen.getByRole('checkbox', { name: en('autoEq.smart.title') });
 const press = async (element: HTMLElement) => {
@@ -95,7 +87,6 @@ const press = async (element: HTMLElement) => {
 
 beforeEach(() => {
   setContinuousEq(false);
-  setSmartEqRunning(false);
   jest.clearAllMocks();
   measurements.length = 0;
   mockMeasureSource.mockImplementation((options) => ({
@@ -117,7 +108,6 @@ afterEach(async () => {
   await act(async () => {
     cleanup();
     setContinuousEq(false);
-    setSmartEqRunning(false);
   });
 });
 
@@ -125,35 +115,6 @@ it('measures nothing until asked', () => {
   renderPanel();
   expect(mockMeasureSource).not.toHaveBeenCalled();
   expect(smartSwitch()).not.toBeChecked();
-});
-
-it('runs one measurement from Measure once, and offers it again once that one ends', async () => {
-  renderPanel();
-  await press(measureOnce());
-  expect(mockMeasureSource).toHaveBeenCalledTimes(1);
-  expect(measurements[0].options.isContinuous).not.toBe(true);
-  // One at a time: the button waits while it measures.
-  expect(measureOnce()).toBeDisabled();
-
-  await act(async () => {
-    measurements[0].fail(new Error('The source is unavailable'));
-  });
-  expect(measureOnce()).toBeEnabled();
-  await press(measureOnce());
-  expect(mockMeasureSource).toHaveBeenCalledTimes(2);
-  expect(measurements[1].options.signal?.aborted).toBe(false);
-});
-
-it('stops Smart correction for Measure once, rather than measuring again over its answer', async () => {
-  setContinuousEq(true);
-  renderPanel();
-  expect(measurements[0].options.isContinuous).toBe(true);
-  await press(measureOnce());
-  expect(smartSwitch()).not.toBeChecked();
-  expect(measurements[0].options.signal?.aborted).toBe(true);
-  const once = measurements[measurements.length - 1];
-  expect(once.options.isContinuous).not.toBe(true);
-  expect(once.options.signal?.aborted).toBe(false);
 });
 
 it('starts a continuous measurement with Smart correction, stops it, and starts afresh', async () => {

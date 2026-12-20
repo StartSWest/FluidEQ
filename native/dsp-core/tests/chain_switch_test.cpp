@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * A preset switch that keeps the delay, heard as the engine hands it over.
+ * A switch that keeps every stage's delay, heard as a host hands it over.
  *
  * The engine builds a new rack for every switch and hands it the old one's
  * state (`feq_chain_transfer_state`), and a stage whose setting changed there
@@ -144,6 +144,14 @@ void switched(const char* name, const FeqChainSettings& from,
   std::vector<float> handed;
   run(running.get(), 0, kBefore, handed, centred_mid);
   auto next = prepare(to);
+  // Only a switch that keeps every stage's delay is handed over at all: one
+  // that moves the sound in time is crossed to (`crosses`, below).
+  FeqChainLatencyParts before{};
+  FeqChainLatencyParts after{};
+  feq_chain_latency_parts(running.get(), &before);
+  feq_chain_latency_parts(next.get(), &after);
+  check(feq_chain_latency_parts_equal(&before, &after) == 1,
+        "the switch keeps every stage's delay");
   check(feq_chain_transfer_state(next.get(), running.get()) == 1,
         "the prepared rack accepts the handover");
   run(next.get(), kBefore, kAfter, handed, centred_mid);
@@ -161,6 +169,27 @@ void switched(const char* name, const FeqChainSettings& from,
               handed_db, spliced_db);
   check(spliced_db > kControlDb, "control: spliced unsmoothed, the switch clicks");
   check(handed_db < kAllowedDb, "handed over, it does not");
+}
+
+/**
+ * A switch that takes a stage out of the rack, or puts one in, moves the
+ * sound in time: the stage's look-ahead goes with it. It is no handover; the
+ * hosts cross over to it, held by `host_chain_exchange_test.cpp` for the
+ * Library's host and `graph_crossing_test.cpp` for the engine.
+ */
+void crosses(const char* name, const FeqChainSettings& from,
+             const FeqChainSettings& to) {
+  auto running = prepare(from);
+  auto next = prepare(to);
+  FeqChainLatencyParts before{};
+  FeqChainLatencyParts after{};
+  feq_chain_latency_parts(running.get(), &before);
+  feq_chain_latency_parts(next.get(), &after);
+  std::printf("  %-44s %u to %u frames of delay: crossed to\n", name,
+              feq_chain_latency_frames(running.get()),
+              feq_chain_latency_frames(next.get()));
+  check(feq_chain_latency_parts_equal(&before, &after) == 0,
+        "the switch moves a stage's delay, so it is crossed to");
 }
 
 FeqChainSettings quiet() {
@@ -212,7 +241,9 @@ void the_maximizer_glides_and_lets_go() {
   holding.maximizer.release_ms = 1000.0;
   FeqChainSettings off = holding;
   off.maximizer.enabled = 0;
-  switched("switched off while holding 4 dB", holding, off);
+  crosses("switched off while holding 4 dB", holding, off);
+  // POSITIVE CONTROL for `crosses`: a switch that keeps the stage tells the
+  // two racks' delays alike, which `switched` checks on every case above.
 }
 
 void bass_forge_fades_both_ways() {

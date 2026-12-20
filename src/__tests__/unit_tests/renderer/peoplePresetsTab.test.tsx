@@ -220,7 +220,11 @@ it('puts the sound back on a second press and when the tab is left', async () =>
     fireEvent.click(tile('Shared 2'));
   });
   const beforeLeave = mockApplied.length;
-  view.unmount();
+  // The rack is put back once main has answered the layer's message, which
+  // carries it, so the engine hears both come back at once.
+  await act(async () => {
+    view.unmount();
+  });
   expect(mockApplied.length).toBe(beforeLeave + 1);
 });
 
@@ -238,7 +242,10 @@ it('POSITIVE CONTROL: never puts the old sound back over a choice made meanwhile
   await act(async () => {
     fireEvent.click(group('Genre'));
   });
-  view.unmount();
+  // Awaited: a put back would land once main answers, after the unmount.
+  await act(async () => {
+    view.unmount();
+  });
   expect(mockApplied.length).toBe(afterAdd);
 });
 
@@ -264,6 +271,9 @@ it('lets the try go when a preset of the tab is picked meanwhile, so leaving put
   await act(async () => {
     fireEvent.click(group('Genre'));
   });
-  view.unmount();
+  // Awaited: a put back would land once main answers, after the unmount.
+  await act(async () => {
+    view.unmount();
+  });
   expect(mockApplied.length).toBe(afterPick);
 });

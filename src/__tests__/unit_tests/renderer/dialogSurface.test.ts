@@ -96,9 +96,12 @@ const everyDialogRule = () => {
 describe('every dialog', () => {
   // The Backdrop's glass, the cards' own edge and the dialog corner, 12px, the
   // scale's dialog step (`dialog.$corner`): the menus' corner made a card
-  // half the window's size a flat, hard-edged slab (2026-09-26).
+  // half the window's size a flat, hard-edged slab (2026-09-26). A worn
+  // theme's own corner in its place (`--float-radius`, `ThemeFloats.scss`).
   it('stands on the one material: the glass, the cards’ edge and the dialog corner', () => {
-    expect(MATERIAL).toContain('border-radius: 12px');
+    expect(MATERIAL).toContain(
+      'border-radius: var(--float-radius, min(12px, var(--theme-corner, 12px)))',
+    );
     const { declarations } = everyDialogRule();
     MATERIAL.forEach((declaration) =>
       expect(declarations).toContain(declaration),
@@ -165,8 +168,6 @@ describe('every dialog', () => {
     ['About.scss', '.about-backdrop'],
     ['Dsp.scss', '.dsp-import-backdrop'],
     ['Karaoke.scss', '.karaoke-maker__modal-backdrop'],
-    ['Support.scss', '.support-backdrop'],
-    ['ShareScore.scss', '.share-card-backdrop'],
     ['AudioTroubleshooter.scss', '.troubleshoot-backdrop'],
   ])('%s dims the window behind %s, never lifts it', (sheet, selector) => {
     const backdrop = declarationsOf(compiledCss(sheet), selector);
@@ -175,13 +176,17 @@ describe('every dialog', () => {
   });
 
   it('gives a dialog its own corner and keeps the menus at theirs', () => {
-    expect(everyDialogRule().declarations).toContain('border-radius: 12px');
+    expect(everyDialogRule().declarations).toContain(
+      'border-radius: var(--float-radius, min(12px, var(--theme-corner, 12px)))',
+    );
     // The control: a menu keeps its own, a step smaller.
     const css = compiledCss('Rainbow.scss').replace(/\s+/g, ' ');
     const at = css.indexOf('html body :is([data-anchored-menu],');
     expect(at).toBeGreaterThanOrEqual(0);
     const menu = css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
-    expect(menu).toContain('border-radius: 8px');
+    expect(menu).toContain(
+      'border-radius: var(--float-radius, min(8px, var(--theme-corner, 8px)))',
+    );
   });
 });
 
@@ -314,7 +319,7 @@ describe('what stands on the floor', () => {
     expect(
       declarationsOf(
         shared,
-        '.studio-rail-slot.is-folded > .studio-rail:not(:hover):not(:has(:focus-visible))',
+        ':not(:has(.studio-rail__pin:hover)) > .studio-rail-slot.is-folded > .studio-rail:not(:hover):not(:has(:focus-visible))',
       ),
     ).toContain('background: none');
   });
@@ -371,9 +376,11 @@ describe('what stands on the floor', () => {
   // chosen option is lit inside its edge.
   it('gives a segmented track the field’s outline and no fill, and lights its choice', () => {
     const track = declarationsOf(compiledCss('Dsp.scss'), '.segmented');
-    expect(track).toContain('background: none');
+    // A worn theme may dress the track (`_dress.scss`); with none, the
+    // field's outline and no fill.
+    expect(track).toContain('background: var(--dress-track-face, none)');
     expect(track).toContain(
-      'border: 1px solid color-mix(in srgb, var(--accent-light) var(--field-edge-share), transparent)',
+      'border: 1px solid var(--dress-track-edge, color-mix(in srgb, var(--accent-light) var(--field-edge-share), transparent))',
     );
     expect(track).not.toContain(BLOCK);
     expect(track).not.toContain('var(--accent)');
@@ -392,9 +399,9 @@ describe('what stands on the floor', () => {
     // CONTROL: the choice does carry a fill, the accent's lit tint, so the
     // track's "none" is not every option's.
     expect(chosen).toContain(
-      'background: color-mix(in srgb, var(--accent) 22%, transparent)',
+      'background: var(--dress-on-face, color-mix(in srgb, var(--accent) 22%, transparent))',
     );
-    expect(chosen).toContain('color: var(--accent-light)');
+    expect(chosen).toContain('color: var(--dress-on-ink, var(--accent-light))');
   });
 
   // What floats over the karaoke stage's picture keeps an opaque fill, never
@@ -410,7 +417,11 @@ describe('what stands on the floor', () => {
     ],
     ['.karaoke-count-in', 'var(--surface-base)'],
     ['.karaoke-playlist__expand', 'background: var(--surface-menu)'],
-    ['.karaoke-stage-bar__popover', 'background: var(--surface-menu-floor)'],
+    // The menus' floor, or a worn theme's ground for what floats.
+    [
+      '.karaoke-stage-bar__popover',
+      'background: var(--float-face, var(--surface-menu-floor))',
+    ],
   ])('keeps an opaque face over the picture under %s', (selector, face) => {
     const floater = declarationsOf(compiledCss('Karaoke.scss'), selector);
     expect(floater).toContain(face);

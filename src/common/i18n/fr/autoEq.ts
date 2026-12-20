@@ -71,8 +71,6 @@ export default {
   'autoEq.smart.hint':
     'Mesure chaque chanson à la source et garde sa correction pour cette chanson. Par-dessus n’importe quel préréglage.',
   'autoEq.smart.waiting': 'En attente d’une chanson',
-  'autoEq.smart.onceHint': 'Une mesure de ce qui joue, appliquée en une fois',
-  'autoEq.smart.once': 'Mesurer une fois',
   'autoEq.smart.phase.listening': 'Écoute',
   'autoEq.smart.phase.settling': 'Stabilisation',
   'autoEq.smart.phase.held': 'Figée pour cette chanson',
@@ -160,4 +158,16 @@ export default {
   'autoEq.eqs.replaceReach': 'Utilisé par {what}. Ils joueront le nouveau son.',
   'autoEq.eqs.replace': 'Remplacer',
   'autoEq.songs.follows': 'Suit {name}',
+  'autoEq.state.linked': 'Partagé',
+  'autoEq.chip.linked': 'Partagé · {preset}',
+  'autoEq.chip.changedLinked':
+    'Modifié à la main. La chanson est arrivée avec {preset}',
+  'autoEq.now.linked': 'le son de {name}',
+  'autoEq.now.linkedSound': 'Son de {name} : {preset}',
+  'autoEq.now.linkedWhy':
+    'Arrivé avec la chanson depuis {name}, il ne joue que pendant qu’elle joue.',
+  'autoEq.now.linkedOther':
+    '{name} a envoyé un autre son pour cette chanson. Le vôtre joue.',
+  'autoEq.songs.linked':
+    'Le son de {name} joue. Enregistrez-le pour le garder.',
 };

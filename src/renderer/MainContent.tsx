@@ -23,13 +23,28 @@ import './styles/MultiSelect.scss';
 import useEqPageBands from './eq/useEqPageBands';
 import useEqPageActions from './eq/useEqPageActions';
 import EqPageView from './eq/EqPageView';
+import EqLayerTabs from './eq/EqLayerTabs';
+import EqLayerTools from './eq/EqLayerTools';
 import { useEqLayerTab } from './eq/eqLayerTab';
 
 const MainContent = () => {
   const bands = useEqPageBands();
   const actions = useEqPageActions(bands);
   const tab = useEqLayerTab();
-  return <EqPageView bands={bands} actions={actions} tab={tab} />;
+  return (
+    <EqPageView
+      bands={bands}
+      actions={actions}
+      tab={tab}
+      row={
+        <EqLayerTabs
+          active={tab}
+          bandCount={bands.frequencySortedFilters.length}
+          tools={<EqLayerTools tab={tab} bands={bands} actions={actions} />}
+        />
+      }
+    />
+  );
 };
 
 export default MainContent;

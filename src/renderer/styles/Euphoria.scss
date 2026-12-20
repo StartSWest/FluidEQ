@@ -9,20 +9,17 @@ it under the terms of the GNU General Public License version 3 or later.
 @use 'color' as *;
 @use 'theme' as *;
 
-// Maximum multiplier. The whole application goes with it.
+// Colourful mode, on the root for good (`EuphoriaGlow`, `euphoriaMode.ts`).
+// It began as the beat game's prize at x10; the game is gone and the mode is
+// simply how the window looks, in the window's own colours.
 //
-// This only ever runs at x10, which takes thirty-six consecutive perfect taps
-// — so it is rare by construction and does not need to be tasteful. It is the
-// reward for the hardest thing the app asks of anyone.
-//
-// One variable is set on the document root — `--pet-joy`, which is the streak —
-// and one on the selected handle on the graph, `--point-level`, which is its
-// band's share of the live audio. Nothing else is written to `<html>` while the
-// mode runs, and that is a rule rather than an accident: a custom property on
-// the root is inherited by every element under it, so writing one invalidates
-// the computed style of the whole document, and there is no `contain` anywhere
-// here to stop it at a pane. `--pet-joy` changes when the streak does, which is
-// rarely; the live audio goes to the elements that draw it.
+// One variable is set on the selected handle on the graph, `--point-level`,
+// which is its band's share of the live audio. Nothing is written to `<html>`
+// while the mode runs, and that is a rule rather than an accident: a custom
+// property on the root is inherited by every element under it, so writing one
+// invalidates the computed style of the whole document, and there is no
+// `contain` anywhere here to stop it at a pane. The live audio goes to the
+// elements that draw it.
 //
 // The hue sweep is a plain CSS animation; only the intensity follows the music,
 // so a loud passage swells and a quiet one settles without anything being
@@ -57,30 +54,10 @@ it under the terms of the GNU General Public License version 3 or later.
   //
   // AND NOTHING SWEEPS FROM AN ANCESTOR. Each element that travels through the
   // spectrum animates its own hue; see the @property declaration below.
-  .rhythm-game__trace {
-    animation: rainbow-cycle 3.6s linear infinite;
-    border-color: color-mix(in srgb, var(--rainbow-now) 55%, transparent);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--rainbow-now) 30%, transparent);
-  }
-
-  // The header's wave takes no rim here either. It had a rainbow one, and
-  // Ivan took the pane's box off on 2026-09-25 — rim, fill and corners — so
-  // the wave is drawn straight on the header; the rainbow is in the trace.
-
-  // The game's trace turns rainbow, and only here. Ordinarily it is the app's
-  // cyan; the spectrum is what reaching the ceiling buys, so it cannot already
-  // be on before you get there.
-  .rhythm-game__trace path {
-    fill: url('#rhythm-fill');
-    stroke: url('#rhythm-line');
-  }
-
-  // What a good tap lights, in the trace's middle colour rather than the
-  // game's lime (`RhythmGame.scss`), so the game reads as one colour family
-  // with the wave and the bloom above it.
-  .rhythm-game {
-    --game-ink: var(--rainbow-4);
-  }
+  //
+  // The header's wave takes no rim here. It had a rainbow one, and Ivan took
+  // the pane's box off on 2026-09-25 — rim, fill and corners — so the wave is
+  // drawn straight on the header.
 
   // The band sliders pulsed here, with a glow round each track that grew with
   // `--band-level`. The tracks light from inside now, with the mode on or off
@@ -230,18 +207,6 @@ it under the terms of the GNU General Public License version 3 or later.
   // so it stays exactly as it is outside the mode and this rule is gone. The
   // reasoning above is kept because the trade is a real one and will come back
   // the moment anything else in here is made rainbow.
-
-  // The target line joins in: thicker, and riding the same hue as everything
-  // else. Nothing here needs undoing on a miss — the class is on the document
-  // root and a broken streak removes it, so the line goes back to its ordinary
-  // width and colour in the same moment the rest of the window does.
-  .rhythm-game__target {
-    animation: rainbow-cycle 3.6s linear infinite;
-    width: 4px;
-    background: var(--rainbow-now);
-    box-shadow: 0 0 6px color-mix(in srgb, var(--rainbow-now) 65%, transparent);
-    translate: -2px 0;
-  }
 
   // Taller only. The width stays put deliberately: the titlebar centres the
   // meter between the brand block and the window controls, and growing it

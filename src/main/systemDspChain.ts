@@ -41,16 +41,14 @@ import {
   outputConfigGuid,
 } from '../common/outputConfigFiles';
 import {
+  CHAIN_PARAM_LEAD,
+  chainWireLength,
   gameModeOnWire,
-  hasDynamics,
-  hasFootsteps,
-  hasPresetTone,
-  hasRoomTrailer,
-  hasVoice,
   roomHeadOnWire,
 } from '../common/dsp/chainWire';
 import {
   ENGINE_READS_ALL,
+  ENGINE_READS_NONE,
   IEngineReads,
   lineForEngine,
 } from '../common/dsp/engineLine';
@@ -81,19 +79,15 @@ export const formatSystemDspChain = (
   const gaming = gameModeOnWire(values);
   // A Room-capable engine requires the fixed Game word before its trailer,
   // and so does one that reads the preset's curve (only ever sent to one,
-  // `SET_SYSTEM_DSP_CHAIN`) or Footsteps. Only the legacy optional word may
-  // be removed for old engines: with a trailer behind it, the last value is
-  // the trailer's, and cutting it made a line the engine refuses whole.
+  // `SET_SYSTEM_DSP_CHAIN`) or any stage after it. Only the legacy optional
+  // word may be removed for old engines: with a trailer behind it, the last
+  // value is the trailer's, and cutting it made a line the engine refuses
+  // whole. Asked as "is the game word the last value" rather than by naming
+  // the trailers: a list of them missed the Reverb and the knob EQ.
+  const endsAtGameWord =
+    values.length === chainWireLength(values[CHAIN_PARAM_LEAD - 1]) + 1;
   const compatible =
-    gaming &&
-    !acceptsGameWord &&
-    !hasRoomTrailer(values) &&
-    !hasFootsteps(values) &&
-    !hasDynamics(values) &&
-    !hasVoice(values) &&
-    !hasPresetTone(values)
-      ? values.slice(0, -1)
-      : values;
+    gaming && !acceptsGameWord && endsAtGameWord ? values.slice(0, -1) : values;
   return [
     SYSTEM_DSP_CHAIN_HEADER,
     ...(gaming ? ['# FluidEQLowLatency: ON'] : []),
@@ -120,6 +114,22 @@ export const formatSystemDspChain = (
  */
 const pendingWrites = new Map<string, object>();
 
+/**
+ * Whether the line carries anything some installed engine cannot read, so
+ * the installed one has to be asked. Read off `lineForEngine` itself rather
+ * than a list of stages: the list this replaced named Footsteps, Dynamics and
+ * Voice, the Reverb and the knob EQ were never added to it, and a 1.33 engine
+ * was handed the knob EQ's trailer, refused the whole line and bypassed the
+ * rack.
+ */
+const needsEngineReads = (values: readonly number[]): boolean => {
+  const oldest = lineForEngine([...values], ENGINE_READS_NONE);
+  return (
+    oldest.length !== values.length ||
+    oldest.some((value, index) => value !== values[index])
+  );
+};
+
 const writeChainFile = async (
   configDirPath: string,
   filename: string,
@@ -143,8 +153,7 @@ const writeChainFile = async (
         gameModeOnWire(snapshot)
           ? readEngineHealth(path.dirname(configDirPath))
           : Promise.resolve(undefined),
-        engineReads &&
-        (hasFootsteps(snapshot) || hasDynamics(snapshot) || hasVoice(snapshot))
+        engineReads && needsEngineReads(snapshot)
           ? engineReads()
           : Promise.resolve(ENGINE_READS_ALL),
       ]);

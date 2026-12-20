@@ -24,8 +24,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 //   for its actions - and the stage's own switches at the right. Its
 //   sentence goes under it.
 //
-// Said through `.dsp-studio`, as the rest of the page's layout is: the Gaming
-// tab and Help's figures draw these bars and cards their own way.
+// Said through `.dsp-studio`, as the rest of the page's layout is: Help's
+// figures draw these bars and cards their own way. The stage's head alone
+// is shared with the Mic page and the Gaming Lab (the end of this file).
 
 @use 'color' as *;
 @use 'constant' as *;
@@ -79,6 +80,16 @@ $dsp-bar-pin-inset: 14px;
   }
 }
 
+// With the room for them, the squares say their words, as the chain's bar
+// over them does (`useBarWords`, asked by `ProcessorCard`).
+.dsp-studio__main .dsp-card-header.has-words .dsp-eq-transfer > .button.small {
+  width: auto;
+  gap: 6px;
+  padding: 0 9px;
+  // A small button's own size (`Button.scss`).
+  font-size: $text-body;
+}
+
 // The group of squares stands a step apart from the field and arrows it acts
 // on, where a rule used to be drawn.
 .dsp-studio .dsp-eq-bar {
@@ -126,27 +137,22 @@ $dsp-bar-pin-inset: 14px;
   }
 }
 
-// The pin and the page's name, holding the rail's width while it is pinned
-// (`--dsp-bar-lead`, from `DspPanel`), so the chain's caption starts on the
-// stage's own left edge, over the stage's name.
+// The pin and the page's name, at their own width, and the chain's preset
+// straight after them. They held the rail's width once, so the caption stood
+// over the stage's left edge - and then dragging the rail's edge pushed every
+// control on the bar along with it, off the line when the rail was wide
+// (Ivan, 2026-12-10: "those options on top cannot move with the splitter").
+// Nothing on this bar answers to the rail.
 .dsp-studio__bar-lead {
   display: flex;
-  min-width: max(0px, calc(var(--dsp-bar-lead) - #{$dsp-bar-pin-inset}));
   flex: 0 0 auto;
   align-items: center;
   gap: 4px;
-  transition: min-width $motion-slow $ease-out;
 
   > .dsp-title {
     margin: 0;
     @include studio-rail-title;
   }
-}
-
-// Under the hand dragging the rail's edge, the caption follows at once, as
-// the rail does (`is-resizing` on the slot).
-.dsp-studio__bar.is-resizing .dsp-studio__bar-lead {
-  transition: none;
 }
 
 // No rail to pin on a card this narrow: it folds whatever the pin says
@@ -156,12 +162,8 @@ $dsp-bar-pin-inset: 14px;
     padding-left: 16px;
   }
 
-  .dsp-studio__bar-lead {
-    min-width: 0;
-
-    > .studio-rail__pin {
-      display: none;
-    }
+  .dsp-studio__bar-lead > .studio-rail__pin {
+    display: none;
   }
 }
 
@@ -270,13 +272,14 @@ $dsp-bar-pin-inset: 14px;
   }
 }
 
-// The scope sentence and the engine's notices: a tint of their own colour
-// with no edge round it.
+// The scope sentence and the engine's notices: a tint with no edge round it.
+// The scope's is the page's own, waiting or not; what it waits for is said
+// by its glyph (`_dspPanel.scss`).
 .dsp-studio :is(.dsp-scope, .dsp-engine-down) {
   border-color: transparent;
 }
 
-.dsp-studio .dsp-scope:not(.is-idle) {
+.dsp-studio .dsp-scope {
   background: $studio-surface;
 }
 
@@ -285,8 +288,11 @@ $dsp-bar-pin-inset: 14px;
 // The stage's name, shown: it is what makes the second preset the stage's
 // and not a copy of the first. The heading was kept for `aria-labelledby`
 // and hidden while the rail alone named the stage; the Library likewise
-// names the shelf being read over it, beside its rail.
-.dsp-studio .dsp-card-title.is-visually-hidden {
+// names the shelf being read over it, beside its rail. The Mic page's
+// stage card is the rack's, and names its stage the same way (Ivan,
+// 2026-12-17: "mic dsp card ... needs to be all like dsp page"); so is the
+// Gaming Lab's (2026-12-18, "3 como dsp").
+:is(.dsp-studio, .mic-page, .gaming-lab) .dsp-card-title.is-visually-hidden {
   position: static;
   width: auto;
   height: auto;
@@ -307,7 +313,7 @@ $dsp-bar-pin-inset: 14px;
 // On the first line's level when the bar wraps (the Exciter's does on a
 // narrow page): centred, the name floated between its two lines. Everything
 // on the line is one control tall, so the top is the line's middle.
-.dsp-studio .dsp-card-header {
+:is(.dsp-studio, .mic-page, .gaming-lab) .dsp-card-header {
   align-items: flex-start;
   column-gap: 20px;
 
@@ -321,13 +327,16 @@ $dsp-bar-pin-inset: 14px;
 
 // The stage's preset needs no word of its own beside the stage's name; the
 // field's tooltip still names it, and the page's bar keeps its "Presets".
-.dsp-studio .dsp-card-header .dsp-eq-preset-first > .dsp-eq-preset-label {
+:is(.dsp-studio, .mic-page, .gaming-lab)
+  .dsp-card-header
+  .dsp-eq-preset-first
+  > .dsp-eq-preset-label {
   display: none;
 }
 
 // The stage's own switches - Isolate where there is one, and its power - at
 // the right, on the name's line, parted by space.
-.dsp-studio .dsp-card-header .dsp-card-power {
+:is(.dsp-studio, .mic-page, .gaming-lab) .dsp-card-header .dsp-card-power {
   min-height: $control-height;
   align-items: center;
   gap: 10px;

@@ -116,6 +116,9 @@ void transfer_histories(FeqChain& prepared, FeqChain& previous) noexcept {
   feq_voice_transfer(prepared.voice, previous.voice);
   // The tail goes on ringing through a turned knob.
   feq_reverb_transfer(prepared.reverb, previous.reverb);
+  // Its filters go on from where they were, and where a knob was turned
+  // the sound before it plays out beside the new one (`knob_eq.h`).
+  feq_knob_eq_transfer(prepared.knob_eq, previous.knob_eq);
   swap(prepared.bass_punch_low, previous.bass_punch_low);
   swap(prepared.bass_punch_bloom, previous.bass_punch_bloom);
   swap(prepared.bass_punch_bloom_pointers, previous.bass_punch_bloom_pointers);
@@ -164,7 +167,7 @@ void transfer_histories(FeqChain& prepared, FeqChain& previous) noexcept {
   swap(prepared.previous_input_peak, previous.previous_input_peak);
   swap(prepared.live_normalizer, previous.live_normalizer);
   // What it learned is the programme's and comes across whole; its standby is
-  // this chain's game mode, not the previous one's.
+  // this chain's own, not the previous one's.
   feq_live_normalizer_set_standby(prepared.live_normalizer,
                                   chain_leveler_idle(&prepared) ? 1 : 0);
   swap(prepared.input_gain_target_db, previous.input_gain_target_db);

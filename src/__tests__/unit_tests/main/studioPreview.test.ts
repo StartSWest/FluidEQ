@@ -64,15 +64,30 @@ const png = (extra = 48) =>
 let folder: string;
 let dispose: () => void;
 let write: (id: unknown, bytes: unknown) => boolean;
+let read: (id: unknown) => Promise<Uint8Array | undefined>;
 
 const register = (folderFor: (id: string) => string | undefined) => {
   dispose = registerStudioPreviewIpc({ folderFor });
   // The newest registration: a test that registers again would otherwise keep
   // calling the handler it just disposed of.
   const { calls } = jest.mocked(ipcMain.handle).mock;
-  const [channel, handler] = calls[calls.length - 1];
-  expect(channel).toBe('studio-write-preview');
-  write = (id, bytes) => handler({} as never, id, bytes) as unknown as boolean;
+  const handlerOf = (name: string) => {
+    const found = [...calls].reverse().find(([channel]) => channel === name);
+    if (!found) {
+      throw new Error(`${name} is not registered`);
+    }
+    return found[1];
+  };
+  write = (id, bytes) =>
+    handlerOf('studio-write-preview')(
+      {} as never,
+      id,
+      bytes,
+    ) as unknown as boolean;
+  read = (id) =>
+    handlerOf('studio-read-preview')({} as never, id) as unknown as Promise<
+      Uint8Array | undefined
+    >;
 };
 
 beforeEach(() => {
@@ -95,6 +110,24 @@ it('writes the picture into the project folder, under its one name', () => {
   expect(Array.from(fs.readFileSync(written()).subarray(0, 8))).toEqual(PNG);
   // And nothing of the temporary file it was written through is left.
   expect(fs.readdirSync(folder)).toEqual([PREVIEW_FILE]);
+});
+
+it('reads back the one picture, for the project list', async () => {
+  expect(await read('project')).toBeUndefined();
+  write('project', png());
+  expect(Array.from((await read('project')) ?? [])).toEqual(Array.from(png()));
+});
+
+it('reads nothing that is not a picture, a file or a listed project', async () => {
+  fs.writeFileSync(written(), 'the member’s own text, under that name');
+  expect(await read('project')).toBeUndefined();
+  fs.rmSync(written());
+  fs.mkdirSync(written());
+  expect(await read('project')).toBeUndefined();
+  expect(await read(42)).toBeUndefined();
+  dispose();
+  register(() => undefined);
+  expect(await read('someone-elses')).toBeUndefined();
 });
 
 it('writes nothing for a project the member may not write to', () => {

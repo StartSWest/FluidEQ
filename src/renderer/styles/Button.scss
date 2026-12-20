@@ -32,7 +32,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   align-items: center;
   justify-content: center;
   padding: 8px 13px;
-  border-radius: $radius-xs;
+  // The worn theme's corner, by its mark (`_dress.scss`).
+  border-radius: dress(radius, $radius-xs);
   line-height: 1.15;
   white-space: nowrap;
   cursor: pointer;
@@ -90,10 +91,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 
   // The answer that cannot be taken back, once the question has been asked:
-  // delete, refuse, sign out. The lit face in red, with white ink, which
-  // reads on the red tint where the accent's light ink would not.
+  // delete, clear, reset, sign out (`button-danger`).
   &.danger {
-    @include button-lit($red, $white);
+    @include button-danger;
   }
 
   // A quiet Delete among quiet neighbours: the line tier in red.
@@ -228,6 +228,51 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     :root[data-window-hidden] & {
       animation-play-state: paused;
     }
+  }
+}
+
+// The light once, then gone: one turn round the edge, fading out over its
+// last quarter, for an invitation that stops asking (Ivan, 2026-12-11, of
+// Tune with AI: "only show it once when the DSP page opens and stop, it is
+// annoying all the time"). The component takes the class off on the
+// animation's end, so nothing is left lit. Under reduced motion it does not
+// turn: the edge stands lit and fades, and still ends.
+@keyframes button-beckon-once {
+  0% {
+    --beckon-angle: 0turn;
+    opacity: 1;
+  }
+
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    --beckon-angle: 1.25turn;
+    opacity: 0;
+  }
+}
+
+@keyframes button-beckon-fade {
+  0%,
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.button.is-beckoning.is-beckoning-once::after {
+  animation: button-beckon-once 4s linear both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: button-beckon-fade 4s linear both;
+  }
+
+  :root[data-motion='reduced'] & {
+    animation: button-beckon-fade 4s linear both;
   }
 }
 

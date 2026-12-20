@@ -27,6 +27,8 @@ import {
   type TProjectDrafts,
 } from './projectFiles';
 import readProjectWorld from './projectWorld';
+import type { TProjectStart } from '../../common/studioProjectStart';
+import { BLANK_SOURCE, blankManifest } from './blankScene';
 import { writeStarterArt } from './starterArt';
 import { STARTER_SOURCE, starterManifest } from './starterScene';
 import { waitForSettingsWrites } from './settingsWrites';
@@ -314,7 +316,8 @@ const exists = async (target: string) => {
 };
 
 /**
- * Writes the starter project into `folder`, its scene named for the project
+ * Writes a new project into `folder` — the starter, or a blank one — its
+ * scene named for the project
  * (see `projectFolders.ts`), or reports that one is there.
  *
  * Every file is created exclusively (`wx`), so even a file that appears
@@ -325,18 +328,29 @@ const exists = async (target: string) => {
 export const writeStarterProject = async (
   folder: string,
   named: { name: string; id: string },
+  start: TProjectStart = 'template',
 ): Promise<'written' | 'exists'> => {
   const manifestPath = path.join(folder, MANIFEST_FILE);
   const sourcePath = path.join(folder, DEFAULT_SOURCE_FILE);
   if ((await exists(manifestPath)) || (await exists(sourcePath))) {
     return 'exists';
   }
-  const manifest = starterManifest(named.name, named.id);
+  const isBlank = start === 'blank';
+  const manifest = (isBlank ? blankManifest : starterManifest)(
+    named.name,
+    named.id,
+  );
   // The picture and the animation first, so the scene that names them never
   // plays without them.
-  await writeStarterArt(folder);
+  if (!isBlank) {
+    await writeStarterArt(folder);
+  }
   try {
-    await fs.promises.writeFile(sourcePath, STARTER_SOURCE, { flag: 'wx' });
+    await fs.promises.writeFile(
+      sourcePath,
+      isBlank ? BLANK_SOURCE : STARTER_SOURCE,
+      { flag: 'wx' },
+    );
     await fs.promises.writeFile(manifestPath, manifest, { flag: 'wx' });
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'EEXIST') {

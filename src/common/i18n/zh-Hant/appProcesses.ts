@@ -47,6 +47,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': '遊戲通知',
   'app.processes.what.gameCard':
     '桌面上的通知：遊戲啟動時告訴您它的聲音已啟用，關閉遊戲時告訴您音樂的聲音已恢復。顯示幾秒後自動關閉。',
+  'app.processes.name.trayMenu': '系統匣選單',
+  'app.processes.what.trayMenu':
+    '工作列系統匣中 FluidEQ 圖示的選單。指標停在圖示上或選單開啟時才會存在，之後就會消失。',
   'app.processes.name.outputs': '輸出裝置監控',
   'app.processes.what.outputs':
     '聽到 Windows 說輸出已插入、拔出或更改，因此 FluidEQ 會移動到該輸出的設定檔，即使其視窗處於隱藏狀態。執行時間與 FluidEQ 一樣長。',

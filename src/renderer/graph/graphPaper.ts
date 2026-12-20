@@ -127,6 +127,19 @@ export const getDrawingPadding = (
   return hasHandles ? NO_AXIS_DRAWING_PADDING : NO_PADDING;
 };
 
+/**
+ * `padding` with nothing of it less than `clearance` pixels from the top,
+ * for a plot something stands over. A handle keeps its own headroom under
+ * that, so one at the top of the scale is never half behind it. The same
+ * object where nothing does: a gutter's identity is what the scales are made
+ * again from.
+ */
+export const clearOfTop = (
+  padding: IMarginLike,
+  clearance: number,
+): IMarginLike =>
+  clearance > 0 ? { ...padding, top: padding.top + clearance } : padding;
+
 // Every tick list is a module constant: the grid lines and axes list their
 // ticks in an effect's dependencies, and an array rebuilt each render re-ruled
 // the whole plot on every render.

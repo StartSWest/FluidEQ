@@ -51,8 +51,10 @@ const recordingHost = () => {
   return { controller, calls };
 };
 
+// An element the mirror can listen to: it holds a started deck down while
+// the host has the song.
 const element = (): HTMLMediaElement =>
-  ({
+  Object.assign(new EventTarget(), {
     muted: false,
     paused: false,
     play: () => Promise.resolve(),

@@ -69,6 +69,8 @@ export const SETTING_STEMS: readonly string[] = [
   // Visualizers: each one's own controls, its response and wave, and how
   // hard the graphics card works.
   'fluideq.sceneParams',
+  'fluideq.sceneAmbient',
+  'fluideq.sceneColours',
   'fluideq.sceneCameraControl',
   'fluideq.scenePerformance',
   'fluideq.standardPerformance',
@@ -87,7 +89,19 @@ export const SETTING_STEMS: readonly string[] = [
   // (`sceneWindowColourStore.ts`): a reset wears each scene's colours again.
   'fluideq.sceneWindowColours',
   'fluideq.theme',
+  // The Store's rack skin and window theme worn: a reset takes them off;
+  // the packs stay the account's, on the server and on the computer.
+  'fluideq.rackSkin',
+  'fluideq.windowTheme',
+  // The side of Brightness the worn theme keeps the window on (`theme.ts`):
+  // with the theme taken off, the whole slider is the window's again.
+  'fluideq.themeShadeSide',
+  'fluideq.wornWave',
+  'fluideq.wornMeter',
   'fluideq.backdropVeil',
+  'fluideq.playerBlur',
+  // The grid over a picture in the amp (`playerGrid.ts`).
+  'fluideq.player.pictureGrid',
   'fluideq.windowTint',
   // The colours picked for the Tint beside its slider, the first and the
   // second its gradient runs to (`windowTint.ts`).
@@ -98,6 +112,14 @@ export const SETTING_STEMS: readonly string[] = [
   // "Tint app icon": cleared is off, the installed icon (`appIconTint.ts`).
   'fluideq.appIconTint',
   'fluideq.sliderHandle',
+  // How large the handles are drawn (`sliderSize.ts`).
+  'fluideq.sliderSize',
+  // The pane a Store slider brings behind the bands, one choice for the app
+  // and the compact player (`sliderPane.ts`): part of the sliders' look,
+  // reset with it.
+  'fluideq.sliderPane',
+  // The dials' look, chosen beside the sliders' handle (`knobDesign.ts`).
+  'fluideq.knobDesign',
   'fluideq.plusRailPinned',
   // The Scenes rail's dragged width, as the Library's rail's.
   'fluideq.plusRailWidth',
@@ -139,6 +161,8 @@ export const SETTING_STEMS: readonly string[] = [
   // messages, and are no setting.
   'fluideq.studio.chatFolded',
   'fluideq.studio.chatWidth',
+  // Tune with AI's pane beside the DSP page (`SoundChatColumn.tsx`).
+  'fluideq.soundChat.width',
   'fluideq.studio.fullscreenChatWidth',
   'fluideq.studio.chatZoom',
   'fluideq.studio.chatModel',
@@ -228,11 +252,22 @@ export const SETTING_STEMS: readonly string[] = [
   // playlists, queue and projects — is never touched.
   'fluideq.workspaceTab',
   'fluideq.dsp.openSection',
+  // Which outputs' Curve went off with the DSP switch (`useRackPower.ts`).
+  'fluideq.dsp.curveOffWithRack',
+  // Which outputs' rack went out with the Preset chip (`presetRackWithChip.ts`).
+  'fluideq.dsp.rackOffWithPreset.v1',
   // Whether the Output card's own-effects list is unfolded under its switch.
   'fluideq.outputOwnEffects.open',
   // The EQ page's open tab under its graph: the bands, the preset, the Tone.
   'fluideq.eqLayerTab',
+  // Which tab the graph's card stands on, one name per page
+  // (`graphCardTab.ts`).
+  'fluideq.graphCardTab',
   'fluideq.plusPlace',
+  // The window's copy of which parts are switched off (`features.ts`): main
+  // turns every part back on at a reset, and a copy left behind would hide
+  // their tabs until main answered.
+  'fluideq.featuresOff',
   'fluideq.studio.workTab',
   // Which files the Code tab has open in each project: where a page was
   // left, like the tab itself.

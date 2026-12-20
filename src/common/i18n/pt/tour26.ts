@@ -135,7 +135,7 @@ const tour26 = {
   'tour.v26.colours.point2': 'A própria janela, como vai ficar nessas cores.',
   'tour.v26.colours.point3':
     'Automático encontra de novo as cores da própria cena, e Redefinir as traz de volta.',
-  'tour.v26.colours.open': 'Abrir Cenas',
+  'tour.v26.colours.open': 'Abrir a Loja',
   'tour.v26.plus.name': 'Plus',
   'tour.v26.plus.subtitle': 'Todas as cenas da galeria',
   'tour.v26.plus.kicker': 'CENAS · PLUS',
@@ -148,7 +148,7 @@ const tour26 = {
     'Assinar o Plus, mensal ou anual, pago na página da Stripe no seu navegador.',
   'tour.v26.plus.point3':
     'Um crédito guarda uma cena para sempre, com ou sem o Plus.',
-  'tour.v26.plus.open': 'Abrir Cenas',
+  'tour.v26.plus.open': 'Abrir a Loja',
 
   'tour.v26.publish.name': 'Publicar num toque',
   'tour.v26.publish.subtitle': 'A prévia se grava sozinha',
@@ -162,7 +162,7 @@ const tour26 = {
     'Uma linha que você escreve é traduzida para todos os idiomas antes de sair.',
   'tour.v26.publish.point3':
     'Enviar grava o clipe da prévia, para que ele nunca espere por você.',
-  'tour.v26.publish.open': 'Abrir Cenas',
+  'tour.v26.publish.open': 'Abrir a Loja',
 
   'tour.v26.alsoScenes': 'Também na 2.6',
   'tour.v26.alsoScenes.auto':

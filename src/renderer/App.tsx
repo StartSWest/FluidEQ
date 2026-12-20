@@ -40,11 +40,29 @@ import GameSound from './games/GameSound';
 import EngineKeySwitch from './components/EngineKeySwitch';
 import SceneDownloadsPausedNotice from './plus/SceneDownloadsPausedNotice';
 import RackFollowsEngine from './dsp/RackFollowsEngine';
+// The Store's rack skin worn from the first frame, for an account that has it.
+import './store/wornLooks';
+// The theme FluidEQ opens wearing, put on once (`defaultTheme.ts`).
+import './store/defaultTheme';
+import SoundChatResponder from './soundChat/SoundChatResponder';
+import RecordPresetsFollow from './dsp/RecordPresetsFollow';
+import SmartEqRunner from './soundChat/SmartEqRunner';
 import useMainEditorWhile from './utils/useMainEditorWhile';
 import PresetToneFeed from './dsp/PresetToneFeed';
 import PresetEditLive from './eq/ownPresets/PresetEditLive';
+import PresetDraftKeeper from './eq/ownPresets/PresetDraftKeeper';
 import GamingProfileEditGuard from './games/GamingProfileEditGuard';
 import './styles/App.scss';
+import './styles/DevicePlate.scss';
+// After the shell's own sheets and the plate: a worn theme's side columns win their ties.
+import './styles/ThemeSides.scss';
+// The frame a worn theme gives the window: three panes between two rails.
+import './styles/ThemeFrame.scss';
+import './styles/ThemeScrollCorners.scss';
+// What floats wears the frame too (`ThemeFloats.scss`); listed in
+// `cascade.ts` with the theme sheets.
+import './styles/ThemeFloats.scss';
+import './styles/ThemeSurfaceInk.scss';
 // After App.scss: these are the accents in their rainbow form, and they have to
 // win against the cyan ones they replace without reaching for `!important`.
 import './styles/Rainbow.scss';
@@ -73,9 +91,9 @@ import useCaptureBridge from './audio/useCaptureBridge';
 import usePageMark from './utils/usePageMark';
 import { useNoticeClaim } from './utils/noticeTurn';
 import { shortWindowPaneKey, belowGraphPaneKey } from './utils/paneSizes';
-import { EqGraphAboveContext } from './utils/eqGraphAbove';
 import useWorkspaceAxis from './utils/workspaceAxis';
 import FrequencyResponseChart from './graph/FrequencyResponseChart';
+import GraphCard from './graph/GraphCard';
 import eqReachesSound from './utils/eqReachesSound';
 import useWindowFloor from './utils/windowFloor';
 import { type TEngineState } from './components/ActionsMenu';
@@ -91,7 +109,9 @@ import {
 } from './utils/backdropVeil';
 import { applySceneDaylightScope } from './utils/sceneDaylightSetting';
 import { useScenePanelsOnRoot } from './utils/scenePanels';
+import { applyKnobDesignScope } from './utils/knobDesign';
 import { applySliderHandleScope } from './utils/sliderHandle';
+import { applySliderSizeScope } from './utils/sliderSize';
 import { I18nProvider, useTranslation } from './utils/I18nContext';
 import {
   LiveAudioProvider,
@@ -123,6 +143,7 @@ import useShellEngine from './shell/useShellEngine';
 import useShellFullScreen from './shell/useShellFullScreen';
 import usePlayerMounts from './shell/usePlayerMounts';
 import useTabGraph from './shell/useTabGraph';
+import TrayMenuLink from './shell/TrayMenuLink';
 import useSectionRuleFade from './shell/useSectionRuleFade';
 import useShellDialogs from './shell/useShellDialogs';
 import useShellPageRequests from './shell/useShellPageRequests';
@@ -176,12 +197,20 @@ const AppContent = () => {
   // away, so it comes back already showing it.
   const { mode: windowMode } = useWindowMode();
 
+  const { showsGraph, setActiveTabGraphVisibility, showGraphOn } = useTabGraph({
+    activeWorkspaceTab,
+    graphView,
+    isGraphViewOn,
+  });
+
   // Every page the rest of the window asks for, and the amp's way back onto
   // one: from the amp, the page loaded, chosen, and the app back on it.
   const openPageFromPlayer = useShellPageRequests({
     windowMode,
     selectTopWorkspaceTab,
     lastEqTab,
+    showGraphOn,
+    activeWorkspaceTab,
   });
   usePerformanceContext(activeWorkspaceTab, windowMode);
   /**
@@ -201,9 +230,10 @@ const AppContent = () => {
    * THE AMP KEEPS ITS OWN THEME (Ivan, 2026-09-22). The full app can be Dark
    * while the amp is Light: the two are never on screen at once, so there is
    * one theme on the window at a time and a choice remembered for each mode.
-   * Transparency, the EQ sliders' round or rectangular handle and a scene's
-   * own time of day are kept the same way: one control remembered twice
-   * (`backdropVeil.ts`, `sliderHandle.ts`, `sceneDaylightSetting.ts`).
+   * Transparency, the EQ sliders' handle, the dials' look and a scene's own
+   * time of day are kept the same way: one control remembered twice
+   * (`backdropVeil.ts`, `sliderHandle.ts`, `knobDesign.ts`,
+   * `sceneDaylightSetting.ts`).
    *
    * Applied from here rather than from the mode store itself, which is where
    * it belongs by subject and cannot go by construction: that module is
@@ -216,6 +246,8 @@ const AppContent = () => {
     applyThemeScope(scope);
     applyBackdropVeilScope(scope);
     applySliderHandleScope(scope);
+    applySliderSizeScope(scope);
+    applyKnobDesignScope(scope);
     applySceneDaylightScope(scope);
   }, [windowMode]);
   // The amp's Transparency on the root, for its glass (`_miniPlayerShell`).
@@ -257,12 +289,6 @@ const AppContent = () => {
   const isEqReachingSound = eqReachesSound(isEngineUsable, isEngineOnOutput);
 
   const karaokeBackground = useKaraokeBackgroundChoice();
-
-  const { showsGraph, setActiveTabGraphVisibility, showGraphOn } = useTabGraph({
-    activeWorkspaceTab,
-    graphView,
-    isGraphViewOn,
-  });
 
   // The announcement of new scenes plays its first one on the EQ page's
   // graph (`SceneAnnouncementDialog`), as the gallery's own button does.
@@ -382,6 +408,7 @@ const AppContent = () => {
     onTroubleshoot: () => dialogs.setShowTroubleshooter(true),
     onReport: () => dialogs.setShowBugReport(true),
     onForum: () => selectTopWorkspaceTab('forum'),
+    onSupport: () => dialogs.setShowSupportDialog(true),
     onAbout: () => dialogs.setShowAbout(true),
   };
 
@@ -720,75 +747,82 @@ const AppContent = () => {
               {eqGroupPills}
             </div>
           )}
-          <EqGraphAboveContext.Provider value={isGraphFirst}>
-            <MiddleContent
-              paneKey={paneKey}
-              isSized={showsGraph && !isGraphFullScreen}
-            >
-              {/* The six places are in the titlebar now, beside the meter —
+          <MiddleContent
+            paneKey={paneKey}
+            isSized={showsGraph && !isGraphFullScreen}
+          >
+            {/* The six places are in the titlebar now, beside the meter —
                 see `AppTitlebar`. */}
-              <WorkspacePages
-                activeTab={activeWorkspaceTab}
-                behindAmp={behindAmp}
-                isEqReachingSound={isEqReachingSound}
-                isGraphFirst={isGraphFirst}
-                isRuleArriving={isRuleArriving}
-                eqGroupPills={eqGroupPills}
-                onEqPillApproach={preloadEqPillOnApproach}
-                onOpenEngineDialog={engine.handleOpenEngineDialog}
-                onSignIn={() => dialogs.setAccountDialogPage('home')}
-                onShowGalleryGraph={() =>
-                  showGalleryGraph(() => {
-                    showGraphOn('eq');
-                    selectTopWorkspaceTab('eq');
-                  })
-                }
-              />
-              <WorkspacePlayers
-                activeTab={activeWorkspaceTab}
-                isAmp={isAmp}
-                isGraphBackdropMode={isGraphBackdropMode}
-                mounts={mounts}
-                fullScreen={fullScreen}
-                isKaraokeSurfaceFullScreen={isKaraokeSurfaceFullScreen}
-                isKaraokeGraphFullScreen={isKaraokeGraphFullScreen}
-                onGoToTab={selectTopWorkspaceTab}
-              />
-              {/* Outside the tab switch for the same class of reason, and more
+            <WorkspacePages
+              activeTab={activeWorkspaceTab}
+              behindAmp={behindAmp}
+              isEqReachingSound={isEqReachingSound}
+              isGraphFirst={isGraphFirst}
+              isRuleArriving={isRuleArriving}
+              eqGroupPills={eqGroupPills}
+              onEqPillApproach={preloadEqPillOnApproach}
+              onOpenEngineDialog={engine.handleOpenEngineDialog}
+              onSignIn={() => dialogs.setAccountDialogPage('home')}
+              onShowGalleryGraph={() =>
+                showGalleryGraph(() => {
+                  showGraphOn('eq');
+                  selectTopWorkspaceTab('eq');
+                })
+              }
+            />
+            <WorkspacePlayers
+              activeTab={activeWorkspaceTab}
+              isAmp={isAmp}
+              isGraphBackdropMode={isGraphBackdropMode}
+              mounts={mounts}
+              fullScreen={fullScreen}
+              isKaraokeSurfaceFullScreen={isKaraokeSurfaceFullScreen}
+              isKaraokeGraphFullScreen={isKaraokeGraphFullScreen}
+              onGoToTab={selectTopWorkspaceTab}
+            />
+            {/* Outside the tab switch for the same class of reason, and more
                 strictly: this one renders nothing at all. It hosts both Smart
                 EQ measurements, which used to live in the EQ panel above and so
                 were torn down mid-capture whenever anybody looked at another
                 tab. Mounted once and never unmounted, a continuous measurement
                 keeps its evidence for as long as the window is open. */}
-              <SmartEqEngine />
-              {/* Headless, and mounted beside its sibling for the same reason:
+            <SmartEqEngine />
+            {/* Headless, and mounted beside its sibling for the same reason:
                 the measurement has to run wherever the user happens to be, not
                 only where the response graph is. */}
-              <SmartHeadroomEngine />
-              {/* And the third, for the same reason spelled out again because it
+            <SmartHeadroomEngine />
+            {/* And the third, for the same reason spelled out again because it
                 is the one that surprises: a game profile switches the sound
                 while FluidEQ is BEHIND the game. On the Games page it would
                 only ever work with the page open, which is the one moment
                 nobody is playing. */}
-              <GameSound />
-              {/* A preset's rack across an engine switch, which is made in a
+            <GameSound />
+            {/* A preset's rack across an engine switch, which is made in a
                 dialog over whichever page is open. */}
-              <RackFollowsEngine />
-              {/* And its curve, told to the rack's Maximizer from wherever the
+            <RackFollowsEngine />
+            {/* The window's half of Tune with AI's tools: a reply goes on
+                  while the member is on another page. */}
+            <SoundChatResponder />
+            {/* A song's own preset arriving with its files
+                  (`RecordPresetsFollow`). */}
+            <RecordPresetsFollow />
+            <SmartEqRunner />
+            {/* And its curve, told to the rack's Maximizer from wherever the
                 curve changes: a preset, its chip, the EQ mode menu. */}
-              <PresetToneFeed />
-              {/* A preset of the listener's own being edited, heard as it
+            <PresetToneFeed />
+            {/* A preset of the listener's own being edited, heard as it
                   is shaped, whichever page it is shaped on. */}
-              <PresetEditLive />
-              {/* A Gaming profile's copy closed once its game is no longer
+            <PresetEditLive />
+            {/* And kept across closing the app, to come back as it was. */}
+            <PresetDraftKeeper />
+            {/* A Gaming profile's copy closed once its game is no longer
                   the sound on. */}
-              <GamingProfileEditGuard />
-              {/* A shared preset opened from fluideq.com, asked about over
+            <GamingProfileEditGuard />
+            {/* A shared preset opened from fluideq.com, asked about over
                   whichever page is open. */}
-              <PresetLinkReceiver />
-              <GamingLinkReceiver />
-            </MiddleContent>
-          </EqGraphAboveContext.Provider>
+            <PresetLinkReceiver />
+            <GamingLinkReceiver />
+          </MiddleContent>
           {/* One divider on every page, always at the seam between the graph
               and its page, above or below it. In full screen there is
               nothing beside the graph, so there is nothing to divide. */}
@@ -808,22 +842,36 @@ const AppContent = () => {
                 onEnd={resize.handleGraphResizeEnd}
               />
             )}
+            {/* Under a page the card has its tabs along its top, the graph
+                first and then the EQ page's three (`GraphCard`; Ivan,
+                2026-12-09); above the EQ page and in full screen it is the
+                graph alone. */}
             {showsGraph && (
-              <FrequencyResponseChart
-                isVisible
-                // The Library's picture as well as the Karaoke's: both stay under
-                // a scene, so both get the see-through and blur controls.
-                hasPlaybackBackdrop={
-                  mounts.showsKaraokeGraphBackdrop ||
-                  mounts.showsLibraryGraphBackdrop
+              <GraphCard
+                underPage={
+                  isGraphFirst || isGraphOverlay
+                    ? undefined
+                    : activeWorkspaceTab
                 }
-                isAppFullScreen={isAnyFullScreen}
-                backdropControls={
-                  activeWorkspaceTab === 'karaoke' &&
-                  karaokeBackground === 'graph' ? (
-                    <KaraokeSceneAppearanceControls />
-                  ) : undefined
-                }
+                renderChart={(head) => (
+                  <FrequencyResponseChart
+                    head={head}
+                    isVisible
+                    // The Library's picture as well as the Karaoke's: both stay under
+                    // a scene, so both get the see-through and blur controls.
+                    hasPlaybackBackdrop={
+                      mounts.showsKaraokeGraphBackdrop ||
+                      mounts.showsLibraryGraphBackdrop
+                    }
+                    isAppFullScreen={isAnyFullScreen}
+                    backdropControls={
+                      activeWorkspaceTab === 'karaoke' &&
+                      karaokeBackground === 'graph' ? (
+                        <KaraokeSceneAppearanceControls />
+                      ) : undefined
+                    }
+                  />
+                )}
               />
             )}
             {/* The graph's Plus visualizer, beside the graph and not in it:
@@ -876,10 +924,14 @@ const AppContent = () => {
             isAppFullScreen
           }
           selectTopWorkspaceTab={selectTopWorkspaceTab}
+          activeWorkspaceTab={activeWorkspaceTab}
         />
         {/* The on/off key: here, outside every page and the amp, because it
             is pressed while FluidEQ is behind a game. Renders nothing. */}
         <EngineKeySwitch />
+        {/* The tray menu's other half: what it shows of this window, and
+            what is pressed there. Renders nothing. */}
+        <TrayMenuLink />
         {/* The server's daily download allowance, said in words wherever the
             download was asked from (server 0117). Nothing until then. */}
         <SceneDownloadsPausedNotice />

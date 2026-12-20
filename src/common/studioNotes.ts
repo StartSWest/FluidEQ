@@ -5,6 +5,8 @@ import {
   type TVersionNoteLocale,
   type TVersionNotes,
 } from './sceneVersionNote';
+import { PLUS_CATEGORIES, type TPlusCategory } from './plusGallery';
+import { readSceneCategories } from './sceneCategoryGuide';
 
 /** The notes' file, beside pack.json in the project's own folder. */
 export const STUDIO_NOTES_FILE = 'studio-notes.json';
@@ -20,6 +22,13 @@ export const STUDIO_NOTES_FILE = 'studio-notes.json';
  * whole time. English: it is read by a model.
  */
 export const STUDIO_NOTES_CONTRACT = `THE PUBLISH LINE. FluidEQ's Publish dialog fills its "What's new" box only from ${STUDIO_NOTES_FILE} beside pack.json. Write it with the write_whats_new tool when you have it; otherwise the file is JSON and the line is its "whatsNew" key, an object with ${VERSION_NOTE_LOCALES.join(', ')} ("en" required), each one line of at most ${MAX_VERSION_NOTE} characters. Keep the file's other keys; add no header or schema. A first version needs the line too, saying what the scene is; an update says what changed since the Gallery's version. Never read other projects to learn this.`;
+
+/**
+ * The same for the two categories a scene is filed under in the gallery: the
+ * chat picks them as it finishes a scene, and the Publish dialog opens with
+ * them chosen (Ivan, 2026-12-10).
+ */
+export const STUDIO_CATEGORIES_CONTRACT = `THE CATEGORIES. A scene not in the Gallery yet also needs the two categories it fits best, the better first, which the Publish dialog opens with: give them with the choose_categories tool when you have it, otherwise as the "categories" key of ${STUDIO_NOTES_FILE}, a list of two of ${PLUS_CATEGORIES.join(', ')}. Use "other" only when nothing else fits.`;
 
 /**
  * Editing context only. Never included in executable or signed scene packs.
@@ -53,6 +62,12 @@ export interface IStudioNotes {
    * every version before 2.5.1 wrote it; absent for the latter.
    */
   whatsNewLines?: TVersionNotes;
+  /**
+   * The two categories the member's AI would file the scene under, the
+   * better first: what the Publish dialog opens with until the member picks,
+   * and never for a scene in the gallery, which has its own.
+   */
+  categories?: TPlusCategory[];
   /**
    * The file names a line FluidEQ cannot use: not text, every language too
    * long, or no English among them. Said in the publish dialog rather than
@@ -251,13 +266,16 @@ export const parseStudioNotes = (raw: unknown): IStudioNotes | undefined => {
   const record = raw as Record<string, unknown>;
   const { description: written, prompt, earlierIdea, published } = record;
   const whatsNew = noteValueOf(record);
+  const categories = readSceneCategories(record.categories);
   // Beside an update note, no description is an empty one. The member's AI
   // is told to make the file with the note alone when there is none, and a
   // file of {"whatsNew": ...} was refused whole for lacking the description:
   // the line was written, read as no notes, and the publish box stayed
   // empty. Anything else without one is still no notes.
   const description =
-    written === undefined && whatsNew !== undefined ? '' : written;
+    written === undefined && (whatsNew !== undefined || categories.length > 0)
+      ? ''
+      : written;
   if (
     typeof description !== 'string' ||
     description.length > MAX_STUDIO_DESCRIPTION
@@ -282,6 +300,7 @@ export const parseStudioNotes = (raw: unknown): IStudioNotes | undefined => {
     description,
     ...(line ? { whatsNew: line } : {}),
     ...(lines ? { whatsNewLines: lines } : {}),
+    ...(categories.length > 0 ? { categories } : {}),
     ...(loose.unreadable ? { whatsNewUnreadable: true as const } : {}),
     ...(earlier && earlier.length <= MAX_EARLIER_IDEA
       ? { earlierIdea: earlier }

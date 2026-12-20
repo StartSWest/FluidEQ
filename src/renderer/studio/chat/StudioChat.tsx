@@ -15,11 +15,15 @@ import { resolveSceneName } from 'common/scenePacks';
 import type { IStudioProject } from 'main/ipc/studioProjectTypes';
 import Glyph from '../../community/Glyph';
 import { useTranslation } from '../../utils/I18nContext';
+import { AI_CHANGES } from '../aiIdeas';
 import StudioMaker from '../StudioMaker';
 import StudioStartHere from '../StudioStartHere';
+import { useStarterGuide } from '../studioStarterGuide';
 import { takeAskFocus, useSceneChatAsked } from './askSceneChat';
 import StudioChatAccounts from './StudioChatAccounts';
+import StudioChatAdd from './StudioChatAdd';
 import StudioChatAsk from './StudioChatAsk';
+import StudioChatHiggsfield from './StudioChatHiggsfield';
 import StudioChatComposer from './StudioChatComposer';
 import StudioChatContext from './StudioChatContext';
 import StudioChatMenu from './StudioChatMenu';
@@ -30,6 +34,7 @@ import StudioChatMemberCopy from './StudioChatMemberCopy';
 import StudioChatOutside from './StudioChatOutside';
 import StudioChatElsewhere from './StudioChatElsewhere';
 import StudioChatThread from './StudioChatThread';
+import useChatAccounts from './useChatAccounts';
 import useChatZoomWheel from './useChatZoomWheel';
 import {
   setChatDraftStage,
@@ -101,44 +106,11 @@ export default function StudioChat({
   const [view, setView] = useState<'chat' | 'other' | 'past' | 'accounts'>(
     'chat',
   );
-  // The accounts close back to the chat (Ivan, 2026-11-09: "a close button
-  // there so we can close the pane and back to chat"), by their × or Escape,
-  // and hand focus back to what opened them: the plan's line, or ⋯, whose
-  // Accounts item has gone with its menu.
-  const where = useRef<HTMLButtonElement>(null);
-  const accountsClose = useRef<HTMLButtonElement>(null);
-  const accountsFrom = useRef<HTMLElement | null>(null);
-  const openAccounts = (from: HTMLElement | null) => {
-    accountsFrom.current = from;
-    setView('accounts');
-  };
-  const closeAccounts = useCallback(() => {
-    const from = accountsFrom.current;
-    accountsFrom.current = null;
-    setView('chat');
-    (from?.isConnected ? from : where.current)?.focus();
-  }, []);
-  useEffect(() => {
-    const node = pane.current;
-    if (view !== 'accounts' || !node) {
-      return undefined;
-    }
-    // Opened from ⋯, focus falls to the page with the menu's item, where
-    // Escape would never reach the pane: it starts on the way out instead.
-    if (!node.contains(document.activeElement)) {
-      accountsClose.current?.focus();
-    }
-    // An open ⋯ menu takes Escape before this hears it (`useChatPopover`).
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-        closeAccounts();
-      }
-    };
-    node.addEventListener('keydown', onKeyDown);
-    return () => node.removeEventListener('keydown', onKeyDown);
-  }, [view, closeAccounts]);
+  const showAccounts = useCallback(
+    (isOpen: boolean) => setView(isOpen ? 'accounts' : 'chat'),
+    [],
+  );
+  const accounts = useChatAccounts(pane, view === 'accounts', showAccounts);
   const otherAi = view === 'other';
   const projectId = project?.id;
   // The project's own, kept until sent, so an idea chosen in the thread
@@ -148,6 +120,23 @@ export default function StudioChat({
     if (projectId) {
       setChatDraftText(projectId, text);
     }
+  };
+
+  /** Says something as the member's own message: a card's press in the chat. */
+  const say = (text: string, stage?: Uint8Array) => {
+    sendToStudioChat(text, stage).catch(() => undefined);
+  };
+  /** Asks for ideas, with whatever is already in the box going with it. */
+  const askForIdeas = () => {
+    if (!projectId) {
+      return;
+    }
+    const words = draft.text.trim();
+    const ask = t('studioChat.ideas.say.first');
+    const { stage } = draft;
+    setDraft('');
+    setChatDraftStage(projectId, undefined);
+    say(words ? `${words}\n\n${ask}` : ask, stage);
   };
 
   useEffect(() => {
@@ -176,11 +165,21 @@ export default function StudioChat({
   const sceneName = project?.names
     ? resolveSceneName({ names: project.names }, locale)
     : undefined;
+  // A new project's guide offers its own first changes until one is asked
+  // for; the empty chat under it offers none then, or the column would hold
+  // two rows of suggestions for the same thing.
+  const guide = useStarterGuide(project?.id);
+  const guideOffersChanges =
+    project?.member === undefined &&
+    guide !== undefined &&
+    !guide.steps.includes('asked');
 
   let body;
   if (view === 'accounts') {
     body = (
-      <StudioChatAccounts closeRef={accountsClose} onClose={closeAccounts} />
+      <StudioChatAccounts closeRef={accounts.closeRef} onClose={accounts.close}>
+        <StudioChatHiggsfield />
+      </StudioChatAccounts>
     );
   } else if (view === 'past' && canChat) {
     body = <StudioChatPast onOpened={() => setView('chat')} />;
@@ -204,8 +203,11 @@ export default function StudioChat({
         <StudioChatThread
           chat={chat}
           sceneName={sceneName}
+          changes={guideOffersChanges ? [] : AI_CHANGES}
           version={version}
           onIdea={setDraft}
+          onIdeas={askForIdeas}
+          onSay={say}
           onCarryOn={() => {
             sendToStudioChat(t('studioChat.carryOnMessage')).catch(
               () => undefined,
@@ -243,6 +245,9 @@ export default function StudioChat({
           )}
           onSend={sendToStudioChat}
           onStop={stopStudioChat}
+          renderTools={(kit) => (
+            <StudioChatAdd kit={kit} onIdeas={askForIdeas} />
+          )}
           meter={<StudioChatContext />}
           captureStage={captureStage}
         />
@@ -267,16 +272,16 @@ export default function StudioChat({
           {/* Whose plan the chat runs on is a press away (`StudioChatAccounts`):
               the line naming it opens the accounts, and closes them again. */}
           <button
-            ref={where}
+            ref={accounts.where}
             type="button"
             className="studio-chat__where"
             aria-pressed={view === 'accounts'}
             title={t('studioChat.accounts.open')}
             onClick={(event) => {
               if (view === 'accounts') {
-                closeAccounts();
+                accounts.close();
               } else {
-                openAccounts(event.currentTarget);
+                accounts.open(event.currentTarget);
               }
             }}
           >
@@ -329,7 +334,9 @@ export default function StudioChat({
           </button>
         )}
         <StudioChatMenu
-          onAccounts={openAccounts}
+          onAccounts={accounts.open}
+          otherAiWord={t('studioChat.otherAi')}
+          fine={t('studioChat.fine')}
           otherAi={otherAi}
           onOtherAi={() =>
             setView((shown) => (shown === 'other' ? 'chat' : 'other'))

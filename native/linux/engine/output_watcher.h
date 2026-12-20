@@ -27,6 +27,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <string>
@@ -42,6 +43,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "input_history.h"
 #include "level_mailbox.h"
 #include "level_prediction.h"
+#include "level_returns.h"
 #include "leveling_board.h"
 #include "log.h"
 #include "room_head.h"
@@ -111,6 +113,19 @@ class OutputWatcher {
   bool plan_level(const Chain& chain, Graph& graph);
   void owe_level(const Chain& chain, bool owed);
   void settle_level();
+  /**
+   * The owed level of a chain whose rack is another, through the whole
+   * chain: a first look posted on the way, then the level itself. Nothing
+   * when it had nothing to go on, or gave way to a newer edit
+   * (`watcher_level.cpp`, the Windows watcher's).
+   */
+  std::optional<float> whole_level();
+  /**
+   * Tell the output's song levels (`song_level_memory.h`) which song is
+   * playing through the chain last published. By the programme alone: the
+   * Linux engine is handed no Library source scan.
+   */
+  void follow_song() noexcept;
   void accept_level(const Chain& chain, uint64_t heard_frames);
 
   void log_chain(const Chain& chain, const Graph& graph);
@@ -137,6 +152,10 @@ class OutputWatcher {
   std::unique_ptr<fluideq_engine::AnalysisLink> analysis_;
   std::shared_ptr<fluideq_engine::Leveling> leveling_;
   std::shared_ptr<fluideq_engine::InputHistory> history_;
+  // The same music as it arrives, before the rack: what a new rack's level
+  // is replayed on. Null with `history_`, and then such a level is judged
+  // through the EQ alone.
+  std::shared_ptr<fluideq_engine::InputHistory> raw_history_;
   std::unique_ptr<fluideq_engine::LevelPredictor> predictor_;
   fluideq_engine::LevelMailbox level_mailbox_;
   uint32_t generation_ = 0;
@@ -144,9 +163,31 @@ class OutputWatcher {
     Chain chain;
     uint32_t generation = 0;
     uint64_t published_at = 0;
+    // Its graph started where the chain is remembered (`Graph::hint_level`).
+    bool hinted = false;
+    // Its first look has been posted, or is not owed.
+    bool looked = false;
+    // The first look posted for it, for the log; NaN where none was.
+    float first_db = std::numeric_limits<float>::quiet_NaN();
+    // The level it goes back to, where the move was measured before
+    // (`level_returns.h`): nothing is left to work out.
+    std::optional<float> back;
   };
   std::optional<OwedLevel> owed_level_;
   uint64_t others_from_ = UINT64_MAX;
+  // How far the level moved between the sounds settled lately, and what
+  // `plan_level` found there for the graph it last planned for.
+  std::optional<fluideq_engine::LevelReturns> returns_;
+  std::optional<float> back_;
+  // Edits in a row whose first look gave way to the next write: after
+  // `kFirstLookPatience` of them one is finished whatever arrives.
+  unsigned looks_missed_ = 0;
+  // Whether the graph `plan_level` last planned for was given a hint.
+  bool hinted_ = false;
+  // The song the programme names (`follow_programme`) and the chain last
+  // published, as `follow_song` files them; 0 is none.
+  uint64_t programme_song_ = 0;
+  uint64_t song_chain_ = 0;
 
   std::optional<std::string> room_head_text_;
   std::optional<fluideq_engine::RoomHead> room_head_;

@@ -48,6 +48,12 @@ import { getEaseFactor } from './smoothing';
 /** A drop's envelope halves every this many milliseconds. */
 export const DROP_HALF_LIFE_MS = 700;
 
+/**
+ * A build follows what is heard with this half-life, rising and letting go:
+ * a drop takes what is building to nothing, and the build eases down to it.
+ */
+export const BUILD_EASE_MS = 400;
+
 /** How long a block of loudness is, and how many are kept. */
 const BLOCK_MS = 500;
 const BLOCKS_KEPT = 12;
@@ -224,7 +230,8 @@ export const followSection = (
       ) *
       (1 - state.drop);
   }
-  state.build += (building - state.build) * getEaseFactor(stepMs, 400);
+  state.build +=
+    (building - state.build) * getEaseFactor(stepMs, BUILD_EASE_MS);
   state.buildMemory = Math.max(
     state.build,
     state.buildMemory * 2 ** (-stepMs / 2_000),

@@ -60,6 +60,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': 'आपके फ़ोल्डर',
   'library.rail.resize': 'सूची की चौड़ाई',
   'library.tree.more': '{count} और…',
+  'library.tree.goToPlaying': 'जो चल रहा है, उस पर जाएँ',
   'library.history': 'पीछे और आगे',
   'library.forward': 'आगे',
   'library.length.minutes': '{minutes} मिनट',
@@ -295,6 +296,9 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'और क्रियाएँ',
 
   'library.unplayable': 'FluidEQ यह प्रारूप नहीं चला सकता',
+  'library.unplayableSkipped': '“{title}” नहीं चल सका, इसलिए छोड़ दिया गया',
+  'library.unplayableStopped':
+    '“{title}” नहीं चल सकता: फ़ाइल खराब है या मौजूद नहीं है',
   'library.metadataError': 'FluidEQ इस फ़ाइल के टैग नहीं पढ़ सका।',
   'library.pending': 'यह फ़ाइल मिल गई है और उसका विवरण अभी भी पढ़ा जा रहा है।',
   'library.indexReset':
@@ -318,6 +322,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     'सूची खत्म होने पर उसी शैली का और संगीत चलता रहेगा, और वह भी खत्म हो तो कोई चौंकाने वाला गाना',
   'library.upNext.surprise': 'मुझे चौंकाएँ',
+  'library.upNext.surpriseBack': 'जो चल रहा था उस पर लौटें',
   'library.upNext.surpriseHint':
     'अपनी लाइब्रेरी से कोई भी गाना बजाएँ, फिर उसी शैली का और संगीत',
   'library.upNext.surpriseStart':
@@ -418,6 +423,14 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnSongs': 'गानों की आवाज़ें चालू करें',
   'library.sound.offWhere':
     'आप इसे EQ पेज पर ऑटो EQ में फिर से बंद कर सकते हैं।',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'इस गाने का अपना',
+  'library.sound.ownAlbum': 'इस एल्बम का अपना',
+  'library.sound.ownGone':
+    'इसके {count} फ़िल्टर इस FluidEQ में नहीं हैं और नहीं बजते।',
+  'library.sound.ownDelete': 'यह प्रीसेट हटाएँ',
+  'library.sound.ownAdded':
+    'इस FluidEQ में इस ट्यूनिंग से नए {count} फ़िल्टर हैं। उन्हें इस्तेमाल करने के लिए दोबारा ट्यून कीजिए।',
 };
 
 export default library;

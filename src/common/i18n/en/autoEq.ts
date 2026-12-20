@@ -69,8 +69,6 @@ export default {
   'autoEq.smart.hint':
     'Measures each song from the source and keeps its correction for that song. On top of any preset.',
   'autoEq.smart.waiting': 'Waiting for a song',
-  'autoEq.smart.onceHint': 'One measurement of what plays, applied at once',
-  'autoEq.smart.once': 'Measure once',
   'autoEq.smart.phase.listening': 'Listening',
   'autoEq.smart.phase.settling': 'Settling',
   'autoEq.smart.phase.held': 'Held for this song',
@@ -156,4 +154,14 @@ export default {
   'autoEq.eqs.replaceReach': 'Used by {what}. They will play the new sound.',
   'autoEq.eqs.replace': 'Replace',
   'autoEq.songs.follows': 'Follows {name}',
+  'autoEq.state.linked': 'Shared',
+  'autoEq.chip.linked': 'Shared · {preset}',
+  'autoEq.chip.changedLinked': 'Changed by hand. The song came with {preset}',
+  'autoEq.now.linked': '{name}’s sound',
+  'autoEq.now.linkedSound': '{name}’s sound: {preset}',
+  'autoEq.now.linkedWhy':
+    'Came with the song from {name}, and plays only while it does.',
+  'autoEq.now.linkedOther':
+    '{name} sent another sound for this song. Yours plays.',
+  'autoEq.songs.linked': '{name}’s sound plays. Save it to keep it.',
 };

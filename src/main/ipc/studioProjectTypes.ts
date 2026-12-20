@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import path from 'path';
 import type { TLocalizedName } from '../../common/scenePacks';
 import type { TProjectBuild } from '../memberScenes/project';
+import type { IProjectGlance } from '../memberScenes/projectGlance';
 import type { IProjectPublished } from '../memberScenes/publishedRecords';
 import type { IMemberSceneSummary } from '../memberScenes/store';
 import { originOf } from '../memberScenes/projectOrigin';
@@ -58,6 +59,10 @@ export interface IStudioProject {
    * gallery whether that version is live.
    */
   published?: IProjectPublished;
+  /** When somebody last worked on it (`projectGlance.ts`). */
+  workedAt?: number;
+  /** When its picture was drawn, when it has one: the page asks for it. */
+  pictureAt?: number;
 }
 
 export interface IStudioState {
@@ -158,6 +163,8 @@ export const studioStateOf = (
     names: ReadonlyMap<string, TLocalizedName>;
     /** Each project's scene id, from the same file, by project id. */
     sceneIds?: ReadonlyMap<string, string>;
+    /** When each was worked on and drawn, by project id. */
+    glances?: ReadonlyMap<string, IProjectGlance>;
     usable: (project: IStoredProject) => boolean;
     /** The latest build of the open project, while the Studio is open. */
     build?: TProjectBuild;
@@ -190,6 +197,7 @@ export const studioStateOf = (
         : {}),
       ...(originOf(project) === 'outside' ? { outside: true as const } : {}),
       ...(published ? { published } : {}),
+      ...seen.glances?.get(project.id),
     };
   }),
   ...(list.active &&

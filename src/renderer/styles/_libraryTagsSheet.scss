@@ -348,6 +348,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   }
 }
 
+// The album a group is about to be named, after its label.
+.library-tags-sheet__group-album {
+  overflow: hidden;
+  min-width: 0;
+  color: $secondary-light;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .library-tags-sheet__group-count {
   color: $studio-t3;
   font-weight: $weight-regular;

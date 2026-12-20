@@ -13,7 +13,7 @@ import {
   ledRows,
   zoneColour,
 } from './meterPaint';
-import type { IStrip } from './meterStrip';
+import { type IStrip, withoutGlow } from './meterStrip';
 import { readEdge } from '../../utils/theme';
 
 /**
@@ -61,14 +61,22 @@ export const drawSegments = (strip: IStrip) => {
   const right = inner.x + inner.width - 1;
   const counts = ladderCounts(strip, rows);
   for (let row = 0; row < rows; row += 1) {
-    pen.context.fillStyle = lampPaint(strip, row, counts);
-    fillBetween(
-      pen,
-      left,
-      pen.px(floor - (row + 1) * pitch) + gap / 2,
-      right,
-      pen.px(floor - row * pitch) - gap / 2,
-    );
+    const paint = lampPaint(strip, row, counts);
+    const lamp = () => {
+      pen.context.fillStyle = paint;
+      fillBetween(
+        pen,
+        left,
+        pen.px(floor - (row + 1) * pitch) + gap / 2,
+        right,
+        pen.px(floor - row * pitch) - gap / 2,
+      );
+    };
+    if (paint === strip.unlit) {
+      withoutGlow(pen.context, lamp);
+    } else {
+      lamp();
+    }
   }
 };
 
@@ -88,13 +96,21 @@ export const drawLeds = (strip: IStrip) => {
   const floor = inner.y + inner.height;
   const counts = ladderCounts(strip, rows);
   for (let row = 0; row < rows; row += 1) {
-    context.fillStyle =
+    const paint =
       row === rows - 1 && channel.peakZone === 'clip'
         ? pen.inks.zones.clip
         : lampPaint(strip, row, counts);
-    context.beginPath();
-    context.arc(centre, floor - (row + 0.5) * pitch, radius, 0, Math.PI * 2);
-    context.fill();
+    const lamp = () => {
+      context.fillStyle = paint;
+      context.beginPath();
+      context.arc(centre, floor - (row + 0.5) * pitch, radius, 0, Math.PI * 2);
+      context.fill();
+    };
+    if (paint === strip.unlit) {
+      withoutGlow(context, lamp);
+    } else {
+      lamp();
+    }
   }
 };
 
@@ -147,16 +163,18 @@ export const drawStack = (strip: IStrip) => {
     const x = rect.x + leanAt(row);
     const top = pen.px(topAt(row));
     const height = Math.max(pen.hair, pen.px(footAt(row)) - top);
-    context.fillStyle = unlit;
-    context.fillRect(x, top, rect.width, height);
-    context.strokeStyle = readEdge(SLAB_RIM_ALPHA);
-    context.lineWidth = pen.hair;
-    context.strokeRect(
-      x + pen.hair / 2,
-      top + pen.hair / 2,
-      rect.width - pen.hair,
-      height - pen.hair,
-    );
+    withoutGlow(context, () => {
+      context.fillStyle = unlit;
+      context.fillRect(x, top, rect.width, height);
+      context.strokeStyle = readEdge(SLAB_RIM_ALPHA);
+      context.lineWidth = pen.hair;
+      context.strokeRect(
+        x + pen.hair / 2,
+        top + pen.hair / 2,
+        rect.width - pen.hair,
+        height - pen.hair,
+      );
+    });
   }
   context.fillStyle = body;
   for (let row = 0; row < lit; row += 1) {

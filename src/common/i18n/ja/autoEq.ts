@@ -72,8 +72,6 @@ export default {
   'autoEq.smart.hint':
     '曲ごとにソースから測定し、その補正を曲ごとに保存します。どのプリセットにも上乗せされます。',
   'autoEq.smart.waiting': '曲を待っています',
-  'autoEq.smart.onceHint': '再生中の音を 1 回測定して、すぐに適用',
-  'autoEq.smart.once': '1 回測定',
   'autoEq.smart.phase.listening': '聴取中',
   'autoEq.smart.phase.settling': '安定待ち',
   'autoEq.smart.phase.held': 'この曲で確定',
@@ -158,4 +156,16 @@ export default {
     '{what} が使用中です。新しいサウンドで再生されます。',
   'autoEq.eqs.replace': '置き換える',
   'autoEq.songs.follows': '{name} に従う',
+  'autoEq.state.linked': '共有',
+  'autoEq.chip.linked': '共有 · {preset}',
+  'autoEq.chip.changedLinked':
+    '手動で変更されました。この曲は {preset} と一緒に届きました',
+  'autoEq.now.linked': '{name} のサウンド',
+  'autoEq.now.linkedSound': '{name} のサウンド：{preset}',
+  'autoEq.now.linkedWhy':
+    '{name} から曲と一緒に届き、その曲の再生中だけ使われます。',
+  'autoEq.now.linkedOther':
+    '{name} からこの曲の別のサウンドが届きました。あなたのサウンドが使われています。',
+  'autoEq.songs.linked':
+    '{name} のサウンドが使われています。保存すると残せます。',
 };

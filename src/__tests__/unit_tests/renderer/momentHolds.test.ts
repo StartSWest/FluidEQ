@@ -31,28 +31,10 @@ interface IHold {
 
 const HOLDS: IHold[] = [
   {
-    sheet: 'RhythmGame.scss',
-    selector: '.rhythm-game__verdict-text.is-held',
-    name: 'rhythm-verdict-hold',
-    duration: '900ms',
-  },
-  {
-    sheet: 'ShareScore.scss',
-    selector: '.share-score__confirmed',
-    name: 'share-score-copied',
-    duration: '1.6s',
-  },
-  {
     sheet: 'Support.scss',
     selector: '.support-method__confirmed',
     name: 'support-copied',
     duration: '2s',
-  },
-  {
-    sheet: 'Support.scss',
-    selector: '.support-pet-tap__mood',
-    name: 'support-pet-mood',
-    duration: '700ms',
   },
   {
     sheet: 'EqAutoPanel.scss',

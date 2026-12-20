@@ -29,6 +29,7 @@ import {
   type IUsableMemberScene,
 } from '../utils/memberScenes';
 import { loadScenePack } from '../utils/scenePacks';
+import { useListenerAmbient } from '../utils/sceneAmbientStore';
 import {
   isAmbientMode,
   useWindowTintMode,
@@ -99,6 +100,7 @@ export default function SceneAmbient() {
   const studio = useStudioTintSource();
   const scene = useShownGraphScene();
   const studioValues = useStudioAmbientValues();
+  const listenerValues = useListenerAmbient(scene?.lookId ?? '');
   const { readFrame, isPaused } = useLiveAudioControl();
   const [reduced, setReduced] = useState(prefersReducedMotion);
 
@@ -161,10 +163,10 @@ export default function SceneAmbient() {
       ambient
         ? ambientElementsAt(
             ambient,
-            source === 'studio' ? studioValues : undefined,
+            source === 'studio' ? studioValues : listenerValues,
           )
         : undefined,
-    [ambient, source, studioValues],
+    [ambient, source, studioValues, listenerValues],
   );
 
   // The poses of its pictures, cut from the scene's artwork when what they

@@ -14,6 +14,7 @@ import type {
   TMicEffects,
   TMicSoundResult,
 } from 'common/micSound';
+import { clampWindowsMic, IWindowsMic } from 'common/windowsMic';
 import { buildResponseHandler, sendRequest } from './ipcRequest';
 
 export const getMicSound = (): Promise<IMicSoundFile> =>
@@ -55,6 +56,29 @@ export const getMicFacts = (guid: string): Promise<IMicFacts | null> =>
       resolve(result),
     ),
   ).then((facts) => facts || null);
+
+/** Windows' microphone for apps and calls; null where it could not be asked. */
+export const getWindowsMic = (): Promise<IWindowsMic | null> =>
+  sendRequest<IWindowsMic | false>(
+    ChannelEnum.GET_WINDOWS_MIC,
+    [],
+    buildResponseHandler<IWindowsMic | false>((result, resolve) =>
+      resolve(result),
+    ),
+  ).then((places) => (places ? clampWindowsMic(places) : null));
+
+/**
+ * Makes one mic Windows' microphone for apps and calls; answers the places
+ * as Windows holds them after, or null where Windows refused.
+ */
+export const setWindowsMic = (guid: string): Promise<IWindowsMic | null> =>
+  sendRequest<IWindowsMic | false>(
+    ChannelEnum.SET_WINDOWS_MIC,
+    [guid],
+    buildResponseHandler<IWindowsMic | false>((result, resolve) =>
+      resolve(result),
+    ),
+  ).then((places) => (places ? clampWindowsMic(places) : null));
 
 export const selectMic = (guid: string): Promise<boolean> =>
   sendRequest<boolean>(

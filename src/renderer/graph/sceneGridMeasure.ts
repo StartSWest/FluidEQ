@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { IGridToneReading, TGridRect } from 'common/sceneGridCheck';
+import type { IGridEdgeReading } from 'common/sceneGridEdges';
 import type { IGridLevelReading } from 'common/sceneGridHeights';
 import type { IScenePack } from 'common/scenePacks';
 import { pageAccent, startSceneStillWorker } from './sceneStillClient';
@@ -25,11 +26,16 @@ import { hearWorkerErrors } from './workerErrorHearing';
  * given up on by ending its worker.
  */
 
-/** One case as it is drawn: the band, at a size of the panel's proportion. */
+/**
+ * One case as it is drawn: the band, at a size of the panel's proportion,
+ * and the plot's span, whose ends past the spectrum are read as strips
+ * (`common/sceneGridEdges.ts`).
+ */
 export interface IGridDrawCase {
   width: number;
   height: number;
   spectrumRect: TGridRect;
+  range: readonly [number, number];
 }
 
 export interface IGridMeasureOptions {
@@ -44,6 +50,11 @@ export interface IGridMeasureOptions {
    * tones (`common/sceneGridHeights.ts`). Absent: heights are not measured.
    */
   levels?: readonly number[];
+  /**
+   * The tones played again with the graph's analyser slope at
+   * `dbPerOctave`, drawn at the cases at these indexes. Absent: not asked.
+   */
+  slope?: { dbPerOctave: number; cases: readonly number[] };
 }
 
 export type TGridMeasurement =
@@ -52,6 +63,10 @@ export type TGridMeasurement =
       readings: IGridToneReading[][];
       /** For each case, each level in the order asked, where levels were. */
       levelReadings?: IGridLevelReading[][];
+      /** For each case, its strips past the spectrum, where levels were. */
+      edgeReadings?: IGridEdgeReading[][];
+      /** For each slope case, each tone in the order asked, where asked. */
+      slopeReadings?: IGridToneReading[][];
     }
   | {
       ok: false;
@@ -87,13 +102,19 @@ const readingsOf = <TReading>(
     ? readings
     : undefined;
 
+/** The strips' readings, one list per case whatever its strips. */
+const edgesOf = (
+  edges: IGridEdgeReading[][] | undefined,
+  cases: readonly IGridDrawCase[],
+) => (edges && edges.length === cases.length ? edges : undefined);
+
 export const createGridMeasurer =
   (parts: IGridMeasureParts) =>
   (
     pack: IScenePack,
     tones: readonly number[],
     cases: readonly IGridDrawCase[],
-    { signal, onProgress, daylight, levels }: IGridMeasureOptions,
+    { signal, onProgress, daylight, levels, slope }: IGridMeasureOptions,
   ): Promise<TGridMeasurement> => {
     if (signal?.aborted) {
       return Promise.resolve(ABORTED);
@@ -106,7 +127,11 @@ export const createGridMeasurer =
     }
     onProgress?.({
       done: 0,
-      total: tones.length + (levels?.length ?? 0) + 1,
+      total:
+        tones.length +
+        (levels?.length ?? 0) +
+        (slope && slope.cases.length > 0 ? tones.length : 0) +
+        1,
     });
     return new Promise((resolve) => {
       const listening = new AbortController();
@@ -161,11 +186,23 @@ export const createGridMeasurer =
           levels === undefined
             ? undefined
             : readingsOf(data.levelReadings, cases.length, levels.length);
-        if (readings && (levels === undefined || levelReadings)) {
+        const edgeReadings =
+          levels === undefined ? undefined : edgesOf(data.edgeReadings, cases);
+        const slopeReadings =
+          slope === undefined
+            ? undefined
+            : readingsOf(data.slopeReadings, slope.cases.length, tones.length);
+        if (
+          readings &&
+          (levels === undefined || (levelReadings && edgeReadings)) &&
+          (slope === undefined || slopeReadings)
+        ) {
           finish({
             ok: true,
             readings,
             ...(levelReadings ? { levelReadings } : {}),
+            ...(edgeReadings ? { edgeReadings } : {}),
+            ...(slopeReadings ? { slopeReadings } : {}),
           });
         } else if (data.log !== undefined) {
           finish({ ok: false, reason: 'compile', log: data.log });
@@ -183,6 +220,7 @@ export const createGridMeasurer =
         daylight,
         tones,
         ...(levels ? { levels } : {}),
+        ...(slope ? { slope } : {}),
         cases,
       };
       try {

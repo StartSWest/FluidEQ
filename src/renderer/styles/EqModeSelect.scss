@@ -379,7 +379,9 @@ $eq-mode-header-gap: 10px;
     width: 14px;
     height: 14px;
     flex: 0 0 auto;
-    color: $secondary-default;
+    // The accent as a glyph is ink, as it is as words: a theme's pale gold
+    // tint stood 1.65:1 on a light window's card.
+    color: readable-ink($secondary-default);
   }
 
   span {

@@ -136,6 +136,17 @@ const remoteAudio: Partial<Dictionary> = {
     'O FluidEQ não conseguiu iniciar o mecanismo de áudio sem perdas. Reinicie o FluidEQ e tente novamente.',
   'remoteAudio.error.connection':
     'A conexão de áudio criptografada caiu. O FluidEQ continua procurando o outro computador e reconecta sozinho quando ele voltar.',
+  'remoteAudio.sound.inSong': 'Com o som da música',
+  'remoteAudio.sound.inAlbum': 'Com o som do álbum',
+  'remoteAudio.sound.outSong': 'Enviada com o som da música',
+  'remoteAudio.sound.outAlbum': 'Enviada com o som do álbum',
+  'remoteAudio.sound.playsHere': 'Toca aqui',
+  'remoteAudio.sound.ownPlays': 'O seu está tocando',
+  'remoteAudio.sound.eqOnly': 'Só EQ',
+  'remoteAudio.sound.inHint':
+    'O som que o EQ automático dele usa para esta música. Aqui ele só toca se você não tiver um som seu para a música ou o álbum.',
+  'remoteAudio.sound.outHint':
+    'O som que o seu EQ automático usa para esta música vai junto, para que um computador sem ele também possa usá-lo.',
 };
 
 export default remoteAudio;

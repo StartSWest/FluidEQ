@@ -158,12 +158,17 @@ it under the terms of the GNU General Public License version 3 or later.
   // `is-video-full` says of the same stage.
   container-type: normal;
 
+  > .library-workspace {
+    container-type: normal;
+  }
+
   // The video lives in the content column (`.library-main`, first in it, so
   // hiding the shelf never remounts it), not on this panel. Hiding every
   // child but the stage hid the column, and the film under a full-screen
   // graph was heard and never seen (Ivan, 2026-11-15: "it doesn't show the
   // video, I can hear it playing but not see it").
-  > :not(.library-main),
+  > :not(.library-workspace),
+  .library-workspace > :not(.library-main),
   .library-main > :not(.library-video-stage) {
     display: none;
   }
@@ -574,6 +579,28 @@ it under the terms of the GNU General Public License version 3 or later.
   background: transparent;
 }
 
+// Except over the graph's own full screen: its options are in its reel at the
+// plot's foot and draw no band (Ivan, 2026-12-17), so nothing lies behind the
+// header there, and giving its face up left it see-through over the scene
+// (Ivan: "the top bar becoming transparent sometimes"). Said as its own rule:
+// a `:has()` inside a `:has()` is not CSS, and the browser dropped the whole
+// rule written that way.
+#root:not(.is-chrome-idle)
+  > .window-titlebar:has(
+    ~ .app-workspace.is-app-full .center-workspace.is-graph-full
+  ) {
+  background: $surface-strip;
+}
+
+// And over Karaoke's full screen: its options are a capsule under the words
+// (`_karaokeStage.scss`) and draw no band from the window's top, so nothing
+// lies behind the header there either, and it stood see-through over the
+// picture (Ivan, 2026-12-18: "fix karaoke header app no bg").
+#root:not(.is-chrome-idle)
+  > .window-titlebar:has(~ .app-workspace.is-karaoke-full) {
+  background: $surface-strip;
+}
+
 // The strips' words take the halo the EQ page's take once a quarter of the
 // picture comes through their face (`has-scene-panel-ink`, `scenePanels.ts`),
 // so a strip thinned by the one Transparency still reads as the EQ's row
@@ -648,6 +675,18 @@ it under the terms of the GNU General Public License version 3 or later.
     bottom $motion-base ease;
 }
 
+// How tall the header and that row are together, whether they are out or
+// not, for the plot's scales to start under (`useOptionsFoot`).
+.graph-options-ruler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: calc(#{$title-bar-height} + #{$view-bar-height});
+  visibility: hidden;
+  pointer-events: none;
+}
+
 // The look's credit at the plot's foot stands clear of the floating
 // transport, which comes and goes with it on the frame's one clock.
 #root.has-now-playing.is-floating-bar:not(.is-bar-idle)
@@ -656,32 +695,13 @@ it under the terms of the GNU General Public License version 3 or later.
   bottom: calc(var(--now-playing-bar-height, 0px) + #{$spacing-s});
 }
 
-// THE BAND UNDER THE OPTIONS is every page's (`ViewBar.scss`), from the
-// window's top across the whole window in full screen. Over the graph only
-// where the graph has the window: in its pane the strip lies over the top of
-// the plot, where the peaks go, and a shade there was taken off the same day
-// it arrived (2026-09-27: "I hate the dropshadow that shows when options pane
-// open, remove"). Under the strip's row whatever of every page's band its
-// inset over the row leaves (`$view-bar-height`).
-.live-output-controls {
-  --view-bar-foot: #{$view-bar-height - $graph-strip-inset -
-    $graph-strip-button};
-}
-
+// NO BAND UNDER THE GRAPH'S OPTIONS (`ViewBar.scss` draws every other
+// page's): in its pane the strip lies over the top of the plot, where the
+// peaks go (2026-09-27: "I hate the dropshadow that shows when options pane
+// open, remove"), and with the graph full what stood on a band, View and full
+// screen, is in the reel at the plot's foot (Ivan, 2026-12-17).
 .graph-wrapper > .live-output-controls::before {
   content: none;
-}
-
-// It ends under the corner's row, as it ended under the whole strip when the
-// strip was that row: the strip runs the plot's height now, for the gallery
-// (`GraphGallery.scss`), and a band to its foot would cover the picture.
-.center-workspace.is-graph-full .graph-wrapper > .live-output-controls::before {
-  top: -100vh;
-  right: -100vw;
-  bottom: auto;
-  left: -100vw;
-  height: calc(100vh + #{$graph-strip-button} + var(--view-bar-foot, 0px));
-  content: '';
 }
 
 .app-workspace.is-app-full.has-top-bar .live-output-controls {

@@ -20,9 +20,11 @@ import {
   ULTRA_WIDE_GRAPH,
 } from 'common/stageShapes';
 import { LIGHT_FRAME_MS } from 'common/studioAgent';
-import { STUDIO_NOTES_CONTRACT } from 'common/studioNotes';
+import {
+  STUDIO_CATEGORIES_CONTRACT,
+  STUDIO_NOTES_CONTRACT,
+} from 'common/studioNotes';
 import { MAX_VERSION_NOTE } from 'common/sceneVersionNote';
-import type { TranslationKey } from 'common/i18n';
 import { CONTROLS_SECTION } from './aiPromptControls';
 import { connectSection, type IPromptConnection } from './aiPromptConnect';
 import { AIM_HIGH, HELPERS, QUICK_TO_BUILD } from './aiPromptCraft';
@@ -109,10 +111,13 @@ one animation, as working examples of both: the orb's face is the picture
 place "orb" (pack.json "pictures", a moon until I choose a photo of my own in
 the Studio's Pictures tab), and the swallow flying over it is an animation
 (animations/swallow-flight.json with its sheet in art/, the same eight
-frames in artwork.webp as "swallow" in "artworkRegions"). Reuse either where
-my idea has a place for it. If I have chosen a photo for the orb, keep that
-place and my photo in the new scene; if not, take out what the new scene
-does not use - its entries in pack.json and the files only it needs.
+frames in artwork.webp as "swallow" in "artworkRegions"). Both are examples
+of how a picture and an animation are wired, not parts of a scene: a new
+scene that keeps a moon, an orb or a bird because the starter had them
+looks like the starter. Keep one only where my idea itself asks for it, or
+where I have chosen a photo for the orb (then keep that place and my photo);
+take out everything else of them - their entries in pack.json and the files
+only they need.
 When scene.frag starts any other way, the scene is mine: change what
 my idea asks for and keep everything else as it is - its look, its sliders
 and their values, its response and its photos. Keep the file names.
@@ -186,6 +191,7 @@ pack.json:
   rewriting it loses my description. If you reply with the files instead
   of writing them, put the line after them.
 - ${STUDIO_NOTES_CONTRACT}
+- ${STUDIO_CATEGORIES_CONTRACT}
 - names: English required; add es, pt, fr, de, it, ru, zh, zh-Hant, ja, ko, hi if you can.
   At most 40 characters each.
 - swatch: 2 to 4 colours that represent the scene.
@@ -282,6 +288,11 @@ WHAT THE SCENE RECEIVES (already declared; just use them)
                            spans the 40 dB under the song's own peak. Fast.
   sampler2D uSpectrumSlow  the same, eased (180 ms up, 420 ms down). Use for
                            light and glow that must not flicker.
+  sampler2D uSpectrumFull  the whole spectrum, same scale, at
+                           u = log2(hz / 10.0) / 12.0 (10 Hz to 40.96 kHz);
+                           0 where nothing was measured. uSpectrumFullSlow
+                           is it eased.
+  vec2  uSpectrumFullData  the u of its first and last measured texels.
   vec2  uMusicAccent x = envelope 0..1 of a rare, strong musical moment (at
                      least 7 s apart); y = its event number. Use y as a random
                      seed so each moment looks different (where lightning
@@ -351,14 +362,16 @@ FluidEQ will not play a scene without it.
   the same Brightness beside the scene, under "FluidEQ with this scene", for
   me to walk it from night to day while you work.
 - Design BOTH, and make both good: the scene by night and the same scene by
-  day - the same place, subject and motion in each. By day the sky brightens
-  to its day colour, a sun stands where the moon was, light is warm and
-  shadows short, and the scene's own glows and neon soften into the daylight
-  rather than vanish; by night it is dark, lit by its own lights, the moon
-  and the stars. A scene with no sky or place of its own - bars, waves,
-  shapes - still keeps the hours: its background goes from black to light
-  and airy, its colours from glowing to bright and clean, and the music
-  stays as easy to see on the light one as on the dark.
+  day - the same place, subject and motion in each. By day the light is
+  daylight - a sky, if the scene has one, at its day colour, light warm and
+  shadows short - and the scene's own glows soften into it rather than
+  vanish; by night it is dark, lit by its own lights. A moon, stars or a sun
+  belong only to a scene whose idea has a sky they would be in: never add
+  one to a scene because scenes have one. A scene with no sky or place of
+  its own - bars, waves, shapes - still keeps the hours: its background
+  goes from black to light and airy, its colours from glowing to bright
+  and clean, and the music stays as easy to see on the light one as on the
+  dark.
 - NIGHT IS BLACK. At ${SCENE_DAYLIGHT_MIN} the scene is as dark as a real night: the sky, the
   ground and the water are near black, and the only bright things are the
   ones that give off light - the moon, stars, lamps, windows, an aurora,
@@ -527,24 +540,6 @@ ${QUICK_TO_BUILD}${HELPERS}${referenceIn(reach, ARTWORK_REFERENCE)}${referenceIn
   WORLD_REFERENCE,
 )}${skillsSection(reach)}${referenceIn(reach, AMBIENT_REFERENCE)}
 MY IDEA:`;
-
-/**
- * One-tap starters: a label for the chip, and the idea it appends. Graph
- * scenes, FluidEQ's speciality (`aiPromptGraphCraft.ts`): three that are
- * the graph itself and three places whose subject is the spectrum on the
- * grid. They suggest; the member still writes whatever they like.
- */
-export const AI_IDEAS: ReadonlyArray<{
-  label: TranslationKey;
-  idea: TranslationKey;
-}> = [
-  { label: 'studio.idea.line.label', idea: 'studio.idea.line.text' },
-  { label: 'studio.idea.columns.label', idea: 'studio.idea.columns.text' },
-  { label: 'studio.idea.ridge.label', idea: 'studio.idea.ridge.text' },
-  { label: 'studio.idea.city.label', idea: 'studio.idea.city.text' },
-  { label: 'studio.idea.sea.label', idea: 'studio.idea.sea.text' },
-  { label: 'studio.idea.fire.label', idea: 'studio.idea.fire.text' },
-];
 
 /**
  * The prompt with an idea written after its last line; with `connection`,

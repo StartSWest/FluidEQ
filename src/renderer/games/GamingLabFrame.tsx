@@ -101,7 +101,7 @@ const GamingLabFrame = ({
       </StudioRail>
       <div className="gaming-lab__main">
         {head}
-        {children}
+        <div className="gaming-lab__body">{children}</div>
       </div>
     </div>
   );

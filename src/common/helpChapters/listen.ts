@@ -760,7 +760,7 @@ const LISTEN_CHAPTERS = [
             text: 'help.share.output',
           },
           {
-            target: '.remote-audio__head > .button',
+            target: '.remote-audio__bar > .button',
             name: 'remoteAudio.group.add',
             text: 'help.share.add',
           },
@@ -789,13 +789,15 @@ const LISTEN_CHAPTERS = [
   {
     id: 'trouble',
     group: 'help',
-    // The engine's trouble notice, as it stands at the window's bottom right
-    // (help/live/troubleFigure).
+    // The engine's trouble notice, as it stands at the top of the window over
+    // the scrim (help/live/troubleFigure). The drawing is as wide as the
+    // layer lets a notice grow (820 and its padding); the frame takes the
+    // width of its answers on one row, and the figure is cut to the frame.
     figures: [
       {
         live: 'trouble-notice',
-        width: 476,
-        height: 200,
+        width: 836,
+        height: 185,
         frame: '.compact-frame',
         margin: 6,
         still: 'help/trouble-notice.png',

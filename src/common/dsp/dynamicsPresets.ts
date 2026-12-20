@@ -299,9 +299,6 @@ export const DYNAMICS_PRESETS: readonly IDynamicsPreset[] = Object.values(
   DYNAMICS_PRESET_BY_ID,
 );
 
-export const isDynamicsPresetId = (id: string): id is TDynamicsPresetId =>
-  Object.prototype.hasOwnProperty.call(DYNAMICS_PRESET_BY_ID, id);
-
 /** The stage set to a profile; its own arrays, never the table's. */
 export const dynamicsSettingsOf = (
   preset: IDynamicsPreset,

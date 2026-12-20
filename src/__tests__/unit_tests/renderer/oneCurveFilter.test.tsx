@@ -85,19 +85,25 @@ const moved = (curve: IEqSettings): IEqSettings => ({
 });
 
 describe('the Curve on the rails', () => {
-  it('stands just before the Equaliser on the DSP page', () => {
+  it('stands first among the filters on the DSP page', () => {
     const ids = DSP_SECTIONS.map(({ id }) => id);
-    expect(ids.indexOf('curve')).toBe(ids.indexOf('eq') - 1);
+    expect(ids[0]).toBe('curve');
     // Its switch is its layer's, not the rack's.
     expect(isRackStage('curve')).toBe(false);
     expect(isRackStage('eq')).toBe(true);
   });
 
   it('groups the Lab’s rail as the DSP page’s, with no Sound group left', () => {
-    expect(GAMING_GROUPS).toEqual(['game', 'level', 'filters', 'output']);
+    expect(GAMING_GROUPS).toEqual([
+      'game',
+      'level',
+      'headset',
+      'filters',
+      'output',
+    ]);
     const filters = GAMING_STAGES.filter(({ group }) => group === 'filters');
     const ids = filters.map(({ id }) => id);
-    expect(ids.indexOf('curve')).toBe(ids.indexOf('eq') - 1);
+    expect(ids[0]).toBe('curve');
     // The filters are the DSP page's, in its order.
     expect(ids).toEqual(DSP_SECTIONS.map(({ id }) => id));
     expect(GAMING_STAGES.map(({ id }) => id)).not.toContain('mainEq');
@@ -190,7 +196,7 @@ describe('the rail’s mark on a changed filter', () => {
 describe('a copy of a preset, edited on the DSP page alone', () => {
   afterEach(() => endPresetEditSession());
 
-  it('opens on the DSP page’s Curve, and Save or Discard ends on the EQ page', async () => {
+  it('opens on the DSP page’s Curve, and Save or Discard ends on the presets beside it', async () => {
     const opened: string[] = [];
     const onSection = (event: Event) =>
       opened.push(`section:${dspSectionOf(event) ?? '?'}`);
@@ -215,13 +221,13 @@ describe('a copy of a preset, edited on the DSP page alone', () => {
       });
       expect(opened).toEqual(['section:curve', 'page:dsp']);
       expect(readPresetEditSession()?.name).toBe('Mine');
-      // Nothing ever sends the session to the EQ page while it is open.
-      expect(opened).not.toContain('page:eq');
+      // Nothing sends it anywhere else while it is open.
+      expect(opened).toHaveLength(2);
       await act(async () => {
         await result.current.discard();
       });
       expect(readPresetEditSession()).toBeUndefined();
-      expect(opened[opened.length - 1]).toBe('page:eq');
+      expect(opened[opened.length - 1]).toBe('page:presets');
     } finally {
       window.removeEventListener(OPEN_DSP_SECTION_EVENT, onSection);
       window.removeEventListener(OPEN_PRESET_EDIT_PAGE_EVENT, onPage);

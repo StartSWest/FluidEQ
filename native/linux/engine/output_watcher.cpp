@@ -21,6 +21,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <algorithm>
 #include <cerrno>
 #include <exception>
+#include <functional>
+#include <string>
 #include <utility>
 
 #include "../compat/wide_path.h"
@@ -28,6 +30,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "config_file.h"
 #include "dsp_chain.h"
 #include "paths.h"
+#include "song_level_memory.h"
 
 namespace fluideq_linux {
 
@@ -74,13 +77,20 @@ std::vector<std::pair<std::string, unsigned>> latency_parts_of(
       {"exciter", 0u},
       {"bassForge", 0u},
       {"linearEq", parts.rack.eq},
+      {"knobEq", 0u},
+      {"footsteps", 0u},
       {"bassPunch", parts.rack.bass_punch},
       {"room", parts.rack.room},
       {"dimension", 0u},
+      {"dynamics", 0u},
       {"maximizer", parts.rack.maximizer},
       {"headroom", parts.rack.headroom},
       {"master", 0u},
       {"eqPhase", parts.eq_phase},
+      {"driver", 0u},
+      {"headset", 0u},
+      {"curve", 0u},
+      {"smart", 0u},
       {"curvePhase", parts.curve_phase},
       {"convolution", parts.convolution},
       {"curves", parts.curves},
@@ -316,6 +326,9 @@ void OutputWatcher::load_chain() {
         fluideq_engine::resolve_chain(config_dir_, endpoint_, provider);
     if (stop_requested()) return;
     const bool finished_song = follow_programme();
+    // Another song: what the level moved by between two sounds on the last
+    // one says nothing of this one (`level_returns.h`).
+    if (finished_song && returns_) returns_->forget();
 
     std::optional<std::string> head_text =
         read_endpoint_file(fluideq_engine::kRoomHeadFileStem);
@@ -343,6 +356,9 @@ void OutputWatcher::load_chain() {
     std::string next = fluideq_engine::signature_of(chain) + "|o=1|h=" +
                        std::to_string(room_head_generation_);
     if (have_signature_ && next == signature_) {
+      // A new song through the chain already playing builds no graph: the
+      // guard finds it by its chain (`SongLevelMemory::turn_of`).
+      follow_song();
       if (finished_song) report_status(true);
       return;
     }
@@ -365,6 +381,22 @@ void OutputWatcher::load_chain() {
     if (stop_requested()) return;
     graph->request_state_transfer();
     const bool level_owed = plan_level(chain, *graph);
+    // Which song plays through this chain, told before the graph can be
+    // heard: its guard finds the turn already its own.
+    song_chain_ = 0;
+    try {
+      song_chain_ = std::hash<std::string>{}(
+                        fluideq_engine::LevelPredictor::whole_signature(chain)) |
+                    1u;
+    } catch (...) {
+      // Without a name for the chain no song is followed through it.
+    }
+    follow_song();
+    if (leveling_ && song_chain_ != 0) {
+      graph->follow_songs(
+          leveling_->song_levels(),
+          fluideq_engine::SongLevelMemory::tag_of(song_chain_));
+    }
     if (const Graph* previous = slot_.active()) {
       const uint32_t silenced = previous->silenced_blocks();
       if (silenced > 0) {
@@ -408,7 +440,7 @@ void OutputWatcher::publish(std::unique_ptr<Graph> graph) {
                              &analysis_->output_enabled,
                              &analysis_->output_active);
   }
-  graph->own_history(history_);
+  graph->own_history(history_, raw_history_);
   owned_.push_back(OwnedGraph{graph.get(), 0});
   Graph* const raw = graph.release();
   rack_source_ = raw;

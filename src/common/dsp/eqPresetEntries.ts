@@ -562,7 +562,10 @@ const EQ_PRESET_ENTRIES: readonly IEqPreset[] = [
       0.8, 1.2, 1.8, 2.2, 1.8, 0.9, 0, -0.4, -0.8, -1.2, -1.6, -2, -2.6, -3.2,
       -3.8,
     ],
-    setup: { ...PROTECTED, model: 'wide', fuzzAmount: 0.35 },
+    // Saturation at 0.13 adds what the Fuzz did at 0.35, the amount this
+    // was voiced with (-46 dB on a rock master, 2026-12-15): the colour is
+    // the new dial's, the measure the old one's.
+    setup: { ...PROTECTED, model: 'wide', fuzzAmount: 0.13 },
   },
   {
     // What a record player does to a record, minus the wear: nothing below the
@@ -582,7 +585,9 @@ const EQ_PRESET_ENTRIES: readonly IEqPreset[] = [
       // A lathe cannot cut bass that differs between the walls of the groove,
       // so a record never had any. 150 is where that stops being true.
       monoBelowHz: 150,
-      fuzzAmount: 0.15,
+      // Saturation at 0.01 adds what the Fuzz did at 0.15 (-58 dB against
+      // -60 on a rock master, 2026-12-15): a trace, as it was voiced.
+      fuzzAmount: 0.01,
     },
   },
   {

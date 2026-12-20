@@ -81,6 +81,12 @@ export interface ILibraryPlayerContextValue {
    * media element in this state — there is no `error` event to swallow,
    * because nothing was ever attempted. */
   isUnplayable: boolean;
+  /**
+   * A song whose file would not open, said on the bar while the song it led
+   * to plays: passed over (`skipped`), or where the list stopped
+   * (`useUnplayableSkip`). Optional, so a player without one says nothing.
+   */
+  unplayableNotice?: { title: string; skipped: boolean };
   /** The queue is whatever list the caller was looking at — a double click
    * inside an album hands the album's own track ids, a filtered search hands
    * the filtered list. */
@@ -202,6 +208,10 @@ export interface ILibraryPlayerContextValue {
    * (`useSurprise`).
    */
   surprise: () => Promise<string | null>;
+  /** Whether a surprise left a list to go back to (`useSurpriseReturn`). */
+  canReturn: boolean;
+  /** Plays that list again, from the song and the second it was left at. */
+  returnToList: () => void;
   /** The last surprise started, which the Library's draw plays for. */
   lastSurprise: ILastSurprise | undefined;
   skip: (direction: 1 | -1) => void;

@@ -95,31 +95,33 @@ const RemoteAudioPanel = () => {
       rail={rail}
       mix={<RemoteAudioMix remote={remote} system={system} />}
       output={<RemoteAudioOutput />}
-    >
-      <header className="remote-audio__head">
-        <div className="remote-audio__head-words">
+      bar={
+        <header className="remote-audio__bar">
           <h2 id="remote-audio-title">{t('remoteAudio.title')}</h2>
-          <p className="remote-audio__lead">{t('remoteAudio.group.hint')}</p>
-          <ul
-            className="remote-audio__facts"
-            aria-label={t('remoteAudio.security')}
+          <button
+            type="button"
+            className="button small"
+            aria-haspopup="dialog"
+            aria-expanded={adding}
+            onClick={() => setAdding(true)}
           >
-            <li>{t('remoteAudio.badge.local')}</li>
-            <li>{t('remoteAudio.badge.lossless')}</li>
-            <li>{t('remoteAudio.badge.encrypted')}</li>
-          </ul>
-        </div>
-        <button
-          type="button"
-          className="button small"
-          aria-haspopup="dialog"
-          aria-expanded={adding}
-          onClick={() => setAdding(true)}
+            <MenuIcon name="plus" />
+            {t('remoteAudio.group.add')}
+          </button>
+        </header>
+      }
+    >
+      <div className="remote-audio__intro">
+        <p className="remote-audio__lead">{t('remoteAudio.group.hint')}</p>
+        <ul
+          className="remote-audio__facts"
+          aria-label={t('remoteAudio.security')}
         >
-          <MenuIcon name="plus" />
-          {t('remoteAudio.group.add')}
-        </button>
-      </header>
+          <li>{t('remoteAudio.badge.local')}</li>
+          <li>{t('remoteAudio.badge.lossless')}</li>
+          <li>{t('remoteAudio.badge.encrypted')}</li>
+        </ul>
+      </div>
 
       {adding && (
         <RemoteAudioLinkDialog

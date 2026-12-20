@@ -4,11 +4,13 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IDspSettings, clampDspSettings } from '../../common/dsp/chain';
 import DspStageCards from './DspStageCards';
 import { useDspPageRoomLive } from './useRoomLive';
 import DspChainPresetBar from './DspChainPresetBar';
+import SoundChatColumn from '../soundChat/SoundChatColumn';
+import { useSoundChat } from '../soundChat/soundChatStore';
 import DspRackSwitches from './DspRackSwitches';
 import DspScopeNotice from './DspScopeNotice';
 import TitleRate from '../components/TitleRate';
@@ -20,9 +22,10 @@ import {
   useRailPinned,
 } from '../widgets/StudioRail';
 import OutputEditingNotice from '../OutputEditingNotice';
-import { rackSuspension, useRackGate } from './rackPlacement';
+import { mainEqSilent, rackSuspension, useRackGate } from './rackPlacement';
 import { TDspSection } from './sections';
 import { useDspRail, useOpenSectionRequests } from './useDspRail';
+import useRackPower from './useRackPower';
 import { useTranslation } from '../utils/I18nContext';
 import { useOutputEditor } from '../utils/outputEditor';
 import {
@@ -78,7 +81,7 @@ interface IDspPanelProps {
 }
 
 /**
- * The six sections that own an isolate switch. Each id IS its settings key.
+ * The sections that own an isolate switch. Each id IS its settings key.
  *
  * One list rather than a branch per stage, because a branch per stage is what
  * shipped broken: the two clearing paths below named denoise, EQ and the
@@ -94,6 +97,7 @@ const ISOLATING_SECTIONS = [
   'denoise',
   'deEsser',
   'eq',
+  'knobEq',
   'footsteps',
   'exciter',
   'bassForge',
@@ -113,6 +117,7 @@ const withoutIsolate = (from: IDspSettings): IDspSettings => ({
   denoise: { ...from.denoise, isolate: false },
   deEsser: { ...from.deEsser, isolate: false },
   eq: { ...from.eq, isolate: false },
+  knobEq: { ...from.knobEq, isolate: false },
   footsteps: { ...from.footsteps, isolate: false },
   exciter: { ...from.exciter, isolate: false },
   bassForge: { ...from.bassForge, isolate: false },
@@ -136,6 +141,7 @@ const DspPanel = ({
   onOpenEngineDialog,
 }: IDspPanelProps) => {
   const { t } = useTranslation();
+  const { open: isTuning } = useSoundChat();
   // Which engine is carrying the audio, which decides whether the rack this
   // page edits runs on everything or only on the Library player. Read from
   // what the window holds rather than asked on every opening of the tab: each
@@ -270,11 +276,13 @@ const DspPanel = ({
   const [section, setSection] = useState<TDspSection>(() =>
     readOpenDspSection('normalizer'),
   );
-  // The Curve is a curve in the main EQ, heard with the rack off and under
-  // Equalizer APO alike (`presetCurve.ts`), so its page is never inert.
+  // The Curve and the headset correction are the main EQ's, with switches that
+  // work with the rack off and under Equalizer APO (`presetCurve.ts`): in
+  // reach unless the main EQ plays nowhere either.
+  const isEqSilent = mainEqSilent(suspension);
   let isStageDisabled = !areControlsUsable;
-  if (section === 'curve') {
-    isStageDisabled = false;
+  if (section === 'curve' || section === 'headset') {
+    isStageDisabled = isEqSilent;
   } else if (section === 'crossfade') {
     isStageDisabled = !hasLibraryPlayback;
   }
@@ -349,6 +357,7 @@ const DspPanel = ({
   // click on the rail lets it go.
   useOpenSectionRequests(selectSection);
   const rows = useDspRail(settings, patch, onCommit);
+  const togglePower = useRackPower(settings, patch, onCommit);
 
   return (
     // THE LIBRARY'S LAYOUT (Ivan, 2026-11-19: "que luzca como la librería
@@ -368,12 +377,7 @@ const DspPanel = ({
       <header
         className={`dsp-header dsp-studio__bar${
           bar.showWords ? ' has-words' : ''
-        }${rail.isResizing ? ' is-resizing' : ''}`}
-        style={
-          {
-            '--dsp-bar-lead': `${isRailPinned ? rail.width : 0}px`,
-          } as CSSProperties
-        }
+        }`}
       >
         <div className="dsp-header-line" ref={bar.lineRef}>
           <div className="dsp-studio__bar-lead">
@@ -409,18 +413,20 @@ const DspPanel = ({
               });
               onCommit();
             }}
-            onTogglePower={() => {
-              patch({ enabled: !settings.enabled }, true);
-              onCommit();
-            }}
+            onTogglePower={togglePower}
           />
         </div>
       </header>
-      <StudioRailUnderBar rail={rail} isPinned={isRailPinned}>
+      <StudioRailUnderBar
+        rail={rail}
+        isPinned={isRailPinned}
+        onPinnedChange={setRailPinned}
+      >
         <DspSideTabs
           active={section}
           onSelect={selectSection}
           filtersDisabled={!areControlsUsable}
+          eqLayersDisabled={isEqSilent}
           playbackDisabled={!hasLibraryPlayback}
           onToggle={rows.onToggle}
           enabled={rows.enabled}
@@ -484,6 +490,8 @@ const DspPanel = ({
           />
         </div>
       </div>
+      {/* Tune with AI, in a pane of its own beside the page. */}
+      <SoundChatColumn isOpen={isTuning} />
     </div>
   );
 };

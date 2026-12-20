@@ -67,15 +67,20 @@ export const notesToOffer = (
 /**
  * The draft's word on the notes as just read: their line when they offer
  * one, and whether they hold a line FluidEQ cannot use, which the dialog
- * says rather than leaving the box empty with nothing to explain it.
+ * says rather than leaving the box empty with nothing to explain it. And
+ * the categories the member's AI would file the scene under, if it said.
  */
 export const noteFieldsOf = (
   notes: IStudioNotes | undefined,
   published: IPublishDraft['published'],
-): Pick<IPublishDraft, 'suggestedNotes' | 'noteUnreadable'> => {
+): Pick<
+  IPublishDraft,
+  'suggestedNotes' | 'suggestedCategories' | 'noteUnreadable'
+> => {
   const offered = notesToOffer(notes, published);
   return {
     ...(offered ? { suggestedNotes: offered } : {}),
+    ...(notes?.categories ? { suggestedCategories: notes.categories } : {}),
     noteUnreadable: !offered && notes?.whatsNewUnreadable === true,
   };
 };
@@ -136,16 +141,27 @@ export default function usePublishNote(
     let asked = false;
     const ask = () => {
       const now = still();
-      if (asked || !now || now.suggestedNotes) {
+      if (asked || !now) {
+        return;
+      }
+      const needsLine = !now.suggestedNotes;
+      // A first publication's categories, asked for with its line or, where
+      // the line is there, alone: quietly, with nothing said and Send never
+      // held for the answer, which lands in the dialog if it comes in time.
+      const needsCategories = !now.published && !now.suggestedCategories;
+      if (!needsLine && !needsCategories) {
         return;
       }
       // Every publication: a first version's line says what the scene is.
-      askStudioChatForNote({ first: !now.published })
+      askStudioChatForNote({
+        first: !now.published,
+        ...(needsLine ? {} : { categories: true }),
+      })
         .then((went) => {
           const later = still();
           if (went) {
             asked = true;
-            if (later && !later.suggestedNotes) {
+            if (needsLine && later && !later.suggestedNotes) {
               setDraft({ ...later, noteWriting: true });
             }
           }

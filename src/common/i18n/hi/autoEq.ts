@@ -70,8 +70,6 @@ export default {
   'autoEq.smart.hint':
     'हर गाने को स्रोत से मापता है और उसका सुधार उसी गाने के लिए रखता है। किसी भी प्रीसेट के ऊपर।',
   'autoEq.smart.waiting': 'गाने का इंतज़ार',
-  'autoEq.smart.onceHint': 'जो बज रहा है उसका एक माप, एक ही बार में लागू',
-  'autoEq.smart.once': 'एक बार मापें',
   'autoEq.smart.phase.listening': 'सुन रहा है',
   'autoEq.smart.phase.settling': 'स्थिर हो रहा है',
   'autoEq.smart.phase.held': 'इस गाने के लिए तय',
@@ -155,4 +153,14 @@ export default {
     '{what} इसका इस्तेमाल करते हैं। वे नई आवाज़ बजाएँगे।',
   'autoEq.eqs.replace': 'बदलें',
   'autoEq.songs.follows': '{name} के अनुसार',
+  'autoEq.state.linked': 'साझा',
+  'autoEq.chip.linked': 'साझा · {preset}',
+  'autoEq.chip.changedLinked': 'हाथ से बदला गया। गाना {preset} के साथ आया था',
+  'autoEq.now.linked': '{name} की आवाज़',
+  'autoEq.now.linkedSound': '{name} की आवाज़: {preset}',
+  'autoEq.now.linkedWhy':
+    'यह {name} से गाने के साथ आई है और सिर्फ़ उसी गाने के चलते समय बजती है।',
+  'autoEq.now.linkedOther':
+    '{name} ने इस गाने के लिए दूसरी आवाज़ भेजी है। आपकी आवाज़ बज रही है।',
+  'autoEq.songs.linked': '{name} की आवाज़ बज रही है। रखने के लिए इसे सहेजें।',
 };

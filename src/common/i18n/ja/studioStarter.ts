@@ -9,7 +9,7 @@ const studioStarter = {
   'studioStarter.label.beat': '床に波紋が走る',
   'studioStarter.label.drop': 'リングが開き、色が変わる',
   'studioStarter.label.bars': 'バーはそれぞれの周波数に、低音は左',
-  'studioStarter.label.barsDrop': 'バーが跳ね、色が変わる',
+  'studioStarter.label.barsDrop': 'バーが輝き、色が変わる',
   'studioStarter.title': 'ここから始めよう',
   'studioStarter.count': '{done} / {total}',
   'studioStarter.close': 'ガイドを閉じる',
@@ -26,11 +26,12 @@ const studioStarter = {
   'studioStarter.step.publishHint':
     '完成してグラフで試し終えたら公開します。ほかの人がギャラリーで見つけられます。',
   'studioStarter.ideas': '頼めるアイデア',
-  'studioStarter.idea.planet': '光球を環のある惑星にして',
-  'studioStarter.idea.rain': '雨を降らせて、キックのたびに強く',
+  'studioStarter.idea.line': 'バーを光るラインに変えて',
+  'studioStarter.idea.peaks':
+    'バーに、とどまってからゆっくり落ちるキャップをつけて',
+  'studioStarter.idea.led': 'バーを LED メーターのセグメントにして',
+  'studioStarter.idea.mirror': 'バーを上下に映した波にして',
   'studioStarter.idea.sunset': '空を夕焼けの色にして',
-  'studioStarter.idea.city': '低音で灯る街のスカイラインを加えて',
-  'studioStarter.idea.galaxy': '光球の後ろにゆっくり回る銀河を置いて',
   'studioStarter.idea.calm': 'スローな曲ではもっと穏やかにして',
 } as const;
 

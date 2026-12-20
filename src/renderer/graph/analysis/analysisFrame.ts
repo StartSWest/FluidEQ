@@ -9,6 +9,7 @@ import type { TLegendKey } from 'common/graphAnalysis';
 import type { ResolvedGraphPalette } from 'common/graphStyles';
 import { rampAt } from '../lookColours';
 import type { ITexturePose } from '../textureMotion';
+import easeFactor from './easeFactor';
 
 /**
  * What every measuring view is handed, and what it keeps between frames.
@@ -65,6 +66,13 @@ export interface IAnalysisReading {
    */
   texturePose?: ITexturePose;
   colours: readonly string[];
+  /**
+   * How much deeper a body is painted than its colours (`FILL_DEPTH`): the
+   * window's colours are, a look's own are not, painted as they were picked
+   (Ivan, 2026-12-18, Edit look on Flat:
+   * "the graph is not resulting the same colour I picked").
+   */
+  fillDepth: number;
   /**
    * The right channel's copy of those stops, turned round the wheel.
    *
@@ -188,30 +196,6 @@ export const rampRgba = (
 ): string => {
   const [red, green, blue] = rampAt(colours, position);
   return `rgba(${red}, ${green}, ${blue}, ${alpha.toFixed(3)})`;
-};
-
-/**
- * The colour a reading of `level` is drawn in.
- *
- * The three ramps a look can be painted in say three different things, and a
- * measuring view has to honour the difference: by position across the axis
- * (rainbow), by how loud this point is (level and heat), or one colour for
- * the whole reading (signal). `across` is 0 at the left edge and 1 at the
- * right; `level` is the reading itself.
- */
-export const readingColour = (
-  frame: Pick<IAnalysisFrame, 'colours' | 'palette'>,
-  across: number,
-  level: number,
-  alpha = 1,
-): string => {
-  if (frame.palette === 'rainbow') {
-    return rampRgba(frame.colours, across, alpha);
-  }
-  if (frame.palette === 'signal') {
-    return rampRgba(frame.colours, 0, alpha);
-  }
-  return rampRgba(frame.colours, level, alpha);
 };
 
 /**
@@ -515,8 +499,7 @@ export const followReadings = (
   return moved;
 };
 
-export const easeFactor = (deltaMs: number, halfLifeMs: number): number =>
-  halfLifeMs <= 0 ? 1 : 1 - 2 ** (-deltaMs / halfLifeMs);
+export { easeFactor };
 
 /**
  * A peak hold: instant up, a pause, then a steady fall.

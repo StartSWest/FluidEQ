@@ -21,12 +21,16 @@ import { claudeCodeAvailability, signInToClaudeCode } from './claudeCode';
 interface IChatHandlersDeps {
   handle: ReturnType<typeof createChatWindow>['handle'];
   agentProject(): TAgentProject;
+  /** A version was brought back in a project's chat: its files are that version's. */
+  restored?(projectId: string): void;
   isBusy(projectId: string): boolean;
   activeChat(): IStudioChat | undefined;
   /** The member's model and effort for the open chat (`chatShown.ts`). */
   setPicks(raw: unknown): void;
   send(raw: unknown): Promise<void>;
   compact(raw: unknown): Promise<void>;
+  /** What fills the open chat's context window, asked of its Claude Code. */
+  readContext(raw: unknown): Promise<void>;
   /** The update note asked of the chat, for the publish dialog. */
   askForNote(raw: unknown): Promise<boolean>;
   /** The failed reply at the end of the chat, answered again in its place. */
@@ -54,11 +58,13 @@ interface IChatHandlersDeps {
 const registerChatHandlers = ({
   handle,
   agentProject,
+  restored,
   isBusy,
   activeChat,
   setPicks,
   send,
   compact,
+  readContext,
   askForNote,
   retry,
   unqueue,
@@ -85,6 +91,7 @@ const registerChatHandlers = ({
   handle('studio-chat-models', Promise.resolve(NO_STUDIO_CHAT_MODELS), models);
   handle('studio-chat-send', undefined, send);
   handle('studio-chat-compact', undefined, compact);
+  handle('studio-chat-context-read', undefined, readContext);
   handle('studio-chat-ask-note', Promise.resolve(false), askForNote);
   handle('studio-chat-retry', undefined, retry);
   handle<IStudioChatLimitsNews>(
@@ -113,14 +120,19 @@ const registerChatHandlers = ({
       if (!project.ok) {
         return { ok: false, reason: 'no-project' };
       }
-      return isBusy(project.id)
-        ? { ok: false, reason: 'busy' }
-        : restoreReplyVersion(
-            entriesOf(project.id),
-            versionsOf(project.id),
-            project.folder,
-            entryId,
-          );
+      if (isBusy(project.id)) {
+        return { ok: false, reason: 'busy' };
+      }
+      const back = restoreReplyVersion(
+        entriesOf(project.id),
+        versionsOf(project.id),
+        project.folder,
+        entryId,
+      );
+      if (back.ok) {
+        restored?.(project.id);
+      }
+      return back;
     },
   );
 };

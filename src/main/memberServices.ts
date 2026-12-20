@@ -42,6 +42,13 @@ import { registerPlusReviewIpc } from './ipc/plusReview';
 import { registerPlusTermsNoticeIpc } from './ipc/plusTermsNotice';
 import { registerSceneAnnouncementsIpc } from './ipc/sceneAnnouncements';
 import { registerSceneStoreIpc } from './ipc/sceneStore';
+import { registerLookStoreIpc } from './ipc/lookStore';
+import { bundledLookFolders, readBundledLooks } from './plus/bundledLooks';
+import type { ILookPack } from '../common/lookPack';
+import { createLookStore, isLookStoreRecord } from './plus/lookStore';
+import { createLookPreviewDiskCache } from './plus/lookPreviewDiskCache';
+import { fetchSceneMedia } from './plus/sceneMediaApi';
+import { verifyScenePackEnvelope } from './scenePackVerify';
 import forgetListening from './usage/forgetListening';
 import { VERSION_PINS_FILE } from './keptVersions';
 import { registerScenePacksIpc } from './ipc/scenePacks';
@@ -61,6 +68,7 @@ import { registerPlusSubscription } from './plusSubscriptionServices';
 import openExternalIfSafe from './safeExternal';
 import { createStudioAgentDoor } from './studioAgent/studioAgentDoor';
 import { createStudioChat } from './studioChat/studioChat';
+import type { ISoundLibrary } from './soundChat/soundChat';
 import {
   readShippedSkills,
   removePlacedSkills,
@@ -84,6 +92,11 @@ export interface IMemberServicesDeps {
   userDataDir: string;
   /** The audio engine chosen on this computer, for its anonymous daily count. */
   getEngine: () => TAudioEngine | null;
+  /**
+   * The Library's questions, for the sound chat to find and measure the
+   * member's songs; nothing until the Library is open.
+   */
+  getLibrary?: () => ISoundLibrary | undefined;
 }
 
 /**
@@ -100,6 +113,7 @@ const registerMemberServices = ({
   getMainWindow,
   userDataDir,
   getEngine,
+  getLibrary,
 }: IMemberServicesDeps) => {
   // DEVELOPMENT ONLY, and compiled to nothing in a packaged build:
   // `isPackaged` is decided by the binary's name, which nothing here can
@@ -186,6 +200,45 @@ const registerMemberServices = ({
     config: ACCOUNT_CONFIG,
     ownership: sceneOwnership,
     openExternal: openExternalIfSafe,
+  });
+  // The Store's looks (premium 0156): listed by the server, a pack's file
+  // fetched only once it is the account's, checked against FluidEQ's own key
+  // and kept encrypted, so it draws without a connection.
+  const lookStore = createLookStore({
+    config: ACCOUNT_CONFIG,
+    session: accountIpc.session,
+    entitlement: accountIpc.entitlement,
+    store: createEncryptedJsonStore(
+      userDataDir,
+      'look-store.json',
+      isLookStoreRecord,
+    ),
+    verify: verifyScenePackEnvelope,
+    media: (auth, item, maxBytes) => fetchSceneMedia(auth, item, maxBytes),
+    // Store pictures kept between sessions (`plus/lookPreviewDiskCache.ts`).
+    previewDisk: createLookPreviewDiskCache(
+      path.join(userDataDir, 'look-pictures'),
+    ),
+    logger: log,
+    // A look bought moves the credits' balance the scene store shows.
+    onSpent: () => {
+      sceneOwnership.refreshNow().catch(() => undefined);
+    },
+  });
+  // The looks that come with the app: read once, from its own resources.
+  let bundledLooks: Promise<ILookPack[]> | undefined;
+  const lookStoreIpc = registerLookStoreIpc({
+    getMainWindow,
+    config: ACCOUNT_CONFIG,
+    looks: lookStore,
+    bundled: () => {
+      bundledLooks ??= readBundledLooks(
+        bundledLookFolders(process.resourcesPath),
+        log,
+      );
+      return bundledLooks;
+    },
+    onIdentityChange: accountIpc.onIdentityChange,
   });
   // Creators paid for their scenes: their figures, and signing up on Stripe's
   // own pages (premium 0064).
@@ -512,6 +565,7 @@ const registerMemberServices = ({
     folderOf: (id) => memberScenesIpc.folderOf(id),
     getMainWindow,
     agentProject: (folder) => memberScenesIpc.agentProject(folder),
+    ownFolders: () => memberScenesIpc.ownProjectFolders(),
     door: {
       look: studioAgentDoor.look,
       hear: studioAgentDoor.hear,
@@ -526,6 +580,7 @@ const registerMemberServices = ({
     isPublished: (folder) =>
       publishedRecords.has(folder) || galleryTimes.has(sceneIdOf(folder) ?? ''),
     galleryAt: (sceneId) => galleryTimes.get(sceneId),
+    ...(getLibrary ? { library: getLibrary } : {}),
     logger: log,
   });
   chatTrust.trusted = studioChat.trusted;
@@ -614,6 +669,7 @@ const registerMemberServices = ({
     accountIpc.dispose();
     plusTermsNoticeIpc.dispose();
     sceneStoreIpc.dispose();
+    lookStoreIpc.dispose();
     creatorIpc.dispose();
     plusSubscription.dispose();
     sceneOwnership.dispose();

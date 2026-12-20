@@ -12,6 +12,7 @@ import {
   readGraphLevels,
   type ILiveGraphBand,
 } from '../liveGraphBand';
+import { disconnectReader } from '../liveFrameReader';
 
 /**
  * The measurements the shared reading does not carry, built only while
@@ -203,18 +204,7 @@ const buildReader = (
       // own outputs left the source holding the splitter, so every rebuild —
       // a look switched between Joined and Left & right — hung one more
       // splitter off the live capture for as long as it ran.
-      try {
-        source.disconnect(splitter);
-      } catch (error) {
-        // A capture that stopped first has already disconnected its source
-        // from everything, and a second disconnect answers InvalidAccessError:
-        // the work is done.
-        if (!(
-          error instanceof DOMException && error.name === 'InvalidAccessError'
-        )) {
-          throw error;
-        }
-      }
+      disconnectReader(source, splitter);
     },
   };
 };

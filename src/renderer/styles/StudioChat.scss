@@ -355,7 +355,42 @@ $studio-chat-head-height: 42px;
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 8px;
+
+  // In the chat the chips are the way in, not a footnote: readable at rest,
+  // each led by a small mark in the accent, the press still the studio-idea's.
+  .studio-idea {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: $text-muted;
+    text-align: start;
+
+    &::before {
+      content: '';
+      flex: 0 0 auto;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: color-mix(in srgb, $text-accent 70%, transparent);
+      transition: background $motion-fast $ease-out;
+    }
+
+    &:hover::before {
+      background: $text-accent;
+    }
+  }
+}
+
+// What the chips are, on a line of its own over them.
+.studio-chat__ideas-caption {
+  flex: 0 0 100%;
+  margin-bottom: 2px;
+  color: $text-dim;
+  font-size: $text-small;
+  font-weight: $weight-medium;
+  @include tracking(0.04em);
+  text-transform: uppercase;
 }
 
 .studio-chat__setup-actions {

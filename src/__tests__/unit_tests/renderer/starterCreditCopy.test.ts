@@ -50,7 +50,6 @@ const SINGULAR: TranslationKey[] = [
   'tour.plus.point1',
   'account.welcome.createTitle.one',
   'account.welcome.step.pick.one',
-  'plus.signedOut.title.one',
 ];
 
 /** What the copy said while there were three. */
@@ -64,7 +63,7 @@ it.each(SINGULAR)('speaks of one credit in English: %s', (key) => {
 // The control: the plural forms, shown for any other count, still match.
 it('still tells several credits apart from one', () => {
   expect(translate('en', 'store.welcome.title.other')).toMatch(SEVERAL);
-  expect(translate('en', 'plus.signedOut.title.other')).toMatch(/scenes/);
+  expect(translate('en', 'plus.signedOut.offerTitle.other')).toMatch(/scenes/);
 });
 
 // The starter's own counted titles are read in the form the reader's

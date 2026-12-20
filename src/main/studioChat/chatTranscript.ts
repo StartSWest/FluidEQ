@@ -8,17 +8,19 @@ import fs from 'fs';
 import path from 'path';
 import {
   readStudioChatPicks,
-  type IStudioChatContext,
   type IStudioChatMade,
   type IStudioChatPicks,
   type IStudioChatStep,
   type TStudioChatEntry,
 } from '../../common/studioChat';
+import type { IStudioChatContext } from '../../common/studioChatContext';
 import {
   isStudioChatFailure,
   readStudioChatLimitHit,
   STUDIO_CHAT_SAID_MAX,
 } from '../../common/studioChatStop';
+import { isSoundTool, readSoundCard } from '../../common/soundChat/soundChat';
+import { readIdeaCards, readStudioQuestion } from '../../common/studioIdeas';
 import writeFileAtomically from '../atomicWrite';
 import {
   readChatHistoryMark,
@@ -87,8 +89,34 @@ const STEP_KINDS = new Set<IStudioChatStep['kind']>([
   'animation',
   'sheet',
   'compact',
+  'scenes',
+  'ideas',
+  'question',
+  'sound',
   'other',
 ]);
+
+/**
+ * A sound tool's step as it was saved: which tool, and the card it drew. Read
+ * back like everything else in the file, so a card is a card FluidEQ could
+ * have drawn. Left out, as it was, every card of the sound chat - a draft's
+ * Before, Draft and Keep with it - was gone after any restart of FluidEQ,
+ * and the reply read as words with nothing under them (Ivan, 2026-12-09:
+ * "where I dont see a shit").
+ */
+const soundOf = (
+  raw: unknown,
+): Pick<IStudioChatStep, 'sound'> | Record<string, never> => {
+  if (
+    !isRecord(raw) ||
+    typeof raw.tool !== 'string' ||
+    !isSoundTool(raw.tool)
+  ) {
+    return {};
+  }
+  const card = readSoundCard(raw.card);
+  return { sound: { tool: raw.tool, ...(card ? { card } : {}) } };
+};
 
 /**
  * Kinds a saved chat may hold that are no longer shown as such: the scene's
@@ -167,6 +195,19 @@ const madeOf = (raw: unknown) => {
   return { made: settledMade(made) };
 };
 
+/**
+ * The ideas or the question a step put in front of the member, read back as
+ * they were first read: a chat's file is somebody's to edit.
+ */
+const cardsOf = (raw: Record<string, unknown>) => {
+  const ideas = readIdeaCards(raw.ideas);
+  const question = readStudioQuestion(raw.question);
+  return {
+    ...(ideas ? { ideas } : {}),
+    ...(question ? { question } : {}),
+  };
+};
+
 const readStep = (raw: unknown): IStudioChatStep | undefined => {
   const kind = isRecord(raw) ? kindOf(raw.kind) : undefined;
   if (
@@ -185,6 +226,8 @@ const readStep = (raw: unknown): IStudioChatStep | undefined => {
     ...pictureOf(raw.picture),
     ...tokensOf(raw.tokens),
     ...madeOf(raw.made),
+    ...soundOf(raw.sound),
+    ...cardsOf(raw),
     // A picture already shown above keeps its hash and no picture, read
     // back as saved: the chat opens with each picture once, as it was.
     ...(typeof raw.pictureHash === 'string' &&

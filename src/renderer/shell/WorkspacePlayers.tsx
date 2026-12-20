@@ -22,6 +22,7 @@ import TaskbarTransport from '../audio/TaskbarTransport';
 import { LibraryProvider } from '../library/LibraryContext';
 import LibraryStageArt from '../library/LibraryStageArt';
 import { LibraryPlayerProvider } from '../library/player/LibraryPlayerContext';
+import LibraryPlayAnswer from '../library/player/LibraryPlayAnswer';
 import { PlaylistProvider } from '../library/PlaylistContext';
 import { exitGraphFullScreen } from '../utils/graphStyle';
 import { KaraokePage, LibraryPage, MediaPage } from '../workspacePages';
@@ -143,6 +144,9 @@ const WorkspacePlayers = ({
             playlist is resolved against the index the player reads. */}
           <PlaylistProvider>
             <LibraryPlayerProvider>
+              {/* Plays the Library for pages outside this tree: the sound
+                  chat's "play the album it was kept for". */}
+              <LibraryPlayAnswer />
               <Suspense fallback={null}>
                 <LibraryPage.Page
                   isHidden={

@@ -16,8 +16,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * (code.claude.com/docs/en/legal-and-compliance, 2026-10-09).
  */
 
+import type { IStudioChatContext } from './studioChatContext';
 import type { IStudioChatLimitHit, TStudioChatFailure } from './studioChatStop';
 import { isStudioChatModel, type TStudioChatModel } from './studioChatModel';
+import type { TSoundCard, TSoundTool } from './soundChat/soundChat';
+import type { IStudioIdeaCard, IStudioQuestion } from './studioIdeas';
 
 // The chat's models live beside it, and are reached through it as before.
 export * from './studioChatModel';
@@ -58,10 +61,27 @@ export interface IStudioChatStep {
     /** `pose_sheet` or `build_sheet` made an animation's frames. */
     | 'sheet'
     | 'compact'
+    /** `see_my_scenes`: the member's other scenes, in one picture. */
+    | 'scenes'
+    /** `show_ideas`: ideas to pick from, drawn by FluidEQ. */
+    | 'ideas'
+    /** `ask_member`: one question with its answers to press. */
+    | 'question'
+    /** One of the sound chat's tools: reading, measuring, a draft. */
+    | 'sound'
     | 'other';
   /** The file it read or wrote, by name only, never a path. */
   file?: string;
   state: 'running' | 'done' | 'failed';
+  /**
+   * Which of the sound chat's tools it is, and the card its answer drew:
+   * a measurement's figures, a draft's changes (`soundChat/soundChat.ts`).
+   */
+  sound?: { tool: TSoundTool; card?: TSoundCard };
+  /** What `show_ideas` put in front of the member (`studioIdeas.ts`). */
+  ideas?: IStudioIdeaCard[];
+  /** What `ask_member` asked. */
+  question?: IStudioQuestion;
   /**
    * What a look saw, a JPEG data URL small enough to keep with the chat
    * (Ivan, 2026-10-09: "so I can see all the time what is looking at").
@@ -155,7 +175,7 @@ export interface IStudioChat {
   ask?: TStudioChatAsk;
   /** Messages waiting for the reply being written to end, oldest first. */
   queued?: IStudioChatQueued[];
-  /** How full Claude's context window is, as of the last reply. */
+  /** How full Claude's context window is, and of what. */
   context?: IStudioChatContext;
   /** This chat's own model and effort; none until it has been given any. */
   picks?: IStudioChatPicks;
@@ -165,17 +185,6 @@ export interface IStudioChat {
    * that reply ends.
    */
   elsewhere?: TStudioChatApp;
-}
-
-/**
- * How much of Claude's context window the conversation takes (Ivan,
- * 2026-10-14: "show the context windows in the chat"), in tokens, as Claude
- * Code reported it on the last message: everything the next one carries.
- */
-export interface IStudioChatContext {
-  used: number;
-  /** The model's whole window; unknown until a reply has finished. */
-  window?: number;
 }
 
 /** One of the plan's usage windows: how much is used, 0 to 1, and when it starts over. */

@@ -52,24 +52,38 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // The page beside the rail. The container the page's own folds ask (the
 // stage list, the panel's head): this column is the room they share with the
 // rail now, never the whole card.
+//
+// Its head stands still and the page under it scrolls by itself, as the
+// rack's does under the rack's bar
+// (Ivan, 2026-12-18: "the header does not move on scroll", "as it is in
+// the DSP, as it should be").
 .gaming-lab__main {
-  @include slim-scrollbar;
   display: flex;
   min-width: 0;
   min-height: 0;
   grid-column: 2;
   grid-row: 1;
   flex-direction: column;
+  overflow: hidden;
+  container: gaming-lab / inline-size;
+}
+
+.gaming-lab__body {
+  @include slim-scrollbar;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
   gap: 18px;
   // The DSP page's column (`.dsp-studio__main`): the Library's 14px over its
   // bar, 16 at the right because a stage's plots run to the column's edge.
   // At the left the parts' list stands here, so it takes the DSP rail's own
   // 10px from the hairline before it, and the game's head lines up with it
-  // (Ivan, 2026-12-03: "still to much left pading" at 16).
-  padding: 14px 16px 16px 10px;
+  // (Ivan, 2026-12-03: "still to much left pading" at 16). 18px under the
+  // head, the gap the column gave it when the two scrolled together.
+  padding: 18px 16px 16px 10px;
   overflow-x: hidden;
   overflow-y: auto;
-  container: gaming-lab / inline-size;
 }
 
 // *** The rail's rows: the Library's shelves ********************************
@@ -157,12 +171,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   @include studio-rail-item {
     color: $secondary-light;
   }
-
-  // Folded, one more glyph at the games' own step (33px), as the DSP rail's
-  // folded glyphs stand.
-  @include folded-at-rest {
-    margin-top: 0;
-  }
 }
 
 .gaming-lab__add-icon {
@@ -210,6 +218,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 12px;
   padding: 0;
   border: 0;
+  // No face either: a worn theme's field face and its edge made it the
+  // box again, a slot with the switch and the figure against its two ends
+  // (Ivan, 2026-12-17, Paper studio: "fix these pane left and right
+  // padding"). With no theme a field has neither.
+  background: none;
+  box-shadow: none;
 
   > .game-mode-switch {
     padding: 4px 0;
@@ -321,12 +335,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // The groups' names are the Library's headings, and they are what parts the
-// groups. Onto a second line rather than cut, as the DSP rail's are.
+// groups. One line cut at its end, as the DSP rail's are.
 .gaming-rail .dsp-rail-group-label {
   padding: 12px 10px 6px;
   @include studio-rail-heading;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  @include truncate;
 }
 
 .gaming-rail__group {
@@ -408,4 +421,77 @@ SPDX-License-Identifier: GPL-3.0-or-later
     background: $ink-tuned;
     content: '';
   }
+}
+
+// *** The page's top row, as the Mic page's (Ivan, 2026-12-17: "the same in
+// Gaming Lab, exactly the same") ********************************************
+
+// The rail's heading is the rack's title, in capitals, centred in the 48px
+// band the rack's bar has.
+.gaming-lab .studio-rail__head {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.gaming-lab .studio-rail__heading {
+  text-transform: uppercase;
+}
+
+// The views and the switches: one row centred in the band (8px over it, as
+// the column now starts), the band 47px tall to its line, which runs the
+// column's whole width.
+.gaming-lab__head {
+  // The band's 48px, its line on the last pixel, level with the rail head's
+  // (measured in his window: 130 both). One row at every width: wrapped to
+  // two, the head stood taller than the band and the rail's line, which
+  // starts at 48px, ran up beside its second row (Ivan, 2026-12-18: "the
+  // splitter is under the header").
+  box-sizing: border-box;
+  min-height: 48px;
+  flex: none;
+  flex-wrap: nowrap;
+  padding: 8px 16px 10px 10px;
+}
+
+.gaming-lab__head .gaming-lab__head-actions {
+  flex-wrap: nowrap;
+}
+
+// Narrow, the switch that follows the game keeps its glyph and gives up its
+// words: they stay its title and its switch's name. Game mode keeps its own,
+// so the two glyphs are never told apart by the glyph alone.
+@container gaming-lab (max-width: #{$bp-md}) {
+  .gaming-lab__head-actions
+    > .game-mode-switch:not(.game-mode-switch ~ .game-mode-switch)
+    .game-mode-switch__word {
+    display: none;
+  }
+}
+
+:root:not([data-theme-frame]) .gaming-lab__head {
+  box-shadow: inset 0 -1px 0 $studio-hair;
+}
+
+:root:not([data-theme-frame]) .gaming-lab .studio-rail__head {
+  box-shadow: inset 0 -1px 0 $studio-hair;
+}
+
+// The line between the rail and the page starts under the top line.
+:root:not([data-theme-frame]) .gaming-lab .studio-rail {
+  --rail-open-edge: transparent;
+  border-right-color: transparent;
+}
+
+// Drawn on the rail, not its places: folded, the places are laid out at
+// the open width and clipped, and a line on their edge went with them.
+// 48px down: the head's band, so the line starts under the top line.
+:root:not([data-theme-frame]) .gaming-lab .studio-rail::after {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  background: $studio-hair;
+  content: '';
+  pointer-events: none;
 }

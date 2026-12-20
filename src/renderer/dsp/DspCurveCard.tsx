@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   clampEqBand,
   DSP_DEFAULTS,
@@ -16,6 +16,7 @@ import {
   clampPresetCurve,
 } from '../../common/dsp/presetCurveClamp';
 import { CURVE_MAX_INTENSITY } from '../../common/voicing';
+import { useIsLiveAudioProvided } from '../audio/LiveAudioContext';
 import LabelledKnob from '../components/LabelledKnob';
 import { freeFrequency, newDraftBand } from '../eq/ownPresets/presetEditBands';
 import useMatchedDesign from '../graph/useMatchedDesign';
@@ -33,6 +34,7 @@ import { genreNotesFor } from './genreNotesModel';
 import { openGenreNotes } from './genreNotesStore';
 import type { TranslationKey } from '../../common/i18n/en';
 import useCurveStartFrom, { type ICurveStart } from './useCurveStartFrom';
+import HeardSpectrum, { type ISpectrumTap } from './HeardSpectrum';
 import MenuIcon from '../icons/MenuIcon';
 
 export interface IDspCurveCardProps {
@@ -110,6 +112,16 @@ const DspCurveCard = ({
   const start = useCurveStartFrom();
   const matched = useMatchedDesign().eq;
   const sampleRate = useOutputRate('editor') ?? UNKNOWN_OUTPUT_RATE;
+  // The sound as heard, not the rack's EQ tap: this curve plays after the
+  // rack, and with the rack off (`HeardSpectrum.ts`).
+  const hasLiveAudio = useIsLiveAudioProvided();
+  const heard = useRef<ISpectrumTap | undefined>(undefined);
+  const readHeard = useCallback(() => heard.current, []);
+  const [, setHeardArrivals] = useState(0);
+  const onHeardArrive = useCallback(
+    () => setHeardArrivals((count) => count + 1),
+    [],
+  );
   const [picked, setPicked] = useState(0);
   const shown = curve ?? NO_CURVE;
   const selected =
@@ -258,7 +270,11 @@ const DspCurveCard = ({
             onMenu={(index) => setPicked(index)}
             ink={ink}
             original={original}
+            readSpectrum={hasLiveAudio ? readHeard : undefined}
           />
+          {hasLiveAudio && (
+            <HeardSpectrum into={heard} onArrive={onHeardArrive} />
+          )}
           {curve && !isOff && (
             <DspCurveGenrePins
               presetId={presetId}

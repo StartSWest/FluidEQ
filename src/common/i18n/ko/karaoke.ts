@@ -82,10 +82,6 @@ const karaoke = {
   'karaoke.playlist.moveUp': '{title}를 위로 이동',
   'karaoke.playlist.moveDown': '{title}를 아래로 이동',
   'karaoke.playlist.remove': '{title} 제거',
-  'karaoke.source.audioOnly': '오디오만',
-  'karaoke.source.lrc': 'LRC · 회선 타이밍',
-  'karaoke.source.elrc': 'eLRC · 단어 타이밍',
-  'karaoke.source.ultrastar': 'UltraStar · 음절 + 음높이',
   'karaoke.lyrics.none':
     '시간 제한 가사가 선택되지 않았습니다. 재생 및 라이브 튜너는 여전히 작동합니다.',
   'karaoke.lyrics.line': '가사 라인 {number}',

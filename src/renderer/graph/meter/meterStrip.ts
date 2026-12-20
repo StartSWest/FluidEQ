@@ -46,6 +46,30 @@ export interface IStrip {
 export const edgeInk = (): string => readEdge(0.12);
 
 /**
+ * Paints something unlit - a lamp, an empty tube, a slab waiting - out of a
+ * worn meter's glow. The glow is a shadow set on the context round the whole
+ * reading (`drawChannel`), and a shadow falls on every fill, so the unlit
+ * lamps glowed as brightly as the lit ones (2026-12-16). Leaves the context
+ * as it found it.
+ */
+export const withoutGlow = (
+  context: CanvasRenderingContext2D,
+  paint: () => void,
+): void => {
+  // Without a glow there is no shadow to take off, and no state to keep.
+  const glowing = context.shadowBlur > 0;
+  if (!glowing) {
+    paint();
+    return;
+  }
+  context.save();
+  context.shadowBlur = 0;
+  context.shadowColor = 'transparent';
+  paint();
+  context.restore();
+};
+
+/**
  * How much of the slot's and the unlit pieces' colour is laid down. The
  * slot is the slider tracks' colour, a step lighter than the panel, and at
  * full strength a strip read as a pale bar with a faint reading in it.

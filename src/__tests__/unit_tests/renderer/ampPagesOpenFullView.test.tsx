@@ -30,20 +30,18 @@ import type { TWindowMode } from 'common/windowMode';
 import type { ISongSoundNow } from 'renderer/audio/songSoundSession';
 import { requestAutoEqOpen } from 'renderer/eq/autoEq/autoEqOpen';
 import AutoEqNowPlaying from 'renderer/eq/autoEq/AutoEqNowPlaying';
-import {
-  setEqLayerTab,
-  takeEqPresetToShow,
-  useEqLayerTab,
-  useEqPresetToShow,
-} from 'renderer/eq/eqLayerTab';
-import openEqPresetTab from 'renderer/eq/openEqPresetTab';
+import { takeEqPresetToShow, useEqPresetToShow } from 'renderer/eq/eqLayerTab';
+import openPresetTab from 'renderer/eq/openPresetTab';
 import { openPresetEditPage } from 'renderer/eq/ownPresets/presetEditPages';
 import {
   type ITopicPreset,
   startPresetTopic,
 } from 'renderer/forum/presetTopic';
 import { openGamingLab } from 'renderer/games/gamingLabEvents';
+import { setGraphCardTab, useGraphCardTab } from 'renderer/graph/graphCardTab';
 import useShellPageRequests from 'renderer/shell/useShellPageRequests';
+import { openSmartEq } from 'renderer/soundChat/smartEqOpen';
+import { getGraphView, setGraphView } from 'renderer/utils/graphStyle';
 import type { TWorkspaceTab } from 'renderer/workspaceTabs';
 
 jest.mock('renderer/utils/I18nContext', () => ({
@@ -83,12 +81,18 @@ const select = (tab: TWorkspaceTab) => {
   mockSteps.push(`select ${tab}`);
 };
 
-const mountShell = (windowMode: TWindowMode, lastEqTab: TWorkspaceTab = 'eq') =>
+const mountShell = (
+  windowMode: TWindowMode,
+  lastEqTab: TWorkspaceTab = 'eq',
+  activeWorkspaceTab: TWorkspaceTab = 'eq',
+) =>
   renderHook(() =>
     useShellPageRequests({
       windowMode,
       selectTopWorkspaceTab: select,
       lastEqTab,
+      showGraphOn: (tab) => mockSteps.push(`graph ${tab}`),
+      activeWorkspaceTab,
     }),
   );
 
@@ -119,18 +123,18 @@ const songNow: ISongSoundNow = {
   isChanged: false,
 };
 
-/** The tab and the preset the EQ page will open on, as it reads them. */
-const EqPageAsk = () => (
+/** The card's tab and the preset it will open on, as the DSP page reads them. */
+const PresetsAsk = () => (
   <output>
-    {useEqLayerTab()}:{useEqPresetToShow() ?? 'nothing'}
+    {useGraphCardTab('dsp')}:{useEqPresetToShow() ?? 'nothing'}
   </output>
 );
 
 const pressThePreset = () => {
   render(
     <>
-      <AutoEqNowPlaying now={songNow} onShowPreset={openEqPresetTab} />
-      <EqPageAsk />
+      <AutoEqNowPlaying now={songNow} onShowPreset={openPresetTab} />
+      <PresetsAsk />
     </>,
   );
   fireEvent.click(screen.getByRole('button', { name: /Movie/ }));
@@ -140,7 +144,8 @@ beforeEach(() => {
   mockSteps.length = 0;
   mockLoads.length = 0;
   mockCompose.mockClear();
-  setEqLayerTab('bands');
+  setGraphCardTab('dsp', 'graph');
+  setGraphView('fullscreen');
   takeEqPresetToShow();
 });
 
@@ -148,14 +153,19 @@ describe('Auto EQ’s preset pill in the amp', () => {
   it('opens the full window on the Preset tab, with that preset on it', async () => {
     mountShell('player');
     pressThePreset();
-    // The EQ page is asked for its Preset tab and the preset at once, and
-    // holds them until it is on screen.
+    // The card is asked for its Preset tab and the preset at once, and holds
+    // them until it is on screen: the DSP page's, with its graph on.
     expect(screen.getByRole('status')).toHaveTextContent('preset:movie');
     // The amp stays until the page has loaded, so the app never comes back
     // on the page it was left on and then changes.
-    expect(mockSteps).toEqual(['load eq']);
+    expect(mockSteps).toEqual(['graph dsp', 'load dsp']);
     await finishLoading();
-    expect(mockSteps).toEqual(['load eq', 'select eq', 'window app']);
+    expect(mockSteps).toEqual([
+      'graph dsp',
+      'load dsp',
+      'select dsp',
+      'window app',
+    ]);
     expect(screen.getByRole('status')).toHaveTextContent('preset:movie');
   });
 
@@ -163,7 +173,9 @@ describe('Auto EQ’s preset pill in the amp', () => {
     mountShell('app');
     pressThePreset();
     await finishLoading();
-    expect(mockSteps).toEqual(['select eq']);
+    expect(mockSteps).toEqual(['graph dsp', 'select dsp']);
+    // Out of full screen, where the card has no tabs.
+    expect(getGraphView()).toBe('normal');
     expect(screen.getByRole('status')).toHaveTextContent('preset:movie');
   });
 });
@@ -197,6 +209,38 @@ describe('every page asked for from the amp', () => {
     act(() => requestAutoEqOpen());
     await finishLoading();
     expect(mockSteps).toEqual([]);
+  });
+
+  it('brings Tune with AI out beside the Library asked for there', async () => {
+    mountShell('app', 'eq', 'library');
+    act(openSmartEq);
+    await finishLoading();
+    expect(mockSteps).toEqual(['select library']);
+  });
+
+  it('brings it out beside the DSP page from any other', async () => {
+    mountShell('app', 'eq', 'karaoke');
+    act(openSmartEq);
+    await finishLoading();
+    expect(mockSteps).toEqual(['select dsp']);
+  });
+
+  it('opens Auto EQ on the page in front, in its own card', async () => {
+    mountShell('app', 'eq', 'library');
+    act(() => requestAutoEqOpen());
+    await finishLoading();
+    // The Library's own graph card, on Your EQ: no page is left.
+    expect(mockSteps).toEqual(['graph library']);
+    const { result } = renderHook(() => useGraphCardTab('library'));
+    expect(result.current).toBe('bands');
+  });
+
+  it('opens Auto EQ on the EQ page when that is the page in front', async () => {
+    // The control: the EQ page has Auto EQ in its own tools.
+    mountShell('app', 'eq', 'eq');
+    act(() => requestAutoEqOpen());
+    await finishLoading();
+    expect(mockSteps).toEqual(['select eq']);
   });
 
   it('opens the amp’s own page buttons where they lead', async () => {

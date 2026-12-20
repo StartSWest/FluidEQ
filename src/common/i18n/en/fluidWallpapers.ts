@@ -8,7 +8,6 @@ const fluidWallpapers = {
   'fluidWallpapers.open': 'Open FluidWallpapers',
   'fluidWallpapers.get': 'Get FluidWallpapers',
   'fluidWallpapers.menu.ask': 'Want a scene on your desktop?',
-  'fluidWallpapers.card.title': 'Wallpapers live in FluidWallpapers',
   'fluidWallpapers.card.line':
     'Put scenes on your desktop, on every monitor. Same Plus, same account.',
   'fluidWallpapers.moved.title': 'Desktop backgrounds moved to FluidWallpapers',

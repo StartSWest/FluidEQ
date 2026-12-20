@@ -16,8 +16,8 @@ const tour24 = {
   'tour.animations.point3':
     'Every new project starts with a moon in its orb and a swallow flying over it, so pictures and animations are there to learn from on day one.',
   'tour.animations.how':
-    'Open Scenes, then the Studio, and choose Animations under the stage. Ask the chat to animate a picture in your scene.',
-  'tour.animations.open': 'Open Scenes',
+    'Open the Store, then Scenes → Create scene, and choose Animations under the stage. Ask the chat to animate a picture in your scene.',
+  'tour.animations.open': 'Open the Store',
   'tour.animations.imageAlt':
     'The Studio’s Animations tab with a swallow beating its wings on the Sky background and its eight frames in a strip, above the scene’s chat finding the frame that jumps.',
   'tour.animations.task': 'Check the swallow’s flight frame by frame.',
@@ -39,7 +39,7 @@ const tour24 = {
     'Your marks go with the picture, so the AI sees exactly what you mean.',
   'tour.pictures.how':
     'In the Studio’s chat, click a picture to open it. Press Draw to mark it, then Attach to chat.',
-  'tour.pictures.open': 'Open Scenes',
+  'tour.pictures.open': 'Open the Store',
   'tour.pictures.imageAlt':
     'A moon picture opened large and zoomed in, a ring drawn round a crater with an arrow and a word, the crop box closing in, and the Copy image and Attach to chat buttons, beside the chat it came from.',
   'tour.pictures.ask': 'Put this moon in the orb, glowing at the edge.',
@@ -61,7 +61,7 @@ const tour24 = {
     'With nothing playing, the scene moves to the demo song, so it is never standing still while you work.',
   'tour.stage.how':
     'In the Studio, pick a shape in the stage’s size menu. The Music and Calm button is on the stage itself.',
-  'tour.stage.open': 'Open Scenes',
+  'tour.stage.open': 'Open the Store',
   'tour.stage.imageAlt':
     'The Alpine scene on the Studio stage, zooming in with a frame marking what the AI sees and the Music and Calm button on it, beside the same scene as an ultra-wide graph and in the Compact player with its controls on top.',
   'tour.stage.agentSees': 'What the AI sees',
@@ -79,7 +79,7 @@ const tour24 = {
     'Choose the model and the effort for each chat. The list follows Claude Code, so new models appear as soon as they arrive.',
   'tour.ai.how':
     'Open a scene in the Studio and write in its chat. The model and the effort are under the box you write in.',
-  'tour.ai.open': 'Open Scenes',
+  'tour.ai.open': 'Open the Store',
   'tour.ai.imageAlt':
     'Three scenes being worked on at once, two still in progress and one kept as version 7, above FluidEQ’s skills, beside what the AI works with and the menu for model and effort.',
   'tour.ai.skills': 'FluidEQ’s skills',
@@ -103,7 +103,7 @@ const tour24 = {
     'A scene’s page in the Gallery shows the version it is on and what is new in it.',
   'tour.controls.how':
     'Open a scene’s Tune tab in the Studio. A scene’s version is on its page in the Gallery.',
-  'tour.controls.open': 'Open Scenes',
+  'tour.controls.open': 'Open the Store',
   'tour.controls.imageAlt':
     'The Tune tab with two colour palettes and a weather choice moving through Clear, Rain and Snow, with a snowfall slider that appears for Snow, beside a scene’s page with its package size and its version.',
   'tour.controls.weather': 'Weather',
@@ -165,7 +165,7 @@ const tour24 = {
     'Six moments of the test song, from silence to the drop, to check that the drop shows, and how dark the night is at Daylight 0.',
   'tour.watch.how':
     'Ask the scene’s chat for a change. It looks at its work this way every time.',
-  'tour.watch.open': 'Open Scenes',
+  'tour.watch.open': 'Open the Store',
   'tour.watch.imageAlt':
     'Five frames of a scene along the music with how it moves, the scene in the standard, ultra-wide and Compact player views, and six moments of the test song from silence to the drop.',
   'tour.watch.frames': 'Frames along the music',
@@ -189,7 +189,7 @@ const tour24 = {
     'Before anything is made, it tells you what it costs and asks you first.',
   'tour.makers.point3': 'A video it makes becomes an animation in your scene.',
   'tour.makers.how': 'Open a scene’s chat in the Studio and press Accounts.',
-  'tour.makers.open': 'Open Scenes',
+  'tour.makers.open': 'Open the Store',
   'tour.makers.imageAlt':
     'A scene’s chat asking you to allow Higgsfield before it makes an animation, beside the Accounts list with Claude and Higgsfield.',
   'tour.makers.request': 'Make the koi a swimming animation',
@@ -207,7 +207,7 @@ const tour24 = {
     'It follows the files as your AI saves them, and a sheet of frames your AI packed as a plain picture becomes a real animation.',
   'tour.code.how':
     'Open a scene in the Studio and choose Code under the stage.',
-  'tour.code.open': 'Open Scenes',
+  'tour.code.open': 'Open the Store',
   'tour.code.imageAlt':
     'The Code tab with the scene’s files folded to their names and one material of its 3D world open and edited, its changed line marked, Ready to save and Save above it.',
   'tour.fullscreen.kicker': 'STUDIO · FULL SCREEN',
@@ -224,7 +224,7 @@ const tour24 = {
     'Drag the chat’s edge to make it wider or narrower, and the next full screen opens the way you left it.',
   'tour.fullscreen.how':
     'Open a scene in the Studio and press Fullscreen on its stage.',
-  'tour.fullscreen.open': 'Open Scenes',
+  'tour.fullscreen.open': 'Open the Store',
   'tour.fullscreen.imageAlt':
     'Full screen with the scene playing in the part of the screen left free, the work pane open under it on the Tune tab and the scene’s chat docked at the right.',
   'tour.fullscreen.request': 'Make the aurora brighter on the drop',

@@ -102,9 +102,11 @@ export const SETTINGS_ROWS: readonly ISettingsRow[] = [
   // The visualizer: which one, what it offers, and how it hears.
   { id: 'style', group: 'visualizer', on: 'graph' },
   { id: 'controls', group: 'visualizer', on: 'both' },
+  { id: 'colours', group: 'visualizer', on: 'both' },
   { id: 'response', group: 'visualizer', on: 'both' },
   { id: 'camera', group: 'visualizer', on: 'graph' },
-  { id: 'ambient', group: 'visualizer', on: 'studio' },
+  { id: 'ambient', group: 'visualizer', on: 'both' },
+  { id: 'windowColours', group: 'visualizer', on: 'both' },
 
   // How it is drawn: Plus shares its choices across the graph and the
   // Studio. Standard looks keep a separate pair on the graph — see

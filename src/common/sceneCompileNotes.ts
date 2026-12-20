@@ -48,14 +48,6 @@ export type TCompileNote =
   /** The loop at `line` redoes a lot of work that no turn changes. */
   | { code: 'loop-invariant'; line: number };
 
-export type TCompileNoteCode = TCompileNote['code'];
-
-export const COMPILE_NOTE_CODES: readonly TCompileNoteCode[] = [
-  'repeated-subsystem',
-  'nearest-offers',
-  'loop-invariant',
-];
-
 /** Where every scene starts; the size of the whole program is counted from it. */
 const ENTRY = 'sceneColour';
 

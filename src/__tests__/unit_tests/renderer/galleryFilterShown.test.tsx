@@ -40,6 +40,7 @@ const mockListeners = new Set<() => void>();
 
 jest.mock('../../../renderer/account/accountStore', () => ({
   getAccountSnapshot: () => mockAccount,
+  getAccountSignIns: () => 0,
   useAccount: () => mockAccount,
   subscribeAccount: (listener: () => void) => {
     mockListeners.add(listener);

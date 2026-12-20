@@ -53,7 +53,7 @@ const store: Partial<Dictionary> = {
   'store.notice.takenDown': '{name} गैलरी से हट गया',
   'store.notice.returnedBody': 'इसके लिए आपका क्रेडिट लौटा दिया गया है।',
   'store.notice.returned': 'यह सीन अब उपलब्ध नहीं है।',
-  'store.pack.each': '{price} प्रति सीन',
+  'store.pack.each': '{price} प्रति क्रेडिट',
   'store.pack.best': 'सबसे अच्छी कीमत',
   'store.buy.title': '{name} हमेशा के लिए रखें?',
   'store.buy.lead':

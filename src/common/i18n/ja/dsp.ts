@@ -124,6 +124,8 @@ const dsp = {
     '現在のサンプルレートでエンジンが報告したバッファです。Windows、デバイス、ネットワークの遅延は含みません。',
   'dsp.latency.gameNote':
     'ゲームモードは不要なバッファを減らします。有効なエフェクトには遅延が必要な場合があります。オフにすると通常の処理に戻ります。',
+  'dsp.latency.zeroNote':
+    'オンで遅延を加えないフィルターは 0 ms と表示されます。オフのフィルターはチェーンから外れ、表示されません。',
   'dsp.latency.stage.guard': 'EQ のピーク保護',
   'dsp.latency.stage.curves': '補正カーブ',
   'dsp.scope.useFluid': 'FluidEQ エンジンを使う',
@@ -144,6 +146,7 @@ const dsp = {
     'ピークとゲインの上限を守りながら、最も大きい3秒間の区間をエフェクトの前で揃えます。静かな区間の相対的な音量は保ちます。ライブラリはファイル全体を測定し、ライブは再生しながら学習します。',
   'dsp.normalizer.mode': 'ノーマライズモード',
   'dsp.rail.levelGroup': 'ソースのレベル',
+  'dsp.rail.headsetGroup': 'ヘッドホン',
   'dsp.rail.filtersGroup': 'フィルター',
   'dsp.rail.outputGroup': '出力レベル',
   'dsp.rail.turnOff': '{name}をオフにする',
@@ -421,7 +424,7 @@ const dsp = {
   'dsp.eq.gain': 'ゲイン',
   'dsp.eq.character': 'キャラ量',
   'dsp.eq.subsonic': 'サブソニック',
-  'dsp.eq.fuzz': 'ファズ',
+  'dsp.eq.saturation': 'サチュレーション',
   'dsp.eq.monoBelow': 'モノ化',
   'dsp.eq.phase': '位相',
   'dsp.eq.phaseOff': 'オフ',
@@ -835,6 +838,14 @@ const dsp = {
     '未処理の音声を送信しています。エフェクトは受信側のPCで適用されます。',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': 'マイク',
+  'dsp.chainUpdate.button': '更新',
+  'dsp.chainUpdate.hint': '今再生中の音で {name} を更新します',
+  'dsp.chainUpdate.title': '{name} を更新しますか？',
+  'dsp.chainUpdate.body':
+    '{name} が今再生中の音になり、「変更済み」の表示が消えます。',
+  'dsp.chainUpdate.warning':
+    '以前の内容は置き換えられます。FluidEQ のプリセットは変更されません。',
+  'dsp.chainUpdate.done': '{name} を更新しました。',
 };
 
 export default dsp;

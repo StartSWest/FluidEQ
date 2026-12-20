@@ -18,7 +18,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { useCallback, useEffect, useState } from 'react';
-import { albumKey } from '../../common/library/grouping';
+import { albumKey, trackFolderPath } from '../../common/library/grouping';
 import type { ILibraryTrack } from '../../common/library/types';
 import { usePlaybackOwner } from '../audio/playbackOwner';
 import keepsPlayerMounted from '../audio/playerMount';
@@ -28,7 +28,9 @@ import {
   useLastTransportOwner,
   useTransportIdentitySources,
 } from '../audio/transportSource';
+import { useFeatureOn } from '../utils/features';
 import { useHasPendingKaraokeHandoff } from '../library/karaokeHandoff';
+import type { ILibraryRevealRequest } from '../library/LibraryWorkspace';
 import { useSceneLook } from '../utils/graphStyle';
 import type { TWorkspaceTab } from '../workspaceTabs';
 
@@ -60,6 +62,9 @@ const usePlayerMounts = ({
   const isVideoTab = activeWorkspaceTab === 'video';
   const isLibraryTab = activeWorkspaceTab === 'library';
   const isKaraokeTab = activeWorkspaceTab === 'karaoke';
+  const isVideoOn = useFeatureOn('video');
+  const isLibraryOn = useFeatureOn('library');
+  const isKaraokeOn = useFeatureOn('karaoke');
   const playingOwner = usePlaybackOwner();
   const transportIdentities = useTransportIdentitySources();
 
@@ -187,7 +192,7 @@ const usePlayerMounts = ({
   // makes pressing it twice for the same album work: an id alone would look
   // unchanged after the user had navigated away, and do nothing.
   const [libraryReveal, setLibraryReveal] = useState<
-    { albumId: string; trackId: string; nonce: number } | undefined
+    ILibraryRevealRequest | undefined
   >(undefined);
   /** Opening the album was only half of "show me what is playing": it landed
    * the reader on the right page and left them to find the row, which on a
@@ -198,6 +203,7 @@ const usePlayerMounts = ({
       selectTopWorkspaceTab('library');
       setLibraryReveal((current) => ({
         albumId: albumKey(track),
+        folderPath: trackFolderPath(track.path),
         trackId: track.id,
         nonce: (current?.nonce ?? 0) + 1,
       }));
@@ -224,12 +230,12 @@ const usePlayerMounts = ({
    */
   const hasPendingKaraokeHandoff = useHasPendingKaraokeHandoff();
   useEffect(() => {
-    if (!hasPendingKaraokeHandoff) {
+    if (!hasPendingKaraokeHandoff || !isKaraokeOn) {
       return;
     }
     setHasOpenedKaraoke(true);
     selectTopWorkspaceTab('karaoke');
-  }, [hasPendingKaraokeHandoff, selectTopWorkspaceTab]);
+  }, [hasPendingKaraokeHandoff, isKaraokeOn, selectTopWorkspaceTab]);
 
   useEffect(() => {
     if (!isVideoTab) {
@@ -258,17 +264,20 @@ const usePlayerMounts = ({
     return undefined;
   }, [isKaraokeTab]);
 
+  // A part switched off in the main menu mounts no player at all, whatever
+  // played last or asked for it: the Library's player is the one that
+  // starts the audio host, Online Media's the guest browser.
   return {
     isSceneOnGraph,
-    showsMediaGraphBackdrop,
-    showsLibraryGraphBackdrop,
-    showsKaraokeGraphBackdrop,
-    keepVideoMounted,
-    keepLibraryMounted,
-    keepKaraokeMounted,
-    hasOpenedVideo,
-    hasOpenedLibrary,
-    hasOpenedKaraoke,
+    showsMediaGraphBackdrop: isVideoOn && showsMediaGraphBackdrop,
+    showsLibraryGraphBackdrop: isLibraryOn && showsLibraryGraphBackdrop,
+    showsKaraokeGraphBackdrop: isKaraokeOn && showsKaraokeGraphBackdrop,
+    keepVideoMounted: isVideoOn && keepVideoMounted,
+    keepLibraryMounted: isLibraryOn && keepLibraryMounted,
+    keepKaraokeMounted: isKaraokeOn && keepKaraokeMounted,
+    hasOpenedVideo: isVideoOn && hasOpenedVideo,
+    hasOpenedLibrary: isLibraryOn && hasOpenedLibrary,
+    hasOpenedKaraoke: isKaraokeOn && hasOpenedKaraoke,
     libraryReveal,
     revealPlayingTrack,
   };

@@ -70,6 +70,11 @@ export type TProcessRole =
    */
   | 'gameCard'
   /**
+   * The tray's menu, a small window of its own while the pointer is on the
+   * tray's icon or the menu is open (`trayMenu.ts`).
+   */
+  | 'trayMenu'
+  /**
    * `FluidEQ-Media.exe`, which is told what other apps are playing for the
    * transport bar (`systemMedia.ts`).
    */
@@ -232,6 +237,8 @@ export interface IRoleContext {
   appWindowPid: number;
   /** The renderer of the game card, while one is on the desktop. */
   gameCardPids?: ReadonlySet<number>;
+  /** The renderer of the tray's menu, while its window exists. */
+  trayMenuPids?: ReadonlySet<number>;
 }
 
 /**
@@ -247,9 +254,22 @@ export const isGameCardPage = (url: string): boolean => {
   }
 };
 
+/**
+ * Whether a page is the tray menu's, by the document it loads
+ * (`trayMenu.ts`): one more renderer of the app's own that is no page of
+ * the Online Media tab.
+ */
+export const isTrayMenuPage = (url: string): boolean => {
+  try {
+    return new URL(url).pathname.endsWith('/tray-menu.html');
+  } catch {
+    return false;
+  }
+};
+
 export const roleFor = (
   metric: IElectronProcess,
-  { appWindowPid, gameCardPids }: IRoleContext,
+  { appWindowPid, gameCardPids, trayMenuPids }: IRoleContext,
 ): TProcessRole => {
   if (metric.type === 'Browser') {
     return 'core';
@@ -257,6 +277,9 @@ export const roleFor = (
   if (metric.type === 'Tab') {
     if (metric.pid === appWindowPid) {
       return 'window';
+    }
+    if (trayMenuPids?.has(metric.pid)) {
+      return 'trayMenu';
     }
     return gameCardPids?.has(metric.pid) ? 'gameCard' : 'page';
   }
@@ -379,6 +402,7 @@ const ROLE_ORDER: readonly TProcessRole[] = [
   'outputs',
   'games',
   'gameCard',
+  'trayMenu',
   'mediaWatch',
   'chatRelay',
   'studioChat',

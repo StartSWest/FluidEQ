@@ -8,6 +8,7 @@ import { useMemo } from 'react';
 import Glyph from '../../community/Glyph';
 import { useTranslation } from '../../utils/I18nContext';
 import AnchoredMenu from '../../widgets/AnchoredMenu';
+import StudioChatContextParts from './StudioChatContextParts';
 import { compactStudioChat, useStudioChat } from './studioChatStore';
 import useChatPopover from './useChatPopover';
 
@@ -27,9 +28,10 @@ const levelOf = (share: number | undefined) => {
  * How full Claude's context window is (Ivan, 2026-10-14: "show the context
  * windows in the chat"), as a ring in the message box's own bar beside Send
  * (his pick A of the composer mockups, the same day: nothing under the box).
- * Pressed, it says the size in tokens and offers Compact, which is what
- * empties it. Before a reply has finished the model's window is not known,
- * and the ring shows the size alone.
+ * Pressed, it says the size in tokens and what fills it
+ * (`StudioChatContextParts.tsx`), and offers Compact, which is what
+ * empties it. Until Claude Code has said how big the model's window is, the
+ * ring shows the size alone.
  */
 export default function StudioChatContext() {
   const { t, locale } = useTranslation();
@@ -86,29 +88,36 @@ export default function StudioChatContext() {
         anchor={popover.anchor}
         isOpen={popover.isOpen}
         role="dialog"
-        className={`studio-chat-pop ${level}`}
+        className={`studio-chat-pop studio-chat-pop--context ${level}`}
         ariaLabel={detail}
       >
-        <p className="studio-chat-pop__title">
-          {share === undefined
-            ? t('studioChat.context.tokens', { used })
-            : t('studioChat.context.share', {
-                percent: Math.round(share * 100),
-              })}
-        </p>
-        {share !== undefined && context.window && (
-          <>
-            <div className="studio-chat-pop__meter" aria-hidden="true">
-              <span style={{ width: `${share * 100}%` }} />
-            </div>
+        <div className="studio-chat-pop__head">
+          <p className="studio-chat-pop__title">
+            {share === undefined
+              ? t('studioChat.context.tokens', { used })
+              : t('studioChat.context.share', {
+                  percent: Math.round(share * 100),
+                })}
+          </p>
+          {context.window && (
             <p className="studio-chat-pop__figures">
               {t('studioChat.context.tokensOf', {
                 used,
                 window: tokens.format(context.window),
               })}
             </p>
-          </>
-        )}
+          )}
+        </div>
+        {/* Its track stands before the window's size is known, so the figure
+            arriving moves nothing under it. */}
+        <div className="studio-chat-pop__meter" aria-hidden="true">
+          {share !== undefined && <span style={{ width: `${share * 100}%` }} />}
+        </div>
+        <StudioChatContextParts
+          projectId={chat.projectId}
+          context={context}
+          tokens={tokens}
+        />
         <p className="studio-chat-pop__text">
           {t('studioChat.context.explain')}
         </p>

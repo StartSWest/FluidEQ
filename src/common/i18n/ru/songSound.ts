@@ -15,4 +15,9 @@ export default {
   'songSound.albumNoticeBody': '{title} играет с пресетом альбома: {preset}',
   'songSound.noPresetName': 'Ваш пресет',
   'songSound.undo': 'Отменить',
+  'songSound.linkedNoticeTitle': 'Звук от {name}',
+  'songSound.linkedNoticeBody': '{title} звучит со звуком {name}: {preset}',
+  'songSound.linkedAlbumNoticeBody':
+    '{album} звучит со звуком {name}: {preset}',
+  'songSound.linkedOtherBody': 'У {name} для неё другой звук. Звучит ваш.',
 };

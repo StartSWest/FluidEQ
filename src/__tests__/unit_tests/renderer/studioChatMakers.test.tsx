@@ -22,6 +22,7 @@ import {
 } from '@testing-library/react';
 import type { THiggsfieldAccount } from '../../../common/studioMakers';
 import StudioChatAccounts from '../../../renderer/studio/chat/StudioChatAccounts';
+import StudioChatHiggsfield from '../../../renderer/studio/chat/StudioChatHiggsfield';
 import { resetStudioChatStore } from '../../../renderer/studio/chat/studioChatStore';
 import {
   resetStudioMakersStore,
@@ -86,10 +87,9 @@ beforeEach(() => {
 
 const accounts = () =>
   render(
-    <StudioChatAccounts
-      closeRef={{ current: null }}
-      onClose={() => undefined}
-    />,
+    <StudioChatAccounts closeRef={{ current: null }} onClose={() => undefined}>
+      <StudioChatHiggsfield />
+    </StudioChatAccounts>,
   );
 
 /** The Higgsfield card, once its check has answered. */

@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 @use 'sass:meta';
 @use 'color' as *;
 @use 'glass';
+@use 'theme' as *;
 @use 'playerMotion';
 
 // THE LIBRARY'S SCAN CARD FLOATS OVER THE QUEUE'S FOOT (Ivan, 2026-10-25:
@@ -151,16 +152,43 @@ SPDX-License-Identifier: GPL-3.0-or-later
   );
 }
 
-// The sound's head on a white window: each tab its own pill, the open one
-// raised, at the pills' own height. The page's sunken track held its tabs
-// alone; the amp's preset menu stands between them (`_miniPlayerSound.scss`).
-// Out here for the same reason as the colours above.
-:root[data-window-ink='dark'] .player-sound__head {
-  gap: 8px;
+// NO SHADE UNDER A WHITE WINDOW'S GLASS (Ivan, 2026-12-11). The Backdrop
+// holds the picture down under the sound and the queue with 38% of black
+// (`_miniPlayerStage.scss`), which is what keeps a dark window's light ink
+// readable there. Under dark ink the same black worked against the words:
+// over a snowfield the queue's glass came out a third darker than the
+// transport's, a grey for the dark ink to sink into. So the shade is the
+// light ink's alone. A white window whose glass is dark wears its dark side
+// (`holdWindowDark`) and has it again.
+:root[data-window-ink='dark'] .mini-player.is-backdrop > .player-stage::after {
+  background: none;
+}
 
-  .eq-layer-tabs__tab {
-    height: 30px;
-    align-self: center;
+// THE SONG'S WORDS OVER A DARK PICTURE, ON A WINDOW STILL WHITE (Ivan,
+// 2026-12-11: "it needs to be able to detect scenes ... to choose white
+// instead"). The panes here are light - solid, or thick enough that the
+// window keeps its dark ink - but no pane covers the song: its title stands
+// on the scene itself, and the dark ink on a night sky was the same fault as
+// on the glass. So where the picture behind the words is dark
+// (`data-words-ground`, `ampGround.ts`) they are the picture's light ink,
+// on the band of shade a dark window stands them on, and the picture's foot
+// fades into black again rather than into white. The chips and the keys
+// keep their own plates, which are their ground.
+:root[data-window-ink='dark'] .mini-player[data-words-ground='dark'] {
+  --player-scrim: #{$black};
+  --player-words-shade: #{$black};
+
+  .player-hero__words {
+    --player-text: #{$picture-ink-light};
+    --player-text-muted: #{$picture-ink-light-muted};
+  }
+
+  .player-source {
+    color: $picture-accent-light;
+  }
+
+  button.player-source:hover {
+    color: $picture-ink-light;
   }
 }
 

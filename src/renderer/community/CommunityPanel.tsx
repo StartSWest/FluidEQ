@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
-import type { TranslationKey } from 'common/i18n/en';
 import { requestAccountPanel } from '../account/accountPanel';
 import { useAccount, useAccountKnown } from '../account/accountStore';
 import { useEntitlementKnown } from '../account/entitlementStore';
 import { useTranslation } from '../utils/I18nContext';
 import { runsOnLinux } from '../utils/platform';
 import Avatar from './Avatar';
-import Glyph, { type TCommunityGlyph } from './Glyph';
+import Glyph from './Glyph';
+import { FluidWallpapersRailRow } from '../fluidWallpapers/FluidWallpapersPointers';
 import { setGalleryNotice } from '../plus/galleryActions';
 import {
   openPlusPlace,
@@ -28,7 +28,10 @@ import PlusMark from '../plus/PlusMark';
 import { usePlusSubscription } from '../plus/plusSubscriptionStore';
 import LightingPanel from '../plus/lighting/LightingPanel';
 import StudioPanel from '../studio/StudioPanel';
+import { noteStoreRailPress } from '../store/lookStoreState';
+import StoreLooks, { isStoreLookPlace } from '../store/StoreLooks';
 import VisualsNewsNotice, { VisualsNewsEntry } from './VisualsNews';
+import { OWN_PLACES, PLACES, PlaceRow } from './storePlaces';
 import '../styles/CommunityRail.scss';
 import '../styles/Community.scss';
 // The ring the scene page turns while a scene downloads, used here too.
@@ -42,38 +45,6 @@ interface ICommunityPanelProps {
   /** Shows the graph, where a look chosen in the Plus gallery plays. */
   onShowGraph: () => void;
 }
-
-interface IPlace {
-  place: TPlusPlace;
-  glyph: TCommunityGlyph;
-  name: TranslationKey;
-  blurb: TranslationKey;
-}
-
-/**
- * The rail, top to bottom: visualizers, Studio, then dynamic lighting — the places that make scenes before the one that takes them off
- * the screen.
- */
-export const PLACES: readonly IPlace[] = [
-  {
-    place: 'visualizers',
-    glyph: 'looks',
-    name: 'plus.visualizers.title',
-    blurb: 'plus.visualizers.blurb',
-  },
-  {
-    place: 'studio',
-    glyph: 'studio',
-    name: 'studio.title',
-    blurb: 'studio.rail.blurb',
-  },
-  {
-    place: 'lighting',
-    glyph: 'lighting',
-    name: 'lighting.title',
-    blurb: 'lighting.rail.blurb',
-  },
-];
 
 /**
  * The Plus tab: the Visualizers gallery of scenes members publish, the
@@ -158,9 +129,9 @@ export default function CommunityPanel({
   // Chroma's Windows service, so Linux has no such place. A place kept from
   // before opens on the gallery.
   const isLinux = runsOnLinux();
-  const places = isLinux
-    ? PLACES.filter((entry) => entry.place !== 'lighting')
-    : PLACES;
+  const ownPlaces = isLinux
+    ? OWN_PLACES.filter((entry) => entry.place !== 'lighting')
+    : OWN_PLACES;
   const shown: TPlusPlace =
     view === 'lighting' && isLinux ? 'visualizers' : view;
 
@@ -168,6 +139,8 @@ export default function CommunityPanel({
     if (place !== shown) {
       setGalleryNotice(undefined);
     }
+    // A look's page open on a shelf gives way to whatever the rail asks for.
+    noteStoreRailPress();
     openPlusPlace(place);
   };
 
@@ -185,39 +158,32 @@ export default function CommunityPanel({
       >
         <nav className="community__rail" aria-label={t('tabs.plus')}>
           <div className="community__channels">
-            {places.map((entry) => {
-              const isActive = shown === entry.place;
-              return (
-                <button
-                  key={entry.place}
-                  type="button"
-                  className={`community__channel${isActive ? ' is-active' : ''}`}
-                  aria-current={isActive ? 'true' : undefined}
-                  // What the place is for: the row is one line now, as the
-                  // Library's shelves are, and this was its second.
-                  title={t(entry.blurb)}
-                  onClick={() => openPlace(entry.place)}
-                >
-                  <span className="community__channel-mark">
-                    <Glyph name={entry.glyph} />
-                  </span>
-                  <span className="community__channel-text studio-rail__word">
-                    <span className="community__channel-name">
-                      {t(entry.name)}
-                    </span>
-                    <span className="community__channel-blurb">
-                      {t(entry.blurb)}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
+            {PLACES.map((entry) => (
+              <PlaceRow
+                key={entry.place}
+                entry={entry}
+                shown={shown}
+                onOpen={openPlace}
+              />
+            ))}
+            <span className="community__rail-rule" aria-hidden="true" />
+            {ownPlaces.map((entry) => (
+              <PlaceRow
+                key={entry.place}
+                entry={entry}
+                shown={shown}
+                onOpen={openPlace}
+              />
+            ))}
             {/* The visualizers' own What's New, apart from the sound's. */}
             <span className="community__rail-rule" aria-hidden="true" />
             <VisualsNewsEntry />
           </div>
 
           <div className="community__foot">
+            {/* FluidWallpapers is a Windows app: Linux is not pointed to
+                something it cannot install. */}
+            {!isLinux && <FluidWallpapersRailRow />}
             {/* The member, calm (Ivan, 2026-11-28, of the card before:
                 "tjhis mega sucks"): their colour on the picture alone, the
                 name, and one quiet line under it. The whole card is the way
@@ -287,6 +253,7 @@ export default function CommunityPanel({
         )}
         {shown === 'studio' && <StudioPanel onShowGraph={onShowGraph} />}
         {shown === 'lighting' && <LightingPanel onShowGraph={onShowGraph} />}
+        {isStoreLookPlace(shown) && <StoreLooks place={shown} />}
       </section>
     </div>
   );

@@ -48,6 +48,58 @@ it under the terms of the GNU General Public License version 3 or later.
   }
 }
 
+// The heading and Clear all on one line, the button at its end.
+.studio-chat-past__head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+// Quiet as the heading beside it: a word, lit under the pointer.
+.studio-chat-past__clear {
+  flex: none;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: $radius-xs;
+  background: none;
+  color: $text-faint;
+  font-size: $text-small;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: $fill-hover;
+    color: $text-primary;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+// The question, under the heading, before anything goes.
+.studio-chat-past__clearing {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, #{$ink-caution} 40%, transparent);
+  border-radius: $radius-s;
+  background: color-mix(in srgb, #{$ink-caution} 8%, transparent);
+
+  p {
+    margin: 0;
+    font-size: $text-small;
+  }
+
+  .studio-chat-past__confirm {
+    justify-content: flex-end;
+    margin-left: 0;
+    padding: 0;
+  }
+}
+
 .studio-chat-past__heading {
   margin: 0;
   color: $text-faint;

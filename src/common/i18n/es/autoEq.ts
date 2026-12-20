@@ -72,8 +72,6 @@ export default {
   'autoEq.smart.hint':
     'Mide cada canción desde la fuente y guarda su corrección para esa canción. Por encima de cualquier preset.',
   'autoEq.smart.waiting': 'Esperando una canción',
-  'autoEq.smart.onceHint': 'Una medición de lo que suena, aplicada de una vez',
-  'autoEq.smart.once': 'Medir una vez',
   'autoEq.smart.phase.listening': 'Escuchando',
   'autoEq.smart.phase.settling': 'Asentándose',
   'autoEq.smart.phase.held': 'Fijada para esta canción',
@@ -160,4 +158,15 @@ export default {
   'autoEq.eqs.replaceReach': 'Lo usan {what}. Sonarán con el sonido nuevo.',
   'autoEq.eqs.replace': 'Sustituir',
   'autoEq.songs.follows': 'Sigue {name}',
+  'autoEq.state.linked': 'Compartido',
+  'autoEq.chip.linked': 'Compartido · {preset}',
+  'autoEq.chip.changedLinked': 'Cambiado a mano. La canción llegó con {preset}',
+  'autoEq.now.linked': 'el sonido de {name}',
+  'autoEq.now.linkedSound': 'Sonido de {name}: {preset}',
+  'autoEq.now.linkedWhy':
+    'Llegó con la canción desde {name} y suena solo mientras ella suena.',
+  'autoEq.now.linkedOther':
+    '{name} envió otro sonido para esta canción. Suena el tuyo.',
+  'autoEq.songs.linked':
+    'Suena el sonido de {name}. Guárdalo para conservarlo.',
 };

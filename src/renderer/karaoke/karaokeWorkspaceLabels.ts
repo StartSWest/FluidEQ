@@ -17,10 +17,3 @@ export const ERROR_KEYS: Record<TKaraokeSessionError, TranslationKey> = {
   read: 'karaoke.error.read',
   playback: 'karaoke.error.playback',
 };
-
-export const SOURCE_KEYS: Record<string, TranslationKey> = {
-  'audio-only': 'karaoke.source.audioOnly',
-  lrc: 'karaoke.source.lrc',
-  elrc: 'karaoke.source.elrc',
-  ultrastar: 'karaoke.source.ultrastar',
-};

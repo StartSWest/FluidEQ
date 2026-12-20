@@ -33,6 +33,8 @@ import {
 import type { ICurveStart } from './useCurveStartFrom';
 import useCurveSwitch from './useCurveSwitch';
 import { useUserDspPresetsState } from './userDspPresets';
+import { isSoundDraftId } from '../../common/soundChat/soundChat';
+import { useSoundChat } from '../soundChat/soundChatStore';
 
 /** The id a curve is written under when nothing names one. */
 const CUSTOM_CURVE_ID = 'custom';
@@ -70,8 +72,19 @@ const PlayingCurveCard = ({ id, game }: { id: string; game?: string }) => {
     () => originCurve(voicing, resolveDspPresetCurve),
     [voicing],
   );
+  // Tune with AI's draft, while it plays: what is drawn behind it is the
+  // curve from before the chat, so what the draft moved is in view. The way
+  // back is the chat's Bring back, which returns the filters with it; a
+  // revert of the curve alone would leave half a draft playing.
+  const { kept } = useSoundChat();
+  const draft =
+    isSoundDraftId(layerId) && kept?.kind === 'draft' ? kept : undefined;
+  const before = draft?.before.layer.curve;
+  const originOrBefore = draft ? before : origin;
   const original =
-    curve && origin && !sameCurve(curve, origin) ? origin : undefined;
+    curve && originOrBefore && !sameCurve(curve, originOrBefore)
+      ? originOrBefore
+      : undefined;
   const name = layerId === undefined ? '' : presetLayerNameOf(layerId, t);
 
   const send = useLatestCall(
@@ -148,7 +161,9 @@ const PlayingCurveCard = ({ id, game }: { id: string; game?: string }) => {
   };
 
   let description = t('dsp.curve.descNone');
-  if (curve && game !== undefined) {
+  if (curve && draft) {
+    description = t('soundChat.curve.draft', { name: draft.profile.name });
+  } else if (curve && game !== undefined) {
     description = t('dsp.curve.descGame', { name, game });
   } else if (curve && original) {
     description = t('dsp.curve.descChanged', { name });
@@ -161,9 +176,10 @@ const PlayingCurveCard = ({ id, game }: { id: string; game?: string }) => {
       id={id}
       curve={curve}
       original={original}
-      originName={original ? name : undefined}
+      originName={original && !draft ? name : undefined}
       onRevert={revert}
       description={description}
+      isDraft={draft !== undefined}
       onChange={change}
       onCommit={commit}
       onStart={startFrom}

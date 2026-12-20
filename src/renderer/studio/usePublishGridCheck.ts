@@ -5,15 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  GRID_CHECK_TONES,
-  judgeGrid,
-  type IGridVerdict,
-} from 'common/sceneGridCheck';
-import { GRID_CHECK_LEVELS } from 'common/sceneGridHeights';
+import { judgeGrid, type IGridVerdict } from 'common/sceneGridCheck';
 import type { IScenePack } from 'common/scenePacks';
 import { pageDaylight } from '../graph/sceneDaylight';
-import { checkSceneGrid } from './studioGridCheck';
+import { checkSceneGrid, GRID_CHECK_BUILDS } from './studioGridCheck';
 import type { IStudioWave } from './studioWave';
 
 /**
@@ -34,7 +29,7 @@ export type TPublishGridState =
       phase: 'checking';
       /**
        * Scene builds done: one without a tone, then one per tone, then one
-       * per level (`sceneStillGrid.ts`).
+       * per level, then one per tone with the slope on (`sceneStillGrid.ts`).
        */
       done: number;
       total: number;
@@ -56,7 +51,7 @@ export interface IPublishGrid {
 const STARTING: TPublishGridState = {
   phase: 'checking',
   done: 0,
-  total: GRID_CHECK_TONES.length + GRID_CHECK_LEVELS.length + 1,
+  total: GRID_CHECK_BUILDS,
 };
 
 /**

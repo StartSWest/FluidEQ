@@ -63,6 +63,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': 'フォルダーの管理',
   'library.rail.resize': 'リストの幅',
   'library.tree.more': 'ほか {count} 件…',
+  'library.tree.goToPlaying': '再生中の曲へ移動',
   'library.history': '戻る・進む',
   'library.forward': '進む',
   'library.length.minutes': '{minutes} 分',
@@ -299,6 +300,10 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'その他の操作',
 
   'library.unplayable': 'FluidEQ はこの形式を再生できません',
+  'library.unplayableSkipped':
+    '「{title}」を再生できないため、スキップしました',
+  'library.unplayableStopped':
+    '「{title}」を再生できません: ファイルが壊れているか見つかりません',
   'library.metadataError':
     'FluidEQ はこのファイルのタグを読み取れませんでした。',
   'library.pending':
@@ -323,6 +328,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     'リストが終わったら、同じジャンルの曲を続けて再生し、それもなくなったらおまかせ再生で続けます',
   'library.upNext.surprise': 'おまかせ再生',
+  'library.upNext.surpriseBack': '再生していた曲に戻る',
   'library.upNext.surpriseHint':
     'ライブラリからランダムに1曲再生し、続けて同じ雰囲気の曲を流します',
   'library.upNext.surpriseStart':
@@ -422,6 +428,14 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnAlbums': 'アルバムのサウンドをオンにする',
   'library.sound.turnOnSongs': '曲のサウンドをオンにする',
   'library.sound.offWhere': 'EQ ページのオート EQ で、いつでもオフに戻せます。',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'この曲専用',
+  'library.sound.ownAlbum': 'このアルバム専用',
+  'library.sound.ownGone':
+    'フィルターのうち {count} 個はこの FluidEQ になく、再生されません。',
+  'library.sound.ownDelete': 'このプリセットを削除',
+  'library.sound.ownAdded':
+    'この FluidEQ には、この調整より新しいフィルターが {count} 個あります。使うには調整し直してください。',
 };
 
 export default library;

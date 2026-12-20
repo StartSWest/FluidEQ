@@ -49,7 +49,7 @@ const VISUAL_CHAPTERS = [
           },
           {
             target: '.graph-gallery-credit__tools-row > .graph-solo',
-            name: 'graph.design.new',
+            name: 'graph.design.edit',
             text: 'help.graph.newLook',
           },
           {
@@ -58,6 +58,19 @@ const VISUAL_CHAPTERS = [
             name: 'help.graph.gridName',
             text: 'help.graph.grid',
             keys: 'Ctrl+G',
+          },
+          // View and full screen, after the grid's switch on the bar, as
+          // the app has them since 2026-12-17, numbered in that order.
+          {
+            target: '.graph-view-menu',
+            name: 'help.graph.viewName',
+            text: 'help.graph.view',
+          },
+          {
+            target: '.view-bar__icon',
+            name: 'graph.view.fullscreen',
+            text: 'help.graph.fullscreen',
+            keys: 'Ctrl+F',
           },
           {
             target: '.graph-edit-hint-mark',
@@ -69,17 +82,6 @@ const VISUAL_CHAPTERS = [
             name: 'graph.style.next',
             text: 'help.graph.next',
             keys: 'Space',
-          },
-          {
-            target: '.graph-view-menu',
-            name: 'help.graph.viewName',
-            text: 'help.graph.view',
-          },
-          {
-            target: '.view-bar__icon',
-            name: 'graph.view.fullscreen',
-            text: 'help.graph.fullscreen',
-            keys: 'Ctrl+F',
           },
         ],
       },
@@ -101,6 +103,11 @@ const VISUAL_CHAPTERS = [
             target: '.graph-like',
             name: 'help.graph.likeName',
             text: 'help.graph.like',
+          },
+          {
+            target: '.graph-gallery-credit__tools-row > .graph-solo',
+            name: 'graph.design.edit',
+            text: 'help.graph.editLook',
           },
           {
             target: '.graph-lighting',

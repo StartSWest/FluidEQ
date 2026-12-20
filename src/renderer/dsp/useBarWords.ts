@@ -29,27 +29,40 @@ const WRAPPED = 1.5;
  *
  * Decided by the line's own size reports (`ResizeObserver`), never by a
  * timer: the observer speaks after layout, when the wrap is there to see.
+ *
+ * `wraps` says whether the observed element's line has broken; by default,
+ * an element standing more than half a row taller than its `min-height`.
+ * A stage's head (`ProcessorCard`) passes its own: its sentence always
+ * stands on a second line under the controls.
  */
-const useBarWords = (words: unknown) => {
+const wrapsPastMinHeight = (element: HTMLElement): boolean =>
+  element.offsetHeight >
+  parseFloat(getComputedStyle(element).minHeight) * WRAPPED;
+
+const useBarWords = (
+  words: unknown,
+  wraps: (element: HTMLElement) => boolean = wrapsPastMinHeight,
+) => {
   const [showWords, setShowWords] = useState(true);
   const showing = useRef(true);
   const tooNarrowAt = useRef(0);
   const line = useRef<HTMLElement | null>(null);
   const observer = useRef<ResizeObserver | null>(null);
 
-  const decide = useCallback((element: HTMLElement) => {
-    const width = element.clientWidth;
-    const oneRow = parseFloat(getComputedStyle(element).minHeight);
-    const wraps = element.offsetHeight > oneRow * WRAPPED;
-    if (showing.current && wraps) {
-      tooNarrowAt.current = Math.max(tooNarrowAt.current, width);
-      showing.current = false;
-      setShowWords(false);
-    } else if (!showing.current && width > tooNarrowAt.current) {
-      showing.current = true;
-      setShowWords(true);
-    }
-  }, []);
+  const decide = useCallback(
+    (element: HTMLElement) => {
+      const width = element.clientWidth;
+      if (showing.current && wraps(element)) {
+        tooNarrowAt.current = Math.max(tooNarrowAt.current, width);
+        showing.current = false;
+        setShowWords(false);
+      } else if (!showing.current && width > tooNarrowAt.current) {
+        showing.current = true;
+        setShowWords(true);
+      }
+    },
+    [wraps],
+  );
 
   const lineRef = useCallback(
     (element: HTMLElement | null) => {

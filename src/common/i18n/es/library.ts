@@ -62,6 +62,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': 'Tus carpetas',
   'library.rail.resize': 'Ancho de la lista',
   'library.tree.more': '{count} más…',
+  'library.tree.goToPlaying': 'Ir a lo que suena',
   'library.history': 'Atrás y adelante',
   'library.forward': 'Adelante',
   'library.length.minutes': '{minutes} min',
@@ -303,6 +304,10 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'Más acciones',
 
   'library.unplayable': 'FluidEQ no puede reproducir este formato',
+  'library.unplayableSkipped':
+    'No se puede reproducir «{title}»: se ha saltado',
+  'library.unplayableStopped':
+    'No se puede reproducir «{title}»: el archivo está dañado o no existe',
   'library.metadataError':
     'FluidEQ no pudo leer las etiquetas de este archivo.',
   'library.pending':
@@ -327,6 +332,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     'Cuando se acabe la lista, continúa con más música del mismo género y, cuando no quede, con una sorpresa',
   'library.upNext.surprise': 'Sorpréndeme',
+  'library.upNext.surpriseBack': 'Volver a lo que sonaba',
   'library.upNext.surpriseHint':
     'Reproduce una canción al azar de tu biblioteca y después más de su estilo',
   'library.upNext.surpriseStart':
@@ -430,6 +436,14 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnSongs': 'Activar Sonidos de canciones',
   'library.sound.offWhere':
     'Puedes desactivarlo de nuevo en EQ automático, en la página EQ.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'El propio de esta canción',
+  'library.sound.ownAlbum': 'El propio de este álbum',
+  'library.sound.ownGone':
+    '{count} de sus filtros no están en este FluidEQ y no suenan.',
+  'library.sound.ownDelete': 'Borrar este preset',
+  'library.sound.ownAdded':
+    'Este FluidEQ tiene {count} filtros más nuevos que este afinado. Vuelve a afinarlo para usarlos.',
 };
 
 export default library;

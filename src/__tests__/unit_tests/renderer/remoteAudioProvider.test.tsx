@@ -87,6 +87,10 @@ const bridge = {
   unlinkRemoteAudioLan: jest.fn(),
   retryRemoteAudioLan: jest.fn(),
   sendRemoteAudioLanSignal: jest.fn(),
+  // The sender asks main for its song’s sound, and listens for changes
+  // to what is kept (`useSongSoundToSend`): nothing answers here.
+  on: jest.fn(() => () => undefined),
+  sendMessage: jest.fn(),
   setRemoteAudioLinkSwitches: jest.fn(),
   getRemoteAudioLinkSwitches: jest.fn(),
   pauseOtherSystemPlayers: jest.fn(),

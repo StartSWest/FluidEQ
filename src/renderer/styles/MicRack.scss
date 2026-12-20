@@ -58,15 +58,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// Said on the strip only while the result plays, in the caution ink, when
+// it is what matters; before, it is the button's tooltip. Two lines of faint
+// words at the strip's end always were the clutter of it (Ivan, 2026-12-17:
+// "that UI stinks").
 .mic-monitor__warning {
+  display: none;
   min-width: 0;
   max-width: 300px;
-  color: $text-faint;
+  color: $ink-caution;
   font-size: $studio-text-label;
   text-align: right;
 
   .mic-monitor.is-on & {
-    color: $ink-caution;
+    display: block;
   }
 }
 
@@ -81,8 +86,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
   align-items: center;
   gap: 8px;
   margin-bottom: 6px;
-  padding: 2px 0 10px 12px;
-  border-bottom: 1px solid $studio-hair;
+  // As much air over it, under the page's top line, as under it (Ivan,
+  // 2026-12-17: "a little top padding").
+  padding: 10px 0 10px 12px;
   font-size: $studio-text-row;
 }
 
@@ -135,13 +141,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// The mic maker's own effects, under the rack's stages and parted from them
-// by the hairline the master row stands on: Windows' processing, not the
-// rack's, so nothing in the rack's list reads as governing it.
-.mic-rail__own {
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px solid $studio-hair;
+// The rack's stages in their groups, and the mic maker's own effects in a
+// group of its own after them, each under its heading as the DSP rail's are
+// (`dsp-rail-group-label`), no rule between them (Ivan, 2026-12-17:
+// "instead of the dividers, something like DSP: by groups"). The own effects
+// are Windows' processing, not the rack's, so nothing in the rack's list
+// reads as governing them.
+.mic-rail__own,
+.mic-rail__group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
 }
 
 // Something in Windows stops or spoils this mic's voice: the caution light

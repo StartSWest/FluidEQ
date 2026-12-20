@@ -15,4 +15,8 @@ export default {
   'songSound.albumNoticeBody': '{title} plays the album’s {preset}',
   'songSound.noPresetName': 'Your preset',
   'songSound.undo': 'Undo',
+  'songSound.linkedNoticeTitle': 'Sound from {name}',
+  'songSound.linkedNoticeBody': '{title} plays {name}’s sound: {preset}',
+  'songSound.linkedAlbumNoticeBody': '{album} plays {name}’s sound: {preset}',
+  'songSound.linkedOtherBody': '{name} has another sound for it. Yours plays.',
 };

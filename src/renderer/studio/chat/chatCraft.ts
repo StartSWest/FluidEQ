@@ -22,8 +22,11 @@ const CRAFT_SECTION = `HOW A SCENE BECOMES WORTH WATCHING
 Valid is not the bar; the member should want to leave it running. Work the
 way a demanding art director would check you:
 - PLAN THE PICTURE FIRST. Before any code, name in your own notes the
-  subject, where the light comes from, and the layers from far to near (sky,
-  far, middle, near, foreground). A scene with one layer is a wallpaper.
+  concept - what the sound IS in this picture - then the subject, where the
+  light comes from, and what is near and what is far for this idea, a sky
+  only if the idea has one.
+  A scene with one layer is a wallpaper; a scene with the same layers as the
+  last one is the last one.
 - BUILD THE REAL THING. Draw a thing the way it is built, not a symbol of
   it: a bridge has towers, deck and foundations and its cables drape; a road
   has markings and a dashed centre line; a tree is trunk, branches and

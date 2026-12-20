@@ -74,8 +74,10 @@ from nowhere.
 // in the same aspect-corrected space.
 vec3 buildAndDrop(vec3 col, vec2 p, vec2 subject) {
   float build = uSong.y;
-  float drop = uSong.z;
-  float since = -0.7 * log2(max(drop, 0.001));
+  // uSong.z jumps from 0 to 1 the frame the drop lands, then halves every
+  // 0.7 s: eased in over a fifth of a second, nothing it moves jumps.
+  float since = -0.7 * log2(max(uSong.z, 0.001));
+  float drop = uSong.z * smoothstep(0.0, 0.2, since);
   float seed = fract(sin(uSong.w * 91.7) * 43758.5453);
   float away = length(p - subject);
 
@@ -93,14 +95,25 @@ vec3 buildAndDrop(vec3 col, vec2 p, vec2 subject) {
 
 - `since` is the time since the drop in seconds: time a jump's arc, a
   camera's pull-back or a burst of particles by it.
-- `uSong.w` counts the drops: hash it so no two look alike.
+- `uSong.z` is 1 in the very frame the drop lands. Light may burst there;
+  anything it moves or grows - a body, a flock, the camera, a column's
+  height - swells from rest instead, as `drop` above does
+  (`uSong.z * smoothstep(0.0, 0.2, since)`), or it jumps to its new place
+  in one frame, at every drop (balloons, pines and kelp did in published
+  scenes).
+- `uSong.w` counts the drops: hash it so no two look alike - for what the
+  drop brings in (its colour, its burst's direction), never for where
+  standing things are, or they all jump to new places at every drop.
 - The lift over the whole picture stays small (the 0.12): large areas must
   not flash. The ring carries the brightness, where it is narrow.
 
 ## 4. Night, dusk and day
 
 Three times of day that each look designed, with every value between a real
-moment between. The three weights always add up to 1.
+moment between. The three weights always add up to 1. The weights are the
+piece; the sky under them is only there to show them working. A scene with
+no sky has none, and one with a sky gives it its own world's colours: the
+same dusk in every scene is the same scene.
 
 ```glsl
 // x night, y dusk, z day.

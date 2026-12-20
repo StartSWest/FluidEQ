@@ -17,7 +17,7 @@ import {
   ladderRows,
   meterInks,
 } from '../../graph/meter/meterPaint';
-import { drawMeterPrint } from '../../graph/meter/meterPrint';
+import { METER_FOOT_BAND, drawMeterPrint } from '../../graph/meter/meterPrint';
 import {
   type ILevelFollower,
   LEVEL_FLOOR_DB,
@@ -44,7 +44,7 @@ import { useLightWindow } from '../../utils/windowSide';
 const CHANNEL_WIDTH = 18;
 const CHANNEL_GAP = 8;
 const LABEL_BAND = 12;
-const FOOT_BAND = 28;
+const FOOT_BAND = METER_FOOT_BAND;
 
 const STYLE_NAME_KEYS = {
   fluid: 'look.meter.fluid',

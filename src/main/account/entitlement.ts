@@ -1,7 +1,9 @@
 import type { IAccountConfig } from 'common/accountConfig';
+import { BILLING_MODE, type TBillingMode } from '../../common/billingMode';
 import type { IEncryptedJsonStore } from '../encryptedJsonStore';
 import type { IAccountSession } from './session';
 import {
+  isTestModeRow,
   readEntitlementRow,
   resolveEntitlementState,
   type IEntitlementRecord,
@@ -101,6 +103,12 @@ export interface IEntitlementOptions {
   /** Injected so a test never reaches a network. */
   fetchImpl?: typeof fetch;
   /**
+   * The Stripe mode this build sells in (`common/billingMode.ts`); a test
+   * sets it. A build that sells live counts a test-mode row only when the
+   * server counts it (`IEntitlementRecord.uncounted`).
+   */
+  sells?: TBillingMode;
+  /**
    * DEVELOPMENT ONLY. A fixed answer in place of the server's, so the premium
    * path can be looked at before a backend exists. `main.ts` supplies this
    * solely when the app is not packaged and an environment variable asks for
@@ -118,6 +126,7 @@ export const createEntitlement = (
   const { logger } = options;
   const now = options.now ?? Date.now;
   const fetchImpl = options.fetchImpl ?? fetch;
+  const sells = options.sells ?? BILLING_MODE;
 
   let record: IEntitlementRecord | undefined;
   // The disk is read the first time the cipher can read it, not here: this is
@@ -251,6 +260,57 @@ export const createEntitlement = (
     announceIfChanged();
   };
 
+  /**
+   * Whether the server counts the account's Plus row as paid: `my_store`
+   * names a `library` exactly when `has_paid_library` holds (premium 0122),
+   * which counts a test-mode row only for the accounts it lets try test mode (0125).
+   * `unreachable` when it could not be heard; a refusal counts nothing.
+   */
+  const serverCountsRow = async (
+    token: string,
+  ): Promise<boolean | 'unreachable'> => {
+    let response: Response;
+    try {
+      response = await fetchImpl(
+        new URL('/rest/v1/rpc/my_store', config.supabaseUrl).toString(),
+        {
+          method: 'POST',
+          headers: {
+            apikey: config.supabaseAnonKey,
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: '{}',
+        },
+      );
+    } catch (error) {
+      logger?.warn(`A test-mode Plus row could not be checked: ${error}`);
+      return 'unreachable';
+    }
+    if (response.status >= 500) {
+      logger?.warn(
+        `A test-mode Plus row's check was answered ${response.status}.`,
+      );
+      return 'unreachable';
+    }
+    if (!response.ok) {
+      return false;
+    }
+    try {
+      const body: unknown = await response.json();
+      return (
+        typeof body === 'object' &&
+        body !== null &&
+        'library' in body &&
+        typeof body.library === 'object' &&
+        body.library !== null
+      );
+    } catch {
+      return 'unreachable';
+    }
+  };
+
   const fetchRecord = async (
     accountId: string | undefined,
     requestGeneration: number,
@@ -258,6 +318,9 @@ export const createEntitlement = (
     // A request begun before access ended answers with the row from before
     // it, and settles nothing about what replaced it.
     const askedAt = now();
+    // The last completed check, as it stood before this one: a check that
+    // reads the row but cannot hear whether it counts gives it back.
+    const checkedBefore = lastCheckedAt;
     const current = () =>
       generation === requestGeneration &&
       session.state().identity?.id === accountId;
@@ -281,7 +344,7 @@ export const createEntitlement = (
       const url = new URL('/rest/v1/entitlements', config.supabaseUrl);
       url.searchParams.set(
         'select',
-        'status,current_period_end,plan,cancel_at_period_end',
+        'status,current_period_end,plan,cancel_at_period_end,merchant_livemode',
       );
       // Row security already answers with the caller's row alone; asking by
       // id as well means one mistaken policy on the server can never hand
@@ -325,7 +388,23 @@ export const createEntitlement = (
     if (!current()) {
       return status();
     }
-    const read = readEntitlementRow(body, accountId, now());
+    let read = readEntitlementRow(body, accountId, now());
+    if (read && sells === 'live' && isTestModeRow(body)) {
+      const counted = await serverCountsRow(token);
+      if (!current()) {
+        return status();
+      }
+      if (counted === 'unreachable') {
+        // Not heard is not "not counted": the last answer stands, and the
+        // next event asks again, as it does for a row that was not heard.
+        lastCheckedAt = checkedBefore;
+        heard({ kind: 'unreachable', accountId, at: now() });
+        return status();
+      }
+      if (!counted) {
+        read = { ...read, uncounted: true };
+      }
+    }
     remember(read);
     heard({ kind: 'answered', accountId, record: read, at: now() });
     if (accessEndedAt !== undefined && askedAt >= accessEndedAt) {

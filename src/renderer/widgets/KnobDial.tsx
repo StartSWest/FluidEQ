@@ -4,7 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-interface IKnobDialProps {
+export interface IKnobDialProps {
   /** Where the dial stands, 0 to 100 (`dialGesture`). */
   progress: number;
   /** Where the lit arc starts and how far it runs, in the same hundred. */

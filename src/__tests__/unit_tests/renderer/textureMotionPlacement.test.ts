@@ -145,9 +145,9 @@ describe('a texture that lies still', () => {
 
   it('hands the engine the rectangle and the strength it always did', async () => {
     const input = {} as IEngineLookInput;
-    writeLookTexture(input, dots, 2, AREA);
+    writeLookTexture(input, dots, true, 2, AREA);
     await settle();
-    writeLookTexture(input, dots, 2, AREA);
+    writeLookTexture(input, dots, true, 2, AREA);
     expect(input.texture).toMatchObject({
       mode: 1,
       strength: TEXTURE_ALPHA,
@@ -158,7 +158,7 @@ describe('a texture that lies still', () => {
       repeat: true,
     });
     // The control: the same look moved is somewhere else.
-    writeLookTexture(input, dots, 2, AREA, pose(3, -2));
+    writeLookTexture(input, dots, true, 2, AREA, pose(3, -2));
     expect(input.texture).toMatchObject({ x: 3, y: 14 });
   });
 
@@ -210,9 +210,9 @@ describe('a pattern that moves', () => {
   it('lies where the engine prints it, on the page', async () => {
     const moving = pose(23.25, -41.5, { strength: 1.2 });
     const input = {} as IEngineLookInput;
-    writeLookTexture(input, dots, 2, AREA, moving);
+    writeLookTexture(input, dots, true, 2, AREA, moving);
     await settle();
-    writeLookTexture(input, dots, 2, AREA, moving);
+    writeLookTexture(input, dots, true, 2, AREA, moving);
     fillTexturePattern(context, lookTexturePaint(dots, 2, AREA, moving));
     const [a, , , d, e, f] = laid();
     const tileSide = 32;

@@ -38,6 +38,10 @@ const termsNotice = {
     'Plus를 가진 적이 없는 계정에는 무료 체험이 한 번 제공될 수 있습니다. 카드 없이 7일 동안이며, Plus에 가입하지 않으면 그냥 끝납니다. 요금은 청구되지 않습니다.',
   'termsNotice.change.17':
     'FluidEQ는 더 이상 바탕 화면 배경을 설정하지 않으므로 컴퓨터에 배경을 기억하지 않습니다. 배경화면은 같은 계정으로 FluidWallpapers에서 사용할 수 있습니다.',
+  'termsNotice.change.18':
+    '스토어에서 DSP 스킨, 창 테마 같은 FluidEQ 룩을 크레딧으로 판매합니다. 룩은 들리는 소리를 절대 바꾸지 않으며, FluidEQ에 원래 있던 모든 것은 계속 무료입니다. 각 룩은 표시된 날짜에 Plus에 추가될 수도 있으며, 창 테마의 룩은 테마와 함께 추가됩니다. 룩은 출시일 전에 얻을 수 있으며 출시일에 받습니다. 그 전에 판매가 중단되면 크레딧이 반환됩니다.',
+  'termsNotice.change.19':
+    'AI로 조율하기가 컴퓨터 밖으로 나가는 항목에 추가되었습니다. 로그인한 AI 어시스턴트는 음악에 관한 숫자와 조율을 요청한 대상의 이름을 받으며, 오디오는 받지 않습니다.',
 } satisfies Partial<Dictionary>;
 
 export default termsNotice;

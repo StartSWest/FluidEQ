@@ -22,6 +22,7 @@ import {
   HELP_POSITION_MS,
   HELP_UP_NEXT,
 } from './libraryFigureData';
+import SurpriseReturnButton from '../../library/SurpriseReturnButton';
 
 /**
  * The Library's right pane, drawn for Help (`libraryFigures`): what is
@@ -166,26 +167,33 @@ export const UpNextPane = () => {
           ))}
         </div>
         <div className="library-up-next__foot">
-          <button
-            type="button"
-            className="button library-surprise small library-up-next__surprise"
-          >
-            <svg
-              className="library-surprise__icon"
-              viewBox="0 0 24 24"
-              aria-hidden
+          <div className="library-up-next__foot-keys">
+            <button
+              type="button"
+              className="button library-surprise small library-up-next__surprise"
             >
-              <path
-                fill="none"
-                d="M3.5 18.5h2.6c4.4 0 6.4-10 10.8-10h3.6M18 6l2.5 2.5L18 11M3.5 8.5h2.6c1.6 0 2.8.9 3.8 2.3M12.3 15.6c1.1 1.6 2.5 2.9 4.6 2.9h3.6M18 16l2.5 2.5L18 21"
-              />
-              <path
-                className="library-surprise__spark"
-                d="M6 1.8Q6.3 4 8.5 4.3 6.3 4.6 6 6.8 5.7 4.6 3.5 4.3 5.7 4 6 1.8z"
-              />
-            </svg>
-            <span>{t('library.upNext.surprise')}</span>
-          </button>
+              <svg
+                className="library-surprise__icon"
+                viewBox="0 0 24 24"
+                aria-hidden
+              >
+                <path
+                  fill="none"
+                  d="M3.5 18.5h2.6c4.4 0 6.4-10 10.8-10h3.6M18 6l2.5 2.5L18 11M3.5 8.5h2.6c1.6 0 2.8.9 3.8 2.3M12.3 15.6c1.1 1.6 2.5 2.9 4.6 2.9h3.6M18 16l2.5 2.5L18 21"
+                />
+                <path
+                  className="library-surprise__spark"
+                  d="M6 1.8Q6.3 4 8.5 4.3 6.3 4.6 6 6.8 5.7 4.6 3.5 4.3 5.7 4 6 1.8z"
+                />
+              </svg>
+              <span>{t('library.upNext.surprise')}</span>
+            </button>
+            <SurpriseReturnButton
+              className="button small subtle library-up-next__return"
+              canReturn
+              onReturn={() => undefined}
+            />
+          </div>
         </div>
       </div>
     </PaneFrame>

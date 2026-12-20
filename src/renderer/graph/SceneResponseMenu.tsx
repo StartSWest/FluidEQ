@@ -34,6 +34,14 @@ const TEXT: Record<
   TListenerResponseKey,
   { label: TranslationKey; hint: TranslationKey }
 > = {
+  sensitivity: {
+    label: 'studio.settings.sensitivity',
+    hint: 'studio.settings.sensitivityHint',
+  },
+  threshold: {
+    label: 'studio.settings.threshold',
+    hint: 'studio.settings.thresholdHint',
+  },
   attack: { label: 'graph.scene.attack', hint: 'graph.scene.attackHint' },
   release: { label: 'graph.scene.release', hint: 'graph.scene.releaseHint' },
 };
@@ -53,6 +61,10 @@ const Icon = ({ children }: { children: ReactNode }) => (
 );
 
 const ICONS: Record<TListenerResponseKey, ReactNode> = {
+  // Taller and taller: how strongly it reacts.
+  sensitivity: <path d="M3 13.5v-3M6.3 13.5V8M9.7 13.5v-8M13 13.5v-11" />,
+  // A level nothing under which is heard.
+  threshold: <path d="M1.5 9.5h13M3 9.5l2.5-6 2.5 6M9.5 9.5L11 6l1.5 3.5" />,
   // A quick rise, then held.
   attack: <path d="M1.5 12.5h3l3.2-9h6.8" />,
   // Held, then a long fall.
@@ -75,7 +87,10 @@ function TimingSlider({
   const ownValue = own?.[field] ?? NEUTRAL_RESPONSE[field];
   const value = chosen ?? ownValue;
   const ownPosition = responseToPosition(field, ownValue);
-  const readout = t('graph.scene.ms', { ms: String(value) });
+  const readout =
+    field === 'sensitivity' || field === 'threshold'
+      ? t('graph.scene.percent', { percent: String(Math.round(value * 100)) })
+      : t('graph.scene.ms', { ms: String(value) });
   // Until the scene has loaded its own timing is unknown, and a slider moved
   // before then would be measured against nothing.
   const disabled = own === undefined;
@@ -124,8 +139,8 @@ function TimingSlider({
 }
 
 /**
- * The attack and release of the Plus visualizer on the graph, in the View
- * menu: starting from the timing the visualizer came with, set to anything
+ * How the Plus visualizer on the graph answers the music, in the View menu:
+ * starting from what the visualizer came with, set to anything
  * the listener likes, and kept for that visualizer. Drawn into the menu only
  * while a scene is on the graph; the menu stays open while they are dragged,
  * as its other sliders do, so the picture is the readout.
@@ -149,14 +164,14 @@ export default function SceneResponseMenu({ lookId }: ISceneResponseMenuProps) {
         type="button"
         role="menuitem"
         disabled={chosen === undefined}
-        title={t('graph.scene.ownTimingHint')}
+        title={t('graph.scene.ownControlsHint')}
         onClick={() => clearListenerResponse(lookId)}
       >
         <Icon>
           <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9" />
           <path d="M2.2 2.4v3.4h3.4" />
         </Icon>
-        <span>{t('graph.scene.ownTiming')}</span>
+        <span>{t('graph.scene.ownControls')}</span>
       </button>
     </>
   );

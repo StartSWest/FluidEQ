@@ -233,6 +233,38 @@ SPDX-License-Identifier: GPL-3.0-or-later
   container: dsp-panel / inline-size;
 }
 
+// ---- The headphone correction (`DspHeadsetStage`) --------------------------
+
+// The correction playing, then the library to choose another: the EQ
+// Presets page's own panel, in the editor column's width, in the stage's
+// card, whose sentence says what is playing.
+.gaming-headset {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+
+  .autoeq-panel {
+    min-width: 0;
+  }
+}
+
+// The page fills its stage card. 660941d97 put it in the card's body, a
+// wrapping row whose children take only what their content asks: the whole
+// correction library stood in a column about 380px wide with the rest of the
+// card empty (Ivan, 2026-12-16: "WHT happened with my headset corretion page
+// insed dps").
+.dsp-card-body > .gaming-headset {
+  flex: 1 1 100%;
+  width: 100%;
+}
+
+.gaming-headset__chip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 // ---- The Save as profile menu ---------------------------------------------
 
 // Spaced as every dropdown on the EQ page is (`quick-layouts__trigger`,
@@ -543,6 +575,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
     flex: 1 1 auto;
     padding: 0;
     border: 0;
+    // A worn theme's field relief belongs to the box round it
+    // (`field-surface`), not to this bare field: here it drew a second
+    // edge inside the search box (Ivan, 2026-12-17: "several search input
+    // having double border").
+    box-shadow: none;
     background: transparent;
     color: $text-primary;
     font: inherit;
@@ -749,6 +786,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .gaming-profile__head {
   display: flex;
+  // A mark long in this language ("VON FLUIDEQ EMPFOHLEN") goes under the
+  // name: beside it, on one line, it left the name a letter's width.
+  flex-wrap: wrap;
   align-items: center;
   gap: 11px;
   min-width: 0;
@@ -781,7 +821,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .gaming-profile__names {
   display: grid;
-  flex: 1 1 auto;
+  flex: 1 1 72px;
   gap: 1px;
   min-width: 0;
 }

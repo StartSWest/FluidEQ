@@ -59,6 +59,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': '管理文件夹',
   'library.rail.resize': '列表宽度',
   'library.tree.more': '还有 {count} 个…',
+  'library.tree.goToPlaying': '转到正在播放的内容',
   'library.history': '后退和前进',
   'library.forward': '前进',
   'library.length.minutes': '{minutes} 分钟',
@@ -286,6 +287,8 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': '更多操作',
 
   'library.unplayable': 'FluidEQ 无法播放此格式',
+  'library.unplayableSkipped': '无法播放“{title}”，已跳过',
+  'library.unplayableStopped': '无法播放“{title}”：文件已损坏或不存在',
   'library.metadataError': 'FluidEQ 无法读取此文件的标签。',
   'library.pending': '已找到此文件，其详细信息仍在读取中。',
   'library.indexReset': '媒体库索引无法读取，已重新建立。',
@@ -307,6 +310,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     '列表播完后，继续播放同一流派的音乐；没有了就来个惊喜',
   'library.upNext.surprise': '给我惊喜',
+  'library.upNext.surpriseBack': '返回刚才播放的内容',
   'library.upNext.surpriseHint':
     '从你的媒体库随机播放一首歌，之后继续播放相同风格的音乐',
   'library.upNext.surpriseStart':
@@ -400,6 +404,13 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnAlbums': '打开专辑声音',
   'library.sound.turnOnSongs': '打开歌曲声音',
   'library.sound.offWhere': '你可以在 EQ 页面的自动均衡中再次关闭它。',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': '这首歌自己的',
+  'library.sound.ownAlbum': '这张专辑自己的',
+  'library.sound.ownGone': '其中 {count} 个滤波器这个 FluidEQ 没有，不会播放。',
+  'library.sound.ownDelete': '删除这个预设',
+  'library.sound.ownAdded':
+    '这个 FluidEQ 有 {count} 个比这次调音更新的滤波器。重新调音即可使用。',
 };
 
 export default library;

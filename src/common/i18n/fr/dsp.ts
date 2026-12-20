@@ -124,6 +124,8 @@ const dsp = {
     'Tampons signalés par le moteur à la fréquence actuelle. Windows, le périphérique et le réseau sont exclus.',
   'dsp.latency.gameNote':
     'Le mode jeu réduit les tampons évitables. Les effets actifs peuvent nécessiter un délai. Désactivez-le pour rétablir le traitement normal.',
+  'dsp.latency.zeroNote':
+    'Un filtre activé qui n’ajoute aucun délai apparaît à 0 ms. Un filtre désactivé sort de la chaîne et n’apparaît pas.',
   'dsp.latency.stage.guard': 'Protection des crêtes de l’égaliseur',
   'dsp.latency.stage.curves': 'Courbes de correction',
   'dsp.scope.useFluid': 'Utiliser le Moteur FluidEQ',
@@ -145,6 +147,7 @@ const dsp = {
     'Aligne les passages de trois secondes les plus forts avant les effets, dans les limites de crête et de gain. Les passages doux gardent leur niveau relatif. La Bibliothèque mesure le fichier ; le mode Direct apprend pendant la lecture.',
   'dsp.normalizer.mode': 'Mode de normalisation',
   'dsp.rail.levelGroup': 'Niveau de la source',
+  'dsp.rail.headsetGroup': 'Casque',
   'dsp.rail.filtersGroup': 'Filtres',
   'dsp.rail.outputGroup': 'Niveau de sortie',
   'dsp.rail.turnOff': 'Désactiver {name}',
@@ -427,7 +430,7 @@ const dsp = {
   'dsp.eq.gain': 'Gain',
   'dsp.eq.character': 'Caractère',
   'dsp.eq.subsonic': 'Subsonique',
-  'dsp.eq.fuzz': 'Fuzz',
+  'dsp.eq.saturation': 'Saturation',
   'dsp.eq.monoBelow': 'Mono sous',
   'dsp.eq.phase': 'Phase',
   'dsp.eq.phaseOff': 'Désactivé',
@@ -850,6 +853,15 @@ const dsp = {
     'Le son est envoyé sans traitement. Les effets sont appliqués sur le PC récepteur.',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': 'Micro',
+  'dsp.chainUpdate.button': 'Mettre à jour',
+  'dsp.chainUpdate.hint':
+    'Mettre à jour {name} avec le son qui joue maintenant',
+  'dsp.chainUpdate.title': 'Mettre à jour {name} ?',
+  'dsp.chainUpdate.body':
+    '{name} devient le son qui joue maintenant et n’apparaît plus comme modifié.',
+  'dsp.chainUpdate.warning':
+    'Son contenu précédent est remplacé. Les préréglages de FluidEQ ne sont jamais modifiés.',
+  'dsp.chainUpdate.done': '{name} mis à jour.',
 };
 
 export default dsp;

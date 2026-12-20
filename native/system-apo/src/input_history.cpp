@@ -101,6 +101,15 @@ void InputHistory::record_peak(float peak) noexcept {
 
 std::optional<double> InputHistory::peak_over(uint64_t from,
                                               uint64_t to) const {
+  const std::optional<Loudest> loudest = loudest_over(from, to);
+  if (!loudest) {
+    return std::nullopt;
+  }
+  return loudest->peak;
+}
+
+std::optional<InputHistory::Loudest> InputHistory::loudest_over(
+    uint64_t from, uint64_t to) const {
   if (peak_capacity_ == 0) {
     return std::nullopt;
   }
@@ -114,10 +123,13 @@ std::optional<double> InputHistory::peak_over(uint64_t from,
   if (first >= end || (newest > kept && first < newest - kept)) {
     return std::nullopt;
   }
-  double peak = 0.0;
+  Loudest loudest{first * chunk_frames_, 0.0};
   for (uint64_t chunk = first; chunk < end; ++chunk) {
-    peak = std::max(peak, static_cast<double>(peaks_[chunk % peak_capacity_].load(
-                              std::memory_order_relaxed)));
+    const auto peak = static_cast<double>(
+        peaks_[chunk % peak_capacity_].load(std::memory_order_relaxed));
+    if (peak > loudest.peak) {
+      loudest = Loudest{chunk * chunk_frames_, peak};
+    }
   }
   // Lapped while reading: the oldest chunks may now hold newer peaks.
   std::atomic_thread_fence(std::memory_order_acquire);
@@ -125,7 +137,7 @@ std::optional<double> InputHistory::peak_over(uint64_t from,
   if (after > kept && first < after - kept) {
     return std::nullopt;
   }
-  return peak;
+  return loudest;
 }
 
 InputHistory::Stretch InputHistory::copy(

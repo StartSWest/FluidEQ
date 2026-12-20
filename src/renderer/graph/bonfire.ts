@@ -416,5 +416,3 @@ export const createBonfirePaths = (
     thump: state.thump,
   };
 };
-
-export type BonfirePaths = ReturnType<typeof createBonfirePaths>;

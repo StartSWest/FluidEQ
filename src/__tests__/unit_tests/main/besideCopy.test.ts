@@ -11,12 +11,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import path from 'path';
 
-const userData = path.join('X:', 'data', 'FluidEQ-beside');
+// One spelling for the folder Electron hands out and the one expected back:
+// joined by this platform, since a backslash separates nothing on Linux.
+const mockUserData = path.join('X:', 'data', 'FluidEQ-beside');
 
 jest.mock('electron', () => ({
   app: {
     getPath: (name: string) =>
-      name === 'exe' ? 'X:\\app\\electron.exe' : 'X:\\data\\FluidEQ-beside',
+      name === 'exe' ? 'X:\\app\\electron.exe' : mockUserData,
   },
 }));
 
@@ -52,7 +54,7 @@ describe('a copy beside the one in use', () => {
       await import('main/registry');
     run('development', '1');
     expect(getFluidEngineConfigDir()).toBe(
-      path.join(userData, 'beside-engine', 'config'),
+      path.join(mockUserData, 'beside-engine', 'config'),
     );
     // The statuses are still read where the engine writes them.
     expect(getFluidEngineRoot()).toMatch(/FluidEQ[\\/]engine$/);

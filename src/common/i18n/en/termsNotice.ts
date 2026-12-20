@@ -45,6 +45,10 @@ const termsNotice = {
     'An account that has never had Plus may be offered a free trial of it, once: seven days, with no card, that simply ends unless you get Plus. Nothing is ever charged for it.',
   'termsNotice.change.17':
     'FluidEQ no longer sets desktop backgrounds, so it keeps none on your computer. Wallpapers live in FluidWallpapers, with the same account.',
+  'termsNotice.change.18':
+    'The Store sells looks for FluidEQ, such as DSP skins and window themes, for credits. A look never changes what you hear, and everything FluidEQ had before stays free. Each look may also join Plus on a date shown on it, and a window theme’s looks join with it. A look can be got before the day it comes out and comes on that day; taken off sale before it, its credits come back.',
+  'termsNotice.change.19':
+    'Tune with AI is listed among what leaves your computer: the AI assistant you sign in to receives numbers about your music and the names of what you ask it to tune, never the audio.',
 } as const;
 
 export default termsNotice;

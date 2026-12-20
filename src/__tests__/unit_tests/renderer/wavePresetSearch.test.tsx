@@ -7,10 +7,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { DSP_DEFAULTS } from 'common/dsp/chain';
+import { recordPresetId, type IRecordPreset } from 'common/recordPresets';
+import type { ISongSoundBack } from 'renderer/audio/useSongSoundBack';
 import { dspPresetSettings } from 'common/dsp/presets';
 import defaultContext from '__tests__/utils/mockFluidEqProvider';
 import { applyDspSettings, readDspSettings } from 'renderer/dsp/store';
 import { readFavouriteDspPresets } from 'renderer/dsp/favouriteDspPresets';
+import { noteUsedPresets } from 'renderer/dsp/lastUsedPresets';
 import { FluidEqProviderWrapper } from 'renderer/utils/FluidEqContext';
 import { setVoicing } from 'renderer/utils/equalizerApi';
 import WavePresetMusic from 'renderer/shell/wavePreset/WavePresetMusic';
@@ -32,7 +35,7 @@ const mockStatus = {
 jest.mock('renderer/utils/useAudioEngineStatus', () => ({
   useKnownAudioEngineStatus: () => mockStatus,
 }));
-jest.mock('renderer/eq/openEqPresetTab', () => jest.fn());
+jest.mock('renderer/eq/openPresetTab', () => jest.fn());
 // The head's curve reads how the graph draws the Preset layer, which asks
 // main for the treble choice and the output's rate; with no bridge here it
 // is drawn as before either is known, as the window does too.
@@ -45,6 +48,23 @@ jest.mock('renderer/utils/equalizerApi', () => ({
   setVoicing: jest.fn(),
   readUserPresets: jest.fn(async () => []),
   writeUserPresets: jest.fn(async () => true),
+}));
+
+const mockRecordPresets: IRecordPreset[] = [];
+jest.mock('renderer/dsp/recordPresets', () => ({
+  ...jest.requireActual('renderer/dsp/recordPresets'),
+  findRecordPreset: (id: string) =>
+    mockRecordPresets.find((preset) => preset.id === id),
+}));
+const mockBack: { value?: ISongSoundBack } = {};
+jest.mock('renderer/audio/useSongSoundBack', () => ({
+  __esModule: true,
+  default: () => mockBack.value,
+}));
+const mockGoBack = jest.fn();
+jest.mock('renderer/audio/songCardSound', () => ({
+  ...jest.requireActual('renderer/audio/songCardSound'),
+  goBackToSaved: (back: unknown) => mockGoBack(back),
 }));
 
 const show = () =>
@@ -242,4 +262,109 @@ it('Escape clears the search first, and only then closes', () => {
   expect(plate).toHaveAttribute('aria-expanded', 'true');
   fireEvent.keyDown(field(), { key: 'Escape' });
   expect(plate).toHaveAttribute('aria-expanded', 'false');
+});
+
+describe('the presets used last', () => {
+  const pick = async (name: RegExp) => {
+    open();
+    type('');
+    if (!screen.queryByRole('menuitemradio', { name })) {
+      type(name.source.replace('^', ''));
+    }
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole('menuitemradio', { name })[0]);
+    });
+  };
+  const names = () =>
+    screen.getAllByRole('menuitemradio').map((row) => row.textContent ?? '');
+
+  it('stand under None, the newest first, so going back is one press', async () => {
+    show();
+    await pick(/^Techno/);
+    await pick(/^Car/);
+    await pick(/^None/);
+    const menu = open();
+    expect(within(menu).getByText('Last used')).toBeInTheDocument();
+    expect(names()[0]).toMatch(/^None/);
+    expect(names()[1]).toMatch(/^Car/);
+    expect(names()[2]).toMatch(/^Techno/);
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole('menuitemradio')[1]);
+    });
+    expect(readDspSettings().presetId).toBe('car');
+  });
+
+  it('leave out the one playing, and stop at five', () => {
+    noteUsedPresets(['techno', 'house', 'car', 'reggae', 'trap', 'jazz']);
+    const jazz = dspPresetSettings('jazz', DSP_DEFAULTS);
+    if (!jazz) {
+      throw new Error('Jazz is missing');
+    }
+    applyDspSettings(jazz);
+    show();
+    open();
+    const listed = names();
+    expect(listed[1]).toMatch(/^Jazz.*Playing now/);
+    expect(
+      listed.slice(2, 7).map((row) => /^[A-Z][a-z]+/.exec(row)?.[0]),
+    ).toEqual(['Trap', 'Reggae', 'Car', 'House', 'Techno']);
+    // The favourites after them, whole.
+    expect(listed.slice(7)).toHaveLength(readFavouriteDspPresets().length);
+  });
+
+  it('say nothing before a preset has ever been used', () => {
+    show();
+    expect(within(open()).queryByText('Last used')).not.toBeInTheDocument();
+  });
+
+  it('keep the keys on the rows as they are drawn', async () => {
+    show();
+    await pick(/^Car/);
+    await pick(/^None/);
+    open();
+    // None, then what was used last.
+    fireEvent.keyDown(field(), { key: 'ArrowDown' });
+    fireEvent.keyDown(field(), { key: 'ArrowDown' });
+    expect(field()).toHaveAttribute(
+      'aria-activedescendant',
+      screen.getAllByRole('menuitemradio')[1].id,
+    );
+    await act(async () => {
+      fireEvent.keyDown(field(), { key: 'Enter' });
+    });
+    expect(readDspSettings().presetId).toBe('car');
+  });
+});
+
+it("offers a record's own preset among the last used, with no star", async () => {
+  const own = {
+    id: recordPresetId('album', 'aja'),
+    name: 'Aja - Steely Dan',
+    settings: { ...DSP_DEFAULTS, enabled: true },
+    record: { kind: 'album' as const, key: 'aja', name: 'Aja - Steely Dan' },
+    stages: [],
+  };
+  mockRecordPresets.push(own);
+  // As a song of it starting puts it on (`songSoundPutOn.ts`).
+  noteUsedPresets([own.id]);
+  show();
+  const menu = open();
+  expect(within(menu).getByText('Last used')).toBeInTheDocument();
+  const row = rowNamed(/^Aja/);
+  expect(row).toHaveTextContent('Album');
+  expect(
+    screen.queryByRole('button', { name: /Aja.*favourites/i }),
+  ).not.toBeInTheDocument();
+  mockRecordPresets.length = 0;
+});
+
+it("offers the playing song's own sound back, whatever it is", () => {
+  mockBack.value = { back: { owner: 'song', name: 'My EQ 2' } };
+  show();
+  open();
+  const row = rowNamed(/^My EQ 2/);
+  expect(row).toHaveTextContent('Song');
+  fireEvent.click(row);
+  expect(mockGoBack).toHaveBeenCalledWith(mockBack.value.back);
+  mockBack.value = undefined;
 });

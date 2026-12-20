@@ -263,6 +263,34 @@
  * nothing: it records an agreement above its own `plus_terms_version()`, and
  * the trial asks for 16 or more.
  */
+/**
+ * 18: the Store (Ivan, 2026-12-11/12: "Store on the top instead of Scenes",
+ * "All A", "Approved"; premium 0156). A section says what a look is and that
+ * it never changes what is heard, that it costs the credits shown and stays
+ * the account's for good, that it is seen only in pictures before it is got
+ * and sent only once it is owned, that Plus opens graph styles alone among
+ * the looks, that a look is not to be copied out of FluidEQ, and that what
+ * FluidEQ had before stays free. Credits now get scenes and looks, Plus's
+ * paragraphs name graph styles, the Store replaces the Scenes tab where the
+ * terms name the tab, What is kept names looks, and two rows say what the
+ * Store sends and who sees it. Edition 12: what may be got changed. No floor
+ * moves and the server needs nothing, as for 17. FluidWallpapers' terms
+ * carry the mirror sentence on credits.
+ *
+ * Amended the same week, still before 2.7 shipped 18 to anybody (Ivan,
+ * 2026-12-13: "Los seis, a 3", then "Sí, apruébala"): graph styles are sold
+ * as packs for credits, as every other look, and each may join Plus on its
+ * own date. Plus includes every scene and the looks that have joined it, so
+ * Plus's two paragraphs name looks where they named graph styles, the Store's
+ * list names graph style packs, and the paragraph on Plus and looks says
+ * Plus includes every scene and lists graph style packs first among what
+ * credits get.
+ */
+/*
+ * Revision 19, for 3.0 (Ivan, 2026-12-18, "Sí, así"): Tune with AI is
+ * listed among what leaves the computer, and the line on what never leaves
+ * makes the exception for the names the member asks it to tune.
+ */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.
  *
@@ -273,14 +301,14 @@
  * carries the text all the same, or its record names a text it has not
  * published.
  */
-export const PLUS_TERMS_VERSION = 17;
+export const PLUS_TERMS_VERSION = 19;
 
 /** Published editions. Pre-release acceptance revisions are not editions. */
-export const PLUS_TERMS_EDITION = 11;
+export const PLUS_TERMS_EDITION = 12;
 export const PLUS_TERMS_FIRST_PUBLIC_REVISION = 7;
 
 /** The day this version took effect, as a calendar date. */
-export const PLUS_TERMS_EFFECTIVE = '2026-12-05';
+export const PLUS_TERMS_EFFECTIVE = '2026-12-18';
 
 /**
  * Days Plus keeps working without the server confirming the subscription: a

@@ -1,5 +1,6 @@
 import { ipcMain } from 'electron';
 import { readFluidWallpapersStudio } from '../memberScenes/fluidWallpapersStudio';
+import { isProjectStart } from '../../common/studioProjectStart';
 import {
   createProjectFolder,
   findProjectFolders,
@@ -156,7 +157,7 @@ export const registerStudioProjectAdding = ({
 
   ipcMain.handle(
     'studio-create-project',
-    (_event, name: unknown): Promise<TNewProjectResult> =>
+    (_event, name: unknown, start: unknown): Promise<TNewProjectResult> =>
       oneAtATime(async () => {
         if (!mayAddProject()) {
           return 'signed-out';
@@ -164,12 +165,14 @@ export const registerStudioProjectAdding = ({
         if (typeof name !== 'string') {
           return 'invalid';
         }
-        const made = await createProjectFolder(projectsRoot(), name).catch(
-          (error: unknown) => {
-            logger?.warn(`A new Studio project failed: ${String(error)}`);
-            return { ok: false, reason: 'failed' } as const;
-          },
-        );
+        const made = await createProjectFolder(
+          projectsRoot(),
+          name,
+          isProjectStart(start) ? start : undefined,
+        ).catch((error: unknown) => {
+          logger?.warn(`A new Studio project failed: ${String(error)}`);
+          return { ok: false, reason: 'failed' } as const;
+        });
         if (!made.ok) {
           return made.reason;
         }

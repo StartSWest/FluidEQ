@@ -188,8 +188,9 @@ $video-sign-out-said: 4s;
   grid-template-columns: minmax(0, 1fr);
   gap: 1px;
 
+  // Hidden in place, so nothing under them moves as the rail opens.
   @include folded-at-rest {
-    display: none;
+    visibility: hidden;
   }
 }
 
@@ -275,19 +276,12 @@ $video-sign-out-said: 4s;
   border-top: 1px solid $studio-hair;
 }
 
-// The foot's words run onto a second line rather than lose their end: a
-// switch named "Match FluidEQ's col…" says nothing, and the translations are
-// longer still. Folded they keep to one line, so the rail's hidden words
-// never make a glyph's row taller than its neighbours'.
+// The foot's words on one line, cut at their end
+// (Ivan, 2026-12-17: "none of those can wrap onto two lines; they have to
+// be responsive, show the ellipsis and keep the icons").
 .video-rail__foot .video-rail__label {
   line-height: 1.3;
-  overflow-wrap: anywhere;
-  text-overflow: clip;
-  white-space: normal;
-
-  @include folded-at-rest {
-    white-space: nowrap;
-  }
+  @include truncate;
 }
 
 // The ad blocker, behind its chord: the words and the app's switch on one
@@ -307,7 +301,7 @@ $video-sign-out-said: 4s;
   }
 
   @include folded-at-rest {
-    display: none;
+    visibility: hidden;
   }
 }
 

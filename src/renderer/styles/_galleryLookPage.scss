@@ -1,0 +1,330 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// A LOOK'S PAGE (`store/LookPage.tsx`): its picture in one frame, and beside
+// it a card as tall as it that says what it is, what it changes, what it
+// brings and its pictures, with the price and the one thing to press at its
+// foot (Ivan, 2026-12-14, option A: "the picture and a card of the same
+// height, with the key at its foot"). Under both, more of its kind. It was a
+// picture framed twice, a stage round a frame, beside a card that ended
+// halfway down it.
+
+// The picture no wider than 860px (Ivan, 2026-12-14, of a slider's picture
+// filling two thirds of a wide window: "it doesn't have to be that big,
+// perhaps a bit smaller"): the card takes the rest, and below that width
+// the picture gives way first, never the card under its 340.
+.look-page__body {
+  display: grid;
+  grid-template-columns: minmax(0, 860px) minmax(340px, 1fr);
+  align-items: stretch;
+  gap: $spacing-l;
+  margin-top: $spacing-m;
+
+  @container plus (max-width: #{$bp-lg}) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Side by side, the card can be the taller of the two: the picture's frame
+// then grows to its height (its own shape is its least), so the two always
+// end together, and the picture stands whole in the middle of it: cropped to
+// fill, a theme's window lost its name at the edge.
+.look-page__pictures {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-s;
+  min-width: 0;
+}
+
+// The picture's one frame: a hairline at its own edge, so a dark picture on
+// a dark window still has an edge to stand in, and no second frame round it.
+.look-page__stage {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+// A meter is a tall column and a wave a long strip: each stands whole, at a
+// size it reads at, centred on a plate as tall as the card beside it. At its
+// own shape across the stage a meter's 320-pixel picture came out 860 wide
+// and over 2000 tall, blurred and cut at its foot.
+.look-page__stage--meter,
+.look-page__stage--wave {
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+  padding: $spacing-l;
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+  background: color-mix(in srgb, $text-primary 4%, transparent);
+
+  .look-page__picture {
+    flex: none;
+  }
+}
+
+.look-page__stage--meter .look-page__picture {
+  width: auto;
+  height: 480px;
+  max-height: 100%;
+}
+
+.look-page__stage--wave .look-page__picture {
+  max-width: 720px;
+}
+
+.look-page__picture {
+  flex: 1 0 auto;
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+
+  img {
+    object-fit: contain;
+  }
+}
+
+// A picture drawn for the other side of the window stands on that side's
+// ground (`LookSides.groundClass`): a light window's handle is dark ink.
+.is-ground-dark .look-picture,
+.look-picture.is-ground-dark {
+  background: color-mix(in srgb, #{$black} 86%, #{$secondary-default});
+}
+
+.is-ground-light .look-picture,
+.look-picture.is-ground-light {
+  background: color-mix(in srgb, #{$white} 95%, #{$secondary-default});
+}
+
+// What it is, as a card of its own, as tall as the picture: the deal sits at
+// its foot however little is said above it.
+.look-page__side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: $spacing-l;
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, $secondary-default 8%, transparent),
+      transparent 46%
+    ),
+    $surface-card;
+}
+
+.look-page__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.look-page__new {
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, $secondary-default 55%, transparent);
+  border-radius: $radius-2xs;
+  color: $secondary-default;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+}
+
+.look-page__name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: $text-primary;
+  font-size: 1.6rem;
+  font-weight: $weight-bold;
+  line-height: 1.1;
+}
+
+// What the look changes in the window, under its name.
+.look-page__what {
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-body;
+  line-height: 1.55;
+}
+
+.look-page__about,
+.look-page__note {
+  margin: 0;
+  color: $text-faint;
+  font-size: $text-small;
+  line-height: 1.5;
+}
+
+.look-page__note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// What it brings: each part a plate with its mark, in a row that wraps.
+.look-brings {
+  display: grid;
+  gap: 8px;
+}
+
+.look-brings__title {
+  color: $text-faint;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+}
+
+.look-brings__parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.look-brings__part {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  padding: 3px 10px 3px 8px;
+  border: 1px solid $card-edge;
+  border-radius: $radius-s;
+  color: $text-primary;
+  font-size: $text-small;
+
+  svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: $secondary-default;
+  }
+}
+
+// The price and what to do about it, under a rule: the part of the card
+// that is pressed.
+.look-page__deal {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid $card-edge;
+
+  .look-price {
+    font-size: $text-title;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  // The one thing to press takes the card's width; a quiet second one
+  // beside a chip keeps its own.
+  .look-page__keys > .button:only-child {
+    flex: 1 1 100%;
+    justify-content: center;
+    min-height: 44px;
+    font-size: $text-body;
+  }
+}
+
+.look-page__price,
+.look-page__keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+// More of its kind, under the page: the shelf it came from, four across.
+.look-more {
+  display: grid;
+  gap: $spacing-s;
+  margin-top: $spacing-l;
+  padding-top: $spacing-m;
+  border-top: 1px solid $card-edge;
+}
+
+.look-more__title {
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-title;
+  font-weight: $weight-bold;
+}
+
+// A look's pictures in its card (`LookSides`): the window's two sides, or the
+// pictures of a theme or a skin, the one on the stage ringed.
+.look-sides {
+  display: grid;
+  gap: 8px;
+}
+
+.look-sides__title {
+  color: $text-faint;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+}
+
+// Two sides share the card's width, up to a size a thumbnail still reads as
+// one; a theme's several pictures wrap.
+.look-sides__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+  max-width: 480px;
+}
+
+.look-sides__tile {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-m;
+  background: none;
+  cursor: pointer;
+  transition: border-color $motion-fast ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, $secondary-default 55%, transparent);
+  }
+
+  &:focus-visible {
+    @include focus-outline(-2px);
+  }
+
+  // The one on the stage: the accent's edge, doubled inside it.
+  &.is-on {
+    border-color: $secondary-default;
+    outline: 1px solid $secondary-default;
+    outline-offset: -2px;
+  }
+}
+
+// The side's name on its picture: white on a dark pill, on either ground.
+.look-sides__label {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  max-width: calc(100% - 12px);
+  padding: 1px 8px;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  color: $white;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: color-mix(in srgb, #{$black} 62%, transparent);
+}

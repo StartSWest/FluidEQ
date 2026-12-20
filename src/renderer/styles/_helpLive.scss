@@ -23,11 +23,17 @@
   }
 }
 
-// The drawing: laid out at the figure's own width and clipped to the part it
-// frames (`HelpLiveSurface`, which sets both inline).
+// The drawing: laid out at the figure's own width, scaled, and clipped to the
+// part it frames (`HelpLiveSurface`, which sets all three inline).
 .help-live {
   position: relative;
   overflow: hidden;
+  // A world of its own: nothing that happens in a drawn panel can lay out or
+  // paint the guide round it, and one that is off the screen is neither laid
+  // out nor painted, only kept (`drawingTurns.ts`). Its size is the one set on
+  // it, so nothing is lost by not asking what is in it.
+  contain: strict;
+  content-visibility: auto;
   // The window's type, not the page's around it: the guide reads at 15px on
   // 1.75 and breaks a word anywhere (`HelpGuide.scss`), and a panel drawn in
   // it inherited all three — rows grew, and names broke mid-word.
@@ -64,6 +70,8 @@
 
 .help-live__drawing {
   position: relative;
+  // Scaled from the corner its frame starts at.
+  transform-origin: 0 0;
 }
 
 // THE TITLE BAR, drawn in a figure (`help/live/windowFigures`): in the

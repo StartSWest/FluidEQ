@@ -52,17 +52,20 @@ const ok = (body: string, etag: string) => () =>
   new Response(body, { status: 200, headers: { etag: `"${etag}"` } });
 const notModified = () => new Response(null, { status: 304 });
 
+let base: string;
 let dir: string;
 let clock = 1_000_000;
 const now = () => clock;
 
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-catalog-'));
+  base = fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-catalog-'));
+  // Not made yet, as on a computer that has never kept a catalog.
+  dir = path.join(base, 'gallery');
   clock = 1_000_000;
 });
 
 afterEach(() => {
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(base, { recursive: true, force: true });
 });
 
 describe('the scene catalog', () => {

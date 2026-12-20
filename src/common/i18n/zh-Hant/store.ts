@@ -43,7 +43,7 @@ const store = {
   'store.notice.takenDown': '{name} 已移出藝廊',
   'store.notice.returnedBody': '您為它花的點數已退還。',
   'store.notice.returned': '此場景已不再可用。',
-  'store.pack.each': '{price} 場景',
+  'store.pack.each': '每個點數 {price}',
   'store.pack.best': '最優惠的價格',
   'store.buy.title': '永久保留 {name} 嗎？',
   'store.buy.lead':

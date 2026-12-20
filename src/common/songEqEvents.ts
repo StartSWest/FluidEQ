@@ -49,8 +49,8 @@ export interface ISongEqSession {
   /** When `suspended` began. */
   suspendedSince?: number;
   /**
-   * Smart correction is done with this song for this play — its hold, a
-   * Measure again, or Measure once — and what it wrote is the song's alone:
+   * Smart correction is done with this song for this play — its hold or
+   * Measure again — and what it wrote is the song's alone:
    * taken off at the song's end, so the next song starts flat or with its
    * own (Ivan, 2026-11-26: "measure is for single song and needs to restore
    * to flat to other songs that doesn't bring one").
@@ -165,7 +165,7 @@ export type TSongEqEvent =
   | { kind: 'songsChanged'; isOn: boolean }
   /**
    * Smart correction is done with the playing song: the layer it wrote for
-   * it (a running mode's hold, Measure again's, or Measure once). Saved
+   * it (a running mode's hold, or Measure again's). Saved
    * for the song at once where saving is on.
    */
   | { kind: 'held'; layer: ISmartEqSettings }

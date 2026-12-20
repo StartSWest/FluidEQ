@@ -1,0 +1,401 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+@use 'galleryTokens' as *;
+
+// THE STORE'S LOOKS (`store/StoreLooks.tsx`): its places, a look's page and
+// its card. The gallery's own grid, card and page bar wherever they fit, so
+// Scenes and the looks read as one Store; only what a look has and a scene
+// has not is drawn here. Flat: no shadow, edges and the card surface alone.
+
+// The title and its line on the left, the shelf's search at the top right
+// (Ivan, 2026-12-17: "Put the search bar on the top right"). Where the
+// title's line and the field no longer fit side by side, the field wraps
+// under them and takes the row, never a scrollbar.
+.look-store__head {
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-s $spacing-m;
+
+  .gallery-search {
+    flex: 0 1 340px;
+    min-width: 0;
+  }
+
+  @container gallery-bar (max-width: #{$bp-md}) {
+    .gallery-search {
+      flex: 1 1 100%;
+      max-width: none;
+    }
+  }
+}
+
+// Yours' kinds, left of its search (Ivan, 2026-12-17): a segment per kind
+// where the head is wide, one key with the same choices in its menu where it
+// is not (`StoreYours`). Both are in the page and the head's width shows one.
+.look-store__head {
+  .yours-kinds {
+    flex: none;
+  }
+
+  .yours-kinds-key {
+    display: none;
+  }
+
+  @container gallery-bar (max-width: #{$bp-xl}) {
+    .yours-kinds {
+      display: none;
+    }
+
+    .yours-kinds-key {
+      display: inline-flex;
+    }
+  }
+}
+
+// Yours' sections, a kind each, under one another as Featured's rows are.
+.look-front.yours {
+  margin-top: $spacing-m;
+}
+
+.look-store__heading {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.look-store__title {
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-title;
+  font-weight: $weight-bold;
+}
+
+.look-store__lead {
+  margin: 0;
+  color: $text-faint;
+  font-size: $text-small;
+}
+
+.look-store__none {
+  margin: $spacing-l 4px;
+  color: $text-faint;
+  font-size: $text-body;
+}
+
+.look-store__grid {
+  margin-top: $spacing-m;
+}
+
+// The gallery's scroller is a column that shrinks what does not fit: a hero
+// whose own box hides its overflow was pressed to two pixels in a short
+// window. Each part of a place keeps its own height and the column scrolls.
+.look-store > * {
+  flex-shrink: 0;
+}
+
+// A picture at its own shape from the first frame: a waiting face the same
+// size as the picture, so nothing moves when it arrives.
+.look-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: color-mix(in srgb, $text-primary 6%, transparent);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.look-picture--fill {
+  position: absolute;
+  inset: 0;
+}
+
+.look-picture__wait {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, $text-primary 6%, transparent) 50%,
+    transparent 70%
+  );
+}
+
+// The receipt's small picture: the frame the covering picture fills.
+.look-receipt__picture {
+  position: relative;
+  flex: none;
+}
+
+.look-card__thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+
+.look-card__name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.look-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+// Put it on, or buy it, from the card: at the foot's end, where a scene's
+// card has its Add, and on a line of its own at the end when the terms fill
+// the first.
+.look-card__key {
+  flex: none;
+  margin-left: auto;
+}
+
+// With a chip beside the price as well (yours for good, in Plus, joins Plus)
+// the three came out on three lines: the chip has the first line to itself,
+// and the price and its key share the second.
+.look-card__foot:has(> .look-card__key):has(> .look-chip) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+
+  > .look-chip {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  > .look-card__key {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  > :not(.look-chip, .look-card__key) {
+    grid-row: 2;
+    grid-column: 1;
+    min-width: 0;
+  }
+}
+
+.look-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: $text-primary;
+  font-size: $text-small;
+  font-weight: $weight-bold;
+  white-space: nowrap;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// Credits and Plus always say which they are: a look bought is yours for good;
+// one that has joined Plus is a member's while Plus lasts.
+.look-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  // Never wider than its card: on a narrow card a long one ("Tuyo para
+  // siempre, en cada ordenador") ran past the edge and was cut. It wraps to
+  // two balanced lines instead, a pill on one line (the radius is half its
+  // least height) and a rounded box on two.
+  max-width: 100%;
+  min-height: 22px;
+  padding: 2px 9px;
+  border-radius: $radius-xl;
+  font-size: $text-micro;
+  font-weight: $weight-semibold;
+  text-wrap: balance;
+
+  svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.look-chip--forever {
+  background: color-mix(in srgb, $amber 16%, transparent);
+  color: color-mix(in srgb, $amber 70%, $text-primary);
+}
+
+.look-chip--owned {
+  background: color-mix(in srgb, $secondary-default 16%, transparent);
+  color: $text-primary;
+}
+
+// A look that has joined Plus: Plus's own purple, and its pass, so it never
+// reads as a credit (`_galleryPlus.scss`).
+.look-chip--plus {
+  background: color-mix(in srgb, $active 16%, transparent);
+  color: color-mix(in srgb, $active 55%, $text-primary);
+
+  .plus-mark {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+// A look still to come: its day, in the amber of a date to wait for, apart
+// from Plus's purple and the credits' coin (premium 0166).
+.look-chip--coming {
+  background: color-mix(in srgb, $amber 16%, transparent);
+  color: color-mix(in srgb, $amber 70%, $text-primary);
+}
+
+// One of the account's looks that a newer FluidEQ draws: kept, and said plainly.
+.look-chip--newer {
+  background: color-mix(in srgb, $text-muted 16%, transparent);
+  color: $text-muted;
+}
+
+// Before the Store sells a look: what is coming, and the way to the scenes.
+.look-coming {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 460px;
+  margin: 8vh auto 0;
+  padding: $spacing-l;
+  color: $text-faint;
+  text-align: center;
+
+  h3 {
+    margin: 0;
+    color: $text-primary;
+    font-size: $text-title;
+    font-weight: $weight-bold;
+  }
+
+  p {
+    margin: 0;
+    font-size: $text-body;
+    line-height: 1.5;
+  }
+}
+
+.look-coming__mark {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid $card-edge;
+  border-radius: $radius-m;
+  color: $secondary-light;
+
+  svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+// Scenes' Create scene, at the right end of the gallery's search row (Ivan,
+// 2026-12-16: "move to top right inside galery"): the free room after the
+// sorts pushes it there, so it never wraps under them.
+.gallery-create-group {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+}
+
+.gallery-create {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// Create scene and its arrow read as one key: the arrow shares its edge, and
+// the corners between them are square.
+.gallery-create-group.has-menu > .gallery-create {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.gallery-create__more {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: -1px;
+  padding-inline: 7px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+// How many scenes the member made, beside Your scenes in the menu: two
+// figures' room from the first frame, held while it is asked.
+.gallery-create__count {
+  min-width: 2ch;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+// The menu's own glyphs, sized as its words.
+.gallery-create__menu svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+// The look the window wears now (`LookCard`): its foot says so in the accent,
+// and the card wears the accent's ring, inside its own edge so nothing beside
+// it moves. A ring, not a glow: flat like every card.
+.look-card--worn {
+  border-color: $secondary-default;
+  outline: 1px solid $secondary-default;
+  outline-offset: -2px;
+}
+
+.look-chip--worn {
+  background: color-mix(in srgb, $secondary-default 16%, transparent);
+  color: $secondary-default;
+
+  // On a white window the accent is darkened towards the ink, as the kinds'
+  // colours are, so the words still read.
+  :root[data-window-ink='dark'] & {
+    color: color-mix(in srgb, $secondary-default 50%, #{$text-primary});
+  }
+}
+
+// The look being worn is "on", so under a worn theme it wears the theme's own
+// "on", as ACTIVE does (`badge-on`). The kinds keep their colours: Plus and
+// credits always say which they are.
+:root[data-frame-tabs] .look-chip--worn {
+  border-radius: var(--dress-option-radius);
+  background: var(--dress-on-face);
+  box-shadow: var(--dress-on-relief);
+  color: var(--dress-on-ink);
+}

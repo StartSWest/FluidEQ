@@ -1,0 +1,32 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'theme' as *;
+
+// THE PANE THE SLIDERS STAND IN, AS A STORE SLIDER BRINGS IT (Ivan,
+// 2026-12-13: "the slider pane brings its texture too, user can choose if to
+// use its texture or the app one"). The pack's sheet writes its layers, veil
+// and blends on the box while its handle is worn and the window keeps the
+// pack's pane (`controlsPackCss.ts`, `sliderPane.ts`), with
+// `--slider-pane-ground` pointing at `$under`, the box's own colour: the
+// layers under that colour laid back over them, as a window theme's surfaces
+// are, so the scale and the readouts keep their contrast.
+//
+// With nothing written every layer is transparent: the veil at 0% of the
+// colour, no layers, no ground. The box stays the open floor it always was.
+@mixin slider-pane($under) {
+  --slider-pane-under: #{$under};
+
+  border-radius: $radius-m;
+  background:
+    linear-gradient(
+      color-mix(in srgb, #{$under} var(--slider-pane-veil, 0%), transparent)
+        0 0
+    ),
+    var(--slider-pane-layers, linear-gradient(transparent 0 0)),
+    var(--slider-pane-ground, transparent);
+  background-blend-mode: normal, var(--slider-pane-blend, normal);
+}

@@ -21,13 +21,13 @@ import { useSongSoundIndex } from '../../audio/songSoundIndex';
 import songSoundPresetName from '../../components/songSoundPresetName';
 import { countText } from '../../library/libraryFormat';
 import type { TAutoEqButton } from './useAutoEqButton';
-import openEqPresetTab from '../openEqPresetTab';
+import openPresetTab from '../openPresetTab';
 import AutoEqNowPlaying from './AutoEqNowPlaying';
 import AutoEqSmartPart from './AutoEqSmartPart';
+import AutoEqSmartEqPart from './AutoEqSmartEqPart';
 import AutoEqManage, { type TManageTab } from './AutoEqManage';
 import { type TViewStep, viewClass } from '../../utils/viewStep';
 import useHasChanged from '../../utils/useHasChanged';
-import AutoEqMeasureOnce from './AutoEqMeasureOnce';
 import AutoEqSongHolds from './AutoEqSongHolds';
 import AutoEqEqPicker from './AutoEqEqPicker';
 import { backToSaved, storedPresetOf } from '../../audio/songCardSound';
@@ -133,6 +133,10 @@ const AutoEqPanel = ({ button }: { button: TAutoEqButton }) => {
     songLine = t('autoEq.songs.follows', { name: songEq.name });
   } else if (identity && now.owner === 'song') {
     songLine = t('autoEq.songs.saved');
+  } else if (identity && now.linked) {
+    // A linked computer's sound plays: Save for this song beside it is how
+    // it is kept here, where it plays only while that computer's song does.
+    songLine = t('autoEq.songs.linked', { name: now.linked.from });
   } else if (identity) {
     songLine = t('autoEq.songs.none');
   }
@@ -175,7 +179,7 @@ const AutoEqPanel = ({ button }: { button: TAutoEqButton }) => {
         back={backTo}
         onShowPreset={(presetId) => {
           button.setIsOpen(false);
-          openEqPresetTab(presetId);
+          openPresetTab(presetId);
         }}
       />
       <AutoEqPart
@@ -264,6 +268,7 @@ const AutoEqPanel = ({ button }: { button: TAutoEqButton }) => {
         </div>
       </AutoEqPart>
       <AutoEqSmartPart button={button} />
+      <AutoEqSmartEqPart onLeave={() => button.setIsOpen(false)} />
       <footer className="eq-auto-panel__foot">
         <span>
           {t('autoEq.savedCount', {
@@ -278,7 +283,6 @@ const AutoEqPanel = ({ button }: { button: TAutoEqButton }) => {
         >
           {t('autoEq.manage')}
         </button>
-        <AutoEqMeasureOnce isBalancing={button.isBalancing} />
       </footer>
     </div>
   );

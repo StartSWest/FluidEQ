@@ -36,7 +36,7 @@ jest.mock('../../../renderer/plus/GalleryParts', () => ({
   ScenePicture: () => null,
 }));
 jest.mock('../../../renderer/utils/graphStyle', () => ({
-  setGraphLook: jest.fn(),
+  chooseGraphLook: jest.fn(),
   useSelectedLookId: () => undefined,
 }));
 

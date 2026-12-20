@@ -150,8 +150,17 @@ it('halves nothing by accident: the chat reads a third less at its start', () =>
   // about 800: Publish holds a graph scene that is off the dB scale (Ivan:
   // "wave height 100% to reach 0 db always"), so every graph scene is told
   // before any skill is loaded; the recipes, a 3D world's solve through
-  // uWorldGraphCamera included, stay in the graph skills.
-  expect(CHAT.length).toBeLessThan(92000);
+  // uWorldGraphCamera included, stay in the graph skills. 92,000 until
+  // 2026-12-10, when the chat was told how a new scene starts (Ivan: "I want
+  // the agent to be awesome and think out of the box", "ask user about which
+  // direction"), about 1,600, and four skills were listed, about 1,700.
+  // 96,000 until 2026-12-11, when every scene was told to start from its
+  // concept and to change course when it is close to the member's other
+  // scenes or the ideas shown them (Ivan: "I am talking about the scenes",
+  // of the assistant making the same scene again), and the chat how its
+  // ideas are kept from repeating: about 2,700, for every scene, so never a
+  // skill. What an idea is in detail went to show_ideas' own description.
+  expect(CHAT.length).toBeLessThan(99000);
   // The control: everything else the chat is told is still there.
   [
     'WHAT THE SCENE RECEIVES',

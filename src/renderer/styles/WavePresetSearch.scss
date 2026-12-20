@@ -40,7 +40,7 @@ $star-size: 22px;
   @include menu-search;
   flex: none;
   grid-template-columns: 13px minmax(0, 1fr) auto auto;
-  margin: 10px 12px 4px;
+  margin: 10px 12px 8px;
   padding: 0 6px 0 10px;
   border: 1px solid $menu-rule;
   border-radius: $radius-xs;
@@ -73,10 +73,14 @@ $star-size: 22px;
   flex: 1 1 auto;
   flex-direction: column;
   gap: 1px;
-  padding: 0 6px 6px;
+  // The rows' edges are the field's, whose words and glass the names and
+  // glyphs under them line up with; the 4px left at the end and the
+  // scrollbar's own 8 are that side's 12, kept whether it shows or not.
+  padding: 0 4px 6px 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-block: 6px;
+  scrollbar-gutter: stable;
 
   // None and what plays, at the top of the box rather than boxed apart.
   .wave-preset-menu__lead {

@@ -20,7 +20,6 @@ const announce = {
   'announce.eyebrow': 'New in Scenes · {count} scenes',
   'announce.try': 'Try them now',
   'announce.later': 'Later',
-  'announce.previewNote': 'Preview. Nothing was sent and nothing was recorded.',
 } as const;
 
 export default announce;

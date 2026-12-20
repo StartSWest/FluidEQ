@@ -48,18 +48,11 @@ export const readProfile = (value: unknown): IPlusProfile | undefined => {
   if (!userId || !handle || !displayName) {
     return undefined;
   }
-  return {
-    userId,
-    handle,
-    displayName,
-    // Any role this app does not know — "contributor" on a server that has
-    // not dropped it yet — is a member here.
-    role: row.role === 'admin' ? 'admin' : 'member',
-  };
+  return { userId, handle, displayName };
 };
 
 /** What is asked for, never `*`: a column added later is not sent by default. */
-const COLUMNS = 'user_id,handle,display_name,role';
+const COLUMNS = 'user_id,handle,display_name';
 
 const failureOf = (code: unknown, word: unknown): TProfileFailure => {
   if (code === '23505') {

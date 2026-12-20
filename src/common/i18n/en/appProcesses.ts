@@ -50,6 +50,9 @@ const appProcesses = {
   'app.processes.name.gameCard': 'Game card',
   'app.processes.what.gameCard':
     'The card on the desktop that says a game’s sound is on when it starts, and that your music sound is back when it closes. It shows for a few seconds and closes by itself.',
+  'app.processes.name.trayMenu': 'Tray menu',
+  'app.processes.what.trayMenu':
+    'The menu on FluidEQ’s icon in the taskbar’s tray. It is there while the pointer is on the icon or the menu is open, and gone after.',
   'app.processes.name.outputs': 'Output watcher',
   'app.processes.what.outputs':
     'Hears Windows say an output was plugged in, unplugged or changed, so FluidEQ moves to that output’s profile even while its window is hidden. Runs for as long as FluidEQ does.',

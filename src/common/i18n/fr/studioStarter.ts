@@ -11,7 +11,7 @@ const studioStarter = {
   'studioStarter.label.drop': "L'anneau s'ouvre et change de couleurs",
   'studioStarter.label.bars': 'Barres sur leur fréquence, graves à gauche',
   'studioStarter.label.barsDrop':
-    'Les barres bondissent, leurs couleurs tournent',
+    'Les barres s’embrasent, leurs couleurs tournent',
   'studioStarter.title': 'Commencez ici',
   'studioStarter.count': '{done} sur {total}',
   'studioStarter.close': 'Fermer le guide',
@@ -28,14 +28,13 @@ const studioStarter = {
   'studioStarter.step.publishHint':
     'Quand elle est terminée et testée sur votre graphique : les autres la trouvent dans la galerie.',
   'studioStarter.ideas': 'Idées à demander',
-  'studioStarter.idea.planet': "Transforme l'orbe en planète à anneaux",
-  'studioStarter.idea.rain': 'Fais pleuvoir, plus fort à chaque grosse caisse',
+  'studioStarter.idea.line': 'Transforme les barres en une ligne lumineuse',
+  'studioStarter.idea.peaks':
+    'Donne aux barres des chapeaux qui tiennent puis retombent lentement',
+  'studioStarter.idea.led': 'Transforme les barres en segments de vumètre LED',
+  'studioStarter.idea.mirror': 'Reflète les barres en une onde',
   'studioStarter.idea.sunset':
     'Donne au ciel des couleurs de coucher de soleil',
-  'studioStarter.idea.city':
-    "Ajoute la silhouette d'une ville qui s'illumine avec les basses",
-  'studioStarter.idea.galaxy':
-    "Place derrière l'orbe une galaxie qui tourne lentement",
   'studioStarter.idea.calm': 'Rends-la plus calme pour les morceaux lents',
 } as const;
 

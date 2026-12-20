@@ -30,11 +30,6 @@ const NOTE_WORDS: Record<TMicNoteId, [TranslationKey, TranslationKey]> = {
   silent: ['mic.around.silent', 'mic.around.silent.body'],
   handsFree: ['mic.around.handsFree', 'mic.around.handsFree.body'],
   listen: ['mic.around.listen', 'mic.around.listen.body'],
-  notDefault: ['mic.around.notDefault', 'mic.around.notDefault.body'],
-  notDefaultForCalls: [
-    'mic.around.notDefaultForCalls',
-    'mic.around.notDefaultForCalls.body',
-  ],
   boost: ['mic.around.boost', 'mic.around.boost.body'],
   automaticGain: ['mic.around.automaticGain', 'mic.around.automaticGain.body'],
   apps: ['mic.around.apps', 'mic.around.apps.body'],

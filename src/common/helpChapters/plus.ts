@@ -20,18 +20,23 @@ const PLUS_CHAPTERS = [
         height: 440,
         still: 'help/visualizers-rail.png',
         controls: [
+          // The Store's rows (2.7): Featured, Scenes, Graph styles, Knobs,
+          // Sliders, DSP skins, Window themes, then Yours and Dynamic
+          // lighting under a rule. The Studio,
+          // Scenes' Create scene, is named in the chapter's intro: its line
+          // from the margin ran through the gallery's categories.
           {
-            target: '.community__channel:nth-of-type(1)',
-            name: 'plus.visualizers.title',
+            target: '.community__channel:nth-of-type(2)',
+            name: 'lookStore.place.scenes',
             text: 'help.plus.visualizers',
           },
           {
-            target: '.community__channel:nth-of-type(2)',
-            name: 'studio.title',
-            text: 'help.plus.studio',
+            target: '.community__channel:nth-of-type(6)',
+            name: 'lookStore.place.rack',
+            text: 'help.plus.looks',
           },
           {
-            target: '.community__channel:nth-of-type(3)',
+            target: '.community__channel:nth-of-type(9)',
             name: 'lighting.title',
             text: 'help.plus.lighting',
           },
@@ -49,7 +54,7 @@ const PLUS_CHAPTERS = [
         // because every price is Stripe's own.
         live: 'plus-offer',
         width: 1400,
-        height: 300,
+        height: 390,
         frame: '.community__main',
         caption: 'help.plus.offerCaption',
         still: 'help/plus-offer.png',
@@ -98,11 +103,17 @@ const PLUS_CHAPTERS = [
             text: 'help.gallery.sort',
           },
           {
-            // The chips themselves, not the whole row they sit in: a line to
-            // the row's far end pointed at empty space beside them.
-            target: '.gallery-chips .gallery-chip',
+            // The key that opens the categories' panel (Ivan, 2026-12-16:
+            // "B boton y panel").
+            target: '.gallery-category',
             name: 'help.gallery.categoriesName',
             text: 'help.gallery.categories',
+          },
+          {
+            // One key with its menu since 2026-12-17 (the bar on one line).
+            target: '.gallery-app',
+            name: 'plus.gallery.app',
+            text: 'help.gallery.app',
           },
           {
             target: '.gallery-card:first-child',
@@ -110,10 +121,9 @@ const PLUS_CHAPTERS = [
             text: 'help.gallery.card',
           },
           {
-            // Any button there: it took the Library hero's face on
-            // 2026-11-17 and its `.button` class with it, and a callout
-            // named by that class pointed at nothing.
-            target: '.gallery-toolbar__own button',
+            // Create scene's arrow, which opens the scenes the member made
+            // (Ivan, 2026-12-17: they left the bar for that menu).
+            target: '.gallery-create__more',
             name: 'plus.gallery.mine',
             text: 'help.gallery.mine',
           },

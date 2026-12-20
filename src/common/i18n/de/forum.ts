@@ -213,6 +213,16 @@ const forum = {
   'forum.signInPage.cancelledTitle': 'Anmeldung abgebrochen',
   'forum.signInPage.cancelledBody':
     'Es wurde nichts geändert. Sie können diesen Tab schließen.',
+  // The titlebar camera: the window pictured for a forum topic.
+  'forum.capture.key': 'Ein Bild von FluidEQ teilen',
+  'forum.capture.title': 'Dieses Bild im Forum teilen',
+  'forum.capture.alt': 'Das aufgenommene Bild von FluidEQ',
+  'forum.capture.body':
+    'Das Bild liegt in Ihrer Zwischenablage. Öffnen Sie ein neues Thema und fügen Sie es dort mit {paste} ein: Das Forum liegt bei GitHub, das das Bild aufbewahrt.',
+  'forum.capture.public':
+    'Sehen Sie es sich zuerst an: Einmal veröffentlicht, kann es jeder sehen.',
+  'forum.capture.post': 'Neues Thema öffnen',
+  'forum.capture.failed': 'Das Bild konnte nicht aufgenommen werden.',
 } as const;
 
 export default forum;

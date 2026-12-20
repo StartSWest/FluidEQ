@@ -20,6 +20,8 @@ export interface ISettingsResetDeps {
   ownerContents: () => WebContents | undefined;
   /** The desk lights' switch, brightness and devices as new. */
   resetLighting: () => void;
+  /** Every part of FluidEQ switched on again (`featureSwitches.ts`). */
+  resetFeatures: () => void;
   /** The engine's shortcut choice, none; its power and sound stay as they are. */
   resetEngineKey: () => Promise<void>;
   /** The compact player's Always on top, off. */
@@ -69,6 +71,7 @@ export const registerSettingsResetIpc = (deps: ISettingsResetDeps) => {
     ],
     ['desk lights', deps.resetLighting],
     ['engine on/off key', deps.resetEngineKey],
+    ['parts switched off', deps.resetFeatures],
     ['always on top', deps.unpinWindow],
     ['graph switch', deps.showGraph],
   ];

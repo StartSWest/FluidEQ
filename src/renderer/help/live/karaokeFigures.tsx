@@ -269,6 +269,7 @@ const KaraokeDrawing = () => {
           onEnd={nothing}
         />
         <div className="karaoke-workspace__stage is-backdrop-none has-song">
+          {/* Floating at the stage's top, as the page has it. */}
           <KaraokeStageToolbar
             song={STAGE_SONG}
             guides={BOTH_GUIDES}

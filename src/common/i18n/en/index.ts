@@ -55,6 +55,7 @@ import dspDeEsser from './dspDeEsser';
 import dspCurve from './dspCurve';
 import dspFootsteps from './dspFootsteps';
 import dspDynamics from './dspDynamics';
+import dspKnobEq from './dspKnobEq';
 import dspStageSave from './dspStageSave';
 import ownPresets from './ownPresets';
 import presetShare from './presetShare';
@@ -66,6 +67,7 @@ import remoteAudio from './remoteAudio';
 import tour from './tour';
 import tour24 from './tour24';
 import tour26 from './tour26';
+import tour27 from './tour27';
 import help from './help';
 import helpDetails from './helpDetails';
 import about from './about';
@@ -75,6 +77,8 @@ import profile from './profile';
 import terms from './terms';
 import studio from './studio';
 import studioChat from './studioChat';
+import soundChat from './soundChat';
+import smartPreset from './smartPreset';
 import studioPalette from './studioPalette';
 import studioStarter from './studioStarter';
 import plus from './plus';
@@ -87,6 +91,7 @@ import dspOff from './dspOff';
 import lyricsHandoff from './lyricsHandoff';
 import engineUpdate from './engineUpdate';
 import lighting from './lighting';
+import lookStore from './lookStore';
 import fluidWallpapers from './fluidWallpapers';
 import bugReport from './bugReport';
 import review from './review';
@@ -106,9 +111,11 @@ import troubleshoot from './troubleshoot';
 import files from './files';
 import gaming from './gaming';
 import mic from './mic';
+import features from './features';
 import libraryTags from './libraryTags';
 import edit from './edit';
 import scene from './scene';
+import controls from './controls';
 import supportNote from './supportNote';
 
 const en = {
@@ -128,6 +135,7 @@ const en = {
   ...dspCurve,
   ...dspFootsteps,
   ...dspDynamics,
+  ...dspKnobEq,
   ...dspStageSave,
   ...ownPresets,
   ...presetShare,
@@ -139,6 +147,7 @@ const en = {
   ...tour,
   ...tour24,
   ...tour26,
+  ...tour27,
   ...help,
   ...helpDetails,
   ...about,
@@ -148,6 +157,8 @@ const en = {
   ...terms,
   ...studio,
   ...studioChat,
+  ...soundChat,
+  ...smartPreset,
   ...studioPalette,
   ...studioStarter,
   ...plus,
@@ -160,6 +171,7 @@ const en = {
   ...lyricsHandoff,
   ...engineUpdate,
   ...lighting,
+  ...lookStore,
   ...fluidWallpapers,
   ...bugReport,
   ...review,
@@ -179,9 +191,11 @@ const en = {
   ...files,
   ...gaming,
   ...mic,
+  ...features,
   ...libraryTags,
   ...edit,
   ...scene,
+  ...controls,
   ...supportNote,
 };
 

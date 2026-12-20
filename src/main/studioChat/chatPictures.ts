@@ -30,6 +30,11 @@ import {
   type IStudioLook,
 } from '../studioAgent/studioTools';
 import type { THiggsfieldAccount } from '../../common/studioMakers';
+import {
+  readIdeaTrialAnswer,
+  type IStudioIdeaTrialAsk,
+  type TStudioIdeaTrialAnswer,
+} from '../../common/studioIdeaTrial';
 import { createChatAsks } from './chatAsks';
 import {
   addHiggsfield,
@@ -46,6 +51,10 @@ import { createPictureTools } from './pictureTools';
 import sheetCodec from './sheetCodec';
 import { createSheetTools } from './sheetTools';
 import createVideoFramesTool from './videoFramesTool';
+import createCategoriesTool from './categoriesTool';
+import createIdeaTools from './ideaTools';
+import createIdeasShown from './ideasShown';
+import createScenesTool from './scenesTool';
 import createWhatsNewTool from './whatsNewTool';
 import createWindowAsks from './windowAsks';
 
@@ -140,6 +149,8 @@ export interface IChatPicturesDeps {
   fromWindow(event: IpcMainInvokeEvent): boolean;
   /** The Studio's project in `folder`, if the member may use it now. */
   projectAt(folder: string): TAgentProject;
+  /** The folders of the member's own projects. */
+  ownFolders: () => readonly string[];
   /** The member's Stop for the reply in progress on a project. */
   signalOf(projectId: string): AbortSignal;
   door: IStudioLook;
@@ -153,6 +164,7 @@ const CHANNELS = [
   'studio-chat-answer',
   'studio-chat-packed',
   'studio-chat-video-frames',
+  'studio-chat-ideas-tried',
   'studio-chat-makers',
   'studio-chat-makers-known',
   'studio-chat-higgsfield-connect',
@@ -232,6 +244,7 @@ export const createChatPictures = ({
   pageOf,
   fromWindow,
   projectAt,
+  ownFolders,
   signalOf,
   door,
   version,
@@ -282,6 +295,17 @@ export const createChatPictures = ({
     signalOf,
     read: readFrames,
   });
+  const ideaTrials = createWindowAsks<
+    IStudioIdeaTrialAsk,
+    TStudioIdeaTrialAnswer
+  >({
+    channel: 'studio-chat-ideas',
+    pageOf,
+    signalOf,
+    read: (raw, ask) => readIdeaTrialAnswer(raw, ask.sources.length),
+  });
+  // Every chat's ideas, so no chat shows the member one shown before.
+  const ideasShown = createIdeasShown(root, logger);
 
   /**
    * The project as its chat started on it, asked again on every call: a
@@ -339,6 +363,22 @@ export const createChatPictures = ({
         // The publish line, in the one shape the Publish dialog reads.
         createWhatsNewTool({
           project: () => boundProject(projectId, folder),
+        }),
+        // And the categories the dialog opens with.
+        createCategoriesTool({
+          project: () => boundProject(projectId, folder),
+        }),
+        // Asking before building: ideas to pick from, or one question.
+        createScenesTool({
+          folder,
+          folders: ownFolders,
+          codec: sheetCodec,
+          shown: ideasShown,
+        }),
+        ...createIdeaTools({
+          tryInWindow: (sources) => ideaTrials.ask(projectId, { sources }),
+          codec: sheetCodec,
+          shown: ideasShown,
         }),
       ],
       version,
@@ -422,6 +462,15 @@ export const createChatPictures = ({
   );
 
   ipcMain.handle(
+    'studio-chat-ideas-tried',
+    (event, id: unknown, answer: unknown) => {
+      if (fromWindow(event)) {
+        ideaTrials.answer(id, answer);
+      }
+    },
+  );
+
+  ipcMain.handle(
     'studio-chat-video-frames',
     (event, id: unknown, answer: unknown) => {
       if (fromWindow(event)) {
@@ -452,6 +501,7 @@ export const createChatPictures = ({
       CHANNELS.forEach((channel) => ipcMain.removeHandler(channel));
       packs.dispose();
       videos.dispose();
+      ideaTrials.dispose();
       const closing = [...servers.values()].map(({ server }) => server.close());
       servers.clear();
       await Promise.all(closing);

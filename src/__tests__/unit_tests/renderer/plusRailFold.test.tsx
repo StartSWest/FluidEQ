@@ -177,10 +177,30 @@ describe('the Scenes rail', () => {
     // Folded is still the whole rail: every place and the account are there
     // to open it over the place.
     expect(screen.getByTitle('account.menu')).toBeInTheDocument();
-    // Visualizers, the Studio and Dynamic lighting, and under them the
-    // Visualizers' own What's New.
-    expect(container.querySelectorAll('.community__channel')).toHaveLength(4);
+    // The Store's places (Featured, Scenes, Graph styles, Knobs, Sliders,
+    // Top waves, Meters, DSP skins, Window themes), then Yours and Dynamic
+    // lighting, and under them What's New.
+    expect(container.querySelectorAll('.community__channel')).toHaveLength(12);
   });
+
+  // Desktop backgrounds are FluidWallpapers'. It is pointed to where every
+  // place on the tab can see it, over the member's own card, and folding the
+  // rail keeps it.
+  it.each([['pinned'], ['folded']])(
+    'points to FluidWallpapers at its foot while %s',
+    async (state) => {
+      window.localStorage.setItem(PINNED_KEY, String(state === 'pinned'));
+      const { container } = await renderFreshPanel();
+      const foot = container.querySelector('.community__foot');
+      const pointer = screen.getByRole('button', {
+        name: 'fluidWallpapers.get',
+      });
+      expect(foot?.firstElementChild).toBe(pointer);
+      expect(
+        pointer.compareDocumentPosition(screen.getByTitle('account.menu')),
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    },
+  );
 });
 
 describe('how the rail folds', () => {
@@ -207,11 +227,15 @@ describe('how the rail folds', () => {
       ({ selectors, declarations, within }) =>
         within.length === 0 &&
         declarations.has('width') &&
-        selectors.some((selector) => selector.startsWith(FOLDED_SLOT)),
+        selectors.some((selector) => selector.includes(FOLDED_SLOT)),
     );
+    // The slot, its places laid out at the open width (so nothing reflows as
+    // the rail opens, 2026-12-17), and the rail at rest, unless a pin beside
+    // or inside it is pointed at.
     expect(folding.map(({ selectors }) => selectors.join())).toEqual([
       FOLDED_SLOT,
-      `${FOLDED_SLOT} > .studio-rail:not(:hover):not(:has(:focus-visible))`,
+      `${FOLDED_SLOT} .studio-rail__body`,
+      `:not(:has(.studio-rail__pin:hover)) > ${FOLDED_SLOT} > .studio-rail:not(:hover):not(:has(:focus-visible))`,
     ]);
     // The Forum borrows the Scenes rail's markup (`.community__rail`) and
     // keeps its own look: what is left of the Scenes sheet styles that markup

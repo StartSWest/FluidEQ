@@ -81,9 +81,9 @@ const es: Partial<Dictionary> = {
   'help.start.tip':
     'El EQ para todo el sistema en Linux necesita PipeWire o PulseAudio, que usan todos los escritorios actuales. Mientras FluidEQ está abierto, todo lo que reproduces pasa por él; al salir, tu sonido vuelve intacto.',
   'help.window.tip':
-    'El menú Ayuda abre esta guía, Novedades, el solucionador de problemas de audio e Informar de un problema. El menú ≡ que hay a su lado tiene dos columnas. A la izquierda: la tarjeta del motor, Solucionar problemas de audio, Reiniciar el audio, la Tecla de encendido/apagado, la importación de ajustes de EQ o de una respuesta al impulso, Procesos, que muestra qué está usando cada parte de FluidEQ, Restablecer todos los ajustes, las animaciones, Iniciar con la sesión (FluidEQ arranca entonces en la bandeja y da forma a tu sonido sin abrir ninguna ventana) y el idioma. A la derecha, el aspecto de la ventana: Brillo, Tono (sus dos muestras son el color de la ventana y un segundo color para un degradado), Teñir el icono (desactivado al principio; pone el icono de la bandeja y el de su menú con los colores de la ventana) y los deslizadores del EQ. Los avisos se apilan abajo a la derecha de la ventana. El interruptor que sigue a los menús convierte la ventana en el Reproductor compacto. Con el zoom más grande, las pestañas que ya no caben pasan a lo alto del menú ≡, las menos usadas primero.',
+    'El menú Ayuda abre esta guía, Novedades, el solucionador de problemas de audio e Informar de un problema. El menú ≡ que hay a su lado tiene tres columnas. A la izquierda: la tarjeta del motor, Solucionar problemas de audio, Reiniciar el audio, la Tecla de encendido/apagado, la importación de ajustes de EQ o de una respuesta al impulso, Procesos, que muestra qué está usando cada parte de FluidEQ, Restablecer todos los ajustes, las animaciones, Iniciar con la sesión (FluidEQ arranca entonces en la bandeja y da forma a tu sonido sin abrir ninguna ventana) y el idioma. Después Aspecto, lo que lleva la ventana, cada parte con su imagen: el tema de ventana con Brillo y Tono debajo (las dos muestras de Tono son el color de la ventana y un segundo color para un degradado), la piel del DSP, el estilo de gráfica, la onda de arriba, el medidor, los deslizadores con su tamaño y las perillas. Pulsa una parte para elegir otra en Plus, o su × para quitártela. Debajo, Teñir el icono (desactivado al principio; pone el icono de la bandeja y el de su menú con los colores de la ventana) y Zoom. FluidEQ empieza con Acero pavonado, un tema que viene con él: su × te deja la ventana sencilla para siempre, y Restablecer todos los ajustes lo vuelve a poner. Por último, Funciones, las partes de FluidEQ que funcionan. Los avisos se apilan abajo a la derecha de la ventana. El interruptor que sigue a los menús convierte la ventana en el Reproductor compacto. Con el zoom más grande, las pestañas que ya no caben pasan a lo alto del menú ≡, las menos usadas primero.',
   'help.window.actions':
-    'Dos columnas. Órdenes y comportamiento: el motor, Solucionar problemas de audio, Reiniciar el audio, la Tecla de encendido/apagado (un atajo que apaga y enciende todo el procesamiento de FluidEQ mientras otra app está delante; al principio no hay ninguno, y una tarjeta sobre tus otras ventanas confirma cada cambio), la importación de ajustes de EQ o de una respuesta al impulso, Procesos, Restablecer todos los ajustes, las animaciones, Iniciar con la sesión y el idioma. Aspecto: Brillo, Tono y su segundo color, Teñir el icono y los deslizadores del EQ.',
+    'Tres columnas. Órdenes y comportamiento: el motor, Solucionar problemas de audio, Reiniciar el audio, la Tecla de encendido/apagado (un atajo que apaga y enciende todo el procesamiento de FluidEQ mientras otra app está delante; al principio no hay ninguno, y una tarjeta sobre tus otras ventanas confirma cada cambio), la importación de ajustes de EQ o de una respuesta al impulso, Procesos, Restablecer todos los ajustes, las animaciones, Iniciar con la sesión y el idioma. Aspecto: cada parte que lleva la ventana, con su imagen, para elegir otra en Plus o quitártela; Brillo, Tono y su segundo color, Teñir el icono y Zoom. Funciones: las partes de FluidEQ que funcionan.',
   'help.player.tip':
     'El volumen del reproductor es el de tu ordenador, así que ajusta el nivel de todo lo que suena en el ordenador. Si el reproductor acaba fuera de la pantalla, haz clic derecho en el icono de FluidEQ en la barra superior y elige Recuperar la ventana.',
   'help.player.volume':
@@ -109,7 +109,7 @@ const es: Partial<Dictionary> = {
   'help.convolution.tip':
     'El Motor FluidEQ convierte él mismo cualquier frecuencia del impulso. Descargar del catálogo requiere conexión; esta guía no.',
   'help.profiles.output':
-    'La salida por la que estás escuchando, con su batería si son auriculares Bluetooth. DESACT. significa que tu EQ no llega a ella; ACTIVO, que es la salida que está sonando ahora.',
+    'La salida por la que estás escuchando, con el perfil que reproduce y la batería si son auriculares Bluetooth. DESACT. significa que tu EQ no llega a ella; ACTIVO, que es la salida que está sonando ahora.',
   'help.config.tip':
     'Los archivos de capas generados se reescriben al cambiar sus ajustes; pon las líneas manuales permanentes en el archivo personalizado de cada salida. El Motor FluidEQ lee sus líneas Filter, Preamp, GraphicEQ y Convolution; las líneas Plugin: y los plugins VST no funcionan en Linux.',
   'help.dsp.intro':
@@ -119,7 +119,7 @@ const es: Partial<Dictionary> = {
   'help.online.tip':
     'Con el Motor FluidEQ, Multimedia en línea pasa por tu EQ y por el rack DSP como cualquier otra app.',
   'help.library.tip':
-    'Suelta música sobre la Biblioteca para reproducirla. La Biblioteca necesita los archivos donde los encontró: vuelve a conectar la unidad o añade de nuevo una carpeta movida.',
+    'Suelta música sobre la Biblioteca para reproducirla. La Biblioteca necesita los archivos donde los encontró: vuelve a conectar la unidad o añade de nuevo una carpeta movida. Una canción cuyo archivo no se puede abrir se salta, y la barra dice cuál.',
   'help.share.tip':
     'El código de conexión autoriza el enlace: mantenlo privado. Este ordenador mantiene su DSP mientras comparte, y el ordenador que reproduce su sonido aplica el suyo. Reproducir y enviar a la vez requiere Windows, o el Motor FluidEQ en Linux, en ese ordenador; en otros, un enlace funciona en una sola dirección.',
   'help.trouble.steps':
@@ -128,9 +128,10 @@ const es: Partial<Dictionary> = {
     'En Linux un solo paso resuelve casi cualquier problema: reiniciar el Motor FluidEQ, que tarda unos segundos.',
   'troubleshoot.footer':
     '¿Sigue fallando después de eso? Usa **{report}** en el mismo menú: reúne los registros, quita todo lo que pueda identificarte y te lo muestra completo antes de enviar nada.',
-  'help.window.plus': 'Escenas: la galería y el Estudio.',
+  'help.window.plus':
+    'Las escenas y su Estudio, looks para el propio FluidEQ y la suscripción Plus.',
   'help.plus.intro':
-    'La cuenta es opcional: todo lo que era gratis funciona en este equipo sin ella. Con la sesión iniciada, la pestaña Escenas reúne la Galería y el Estudio. Plus, la suscripción de escenas, reproduce todas las escenas de la Galería mientras seas miembro, tanto en FluidEQ como en FluidWallpapers. Un crédito conserva una escena para siempre, con o sin Plus; una cuenta confirmada recibe 1 crédito gratis, y los paquetes de créditos se pagan una sola vez.',
+    'La cuenta es opcional: todo lo que era gratis funciona en este equipo sin ella. Con la sesión iniciada, Plus, en la barra de título, reúne Destacados, la Galería de escenas, donde Crear escena abre el Estudio, y un estante para cada tipo de look para el propio FluidEQ. La suscripción Plus reproduce todas las escenas de la Galería mientras seas miembro, tanto en FluidEQ como en FluidWallpapers, y te da cada look desde el día en que entra en Plus. Un crédito conserva una escena para siempre, con o sin Plus; una cuenta confirmada recibe 1 crédito gratis, y los paquetes de créditos se pagan una sola vez.',
 };
 
 export default es;

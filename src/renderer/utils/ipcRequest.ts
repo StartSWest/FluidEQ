@@ -59,6 +59,7 @@ import type {
 // engine setup helper's module.
 import type { IEngineSetupResult } from 'main/engineSetup';
 import type { IMicFacts } from 'common/micFacts';
+import type { IWindowsMic } from 'common/windowsMic';
 import type { IMicSoundFile } from 'common/micSound';
 
 /**
@@ -261,6 +262,7 @@ export const buildResponseHandler = <
     | IYoursGamingProfile[]
     | IMicSoundFile
     | IMicFacts
+    | IWindowsMic
     | Record<string, string>,
 >(
   resultEvaluator: (

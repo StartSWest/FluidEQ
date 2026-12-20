@@ -105,10 +105,6 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.playlist.moveUp': 'Sposta {title} in alto',
   'karaoke.playlist.moveDown': 'Sposta {title} in basso',
   'karaoke.playlist.remove': 'Rimuovi {title}',
-  'karaoke.source.audioOnly': 'Solo audio',
-  'karaoke.source.lrc': 'LRC · tempi per riga',
-  'karaoke.source.elrc': 'eLRC · tempi per parola',
-  'karaoke.source.ultrastar': 'UltraStar · sillabe + intonazione',
   'karaoke.lyrics.none':
     'Non hai scelto un testo sincronizzato. Riproduzione e accordatore restano disponibili.',
   'karaoke.lyrics.line': 'Riga del testo {number}',

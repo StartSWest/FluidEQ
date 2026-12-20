@@ -27,8 +27,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * the reduction back-filled as a linear-in-dB ramp that reaches exactly what
  * the peak needs at the sample the peak lands on, a soft knee so the gain law
  * does not snap into limiting, and a hold measured in milliseconds rather than
- * in phrases. The delay is unconditional, so enabling and disabling this
- * stage cannot change the chain's latency.
+ * in phrases. The delay is the look-ahead its owner sets
+ * (`feq_linked_limiter_set_look_ahead`): the rack gives it none while the
+ * stage has nothing to hold, and a host crosses over to a rack whose delay
+ * differs (`feq_chain_latency_parts_equal`).
  */
 #ifndef FLUIDEQ_POST_FILTER_NORMALIZER_H
 #define FLUIDEQ_POST_FILTER_NORMALIZER_H

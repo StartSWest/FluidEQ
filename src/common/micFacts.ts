@@ -11,12 +11,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *
  * The own-effects switch covers what a maker registers in Windows' effect
  * lists. These are the things that shape a voice, or decide whether the rack
- * is heard at all, and are in no list: which microphone apps are handed, a
- * Bluetooth headset's call mode, a boost or an automatic gain in the driver,
- * "Listen to this device", an app taking the microphone for itself, the apps
- * recording it now with their own clean-up, and what Windows does to every
- * other sound during a call. `windows-mic-facts.ps1` reads them; none is this
- * app's to switch, so the card says each one and leads to Windows' page.
+ * is heard at all, and are in no list: a Bluetooth headset's call mode, a
+ * boost or an automatic gain in the driver, "Listen to this device", an app
+ * taking the microphone for itself, the apps recording it now with their own
+ * clean-up, and what Windows does to every other sound during a call.
+ * `windows-mic-facts.ps1` reads them; none is this app's to switch, so the
+ * card says each one and leads to Windows' page. Which microphone apps and
+ * calls are handed is the tab's own header now (`windowsMic.ts`).
  *
  * Every field is undefined where Windows would not say: a note is made only
  * from a fact that was read, never from a missing one.
@@ -28,13 +29,6 @@ export interface IMicApp {
 }
 
 export interface IMicFacts {
-  /** The microphone apps are given when they do not ask for one by name. */
-  isDefault?: boolean;
-  /** The one call apps are given by default; Windows keeps the two apart. */
-  isDefaultForCalls?: boolean;
-  /** Which microphone has that place instead, by Windows' name. */
-  defaultName?: string;
-  defaultForCallsName?: string;
   /** The bus Windows found it on: `USB`, `BTHHFENUM`, a driver's own. */
   enumerator?: string;
   /** "Listen to this device": Windows plays it through an output. */
@@ -93,10 +87,6 @@ export const clampMicFacts = (value: unknown): IMicFacts => {
     .filter((name): name is string => name !== undefined);
   const ducking = within(value.callsTurnOthersDown, 0, 3);
   return {
-    isDefault: flag(value.isDefault),
-    isDefaultForCalls: flag(value.isDefaultForCalls),
-    defaultName: text(value.defaultName),
-    defaultForCallsName: text(value.defaultForCallsName),
     enumerator: text(value.enumerator),
     listen: flag(value.listen),
     exclusiveAllowed: flag(value.exclusiveAllowed),
@@ -124,8 +114,6 @@ export type TMicNoteId =
   | 'silent'
   | 'handsFree'
   | 'listen'
-  | 'notDefault'
-  | 'notDefaultForCalls'
   | 'boost'
   | 'automaticGain'
   | 'apps'
@@ -166,12 +154,6 @@ export const micNotes = (facts: IMicFacts): IMicNote[] => {
   }
   if (facts.listen === true) {
     add('listen', 'warn');
-  }
-  if (facts.isDefault === false && facts.defaultName) {
-    add('notDefault', 'know', { name: facts.defaultName });
-  }
-  if (facts.isDefaultForCalls === false && facts.defaultForCallsName) {
-    add('notDefaultForCalls', 'know', { name: facts.defaultForCallsName });
   }
   if (facts.boostDb !== undefined && facts.boostDb > 0) {
     add('boost', 'know', { db: facts.boostDb });

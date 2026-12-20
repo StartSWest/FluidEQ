@@ -4,7 +4,11 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { PLAYER_PICTURE_HEIGHT, PLAYER_WIDTH } from './constants';
+import {
+  PLAYER_PICTURE_HEIGHT,
+  PLAYER_TRANSPORT_HEIGHT,
+  PLAYER_WIDTH,
+} from './constants';
 
 /**
  * The shapes FluidEQ shows a scene at, measured, in one place: the Studio's
@@ -104,6 +108,14 @@ export const COMPACT_PLAYER_PICTURE = {
   width: PLAYER_WIDTH,
   height: PLAYER_PICTURE_HEIGHT,
 } as const;
+
+/**
+ * The share of that picture, from its foot, that the transport stands over:
+ * the band a scene is handed there stands on it, as the amp hands it
+ * (`PlayerStage`, `bandAboveControls`).
+ */
+export const COMPACT_PLAYER_COVERED_SHARE =
+  PLAYER_TRANSPORT_HEIGHT / PLAYER_PICTURE_HEIGHT;
 
 /**
  * The Compact player's whole column, which a scene is drawn behind: its

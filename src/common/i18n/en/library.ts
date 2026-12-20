@@ -58,6 +58,7 @@ const library = {
   'library.roots.manage': 'Your folders',
   'library.rail.resize': 'List width',
   'library.tree.more': '{count} more…',
+  'library.tree.goToPlaying': 'Go to what is playing',
   'library.history': 'Back and forward',
   'library.forward': 'Forward',
   'library.length.minutes': '{minutes} min',
@@ -293,6 +294,9 @@ const library = {
   'library.trackMenu': 'More actions',
 
   'library.unplayable': 'FluidEQ cannot play this format',
+  'library.unplayableSkipped': 'Can’t play “{title}”: skipped',
+  'library.unplayableStopped':
+    'Can’t play “{title}”: the file is damaged or missing',
   'library.metadataError': "FluidEQ could not read this file's tags.",
   'library.pending':
     'This file has been found and its details are still being read.',
@@ -316,6 +320,7 @@ const library = {
   'library.upNext.keepPlayingHint':
     'When the list runs out, keep going with more of the same genre, then a surprise when none is left',
   'library.upNext.surprise': 'Surprise me',
+  'library.upNext.surpriseBack': 'Back to what was playing',
   'library.upNext.surpriseHint':
     'Play a random song from your library, then more of its style',
   'library.upNext.surpriseStart':
@@ -415,6 +420,14 @@ const library = {
   'library.sound.turnOnSongs': 'Turn on Song sounds',
   'library.sound.offWhere':
     'You can switch it off again in Auto EQ on the EQ page.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'This song’s own',
+  'library.sound.ownAlbum': 'This album’s own',
+  'library.sound.ownGone':
+    '{count} of its filters are not in this FluidEQ and do not play.',
+  'library.sound.ownDelete': 'Delete this preset',
+  'library.sound.ownAdded':
+    'This FluidEQ has {count} filters newer than this tuning. Tune it again to use them.',
 } as const;
 
 export default library;

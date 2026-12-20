@@ -7,14 +7,13 @@ import {
   LibraryTagAlbumField,
   LibraryTagAlbumTitle,
 } from '../../library/tags/LibraryTagAlbumFields';
-import LibraryTagFileNames from '../../library/tags/LibraryTagFileNames';
 import LibraryTagSetCover from '../../library/tags/LibraryTagSetCover';
 import LibraryTagSetTools from '../../library/tags/LibraryTagSetTools';
 import LibraryTagSheet from '../../library/tags/LibraryTagSheet';
 import { proposalsFor, withFixes } from '../../library/tags/fixToSet';
 import { pendingChangesOf } from '../../library/tags/tagChanges';
 import type { IDraftCover } from '../../library/tags/tagDrafts';
-import { fileRenamesOf, exampleNameOf } from '../../library/tags/tagFileNames';
+import { fileRenamesOf } from '../../library/tags/tagFileNames';
 import { groupsOf } from '../../library/tags/tagGroups';
 import { FIELD_LABEL_KEYS } from '../../library/tags/tagLabels';
 import {
@@ -181,18 +180,9 @@ const TagSetPage = () => {
           onFinding={nothing}
           found={0}
           onState={nothing}
-          fileNames={
-            <LibraryTagFileNames
-              pattern={state.fileNames}
-              onPattern={nothing}
-              renames={renames}
-              exampleOf={(pattern) =>
-                sheets[0] === undefined
-                  ? undefined
-                  : exampleNameOf(state, sheets[0], pattern)
-              }
-            />
-          }
+          state={state}
+          renames={renames}
+          isComplete
         />
         <LibraryTagSheet
           groups={groups}

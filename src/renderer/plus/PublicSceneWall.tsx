@@ -1,6 +1,10 @@
 import { useEffect, useState, type RefObject } from 'react';
+import type { TLookPackKind } from 'common/lookPack';
 import type { IPublicScene } from 'common/publicScenes';
 import { resolveSceneName } from 'common/scenePacks';
+import Glyph from '../community/Glyph';
+import { KIND_GLYPH } from '../store/LookCard';
+import { kindKeyOf } from '../store/LookParts';
 import { useTranslation } from '../utils/I18nContext';
 import { useOnePlaying, useTileAttention } from '../utils/onePlaying';
 import useReducedMotion from '../utils/useReducedMotion';
@@ -12,6 +16,19 @@ export interface IWallStill {
   name: string;
   picture: string;
 }
+
+/** A look from the Store, its picture shipped with the app. */
+export interface IWallLook {
+  id: string;
+  kind: TLookPackKind;
+  name: string;
+  picture: string;
+}
+
+/** One place on the wall: a look, or a place a scene fills. */
+export type TWallPlace = IWallLook | 'scene';
+
+type TWallKind = TLookPackKind | 'scene';
 
 const bridge = () => window.electron?.ipcRenderer;
 
@@ -117,19 +134,52 @@ const usePublicClip = (
 };
 
 /**
+ * A place's class: the lead is larger and drifts (standing still while
+ * nobody can see it), and a look's kind sets where its picture is cropped.
+ */
+const placeClass = (kind: TWallKind, lead: boolean, shown: boolean) =>
+  `signed-out__scene is-${kind}${lead ? ` is-lead${shown ? '' : ' is-still'}` : ''}`;
+
+/**
+ * The words on a picture: what kind of thing it is, then its name. The kind
+ * reads first, so a theme or a knob is never taken for a scene.
+ */
+function WallCaption({
+  kind,
+  name,
+  spoken = true,
+}: {
+  kind: TWallKind;
+  name: string;
+  /** False where the press already says the name (a public scene's button). */
+  spoken?: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <figcaption aria-hidden={spoken ? undefined : true}>
+      <span className="signed-out__kind">
+        <Glyph name={kind === 'scene' ? 'looks' : KIND_GLYPH[kind]} />
+        {t(kind === 'scene' ? 'lookStore.kind.scene' : kindKeyOf(kind))}
+      </span>
+      <span className="signed-out__name">{name}</span>
+    </figcaption>
+  );
+}
+
+/**
  * One public scene: its poster, and its clip over it while the pointer or the
  * keyboard is on it. A press is the way in — an account, then the scene.
  */
 function PublicTile({
   scene,
   lead,
-  still,
+  shown,
   onOpen,
 }: {
   scene: IPublicScene;
   lead: boolean;
   /** The lead's drift stands still while nobody can see the wall. */
-  still: boolean;
+  shown: boolean;
   onOpen: () => void;
 }) {
   const { t, locale } = useTranslation();
@@ -140,7 +190,7 @@ function PublicTile({
   const clip = usePublicClip(scene, playing);
   return (
     <figure
-      className={`signed-out__scene${lead ? ` is-lead${still ? ' is-still' : ''}` : ''}${poster ? '' : ' is-waiting'}`}
+      className={`${placeClass('scene', lead, shown)}${poster ? '' : ' is-waiting'}`}
       onPointerEnter={handlers.onPointerEnter}
       onPointerLeave={handlers.onPointerLeave}
     >
@@ -155,27 +205,56 @@ function PublicTile({
         {poster && <img src={poster} alt="" draggable={false} />}
         {clip && <SceneClip url={clip} className="signed-out__scene-clip" />}
       </button>
-      <figcaption aria-hidden="true">{name}</figcaption>
+      <WallCaption kind="scene" name={name} spoken={false} />
+    </figure>
+  );
+}
+
+/** A picture shipped with the app: a look, or a frame of one of our scenes. */
+function ShippedTile({
+  kind,
+  name,
+  picture,
+  lead,
+  shown,
+}: {
+  kind: TWallKind;
+  name: string;
+  picture: string;
+  lead: boolean;
+  shown: boolean;
+}) {
+  return (
+    <figure className={placeClass(kind, lead, shown)}>
+      <img src={picture} alt="" />
+      <WallCaption kind={kind} name={name} />
     </figure>
   );
 }
 
 /**
- * The wall of six scenes on the Scenes page before signing in (Ivan,
- * 2026-12-01: "public scene pictures and clips for people not signed in"):
- * the gallery's most liked scenes, their real posters, and the clip of the
- * one the pointer or the keyboard is on. Where the catalog has fewer, the
+ * The wall on the Scenes page before signing in: what the Store holds, one
+ * picture of each kind, each naming its kind (Ivan, 2026-12-14, the signed-out
+ * welcome's option A, "the mixed mosaic with each picture naming its kind").
+ * The looks are pictures shipped with the app; a scene's place shows the
+ * gallery's most liked public scene, its real poster and the clip of the one
+ * the pointer or the keyboard is on (2026-12-01: "public scene pictures and
+ * clips for people not signed in"). Where the catalog has fewer, the scene
  * stills shipped with the app fill the rest, never one of the same scene
- * twice; with none at all (offline on a first launch) the wall is the stills
- * it always was. The six places are laid out from the first frame, so the
- * page never moves when the posters arrive.
+ * twice; with none at all (offline on a first launch) they are the scenes.
+ * Every place is laid out from the first frame, the looks already painted, so
+ * the page never moves when the posters arrive.
  */
 export default function PublicSceneWall({
+  places,
   stills,
   onOpen,
   shownRef,
   shown,
 }: {
+  /** In reading order; the first is the lead. */
+  places: readonly TWallPlace[];
+  /** Scene stills for the scene places the catalog leaves empty. */
   stills: readonly IWallStill[];
   onOpen: () => void;
   /**
@@ -186,45 +265,65 @@ export default function PublicSceneWall({
   shownRef: RefObject<HTMLDivElement | null>;
   shown: boolean;
 }) {
-  const scenes = usePublicScenes(stills.length);
-  if (scenes === undefined) {
-    return (
-      <div ref={shownRef} className="signed-out__wall" aria-busy="true">
-        {stills.map((still, index) => (
-          <figure
-            key={still.id}
-            className={`signed-out__scene is-waiting${index === 0 ? ' is-lead' : ''}`}
-          />
-        ))}
-      </div>
-    );
-  }
-  const listed = new Set(scenes.map((scene) => scene.sceneId));
-  const fill = stills
-    .filter((still) => !listed.has(still.id))
-    .slice(0, Math.max(0, stills.length - scenes.length));
+  const sceneCount = places.filter((place) => place === 'scene').length;
+  const scenes = usePublicScenes(sceneCount)?.slice(0, sceneCount);
+  const listed = new Set(scenes?.map((scene) => scene.sceneId));
+  const fill = stills.filter((still) => !listed.has(still.id));
+  let sceneAt = 0;
   return (
-    <div ref={shownRef} className="signed-out__wall">
-      {scenes.map((scene, index) => (
-        <PublicTile
-          key={`${scene.authorId}/${scene.sceneId}`}
-          scene={scene}
-          lead={index === 0}
-          still={!shown}
-          onOpen={onOpen}
-        />
-      ))}
-      {fill.map((still, index) => {
-        const lead = scenes.length === 0 && index === 0;
-        return (
-          <figure
+    <div
+      ref={shownRef}
+      className="signed-out__wall"
+      aria-busy={scenes === undefined ? true : undefined}
+    >
+      {places.map((place, index) => {
+        const lead = index === 0;
+        if (place !== 'scene') {
+          return (
+            <ShippedTile
+              key={place.id}
+              kind={place.kind}
+              name={place.name}
+              picture={place.picture}
+              lead={lead}
+              shown={shown}
+            />
+          );
+        }
+        const at = sceneAt;
+        sceneAt += 1;
+        if (scenes === undefined) {
+          return (
+            <figure
+              // eslint-disable-next-line react/no-array-index-key -- a scene place has no id until the catalog answers; its index is its place
+              key={`scene-${index}`}
+              className={`${placeClass('scene', lead, shown)} is-waiting`}
+            />
+          );
+        }
+        const scene = scenes[at];
+        if (scene) {
+          return (
+            <PublicTile
+              key={`${scene.authorId}/${scene.sceneId}`}
+              scene={scene}
+              lead={lead}
+              shown={shown}
+              onOpen={onOpen}
+            />
+          );
+        }
+        const still = fill[at - scenes.length];
+        return still ? (
+          <ShippedTile
             key={still.id}
-            className={`signed-out__scene${lead ? ` is-lead${shown ? '' : ' is-still'}` : ''}`}
-          >
-            <img src={still.picture} alt="" />
-            <figcaption>{still.name}</figcaption>
-          </figure>
-        );
+            kind="scene"
+            name={still.name}
+            picture={still.picture}
+            lead={lead}
+            shown={shown}
+          />
+        ) : null;
       })}
     </div>
   );

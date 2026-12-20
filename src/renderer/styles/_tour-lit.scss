@@ -431,3 +431,44 @@
     grid-template-rows: auto minmax(180px, 1fr);
   }
 }
+
+// *** The rest of a release (`MoreSlide`) ***********************************
+
+.tour-more {
+  align-content: start;
+  gap: calc(var(--tour-unit) * 1.4);
+  grid-template-rows: auto;
+}
+
+// Tiles of one width, as many to a row as fit, on a step of light and no
+// edge: there is nothing on them to press.
+.tour-more__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: calc(var(--tour-unit) * 0.7);
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, calc(var(--tour-unit) * 15)), 1fr)
+  );
+  list-style: none;
+
+  li {
+    display: grid;
+    align-content: start;
+    padding: calc(var(--tour-unit) * 0.9);
+    color: $text-muted;
+    border-radius: $radius-m;
+    background: color-mix(in srgb, $secondary-default 7%, transparent);
+    font-size: calc(var(--tour-unit) * 0.95);
+    gap: calc(var(--tour-unit) * 0.55);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  svg {
+    width: calc(var(--tour-unit) * 1.35);
+    height: calc(var(--tour-unit) * 1.35);
+    color: $secondary-light;
+  }
+}

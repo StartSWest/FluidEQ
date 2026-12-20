@@ -9,6 +9,7 @@ import os from 'os';
 import path from 'path';
 import { randomUUID } from 'crypto';
 import type { TStudioChatEntry } from '../../common/studioChat';
+import { readSkillPicks } from '../../common/studioSkillPicks';
 import { chatPictureFromDataUrl } from './chatPicture';
 import { readStreamLine } from './chatStream';
 import type { IChatTranscript } from './chatTranscript';
@@ -243,7 +244,9 @@ export interface IClaudeHistoryItem {
 /** A first line of the member's, short enough to name the chat by. */
 export const titleOf = (entries: readonly TStudioChatEntry[]) => {
   const first = entries.find((entry) => entry.kind === 'me')?.text ?? '';
-  const line = first.split(/\r?\n/)[0].trim();
+  // A message that began with picked skills is known by its words.
+  const { words } = readSkillPicks(first);
+  const line = (words.trim() || first).split(/\r?\n/)[0].trim();
   return line.length > TITLE_LENGTH
     ? `${line.slice(0, TITLE_LENGTH - 1).trimEnd()}…`
     : line;

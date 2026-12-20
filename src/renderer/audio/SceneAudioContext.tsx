@@ -8,12 +8,17 @@ export interface ISceneAudio {
   /**
    * The music as it is now. `stereo` wherever the capture it comes from is
    * in stereo — this window's own, or the window's relayed to a desktop
-   * background; a remote sender has none.
+   * background; a remote sender has none. `graphPoints` and `sampleRate`
+   * wherever the music is measured in this window (its capture, a demo
+   * song): the whole spectrum a scene hears is read from them
+   * (`sceneSpectrumFullLive.ts`), and music sent as points alone has only
+   * 20 Hz to 20 kHz to give.
    */
   readFrame():
-    | (Pick<ILiveFrame, 'points' | 'waveform' | 'sound'> & {
-        stereo?: readonly [number, number];
-      })
+    | (Pick<ILiveFrame, 'points' | 'waveform' | 'sound'> &
+        Partial<Pick<ILiveFrame, 'graphPoints' | 'sampleRate'>> & {
+          stereo?: readonly [number, number];
+        })
     | undefined;
 }
 

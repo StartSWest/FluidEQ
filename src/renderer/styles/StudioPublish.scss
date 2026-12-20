@@ -101,13 +101,13 @@ $fold: 1180px;
 // the categories, the weight — on one rhythm, its own column so a status
 // line that wraps there never moves the stage.
 //
-// The note crosses both columns, under them. It is the only thing here that
-// is WRITTEN — everything else is a picture to catch or a chip to press — and
-// in the right-hand column it had a third of the dialog and two lines, so a
-// full note scrolled inside its own box and its beginning could not be read
-// back before publishing. Across the foot it takes the whole width, holds all
-// of what may be typed at once, and sits where the eye already is on its way
-// to Publish.
+// The note stands under the scene, in its column. It is the only thing here
+// that is WRITTEN — everything else is a picture to catch or a chip to press —
+// and in the right-hand column it had a third of the dialog and two lines, so
+// a full note scrolled inside its own box. Across the foot of both columns it
+// waited for the taller one, the right, and left a hole under the scene (Ivan,
+// 2026-12-10: "move the notes up to cover that space"). The scene's column is
+// wide enough for all that may be typed at once.
 //
 // The container is the whole dialog, rail included: the columns fold once the
 // body beside the rail is too narrow for a scene worth judging and the covers
@@ -116,8 +116,11 @@ $fold: 1180px;
   display: grid;
   grid-template-areas:
     'camera side'
-    'note note';
+    'note side';
   grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+  // The right column spans both rows, and what it has over the two of them
+  // goes under the note, never between it and the scene.
+  grid-template-rows: auto minmax(0, 1fr);
   align-items: start;
   gap: $part-gap 36px;
   min-width: 0;
@@ -128,6 +131,7 @@ $fold: 1180px;
       'side'
       'note';
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
   }
 }
 
@@ -136,7 +140,8 @@ $fold: 1180px;
   grid-template-areas:
     'name name'
     'camera side'
-    'note note';
+    'note side';
+  grid-template-rows: auto auto minmax(0, 1fr);
 
   @container publish (max-width: #{$fold}) {
     grid-template-areas:
@@ -144,6 +149,7 @@ $fold: 1180px;
       'camera'
       'side'
       'note';
+    grid-template-rows: none;
   }
 }
 

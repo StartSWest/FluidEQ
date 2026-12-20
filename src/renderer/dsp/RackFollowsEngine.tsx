@@ -11,7 +11,9 @@ import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
 import { reportError } from '../utils/logger';
 import useMainOutputEditor from '../utils/useMainOutputEditor';
 import { useIsMainEdited } from '../utils/useMainEditorWhile';
+import { readOutputEditor } from '../utils/outputEditor';
 import { resolveDspPreset } from './dspPresetCatalog';
+import { keepHeldRackWithPreset } from './presetRackWithChip';
 import {
   holdRackForApo,
   rackHeldForApo,
@@ -46,7 +48,7 @@ import { applyDspSettings, persistDspSettings, readDspSettings } from './store';
 const RackFollowsEngine = () => {
   // Follows the answer `AppContent` holds rather than asking again.
   const status = useKnownAudioEngineStatus();
-  const { voicing } = useFluidEqLayers();
+  const { voicing, bypassed } = useFluidEqLayers();
   const engine = status?.engine ?? null;
   const previous = useRef(engine);
   const isMainEdited = useIsMainEdited();
@@ -96,6 +98,19 @@ const RackFollowsEngine = () => {
       held === settings.presetId &&
       !settings.enabled
     ) {
+      // Silenced on its chip in Also applied: the rack stays out with its
+      // preset and comes back with the chip, or the switch would bring half
+      // of a preset back behind a chip drawn switched off.
+      if (
+        bypassed.includes('voicing') &&
+        dspVoicingPresetId(voicing) === held
+      ) {
+        keepHeldRackWithPreset(
+          readOutputEditor().editor?.device.id ?? '',
+          held,
+        );
+        return;
+      }
       // The whole rack again, Game mode and all, rather than the switch alone:
       // the hold cleared what APO cannot use.
       const next = resolveDspPreset(held, settings);
@@ -104,7 +119,7 @@ const RackFollowsEngine = () => {
         persistDspSettings();
       }
     }
-  }, [engine, voicing, isMainEdited, enterMainEditor]);
+  }, [engine, voicing, bypassed, isMainEdited, enterMainEditor]);
 
   return null;
 };

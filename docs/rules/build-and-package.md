@@ -1,0 +1,112 @@
+# Builds, Jest, Equalizer APO, the installer and the weekly cold build
+
+Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+
+- **Jest will not start without a build.** `setupFiles` runs
+  `check-build-exists.ts`, which throws unless `dist` holds both bundles. Tests
+  pass locally only because a build is always lying around, so any new CI job
+  must run `pnpm build` before `pnpm test` — this is what the first weekly
+  build failed on.
+
+- **Everything in `vendor/equalizer-apo` ships unless filtered.** The
+  `extraResources` entry names its files explicitly for a reason: the APO
+  source archive lives in that directory and rode along once, adding 38MB to
+  every user's installer. It belongs in the release, not in the app.
+
+## Equalizer APO is bundled
+
+`pnpm package` runs `pnpm fetch-apo` first, which downloads the pinned
+installer into `vendor/` (gitignored) and verifies its SHA-256. A checksum
+mismatch is fatal on purpose — an installer we cannot identify is not one to
+run on somebody's machine. Bumping the version in
+`.erb/scripts/fetch-equalizer-apo.ts` means the hash and the byte count move
+with it, and so does the source archive published with the next release.
+
+`assets/nsis/installer.nsh` holds the two macros electron-builder inserts:
+
+- `customInstall` runs **after** the app files are extracted, so
+  `$INSTDIR\resources\equalizer-apo\` already exists by then.
+- `customUnInstall` runs **before** anything is deleted, and must stay wrapped
+  in `${IfNot} ${isUpdated}` — an update runs the old uninstaller first, and
+  asking whether to tear out the audio engine mid-update is both alarming and
+  wrong.
+
+APO's installer is run visibly and unmodified. Do not add silent flags: it
+attaches to individual audio endpoints and its Device Selector is where the
+user says which, so a silent install attaches to nothing and the equaliser
+looks broken.
+
+APO is now one of two engines, so setup asks first: an nsDialogs page declared
+at file scope in `installer.nsh` — **not** through `customPageAfterChangeDir`,
+which electron-builder only reaches from the assisted installer and this
+one-click build never includes — offers the FluidEQ Audio Processing Engine or
+Equalizer APO, and writes the answer to `audio-engine.json` in the installed
+app's data folder for it to read at startup. It is skipped, leaving both engines
+untouched, under `${Silent}`, under `${isUpdated}`, and whenever that file
+already exists.
+
+**The installed app's data folder is `%APPDATA%\fluideq-app`, not
+`%APPDATA%\FluidEQ`** — that one is `pnpm dev`'s. Electron names it after
+`release/app/package.json`, which has a `name` and no `productName`. Setup used
+to write the choice into `FluidEQ`, so the installed app never saw it: pick the
+FluidEQ Engine on a machine with Equalizer APO, and the engine got installed
+while the app came up on APO. `installer.nsh` now builds every path from
+`FLUIDEQ_DATA` (`$APPDATA\${APP_PACKAGE_NAME}`), and `installerPaths.test.ts`
+fails if a path is spelled by hand or the package grows a `productName`. And
+if the choice is ever missing while the engine is installed, the app picks the
+FluidEQ Engine rather than APO (`migrateAudioEnginePreference`).
+`customUnInstall` removes our engine first and without asking — it is ours, and
+`FluidEQ-Engine-Setup.exe uninstall` puts every output's effect list back — and
+only then asks the "Also uninstall Equalizer APO?" question, and only when APO
+is actually installed.
+
+Two things about that macro are easy to get wrong and were:
+
+- **What says the engine is installed is the installed DLL, not the helper.**
+  `FluidEQ-Engine-Setup.exe` ships in every build, so gating on it raised a
+  consent prompt on every uninstall — Equalizer APO users included — and then
+  told them to hand-run the removal of something they never had. The gate is
+  `$PROGRAMFILES64\FluidEQ Engine\FluidEQ-Engine.dll` (where `install_dir()`
+  puts it), and the helper is checked as well only because it is what does the
+  removing.
+- **A `MessageBox` in the uninstaller must not carry `/SD`.** electron-builder's
+  `un.onInit` runs `SetSilent silent` right after its own "are you sure" box, so
+  every ordinary one-click uninstall is silent by the time `customUnInstall`
+  runs, and NSIS answers a `/SD` box with its default instead of showing it.
+  `/SD IDNO` therefore meant the APO question was asked of nobody, always
+  answered No. The cost of dropping it is that a real `/S` uninstall now stops
+  on the box.
+
+Both helper runs go through `${StdUtils.ExecShellWaitEx}` and
+`${StdUtils.WaitForProcEx}` rather than `ExecShellWait`, which reports only
+through the error flag and cannot tell a helper that ran and failed from one
+that never started. The exit codes are the helper's own — 0 done, 1 bad command
+line, 2 consent declined, 3 ran and failed — and every run writes
+`FluidEQ Engine setup exited with code N` to the install log. `StdUtils.nsh` is
+included by electron-builder's shared header ahead of `installer.nsh`, so it is
+available in both the installer and the uninstaller pass; the plug-in hard-codes
+`SW_SHOWNORMAL`, which needs the helper to be a windowed-subsystem executable —
+one with no window ever shows nothing, rather than the console flash an
+earlier build had.
+
+The installer translations live in `assets/nsis/engine-strings.nsh`, pulled in with
+`!include /CHARSET=UTF8`. That is load-bearing: electron-builder passes
+`-INPUTCHARSET UTF8` for the main script only, so a BOM-less include is read
+in the machine's ANSI code page and every non-ASCII character arrives mangled.
+A BOM would also fix it and `pnpm typecheck:encoding` rejects one.
+
+## The weekly cold build
+
+`.github/workflows/weekly-build.yml` builds the whole thing from an empty
+checkout every Monday, and on demand via `gh workflow run weekly-build.yml`.
+It publishes nothing — `--publish never` is in the `package` script itself, and
+there is no upload step or token.
+
+It exists because the way this project most likely dies is not a decision to
+stop: it is a year of dependency churn, then a clean checkout that no longer
+builds, at which point no one can pick it up. AQUA stopped with a full roadmap
+and an open invitation to help; what it lacked was anything watching the tree.
+
+The cache is off deliberately. A warm cache answers "does this build for
+someone who already built it", which is not the question. If the job fails, fix
+the tree — do not fix the job by making it easier.

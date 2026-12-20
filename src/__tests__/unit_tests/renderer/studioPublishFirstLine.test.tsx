@@ -208,6 +208,42 @@ describe('FluidEQ’s ask for the line', () => {
   });
 });
 
+// Ivan, 2026-12-10: "make the agent preselect the best categories too".
+describe('the categories the chat would file the scene under', () => {
+  it('are asked for alone where the line is there, and Send never waits', async () => {
+    const { now, write, replyEnds } = setUp(
+      opened({ suggestedNotes: { en: LINE } }),
+    );
+    await act(async () => undefined);
+    expect(askStudioChatForNote).toHaveBeenCalledTimes(1);
+    expect(askStudioChatForNote).toHaveBeenLastCalledWith({
+      first: true,
+      categories: true,
+    });
+    expect(now()?.noteWriting).toBeUndefined();
+    write({
+      description: '',
+      whatsNew: LINE,
+      categories: ['music', 'still-life'],
+    });
+    await replyEnds();
+    expect(now()?.suggestedCategories).toEqual(['music', 'still-life']);
+    expect(askStudioChatForNote).toHaveBeenCalledTimes(1);
+  });
+
+  it('are never asked for where they are known, or the scene is in the gallery', async () => {
+    setUp(
+      opened({
+        suggestedNotes: { en: LINE },
+        suggestedCategories: ['music'],
+      }),
+    );
+    setUp(opened({ suggestedNotes: { en: LINE }, published: PUBLISHED }));
+    await act(async () => undefined);
+    expect(askStudioChatForNote).not.toHaveBeenCalled();
+  });
+});
+
 describe('a line written while the dialog is open', () => {
   it('reaches the box at once, with no reply and no reopen', async () => {
     const { now, write, notesChange, readStudioNotes } = setUp(opened());

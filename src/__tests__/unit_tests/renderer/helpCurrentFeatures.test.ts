@@ -27,6 +27,7 @@ import { buildHelpIndex, searchHelp } from 'renderer/help/helpSearch';
 const DETAILS: readonly [HelpChapterId, TranslationKey][] = [
   ['dynamics', 'dsp.dynamics.title'],
   ['deesser', 'dsp.deEsser.title'],
+  ['knobeq', 'dsp.knobEq.title'],
   ['normalizer', 'dsp.normalizer.title'],
   ['crossfade', 'dsp.crossfade.title'],
   ['gamefilter', 'dsp.footsteps.title'],

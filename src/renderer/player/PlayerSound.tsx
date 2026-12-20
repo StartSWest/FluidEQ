@@ -14,10 +14,12 @@ import EqToolGroup from '../eq/EqToolGroup';
 import MenuIcon from '../icons/MenuIcon';
 import { useFluidEqContext } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
+import usePowerKey from '../utils/powerKey';
 import useEqualizerPower from '../utils/useEqualizerPower';
 import MiniBands from './MiniBands';
 import PlayerAddBand from './PlayerAddBand';
 import PlayerIcon from './PlayerIcon';
+import PlayerPunch from './PlayerPunch';
 import PlayerTone from './PlayerTone';
 import PlayerToolRow from './PlayerToolRow';
 import PlayerViewTools from './PlayerViewTools';
@@ -68,7 +70,8 @@ const BandsTools = ({
  * after FluidEQ's own switch, and the fold at its right end, as Up next's
  * is. The preset is the flat preset menu and not a third face: "no es una
  * page, solo una option there, a flat option dropdown menu". Open: the
- * faders or the tone dials, and under them that tab's tools.
+ * faders or the tone dials, Punch's line under either (`PlayerPunch`), and
+ * under it that tab's tools.
  *
  * No curve screen above the faders: the picture at the top of the amp is
  * already one (Ivan: "dont show double graph").
@@ -81,6 +84,8 @@ const PlayerSound = ({
   const { t } = useTranslation();
   const { filters, voicing } = useFluidEqContext();
   const power = useEqualizerPower();
+  // The key that goes with the knob the amp wears (`powerKey.tsx`).
+  const powerKey = usePowerKey();
   const { sound, setSound } = usePlayerSound();
   const headRef = useRef<HTMLDivElement>(null);
   // A touch of a fader or a dial shows the curves over the top panel
@@ -147,7 +152,7 @@ const PlayerSound = ({
             (Ivan, 2026-11-27: "put the EQ power button to the left"). */}
         <button
           type="button"
-          className="player-sound__power"
+          className={`player-sound__power${powerKey.className}`}
           aria-pressed={power.isEnabled}
           aria-label={t('sidebar.systemEq')}
           title={t('player.eq.onHint')}
@@ -156,6 +161,7 @@ const PlayerSound = ({
             power.toggle().catch(() => undefined);
           }}
         >
+          {powerKey.layers}
           <PlayerIcon name="power" />
         </button>
         <div
@@ -224,6 +230,7 @@ const PlayerSound = ({
           {sound.face === 'bands' && (
             <>
               <MiniBands />
+              <PlayerPunch />
               <BandsTools onOpenPage={onOpenPage} />
             </>
           )}

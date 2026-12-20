@@ -1,0 +1,616 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'constant' as *;
+@use 'framePanes' as *;
+@use 'plateTokens' as *;
+@use 'sliderPaneFace' as *;
+@use 'theme' as *;
+
+// THE EQUALISER AND THE RACK ARE ONE DEVICE (Ivan, 2026-12-14: "fix borders so
+// the whole UI with the graph, the sliders and the DSP card looks like the
+// same thing ... so all looks from the same device"; "we don't need the inner
+// border in the DSP card, it should be the whole thing"; shown three ways on
+// the Equaliser with the graph open under it, he took the second, "la 2").
+//
+// The EQ page and the rack's page each stood on section cards: the page's,
+// the graph's, and on the rack's page a stage's own card inside the page's,
+// so a worn DSP skin was a wooden card in a grey page beside a grey graph.
+// Now ONE plate lies under the whole centre column on those two pages - the
+// chain's bar, the rail, the stage, the graph's tabs and the sliders stand on
+// it with no ground or edge of their own - and the graph is its screen, from
+// side to side behind the bezel a stage's picture has.
+//
+// THE PLATE IS THE WINDOW THEME'S (Ivan, the same day, shown the plate in a
+// DSP skin's wood: "those skins are from the window's theme; what I want
+// with DSP is the UI format and possibly a skin inside the DSP's own card",
+// "otherwise there is no point in having a DSP skin"). The worn theme
+// dresses all of it at once (`--plate-*`, `store/wornLooks.ts`), and with no
+// theme it is the window's own colours. A DSP skin never reaches it: it
+// makes the stage a device standing on the plate (`_dspStageCard.scss`).
+//
+// The plate is drawn once, behind the column's boxes, rather than by each
+// box: a skin's grain laid box by box started again at every seam.
+//
+// Not under a Plus scene running up the column (the picture is the page's
+// face there, `SceneColumn.scss`) and not with the graph full screen, a frame
+// of its own. Only while the rack's page is the rack: the paused page a
+// game's own sound puts there is a plain page on its card.
+//
+// Two `:has()` side by side, never one inside the other: a nested one is
+// not valid, and inside a forgiving `:is()` it was dropped without a word,
+// which left the rack's page off the plate.
+$eq-page: ':has(> .middle-content > .workspace-tab-panel--eq)';
+$rack-page: ':has(> .middle-content > .workspace-tab-panel--dsp > .workspace-tab-panel__scroll > .dsp-studio)';
+//
+// The window's own column (`.app-workspace`'s child) and no other: Help draws
+// the EQ page in frames of its own with the same classes, some with no head
+// or graph over the page, where a plate measured for the window's column
+// would stand 8px short of the page's top.
+$column: '.app-workspace > .center-workspace:not(.is-graph-full):is(#{$eq-page}, #{$rack-page})';
+$on-plate: ':root:not(.is-scene-column) #{$column}';
+
+// A fitting's room in a corner: its inset and its size (`lookPackFrameCss.ts`),
+// and never less than the seam's.
+:root[data-theme-plate][data-frame-fitting] {
+  --plate-corner-room: max(
+    var(--plate-seam-room, 0px),
+    calc(var(--frame-fitting-inset, 0px) + var(--frame-fitting-size, 0px))
+  );
+}
+
+// A card's corner less its edge: what stands inside the plate's edge and
+// reaches it turns with it.
+$plate-inner-radius: $frame-inner-radius;
+
+#{$on-plate} {
+  @include plate-tokens(plate);
+
+  // Where the column's cards stood: 8px under the titlebar, out to the
+  // column's sides, 10px over its foot (`App.scss`, the section card pages).
+  // The column is its own stacking context (`contain: layout`), so this lies
+  // under everything in it and over nothing outside it. In a worn theme's
+  // frame the column's boxes stand half a gap in from each side pane
+  // (`ThemeFrame.scss`), and the plate with them.
+  &::before {
+    position: absolute;
+    z-index: -1;
+    box-sizing: border-box;
+    inset: $pane-top var(--frame-half, 0px) $pane-foot;
+    // The theme's rim where it names one, the same as its side panes'
+    // (`_framePanes.scss`), and the plate's edge where it does not.
+    @include pane-rim(var(--stage-edge));
+    border-radius: $frame-radius;
+    @include plate-ground(plate);
+    content: '';
+    pointer-events: none;
+  }
+
+  // The column's boxes keep their place and their edges' width, so nothing
+  // moves, and give up their own face and edge to the plate.
+  > .center-head,
+  > .graph-wrapper,
+  > .middle-content
+    > .workspace-tab-panel:is(
+      .workspace-tab-panel--eq,
+      .workspace-tab-panel--dsp
+    ) {
+    border-color: transparent;
+    background: none;
+  }
+
+  // And turn their corners with the plate's, as every page does with its
+  // pane (`ThemeFrame.scss`): the EQ and rack pages kept the card's own 8px
+  // and clipped to it, so in a theme framed square the bands' ground ended
+  // in a rounded corner on the play bar where every other page met it flat
+  // (Ivan, 2026-12-16: "in the main EQ it has rounded borders"). Where the
+  // graph's card stands over the page, or under it, the corners against it
+  // are square: that side is the graph's, not the plate's edge.
+  > .middle-content > .workspace-tab-panel:is(.workspace-tab-panel--eq, .workspace-tab-panel--dsp) {
+    border-radius: $plate-inner-radius;
+  }
+
+  &.is-graph-first:has(> .graph-wrapper)
+    > .middle-content
+    > .workspace-tab-panel:is(.workspace-tab-panel--eq, .workspace-tab-panel--dsp) {
+    border-radius: 0 0 $plate-inner-radius $plate-inner-radius;
+  }
+
+  &:has(> .graph-wrapper):not(.is-graph-first)
+    > .middle-content
+    > .workspace-tab-panel:is(.workspace-tab-panel--eq, .workspace-tab-panel--dsp) {
+    border-radius: $plate-inner-radius $plate-inner-radius 0 0;
+  }
+
+  // *** The screen ********************************************************
+
+  // The graph is the plate's screen from side to side: the screen's fill
+  // behind the drawing and a pixel of the theme's rule over and under it.
+  // No graticule: the graph draws its own grid. Not the bezel of a theme's
+  // screens (the rack's screens keep theirs): at a theme's 4 or 5px it read
+  // as a fat band under every head (Ivan, 2026-12-17: "I think it need to
+  // have a line but not that fat", "this is a problem in all themes").
+  > .graph-wrapper > .graph-plot {
+    border: solid var(--stage-rule);
+    border-width: 1px 0;
+    background: var(--stage-screen) padding-box;
+  }
+
+  // Under its page the screen ends on the plate's own foot, which is its
+  // edge there.
+  &:not(.is-graph-first) > .graph-wrapper > .graph-plot {
+    border-bottom-width: 0;
+  }
+
+  // *** The bands *********************************************************
+
+  // The EQ page's head over its screen. No rule under it: the bezel is the
+  // line.
+  // A theme's page band, where it names one (`ThemePageBand.scss`), is
+  // this head's and the rack's bar's too, so every page's top is one band.
+  > .center-head {
+    border-radius: $plate-inner-radius $plate-inner-radius 0 0;
+    background: var(--frame-page-band, var(--stage-band)) padding-box;
+  }
+
+  // The rack page's head ends on the same line as the EQ page's, so the
+  // two heads read as one part of the plate (Ivan, 2026-12-17, Blued Steel:
+  // "make both top header on DSP and eq the same style and border").
+  // Its band is a theme's page band, as every other page's top is: with
+  // none named, the bar stands on the plate, and the EQ page's head alone
+  // keeps the stage's band (Ivan, 2026-12-18, Arcade: "Remove the
+  // background color on the header bar for the DSP. Only the main EQ page
+  // will have that header background").
+  //
+  // Its line too is the other pages': a theme's page rule where it names a
+  // page band, and none where the other pages under its top row have none
+  // (Ivan, 2026-12-18: "either DSP have it and all other pages have it, or
+  // none of them have it. So DSP needs to behave same as the other pages").
+  // The EQ page's head alone keeps a look of its own.
+  .dsp-studio__bar {
+    border-bottom: 1px solid var(--frame-page-rule, transparent);
+    background: var(--frame-page-band, none) padding-box;
+    box-shadow: none;
+  }
+
+  // And as tall as the EQ page's head, whose band its pills' row sets at
+  // 46px (measured, 2026-12-17): the rack's bar stood 54px, its own 48px row
+  // and 8px of air over and under it, so the line under it fell 8px lower
+  // than the EQ page's on the same plate (Ivan: "make sure dsp and main we
+  // have same top bar width and height", "and same style in all themes").
+  .dsp-studio .dsp-header-line {
+    min-height: 46px;
+    padding-block: 0;
+  }
+
+  // One line everywhere: a pixel of the theme's rule under both heads, over
+  // and under the graph and under the EQ page's row of tabs. A bezel's pixel
+  // showed against the graph's black but melted into the plate, and the
+  // rack page's head had no line at all (Ivan, 2026-12-17: "put a border
+  // there ... same as in the main eq top options bar").
+
+  // THE RACK PAGE ON THE PLATE (Ivan, 2026-12-17, Chronograph and Blued
+  // Steel: "the dsp crap borders", "why the dsp skin card is square when the
+  // other windows are rounded"). The stage list stands on the plate with no
+  // rule down its side, a full-height line the other pages never draw, and
+  // the stage's card takes the panes' corner.
+  .studio-rail {
+    border-right-color: transparent;
+    box-shadow: none;
+  }
+
+  .dsp-card {
+    border-radius: $frame-inner-radius;
+  }
+
+  .dsp-card > .dsp-card-header {
+    border-radius: max(0px, calc(#{$frame-inner-radius} - 1px))
+      max(0px, calc(#{$frame-inner-radius} - 1px)) 0 0;
+  }
+
+  // A row of tabs is a band across the plate. The EQ page's own row stands
+  // under the screen, whose line is over it, and over the sliders, and ends
+  // on the same line as the heads (Ivan,
+  // 2026-12-17: "fix the buttom line on the slider top pane to be also as
+  // the other lines in other pages").
+  > .middle-content
+    > .workspace-tab-panel.workspace-tab-panel--eq
+    > .workspace-tab-panel__row
+    > .eq-layer-tabs {
+    border-top: 0;
+    border-bottom: 1px solid var(--stage-rule);
+    background: var(--frame-page-band, var(--stage-band)) padding-box;
+    box-shadow: none;
+  }
+
+  // The graph's card under a page: the seam between the page and the card is
+  // a rule, the card's own top edge, and the row carries that rule's second
+  // line on its first pixel (laid on the wrapper it would lie under the
+  // row's band). Over the screen the row draws no rule of its own, the bezel
+  // being the line; over a tab's page it does.
+  //
+  // On the EQ page only. Under the rack's page the graph's row is the one
+  // every other page has under its page, the Library's: no band and no rule
+  // of the plate's; there the band's two lines stood over and under the row
+  // (Ivan, 2026-12-18, Bauhaus, the rack's page against the Library's: "on
+  // DSP it is showing the two borders, I don't like that", "for the main
+  // page yes, I want that border, in the rest of the pages no").
+  &#{$eq-page}:not(.is-graph-first)
+    > .graph-wrapper:is(.has-card-head, .graph-card-panel) {
+    border-top-color: var(--stage-rule);
+  }
+
+  &#{$eq-page} > .graph-wrapper.has-card-head .eq-layer-tabs {
+    border-bottom-color: transparent;
+    background: var(--frame-page-band, var(--stage-band));
+    box-shadow: inset 0 1px 0 var(--stage-relief);
+  }
+
+  &#{$eq-page} > .graph-wrapper.graph-card-panel .eq-layer-tabs {
+    border-bottom: 1px solid var(--stage-rule);
+    background: var(--frame-page-band, var(--stage-band));
+    box-shadow:
+      inset 0 1px 0 var(--stage-relief),
+      0 1px 0 var(--stage-relief);
+  }
+
+  // *** The sliders' ground ***********************************************
+
+  // ONE GROUND PER SECTION (Ivan, 2026-12-14, a theme's sliders on its
+  // plate: "the slider pane on top of the skin, double bg, not good", then
+  // "the slider pane needs to cover the full thing, not just the card"). A
+  // Store slider's face was laid on the bands' own box, a card 11px inside
+  // the section with the plate's material round it: two grounds, one on the
+  // other. On the plate the face is the section's: under the row of tabs,
+  // the EQ page's lower part and the graph card's panel wear it from side to
+  // side and down to the plate's foot, inside the plate's edge, and the
+  // bands' box draws none. Under the tabs and not behind them: their band
+  // is see-through, made to stand on the plate, and a dark face behind it
+  // on a light window left dark words on a grey band. With no Store slider
+  // worn, or its pane given up for the app's, every layer of the face is
+  // see-through and the section is the plate.
+  //
+  // ONLY WHILE THE SECTION HOLDS THE BANDS (Ivan, the same day, a theme whose
+  // sliders bring a pale gold face into a dark window: "some themes don't
+  // look good, text vs bg"). The section is the Preset tab's and the Tone
+  // tab's too, and the face lay under them as well: a panel brings its own
+  // inks for the sliders' scale and readouts and none for anything else, so
+  // the Tone knobs' names and the whole Preset page were the plate's pale
+  // words on pale gold, 1:1 measured. Those two are written for the plate and stand
+  // on it.
+  > .middle-content
+    > .workspace-tab-panel.workspace-tab-panel--eq
+    > .workspace-tab-panel__scroll:has(> .main-content),
+  > .graph-wrapper.graph-card-panel
+    > .graph-card-panel__scroll:has(> .main-content) {
+    @include slider-pane(
+      var(
+        --plate-base,
+        color-mix(in srgb, #{$surface-block} 70%, #{$surface-panel})
+      )
+    );
+    border-radius: 0 0 $plate-inner-radius $plate-inner-radius;
+  }
+
+  // The EQ page's bands stand 10px under their tabs and 12px over the
+  // page's foot, the page's own gap and padding (`App.scss`). On the plate
+  // the box that holds the bands keeps that air inside itself instead, so
+  // its ground starts at the tabs and ends at the foot, and the bands stay
+  // exactly where they were.
+  > .middle-content > .workspace-tab-panel.workspace-tab-panel--eq {
+    gap: 0;
+    padding-bottom: 0;
+
+    > .workspace-tab-panel__scroll {
+      padding-top: 10px;
+      padding-bottom: 12px;
+    }
+  }
+
+  .main-content {
+    // Inside a seam's room at its sides and its foot, as the screen is.
+    margin: 0 var(--plate-seam-room, 0px) var(--plate-seam-room, 0px);
+    background: none;
+  }
+
+  // *** A seam's room *****************************************************
+
+  // A THEME'S SEAM IS STITCHED OVER THE PLATE, AND WHAT STANDS ON THE PLATE
+  // KEEPS CLEAR OF IT (Ivan, 2026-12-14, a stitched leather theme: "that
+  // seam I like, but we need a way to make sure the UI doesn't go over it,
+  // and also in the graphs"). The seam lies 7px inside the plate's edge and
+  // nothing reserved its place: the graph's scale, the page bar's chips and
+  // the readouts ran over it. A theme that draws one says how much room it
+  // takes (`--plate-seam-room`, `lookPackCss.ts`); with none it is nothing,
+  // and every rule below leaves each box exactly where it was.
+  //
+  // Grounds run under the seam to the plate's edge, as a material stitched
+  // through; what is read or pressed keeps inside. Each box makes its room
+  // where it has none of its own to give up: the head keeps its one-pixel
+  // edge and adds to it, a row of tabs and the chain's bar take a border of
+  // no colour, the screen and the rack's page stand in by a margin.
+  padding-top: var(--plate-seam-room, 0px);
+
+  > .center-head {
+    border-right-width: calc(1px + var(--plate-seam-room, 0px));
+    border-left-width: calc(1px + var(--plate-seam-room, 0px));
+  }
+
+  .eq-layer-tabs {
+    border-right: var(--plate-seam-room, 0px) solid transparent;
+    border-left: var(--plate-seam-room, 0px) solid transparent;
+  }
+
+  // The screen runs from side to side of the plate, in by a seam's room
+  // alone: a seam runs the whole side, a fitting only sits in a corner.
+  // Standing in by a fitting's room as well left a strip of plate down both
+  // sides of a graph that reached no corner (Ivan, 2026-12-17, Blued Steel:
+  // "it needs to fit fully no gap on the side").
+  > .graph-wrapper > .graph-plot {
+    margin-right: var(--plate-seam-room, 0px);
+    margin-left: var(--plate-seam-room, 0px);
+  }
+
+  // Its two level scales keep where they stood beside a theme's fittings,
+  // the screen under them reaching the plate's sides (Ivan, 2026-12-17:
+  // "keep labels there due to the screw just expand the content ... while
+  // keeping the accurate position and values for graph"). Only the figures
+  // move in, by what a fitting takes beyond the seam's room; every level
+  // and frequency on the screen stays on its own scale. d3 names the side
+  // a scale reads from on its group: `start` reads rightward from the
+  // left edge, `end` leftward from the right.
+  > .graph-wrapper .chart-axis--inside {
+    --scale-inset: calc(
+      var(--plate-corner-room, 0px) - var(--plate-seam-room, 0px)
+    );
+  }
+
+  > .graph-wrapper .chart-axis--inside[text-anchor='start'] text {
+    translate: var(--scale-inset) 0;
+  }
+
+  > .graph-wrapper .chart-axis--inside[text-anchor='end'] text {
+    translate: calc(-1 * var(--scale-inset)) 0;
+  }
+
+  // Under its page the screen is the plate's last part and runs to its
+  // foot, in by a seam's room alone, as at its sides: a theme's fittings sit
+  // on the screen's lower corners. It was raised by a fitting's whole room
+  // so "-80 dB" stood clear of the screw, which left a strip of plate across
+  // the whole foot (Ivan, 2026-12-17: "you're pushing the entire thing up,
+  // leaving a gap ... the graph needs to cover everything"). The figures at
+  // the screen's sides already stand in from its corners by the fitting's
+  // room (`--scale-inset` above), which is what keeps them off the screws.
+  &:not(.is-graph-first) > .graph-wrapper > .graph-plot {
+    margin-bottom: var(--plate-seam-room, 0px);
+  }
+
+  // The rack's page, its bar, rail and stage together; at the plate's foot
+  // too while no graph stands under it. No side edges: kept as the column's
+  // boxes keep theirs (above), the page's see-through pixel stood between
+  // the end of its bar's line and the plate's rim, so the line stopped a
+  // pixel short of the side (Ivan, 2026-12-18, Bauhaus: "the DSP page has
+  // that little pixel at the end, the border doesn't reach the right side").
+  > .middle-content > .workspace-tab-panel.workspace-tab-panel--dsp {
+    margin-right: var(--plate-seam-room, 0px);
+    margin-left: var(--plate-seam-room, 0px);
+    border-right-width: 0;
+    border-left-width: 0;
+  }
+
+  // No graph under it is no graph after it: Tune with AI's pane hangs from
+  // the column after the page too (`SoundChatColumn`), and `:last-child`
+  // lost the room at the foot the moment it opened, so the pane ran down
+  // over the seam to the plate's edge.
+  //
+  // On top of the plate's own foot, not in its place: the page stood on the
+  // column's foot, the plate's foot over it (`$pane-foot`), and what the
+  // page draws down its height ran past the plate's edge into the gap over
+  // the bar (Ivan, 2026-12-16, Bauhaus, the rack's page with its graph put
+  // away, the rail's hairline circled where it crossed the plate's foot:
+  // "that line overflow").
+  > .middle-content:not(:has(~ .graph-wrapper))
+    > .workspace-tab-panel.workspace-tab-panel--dsp {
+    margin-bottom: calc(#{$pane-foot} + var(--plate-seam-room, 0px));
+  }
+}
+
+// Under a worn theme the rack's page stands inside the rim's lines at its
+// side as well: Tune with AI's pane stands at the page's side (below).
+:root[data-theme-plate]:not(.is-scene-column)
+  #{$column}
+  > .middle-content
+  > .workspace-tab-panel.workspace-tab-panel--dsp {
+  margin-right: calc(#{$pane-rim-room} + var(--plate-seam-room, 0px));
+}
+
+// TUNE WITH AI'S PANE STANDS INSIDE THE PLATE'S RIM (Ivan, 2026-12-15, the
+// rack's page in a stitched theme with the pane open, both ends of the line
+// between them circled). The pane is the one box on the plate with a face
+// of its own that reaches the plate's side and foot: it covered the rim's
+// lines there and, over a graph's card, the seam too, so the rim stopped
+// short at its corner. Under a worn theme it ends inside them both, the
+// graph's foot or not, and gives up its own edge at the side and the foot
+// to the plate's, as the plate's other boxes do, turning its corner inside
+// the plate's. On every page it stands in, not the rack's alone: beside
+// the Library it ran over the pane's rim to the window's ground (Ivan,
+// 2026-12-17: "fix tune with AI pane in all themes").
+:root[data-theme-plate]:not(.is-scene-column)
+  .app-workspace
+  > .center-workspace:not(.is-graph-full)[data-sound-chat='beside']
+  > .sound-chat-column {
+  bottom: max(
+    var(--sound-chat-bottom, 0px),
+    calc(#{$pane-foot} + #{$pane-rim-room} + var(--plate-seam-room, 0px))
+  );
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-bottom-right-radius: max(
+    0px,
+    calc(var(--frame-radius, #{$card-radius}) - #{$pane-rim-room})
+  );
+}
+
+// Beside the Library it starts at the pane's own top, and turns the pane's
+// corner there too.
+:root[data-theme-plate]:not(.is-scene-column)
+  .app-workspace
+  > .center-workspace:not(.is-graph-full)[data-sound-chat='beside']:has(
+    > .middle-content > .library-page
+  )
+  > .sound-chat-column {
+  border-top-right-radius: max(
+    0px,
+    calc(var(--frame-radius, #{$card-radius}) - #{$pane-rim-room})
+  );
+}
+
+// Joined, there is no rim to stand inside: it runs down to the bar, as the
+// page beside it does.
+:root[data-theme-plate][data-frame-joined]:not(.is-scene-column)
+  .app-workspace
+  > .center-workspace:not(.is-graph-full)[data-sound-chat='beside']
+  > .sound-chat-column {
+  bottom: max(var(--sound-chat-bottom, 0px), var(--plate-seam-room, 0px));
+}
+
+// Joined (`ThemeFrame.scss`), the plate gives up its rim as every pane does:
+// the side panes draw the seams.
+:root[data-theme-plate][data-frame-joined]:not(.is-scene-column)
+  #{$column}::before,
+:root[data-theme-plate][data-frame-joined]:not(.is-scene-column)
+  #{$column}::after {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+// With no rim there is no rim's room to keep: the rack's page stood 2px in
+// from the plate's side for lines that were not drawn, and the strip showed
+// between its bar and the sound panel's seam, the one page in a joined
+// theme with a gap there (Ivan, 2026-12-17, Cork board: "dsp page has
+// different 1px border gap vs the other pages").
+:root[data-theme-plate][data-frame-joined]:not(.is-scene-column)
+  #{$column}
+  > .middle-content
+  > .workspace-tab-panel.workspace-tab-panel--dsp {
+  margin-right: var(--plate-seam-room, 0px);
+}
+
+// Nor the edge's own pixel: the page's edge is given up to the plate's,
+// which a joined theme does not draw, and what stands in the page (the
+// rack's bar, the bands' ground) stood that pixel in from the seam, a line
+// of the plate's face beside it that no other page has.
+:root[data-theme-plate][data-frame-joined]:not(.is-scene-column)
+  #{$column}
+  > .middle-content
+  > .workspace-tab-panel:is(
+    .workspace-tab-panel--eq,
+    .workspace-tab-panel--dsp
+  ) {
+  border-width: 0;
+}
+
+// The seam itself, over every ground on the plate and under no pointer.
+// Only a worn theme has one, so only a worn theme gets the layer. The
+// theme's rim is drawn on it too, over the plate's boxes, as it is over
+// every other page (`ThemeFrame.scss`): under them, the rack's graph card
+// laid the theme's material over the rim's inner line and its sides and
+// foot had no edge (Ivan, 2026-12-17, Deep sea: "also graph when open on
+// dsp doesn't have the border").
+:root[data-theme-plate]:not(.is-scene-column) #{$column}::before {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:root[data-theme-plate]:not(.is-scene-column) #{$column}::after {
+  position: absolute;
+  // Over Tune with AI's pane as well (`ThemeFrame.scss`).
+  z-index: 3;
+  inset: $pane-top var(--frame-half, 0px) $pane-foot;
+  box-sizing: border-box;
+  @include pane-rim(var(--stage-edge));
+  border-radius: $frame-radius;
+  outline: 1px dashed var(--plate-stitch, transparent);
+  outline-offset: -7px;
+  content: '';
+  pointer-events: none;
+}
+
+// And the theme's fittings in its corners, on the same layer.
+:root[data-theme-plate][data-frame-fitting]:not(.is-scene-column)
+  #{$column}::after {
+  @include pane-fittings;
+}
+
+// A worn theme's own inks for the quiet words on its plate: where the
+// plate's MATERIAL is the ground, and nowhere else. That is the whole EQ
+// page, and under the rack's page the graph's card alone: the chain's bar
+// and the list of stages stand on the pane's calm face there
+// (`ThemeFrame.scss`), as the Mic page's do, and are written in the
+// window's inks as the Mic page's are. In the plate's they were a light
+// plate's greys on a pane a third darker, 3.4:1 in the list of stages.
+$material: '.app-workspace > .center-workspace:not(.is-graph-full)#{$eq-page}, .app-workspace > .center-workspace:not(.is-graph-full)#{$rack-page} > .graph-wrapper';
+
+:root[data-theme-plate]:not(.is-scene-column) :is(#{$material}) {
+  --text-muted: var(--plate-ink-muted);
+  --text-faint: var(--plate-ink-faint);
+}
+
+// And on a light window the accent as words, held to what reads on the
+// theme's light plate (`plate-ink`, `_plateTokens.scss`).
+:root[data-theme-plate][data-window-ink='dark'] .app-workspace {
+  @include plate-ink-outside;
+}
+
+:root[data-theme-plate][data-window-ink='dark']:not(.is-scene-column)
+  :is(#{$material}) {
+  @include plate-ink(plate);
+}
+
+// *** With no theme worn *************************************************
+
+// The page heads stand on the page, as the Mic page's does: no band of
+// their own, one hairline under the top row and none lower (Ivan, 2026-12-17, with no theme: "the dsp and main eq page has
+// border different than other pages", "darker no, it has to be like on Mic,
+// and we have to change the DSP too"). A worn theme keeps its band: it
+// chooses the head's ground, not the window.
+$no-theme: ':root:not([data-theme-frame]):not(.is-scene-column) #{$column}';
+
+#{$no-theme} > .center-head,
+#{$no-theme} .dsp-studio__bar {
+  border-bottom-color: color-mix(in srgb, #{$edge-tint} 8%, transparent);
+  background: none;
+  box-shadow: none;
+}
+
+// With no theme the plate is the other pages' card: their edge, face and
+// corner (`section-card`), so the EQ and rack pages stand in the same frame
+// as Mic, Gaming Lab and the Library (Ivan, 2026-12-17: "the outer card, the
+// border, has to match the other windows, like Mic").
+#{$no-theme}::before {
+  border-color: $card-edge;
+  border-radius: $card-radius;
+  background: $surface-section;
+  box-shadow: none;
+}
+
+// And the rack's rail keeps its line to the page, in the Mic page's hair:
+// the plate took it away ("in DSP the left panel's splitter is not seen").
+#{$no-theme} .dsp-studio .studio-rail {
+  border-right-color: color-mix(in srgb, #{$edge-tint} 8%, transparent);
+  box-shadow: none;
+}
+
+// With no theme, the line under the EQ page's head (the screen's top edge)
+// and the graph's rules are the pages' one hairline colour, as every other
+// line the window draws (Ivan, 2026-12-17: "on the main EQ that header
+// under-line colour is not good, put the one we use, and the graph lines the
+// same colour"). The major rules were the theme ink's 15% and the edge the
+// plate's 22%; the minor rules already sit at the hairline's 8%.
+#{$no-theme} > .graph-wrapper > .graph-plot {
+  --rule-major: color-mix(in srgb, #{$edge-tint} 8%, transparent);
+  border-color: color-mix(in srgb, #{$edge-tint} 8%, transparent);
+}

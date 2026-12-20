@@ -60,7 +60,9 @@ interface IChatSessionsDeps {
    * again (`planUsage.ts`), never asked of this chat's own Claude Code, which
    * keeps the sign-in it started with.
    */
-  answered?(): void;
+  answered?(projectId: string): void;
+  /** A project's Claude Code ended: what it was asked goes unanswered. */
+  gone?(projectId: string): void;
   /**
    * FluidEQ's agent skills as it ships them (`studioSkills.ts`): the plugin
    * folder Claude Code loads, and a hash of what they say.
@@ -89,6 +91,20 @@ interface IChatSessionsDeps {
    * Code started on the account signed in now.
    */
   retired?: (projectId: string, folder: string) => void;
+  /**
+   * A chat that is not a scene's, by its key: what its Claude Code is
+   * started with in place of the member's whole one, and where its own
+   * tools are (`soundChat/soundChat.ts`). Nothing for a scene's chat.
+   */
+  closedOf?: (projectId: string) =>
+    | {
+        closed: { tools: string; allowed: readonly string[] };
+        address(at?: {
+          port: number;
+          key: string;
+        }): Promise<{ url: string; key: string }>;
+      }
+    | undefined;
   logger?: { info(message: string): void; warn(message: string): void };
 }
 
@@ -111,10 +127,12 @@ const createChatSessions = ({
   pictures,
   noteUsage,
   answered,
+  gone,
   skills,
   offered,
   refuse,
   mustAsk,
+  closedOf,
   following,
   retired,
   logger,
@@ -182,6 +200,9 @@ const createChatSessions = ({
             startedCareful(session.brief) && (mustAsk?.(projectId) ?? true)
               ? session.folder
               : undefined,
+            // A closed chat reads none of the member's settings, so an
+            // "Always allow" is this chat's alone and writes no rule there.
+            closedOf?.(projectId) === undefined,
           ).catch(() => undefined);
           return;
         }
@@ -189,8 +210,9 @@ const createChatSessions = ({
         if (event.type !== 'end') {
           return;
         }
-        // Each answer spent some of the plan: the card reads it again.
-        answered?.();
+        // Each answer spent some of the plan: the card reads it again. It
+        // also grew the conversation: what fills it is asked again.
+        answered?.(projectId);
         // The model it was started on was refused: the picker marks it, and
         // the next message starts on Default. A model not offered when it
         // started was started as `default` already, and is not the one
@@ -222,9 +244,16 @@ const createChatSessions = ({
           );
         }
       },
-      (use) => noteUsage(projectId, use),
+      (use) => {
+        // What fills the window is said of the conversation it was asked
+        // in: one let go of since says nothing of the one open now.
+        if (use.type !== 'filling' || sessions.get(projectId) === sessionOf()) {
+          noteUsage(projectId, use);
+        }
+      },
       (failure, errors) => {
         const session = sessionOf();
+        gone?.(projectId);
         if (sessions.get(projectId) === session) {
           sessions.delete(projectId);
         }
@@ -251,8 +280,10 @@ const createChatSessions = ({
     effort: TStudioChatEffort,
     careful: boolean,
   ): IChatSession => {
-    const shipped = skills?.();
+    const own = closedOf?.(projectId);
+    const shipped = own ? undefined : skills?.();
     const command = claudeCodeCommand({
+      ...(own ? { closed: own.closed } : {}),
       own: ownOf(projectId),
       folder,
       executable,
@@ -289,6 +320,9 @@ const createChatSessions = ({
     serversAt.set(session, pictures.serversChanged());
     return session;
   };
+
+  /** Each project's Claude Code being opened now, settled once it is. */
+  const opening = new Map<string, Promise<unknown>>();
 
   const failNow = (projectId: string, failure: TStudioChatFailure) => {
     upsert(projectId, {
@@ -343,11 +377,14 @@ const createChatSessions = ({
     sessions.set(projectId, session);
     const at = one.door ? doorAt(one.door) : undefined;
     if (at) {
-      pictures.address(projectId, folder, at).catch((error: unknown) => {
-        logger?.warn(
-          `The Studio chat's tools did not open again: ${String(error)}`,
-        );
-      });
+      const own = closedOf?.(projectId);
+      (own ? own.address(at) : pictures.address(projectId, folder, at)).catch(
+        (error: unknown) => {
+          logger?.warn(
+            `The Studio chat's tools did not open again: ${String(error)}`,
+          );
+        },
+      );
     }
     if (one.reply) {
       onResumed?.(projectId, folder);
@@ -376,6 +413,74 @@ const createChatSessions = ({
       }),
     );
 
+  /** The project's Claude Code on the picks given, as `sessionFor` hands it. */
+  const openFor = async (
+    projectId: string,
+    folder: string,
+    picks: Pick<IChatMessage, 'brief' | 'model' | 'effort'>,
+  ): Promise<IChatSession | undefined> => {
+    // A chat left running by the FluidEQ before is this project's process.
+    await takenUp;
+    const executable = findClaudeCode(systemEnv());
+    if (!executable) {
+      failNow(projectId, 'missing');
+      return undefined;
+    }
+    const running = sessions.get(projectId);
+    // Whether the scene is one from outside is fixed for a process too,
+    // and looked at only between replies.
+    const careful =
+      running?.reply !== undefined
+        ? startedCareful(running.brief)
+        : closedOf?.(projectId) === undefined &&
+          (mustAsk?.(projectId) ?? false);
+    // A model, an effort and a brief are fixed for a Claude Code process:
+    // a new pick, or a newer brief - FluidEQ updated, or its brief changed
+    // in development (Ivan, 2026-11-08: "make sure to update the latest AI
+    // system prompt on all studio scenes") - ends the one running and
+    // starts another on the same conversation, which loses nothing of it.
+    // So does a change to the member's servers made here, between replies.
+    const startedAfter = running ? serversAt.get(running) : undefined;
+    const serversCurrent =
+      running?.reply !== undefined ||
+      startedAfter === undefined ||
+      startedAfter === pictures.serversChanged();
+    // One left on the account the member switched from is never answered
+    // again.
+    if (
+      running &&
+      !running.retiring &&
+      serversCurrent &&
+      running.model === picks.model &&
+      running.effort === picks.effort &&
+      running.brief === startKey(startedOn(picks.brief), careful)
+    ) {
+      return running;
+    }
+    if (running) {
+      sessions.delete(projectId);
+      running.process.end();
+    }
+    let tools: { url: string; key: string } | undefined;
+    try {
+      const own = closedOf?.(projectId);
+      tools = await (own ? own.address() : pictures.address(projectId, folder));
+    } catch (error) {
+      // Claude still answers; it cannot look, hear or make pictures.
+      logger?.warn(`The Studio chat's tools did not open: ${String(error)}`);
+    }
+    return start(
+      projectId,
+      folder,
+      executable,
+      picks.brief,
+      tools,
+      picks.model,
+      picks.effort,
+      careful,
+    );
+  };
+
   return {
     /**
      * Settled once every chat a FluidEQ before this one left running is
@@ -393,64 +498,23 @@ const createChatSessions = ({
       folder: string,
       picks: Pick<IChatMessage, 'brief' | 'model' | 'effort'>,
     ): Promise<IChatSession | undefined> => {
-      // A chat left running by the FluidEQ before is this project's process.
-      await takenUp;
-      const executable = findClaudeCode(systemEnv());
-      if (!executable) {
-        failNow(projectId, 'missing');
-        return undefined;
+      // One at a time: a message sent while the chat's Claude Code is being
+      // opened for something else goes to that one, not to a second.
+      while (opening.has(projectId)) {
+        // eslint-disable-next-line no-await-in-loop -- each waits on the one before it
+        await opening.get(projectId);
       }
-      const running = sessions.get(projectId);
-      // Whether the scene is one from outside is fixed for a process too,
-      // and looked at only between replies.
-      const careful =
-        running?.reply !== undefined
-          ? startedCareful(running.brief)
-          : (mustAsk?.(projectId) ?? false);
-      // A model, an effort and a brief are fixed for a Claude Code process:
-      // a new pick, or a newer brief - FluidEQ updated, or its brief changed
-      // in development (Ivan, 2026-11-08: "make sure to update the latest AI
-      // system prompt on all studio scenes") - ends the one running and
-      // starts another on the same conversation, which loses nothing of it.
-      // So does a change to the member's servers made here, between replies.
-      const startedAfter = running ? serversAt.get(running) : undefined;
-      const serversCurrent =
-        running?.reply !== undefined ||
-        startedAfter === undefined ||
-        startedAfter === pictures.serversChanged();
-      // One left on the account the member switched from is never answered
-      // again.
-      if (
-        running &&
-        !running.retiring &&
-        serversCurrent &&
-        running.model === picks.model &&
-        running.effort === picks.effort &&
-        running.brief === startKey(startedOn(picks.brief), careful)
-      ) {
-        return running;
-      }
-      if (running) {
-        sessions.delete(projectId);
-        running.process.end();
-      }
-      let tools: { url: string; key: string } | undefined;
-      try {
-        tools = await pictures.address(projectId, folder);
-      } catch (error) {
-        // Claude still answers; it cannot look, hear or make pictures.
-        logger?.warn(`The Studio chat's tools did not open: ${String(error)}`);
-      }
-      return start(
-        projectId,
-        folder,
-        executable,
-        picks.brief,
-        tools,
-        picks.model,
-        picks.effort,
-        careful,
+      const opened = openFor(projectId, folder, picks);
+      const settled = opened.then(
+        () => undefined,
+        () => undefined,
       );
+      opening.set(projectId, settled);
+      try {
+        return await opened;
+      } finally {
+        opening.delete(projectId);
+      }
     },
 
     /**

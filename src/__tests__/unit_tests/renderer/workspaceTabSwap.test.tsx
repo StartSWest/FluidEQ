@@ -39,7 +39,7 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-it('places Visualizers on the left and Online Media on the right with their original destinations', () => {
+it('places Plus on the left and Online Media on the right with their original destinations', () => {
   const select = jest.fn();
   const approach = jest.fn();
   const view = render(
@@ -54,12 +54,12 @@ it('places Visualizers on the left and Online Media on the right with their orig
   );
   expect(
     screen.getAllByRole('tab').map((tab) => tab.getAttribute('aria-label')),
-  ).toEqual(['Scenes', 'Share Audio', 'Mic', 'Gaming Lab', 'EQ']);
-  fireEvent.click(screen.getByRole('tab', { name: 'Scenes' }));
-  fireEvent.pointerEnter(screen.getByRole('tab', { name: 'Scenes' }));
+  ).toEqual(['Plus', 'Share Audio', 'Mic', 'Gaming Lab', 'EQ']);
+  fireEvent.click(screen.getByRole('tab', { name: 'Plus' }));
+  fireEvent.pointerEnter(screen.getByRole('tab', { name: 'Plus' }));
   expect(select).toHaveBeenCalledWith('community');
   expect(approach).toHaveBeenCalledWith('community');
-  expect(screen.getByRole('tab', { name: 'Scenes' })).toHaveAttribute(
+  expect(screen.getByRole('tab', { name: 'Plus' })).toHaveAttribute(
     'aria-selected',
     'true',
   );
@@ -97,7 +97,7 @@ it('keeps Online Media available in builds without the Visualizers backend', () 
       />
     </I18nProvider>,
   );
-  expect(screen.queryByRole('tab', { name: 'Scenes' })).toBeNull();
+  expect(screen.queryByRole('tab', { name: 'Plus' })).toBeNull();
   expect(screen.getByRole('tab', { name: 'Online Media' })).toHaveAttribute(
     'aria-selected',
     'true',

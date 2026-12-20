@@ -5,13 +5,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * The Scenes page before signing in shows the gallery's own public posters
- * and plays the clip of the one tile the pointer or the keyboard is on (Ivan,
- * 2026-12-01: "public scene pictures and clips for people not signed in";
- * `onePlaying.ts`). What is held: the tiles come from the public catalog and
- * never from the signed-in gallery's channels, the stills fill in where the
- * catalog has fewer, and with none the wall is the stills it always was; the
- * six places stand while the list is asked; a clip is asked for only on a
+ * The Scenes page before signing in shows what the Store holds, each picture
+ * naming its kind (Ivan, 2026-12-14, option A), its scene places filled with
+ * the gallery's own public posters, playing the clip of the one tile the
+ * pointer or the keyboard is on (2026-12-01: "public scene pictures and clips
+ * for people not signed in"; `onePlaying.ts`). What is held: the scenes come
+ * from the public catalog and never from the signed-in gallery's channels,
+ * the stills fill in where the catalog has fewer, and with none the scene
+ * places are the stills; the looks are painted from the first frame and the
+ * scene places stand while the list is asked; a clip is asked for only on a
  * hover or a focus, of a scene that has one, and a press is the way in.
  */
 
@@ -25,7 +27,9 @@ import {
 } from '@testing-library/react';
 import type { IPublicScene } from '../../../common/publicScenes';
 import PublicSceneWall, {
+  type IWallLook,
   type IWallStill,
+  type TWallPlace,
 } from '../../../renderer/plus/PublicSceneWall';
 
 jest.mock('../../../renderer/utils/I18nContext', () => ({
@@ -52,6 +56,18 @@ const STILLS: IWallStill[] = [
   'reef-light',
   'prism-bloom',
 ].map((id) => ({ id, name: `Still ${id}`, picture: `${id}.jpg` }));
+const THEME: IWallLook = {
+  id: 'jade-temple',
+  kind: 'theme',
+  name: 'Jade temple',
+  picture: 'jade-temple.jpg',
+};
+const KNOB: IWallLook = {
+  id: 'knob-chrono',
+  kind: 'knob',
+  name: 'Chronograph',
+  picture: 'knob-chrono.jpg',
+};
 
 const bridge = {
   publicScenes: jest.fn(),
@@ -92,9 +108,10 @@ beforeEach(() => {
   );
 });
 
-const renderWall = (onOpen = jest.fn()) => {
+const renderWall = (places: readonly TWallPlace[], onOpen = jest.fn()) => {
   const view = render(
     <PublicSceneWall
+      places={places}
       stills={STILLS}
       onOpen={onOpen}
       shownRef={{ current: null }}
@@ -106,65 +123,88 @@ const renderWall = (onOpen = jest.fn()) => {
 
 const tiles = (container: HTMLElement) =>
   Array.from(container.querySelectorAll('.signed-out__scene'));
+const captions = (container: HTMLElement) =>
+  tiles(container).map((tile) => [
+    tile.querySelector('.signed-out__kind')?.textContent,
+    tile.querySelector('.signed-out__name')?.textContent,
+  ]);
 
-it('shows the public catalog’s posters, the stills filling the rest, none twice', async () => {
+it('fills the scene places from the public catalog, the stills after, none twice', async () => {
   bridge.publicScenes.mockResolvedValue([
     scene('aurora'),
     scene('neon-horizon'),
-    scene('lake', false),
   ]);
-  const { container } = renderWall();
+  const { container } = renderWall(['scene', THEME, 'scene', 'scene']);
   await waitFor(() =>
     expect(
       container.querySelectorAll('img[src^="data:image/webp"]'),
-    ).toHaveLength(3),
+    ).toHaveLength(2),
   );
-  expect(bridge.publicScenes).toHaveBeenCalledWith(6);
-  expect(
-    tiles(container).map(
-      (tile) => tile.querySelector('figcaption')?.textContent,
-    ),
-  ).toEqual([
-    'Scene aurora',
-    'Scene neon-horizon',
-    'Scene lake',
+  // As many scenes are asked as there are places for them.
+  expect(bridge.publicScenes).toHaveBeenCalledWith(3);
+  expect(captions(container)).toEqual([
+    ['lookStore.kind.scene', 'Scene aurora'],
+    ['lookStore.kind.theme', 'Jade temple'],
+    ['lookStore.kind.scene', 'Scene neon-horizon'],
     // Neon Horizon is already on the wall from the catalog: not twice.
-    'Still nebula-heart',
-    'Still lantern-lake',
-    'Still hyperdrive',
+    ['lookStore.kind.scene', 'Still nebula-heart'],
   ]);
   expect(tiles(container)[0]).toHaveClass('is-lead');
+  expect(tiles(container)[1]).toHaveClass('is-theme');
   // The signed-in gallery is never asked from here.
   expect(bridge.galleryPicture).not.toHaveBeenCalled();
   expect(bridge.listGallery).not.toHaveBeenCalled();
 });
 
-it('with no public scene the wall is the shipped stills', async () => {
+it('reads a look’s name and kind aloud, and a public scene’s once, on its press', async () => {
+  bridge.publicScenes.mockResolvedValue([scene('aurora')]);
+  const { container } = renderWall([THEME, 'scene']);
+  await screen.findByRole('button', {
+    name: 'plus.signedOut.sceneGet:Scene aurora',
+  });
+  const [look, publicScene] = tiles(container);
+  expect(look.querySelector('figcaption')).not.toHaveAttribute('aria-hidden');
+  expect(publicScene.querySelector('figcaption')).toHaveAttribute(
+    'aria-hidden',
+    'true',
+  );
+});
+
+it('with no public scene the scene places are the shipped stills', async () => {
   bridge.publicScenes.mockResolvedValue([]);
-  const { container } = renderWall();
+  const { container } = renderWall([THEME, 'scene', KNOB, 'scene']);
   await waitFor(() =>
     expect(
       container.querySelector('img[src="neon-horizon.jpg"]'),
     ).not.toBeNull(),
   );
-  expect(tiles(container)).toHaveLength(6);
+  expect(captions(container)).toEqual([
+    ['lookStore.kind.theme', 'Jade temple'],
+    ['lookStore.kind.scene', 'Still neon-horizon'],
+    ['lookStore.part.knob', 'Chronograph'],
+    ['lookStore.kind.scene', 'Still nebula-heart'],
+  ]);
   expect(container.querySelector('button')).toBeNull();
   expect(bridge.publicScenePoster).not.toHaveBeenCalled();
 });
 
-it('lays out all six places while the list is asked', () => {
+it('paints the looks at once and holds the scene places while the list is asked', () => {
   // A list still on its way.
   bridge.publicScenes.mockReturnValue(
     new Promise(() => {
       /* never settles */
     }),
   );
-  const { container } = renderWall();
-  expect(tiles(container)).toHaveLength(6);
+  const { container } = renderWall([THEME, 'scene', 'scene', KNOB]);
+  expect(tiles(container)).toHaveLength(4);
   expect(
-    tiles(container).every((tile) => tile.classList.contains('is-waiting')),
-  ).toBe(true);
+    tiles(container).map((tile) => tile.classList.contains('is-waiting')),
+  ).toEqual([false, true, true, false]);
   expect(tiles(container)[0]).toHaveClass('is-lead');
+  expect(tiles(container)[0].querySelector('img')).toHaveAttribute(
+    'src',
+    'jade-temple.jpg',
+  );
 });
 
 it('plays a clip only on a hover or a focus, and only of a scene that has one', async () => {
@@ -172,7 +212,7 @@ it('plays a clip only on a hover or a focus, and only of a scene that has one', 
     scene('aurora'),
     scene('lake', false),
   ]);
-  const { container } = renderWall();
+  const { container } = renderWall(['scene', 'scene']);
   const aurora = await screen.findByRole('button', {
     name: 'plus.signedOut.sceneGet:Scene aurora',
   });
@@ -200,7 +240,7 @@ it('plays a clip only on a hover or a focus, and only of a scene that has one', 
 
 it('a press on a scene is the way in', async () => {
   bridge.publicScenes.mockResolvedValue([scene('aurora')]);
-  const { onOpen } = renderWall();
+  const { onOpen } = renderWall([THEME, 'scene']);
   fireEvent.click(
     await screen.findByRole('button', {
       name: 'plus.signedOut.sceneGet:Scene aurora',

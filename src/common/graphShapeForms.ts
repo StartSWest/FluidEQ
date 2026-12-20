@@ -217,16 +217,28 @@ const drawGraphForm = ({
       const thickness = Math.min(2.4, width * 0.4);
       const radius = thickness / 2;
       let path = '';
+      const span = (width - thickness).toFixed(1);
+      const r = radius.toFixed(1);
+      const h = thickness.toFixed(1);
+      const rung = (left: number, at: number) =>
+        `M ${(left + radius).toFixed(1)},${at.toFixed(1)} h ${span} a ${r},${r} 0 0 1 0,${h} h -${span} a ${r},${r} 0 0 1 0,-${h} Z`;
       for (let index = 0; index < figure.length; index += 1) {
         const [x, y] = figure[index];
-        // Closed rounded rungs make Fill a real opacity control. Starting at
-        // the crest also lets the top rung follow small musical changes.
-        for (let at = y; at + thickness < baseline; at += pitch) {
-          const left = x - width / 2;
-          const span = (width - thickness).toFixed(1);
-          const r = radius.toFixed(1);
-          const h = thickness.toFixed(1);
-          path += `M ${(left + radius).toFixed(1)},${at.toFixed(1)} h ${span} a ${r},${r} 0 0 1 0,${h} h -${span} a ${r},${r} 0 0 1 0,-${h} Z`;
+        const left = x - width / 2;
+        // Closed rounded rungs make Fill a real opacity control. The ladder
+        // stands on the floor, one rung a pitch, and only the top rung rides
+        // the crest: laid down from the crest, every rung of a column slid
+        // whenever the crest moved, and on a light window that field of
+        // moving dashes flashed over half the graph in 92 % of the frames
+        // (the scene flash meter, 2026-12-16).
+        if (y + thickness < baseline) {
+          path += rung(left, y);
+        }
+        // A floor rung closer than this under the crest's would read as
+        // one thick rung; it is left out instead.
+        const clearance = pitch * 0.6;
+        for (let at = baseline - thickness; at >= y + clearance; at -= pitch) {
+          path += rung(left, at);
         }
       }
       return path.trim();

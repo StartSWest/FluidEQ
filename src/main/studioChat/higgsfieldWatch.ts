@@ -245,5 +245,3 @@ export const createHiggsfieldWatch = ({
     },
   };
 };
-
-export type THiggsfieldWatch = ReturnType<typeof createHiggsfieldWatch>;

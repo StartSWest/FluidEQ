@@ -287,3 +287,42 @@ describe('the DSP page while Share Audio is linked', () => {
     expect(mockRenders.rail).toBeGreaterThan(before);
   });
 });
+
+describe('the DSP page opened again and again', () => {
+  // Ivan, 2026-12-16: "each time i open dsp page is even worse". Whatever
+  // the page puts in the document while open, it takes away when it closes:
+  // opening it a fourth time draws what the first did and leaves the same
+  // document behind.
+  it('draws the same page and leaves the same document behind each time', async () => {
+    const opened: {
+      head: number;
+      page: number;
+      stage: string;
+      left: number;
+    }[] = [];
+    for (let time = 0; time < 4; time += 1) {
+      const page = renderPanel();
+      // eslint-disable-next-line no-await-in-loop -- each opening waits for the page to settle before the next
+      await screen.findByText(/played from Library only/i);
+      const head = document.head.childElementCount;
+      const drawn = page.container.getElementsByTagName('*').length;
+      const stage = page.container.querySelector('.dsp-stage')?.className ?? '';
+      page.unmount();
+      opened.push({
+        head,
+        page: drawn,
+        stage,
+        // What the page left in the document once closed: nothing but the
+        // empty holders the test renders into.
+        left:
+          document.body.getElementsByTagName('*').length -
+          document.body.childElementCount,
+      });
+    }
+    // POSITIVE CONTROL: an open page is drawn at all, its stage with it.
+    expect(opened[0].page).toBeGreaterThan(50);
+    expect(opened[0].stage).toContain('dsp-stage');
+    opened.slice(1).forEach((time) => expect(time).toEqual(opened[0]));
+    expect(opened[0].left).toBe(0);
+  });
+});

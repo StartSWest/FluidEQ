@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { screen } from '@testing-library/react';
 
 /**
- * The open song's name as the Karaoke shows it: in the stage's own bar,
+ * The open song's name as the Karaoke shows it: in the stage's options,
  * after "Karaoke ›" (`KaraokeStageToolbar`). Since the K1 mockup
  * (2026-11-16) that is the only place it is written; the song's title block
  * above the lyrics, a heading, and its "Audio only" source badge are gone.

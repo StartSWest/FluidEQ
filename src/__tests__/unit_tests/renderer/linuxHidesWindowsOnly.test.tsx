@@ -92,9 +92,16 @@ describe.each([
     ).toBeInTheDocument();
   });
 
-  it('tells of Dynamic lighting and desktop backgrounds only on Windows', () => {
+  it('tells of Dynamic lighting, the Mic and FluidWallpapers only on Windows', () => {
     expect(tourIds().includes('dynamic-lighting')).toBe(showsWindowsOnly);
-    expect(tourIds().includes('desktop-visualizer')).toBe(showsWindowsOnly);
+    expect(chapterIds().includes('mic')).toBe(showsWindowsOnly);
+    // 3.0's pages, 2.6's among them: the mic as Windows has it, and an
+    // output's own effects.
+    const new30 = featureTourFor('3.0.0').map((slide) => slide.id);
+    expect(new30.includes('mic-26')).toBe(showsWindowsOnly);
+    expect(new30.includes('mic-27')).toBe(showsWindowsOnly);
+    expect(new30.includes('output-27')).toBe(showsWindowsOnly);
+    expect(new30).toContain('knob-eq-27');
     expect(tourIds()).toContain('fluideq-engine');
     expect(chapterIds().includes('lighting')).toBe(showsWindowsOnly);
     expect(chapterIds().includes('desktop')).toBe(showsWindowsOnly);

@@ -72,6 +72,7 @@ import { getLineGainAtFrequency } from './utils';
 import bellGainAt from './bellDrag';
 import qualityWheelEdits from './qualityWheel';
 import { GRID_BOTTOM_MARGIN, plotTopMargin } from './plotMargins';
+import useOptionsFoot from './useOptionsFoot';
 import {
   useLiveAudioCapture,
   useLiveAudioControl,
@@ -87,7 +88,8 @@ import {
   getGraphView,
   setGraphWaveHeight,
   setGraphWavePosition,
-  setGraphLook,
+  chooseGraphLook,
+  showGraphWave,
   setGraphPalette,
   setGraphView,
   toggleGraphFullScreen,
@@ -124,7 +126,9 @@ import {
   toggleGraphFullScreenTopBar,
   useGraphFullScreenTopBar,
 } from '../utils/fullScreenPins';
-import FullScreenToggles from '../widgets/FullScreenToggles';
+import { InTitlebarView } from '../shell/titlebarViewSlot';
+import { claimLookBarEditor, useLookBarEditorOwner } from './lookBar';
+import { FullScreenKey, FullScreenPins } from '../widgets/FullScreenToggles';
 import ViewBar from '../widgets/ViewBar';
 import { setChromeHeld } from '../utils/idleChrome';
 import useIsGraphChromeIdle from './graphChromeIdle';
@@ -139,9 +143,7 @@ import {
   setGraphSceneBlur,
   useOverlayOpacity,
 } from '../utils/graphOverlay';
-import { useCustomLooks } from '../utils/customLooks';
 import useMomentaryHold from '../utils/useMomentaryHold';
-import useExitAnimation from '../utils/useExitAnimation';
 import {
   clearListenerWave,
   setListenerWave,
@@ -149,7 +151,6 @@ import {
 } from '../utils/sceneWaveStore';
 import { useTranslation } from '../utils/I18nContext';
 import FILTER_TYPE_NAME_KEYS from '../utils/filterTypeNames';
-import LookDesigner from '../components/LookDesigner';
 import { ROW_ORDER } from '../components/activeLayerList';
 import {
   useGraphAutoCycle,
@@ -159,10 +160,13 @@ import { isGraphWaveDrawn } from './graphScenePlace';
 import GraphUpdateNotice from './GraphUpdateNotice';
 import LightingToggle from './LightingToggle';
 import GraphViewMenu from './GraphViewMenu';
+import SceneLookMenu from './SceneLookMenu';
+import StyleLookMenu from './StyleLookMenu';
 import useResponseCurves from './useResponseCurves';
 import shownCurves from './shownCurves';
 import isOwnAnimationEnd from '../utils/ownAnimationEnd';
-import GraphGallery, { GraphGalleryKeys } from './GraphGallery';
+import GraphGallery from './GraphGallery';
+import EditLookKeyFace from './EditLookKeyFace';
 import liveTraceCurves from './liveTraceCurves';
 import { useWindowMode } from '../player/windowModeStore';
 import { hasHeadphoneLayer } from '../../common/headphone';
@@ -189,12 +193,6 @@ type PendingPointEdit = Partial<
  * graph. At full strength five curves of similar weight read as a tangle with
  * no obvious answer in it.
  */
-
-/**
- * The keyframes the look designer leaves by (`.is-closing` in
- * LookDesigner.scss), whose end is what takes it out of the tree.
- */
-const DESIGNER_EXIT = 'pop-out';
 
 /**
  * What each palette is called, for the toggle that cycles them.
@@ -403,6 +401,11 @@ interface IFrequencyResponseChartProps {
   backdropControls?: ReactNode;
   /** The app in full screen, any page's: the side bar and its meter hidden. */
   isAppFullScreen?: boolean;
+  /**
+   * The card's tab row under a page (`GraphCard`), across the card's top:
+   * the plot and everything over it stand under it.
+   */
+  head?: ReactNode;
 }
 
 /**
@@ -420,6 +423,7 @@ const FrequencyResponseChart = ({
   hasPlaybackBackdrop = false,
   backdropControls,
   isAppFullScreen = false,
+  head,
 }: IFrequencyResponseChartProps) => {
   const { t } = useTranslation();
   // The selection, not the resolved look: while the designer is open the chart
@@ -438,39 +442,29 @@ const FrequencyResponseChart = ({
   const graphPalette: GraphPalette = useGraphPalette();
   const isPaletteSelectable = useIsPaletteSelectable();
   const isColouringAvailable = useLookColouringAvailable();
-  const customLooks = useCustomLooks();
-  // Whether somebody wants the designer; `isDesignerOpen` below is whether it
-  // is on screen, which lasts through its way out.
-  const [isDesignerWanted, setIsDesignerWanted] = useState(false);
-  /**
-   * Open, and closing but not yet gone.
-   *
-   * React unmounts the moment the condition turns false, which is why the panel
-   * arrived with an animation and left by vanishing. Nothing in CSS can hold an
-   * element that is no longer in the tree, so the wait has to live here: the
-   * class goes on, the panel plays its exit, and only then is it dropped.
-   *
-   * Dropped by the exit's own `animationend`. It was a 170 ms timer that had
-   * to be kept equal to the stylesheet's duration by hand, and ran on whether
-   * or not the panel had finished — or even started — leaving.
-   */
-  const designerHolderRef = useRef<HTMLDivElement>(null);
-  const {
-    present: isDesignerOpen,
-    closing: isDesignerClosing,
-    onAnimationEnd: onDesignerAnimationEnd,
-  } = useExitAnimation(isDesignerWanted, DESIGNER_EXIT, designerHolderRef);
-
+  // Whether the designer is open: on the graph's bar (`StyleLookMenu`),
+  // whose menu plays its own way out.
+  const [isDesignerOpen, setIsDesignerWanted] = useState(false);
   const closeDesigner = useCallback(() => setIsDesignerWanted(false), []);
 
-  // A reopen mid-exit is somebody changing their mind, and shows the panel
-  // again at once (`useExitAnimation`).
-  const openDesigner = useCallback(() => setIsDesignerWanted(true), []);
+  // It takes the bar's editor side, which View shares (`lookBar.ts`): View
+  // opening shuts it, as it shuts View.
+  const openDesigner = useCallback(() => {
+    claimLookBarEditor('style');
+    setIsDesignerWanted(true);
+  }, []);
+  const lookBarEditor = useLookBarEditorOwner();
+  if (isDesignerOpen && lookBarEditor !== undefined && lookBarEditor !== 'style') {
+    setIsDesignerWanted(false);
+  }
 
   // The standard editor rebases a selection onto 2D geometry. Keeping it open
   // on a Plus scene silently replaces that scene with a fallback draft. The
   // panel leaves the tree at once on the render condition below, so there is
   // no exit to wait for and it is dropped straight away.
+  // A graph style pack has Edit look, edited over the pack on this computer
+  // (`storeLookEdits.ts`; Ivan, 2026-12-14: "why I cannot edit graph styles
+  // that comes with themes?").
   useEffect(() => {
     if (isPremiumSceneSelected) {
       setIsDesignerWanted(false);
@@ -591,12 +585,12 @@ const FrequencyResponseChart = ({
    * the dropdown closes on its own and its trigger keeps showing the current
    * look, because a locked id never matches the selection.
    */
-  const chooseGraphLook = useCallback((lookId: string) => {
+  const chooseLook = useCallback((lookId: string) => {
     if (isLockedLookId(lookId)) {
       requestAccountPanel();
       return;
     }
-    setGraphLook(lookId);
+    chooseGraphLook(lookId);
   }, []);
   const isFullScreen = useGraphFullScreen();
   const isChromeIdle = useIsGraphChromeIdle();
@@ -1255,6 +1249,17 @@ const FrequencyResponseChart = ({
           // nothing to save here and closing the window is the titlebar's
           // business, so both are taken.
           event.preventDefault();
+          // Taken and nothing more in a text field: there Ctrl+S is a habit
+          // of saving what was typed, and it walked the graph a stop back,
+          // "wave only" then "curves only", the wave and the look gone with
+          // nobody having touched the graph (2026-12-15).
+          const typing = event.target as HTMLElement | null;
+          if (
+            typing?.isContentEditable ||
+            typing?.closest?.('input, textarea, [contenteditable]')
+          ) {
+            return;
+          }
           if (key === 'f') {
             toggleGraphFullScreen();
           } else if (key === 'g') {
@@ -1317,6 +1322,8 @@ const FrequencyResponseChart = ({
     closeDesigner,
     setSelectedFilterIds,
   ]);
+
+  const { foot: optionsFoot, ruler: optionsRuler } = useOptionsFoot();
 
   const dimensions: ChartDimensions = {
     width,
@@ -1536,9 +1543,9 @@ const FrequencyResponseChart = ({
         bypassed.includes('eq') ? ' is-eq-bypassed' : ''
       }${areHandlesHidden || isLiveOutputForeground ? ' is-handles-hidden' : ''}${
         isGridHidden ? ' is-gridless' : ''
-      }${isDisplayedGridHidden ? ' is-edge-to-edge' : ''}${
-        isDesignerOpen ? ' is-designing' : ''
-      }${isClean ? ' is-clean' : ''}${hasPlaybackBackdrop ? ' has-playback-backdrop' : ''}`}
+      }${isDisplayedGridHidden ? ' is-edge-to-edge' : ''}${isClean ? ' is-clean' : ''}${hasPlaybackBackdrop ? ' has-playback-backdrop' : ''}${
+        head ? ' has-card-head' : ''
+      }`}
       // Read by the full-screen rules only. Handed down as variables rather
       // than as a style on the card itself, because what they actually apply to
       // is the surface layer behind the drawing — see GraphTheme.
@@ -1563,7 +1570,11 @@ const FrequencyResponseChart = ({
           scene's reset and its shade read too, and never gated again here:
           two things deciding the same question is how they come to
           disagree. */}
+      {head}
       {drawnScene && <GraphUpdateNotice />}
+      {isFullScreen && (
+        <span ref={optionsRuler} className="graph-options-ruler" aria-hidden />
+      )}
       {/* Its shade is its own `::before` (`GraphTheme.scss`), so it is as
           tall as its rows and comes and goes with them. */}
       <ViewBar
@@ -1595,10 +1606,9 @@ const FrequencyResponseChart = ({
           // The selection, not the resolved look: while the designer is open
           // the chart draws an unsaved draft whose id is in no list.
           selectedLookId={selectedLookId}
-          isDisabled={isDisplayedWaveHidden}
           isIdle={isChromeIdle}
           onStep={cycleGraphLook}
-          onChoose={chooseGraphLook}
+          onChoose={chooseLook}
           tools={
             <>
               {/* How the chosen form is coloured: one control cycling the
@@ -1643,11 +1653,8 @@ const FrequencyResponseChart = ({
                   <PaletteIcon palette={graphPalette} />
                 </button>
               )}
-              {/* Make one of your own: the list answers "which of these",
-                  and this answers "none of these, quite". The label says
-                  which of the two things it will do, since opening it on a
-                  look somebody made edits that look rather than starting
-                  another. */}
+              {/* The look on the graph, changed: a style FluidEQ ships or
+                  one the member made, saved where it is or as a copy. */}
               {!isPremiumSceneSelected && (
                 <button
                   type="button"
@@ -1664,20 +1671,33 @@ const FrequencyResponseChart = ({
                     }
                     return isDesignerOpen
                       ? t('graph.design.closeHint')
-                      : t('graph.design.createHint');
+                      : t('graph.design.editHint');
                   })()}
                 >
-                  {(() => {
-                    if (isDesignerOpen) {
-                      return t('graph.design.close');
-                    }
-                    return customLooks.some(
-                      (look) => look.id === selectedLookId,
-                    )
-                      ? t('graph.design.edit')
-                      : t('graph.design.new');
-                  })()}
+                  {/* Its name open or shut, lit while open, as View and a
+                      scene's Edit look are: it read "Close" while open, 17px
+                      narrower, and the whole bar shrank as it opened and
+                      snapped back once it had shut (measured in the harness;
+                      Ivan, 2026-12-17: "when the bar comes back to the size,
+                      it kind of jumps"). The hint says how to shut it. */}
+                  <EditLookKeyFace label={t('graph.design.edit')} />
                 </button>
+              )}
+              {!isPremiumSceneSelected && (
+                <StyleLookMenu
+                  isOpen={isDesignerOpen}
+                  onClose={closeDesigner}
+                />
+              )}
+              {/* And a scene's own settings in the same place, from the
+                  moment it is chosen: waiting for it to be on the plot, the
+                  button arrived late and widened the bar. */}
+              {isPremiumSceneSelected && (
+                <SceneLookMenu
+                  lookId={selectedLookId}
+                  isDisabled={isDisplayedWaveHidden || !drawnScene}
+                  isHidden={isDisplayedWaveHidden}
+                />
               )}
               {/* The desk lights follow a Plus scene, so their switch is
                   here only while one is on the graph. */}
@@ -1699,27 +1719,13 @@ const FrequencyResponseChart = ({
                   <path d="M2.5 2.5h11v11h-11zM2.5 6.2h11M2.5 9.8h11M6.2 2.5v11M9.8 2.5v11" />
                 </svg>
               </button>
-              {/* How to edit on the plot, behind a mark (Ivan, 2026-11-16).
-                  Only while there is something to drag: solo and a hidden EQ
-                  curve both take the band handles off the plot. */}
-              {!isLiveOutputForeground && !areHandlesHidden && (
-                <span
-                  className="graph-edit-hint-mark"
-                  role="img"
-                  aria-label={t('graph.editHint')}
-                  title={t('graph.editHint')}
-                >
-                  ?
-                </span>
-              )}
-            </>
-          }
-        />
-        {/* View and full screen, in the corner every page's row ends in
-            (`FullScreenToggles`; Ivan, 2026-11-16: "the same as the Karaoke,
-            with the same icons"). The window's restore button in the header
-            still leaves too, and Escape, and a double-click on the plot. */}
-        <GraphGalleryKeys>
+              {/* View and full screen, after the grid's switch and before the
+                  "?", full screen or not: they belong to the graph (Ivan,
+                  2026-12-17: "I was talking about this bar", "on both full
+                  screen and non-full screen", "after the grid"). They floated
+                  over the plot's top corner. The window's restore button still leaves full
+                  screen too, and Escape, and a double-click on the plot. */}
+              <span className="graph-gallery-credit__view">
           <GraphViewMenu
             view={graphView}
             onChangeView={setGraphView}
@@ -1758,7 +1764,6 @@ const FrequencyResponseChart = ({
                 : undefined
             }
             waveOrientation={waveOrientation}
-            onCycleOrientation={cycleWaveOrientation}
             overlayOpacity={overlayOpacity}
             onChangeOverlayOpacity={setOverlayOpacity}
             overlayBlur={overlayBlur}
@@ -1769,13 +1774,47 @@ const FrequencyResponseChart = ({
             hasPlaybackBackdrop={hasPlaybackBackdrop}
             backdropControls={backdropControls}
           />
-          <FullScreenToggles
-            isFullScreen={graphView === 'fullscreen'}
-            hasTopBar={hasTopBar}
-            onToggleTopBar={toggleGraphFullScreenTopBar}
-            onToggleFullScreen={toggleGraphFullScreen}
-          />
-        </GraphGalleryKeys>
+          {/* Into full screen from here; the way out is in the header
+              (Ivan, 2026-12-17: "entering full screen should be on the
+              analyzer bar", "the exit full screen icon on the top bar"). */}
+          {graphView !== 'fullscreen' && (
+            <FullScreenKey
+              isFullScreen={false}
+              onToggleFullScreen={toggleGraphFullScreen}
+            />
+          )}
+              </span>
+              {/* How to edit on the plot, behind a mark (Ivan, 2026-11-16).
+                  Only while there is something to drag: solo and a hidden EQ
+                  curve both take the band handles off the plot. */}
+              {!isLiveOutputForeground && !areHandlesHidden && (
+                <span
+                  className="graph-edit-hint-mark"
+                  role="img"
+                  aria-label={t('graph.editHint')}
+                  title={t('graph.editHint')}
+                >
+                  ?
+                </span>
+              )}
+            </>
+          }
+        />
+        {/* In full screen, the header after Help (`titlebarViewSlot`) holds
+            what to keep on screen and the way out (Ivan, 2026-12-17:
+            "perhaps we can keep the header and stuff on top", "put the exit
+            full screen icon on the top bar too"). */}
+        {graphView === 'fullscreen' && (
+          <InTitlebarView>
+            <span className="titlebar-view">
+              <FullScreenPins
+                hasTopBar={hasTopBar}
+                onToggleTopBar={toggleGraphFullScreenTopBar}
+              />
+              <FullScreenKey isFullScreen onToggleFullScreen={toggleGraphFullScreen} />
+            </span>
+          </InTitlebarView>
+        )}
         {/* Its own subscriber, so that a badge which is absent almost all of the
             time does not wake the graph up to say so. */}
         <LiveClipWarning />
@@ -1837,6 +1876,14 @@ const FrequencyResponseChart = ({
             liveCurves={liveCurves}
             isLiveOutputForeground={isLiveOutputForeground}
             isPlotPartOfWindow={isPlotPartOfWindow}
+            // The look switched off by the wave's own switch, said on the
+            // plot with the way back (`LookHiddenChip`). Clean leaves that
+            // switch on (`setGraphContents`): it takes every drawing off on
+            // purpose, and the plot says nothing over it.
+            onShowLook={
+              isEngineUsable && isWaveHidden ? showGraphWave : undefined
+            }
+            topClearance={optionsFoot}
             // This plot fills the screen on a double-click (see `Chart`).
             onPlotDoubleClick={() =>
               setGraphView(viewAfterPlotDoubleClick(getGraphView()))
@@ -1854,21 +1901,6 @@ const FrequencyResponseChart = ({
           />
         )}
       </div>
-      {/* Inside the graph card, alongside the plot rather than over in a
-          dialog of its own — what the panel is for is watching this chart
-          change while the sliders move. Unmounted when closed, so the draft it
-          holds is dropped with it. The holder is only where the panel's exit
-          is heard ending: `display: contents` gives it no box, so the panel is
-          laid out and positioned against the card exactly as before. */}
-      {isDesignerOpen && !isPremiumSceneSelected && (
-        <div
-          ref={designerHolderRef}
-          style={{ display: 'contents' }}
-          onAnimationEnd={onDesignerAnimationEnd}
-        >
-          <LookDesigner onClose={closeDesigner} isClosing={isDesignerClosing} />
-        </div>
-      )}
     </div>
   ) : null;
 };

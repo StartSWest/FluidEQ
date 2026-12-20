@@ -63,6 +63,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': 'Ваши папки',
   'library.rail.resize': 'Ширина списка',
   'library.tree.more': 'Ещё {count}…',
+  'library.tree.goToPlaying': 'Перейти к тому, что играет',
   'library.history': 'Назад и вперёд',
   'library.forward': 'Вперёд',
   'library.length.minutes': '{minutes} мин',
@@ -301,6 +302,9 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'Другие действия',
 
   'library.unplayable': 'FluidEQ не может воспроизвести этот формат',
+  'library.unplayableSkipped': 'Не удаётся воспроизвести «{title}»: пропущено',
+  'library.unplayableStopped':
+    'Не удаётся воспроизвести «{title}»: файл повреждён или отсутствует',
   'library.metadataError': 'FluidEQ не смог прочитать теги этого файла.',
   'library.pending': 'Этот файл найден, и его данные ещё считываются.',
   'library.indexReset':
@@ -323,6 +327,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     'Когда очередь закончится, продолжить музыкой того же жанра, а когда и она кончится — сюрпризом',
   'library.upNext.surprise': 'Удивите меня',
+  'library.upNext.surpriseBack': 'Вернуться к тому, что играло',
   'library.upNext.surpriseHint':
     'Включить случайную песню из вашей библиотеки, а затем похожую музыку',
   'library.upNext.surpriseStart':
@@ -425,6 +430,14 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnSongs': 'Включить «Звук песен»',
   'library.sound.offWhere':
     'Снова выключить можно в «Авто EQ» на странице эквалайзера.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'Собственный этой песни',
+  'library.sound.ownAlbum': 'Собственный этого альбома',
+  'library.sound.ownGone':
+    '{count} его фильтров нет в этом FluidEQ, они не играют.',
+  'library.sound.ownDelete': 'Удалить этот пресет',
+  'library.sound.ownAdded':
+    'В этом FluidEQ есть {count} фильтров новее этой настройки. Настройте заново, чтобы использовать их.',
 };
 
 export default library;

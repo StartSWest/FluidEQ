@@ -231,46 +231,6 @@ export interface ICustomFxSettings {
   graphicEq?: IGraphicEqPoint[];
 }
 
-/**
- * The same string read back as bands, for anything that needs the shape itself
- * rather than a comparison against it.
- *
- * Smart EQ is the caller that matters. It corrects the output toward a
- * destination, and the user's live bands are part of what it corrects — drag one
- * and it drags back. A headphone correction lives in those same bands and must
- * NOT be corrected, because the capture is a digital loopback and cannot hear
- * the headphone: a correction for something invisible to the measurement can
- * only ever look like error to it.
- *
- * This signature is what tells the two apart. It is the bands exactly as the
- * reference wrote them, so it is the headphone correction with nothing of the
- * user's mixed into it, and whatever differs between it and the live bands is
- * precisely what somebody has moved by hand since.
- *
- * Anything unparseable is dropped rather than guessed at: one non-finite point
- * poisons an entire summed curve rather than a single band of it.
- */
-export const parseBandShape = (signature: string | undefined): IFilter[] =>
-  (signature ?? '')
-    .split('|')
-    .filter(Boolean)
-    .map((entry, index) => {
-      const [type, frequency, gain, quality] = entry.split(':');
-      return {
-        id: `headset-${index}`,
-        type: type as FilterTypeEnum,
-        frequency: Number(frequency),
-        gain: Number(gain),
-        quality: Number(quality),
-      };
-    })
-    .filter(
-      (filter) =>
-        Number.isFinite(filter.frequency) &&
-        Number.isFinite(filter.gain) &&
-        Number.isFinite(filter.quality),
-    );
-
 export const NO_GAIN_FILTER_TYPES = [
   FilterTypeEnum.BP,
   FilterTypeEnum.LPQ,
@@ -320,6 +280,13 @@ export const PLAYER_DEFAULT_HEIGHT = 1080;
  * amp at its width by this, and the Studio previews it at that shape.
  */
 export const PLAYER_PICTURE_HEIGHT = 309;
+/**
+ * The transport at the foot of that picture, in CSS pixels: the seek bar,
+ * the keys and the volume row (`.player-dock`, 129 of the 309; measured 128
+ * of 308 in the amp at 380, 440 and 520 wide on 2026-12-09). A scene's band
+ * stands on it (`bandAboveControls`), where the amp measures it live.
+ */
+export const PLAYER_TRANSPORT_HEIGHT = 129;
 
 // The index is optional: APO ignores whatever sits between `Filter` and the
 // colon, and exporters differ — AutoEq numbers its lines, OPRA does not.
@@ -374,8 +341,6 @@ export type TBandChannel = 'left' | 'right';
 
 /** Where a band plays, the absent side spelled out. */
 export type TBandSide = TBandChannel | 'both';
-
-export const BAND_CHANNELS: readonly TBandChannel[] = ['left', 'right'];
 
 export const isBandChannel = (value: unknown): value is TBandChannel =>
   value === 'left' || value === 'right';

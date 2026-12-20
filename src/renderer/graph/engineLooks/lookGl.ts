@@ -149,6 +149,7 @@ export const createLookGl = (
   // Only the measuring views declare the second ramp (`analysisGlsl.ts`).
   const mateInksAt = gl.getUniformLocation(program, 'uInkMate');
   const mateInkCountAt = gl.getUniformLocation(program, 'uInkMateCount');
+  const fillKeepAt = gl.getUniformLocation(program, 'uFillKeep');
   // And the window's ink, which only the measuring views' rules use.
   const windowInkAt = gl.getUniformLocation(program, 'uWindowInk');
   const passAt = gl.getUniformLocation(program, 'uLookPass');
@@ -299,6 +300,9 @@ export const createLookGl = (
     if (mateInksAt) {
       gl.uniform3fv(mateInksAt, input.mateInks);
       gl.uniform1i(mateInkCountAt, input.mateInkCount);
+    }
+    if (fillKeepAt) {
+      gl.uniform1f(fillKeepAt, input.fillKeep);
     }
     if (windowInkAt) {
       gl.uniform3fv(windowInkAt, input.windowInk);

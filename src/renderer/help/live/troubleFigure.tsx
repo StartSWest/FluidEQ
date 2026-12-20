@@ -4,29 +4,27 @@ import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
 import Button from '../../widgets/Button';
 import '../../styles/DeviceProfiles.scss';
+import '../../styles/DialogFrame.scss';
 import '../../styles/EngineTroubleNotice.scss';
 
 /**
  * The engine's trouble notice, for the trouble chapter
  * (`helpChapters/listen.ts`): the FluidEQ Engine not running on the
  * headphones being listened to, with Not now, Use Equalizer APO… and Restart
- * Windows audio, as it stands in the notices' stack at the window's bottom
- * right.
+ * Windows audio, as it stands at the top of the window over the scrim.
  *
- * `EngineTroubleNotice`'s `CompactFrame`, markup class for class: the real
- * notice reads the reader's engine, portals into the window's notice dock and
- * leaves a copy of itself behind when it goes. The buttons are the app's own.
+ * `EngineTroubleNotice`'s `CompactFrame`, markup class for class, in the
+ * frame `EngineNoticeLayer` gives it (`.engine-notice-picture`, the layer's
+ * own rules without its scrim): the real notice reads the reader's engine and
+ * stops the whole window. The buttons are the app's own.
  */
 
 const nothing = () => undefined;
 
-/** The width the notices' stack gives a notice. */
-const NOTICE_WIDTH = 460;
-
 export default function TroubleDrawing() {
   const { t } = useTranslation();
   return (
-    <div style={{ width: NOTICE_WIDTH + 16, padding: 8 }}>
+    <div className="engine-notice-picture" style={{ padding: 8 }}>
       <div
         className="compact-frame device-apo-notice engine-trouble-notice"
         role="dialog"

@@ -19,6 +19,7 @@ export default {
   'wavePreset.modifiedLine': '选择后已被修改',
   'wavePreset.reset': '重置',
   'wavePreset.resetHint': '把 {name} 恢复原样',
+  'wavePreset.lastUsed': '最近使用',
   'wavePreset.noneHint': '仅使用你的 EQ',
   'wavePreset.openTab': '打开预设选项卡',
   'wavePreset.playingNow': '正在播放',

@@ -6,7 +6,6 @@ const fluidWallpapers = {
   'fluidWallpapers.open': 'FluidWallpapers खोलें',
   'fluidWallpapers.get': 'FluidWallpapers पाएँ',
   'fluidWallpapers.menu.ask': 'डेस्कटॉप पर कोई सीन चाहिए?',
-  'fluidWallpapers.card.title': 'वॉलपेपर FluidWallpapers में हैं',
   'fluidWallpapers.card.line':
     'अपने डेस्कटॉप पर, हर मॉनिटर पर सीन लगाएँ। वही Plus, वही खाता।',
   'fluidWallpapers.moved.title':

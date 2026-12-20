@@ -30,6 +30,9 @@ import BugReportDialog from '../components/BugReportDialog';
 import DisclaimerGate, {
   isDisclaimerAccepted,
 } from '../components/DisclaimerGate';
+import FeaturesWelcome, {
+  isFeaturesChoiceDue,
+} from '../components/FeaturesWelcome';
 import EngineTroubleNotice from '../components/EngineTroubleNotice';
 import EngineUpdateNotice from '../components/EngineUpdateNotice';
 import FeatureTour from '../components/featureTour/FeatureTour';
@@ -46,6 +49,8 @@ import { AppNewsHost, AppNewsNotice } from '../components/AppNews';
 import ProcessesDialog from '../components/ProcessesDialog';
 import RestartAudioDialog from '../components/RestartAudioDialog';
 import SceneReviewNotice from '../components/SceneReviewNotice';
+import NewLookNotice from '../store/NewLookNotice';
+import WornArrivalNotice from '../store/WornArrivalNotice';
 import SongEqNotice from '../components/SongEqNotice';
 import SongSoundNotice from '../components/SongSoundNotice';
 import SongSoundHost from '../audio/SongSoundHost';
@@ -54,13 +59,11 @@ import UpdateNotice from '../components/UpdateNotice';
 import WhatsNewDialog from '../components/WhatsNewDialog';
 import SceneReportHost from '../plus/SceneReportHost';
 import PrereqMissingModal from '../PrereqMissingModal';
-import SupportDialog from '../SupportDialog';
 import SupportNoteHost from '../support/SupportNoteHost';
 import { prereqBannerEngine } from '../utils/audioEngineApi';
 import { useFluidEqShell } from '../utils/FluidEqContext';
 import { useTranslation } from '../utils/I18nContext';
 import { runsOnLinux } from '../utils/platform';
-import { resetRhythmRun } from '../utils/rhythmRun';
 import type { TWorkspaceTab } from '../workspaceTabs';
 import { ImportNotice, RecoverableErrorNotice } from './ShellNotices';
 import {
@@ -87,6 +90,8 @@ export interface IShellDialogsProps {
    */
   isSupportNoteHeld?: boolean;
   selectTopWorkspaceTab: (tab: TWorkspaceTab) => void;
+  /** The page open now: the way back from a worn look shows only on its page. */
+  activeWorkspaceTab: TWorkspaceTab;
 }
 
 /**
@@ -100,6 +105,7 @@ const ShellDialogs = ({
   isNewsObscured = false,
   isSupportNoteHeld = false,
   selectTopWorkspaceTab,
+  activeWorkspaceTab,
 }: IShellDialogsProps) => {
   const { globalError, isBlockingError, isLoading, setGlobalError } =
     useFluidEqShell();
@@ -108,6 +114,11 @@ const ShellDialogs = ({
   // and the notices that open by themselves take their turn once it closes.
   const [gateOpen, setGateOpen] = useState(() => !isDisclaimerAccepted());
   const closeGate = useCallback(() => setGateOpen(false), []);
+  // Then, on a first launch only, which parts of FluidEQ to run
+  // (`FeaturesWelcome`): the rest waits for it as it waits for the gate.
+  const [isChoosingFeatures, setChoosingFeatures] =
+    useState(isFeaturesChoiceDue);
+  const isFirstRunOpen = gateOpen || isChoosingFeatures;
   const { engineStatus } = engine;
   const {
     showBugReport,
@@ -131,7 +142,7 @@ const ShellDialogs = ({
   // licence gate and the welcome tour rather than landing on top of them.
   const isSupportNoteBlocked =
     isSupportNoteHeld ||
-    gateOpen ||
+    isFirstRunOpen ||
     isLoading ||
     isEngineUnchosen ||
     Boolean(globalError && isBlockingError) ||
@@ -314,7 +325,11 @@ const ShellDialogs = ({
       <SceneAnnouncementDialog />
       <AppNewsNotice obscured={isNewsObscured} />
       <AppNewsHost />
-      {showFeatureTour && !gateOpen && (
+      {/* A look new in the Store, once each, one a run, quietest of all. */}
+      <NewLookNotice />
+      {/* The way back to the Store from the page a look was worn for. */}
+      <WornArrivalNotice activeTab={activeWorkspaceTab} />
+      {showFeatureTour && !isFirstRunOpen && (
         <FeatureTour
           // The other What's New starts afresh, on its first slide.
           key={featureTourPart}
@@ -355,7 +370,7 @@ const ShellDialogs = ({
           }}
         />
       )}
-      {whatsNewScope && !gateOpen && (
+      {whatsNewScope && !isFirstRunOpen && (
         <WhatsNewDialog
           scope={whatsNewScope}
           onClose={() => setWhatsNewScope(null)}
@@ -374,32 +389,22 @@ const ShellDialogs = ({
         />
       )}
 
-      {dialogs.showSupportDialog && (
-        <SupportDialog
-          // Opens on top rather than replacing this one. Reading the
-          // notes is a detour from deciding whether to contribute, not a
-          // departure from it — closing them should put you back where you
-          // were, not leave you staring at the workspace.
-          onShowReleaseNotes={() => setWhatsNewScope('all')}
-          isCovered={whatsNewScope !== null}
-          hasContributed={dialogs.hasContributed}
-          onContributed={markContributed}
-          // Development only — the button that calls this is compiled out of
-          // a release build. Both halves have to go: the badge is what gates
-          // the game, and a run left standing would carry its streak into an
-          // install that has just been reset to never having played.
-          onResetContribution={() => {
-            localStorage.removeItem(SUPPORT_CONTRIBUTED_KEY);
-            dialogs.setHasContributed(false);
-            resetRhythmRun();
-          }}
-          onClose={() => dialogs.setShowSupportDialog(false)}
-        />
-      )}
+      {/* The maker's note, weekly by itself and on demand: the titlebar's
+          pet and "Support the work" in the actions menu and in Help open it.
+          It replaced the support window with the pet's beat game (Ivan,
+          2026-12-08: "that window needs to replace the game window"). */}
       <SupportNoteHost
         blocked={isSupportNoteBlocked}
         hasContributed={dialogs.hasContributed}
+        asked={dialogs.showSupportDialog}
+        onAskedClose={() => dialogs.setShowSupportDialog(false)}
         onSupported={markContributed}
+        // Development only: the button that calls this is compiled out of a
+        // release build.
+        onResetContribution={() => {
+          localStorage.removeItem(SUPPORT_CONTRIBUTED_KEY);
+          dialogs.setHasContributed(false);
+        }}
       />
 
       {/* Last, and in this order, because these two are the only things that
@@ -414,6 +419,9 @@ const ShellDialogs = ({
       <MandatoryUpdateModal />
       {/* A suspended account, while it is signed in (premium 0105). */}
       <SuspensionScreen />
+      {!gateOpen && isChoosingFeatures && (
+        <FeaturesWelcome onDone={() => setChoosingFeatures(false)} />
+      )}
       <DisclaimerGate onAccepted={closeGate} />
     </>
   );

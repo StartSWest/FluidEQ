@@ -22,8 +22,10 @@ import { useCallback, useRef } from 'react';
 import { setMainPreAmp } from './utils/equalizerApi';
 import SideBarEngine from './components/SideBarEngine';
 import AutoPreAmpEnablerSwitch from './components/AutoPreAmpEnablerSwitch';
+import SideBarPunch from './components/SideBarPunch';
 import Knob from './widgets/Knob';
 import './styles/SideBar.scss';
+import './styles/SideBarSmallScreen.scss';
 import { useFluidEqContext } from './utils/FluidEqContext';
 import { useTranslation } from './utils/I18nContext';
 import { useCurrentEngine } from './utils/audioEngineContext';
@@ -157,7 +159,12 @@ const SideBar = ({
               had a field of its own under it, which showed the same number
               twice (Ivan, 2026-09-26: "make a single number"). */}
           <section className="side-bar__preamp">
-            <h4 className="side-bar__head">{t('sidebar.preamp')}</h4>
+            <h4
+              className="side-bar__head side-bar__head--centre"
+              title={t('sidebar.preamp')}
+            >
+              {t('sidebar.preamp')}
+            </h4>
             <Knob
               name={t('sidebar.preampAria')}
               min={PREAMP_MIN_GAIN}
@@ -182,12 +189,23 @@ const SideBar = ({
               handleChange={setGain}
             />
             <div className="side-bar__row">
-              <label htmlFor="autoPreAmpEnabler">
+              <label
+                htmlFor="autoPreAmpEnabler"
+                title={t('sidebar.autoPreamp')}
+              >
                 {t('sidebar.autoPreamp')}
               </label>
               <AutoPreAmpEnablerSwitch id="autoPreAmpEnabler" />
             </div>
           </section>
+          {/* A group of its own, with the hairline every other group has. It
+              stood under Auto normalize's switch with none, and a switch in
+              this strip sits UNDER the name it belongs to: with "Punch"
+              straight under it, the switch read as Punch's own (Ivan,
+              2026-12-14: "not sure if the toggle is for toggling on punch or
+              auto normalize"). */}
+          <div className="side-bar__rule" />
+          <SideBarPunch />
           {showGraphToggle ? (
             <>
               <div className="side-bar__rule" />

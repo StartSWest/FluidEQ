@@ -39,6 +39,7 @@ const library = {
   'library.roots.manage': '管理資料夾',
   'library.rail.resize': '清單寬度',
   'library.tree.more': '還有 {count} 個…',
+  'library.tree.goToPlaying': '前往正在播放的內容',
   'library.history': '返回與前進',
   'library.forward': '前進',
   'library.length.minutes': '{minutes} 分鐘',
@@ -259,6 +260,8 @@ const library = {
   'library.reveal': '在檔案總管中顯示',
   'library.trackMenu': '更多動作',
   'library.unplayable': 'FluidEQ 無法播放此格式',
+  'library.unplayableSkipped': '無法播放「{title}」，已略過',
+  'library.unplayableStopped': '無法播放「{title}」：檔案已損毀或不存在',
   'library.metadataError': 'FluidEQ 無法讀取此檔案的標籤。',
   'library.pending': '該檔案已被發現，其詳細資訊仍在讀取中。',
   'library.indexReset': '無法讀取庫索引並已重建。',
@@ -278,6 +281,7 @@ const library = {
   'library.upNext.keepPlayingHint':
     '清單播完後，繼續播放相同類型的音樂；沒有了就來個驚喜',
   'library.upNext.surprise': '給我驚喜',
+  'library.upNext.surpriseBack': '返回剛才播放的內容',
   'library.upNext.surpriseHint':
     '從你的媒體庫隨機播放一首歌，之後繼續播放相同風格的音樂',
   'library.upNext.surpriseStart':
@@ -368,6 +372,13 @@ const library = {
   'library.sound.turnOnAlbums': '開啟專輯聲音',
   'library.sound.turnOnSongs': '開啟歌曲聲音',
   'library.sound.offWhere': '您可以在 EQ 頁面的 Auto EQ 中再次關閉它。',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': '這首歌自己的',
+  'library.sound.ownAlbum': '這張專輯自己的',
+  'library.sound.ownGone': '其中 {count} 個濾波器這個 FluidEQ 沒有，不會播放。',
+  'library.sound.ownDelete': '刪除這個預設',
+  'library.sound.ownAdded':
+    '這個 FluidEQ 有 {count} 個比這次調音更新的濾波器。重新調音即可使用。',
 } satisfies Partial<Dictionary>;
 
 export default library;

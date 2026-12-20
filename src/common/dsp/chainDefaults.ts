@@ -35,6 +35,7 @@ import { DEFAULT_TREBLE_DESIGN } from '../filterDesign';
 import { BASS_PUNCH_PRESET_BY_ID } from './bassPunchPresets';
 import { DE_ESSER_DEFAULTS } from './deEsser';
 import { DYNAMICS_DEFAULTS } from './dynamicsStage';
+import { KNOB_EQ_DEFAULTS } from './knobEqStage';
 import { FOOTSTEPS_DEFAULTS } from './footsteps';
 
 // The rack as it starts - DSP_DEFAULTS and the EQ rack it is built on - and
@@ -500,6 +501,7 @@ export const DSP_DEFAULTS: IDspSettings = {
   deEsser: DE_ESSER_DEFAULTS,
   footsteps: FOOTSTEPS_DEFAULTS,
   dynamics: DYNAMICS_DEFAULTS,
+  knobEq: KNOB_EQ_DEFAULTS,
   bassPunch: {
     enabled: false,
     isolate: false,

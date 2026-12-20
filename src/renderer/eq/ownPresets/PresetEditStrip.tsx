@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useTranslation } from '../../utils/I18nContext';
 import EditSessionStrip from './EditSessionStrip';
+import KeptDraftBar from './KeptDraftBar';
 import { usePresetEditSession } from './presetEditSession';
 import usePresetEditActions from './usePresetEditActions';
 
@@ -27,6 +28,11 @@ const PresetEditStrip = () => {
   const { discard, save, isBusy } = usePresetEditActions();
   if (!session || session.gaming) {
     return null;
+  }
+  // Parked by a preset picked over it: the page shows the pick, and the
+  // draft waits in its own bar (`KeptDraftBar`).
+  if (session.parked) {
+    return <KeptDraftBar />;
   }
   return (
     <EditSessionStrip

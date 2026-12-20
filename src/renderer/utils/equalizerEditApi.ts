@@ -36,6 +36,7 @@ import {
 import { type ISongIdentity } from 'common/songIdentity';
 import { type ISongEqEntry } from 'common/songEq';
 import { type ITone } from 'common/tone';
+import { type IPunch } from 'common/punch';
 import {
   sendRequest,
   setterResponseHandler,
@@ -219,17 +220,23 @@ export const clearGains = (): Promise<IFiltersMap> => {
  * Apply a curated voicing as its own APO layer, leaving the EQ bands alone
  * @param { string } profileId - empty string removes the layer
  * @param { number } intensity - 0..1 scale on the profile's gains
+ * @param rack - the rack that goes on with it (`dspEditAfter`), written
+ * with the curve in one flush; the store still sends it after, as ever
  * @returns { Promise<void> } exception if failed
  */
 export const setVoicing = (
   profileId: string,
   intensity: number,
   dspEq?: import('../../common/dsp/chain').IEqSettings,
+  rack?: import('../../common/outputSettings').IOutputDspEdit,
 ): Promise<void> => {
   const channel = ChannelEnum.SET_VOICING;
+  const voicing = dspEq
+    ? [profileId, intensity, dspEq]
+    : [profileId, intensity];
   return sendRequest(
     channel,
-    dspEq ? [profileId, intensity, dspEq] : [profileId, intensity],
+    rack ? [profileId, intensity, dspEq ?? null, rack] : voicing,
     setterResponseHandler,
   );
 };
@@ -389,6 +396,15 @@ export const setEqCut = (
 ): Promise<void> => {
   const channel = ChannelEnum.SET_EQ_CUT;
   return sendRequest(channel, [cut, slope], setterResponseHandler);
+};
+
+/**
+ * Punch for the output being edited: its amount and how the music comes
+ * back (`punch.ts`).
+ */
+export const setPunch = (punch: IPunch): Promise<void> => {
+  const channel = ChannelEnum.SET_PUNCH;
+  return sendRequest(channel, [punch], setterResponseHandler);
 };
 
 /**

@@ -6,6 +6,7 @@ import {
   type IMemberLookRef,
 } from './memberScenes';
 import { readSceneCamera, type ISceneCameraLimits } from './sceneCamera';
+import { SCENE_CONTRACT_VERSION } from './sceneUniformContract';
 import { isWallpaperKind, type TSceneKind } from './sceneKind';
 import {
   isPremiumLookId,
@@ -49,22 +50,39 @@ export const likedSceneOf = (lookId: string): IMemberLookRef | undefined =>
 
 /**
  * The categories a member files a scene under, in the order they are offered.
- * The server holds the same list (`gallery_categories()` in migration 0012 and
- * `publish-member-scene`); a new one is added to all three in one release.
+ * The server holds the same list (`gallery_categories()`, 0012 to 0154, and
+ * `publish-member-scene`); a new one is added to all three in one release,
+ * with its words for the chat (`sceneCategoryGuide.ts`).
  */
 export const PLUS_CATEGORIES = [
+  'spectrums',
+  'music',
   'nature',
-  'cities',
-  'space',
+  'seasons',
   'water',
+  'cities',
+  'cozy',
+  'still-life',
+  'space',
+  'sci-fi',
+  'fantasy',
+  'characters',
+  'anime',
+  'animals',
+  'party',
+  'travel',
   'fire-light',
   'retro-games',
-  'animals',
+  'minimal',
   'abstract',
   'worlds-3d',
+  'other',
 ] as const;
 
 export type TPlusCategory = (typeof PLUS_CATEGORIES)[number];
+
+/** How many of a list's scenes each category holds, every category named. */
+export type TCategoryCounts = Record<TPlusCategory, number>;
 
 export const isPlusCategory = (value: unknown): value is TPlusCategory =>
   typeof value === 'string' &&
@@ -185,7 +203,28 @@ export interface IGalleryScene {
    * every row from a server before the type, where every scene is FluidEQ's.
    */
   wallpaper?: true;
+  /**
+   * What the scene was written against (one numbering for FluidEQ and
+   * FluidWallpapers; 10 is FluidWallpapers' overlays), where the listing
+   * says it: official scenes (fluideq-premium 0169). Absent for a member's
+   * scene, whose contract is inside its signed pack.
+   */
+  contract?: number;
 }
+
+/**
+ * Whether FluidEQ draws a scene whole. Its own always; a FluidWallpapers
+ * scene only once the listing says it was written against no more than
+ * FluidEQ draws (Ivan, 2026-12-16: "so it seems fluidwallaper scenes not
+ * showing in here? we need a filter to show them"). Past that it would play
+ * without its overlays, unlike its picture; with no contract said it is not
+ * known, and is left out.
+ */
+export const sceneDrawnHere = (
+  scene: Pick<IGalleryScene, 'wallpaper' | 'contract'>,
+): boolean =>
+  !scene.wallpaper ||
+  (scene.contract !== undefined && scene.contract <= SCENE_CONTRACT_VERSION);
 
 /**
  * One version of a scene, as `scene_version_history` lists it. History only:
@@ -198,14 +237,6 @@ export interface IGalleryVersion {
   /** `note` in every language it was written in (fluideq-premium 0108). */
   notes?: TVersionNotes;
   publishedAt: string;
-  /**
-   * Whether the server still holds this version's files. Since 2026-11-28 it
-   * holds a scene's latest version alone, so every earlier one answers no;
-   * the app shows none of them. The admin's inspector, which read this to
-   * show which version it could open, lives in FluidWallpapers since 2.6.
-   * Absent from a server before 2026-11-09: read as no.
-   */
-  available?: boolean;
 }
 
 export interface IPublishedScene {
@@ -338,6 +369,31 @@ export const readSecondCategory = (
 ): { category2?: TPlusCategory } =>
   isPlusCategory(value) && value !== first ? { category2: value } : {};
 
+/**
+ * What a row is filed under, or undefined for one that says nothing.
+ *
+ * `categories` is what its maker chose (the server's 0152); `category` and
+ * `category2` beside it never say one newer than the first nine, for the
+ * apps that drop a row over a word they do not know, as this one did until
+ * `spectrums`. So the first is read here, and a word this app does not know
+ * either is passed over: a scene is filed under what is left, or as abstract,
+ * and is always in the gallery.
+ */
+export const readCategories = (
+  row: Record<string, unknown>,
+): { category: TPlusCategory; category2?: TPlusCategory } | undefined => {
+  const said = Array.isArray(row.categories)
+    ? row.categories
+    : [row.category, row.category2];
+  const [category, second] = said.filter(isPlusCategory);
+  if (category) {
+    return { category, ...readSecondCategory(second, category) };
+  }
+  return said.some((word) => typeof word === 'string' && word !== '')
+    ? { category: 'abstract' }
+    : undefined;
+};
+
 /** A maker's display name as a row carries it: cleaned and bounded, or null. */
 export const readAuthorName = (value: unknown): string | null =>
   sanitizeDisplayText(value)?.slice(0, MAX_AUTHOR_NAME) || null;
@@ -374,6 +430,7 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
   const likes = readCount(value.likes);
   const likesWeek = readCount(value.likes_week);
   const adds = readCount(value.adds);
+  const filed = readCategories(value);
   const updatedAt = readDate(value.updated_at);
   // Read as the pack's own is, so the card and the scene agree on whether it
   // moves; a value that lets the camera move nowhere is no camera.
@@ -386,7 +443,7 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
     likesWeek === undefined ||
     adds === undefined ||
     !updatedAt ||
-    !isPlusCategory(value.category)
+    !filed
   ) {
     return undefined;
   }
@@ -403,8 +460,7 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
         ? 'fluideq'
         : readAuthorHandle(value.author_handle),
     version,
-    category: value.category,
-    ...readSecondCategory(value.category2, value.category),
+    ...filed,
     names,
     swatch,
     hasPhoto: value.has_photo === true,
@@ -422,8 +478,15 @@ export const parseGalleryRow = (value: unknown): IGalleryScene | undefined => {
     // reading every official row as FluidEQ's showed one as made for FluidEQ
     // (Ivan, 2026-11-29). A server before 0132 answers 'fluideq' for them.
     ...(isWallpaperKind(value.kind) ? { wallpaper: true } : {}),
+    ...readContract(value.contract),
   };
 };
+
+/** `contract`: a whole number from 1, or absent (a member's row, an older listing). */
+const readContract = (value: unknown): Pick<IGalleryScene, 'contract'> =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 1
+    ? { contract: value }
+    : {};
 
 /** `first_published_at`: a time, null, or absent from an older server. */
 const readFirstPublished = (
@@ -469,9 +532,6 @@ export const parseVersionRow = (
     publishedAt,
     ...(note ? { note } : {}),
     ...(notes ? { notes } : {}),
-    ...(typeof value.available === 'boolean'
-      ? { available: value.available }
-      : {}),
   };
 };
 
@@ -502,6 +562,7 @@ export const parsePublishedRow = (
   const version = readCount(value.version);
   const likes = readCount(value.likes);
   const adds = readCount(value.adds);
+  const filed = readCategories(value);
   const publishedAt = readDate(value.published_at);
   const updatedAt = readDate(value.updated_at);
   if (
@@ -513,15 +574,14 @@ export const parsePublishedRow = (
     adds === undefined ||
     !publishedAt ||
     !updatedAt ||
-    !isPlusCategory(value.category)
+    !filed
   ) {
     return undefined;
   }
   return {
     sceneId,
     version,
-    category: value.category,
-    ...readSecondCategory(value.category2, value.category),
+    ...filed,
     names,
     swatch,
     likes,

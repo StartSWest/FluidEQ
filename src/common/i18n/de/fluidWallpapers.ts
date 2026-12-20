@@ -6,7 +6,6 @@ const fluidWallpapers = {
   'fluidWallpapers.open': 'FluidWallpapers öffnen',
   'fluidWallpapers.get': 'FluidWallpapers holen',
   'fluidWallpapers.menu.ask': 'Eine Szene auf dem Desktop?',
-  'fluidWallpapers.card.title': 'Hintergrundbilder gibt es in FluidWallpapers',
   'fluidWallpapers.card.line':
     'Szenen auf dem Desktop, auf jedem Monitor. Dasselbe Plus, dasselbe Konto.',
   'fluidWallpapers.moved.title':

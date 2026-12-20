@@ -21,6 +21,7 @@ import { useDspPageRoomLive } from '../dsp/useRoomLive';
 import { useKnownAudioEngineStatus } from '../utils/useAudioEngineStatus';
 import { useListenedOutput } from '../utils/useListenedOutput';
 import type { TGamingStage } from './gamingStages';
+import DspHeadsetStage from '../dsp/DspHeadsetStage';
 import { editedRack } from '../../common/dsp/rackEdited';
 
 /** The stages that can be soloed, and switching every one of them off. */
@@ -29,6 +30,7 @@ const withoutIsolate = (rack: IDspSettings): IDspSettings => ({
   denoise: { ...rack.denoise, isolate: false },
   deEsser: { ...rack.deEsser, isolate: false },
   eq: { ...rack.eq, isolate: false },
+  knobEq: { ...rack.knobEq, isolate: false },
   footsteps: { ...rack.footsteps, isolate: false },
   exciter: { ...rack.exciter, isolate: false },
   bassForge: { ...rack.bassForge, isolate: false },
@@ -39,6 +41,7 @@ const isSoloing = (rack: IDspSettings): boolean =>
   rack.denoise.isolate ||
   rack.deEsser.isolate ||
   rack.eq.isolate ||
+  rack.knobEq.isolate ||
   rack.footsteps.isolate ||
   rack.exciter.isolate ||
   rack.bassForge.isolate ||
@@ -135,6 +138,16 @@ interface IGamingStageEditorProps {
  * and My curves are one of the places it can start from.
  */
 const GamingStageEditor = ({ stage, gameName }: IGamingStageEditorProps) => {
+  // A stage's card, in the stage's frame the Curve's stands in too.
+  if (stage === 'headset') {
+    return (
+      <div className="gaming-editor gaming-editor--rack">
+        <div className="dsp-stage">
+          <DspHeadsetStage isGame />
+        </div>
+      </div>
+    );
+  }
   if (stage === 'curve') {
     return (
       <div className="gaming-editor gaming-editor--rack">

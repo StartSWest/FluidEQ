@@ -40,6 +40,8 @@ const badgeRules = (css: string, fragment: string, onWhite: boolean) =>
     selectors.some(
       (selector) =>
         selector.includes(fragment) &&
+        // A worn theme's own "on" is checked on its own, below.
+        !selector.includes('[data-frame-tabs]') &&
         selector.includes('[data-window-ink=dark]') === onWhite,
     ),
   );
@@ -162,5 +164,32 @@ describe('the "on" colour', () => {
     expect(valuesFor(css, '.config-status--on::before', 'background')).toEqual([
       'var(--active)',
     ]);
+  });
+
+  it('under a worn theme says "on" with the theme\'s own lit key', () => {
+    const css = compileStylesheet('DeviceProfiles.scss');
+    const themed = (property: string) =>
+      valuesIn(
+        styleRules(css).filter(({ selectors }) =>
+          selectors.some(
+            (selector) =>
+              selector.includes('.default-badge') &&
+              selector.includes('[data-frame-tabs]'),
+          ),
+        ),
+        property,
+      );
+    expect(themed('background')).toEqual(['var(--dress-on-face)']);
+    expect(themed('color')).toEqual(['var(--dress-on-ink)']);
+    // Control: the APO badge keeps its warning red under a theme.
+    expect(
+      styleRules(css).some(({ selectors }) =>
+        selectors.some(
+          (selector) =>
+            selector.includes('.apo-badge') &&
+            selector.includes('[data-frame-tabs]'),
+        ),
+      ),
+    ).toBe(false);
   });
 });

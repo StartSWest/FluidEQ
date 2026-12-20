@@ -69,8 +69,6 @@ export default {
   'autoEq.smart.hint':
     'Измеряет каждую песню по исходному сигналу и сохраняет её коррекцию для этой песни. Поверх любого пресета.',
   'autoEq.smart.waiting': 'Ожидание песни',
-  'autoEq.smart.onceHint': 'Одно измерение того, что играет, применяется сразу',
-  'autoEq.smart.once': 'Измерить один раз',
   'autoEq.smart.phase.listening': 'Слушаем',
   'autoEq.smart.phase.settling': 'Стабилизация',
   'autoEq.smart.phase.held': 'Зафиксировано для этой песни',
@@ -159,4 +157,14 @@ export default {
     'Используется: {what}. Они будут играть новый звук.',
   'autoEq.eqs.replace': 'Заменить',
   'autoEq.songs.follows': 'Следует за {name}',
+  'autoEq.state.linked': 'Общий',
+  'autoEq.chip.linked': 'Общий · {preset}',
+  'autoEq.chip.changedLinked': 'Изменено вручную. Песня пришла с {preset}',
+  'autoEq.now.linked': 'звук {name}',
+  'autoEq.now.linkedSound': 'Звук {name}: {preset}',
+  'autoEq.now.linkedWhy':
+    'Пришёл с песней от {name} и звучит только пока звучит она.',
+  'autoEq.now.linkedOther':
+    '{name} прислал другой звук для этой песни. Звучит ваш.',
+  'autoEq.songs.linked': 'Звучит звук {name}. Сохраните его, чтобы оставить.',
 };

@@ -17,16 +17,16 @@ import { isWorkerUncaught, type IWorkerUncaught } from './workerErrors';
 import { hearWorkerErrors } from './workerErrorHearing';
 
 /**
- * How much of a scene flashes, for the review of a scene before it is
- * published (session 21's review screen, 2026-11-11): no scene's picture is
- * held back on screen any more, so this is where flashing is caught.
+ * How much of a scene flashes, for a Studio idea before the chat offers it
+ * (`ideaTrial.ts`): no scene's picture is held back on screen any more, so
+ * this is where flashing is caught.
  *
  * The scene is played against one pass of the demo song - the drops in it
  * included, a minute at most, a short loop twice - worked out faster than it
  * plays (`sceneFlashMusic.ts`), drawn at a fixed small size so the answer is
  * the same on every machine, in a scene still worker of its own, and every
- * frame read by the flash meter (`sceneFlashMeter.ts`), whose verdict is the
- * one the review shows. Normal play never runs any of this.
+ * frame read by the flash meter (`sceneFlashMeter.ts`), whose verdict holds
+ * a flashing idea back. Normal play never runs any of this.
  */
 
 /** Drawn this size whatever the panel: the answer is a share of the view. */
@@ -43,15 +43,7 @@ export interface IFlashMeasureOptions {
 }
 
 export type TFlashMeasurement =
-  | ({
-      ok: true;
-      /** PNGs about 320 px wide around the worst moment, oldest first. */
-      filmstrip?: Uint8Array[];
-      /** The worst moment's PNG, which is also in the filmstrip. */
-      worstFrame?: Uint8Array;
-      /** Where in the filmstrip the worst moment is. */
-      worstInFilmstrip?: number;
-    } & IFlashSummary)
+  | ({ ok: true } & IFlashSummary)
   | {
       ok: false;
       reason: 'compile' | 'unavailable' | 'aborted';
@@ -140,32 +132,12 @@ export const createFlashMeasurer =
         if (data.kind !== 'flash') {
           return;
         }
-        const { summary, filmstrip, worst, log } = data;
+        const { summary, log } = data;
         if (!summary) {
           finish(log ? { ok: false, reason: 'compile', log } : UNAVAILABLE);
           return;
         }
-        Promise.all(
-          (filmstrip ?? []).map(
-            async (blob) => new Uint8Array(await blob.arrayBuffer()),
-          ),
-        )
-          .then((pictures) => {
-            const kept = filmstrip && worst !== undefined && pictures[worst];
-            finish({
-              ok: true,
-              ...summary,
-              ...(kept
-                ? {
-                    filmstrip: pictures,
-                    worstFrame: kept,
-                    worstInFilmstrip: worst,
-                  }
-                : {}),
-            });
-            return undefined;
-          })
-          .catch(() => finish({ ok: true, ...summary }));
+        finish({ ok: true, ...summary });
       };
       const request: TSceneStillRequest = {
         kind: 'flash',

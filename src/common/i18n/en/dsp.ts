@@ -133,6 +133,8 @@ const dsp = {
     'Engine-reported processing buffers at the current sample rate. Windows, device and network latency are not included.',
   'dsp.latency.gameNote':
     'Game mode reduces avoidable buffering. Active effects may still need delay. Turn Game mode off to restore normal processing.',
+  'dsp.latency.zeroNote':
+    'A filter that is on and adds no delay is listed at 0 ms. A filter that is off is out of the chain and not listed.',
   'dsp.latency.stage.guard': 'EQ peak protection',
   'dsp.latency.stage.curves': 'Correction curves',
   'dsp.scope.useFluid': 'Use FluidEQ Engine',
@@ -154,6 +156,7 @@ const dsp = {
     'Matches the loudest three-second passages before the creative stages, within peak and gain limits. Quiet passages keep their relative level. Library measures the file; Live learns as it plays.',
   'dsp.normalizer.mode': 'Normalization mode',
   'dsp.rail.levelGroup': 'Source level',
+  'dsp.rail.headsetGroup': 'Headphones',
   'dsp.rail.filtersGroup': 'Filters',
   'dsp.rail.outputGroup': 'Output level',
   'dsp.rail.turnOff': 'Turn {name} off',
@@ -434,7 +437,7 @@ const dsp = {
   'dsp.eq.gain': 'Gain',
   'dsp.eq.character': 'Character',
   'dsp.eq.subsonic': 'Subsonic',
-  'dsp.eq.fuzz': 'Fuzz',
+  'dsp.eq.saturation': 'Saturation',
   'dsp.eq.monoBelow': 'Mono below',
   'dsp.eq.phase': 'Phase',
   'dsp.eq.phaseOff': 'Off',
@@ -855,6 +858,14 @@ const dsp = {
     'Raw audio is being sent. Effects are applied on the receiving PC.',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': 'Microphone',
+  'dsp.chainUpdate.button': 'Update',
+  'dsp.chainUpdate.hint': 'Update {name} with the sound that is playing now',
+  'dsp.chainUpdate.title': 'Update {name}?',
+  'dsp.chainUpdate.body':
+    '{name} becomes the sound that is playing now, and stops reading as modified.',
+  'dsp.chainUpdate.warning':
+    'What it held before is replaced. FluidEQ’s own presets are never changed.',
+  'dsp.chainUpdate.done': 'Updated {name}.',
 };
 
 export default dsp;

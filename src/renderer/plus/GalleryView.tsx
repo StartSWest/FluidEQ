@@ -1,22 +1,28 @@
 import { useEffect, useState } from 'react';
 import type { TranslationKey } from 'common/i18n';
 import type { IGalleryScene } from 'common/plusGallery';
-import { FluidWallpapersCard } from '../fluidWallpapers/FluidWallpapersPointers';
+import { useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
-import { runsOnLinux } from '../utils/platform';
 import useGalleryLocalScenes from './useGalleryLocalScenes';
 import GalleryCard from './GalleryCard';
 import GalleryList from './GalleryList';
-import { browseQuery, galleryListKey, useGalleryList } from './galleryStore';
+import {
+  browseQuery,
+  galleryListKey,
+  showBrowseList,
+  useGalleryList,
+} from './galleryStore';
 import useNotMineList from './useNotMineList';
 import { markGallerySeen } from './gallerySeen';
 import {
   openGalleryPage,
+  OPENING_SORT,
   openPlusPlace,
   setBrowseFilters,
   usePlusNavigation,
 } from './plusNavigation';
 import PlusGalleryHead from './PlusGalleryHead';
+import SceneParade from './SceneParade';
 import PlusLapseCard from './PlusLapseCard';
 import PlusTrialEndedCard from './PlusTrialEndedCard';
 import StarterCard from './StarterCard';
@@ -41,6 +47,8 @@ export default function GalleryView({ me }: IGalleryViewProps) {
   const { filters } = usePlusNavigation();
   const [asked, setAsked] = useState(filters.text.trim());
   const localById = useGalleryLocalScenes();
+  // A member, an admin included, as the Store counts one (`FeaturedFront`).
+  const { plusMember } = useLookStore();
 
   const query = browseQuery(filters, asked, me !== undefined);
   const served = useGalleryList(query);
@@ -52,6 +60,10 @@ export default function GalleryView({ me }: IGalleryViewProps) {
     galleryListKey(query),
     served.loadMore,
   );
+
+  // The toolbar's category panel counts what this list holds.
+  const listKey = galleryListKey(query);
+  useEffect(() => showBrowseList(listKey), [listKey]);
 
   // What the look picker counts as new is what went up since this page.
   useEffect(() => markGallerySeen(), []);
@@ -74,18 +86,20 @@ export default function GalleryView({ me }: IGalleryViewProps) {
     title: 'plus.gallery.empty.title',
     body: 'plus.gallery.empty.body',
   };
+  // Every empty page a filter made has the way back to every scene on it
+  // (Ivan, 2026-12-16: "we need to add a clear filter if nothing shows").
   if (asked) {
-    empty = { title: 'plus.gallery.empty.search' };
+    empty = { title: 'plus.gallery.empty.search', showAll: true };
   } else if (filters.category) {
-    empty = { title: 'plus.gallery.empty.category' };
+    empty = { title: 'plus.gallery.empty.category', showAll: true };
   } else if (filters.notMine && me) {
     // Nothing left that is not theirs: the way back to every scene, on the
     // page that is empty, never only the chip up in the toolbar.
     empty = { title: 'plus.gallery.empty.allMine', showAll: true };
   } else if (filters.sort === 'week-new') {
-    empty = { title: 'plus.gallery.empty.weekNew' };
+    empty = { title: 'plus.gallery.empty.weekNew', showAll: true };
   } else if (filters.sort === 'week-updated') {
-    empty = { title: 'plus.gallery.empty.weekUpdated' };
+    empty = { title: 'plus.gallery.empty.weekUpdated', showAll: true };
   }
 
   return (
@@ -98,6 +112,11 @@ export default function GalleryView({ me }: IGalleryViewProps) {
       <PlusLapseCard />
       <PlusTrialEndedCard />
       <PlusGalleryHead />
+      {/* A member's gallery opens on its newest scenes, on its front page
+          only: a search, a category or "Not mine yet" is a list of its own. */}
+      {plusMember && !asked && !filters.category && !filters.notMine && (
+        <SceneParade />
+      )}
 
       <GalleryList
         list={list}
@@ -110,7 +129,16 @@ export default function GalleryView({ me }: IGalleryViewProps) {
               <button
                 type="button"
                 className="button small"
-                onClick={() => setBrowseFilters({ ...filters, notMine: false })}
+                onClick={() =>
+                  // Every scene: no search, no category, not only the
+                  // ones not theirs, and the week's orders back to Newest.
+                  setBrowseFilters({
+                    sort: filters.sort.startsWith('week')
+                      ? OPENING_SORT
+                      : filters.sort,
+                    text: '',
+                  })
+                }
               >
                 {t('plus.gallery.empty.showAll')}
               </button>
@@ -141,13 +169,6 @@ export default function GalleryView({ me }: IGalleryViewProps) {
           />
         ))}
       </GalleryList>
-      {/* Where somebody looking for a desktop background ends up: past the
-          last scene, once the list has answered. FluidEQ draws scenes in its
-          graph and never on the desktop (Ivan, 2026-12-04). Not on Linux:
-          FluidWallpapers is a Windows app. */}
-      {list.loaded && list.scenes.length > 0 && !runsOnLinux() && (
-        <FluidWallpapersCard />
-      )}
     </div>
   );
 }

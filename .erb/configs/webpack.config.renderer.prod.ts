@@ -21,6 +21,16 @@ import contentSecurityPolicy from '../../src/main/contentSecurityPolicy';
 checkNodeEnv('production');
 deleteSourceMaps();
 
+/**
+ * How many processes minify at once. One per core unless
+ * FLUIDEQ_BUILD_JOBS says fewer: each is a Node of its own, and on a 14 GB
+ * machine with a browser open sixteen of them took the build past 80% of
+ * memory (the Linux build machine, 2026-12-19).
+ */
+const buildJobs = Number(process.env.FLUIDEQ_BUILD_JOBS);
+const minifyJobs: number | boolean =
+  Number.isInteger(buildJobs) && buildJobs > 0 ? buildJobs : true;
+
 const devtoolsConfig =
   process.env.DEBUG_PROD === 'true'
     ? {
@@ -158,9 +168,9 @@ const configuration: webpack.Configuration = {
     minimize: true,
     minimizer: [
       new TerserPlugin({
-        parallel: true,
+        parallel: minifyJobs,
       }),
-      new CssMinimizerPlugin(),
+      new CssMinimizerPlugin({ parallel: minifyJobs }),
     ],
   },
 

@@ -20,6 +20,63 @@ const helpDetails = {
     'Lispelt die Stimme oder verliert die Musik Luft, reduzieren Sie Empfindlichkeit oder maximale Absenkung. Bearbeitet wird die Wiedergabe, nicht das Mikrofon.',
   'help.deesser.keywords':
     'de-esser, deesser, de essing, sibilance, sharp voice, harsh voice, spectral, centre only, center only, cymbals, isolate',
+  'help.knobeq.title': 'Drehregler-EQ: den Klang nach Gehör formen',
+  'help.knobeq.intro':
+    'Der Drehregler-EQ ist ein Equalizer, den Sie wie ein analoges Mischpult spielen: Bass, Mitten und Höhen an Drehreglern, keine Kurve zum Hinschauen und Textur für die Farbe von Röhren, Band oder Übertragern. Er spielt im Rack direkt nach dem Equalizer und fügt keine Verzögerung hinzu.',
+  'help.knobeq.steps':
+    'Öffnen Sie DSP → Drehregler-EQ und schalten Sie ihn ein. Beginnen Sie mit einem Preset wie Warmes Vinyl oder Offene Luft; die Pfeile daneben gehen sie durch.\nJeder Bereich hat drei Regler. Pegel hebt oder senkt ihn um bis zu 12 dB. Freq. legt fest, wo er wirkt: 30 bis 300 Hz für den Bass, 200 Hz bis 6 kHz für die Mitten, 2 bis 20 kHz für die Höhen.\nFokus bestimmt die Form. Bei Bass und Höhen reicht er von einem Kuhschwanz, der alles jenseits von Freq. bewegt, bis zu einer Glocke darum; bei den Mitten von einer breiten Glocke zu einer schmalen. Wie auch immer der Fokus steht: Bei Freq. hören Sie genau den eingestellten Pegel.\nDrehen Sie Textur auf, um analoge Farbe hinzuzufügen, und wählen Sie ihre Art mit den Lämpchen daneben: Röhre, Band, Eisen, Transistor oder Seide. Zeigen Sie auf einen Namen, um zu lesen, was er tut; das leuchtende Lämpchen wird heller, je höher Textur steht.\nDie beiden Nadeln zeigen den Ausgangspegel, links und rechts, so wie Sie ihn hören.\nZurücksetzen stellt jeden Bereich flach und Textur auf null; Speichern behält die Regler als eigenes Preset. Strg-Klick auf einen Regler setzt ihn zurück.\nMit einer älteren FluidEQ Engine sagt die Seite, dass der Drehregler-EQ die neueste braucht, und bietet das Update an, sobald es bereitsteht; der Rest des Racks spielt so lange weiter.',
+  'help.knobeq.tip':
+    'Vergleichen Sie bei ähnlicher Lautstärke: Eine Anhebung klingt oft nur besser, weil sie lauter ist. Ein wenig Textur reicht weit; die Presets nutzen zwischen 15 und 50 %.',
+  'help.knobeq.keywords':
+    'drehregler-eq, knob eq, drehregler, klangregelung, bass, mitten, höhen, pegel, frequenz, fokus, kuhschwanz, shelf, glocke, bell, güte, q, analog, mischpult, vintage, warm, wärme, textur, farbe, sättigung, obertöne, röhre, band, tape, eisen, übertrager, transistor, seide, nadeln, vu-meter, presets',
+  'help.knobeq.presets':
+    'Sieben Presets als Ausgangspunkt, Ihre gespeicherten zuerst. Die Pfeile gehen sie durch; drehen Sie an einem Regler, steht dort Eigen.',
+  'help.knobeq.reset':
+    'Zurücksetzen stellt jeden Bereich flach und Textur auf null und lässt den Schalter, wie er ist. Speichern behält die Regler als eigenes Preset.',
+  'help.knobeq.isolate':
+    'Spielt nur, was der Drehregler-EQ ändert: was eine Anhebung und Textur hinzufügen und was eine Absenkung wegnimmt. Eine Art zuzuhören, die nie in einem Preset gespeichert wird.',
+  'help.knobeq.needles':
+    'Der Ausgangspegel, links und rechts, so wie Sie ihn hören. Das Licht hinter den Skalen wird wärmer, je höher Textur steht.',
+  'help.knobeq.bass':
+    'Pegel hebt oder senkt den Bass um bis zu 12 dB, Freq. legt fest, wo, von 30 bis 300 Hz, und Fokus reicht vom Kuhschwanz bis zur Glocke.',
+  'help.knobeq.mid':
+    'Dieselben drei Regler für die Mitten, von 200 Hz bis 6 kHz. Hier reicht Fokus von einer breiten Glocke zu einer schmalen.',
+  'help.knobeq.treble':
+    'Die Höhen, von 2 bis 20 kHz. Fokus reicht vom Kuhschwanz, der alle Höhen über Freq. bewegt, bis zur Glocke.',
+  'help.knobeq.texture':
+    'Wie viel analoge Farbe hinzukommt, von null bis 100 %. Bei null bleibt der Klang unberührt.',
+  'help.knobeq.voices':
+    'Die Art der Farbe: Röhre ist warm und rund, Band glättet Spitzen, Eisen gibt dem Bass Gewicht, Transistor bringt Biss und Seide Luft. Das leuchtende Lämpchen ist das, was spielt.',
+  'help.tune.title': 'Mit KI abstimmen',
+  'help.tune.intro':
+    'Mit KI abstimmen erstellt aus einer Referenz, die Sie nennen, ein Klangprofil, in einem Chat neben der DSP-Seite oder der Bibliothek. Es ist kostenlos und läuft mit Ihrem eigenen Claude Code, auf diesem Computer angemeldet, wie der Chat des Studios. Den Assistenten erreichen nur Zahlen zu Ihrer Musik, niemals das Audio.',
+  'help.tune.steps':
+    'Öffnen Sie DSP und drücken Sie oben Mit KI abstimmen, oder klicken Sie in der Bibliothek mit rechts auf einen Titel, ein Album oder mehrere ausgewählte Titel, oder öffnen Sie das Menü ⋯ eines Ordners, einer Playlist oder eines Genres, und wählen Sie Mit KI abstimmen: Der Chat öffnet sich neben der Seite, in der Bibliothek rechts von Als Nächstes, und beginnt von selbst mit dieser Aufnahme. Das Klangpanel klappt ein, solange er offen ist. Ziehen Sie am Rand, um die Breite zu ändern; das × schließt ihn. In der Bibliothek öffnet ihn die Taste neben Als Nächstes wieder; sie zeigt einen drehenden Ring, solange der Chat oder Smart EQ arbeitet.\nNennen Sie eine Referenz: einen Song aus Ihrer Bibliothek, einen Künstler, ein Genre, was gerade läuft, oder einfach Worte wie „Metal, aber weniger scharf“. Tippen Sie @ in das Feld oder drücken Sie darüber Anheften, um einen Song der Bibliothek, was gerade läuft, ein Preset, ein Genre, einen Künstler oder einen selbst benannten Klang an die Nachricht zu heften. Ein angehefteter Song bleibt die Referenz, auch wenn der Player zum nächsten weitergeht, und „Die Ausgabe, wie sie jetzt klingt“ stimmt ab, was gerade läuft. Heften Sie ein Album an, misst FluidEQ alle seine Songs, bei einem längeren die ersten zwanzig, und der Assistent stimmt ein Preset für das ganze Album ab. An Ihren Worten erkennt er, ob er ein neues Preset bauen oder das laufende ändern soll. Vor der ersten Nachricht listet der Bereich jede Art von Referenz auf: Drücken Sie eine, um ihre Liste zu öffnen.\nDer Assistent misst die Songs, die er wählt, ohne sie abzuspielen, hört bei Bedarf ein paar Sekunden in das, was gerade läuft, und liest die Genrenotizen und Presets von FluidEQ. Seine Karten zeigen, was er gemessen hat, und jeder Entwurf sagt, worauf er beruht: gemessen, gehört, die Notizen von FluidEQ oder nur Wissen. Stoppt die Musik oder läuft ein anderer Song, pausiert das Zuhören, bittet Sie, sie erneut abzuspielen, und macht dann weiter.\nEin Entwurf ändert die Kurve und die Stufen des Racks, nie die Normalisierung, den Raum oder die Überblendung. Bevor er anläuft, kann er an einem Ihrer Songs geprüft werden und wird abgelehnt, wenn er über −1 dBTP ausschlagen oder die Lautheit zu stark ändern würde. Werden drei hintereinander abgelehnt, spielt der Assistent den besten, den er hat, und sagt, was daran nicht passt.\nWährend ein Entwurf läuft, vergleichen Sie mit Vorher und Entwurf auf seiner Karte. Für diesen Titel behalten oder Für dieses Album behalten macht ihn zum eigenen Klang dieser Aufnahme: Er läuft immer mit ihr, danach kehrt Ihr Klang zurück, und eine kleine Datei neben der Musik nimmt ihn auf einen anderen Computer mit. Als Preset behält ihn unter Ihren eigenen. Zurückholen spielt Ihren Klang von vor dem Chat, und jeder frühere Entwurf behält Diese abspielen. Für einen Ordner, eine Playlist, ein Genre oder mehrere Titel speichert Für diese Titel behalten den Entwurf als Ihr eigenes Preset und gibt ihn jedem davon.\nJede Aufnahme, die Sie abstimmen, hat einen eigenen Tab unter dem Kopf des Bereichs, und sie arbeiten nebeneinander; ein ruhender Tab lässt sich schließen, und sein Gespräch bleibt unter Frühere Chats. Nur eine spielt jeweils auf der Ausgabe: Eine Abstimmung, die warten muss, sagt, wer sie hat, und macht von selbst weiter, sobald sie frei ist, mit Zu dieser Abstimmung, Diesen Entwurf verwerfen und Nicht mehr warten. In der Bibliothek trägt ein Album, das gerade abgestimmt wird, ein Zeichen auf seinem Cover.\nEin Entwurf, der ein Preset ändert, läuft als dieses Preset unter dem Namen „Disco (geändert)“ und bleibt bestehen, wenn der nächste Song dasselbe Preset verlangt. Ändert er eines Ihrer eigenen, legt Aktualisieren neben Speichern den Klang in das Preset selbst; die Presets von FluidEQ werden nie geändert.\nEin Gespräch gehört zu seiner Aufnahme: Stimmen Sie denselben Titel oder dasselbe Album erneut ab, kommt es wieder. Das Menü ⋯ oben enthält die Textgröße, Ihre Claude-Konten und Eigene KI verwenden, mit dem eine KI, die Sie schon nutzen, Ihren Klang mit denselben Werkzeugen abstimmt: Das Kapitel Eigene KI verwenden erklärt es.\nUnter Equalizer APO ist systemweit nur die Kurve zu hören; der Rest des Entwurfs spielt im Player der Bibliothek.',
+  'help.tune.tip':
+    'Sagen Sie nach einem Entwurf in eigenen Worten, was sich ändern soll, „weniger Bass“ oder „hellere Stimmen“, oder nennen Sie eine andere Referenz. Ein Entwurf, der beim Schließen von FluidEQ lief, läuft beim nächsten Start weiter.',
+  'help.tune.keywords':
+    'smart eq, ki, ai, assistent, chat, mit ki abstimmen, abstimmen, klangprofil, wie ein song klingen, referenz, künstler, genre, messen, analysieren, entwurf, vergleichen, claude, claude code, @, anheften, neues preset, album, diese abspielen, aktualisieren, ordner, playlist, diese titel, mehrere titel, tabs, wartet auf die ausgabe',
+  'help.ownai.title': 'Eigene KI verwenden',
+  'help.ownai.intro':
+    'Lassen Sie eine KI, die Sie schon nutzen – Codex, Claude Code, Copilot in VS Code und andere –, Ihren Klang mit denselben Werkzeugen wie Mit KI abstimmen anpassen. Es läuft nur auf diesem Computer, hinter Ihrem Schlüssel, und die KI bekommt Zahlen über Ihre Musik, nie das Audio.',
+  'help.ownai.steps':
+    'Öffnen Sie in Mit KI abstimmen das Menü ⋯, wählen Sie Eigene KI verwenden und schalten Sie den Schalter ein. FluidEQ trägt sich selbst bei jeder KI auf diesem Computer ein und zeigt, wie es bei jeder steht.\nDrücken Sie Öffnen neben einer KI, um sie in einer neuen Unterhaltung zu starten: die Codex-App, Claude Code in einem Terminal, den Chat von VS Code. Eine Unterhaltung, die schon offen war, sieht FluidEQ nicht.\nUnter So geht es steht die Bitte für das, was Sie abstimmen: Drücken Sie Mit KI abstimmen bei einem Titel oder Album oder in der DSP-Leiste, und sie nennt diese Aufnahme. Drücken Sie sie, um sie zu kopieren, oder bitten Sie in Ihren eigenen Worten. Läuft Musik, genügt „stimme das aktuelle Album ab“: Die KI weiß, was läuft.\nSehen Sie ihr im Bereich bei der Arbeit zu: alles, was sie liest, misst und ausprobiert, während sie es tut, aber nie ihren Chat. Der Titel sagt, wie viele KIs verbunden sind, und nennt eine nur, während sie arbeitet. Behalten oder Zurückholen über dem Bereich, wie bei Mit KI abstimmen.\nFluidEQ hält jede Verbindung selbst aktuell. Eine ältere wird neu geschrieben, mit einer Kopie der Einstellungsdatei daneben, und ihre Zeile zeigt Aktualisiert; eine, die Sie von Hand geändert haben, bleibt, wie sie ist, mit Aktualisieren. Neue Werkzeuge und Anweisungen erreichen Ihre KI in ihrer nächsten neuen Unterhaltung.\nAusgeschaltet trägt sich FluidEQ bei jeder KI wieder aus.',
+  'help.ownai.tip':
+    'Beginnen Sie nach dem Einschalten eine neue Unterhaltung in Ihrer KI: Eine, die schon offen war, hat die Werkzeuge von FluidEQ nicht.',
+  'help.ownai.keywords':
+    'eigene ki, ihre ki, codex, claude code, copilot, vs code, cursor, antigravity, agy, windsurf, mcp, assistent, agent, öffnen, für ihre ki kopieren, prompt, verbunden, aktualisieren, schlüssel, aktuelles album',
+  'help.ownai.switch':
+    'Trägt FluidEQ bei jeder KI auf diesem Computer ein; ausgeschaltet wieder aus.',
+  'help.ownai.list':
+    'Wie FluidEQ bei jeder KI steht: Verbunden, Aktualisiert, Nicht installiert oder was schiefging, mit Erneut versuchen oder Aktualisieren.',
+  'help.ownai.open': 'Startet diese KI in einer neuen Unterhaltung.',
+  'help.ownai.other':
+    'Adresse und Schlüssel, für eine KI, die FluidEQ nicht kennt.',
+  'help.ownai.examplesName': 'Ihre Bitte',
+  'help.ownai.examples':
+    'Geschrieben für den Titel oder das Album, bei dem Sie Mit KI abstimmen gedrückt haben. Drücken Sie sie, um sie zu kopieren, und fügen Sie sie in Ihre KI ein.',
+  'help.ownai.key':
+    'Ein neuer Schlüssel macht jede Kopie des alten sofort ungültig.',
   'help.normalizer.title': 'Normalisierung und Live-Pegelregelung',
   'help.normalizer.intro':
     'Er regelt den Quellpegel vor den kreativen Stufen. Bibliotheksdateien können vollständig gemessen werden; andere Systemwiedergabe wird während des Abspielens gelernt. Er steht außerhalb der Ketten: Eine Kette zu wählen, ändert ihn nie.',
@@ -51,7 +108,7 @@ const helpDetails = {
   'help.songs.intro':
     'Auto-EQ auf der EQ-Seite bestimmt den Klang jedes Songs: den für den Song gespeicherten Klang, den Klang seines Albums aus der Bibliothek oder Ihren. Die Smart-Korrektur legt eine gemessene Korrektur darüber. Der Klang eines Songs folgt ihm auf jeden Ausgang; die Kopfhörerkorrektur bleibt die des Ausgangs.',
   'help.songs.steps':
-    'Öffnen Sie Auto-EQ am Ende der Werkzeuge von Ihr EQ (die Schaltfläche ist gefüllt, solange einer seiner Teile an ist) und schalten Sie Song-Klänge, Album-Klänge und Smart-Korrektur nach Wunsch ein; jedes lässt sich einzeln ausschalten. Einmal messen, unten im Feld neben Verwalten, misst einmal, was spielt, und wendet es sofort an.\nDrücken Sie während eines Songs Für diesen Song speichern, um den Klang zu behalten, den Sie hören. Läuft der Song wieder, kommt sein Klang zurück; folgt ein Song ohne gespeicherten Klang, kommt Ihr eigener Klang zurück.\nÄndern Sie das Preset, den Klang oder ein Band, während ein gespeicherter Song läuft, und Sie hören es sofort. Änderungen speichern behält es für den Song, ebenso Speichern neben Auto-EQ, ohne es zu öffnen; „… wiederherstellen“ mit dem Namen des gespeicherten Klangs legt den gespeicherten Klang wieder auf. Eine Änderung, die Sie nicht speichern, wird nicht behalten: Beim nächsten Mal spielt der Song seinen gespeicherten Klang. Eine Änderung an einem Song ohne gespeicherten Klang wird stattdessen Ihr Klang.\nKlicken Sie in der Bibliothek mit der rechten Maustaste auf einen Song, eine Auswahl oder ein Album, oder nutzen Sie den Album-Klang eines Albums, um ein Preset zu wählen oder das gerade Laufende zu behalten. Der eigene Klang eines Songs geht dem seines Albums vor; Alben ändern sich nur in der Bibliothek.\nVerwalten listet jeden gespeicherten Song und jedes gespeicherte Album auf, mit Vergessen. Alle Einstellungen zurücksetzen schaltet Auto-EQ aus und behält sie.\nIhre gespeicherten EQs stehen im Menü EQ speichern in den Werkzeugen von Ihr EQ: Bewahren Sie, was spielt, als benannten EQ, aktualisieren Sie den aktiven, wenden Sie einen anderen an oder öffnen Sie die Verwaltung. Ein Lied, das gespeichert wird, während ein gespeicherter EQ aktiv ist, folgt diesem: Aktualisieren Sie den EQ, und das Lied spielt die neue Fassung.',
+    'Öffnen Sie Auto-EQ am Ende der Werkzeuge von Ihr EQ (die Schaltfläche ist gefüllt, solange einer seiner Teile an ist) und schalten Sie Song-Klänge, Album-Klänge und Smart-Korrektur nach Wunsch ein; jedes lässt sich einzeln ausschalten.\nDrücken Sie während eines Songs Für diesen Song speichern, um den Klang zu behalten, den Sie hören. Läuft der Song wieder, kommt sein Klang zurück; folgt ein Song ohne gespeicherten Klang, kommt Ihr eigener Klang zurück.\nÄndern Sie das Preset, den Klang oder ein Band, während ein gespeicherter Song läuft, und Sie hören es sofort. Änderungen speichern behält es für den Song, ebenso Speichern neben Auto-EQ, ohne es zu öffnen; „… wiederherstellen“ mit dem Namen des gespeicherten Klangs legt den gespeicherten Klang wieder auf. Eine Änderung, die Sie nicht speichern, wird nicht behalten: Beim nächsten Mal spielt der Song seinen gespeicherten Klang. Eine Änderung an einem Song ohne gespeicherten Klang wird stattdessen Ihr Klang.\nKlicken Sie in der Bibliothek mit der rechten Maustaste auf einen Song, eine Auswahl oder ein Album, oder nutzen Sie den Album-Klang eines Albums, um ein Preset zu wählen oder das gerade Laufende zu behalten. Der eigene Klang eines Songs geht dem seines Albums vor; Alben ändern sich nur in der Bibliothek.\nEin Preset, das Sie bearbeiten, während der Klang eines Songs oder Albums es spielt, sodass es „Disco (geändert)“ heißt, spielt bearbeitet weiter, wenn der nächste Song dasselbe Preset verlangt, aus diesem Album oder einem anderen. Ein anderes Preset oder Keine wechselt weiterhin; endet die Leihgabe, kommt Ihr eigener Klang so zurück, wie er war, und nichts wird von selbst gespeichert.\nVerwalten listet jeden gespeicherten Song und jedes gespeicherte Album auf, mit Vergessen. Alle Einstellungen zurücksetzen schaltet Auto-EQ aus und behält sie.\nIhre gespeicherten EQs stehen im Menü EQ speichern in den Werkzeugen von Ihr EQ: Bewahren Sie, was spielt, als benannten EQ, aktualisieren Sie den aktiven, wenden Sie einen anderen an oder öffnen Sie die Verwaltung. Ein Lied, das gespeichert wird, während ein gespeicherter EQ aktiv ist, folgt diesem: Aktualisieren Sie den EQ, und das Lied spielt die neue Fassung.\nEin Song, der über „Audio teilen“ ankommt, kann seinen Klang mitbringen: Auto-EQ spielt ihn als Geteilt, mit dem Namen dieses Computers, nur wo Sie keinen eigenen haben, und „Für diesen Song speichern“ behält ihn.\nEin Song oder ein Album kann ein eigenes Preset haben, erstellt mit Smart EQ oder Mit KI abstimmen und in einer kleinen Datei neben der Musik aufbewahrt. Es steht unter Klang wählen dieser Aufnahme an erster Stelle und in keiner anderen Liste. Es läuft, solange Song-Klänge oder Album-Klänge eingeschaltet sind.',
   'help.songs.tip':
     'Songs aus Spotify, YouTube oder dem Browser werden an Titel und Interpret erkannt, die der Player meldet, und halten ihre Klänge von denen der Bibliothek getrennt. Filme und Videos bekommen nie den Klang eines Songs. Auto-EQ hält sich zurück, solange DSP aus ist, eine Gaming-Kette läuft oder ein Spiel seinen eigenen Klang spielt.',
   'help.songs.keywords':
@@ -65,6 +122,73 @@ const helpDetails = {
     'Eine Kurve beschreibt einen Frequenzgang; ein Ausgabeprofil bewahrt auch den restlichen Klang des Geräts. Prüfen Sie Modell und Quelle vor der Korrektur.',
   'help.mycurves.keywords':
     'my curves, custom curve, squiglink, import list, export list, apply as curve, apply as eq, left ear, right ear, curve editor, measurements',
+  'help.smarteq.title': 'Smart EQ: ein Preset ohne KI',
+  'help.smarteq.intro':
+    'Smart EQ misst einen Titel oder ein Album von Ihnen und erstellt dafür ein ganzes Preset, die Kurve und die Filter, nach FluidEQs eigenen Regeln. Ohne KI, ohne Konto und ohne etwas einzutippen.',
+  'help.smarteq.steps':
+    'Klicken Sie in der Bibliothek mit rechts auf einen Titel oder ein Album und wählen Sie Smart EQ, oder drücken Sie im Auto-EQ Mit Smart EQ abstimmen für den laufenden Titel; Ihr Album daneben stimmt die ganze Platte ab. Der Bereich öffnet sich neben der Bibliothek oder der DSP-Seite. Ist das Diagramm zu sehen, sammeln sich während der Messung Punkte darauf und schließen sich zur Kurve des Presets.\nAusgangspunkt ist der Stil aus den Tags. Wählen Sie unter Stil einen anderen, oder Kein Stil, um nur nach der Messung zu gehen.\nLesen Sie die Karte des Entwurfs: Jede Änderung nennt ihren Grund. Vorher und Entwurf wechseln zwischen Ihrem bisherigen und dem neuen Klang.\nPassen Sie ihn mit einem Druck an: Wärmer oder Heller, Weniger oder Mehr Bass, Sanfter oder Stärker. Jeder Druck erstellt das Preset neu und prüft es; ein zweiter nimmt ihn zurück.\nBehalten Sie es für diesen Titel oder dieses Album, dann läuft es immer mit ihm; danach kehrt Ihr eigener Klang zurück. Die kleine Taste daneben behält es als eigenes Preset.',
+  'help.smarteq.tip':
+    'Das Preset eines Albums entsteht aus allen Titeln, bei längeren aus den ersten zwanzig; liegen sie weit auseinander, sagt der Bereich, dass es ein Kompromiss ist. Für Worte wie „weniger scharf“ nehmen Sie Mit KI abstimmen, die andere Seite desselben Bereichs.',
+  'help.smarteq.keywords':
+    'smart eq, ohne ki, automatisches preset, preset erstellen, messen, album-preset, song-preset, genre, stil, wärmer, heller, mehr bass, weniger bass, sanfter, stärker',
+  'help.smarteq.recordName': 'Die Aufnahme',
+  'help.smarteq.record':
+    'Der Titel oder das Album. Gemessen wird lautlos, Ihre Musik spielt weiter.',
+  'help.smarteq.style':
+    'Das Genre-Preset als Ausgangspunkt, aus den Tags gelesen. Wählen Sie ein anderes oder keines.',
+  'help.smarteq.retouchName': 'Anpassungen',
+  'help.smarteq.retouch':
+    'Wärmer oder heller, weniger oder mehr Bass, sanfter oder stärker. Ein zweiter Druck nimmt es zurück.',
+  'help.smarteq.draft': 'Was das Preset ändert, und warum.',
+  'help.smarteq.keep':
+    'Mit dem Klang von vorher vergleichen, dann für die Aufnahme oder als eigenes Preset behalten.',
+  'help.tune.sides':
+    'Die zwei Seiten: Smart EQ stimmt nach FluidEQs Regeln ab, ohne KI; Mit KI abstimmen ist der Chat.',
+  'help.tune.menu':
+    'Die Textgröße, Ihre Claude-Konten und Eigene KI verwenden.',
+  'help.tune.draft':
+    'Für den Titel oder das Album behalten, oder als Preset. Zurückholen spielt Ihren Klang von vor dem Chat.',
+  'help.tune.card':
+    'Was sich ändert und warum, mit Vorher und Entwurf zum Vergleichen. Frühere Entwürfe haben Diese abspielen.',
+  'help.tune.pin':
+    'Worum es geht: ein Titel, ein Album, ein Künstler, ein Genre, ein Preset oder was gerade läuft.',
+  'help.tune.box':
+    'Sagen Sie in eigenen Worten, was Sie möchten, oder tippen Sie @, um eine Referenz anzuheften. Der Ring neben Senden zeigt, wie voll Claudes Kontext ist; drücken Sie ihn, um zu sehen, was ihn füllt.',
+  'help.normalizer.mode':
+    'Aus, True Peak, das nur absenkt, oder Lautheit, die absenkt oder anhebt.',
+  'help.normalizer.ceiling': 'Die höchste Spitze, die durchkommt.',
+  'help.normalizer.target': 'Wie laut die stärksten Stellen werden.',
+  'help.normalizer.analysis':
+    'Was im Titel gemessen wurde, und die angewandte Verstärkung.',
+  'help.normalizer.meter': 'Der Pegel vorher und nachher, links und rechts.',
+  'help.crossfade.picture':
+    'Der endende und der beginnende Titel, wie sie sich kreuzen.',
+  'help.crossfade.duration': 'Wie lange sich beide überlappen.',
+  'help.crossfade.curve':
+    'Gleiche Leistung, Weich oder Linear, oder Benutzerdefiniert zum Selbstzeichnen.',
+  'help.gamefilter.isolate': 'Spielt nur, was der Filter ändert.',
+  'help.gamefilter.graphName': 'Was er tat',
+  'help.gamefilter.graph':
+    'Die letzten acht Sekunden: die angehobenen leisen Geräusche und die gehaltenen Knalle.',
+  'help.gamefilter.footsteps':
+    'Anheben holt leise Schritte, Nachladen und Türen hervor; Dämpfen hält laute Knalle.',
+  'help.gamefilter.dialogue':
+    'Holt eine mittige Stimme nach vorn und senkt den Rest, während sie spricht.',
+  'help.gamefilter.environment':
+    'Macht den Hintergrund des Spiels leiser oder lauter.',
+  'help.songs.nowName': 'Der laufende Titel',
+  'help.songs.now':
+    'Der Titel und was seinen Klang bestimmt. Drücken Sie den Namen des Presets, um es zu sehen.',
+  'help.songs.songs':
+    'Für diesen Song speichern behält, was Sie hören; es kommt wieder, wenn der Song erneut läuft.',
+  'help.songs.albums':
+    'Der Klang, den die Bibliothek für das Album hat. Der eigene Klang des Songs geht vor.',
+  'help.songs.smart':
+    'Eine gemessene Korrektur über dem Klang, der gerade läuft.',
+  'help.songs.make':
+    'Erstellt ein ganzes Preset für den Titel oder sein Album, ohne KI. Mit KI abstimmen öffnet den Chat.',
+  'help.songs.manage':
+    'Alle Songs und Alben mit gespeichertem Klang, jeweils mit Vergessen.',
 } as const;
 
 export default helpDetails;

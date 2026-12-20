@@ -7,6 +7,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import defaultFluidEqContext from '__tests__/utils/mockFluidEqProvider';
+import {
+  mainOutput,
+  showOutputEditor,
+} from '__tests__/utils/outputEditorFixture';
 import { DSP_DEFAULTS, IDspSettings } from '../../common/dsp/chain';
 import { DSP_PRESETS } from '../../common/dsp/presets';
 import { FluidEqProviderWrapper } from '../../renderer/utils/FluidEqContext';
@@ -22,7 +26,14 @@ import {
   refreshAudioEngineStatus,
   resetAudioEngineStatus,
 } from '../../renderer/utils/useAudioEngineStatus';
-import { TDspEngineState, setDspNativeState } from '../../renderer/dsp/store';
+import {
+  TDspEngineState,
+  adoptOutputDsp,
+  applyDspSettings,
+  setDspNativeState,
+} from '../../renderer/dsp/store';
+import { getDefaultState } from '../../common/constants';
+import { updateOutputEditor } from '../../renderer/utils/outputEditor';
 
 /**
  * Main's answer about the engine, as Equalizer APO: the configuration this
@@ -46,6 +57,15 @@ const mockSetVoicing = jest.fn();
 jest.mock('../../renderer/utils/equalizerApi', () => ({
   ...jest.requireActual('../../renderer/utils/equalizerApi'),
   setVoicing: (...args: unknown[]) => mockSetVoicing(...args),
+}));
+
+/**
+ * The engine's own copy of the rack, which the store sends once an output is
+ * being edited: not what these cases are about, and there is no bridge here.
+ */
+jest.mock('../../renderer/dsp/systemChain', () => ({
+  ...jest.requireActual('../../renderer/dsp/systemChain'),
+  sendSystemDspChain: jest.fn(),
 }));
 
 const APO_STATUS: IAudioEngineStatus = {
@@ -191,13 +211,55 @@ describe('DspPanel presets, isolates and monitors', () => {
     });
     const repair = DSP_PRESETS.find((preset) => preset.id === 'lossy-repair');
     expect(repair?.curve).toBeDefined();
+    // No output is being edited here, so there is no rack for main to keep.
     expect(mockSetVoicing).toHaveBeenCalledWith(
       'dsp:lossy-repair',
       1,
       repair?.curve,
+      undefined,
     );
     expect(onChange).toHaveBeenCalledWith(repair?.settings);
     expect(onCommit).toHaveBeenCalled();
+  });
+
+  /**
+   * The rack rides the curve's own message, so the engine loads both at
+   * once: sent apart, the new curve played under the old rack for 90 to
+   * 480 ms (engine.log, 2026-12-14).
+   */
+  it("sends a pick's rack with its curve, for the output being edited", async () => {
+    mockSetVoicing.mockClear().mockResolvedValue(undefined);
+    const snapshot = showOutputEditor();
+    act(() => adoptOutputDsp({ ...snapshot, dsp: DSP_DEFAULTS }));
+    try {
+      renderPanel();
+      fireEvent.click(screen.getByRole('button', { name: 'Presets' }));
+      await act(async () => {
+        fireEvent.click(
+          screen.getByRole('menuitemradio', { name: /Repair compressed/i }),
+        );
+      });
+      const repair = DSP_PRESETS.find((preset) => preset.id === 'lossy-repair');
+      expect(mockSetVoicing).toHaveBeenCalledTimes(1);
+      const [, , , rack] = mockSetVoicing.mock.calls[0] as unknown[];
+      expect(rack).toEqual(
+        expect.objectContaining({
+          deviceId: mainOutput.id,
+          generation: 1,
+          settings: expect.objectContaining({
+            presetId: repair?.settings.presetId,
+          }),
+          savedSettings: expect.objectContaining({
+            presetId: repair?.settings.presetId,
+          }),
+        }),
+      );
+    } finally {
+      act(() => {
+        applyDspSettings(DSP_DEFAULTS);
+        updateOutputEditor(getDefaultState());
+      });
+    }
   });
 
   it('does not change Crossfade when a DSP preset is chosen', async () => {

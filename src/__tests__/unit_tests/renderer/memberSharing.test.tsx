@@ -28,6 +28,16 @@ jest.mock('../../../renderer/utils/I18nContext', () => ({
   }),
 }));
 
+// The account's own scenes in the gallery, as the scene store answers them.
+let mockPublished: string[] = [];
+jest.mock('../../../renderer/plus/sceneStore', () => ({
+  useSceneStore: () => ({
+    owner: 'me',
+    loading: false,
+    store: { published: mockPublished },
+  }),
+}));
+
 const SOMEONE = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
 
 const theirs: IUsableMemberScene = {
@@ -52,6 +62,7 @@ const bridge = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockPublished = [];
   Object.defineProperty(window, 'electron', {
     configurable: true,
     value: { ipcRenderer: bridge },
@@ -104,7 +115,8 @@ describe('the heart on a member scene', () => {
     expect(heart).toHaveAttribute('title', 'graph.member.likeOffline');
   });
 
-  it("shows a member's own scene its count and nothing to press", async () => {
+  it("shows a member's own published scene its count and nothing to press", async () => {
+    mockPublished = ['neon-city'];
     bridge.memberSceneLikeStatus.mockResolvedValue({ likes: 7, liked: false });
     render(<SceneLikeButton scene={{ ...theirs, own: true }} />);
     const count = await screen.findByRole('button', {
@@ -113,6 +125,17 @@ describe('the heart on a member scene', () => {
     expect(count).toBeDisabled();
     await userEvent.click(count);
     expect(bridge.likeMemberScene).not.toHaveBeenCalled();
+  });
+
+  it('shows no heart on a member’s own scene that is not published', async () => {
+    mockPublished = ['another-scene'];
+    bridge.memberSceneLikeStatus.mockResolvedValue({ likes: 0, liked: false });
+    const { container } = render(
+      <SceneLikeButton scene={{ ...theirs, own: true }} />,
+    );
+    // Control: the same scene published shows its count (the case above).
+    expect(container).toBeEmptyDOMElement();
+    expect(bridge.memberSceneLikeStatus).not.toHaveBeenCalled();
   });
 
   it('waits, pressed by nobody, while there is no connection', async () => {

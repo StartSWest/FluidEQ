@@ -81,9 +81,9 @@ const fr: Partial<Dictionary> = {
   'help.start.tip':
     'Sous Linux, l’EQ système nécessite PipeWire ou PulseAudio, qu’utilisent tous les bureaux actuels. Tant que FluidEQ est ouvert, tout ce que vous jouez passe par lui ; le quitter vous rend votre son intact.',
   'help.window.tip':
-    'Le menu Aide mène à ce guide, à Nouveautés, au dépannage audio et à Signaler un problème. Le menu ≡, juste à côté, a deux colonnes. À gauche : la carte du moteur, Résoudre les problèmes audio, Redémarrer l’audio, la Touche marche/arrêt, l’importation de réglages d’égalisation ou d’une réponse impulsionnelle, Processus, qui montre ce que chaque partie de FluidEQ utilise, Réinitialiser tous les réglages, les animations, Démarrer avec la session (FluidEQ démarre alors dans la zone de notification et façonne votre son sans ouvrir de fenêtre) et la langue. À droite, l’apparence de la fenêtre : Luminosité, Teinte (ses deux pastilles sont la couleur de la fenêtre et une deuxième couleur pour un dégradé), Teinter l’icône (désactivé au départ ; met les icônes de la zone de notification et de son menu aux couleurs de la fenêtre) et les curseurs de l’EQ. Les notifications s’empilent en bas à droite de la fenêtre. Juste après les menus, un interrupteur transforme la fenêtre en Lecteur compact. Au plus grand zoom, les onglets qui ne tiennent plus passent en haut du menu ≡, les moins utilisés d’abord.',
+    'Le menu Aide mène à ce guide, à Nouveautés, au dépannage audio et à Signaler un problème. Le menu ≡, juste à côté, a trois colonnes. À gauche : la carte du moteur, Résoudre les problèmes audio, Redémarrer l’audio, la Touche marche/arrêt, l’importation de réglages d’égalisation ou d’une réponse impulsionnelle, Processus, qui montre ce que chaque partie de FluidEQ utilise, Réinitialiser tous les réglages, les animations, Démarrer avec la session (FluidEQ démarre alors dans la zone de notification et façonne votre son sans ouvrir de fenêtre) et la langue. Puis Apparence, ce que porte la fenêtre, chaque partie avec son image : le thème de fenêtre avec Luminosité et Teinte en dessous (les deux pastilles de Teinte sont la couleur de la fenêtre et une deuxième couleur pour un dégradé), l’habillage DSP, le style de graphique, l’onde du haut, le vumètre, les curseurs avec leur taille et les boutons rotatifs. Appuyez sur une partie pour en choisir une autre dans Plus, ou sur son × pour l’enlever. En dessous, Teinter l’icône (désactivé au départ ; met les icônes de la zone de notification et de son menu aux couleurs de la fenêtre) et Zoom. FluidEQ démarre en Acier bleui, un thème fourni avec lui : son × vous rend la fenêtre sobre pour de bon, et Réinitialiser tous les réglages le remet. Enfin Fonctions, les parties de FluidEQ qui tournent. Les notifications s’empilent en bas à droite de la fenêtre. Juste après les menus, un interrupteur transforme la fenêtre en Lecteur compact. Au plus grand zoom, les onglets qui ne tiennent plus passent en haut du menu ≡, les moins utilisés d’abord.',
   'help.window.actions':
-    'Deux colonnes. Commandes et comportement : le moteur, Résoudre les problèmes audio, Redémarrer l’audio, la Touche marche/arrêt (un raccourci qui coupe et rallume tout le traitement de FluidEQ pendant qu’une autre app est au premier plan ; aucun au départ, et une carte au-dessus de vos autres fenêtres confirme chaque bascule), l’importation de réglages d’égalisation ou d’une réponse impulsionnelle, Processus, Réinitialiser tous les réglages, les animations, Démarrer avec la session et la langue. Apparence : Luminosité, Teinte et sa deuxième couleur, Teinter l’icône et les curseurs de l’EQ.',
+    'Trois colonnes. Commandes et comportement : le moteur, Résoudre les problèmes audio, Redémarrer l’audio, la Touche marche/arrêt (un raccourci qui coupe et rallume tout le traitement de FluidEQ pendant qu’une autre app est au premier plan ; aucun au départ, et une carte au-dessus de vos autres fenêtres confirme chaque bascule), l’importation de réglages d’égalisation ou d’une réponse impulsionnelle, Processus, Réinitialiser tous les réglages, les animations, Démarrer avec la session et la langue. Apparence : chaque partie que porte la fenêtre, avec son image, pour en choisir une autre dans Plus ou l’enlever ; Luminosité, Teinte et sa deuxième couleur, Teinter l’icône et Zoom. Fonctions : les parties de FluidEQ qui tournent.',
   'help.player.tip':
     'Le volume du lecteur est celui de votre ordinateur : il règle donc le niveau de tout ce que joue l’ordinateur. Si le lecteur se retrouve hors de l’écran, faites un clic droit sur l’icône de FluidEQ dans la barre supérieure et choisissez Récupérer la fenêtre.',
   'help.player.volume':
@@ -109,7 +109,7 @@ const fr: Partial<Dictionary> = {
   'help.convolution.tip':
     'Le moteur FluidEQ convertit lui-même la fréquence de n’importe quelle impulsion. Les téléchargements du catalogue nécessitent une connexion ; le guide, non.',
   'help.profiles.output':
-    'La sortie sur laquelle vous écoutez, avec sa batterie pour un casque Bluetooth. DÉSACT. signifie que votre EQ ne l’atteint pas ; ACTIF, que c’est la sortie qui joue en ce moment.',
+    'La sortie sur laquelle vous écoutez, avec le profil qu’elle joue et sa batterie pour un casque Bluetooth. DÉSACT. signifie que votre EQ ne l’atteint pas ; ACTIF, que c’est la sortie qui joue en ce moment.',
   'help.config.tip':
     'Les fichiers de couches générés sont réécrits quand leurs réglages changent ; placez vos lignes manuelles durables dans le fichier personnalisé de chaque sortie. Le moteur FluidEQ en lit les lignes Filter, Preamp, GraphicEQ et Convolution ; les lignes Plugin: et les plugins VST ne fonctionnent pas sous Linux.',
   'help.dsp.intro':
@@ -119,7 +119,7 @@ const fr: Partial<Dictionary> = {
   'help.online.tip':
     'Avec le moteur FluidEQ, Médias en ligne passe par votre EQ et le rack DSP comme toute autre application.',
   'help.library.tip':
-    'Déposez de la musique sur la Bibliothèque pour la lire. La Bibliothèque a besoin des fichiers là où elle les a trouvés : rebranchez le disque, ou ajoutez à nouveau un dossier déplacé.',
+    'Déposez de la musique sur la Bibliothèque pour la lire. La Bibliothèque a besoin des fichiers là où elle les a trouvés : rebranchez le disque, ou ajoutez à nouveau un dossier déplacé. Un morceau dont le fichier ne s’ouvre pas est sauté, et la barre dit lequel.',
   'help.share.tip':
     'Le code de connexion autorise la liaison : gardez-le privé. Cet ordinateur garde son DSP pendant qu’il partage, et l’ordinateur qui joue son son applique le sien. Jouer et envoyer à la fois demande Windows, ou le moteur FluidEQ sous Linux, sur cet ordinateur ; ailleurs, une liaison fonctionne dans un seul sens.',
   'help.trouble.steps':
@@ -128,9 +128,10 @@ const fr: Partial<Dictionary> = {
     'Sous Linux, une seule étape règle presque tous les problèmes : redémarrer le moteur FluidEQ, ce qui prend quelques secondes.',
   'troubleshoot.footer':
     'Toujours un problème après cela ? Utilisez **{report}** dans le même menu : il rassemble les journaux, en retire tout ce qui pourrait vous identifier et vous montre l’ensemble avant tout envoi.',
-  'help.window.plus': 'Scènes : la galerie et le Studio.',
+  'help.window.plus':
+    'Les scènes et leur Studio, des looks pour FluidEQ lui-même et l’abonnement Plus.',
   'help.plus.intro':
-    'Le compte est facultatif : tout ce qui était gratuit fonctionne sur cet ordinateur sans compte. Une fois connecté, l’onglet Scènes réunit la Galerie et le Studio. Plus, l’abonnement aux scènes, joue chaque scène de la Galerie tant que vous êtes membre, dans FluidEQ comme dans FluidWallpapers. Un crédit garde une scène pour de bon, avec ou sans Plus ; un compte confirmé reçoit 1 crédit gratuit, et les packs de crédits se paient une seule fois.',
+    'Le compte est facultatif : tout ce qui était gratuit fonctionne sur cet ordinateur sans compte. Une fois connecté, Plus, dans la barre de titre, réunit À la une, la Galerie des scènes, où Créer une scène ouvre le Studio, et un rayon pour chaque type de look pour FluidEQ lui-même. L’abonnement Plus joue chaque scène de la Galerie tant que vous êtes membre, dans FluidEQ comme dans FluidWallpapers, et vous donne chaque look dès le jour où il entre dans Plus. Un crédit garde une scène pour de bon, avec ou sans Plus ; un compte confirmé reçoit 1 crédit gratuit, et les packs de crédits se paient une seule fois.',
 };
 
 export default fr;

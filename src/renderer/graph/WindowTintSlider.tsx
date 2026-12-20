@@ -4,7 +4,13 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useId, useRef, useState, type CSSProperties } from 'react';
+import {
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import ColourPickerPopover from '../components/ColourPickerPopover';
 import { useTranslation } from '../utils/I18nContext';
 import { hsvOfHex } from '../utils/hsvColour';
@@ -121,8 +127,11 @@ const TintSwatch = ({
  * the swatch rather than a
  * double-click on it: the first press of a double-click already opens the
  * picker.
+ *
+ * `reset` stands after the name: the way back to a worn theme's own Tint
+ * in the main menu (`ThemeColourReset`).
  */
-const WindowTintSlider = () => {
+const WindowTintSlider = ({ reset }: { reset?: ReactNode }) => {
   const { t } = useTranslation();
   const tint = useWindowTint();
   const picked = useWindowTintColour();
@@ -158,7 +167,10 @@ const WindowTintSlider = () => {
         <path d="M8 2.5v11" />
         <path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor" />
       </svg>
-      <label htmlFor={id}>{t('graph.windowTint')}</label>
+      <label htmlFor={id}>
+        {t('graph.windowTint')}
+        {reset}
+      </label>
       <span className="graph-view-menu__track">
         <input
           id={id}

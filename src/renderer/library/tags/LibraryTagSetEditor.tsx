@@ -27,7 +27,6 @@ import {
   LibraryTagAlbumTitle,
 } from './LibraryTagAlbumFields';
 import LibraryTagBack from './LibraryTagBack';
-import LibraryTagFileNames from './LibraryTagFileNames';
 import LibraryTagFixAlbumList from './LibraryTagFixAlbumList';
 import LibraryTagSetCover from './LibraryTagSetCover';
 import LibraryTagSetTools, { type IFindReplace } from './LibraryTagSetTools';
@@ -49,7 +48,8 @@ import {
   withShared,
 } from './tagSetModel';
 import { pendingChangesOf } from './tagChanges';
-import { exampleNameOf, fileRenamesOf } from './tagFileNames';
+import { fileRenamesOf } from './tagFileNames';
+import { albumProposalOf } from './tagFolderAlbum';
 import { useEditorFix } from './useEditorFix';
 import { albumSearchUrl, openInBrowser } from './tagWebSearch';
 import { useTagSheets } from './useTagSheets';
@@ -189,7 +189,18 @@ const LibraryTagSetEditor = () => {
   };
 
   const onShared = (key: TTagFieldKey, value: string | undefined) =>
-    setState((current) => withShared(current, key, value));
+    setState((current) => {
+      const next = withShared(current, key, value);
+      // Put back on the album's name puts back the tags' albums, the
+      // folder's proposal included.
+      return key === 'album' && value === undefined
+        ? { ...next, albumFrom: undefined }
+        : next;
+    });
+  const { proposal: albumProposal, folderName } = albumProposalOf(
+    state,
+    ordered,
+  );
   // What most of the songs' artist says, when more than half agree on it.
   const [topArtist] = fieldValues(ordered, 'artist');
   const majorityArtist =
@@ -355,6 +366,8 @@ const LibraryTagSetEditor = () => {
                   sheets={ordered}
                   state={state}
                   onShared={onShared}
+                  proposal={albumProposal}
+                  folderName={folderName}
                 />
                 <div className="library-tags-album__facts">
                   {MAIN_FIELDS.map((key) => (
@@ -404,20 +417,9 @@ const LibraryTagSetEditor = () => {
               onFinding={setFinding}
               found={found}
               onState={(update) => setState((current) => update(current))}
-              fileNames={
-                <LibraryTagFileNames
-                  pattern={state.fileNames}
-                  onPattern={(fileNames) =>
-                    setState((current) => ({ ...current, fileNames }))
-                  }
-                  renames={renames}
-                  exampleOf={(pattern) =>
-                    ordered[0] === undefined
-                      ? undefined
-                      : exampleNameOf(state, ordered[0], pattern)
-                  }
-                />
-              }
+              state={state}
+              renames={renames}
+              isComplete={sheets.isComplete}
             />
             <LibraryTagSheet
               groups={groups}

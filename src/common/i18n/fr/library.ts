@@ -63,6 +63,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': 'Vos dossiers',
   'library.rail.resize': 'Largeur de la liste',
   'library.tree.more': '{count} de plus…',
+  'library.tree.goToPlaying': 'Aller à ce qui est en lecture',
   'library.history': 'Précédent et suivant',
   'library.forward': 'Suivant',
   'library.length.minutes': '{minutes} min',
@@ -307,6 +308,10 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'Plus d’actions',
 
   'library.unplayable': 'FluidEQ ne peut pas lire ce format',
+  'library.unplayableSkipped':
+    'Impossible de lire « {title} » : morceau ignoré',
+  'library.unplayableStopped':
+    'Impossible de lire « {title} » : le fichier est endommagé ou introuvable',
   'library.metadataError': 'FluidEQ n’a pas pu lire les tags de ce fichier.',
   'library.pending':
     'Ce fichier a été trouvé et ses informations sont encore en cours de lecture.',
@@ -331,6 +336,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     'Quand la liste est épuisée, poursuivre avec d’autres titres du même genre, puis avec une surprise quand il n’y en a plus',
   'library.upNext.surprise': 'Surprenez-moi',
+  'library.upNext.surpriseBack': 'Revenir à ce qui jouait',
   'library.upNext.surpriseHint':
     'Lire un titre au hasard de votre bibliothèque, puis d’autres dans le même genre',
   'library.upNext.surpriseStart':
@@ -434,6 +440,14 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnSongs': 'Activer Sons des chansons',
   'library.sound.offWhere':
     'Vous pourrez le désactiver à nouveau dans l’Égalisation auto, dans la page Égaliseur.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'Le sien, pour ce morceau',
+  'library.sound.ownAlbum': 'Le sien, pour cet album',
+  'library.sound.ownGone':
+    '{count} de ses filtres ne sont pas dans ce FluidEQ et ne jouent pas.',
+  'library.sound.ownDelete': 'Supprimer ce préréglage',
+  'library.sound.ownAdded':
+    'Ce FluidEQ a {count} filtres plus récents que ce réglage. Réglez-le de nouveau pour les utiliser.',
 };
 
 export default library;

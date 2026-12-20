@@ -70,8 +70,6 @@ const autoEq = {
   'autoEq.smart.hint':
     '각 노래를 소스에서 측정하고 그 보정을 노래별로 보관합니다. 어떤 프리셋 위에도 적용됩니다.',
   'autoEq.smart.waiting': '노래를 기다리는 중',
-  'autoEq.smart.onceHint': '재생 중인 소리를 한 번 측정해 바로 적용',
-  'autoEq.smart.once': '한 번 측정',
   'autoEq.smart.phase.listening': '듣는 중',
   'autoEq.smart.phase.settling': '안정화 중',
   'autoEq.smart.phase.held': '이 노래에 고정됨',
@@ -156,6 +154,18 @@ const autoEq = {
     '{what}에서 사용 중입니다. 새 사운드로 재생됩니다.',
   'autoEq.eqs.replace': '바꾸기',
   'autoEq.songs.follows': '{name} 따름',
+  'autoEq.state.linked': '공유',
+  'autoEq.chip.linked': '공유 · {preset}',
+  'autoEq.chip.changedLinked':
+    '직접 변경했습니다. 이 노래는 {preset}와 함께 왔습니다',
+  'autoEq.now.linked': '{name}의 사운드',
+  'autoEq.now.linkedSound': '{name}의 사운드: {preset}',
+  'autoEq.now.linkedWhy':
+    '{name}에서 노래와 함께 왔으며 그 노래가 재생되는 동안만 적용됩니다.',
+  'autoEq.now.linkedOther':
+    '{name}에서 이 노래의 다른 사운드를 보냈습니다. 내 사운드가 적용됩니다.',
+  'autoEq.songs.linked':
+    '{name}의 사운드가 적용 중입니다. 저장하면 유지됩니다.',
 } satisfies Partial<Dictionary>;
 
 export default autoEq;

@@ -5,8 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import MenuIcon from '../icons/MenuIcon';
+import type { Translate } from '../../common/i18n';
 import {
   endSongSoundNotice,
+  type TSongSoundNotice,
   useSongSoundNotice,
 } from '../audio/songSoundNotice';
 import { useTranslation } from '../utils/I18nContext';
@@ -41,8 +43,55 @@ const withPresetSetApart = (sentence: string, preset: string) =>
   );
 
 /**
- * Says that a saved sound just went on — the song's own, or its album's — and
- * offers it back.
+ * The heading and the sentence, with the preset's place marked: the song's
+ * own sound, its album's, or the one a linked computer sent with it — and
+ * where the listener's own plays over one sent, the sentence says so too
+ * (Ivan, 2026-12-09: "that pc has priority sure but it needs to tell it").
+ */
+const wordsOf = (
+  notice: TSongSoundNotice,
+  t: Translate,
+): { heading: string; sentence: string; aside?: string } => {
+  const { title } = notice.identity;
+  const album = notice.albumTitle ?? '';
+  const { linked } = notice;
+  if (notice.owner === 'linked' && linked) {
+    return {
+      heading: t('songSound.linkedNoticeTitle', { name: linked.from }),
+      sentence:
+        linked.kind === 'album' && album
+          ? t('songSound.linkedAlbumNoticeBody', {
+              album,
+              preset: PRESET_MARK,
+              name: linked.from,
+            })
+          : t('songSound.linkedNoticeBody', {
+              title,
+              preset: PRESET_MARK,
+              name: linked.from,
+            }),
+    };
+  }
+  const isAlbum = notice.owner === 'album';
+  const sentence = isAlbum
+    ? t('songSound.albumNoticeBody', { title, preset: PRESET_MARK })
+    : t('songSound.noticeBody', { title, preset: PRESET_MARK });
+  return {
+    heading: isAlbum
+      ? t('songSound.albumNoticeTitle', { album })
+      : t('songSound.noticeTitle'),
+    sentence,
+    // A sentence of its own: joined to the first one, its stop would be
+    // English punctuation in every language.
+    ...(linked
+      ? { aside: t('songSound.linkedOtherBody', { name: linked.from }) }
+      : {}),
+  };
+};
+
+/**
+ * Says that a saved sound just went on — the song's own, its album's, or a
+ * linked computer's — and offers it back.
  *
  * The Smart EQ memory's notice in every respect but its words
  * (`SongEqNotice.tsx`): the same corner, the same card and the same linger,
@@ -64,20 +113,10 @@ const SongSoundNotice = () => {
 
   // The song playing, never the memory's own name for it: the memory keeps no
   // name for anything but the listener's own files (`songMemoryNames.ts`).
-  const { title } = notice.identity;
   const preset =
     songSoundPresetName(notice.presetId, t) ?? t('songSound.noPresetName');
-  const isAlbum = notice.owner === 'album';
-  const album = notice.albumTitle ?? '';
-  const heading = isAlbum
-    ? t('songSound.albumNoticeTitle', { album })
-    : t('songSound.noticeTitle');
-  const body = withPresetSetApart(
-    isAlbum
-      ? t('songSound.albumNoticeBody', { title, preset: PRESET_MARK })
-      : t('songSound.noticeBody', { title, preset: PRESET_MARK }),
-    preset,
-  );
+  const { heading, sentence, aside } = wordsOf(notice, t);
+  const body = withPresetSetApart(sentence, preset);
 
   return (
     <DockedNotice>
@@ -93,7 +132,11 @@ const SongSoundNotice = () => {
         }}
         role="dialog"
         aria-modal="false"
-        aria-describedby="song-sound-notice-body"
+        aria-describedby={
+          aside
+            ? 'song-sound-notice-body song-sound-notice-aside'
+            : 'song-sound-notice-body'
+        }
         icon={<MenuIcon name="song" />}
         title={heading}
         titleId="song-sound-notice-title"
@@ -101,6 +144,7 @@ const SongSoundNotice = () => {
         onClose={() => endSongSoundNotice(notice.id)}
       >
         <p id="song-sound-notice-body">{body}</p>
+        {aside && <p id="song-sound-notice-aside">{aside}</p>}
       </CompactFrame>
     </DockedNotice>
   );

@@ -1,7 +1,11 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { isAccountId } from '../../common/memberScenes';
-import { emptyTrialMemory, type ITrialMemory } from '../../common/plusTrial';
+import {
+  emptyTrialMemory,
+  isTrialExitReason,
+  type ITrialMemory,
+} from '../../common/plusTrial';
 import type { IEncryptedJsonStore } from '../encryptedJsonStore';
 
 /**
@@ -49,10 +53,14 @@ export const readTrialMemory = (value: unknown): ITrialMemory => {
   const reminderDismissed = instant(value.reminderDismissed);
   const endedDismissed = instant(value.endedDismissed);
   const exitAnswered = instant(value.exitAnswered);
+  const exitPending = isTrialExitReason(value.exitPending)
+    ? value.exitPending
+    : undefined;
   return {
     ...(reminderDismissed ? { reminderDismissed } : {}),
     ...(endedDismissed ? { endedDismissed } : {}),
     ...(exitAnswered ? { exitAnswered } : {}),
+    ...(exitAnswered && exitPending ? { exitPending } : {}),
   };
 };
 

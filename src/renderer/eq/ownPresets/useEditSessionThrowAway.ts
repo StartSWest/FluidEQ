@@ -11,7 +11,12 @@ import {
   dspVoicingPresetId,
 } from '../../../common/dsp/presetVoicing';
 import { resolveDspPresetCurve } from '../../dsp/dspPresetCatalog';
-import { applyDspSettings, persistDspSettings } from '../../dsp/store';
+import type { IOutputDspEdit } from '../../../common/outputSettings';
+import {
+  applyDspSettings,
+  dspEditAfter,
+  persistDspSettings,
+} from '../../dsp/store';
 import { useFluidEqLayers } from '../../utils/FluidEqContext';
 import { setVoicing as setVoicingApi } from '../../utils/equalizerApi';
 import { settleDraftCurve } from './draftCurveSend';
@@ -37,17 +42,21 @@ const useEditSessionThrowAway = () => {
 
   /**
    * The layer that played before, played again. A preset's curve is sent as
-   * it was heard; any other voicing by its own name and strength.
+   * it was heard; any other voicing by its own name and strength. The rack
+   * put back rides the same message, so the engine hears both at once.
    */
-  const putBack = async (before: IVoicingSettings | undefined) => {
+  const putBack = async (
+    before: IVoicingSettings | undefined,
+    rack: IOutputDspEdit | undefined,
+  ) => {
     const presetOfLayer = dspVoicingPresetId(before);
     if (!before?.profileId) {
-      await setVoicingApi('', 1);
+      await setVoicingApi('', 1, undefined, rack);
       setVoicing({ profileId: '', intensity: 1 });
       return;
     }
     if (presetOfLayer === undefined) {
-      await setVoicingApi(before.profileId, before.intensity);
+      await setVoicingApi(before.profileId, before.intensity, undefined, rack);
       setVoicing(before);
       return;
     }
@@ -56,11 +65,11 @@ const useEditSessionThrowAway = () => {
         ? resolveDspPresetCurve(presetOfLayer)
         : undefined) ?? dspVoicingCurve(before);
     if (!curve) {
-      await setVoicingApi('', 1);
+      await setVoicingApi('', 1, undefined, rack);
       setVoicing({ profileId: '', intensity: 1 });
       return;
     }
-    await setVoicingApi(before.profileId, 1, curve);
+    await setVoicingApi(before.profileId, 1, curve, rack);
     setVoicing(dspPresetVoicing(presetOfLayer, curve));
   };
 
@@ -70,9 +79,17 @@ const useEditSessionThrowAway = () => {
       return undefined;
     }
     await settleDraftCurve(true);
-    applyDspSettings(restore.dsp);
-    persistDspSettings();
-    await putBack(restore.voicing);
+    try {
+      await putBack(
+        restore.voicing,
+        dspEditAfter({ kind: 'apply', settings: restore.dsp }),
+      );
+    } finally {
+      // Put back whether or not the layer could be: main took the rack with
+      // the layer's message, and the rack was always restored first.
+      applyDspSettings(restore.dsp);
+      persistDspSettings();
+    }
     endPresetEditSession();
     return restore;
   };

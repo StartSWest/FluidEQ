@@ -25,6 +25,14 @@ import {
 import fs from 'fs';
 import path from 'path';
 import {
+  ALBUM_NAMES_SCOPES,
+  type IAlbumNamesPage,
+  type IAlbumNamesQuery,
+  type IAlbumNamesStarted,
+  type IAlbumNamesWrite,
+} from '../../common/library/albumNames';
+import type { TAlbumFolderLevel } from '../../common/library/folderNames';
+import {
   type ITagFolderFacts,
   type ITagTrackMove,
   MAX_COVER_BYTES,
@@ -32,6 +40,7 @@ import {
   type TTagItemAnswer,
   type TTagReadResult,
 } from '../../common/library/tagFields';
+import { albumNamesEdits, albumNamesPage } from '../library/libraryAlbumNames';
 import type { ILibraryStore } from '../library/libraryStore';
 import { storeArtwork } from '../library/libraryArtwork';
 import { LYRICS_STORE_FOLDER } from '../library/libraryLyricsPlaces';
@@ -61,6 +70,74 @@ export interface ILibraryTagsIpcDeps {
 
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= 512;
+
+const isFolder = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0 && value.length <= 4096;
+
+const LEVELS: readonly TAlbumFolderLevel[] = ['folder', 'parent'];
+
+/** Folders one Save may name or leave out by hand. */
+const MAX_FOLDERS_BY_HAND = 20000;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** The list asked for, or `undefined` for anything else. */
+const guardAlbumNamesQuery = (raw: unknown): IAlbumNamesQuery | undefined => {
+  if (!isRecord(raw)) {
+    return undefined;
+  }
+  const scope = ALBUM_NAMES_SCOPES.find((one) => one === raw.scope);
+  const level = LEVELS.find((one) => one === raw.level);
+  const { beneath, offset } = raw;
+  if (
+    scope === undefined ||
+    level === undefined ||
+    (beneath !== undefined && !isFolder(beneath)) ||
+    typeof offset !== 'number' ||
+    !Number.isInteger(offset) ||
+    offset < 0
+  ) {
+    return undefined;
+  }
+  return {
+    scope,
+    level,
+    offset,
+    ...(beneath === undefined ? {} : { beneath }),
+  };
+};
+
+/** A Save of the list, or `undefined` for anything else. */
+const guardAlbumNamesWrite = (raw: unknown): IAlbumNamesWrite | undefined => {
+  const query = guardAlbumNamesQuery(
+    isRecord(raw) ? { ...raw, offset: 0 } : raw,
+  );
+  if (query === undefined || !isRecord(raw)) {
+    return undefined;
+  }
+  const { typed, skipped } = raw;
+  if (
+    !isRecord(typed) ||
+    !Array.isArray(skipped) ||
+    Object.keys(typed).length > MAX_FOLDERS_BY_HAND ||
+    skipped.length > MAX_FOLDERS_BY_HAND ||
+    !skipped.every(isFolder) ||
+    !Object.entries(typed).every(
+      ([folder, album]) =>
+        isFolder(folder) && typeof album === 'string' && album.length <= 1024,
+    )
+  ) {
+    return undefined;
+  }
+  return {
+    scope: query.scope,
+    level: query.level,
+    ...(query.beneath === undefined ? {} : { beneath: query.beneath }),
+    typed: typed as Record<string, string>,
+    skipped,
+  };
+};
 
 type TTagEngine = typeof import('../library/tagEngine');
 
@@ -137,6 +214,44 @@ export const registerLibraryTagsIpc = ({
     }
     return (await loadJobs()).start(request.items);
   });
+
+  // "Name albums by their folder" over a big folder or the whole Library:
+  // a page of folders from the index, and a Save written by the same jobs
+  // (and the same Undo) as every other write.
+  ipcMain.handle(
+    'library-tags-album-names',
+    (_event, rawQuery: unknown): IAlbumNamesPage | undefined => {
+      const query = guardAlbumNamesQuery(rawQuery);
+      return query === undefined ? undefined : albumNamesPage(store, query);
+    },
+  );
+
+  ipcMain.handle(
+    'library-tags-album-names-write',
+    async (
+      _event,
+      rawRequest: unknown,
+    ): Promise<IAlbumNamesStarted | undefined> => {
+      const request = guardAlbumNamesWrite(rawRequest);
+      if (request === undefined) {
+        return undefined;
+      }
+      const { guardTagWriteRequest, MAX_WRITE_ITEMS } = await loadEngine();
+      const named = albumNamesEdits(store, request, MAX_WRITE_ITEMS);
+      const guarded =
+        named.edits.length === 0
+          ? undefined
+          : guardTagWriteRequest(
+              { edits: named.edits, covers: {} },
+              store.track,
+            );
+      if (guarded === undefined) {
+        return undefined;
+      }
+      const jobId = (await loadJobs()).start(guarded.items);
+      return { jobId, folders: named.folders, left: named.left };
+    },
+  );
 
   // Answers for a job only exist once a job does, so these never load the
   // engine themselves.

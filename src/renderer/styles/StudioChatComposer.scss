@@ -50,7 +50,13 @@ it under the terms of the GNU General Public License version 3 or later.
     padding: 0;
     color: $text-primary;
     border: 0;
+    border-radius: 0;
     background: transparent;
+    // No edge of its own either, at rest: a worn theme's field draws its
+    // edge as a shadow (`field-surface`), and inside the box that is the
+    // field it was a second box (Ivan, 2026-12-17: "dont like the double
+    // border on AI pane chat").
+    box-shadow: none;
     font: inherit;
     // The chat's chosen size (`StudioChatZoom.tsx`): the words being
     // written are as large as the conversation's. The bar under them keeps

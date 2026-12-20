@@ -77,8 +77,8 @@ export const pictureAsPng = async ({
  * Puts the picture on the clipboard, once its PNG is made. The clipboard can
  * be handed the PNG still to come, and was: measured on a 1024 px piece of a
  * scene's image it took 5.8 s that way against 0.8 s for the finished one,
- * the same encoding either way. The share card writes its finished PNG too
- * (`ShareScoreCard.tsx`), so waiting for it costs the write nothing here.
+ * the same encoding either way. FluidEQ's share card writes its finished PNG
+ * too (`ShareFluidEqDialog.tsx`), so waiting for it costs the write nothing.
  */
 export const copyPicture = async (source: IPictureSource): Promise<void> => {
   const png = await pictureAsPng(source);

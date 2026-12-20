@@ -17,7 +17,7 @@ $grip-in: 2px;
 $grip-corner: 16px;
 // The light lies inside the hairline, so its corners follow the hairline's
 // inner curve - the `menu-surface` hairline every resizable menu wears.
-$light-radius: $card-radius - 1px;
+$light-radius: calc(#{$card-radius} - 1px);
 
 // The resize grips of a menu its reader sizes (`ResizableMenu.tsx`: the look
 // picker and the Studio's project picker): just outside the edge, as

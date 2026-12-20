@@ -20,8 +20,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import { ipcRenderer, IpcRendererEvent, webUtils } from 'electron';
 import type { IMotionPreferenceState } from './ipc/motionPreference';
 import type { TMotionPreference } from './motionPreference';
+import {
+  FEATURES_GET_CHANNEL,
+  FEATURES_SET_CHANNEL,
+  type TFeaturesOff,
+} from '../common/features';
 import type { IStartWithWindows } from './startWithWindows';
 import type { IWindowState, TWindowMode } from '../common/windowMode';
+import {
+  WINDOW_ZOOM_SET_CHANNEL,
+  type TZoomStep,
+} from '../common/windowZoomSteps';
 // Type only, so the preload bundle does not pull `child_process` in behind it.
 import type { TMediaTransportAction } from './mediaKeys';
 import type { ISystemMediaSnapshot } from './systemMedia';
@@ -31,6 +40,16 @@ import {
   TASKBAR_TRANSPORT_STATE,
   TTaskbarTransportAction,
 } from '../common/taskbarTransport';
+import {
+  isTrayMenuCommand,
+  TRAY_MENU_ASK,
+  TRAY_MENU_COMMAND,
+  TRAY_MENU_LOOK,
+  TRAY_MENU_STATE,
+  type ITrayMenuLook,
+  type ITrayMenuState,
+  type TTrayMenuCommand,
+} from '../common/trayMenu';
 import type { IAudioRestartOutcome } from '../common/audioEngine';
 import {
   TASKBAR_ICON_CHANNEL,
@@ -41,6 +60,20 @@ import {
   CLIPBOARD_HAS_TEXT,
   CLIPBOARD_READ_TEXT,
 } from '../common/clipboardText';
+import {
+  WINDOW_CAPTURE_COPY,
+  WINDOW_CAPTURE_DROP,
+  WINDOW_CAPTURE_TAKE,
+  type IWindowCapture,
+} from '../common/windowCapture';
+import {
+  RECORD_PRESETS_BESIDE,
+  RECORD_PRESETS_LOAD,
+  RECORD_PRESETS_PUT,
+  RECORD_PRESETS_REMOVE,
+  type IRecordPreset,
+  type IRecordPresetPut,
+} from '../common/recordPresets';
 import { dspHostBridge } from './dspHost/bridge';
 import karaokeBridge from './karaokeBridge';
 import libraryBridge from './libraryBridge';
@@ -58,11 +91,13 @@ import { plusTermsNoticeBridge } from './plusTermsNoticeBridge';
 import { recoveredProfilesBridge } from './recoveredProfilesBridge';
 import { sceneInsightsBridge } from './sceneInsightsBridge';
 import { sceneStoreBridge } from './sceneStoreBridge';
+import { lookStoreBridge } from './lookStoreBridge';
 import { presetLinkBridge } from './presetLinkBridge';
 import { creatorBridge } from './creatorBridge';
 import { plusReviewBridge } from './plusReviewBridge';
 import { studioAgentBridge } from './studioAgentBridge';
 import studioChatBridge from './studioChatBridge';
+import soundChatBridge from './soundChatBridge';
 
 export type Channels = string;
 
@@ -165,6 +200,17 @@ const setMotionPreference = (motion: TMotionPreference) =>
     'motion-preference-set',
     motion,
   ) as Promise<IMotionPreferenceState>;
+
+/** Which parts of FluidEQ are switched off, as main keeps them. */
+const featuresOff = () =>
+  ipcRenderer.invoke(FEATURES_GET_CHANNEL) as Promise<TFeaturesOff>;
+
+/** One of the listener's zoom sizes, chosen in the main menu's Look column. */
+const setWindowZoom = (step: TZoomStep) =>
+  ipcRenderer.invoke(WINDOW_ZOOM_SET_CHANNEL, step) as Promise<boolean>;
+
+const setFeaturesOff = (off: TFeaturesOff) =>
+  ipcRenderer.invoke(FEATURES_SET_CHANNEL, off) as Promise<TFeaturesOff>;
 
 /** Whether Windows starts FluidEQ when this person signs in. */
 const startWithWindows = () =>
@@ -272,6 +318,37 @@ const onTaskbarTransport = (
 };
 
 /**
+ * The tray's menu, drawn by FluidEQ (`common/trayMenu.ts`): the window says
+ * its colours and what its switches show, and hears what is pressed there.
+ */
+const setTrayMenuLook = (look: ITrayMenuLook) =>
+  ipcRenderer.invoke(TRAY_MENU_LOOK, look) as Promise<void>;
+
+const setTrayMenuState = (state: ITrayMenuState) =>
+  ipcRenderer.invoke(TRAY_MENU_STATE, state) as Promise<void>;
+
+/** The menu is opening: say the look and the state again. */
+const onTrayMenuAsk = (listener: () => void) => {
+  const wrapped = () => listener();
+  ipcRenderer.on(TRAY_MENU_ASK, wrapped);
+  return () => {
+    ipcRenderer.removeListener(TRAY_MENU_ASK, wrapped);
+  };
+};
+
+const onTrayMenuCommand = (listener: (command: TTrayMenuCommand) => void) => {
+  const wrapped = (_event: IpcRendererEvent, command: unknown) => {
+    if (isTrayMenuCommand(command)) {
+      listener(command);
+    }
+  };
+  ipcRenderer.on(TRAY_MENU_COMMAND, wrapped);
+  return () => {
+    ipcRenderer.removeListener(TRAY_MENU_COMMAND, wrapped);
+  };
+};
+
+/**
  * Ask main to report what the rest of the machine is playing, or to stop.
  *
  * On only while the bar has none of this app's own players to show: the
@@ -352,6 +429,32 @@ const clipboardHasText = () =>
 const readClipboardText = () =>
   ipcRenderer.invoke(CLIPBOARD_READ_TEXT) as Promise<string>;
 
+/** A record's own presets; see `common/recordPresets.ts`. */
+const loadRecordPresets = () =>
+  ipcRenderer.invoke(RECORD_PRESETS_LOAD) as Promise<IRecordPreset[]>;
+
+const putRecordPreset = (preset: IRecordPreset) =>
+  ipcRenderer.invoke(RECORD_PRESETS_PUT, preset) as Promise<
+    IRecordPresetPut | false
+  >;
+
+/** By a Library song's track id, or a Karaoke song's key. */
+const takeRecordPresetsBeside = (song: string | { karaoke: string }) =>
+  ipcRenderer.invoke(RECORD_PRESETS_BESIDE, song) as Promise<IRecordPreset[]>;
+
+const removeRecordPreset = (id: string) =>
+  ipcRenderer.invoke(RECORD_PRESETS_REMOVE, id) as Promise<boolean>;
+
+/** The window's own picture for the forum; see `common/windowCapture.ts`. */
+const takeWindowCapture = () =>
+  ipcRenderer.invoke(WINDOW_CAPTURE_TAKE) as Promise<IWindowCapture | false>;
+
+const copyWindowCapture = () =>
+  ipcRenderer.invoke(WINDOW_CAPTURE_COPY) as Promise<boolean>;
+
+const dropWindowCapture = () =>
+  ipcRenderer.invoke(WINDOW_CAPTURE_DROP) as Promise<void>;
+
 const revealVideoDownload = (filePath: string) =>
   ipcRenderer.invoke(VIDEO_DOWNLOAD_REVEAL, filePath) as Promise<boolean>;
 
@@ -380,6 +483,9 @@ export default {
     setWindowFloor,
     motionPreference,
     setMotionPreference,
+    featuresOff,
+    setFeaturesOff,
+    setWindowZoom,
     startWithWindows,
     setStartWithWindows,
     resetSettings,
@@ -395,6 +501,10 @@ export default {
     sendMediaTransport,
     setTaskbarTransport,
     onTaskbarTransport,
+    setTrayMenuLook,
+    setTrayMenuState,
+    onTrayMenuAsk,
+    onTrayMenuCommand,
     watchSystemMedia,
     getSystemMediaCover,
     sendSystemMediaCommand,
@@ -404,6 +514,13 @@ export default {
     revealVideoDownload,
     clipboardHasText,
     readClipboardText,
+    loadRecordPresets,
+    putRecordPreset,
+    removeRecordPreset,
+    takeRecordPresetsBeside,
+    takeWindowCapture,
+    copyWindowCapture,
+    dropWindowCapture,
     // Every feature's calls in a module of its own, spread rather than nested
     // so each one sits beside the calls above: the window reaches all of them
     // the same way, `window.electron.ipcRenderer.<call>`.
@@ -421,11 +538,13 @@ export default {
     ...recoveredProfilesBridge,
     ...sceneInsightsBridge,
     ...sceneStoreBridge,
+    ...lookStoreBridge,
     ...presetLinkBridge,
     ...creatorBridge,
     ...plusReviewBridge,
     ...studioAgentBridge,
     ...studioChatBridge,
+    ...soundChatBridge,
     ...engineHealthBridge,
     ...lightingBridge,
     ...fluidWallpapersBridge,

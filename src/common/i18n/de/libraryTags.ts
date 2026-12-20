@@ -319,6 +319,51 @@ const libraryTags = {
     'Bisherige Tags und Namen für 1 Datei wiederherstellen?',
   'library.tags.write.undoKeep': 'Nein',
   'library.tags.write.undoConfirm': 'Rückgängig',
+  'library.tags.albumFrom.title': 'Albumname',
+  'library.tags.albumFrom.tags': 'Aus den Tags',
+  'library.tags.albumFrom.folder': 'Ordnername',
+  'library.tags.albumFrom.parent': 'Übergeordneter Ordner',
+  'library.tags.albumFrom.none': 'Der Ordner sagt es nicht',
+  'library.tags.albumFrom.names': '{count} verschiedene Namen',
+  'library.tags.albumFrom.songs': '{count} Songs wechseln das Album',
+  'library.tags.albumFrom.songsOne': '1 Song wechselt das Album',
+  'library.tags.albumFrom.albums': '{count} Alben erhalten einen neuen Namen',
+  'library.tags.albumFrom.same': 'Heißen bereits so',
+  'library.tags.albumFrom.nothing': 'Der Ordner nennt das Album nicht',
+  'library.tags.albumFrom.from': 'Aus dem Ordner',
+  'library.tags.albumFrom.doubt':
+    'Bitte prüfen: FluidEQ hat etwas entfernt, das vielleicht zum Namen gehörte.',
+  'library.tags.albumNames.menu': 'Alben nach ihrem Ordner benennen…',
+  'library.tags.albumNames.title': 'Albennamen aus ihren Ordnern',
+  'library.tags.albumNames.lead':
+    'FluidEQ liest den Namen jedes Ordners und bereinigt ihn; was entfernt wird, ist durchgestrichen. Überschreiben Sie einen Namen oder lassen Sie ein Album, wie es ist. Erst Speichern schreibt etwas, und Rückgängig stellt alles wieder her.',
+  'library.tags.albumNames.scope.missing':
+    'Kein Album oder „unbekannt“ · {count}',
+  'library.tags.albumNames.scope.other': 'Anderer Name · {count}',
+  'library.tags.albumNames.scope.all': 'Alle · {count}',
+  'library.tags.albumNames.same':
+    '{count} Ordner passen bereits zu ihrem Album und erscheinen nicht',
+  'library.tags.albumNames.col.folder': 'Ordner',
+  'library.tags.albumNames.col.now': 'Album jetzt',
+  'library.tags.albumNames.col.next': 'Neues Album',
+  'library.tags.albumNames.col.songs': 'Songs',
+  'library.tags.albumNames.nowMany': '{album} und {count} weitere',
+  'library.tags.albumNames.leave': 'Dieses Album lassen, wie es ist',
+  'library.tags.albumNames.putBack': 'Vorschlag zurückholen',
+  'library.tags.albumNames.left': 'Bleibt, wie es ist',
+  'library.tags.albumNames.page': '{from}–{to} von {total}',
+  'library.tags.albumNames.previous': 'Vorherige',
+  'library.tags.albumNames.next': 'Nächste',
+  'library.tags.albumNames.none':
+    'Kein Ordner hier schlägt einen anderen Namen vor.',
+  'library.tags.albumNames.count': '{count} Alben erhalten einen neuen Namen',
+  'library.tags.albumNames.countOne': '1 Album erhält einen neuen Namen',
+  'library.tags.albumNames.save': '{count} Alben speichern',
+  'library.tags.albumNames.saveOne': '1 Album speichern',
+  'library.tags.albumNames.more':
+    '{count} weitere Alben warten auf das nächste Speichern.',
+  'library.tags.albumNames.check':
+    'Bitte prüfen: Vielleicht fehlt ein Teil des Namens',
 };
 
 export default libraryTags;

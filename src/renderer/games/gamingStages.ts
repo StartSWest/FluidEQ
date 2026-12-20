@@ -9,6 +9,7 @@ import type { TGameSoundPart } from '../../common/gameSoundParts';
 import type { TranslationKey } from '../../common/i18n/en';
 import { dspStageIsOn } from '../dsp/dspStageSwitch';
 import {
+  DSP_HEADSET_SECTIONS,
   DSP_LEVEL_SECTIONS,
   DSP_OUTPUT_SECTIONS,
   DSP_SECTIONS,
@@ -32,7 +33,8 @@ import {
  */
 export type TGamingStage = TGameSoundPart;
 
-export type TGamingStageGroup = 'game' | 'level' | 'filters' | 'output';
+export type TGamingStageGroup =
+  'game' | 'level' | 'headset' | 'filters' | 'output';
 
 export interface IGamingStageDef {
   id: TGamingStage;
@@ -56,6 +58,10 @@ const sectionsOf = (
 export const GAMING_STAGES: readonly IGamingStageDef[] = [
   { id: 'footsteps', group: 'game', labelKey: 'gaming.stage.footsteps' },
   ...sectionsOf(DSP_LEVEL_SECTIONS, 'level'),
+  // The headphone correction in its own group under the source level, as
+  // the DSP page lists it (Ivan, 2026-12-13; it had gone with the Lab's
+  // Sound group on 12-03).
+  ...sectionsOf(DSP_HEADSET_SECTIONS, 'headset'),
   ...sectionsOf(DSP_SECTIONS, 'filters'),
   ...sectionsOf(DSP_OUTPUT_SECTIONS, 'output'),
 ];
@@ -63,6 +69,7 @@ export const GAMING_STAGES: readonly IGamingStageDef[] = [
 export const GAMING_GROUPS: readonly TGamingStageGroup[] = [
   'game',
   'level',
+  'headset',
   'filters',
   'output',
 ];
@@ -75,6 +82,7 @@ export const gamingStageLabelKey = (part: TGamingStage): TranslationKey =>
 export const GAMING_GROUP_KEYS: Record<TGamingStageGroup, TranslationKey> = {
   game: 'gaming.rail.game',
   level: 'dsp.rail.levelGroup',
+  headset: 'dsp.rail.headsetGroup',
   filters: 'dsp.rail.filtersGroup',
   output: 'dsp.rail.outputGroup',
 };
@@ -82,12 +90,15 @@ export const GAMING_GROUP_KEYS: Record<TGamingStageGroup, TranslationKey> = {
 /**
  * The stage of the rack a part is, for a part whose switch is the rack's:
  * the Game filter and the rack's stages. The Curve's switch is its layer's
- * (`useCurveSwitch`), and the EQ part has none.
+ * (`useCurveSwitch`), the headphone correction's its layer's too
+ * (`useHeadsetSwitch`), and the EQ part has none.
  */
 export const gamingStageSection = (
   part: TGamingStage,
 ): TRackStage | undefined =>
-  part === 'mainEq' || !isRackStage(part) ? undefined : part;
+  part === 'mainEq' || part === 'headset' || !isRackStage(part)
+    ? undefined
+    : part;
 
 /**
  * Whether a part is doing anything in the sound playing now: the rail's
@@ -96,13 +107,15 @@ export const gamingStageSection = (
 export const gamingStageIsOn = (
   part: TGamingStage,
   rack: IDspSettings,
-  sound: { hasBands: boolean; isCurveOn: boolean },
+  sound: { hasBands: boolean; isCurveOn: boolean; isHeadsetOn: boolean },
 ): boolean => {
   switch (part) {
     case 'mainEq':
       return sound.hasBands;
     case 'curve':
       return sound.isCurveOn;
+    case 'headset':
+      return sound.isHeadsetOn;
     default:
       return dspStageIsOn(part, rack);
   }

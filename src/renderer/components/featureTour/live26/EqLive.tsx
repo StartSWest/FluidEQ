@@ -135,7 +135,6 @@ export default function EqLive() {
                 design={design}
                 onToggleStar={nothing}
                 onApply={nothing}
-                onPoint={nothing}
                 onEditCopy={nothing}
               />
             ))}

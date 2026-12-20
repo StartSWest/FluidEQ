@@ -80,14 +80,17 @@ describe('where the shared chats are', () => {
 
   it('keeps one chat per project folder, however each app writes the folder', () => {
     const root = path.join(outer, 'shared');
-    const dir = sharedChatDir(root, 'D:\\Scenes\\Coral reef');
+    // Folders as this platform writes them: `D:\Scenes\Coral reef` is one
+    // long name on Linux, where a backslash separates nothing.
+    const scenes = path.join(outer, 'Scenes');
+    const dir = sharedChatDir(root, path.join(scenes, 'Coral reef'));
     expect(path.dirname(dir)).toBe(root);
     expect(path.basename(dir)).toMatch(/^coral reef-[0-9a-f]{16}$/i);
-    expect(sharedChatDir(root, 'D:\\Scenes\\Coral')).not.toBe(dir);
+    expect(sharedChatDir(root, path.join(scenes, 'Coral'))).not.toBe(dir);
     // A name no folder could hold still makes a plain one.
-    expect(path.basename(sharedChatDir(root, 'D:\\Scenes\\珊瑚'))).toMatch(
-      /^_+-[0-9a-f]{16}$/,
-    );
+    expect(
+      path.basename(sharedChatDir(root, path.join(scenes, '珊瑚'))),
+    ).toMatch(/^_+-[0-9a-f]{16}$/);
   });
 
   onWindows('on Windows', () => {

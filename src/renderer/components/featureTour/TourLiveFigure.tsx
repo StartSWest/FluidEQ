@@ -124,7 +124,13 @@ export default function TourLiveFigure({
     }
     const measure = () => {
       const scale = zoom || 1;
-      const next = drawing.getBoundingClientRect().height / scale;
+      // Its layout height, which is in its own pixels already and which no
+      // motion scales. Read from its painted box it was taken mid pop-in:
+      // the Features menu grows from 88% as it mounts, so 560 pixels read as
+      // 493, nothing resized afterwards to read it again, and the frame
+      // stood 67 short with the menu running out of it and the slide
+      // scrolling (2026-12-16).
+      const next = drawing.offsetHeight;
       // The same within one DRAWN pixel, as Help's figures judge it
       // (`sameWithin` in HelpLiveSurface): CSS zoom lays the drawing out at
       // its drawn size and snaps its boxes to those pixels, so read back in
@@ -238,8 +244,26 @@ export default function TourLiveFigure({
     const again = () => place.current();
     const SETTLED = ['load', 'animationend', 'transitionend'] as const;
     SETTLED.forEach((type) => drawing.addEventListener(type, again, true));
-    return () =>
+    // A drawing that moves on its own (`useTourFrames`) renders inside
+    // itself and never renders this figure again, so its parts are found
+    // again whenever its markup changes: Tune with AI's draft, its card and
+    // its version arrive a moment after the slide opens, and their numbers
+    // stayed where nothing was. The marks stand outside the drawing, so
+    // placing them changes nothing this watches.
+    const changes =
+      typeof MutationObserver === 'undefined'
+        ? undefined
+        : new MutationObserver(again);
+    changes?.observe(drawing, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+    });
+    return () => {
       SETTLED.forEach((type) => drawing.removeEventListener(type, again, true));
+      changes?.disconnect();
+    };
   }, [isInSight]);
 
   const shown = zoom > 0;

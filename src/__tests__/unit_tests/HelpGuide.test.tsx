@@ -88,6 +88,7 @@ const showMenu = (forumOpen = false) => {
   const onAbout = jest.fn();
   const onForum = jest.fn();
   const onReleaseNotes = jest.fn();
+  const onSupport = jest.fn();
   render(
     <I18nProvider>
       <HelpMenu
@@ -97,11 +98,12 @@ const showMenu = (forumOpen = false) => {
         onReport={jest.fn()}
         onTroubleshoot={jest.fn()}
         onForum={onForum}
+        onSupport={onSupport}
         forumOpen={forumOpen}
       />
     </I18nProvider>,
   );
-  return { onAbout, onForum, onReleaseNotes };
+  return { onAbout, onForum, onReleaseNotes, onSupport };
 };
 
 it('offers every version’s notes right under What’s new', () => {
@@ -113,6 +115,22 @@ it('offers every version’s notes right under What’s new', () => {
   expect(items.indexOf(notes)).toBe(items.indexOf(whatsNew) + 1);
   fireEvent.click(notes);
   expect(onReleaseNotes).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+});
+
+// The maker's note comes by itself weekly, and is also here to open at any
+// time (Ivan, 2026-12-08: "it will show auto every week but also there as a
+// link"), just above About.
+it("opens the maker's note from Support the work, above About", () => {
+  const { onSupport, onAbout } = showMenu();
+  fireEvent.click(screen.getByRole('button', { name: 'Help' }));
+  const items = screen.getAllByRole('menuitem');
+  const support = screen.getByRole('menuitem', { name: 'Support the work' });
+  const about = screen.getByRole('menuitem', { name: /About FluidEQ/ });
+  expect(items.indexOf(about)).toBe(items.indexOf(support) + 1);
+  fireEvent.click(support);
+  expect(onSupport).toHaveBeenCalledTimes(1);
+  expect(onAbout).not.toHaveBeenCalled();
   expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 });
 
@@ -132,16 +150,38 @@ const openSettledGuide = async () => {
   return screen.getByRole('dialog', { name: 'User guide' });
 };
 
+/**
+ * A painted frame: the reading position is read once a frame, however many
+ * times the article scrolls between two (`useReadingPosition`).
+ */
+const aFrame = () =>
+  act(async () => {
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => resolve());
+    });
+  });
+
+/**
+ * A search, and the frame after it. A search moves the article to its best
+ * match, and the contents mark where that is on the next frame. Read at
+ * once, the mark was there only when jsdom's frame happened to come due
+ * inside the search's own rendering, which a busy machine did not give it:
+ * "keeps the complete guide..." failed once in a batch of eight files and
+ * passed alone.
+ */
 const changeSearch = async (search: HTMLElement, value: string) => {
   await act(async () => {
     fireEvent.change(search, { target: { value } });
   });
+  await aFrame();
 };
 
+/** A press in the guide, and the frame after it, as for a search. */
 const clickInGuide = async (element: HTMLElement) => {
   await act(async () => {
     fireEvent.click(element);
   });
+  await aFrame();
 };
 
 /** Give jsdom a reading position and model only article scroll destinations. */
@@ -367,6 +407,7 @@ it('clears the search input without moving the chapter or reading position', asy
   await act(async () => {
     moveTo(gameFilter, 487);
   });
+  await aFrame();
   const readingAt = viewport.scrollTop;
   const current = within(contents).getAllByRole('button')[gameFilter];
   expect(current).toHaveAttribute('aria-current', 'location');
@@ -508,7 +549,7 @@ it('closes an enlarged capture without closing the guide underneath', () => {
   );
 });
 
-it('follows the reading position down and up, including the final short chapter', () => {
+it('follows the reading position down and up, including the final short chapter', async () => {
   openGuide();
   const first = screen.getByRole('heading', {
     name: 'Your first five minutes',
@@ -544,15 +585,22 @@ it('follows the reading position down and up, including the final short chapter'
     expect(items[index]).toHaveClass('is-active');
   };
   fireEvent.scroll(viewport);
+  await aFrame();
   expectCurrent(0);
   viewport.scrollTop = 8100;
   fireEvent.scroll(viewport);
+  await aFrame();
   expectCurrent(8);
   viewport.scrollTop = 15400;
   fireEvent.scroll(viewport);
+  await aFrame();
   expectCurrent(CHAPTERS - 1);
+  // Two scrolls before a frame are read once, where the second left it.
+  viewport.scrollTop = 4100;
+  fireEvent.scroll(viewport);
   viewport.scrollTop = 1100;
   fireEvent.scroll(viewport);
+  await aFrame();
   expectCurrent(1);
 });
 

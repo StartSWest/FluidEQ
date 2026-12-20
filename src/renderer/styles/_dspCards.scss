@@ -81,8 +81,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     color: $text-accent;
   }
 
+  // The amber of the fixed figure, a light for a dark window: on a light one
+  // it was a pale word on a pale screen, so there it is the caution ink's
+  // deep amber (`--ink-caution`, App.scss), which a dark window leaves unset.
   .is-fixed {
-    color: rgb(255, 196, 126);
+    color: var(--ink-caution, rgb(255, 196, 126));
   }
 
   .is-warning {
@@ -468,6 +471,15 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 :is(.dsp-band-dials, .dsp-eq-global-controls, .dsp-eq-strip-dials) {
   > .labelled-knob {
+    width: 100%;
+  }
+
+  // A dial is as wide as its track, whatever its reading says. The reading
+  // does not wrap, and a dial sized by its own contents took the reading's
+  // width once the track was narrower than "7700 Hz": one dial larger than
+  // its row, and its name a line lower. The reading overhangs its track
+  // evenly instead.
+  .knob-readout {
     width: 100%;
   }
 

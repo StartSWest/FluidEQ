@@ -61,6 +61,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': 'Suas pastas',
   'library.rail.resize': 'Largura da lista',
   'library.tree.more': 'Mais {count}…',
+  'library.tree.goToPlaying': 'Ir para o que está tocando',
   'library.history': 'Voltar e avançar',
   'library.forward': 'Avançar',
   'library.length.minutes': '{minutes} min',
@@ -303,6 +304,10 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'Mais ações',
 
   'library.unplayable': 'O FluidEQ não consegue reproduzir este formato',
+  'library.unplayableSkipped':
+    'Não é possível reproduzir “{title}”: faixa pulada',
+  'library.unplayableStopped':
+    'Não é possível reproduzir “{title}”: o arquivo está danificado ou não existe',
   'library.metadataError': 'O FluidEQ não conseguiu ler as tags deste arquivo.',
   'library.pending':
     'Este arquivo foi encontrado e seus dados ainda estão sendo lidos.',
@@ -326,6 +331,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     'Quando a lista acabar, continua com mais música do mesmo gênero e, quando não houver mais, com uma surpresa',
   'library.upNext.surprise': 'Me surpreenda',
+  'library.upNext.surpriseBack': 'Voltar ao que estava tocando',
   'library.upNext.surpriseHint':
     'Tocar uma música aleatória da sua biblioteca e depois mais do mesmo estilo',
   'library.upNext.surpriseStart':
@@ -428,6 +434,14 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnSongs': 'Ativar Sons das músicas',
   'library.sound.offWhere':
     'Você pode desativar de novo no EQ automático, na página EQ.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'O próprio desta música',
+  'library.sound.ownAlbum': 'O próprio deste álbum',
+  'library.sound.ownGone':
+    '{count} dos filtros dele não estão neste FluidEQ e não tocam.',
+  'library.sound.ownDelete': 'Excluir este preset',
+  'library.sound.ownAdded':
+    'Este FluidEQ tem {count} filtros mais novos que este ajuste. Ajuste de novo para usá-los.',
 };
 
 export default library;

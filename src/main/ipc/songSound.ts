@@ -35,7 +35,7 @@ import {
   isIdentity,
   replyInvalidParameter,
   replySuccess,
-  toKeptLink,
+  toPickedSound,
 } from './songSoundCheck';
 import onWindowMessage from './windowMessages';
 
@@ -50,6 +50,12 @@ export interface ISongSoundIpcDeps {
     syncActiveProfile?: boolean,
     useActiveSessionOverride?: boolean,
   ) => Promise<void>;
+  /**
+   * The rack that goes with the sound, taken before its flush so the curve
+   * and the rack are written together (`engineServices.ts`). Without it the
+   * rack reaches the engine through its own message only.
+   */
+  stageOutputDsp?: (candidate: unknown) => void;
 }
 
 /**
@@ -103,6 +109,7 @@ const registerSongSoundIpc = ({
   holder,
   getOutputEditor,
   handleUpdateHelper,
+  stageOutputDsp,
 }: ISongSoundIpcDeps): void => {
   const matchesEditor = (value: unknown): boolean => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -179,8 +186,10 @@ const registerSongSoundIpc = ({
   onWindowMessage(ChannelEnum.SAVE_SONG_SOUND, (event, arg) => {
     const channel = ChannelEnum.SAVE_SONG_SOUND;
     const identity = arg?.[0];
-    // What plays, or a saved EQ the song follows from here.
-    const sound = toSongSound(arg?.[1]) ?? toKeptLink(holder.read(), arg?.[1]);
+    // What plays, a saved EQ the song follows from here, or a preset alone:
+    // a song Tune with AI tuned in the Karaoke or another program plays its
+    // own preset, as a Library song given one does (`soundKeep.ts`).
+    const sound = toPickedSound(holder.read(), arg?.[1]);
     if (!isIdentity(identity) || !sound || !canKeepSongSound(identity)) {
       replyInvalidParameter(event, channel);
       return;
@@ -248,6 +257,9 @@ const registerSongSoundIpc = ({
     } else {
       putSongSoundOn(state, sound, isLent, curve, lending.scope);
     }
+    // The rack the window puts on with it (`dspEditAfter`), so the song's
+    // curve and rack reach the engine in one flush.
+    stageOutputDsp?.(arg?.[5]);
     // What landed, so the window can tell an apply that finished from one
     // still on its way without waiting for its own copy of the state.
     const landed: TSongSoundLanded = {
@@ -284,6 +296,8 @@ const registerSongSoundIpc = ({
       replySuccess(event, channel, undefined);
       return;
     }
+    // Their own rack back with their own curve, in the same flush.
+    stageOutputDsp?.(arg?.[1]);
     // The listener's own back as the profile already holds it: no save.
     await handleUpdateHelper(event, channel, undefined, false, false);
   });

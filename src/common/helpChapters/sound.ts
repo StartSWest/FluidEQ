@@ -1,212 +1,12 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { type IHelpChapter } from './model';
+import EQ_CHAPTER from './eq';
 import CORRECTION_CHAPTERS from './corrections';
 
 /** Shaping the sound on the EQ page: bands, EQ mode, games, corrections, outputs and the config. */
 const SOUND_CHAPTERS = [
-  {
-    id: 'eq',
-    group: 'sound',
-    // Your EQ drawn by the page's own parts (`help/live/eqPageFigures`) from
-    // a made-up EQ, framed in two: the tab row with its tools, and the bands.
-    // Then the band popover on the fifth band's slider, as Shift holds it,
-    // and a band's right-click menu.
-    figures: [
-      {
-        live: 'eq-tab-row',
-        width: 1180,
-        height: 40,
-        frame: '.eq-layer-tabs',
-        margin: 6,
-        caption: 'help.eq.rowCaption',
-        still: 'help/eq-tab-row.png',
-        controls: [
-          {
-            target: '.eq-layer-tabs__tab:nth-of-type(1)',
-            name: 'eq.tabs.bands',
-            text: 'help.eq.tabBands',
-          },
-          {
-            target: '.eq-layer-tabs__tab:nth-of-type(2)',
-            name: 'eq.tabs.preset',
-            text: 'help.eq.tabPreset',
-          },
-          {
-            target: '.eq-layer-tabs__tab:nth-of-type(3)',
-            name: 'eq.tone',
-            text: 'help.eq.tabTone',
-          },
-          {
-            target: '.quick-layouts',
-            name: 'eq.quickLayouts',
-            text: 'help.eq.layouts',
-          },
-          {
-            target: '.eq-toolbar__add',
-            name: 'eq.addBandAria',
-            text: 'help.eq.add',
-          },
-          {
-            target: '.clear-eq-trigger',
-            name: 'eq.clear',
-            text: 'help.eq.clear',
-          },
-          {
-            target: '.eq-load-trigger',
-            name: 'eq.tools.loadEq',
-            text: 'help.eq.loadEq',
-          },
-          {
-            target: '.eq-save-trigger',
-            name: 'eq.tools.saveEq',
-            text: 'help.eq.saveEq',
-          },
-          {
-            target: '.active-layers__picker',
-            name: 'graph.curves',
-            text: 'help.eq.layers',
-          },
-          {
-            target: '.eq-mode-trigger',
-            name: 'eq.mode',
-            text: 'help.eq.mode',
-          },
-          {
-            target: '.eq-auto',
-            name: 'autoEq.title',
-            text: 'help.eq.smart',
-          },
-        ],
-      },
-      {
-        live: 'eq-bands',
-        width: 1180,
-        height: 330,
-        frame: '.workspace-tab-panel__scroll',
-        caption: 'help.eq.bandsCaption',
-        still: 'help/eq-bands.png',
-        controls: [
-          {
-            // The fourth band's whole column: its caption, slider and gain.
-            target: '.bandWrapper:nth-child(4) .range',
-            name: 'help.eq.bandName',
-            text: 'help.eq.band',
-          },
-          {
-            target: '.bandWrapper:nth-child(7) .band-frequency-caption',
-            name: 'eq.frequency',
-            text: 'help.eq.caption',
-          },
-          {
-            target: '.bandWrapper:nth-child(9) .band-gain-caption',
-            name: 'eq.gain',
-            text: 'help.eq.gainCaption',
-          },
-          {
-            target: '.eq-scale__mark.is-zero',
-            name: 'help.eq.scaleName',
-            text: 'help.eq.scale',
-          },
-        ],
-      },
-      {
-        live: 'eq-band-popover',
-        width: 1180,
-        height: 380,
-        frame:
-          '.eq-flat-editor--popover, .bandWrapper:nth-child(4), .bandWrapper:nth-child(7)',
-        margin: 10,
-        caption: 'help.eq.bandCaption',
-        still: 'help/eq-band-popover.png',
-        controls: [
-          {
-            target: '.eq-band-popover__step:first-child',
-            name: 'help.eq.stepName',
-            text: 'help.eq.step',
-            keys: 'Shift+Tab',
-          },
-          {
-            target: '.eq-band-popover__filter',
-            name: 'eq.filter',
-            text: 'help.eq.filter',
-          },
-          {
-            target: '.eq-band-popover__close',
-            name: 'eq.popover.close',
-            text: 'help.eq.close',
-            keys: 'Esc',
-          },
-          {
-            target: '.eq-flat-editor__control--frequency .knob',
-            name: 'eq.frequency',
-            text: 'help.eq.frequency',
-          },
-          {
-            target: '.eq-flat-editor__control--gain .knob',
-            name: 'eq.gain',
-            text: 'help.eq.gain',
-          },
-          {
-            target: '.eq-flat-editor__control--quality .knob',
-            name: 'eq.quality',
-            text: 'help.eq.q',
-          },
-          {
-            target: '.eq-flat-editor__control--active .switch',
-            name: 'eq.active',
-            text: 'help.eq.disable',
-          },
-          {
-            target: '.eq-flat-editor__delete',
-            name: 'eq.delete',
-            text: 'help.eq.delete',
-          },
-        ],
-      },
-      {
-        live: 'eq-band-menu',
-        width: 240,
-        height: 330,
-        frame: '.band-menu',
-        margin: 8,
-        caption: 'help.eq.menuCaption',
-        still: 'help/eq-band-menu.png',
-        controls: [
-          {
-            target: '.band-menu > button:nth-of-type(1)',
-            name: 'eq.menu.reset',
-            text: 'help.eq.reset',
-          },
-          {
-            target: '.band-menu > button:nth-of-type(2)',
-            name: 'eq.menu.disable',
-            text: 'help.eq.disable',
-          },
-          {
-            target: '.band-menu > button:nth-of-type(3)',
-            name: 'eq.delete',
-            text: 'help.eq.menuDelete',
-          },
-          {
-            target: '.band-menu > button:nth-of-type(5)',
-            name: 'eq.channels.split',
-            text: 'help.eq.ears',
-          },
-          {
-            target: '.band-menu > button:nth-of-type(6)',
-            name: 'eq.menu.addLeft',
-            text: 'help.eq.addLeft',
-          },
-          {
-            target: '.band-menu > button:nth-of-type(7)',
-            name: 'eq.menu.addRight',
-            text: 'help.eq.addRight',
-          },
-        ],
-      },
-    ],
-  },
+  EQ_CHAPTER,
   {
     id: 'eqmode',
     group: 'sound',
@@ -379,19 +179,58 @@ const SOUND_CHAPTERS = [
       },
     ],
   },
-  { id: 'gamefilter', group: 'sound', figures: [] },
+  {
+    id: 'gamefilter',
+    group: 'sound',
+    figures: [
+      {
+        live: 'dsp-gamefilter',
+        width: 1100,
+        height: 760,
+        still: 'help/dsp-gamefilter.png',
+        controls: [
+          {
+            target: '.dsp-monitor-isolate',
+            name: 'dsp.footsteps.isolate',
+            text: 'help.gamefilter.isolate',
+          },
+          {
+            target: '.dsp-footsteps-display',
+            name: 'help.gamefilter.graphName',
+            text: 'help.gamefilter.graph',
+          },
+          {
+            target: '.dsp-game-part.is-footsteps',
+            name: 'dsp.game.footsteps',
+            text: 'help.gamefilter.footsteps',
+          },
+          {
+            target: '.dsp-game-part.is-dialogue',
+            name: 'dsp.game.dialogue',
+            text: 'help.gamefilter.dialogue',
+          },
+          {
+            target: '.dsp-game-part.is-environment',
+            name: 'dsp.game.environment',
+            text: 'help.gamefilter.environment',
+          },
+        ],
+      },
+    ],
+  },
   ...CORRECTION_CHAPTERS,
   {
     // The sound panel drawn by its own sections (help/live/soundPanelFigures),
-    // from the Output card down: made-up outputs and profiles, a second
-    // output on. The EQ mode card above it has its own chapter.
+    // from the Output card down: made-up outputs and profiles, the headset's
+    // own effects and Windows' spatial sound on it (2.7), a second output on.
+    // The EQ mode card above it has its own chapter.
     id: 'profiles',
     group: 'sound',
     figures: [
       {
         live: 'sound-panel',
         width: 330,
-        height: 520,
+        height: 800,
         frame:
           '.device-profiles, .extra-outputs, .extra-outputs + .sidebar-section',
         still: 'help/sound-panel.png',
@@ -417,6 +256,18 @@ const SOUND_CHAPTERS = [
             text: 'help.profiles.update',
           },
           {
+            // The switch, not the section: the effects listed under it are
+            // what it moves, and a line to the whole block crossed them.
+            target: '.output-own .switch',
+            name: 'output.own.title',
+            text: 'help.profiles.own',
+          },
+          {
+            target: '.output-spatial__light',
+            name: 'output.spatial.title',
+            text: 'help.profiles.spatial',
+          },
+          {
             target: '.extra-outputs__rule .switch',
             name: 'extraOutput.singlePlayer',
             text: 'help.profiles.onePlayer',
@@ -435,7 +286,50 @@ const SOUND_CHAPTERS = [
       },
     ],
   },
-  { id: 'songs', group: 'sound', figures: [] },
+  {
+    id: 'songs',
+    group: 'sound',
+    figures: [
+      {
+        live: 'auto-eq',
+        width: 520,
+        height: 760,
+        still: 'help/auto-eq.png',
+        controls: [
+          {
+            target: '.eq-auto-now',
+            name: 'help.songs.nowName',
+            text: 'help.songs.now',
+          },
+          {
+            target: '[aria-labelledby="help-auto-songs-title"]',
+            name: 'autoEq.songs.title',
+            text: 'help.songs.songs',
+          },
+          {
+            target: '[aria-labelledby="help-auto-albums-title"]',
+            name: 'autoEq.albums.title',
+            text: 'help.songs.albums',
+          },
+          {
+            target: '[aria-labelledby="help-auto-smart-title"]',
+            name: 'autoEq.smart.title',
+            text: 'help.songs.smart',
+          },
+          {
+            target: '.eq-auto-tune',
+            name: 'smartPreset.auto.make',
+            text: 'help.songs.make',
+          },
+          {
+            target: '.eq-auto-panel__foot',
+            name: 'autoEq.manage',
+            text: 'help.songs.manage',
+          },
+        ],
+      },
+    ],
+  },
   {
     id: 'config',
     group: 'sound',

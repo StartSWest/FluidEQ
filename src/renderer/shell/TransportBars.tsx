@@ -220,6 +220,7 @@ export const ConnectedNowPlayingBar = ({
       repeat={player.repeat}
       isShuffled={player.isShuffled}
       isUnplayable={player.isUnplayable}
+      unplayableNotice={player.unplayableNotice}
       onToggle={player.toggle}
       onSkip={player.skip}
       onStop={player.stop}

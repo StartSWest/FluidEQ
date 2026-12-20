@@ -192,7 +192,11 @@ layout's place) and `angle` (round the vertical axis).
 
 Functions: `sin cos tan asin acos atan atan2 abs sign floor ceil round fract
 sqrt exp log pow min max clamp saturate mix step smoothstep mod hash noise`,
-the music `spec(u)` (spectrum now), `slow(u)` (eased spectrum) and `wave(u)`
+the music `spec(u)` (spectrum now, `u` 0 at 20 Hz to 1 at 20 kHz), `slow(u)`
+(eased spectrum), `specFull(u)` (contract 11: the whole spectrum, `u` =
+`log2(hz / 10) / 12`, 10 Hz to 40.96 kHz, 0 where nothing was measured),
+`slowFull(u)` (it eased; an older FluidEQ calls either unknown and plays
+the shader) and `wave(u)`
 (waveform), and three that remember:
 
 - `smooth(x, s)` eases toward `x` with a half-life of `s` seconds;
@@ -334,7 +338,9 @@ void worldSurface(inout vec4 colour, inout vec3 emissive, WorldSurface s) {
 
 Both see the shader contract's uniforms (`uTime`, `uLevel`, `uBeat`,
 `uBands`, `uAccent`, `uMusicAccent`, `uMusicRun`, `uSpectrum`,
-`uSpectrumSlow`, `uWaveform`, and the pack's artwork `uArtwork`), the
+`uSpectrumSlow`, `uSpectrumFull`, `uSpectrumFullSlow` and
+`uSpectrumFullData` (contract 11),
+`uWaveform`, and the pack's artwork `uArtwork`), the
 pack's `uParam_<id>`, its palettes as `uPalette_<id>` (read
 `texture(uPalette_<id>, vec2(t, 0.5)).rgb`, `t` 0..1, already linear light)
 and the world's variables as `uVar_<name>`.

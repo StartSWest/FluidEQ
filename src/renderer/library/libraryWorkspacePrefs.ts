@@ -40,6 +40,15 @@ import {
  */
 export const UP_NEXT_FLOAT_WIDTH = 1280;
 
+/**
+ * And with Tune with AI's pane out beside the studio - `$bp-lg`, where the
+ * rail folds to its glyphs. The pane is a visitor: in a 1600px window it
+ * leaves the studio some 1,100px, and opening it must not turn a queue that
+ * stood in its column into a sheet over the songs (Ivan, 2026-12-11: the
+ * chat "to the right of up next").
+ */
+export const UP_NEXT_FLOAT_WIDTH_TUNING = 1024;
+
 /** The queue's width before anybody drags its edge: the design's 300px. */
 export const UP_NEXT_DEFAULT_WIDTH = 300;
 

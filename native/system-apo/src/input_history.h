@@ -83,6 +83,20 @@ class InputHistory {
    */
   std::optional<double> peak_over(uint64_t from, uint64_t to) const;
 
+  /** A chunk of the history and the peak `record_peak` was given for it. */
+  struct Loudest {
+    /** The chunk's first frame. */
+    uint64_t frame = 0;
+    double peak = 0.0;
+  };
+
+  /**
+   * Watcher thread: the loudest of the whole chunks of `[from, to)`, the
+   * earliest of them where several are as loud. Nothing on the same terms
+   * as `peak_over`, whose answer is this one's peak.
+   */
+  std::optional<Loudest> loudest_over(uint64_t from, uint64_t to) const;
+
   /** Frames `[from, to)` in the count `written()` gives. */
   struct Stretch {
     uint64_t from = 0;

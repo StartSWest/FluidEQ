@@ -26,4 +26,4 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 export { readTrackCover, readTrackTagSheet } from './tagRead';
 export { createTagJobs } from './tagJobs';
-export { guardTagWriteRequest } from './tagRequestGuard';
+export { guardTagWriteRequest, MAX_WRITE_ITEMS } from './tagRequestGuard';

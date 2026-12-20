@@ -286,6 +286,7 @@ describe('Help and the compact switch, while the titlebar has no room for them',
     onTroubleshoot: jest.fn(),
     onReport: jest.fn(),
     onForum: jest.fn(),
+    onSupport: jest.fn(),
     onAbout: jest.fn(),
   });
 
@@ -328,6 +329,21 @@ describe('Help and the compact switch, while the titlebar has no room for them',
     fireEvent.click(fixes[0]);
     expect(actions.onTroubleshoot).toHaveBeenCalledTimes(1);
     expect(help.onTroubleshoot).not.toHaveBeenCalled();
+  });
+
+  it('offers Support the work once, as the menu’s own row', () => {
+    mockToolsShed = true;
+    const help = helpHandlers();
+    const { actions, trigger } = show('ready', { help });
+    open(trigger);
+
+    const supports = screen.getAllByRole('menuitem', {
+      name: 'Support the work',
+    });
+    expect(supports).toHaveLength(1);
+    fireEvent.click(supports[0]);
+    expect(actions.onSupport).toHaveBeenCalledTimes(1);
+    expect(help.onSupport).not.toHaveBeenCalled();
   });
 
   it('switches to the compact player', () => {
@@ -410,6 +426,38 @@ describe('the settings tray', () => {
     ).toBeInTheDocument();
   });
 
+  // The Sliders row and its Size row read as one section of their own, a
+  // hairline above and below (Ivan, 2026-12-14: "add divider top and bottom
+  // so is more clear to user all those options are for sliders").
+  it('sets the sliders and their size apart, a hairline above and below', () => {
+    const { trigger } = show('ready');
+    open(trigger);
+    const row = (control: HTMLElement): Element => {
+      const found = control.closest('.menu-preference, .actions-menu__sliders');
+      if (!found) {
+        throw new Error('the control stands in no row');
+      }
+      return found;
+    };
+    const sliders = row(
+      screen.getByRole('menuitem', {
+        name: `${en['lookStore.place.sliders']}: ${en['lookStore.worn.choose']}`,
+      }),
+    );
+    const size = row(
+      screen.getByRole('menuitemradio', { name: en['controls.size.m'] }),
+    );
+    expect(sliders.previousElementSibling).toHaveClass('worn-looks__rule');
+    expect(size.nextElementSibling).toHaveClass('worn-looks__rule');
+    // Only the sliders are set apart in the look's column: the graph style
+    // and the knobs are not. (The Features column beside it draws its own.)
+    expect(
+      document.querySelectorAll(
+        '.actions-menu__column.is-look:not(.is-features) .worn-looks__rule',
+      ),
+    ).toHaveLength(2);
+  });
+
   // Any colour for the window with a standard look, beside Brightness (Ivan,
   // 2026-10-25: "a color tint option for the standard app so they choose any
   // color with an slider next to the brightness", "make sure to do it here
@@ -448,26 +496,64 @@ describe('opening and closing the actions menu', () => {
     ).toHaveFocus();
 
     // Two columns (2026-11-16): the commands and how the app behaves, then
-    // how it looks, so the walk ends on the look's last row. Each shape of
-    // the sliders' handle is a row of its own, walked from the last to the
-    // first on the way up.
-    const shapes = within(
-      screen.getByRole('group', { name: en['eq.sliders'] }),
-    ).getAllByRole('menuitemradio');
-    const lastShape = shapes[shapes.length - 1];
-    fireEvent.keyDown(menu, { key: 'End' });
-    expect(lastShape).toHaveFocus();
-    [...shapes]
-      .reverse()
-      .slice(1)
-      .forEach((shape) => {
-        fireEvent.keyDown(menu, { key: 'ArrowUp' });
-        expect(shape).toHaveFocus();
+    // how it looks (2026-12-14), each part worn a key to choose another:
+    // the window theme with its Brightness and Tint under it, the DSP skin,
+    // the graph style, then the sliders with their size under them, and the
+    // knobs; every key opens the Store (2026-12-14: "it should send to the
+    // store not there"). With FluidEQ's own worn there is nothing to take
+    // off, so no cross is walked.
+    const choose = (label: string) =>
+      screen.getByRole('menuitem', {
+        name: `${label}: ${en['lookStore.worn.choose']}`,
       });
+    // Last of all, the Features column (2026-12-15): each part's switch,
+    // walked back to the presets, then the look's last key.
+    fireEvent.keyDown(menu, { key: 'End' });
+    [
+      en['tabs.share'],
+      en['tabs.media'],
+      en['tabs.karaoke'],
+      en['tabs.library'],
+      en['gaming.tab'],
+      en['mic.tab'],
+      en['tabs.dsp'],
+    ].forEach((part) => {
+      expect(screen.getByRole('checkbox', { name: part })).toHaveFocus();
+      fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    });
+    [
+      en['features.preset.headphone'],
+      en['features.preset.audio'],
+      en['features.preset.player'],
+      en['features.preset.everything'],
+    ].forEach((preset) => {
+      expect(screen.getByRole('menuitemradio', { name: preset })).toHaveFocus();
+      fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    });
+    expect(choose(en['lookStore.place.knobs'])).toHaveFocus();
+    ['xl', 'l', 'm', 's'].forEach((size) => {
+      fireEvent.keyDown(menu, { key: 'ArrowUp' });
+      expect(
+        screen.getByRole('menuitemradio', {
+          name: en[`controls.size.${size}` as 'controls.size.s'],
+        }),
+      ).toHaveFocus();
+    });
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    [
+      en['lookStore.place.sliders'],
+      // The top wave's and the meter's looks, under the graph style's.
+      en['lookStore.part.meter'],
+      en['lookStore.part.wave'],
+      en['lookStore.part.graph'],
+      en['lookStore.part.rack'],
+    ].forEach((label) => {
+      expect(choose(label)).toHaveFocus();
+      fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    });
 
     // "Tint app icon", off as a new install has it. Colourful mode's switch
     // stood above it until the mode became always on (2026-11-18).
-    fireEvent.keyDown(menu, { key: 'ArrowUp' });
     const appIcon = screen.getByRole('checkbox', {
       name: en['graph.sceneTint.appIcon'],
     });
@@ -487,6 +573,10 @@ describe('opening and closing the actions menu', () => {
       }),
     ).toHaveFocus();
 
+    // The window theme, at the head of the look's column.
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    expect(choose(en['lookStore.kind.theme'])).toHaveFocus();
+
     // Up out of the look's column into the foot of the first: the language,
     // and the animations above it.
     fireEvent.keyDown(menu, { key: 'ArrowUp' });
@@ -499,8 +589,12 @@ describe('opening and closing the actions menu', () => {
     fireEvent.keyDown(menu, { key: 'ArrowDown' });
     expect(card).toHaveFocus();
 
+    // Up from the head wraps to the last thing in the menu: the Features
+    // column's last switch.
     fireEvent.keyDown(menu, { key: 'ArrowUp' });
-    expect(lastShape).toHaveFocus();
+    expect(
+      screen.getByRole('checkbox', { name: en['tabs.share'] }),
+    ).toHaveFocus();
 
     fireEvent.keyDown(menu, { key: 'Home' });
     expect(card).toHaveFocus();

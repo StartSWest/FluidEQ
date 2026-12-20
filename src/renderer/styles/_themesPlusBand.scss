@@ -1,0 +1,407 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+@use 'color' as *;
+@use 'constant' as *;
+@use 'motion' as *;
+@use 'spacing' as *;
+@use 'theme' as *;
+
+// The window themes in Plus, at the top of Featured (`ThemesPlusBand.tsx`):
+// its words and keys beside the cover flow of every theme in Plus, for
+// somebody without Plus; a member sees none. On a narrow Store the flow goes
+// under the words.
+.themes-band {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: $spacing-l;
+  min-width: 0;
+  padding: $spacing-l;
+  // On the window's own card, as every Store card stands: whatever theme is
+  // worn dresses it, Brightness included, and its words are the window's own
+  // inks (Ivan, 2026-12-17: "so remove that dark bg", of the fixed night
+  // stage of black, greys and purple that stood here under every theme).
+  @include card-surface;
+  border-radius: $radius-xl;
+
+  @container plus (max-width: #{$bp-md}) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.themes-band__words {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: $spacing-s;
+}
+
+.themes-band__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $text-accent;
+  font-size: $text-eyebrow;
+  font-weight: $weight-bold;
+  @include tracking(0.1em);
+  text-transform: uppercase;
+}
+
+.themes-band__title {
+  margin: 0;
+  color: $text-primary;
+  font-size: clamp(1.05rem, 1.6cqi, 1.45rem);
+  font-weight: $weight-bold;
+  line-height: 1.2;
+}
+
+.themes-band__body,
+.themes-band__note {
+  margin: 0;
+  color: $text-muted;
+  font-size: $text-body;
+  line-height: 1.5;
+}
+
+.themes-band__note {
+  color: $text-faint;
+  font-size: $text-small;
+}
+
+.themes-band__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-s;
+  margin-top: auto;
+  padding-top: $spacing-s;
+}
+
+// *** The cover flow, for somebody without Plus (`ThemesCoverFlow.tsx`) ******
+
+// The flow takes more of the band than four pictures did.
+.themes-band--flow {
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  padding-right: 0;
+}
+
+// Its own width is what every place is measured in (`cqi`), so the flow keeps
+// its shape from the narrowest Store to fullscreen. The edges fade rather
+// than cut the outer themes off.
+//
+// Clipped across, never down (the floor's mirror hangs below): the outer
+// cards are laid out past the flow's edges before they turn, and that
+// overflow gave every Store page a horizontal scrollbar (Ivan, 2026-12-17).
+// The mask already fades those edges to nothing, so nothing visible is cut;
+// the clip sits here, outside the stage's 3D, so the turn is not flattened.
+.themes-flow {
+  display: flex;
+  min-width: 0;
+  overflow-x: clip;
+  flex-direction: column;
+  gap: $spacing-s;
+  container-type: inline-size;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 9%,
+    #000 94%,
+    transparent 100%
+  );
+}
+
+.themes-flow__stage {
+  position: relative;
+  // The front theme (46% of the width, 16:9) and the floor that mirrors it.
+  height: 36cqi;
+  perspective: 150cqi;
+  perspective-origin: 50% 40%;
+}
+
+// A card and its reflection, placed and turned together (`CoverFlow.tsx`).
+.themes-flow__slot {
+  position: absolute;
+  top: 2cqi;
+  left: 27cqi;
+  width: 46cqi;
+  aspect-ratio: 16 / 9;
+  transition:
+    transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.75s ease;
+
+  &.is-away {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.themes-flow__card {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+  background: $surface-block;
+  cursor: pointer;
+
+  &.is-front:hover,
+  &:focus-visible {
+    border-color: $active;
+  }
+}
+
+// The floor: each card mirrored under itself, fading into the ground. Drawn
+// rather than `-webkit-box-reflect`, which Chromium dropped at times on a
+// card turned in 3D while it eased. The strength and the fall are the
+// reflection's as it was: 28% at the card's foot, gone 38% down.
+.themes-flow__mirror {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: $radius-l;
+  transform: scaleY(-1);
+  pointer-events: none;
+  mask-image: linear-gradient(
+    to top,
+    rgb(0 0 0 / 28%) 0,
+    transparent 38%
+  );
+
+  > * {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.themes-flow__picture {
+  position: absolute;
+  inset: 0;
+}
+
+.themes-flow__name {
+  position: absolute;
+  left: $spacing-s;
+  bottom: $spacing-s;
+  max-width: calc(100% - #{$spacing-m});
+  padding: 3px 10px;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  background: color-mix(in srgb, $surface-base 82%, transparent);
+  color: $text-primary;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.themes-flow__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-m;
+}
+
+.themes-flow__arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid $card-edge;
+  border-radius: 50%;
+  background: transparent;
+  color: $text-muted;
+  cursor: pointer;
+  transition:
+    border-color $motion-fast ease,
+    color $motion-fast ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $active;
+    color: $text-primary;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+  }
+}
+
+.themes-flow__dots {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+// A dot per theme; the one in front grows into the bar its turn fills.
+.themes-flow__dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: $radius-pill;
+  background: color-mix(in srgb, $text-muted 35%, transparent);
+  cursor: pointer;
+  transition: width $motion-base ease;
+
+  &.is-front {
+    width: 26px;
+    background: color-mix(in srgb, $active 35%, transparent);
+  }
+}
+
+@keyframes themes-flow-wait {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+// The front dot's fill: its end brings the next theme forward. Held while
+// someone is on the flow or the window is out of sight; none under reduced
+// motion, so nothing turns by itself there.
+.themes-flow__wait {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: $active;
+  transform-origin: left center;
+  animation: themes-flow-wait 4.5s linear both;
+
+  .themes-flow.is-held & {
+    animation-play-state: paused;
+  }
+
+  :root[data-window-hidden] & {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+
+  :root[data-motion='reduced'] & {
+    display: none;
+  }
+}
+
+// *** At the head of a kind's shelf (`LooksPlusBand.tsx`) ********************
+
+// The same card and words as Featured's band, with three of the
+// shelf's looks in Plus fanned beside them in place of the flow.
+.themes-band--shelf {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+}
+
+// Its own width is what the fan is measured in, so it keeps its shape from
+// the narrowest Store to fullscreen: the first look flat and forward, the
+// next two turned out behind it to either side, dimmer.
+.plus-fan {
+  position: relative;
+  min-width: 0;
+  // As tall as the front card (60% of the width at 16:9) and the turned
+  // ones; its own height in its own width, which `cqi` here would not be.
+  aspect-ratio: 100 / 44;
+  container-type: inline-size;
+}
+
+.plus-fan__card {
+  position: absolute;
+  top: 4cqi;
+  left: 20cqi;
+  width: 60cqi;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $card-edge;
+  border-radius: $radius-l;
+  background: $surface-block;
+  cursor: pointer;
+  transition:
+    transform $motion-base $ease-out,
+    border-color $motion-base ease,
+    filter $motion-base ease;
+
+  &:nth-child(1) {
+    z-index: 3;
+  }
+
+  &:nth-child(2) {
+    z-index: 2;
+    transform: translateX(-23cqi) translateY(2cqi) rotate(-6deg) scale(0.82);
+    filter: brightness(0.86);
+  }
+
+  &:nth-child(3) {
+    z-index: 1;
+    transform: translateX(23cqi) translateY(2cqi) rotate(6deg) scale(0.82);
+    filter: brightness(0.86);
+  }
+
+  &:hover,
+  &:focus-visible {
+    z-index: 4;
+    border-color: $active;
+    filter: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// The card's own picture, in its kind's shape and on its kind's ground.
+.plus-fan__face {
+  display: block;
+  width: 100%;
+}
+
+// *** A member's parade of what is new (`FeaturedParade.tsx`) ***************
+
+// Each card says what it is over its name, a scene or a window theme, on
+// a line of its own: beside the name the two squeezed each other on a narrow
+// Store ("Window theme Arc…").
+.themes-flow__name:has(> .themes-flow__kind) {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 12px 5px;
+  border-radius: $radius-m;
+  line-height: 1.25;
+}
+
+.themes-flow__kind {
+  color: $active;
+  font-size: $text-micro;
+  font-weight: $weight-bold;
+  @include tracking(0.08em);
+  text-transform: uppercase;
+}
+
+// A knob, a handle, a meter, a wave or a graph's lines on a clear ground:
+// shown whole on the card's own ground, never cut to fill it.
+.look-picture--whole img {
+  object-fit: contain;
+  padding: 6%;
+}

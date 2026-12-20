@@ -207,6 +207,16 @@ const forum = {
   'forum.signInPage.cancelledTitle': 'Вход отменён',
   'forum.signInPage.cancelledBody':
     'Ничего не изменилось. Эту вкладку можно закрыть.',
+  // The titlebar camera: the window pictured for a forum topic.
+  'forum.capture.key': 'Поделиться снимком FluidEQ',
+  'forum.capture.title': 'Поделитесь этим снимком на форуме',
+  'forum.capture.alt': 'Сделанный снимок FluidEQ',
+  'forum.capture.body':
+    'Снимок в буфере обмена. Откройте новую тему и вставьте его туда через {paste}: форум находится на GitHub, там снимок и хранится.',
+  'forum.capture.public':
+    'Сначала посмотрите: после публикации его увидит любой.',
+  'forum.capture.post': 'Открыть новую тему',
+  'forum.capture.failed': 'Не удалось сделать снимок.',
 } as const;
 
 export default forum;

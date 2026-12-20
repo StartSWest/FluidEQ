@@ -167,7 +167,10 @@ $card-reserve: $card-rise + $card-curve + $card-foot;
   color: $text-primary;
   border: 1px solid $border-subtle;
   border-radius: $radius-m;
-  background: none;
+  // The cards' faint ground, as every card on a pane wears: an outline alone
+  // let a theme's patterned floor run through the names (Ivan, 2026-12-14:
+  // "perhaps preset cards and buttons should have just a bit of opacity").
+  background: $surface-card;
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -175,12 +178,18 @@ $card-reserve: $card-rise + $card-curve + $card-foot;
 
   &:hover:not(:disabled) {
     border-color: color-mix(in srgb, $edge-tint 26%, transparent);
-    background: color-mix(in srgb, $edge-tint 5%, transparent);
+    background:
+      linear-gradient(color-mix(in srgb, $edge-tint 5%, transparent) 0 0),
+      $surface-card;
   }
 
   &[aria-pressed='true'] {
     border-color: $secondary-default;
-    background: color-mix(in srgb, $secondary-default 12%, transparent);
+    background:
+      linear-gradient(
+        color-mix(in srgb, $secondary-default 12%, transparent) 0 0
+      ),
+      $surface-card;
 
     strong {
       color: $secondary-light;
@@ -374,8 +383,8 @@ $eq-preset-scrollbar: 8px;
   padding-right: 10px - $eq-preset-scrollbar;
 }
 
-// One preset's words, faded in on its own (keyed in `EqPresetTab`): fast
-// enough to keep up with a pointer running down the grid.
+// One preset's words, faded in on its own (keyed in `EqPresetTab`) when
+// another preset is selected.
 .eq-preset-tab__detail-body {
   display: flex;
   flex-direction: column;
@@ -390,35 +399,89 @@ $eq-preset-scrollbar: 8px;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
-
-  // Pointed at, not chosen: the notes stay away for half a second and only
-  // then fade in, so a pointer passing over the tiles shows nothing and one
-  // that rests shows the preset it rests on (Ivan, 2026-11-18: "the panel is
-  // blinking, it may cause problems for people who don't support blinking;
-  // only when they stand half a second on a preset, show it"). Each tile
-  // keys a new body, so moving on starts the wait again and the last notes
-  // are gone at once. Waited on in the animation's own delay, never a
-  // timer. Under reduced motion the wait stays and the fade goes: the notes
-  // step in whole after it.
-  &.is-pointed {
-    animation-delay: 500ms;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation: eq-preset-detail-wait 1ms linear 500ms both;
-    }
-  }
-}
-
-@keyframes eq-preset-detail-wait {
-  from {
-    opacity: 0;
-  }
 }
 
 @keyframes eq-preset-detail-in {
   from {
     opacity: 0;
     transform: translateY(4px);
+  }
+}
+
+// A copy's curve edited here while the DSP part is switched off
+// (`PresetCurveEdit`): the violet bar the DSP page wears while a preset is
+// open, here a band of its own in the tab's flow, then the note over the
+// Curve card, as the DSP-off note in the notes is drawn.
+// The violet's hairline, as the bar's own (`_ownPresets.scss`).
+$preset-edit-edge: color-mix(in srgb, var(--ink-preset) 55%, transparent);
+
+// The whole tab, in place of the groups, the presets and the notes, at
+// every width; the editor scrolls inside it as the presets did.
+.eq-preset-tab--editing {
+  display: flex;
+  flex-direction: column;
+}
+
+.eq-preset-tab__curve-edit {
+  @extend %eq-preset-tab-scroller;
+  display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  // The bar on the card's edge, as the notes' (`.eq-preset-tab__detail`).
+  margin-right: -10px;
+  padding-right: 10px - $eq-preset-scrollbar;
+
+  .own-preset-strip {
+    border: 1px solid $preset-edit-edge;
+    border-radius: $radius-s;
+  }
+}
+
+// A draft kept over the presets (`KeptDraftBar`): the editing bar's band,
+// first in the list, before its head.
+.eq-preset-tab__list > .own-preset-strip {
+  flex: none;
+  border: 1px solid $preset-edit-edge;
+  border-radius: $radius-s;
+}
+
+// The line, and at its end the way back to the presets with the draft
+// kept; under a narrow tab the key drops under the words.
+.eq-preset-tab__curve-note {
+  display: grid;
+  align-items: center;
+  gap: 8px 12px;
+  grid-template-columns: 15px minmax(0, 1fr) auto;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: $radius-s;
+  background: color-mix(in srgb, $secondary-default 9%, transparent);
+  color: $text-primary;
+  font-size: $text-small;
+  line-height: 1.45;
+
+  .menu-icon {
+    width: 15px;
+    height: 15px;
+    color: $text-accent;
+  }
+
+  .button {
+    white-space: nowrap;
+  }
+}
+
+@container eq-panel (max-width: #{$bp-md}) {
+  .eq-preset-tab__curve-note {
+    grid-template-columns: 15px minmax(0, 1fr);
+
+    .button {
+      justify-self: start;
+      grid-column: 2;
+    }
   }
 }
 
@@ -504,6 +567,53 @@ $eq-preset-scrollbar: 8px;
     strong {
       color: $text-muted;
     }
+  }
+}
+
+// The DSP part switched off in the main menu (`DspOffNotice`): the rack
+// stays listed, dashed and dimmed like a stage left off, under a note that
+// says why and the one key that switches DSP back on.
+.preset-notes__rack.is-unheard .preset-notes__stages li {
+  border-left-style: dashed;
+  opacity: 0.55;
+}
+
+.preset-notes__dsp-off {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: $radius-s;
+  background: color-mix(in srgb, $secondary-default 9%, transparent);
+
+  p {
+    display: grid;
+    align-items: start;
+    gap: 8px;
+    grid-template-columns: 15px minmax(0, 1fr);
+    margin: 0;
+    color: $text-primary;
+    font-size: $text-small;
+    line-height: 1.45;
+  }
+
+  .menu-icon {
+    width: 15px;
+    height: 15px;
+    margin-top: 1px;
+    color: $text-accent;
+  }
+
+  // A long language's words wrap inside the panel rather than run past it
+  // (German: "DSP für den vollen Klang einschalten"), over the small
+  // button's own one line.
+  .button.small {
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: $control-height-xs;
+    white-space: normal;
+    text-align: left;
   }
 }
 

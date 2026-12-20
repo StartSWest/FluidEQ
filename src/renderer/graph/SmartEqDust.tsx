@@ -6,10 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useMemo, useRef } from 'react';
 import type { AxisScale, NumberValue } from 'd3';
-import {
-  getSmartEqPreview,
-  subscribeSmartEqPreview,
-} from '../utils/smartEqPreview';
+import { correctionDust, type IDustSource } from './dustSource';
 import { watchCanvasLoss } from '../utils/canvasLoss';
 import { windowPrimary } from '../utils/windowInk';
 import { isLightWindow } from '../utils/windowSide';
@@ -25,7 +22,6 @@ import {
   createDustField,
   drawDust,
   gainPixelsOf,
-  responseAt,
   smoothstep,
 } from './smartEqDustDraw';
 import { SUPPORTING_CURVE_OPACITY } from './chartCurves';
@@ -34,8 +30,9 @@ import { ColorEnum } from '../styles/color';
 /**
  * Smart correction's curve forming on the EQ graph — see `smartEqDustDraw`.
  *
- * A canvas of its own over the chart's SVG (`chart-smart-dust`). The store says what to
- * draw (`smartEqPreview.ts`); the drawing runs on animation frames only while
+ * A canvas of its own over the chart's SVG (`chart-smart-dust`). Its source says what to
+ * draw (`dustSource.ts`: Smart correction's measurement unless another is
+ * given, as Smart EQ's is on the graph); the drawing runs on animation frames only while
  * there is something moving, and stops itself when the song is held and its
  * arrival has played. Drawn on the graph (`Chart`, with its word,
  * `SmartEqChip`) and over the amp's top panel (`PlayerSmartEqDust`).
@@ -123,6 +120,8 @@ interface ISmartEqDustProps {
   plotLeft: number;
   plotRight: number;
   plotBottom: number;
+  /** Whose measurement is drawn; Smart correction's where none is named. */
+  source?: IDustSource;
 }
 
 const SmartEqDust = ({
@@ -135,6 +134,7 @@ const SmartEqDust = ({
   plotLeft,
   plotRight,
   plotBottom,
+  source = correctionDust,
 }: ISmartEqDustProps) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const boxRef = useRef({ width, height, plotLeft, plotRight, plotBottom });
@@ -182,12 +182,12 @@ const SmartEqDust = ({
       line: 0,
       pass: -1,
     };
-    let { departId } = getSmartEqPreview();
+    let { departId } = source.read();
     let departAt: number | undefined;
     let isDepartNew = false;
-    let shownGains: unknown;
-    let shownRegions: unknown;
-    let heldId = getSmartEqPreview().holdId;
+    let shownCurve: unknown;
+    let shownRanges: unknown;
+    let heldId = source.read().holdId;
     let heldAt: number | undefined;
     /** Held since the last frame: its first frame is when the arrival starts. */
     let isHeldNew = false;
@@ -196,7 +196,7 @@ const SmartEqDust = ({
     let isFirst = true;
 
     const isActive = () => {
-      const { phase } = getSmartEqPreview();
+      const { phase } = source.read();
       return phase === 'listening' || phase === 'settling';
     };
 
@@ -272,6 +272,9 @@ const SmartEqDust = ({
           ? frame.presence <= 0
           : sinceHeld >= HELD_DONE_S);
       if (isDustDone && departAt === undefined) {
+        if (sinceHeld !== undefined) {
+          source.arrived?.();
+        }
         heldAt = undefined;
         lastTime = undefined;
         return;
@@ -296,19 +299,21 @@ const SmartEqDust = ({
     };
 
     const sync = () => {
-      const preview = getSmartEqPreview();
-      if (preview.gains !== shownGains) {
-        shownGains = preview.gains;
-        responseAt(preview.gains, field.frequencies, targetCurve);
+      const preview = source.read();
+      if (preview.curve !== shownCurve) {
+        shownCurve = preview.curve;
+        targetCurve.fill(0);
+        preview.curve?.(field.frequencies, targetCurve);
       }
-      if (preview.regions !== shownRegions) {
-        shownRegions = preview.regions;
-        confidenceAt(preview.regions, field.frequencies, targetConfidence);
+      if (preview.ranges !== shownRanges) {
+        shownRanges = preview.ranges;
+        confidenceAt(preview.ranges, field.frequencies, targetConfidence);
       }
       if (preview.departId !== departId) {
         departId = preview.departId;
         if (preview.departing) {
-          responseAt(preview.departing, field.frequencies, departing.curve);
+          departing.curve.fill(0);
+          preview.departing(field.frequencies, departing.curve);
           isDepartNew = true;
         }
       }
@@ -333,7 +338,7 @@ const SmartEqDust = ({
       }
     };
 
-    const unsubscribe = subscribeSmartEqPreview(sync);
+    const unsubscribe = source.subscribe(sync);
     // Hidden through a loss of the GPU, and drawn again when the canvas
     // comes back empty: every frame lays the whole field down, so asking for
     // one is all a restore needs (`canvasLoss.ts`).
@@ -346,7 +351,7 @@ const SmartEqDust = ({
         cancelAnimationFrame(request);
       }
     };
-  }, [field]);
+  }, [field, source]);
 
   return (
     <canvas

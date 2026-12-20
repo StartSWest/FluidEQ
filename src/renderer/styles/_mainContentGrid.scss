@@ -119,7 +119,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   right: 0;
   bottom: anchor(--eq-travel bottom, 20px);
   width: max-content;
-  color: $text-muted;
+  // A Store slider's panel prints its own (`ISliderPanel`).
+  color: var(--eq-num-ink, #{$text-muted});
+  font-family: var(--eq-num-font, inherit);
   font-size: $text-eyebrow;
   font-variant-numeric: tabular-nums;
   // Its height is the travel, so the fives can ask whether they fit.
@@ -142,12 +144,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
   // The line the editor is read against, named brighter than the rest.
   &.is-zero {
-    color: $secondary-light;
+    color: var(--eq-num-zero, #{$secondary-light});
     font-weight: $weight-bold;
   }
 
   &.is-minor {
-    color: $text-faint;
+    color: var(--eq-num-ink, #{$text-faint});
     opacity: 0.8;
   }
 }
@@ -389,8 +391,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // hold it gives
 // way to the floor as before (`bandsPaneNeed.ts` keeps the pane from going
 // under that); a pane taller than it leaves its room above and below the
-// row, which `align-content` centres, rather than in the tracks.
-.workspace-tab-panel--eq .workspace-tab-panel__scroll > .main-content {
+// row, which `align-content` centres, rather than in the tracks. The same
+// in the graph's card under a page, where the bands stand in the graph's
+// place (`GraphCardEqPanel`).
+:is(
+    .workspace-tab-panel--eq .workspace-tab-panel__scroll,
+    .graph-card-panel__scroll
+  )
+  > .main-content {
   min-height: 0;
   flex: 1 0 0;
   align-content: center;

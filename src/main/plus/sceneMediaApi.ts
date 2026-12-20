@@ -23,7 +23,12 @@ import {
  * away. A REFUSAL never falls back: an allowance used up stays used up.
  */
 
-export type TSceneMediaItem = { object: string } | { pack: string };
+export type TSceneMediaItem =
+  | { object: string }
+  | { pack: string }
+  // A look the account has, and one of the Store's pictures (premium 0156).
+  | { lookPack: string }
+  | { lookPreview: string };
 
 export type TSceneMediaOutcome =
   /** The bytes, checked against the size and SHA-256 the server recorded. */

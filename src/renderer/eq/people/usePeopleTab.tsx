@@ -45,7 +45,6 @@ interface IPeopleTabOptions {
   query: string;
   isDisabled: boolean;
   curveDesign: IPresetCurveDesign;
-  onPoint: (id: string) => void;
 }
 
 /**
@@ -63,7 +62,6 @@ const usePeopleTab = ({
   query,
   isDisabled,
   curveDesign,
-  onPoint,
 }: IPeopleTabOptions) => {
   const { setGlobalError } = useFluidEqLayers();
   const { auth } = useForum();
@@ -170,7 +168,6 @@ const usePeopleTab = ({
       isPlaying={trial.trying === preset.id}
       isDisabled={isDisabled}
       onPress={() => press(preset)}
-      onPoint={() => onPoint(preset.id)}
       onAdd={() => {
         keep(preset).catch(() => undefined);
       }}

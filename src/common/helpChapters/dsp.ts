@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import DSP_STAGE_CHAPTERS from './dspStages';
 import { type IHelpChapter } from './model';
 
 /** The DSP rack, the Room and the source analysis. */
@@ -11,7 +12,7 @@ const DSP_CHAPTERS = [
       {
         live: 'dsp-overview',
         width: 1280,
-        height: 808,
+        height: 750,
         still: 'help/dsp-overview.png',
         controls: [
           {
@@ -43,6 +44,11 @@ const DSP_CHAPTERS = [
             target: '[data-dsp-section="eq"]',
             name: 'dsp.eq.title',
             text: 'help.dsp.equaliser',
+          },
+          {
+            target: '[data-dsp-section="knobEq"]',
+            name: 'dsp.knobEq.title',
+            text: 'help.dsp.knobEq',
           },
           {
             target: '[data-dsp-section="bassPunch"]',
@@ -90,6 +96,11 @@ const DSP_CHAPTERS = [
             text: 'help.dsp.presets',
           },
           {
+            target: '.dsp-studio__bar .dsp-tune-key',
+            name: 'soundChat.title',
+            text: 'help.dsp.tune',
+          },
+          {
             target: '.dsp-studio__bar .dsp-chain-transfer',
             name: 'help.dsp.chainActionsName',
             text: 'help.dsp.chainActions',
@@ -108,7 +119,176 @@ const DSP_CHAPTERS = [
       },
     ],
   },
-  { id: 'normalizer', group: 'sound', figures: [] },
+  {
+    id: 'smarteq',
+    group: 'sound',
+    figures: [
+      {
+        live: 'smart-eq',
+        width: 420,
+        height: 860,
+        still: 'help/smart-eq.png',
+        controls: [
+          {
+            target: '.smart-eq__subject .sound-pins__chip',
+            name: 'help.smarteq.recordName',
+            text: 'help.smarteq.record',
+          },
+          {
+            target: '.smart-eq__style',
+            name: 'smartPreset.style.label',
+            text: 'help.smarteq.style',
+          },
+          {
+            target: '.help-live-tune__retouch',
+            name: 'help.smarteq.retouchName',
+            text: 'help.smarteq.retouch',
+          },
+          {
+            target: '.sound-card.is-draft',
+            name: 'soundChat.draft.hearDraft',
+            text: 'help.smarteq.draft',
+          },
+          {
+            target: '.smart-eq__foot .sound-card__actions > :last-child',
+            name: 'soundChat.draft.keep',
+            text: 'help.smarteq.keep',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'tune',
+    group: 'sound',
+    figures: [
+      {
+        live: 'tune-chat',
+        width: 420,
+        height: 1010,
+        still: 'help/tune-chat.png',
+        controls: [
+          {
+            target: '.sound-chat__sides .segmented',
+            name: 'smartPreset.sides',
+            text: 'help.tune.sides',
+          },
+          {
+            target: '.sound-chat__head',
+            name: 'studioChat.menu',
+            text: 'help.tune.menu',
+          },
+          {
+            target: '.sound-chat__draft',
+            name: 'soundChat.draft.playing',
+            text: 'help.tune.draft',
+          },
+          {
+            target: '.sound-card.is-draft',
+            name: 'soundChat.draft.hearDraft',
+            text: 'help.tune.card',
+          },
+          {
+            target: '.sound-pins__add, .sound-pins__chip',
+            name: 'soundChat.pin.add',
+            text: 'help.tune.pin',
+          },
+          {
+            target: '.studio-chat__box',
+            name: 'soundChat.label',
+            text: 'help.tune.box',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Tune with AI's tools for an AI assistant of the member's own
+    // (`soundChat/SoundAgentLink.tsx`).
+    id: 'ownai',
+    group: 'sound',
+    figures: [
+      {
+        live: 'own-ai',
+        width: 420,
+        height: 900,
+        still: 'help/own-ai.png',
+        controls: [
+          {
+            target: '.studio-agent__head .switch',
+            name: 'soundChat.own.title',
+            text: 'help.ownai.switch',
+          },
+          {
+            target:
+              '.sound-agent__providers > :first-child .sound-agent__provider-name',
+            name: 'soundChat.own.providers',
+            text: 'help.ownai.list',
+          },
+          {
+            target:
+              '.sound-agent__providers > :nth-child(2) .sound-agent__open',
+            name: 'soundChat.own.open',
+            text: 'help.ownai.open',
+          },
+          {
+            target: '.sound-agent__provider.is-other .button',
+            name: 'soundChat.own.other',
+            text: 'help.ownai.other',
+          },
+          {
+            target: '.sound-agent__examples',
+            name: 'help.ownai.examplesName',
+            text: 'help.ownai.examples',
+          },
+          {
+            target: '.sound-agent__key .button',
+            name: 'studio.agent.newKey',
+            text: 'help.ownai.key',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'normalizer',
+    group: 'sound',
+    figures: [
+      {
+        live: 'dsp-normalizer',
+        width: 560,
+        height: 820,
+        still: 'help/dsp-normalizer.png',
+        controls: [
+          {
+            target: '.dsp-normalizer-control-surface .segmented',
+            name: 'dsp.normalizer.mode',
+            text: 'help.normalizer.mode',
+          },
+          {
+            target: '.dsp-normalizer-dials > :nth-child(1)',
+            name: 'dsp.normalizer.ceiling',
+            text: 'help.normalizer.ceiling',
+          },
+          {
+            target: '.dsp-normalizer-dials > :nth-child(2)',
+            name: 'dsp.normalizer.target',
+            text: 'help.normalizer.target',
+          },
+          {
+            target: '.dsp-normalizer-stats',
+            name: 'dsp.normalizer.analysis',
+            text: 'help.normalizer.analysis',
+          },
+          {
+            target: '.dsp-normalizer-live',
+            name: 'dsp.normalizer.liveMeter',
+            text: 'help.normalizer.meter',
+          },
+        ],
+      },
+    ],
+  },
   {
     id: 'denoise',
     group: 'sound',
@@ -168,74 +348,7 @@ const DSP_CHAPTERS = [
       },
     ],
   },
-  {
-    id: 'deesser',
-    group: 'sound',
-    figures: [
-      {
-        live: 'dsp-deesser',
-        width: 1180,
-        height: 297,
-        still: 'help/dsp-deesser.png',
-        controls: [
-          {
-            target: '.dsp-de-esser-controls > .dsp-band:nth-child(1)',
-            name: 'dsp.deEsser.group.find',
-            text: 'dsp.deEsser.group.findHint',
-          },
-          {
-            target: '.dsp-de-esser-controls > .dsp-band:nth-child(2)',
-            name: 'dsp.deEsser.group.reduce',
-            text: 'dsp.deEsser.mode.spectralHint',
-          },
-          {
-            target: '.dsp-de-esser-controls > .dsp-band:nth-child(3)',
-            name: 'dsp.deEsser.group.timing',
-            text: 'dsp.deEsser.group.timingHint',
-          },
-          {
-            target: '.dsp-de-esser-controls > .dsp-band:nth-child(4)',
-            name: 'dsp.deEsser.group.where',
-            text: 'dsp.deEsser.description',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'dynamics',
-    group: 'sound',
-    figures: [
-      {
-        live: 'dsp-dynamics',
-        width: 1180,
-        height: 755,
-        still: 'help/dsp-dynamics.png',
-        controls: [
-          {
-            target: '.is-band-0',
-            name: 'dsp.dynamics.band.low',
-            text: 'dsp.dynamics.band.lowHint',
-          },
-          {
-            target: '.is-band-1',
-            name: 'dsp.dynamics.band.mid',
-            text: 'dsp.dynamics.band.midHint',
-          },
-          {
-            target: '.is-band-2',
-            name: 'dsp.dynamics.band.high',
-            text: 'dsp.dynamics.band.highHint',
-          },
-          {
-            target: '.dsp-dynamics-timing',
-            name: 'dsp.dynamics.timing',
-            text: 'dsp.dynamics.timingHint',
-          },
-        ],
-      },
-    ],
-  },
+  ...DSP_STAGE_CHAPTERS,
   {
     // The Room card alone, from the running window at 2560 x 1392 on
     // 2026-09-29: the room it had on, stereo playing so
@@ -302,7 +415,35 @@ const DSP_CHAPTERS = [
       },
     ],
   },
-  { id: 'crossfade', group: 'sound', figures: [] },
+  {
+    id: 'crossfade',
+    group: 'sound',
+    figures: [
+      {
+        live: 'dsp-crossfade',
+        width: 1000,
+        height: 420,
+        still: 'help/dsp-crossfade.png',
+        controls: [
+          {
+            target: '.dsp-crossfade-preview',
+            name: 'dsp.crossfade.title',
+            text: 'help.crossfade.picture',
+          },
+          {
+            target: '.dsp-crossfade-controls > :first-child',
+            name: 'dsp.crossfade.duration',
+            text: 'help.crossfade.duration',
+          },
+          {
+            target: '.dsp-crossfade-curve-control .segmented',
+            name: 'dsp.crossfade.curve',
+            text: 'help.crossfade.curve',
+          },
+        ],
+      },
+    ],
+  },
   {
     // The Mic tab, drawn by its own parts (`help/live/micFigures`).
     id: 'mic',
@@ -320,7 +461,7 @@ const DSP_CHAPTERS = [
             text: 'help.mic.master',
           },
           {
-            target: '.mic-rail > .mic-rail__master ~ .dsp-rail-row',
+            target: '.mic-rail__group > .dsp-rail-row',
             name: 'help.mic.stagesName',
             text: 'help.mic.stages',
           },

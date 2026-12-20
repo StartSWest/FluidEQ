@@ -4,6 +4,7 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import type { ReactNode } from 'react';
 import { IFootstepsSettings } from '../../common/dsp/footsteps';
 import { IGameRack } from '../../common/dsp/gameRoom';
 import { engineRunsFootsteps, engineRunsGame } from '../../common/engineHealth';
@@ -17,6 +18,14 @@ import DspFootstepsControls from './DspFootstepsControls';
 import DspFootstepsGraph from './DspFootstepsGraph';
 import DspGameEnvironment from './DspGameEnvironment';
 import DspGameVoices from './DspGameVoices';
+
+interface IDspFootstepsViewProps extends IDspFootstepsCardProps {
+  /** The engine runs Footsteps, and the parts that came after it. */
+  runsFootsteps: boolean;
+  runsGame: boolean;
+  /** The way to a newer engine, where one is ready. */
+  update: ReactNode;
+}
 
 interface IDspFootstepsCardProps {
   /** The filter, and the Room a game's pick switches (`pickGame`). */
@@ -35,38 +44,27 @@ interface IDspFootstepsCardProps {
  * heard yet. The Room has no part here: its own filter stands beside this
  * one in the same rail, and a second editor of it was one too many (Ivan,
  * 2026-11-03). A game's pick still sets it.
+ *
+ * Told what the engine runs, so the guide draws the page whole whatever
+ * engine this computer has (`help/live/dspLevelFigures.tsx`).
  */
-const DspFootstepsCard = ({
+export const DspFootstepsView = ({
   game,
+  runsFootsteps,
+  runsGame,
+  update,
   onPatch,
   onCommit,
   onToggle,
-}: IDspFootstepsCardProps) => {
+}: IDspFootstepsViewProps) => {
   const { t } = useTranslation();
   const { footsteps } = game;
-  // What the window already holds, never a new ask on mount.
-  const status = useKnownAudioEngineStatus();
-  const onFluid = status?.engine === 'fluid';
-  const runsFootsteps =
-    !onFluid || engineRunsFootsteps(status.fluid?.dllVersion);
-  const runsGame = !onFluid || engineRunsGame(status.fluid?.dllVersion);
 
   /** A sound edit stops a preset being that preset; the listener's do not. */
   const patch = (next: Partial<IFootstepsSettings>) =>
     onPatch({ footsteps: { ...footsteps, ...next, presetId: '' } });
   const patchListener = (next: Partial<IFootstepsSettings>) =>
     onPatch({ footsteps: { ...footsteps, ...next } });
-
-  const update =
-    status?.fluidUpdateReady === true ? (
-      <button
-        type="button"
-        className="button small"
-        onClick={requestEngineUpdate}
-      >
-        {t('engineUpdate.action')}
-      </button>
-    ) : null;
 
   return (
     <ProcessorCard
@@ -147,6 +145,39 @@ const DspFootstepsCard = ({
         />
       </div>
     </ProcessorCard>
+  );
+};
+
+const DspFootstepsCard = ({
+  game,
+  onPatch,
+  onCommit,
+  onToggle,
+}: IDspFootstepsCardProps) => {
+  const { t } = useTranslation();
+  // What the window already holds, never a new ask on mount.
+  const status = useKnownAudioEngineStatus();
+  const onFluid = status?.engine === 'fluid';
+  return (
+    <DspFootstepsView
+      game={game}
+      runsFootsteps={!onFluid || engineRunsFootsteps(status.fluid?.dllVersion)}
+      runsGame={!onFluid || engineRunsGame(status.fluid?.dllVersion)}
+      update={
+        status?.fluidUpdateReady === true ? (
+          <button
+            type="button"
+            className="button small"
+            onClick={requestEngineUpdate}
+          >
+            {t('engineUpdate.action')}
+          </button>
+        ) : null
+      }
+      onPatch={onPatch}
+      onCommit={onCommit}
+      onToggle={onToggle}
+    />
   );
 };
 

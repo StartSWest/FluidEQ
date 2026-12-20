@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from '../utils/I18nContext';
 import { useLibraryPlayerSession } from './player/LibraryPlayerContext';
 import LibrarySurpriseButton from './LibrarySurpriseButton';
+import SurpriseReturnButton from './SurpriseReturnButton';
 import { surprisesAtEnd } from './player/useSurpriseAtEnd';
 import Switch from '../widgets/Switch';
 
@@ -66,7 +67,8 @@ export const LibraryUpNextFoot = ({
   isQueueEmpty: boolean;
 }) => {
   const { t } = useTranslation();
-  const { isContinuationOn, track, repeat } = useLibraryPlayerSession();
+  const { isContinuationOn, track, repeat, canReturn, returnToList } =
+    useLibraryPlayerSession();
   const [isNothingToPlay, setIsNothingToPlay] = useState(false);
   // Said while a song stands with nothing after it and its end will press
   // Surprise me by itself (`useSurpriseAtEnd`): a next song nobody queued
@@ -76,11 +78,18 @@ export const LibraryUpNextFoot = ({
     surprisesAtEnd({ isContinuationOn, endedKind: track?.kind });
   return (
     <div className="library-up-next__foot">
-      <LibrarySurpriseButton
-        className="small library-up-next__surprise"
-        title={t('library.upNext.surpriseHint')}
-        onAnswer={(picked) => setIsNothingToPlay(picked === null)}
-      />
+      <div className="library-up-next__foot-keys">
+        <LibrarySurpriseButton
+          className="small library-up-next__surprise"
+          title={t('library.upNext.surpriseHint')}
+          onAnswer={(picked) => setIsNothingToPlay(picked === null)}
+        />
+        <SurpriseReturnButton
+          className="button small subtle library-up-next__return"
+          canReturn={canReturn}
+          onReturn={returnToList}
+        />
+      </div>
       {isQueueEmpty && (
         <p
           className={`library-up-next__start-hint${

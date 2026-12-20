@@ -106,10 +106,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
     background-color var(--rail-settle) $ease-out,
     color var(--rail-settle) ease-out;
   @include studio-rail-heading;
-  // Onto a second line rather than cut: Russian's "Параметры
-  // воспроизведения" ran past a rail of the default width.
-  white-space: normal;
-  overflow-wrap: anywhere;
+  // One line, cut at its end (Ivan, 2026-12-17: "none of those can wrap onto two lines; they have to
+  // be responsive, show the ellipsis and keep the icons").
+  @include truncate;
 }
 
 // FOLDED, the glyphs pack from the top as the Library's folded shelves do:
@@ -122,38 +121,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // as the rail widens and its word comes in after, on the words' own beat.
 .dsp-rail-group-label {
   @include folded-at-rest {
-    // Across the row, as the Library's divider runs across its shelf's.
-    max-height: 1px;
-    margin: 8px 0;
-    padding: 0;
-    background-color: $studio-hair;
     color: transparent;
-    transition:
-      max-height 90ms ease-out,
-      margin 90ms ease-out,
-      padding 90ms ease-out,
-      background-color 90ms ease-out,
-      color 90ms ease-out;
+    transition: color 90ms ease-out;
   }
 
   @include folded-open {
-    transition:
-      max-height var(--rail-move) $ease-out $rail-reveal-delay,
-      margin var(--rail-move) $ease-out $rail-reveal-delay,
-      padding var(--rail-move) $ease-out $rail-reveal-delay,
-      background-color var(--rail-settle) ease-out $rail-reveal-delay,
-      color var(--rail-settle) ease-out
-        calc(#{$rail-reveal-delay} + var(--rail-move) * 0.4);
-  }
-}
-
-// The first group's heading stands straight under the rail's head, where a
-// divider would part the glyphs from nothing.
-.dsp-rail-level > .dsp-rail-group-label {
-  @include folded-at-rest {
-    max-height: 0;
-    margin: 0;
-    background-color: transparent;
+    transition: color var(--rail-settle) ease-out
+      calc(#{$rail-reveal-delay} + var(--rail-move) * 0.4);
   }
 }
 
@@ -247,6 +221,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   opacity: 0.85;
 }
 
+// Folding swaps nothing in a row: the folded rail lays its places out at the
+// open width and clips them (`StudioRail.scss`), so a row's switch and lamp
+// keep their place at its end, out of the folded column, and the glyph stands
+// alone. The switch left its row for a lamp on the glyph's corner, and the
+// swap flickered each time the rail folded or opened (Ivan, 2026-12-17: "the
+// glitch is between the toggle you take away and the purple dot you put").
+//
 // The processor's own on/off, at the row's end where the Library keeps its
 // counts: lit while it is on, and nothing while it is off, so the rail reads
 // as the stages that are doing something rather than as a column of dots.
@@ -258,35 +239,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   background: transparent;
 }
 
-// Folded, on its glyph's corner, the row's end being out of sight. Said on
-// the bare class: the fold's selector already names the rail it is in, and
-// `.dsp-studio` written in front would land after the rail, not around it.
-.dsp-rail-lamp {
-  @include folded-at-rest {
-    position: absolute;
-    top: 5px;
-    left: 24px;
-  }
-}
-
 :is(.dsp-studio, .gaming-lab, .mic-page) .dsp-rail-tab.is-on .dsp-rail-lamp {
   background: $active;
-}
-
-// Folded to the glyphs, a row's switch leaves the row to its button: kept in
-// line while it is hidden with the words, it held its column and pressed the
-// glyph out of the folded rail. The lamp on the glyph's corner says on or
-// off in its place.
-.dsp-rail-switch {
-  @include folded-at-rest {
-    position: absolute;
-  }
-}
-
-.dsp-rail-row.has-switch .dsp-rail-lamp {
-  @include folded-at-rest {
-    display: block;
-  }
 }
 
 // The filters' heading arrives on the rail's beat, between the level group

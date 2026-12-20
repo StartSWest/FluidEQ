@@ -40,6 +40,7 @@ import type { TSetPlaybackHandoff } from '../../audio/playbackHandoff';
 import { letGoOfDspPlacement } from '../../dsp/placementLetGo';
 import { readStoredQueueSettings } from './playbackMemory';
 import { uniqueTrackIds } from './upNextRules';
+import type { IPendingRestore } from './pendingRestore';
 
 export interface IPlaybackCommands {
   /** Pause and rewind the loaded item without discarding its queue. */
@@ -87,9 +88,7 @@ export const usePlaybackCommands = (options: {
    * A restore that outlived the track it was saved for is what put a saved
    * position onto whatever loaded next.
    */
-  pendingRestore: MutableRefObject<
-    { trackId: string; positionMs: number } | undefined
-  >;
+  pendingRestore: MutableRefObject<IPendingRestore | undefined>;
   audioElementRef: MutableRefObject<HTMLAudioElement | undefined>;
 }): IPlaybackCommands => {
   const {

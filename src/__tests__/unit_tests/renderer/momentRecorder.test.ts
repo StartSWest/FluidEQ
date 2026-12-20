@@ -18,6 +18,19 @@ const frame = (timeSeconds: number, deltaMs: number = 10): ISceneFrame => ({
 });
 
 describe('recording the moment for a picture', () => {
+  it('copies the whole spectrum too, which the runner rewrites every frame', () => {
+    const recorder = createMomentRecorder();
+    const texels = new Uint8Array([1, 2, 3]);
+    recorder.record({ ...frame(1), spectrumFull: { texels, data: [0, 0.5] } });
+    texels.fill(200);
+    const [kept] = recorder.moment();
+    expect(Array.from(kept.spectrumFull?.texels ?? [])).toEqual([1, 2, 3]);
+    expect(kept.spectrumFull?.data).toEqual([0, 0.5]);
+    // Control: a frame with none keeps none.
+    recorder.record(frame(2));
+    expect(recorder.moment()[1].spectrumFull).toBeUndefined();
+  });
+
   it('starts empty and copies reusable measured buffers at record time', () => {
     const recorder = createMomentRecorder();
     expect(recorder.moment()).toEqual([]);

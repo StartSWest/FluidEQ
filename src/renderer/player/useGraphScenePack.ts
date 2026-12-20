@@ -14,7 +14,7 @@ import { useSceneLook } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import { loadMemberScene } from '../utils/memberScenes';
 import { reportSceneColourControls } from '../utils/sceneAppColours';
-import { useListenerParams } from '../utils/sceneParamStore';
+import useSceneChoices from '../utils/useSceneChoices';
 import { useListenerResponse } from '../utils/sceneResponseStore';
 import { useWatchedSceneWave } from '../utils/sceneWaveStore';
 import { loadScenePack } from '../utils/scenePacks';
@@ -118,16 +118,16 @@ const useGraphScenePack = (drawsHere = true): TGraphScene => {
   }, [loadKey, lookId, member, packId]);
 
   const response = useListenerResponse(lookId);
-  const params = useListenerParams(lookId);
+  const choices = useSceneChoices(lookId);
   const tuning = useMemo(
     (): ISceneTuning | undefined =>
-      response || params
+      response || choices
         ? {
             ...(response ? { response } : {}),
-            ...(params ? { params } : {}),
+            ...choices,
           }
         : undefined,
-    [params, response],
+    [choices, response],
   );
   const current = loaded?.key === loadKey ? loaded.pack : undefined;
   const wave = useWatchedSceneWave(lookId, current?.wave);

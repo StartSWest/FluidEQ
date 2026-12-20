@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { KeyboardEventHandler, ReactNode, RefCallback } from 'react';
-import openEqPresetTab from '../../eq/openEqPresetTab';
+import openPresetTab from '../../eq/openPresetTab';
 import MenuIcon from '../../icons/MenuIcon';
 import { useTranslation } from '../../utils/I18nContext';
 import AnchoredMenu from '../../widgets/AnchoredMenu';
@@ -66,7 +66,7 @@ const WavePresetPanel = ({
           className="wave-preset-menu__foot"
           onClick={() => {
             close();
-            openEqPresetTab();
+            openPresetTab();
           }}
         >
           <span>{t('wavePreset.openTab')}</span>

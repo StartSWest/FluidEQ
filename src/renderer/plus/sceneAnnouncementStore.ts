@@ -10,12 +10,10 @@ import type { TSceneAnnouncementState } from 'main/ipc/sceneAnnouncements';
 
 /**
  * The announcement of new scenes this account has not been shown yet, as
- * main has it (`ipc/sceneAnnouncements.ts`), and a preview of one not yet
- * out, which shows the same card without recording anything.
+ * main has it (`ipc/sceneAnnouncements.ts`).
  */
 
 let announcement: TSceneAnnouncementState = null;
-let preview: IAnnouncement | null = null;
 let subscribed = false;
 const listeners = new Set<() => void>();
 
@@ -43,68 +41,37 @@ const start = () => {
   return api?.onSceneAnnouncement?.(publish) ?? (() => {});
 };
 
-let stop: () => void = () => {};
+let stop: (() => void) | undefined;
 
 const subscribe = (listener: () => void) => {
-  if (listeners.size === 0) {
+  if (!stop) {
     stop = start();
   }
   listeners.add(listener);
+  // The last reader gone, main is no longer listened to: a page that comes
+  // back starts again, rather than adding a second listener to the first.
   return () => {
     listeners.delete(listener);
+    if (listeners.size === 0 && stop) {
+      stop();
+      stop = undefined;
+    }
   };
 };
 
-/** What the card shows: a preview first, then the real one. */
-export interface IShownAnnouncement {
-  announcement: IAnnouncement;
-  preview: boolean;
-}
+const snapshot = (): IAnnouncement | null => announcement;
 
-let shown: IShownAnnouncement | null = null;
-const snapshot = (): IShownAnnouncement | null => {
-  const next = preview ?? announcement;
-  if (shown?.announcement !== next) {
-    shown = next ? { announcement: next, preview: next === preview } : null;
-  }
-  return shown;
-};
-
-export const useShownAnnouncement = (): IShownAnnouncement | null =>
+export const useShownAnnouncement = (): IAnnouncement | null =>
   useSyncExternalStore(subscribe, snapshot, snapshot);
 
 /**
  * The card was put away, by any of its ways out: never shown again on this
- * computer for this account. A preview records nothing.
+ * computer for this account.
  */
-export const putAnnouncementAway = async (shownNow: IShownAnnouncement) => {
-  if (shownNow.preview) {
-    preview = null;
-    notify();
-    return;
-  }
+export const putAnnouncementAway = async (shownNow: IAnnouncement) => {
   publish(null);
-  const next = await bridge()?.sceneAnnouncementSeen?.(
-    shownNow.announcement.id,
-  );
+  const next = await bridge()?.sceneAnnouncementSeen?.(shownNow.id);
   if (next !== undefined) {
     publish(next);
   }
-};
-
-/** An announcement shown as members will see it, before it goes out. */
-export const previewAnnouncement = (draft: IAnnouncement) => {
-  preview = draft;
-  notify();
-};
-
-/** For a test that wants a clean module between runs. */
-export const resetSceneAnnouncementStore = () => {
-  stop();
-  stop = () => {};
-  subscribed = false;
-  listeners.clear();
-  announcement = null;
-  preview = null;
-  shown = null;
 };

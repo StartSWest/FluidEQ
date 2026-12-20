@@ -231,7 +231,9 @@ bool Watcher::follow_programme() noexcept {
         ? read_config_file(config_dir_ + L"\\" + *name) : std::nullopt;
     // No file is no song: the app deletes it on quit and writes nothing under
     // Equalizer APO, and silence is then what ends a programme.
-    return leveling_->announce(text ? parse_programme(*text) : Programme{});
+    const Programme programme = text ? parse_programme(*text) : Programme{};
+    programme_song_ = programme.song_id;
+    return leveling_->announce(programme);
   } catch (...) {
     return false;  // A song not followed levels like a source with no title.
   }

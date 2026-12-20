@@ -6,8 +6,18 @@ import {
   type TGallerySort,
   type TPlusCategory,
 } from 'common/plusGallery';
-import { readStored, removeStored, writeStored } from '../utils/graphStorage';
-import { getAccountSnapshot, subscribeAccount } from '../account/accountStore';
+import type { TListApp } from './galleryListApp';
+import {
+  readStored,
+  readStoredFlag,
+  removeStored,
+  writeStored,
+} from '../utils/graphStorage';
+import {
+  getAccountSignIns,
+  getAccountSnapshot,
+  subscribeAccount,
+} from '../account/accountStore';
 
 /**
  * Where the member is inside the Plus tab: which place in its rail — the
@@ -25,22 +35,55 @@ import { getAccountSnapshot, subscribeAccount } from '../account/accountStore';
  * sent away from it every time the window reloaded.
  */
 
-export const PLUS_PLACES = ['visualizers', 'studio', 'lighting'] as const;
+// The Store (Ivan, 2026-12-11/12) keeps the tab's three places and adds its
+// own: what is featured, a shelf for every kind of look it sells (graph
+// styles, knobs, sliders, DSP skins, window themes), and the looks the
+// account has. The Studio stays a place, opened from Scenes' Create scene
+// rather than from the rail.
+export const PLUS_PLACES = [
+  'visualizers',
+  'studio',
+  'lighting',
+  'featured',
+  'graphs',
+  'knobs',
+  'sliders',
+  'waves',
+  'meters',
+  'rack',
+  'theme',
+  'yours',
+] as const;
 export type TPlusPlace = (typeof PLUS_PLACES)[number];
 
 const PLACE_KEY = 'fluideq.plusPlace';
+
+/**
+ * The Store opens on Featured at every sign-in (Ivan, 2026-12-14: "after
+ * login" it kept opening on Scenes, because the front was shown once per
+ * install and his had been spent). A sign-in is an account arriving after
+ * this window knew it was signed out; a session restored at start-up is not
+ * one, and reopens where it was left. A member updating to the 2.7 Store
+ * with a restored session still lands on the front once, kept by this flag.
+ * One working in the Studio or on the lighting stays there; the front waits
+ * for the next account the window binds.
+ */
+const FRONT_SHOWN_KEY = 'fluideq.storeFrontShown';
 
 const isPlusPlace = (value: unknown): value is TPlusPlace =>
   typeof value === 'string' &&
   (PLUS_PLACES as readonly string[]).includes(value);
 
 /**
- * The place last opened, or the gallery when none was or it is not a place:
- * an admin place remembered from a development build before 2.6 among them.
+ * The place last opened, or Featured when none was or it is not a place (an
+ * admin place remembered from a development build before 2.6 among them).
+ * Featured, not the gallery: a first start and a start after Reset all
+ * settings open the Store's front (Ivan, 2026-12-15: "it needs to stand at
+ * featured", after a reset left the tab on Scenes).
  */
 const storedPlace = (): TPlusPlace => {
   const stored = readStored(PLACE_KEY);
-  return isPlusPlace(stored) ? stored : 'visualizers';
+  return isPlusPlace(stored) ? stored : 'featured';
 };
 
 export interface IMakerRef {
@@ -92,6 +135,11 @@ export interface IBrowseFilters {
   text: string;
   /** "Not mine yet": only the scenes this member cannot play yet. */
   notMine?: boolean;
+  /**
+   * Which app's scenes: absent, those made for FluidEQ, as the gallery
+   * always opened; FluidWallpapers' alone, or both (`TListApp`).
+   */
+  app?: TListApp;
 }
 
 interface IPlusNavigation {
@@ -129,6 +177,8 @@ let navigation: IPlusNavigation = { ...INITIAL, place: storedPlace() };
 const listeners = new Set<() => void>();
 // Reading the account at import time couples otherwise independent startup stores.
 let owner: string | undefined;
+/** The sign-ins already answered: `getAccountSignIns` at the last bind. */
+let signInsSeen = 0;
 let stopAccount = () => {};
 
 const publish = (next: IPlusNavigation) => {
@@ -141,8 +191,13 @@ const publish = (next: IPlusNavigation) => {
 
 const bindAccount = () => {
   const next = getAccountSnapshot().identity?.id;
-  if (next !== owner) {
+  const signIns = getAccountSignIns();
+  // The same account signing out and back in while the Store was not on
+  // screen leaves `owner` as it was: the count is what says it happened.
+  if (next !== owner || signIns !== signInsSeen) {
+    const signedIn = signIns !== signInsSeen;
     owner = next;
+    signInsSeen = signIns;
     // A saved scene page carries the previous account's likes and actions.
     // Keep the chosen workspace (including a guest's Studio destination),
     // but open a fresh gallery page for the next account. "Not mine yet" was
@@ -150,7 +205,22 @@ const bindAccount = () => {
     // a landing that means it for this account (`openNotMineYet`) binds the
     // account first and sets it after.
     const { notMine: _previous, ...filters } = navigation.filters;
-    publish({ ...navigation, page: { kind: 'browse' }, filters });
+    const working =
+      navigation.place === 'studio' || navigation.place === 'lighting';
+    const front =
+      next !== undefined &&
+      getAccountSnapshot().status === 'signed-in' &&
+      !working &&
+      (signedIn || !readStoredFlag(FRONT_SHOWN_KEY));
+    if (front) {
+      writeStored(FRONT_SHOWN_KEY, 'true');
+    }
+    publish({
+      ...navigation,
+      place: front ? 'featured' : navigation.place,
+      page: { kind: 'browse' },
+      filters,
+    });
   }
 };
 
@@ -288,7 +358,9 @@ export const resetPlusNavigation = () => {
   stopAccount();
   stopAccount = () => {};
   owner = getAccountSnapshot().identity?.id;
+  signInsSeen = getAccountSignIns();
   removeStored(PLACE_KEY);
+  removeStored(FRONT_SHOWN_KEY);
   navigation = INITIAL;
   listeners.clear();
   scrolled.clear();

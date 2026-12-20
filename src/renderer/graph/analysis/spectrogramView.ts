@@ -4,6 +4,13 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
+import { printsLookTexture } from 'common/lookSettings';
+import {
+  fillTexturePattern,
+  lookTexturePaint,
+  printTexture,
+  textureAlphaOf,
+} from '../fillTextures';
 import { rampAt } from '../lookColours';
 import {
   clamp01,
@@ -250,12 +257,95 @@ const printRow = (
   context2d.putImageData(image, 0, row);
 };
 
+/**
+ * Two canvases the size of the window's, for the page's texture: the strips
+ * laid down first, and the pattern cut to them.
+ */
+interface ITextureLayers {
+  picture: HTMLCanvasElement;
+  pattern: HTMLCanvasElement;
+}
+
+let textureLayers: ITextureLayers | undefined;
+
+const layersFor = (target: HTMLCanvasElement): ITextureLayers => {
+  if (!textureLayers) {
+    textureLayers = {
+      picture: document.createElement('canvas'),
+      pattern: document.createElement('canvas'),
+    };
+  }
+  [textureLayers.picture, textureLayers.pattern].forEach((layer) => {
+    if (layer.width !== target.width || layer.height !== target.height) {
+      layer.width = target.width;
+      layer.height = target.height;
+    }
+  });
+  return textureLayers;
+};
+
+/**
+ * THE LOOK'S TEXTURE, PRINTED IN THE PICTURE AS THE ENGINE PRINTS IT
+ * (`spectrogramLook`, `lookTextured`): where the picture is, and as strongly
+ * as it is there, so silence takes none of it. A pattern blends in
+ * (overlay), a picture lies over (source-atop), as `paintTexture` prints them
+ * in a body. The page cannot clip a pattern to a raster's alpha, so the
+ * pattern is laid on a layer, cut to the picture there (destination-in), and
+ * only then blended. This is the page's fallback: wherever the engine runs,
+ * the engine draws it.
+ */
+const printPictureTexture = (
+  frame: IAnalysisFrame,
+  layers: ITextureLayers,
+  bands: readonly IAnalysisBand[],
+): void => {
+  const { context, tuning, ratio, plot, texturePose } = frame;
+  const picture2d = layers.picture.getContext('2d');
+  const pattern2d = layers.pattern.getContext('2d');
+  if (!picture2d || !pattern2d) {
+    return;
+  }
+  const paint = lookTexturePaint(tuning, ratio, plot, texturePose);
+  const pattern = fillTexturePattern(pattern2d, paint);
+  if (pattern) {
+    const area = new Path2D();
+    bands.forEach((band) =>
+      area.rect(
+        plot.left,
+        band.top,
+        plot.right - plot.left,
+        band.bottom - band.top,
+      ),
+    );
+    pattern2d.setTransform(1, 0, 0, 1, 0, 0);
+    pattern2d.clearRect(0, 0, layers.pattern.width, layers.pattern.height);
+    pattern2d.setTransform(context.getTransform());
+    pattern2d.globalCompositeOperation = 'source-over';
+    pattern2d.globalAlpha = tuning.fillOpacity * textureAlphaOf(paint);
+    printTexture(pattern2d, area, pattern, pattern2d.getTransform());
+    pattern2d.setTransform(1, 0, 0, 1, 0, 0);
+    pattern2d.globalAlpha = 1;
+    pattern2d.globalCompositeOperation = 'destination-in';
+    pattern2d.drawImage(layers.picture, 0, 0);
+    pattern2d.globalCompositeOperation = 'source-over';
+    picture2d.globalCompositeOperation =
+      tuning.texture === 'image' ? 'source-atop' : 'overlay';
+    picture2d.drawImage(layers.pattern, 0, 0);
+    picture2d.globalCompositeOperation = 'source-over';
+  }
+  context.save();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.drawImage(layers.picture, 0, 0);
+  context.restore();
+};
+
 /** One strip of picture, printed and then blitted into its band. */
 const drawStrip = (
   frame: IAnalysisFrame,
   { strip, band, levels, mate }: ISpectrogramStrip,
+  context: CanvasRenderingContext2D,
 ): void => {
-  const { context, plot, deltaMs, tuning } = frame;
+  const { plot, deltaMs, tuning } = frame;
   const { width, height } = stripSize(frame, band);
   const due = advanceStrip(strip, width, height, deltaMs);
   if (!strip.surface) {
@@ -339,7 +429,28 @@ const drawSpectrogramView = (
   frame: IAnalysisFrame,
   state: IAnalysisState,
 ): boolean => {
-  spectrogramStrips(frame, state).forEach((strip) => drawStrip(frame, strip));
+  const strips = spectrogramStrips(frame, state);
+  const { context, tuning } = frame;
+  const layers =
+    tuning.texture !== 'none' && printsLookTexture('spectrogram', tuning.filled)
+      ? layersFor(context.canvas)
+      : undefined;
+  const picture2d = layers?.picture.getContext('2d');
+  if (!layers || !picture2d) {
+    strips.forEach((strip) => drawStrip(frame, strip, context));
+    return frame.playing;
+  }
+  // Laid down on the picture layer, in the window's own space, then printed
+  // and put on the window's canvas whole.
+  picture2d.setTransform(1, 0, 0, 1, 0, 0);
+  picture2d.clearRect(0, 0, layers.picture.width, layers.picture.height);
+  picture2d.setTransform(context.getTransform());
+  strips.forEach((strip) => drawStrip(frame, strip, picture2d));
+  printPictureTexture(
+    frame,
+    layers,
+    strips.map(({ band }) => band),
+  );
   // The picture keeps scrolling while there is sound, and holds still once
   // the capture stops — which is what the pause and the silence both are.
   return frame.playing;

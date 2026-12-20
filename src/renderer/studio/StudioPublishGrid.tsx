@@ -47,9 +47,10 @@ interface IStudioPublishGridProps {
 /**
  * A graph scene's place on the EQ's grid, on the publish screen
  * (`usePublishGridCheck.ts`): the check running from the dialog's first
- * second with how far it is, then whether every tone landed on its line and
- * every level on the dB scale — drawn on a strip of the grid and one of the
- * scale, and said in a sentence — and, when one did not, the scene's chat to
+ * second with how far it is, then whether every tone landed on its line, the
+ * scene carried on past the spectrum to the plot's ends and every level
+ * stood on the dB scale — drawn on a strip of the grid and one of the scale,
+ * and said in a sentence — and, when one did not, the scene's chat to
  * fix it, which runs the same check. A scene off the grid is held back like
  * any part still missing (`publishMissing.ts`), and so is one whose check
  * was stopped.
@@ -76,7 +77,11 @@ export default function StudioPublishGrid({
   let ruler: ReactNode = null;
   let scale: ReactNode = null;
   if (state.phase === 'checking') {
-    const { tones, ...lines } = checkingRuler(GRID_CHECK_TONES, state.done);
+    const { tones, ...lines } = checkingRuler(
+      GRID_CHECK_TONES,
+      GRID_CHECK_LEVELS,
+      state.done,
+    );
     ruler = <StudioPublishGridRuler lines={lines} tones={tones} />;
     const { tones: levels, ...ticks } = checkingHeightRuler(
       GRID_CHECK_LEVELS,
@@ -85,8 +90,10 @@ export default function StudioPublishGrid({
     );
     scale = <StudioPublishGridRuler lines={ticks} tones={levels} />;
   } else if (shown) {
-    const { tones, ...lines } = rulerOf(shown);
-    ruler = <StudioPublishGridRuler lines={lines} tones={tones} />;
+    const { tones, strips, ...lines } = rulerOf(shown);
+    ruler = (
+      <StudioPublishGridRuler lines={lines} tones={tones} strips={strips} />
+    );
     if (shown.heights) {
       const { tones: levels, ...ticks } = heightRulerOf(shown.heights);
       scale = <StudioPublishGridRuler lines={ticks} tones={levels} />;

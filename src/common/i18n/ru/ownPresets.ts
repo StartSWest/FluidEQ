@@ -39,4 +39,10 @@ export default {
   'eq.own.emptyTitle': 'Своих пресетов пока нет',
   'eq.own.emptyHint':
     '«Новый пресет» создаёт его: кривую для основного эквалайзера и рэк для страницы DSP.',
+  'eq.own.draft': 'Несохранённая кривая',
+  'eq.own.draftPlaying': 'Играет',
+  'eq.own.draftParked': 'Сохранена, не играет',
+  'eq.own.backTo': 'Вернуться к ней',
+  'eq.own.draftFirst':
+    'Сохраните или отмените её, прежде чем править другой пресет.',
 } as const;

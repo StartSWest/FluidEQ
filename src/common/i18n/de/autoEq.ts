@@ -71,9 +71,6 @@ export default {
   'autoEq.smart.hint':
     'Misst jeden Song an der Quelle und behält seine Korrektur für diesen Song. Zusätzlich zu jedem Preset.',
   'autoEq.smart.waiting': 'Wartet auf einen Song',
-  'autoEq.smart.onceHint':
-    'Eine Messung dessen, was läuft, auf einmal angewendet',
-  'autoEq.smart.once': 'Einmal messen',
   'autoEq.smart.phase.listening': 'Hört zu',
   'autoEq.smart.phase.settling': 'Pendelt sich ein',
   'autoEq.smart.phase.held': 'Für diesen Song festgelegt',
@@ -163,4 +160,15 @@ export default {
     'Verwendet von {what}. Sie spielen dann den neuen Klang.',
   'autoEq.eqs.replace': 'Ersetzen',
   'autoEq.songs.follows': 'Folgt {name}',
+  'autoEq.state.linked': 'Geteilt',
+  'autoEq.chip.linked': 'Geteilt · {preset}',
+  'autoEq.chip.changedLinked': 'Von Hand geändert. Der Song kam mit {preset}',
+  'autoEq.now.linked': 'Klang von {name}',
+  'autoEq.now.linkedSound': 'Klang von {name}: {preset}',
+  'autoEq.now.linkedWhy':
+    'Kam mit dem Song von {name} und spielt nur, solange er läuft.',
+  'autoEq.now.linkedOther':
+    '{name} hat einen anderen Klang für diesen Song gesendet. Ihrer spielt.',
+  'autoEq.songs.linked':
+    'Der Klang von {name} spielt. Speichern Sie ihn, um ihn zu behalten.',
 };

@@ -42,6 +42,21 @@ describe('what a maker sent for review', () => {
     });
   });
 
+  // Server 0165: one of FluidEQ's own, waiting, listed to its publishers.
+  // Its files are filed under the reserved creator and it is withdrawn by
+  // its look, so a row that lost the flag was read and withdrawn as the
+  // publisher's own scene: no picture, and a withdrawal that removed nothing.
+  it('keeps whether the scene is one of FluidEQ’s own, and only on true', () => {
+    expect(parseSubmissionRow(submission({ official: true }))).toMatchObject({
+      official: true,
+    });
+    [false, null, 'true', 1, undefined].forEach((official) => {
+      expect(parseSubmissionRow(submission({ official }))).not.toHaveProperty(
+        'official',
+      );
+    });
+  });
+
   it('reads the admin’s line in every language it was written in', () => {
     const notes = {
       en: 'The white flash at the drop covers a quarter of the view.',
@@ -122,10 +137,21 @@ describe('what a maker sent for review', () => {
     ['a reason the server never gives', { state: 'rejected', reason: 'ugly' }],
     ['a state it does not know', { state: 'maybe' }],
     ['a scene id that is a path', { scene_id: '../../etc' }],
-    ['a category it does not know', { category: 'misc' }],
+    ['no category', { category: '' }],
     ['a version that is not a count', { version: 'three' }],
     ['no names', { names: null }],
   ])('refuses %s', (_label, over) => {
     expect(parseSubmissionRow(submission(over))).toBeUndefined();
+  });
+
+  it('files a category newer than this app under abstract, or the list it is in fails whole', () => {
+    expect(parseSubmissionRow(submission({ category: 'newer' }))).toMatchObject(
+      { category: 'abstract' },
+    );
+    expect(
+      parseSubmissionRow(
+        submission({ category: 'abstract', categories: ['spectrums'] }),
+      ),
+    ).toMatchObject({ category: 'spectrums' });
   });
 });

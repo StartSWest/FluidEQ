@@ -1,0 +1,14 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// How much each size of the sliders' handles grows them along their travel
+// (`sliderSize.ts`): said once, for the window's sliders (`SliderCaps.scss`)
+// and for the Controls picker, whose pictures show the size its key marks.
+$handle-sizes: (
+  's': 0.8,
+  'l': 1.25,
+  'xl': 1.5,
+);

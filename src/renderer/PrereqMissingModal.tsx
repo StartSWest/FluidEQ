@@ -23,7 +23,7 @@ import type { TAudioEngine } from 'common/audioEngine';
 import type { IEngineSetupResult } from 'main/engineSetup';
 import Button from './widgets/Button';
 import CompactFrame from './components/CompactFrame';
-import { DockedNotice } from './components/NoticeDock';
+import EngineNoticeLayer from './components/EngineNoticeLayer';
 import MenuIcon from './icons/MenuIcon';
 import { useTranslation } from './utils/I18nContext';
 import { startEqualizerApoInstall } from './utils/apoInstall';
@@ -109,7 +109,7 @@ export default function PrereqMissingModal({
   const engineTitle = isApo ? t('prereq.title.apo') : t('prereq.title.fluid');
 
   return (
-    <DockedNotice>
+    <EngineNoticeLayer onEscape={() => setIsDismissed(true)}>
       <CompactFrame
         className="prereq-notice"
         // Red where the other notices are amber: until this is answered nothing
@@ -121,8 +121,6 @@ export default function PrereqMissingModal({
         // itself is the title and the engine-specific copy below waits too.
         title={engine ? engineTitle : errorMsg}
         titleId="prereq-notice-title"
-        role="alert"
-        aria-modal={undefined}
         // The way out of the banner, and its only one besides fixing it: the
         // corner's own close button rather than a third word in the row.
         onClose={() => setIsDismissed(true)}
@@ -168,6 +166,6 @@ export default function PrereqMissingModal({
           </p>
         )}
       </CompactFrame>
-    </DockedNotice>
+    </EngineNoticeLayer>
   );
 }

@@ -108,6 +108,7 @@ const renderHelp = () =>
       onTroubleshoot={jest.fn()}
       onReport={jest.fn()}
       onForum={jest.fn()}
+      onSupport={jest.fn()}
       onAbout={jest.fn()}
       forumOpen={false}
     />,

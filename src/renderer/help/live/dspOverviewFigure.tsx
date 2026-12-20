@@ -1,9 +1,9 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { CSSProperties } from 'react';
 import { DSP_DEFAULTS } from 'common/dsp/chain';
 import { DSP_PRESETS } from 'common/dsp/presets';
 import type { TranslationKey } from 'common/i18n';
+import type { ReactNode } from 'react';
 import TitleRate from '../../components/TitleRate';
 import DspBarIcon from '../../dsp/DspBarIcon';
 import DspMaximizerCard from '../../dsp/DspMaximizerCard';
@@ -14,6 +14,7 @@ import { InfoMark } from '../../dsp/GenreNotesParts';
 import type { TDspSection } from '../../dsp/sections';
 import VoicingIcon from '../../icons/VoicingIcon';
 import type { ILibraryRailWidth } from '../../library/LibraryRailSplitter';
+import SoundTuneMark from '../../soundChat/SoundTuneMark';
 import { useTranslation } from '../../utils/I18nContext';
 import RichPick from '../../widgets/RichPick';
 import { StudioRailPin, StudioRailUnderBar } from '../../widgets/StudioRail';
@@ -43,8 +44,10 @@ const ENABLED: Record<TDspSection, boolean> = {
   exciter: true,
   bassForge: false,
   // Pop plays its tone as a curve in the main EQ.
+  headset: false,
   curve: true,
   eq: true,
+  knobEq: false,
   footsteps: false,
   bassPunch: true,
   dimension: true,
@@ -66,7 +69,10 @@ const RAIL: ILibraryRailWidth = {
 
 const MAXIMIZER = { ...DSP_DEFAULTS.maximizer, enabled: true, driveDb: 4 };
 
-/** The chain bar's four actions, as `DspChainPresetBar` writes them. */
+/**
+ * The chain bar's four actions, as `DspChainPresetBar` writes them; Tune
+ * with AI follows them there, drawn after them here.
+ */
 const TRANSFER: readonly {
   icon: 'reset' | 'save' | 'share' | 'import';
   label: TranslationKey;
@@ -77,9 +83,31 @@ const TRANSFER: readonly {
   { icon: 'import', label: 'dsp.eqPreset.import' },
 ];
 
-function ChainBar() {
+interface IDspPageProps {
+  /**
+   * What the chain's picker names in place of Pop: a preset that is in no
+   * list, as Tune with AI's draft and a song's own preset are.
+   */
+  playing?: string;
+  /** The factory preset the chain's picker names: Pop where none is said. */
+  presetId?: 'pop' | 'jazz';
+  /** Tune with AI's key lit, its pane open beside the page. */
+  isTuning?: boolean;
+  /** That pane's room, at the page's right. */
+  pane?: ReactNode;
+  /**
+   * A stage open in place of the Maximizer, for a walk of that stage: its
+   * row lit in the rail, switched on or not, and its card beside it.
+   */
+  open?: { section: TDspSection; isOn: boolean; card: ReactNode };
+}
+
+function ChainBar({
+  playing,
+  presetId = 'pop',
+  isTuning = false,
+}: Omit<IDspPageProps, 'pane' | 'open'>) {
   const { t } = useTranslation();
-  const pop = DSP_PRESETS.find((preset) => preset.id === 'pop');
   return (
     <div className="dsp-presets dsp-eq-bar">
       <div className="dsp-eq-preset dsp-eq-preset-first">
@@ -95,9 +123,9 @@ function ChainBar() {
             icon: null,
           }))}
           groupLabel={() => ''}
-          activeId={pop ? 'pop' : ''}
+          activeId={playing === undefined ? presetId : ''}
           onPick={nothing}
-          placeholder={t('dsp.eqPreset.custom')}
+          placeholder={playing ?? t('dsp.eqPreset.custom')}
           placeholderIcon={<VoicingIcon className="rich-pick__glyph" />}
           triggerAriaLabel={t('dsp.presets')}
           triggerTitle={t('dsp.presets')}
@@ -120,12 +148,14 @@ function ChainBar() {
             <path d="m6 3 5 5-5 5" />
           </svg>
         </button>
-        <button type="button" className="button small subtle genre-about">
-          <InfoMark />
-          <span className="genre-about__label">
-            {t('genre.notes.aboutShort')}
-          </span>
-        </button>
+        {playing === undefined && (
+          <button type="button" className="button small subtle genre-about">
+            <InfoMark />
+            <span className="genre-about__label">
+              {t('genre.notes.aboutShort')}
+            </span>
+          </button>
+        )}
       </div>
       <div className="dsp-eq-transfer dsp-chain-transfer">
         {TRANSFER.map(({ icon, label }) => (
@@ -134,21 +164,36 @@ function ChainBar() {
             {t(label)}
           </button>
         ))}
+        <button
+          type="button"
+          className={`button small subtle dsp-tune-key${isTuning ? ' is-on' : ''}`}
+        >
+          <SoundTuneMark work={undefined} />
+          {t('soundChat.title')}
+        </button>
       </div>
     </div>
   );
 }
 
-export default function DspOverviewDrawing() {
+/** The page, as What's New walks it with Tune with AI beside it. */
+export const DspPageDrawing = ({
+  playing,
+  presetId,
+  isTuning,
+  pane,
+  open,
+}: IDspPageProps) => {
   const { t } = useTranslation();
   // The page's own rule: the chain's actions lose their words before the
   // bar would wrap, which a long language does at this width.
   const bar = useBarWords(t);
   return (
-    <div className="dsp-studio">
+    // Tall enough for the rail's last row: the page is the window's height in
+    // the app, and here as tall as the stage beside the rail asks.
+    <div className="dsp-studio" style={{ minHeight: 750 }}>
       <header
         className={`dsp-header dsp-studio__bar${bar.showWords ? ' has-words' : ''}`}
-        style={{ '--dsp-bar-lead': `${RAIL.width}px` } as CSSProperties}
       >
         <div className="dsp-header-line" ref={bar.lineRef}>
           <div className="dsp-studio__bar-lead">
@@ -158,7 +203,7 @@ export default function DspOverviewDrawing() {
               <TitleRate rate={48000} />
             </h2>
           </div>
-          <ChainBar />
+          <ChainBar playing={playing} presetId={presetId} isTuning={isTuning} />
           <DspRackSwitches
             isSystemWide={false}
             engineVersion={undefined}
@@ -173,27 +218,35 @@ export default function DspOverviewDrawing() {
           />
         </div>
       </header>
-      <StudioRailUnderBar rail={RAIL} isPinned>
+      <StudioRailUnderBar rail={RAIL} isPinned onPinnedChange={nothing}>
         <DspSideTabs
-          active="maximizer"
+          active={open?.section ?? 'maximizer'}
           onSelect={nothing}
-          enabled={ENABLED}
+          enabled={open ? { ...ENABLED, [open.section]: open.isOn } : ENABLED}
           changed={[]}
           onToggle={nothing}
           filtersDisabled={false}
+          eqLayersDisabled={false}
           playbackDisabled={false}
         />
       </StudioRailUnderBar>
       <div className="dsp-panel dsp-studio__main">
         <div className="dsp-stage">
-          <DspMaximizerCard
-            maximizer={MAXIMIZER}
-            onPatch={nothing}
-            onCommit={nothing}
-            onToggle={nothing}
-          />
+          {open?.card ?? (
+            <DspMaximizerCard
+              maximizer={MAXIMIZER}
+              onPatch={nothing}
+              onCommit={nothing}
+              onToggle={nothing}
+            />
+          )}
         </div>
       </div>
+      {pane}
     </div>
   );
+};
+
+export default function DspOverviewDrawing() {
+  return <DspPageDrawing />;
 }

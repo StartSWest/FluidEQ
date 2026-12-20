@@ -1,11 +1,12 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useContext, useEffect, useState } from 'react';
 import { LiveAudioPicture } from '../../audio/LiveAudioContext';
 import {
   createLiveFrameStore,
   type ILiveAudioFrame,
 } from '../../audio/liveFrameStore';
+import { HelpShowsContext } from '../HelpColumn';
 
 /**
  * Made-up music for a figure whose parts move with the sound — the title
@@ -72,12 +73,17 @@ const frameAt = (now: number): ILiveAudioFrame => {
 
 /**
  * Its children hear the made-up music, one frame per painted frame, for as
- * long as they are drawn: the figure is taken down out of view
- * (`useNearView`), and its frames stop with it.
+ * long as any of their figure shows: a figure is kept drawn after the reader
+ * goes on (`useDrawing`), and its music playing to nobody would go on taking
+ * a share of a core for as long as the guide is open.
  */
 export default function HelpMusic({ children }: { children: ReactNode }) {
   const [frames] = useState(() => createLiveFrameStore(frameAt(0)));
+  const isShowing = useContext(HelpShowsContext);
   useEffect(() => {
+    if (!isShowing) {
+      return undefined;
+    }
     let painted = 0;
     const next = (now: number) => {
       frames.publish(frameAt(now));
@@ -85,6 +91,6 @@ export default function HelpMusic({ children }: { children: ReactNode }) {
     };
     painted = requestAnimationFrame(next);
     return () => cancelAnimationFrame(painted);
-  }, [frames]);
+  }, [frames, isShowing]);
   return <LiveAudioPicture frames={frames}>{children}</LiveAudioPicture>;
 }

@@ -226,10 +226,14 @@ export const createSceneCatalog = ({
     held = hold(etag, scenes);
     // Kept for the next launch. A disk that refuses costs only that: the
     // listing is in use now and is fetched whole at the next launch.
-    await replaceFileNow(filePath, JSON.stringify({ etag, body: text })).catch(
-      (error: unknown) =>
-        logger?.warn(`Scene catalog could not be kept: ${String(error)}`),
-    );
+    try {
+      // The first time there is no folder: nothing else of FluidEQ's makes
+      // it, and the write beside the file needs it there.
+      await fs.promises.mkdir(dir, { recursive: true });
+      await replaceFileNow(filePath, JSON.stringify({ etag, body: text }));
+    } catch (error) {
+      logger?.warn(`Scene catalog could not be kept: ${String(error)}`);
+    }
     logger?.info(`Scene catalog: ${scenes.length} scenes.`);
     listeners.forEach((listener) => listener());
     return true;

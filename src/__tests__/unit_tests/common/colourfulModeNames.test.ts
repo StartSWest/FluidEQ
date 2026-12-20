@@ -28,7 +28,6 @@ const RAINBOW =
 const SHOWN: TranslationKey[] = [
   'look.rainbowBorder',
   'look.rainbowBorderHint',
-  'support.game.shareEuphoria',
   'help.window.tip',
 ];
 

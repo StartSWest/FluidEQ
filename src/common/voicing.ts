@@ -120,13 +120,6 @@ const highPass = (
   reason,
 });
 
-/**
- * The voicing that is also game mode: while a device's voicing is this one,
- * the engine gives up the delay the whole path of that output carries for
- * comfort (`# FluidEQLowLatency: ON` in its configuration).
- */
-export const GAMES_VOICING = 'games';
-
 /*
  * ┌──────────────────────────────────────────────────────────────────────────┐
  * │  DO NOT TOUCH THESE CURVES. NOT A DECIBEL, NOT A HERTZ, NOT A Q.         │
@@ -445,15 +438,3 @@ export const getVoicingFilters = (
         NO_GAIN_FILTER_TYPES.includes(filter.type) || filter.gain !== 0,
     );
 };
-
-/**
- * Worst-case boost the voicing adds, so the caller can reserve headroom.
- * Only positive gains matter: cuts cannot clip.
- */
-export const getVoicingPeakBoost = (
-  settings: IVoicingSettings | undefined,
-): number =>
-  getVoicingFilters(settings).reduce(
-    (highest, filter) => Math.max(highest, filter.gain),
-    0,
-  );

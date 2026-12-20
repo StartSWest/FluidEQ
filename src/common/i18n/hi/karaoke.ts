@@ -101,10 +101,6 @@ const karaoke: Partial<Dictionary> = {
   'karaoke.playlist.moveUp': '{title} को ऊपर ले जाएँ',
   'karaoke.playlist.moveDown': '{title} को नीचे ले जाएँ',
   'karaoke.playlist.remove': '{title} हटाएँ',
-  'karaoke.source.audioOnly': 'केवल ऑडियो',
-  'karaoke.source.lrc': 'LRC · पंक्ति समय',
-  'karaoke.source.elrc': 'eLRC · शब्द समय',
-  'karaoke.source.ultrastar': 'UltraStar · अक्षर + सुर',
   'karaoke.lyrics.none':
     'समयबद्ध बोल नहीं चुने गए। प्लेबैक और लाइव ट्यूनर फिर भी काम करेंगे।',
   'karaoke.lyrics.line': 'बोल पंक्ति {number}',

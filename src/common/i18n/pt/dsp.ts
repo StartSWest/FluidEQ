@@ -124,6 +124,8 @@ const dsp = {
     'Buffers informados pelo motor na taxa atual. Windows, dispositivo e rede não estão incluídos.',
   'dsp.latency.gameNote':
     'O Modo jogo reduz buffers evitáveis. Efeitos ativos podem precisar de atraso. Desative-o para restaurar o processamento normal.',
+  'dsp.latency.zeroNote':
+    'Um filtro ligado que não adiciona atraso aparece com 0 ms. Um filtro desligado sai da cadeia e não aparece.',
   'dsp.latency.stage.guard': 'Proteção de picos do equalizador',
   'dsp.latency.stage.curves': 'Curvas de correção',
   'dsp.scope.useFluid': 'Usar o Motor FluidEQ',
@@ -145,6 +147,7 @@ const dsp = {
     'Iguala os trechos de três segundos mais fortes antes dos efeitos, respeitando os limites de pico e ganho. Os trechos suaves mantêm o nível relativo. A Biblioteca mede o arquivo; Ao vivo aprende durante a reprodução.',
   'dsp.normalizer.mode': 'Modo de normalização',
   'dsp.rail.levelGroup': 'Nível da fonte',
+  'dsp.rail.headsetGroup': 'Fones',
   'dsp.rail.filtersGroup': 'Filtros',
   'dsp.rail.outputGroup': 'Nível de saída',
   'dsp.rail.turnOff': 'Desativar {name}',
@@ -426,7 +429,7 @@ const dsp = {
   'dsp.eq.gain': 'Ganho',
   'dsp.eq.character': 'Caráter',
   'dsp.eq.subsonic': 'Subgraves',
-  'dsp.eq.fuzz': 'Fuzz',
+  'dsp.eq.saturation': 'Saturação',
   'dsp.eq.monoBelow': 'Mono abaixo',
   'dsp.eq.phase': 'Fase',
   'dsp.eq.phaseOff': 'Desligado',
@@ -849,6 +852,14 @@ const dsp = {
     'O áudio é enviado sem processamento. Os efeitos são aplicados no PC receptor.',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': 'Microfone',
+  'dsp.chainUpdate.button': 'Atualizar',
+  'dsp.chainUpdate.hint': 'Atualizar {name} com o som que está tocando agora',
+  'dsp.chainUpdate.title': 'Atualizar {name}?',
+  'dsp.chainUpdate.body':
+    '{name} passa a ser o som que está tocando agora e deixa de aparecer como modificado.',
+  'dsp.chainUpdate.warning':
+    'O que ele tinha antes é substituído. Os presets do FluidEQ nunca são alterados.',
+  'dsp.chainUpdate.done': '{name} atualizado.',
 };
 
 export default dsp;

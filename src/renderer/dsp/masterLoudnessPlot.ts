@@ -1,5 +1,5 @@
 import { readTextInk, readAccent, readInk } from '../utils/theme';
-import { baseCurveInk } from './dspInks';
+import { amberInk, baseCurveInk } from './dspInks';
 /*
 <FluidEQ: System-wide parametric audio equalizer interface>
 Copyright (C) <2026>  <Ivan Carmenates Garcia>
@@ -117,8 +117,8 @@ export interface IMasterLoudnessPlot {
 }
 
 const tealFill = () => readAccent(0.14, 'rgba(0,229,207,0.14)');
-const AMBER = 'rgba(255,176,89,0.85)';
-const AMBER_FILL = 'rgba(255,176,89,0.16)';
+const amber = () => `rgba(${amberInk()},0.85)`;
+const amberFill = () => `rgba(${amberInk()},0.16)`;
 const RED = 'rgba(255,88,112,0.92)';
 const INTEGRATED = 'rgba(226,236,255,0.8)';
 
@@ -200,7 +200,7 @@ export const paintMasterLoudness = (
     }
     context.lineTo(columnX(0), laneTop);
     context.closePath();
-    context.fillStyle = AMBER_FILL;
+    context.fillStyle = amberFill();
     context.fill();
     // The lower edge stroked, so the lane reads as a measured shape rather
     // than a smudge. At the fill's own weight the deepest moments and the
@@ -218,7 +218,7 @@ export const paintMasterLoudness = (
         context.lineTo(columnX(age), y);
       }
     }
-    context.strokeStyle = AMBER;
+    context.strokeStyle = amber();
     context.lineWidth = 1.2;
     context.stroke();
   }
@@ -264,7 +264,7 @@ export const paintMasterLoudness = (
     const targetY = Math.round(lufsY(plot.targetLufs)) + 0.5;
     context.save();
     context.setLineDash([4, 5]);
-    context.strokeStyle = plot.overCeiling ? RED : AMBER;
+    context.strokeStyle = plot.overCeiling ? RED : amber();
     context.lineWidth = 1.4;
     context.beginPath();
     context.moveTo(PAD_L, targetY);

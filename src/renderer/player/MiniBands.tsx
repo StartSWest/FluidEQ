@@ -187,7 +187,7 @@ const MiniBands = ({ onFocus }: { onFocus?: TFocus }) => {
   );
 
   return (
-    <div className="player-bands">
+    <div className={`player-bands${isLocked ? ' is-locked' : ''}`}>
       {/* The preamp stands apart from the bands, before the rule: its own
           grid column, which is what `.player-bands > .player-band` styles. */}
       <PlayerFader

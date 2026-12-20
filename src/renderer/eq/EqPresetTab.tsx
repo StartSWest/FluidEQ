@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { useLayoutEffect, useRef, useState } from 'react';
+import { findRecordPreset } from '../dsp/recordPresets';
 import type { TranslationKey } from '../../common/i18n/en';
 import { searchMatcher } from '../../common/searchText';
 import {
@@ -50,6 +51,10 @@ import {
   peopleGroupLabel,
 } from './people/PeopleRail';
 import { takePeopleTry, usePeopleTryAsked } from './people/peopleTrialState';
+import PresetCurveEdit from './ownPresets/PresetCurveEdit';
+import KeptDraftBar from './ownPresets/KeptDraftBar';
+import { usePresetEditSession } from './ownPresets/presetEditSession';
+import { useFeatureOn } from '../utils/features';
 import usePeopleTab, {
   isPeopleGroup,
   type TPeopleGroup,
@@ -142,7 +147,6 @@ const EqPresetTab = () => {
     shownId === undefined
       ? undefined
       : groups.find((one) => members[one].some((p) => p.id === shownId));
-  const [pointedAt, setPointedAt] = useState<string | undefined>(undefined);
   const [renamingId, setRenamingId] = useState<string | undefined>(undefined);
   const [askingId, setAskingId] = useState<string | undefined>(undefined);
   const [exporting, setExporting] = useState<IDspCatalogEntry | undefined>(
@@ -150,6 +154,12 @@ const EqPresetTab = () => {
   );
   const [isImporting, setImporting] = useState(false);
   const own = useOwnPresetActions();
+  const editSession = usePresetEditSession();
+  const isDspOn = useFeatureOn('dsp');
+  const isDraftHere = editSession !== undefined && !editSession.gaming;
+  // With DSP off a draft is edited here, unless it was put aside to browse
+  // or by a pick that parked it; then it waits in its bar over the presets.
+  const isEditingCurveHere = isDraftHere && !isDspOn && !editSession.isAside;
   const curveDesign = usePresetCurveDesign();
   const gridRef = useRef<HTMLDivElement>(null);
   // Not while a preset is being put on: disabling every tile for that half
@@ -162,7 +172,6 @@ const EqPresetTab = () => {
     query,
     isDisabled,
     curveDesign,
-    onPoint: setPointedAt,
   });
   const peopleGroups: readonly string[] = people.groups;
   // A people group the server no longer offers falls back like any other.
@@ -188,7 +197,6 @@ const EqPresetTab = () => {
     }
     takePeopleTry();
     setPicked(askedPreset.featured ? 'featured' : 'community');
-    setPointedAt(undefined);
     people.press(askedPreset);
     gridRef.current
       ?.querySelector(`[data-preset-id="${CSS.escape(askedPreset.id)}"]`)
@@ -213,7 +221,6 @@ const EqPresetTab = () => {
     }
     setHeld({ id: toShow, whilePlaying: activeId });
     setPicked(undefined);
-    setPointedAt(undefined);
     takeEqPresetToShow();
     gridRef.current
       ?.querySelector(`[data-preset-id="${CSS.escape(toShow)}"]`)
@@ -253,9 +260,12 @@ const EqPresetTab = () => {
     ? shown.length + peopleShown.length
     : (peopleGroup && people.listOf(peopleGroup).total) || shown.length;
 
-  // A preset whose deletion is being asked holds the notes until answered;
-  // a shared preset pointed at, or the one on trial, holds them next.
-  const notedId = askingId ?? pointedAt ?? shownId;
+  // The notes are the selected preset's, never the one under the pointer
+  // (Ivan, 2026-12-15: "that detail pane only should show when user clicks
+  // it, not on hover"): a preset whose deletion is being asked holds them
+  // until answered, then one the tab was asked to show, then the shared
+  // preset on trial, then the one playing.
+  const notedId = askingId ?? shownId;
   const focusedPeople = people.find(
     notedId === undefined ? people.trying : notedId,
   );
@@ -264,10 +274,7 @@ const EqPresetTab = () => {
     : catalog.find((preset) => preset.id === (notedId ?? activeId));
   const isOwnFocused = focused?.group === 'saved';
   const showsEmptyYours =
-    !query &&
-    group === 'saved' &&
-    members.saved.length === 0 &&
-    pointedAt === undefined;
+    !query && group === 'saved' && members.saved.length === 0;
   // Nothing in the catalogue: no preset at all, or a curve that is none of
   // them, which the tab's chip calls Custom (`EqLayerTabs`) and so does this.
   const isCustom = activeId !== 'none';
@@ -278,6 +285,19 @@ const EqPresetTab = () => {
     return (
       <div className="eq-preset-tab eq-preset-tab--game">
         <GameSoundPresetButton game={sounding} />
+      </div>
+    );
+  }
+
+  // A preset's copy opened with the DSP part switched off: its curve is
+  // edited here, across the whole tab, with its own Save and Discard, and its
+  // rack is kept as it is (`usePresetEditActions`). The groups and the notes
+  // stand aside meanwhile, and its Browse presets brings them back with the
+  // draft kept and still playing (`KeptDraftBar`).
+  if (isEditingCurveHere) {
+    return (
+      <div className="eq-preset-tab eq-preset-tab--editing">
+        <PresetCurveEdit />
       </div>
     );
   }
@@ -306,6 +326,9 @@ const EqPresetTab = () => {
       </nav>
 
       <div className="eq-preset-tab__list">
+        {/* A draft kept while the presets are browsed: back to it, or keep
+          or drop it, from where the next preset is picked. */}
+        {isDraftHere && <KeptDraftBar />}
         <div className="eq-preset-tab__head">
           <strong>
             {query && t('eq.preset.results')}
@@ -348,7 +371,6 @@ const EqPresetTab = () => {
               isYours ? ' eq-preset-tab__grid--own' : ''
             }`}
             ref={gridRef}
-            onPointerLeave={() => setPointedAt(undefined)}
           >
             {isYours && <NewPresetTile isDisabled={isDisabled} />}
             {/* Off is a preset of its own, first in the classics, where the
@@ -381,7 +403,6 @@ const EqPresetTab = () => {
               renamingId={renamingId}
               own={own}
               onPlay={play}
-              onPoint={setPointedAt}
               onRenamingChange={setRenamingId}
               onAskDelete={setAskingId}
               onExport={setExporting}
@@ -408,18 +429,8 @@ const EqPresetTab = () => {
           own short fade rather than the words swapping in place (Ivan,
           2026-11-17: "a smooth transition between one and the other, nicely
           but fast"). */}
-        {/* A preset only pointed at waits half a second before its notes
-          show (`is-pointed`): running the pointer down the grid flashed a
-          new panel at every tile, which a reader sensitive to flashing
-          should not be shown (Ivan, 2026-11-18). The panel keeps its place
-          all the while. */}
-        {/* Not while a deletion is asked: the question comes at once. */}
         <div
-          className={`eq-preset-tab__detail-body${
-            pointedAt === undefined || askingId !== undefined
-              ? ''
-              : ' is-pointed'
-          }`}
+          className="eq-preset-tab__detail-body"
           key={
             showsEmptyYours
               ? 'yours-empty'
@@ -446,7 +457,6 @@ const EqPresetTab = () => {
               onKeep={() => setAskingId(undefined)}
               onDelete={() => {
                 setAskingId(undefined);
-                setPointedAt(undefined);
                 own.remove(focused.id);
               }}
             />
@@ -461,7 +471,10 @@ const EqPresetTab = () => {
           {!showsEmptyYours && !focused && !focusedPeople && (
             <div className="eq-preset-tab__about">
               <strong>
-                {isCustom ? t('dsp.eqPreset.custom') : t('voicing.none')}
+                {isCustom
+                  ? (findRecordPreset(activeId)?.name ??
+                    t('dsp.eqPreset.custom'))
+                  : t('voicing.none')}
               </strong>
               {!isCustom && <span>{t('voicing.none.hint')}</span>}
             </div>

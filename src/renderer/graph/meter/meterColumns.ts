@@ -13,6 +13,7 @@ import {
   drawPeakRule,
   drawTip,
   heightAt,
+  withoutGlow,
 } from './meterStrip';
 
 /**
@@ -133,8 +134,10 @@ export const drawMercury = (strip: IStrip) => {
 
   context.save();
   glass();
-  context.fillStyle = unlit;
-  context.fill();
+  withoutGlow(context, () => {
+    context.fillStyle = unlit;
+    context.fill();
+  });
   context.clip();
   const top = Math.max(tubeTop, heightAt(strip, channel.level));
   context.fillStyle = body;

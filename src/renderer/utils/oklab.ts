@@ -185,3 +185,23 @@ export const parseCssColour = (text: string): IRgba | undefined => {
     alpha: clamp01(alpha),
   };
 };
+
+/**
+ * How light the window's panes are, as OKLab lightness (the cube root of the
+ * luminance, for a grey), to three places: the number a worn theme's
+ * surfaces read (`--window-lightness`) to give way to a window the
+ * Brightness has taken away from the theme's own (`themeSurfaceGive.ts`).
+ *
+ * Read off the panes and not the Brightness's number, because the slider is
+ * not even: the whole dark stretch, 0 to 76, runs the panes from 0.16 to
+ * 0.40, and the one step past it jumps them to 0.88. A theme made at 6 is
+ * as much at home at 50 as at 6, and a stranger at 77.
+ */
+export const paneLightness = (panel: string): number => {
+  const colour = parseCssColour(panel);
+  if (!colour) {
+    return 0;
+  }
+  const lightness = Math.cbrt(luminance(colour.rgb.map(toLinear)));
+  return Math.round(lightness * 1000) / 1000;
+};

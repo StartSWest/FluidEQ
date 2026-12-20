@@ -319,6 +319,50 @@ const libraryTags = {
     'Remettre les tags et le nom précédents sur 1 fichier ?',
   'library.tags.write.undoKeep': 'Non',
   'library.tags.write.undoConfirm': 'Annuler',
+  'library.tags.albumFrom.title': 'Nom de l’album',
+  'library.tags.albumFrom.tags': 'Des tags',
+  'library.tags.albumFrom.folder': 'Nom du dossier',
+  'library.tags.albumFrom.parent': 'Le dossier parent',
+  'library.tags.albumFrom.none': 'Le dossier ne le dit pas',
+  'library.tags.albumFrom.names': '{count} noms différents',
+  'library.tags.albumFrom.songs': '{count} chansons changent d’album',
+  'library.tags.albumFrom.songsOne': '1 chanson change d’album',
+  'library.tags.albumFrom.albums': '{count} albums changent de nom',
+  'library.tags.albumFrom.same': 'Déjà nommés ainsi',
+  'library.tags.albumFrom.nothing': 'Le dossier ne nomme pas l’album',
+  'library.tags.albumFrom.from': 'Du dossier',
+  'library.tags.albumFrom.doubt':
+    'Vérifiez : FluidEQ a retiré quelque chose qui faisait peut-être partie du nom.',
+  'library.tags.albumNames.menu': 'Nommer les albums d’après leur dossier…',
+  'library.tags.albumNames.title': 'Noms d’album d’après leur dossier',
+  'library.tags.albumNames.lead':
+    'FluidEQ lit le nom de chaque dossier et le nettoie ; ce qu’il retire est barré. Tapez par-dessus n’importe quel nom, ou laissez un album tel quel. Rien n’est écrit avant Enregistrer, et Annuler remet tout en place.',
+  'library.tags.albumNames.scope.missing':
+    'Sans album ou « inconnu » · {count}',
+  'library.tags.albumNames.scope.other': 'Autre nom · {count}',
+  'library.tags.albumNames.scope.all': 'Tous · {count}',
+  'library.tags.albumNames.same':
+    '{count} dossiers correspondent déjà à leur album et ne sont pas listés',
+  'library.tags.albumNames.col.folder': 'Dossier',
+  'library.tags.albumNames.col.now': 'Album actuel',
+  'library.tags.albumNames.col.next': 'Nouvel album',
+  'library.tags.albumNames.col.songs': 'Chansons',
+  'library.tags.albumNames.nowMany': '{album} et {count} de plus',
+  'library.tags.albumNames.leave': 'Laisser cet album tel quel',
+  'library.tags.albumNames.putBack': 'Rétablir la proposition',
+  'library.tags.albumNames.left': 'Reste tel quel',
+  'library.tags.albumNames.page': '{from}–{to} sur {total}',
+  'library.tags.albumNames.previous': 'Précédents',
+  'library.tags.albumNames.next': 'Suivants',
+  'library.tags.albumNames.none': 'Aucun dossier ici ne propose un autre nom.',
+  'library.tags.albumNames.count': '{count} albums changent de nom',
+  'library.tags.albumNames.countOne': '1 album change de nom',
+  'library.tags.albumNames.save': 'Enregistrer {count} albums',
+  'library.tags.albumNames.saveOne': 'Enregistrer 1 album',
+  'library.tags.albumNames.more':
+    '{count} albums de plus attendent le prochain Enregistrer.',
+  'library.tags.albumNames.check':
+    'Vérifiez : une partie du nom a peut-être disparu',
 };
 
 export default libraryTags;

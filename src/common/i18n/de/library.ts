@@ -62,6 +62,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': 'Ihre Ordner',
   'library.rail.resize': 'Breite der Liste',
   'library.tree.more': '{count} weitere…',
+  'library.tree.goToPlaying': 'Zu dem, was gerade läuft',
   'library.history': 'Zurück und vor',
   'library.forward': 'Vor',
   'library.length.minutes': '{minutes} Min.',
@@ -305,6 +306,10 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'Weitere Aktionen',
 
   'library.unplayable': 'FluidEQ kann dieses Format nicht wiedergeben',
+  'library.unplayableSkipped':
+    '„{title}“ kann nicht abgespielt werden – übersprungen',
+  'library.unplayableStopped':
+    '„{title}“ kann nicht abgespielt werden: Die Datei ist beschädigt oder fehlt',
   'library.metadataError': 'FluidEQ konnte die Tags dieser Datei nicht lesen.',
   'library.pending':
     'Diese Datei wurde gefunden, ihre Details werden noch gelesen.',
@@ -329,6 +334,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     'Wenn die Liste zu Ende ist, mit weiterer Musik desselben Genres fortfahren und danach mit einer Überraschung',
   'library.upNext.surprise': 'Überraschen lassen',
+  'library.upNext.surpriseBack': 'Zurück zu dem, was lief',
   'library.upNext.surpriseHint':
     'Einen zufälligen Song aus Ihrer Bibliothek abspielen, danach mehr in dieser Richtung',
   'library.upNext.surpriseStart':
@@ -432,6 +438,14 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnSongs': 'Song-Klänge einschalten',
   'library.sound.offWhere':
     'Sie können es in Auto-EQ auf der EQ-Seite wieder ausschalten.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'Der eigene dieses Titels',
+  'library.sound.ownAlbum': 'Der eigene dieses Albums',
+  'library.sound.ownGone':
+    '{count} seiner Filter gibt es in diesem FluidEQ nicht; sie spielen nicht.',
+  'library.sound.ownDelete': 'Dieses Preset löschen',
+  'library.sound.ownAdded':
+    'Dieses FluidEQ hat {count} Filter, die neuer sind als diese Abstimmung. Stimmen Sie erneut ab, um sie zu nutzen.',
 };
 
 export default library;

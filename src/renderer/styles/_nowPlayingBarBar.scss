@@ -65,9 +65,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   // two sides of the deck equal.
   --axis-lead: max(0px, var(--workspace-axis-shift, 0px) * 2);
   --axis-trail: max(0px, var(--workspace-axis-shift, 0px) * -2);
+  //
+  // NEVER WIDER THAN THE WINDOW (Ivan, 2026-12-17, at a 1130px window: the
+  // volume and the last keys ran past its edge). The right-hand side's
+  // column had 64px for its least, and its keys and fader do not get
+  // narrower than some 350px, so where the deck and it did not both fit,
+  // it ran on past the bar's end. Its column is now never narrower than
+  // what it holds, and the two spacers that set the deck on the
+  // workspace's axis are what gives: each takes its shift only while there
+  // is room for it (a track with no least is sized before the fractions,
+  // up to its most), so a tight bar sets the deck a little off the axis
+  // rather than its end off the window.
   grid-template-columns:
-    minmax(150px, 1fr) var(--axis-lead) auto minmax(64px, 1fr)
-    var(--axis-trail);
+    minmax(150px, 1fr) minmax(0, var(--axis-lead)) auto
+    minmax(min-content, 1fr) minmax(0, var(--axis-trail));
   align-items: center;
   gap: $spacing-l;
   height: $now-playing-bar-height;
@@ -414,6 +425,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   white-space: nowrap;
 }
 
+// It names a song, and a song's name can be any length: it never takes more
+// than a share of the row from the title of the song playing, and ends in an
+// ellipsis, the whole of it in its tooltip.
+.now-playing-bar__unplayable--song {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 // The song's sound on the bar (`SongSoundChip`, its own sheet for what it
 // is anywhere): a pill right after the song, its tint its own ink, so the
 // song's green, the album's amber and the listener's quiet grey read apart on
@@ -665,38 +687,23 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 // 2026-11-17: "the icon ... is white. It doesn't look right").
 .now-playing-bar__control:not(.now-playing-bar__play) {
   @include button-plain-accent;
+  // Under a worn theme, a round key of its plate (`transport-key-dress`).
+  @include transport-key-dress(
+    $ink: $secondary-light,
+    $hover-ink: $text-primary
+  );
 }
 
-// The accent disc, cut out of the bar by the crisp edge the EQ sliders' caps
-// wear (`--range-edge`, `RangeInput.scss`: the panel's own hue, lighter than
-// the panel on a dark theme and darker on a light one), with one lit pixel
-// along its top and nothing under it. It stood on 20px of black shadow and a
-// 22px cyan glow (Ivan, 2026-09-27: "I love the knob, I want you to do the
-// same border thing, no dropshadow in the play button").
+// The accent disc, flat, as the Compact player's (`play-disc`, Ivan,
+// 2026-12-11). It had the crisp edge the EQ sliders' caps wear (2026-09-27)
+// and turned to the accent's light under the pointer.
 .now-playing-bar__play {
   width: 44px;
   min-width: 44px;
   height: 44px;
   min-height: 44px;
   margin: -4px 1px;
-  color: $on-accent;
-  border: 1px solid
-    oklch(
-      from var(--surface-panel) calc(l + clamp(-0.16, (0.4 - l) * 1000, 0.08))
-        calc(c * 1.1) h
-    );
-  border-radius: 50%;
-  background: $secondary-default;
-  // Flat (2026-11-17): the lit pixel along its top read as shine.
-  box-shadow: none;
-  cursor: pointer;
-
-  // The accent's light, a deep ink on the white window whatever the accent:
-  // the floor's colour reads on it on both windows.
-  &:hover:not(:disabled) {
-    color: $surface-base;
-    background: $secondary-light;
-  }
+  @include play-disc;
 
   // A disc filled with the accent shows its focus 2px clear.
   &:focus-visible {
@@ -744,33 +751,18 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   gap: 8px;
 }
 
-// Surprise me among the toggles: a disc of the accent, flat, made exactly as
-// the play button is - the accent filled, the crisp edge the sliders' caps
-// wear, no shine and no shadow - its glyph in the filled accent's label
-// colour (Ivan, 2026-11-19: "give it a background ... like a ball", then "it's
-// having a glow, you are not keeping the theme, we are doing flat style, look
-// how the other button is done"). Three classes: the toggles' plain-accent
-// ink (`button-plain-accent`, two) would otherwise win and draw a light
-// glyph on a light disc.
+// Surprise me among the toggles: a disc of the accent made exactly as the
+// play button is (`play-disc`), its glyph in the filled accent's label colour
+// (Ivan, 2026-11-19: "give it a background ... like a ball", then "we are
+// doing flat style, look how the other button is done"). Three classes: the
+// toggles' plain-accent ink (`button-plain-accent`, two) would otherwise win
+// and draw a light glyph on a light disc.
 .now-playing-bar__surprise.now-playing-bar__toggle.library-surprise {
-  color: $on-accent;
-  border: 1px solid
-    oklch(
-      from var(--surface-panel) calc(l + clamp(-0.16, (0.4 - l) * 1000, 0.08))
-        calc(c * 1.1) h
-    );
-  background: $secondary-default;
-  box-shadow: none;
+  @include play-disc;
 
   .library-surprise__icon {
     width: 15px;
     height: 15px;
-  }
-
-  // The accent's light, as the play button answers the pointer.
-  &:hover:not(:disabled) {
-    color: $surface-base;
-    background: $secondary-light;
   }
 }
 
@@ -808,6 +800,23 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     border: 1px solid $edge-lit;
     border-radius: 50%;
   }
+}
+
+// Under a worn theme the bar's toggles are keys of its plate as the
+// transport is (`transport-key-dress`): only on the bar, not as the rows of
+// the compact bar's options menu, and never Surprise me, which is a disc of
+// the accent (`play-disc`), nor a lit favourite, which keeps its own star's
+// face below (it is pressed, and the latch would outweigh it).
+.now-playing-bar__toggle:not(
+  .now-playing-bar__options *,
+  .now-playing-bar__surprise,
+  .now-playing-bar__favorite.is-on
+),
+.now-playing-bar__volume-icon:not(.now-playing-bar__options *) {
+  @include transport-key-dress(
+    $ink: $secondary-light,
+    $hover-ink: $text-primary
+  );
 }
 
 // The favourite star says something about the track, not about the player.

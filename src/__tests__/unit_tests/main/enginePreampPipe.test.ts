@@ -3,7 +3,10 @@ import { EventEmitter } from 'events';
 import { ipcMain } from 'electron';
 import net from 'net';
 import startEngineAnalysisPipe from '../../../main/engineAnalysisPipe';
-import { ENGINE_PREAMP_CHANNEL } from '../../../common/enginePreamp';
+import {
+  ENGINE_PREAMP_CHANNEL,
+  ENGINE_PREAMP_MAX_DB,
+} from '../../../common/enginePreamp';
 import { ENGINE_ANALYSIS_CHANNEL } from '../../../common/dsp/engineAnalysis';
 import {
   ANALYSIS_MAX_FRAME_BYTES,
@@ -93,15 +96,49 @@ it('does not send unsupported requests to older engines', async () => {
   expect(read()).toBeUndefined();
   expect(socket.write).not.toHaveBeenCalled();
 });
-it.each([NaN, Infinity, 1, -241])(
-  'rejects invalid reduction %s',
+it.each([0.5, 2.9, ENGINE_PREAMP_MAX_DB])(
+  'reads a level Punch holds over unity, %s dB',
   async (gain) => {
     const { read, socket } = await setup();
     read();
     socket.emit('data', frame(gain));
-    expect(socket.destroy).toHaveBeenCalledTimes(1);
+    expect(socket.destroy).not.toHaveBeenCalled();
+    expect(read()?.gainDb).toBeCloseTo(gain, 5);
   },
 );
+it.each([NaN, Infinity, ENGINE_PREAMP_MAX_DB + 1, -241])(
+  'leaves out reduction %s and keeps the connection',
+  async (gain) => {
+    const { read, socket } = await setup();
+    read();
+    socket.emit('data', frame(gain));
+    expect(socket.destroy).not.toHaveBeenCalled();
+    expect(read()).toBeUndefined();
+    // The connection still answers: the next reply is read.
+    socket.emit('data', frame(-3));
+    expect(read()).toEqual({ gainDb: -3, active: true, enabled: true });
+  },
+);
+it('closes the connection on a preamp reply that lost its framing', async () => {
+  const { read, socket } = await setup();
+  read();
+  const packet = frame();
+  packet.writeUInt32LE(0xdeadbeef, 4);
+  socket.emit('data', packet);
+  expect(socket.destroy).toHaveBeenCalledTimes(1);
+});
+it('keeps the DSP readings flowing while Punch holds the level over 0 dB', async () => {
+  const { socket, read, analysis } = await setup();
+  read();
+  analysis();
+  // The preamp's answer first, over unity as Punch makes it, then the frame
+  // the DSP page asked for on the same connection.
+  socket.emit('data', frame(2.9));
+  expect(socket.write).toHaveBeenLastCalledWith(Buffer.from([1]));
+  socket.emit('data', fullAnalysisPacket());
+  expect(socket.destroy).not.toHaveBeenCalled();
+  expect(analysis()).toMatchObject({ sampleRate: 48000 });
+});
 it('rejects requests from another window', async () => {
   const { handler, socket } = await setup();
   expect(

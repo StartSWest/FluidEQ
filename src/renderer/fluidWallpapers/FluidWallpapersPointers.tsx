@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import fluidWallpapersIcon from '../../../assets/fluidwallpapers/icon-96.png';
+import MenuIcon from '../icons/MenuIcon';
 import { useTranslation } from '../utils/I18nContext';
 import {
   openFluidWallpapers,
@@ -89,21 +90,34 @@ export function FluidWallpapersMenuLine({
 }
 
 /**
- * After the gallery's last row: the gallery lists scenes made for FluidEQ,
- * and this says where the ones for a desktop are, with the same Plus.
+ * At the foot of the Scenes rail, over the member's own card: where a scene
+ * on the desktop comes from. It stood after the gallery's last scene once,
+ * and the gallery loads more the nearer its end comes, so nobody ever reached
+ * it (Ivan, 2026-12-10). Here it is in sight from every place on the tab, and
+ * folded with the rail it is FluidWallpapers' icon.
  */
-export function FluidWallpapersCard() {
+export function FluidWallpapersRailRow() {
   const { t } = useTranslation();
+  const installed = useFluidWallpapersInstalled();
+  const name = t(installed ? 'fluidWallpapers.open' : 'fluidWallpapers.get');
   return (
-    <section className="fw-card" aria-labelledby="fw-card-title">
-      <FluidWallpapersMark className="fw-card__mark" />
-      <span className="fw-card__words">
-        <strong id="fw-card-title" className="fw-card__title">
-          {t('fluidWallpapers.card.title')}
+    <button
+      type="button"
+      className="fw-rail-row"
+      aria-label={name}
+      title={t('fluidWallpapers.card.line')}
+      onClick={() => openFluidWallpapers()}
+    >
+      <FluidWallpapersMark className="fw-rail-row__mark" />
+      <span className="fw-rail-row__words studio-rail__word">
+        <span className="fw-rail-row__ask">
+          {t('fluidWallpapers.menu.ask')}
+        </span>
+        <strong className="fw-rail-row__go">
+          {name}
+          <MenuIcon name="external" />
         </strong>
-        <span className="fw-card__line">{t('fluidWallpapers.card.line')}</span>
       </span>
-      <FluidWallpapersButton className="button small fw-card__action" />
-    </section>
+    </button>
   );
 }

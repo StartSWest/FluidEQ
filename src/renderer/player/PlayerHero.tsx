@@ -4,12 +4,13 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { isMemberLookId } from 'common/memberScenes';
 import { useLastShown } from '../audio/lastShown';
 import { useLiveAudioCapture } from '../audio/LiveAudioContext';
 import LightingToggle from '../graph/LightingToggle';
 import LiveTraceCanvas from '../graph/LiveTraceCanvas';
+import { frequencyScale } from '../graph/ChartController';
 import { liveLevelScaleFor } from '../graph/graphPaper';
 import SceneLikeButton from '../graph/SceneLikeButton';
 import SceneTroubleState from '../graph/SceneTroubleState';
@@ -21,8 +22,6 @@ import {
   useHoldGraphAutoCycle,
 } from '../utils/graphAutoCycle';
 import {
-  toggleGraphGrid,
-  useGraphGridHidden,
   useGraphLook,
   useSelectedLookId,
   useSelectedSceneLookId,
@@ -35,7 +34,7 @@ import PlayerPaper from './PlayerPaper';
 import PlayerReadouts from './PlayerReadouts';
 import PlayerSource from './PlayerSource';
 import type { TPlayerPage } from './PlayerMarkMenu';
-import { playerPaperFor } from './paperRules';
+import usePlayerGrid from './playerGrid';
 import { useLibraryDeck } from './libraryDeck';
 import usePlayerTrace from './playerTrace';
 import { usePlaylistDeck } from './playlistDeck';
@@ -72,6 +71,9 @@ interface IPlayerHeroProps {
  * The picture no longer takes the whole screen (Ivan, 2026-11-28: "remove
  * the maximizer and the code that makes viz go into full screen").
  */
+/** The span a scene's spectrum runs across, edge to edge (`studioWave.ts`). */
+const SCENE_SPAN: readonly [number, number] = [20, 20_000];
+
 const PlayerHero = ({
   scene,
   isLoading,
@@ -87,7 +89,6 @@ const PlayerHero = ({
   const look = useGraphLook();
   const selectedLookId = useSelectedLookId();
   const sceneChosen = useSelectedSceneLookId();
-  const isGridHidden = useGraphGridHidden();
   const memberScenes = useUsableMemberScenes();
   const memberScene = isMemberLookId(selectedLookId)
     ? memberScenes.find((candidate) => candidate.lookId === selectedLookId)
@@ -118,7 +119,21 @@ const PlayerHero = ({
     trackId !== undefined && playlists?.isFavorite(trackId) === true;
   const title = shown?.title ?? t('library.nothingPlaying');
 
-  // Ctrl+G turns the grid under a measuring view on and off, as on the graph.
+  // A standard look's trace, only ever for a standard look: a chosen scene is
+  // drawn as itself or its state is shown, never a look in its place.
+  const isTrace =
+    scene === undefined && !isLoading && sceneChosen === undefined;
+  let drawn: 'trace' | 'scene' | 'none' = 'none';
+  if (isTrace) {
+    drawn = 'trace';
+  } else if (scene) {
+    drawn = 'scene';
+  }
+  const grid = usePlayerGrid(look.style, drawn);
+  const { paper } = grid;
+
+  // Ctrl+G turns the grid on and off, as on the graph.
+  const toggleGrid = useEffectEvent(grid.toggle);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (
@@ -128,17 +143,14 @@ const PlayerHero = ({
         event.key.toLowerCase() === 'g'
       ) {
         event.preventDefault();
-        toggleGraphGrid();
+        toggleGrid();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // A standard look's trace, only ever for a standard look: a chosen scene is
-  // drawn as itself or its state is shown, never a look in its place.
-  const isTrace =
-    scene === undefined && !isLoading && sceneChosen === undefined;
+  const isDrawn = drawn !== 'none';
   useEffect(() => {
     const view = viewRef.current;
     if (!view || typeof ResizeObserver === 'undefined') {
@@ -155,7 +167,7 @@ const PlayerHero = ({
     });
     observer.observe(view);
     return () => observer.disconnect();
-  }, [isTrace]);
+  }, [isDrawn]);
 
   // The look drawn as the folded line draws it too (`usePlayerTrace`). The
   // keys at the right stand over the drawing, as they always did over the
@@ -165,37 +177,55 @@ const PlayerHero = ({
     xScale,
     yScale,
   } = usePlayerTrace(box.width, box.height);
-  const paper = playerPaperFor(look.style, { isTrace, isGridHidden });
+  // A scene's own scales in this box, which is the part of its panel nothing
+  // stands over: its spectrum runs the whole width, and its wave stands at
+  // the listener's height and position inside its band (`ScenePreview`).
+  const sceneRange = scene?.pack.spectrumRange;
+  const sceneWave = scene?.wave;
   const levelScale = useMemo(
     () =>
       liveLevelScaleFor({
         gain: yScale,
-        liveCurve: traceCurves[traceCurves.length - 1],
+        ...(sceneRange ? { spectrumRange: sceneRange } : {}),
+        liveCurve: sceneWave
+          ? {
+              heightScale: sceneWave.height,
+              verticalPosition: sceneWave.position,
+            }
+          : traceCurves[traceCurves.length - 1],
         height: box.height,
         marginTop: 0,
       }),
-    [yScale, traceCurves, box.height],
+    [yScale, traceCurves, box.height, sceneRange, sceneWave],
+  );
+  const sceneScale = useMemo(
+    () => frequencyScale(box.width, 0, 0, SCENE_SPAN),
+    [box.width],
   );
   const hasBox = box.width > 0 && box.height > 0;
+  const gridLabel = t(grid.isShown ? 'graph.hide' : 'graph.show', {
+    item: t('graph.item.grid'),
+  });
 
   return (
     <section
       className={`player-hero${scene ? ' has-scene' : ''}`}
       aria-label={t('player.deck.aria')}
     >
-      {isTrace && (
+      {isDrawn && (
         <div className="player-hero__view" ref={viewRef} aria-hidden="true">
-          {/* Each look as the full app's graph draws it, on its rules. */}
+          {/* Each look as the full app's graph draws it, on its rules; a
+              scene is drawn behind the panel, and here only its rules. */}
           {hasBox && (paper.frequency || paper.level) && (
             <PlayerPaper
               width={box.width}
               height={box.height}
               paper={paper}
-              frequency={xScale}
+              frequency={scene ? sceneScale : xScale}
               level={levelScale}
             />
           )}
-          {hasBox && (
+          {isTrace && hasBox && (
             <div className="player-hero__trace">
               <LiveTraceCanvas
                 curves={traceCurves}
@@ -231,9 +261,9 @@ const PlayerHero = ({
           "also in fullscreen"): it lay over a scene's own score and title,
           and the look's name is the picker's under the transport. */}
       <div className="player-hero__top">
-        {/* The approved amp's keys (Ivan, 2026-10-25): the desk lights and
-            the desktop, which each follow a Plus scene and so stand only
-            beside one. A member's scene carries its heart first. No
+        {/* The approved amp's keys (Ivan, 2026-10-25): the desk lights,
+            which follow a Plus scene and so stand only beside one, and the
+            grid, over any look with lines to stand on. A member's scene carries its heart first. No
             window-colour modes: the amp is the Backdrop whenever a Plus
             scene is on ("let's remove colour modes, always backdrop only on
             the amp"). */}
@@ -242,6 +272,20 @@ const PlayerHero = ({
             <SceneLikeButton key={memberScene.lookId} scene={memberScene} />
           )}
           {scene && <LightingToggle />}
+          {grid.canShow && (
+            <button
+              type="button"
+              className="graph-look-step"
+              aria-pressed={grid.isShown}
+              aria-label={gridLabel}
+              title={`${gridLabel} (Ctrl+G)`}
+              onClick={grid.toggle}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden>
+                <path d="M2.5 2.5h11v11h-11zM2.5 6.2h11M2.5 9.8h11M6.2 2.5v11M9.8 2.5v11" />
+              </svg>
+            </button>
+          )}
         </span>
       </div>
       <div className="player-hero__now" ref={songRef}>

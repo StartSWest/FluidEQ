@@ -21,6 +21,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 @use 'sass:color' as sass-color;
 @use 'color' as *;
+@use 'dress' as *;
 @use 'motion' as *;
 @use 'themeTokens' as *;
 @use 'buttonFaces' as *;
@@ -112,12 +113,17 @@ $picture-accent-light: color-mix(
 // the Library's none; the Library's own fields had the edge as an inset
 // hairline. Now every box you type into or pick from is the line button's
 // outline holding a value.
+//
+// Under a worn theme a field is a slot sunk into the theme's plate, by its
+// mark (`_dress.scss`, `ThemeControls.scss`).
 @mixin field-surface {
   color: $text-primary;
-  border: 1px solid $edge-rest;
-  border-radius: $radius-xs;
-  background: none;
-  box-shadow: none;
+  border: 1px solid dress(field-edge, $edge-rest);
+  // Never rounder than a worn theme's own corner (`theme-corner`,
+  // `_themeTokens.scss`): a capsule mark's half-height field is a pill.
+  border-radius: min(dress(field-radius, $radius-xs), var(--theme-corner, 999px));
+  background: dress(field-face, none);
+  box-shadow: dress(field-relief, none);
   transition: $transition-control;
 }
 
@@ -139,7 +145,7 @@ $picture-accent-light: color-mix(
   &:focus-within {
     outline: none;
     border-color: $border-field-focus;
-    box-shadow: none;
+    box-shadow: dress(field-relief, none);
   }
 }
 
@@ -151,12 +157,12 @@ $picture-accent-light: color-mix(
 
   &:hover:not(:disabled, [aria-disabled='true']) {
     border-color: $edge-hover;
-    background: $fill-hover;
+    background: dress(field-face, $fill-hover);
   }
 
   &[aria-expanded='true'] {
     border-color: $edge-lit;
-    background: $fill-hover;
+    background: dress(field-face, $fill-hover);
   }
 
   &:focus-visible {
@@ -243,6 +249,17 @@ $picture-accent-light: color-mix(
     background: $active;
     color: $on-active;
   }
+
+  // Under a worn theme, the theme's own "on" key, small: the same face,
+  // relief and ink its lit buttons wear, at its option corner (Ivan,
+  // 2026-12-17, the survey's A). The window's violet read as the app's
+  // own sticker on a theme's plate.
+  :root[data-frame-tabs] & {
+    border-radius: var(--dress-option-radius);
+    background: var(--dress-on-face);
+    box-shadow: var(--dress-on-relief);
+    color: var(--dress-on-ink);
+  }
 }
 
 // A badge that only labels, with no state to say ("Default", a kind): the
@@ -293,7 +310,7 @@ $picture-accent-light: color-mix(
   &:focus-visible {
     border-color: $border-field-focus;
     outline: none;
-    box-shadow: none;
+    box-shadow: dress(field-relief, none);
   }
 }
 
@@ -360,10 +377,14 @@ $picture-accent-light: color-mix(
 // corner, so a tip over a menu and the menu are one stuff (2026-11-17, the
 // one control theme). It had an edge of its own (the edge tint at 14%), the
 // floating slab and a highlight along its top, which read as shine.
+//
+// Under a worn theme it wears the theme's rim and plate, and takes its
+// corner where that is the smaller: a tip is never rounder than its theme's
+// panes, nor a pill in a round one (`ThemeFloats.scss`).
 @mixin floating-surface($lift: 0 8px 20px rgba($black, 0.3)) {
-  border: 1px solid var(--menu-edge, #{$menu-edge});
-  border-radius: $radius-xs;
-  background: $surface-menu-floor;
+  border: 1px solid var(--float-edge, var(--menu-edge, #{$menu-edge}));
+  border-radius: min(#{$radius-xs}, var(--float-radius, #{$radius-xs}));
+  background: var(--float-ground, #{$surface-menu-floor});
   box-shadow: $lift;
 }
 
@@ -372,11 +393,17 @@ $picture-accent-light: color-mix(
 // floating glass's (`--menu-edge`, `--menu-lift`, `--menu-glass`, set with
 // the floor in `App.scss`), so a menu opened there is a pane of the same
 // glass.
+//
+// Under a worn theme it wears the theme's frame as its panes do: their
+// corner, their rim and its inner line, the plate's ground and the fittings
+// in its corners (`ThemeFloats.scss`; Ivan, 2026-12-16: "all menus and
+// dropdowns and modals to also follow the same border style as the
+// themes"). Each falls back to the window's own where the theme gives none.
 @mixin menu-face {
-  border: 1px solid var(--menu-edge, #{$menu-edge});
-  border-radius: $card-radius;
-  background: $surface-menu-floor;
-  box-shadow: var(--menu-lift, #{$menu-lift});
+  border: 1px solid var(--float-edge, var(--menu-edge, #{$menu-edge}));
+  border-radius: var(--float-radius, #{$card-radius});
+  background: var(--float-face, #{$surface-menu-floor});
+  box-shadow: var(--float-bevel, var(--menu-lift, #{$menu-lift}));
   backdrop-filter: var(--menu-glass, none);
 }
 
@@ -450,7 +477,17 @@ $picture-accent-light: color-mix(
   // No drop shadow: it fell onto whatever pane stood below it — the
   // titlebar's darkened the top twenty pixels of all three columns, which
   // read as a second, darker strip inside each.
-  background-image: none;
+  background: linear-gradient(
+      color-mix(
+          in srgb,
+          #{panel-top($accent, $amount)} var(--theme-panes-veil, 100%),
+          transparent
+        )
+        0 0
+    ),
+    var(--theme-panes-layers, linear-gradient(transparent 0 0)),
+    panel-top($accent, $amount);
+  background-blend-mode: normal, var(--theme-panes-blend, normal);
   box-shadow: inset 0 1px 0 rgba($white, 0.05);
 }
 
@@ -474,12 +511,35 @@ $picture-accent-light: color-mix(
   box-shadow: none;
 }
 
+// The window's own base under a worn theme's cards, rising as the theme's
+// surfaces give way to a window the Brightness took away from the theme's
+// own (`--theme-cards-ground`, `themeSurfaceGive.ts`). The card's
+// translucent colour alone left a dark theme's cards a dark slab under a
+// light window's dark words; the base follows the Brightness as the panes'
+// opaque colour does. None at the theme's own Brightness and with no theme:
+// clear.
+$card-theme-ground: linear-gradient(
+  color-mix(in srgb, #{$surface-base} var(--theme-cards-ground, 0%), transparent)
+    0 0
+);
+
 // A card's face: `$surface-card` and `$card-glow`, with the block above, and
 // the card's edge.
 @mixin card-surface {
   border: 1px solid $card-edge;
   border-radius: $radius-m;
-  background: $card-glow, $surface-card;
+  // The glow on top; under it a worn theme's cards beneath the card's colour
+  // laid back over them on the window's base (`windowSurfacesCss`,
+  // `$card-theme-ground`); with no theme, the colour.
+  background: $card-glow,
+    linear-gradient(
+      color-mix(in srgb, #{$surface-card} var(--theme-cards-veil, 100%), transparent)
+        0 0
+    ),
+    $card-theme-ground,
+    var(--theme-cards-layers, linear-gradient(transparent 0 0)),
+    $surface-card;
+  background-blend-mode: normal, normal, normal, var(--theme-cards-blend, normal);
   box-shadow: none;
 }
 
@@ -487,7 +547,16 @@ $picture-accent-light: color-mix(
 // place of it — on its own the tint is mostly transparent, and a card that
 // lost its fill on hover went darker as it was pointed at.
 @mixin card-hover {
-  background: linear-gradient($hover-accent 0 0), $card-glow, $surface-card;
+  background: linear-gradient($hover-accent 0 0), $card-glow,
+    linear-gradient(
+      color-mix(in srgb, #{$surface-card} var(--theme-cards-veil, 100%), transparent)
+        0 0
+    ),
+    $card-theme-ground,
+    var(--theme-cards-layers, linear-gradient(transparent 0 0)),
+    $surface-card;
+  background-blend-mode: normal, normal, normal, normal,
+    var(--theme-cards-blend, normal);
 }
 
 // A section's face (`$surface-section`): the pane's edge, a block's corner.
@@ -512,12 +581,19 @@ $picture-accent-light: color-mix(
 // big modals across the app"): the page's card fill laid over the window's
 // floor, which is the very colour a card is seen as, so a dialog reads as a
 // card of the page lifted off it - only solid.
+//
+// Under a worn theme, the theme's frame, as the menus wear it (`menu-face`,
+// `ThemeFloats.scss`).
 @mixin solid-panel-face {
-  border: 1px solid $card-edge;
-  // The cards' corner: a floating panel is never a square slab.
-  border-radius: $card-radius;
-  background:
-    linear-gradient($surface-section, $surface-section), $surface-base;
+  border: 1px solid var(--float-edge, #{$card-edge});
+  // The cards' corner: a floating panel is never a square slab. A theme's
+  // own corner where it gives one, square included.
+  border-radius: var(--float-radius, #{$card-radius});
+  background: var(
+    --float-face,
+    linear-gradient(#{$surface-section}, #{$surface-section}),
+    #{$surface-base}
+  );
   backdrop-filter: none;
 }
 
@@ -535,6 +611,9 @@ $picture-accent-light: color-mix(
 // differ by at most 2.5px, at a quarter and three quarters, and the 10px knob
 // covers it. `$ring` is the surface under the slider, so the knob stands on
 // the line rather than cutting into it.
+//
+// A worn theme whose lit things are its plate's metal (`ThemeLit.scss`)
+// lays its set part in that metal; any other keeps the accent.
 @mixin toggle-knob-slider($fill: var(--fill, 0%), $ring: $surface-section) {
   height: 16px;
   margin: 0;
@@ -547,11 +626,13 @@ $picture-accent-light: color-mix(
     height: 6px;
     border: 0;
     border-radius: 3px;
+    // Under a worn theme the slot of its own switch, lit the same accent
+    // (Ivan, 2026-12-17, the survey's C).
     background:
-      linear-gradient($secondary-default, $secondary-default) 0 0 / #{$fill}
-        100% no-repeat,
-      $track-well;
-    box-shadow: inset 0 0 0 1px $border-subtle;
+      dress(range-fill, linear-gradient($secondary-default, $secondary-default))
+        0 0 / #{$fill} 100% no-repeat,
+      dress(switch-face, $track-well);
+    box-shadow: dress(switch-relief, inset 0 0 0 1px $border-subtle);
   }
 
   &::-webkit-slider-thumb {
@@ -561,14 +642,16 @@ $picture-accent-light: color-mix(
     appearance: none;
     border: 0;
     border-radius: 3px;
-    background: $secondary-default;
+    // Under a worn theme its switch's block: the cap of its faders on a
+    // key, the plate's knob on a capsule.
+    background: dress(knob, $secondary-default);
     box-shadow: 0 0 0 2px $ring;
     transition: background-color 120ms ease;
   }
 
   &:hover:not(:disabled)::-webkit-slider-thumb,
   &:active:not(:disabled)::-webkit-slider-thumb {
-    background: $secondary-light;
+    background: dress(knob-hover, $secondary-light);
   }
 
   &:focus-visible {
@@ -607,9 +690,11 @@ $picture-accent-light: color-mix(
   align-self: flex-start;
   place-items: center;
   appearance: none;
-  border: 1px solid $border-control;
-  border-radius: $radius-2xs;
-  background: $track-well;
+  border: 1px solid dress(check-edge, $border-control);
+  // Never rounder than a worn theme's own corner (`theme-corner`).
+  border-radius: min(dress(check-radius, $radius-2xs), var(--theme-corner, 999px));
+  background: dress(check-face, $track-well);
+  box-shadow: dress(check-relief, none);
   vertical-align: middle;
   cursor: pointer;
   transition: $transition-control;
@@ -619,7 +704,8 @@ $picture-accent-light: color-mix(
     width: 4px;
     height: 7px;
     margin-top: -2px;
-    border: solid $on-accent;
+    border: solid;
+    border-color: dress(check-tick, $on-accent);
     border-width: 0 1.5px 1.5px 0;
     opacity: 0;
     transform: rotate(45deg);
@@ -631,8 +717,9 @@ $picture-accent-light: color-mix(
   }
 
   &:checked {
-    border-color: $secondary-default;
-    background: $secondary-default;
+    border-color: dress(check-on-edge, $secondary-default);
+    background: dress(check-on-face, $secondary-default);
+    box-shadow: dress(check-on-relief, none);
 
     &::after {
       opacity: 1;
@@ -695,9 +782,10 @@ $picture-accent-light: color-mix(
   align-self: flex-start;
   place-items: center;
   appearance: none;
-  border: 1px solid $edge-rest;
+  border: 1px solid dress(check-edge, $edge-rest);
   border-radius: 50%;
-  background: $track-well;
+  background: dress(check-face, $track-well);
+  box-shadow: dress(check-relief, none);
   cursor: pointer;
   transition: $transition-control;
 
@@ -715,8 +803,12 @@ $picture-accent-light: color-mix(
   }
 
   &:checked {
-    border-color: $edge-lit;
-    background: linear-gradient($fill-lit, $fill-lit), $track-well;
+    border-color: dress(check-on-edge, $edge-lit);
+    background: dress(
+      radio-on-face,
+      (linear-gradient($fill-lit, $fill-lit), $track-well)
+    );
+    box-shadow: dress(check-relief, none);
 
     &::after {
       opacity: 1;

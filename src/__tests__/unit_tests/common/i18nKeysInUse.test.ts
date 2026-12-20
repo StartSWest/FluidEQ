@@ -76,6 +76,12 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       'graph.legend.*',
     ],
   ],
+  // A figure's cut, light and particles (`graphFinish.ts`).
+  'src/renderer/components/LookFinishRows.tsx': [
+    ['look.cut.{none,segments,pixels,lamps,strata}', 'look.cut.*'],
+    ['look.finish.{flat,glass,satin,sheen}', 'look.finish.*'],
+    ['look.particles.{none,sparks,motes,flakes}', 'look.particles.*'],
+  ],
   'src/renderer/components/LookTextureRow.tsx': [
     [
       'look.texture.{none,hatch,crosshatch,rules,pinstripe,dots,grid,weave,scales,chevron,static,bricks,honeycomb,waves,speakers,image,tooBig,unreadable}',
@@ -89,9 +95,6 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       'store.welcome.{title,claimedTitle}.{one,few,many,other}',
       'store.welcome.*.*',
     ],
-  ],
-  'src/renderer/components/RhythmGame.tsx': [
-    ['support.game.{perfect,great,good,miss}', 'support.game.*'],
   ],
   // Each slide is a prefix and a fixed set of suffixes, both typed unions in
   // the slide's own file; these are them.
@@ -127,6 +130,17 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
       'tour.v26.{autoEq,mic,eq,dynamics,library,karaoke,plus,looks,colours,publish}.{kicker,title,lead,open,point1,point2,point3}',
       '*.*',
     ],
+  ],
+  // 2.7's, which walk their features.
+  'src/renderer/components/featureTour/walk/WalkSlide.tsx': [
+    [
+      'tour.v27.{autoNormalize,tune,record,smart,pages,knobEq,saturation,gaming,output,mic,library,features,store,themes,grid,editLook,ideas,favourites,studio}.{kicker,title,lead,open,point1,point2,point3}',
+      '*.*',
+    ],
+  ],
+  // The four ideas in 2.7's ideas walk.
+  'src/renderer/components/featureTour/live27/IdeasLive.tsx': [
+    ['tour.v27.ideas.{string,aurora,organ,ferro}', 'tour.v27.ideas.*'],
   ],
   // The weather choice's three chips.
   'src/renderer/components/featureTour/SceneControlsVisual.tsx': [
@@ -191,6 +205,11 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
   'src/renderer/account/CreatorPayoutsCard.tsx': [
     ['creator.sales.{one,few,many,other}', 'creator.sales.*'],
   ],
+  // The days left until a look joins Plus, in the language's own plural forms.
+  'src/renderer/store/LookParts.tsx': [
+    ['lookStore.plus.joinsIn.{one,few,many,other}', 'lookStore.plus.joinsIn.*'],
+    ['lookStore.plus.soonIn.{one,few,many,other}', 'lookStore.plus.soonIn.*'],
+  ],
   'src/renderer/plus/GalleryParts.tsx': ['plus.category.*'],
   // The sign-in rail's counts, in each language's own plural forms.
   'src/renderer/account/AccountWelcome.tsx': [
@@ -208,7 +227,6 @@ const BUILDERS: Record<string, readonly TBuilt[]> = {
     ],
   ],
   'src/renderer/plus/VisualizersSignedOut.tsx': [
-    ['plus.signedOut.title.{one,few,many,other}', 'plus.signedOut.title.*'],
     [
       'plus.signedOut.createSub.{one,few,many,other}',
       'plus.signedOut.createSub.*',

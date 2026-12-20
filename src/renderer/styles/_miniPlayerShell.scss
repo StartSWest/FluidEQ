@@ -65,13 +65,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --player-shade-mid: 88%;
   --player-shade-reach: 86%;
   // Play's glyph on its accent face: the floor, a step darker; under the
-  // pointer the face steps lighter, away from it.
+  // pointer the face steps lighter, away from it. A colour, never a gradient
+  // (`.player-dock__play`, `_miniPlayerDock.scss`).
   --player-play-ink: color-mix(in srgb, var(--surface-base), #{$black} 40%);
-  --player-play-hover-fill: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--accent-light), #{$white} 22%),
-    color-mix(in oklab, var(--accent), #{$white} 22%)
-  );
+  --player-play-hover-fill: color-mix(in oklab, var(--accent), #{$white} 22%);
   // A pill on the glass: the page's own pickers and buttons, Smart EQ's key,
   // the chips — a wash of light and the glass's own hairline round it.
   --player-key-wash: color-mix(in srgb, #{$edge-tint} 8%, transparent);
@@ -106,6 +103,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
   --player-curve-smart: #3d9bff;
   // The shortest the equalizer's faders get: a graphic EQ's travel.
   --player-band-min: 104px;
+}
+
+// UNDER A WORN THEME THE RULES ARE THE THEME'S WORDS, A STEP DOWN (Ivan,
+// 2026-12-17, the line under Up next on Blued Steel: "I cannot see it in that
+// theme"). Mixed from the window's own panel colour, the rule matched the
+// panel and not the theme's plate the amp stands on, and on a dark plate it
+// was gone. A share of the plate's own ink reads on its plate, light or dark,
+// and every rule still is the one line.
+:scope[data-theme-plate] {
+  --player-rule: color-mix(in srgb, var(--text-primary) 20%, transparent);
 }
 
 // THE SPECTRUM BELONGS TO RAINBOW MODE (Ivan, 2026-09-21): with it off, the
@@ -181,10 +188,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // Transparency leaves them (`backdropVeil.ts`): the picture is the
   // window's, and it is meant to be seen through all of it (Ivan,
   // 2026-10-25: "the app is too opaque").
+  //
+  // THE GLASS IS THE BRIGHTNESS'S OWN COLOUR even while the window is held
+  // on its dark side for the words on it (`--own-surface-panel`,
+  // `holdWindowDark` in `sceneTintStore.ts`): a white window's glass over
+  // a night sky reads dark and its words turn light, and the glass itself
+  // stays the white the listener set, at the share they set.
   &.is-backdrop {
     --player-pane: color-mix(
       in srgb,
-      var(--surface-panel) var(--backdrop-veil),
+      var(--own-surface-panel, var(--surface-panel)) var(--backdrop-veil),
       transparent
     );
   }

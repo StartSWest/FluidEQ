@@ -11,7 +11,12 @@ import {
   snapPercent,
 } from '../utils/percentSnaps';
 import { useTranslation } from '../utils/I18nContext';
-import { setThemeShade, useThemeShade } from '../utils/theme';
+import {
+  setThemeShade,
+  useThemeShade,
+  useThemeShadeSide,
+} from '../utils/theme';
+import { shadeOnSide } from '../utils/themeShadeSide';
 import { THEME_SHADE_MAX, THEME_SHADE_MIN } from '../utils/themeShade';
 import { useNearerEnd } from '../utils/useNearerEnd';
 import useLiveSlider from '../utils/useLiveSlider';
@@ -56,6 +61,9 @@ export default function StudioBrightness() {
     BRIGHTNESS_REST_FRAMES,
   );
   const now = useNearerEnd();
+  // A worn theme's side of the slider (`themeShadeSide.ts`): the thumb
+  // stops at its end, as on the menu's slider.
+  const side = useThemeShadeSide();
   return (
     <div className="studio-brightness">
       <Setting
@@ -65,7 +73,12 @@ export default function StudioBrightness() {
         position={(shade - THEME_SHADE_MIN) / SHADE_SPAN}
         disabled={false}
         onPosition={(position) =>
-          set(snapPercent(Math.round(THEME_SHADE_MIN + position * SHADE_SPAN)))
+          set(
+            shadeOnSide(
+              snapPercent(Math.round(THEME_SHADE_MIN + position * SHADE_SPAN)),
+              side,
+            ),
+          )
         }
         snaps={SHADE_SNAPS}
       />

@@ -46,7 +46,7 @@ const store: Partial<Dictionary> = {
   'store.notice.takenDown': '{name} 已移出图库',
   'store.notice.returnedBody': '你为它花的点数已退还。',
   'store.notice.returned': '此场景已不再可用。',
-  'store.pack.each': '每个场景 {price}',
+  'store.pack.each': '每个积分 {price}',
   'store.pack.best': '最优价格',
   'store.buy.title': '永久保留「{name}」？',
   'store.buy.lead':

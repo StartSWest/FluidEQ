@@ -19,12 +19,13 @@ import LookIcon from '../icons/LookIcon';
 import SceneLookIcon from '../icons/SceneLookIcon';
 import { useGalleryFinder } from '../plus/galleryStore';
 import { useFluidEqHelpers } from '../plus/sceneStore';
-import { useCustomLooks } from '../utils/customLooks';
+import { useWearableLooks } from '../utils/storeGraphLooks';
 import { useHoldGraphAutoCycle } from '../utils/graphAutoCycle';
 import { getSelectableLooks, useGraphPalette } from '../utils/graphStyle';
 import { useTranslation } from '../utils/I18nContext';
 import { useLookFavorites } from '../utils/lookFavorites';
 import { setLookSort, useLookSorts } from '../utils/lookOrder';
+import { useStyleEdits } from '../utils/styleEdits';
 import {
   isUnseenSceneVersion,
   useSeenSceneVersions,
@@ -63,6 +64,7 @@ import {
   type IStyleRow,
 } from './lookPickerRows';
 import { followPlaying } from './lookPickerFollow';
+import type { ILookBarMenu } from './lookBar';
 import { walkPicker } from './lookPickerParts';
 import '../styles/LookPicker.scss';
 
@@ -117,6 +119,8 @@ interface ILookPickerProps {
    * the deliberate act (Ivan, 2026-09-22).
    */
   onTriggerPress?: (event: ReactMouseEvent) => void;
+  /** The bar this picker is one panel with (`lookBar.ts`). */
+  host?: ILookBarMenu;
 }
 
 const LookPicker = ({
@@ -127,9 +131,11 @@ const LookPicker = ({
   triggerClassName,
   triggerTitle,
   onTriggerPress,
+  host,
 }: ILookPickerProps) => {
   const { t, locale } = useTranslation();
-  const customLooks = useCustomLooks();
+  const customLooks = useWearableLooks();
+  const edits = useStyleEdits();
   const palette = useGraphPalette();
   const usable = useUsableScenes();
   const locked = useLockedScenes();
@@ -166,10 +172,10 @@ const LookPicker = ({
   const styleRows = useMemo(
     () =>
       buildStyleRows(
-        getSelectableLooks(customLooks, palette, usable, members, away),
+        getSelectableLooks(customLooks, palette, usable, members, away, edits),
         t,
       ),
-    [customLooks, palette, usable, members, away, t],
+    [customLooks, palette, usable, members, away, edits, t],
   );
   // The standard looks' stills fetched while the picker is still shut, in
   // the colours the window wears, so its first frame finds every one in
@@ -215,6 +221,7 @@ const LookPicker = ({
     ],
   );
 
+  const bar = host?.anchor ?? null;
   const close = useCallback((refocus: boolean) => {
     if (refocus) {
       triggerRef.current?.focus();
@@ -227,8 +234,12 @@ const LookPicker = ({
       return undefined;
     }
     const onPointer = (event: Event) => {
+      // The bar it is one panel with is not outside it: shut by a press on
+      // one of the bar's own arrows, the bar would shrink from under the
+      // pointer before the press was let go.
       if (
         !rootRef.current?.contains(event.target as Node) &&
+        !bar?.contains(event.target as Node) &&
         !isInsideAnchoredMenu(event.target)
       ) {
         setIsOpen(false);
@@ -264,7 +275,7 @@ const LookPicker = ({
       document.removeEventListener('pointerdown', onPointer);
       document.removeEventListener('keydown', onKey);
     };
-  }, [isOpen, close]);
+  }, [isOpen, close, bar]);
 
   // On arrival, and through every change to the list while the window is
   // open, the playing look's tile is kept centred and focused until the
@@ -429,6 +440,7 @@ const LookPicker = ({
         anchor={rootRef.current}
         isOpen={isOpen}
         ariaLabel={t('graph.picker.label')}
+        host={host}
       >
         <LookPickerBody
           value={shown}

@@ -1,15 +1,9 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { useSyncExternalStore } from 'react';
-import {
-  currentAppNews,
-  EMPTY_NEWS,
-  type IAppNews,
-  type IAppNewsState,
-} from 'common/appNews';
+import { currentAppNews, EMPTY_NEWS, type IAppNewsState } from 'common/appNews';
 
 let state = EMPTY_NEWS;
-let preview: IAppNews | undefined;
 let open = false;
 let revision = 0;
 let nextExpiry = Number.POSITIVE_INFINITY;
@@ -85,30 +79,12 @@ export const useNewsOpen = () =>
     () => open,
     () => false,
   );
-export const useNewsPreview = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => preview,
-    () => undefined,
-  );
 export const openAppNews = () => {
   open = true;
   notify();
 };
 export const closeAppNews = () => {
   open = false;
-  preview = undefined;
-  notify();
-};
-/** An admin draft cannot outlive the authorized editor that opened it. */
-export const clearNewsPreview = () => {
-  if (preview) {
-    closeAppNews();
-  }
-};
-export const previewAppNews = (item: IAppNews) => {
-  preview = item;
-  open = true;
   notify();
 };
 
@@ -157,7 +133,6 @@ export const resetAppNewsStore = () => {
   stop?.();
   stop = undefined;
   state = EMPTY_NEWS;
-  preview = undefined;
   open = false;
   revision += 1;
   nextExpiry = Number.POSITIVE_INFINITY;

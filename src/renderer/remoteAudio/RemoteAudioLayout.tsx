@@ -18,7 +18,12 @@ interface IRemoteAudioLayoutProps {
   mix: ReactNode;
   /** The output the mix plays through, after the faders. */
   output: ReactNode;
-  /** The page's head, the group, the notices and the page's own words. */
+  /**
+   * The page's top row, beside the rail's head: it stays while the page
+   * under it scrolls, as the rack's bar does.
+   */
+  bar: ReactNode;
+  /** What the page says under it: the group, the notices, its own words. */
   children: ReactNode;
 }
 
@@ -35,13 +40,15 @@ interface IRemoteAudioLayoutProps {
  *
  * Always open (`FixedStudioRail`): folded to a column of mute buttons the
  * mix said nothing a fader says (Ivan, 2026-11-19: "not good in Share Audio,
- * don't do collapsible"). Dragged wider or narrower at its edge as the
+ * don't do collapsible", and again 2026-12-17: "Share Audio will not have a
+ * collapsible, take it off"). Dragged wider or narrower at its edge as the
  * others are.
  */
 const RemoteAudioLayout = ({
   rail,
   mix,
   output,
+  bar,
   children,
 }: IRemoteAudioLayoutProps) => {
   const { t } = useTranslation();
@@ -56,7 +63,10 @@ const RemoteAudioLayout = ({
         {mix}
         <div className="remote-audio__rail-foot">{output}</div>
       </FixedStudioRail>
-      <div className="remote-audio__main">{children}</div>
+      <div className="remote-audio__main">
+        {bar}
+        <div className="remote-audio__body">{children}</div>
+      </div>
     </section>
   );
 };

@@ -23,7 +23,7 @@ import type { TMine } from 'renderer/plus/myScenes';
 const ME = '4f1c2b9e-8d3a-4e7b-9c11-2a6f0d5e7b30';
 const ADA = '0b6e3f2a-3c1d-4e5f-8a9b-1c2d3e4f5a6b';
 
-const mockSetGraphLook = jest.fn();
+const mockChooseGraphLook = jest.fn();
 let mockSelected = '';
 const mockOpenPlace = jest.fn();
 const mockOpenPage = jest.fn();
@@ -37,7 +37,7 @@ jest.mock('renderer/utils/I18nContext', () => ({
   }),
 }));
 jest.mock('renderer/utils/graphStyle', () => ({
-  setGraphLook: (id: string) => mockSetGraphLook(id),
+  chooseGraphLook: (id: string) => mockChooseGraphLook(id),
   useSelectedLookId: () => mockSelected,
 }));
 jest.mock('renderer/utils/scenePacks', () => ({
@@ -174,7 +174,7 @@ describe('the account’s scenes', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'account.scenes.play:Neon City' }),
     );
-    expect(mockSetGraphLook).toHaveBeenCalledWith(memberLookId(ADA, 'neon'));
+    expect(mockChooseGraphLook).toHaveBeenCalledWith(memberLookId(ADA, 'neon'));
   });
 
   it('marks the one on the graph, and only it', () => {

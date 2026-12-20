@@ -40,17 +40,6 @@ export type TLightingKind =
   | 'speaker'
   | 'accessory';
 
-export const LIGHTING_KINDS: readonly TLightingKind[] = [
-  'keyboard',
-  'mouse',
-  'mousepad',
-  'headset',
-  'keypad',
-  'stand',
-  'speaker',
-  'accessory',
-];
-
 /** How strongly the lamps jump on a beat. */
 export type TLightingPulse = 'off' | 'gentle' | 'full';
 

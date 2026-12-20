@@ -39,7 +39,9 @@ import type {
 } from 'common/worldExpression';
 import { PALETTE_TEXELS, uniformNameForPalette } from 'common/scenePalette';
 import { colourLinear, uniformNameForColour } from 'common/sceneColourControl';
+import { SPECTRUM_FULL_TEXELS } from 'common/sceneSpectrumFull';
 import type { ISceneFrame } from '../sceneGl';
+import { createSpectrumFullOfFrame } from '../sceneSpectrumFullFrame';
 import { createScenePaletteSlots } from '../scenePalettes';
 import { HOME_CAMERA, NO_POINTER, NO_TAP } from '../sceneFrameRest';
 import { createSlowSpectrum, frameSignals, frameStepMs } from '../sceneSignals';
@@ -103,6 +105,20 @@ const sampleBytes = (bytes: ArrayLike<number>, u: number, scale: number) => {
   return (bytes[low] + (bytes[high] - bytes[low]) * t) * scale;
 };
 
+/**
+ * Linear interpolation into bytes whose texel CENTRES hold their positions,
+ * as a fetch of `uSpectrumFull` reads them (`common/sceneSpectrumFull.ts`),
+ * 0..1.
+ */
+const sampleCentres = (bytes: ArrayLike<number>, u: number, scale: number) => {
+  const last = bytes.length - 1;
+  const at = Math.min(last, Math.max(0, u * bytes.length - 0.5));
+  const low = Math.floor(at);
+  const high = Math.min(last, low + 1);
+  const t = at - low;
+  return (bytes[low] + (bytes[high] - bytes[low]) * t) * scale;
+};
+
 export const createWorldInputs = (
   pack: IScenePack,
   artwork: Texture | null,
@@ -119,6 +135,12 @@ export const createWorldInputs = (
   const easedSpectrum = createSlowSpectrum();
   const slow = createLineTexture(SPECTRUM_TEXELS, easedSpectrum.bytes);
   const waveform = createLineTexture(WAVEFORM_TEXELS);
+  // Contract 11: the whole spectrum, as the shader path hands it.
+  const full = createLineTexture(SPECTRUM_FULL_TEXELS);
+  const fullBytes = full.image.data as Uint8Array;
+  const fullOf = createSpectrumFullOfFrame();
+  const easedFull = createSlowSpectrum(SPECTRUM_FULL_TEXELS);
+  const fullSlow = createLineTexture(SPECTRUM_FULL_TEXELS, easedFull.bytes);
   const spectrumBytes = spectrum.image.data as Uint8Array;
   const waveBytes = waveform.image.data as Uint8Array;
   // The contract always declares the artwork; a scene without one samples
@@ -131,6 +153,8 @@ export const createWorldInputs = (
     spectrum: (u: number) => sampleBytes(spectrumBytes, u, 1 / 255),
     slow: (u: number) => sampleBytes(easedSpectrum.values, u, 1 / 255),
     wave: (u: number) => sampleBytes(waveBytes, u, 1 / 255),
+    full: (u: number) => sampleCentres(fullBytes, u, 1 / 255),
+    slowFull: (u: number) => sampleCentres(easedFull.values, u, 1 / 255),
   };
   // Contract 9: what a colour read from a palette reads.
   const palettes = createScenePaletteSlots(pack);
@@ -161,6 +185,9 @@ export const createWorldInputs = (
     uSceneFade: { value: 1 },
     uSpectrum: { value: spectrum },
     uSpectrumSlow: { value: slow },
+    uSpectrumFull: { value: full },
+    uSpectrumFullSlow: { value: fullSlow },
+    uSpectrumFullData: { value: new Vector2() },
     uMusicAccent: { value: new Vector2() },
     uMusicRun: { value: new Vector2() },
     uWaveform: { value: waveform },
@@ -289,8 +316,14 @@ export const createWorldInputs = (
       waveBytes.set(frame.waveform.subarray(0, WAVEFORM_TEXELS));
       easedSpectrum.ease(frame.spectrum, elapsed);
       previousTime = frame.timeSeconds;
+      const heardFull = fullOf(frame);
+      fullBytes.set(heardFull.texels.subarray(0, SPECTRUM_FULL_TEXELS));
+      easedFull.ease(heardFull.texels, elapsed);
+      (uniforms.uSpectrumFullData.value as Vector2).set(...heardFull.data);
       spectrum.needsUpdate = true;
       slow.needsUpdate = true;
+      full.needsUpdate = true;
+      fullSlow.needsUpdate = true;
       waveform.needsUpdate = true;
 
       uniforms.uTime.value = frame.timeSeconds;
@@ -364,10 +397,12 @@ export const createWorldInputs = (
       });
       instanceEnv.set(env);
     },
-    settled: () => easedSpectrum.settled(),
+    settled: () => easedSpectrum.settled() && easedFull.settled(),
     dispose: () => {
       spectrum.dispose();
       slow.dispose();
+      full.dispose();
+      fullSlow.dispose();
       waveform.dispose();
       blank.dispose();
       paletteTextures.forEach((palette) => palette.texture.dispose());

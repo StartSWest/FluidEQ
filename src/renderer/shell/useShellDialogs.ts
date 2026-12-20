@@ -28,6 +28,7 @@ import {
 } from '../account/accountPanel';
 import { onFeatureTourRequest } from '../components/featureTour/featureTourRequests';
 import { subscribePlusTabRequests } from '../plus/plusTabRequest';
+import { subscribeWearPageRequests } from '../store/wornArrival';
 import { openPlusPlace } from '../plus/plusNavigation';
 import {
   plusSheetOpen,
@@ -49,6 +50,8 @@ export const FEATURE_TOUR_DISMISSED_KEY = 'fluideq.featureTourDismissed';
 const useShellDialogs = (
   selectTopWorkspaceTab: (tab: TWorkspaceTab) => void,
 ) => {
+  // The maker's note, asked for by hand (`SupportNoteHost`); the weekly one
+  // keeps its own schedule.
   const [showSupportDialog, setShowSupportDialog] = useState(false);
   // Which page of the Account panel is open, or none. A page rather than a
   // flag because a link to the terms opens it straight on them.
@@ -74,6 +77,11 @@ const useShellDialogs = (
   // — open in front of the tab whenever this comes from paying — closes with
   // the request; "See the visualizers" used to land on the panel that had
   // sent the person to pay.
+  // Wear in the Store opens the page where the look is seen (`wornArrival.ts`).
+  useEffect(
+    () => subscribeWearPageRequests((page) => selectTopWorkspaceTab(page)),
+    [selectTopWorkspaceTab],
+  );
   useEffect(
     () =>
       subscribePlusTabRequests(() => {

@@ -36,6 +36,7 @@ import {
 } from '../../common/eqCuts';
 import { sanitizeSmartEqSettings } from '../../common/smartEq';
 import { isToneValues, toTone } from '../../common/tone';
+import { toPunch } from '../../common/punch';
 import onWindowMessage from './windowMessages';
 
 /**
@@ -67,6 +68,12 @@ export interface ILayersIpcDeps {
    * the A/B switch lets go of it rather than silently discarding the change.
    */
   applyingLayer: (layer: TApoLayer) => void;
+  /**
+   * The rack a curve brings with it, taken before the curve's flush so the
+   * two are written together (`engineServices.ts`). Without it the rack
+   * reaches the engine through its own message only.
+   */
+  stageOutputDsp?: (candidate: unknown) => void;
 }
 
 /**
@@ -82,6 +89,7 @@ export const registerLayersIpc = ({
   handleUpdate,
   handleError,
   applyingLayer,
+  stageOutputDsp,
 }: ILayersIpcDeps) => {
   onWindowMessage(ChannelEnum.RESET_EQ_MODE, async (event) => {
     state.eqMode = 'normal';
@@ -113,6 +121,20 @@ export const registerLayersIpc = ({
     }
     const next = { ...(state.eqCuts ?? DEFAULT_EQ_CUTS), [cut]: slope };
     state.eqCuts = hasEqCut(next) ? next : undefined;
+    await handleUpdate(event, channel, false, true);
+  });
+
+  // Punch, from its dial and its two shapes under Auto normalize: the
+  // output's own, saved into its profile as the cuts above are, because every
+  // flush renders an output from its saved profile (`punch.ts`).
+  onWindowMessage(ChannelEnum.SET_PUNCH, async (event, arg) => {
+    const channel = ChannelEnum.SET_PUNCH;
+    const punch = toPunch(arg?.[0]);
+    if (punch === undefined) {
+      handleError(event, channel, ErrorCode.INVALID_PARAMETER);
+      return;
+    }
+    state.punch = punch;
     await handleUpdate(event, channel, false, true);
   });
 
@@ -200,6 +222,9 @@ export const registerLayersIpc = ({
     const intensity: number = arg[1];
 
     const dspEq: unknown = arg[2];
+    // A preset's rack, sent with its curve (`dspEditAfter` in the window's
+    // store), taken only once the voicing is known good.
+    const rack: unknown = arg[3];
     if (
       typeof profileId === 'string' &&
       profileId.startsWith('dsp:') &&
@@ -220,6 +245,7 @@ export const registerLayersIpc = ({
         ...dspPresetVoicing(profileId.slice(4), clampPresetCurve(dspEq)),
         intensity,
       };
+      stageOutputDsp?.(rack);
       await handleUpdate(event, channel, false, true);
       return;
     }
@@ -251,6 +277,7 @@ export const registerLayersIpc = ({
         ? { apoOverride: state.voicing?.apoOverride }
         : {}),
     };
+    stageOutputDsp?.(rack);
 
     await handleUpdate(event, channel, false, true);
   });

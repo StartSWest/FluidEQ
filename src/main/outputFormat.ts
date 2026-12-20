@@ -185,5 +185,3 @@ export const createOutputFormats = (
     return { ok: true, channels };
   },
 });
-
-export type TOutputFormats = ReturnType<typeof createOutputFormats>;

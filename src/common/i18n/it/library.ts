@@ -61,6 +61,7 @@ const library: Partial<Dictionary> = {
   'library.roots.manage': 'Le tue cartelle',
   'library.rail.resize': 'Larghezza dell’elenco',
   'library.tree.more': 'Altre {count}…',
+  'library.tree.goToPlaying': 'Vai a ciò che sta suonando',
   'library.history': 'Indietro e avanti',
   'library.forward': 'Avanti',
   'library.length.minutes': '{minutes} min',
@@ -297,6 +298,9 @@ const library: Partial<Dictionary> = {
   'library.trackMenu': 'Altre azioni',
 
   'library.unplayable': 'FluidEQ non può riprodurre questo formato',
+  'library.unplayableSkipped': 'Impossibile riprodurre «{title}»: saltato',
+  'library.unplayableStopped':
+    'Impossibile riprodurre «{title}»: il file è danneggiato o mancante',
   'library.metadataError':
     'FluidEQ non è riuscito a leggere i tag di questo file.',
   'library.pending':
@@ -322,6 +326,7 @@ const library: Partial<Dictionary> = {
   'library.upNext.keepPlayingHint':
     'Quando la lista finisce, prosegui con altra musica dello stesso genere e poi con una sorpresa quando non ne resta',
   'library.upNext.surprise': 'Sorprendimi',
+  'library.upNext.surpriseBack': 'Torna a ciò che suonava',
   'library.upNext.surpriseHint':
     'Riproduci un brano a caso dalla tua libreria, poi altro dello stesso genere',
   'library.upNext.surpriseStart':
@@ -424,6 +429,14 @@ const library: Partial<Dictionary> = {
   'library.sound.turnOnSongs': 'Attiva Suoni dei brani',
   'library.sound.offWhere':
     'Puoi disattivarlo di nuovo in EQ automatico, nella pagina EQ.',
+  // A song's or an album's own preset, first in its own list.
+  'library.sound.ownSong': 'Quello proprio di questo brano',
+  'library.sound.ownAlbum': 'Quello proprio di questo album',
+  'library.sound.ownGone':
+    '{count} dei suoi filtri non sono in questo FluidEQ e non suonano.',
+  'library.sound.ownDelete': 'Elimina questo preset',
+  'library.sound.ownAdded':
+    'Questo FluidEQ ha {count} filtri più recenti di questa regolazione. Regolalo di nuovo per usarli.',
 };
 
 export default library;

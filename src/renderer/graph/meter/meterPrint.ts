@@ -78,6 +78,164 @@ const drawScale = (
 };
 
 /**
+ * Where the style's name stands: the foot of its chip, the widest the chip
+ * may be (the card it stands in), its height on one line and its ink. A
+ * second line adds its own height above.
+ */
+export interface IChipPlace {
+  bottom: number;
+  maxWidth: number;
+  height: number;
+  ink: string;
+  /**
+   * What the chip is filled with: a pack's plate colour, so a busy plate
+   * (Blueprint's grid, terrazzo's chips) does not run through the letters.
+   * Without one the chip is a faint tint of the ink over the window.
+   */
+  ground?: string;
+}
+
+/** The name as it is printed: its lines, their size and tracking, the chip's width. */
+export interface IChipFit {
+  lines: string[];
+  size: number;
+  spacing: number;
+  width: number;
+}
+
+/**
+ * The meter's foot under its strips, where the style's name stands: the
+ * chip on one line (14 px) or two, clear of the scale's -60 above it.
+ */
+export const METER_FOOT_BAND = 32;
+
+/** The chip's room either side of the name. */
+const CHIP_PAD = 12;
+
+/**
+ * The sizes and trackings a name is tried at, loosest first: 8 px with 1 px
+ * of tracking is the chip as designed; 6.5 px is the smallest still read at
+ * a glance.
+ */
+const CHIP_FITS: readonly (readonly [number, number])[] = [
+  [8, 1],
+  [8, 0.5],
+  [8, 0],
+  [7.5, 0],
+  [7, 0],
+  [6.5, 0],
+];
+
+/** How far a second line stands above the first, at a size. */
+export const chipLineStep = (size: number) => size + 1;
+
+type TMeasure = (text: string, size: number, spacing: number) => number;
+
+/** The two lines a name breaks into at a size, the widest the narrowest it can be. */
+const bestBreak = (
+  words: readonly string[],
+  size: number,
+  spacing: number,
+  measure: TMeasure,
+) =>
+  words
+    .slice(1)
+    .map((_, index) => {
+      const lines = [
+        words.slice(0, index + 1).join(' '),
+        words.slice(index + 1).join(' '),
+      ];
+      return {
+        lines,
+        width:
+          Math.max(...lines.map((line) => measure(line, size, spacing))) +
+          CHIP_PAD,
+      };
+    })
+    .reduce((best, next) => (next.width < best.width ? next : best));
+
+/**
+ * The name at the largest size and tracking whose chip fits `maxWidth`: on
+ * one line, else broken at a space into two, and past the smallest size, cut
+ * with an ellipsis (the meter's tooltip carries it whole). A pack's own name
+ * or a long translation ("PEGELMESSER HÖHENLINIENKARTE") was printed at 8 px
+ * whatever its length and ran off both sides of the 96 px column.
+ */
+export const fitChipName = (
+  name: string,
+  maxWidth: number,
+  measure: TMeasure,
+): IChipFit => {
+  const oneLine = CHIP_FITS.map(([size, spacing]) => ({
+    lines: [name],
+    size,
+    spacing,
+    width: measure(name, size, spacing) + CHIP_PAD,
+  })).find((fit) => fit.width <= maxWidth);
+  if (oneLine) {
+    return oneLine;
+  }
+  const words = name.split(/\s+/).filter(Boolean);
+  if (words.length > 1) {
+    const twoLines = CHIP_FITS.map(([size, spacing]) => ({
+      ...bestBreak(words, size, spacing, measure),
+      size,
+      spacing,
+    })).find((fit) => fit.width <= maxWidth);
+    if (twoLines) {
+      return twoLines;
+    }
+  }
+  const [size, spacing] = CHIP_FITS[CHIP_FITS.length - 1];
+  const fits = (text: string) =>
+    measure(text, size, spacing) + CHIP_PAD <= maxWidth;
+  const cut = (line: string) => {
+    if (fits(line)) {
+      return line;
+    }
+    const characters = Array.from(line);
+    const shortened = (keep: number) =>
+      `${characters.slice(0, keep).join('').trimEnd()}\u2026`;
+    let keep = characters.length - 1;
+    while (keep > 0 && !fits(shortened(keep))) {
+      keep -= 1;
+    }
+    return shortened(keep);
+  };
+  const lines =
+    words.length > 1
+      ? bestBreak(words, size, spacing, measure).lines.map(cut)
+      : [cut(name)];
+  return {
+    lines,
+    size,
+    spacing,
+    width: Math.min(
+      maxWidth,
+      Math.max(...lines.map((line) => measure(line, size, spacing))) + CHIP_PAD,
+    ),
+  };
+};
+
+/** Where the chip lies, centred on `centreX`, its foot on the place's. */
+export const layoutChip = (
+  name: string,
+  place: IChipPlace,
+  centreX: number,
+  measure: TMeasure,
+) => {
+  const fit = fitChipName(name, place.maxWidth, measure);
+  const height = place.height + (fit.lines.length - 1) * chipLineStep(fit.size);
+  return {
+    fit,
+    x: centreX - fit.width / 2,
+    y: place.bottom - height,
+    width: fit.width,
+    height,
+  };
+};
+
+/**
  * The style's name as a small chip under the strips: a pill with the name
  * in it, in the same quiet ink as the scale. It was bare 11px capitals, the
  * loudest text in the column for the one thing there that is furniture.
@@ -86,32 +244,56 @@ const drawStyleChip = (
   context: CanvasRenderingContext2D,
   name: string,
   centreX: number,
-  bottomY: number,
-  ink: string,
+  place: IChipPlace,
 ) => {
   context.save();
-  context.font = '700 8px system-ui, sans-serif';
-  if ('letterSpacing' in context) {
-    context.letterSpacing = '1px';
-  }
+  const setType = (size: number, spacing: number) => {
+    context.font = `700 ${size}px system-ui, sans-serif`;
+    if ('letterSpacing' in context) {
+      context.letterSpacing = `${spacing}px`;
+    }
+  };
+  const chip = layoutChip(name, place, centreX, (text, size, spacing) => {
+    setType(size, spacing);
+    return context.measureText(text).width;
+  });
+  setType(chip.fit.size, chip.fit.spacing);
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  const width = context.measureText(name).width + 14;
-  const height = 14;
-  const x = centreX - width / 2;
-  const y = bottomY - height;
   context.beginPath();
-  context.roundRect(x, y, width, height, height / 2);
+  context.roundRect(
+    chip.x,
+    chip.y,
+    chip.width,
+    chip.height,
+    Math.min(chip.height, place.height) / 2,
+  );
+  if (place.ground) {
+    context.globalAlpha = 0.92;
+    context.fillStyle = place.ground;
+    context.fill();
+  }
   context.globalAlpha = 0.06;
-  context.fillStyle = ink;
+  context.fillStyle = place.ink;
   context.fill();
   context.globalAlpha = 0.22;
-  context.strokeStyle = ink;
+  context.strokeStyle = place.ink;
   context.lineWidth = 1;
   context.stroke();
-  context.globalAlpha = 0.7;
-  context.fillStyle = ink;
-  context.fillText(name, centreX, y + height / 2 + 0.5);
+  context.globalAlpha = place.ground ? 0.9 : 0.7;
+  context.fillStyle = place.ink;
+  // The tracking follows every letter, the last included: half of it back
+  // keeps the word centred in its pill.
+  const step = chipLineStep(chip.fit.size);
+  const firstY =
+    chip.y + chip.height / 2 - ((chip.fit.lines.length - 1) * step) / 2 + 0.5;
+  chip.fit.lines.forEach((line, index) => {
+    context.fillText(
+      line,
+      centreX + chip.fit.spacing / 2,
+      firstY + index * step,
+    );
+  });
   context.restore();
 };
 
@@ -133,6 +315,11 @@ export interface IMeterPrint {
   letters: readonly string[];
   /** Absent while the meter is off. */
   styleName: string | undefined;
+  /**
+   * Where the name stands; by default at the foot of the box, as wide as
+   * the box, in `ink`. A pack-drawn meter puts it inside its plate.
+   */
+  chip?: IChipPlace;
   ink: string;
   /** The ceiling's colour: the over zone's, as this window draws it. */
   ceiling: string;
@@ -206,8 +393,12 @@ export const drawMeterPrint = (
       context,
       print.styleName,
       print.boxWidth / 2,
-      print.boxHeight - 3,
-      print.ink,
+      print.chip ?? {
+        bottom: print.boxHeight - 3,
+        maxWidth: print.boxWidth - 4,
+        height: 14,
+        ink: print.ink,
+      },
     );
   }
 };

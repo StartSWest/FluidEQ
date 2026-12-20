@@ -84,6 +84,15 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
   }
 }
 
+// On the pages whose header is a 48px row beside the rail's head, the
+// handle starts under it, as the line it sits on does: its grip lit through
+// the header (Ivan, 2026-12-18: "no splitter leaking into the header").
+:is(.mic-page, .gaming-lab, .library-workspace, .video-browser, .remote-audio)
+  > .studio-rail-slot:not(.is-under-bar)
+  + .library-rail__splitter {
+  margin-top: 48px;
+}
+
 // UNDER A BAR (`StudioRailUnderBar`): the page's bar crosses the whole card
 // in its first row and holds the pin and the name, so the rail and its
 // splitter start in the second, and its places start where a headed rail's
@@ -106,9 +115,15 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
   overflow: hidden;
   border-right: 1px solid $studio-hair;
   background: none;
+  // Pinned from the folded rail open over the page, the slot widens and
+  // pushes the page while the rail already stands at its width: it keeps
+  // the menus' floor until the slot has caught up, so the page moving under
+  // it never shows through (Ivan, 2026-12-17: "I don't like seeing the
+  // content under the pane while it expands and pushes the content").
   transition:
     width var(--rail-settle) $ease-out 60ms,
-    border-color var(--rail-settle) $ease-out;
+    border-color var(--rail-settle) $ease-out,
+    background-color 0s linear var(--rail-move);
 }
 
 // The pin in the glyphs' column, the rail's name after it where the places'
@@ -125,6 +140,7 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
 
 // The page's name (`studio-rail-title`), the same on every page that has a
 // rail; anything the page puts beside it (the DSP's rate) inherits its line.
+
 // No pin in front of the fixed rail's name: it starts where the names of
 // the places under it do, the list's 10px and a row's 10px in.
 .studio-rail-slot.is-fixed .studio-rail__head {
@@ -177,37 +193,26 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
 
 // THE FIRST GROUP'S NAME, under the page's: what the places below are ("Your
 // games · 3", "Your mix"), in the Library's spaced capitals, as the DSP's
-// "Source level" stands under "DSP". Folded it gives its line back, so the
-// glyphs pack under the pin (the DSP's group headings do the same,
-// `_dspStudio.scss`), and it slides back in as the rail opens over the page.
+// "Source level" stands under "DSP". Folded it keeps its line, hidden, so
+// nothing under it moves when the rail opens (Ivan, 2026-12-17: "I don't like that when I expand they move down, I
+// want it as in Plus: leave the space so the items that don't show when
+// collapsed don't move them").
 .studio-rail__lead {
-  max-height: 4rem;
-  overflow: hidden;
   padding: 12px 10px 6px;
   @include studio-rail-heading;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  transition:
-    max-height var(--rail-settle) $ease-out,
-    padding var(--rail-settle) $ease-out,
-    color var(--rail-settle) ease-out;
+  // One line, cut at its end (Ivan, 2026-12-17: "none of those can wrap onto two lines; they have to
+  // be responsive, show the ellipsis and keep the icons").
+  @include truncate;
+  transition: color var(--rail-settle) ease-out;
 
   @include folded-at-rest {
-    max-height: 0;
-    padding-block: 0;
     color: transparent;
-    transition:
-      max-height 90ms ease-out,
-      padding 90ms ease-out,
-      color 90ms ease-out;
+    transition: color 90ms ease-out;
   }
 
   @include folded-open {
-    transition:
-      max-height var(--rail-move) $ease-out $rail-reveal-delay,
-      padding var(--rail-move) $ease-out $rail-reveal-delay,
-      color var(--rail-settle) ease-out
-        calc(#{$rail-reveal-delay} + var(--rail-move) * 0.4);
+    transition: color var(--rail-settle) ease-out
+      calc(#{$rail-reveal-delay} + var(--rail-move) * 0.4);
   }
 }
 
@@ -233,15 +238,48 @@ $rail-glyph-centre: math.div($studio-rail-folded, 2);
     background: $surface-menu-floor;
   }
 
-  > .studio-rail:not(:hover):not(:has(:focus-visible)) {
+  // No scrollbar on a folded rail, at rest or opened over the page (the
+  // wheel still scrolls it): while it widened, its words wrapped at the
+  // narrow width, the places ran taller than the rail and a scrollbar
+  // flashed for a frame before it settled (Ivan, 2026-12-17, of the Mic
+  // page: "a scroll shows for a millisecond and then it expands").
+  //
+  // And laid out at the open rail's width, clipped by the folded one: every
+  // row keeps the height it has open, so nothing moves as the rail widens
+  // (Ivan, 2026-12-17: "I don't like that when I expand they move down, I
+  // want it as in Plus: leave the space so the items that don't show when
+  // collapsed don't move them").
+  .studio-rail__body {
+    width: $rail-open;
+    scrollbar-width: none;
+  }
+
+  // Closing, its floor fades with the width: it went at the end of the move
+  // all at once, a flash as the rail finished folding (Ivan, 2026-12-17:
+  // "when it is closing there is a strange flash right as it finishes").
+  :not(:has(.studio-rail__pin:hover))
+    > &
+    > .studio-rail:not(:hover):not(:has(:focus-visible)) {
     width: $studio-rail-folded;
     background: none;
+    transition:
+      width var(--rail-settle) $ease-out 60ms,
+      border-color var(--rail-settle) $ease-out,
+      background-color var(--rail-settle) $ease-out 60ms;
   }
 
   // Open over the page: a menu's material and a menu's edge, and nothing
   // under it (Ivan, 2026-09-27: "like the dropdown menus").
-  > .studio-rail:is(:hover, :has(:focus-visible)) {
-    border-right-color: color-mix(in srgb, $edge-tint 14%, transparent);
+  & > .studio-rail:is(:hover, :has(:focus-visible)),
+  :has(.studio-rail__pin:hover) > & > .studio-rail {
+    // A page that draws its rail's line from under the head's band says so
+    // with `--rail-open-edge`, and its floating rail keeps that line too
+    // instead of an edge up through the head (Ivan, 2026-12-17: "when it is
+    // floating it shows the border at the top, in the header; remove it").
+    border-right-color: var(
+      --rail-open-edge,
+      color-mix(in srgb, $edge-tint 14%, transparent)
+    );
     transition:
       width var(--rail-move) $ease-out $rail-reveal-delay,
       border-color var(--rail-settle) $ease-out $rail-reveal-delay;

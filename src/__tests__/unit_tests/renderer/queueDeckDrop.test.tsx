@@ -93,6 +93,8 @@ const Publisher = () => {
     cycleRepeat: () => undefined,
     jumpToQueuePosition,
     surprise: () => Promise.resolve(null),
+    canReturn: false,
+    returnToList: () => undefined,
     addFiles,
     moveUpNext,
     removeUpNextAt: () => undefined,

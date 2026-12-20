@@ -1,0 +1,209 @@
+/* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
+
+@use 'color' as *;
+@use 'dialog' as dialog;
+@use 'theme' as *;
+
+// The first launch's choice of parts (`FeaturesWelcome`), straight after the
+// licence notice and drawn the same way: a rail with the question, a body
+// with the three presets as cards and every part's switch one press away.
+
+// Under the licence notice (5100), over everything else that opens itself.
+.features-welcome-backdrop {
+  @include dialog.backdrop(5090);
+}
+
+.dialog-frame.features-welcome {
+  @include dialog.size(940px, 680px);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.features-welcome__body {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.features-welcome__cards {
+  display: grid;
+  gap: 8px;
+}
+
+// One card: the dot and the name on the first line, what it keeps under
+// them, and the bar's glyphs at the right across both lines.
+.features-welcome__card {
+  display: grid;
+  align-items: center;
+  gap: 3px 10px;
+  grid-template-areas:
+    'dot name glyphs'
+    '. says glyphs';
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  padding: 12px 14px;
+  border: 1px solid $border-field;
+  border-radius: $radius-s;
+  background: $surface-card;
+  color: $text-muted;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: $transition-control;
+
+  &:hover {
+    border-color: color-mix(in srgb, $secondary-light 34%, transparent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px $focus-edge;
+  }
+
+  &.is-chosen {
+    @include button-face-lit($weight: null);
+    border-radius: $radius-s;
+  }
+}
+
+.features-welcome__radio {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  grid-area: dot;
+  border: 1.4px solid color-mix(in srgb, $text-muted 75%, transparent);
+  border-radius: 50%;
+
+  .is-chosen > & {
+    border-color: $secondary-default;
+
+    &::after {
+      position: absolute;
+      inset: 2.2px;
+      border-radius: 50%;
+      background: $secondary-default;
+      content: '';
+    }
+  }
+}
+
+.features-welcome__card-name {
+  grid-area: name;
+  color: $text-primary;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+}
+
+.features-welcome__card-says {
+  grid-area: says;
+  color: $text-muted;
+  font-size: $text-small;
+  line-height: 1.35;
+}
+
+// The parts each preset keeps: the bar's own glyphs, the ones it leaves out
+// drawn faintly. Wraps under a long name in a narrow window rather than
+// pushing the card wider.
+.features-welcome__glyphs {
+  display: flex;
+  max-width: 230px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  grid-area: glyphs;
+}
+
+.features-welcome__glyph {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-xs;
+  background: color-mix(in srgb, $secondary-default 14%, transparent);
+  color: $secondary-light;
+
+  .menu-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  &.is-fixed {
+    background: color-mix(in srgb, $secondary-default 26%, transparent);
+  }
+
+  &.is-out {
+    background: transparent;
+    color: $text-faint;
+    opacity: 0.4;
+  }
+}
+
+.features-welcome__each-key {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: $radius-xs;
+  background: none;
+  color: $text-accent;
+  font: inherit;
+  font-size: $text-small;
+  font-weight: $weight-semibold;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px $focus-edge;
+  }
+}
+
+.features-welcome__each {
+  display: grid;
+  gap: 0 18px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  border-top: dialog.$seam;
+}
+
+.features-welcome__row {
+  display: grid;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  border-bottom: dialog.$seam;
+  color: $text-muted;
+
+  > .menu-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  label {
+    display: grid;
+    gap: 1px;
+    cursor: pointer;
+  }
+
+  &.is-off > .menu-icon {
+    opacity: 0.35;
+  }
+}
+
+.features-welcome__row-name {
+  color: $text-primary;
+  font-size: $text-body;
+
+  .is-off & {
+    color: $text-faint;
+  }
+}
+
+.features-welcome__row-stops {
+  color: $text-faint;
+  font-size: $text-micro;
+}

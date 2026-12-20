@@ -124,6 +124,8 @@ const dsp = {
     'Buffer segnalati dal motore alla frequenza attuale. Windows, dispositivo e rete sono esclusi.',
   'dsp.latency.gameNote':
     'La modalità gioco riduce i buffer evitabili. Gli effetti attivi possono richiedere ritardo. Disattivala per ripristinare l’elaborazione normale.',
+  'dsp.latency.zeroNote':
+    'Un filtro attivo che non aggiunge ritardo compare con 0 ms. Un filtro spento esce dalla catena e non compare.',
   'dsp.latency.stage.guard': 'Protezione dei picchi dell’equalizzatore',
   'dsp.latency.stage.curves': 'Curve di correzione',
   'dsp.scope.useFluid': 'Usa il Motore FluidEQ',
@@ -145,6 +147,7 @@ const dsp = {
     'Allinea i passaggi di tre secondi più forti prima degli effetti, entro i limiti di picco e guadagno. I passaggi deboli mantengono il livello relativo. La Libreria misura il file; Live apprende durante la riproduzione.',
   'dsp.normalizer.mode': 'Modalità di normalizzazione',
   'dsp.rail.levelGroup': 'Livello della sorgente',
+  'dsp.rail.headsetGroup': 'Cuffie',
   'dsp.rail.filtersGroup': 'Filtri',
   'dsp.rail.outputGroup': 'Livello di uscita',
   'dsp.rail.turnOff': 'Disattiva {name}',
@@ -426,7 +429,7 @@ const dsp = {
   'dsp.eq.gain': 'Guadagno',
   'dsp.eq.character': 'Carattere',
   'dsp.eq.subsonic': 'Subsonico',
-  'dsp.eq.fuzz': 'Fuzz',
+  'dsp.eq.saturation': 'Saturazione',
   'dsp.eq.monoBelow': 'Mono sotto',
   'dsp.eq.phase': 'Fase',
   'dsp.eq.phaseOff': 'Spento',
@@ -849,6 +852,14 @@ const dsp = {
     'L’audio viene inviato senza elaborazione. Gli effetti vengono applicati sul PC ricevente.',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': 'Microfono',
+  'dsp.chainUpdate.button': 'Aggiorna',
+  'dsp.chainUpdate.hint': 'Aggiorna {name} con il suono che sta suonando ora',
+  'dsp.chainUpdate.title': 'Aggiornare {name}?',
+  'dsp.chainUpdate.body':
+    '{name} diventa il suono che sta suonando ora e non risulta più modificato.',
+  'dsp.chainUpdate.warning':
+    'Il contenuto precedente viene sostituito. I preset di FluidEQ non vengono mai cambiati.',
+  'dsp.chainUpdate.done': '{name} aggiornato.',
 };
 
 export default dsp;

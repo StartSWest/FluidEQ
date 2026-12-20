@@ -134,7 +134,7 @@ const tour26 = {
   'tour.v26.colours.point2': 'ख़ुद विंडो, जैसी वह उन रंगों में दिखेगी।',
   'tour.v26.colours.point3':
     'अपने आप सीन के अपने रंग फिर से ढूँढता है, और रीसेट उन्हें वापस लाता है।',
-  'tour.v26.colours.open': 'सीन खोलें',
+  'tour.v26.colours.open': 'स्टोर खोलें',
   'tour.v26.plus.name': 'Plus',
   'tour.v26.plus.subtitle': 'गैलरी का हर सीन',
   'tour.v26.plus.kicker': 'सीन · PLUS',
@@ -147,7 +147,7 @@ const tour26 = {
     'Plus लें, मासिक या सालाना, भुगतान आपके ब्राउज़र में Stripe के पेज पर।',
   'tour.v26.plus.point3':
     'एक क्रेडिट एक सीन हमेशा के लिए रखता है, Plus के साथ या उसके बिना।',
-  'tour.v26.plus.open': 'सीन खोलें',
+  'tour.v26.plus.open': 'स्टोर खोलें',
 
   'tour.v26.publish.name': 'दबाते ही प्रकाशित',
   'tour.v26.publish.subtitle': 'प्रीव्यू ख़ुद रिकॉर्ड होता है',
@@ -160,7 +160,7 @@ const tour26 = {
     'आपकी लिखी पंक्ति भेजे जाने से पहले हर भाषा में अनुवादित होती है।',
   'tour.v26.publish.point3':
     'भेजें प्रीव्यू क्लिप रिकॉर्ड करता है, ताकि प्रकाशन कभी आपकी राह न देखे।',
-  'tour.v26.publish.open': 'सीन खोलें',
+  'tour.v26.publish.open': 'स्टोर खोलें',
 
   'tour.v26.alsoScenes': '2.6 में यह भी',
   'tour.v26.alsoScenes.auto':

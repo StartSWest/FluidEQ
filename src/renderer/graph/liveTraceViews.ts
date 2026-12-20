@@ -17,6 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import { analysisNeeds, type TAnalysisStyle } from 'common/graphAnalysis';
+import { printsLookTexture } from 'common/lookSettings';
 import {
   canGraphGlow,
   type GraphStyle,
@@ -60,6 +61,7 @@ import { readLookInput } from './engineLooks/lookInput';
 import { type ILookTuning, type IResolvedLook } from '../../common/customLooks';
 import { type IChartPointData } from './ChartController';
 import { getGraphAnalyserSlope } from '../utils/graphScaleSettings';
+import { FILL_DEPTH } from './analysis/spectrumPaint';
 import { type IAnalysisChannels } from './analysis/useAnalysisChannels';
 import { type IEngineLookInput } from './engineLooks/engineLookInput';
 import { writeLookTexture } from './engineLooks/lookTexture';
@@ -225,6 +227,8 @@ export const drawMeasuringFrame = ({
     ...(texturePose ? { texturePose } : {}),
     tilt: getGraphAnalyserSlope(),
     colours: viewColours,
+    // The window's colours are kept deeper in a body; a look's own are not.
+    fillDepth: own.length > 0 ? 0 : FILL_DEPTH,
     mateColours: ramps ? ramps.mate : mateColours,
     palette: viewPalette,
     edge: {
@@ -264,7 +268,7 @@ export const drawMeasuringFrame = ({
     lettered = false;
     if (read) {
       const input = engineInputFor(chosen);
-      readAnalysisLookInput(input, read.readings, { width, height });
+      readAnalysisLookInput(input, chosen, read.readings, { width, height });
       moved = step(read.readings, request.state, input) || read.moving;
       if (!isHanding) {
         read.readings.forEach((reading) => {
@@ -382,7 +386,14 @@ export const drawSceneViewFrame = ({
     if (read) {
       const input = engineInputFor(chosen);
       readLookInput(input, read.reading);
-      writeLookTexture(input, tuning, ratio, plot, texturePose);
+      writeLookTexture(
+        input,
+        tuning,
+        printsLookTexture(chosen, tuning.filled),
+        ratio,
+        plot,
+        texturePose,
+      );
       moved = step(read.reading, sceneViewRef.current, input) || read.moving;
     }
     if (isHanding) {

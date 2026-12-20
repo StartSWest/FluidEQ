@@ -51,7 +51,6 @@ const show = (lookId: string, onStep = jest.fn()) =>
     <I18nProvider>
       <GraphGallery
         selectedLookId={lookId}
-        isDisabled={false}
         isIdle={false}
         onStep={onStep}
         onChoose={jest.fn()}

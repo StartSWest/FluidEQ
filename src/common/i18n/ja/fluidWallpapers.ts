@@ -6,7 +6,6 @@ const fluidWallpapers = {
   'fluidWallpapers.open': 'FluidWallpapers を開く',
   'fluidWallpapers.get': 'FluidWallpapers を入手',
   'fluidWallpapers.menu.ask': 'シーンをデスクトップに表示しますか？',
-  'fluidWallpapers.card.title': '壁紙は FluidWallpapers で',
   'fluidWallpapers.card.line':
     'シーンをデスクトップに、すべてのモニターに。同じ Plus、同じアカウントで使えます。',
   'fluidWallpapers.moved.title':

@@ -38,6 +38,7 @@ const mockAccount: IAccountState = {
 };
 
 jest.mock('../../../renderer/account/accountStore', () => ({
+  getAccountSignIns: () => 0,
   getAccountSnapshot: () => mockAccount,
   useAccount: () => mockAccount,
   subscribeAccount: () => () => undefined,
@@ -107,9 +108,17 @@ describe('the bar over the gallery', () => {
     expect(
       within(bar).getByRole('searchbox', { name: en['plus.gallery.search'] }),
     ).toBeInTheDocument();
-    // The categories stand in it with the search, the switch among them.
+    // The categories' key and the choice of app stand in it with the search.
     expect(
-      within(bar).getByRole('group', { name: en['plus.gallery.categories'] }),
+      within(bar).getByRole('button', {
+        name: en['plus.gallery.allCategories'],
+      }),
+    ).toBeInTheDocument();
+    // The choice of app is one key with its menu since 2026-12-17.
+    expect(
+      within(bar).getByRole('button', {
+        name: `${en['plus.gallery.app']}: FluidEQ`,
+      }),
     ).toBeInTheDocument();
     const name = within(bar).getByRole('heading', {
       name: en['plus.visualizers.title'],

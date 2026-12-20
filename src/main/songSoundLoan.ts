@@ -71,10 +71,6 @@ export const ownState = (state: IState): IState => {
 export const ownPreset = (preset: IPresetV2, state: IState): IPresetV2 =>
   state.songSoundLoan ? { ...preset, ...state.songSoundLoan } : preset;
 
-/** The preset the machine is playing for the listener, lent song or not. */
-export const ownVoicing = (state: IState): IVoicingSettings | undefined =>
-  state.songSoundLoan ? state.songSoundLoan.voicing : state.voicing;
-
 /**
  * The preset's curve a sound is put on with.
  *

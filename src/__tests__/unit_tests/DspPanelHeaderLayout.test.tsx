@@ -152,4 +152,22 @@ describe('DSP processor headers', () => {
     expect(strip.querySelector(':scope > .labelled-knob')).toBeNull();
     expect(strip.querySelector(':scope > .button')).toBeNull();
   });
+
+  it('leads the band’s controls with its own Saturation, a group of its own', () => {
+    const { container } = renderPanel();
+    openPage(container, 'Equaliser', 'dsp-eq');
+    const strip = container.querySelector('.dsp-eq-strip') as HTMLElement;
+    const first = strip.firstElementChild as HTMLElement;
+    expect(first).toHaveClass('dsp-eq-band-drive');
+    expect(
+      within(first).getByRole('slider', { name: 'Saturation' }),
+    ).toBeInTheDocument();
+    // The stage's own dial keeps its place with the global tone dials.
+    const global = container.querySelector(
+      '.dsp-eq-global-controls',
+    ) as HTMLElement;
+    expect(
+      within(global).getByRole('slider', { name: 'Saturation' }),
+    ).toBeInTheDocument();
+  });
 });

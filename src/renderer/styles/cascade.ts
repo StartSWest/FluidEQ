@@ -42,6 +42,8 @@ import './Rainbow.scss';
 // The header's logo and name ("Signal"): over `.brand-mark`, and with
 // Rainbow mode's own turn for them.
 import './SignalBrand.scss';
+// The titlebar's camera, and the picture in its dialog.
+import './CaptureKey.scss';
 import './BandMenu.scss';
 import './ArrowButton.scss';
 import './NumberInput.scss';
@@ -51,6 +53,8 @@ import './FrequencyBand.scss';
 import './MainContent.scss';
 // The EQ page's tabs under its graph, over the page's own rules.
 import './EqLayers.scss';
+// The same tabs on the graph's card under every other page.
+import './GraphCard.scss';
 import './MultiSelect.scss';
 import './Spinner.scss';
 import './Button.scss';
@@ -78,6 +82,10 @@ import './AnimatedHeight.scss';
 // page's own rules for its rail win the ties.
 import './StudioRail.scss';
 import './Dsp.scss';
+// The one plate under the equaliser's and the rack's pages, after the
+// column's cards (`App.scss`), the tab rows (`EqLayers.scss`,
+// `GraphCard.scss`) and the rack's page, whose faces it takes over.
+import './DevicePlate.scss';
 // The Gaming Lab's frame and rail (`GamingLabFrame`), after the rail and the
 // rack it borrows, so its page's rules stand over theirs.
 import './GamingLab.scss';
@@ -94,8 +102,6 @@ import './BandLabels.scss';
 import './RestartAudioDialog.scss';
 import './SupportPet.scss';
 import './MemoryTrace.scss';
-import './ShareScore.scss';
-import './RhythmGame.scss';
 import './Support.scss';
 import './SupportNote.scss';
 import './ShareFluidEq.scss';
@@ -154,10 +160,23 @@ import './StudioChat.scss';
 import './StudioChatReply.scss';
 import './StudioChatComposer.scss';
 import './StudioChatPop.scss';
+import './StudioChatAdd.scss';
+import './StudioIdeaBoard.scss';
 import './StudioChatAsk.scss';
 import './StudioChatPast.scss';
 import './StudioChatSketch.scss';
 import './StudioChatAccounts.scss';
+// Tune with AI: the Studio's chat on the DSP page, over the Studio chat's
+// own rules.
+import './SoundPins.scss';
+import './SoundCard.scss';
+import './SoundChat.scss';
+// The tabs of the records being tuned at once, over the chat they switch.
+import './SoundTuningTabs.scss';
+// Use your own AI in the same pane, after the chat whose classes it reuses.
+import './SoundAgent.scss';
+import './SoundAgentHowTo.scss';
+import './SmartEq.scss';
 // The Studio's full screen: the stage, the work and the chat it lays over
 // one another, after every sheet whose rules it answers.
 import './StudioFullscreen.scss';
@@ -178,6 +197,10 @@ import './Modal.scss';
 import './BugReport.scss';
 import './AudioTroubleshooter.scss';
 import './SideBar.scss';
+// After the side bar they answer: Punch's dial under Auto normalize, then the
+// small-screen sizes, which take room back from both.
+import './SideBarPunch.scss';
+import './SideBarSmallScreen.scss';
 import './VideoBrowser.scss';
 // Online Media's search field, its rail (after `StudioRail.scss`, whose rows
 // it draws) and its notices over the page.
@@ -232,11 +255,15 @@ import './LabelledKnob.scss';
 import './DspRoom.scss';
 import './LanguagePicker.scss';
 import './ActionsMenu.scss';
+// The menu's Features column, after the menu it sits in.
+import './FeaturesSection.scss';
 import './SongEqNotice.scss';
 import './PlusTermsNotice.scss';
 import './SceneReviewNotice.scss';
 import './MemberNotice.scss';
 import './StarterWelcome.scss';
+// The first launch's Features step, beside the other first-run welcome.
+import './FeaturesWelcome.scss';
 import './SceneReviewMark.scss';
 import './ProfileRecoveredNotice.scss';
 import './SceneAnnouncement.scss';
@@ -271,6 +298,9 @@ import './ScenePointerLayer.scss';
 import './SceneColumn.scss';
 import './EngineTroubleNotice.scss';
 import './EngineUpdateNotice.scss';
+// A new look's notice (its pictures, several looks in one), before the stack
+// that places it.
+import './NewLookNotice.scss';
 // The stack every notice above is drawn in, after the sheets of the notices
 // it places.
 import './NoticeDock.scss';
@@ -291,6 +321,40 @@ import './OutputSpatialSound.scss';
 // the gallery's card and the notice for the one who used them, over the
 // menu, the gallery and the dialog frame they sit in.
 import './FluidWallpapersPointers.scss';
+// The sliders' handles and the knobs a listener picks (the menu's Controls),
+// the Store's among them: over the sliders, the amp's faders, the knobs and
+// the switches they draw on, so last.
+import './SliderCaps.scss';
+import './ControlsPack.scss';
+import './ControlsPicker.scss';
+// What a worn window theme gives the shell, after every sheet of the shell
+// and the plate, whose ties both have to win: its side columns' own
+// surfaces, then the frame that makes the columns three panes between the
+// window's two rails. `ThemeSides.scss` reached the window only through
+// `App.tsx`, after this whole list; it is listed where that put it.
+import './ThemeSides.scss';
+import './ThemeFrame.scss';
+import './ThemeSurfaceInk.scss';
+// The frame a theme makes of the window's title bar, transport bar, tabs and
+// name, after the frame of panes whose rails it dresses.
+import './ThemeRails.scss';
+// The theme's mark on the rack's choices and switches, after the switch, the
+// segments and the stage's own sheets, whose faces it replaces.
+import './ThemeDspControls.scss';
+// The theme's dress for every control in the window: only variables, which
+// the faces read (`_dress.scss`), so its place settles no tie.
+import './ThemeControls.scss';
+// What is lit, in the plate's metal: over the marks' dress, so after it.
+import './ThemeLit.scss';
+// The corners and scrollbars a theme's panes take (`ThemeScrollCorners.scss`),
+// over the frame's panes and the window's own scrollbars. It reached the
+// window only through `App.tsx`, after this whole list; it is listed here,
+// after every theme sheet, where that put it.
+import './ThemeScrollCorners.scss';
+// The frame a theme gives what floats: menus, tips, dialogs, notices
+// (`ThemeFloats.scss`). Only variables, which the surfaces' mixins read, so
+// its place settles no tie.
+import './ThemeFloats.scss';
 // After the window's own sheets: the tooltip layer is installed by
 // `index.tsx` once the whole tree is imported, and its bubble floats over
 // every surface. The crash screen stays last of all.

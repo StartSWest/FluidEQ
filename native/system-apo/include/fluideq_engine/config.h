@@ -70,6 +70,8 @@ struct Band {
   double quality;
   bool user_eq = false;
   bool curve_layer = false;
+  /** From a layer's own file, which the status names (`Chain::layers`). */
+  bool layer_named = false;
   /**
    * Built analog-matched (`feq_biquad_coefficients_matched`) rather than from
    * the cookbook: FluidEQ's own bands, which were drawn on a graph of the
@@ -103,6 +105,9 @@ constexpr size_t kMaxChainBands = 256;
 constexpr size_t kMaxGraphicCurves = 32;
 constexpr size_t kMaxGraphicPoints = 16384;
 
+/** The most Punch a config can ask for, in dB. The app's dial stops at 9. */
+inline constexpr double kPunchMaxDb = 12.0;
+
 /** Everything Equalizer APO would apply to one endpoint, once resolved. */
 struct Chain {
   // Empty when no `Convolution:` line applied. Absolute: a relative one on
@@ -121,6 +126,16 @@ struct Chain {
    * in one FIR with one delay.
    */
   std::vector<std::vector<GraphicPoint>> graphic_curves;
+  /**
+   * The layers that brought a band or a curve, by the name the status says
+   * them under, once each, in file order: `driver`, `headset`, `curve` (a
+   * preset's) and `smart`. Read from the layer file's own name,
+   * `fluideq-<output>-<word>.txt`, which the app writes one layer to,
+   * whichever group it plays in (the headset correction in the curves', the
+   * others with Your EQ). For the delay menu, which lists every filter that
+   * is on (`Graph::active_stages`); nothing about the sound is decided by it.
+   */
+  std::vector<std::string> layers;
   std::vector<std::vector<GraphicPoint>> comparison_curves;
   std::vector<std::vector<GraphicPoint>> eq_graphic_curves;
   bool minimum_curve_phase = true;
@@ -147,6 +162,15 @@ struct Chain {
    * on a loud rock master measured through this engine.
    */
   double auto_preamp_start_db = 0.0;
+  /**
+   * Punch, `# FluidEQPunch: <dB> <TIGHT|BREATHE>`: how far over where the
+   * peaks fit Auto normalize holds the level, 0 to `kPunchMaxDb`, for the
+   * final limiter to take on every peak, and how the gain comes back after
+   * each (`OutputGuard::set_punch`). Only heard with Auto normalize on. An
+   * engine older than the line reads it as the comment it is.
+   */
+  double punch_db = 0.0;
+  bool punch_breathe = false;
   bool output_guard = false;
   bool stable_graphic = false;
   /**

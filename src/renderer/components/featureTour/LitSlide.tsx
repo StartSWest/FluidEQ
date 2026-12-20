@@ -23,11 +23,30 @@ export type TLitPrefix =
   | 'tour.v26.looks'
   | 'tour.v26.colours'
   | 'tour.v26.plus'
-  | 'tour.v26.publish';
+  | 'tour.v26.publish'
+  | 'tour.v27.autoNormalize'
+  | 'tour.v27.tune'
+  | 'tour.v27.record'
+  | 'tour.v27.smart'
+  | 'tour.v27.pages'
+  | 'tour.v27.knobEq'
+  | 'tour.v27.saturation'
+  | 'tour.v27.gaming'
+  | 'tour.v27.output'
+  | 'tour.v27.mic'
+  | 'tour.v27.library'
+  | 'tour.v27.features'
+  | 'tour.v27.store'
+  | 'tour.v27.themes'
+  | 'tour.v27.grid'
+  | 'tour.v27.editLook'
+  | 'tour.v27.ideas'
+  | 'tour.v27.favourites'
+  | 'tour.v27.studio';
 
 const POINTS = [1, 2, 3] as const;
 
-type TSuffix =
+export type TLitKey =
   'kicker' | 'title' | 'lead' | 'open' | `point${(typeof POINTS)[number]}`;
 
 interface ILitSlideProps {
@@ -54,7 +73,7 @@ export default function LitSlide({
   also,
 }: ILitSlideProps) {
   const { t } = useTranslation();
-  const key = (suffix: TSuffix): TranslationKey => `${prefix}.${suffix}`;
+  const key = (suffix: TLitKey): TranslationKey => `${prefix}.${suffix}`;
 
   return (
     <div className={`tour-slide tour-lit${isTall ? ' tour-lit--tall' : ''}`}>

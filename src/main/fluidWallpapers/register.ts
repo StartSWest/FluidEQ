@@ -13,14 +13,11 @@ import {
 } from 'electron';
 import log from 'electron-log';
 import {
-  FLUIDWALLPAPERS_APP_LINK,
   FLUIDWALLPAPERS_CHANNELS,
   FLUIDWALLPAPERS_DOWNLOAD,
-} from '../../common/fluidWallpapers';
-import {
   FLUIDWALLPAPERS_GALLERY_LINK,
-  fluidWallpapersSceneLink,
-} from '../../common/fluidWallpapersSceneLink';
+} from '../../common/fluidWallpapers';
+import fluidWallpapersSceneLink from '../../common/fluidWallpapersSceneLink';
 import { bindInstallCalls, createInstalledCheck } from './installed';
 import type { IMovedNotice } from './movedNotice';
 
@@ -75,14 +72,10 @@ const registerFluidWallpapersIpc = ({
   ipcMain.handle(C.open, async (event, lookId: unknown) => {
     fromMainWindow(event);
     // Asked from a scene: that scene's page, or the gallery for a look that
-    // is no scene FluidWallpapers could have. Asked from anywhere else: its
-    // wallpapers, as before.
-    const fromScene =
-      lookId === undefined
-        ? undefined
-        : (fluidWallpapersSceneLink(lookId) ?? FLUIDWALLPAPERS_GALLERY_LINK);
+    // is no scene FluidWallpapers could have. Asked from anywhere else: the
+    // gallery.
     const link = installed()
-      ? (fromScene ?? FLUIDWALLPAPERS_APP_LINK)
+      ? (fluidWallpapersSceneLink(lookId) ?? FLUIDWALLPAPERS_GALLERY_LINK)
       : FLUIDWALLPAPERS_DOWNLOAD;
     try {
       await openExternal(link);

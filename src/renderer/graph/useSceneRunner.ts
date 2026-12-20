@@ -71,6 +71,7 @@ import {
 } from './sceneUniforms';
 import { blurredScale, drawnScale } from './sceneBlurScale';
 import { createSceneSlope } from './sceneSlope';
+import createLiveSpectrumFull from './sceneSpectrumFullLive';
 import { getGraphAnalyserSlope } from '../utils/graphScaleSettings';
 
 export type { ISceneRunnerOptions, ISceneSource } from './sceneRunnerTypes';
@@ -238,6 +239,8 @@ export default function useSceneRunner({
   const spectrumRef = useRef(createSpectrumTexels());
   /** The graph's slope on what the scene hears (`sceneSlope.ts`). */
   const slopeRef = useRef(createSceneSlope());
+  /** Contract 11: the whole spectrum, from the graphs' own measurement. */
+  const fullRef = useRef(createLiveSpectrumFull());
   const waveformRef = useRef(createWaveformTexels());
   const ladderRef = useRef<ICostLadder>(
     sceneRulesFor(source.madeBy).createLadder(
@@ -587,6 +590,18 @@ export default function useSceneRunner({
         MAX_GAIN,
       );
       fillWaveformTexels(currentWaveform, waveformRef.current);
+      // Measured here, across the graph's whole width; music sent as points
+      // alone carries only 20 Hz-20 kHz, which the scene's program lays on the
+      // full axis itself (`sceneSpectrumFullFrame.ts`).
+      const spectrumFull =
+        fresh?.sampleRate === undefined || fresh.graphPoints === undefined
+          ? undefined
+          : fullRef.current.read(
+              fresh.graphPoints,
+              fresh.sampleRate,
+              getGraphAnalyserSlope(),
+              realDeltaMs,
+            );
 
       // The page's own clock, for what the page derives from a frame — the
       // Studio's signals, a taste's ten seconds, a recorded moment. The clock
@@ -611,6 +626,7 @@ export default function useSceneRunner({
         fade: fadeRef.current,
         playing: isPlaying && !isSilentWaveform(currentWaveform),
         spectrum: spectrumRef.current,
+        ...(spectrumFull ? { spectrumFull } : {}),
         spectrumRect: spectrumRectRef.current,
         ...(viewRef.current ? { view: viewRef.current } : {}),
         waveform: waveformRef.current,

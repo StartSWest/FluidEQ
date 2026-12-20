@@ -7,12 +7,13 @@ import {
   type TPlusCategory,
 } from 'common/plusGallery';
 import type { ISubscriptionState } from 'common/subscription';
-import { PLACES } from '../../community/CommunityPanel';
+import { OWN_PLACES, PLACES, PlaceRow } from '../../community/storePlaces';
 import Avatar from '../../community/Avatar';
 import Glyph from '../../community/Glyph';
 import PlaceHead from '../../community/PlaceHead';
 import BrandMark from '../../icons/BrandMark';
 import { useRailWidth } from '../../library/LibraryRailSplitter';
+import CreateSceneButton from '../../plus/CreateSceneButton';
 import GalleryCard from '../../plus/GalleryCard';
 import GalleryList from '../../plus/GalleryList';
 import {
@@ -190,22 +191,21 @@ const PlusRailDrawing = ({ shown }: { shown: TPlusPlace }) => {
       <nav className="community__rail" aria-label={t('tabs.plus')}>
         <div className="community__channels">
           {PLACES.map((entry) => (
-            <button
+            <PlaceRow
               key={entry.place}
-              type="button"
-              className={`community__channel${entry.place === shown ? ' is-active' : ''}`}
-              aria-current={entry.place === shown ? 'true' : undefined}
-            >
-              <span className="community__channel-mark">
-                <Glyph name={entry.glyph} />
-              </span>
-              <span className="community__channel-text studio-rail__word">
-                <span className="community__channel-name">{t(entry.name)}</span>
-                <span className="community__channel-blurb">
-                  {t(entry.blurb)}
-                </span>
-              </span>
-            </button>
+              entry={entry}
+              shown={shown}
+              onOpen={nothing}
+            />
+          ))}
+          <span className="community__rail-rule" aria-hidden="true" />
+          {OWN_PLACES.map((entry) => (
+            <PlaceRow
+              key={entry.place}
+              entry={entry}
+              shown={shown}
+              onOpen={nothing}
+            />
           ))}
         </div>
         <div className="community__foot">
@@ -282,7 +282,13 @@ export const VisualizersDrawing = () => {
             <GalleryToolbar
               filters={{ sort: 'liked', text: '' }}
               onFilters={nothing}
-              onMine={nothing}
+              action={
+                <CreateSceneButton
+                  onCreate={nothing}
+                  onMine={nothing}
+                  mineCount={4}
+                />
+              }
             />
             <GalleryList
               list={{ scenes, more: false, loading: false, loaded: true }}
@@ -323,14 +329,21 @@ const NOT_A_MEMBER: ISubscriptionState = {
  * The head of the gallery's front page for an account without Plus, as
  * `PlusGalleryHead` puts it there: Plus first, a credit as the extra.
  */
+/**
+ * Tall enough for the whole offer under the gallery's toolbar. At 300 the
+ * categories' second row pushed the offer's last line, the credit, past the
+ * bottom: the figure's third circle came and went with the size it was drawn
+ * at (2026-12-11).
+ */
+const OFFER_HEIGHT = 390;
+
 export const PlusOfferDrawing = () => (
-  <PlusTab shown="visualizers" height={300}>
+  <PlusTab shown="visualizers" height={OFFER_HEIGHT}>
     <div className="gallery-visualizers">
       <div className="gallery-page gallery-gallery">
         <GalleryToolbar
           filters={{ sort: 'liked', text: '' }}
           onFilters={nothing}
-          onMine={nothing}
         />
         <PlusOffer plus={NOT_A_MEMBER} />
       </div>

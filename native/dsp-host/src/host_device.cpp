@@ -172,6 +172,10 @@ bool rebuild_chain_and_player(HostState& state, const FeqDecoderOps& ops) {
 
   FeqPlayer* old_player = state.player;
   state.chain_exchange.replace_stopped(chain);
+  // Sized for this device's block, like the chain: an edit that moves the
+  // rack's delay plays the rack before it in here while the new one fills.
+  state.chain_exchange.prepare_crossing(state.channels, state.block_frames,
+                                        state.sample_rate);
   state.track_gains.reset_stopped();
   state.chain = chain;
   {

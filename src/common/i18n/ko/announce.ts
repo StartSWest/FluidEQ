@@ -14,8 +14,6 @@ const announce = {
   'announce.eyebrow': '장면 새 소식 · 장면 {count}개',
   'announce.try': '지금 사용해 보기',
   'announce.later': '나중에',
-  'announce.previewNote':
-    '미리보기. 아무 것도 전송되지 않았고 아무 것도 기록되지 않았습니다.',
 } satisfies Partial<Dictionary>;
 
 export default announce;

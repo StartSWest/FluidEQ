@@ -83,10 +83,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // The tabs at the head's full height, where the open one is underlined at
 // the row's foot, which is the head's own, and the three stand about as far
-// apart as the page's tabs do. The white window's pills are set outside the
-// amp's scope (`MiniPlayer.scss`), where `:root` can be named.
+// apart as the page's tabs do. On every window, the white one too: the
+// page's raised keys there are its sunken selector's, which the amp has not
+// (`_eqLayerTabs.scss`), and one box on both sides of the window is what
+// keeps the row still when the amp's ink turns (`ampGround.ts`).
+//
+// 8px apart, not 14 (Ivan, 2026-12-18, Blued Steel, the room between Your EQ
+// and the preset marked: "too much waste of space"): the preset's own flat
+// menu keeps its inset before its glyph, so 14 put 41px of nothing between
+// "Your EQ" and the preset's name, and the name was cut short for it.
 .mini-player .player-sound__head {
-  gap: 14px;
+  gap: 8px;
 
   .eq-layer-tabs__tab {
     height: $eq-row-height;
@@ -98,6 +105,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .mini-player .player-sound__head .voicing-pick .rich-pick__trigger {
   @include player-quiet(30px);
   font-size: 13px;
+  // Its glyph close to the tab before it: the menu draws no edge until
+  // the pointer is on it, so its inset there read as a gap (above).
+  padding-inline-start: 4px;
 
   .rich-pick__glyph {
     width: 13px;
@@ -306,7 +316,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   flex-direction: column;
   gap: 10px;
   min-height: 0;
-  padding: 0 14px var(--player-sound-foot);
+  // 8px at the sides, and the faders' card takes the other 6 inside it
+  // (`.player-bands` below): the same room for the faders, the card's edge
+  // further out.
+  padding: 0 8px var(--player-sound-foot);
   overflow: hidden;
   transition:
     opacity 220ms ease,
@@ -328,9 +341,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 // The faders are as tall as a graphic equalizer's travel and no taller: the
 // section keeps its height in a tall window, and the queue gets the room.
+//
+// Its own inset, so what stands at the row's ends is inside the card a Store
+// slider draws round it: the preamp's AUTO key is 35px in a 32px column and
+// stood across the card's left edge, its first letter cut, and the figures
+// sat on its foot (Ivan, 2026-12-14: "a bit more padding to the slider card
+// inside so the auto is inside, and we remove a bit of external margin").
+// The height is the travel's, so the inset adds to the box rather than
+// taking from the faders (`container-type: size` measures inside it).
 .player-sound .player-bands {
   flex: none;
+  box-sizing: content-box;
   height: calc(var(--player-band-min) + 64px);
+  padding: 6px;
 }
 
 // PAGES OF TEN (`MiniBands`): every band one width, and a layout of more
@@ -384,6 +407,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // tile the faders' height stood over the last fader of each page. The glass
 // stays, a touch lighter under the pointer, so the arrow is seen to be there
 // ("show the bg that you show on hover, so it is more visible").
+// It stands on the faders' own face, so a Store slider panel's printed
+// ink is its ink there (`--eq-num-ink`, made for that face): the plate's
+// light ink sank into Lapis and gold's pale face, 1.1:1 (2026-12-17).
 .player-bands__page {
   position: absolute;
   z-index: 1;
@@ -395,8 +421,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   padding: 0;
   border: 0;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--player-text) 9%, transparent);
-  color: var(--player-text-muted);
+  background: color-mix(
+    in srgb,
+    var(--eq-num-ink, var(--player-text)) 9%,
+    transparent
+  );
+  color: var(--eq-num-ink, var(--player-text-muted));
   cursor: pointer;
   backdrop-filter: blur(8px);
   translate: 0 -50%;
@@ -408,8 +438,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   &:hover {
-    background: color-mix(in srgb, var(--player-text) 15%, transparent);
-    color: var(--player-text);
+    background: color-mix(
+      in srgb,
+      var(--eq-num-ink, var(--player-text)) 15%,
+      transparent
+    );
+    color: var(--eq-num-ink, var(--player-text));
   }
 
   &:focus-visible {
@@ -458,9 +492,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   align-content: center;
   align-items: start;
   gap: 6px;
+  // The faders' card inset too (`.player-bands` above), outside the same
+  // height: given to the faders alone on 2026-12-14, it left the Tone face
+  // 12px shorter, and switching tabs moved everything under the section by
+  // that much (Ivan, 2026-12-18: "keep same ui height for both pages").
+  box-sizing: content-box;
   height: calc(var(--player-band-min) + 64px);
   min-height: 0;
-  padding: 0;
+  padding: 6px 0;
 
   .tone-knob {
     gap: 2px;
@@ -509,7 +548,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 // While the app sets the level, the reading's AUTO is lit: the small accent
-// tag that stood beside the name, now where the level is read.
+// tag that stood beside the name, now where the level is read. Its letters
+// are Play's (`--player-play-ink`), the one other thing written on the
+// accent: mixed here from the floor, they were a mid grey on a white window,
+// "nearly its own green" (Ivan, 2026-12-11).
 .player-sound
   .player-tone
   .tone-knob:has(.player-tone__auto.is-on)
@@ -518,7 +560,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   padding: 1px 4px;
   border-radius: 4px;
   background: var(--accent);
-  color: color-mix(in srgb, var(--surface-base), #{$black} 40%);
+  color: var(--player-play-ink);
   font-size: 8.5px;
   font-weight: $weight-bold;
   line-height: 1.2;

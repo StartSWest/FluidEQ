@@ -239,6 +239,12 @@
 }
 
 .help-guide__chapter {
+  // A chapter off the screen is not laid out until the reader nears it: the
+  // whole guide laid out at once was most of its opening, 0.4 s of 0.8 in
+  // the help harness (2026-12-11). Once laid out, a chapter keeps its
+  // height for the scrollbar; before, it stands in at about a chapter's.
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2400px;
   padding: 32px 0 40px;
   border-top: 1px solid color-mix(in srgb, $edge-tint 9%, transparent);
   figure {

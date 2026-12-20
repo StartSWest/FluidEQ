@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useState } from 'react';
 import log from 'electron-log/renderer';
 import { type ISongIdentity, libraryTrackIdentity } from 'common/songIdentity';
-import type { TSavedSound } from 'common/songSound';
+import type { TSavedSound, ISongSound } from 'common/songSound';
 import type { ISongSoundParts } from 'common/songSoundEvents';
 import type { IEqLink } from 'common/savedEq';
 import { searchMatcher } from 'common/searchText';
@@ -22,12 +22,27 @@ import {
   useLiveSongSound,
   useSongSoundParts,
 } from '../audio/songSoundSession';
+import { SAVED_GROUP } from '../dsp/presetPickEntries';
 import useDspChainEntries from '../dsp/useDspChainEntries';
 import { pickLibrarySongSounds, setAlbumSound } from '../utils/songSoundApi';
 import { countText } from './libraryFormat';
 import { eqNameOf, savedSoundName } from './librarySoundTag';
 import AutoEqMiniCurve from '../eq/autoEq/AutoEqMiniCurve';
 import LibrarySoundPartOff from './LibrarySoundPartOff';
+import {
+  recordPresetGaps,
+  type IRecordOf,
+  type IRecordPreset,
+} from '../../common/recordPresets';
+import { keepRackFor } from '../audio/songSoundOwnRack';
+import {
+  recordPresetOf,
+  removeRecordPreset,
+  useRecordPresetsVersion,
+} from '../dsp/recordPresets';
+import LibrarySmartRow from './LibrarySmartRow';
+import LibraryTuneRow from './LibraryTuneRow';
+import { recordName } from '../../common/recordName';
 
 /** Which playing songs a kept pick reaches (`pickCovers`). */
 type TPickReach = (playing: ISongIdentity) => boolean;
@@ -109,6 +124,18 @@ const LibrarySoundMenu = ({
     );
 
   const { trackIds } = subject;
+  // The record's own preset, tuned for it and kept with it: first in its
+  // own list and in no other (`recordPresets.ts`; Ivan, 2026-12-10: "it
+  // needs to show in the list as first the preset saved on disc next to the
+  // song").
+  useRecordPresetsVersion();
+  let own: IRecordPreset | undefined;
+  if (subject.kind === 'album') {
+    own = recordPresetOf('album', subject.album.key);
+  } else if (trackIds.length === 1) {
+    own = recordPresetOf('song', trackIds[0]);
+  }
+  const ownGaps = own && recordPresetGaps(own);
   const isOne = subject.kind === 'songs' && trackIds.length === 1;
   const ownCount = trackIds.filter((id) => songs.has(id)).length;
   const album =
@@ -167,6 +194,31 @@ const LibrarySoundMenu = ({
         });
   };
 
+  // What is playing, kept whole: over a rack changed by hand, which names
+  // no preset, the rack is kept as the record's own first, or the sound
+  // would carry its Tone and bands and no filters (`songSoundOwnRack.ts`).
+  // One song or an album; a selection of several has no one record.
+  const keepHeard = async (heard: ISongSound) => {
+    let record: IRecordOf | undefined;
+    if (subject.kind === 'album') {
+      const { key, title, artist } = subject.album;
+      record = {
+        kind: 'album',
+        key,
+        name: recordName(title, artist),
+        ...(trackIds[0] ? { trackId: trackIds[0] } : {}),
+      };
+    } else if (isOne) {
+      const [identity] = await identitiesOf(trackIds);
+      record = identity && {
+        kind: 'song',
+        key: trackIds[0],
+        name: recordName(identity.title, identity.artist),
+      };
+    }
+    keep(record ? (await keepRackFor(record, heard)).sound : heard);
+  };
+
   if (partOff) {
     return (
       <LibrarySoundPartOff
@@ -189,7 +241,14 @@ const LibrarySoundMenu = ({
     // The app's one smart search (`common/searchText.ts`): punctuation and
     // spaces folded, so "jpop" finds J-pop (Ivan, 2026-12-08).
     const isFound = searchMatcher(search);
-    const shown = entries.filter((entry) => isFound(entry.name));
+    // The listener's own presets first, under None (Ivan, 2026-12-10:
+    // "show yours list first"): a preset tuned for this album is the one
+    // looked for here, and it stood under every favourite and classic.
+    const found = entries.filter((entry) => isFound(entry.name));
+    const rank = (group: string) => ['', SAVED_GROUP].indexOf(group) + 1 || 3;
+    const shown = [1, 2, 3].flatMap((place) =>
+      found.filter((entry) => rank(entry.group) === place),
+    );
     const shownEqs = [...eqs]
       .filter((eq) => isFound(eq.name))
       .sort((a, b) => b.updatedAt - a.updatedAt);
@@ -217,6 +276,59 @@ const LibrarySoundMenu = ({
           />
         </div>
         <div className="library-sound-menu__list">
+          {own && isFound(own.name) && (
+            <div role="none">
+              <p className="library-list__menu-subject">
+                {t(
+                  subject.kind === 'album'
+                    ? 'library.sound.ownAlbum'
+                    : 'library.sound.ownSong',
+                )}
+              </p>
+              <button type="button" onClick={() => keep({ presetId: own.id })}>
+                <MenuIcon name="sparkle" className="library-list__menu-icon" />
+                <span>{own.name}</span>
+              </button>
+              {ownGaps && ownGaps.gone.length > 0 && (
+                <p className="library-sound-menu__current" role="note">
+                  {t('library.sound.ownGone', {
+                    count: String(ownGaps.gone.length),
+                  })}
+                </p>
+              )}
+              {ownGaps && ownGaps.added.length > 0 && (
+                <p className="library-sound-menu__current" role="note">
+                  {t('library.sound.ownAdded', {
+                    count: String(ownGaps.added.length),
+                  })}
+                </p>
+              )}
+              {/* Gone from FluidEQ's folder and from beside the music, and
+                  with it the record's sound where that sound is this one:
+                  a sound naming a preset that is gone plays nothing. */}
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  const wasPlayed =
+                    (subject.kind === 'album' ? album : single)?.presetId ===
+                    own.id;
+                  const forgotten = wasPlayed
+                    ? (subject.kind === 'album'
+                        ? setAlbumOf(null)
+                        : setSongsOf(null)
+                      ).then(songSoundPicked)
+                    : Promise.resolve();
+                  forgotten
+                    .then(() => removeRecordPreset(own.id))
+                    .catch(report);
+                }}
+              >
+                <MenuIcon name="trash" className="library-list__menu-icon" />
+                <span>{t('library.sound.ownDelete')}</span>
+              </button>
+            </div>
+          )}
           {shownEqs.length > 0 && (
             <p className="library-list__menu-subject">
               {t('autoEq.eqs.title')}
@@ -325,7 +437,11 @@ const LibrarySoundMenu = ({
           ›
         </span>
       </button>
-      <button type="button" disabled={!live} onClick={() => live && keep(live)}>
+      <button
+        type="button"
+        disabled={!live}
+        onClick={() => live && keepHeard(live).catch(report)}
+      >
         <MenuIcon name="waveform" className="library-list__menu-icon" />
         <span>{t('library.sound.usePlaying')}</span>
         <span className="library-list__menu-key" aria-hidden="true">
@@ -350,6 +466,15 @@ const LibrarySoundMenu = ({
           </span>
         )}
       </button>
+      {/* In an album's own menu in its header; the right-click menu has it
+          on its first level (`LibraryTuneRow`). */}
+      {subject.kind === 'album' && (
+        <>
+          <div className="library-list__menu-rule" role="none" />
+          <LibrarySmartRow record={subject.album} onClose={onClose} />
+          <LibraryTuneRow record={subject.album} onClose={onClose} />
+        </>
+      )}
       {subject.kind === 'album' && (
         <button
           type="button"

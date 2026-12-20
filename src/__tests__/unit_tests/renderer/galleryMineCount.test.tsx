@@ -1,10 +1,10 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import '@testing-library/jest-dom';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { IPublishedScene } from 'common/plusGallery';
 import type { ISceneSubmission } from 'common/plusReview';
-import GalleryToolbar from 'renderer/plus/GalleryToolbar';
+import CreateSceneButton from 'renderer/plus/CreateSceneButton';
 import {
   rememberMyScenes,
   resetMyScenesCount,
@@ -14,8 +14,9 @@ import { I18nProvider } from 'renderer/utils/I18nContext';
 
 /**
  * Ivan, 2026-11-25: "In the gallery, on 'Your scenes', I want to see the
- * total of my scenes there too". The button counts the rows its page lists,
+ * total of my scenes there too". The count counts the rows its page lists,
  * which for the account that publishes FluidEQ's own scenes hold those too.
+ * Your scenes is under Create scene's arrow since 2026-12-17.
  */
 
 const published = (sceneId: string, official = false) =>
@@ -77,21 +78,28 @@ function Gallery({ me }: { me: string | undefined }) {
   const count = useMyScenesCount(me);
   return (
     <I18nProvider>
-      <GalleryToolbar
-        filters={{ sort: 'new', text: '' }}
-        onFilters={jest.fn()}
-        onMine={jest.fn()}
+      <CreateSceneButton
+        onCreate={jest.fn()}
+        onMine={me === undefined ? undefined : jest.fn()}
         mineCount={me === undefined ? undefined : (count ?? null)}
-        signedIn={me !== undefined}
       />
     </I18nProvider>
   );
 }
 
-const countOnButton = () =>
-  screen
-    .getByRole('button', { name: /Your scenes/ })
-    .querySelector('.gallery-toolbar__count');
+/** The count beside Your scenes in Create scene's menu, the menu opened. */
+const countOnButton = () => {
+  const arrow = screen.queryByRole('button', { name: 'Your scenes' });
+  if (!arrow) {
+    return null;
+  }
+  if (!screen.queryByRole('menu')) {
+    fireEvent.click(arrow);
+  }
+  return within(screen.getByRole('menu'))
+    .getByRole('menuitem', { name: /Your scenes/ })
+    .querySelector('.gallery-create__count');
+};
 
 it('keeps the count’s room while it is asked, then shows every row the page lists', async () => {
   render(<Gallery me="me" />);
@@ -113,7 +121,9 @@ it('keeps the count’s room while it is asked, then shows every row the page li
   expect(countOnButton()).toHaveTextContent('4');
   expect(countOnButton()).not.toHaveAttribute('aria-hidden');
   expect(
-    screen.getByRole('button', { name: /Your scenes/ }),
+    within(screen.getByRole('menu')).getByRole('menuitem', {
+      name: /Your scenes/,
+    }),
   ).toHaveAccessibleName('Your scenes 4');
 });
 

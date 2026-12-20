@@ -546,8 +546,46 @@ void what_one_config_may_ask_is_bounded() {
   CHECK(parse_graphic(curve).size() == kMaxGraphicPoints);
 }
 
+/**
+ * A layer is named from its own file, whichever group it plays in, so the
+ * delay menu can list each filter that is on by its name (Ivan, 2026-12-17:
+ * "add all the filters that we currently have to that count"). The app writes
+ * one layer to `fluideq-<output>-<word>.txt`.
+ */
+void layers_are_named_from_their_files() {
+  std::printf("layers are named from their files\n");
+  Files files;
+  files[L"C:\\cfg\\config.txt"] =
+      "Include: fluideq-abc-eq.txt\nInclude: fluideq-abc-preset.txt\n"
+      "Include: fluideq-abc-headphone.txt\nInclude: fluideq-abc-smart.txt\n"
+      "Include: mine.txt\n";
+  files[L"C:\\cfg\\fluideq-abc-eq.txt"] =
+      "# FluidEQEqLayer: ON\nFilter: ON PK Fc 1000 Hz Gain 2 dB Q 2\n";
+  files[L"C:\\cfg\\fluideq-abc-preset.txt"] =
+      "# FluidEQEqLayer: ON\nFilter: ON PK Fc 300 Hz Gain 3 dB Q 1\n";
+  files[L"C:\\cfg\\fluideq-abc-headphone.txt"] =
+      "# FluidEQCurveLayer: ON\nFilter: ON PK Fc 4000 Hz Gain -5 dB Q 4\n"
+      "Filter: ON PK Fc 8000 Hz Gain -2 dB Q 4\n";
+  files[L"C:\\cfg\\fluideq-abc-smart.txt"] =
+      "# FluidEQEqLayer: ON\nGraphicEQ: 20 1; 20000 -1\n";
+  files[L"C:\\cfg\\mine.txt"] =
+      "# FluidEQCurveLayer: ON\nFilter: ON PK Fc 60 Hz Gain 1 dB Q 1\n";
+  const auto chain =
+      resolve_chain(L"C:\\cfg", Endpoint{L"{AAAA}", L"Speakers"}, provider(files));
+  // In file order, once each: the headset correction's two bands are one layer.
+  CHECK(chain.layers == (std::vector<std::string>{"curve", "headset", "smart"}));
+  CHECK(chain.bands.size() == 5);
+  // CONTROL: Your EQ's own file and a hand-written one name nothing, and
+  // their bands say so, which keeps the groups' own lines for them.
+  CHECK(!chain.bands[0].layer_named && chain.bands[0].user_eq);
+  CHECK(chain.bands[1].layer_named && chain.bands[1].user_eq);
+  CHECK(chain.bands[2].layer_named && chain.bands[2].curve_layer);
+  CHECK(!chain.bands[4].layer_named && chain.bands[4].curve_layer);
+}
+
 int main() {
   std::printf("fluideq engine config\n");
+  layers_are_named_from_their_files();
   follows_includes_and_device_guards();
   every_graphic_curve_is_kept();
   neutral_root_is_passthrough();

@@ -40,21 +40,32 @@ SPDX-License-Identifier: GPL-3.0-or-later
   grid-template-rows: minmax(0, 1fr);
 }
 
-// The page beside the rail, scrolling inside itself with the app's slim bar
-// so the rail stays put. The container the header's folds ask: this column
-// is what it shares with the rail, never the whole card.
+// The page beside the rail. The container the header's folds ask: this
+// column is what it shares with the rail, never the whole card. Its header
+// stands still and the page under it scrolls by itself with the app's slim
+// bar, as the rack's does under the rack's bar
+// (Ivan, 2026-12-18: "the header does not move on scroll", "as it is in
+// the DSP, as it should be").
 .mic-page__main {
-  @include slim-scrollbar;
   display: flex;
   min-width: 0;
   min-height: 0;
   grid-column: 2;
   grid-row: 1;
   flex-direction: column;
+  overflow: hidden;
+  container: mic-page / inline-size;
+}
+
+.mic-page__body {
+  @include slim-scrollbar;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
   padding-bottom: 16px;
   overflow-x: hidden;
   overflow-y: auto;
-  container: mic-page / inline-size;
 }
 
 // *** The header ************************************************************
@@ -68,11 +79,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // 2026-11-23 and 11-24: "this not aligned", circled both ends).
 .mic-head {
   display: grid;
+  flex: none;
   align-items: center;
   gap: 4px 22px;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
-  padding: 14px 16px 12px;
+  padding: 8px 16px 12px;
   border-bottom: 1px solid $studio-hair;
 }
 
@@ -84,9 +96,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   grid-template-rows: subgrid;
 }
 
-// A subgrid's items stretch to its row; the selector keeps its own height.
+// A subgrid's items stretch to its row; the selector keeps its own height,
+// at the row's top. Centred in the row, which the wave beside it makes 54px
+// tall, it stood 11px lower than every other page's first row, which meets
+// the rail's heading (Ivan, 2026-12-17: "mic page top padding not same as
+// all pages"). The profile on the right hangs from the same line.
 .mic-head__pick {
-  align-self: center;
+  align-self: start;
 }
 
 // The second row's parts hang from its top, wherever their columns start.
@@ -96,6 +112,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 .mic-head__sound {
+  align-self: start;
   grid-column: 3;
   grid-row: 1;
 }
@@ -170,8 +187,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // *** The live strip ********************************************************
 
 // Under the header, what the rack is doing to the voice now and "Listen to
-// myself". It takes the header's hairline, so the two read as one head.
-.mic-head:has(+ .mic-live) {
+// myself". It takes the header's hairline, so the two read as one head. It
+// is the first thing of the page under the header, which stands outside it.
+.mic-head:has(+ .mic-page__body > .mic-live:first-child) {
   border-bottom: 0;
 }
 
@@ -186,19 +204,35 @@ SPDX-License-Identifier: GPL-3.0-or-later
   font-size: $studio-text-label;
 }
 
+// The readings in one tray, each a cell with its word and its figure, a
+// hairline between two: a meter's face, not a sentence across the page
+// (Ivan, 2026-12-17: "that UI in Mic stinks, put something comfortable
+// there").
 .mic-live__readings {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 20px;
-  color: $text-muted;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid $studio-hair;
+  border-radius: $radius-xs;
+  background: color-mix(in srgb, #{$edge-tint} 3%, transparent);
+  color: $text-faint;
+
+  &:empty {
+    display: none;
+  }
 }
 
 .mic-live__reading {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 10px;
+  padding: 6px 12px;
   white-space: nowrap;
+
+  + .mic-live__reading {
+    border-left: 1px solid $studio-hair;
+  }
 
   // Before the engine answers the readings are a promise, not a number.
   &.is-idle {
@@ -212,6 +246,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 .mic-live__value {
   min-width: 8ch;
   color: $text-primary;
+  font-weight: $weight-semibold;
   text-align: right;
 }
 
@@ -271,10 +306,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
   grid-template-rows: subgrid;
 }
 
+// The wave stands in the header's first row, the picker's height, inside
+// the band over the page's top line (Ivan, 2026-12-17: "the waveform should
+// fit within that top header").
 .mic-picture__canvas {
   display: block;
   width: 100%;
-  height: 54px;
+  height: $control-height-sm;
 }
 
 .mic-picture__key {
@@ -339,6 +377,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
   background: color-mix(in srgb, $edge-tint 6%, transparent);
 }
 
+// An app records another mic than this one: the effects are not in what it
+// records, so the step of light turns the header lamp's caution colour.
+.mic-notice--windows {
+  background: color-mix(in srgb, $ink-caution 9%, transparent);
+
+  .mic-notice__text > strong {
+    color: $ink-caution;
+  }
+}
+
 // At the rail's and the cards' sizes: a bare paragraph took the document's
 // own 16px and stood twice the height of everything round it.
 .mic-notice__text {
@@ -370,41 +418,39 @@ SPDX-License-Identifier: GPL-3.0-or-later
   gap: 1px;
 }
 
-// Onto a second line rather than cut, as the DSP rail's names are: beside a
-// meter, a delay and a switch, a cut name read "Noise …" and "De-ess…" at
-// the default width (harness, 2026-11-23), and a translation is longer.
-//
-// A name keeps room for a word, and on a rail too narrow for the name, the
-// meter and the delay side by side, the meter and the delay go under the
-// name at the row's end: at the narrowest rail the three on one line left
-// the name 18px, a letter to a line and a row 230px tall (harness,
-// 2026-11-25).
+// One line, as the DSP rail's: the name takes what the meter, the delay
+// and the switch leave and is cut at its end, never put on a second line
+// (Ivan, 2026-12-17: "none of those can wrap onto two lines; they have to
+// be responsive, show the ellipsis and keep the icons").
 .mic-rail .dsp-rail-name {
-  // Never so much that the glyph and the name part lines: the glyph is 18px
-  // and the row's gap 10 (`studio-rail-item`).
-  min-width: min(5.5em, calc(100% - 28px));
-  // From nothing, so the line breaks at that floor and not at the name's
-  // whole width, which put a long name on a line of its own under the glyph.
   flex: 1 1 0;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-
-  // Folded to its glyphs the name has no width and is hidden: left free to
-  // wrap, it broke a letter to a line and stood every row a hundred pixels
-  // tall under its glyph (harness at 760, 2026-11-23).
-  @include folded-at-rest {
-    min-width: 0;
-    white-space: nowrap;
-  }
+  line-height: inherit;
+  @include truncate;
 }
 
 .mic-rail .dsp-rail-tab {
-  flex-wrap: wrap;
-  row-gap: 4px;
+  flex-wrap: nowrap;
+}
 
-  @include folded-at-rest {
-    flex-wrap: nowrap;
-  }
+// The stages that are on, as a lamp on the glyph's corner, the same in the
+// pinned, folded and floating rail, so folding swaps nothing (Ivan,
+// 2026-12-17: "fix Mic too and put the dots on it for what I have on"). Off,
+// nothing: the column reads as what is working. The own effects' caution
+// light stands on the same corner of a row that has no lamp.
+.mic-rail .dsp-rail-tab {
+  position: relative;
+}
+
+.mic-rail .dsp-rail-row .mic-rail__lamp {
+  position: absolute;
+  top: 5px;
+  left: 24px;
+  display: none;
+  margin: 0;
+}
+
+.mic-rail .dsp-rail-row .dsp-rail-tab.is-on .mic-rail__lamp {
+  display: block;
 }
 
 // The meter leads what goes under the name, so the pair keeps to the row's
@@ -499,5 +545,91 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   .mic-picture {
     grid-row: 5 / span 2;
+  }
+}
+
+// *** The top row's line, with no theme worn ********************************
+
+// One hairline under the page's first row, across the rail's head and the
+// header's first row, at the height the rack's bar has its line (48px), so
+// the Mic page's top reads as the DSP page's does (Ivan, 2026-12-17: "only
+// at the top, nothing below"). The header keeps its two rows; the line runs
+// between them, where the picker's row ends.
+// Drawn inside its box: a border would make the head a pixel taller than the
+// header's first row, and the two halves of the line would not meet.
+:root:not([data-theme-frame]) .mic-page .studio-rail__head {
+  box-shadow: inset 0 -1px 0 $studio-hair;
+}
+
+:root:not([data-theme-frame]) .mic-head {
+  position: relative;
+
+  &::after {
+    position: absolute;
+    top: 47px;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: $studio-hair;
+    content: '';
+    pointer-events: none;
+  }
+}
+
+// The first row centred in the band, as the rack's bar centres its row: 8px
+// over the picker and the line 7px under it; the second row starts the same
+// 8px under the line (Ivan: "the same gap the DSP has, centred inside it").
+.mic-head {
+  row-gap: 15px;
+}
+
+// The rail's heading is the rack's title: the same face and size, in
+// capitals as "DSP" stands, centred in the same 48px band.
+.mic-page .studio-rail__head {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.mic-page .studio-rail__heading {
+  text-transform: uppercase;
+}
+
+// The line between the rail and the page starts under the top line, as it
+// does under the rack's bar: the head stands across the whole top.
+:root:not([data-theme-frame]) .mic-page .studio-rail {
+  --rail-open-edge: transparent;
+  border-right-color: transparent;
+}
+
+// Drawn on the rail, not its places: folded, the places are laid out at
+// the open width and clipped, and a line on their edge went with them.
+// 48px down: the head's band, so the line starts under the top line.
+:root:not([data-theme-frame]) .mic-page .studio-rail::after {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  background: $studio-hair;
+  content: '';
+  pointer-events: none;
+}
+
+// The stage as the DSP page's stands: no card of its own, its edge and face
+// inside the page's, only the line under its name and the sections' own
+// frames. The card's edge under the strip's line was the double border
+// (Ivan, 2026-12-17: "Mic has a double border", "the card below like the DSP
+// page's"). A worn DSP skin or theme still dresses the card.
+:root:not([data-theme-frame]):not([data-rack-skin])
+  .mic-page
+  .dsp-stage
+  > .dsp-card {
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+
+  > .dsp-card-header {
+    background: none;
   }
 }

@@ -141,6 +141,17 @@ const remoteAudio = {
     'FluidEQ가 무손실 오디오 엔진을 시작할 수 없습니다. FluidEQ를 다시 시작하고 다시 시도하십시오.',
   'remoteAudio.error.connection':
     '암호화된 오디오 연결이 중지되었습니다. FluidEQ는 계속해서 다른 컴퓨터를 찾고 있습니다. 해당 컴퓨터가 돌아오면 자동으로 다시 연결됩니다.',
+  'remoteAudio.sound.inSong': '노래 사운드 포함',
+  'remoteAudio.sound.inAlbum': '앨범 사운드 포함',
+  'remoteAudio.sound.outSong': '노래 사운드와 함께 전송',
+  'remoteAudio.sound.outAlbum': '앨범 사운드와 함께 전송',
+  'remoteAudio.sound.playsHere': '여기서 적용 중',
+  'remoteAudio.sound.ownPlays': '내 사운드 적용 중',
+  'remoteAudio.sound.eqOnly': 'EQ만',
+  'remoteAudio.sound.inHint':
+    '상대의 Auto EQ가 이 노래에 쓰는 사운드입니다. 이 노래나 앨범에 내 사운드를 저장하지 않았을 때만 여기서 적용됩니다.',
+  'remoteAudio.sound.outHint':
+    '내 Auto EQ가 이 노래에 쓰는 사운드가 노래와 함께 전송되어, 그 사운드가 없는 컴퓨터에서도 쓸 수 있습니다.',
 } satisfies Partial<Dictionary>;
 
 export default remoteAudio;

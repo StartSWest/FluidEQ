@@ -39,4 +39,9 @@ export default {
   'eq.own.emptyTitle': '아직 내 프리셋이 없습니다',
   'eq.own.emptyHint':
     '새 프리셋으로 하나 만드세요. 메인 EQ용 커브와 DSP 페이지용 랙입니다.',
+  'eq.own.draft': '저장하지 않은 커브',
+  'eq.own.draftPlaying': '재생 중',
+  'eq.own.draftParked': '보관됨, 재생 안 함',
+  'eq.own.backTo': '다시 편집',
+  'eq.own.draftFirst': '다른 프리셋을 편집하기 전에 저장하거나 삭제하세요.',
 } as const;

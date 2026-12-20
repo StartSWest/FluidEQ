@@ -27,6 +27,7 @@ import {
 } from './libraryWorkspacePrefs';
 import LibraryVideoStage from './player/LibraryVideoStage';
 import LibraryTopBar from './LibraryTopBar';
+import LibraryTuneChip from './LibraryTuneChip';
 import LibraryShelfRail from './LibraryShelfRail';
 import { useLibraryRailWidth } from './LibraryRailSplitter';
 import StudioRail, { useRailPinned } from '../widgets/StudioRail';
@@ -41,6 +42,7 @@ import LibraryEmptyState from './LibraryEmptyState';
 import Spinner from '../icons/Spinner';
 import LibraryPlaceBar from './LibraryPlaceBar';
 import KaraokePaneSplitter from '../karaoke/KaraokePaneSplitter';
+import { trackFolderPath } from '../../common/library/grouping';
 import { type ILibraryWorkspaceProps } from './LibraryWorkspace';
 import { type TLibraryWorkspaceShelf } from './useLibraryWorkspaceShelf';
 import { type TLibraryWorkspaceNavigation } from './useLibraryWorkspaceNavigation';
@@ -49,10 +51,13 @@ import { useLibraryAnswer, useShelfCounts } from './useLibraryAnswer';
 import { useTagEditor } from './tags/TagEditorContext';
 import LibraryTagSongPanel from './tags/LibraryTagSongPanel';
 import LibraryTagChangesPanel from './tags/LibraryTagChangesPanel';
+import LibraryTagAlbumNamesPage from './tags/LibraryTagAlbumNamesPage';
 import LibraryTagFoldersPage from './tags/LibraryTagFoldersPage';
 import LibraryTagProblemsPanel from './tags/LibraryTagProblemsPanel';
 import LibraryTagWriteCard from './tags/LibraryTagWriteCard';
 import LibraryTagSetEditor from './tags/LibraryTagSetEditor';
+import SoundChatColumn from '../soundChat/SoundChatColumn';
+import { useSoundChat } from '../soundChat/soundChatStore';
 
 type TLibraryWorkspaceViewProps = Pick<
   ILibraryWorkspaceProps,
@@ -154,6 +159,8 @@ const LibraryWorkspaceView = ({
     sort,
     query,
     openFolderPath,
+    folderRevealCount,
+    playingTrack,
     openPlaylistId,
     karaokeSkippedCount,
     isSearching,
@@ -179,18 +186,22 @@ const LibraryWorkspaceView = ({
     handleShowPlaylist,
     handleAllMusic,
     handlePlaceFolder,
+    handleShowPlayingFolder,
   } = steps;
   const counts = useShelfCounts();
   const rail = useLibraryRailWidth();
   const [isRailPinned, setRailPinned] = useRailPinned(RAIL_PINNED_KEY);
   const tagEditor = useTagEditor();
+  const { open: isTuning } = useSoundChat();
   /** The side column shows a tag panel in place of the queue while one is
    * open: the files that need an answer first, then the song being edited. */
   const isTagPanelOpen =
     tagEditor.isProblemsOpen || tagEditor.view?.kind === 'song';
   /** An album, folder or selection being edited: the page is the editor. */
   const isTagPage =
-    tagEditor.view?.kind === 'set' || tagEditor.view?.kind === 'folders';
+    tagEditor.view?.kind === 'set' ||
+    tagEditor.view?.kind === 'folders' ||
+    tagEditor.view?.kind === 'albumNames';
   /** Beside that page, what a Save would do — in Up Next's place. */
   const isChangesPanelOpen =
     tagEditor.view?.kind === 'set' && !tagEditor.isProblemsOpen;
@@ -292,13 +303,11 @@ const LibraryWorkspaceView = ({
   /** The picture owns the screen: no bar, no rail, no status line. */
   const isVideoFull = Boolean(videoTrackId) && isFullScreen;
 
-  return (
+  const studio = (
     <section
-      className={`library-workspace workspace-tab-panel workspace-tab-panel--library${
-        isHidden ? ' is-hidden' : ''
-      }${isGraphBackdrop ? ' is-playback-backdrop' : ''}${
-        isDragOver ? ' is-drag-over' : ''
-      }${hasLibrary ? ' has-library' : ''}${
+      className={`library-workspace${isDragOver ? ' is-drag-over' : ''}${
+        hasLibrary ? ' has-library' : ''
+      }${
         // Only while the panel is drawn: folded, its column gives the width
         // back. Over a video too — the queue stands BESIDE the picture, as
         // karaoke's playlist does, never over a strip of it.
@@ -357,6 +366,19 @@ const LibraryWorkspaceView = ({
             roots={roots}
             playlists={playlists}
             openFolderPath={openFolderPath}
+            folderRevealCount={folderRevealCount}
+            onGoToPlaying={
+              playingTrack
+                ? () => {
+                    leaveFor(() =>
+                      handleShowPlayingFolder(
+                        trackFolderPath(playingTrack.path),
+                        playingTrack.id,
+                      ),
+                    );
+                  }
+                : undefined
+            }
             openPlaylistId={openPlaylistId}
             onBrowseMode={(mode) => {
               leaveFor(() => handleBrowseMode(mode));
@@ -467,11 +489,14 @@ const LibraryWorkspaceView = ({
                   }
                   tail={
                     !isVideoFull && (
-                      <LibraryUpNextChip
-                        isOpen={!isUpNextCollapsed}
-                        count={upNextCount}
-                        onToggle={() => setIsUpNextCollapsed((open) => !open)}
-                      />
+                      <>
+                        <LibraryUpNextChip
+                          isOpen={!isUpNextCollapsed}
+                          count={upNextCount}
+                          onToggle={() => setIsUpNextCollapsed((open) => !open)}
+                        />
+                        <LibraryTuneChip />
+                      </>
                     )
                   }
                 />
@@ -536,6 +561,9 @@ const LibraryWorkspaceView = ({
             )}
             {/* An album, a folder or a selection being edited: the page is
                 the editor until it is saved or left. */}
+            {tagEditor.view?.kind === 'albumNames' && (
+              <LibraryTagAlbumNamesPage key={tagEditor.view.folderId ?? ''} />
+            )}
             {tagEditor.view?.kind === 'folders' && (
               <LibraryTagFoldersPage key={tagEditor.view.folderId} />
             )}
@@ -638,6 +666,22 @@ const LibraryWorkspaceView = ({
         />
       )}
     </section>
+  );
+
+  return (
+    <div
+      className={`library-page workspace-tab-panel workspace-tab-panel--library${
+        isHidden ? ' is-hidden' : ''
+      }${isGraphBackdrop ? ' is-playback-backdrop' : ''}${
+        isDragOver ? ' is-drag-over' : ''
+      }${isVideoFull ? ' is-video-full' : ''}`}
+    >
+      {studio}
+      {/* Tune with AI, beside the songs and to the right of Up next. Not
+          while the film plays under another page's expanded graph: that
+          page has the pane, and it is one pane. */}
+      <SoundChatColumn isOpen={isTuning && !isHidden && !isGraphBackdrop} />
+    </div>
   );
 };
 

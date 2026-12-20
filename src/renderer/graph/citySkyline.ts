@@ -501,5 +501,3 @@ export const createCitySkylinePaths = (
     layout,
   };
 };
-
-export type CitySkylinePaths = ReturnType<typeof createCitySkylinePaths>;

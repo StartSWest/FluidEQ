@@ -76,6 +76,11 @@ interface ILookPickerBodyProps {
   /** Told when the looks arrive, to scroll to the chosen one. */
   bodyRef?: (body: HTMLDivElement | null) => void;
   onLeave?: () => void;
+  /**
+   * The looks starred, as given: Help and What's New draw the picker with
+   * made-up stars, never this computer's own (`lookFavorites.ts`).
+   */
+  starred?: readonly string[];
 }
 
 const VIEWS = [
@@ -111,10 +116,11 @@ const LookPickerBody = ({
   searchRef,
   bodyRef,
   onLeave,
+  starred,
 }: ILookPickerBodyProps) => {
   const { t, locale } = useTranslation();
-  const starred = useLookFavorites();
-  const favorites = new Set(starred);
+  const kept = useLookFavorites();
+  const favorites = new Set(starred ?? kept);
 
   const freshness = new Map<string, TFreshness>();
   plusRows.forEach((row) => {

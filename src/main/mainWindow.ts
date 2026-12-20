@@ -35,6 +35,8 @@ import {
 import { READING_ZOOM_KEYS_CHANNEL } from '../common/readingZoom';
 import type { IRect, TWindowMode } from '../common/windowMode';
 import type { TWindowModes } from './windowMode';
+import type { TWindowZoom } from './windowZoom';
+import listenForZoomChoice from './windowZoomChoice';
 import { resolveHtmlPath } from './util';
 import openExternalIfSafe from './safeExternal';
 import contentSecurityPolicy from './contentSecurityPolicy';
@@ -109,6 +111,7 @@ export interface IMainWindowDeps {
     mode?: TWindowMode;
     player?: IRect;
     isPinned?: boolean;
+    zoom?: number;
   };
   /**
    * Asks for the geometry to be written, and returns at once: the write is
@@ -126,6 +129,8 @@ export interface IMainWindowDeps {
   sendFullScreenState: (isFullScreen: boolean) => void;
   /** The app and the player, and the floor each keeps. */
   windowModes: TWindowModes;
+  /** What the window is drawn at: its screen's scale and the listener's zoom. */
+  windowZoom: TWindowZoom;
   /**
    * Was this launch the app restarting itself to finish an update?
    *
@@ -160,6 +165,7 @@ export const createMainWindowFactory = ({
   startsHidden,
   syncDatabasesOnStartup,
   windowModes,
+  windowZoom,
 }: IMainWindowDeps) => {
   const installExtensions = async () => {
     // Required lazily on purpose, and only in the debug branch that calls this:
@@ -195,6 +201,7 @@ export const createMainWindowFactory = ({
     };
 
     const restored = loadWindowState();
+    windowZoom.restore(restored.zoom);
     const isFirstRun = restored.width === undefined;
     const firstRun = firstRunPlacement();
     // Closed as the player, it opens as the player — where it was, pulled
@@ -349,6 +356,21 @@ export const createMainWindowFactory = ({
     // another screen or the screens change; the player's is scaled by the
     // page's zoom, which is known once the page has loaded.
     const keepFloor = () => windowModes.applyLimits(created);
+    // Drawn for the screen it stands on (`windowZoom.ts`): as the page is
+    // committed, before it paints, and again whenever the window reaches
+    // another screen or its own changes size - a monitor unplugged, a remote
+    // desktop opened over it.
+    const keepScale = () => {
+      if (windowZoom.apply(created)) {
+        keepFloor();
+        sendWindowState();
+      }
+    };
+    created.webContents.on('did-navigate', keepScale);
+    created.on('moved', keepScale);
+    created.on('resize', keepScale);
+    screen.on('display-metrics-changed', keepScale);
+    screen.on('display-removed', keepScale);
     // And the height the player holds itself to, which is only ever put
     // right between drags of the window's edge, never during one — and
     // where the player is left standing, so it opens there next time.
@@ -361,6 +383,8 @@ export const createMainWindowFactory = ({
     created.once('closed', () => {
       screen.off('display-metrics-changed', keepFloor);
       screen.off('display-removed', keepFloor);
+      screen.off('display-metrics-changed', keepScale);
+      screen.off('display-removed', keepScale);
     });
     // The material, from the first frame: it is what Windows rounds the
     // window's corners around, so a window without it is square from the
@@ -746,11 +770,16 @@ export const createMainWindowFactory = ({
     // Zoom moves the player's floor, and it moves the radius the page draws
     // the window's edge at — everything in the page is measured in the zoom's
     // pixels and Windows clips the corner in the system's.
-    const menuBuilder = new MenuBuilder(created, () => {
+    const afterZoom = () => {
       keepFloor();
       sendWindowState();
-    });
+      saveWindowState();
+    };
+    const menuBuilder = new MenuBuilder(created, windowZoom, afterZoom);
     menuBuilder.buildMenu();
+    // The main menu's Look column chooses one of the sizes the keys move
+    // between (`windowZoomChoice.ts`).
+    created.once('closed', listenForZoomChoice(created, windowZoom, afterZoom));
     // The Forum says when it has the keyboard, and only this window's own
     // page is listened to: nothing else may take the window's zoom keys.
     const stopReadingKeys = onWindowMessage(

@@ -170,9 +170,6 @@ const app = {
   'app.media.previous': 'Previous track',
   'app.media.playPause': 'Play or pause',
   'app.media.next': 'Next track',
-  'app.media.previousAria': 'Previous track, anywhere on this computer',
-  'app.media.playPauseAria': 'Play or pause, anywhere on this computer',
-  'app.media.nextAria': 'Next track, anywhere on this computer',
   'app.dismiss': 'Dismiss',
   'common.search': 'Search…',
   'common.recentSearches': 'Recent searches',
@@ -199,7 +196,11 @@ const app = {
   // qualifies, so a narrow window says less rather than saying it badly.
   'tabs.mediaShort': 'Media',
   'tabs.karaoke': 'Karaoke',
-  'tabs.plus': 'Scenes',
+  'tabs.plus': 'Store',
+  // The tab's own name on the title bar (Ivan, 2026-12-13: "rename store to
+  // plus", "solo hala mejor"): the brand, the same in every language. What
+  // the tab opens is still the Store, by the name above.
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': 'Scroll tabs back',
   'tabs.scrollForward': 'Scroll tabs forward',
   'notice.apoReconfigured':
@@ -258,6 +259,19 @@ const app = {
   'sidebar.systemEq': 'System EQ',
   'sidebar.state.on': '{engine} · on',
   'sidebar.state.off': 'Off',
+  'sidebar.state.onShort': 'On',
+  'sidebar.punch': 'Punch',
+  'sidebar.punch.hint':
+    'How hard the music is pushed into the limiter: fuller between the hits, never over the ceiling. At 0 it is Auto normalize alone.',
+  'sidebar.punch.return': 'How the music comes back after a hit',
+  'sidebar.punch.tight': 'Tight',
+  'sidebar.punch.tightHint': 'Tight: back at once after every hit',
+  'sidebar.punch.breathe': 'Breathe',
+  'sidebar.punch.breatheHint': 'Breathe: swells back in over the beat',
+  'sidebar.punch.needsFluid': 'Punch works with the FluidEQ Engine',
+  'sidebar.punch.needsAuto': 'Punch works while Auto normalize is on',
+  'sidebar.punch.needsEngine':
+    'Punch needs the newer engine: update the engine to use it',
   'sidebar.state.notOnOutput': 'Not on this output',
   'sidebar.preamp': 'Preamp',
   'sidebar.autoLabel': 'AUTO',

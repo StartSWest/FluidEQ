@@ -41,6 +41,7 @@ import {
   SORTS,
   UP_NEXT_DEFAULT_WIDTH,
   UP_NEXT_FLOAT_WIDTH,
+  UP_NEXT_FLOAT_WIDTH_TUNING,
   UP_NEXT_MAX,
   UP_NEXT_MIN,
   UP_NEXT_COLLAPSED_KEY,
@@ -66,8 +67,9 @@ import {
 } from '../../common/library/grouping';
 import { shelfQueryFor } from './libraryShelfQuery';
 import { useLibraryList } from './useLibraryList';
-import { type ILibraryWorkspaceProps } from './LibraryWorkspace';
+import { useSoundChat } from '../soundChat/soundChatStore';
 import shelfItemOf from './shelfItem';
+import useShowPlayingFolder from './useShowPlayingFolder';
 
 /**
  * The song put back at launch has been shown (`showLoadedSong`): once per
@@ -82,9 +84,7 @@ const launchReveal = { isDone: false };
  * Up next pane, and the list the shelf shows — everything the navigation
  * and the markup read, returned as one object in the order it is declared.
  */
-const useLibraryWorkspaceShelf = ({
-  revealRequest,
-}: Pick<ILibraryWorkspaceProps, 'revealRequest'>) => {
+const useLibraryWorkspaceShelf = () => {
   const { t } = useTranslation();
   const {
     summary,
@@ -259,7 +259,10 @@ const useLibraryWorkspaceShelf = ({
    * whatever the last live card had been, so the same width docked the queue
    * one time and floated it the next (Ivan, 2026-11-15).
    */
-  const [isCardNarrow, setIsCardNarrow] = useState(false);
+  const [cardFit, setCardFit] = useState<'wide' | 'snug' | 'narrow'>('wide');
+  const { open: isTuning } = useSoundChat();
+  const isCardNarrow =
+    cardFit === 'narrow' || (cardFit === 'snug' && !isTuning);
   const cardObserverRef = useRef<ResizeObserver | undefined>(undefined);
   const cardRef = useCallback((node: HTMLElement | null) => {
     cardObserverRef.current?.disconnect();
@@ -277,7 +280,11 @@ const useLibraryWorkspaceShelf = ({
       // the app, on any other tab, then folded the queue away for no reason
       // the reader could see. Nothing measurable means nothing to reconsider.
       if (width !== undefined && width > 0) {
-        setIsCardNarrow(width < UP_NEXT_FLOAT_WIDTH);
+        if (width < UP_NEXT_FLOAT_WIDTH_TUNING) {
+          setCardFit('narrow');
+        } else {
+          setCardFit(width < UP_NEXT_FLOAT_WIDTH ? 'snug' : 'wide');
+        }
       }
     });
     // Observing reports the current size at once, so a new card is judged on
@@ -563,32 +570,18 @@ const useLibraryWorkspaceShelf = ({
     }));
   }, []);
 
-  // "Show me what is playing", asked for by the now-playing bar. Browsing has
-  // to move to albums first: the drill-in only exists in that mode, and the
-  // browse-mode effect below closes any open album when the mode changes, so
-  // setting both here in one pass is what makes the album survive the switch.
-  // Keyed on the nonce so pressing it twice for the same album still works.
-  const revealNonce = revealRequest?.nonce;
-  const revealAlbumId = revealRequest?.albumId;
-  const revealRequestTrackId = revealRequest?.trackId;
-  useEffect(() => {
-    if (revealAlbumId === undefined) {
-      return;
-    }
-    drillInDrivenMode.current = 'album';
-    setBrowseMode('album');
-    setOpenArtistId(undefined);
-    setOpenFolderPath(undefined);
-    setOpenAlbumId(revealAlbumId);
-    if (revealRequestTrackId !== undefined) {
-      revealRow(revealRequestTrackId);
-    }
-    // `revealRequestTrackId` and `revealRow` are deliberately not
-    // dependencies: this runs for a *request*, which the nonce identifies,
-    // and listing the id would fire it again for an unrelated render that
-    // happened to change it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [revealAlbumId, revealNonce]);
+  const { folderRevealCount, showPlayingFolder } = useShowPlayingFolder({
+    browseMode,
+    setBrowseMode,
+    drillInDrivenMode,
+    setOpenFolderPath,
+    setOpenAlbumId,
+    setOpenArtistId,
+    setOpenGenreId,
+    setOpenPlaylistId,
+    setIsFolderOpened,
+    revealRow,
+  });
 
   // An album id means nothing while artists are listed, and the reverse — a
   // mode change that brings no drill-in of its own closes whatever was open.
@@ -966,6 +959,8 @@ const useLibraryWorkspaceShelf = ({
     setIsSortChosen,
     openFolderPath,
     setOpenFolderPath,
+    folderRevealCount,
+    showPlayingFolder,
     openAlbumId,
     setOpenAlbumId,
     openArtistId,

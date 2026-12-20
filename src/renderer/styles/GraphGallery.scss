@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 @use 'color' as *;
 @use 'constant' as *;
+@use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
 @use 'glass' as *;
@@ -39,7 +40,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 }
 
 :root.is-scene-column
-  :is(.graph-gallery-reel, .graph-gallery-keys)[data-scene-ink='dark'] {
+  :is(.graph-gallery-reel, .graph-gallery-keys)[data-scene-ink='dark']:not(
+    .is-open
+  ) {
   @include crystal-dark-ink;
 }
 
@@ -52,17 +55,35 @@ SPDX-License-Identifier: GPL-3.0-or-later
 // are the scales', and the foot is the one place along the plot a band
 // reaches only at a deep cut. Its own width, as wide as the strip at most:
 // shrink-to-fit from the middle would stop at the half of the strip right of
-// `left`.
+// `left`. Centred by its margins and not by a transform, so its sides fall
+// on the same pixels as the picker's it opens into.
 .graph-gallery-reel {
   position: absolute;
   bottom: 0;
-  left: 50%;
   display: flex;
   width: max-content;
   max-width: 100%;
   box-sizing: border-box;
   align-items: stretch;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  interpolate-size: allow-keywords;
+  margin-inline: auto;
+  // Its face goes back to the crystal over a moment once the menu it held
+  // is gone, instead of at once: the solid face snapping to a see-through
+  // one over a scene read as a ghost of the bar flashing over it (Ivan,
+  // 2026-12-11: "a repaint up down of the bar itself very fast while the bar
+  // stays, there is a ghost that shows on top"). Opening keeps the snap: the
+  // menu unrolls out of it at that same instant.
+  transition:
+    width $look-bar-fold,
+    background-color $look-bar-face,
+    border-color $look-bar-face,
+    border-radius $look-bar-face,
+    backdrop-filter $look-bar-face;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   // The seams between the neighbours and the credit.
   // The neighbours light to the bar's own corners under the pointer.
@@ -74,6 +95,151 @@ SPDX-License-Identifier: GPL-3.0-or-later
   > .graph-gallery-edge--next {
     border-radius: 0 calc(#{$card-radius} - 1px) calc(#{$card-radius} - 1px) 0;
     border-left: 1px solid color-mix(in srgb, currentcolor 18%, transparent);
+  }
+}
+
+// Open, the bar is one panel with the menu under or over it (`lookBar.ts`): as
+// wide, of the menu's face and ink rather than the crystal's, and square and
+// with no line where the two meet. The neighbours go to its ends and the credit stays in the
+// middle. It outweighs the crystal's own rules over a scene.
+:root .live-output-controls > .graph-gallery-reel.is-open {
+  --crystal-ink: #{$ink};
+  --crystal-ink-muted: #{$text-muted};
+  --crystal-accent: #{$secondary-light};
+
+  @include menu-face;
+
+  width: var(--look-bar-width);
+  transition: width $look-bar-unfold;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  > .graph-gallery-credit {
+    flex: 1 1 auto;
+  }
+
+  &.is-settled {
+    transition: none;
+  }
+
+  // Folding shut, at the menus' own pace (`look-bar-fold`).
+  &.is-closing {
+    transition: width $look-bar-fold;
+  }
+}
+
+:root .live-output-controls > .graph-gallery-reel.is-open--down {
+  border-block-end-color: transparent;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+
+  > .graph-gallery-edge {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
+:root .live-output-controls > .graph-gallery-reel.is-open--up {
+  border-block-start-color: transparent;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+
+  > .graph-gallery-edge {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+}
+
+// *** The menus it opens into *************************************************
+
+// The looks' gallery and Edit look unroll out of the bar: from the bar's own
+// width and no height to the whole menu, downwards under it and upwards over
+// it, while the bar widens at the same pace. Shutting, both go back.
+@keyframes look-bar-unfold {
+  from {
+    clip-path: inset(
+      var(--unfold-top) var(--unfold-side) var(--unfold-bottom)
+        var(--unfold-side) round var(--unfold-corners)
+    );
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round var(--unfold-corners));
+  }
+}
+
+@keyframes look-bar-fold {
+  from {
+    clip-path: inset(0 0 0 0 round var(--unfold-corners));
+  }
+
+  to {
+    clip-path: inset(
+      var(--unfold-top) var(--unfold-side) var(--unfold-bottom)
+        var(--unfold-side) round var(--unfold-corners)
+    );
+  }
+}
+
+.look-bar-menu[data-anchored-menu] {
+  --unfold-top: 0%;
+  --unfold-bottom: 100%;
+  --unfold-side: max(0px, (100% - var(--look-bar-shut, 100%)) / 2);
+  --unfold-corners: #{$card-radius};
+  --surface-motion: look-bar-unfold #{$look-bar-unfold} 0ms backwards;
+
+  box-sizing: border-box;
+
+  &[data-side='up'] {
+    --unfold-top: 100%;
+    --unfold-bottom: 0%;
+  }
+
+  &[data-closing] {
+    --surface-motion: look-bar-fold #{$look-bar-fold} 0ms forwards;
+  }
+
+  // What is in it comes up as it opens, a moment behind.
+  > * {
+    @include animate(fade-to-rest, $motion-slow, $ease-out, 60ms);
+  }
+
+  // No line where it meets the bar: its own edge is painted over, as far as
+  // the bar reaches.
+  &::before {
+    position: absolute;
+    z-index: 3;
+    top: -1px;
+    left: 50%;
+    width: calc(var(--look-bar-open, 100%) - 2px);
+    height: 1px;
+    background: $surface-menu-floor;
+    content: '';
+    pointer-events: none;
+    translate: -50%;
+  }
+
+  &[data-side='up']::before {
+    top: auto;
+    bottom: -1px;
+  }
+}
+
+// As wide as the bar, its sides run on into the bar's with no corner between
+// them. It outweighs the one corner every menu has (`Rainbow.scss`).
+html:root
+  body
+  .look-bar-menu.look-bar-menu--flush[data-anchored-menu]:not(.karaoke-maker) {
+  --unfold-corners: 0 0 #{$card-radius} #{$card-radius};
+
+  border-radius: 0 0 $card-radius $card-radius;
+
+  &[data-side='up'] {
+    --unfold-corners: #{$card-radius} #{$card-radius} 0 0;
+
+    border-radius: $card-radius $card-radius 0 0;
   }
 }
 
@@ -209,7 +375,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   display: flex;
   min-width: 0;
   box-sizing: border-box;
-  flex-wrap: wrap;
+  // One line at every width: wrapped, the switches dropped under the credit
+  // and the bar jumped to two lines as the plot narrowed (Ivan, 2026-12-14:
+  // "this bar jumps into to lines when strecing fix this"). The narrow
+  // tier below makes room instead.
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
   padding: 5px;
@@ -356,34 +526,93 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// Narrow: the switches stand under the credit, wrapped, rather than off its
-// end and out of the plot. The bar with every switch beside the credit
-// measured 694px on a FluidEQ scene, heart and neighbours included, in
-// Spanish. Where a longer language still runs past the strip between that and
-// 720, the credit wraps its switches under itself on its own (`flex-wrap`).
-@container graph-gallery (max-width: 720px) {
-  .graph-gallery-credit__tools-row {
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    justify-content: center;
-    padding: 4px 0 0;
-    white-space: normal;
-
-    &::before {
-      display: none;
-    }
-  }
+// View and full screen, after the grid's switch and before the "?" (Ivan,
+// 2026-12-17: "after the grid"): one group with the same seam on either
+// side that parts the switches from the credit.
+.graph-gallery-credit__view {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 
-// Narrow and short, with a scene's trouble card up: the switches under the
-// credit would take the card's last room, so they step away while the card
-// is there, and the bar is the credit and its neighbours on one line. Its two
-// lines (76px) and the corner left the card nothing on the narrow window's
-// 150px plot, where one line leaves it 29px, a line's worth
-// (`_graphThemePlot.scss`). The grid stays in View; the rest of the switches
-// act on a scene this computer is not drawing.
-@container graph-gallery (max-width: 720px) and (max-height: 160px) {
-  .graph-wrapper:has(.chart-scene-trouble) .graph-gallery-credit__tools-row {
+.graph-gallery-credit__view::before,
+.graph-gallery-credit__view::after {
+  width: 1px;
+  height: 16px;
+  margin-inline: 4px;
+  background: currentcolor;
+  content: '';
+  opacity: 0.2;
+}
+
+// No seam after it when the "?" is not there to part it from.
+.graph-gallery-credit__view:last-child::after {
+  content: none;
+}
+
+// The bar's 28px square, as its other switches: every page's row's 32px
+// (`ViewBar.scss`) holds its own floor and basis, which this takes back.
+.live-output-controls .graph-gallery-credit .view-bar__icon {
+  display: grid;
+  width: 28px;
+  min-width: 0;
+  height: $graph-strip-button;
+  flex: 0 0 28px;
+  place-items: center;
+  padding: 0;
+  border-radius: $radius-xs;
+}
+
+// Edit look's pencil, shown only on the narrow tier below; the word is the
+// key everywhere else.
+.graph-solo__glyph {
+  display: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+// Narrow: the bar stays one line and makes its own room. Edit look becomes
+// its pencil in a square the size of the switches beside it, its word kept
+// as its name; the name's column gives up to 50px, its ellipsis and hover
+// saying the rest; and the walk's dots step away, the arrows still saying
+// there is a next. The whole bar measured 694px on a FluidEQ scene in
+// Spanish with every switch and its word, so the tier starts at 720.
+@container graph-gallery (max-width: 720px) {
+  .live-output-controls .graph-gallery-credit .graph-solo {
+    position: relative;
+    width: 28px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .graph-gallery-credit .graph-solo__glyph {
+    display: block;
+  }
+
+  .live-output-controls .graph-gallery-credit .graph-view-menu .graph-solo {
+    width: auto;
+    padding-inline: 8px;
+  }
+
+  .graph-gallery-credit .graph-solo__word {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .graph-gallery-credit__who {
+    width: 118px;
+  }
+
+  .graph-gallery-credit__place {
     display: none;
   }
 }

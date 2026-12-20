@@ -78,7 +78,7 @@ describe('a gallery row', () => {
   });
 
   it.each([
-    ['a category not on the list', { category: 'weapons' }],
+    ['no category', { category: '' }],
     ['a swatch that is not colours', { swatch: ['red', 'blue'] }],
     ['a swatch of one colour', { swatch: ['#000000'] }],
     ['no English name', { names: { es: 'Ciudad' } }],
@@ -89,6 +89,31 @@ describe('a gallery row', () => {
     ['no version', { version: 0 }],
   ])('drops a row with %s', (_label, over) => {
     expect(parseGalleryRow(row(over))).toBeUndefined();
+  });
+
+  it('files a category newer than this app under abstract, never losing the scene', () => {
+    // `spectrums` came after the first eight (2026-12-10), and an app that
+    // dropped the row would have shown nobody the scene until they updated.
+    expect(parseGalleryRow(row({ category: 'newer' }))?.category).toBe(
+      'abstract',
+    );
+    expect(parseGalleryRow(row({ category: 'spectrums' }))?.category).toBe(
+      'spectrums',
+    );
+    // What the server says to an app of any age, and the real ones beside.
+    expect(
+      parseGalleryRow(
+        row({ category: 'abstract', categories: ['spectrums', 'water'] }),
+      ),
+    ).toMatchObject({ category: 'spectrums', category2: 'water' });
+    expect(
+      parseGalleryRow(
+        row({ category: 'water', categories: ['someday', 'water'] }),
+      ),
+    ).toMatchObject({ category: 'water' });
+    expect(
+      parseGalleryRow(row({ category: 'abstract', categories: ['someday'] })),
+    ).toMatchObject({ category: 'abstract' });
   });
 
   it('cleans every name and drops the ones that do not fit', () => {
@@ -320,22 +345,5 @@ describe('the version a scene is published under now', () => {
       null,
       ['lake', 7],
     ].forEach((row) => expect(parseVersionFloorRow(row)).toBeUndefined());
-  });
-});
-
-describe('a version the server still holds', () => {
-  // Read for the maker's inspector: since 2026-11-28 only a scene's latest
-  // version is on the server, and the app itself shows no earlier one.
-  it('says whether its files are still there, and nothing from an older server', () => {
-    const base = { version: 4, published_at: '2026-11-01T02:00:00Z' };
-    expect(parseVersionRow({ ...base, available: true })?.available).toBe(true);
-    expect(parseVersionRow({ ...base, available: false })?.available).toBe(
-      false,
-    );
-    expect(parseVersionRow(base)).not.toHaveProperty('available');
-    // A server's string is not a yes.
-    expect(parseVersionRow({ ...base, available: 'true' })).not.toHaveProperty(
-      'available',
-    );
   });
 });

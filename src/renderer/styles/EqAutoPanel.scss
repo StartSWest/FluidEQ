@@ -47,7 +47,9 @@ $auto-eq-step: color-mix(in srgb, $edge-tint 8%, transparent);
 .eq-auto-panel {
   @include menu-surface;
   z-index: 1000;
-  width: 440px;
+  // Wide enough for the playing song's chip on one line: its preset, whose
+  // sound it is and the way to it (`.eq-auto-now__plays`).
+  width: 520px;
   max-width: calc(100vw - 16px);
   box-sizing: border-box;
 }
@@ -102,7 +104,7 @@ $auto-eq-step: color-mix(in srgb, $edge-tint 8%, transparent);
   align-items: start;
   gap: $spacing-s + $spacing-xs;
   padding: $spacing-s + $spacing-xs;
-  border-radius: $radius-m + 2px;
+  border-radius: calc(#{$radius-m} + 2px);
   background: $auto-eq-step;
 
   &.is-empty {
@@ -147,12 +149,15 @@ $auto-eq-step: color-mix(in srgb, $edge-tint 8%, transparent);
   white-space: nowrap;
 }
 
-// Whose sound plays, as a chip tinted with that sound's colour.
+// Whose sound plays, as a chip tinted with that sound's colour. One line
+// always: what is too long for it is cut short, the album's name before the
+// preset's, and the arrow keeps its place at the end. It wrapped, and a long
+// name left the arrow alone on a second line (Ivan, 2026-12-10: "same line").
 .eq-auto-now__plays {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   justify-self: start;
+  min-width: 0;
   gap: $spacing-xs $spacing-s;
   max-width: 100%;
   box-sizing: border-box;
@@ -162,12 +167,21 @@ $auto-eq-step: color-mix(in srgb, $edge-tint 8%, transparent);
   background: color-mix(in srgb, $secondary-default 14%, transparent);
 
   strong {
+    @include truncate;
+    min-width: 0;
+    flex: 0 1 auto;
     color: $text-primary;
     font-weight: $weight-semibold;
   }
 
   span:last-of-type {
     color: $secondary-light;
+  }
+
+  strong + span {
+    @include truncate;
+    min-width: 4em;
+    flex: 0 4 auto;
   }
 
   .is-song & {
@@ -492,7 +506,7 @@ button.eq-auto-now__plays {
 
 // Held on the panel's bottom edge while the rest scrolls under it: where the
 // panel is capped to the room above its button (1100 by 800 on the white
-// window's taller rows), Manage and Measure once fell below the fold and the
+// window's taller rows), Manage and the key beside it fell below the fold and the
 // panel read as cut off. Sunk into the menu's floor rather than ruled off, as
 // the parts above it are parted by space.
 .eq-auto-panel__foot {
@@ -702,11 +716,14 @@ $eq-auto-saved-hold: 5s;
   white-space: nowrap;
   cursor: pointer;
   transition: $transition-control;
-  @include button-lit;
-
-  &:hover {
-    @include button-face-lit-hover;
-  }
+  // The face of the half it ends, which opens a panel (`aria-expanded`) and
+  // so wears a switch that is on (`button-on`), never the suggested
+  // action's key (`button-lit`) it wore: under a worn theme those are two
+  // dresses, the main half the theme's chosen key with its bright foot and
+  // the Save half its accent key, and the pair read as two buttons of two
+  // heights (Ivan, 2026-12-18, Blued Steel, Save circled: "always match
+  // height, this is annoying me, happening in several themes").
+  @include button-on;
 
   &:focus-visible {
     outline: 2px solid $secondary-light;
@@ -723,7 +740,7 @@ $eq-auto-saved-hold: 5s;
     animation: eq-auto-saved-hold $eq-auto-saved-hold linear;
 
     &:hover {
-      @include button-lit;
+      @include button-on;
     }
   }
 

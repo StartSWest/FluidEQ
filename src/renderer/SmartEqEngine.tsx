@@ -25,12 +25,7 @@ import {
   getSmartEqBands,
   hasSmartEqLayer,
 } from 'common/smartEq';
-import {
-  describeBalanceProgress,
-  describeBalanceResult,
-  describeCorrectionNeed,
-  describeCorrectionShape,
-} from './utils/autoBalanceNarration';
+import { describeCorrectionNeed } from './utils/autoBalanceNarration';
 import { useFluidEqContext } from './utils/FluidEqContext';
 import { useFluidEqSmartEq } from './utils/fluidEqSmartEq';
 import { useTranslation } from './utils/I18nContext';
@@ -63,13 +58,7 @@ import {
   solveSmartEq,
 } from './utils/smartEqSolve';
 import { flashCorrection } from './utils/correctionFlash';
-import { planBandReveal, revealBands } from './utils/bandReveal';
-import {
-  registerSmartEqControl,
-  setSmartEqRunning,
-  setSmartEqStatus,
-  useSmartEqRun,
-} from './utils/smartEqRun';
+import { setSmartEqStatus } from './utils/smartEqRun';
 import {
   TSmartEqHeldOutcome,
   departSmartEqPreview,
@@ -117,13 +106,13 @@ import {
  * the residual loop meant the answer depended on where it started. Both were
  * heard, and both are gone with the loop.
  *
- * Both halves live here together on purpose. They share one status line
- * (`useSmartEqStatus`) and only one of them may run: the loop stands down while a one-shot runs
- * (`isRunning` is in its dependencies) and the button tears the loop down
- * itself before asking for a tap (see `continuousAbortRef`).
+ * It measures in one way: running, a song at a time, each held once heard.
+ * There was a second, a single measurement on a press ("Measure once"),
+ * with a tap, a status and a write path of its own beside this one; Ivan
+ * took it out on 2026-12-10 ("remove measure once and its feature").
  */
 const SmartEqEngine = () => {
-  const { setSmartEq, getBandSetGeneration, bypassed } = useFluidEqContext();
+  const { setSmartEq, bypassed } = useFluidEqContext();
   const smartEq = useFluidEqSmartEq();
   /**
    * The language, on a ref, and the ref is the point.
@@ -139,8 +128,6 @@ const SmartEqEngine = () => {
   const { t } = useTranslation();
   const tRef = useRef(t);
   tRef.current = t;
-  /** The flag the loop stands down for. */
-  const { isRunning } = useSmartEqRun();
   const isContinuousOn = useContinuousEq();
   const isSmartBypassed = bypassed.includes('smart');
   /**
@@ -401,311 +388,6 @@ const SmartEqEngine = () => {
     });
 
   /**
-   * What was heard, and then what was done about it. The first half
-   * describes a measurement; the second is the gains written, which are on
-   * disk and can be argued with.
-   *
-   * Joined through a key rather than with a template literal, because the
-   * separator between the two halves is a typographic decision and one of the
-   * ten dictionaries may want a different one.
-   */
-  const describeTake = (
-    result: Parameters<typeof describeBalanceResult>[0],
-    measured: ISmartEqSettings | undefined,
-  ) => {
-    const shape = describeCorrectionShape(
-      Object.values(measured?.filters ?? {}),
-      tRef.current,
-    );
-    const heard = describeBalanceResult(result, tRef.current);
-    return shape
-      ? tRef.current('eq.smart.result.withShape', { result: heard, shape })
-      : heard;
-  };
-
-  /**
-   * The one-shot, reachable from the store's control (`registerSmartEqControl`).
-   *
-   * `autoBalance` is rebuilt every render and closes over half the component,
-   * so the control, registered once, reaches it through this ref.
-   */
-  const runAutoBalanceRef = useRef(() => {});
-
-  /**
-   * The running continuous session, so the manual button can end it.
-   *
-   * The effect below would tear it down on its own — `isRunning` is in its
-   * dependencies — but that happens on React's schedule, and `autoBalance`
-   * opens its own tap in the same tick it sets the flag. Two taps on the
-   * source at once is not wrong, but it is two captures for one answer; so
-   * the loop is stopped here explicitly, before anything is opened.
-   */
-  const continuousAbortRef = useRef<AbortController | undefined>(undefined);
-  const balanceAbortRef = useRef<AbortController | undefined>(undefined);
-  // Bumped whenever a run is superseded, so a late resolution from an
-  // abandoned measurement cannot write gains or overwrite the status.
-  const balanceRunRef = useRef(0);
-
-  /**
-   * How the toolbar drives a measurement it does not own.
-   *
-   * Registered once, on mount, and both handles read through refs so the entry
-   * in the store never goes stale. Withdrawn on unmount, which in practice
-   * means the window closing: this component sits above the tabs and nothing
-   * short of that takes it down.
-   */
-  useEffect(() => {
-    registerSmartEqControl({
-      run: () => runAutoBalanceRef.current(),
-      cancel: () => balanceAbortRef.current?.abort(),
-    });
-    return () => registerSmartEqControl(undefined);
-  }, []);
-
-  // The host outlives every tab — that is the whole reason it exists — so this
-  // no longer fires when somebody looks at the Voicing panel. It runs when the
-  // window is going away, and a measurement must not keep resolving into a
-  // component tree that is being torn down.
-  useEffect(
-    () => () => {
-      balanceRunRef.current += 1;
-      balanceAbortRef.current?.abort();
-    },
-    [],
-  );
-
-  /**
-   * Listen to the source until every frequency region has been heard well
-   * enough to correct, solve once, and write the answer as the layer.
-   *
-   * Pressing it again on the same passage gives the same answer, because the
-   * answer is of the record and not of what the layer held: a second press
-   * that finds nothing new to write says so and writes nothing.
-   *
-   * There is no fixed duration. The measurement runs until every frequency
-   * region has been heard well enough to correct — or reports which range it
-   * managed to measure, and leaves the rest alone.
-   */
-  const autoBalance = async () => {
-    if (isRunning) {
-      // The button is a Cancel while a measurement is running.
-      balanceAbortRef.current?.abort();
-      return;
-    }
-
-    // One tap on the source at a time. See `continuousAbortRef` for why
-    // waiting for the effect to do this would be a race rather than an
-    // ordering.
-    continuousAbortRef.current?.abort();
-    // And a fresh forming: whatever was walking in belongs to what this press
-    // replaces.
-    live.begin();
-
-    balanceRunRef.current += 1;
-    const runId = balanceRunRef.current;
-    const isCurrentRun = () => balanceRunRef.current === runId;
-    const controller = new AbortController();
-    balanceAbortRef.current = controller;
-
-    setSmartEqRunning(true);
-    isHeldRef.current = false;
-    // A press is a fresh answer for this song: a running mode coming back
-    // after it measures the song again rather than putting the old hold back
-    // over what the press wrote.
-    heldSongsRef.current.forget(previousSongRef.current);
-    startSmartEqPreview();
-
-    try {
-      const layer = smartEqRef.current;
-      setSmartEqStatus(
-        tRef.current('eq.smart.status.listeningPercent', { percent: 0 }),
-      );
-      const measurement = measureSource(
-        {
-          source: sourceKindRef.current,
-          signal: controller.signal,
-          onProgress: (progress) => {
-            if (isCurrentRun()) {
-              setSmartEqStatus(describeBalanceProgress(progress, tRef.current));
-            }
-          },
-          onPreview: (preview) => {
-            if (isCurrentRun()) {
-              showPreviewRef.current(preview);
-            }
-          },
-          // The tap outlives the take while its curve walks in.
-          onAfterTake: (isLast) => live.afterTake(controller, isLast),
-        },
-        tRef.current,
-      );
-      measurementRef.current = measurement;
-      measurement.setSilent(!isPlayingRef.current);
-      const result = await measurement.done;
-
-      if (!isCurrentRun()) {
-        return;
-      }
-
-      const gains = solve(result);
-      if (!gains) {
-        unform(controller);
-        showHeld(result, 'short', undefined);
-        setSmartEqStatus(tRef.current('eq.smart.status.notEnoughRange'));
-        return;
-      }
-      const build = builderOf({
-        status: result.status,
-        lowFrequency: result.lowFrequency,
-        highFrequency: result.highFrequency,
-      });
-      const measured = build(gains);
-      // What played before the measurement moved anything, when it did: what
-      // the press found is a question about the take, not about the last
-      // step of the walk toward it.
-      const formed = live.endForming();
-      const before = formed ? formed.layer : layer;
-      const isInPlace =
-        describeSmartEqLayer(measured) ===
-        describeSmartEqLayer(smartEqRef.current);
-
-      // Compared on what will be written, not on object identity: a run that
-      // lands within the rounding step of what is applied has genuinely found
-      // nothing left to correct.
-      const isUnchanged =
-        describeSmartEqLayer(measured) === describeSmartEqLayer(before);
-      showHeld(result, isUnchanged ? 'unchanged' : 'written', gains);
-      if (isUnchanged && (isInPlace || !formed)) {
-        // Kept where the walk is what put it there (`live.keep`).
-        live.keep();
-        // What plays is this song's measurement: the song's, for this play.
-        if (measured) {
-          noteSmartEqHeld(measured);
-        }
-        setSmartEqStatus(tRef.current('eq.smart.status.alreadyBalanced'));
-        return;
-      }
-
-      if (formed) {
-        // The curve has been coming in, heard and drawn, while it formed: no
-        // reveal. The take's own curve lands now when it is a step away or
-        // nearer, and otherwise on the music's next half seconds.
-        if (isInPlace) {
-          // The walk has already brought it here; only keeping is left.
-          live.keep();
-        } else {
-          live.land(measured, build, () => undefined, controller);
-        }
-        if (measured) {
-          noteSmartEqHeld(measured);
-        }
-        setSmartEqStatus(
-          isUnchanged
-            ? tRef.current('eq.smart.status.alreadyBalanced')
-            : describeTake(result, measured),
-        );
-        return;
-      }
-
-      // Nothing walked in — Equalizer APO, a song's own kept sound playing,
-      // or a curve that never moved what plays — so the take is written
-      // whole and drawn arriving, as it always was; the tap has nothing
-      // left to do.
-      controller.abort();
-      setSmartEqStatus(tRef.current('eq.smart.status.applying'));
-
-      // The same reveal the AutoEQ panel uses, pointed at the layer instead
-      // of at the bands: its curve climbs onto the graph a band at a time
-      // rather than appearing whole. The write below is still one message —
-      // what is heard changes once, at the start — and the animation that
-      // follows is only how the result is drawn.
-      //
-      // Revealed from the layer's previous gains rather than from silence,
-      // because what is worth watching is where it moved.
-      const generation = getBandSetGeneration();
-      const isCurrent = () =>
-        isCurrentRun() && getBandSetGeneration() === generation;
-      const plan = measured
-        ? planBandReveal(measured.filters, { from: layer?.filters })
-        : undefined;
-
-      setSmartEq(
-        plan && measured ? { ...measured, filters: plan.initial } : measured,
-      );
-      await setSmartEqApi(measured);
-
-      if (!isCurrent()) {
-        return;
-      }
-      // Measure once is of the song playing: saved for it where saving is
-      // on, and taken off at its end either way.
-      if (measured) {
-        noteSmartEqHeld(measured);
-      }
-
-      if (plan && measured) {
-        const revealed = { ...plan.initial };
-        await revealBands(
-          plan.steps,
-          (arriving) => {
-            arriving.forEach(({ id, gain }) => {
-              revealed[id] = { ...revealed[id], gain };
-            });
-            setSmartEq({ ...measured, filters: { ...revealed } });
-          },
-          { isCurrent },
-        );
-        if (!isCurrent()) {
-          return;
-        }
-        setSmartEq(measured);
-      }
-
-      setSmartEqStatus(describeTake(result, measured));
-    } catch (e) {
-      if (!isCurrentRun()) {
-        return;
-      }
-      // Cancelled or failed: nothing to land, and the tap is already shut.
-      unform();
-      endSmartEqPreview();
-      // A failed measurement is a normal outcome (nothing to hear, cancelled,
-      // no tap on the source); report it in place rather than as a global
-      // failure that would blank the whole workspace.
-      if (e instanceof DOMException && e.name === 'AbortError') {
-        setSmartEqStatus(tRef.current('eq.smart.status.cancelled'));
-      } else {
-        // An Error's message is already translated: everything the
-        // measurement rejects with is looked up before it is thrown. What is
-        // left for the key below is a non-Error, which no code here throws
-        // and only a browser can.
-        setSmartEqStatus(
-          e instanceof Error
-            ? e.message
-            : tRef.current('eq.smart.status.failed'),
-        );
-      }
-    } finally {
-      // The tap closes with the run, unless the take's curve is still
-      // walking in on it.
-      if (!live.isWalkingOn(controller)) {
-        controller.abort();
-      }
-      if (isCurrentRun()) {
-        setSmartEqRunning(false);
-        balanceAbortRef.current = undefined;
-        measurementRef.current = undefined;
-      }
-    }
-  };
-
-  runAutoBalanceRef.current = () => {
-    autoBalance().catch(() => {
-      // Reported in the status line by the run itself.
-    });
-  };
-
-  /**
    * Write what a held song was measured to, once — see `smartEqHold.ts`.
    *
    * Written whenever it is not exactly what plays. It also had to differ by
@@ -838,7 +520,7 @@ const SmartEqEngine = () => {
     // Switching the Smart EQ layer off stops it: a loop writing a layer that
     // is not in the chain is work nobody can hear. The chip is the switch,
     // and it is one press away.
-    if (!isContinuousOn || isRunning || isSmartBypassed) {
+    if (!isContinuousOn || isSmartBypassed) {
       return undefined;
     }
 
@@ -882,7 +564,6 @@ const SmartEqEngine = () => {
     }
 
     const controller = new AbortController();
-    continuousAbortRef.current = controller;
     isHeldRef.current = false;
     startSmartEqPreview();
 
@@ -935,9 +616,6 @@ const SmartEqEngine = () => {
     });
     return () => {
       controller.abort();
-      if (continuousAbortRef.current === controller) {
-        continuousAbortRef.current = undefined;
-      }
       if (measurementRef.current === measurement) {
         measurementRef.current = undefined;
       }
@@ -950,15 +628,7 @@ const SmartEqEngine = () => {
     // closed (`session`), and Measure again (`remeasures`). A song already
     // held is never measured again by any of these but Measure again: see
     // `heldSongsRef`. `live` is made once and never changes.
-  }, [
-    live,
-    isRunning,
-    isContinuousOn,
-    isSmartBypassed,
-    sourceKind,
-    session,
-    remeasures,
-  ]);
+  }, [live, isContinuousOn, isSmartBypassed, sourceKind, session, remeasures]);
 
   /**
    * Smart correction switched off takes its correction off: out of what is
@@ -969,7 +639,8 @@ const SmartEqEngine = () => {
    * its curve comes back without being measured again.
    *
    * Only on the switch going from on to off: a window opening with the mode
-   * off leaves whatever a one-shot press last wrote. The graph is handed the
+   * off leaves a correction it finds there (one a Measure once of an older
+   * version wrote; its chip's x takes it off). The graph is handed the
    * curve that leaves, to fade out where the layer's line just was.
    */
   const wasContinuousOnRef = useRef(isContinuousOn);

@@ -39,6 +39,8 @@ export interface IStudioProjectPanesDeps {
   /** Whether the open project may be worked on, asked fresh on every call. */
   mayUseActive: () => boolean;
   activeFolder: () => string | undefined;
+  /** A project's picture was drawn again, for the list that shows it. */
+  pictureDrawn: (id: string) => void;
   /** Whether a settings save may refresh the member's look of the project. */
   mayUpdateLook: () => boolean;
   accountId: () => string | undefined;
@@ -54,6 +56,7 @@ export const registerStudioProjectPanes = ({
   usableProject,
   mayUseActive,
   activeFolder,
+  pictureDrawn,
   mayUpdateLook,
   accountId,
   store,
@@ -89,6 +92,8 @@ export const registerStudioProjectPanes = ({
       const project = usableProject(id);
       return project?.official === undefined ? project?.folder : undefined;
     },
+    readableFolderFor: (id) => usableProject(id)?.folder,
+    onWritten: pictureDrawn,
     ...(logger ? { logger } : {}),
   });
   const disposeSettings = registerStudioSettingsIpc({

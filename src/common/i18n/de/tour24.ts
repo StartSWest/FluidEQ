@@ -12,8 +12,8 @@ const tour24 = {
   'tour.animations.point3':
     'Jedes neue Projekt beginnt mit einem Mond in seiner Kugel und einer Schwalbe, die darüber fliegt – so lernen Sie Bilder und Animationen vom ersten Tag an kennen.',
   'tour.animations.how':
-    'Öffnen Sie Szenen, dann das Studio, und wählen Sie Animationen unter der Bühne. Bitten Sie den Chat, ein Bild Ihrer Szene zu animieren.',
-  'tour.animations.open': 'Szenen öffnen',
+    'Öffnen Sie den Shop, dann Szenen → Szene erstellen, und wählen Sie Animationen unter der Bühne. Bitten Sie den Chat, ein Bild Ihrer Szene zu animieren.',
+  'tour.animations.open': 'Shop öffnen',
   'tour.animations.imageAlt':
     'Der Tab Animationen des Studios mit einer Schwalbe, die auf dem Hintergrund Himmel mit den Flügeln schlägt, und ihren acht Bildern in einem Streifen, über dem Chat der Szene, der das springende Bild findet.',
   'tour.animations.task': 'Prüfe den Flug der Schwalbe Bild für Bild.',
@@ -36,7 +36,7 @@ const tour24 = {
     'Ihre Markierungen reisen mit dem Bild, sodass die KI genau sieht, was Sie meinen.',
   'tour.pictures.how':
     'Klicken Sie im Chat des Studios auf ein Bild, um es zu öffnen. Drücken Sie Zeichnen, um es zu markieren, dann An den Chat anhängen.',
-  'tour.pictures.open': 'Szenen öffnen',
+  'tour.pictures.open': 'Shop öffnen',
   'tour.pictures.imageAlt':
     'Ein Mondbild, groß geöffnet und hineingezoomt, mit einem Kreis um einen Krater, einem Pfeil und einem Wort, dem Zuschnittrahmen, der sich schließt, und den Schaltflächen Bild kopieren und An den Chat anhängen, neben dem Chat, aus dem es kam.',
   'tour.pictures.ask': 'Setz diesen Mond in die Kugel, am Rand leuchtend.',
@@ -59,7 +59,7 @@ const tour24 = {
     'Läuft nichts, bewegt sich die Szene zum Demosong – sie steht also nie still, während Sie arbeiten.',
   'tour.stage.how':
     'Wählen Sie im Studio eine Form im Größenmenü der Bühne. Die Schaltfläche für Musik und Ruhig sitzt auf der Bühne selbst.',
-  'tour.stage.open': 'Szenen öffnen',
+  'tour.stage.open': 'Shop öffnen',
   'tour.stage.imageAlt':
     'Die Szene Alpine auf der Bühne des Studios, die hineinzoomt, mit einem Rahmen für das, was die KI sieht, und der Schaltfläche für Musik und Ruhig, neben derselben Szene als ultrabreites Diagramm und im Kompakten Player mit seinen Bedienelementen darüber.',
   'tour.stage.agentSees': 'Was die KI sieht',
@@ -78,7 +78,7 @@ const tour24 = {
     'Wählen Sie Modell und Aufwand für jeden Chat. Die Liste folgt Claude Code, neue Modelle erscheinen also, sobald es sie gibt.',
   'tour.ai.how':
     'Öffnen Sie eine Szene im Studio und schreiben Sie in ihren Chat. Modell und Aufwand finden Sie unter dem Eingabefeld.',
-  'tour.ai.open': 'Szenen öffnen',
+  'tour.ai.open': 'Shop öffnen',
   'tour.ai.imageAlt':
     'Drei Szenen, an denen gleichzeitig gearbeitet wird, zwei noch in Arbeit und eine als Version 7 behalten, über den Fähigkeiten von FluidEQ, neben dem, womit die KI arbeitet, und dem Menü für Modell und Aufwand.',
   'tour.ai.skills': 'Fähigkeiten von FluidEQ',
@@ -103,7 +103,7 @@ const tour24 = {
     'Die Seite einer Szene in der Galerie zeigt, auf welcher Version sie ist und was darin neu ist.',
   'tour.controls.how':
     'Öffnen Sie im Studio den Tab Abstimmen einer Szene. Die Version einer Szene steht auf ihrer Seite in der Galerie.',
-  'tour.controls.open': 'Szenen öffnen',
+  'tour.controls.open': 'Shop öffnen',
   'tour.controls.imageAlt':
     'Der Tab Abstimmen mit zwei Farbpaletten und einer Wetterauswahl, die Klar, Regen und Schnee durchläuft, mit einem Schneefall-Regler, der bei Schnee erscheint, neben der Seite einer Szene mit ihrer Paketgröße und ihrer Version.',
   'tour.controls.weather': 'Wetter',
@@ -165,7 +165,7 @@ const tour24 = {
     'Sechs Momente des Testsongs, von der Stille bis zum Drop, um zu prüfen, dass der Drop sichtbar ist, und wie dunkel die Nacht bei Tageslicht 0 ist.',
   'tour.watch.how':
     'Bitten Sie den Chat der Szene um eine Änderung. Er prüft seine Arbeit jedes Mal so.',
-  'tour.watch.open': 'Szenen öffnen',
+  'tour.watch.open': 'Shop öffnen',
   'tour.watch.imageAlt':
     'Fünf Bilder einer Szene entlang der Musik und wie sie sich bewegt, die Szene in der normalen, der Ultra-Wide- und der Kompaktplayer-Ansicht, und sechs Momente des Testsongs von der Stille bis zum Drop.',
   'tour.watch.frames': 'Bilder entlang der Musik',
@@ -191,7 +191,7 @@ const tour24 = {
     'Ein Video, das sie erstellt, wird zu einer Animation in Ihrer Szene.',
   'tour.makers.how':
     'Öffnen Sie den Chat einer Szene im Studio und drücken Sie Konten.',
-  'tour.makers.open': 'Szenen öffnen',
+  'tour.makers.open': 'Shop öffnen',
   'tour.makers.imageAlt':
     'Der Chat einer Szene bittet Sie, Higgsfield zu erlauben, bevor es eine Animation erstellt, neben der Kontenliste mit Claude und Higgsfield.',
   'tour.makers.request': 'Lass den Koi in einer Animation schwimmen',
@@ -209,7 +209,7 @@ const tour24 = {
     'Er folgt den Dateien, wie Ihre KI sie speichert, und ein Bogen aus Einzelbildern, den Ihre KI als einfaches Bild gepackt hat, wird zu einer echten Animation.',
   'tour.code.how':
     'Öffnen Sie eine Szene im Studio und wählen Sie Code unter der Bühne.',
-  'tour.code.open': 'Szenen öffnen',
+  'tour.code.open': 'Shop öffnen',
   'tour.code.imageAlt':
     'Der Code-Tab mit den Dateien der Szene auf ihre Namen eingeklappt und einem Material ihrer 3D-Welt offen und bearbeitet, die geänderte Zeile markiert, darüber Bereit zum Speichern und Speichern.',
   'tour.fullscreen.kicker': 'STUDIO · VOLLBILD',
@@ -226,7 +226,7 @@ const tour24 = {
     'Ziehen Sie den Rand des Chats, um ihn breiter oder schmaler zu machen, und das nächste Vollbild öffnet sich so, wie Sie es verlassen haben.',
   'tour.fullscreen.how':
     'Öffnen Sie eine Szene im Studio und drücken Sie auf ihrer Bühne Vollbild.',
-  'tour.fullscreen.open': 'Szenen öffnen',
+  'tour.fullscreen.open': 'Shop öffnen',
   'tour.fullscreen.imageAlt':
     'Vollbild mit der Szene im frei gebliebenen Teil des Bildschirms, darunter der geöffnete Arbeitsbereich auf dem Tab Abstimmen und rechts der angedockte Chat der Szene.',
   'tour.fullscreen.request': 'Mach das Polarlicht beim Drop heller',

@@ -139,7 +139,8 @@ ${wrapNames(' ', WORLD_INSTANCE_SIGNALS, '  ')}.
   the view.
 - functions: sin cos tan asin acos atan atan2 abs sign floor ceil round
   fract sqrt exp log pow min max clamp saturate mix step smoothstep mod hash
-  noise; spec(u) (the spectrum now), slow(u) (eased) and wave(u); and three
+  noise; spec(u) (the spectrum now), slow(u) (eased), specFull(u) and
+  slowFull(u) (the whole spectrum, u = log2(hz / 10) / 12) and wave(u); and three
   that remember: smooth(x, s) eases toward x with a half-life of s seconds,
   decay(x, s) jumps up to x and falls back with that half-life, and
   integrate(x) adds x up per second - a speed that follows the music without
@@ -208,7 +209,8 @@ and a vertexFile defines
   vec3 worldDisplace(vec3 position, vec3 normal, WorldVertex v)
   // v.uv, v.instance = (u, rand, index, count); return the new position
 Both see uTime, uLevel, uBeat, uBands, uAccent, uMusicAccent, uMusicRun,
-uSpectrum, uSpectrumSlow, uWaveform, uArtwork, uRhythm, uDrums, uSong,
+uSpectrum, uSpectrumSlow, uSpectrumFull, uSpectrumFullSlow,
+uSpectrumFullData, uWaveform, uArtwork, uRhythm, uDrums, uSong,
 uStereo, uVoice, uPointer, uTap and uCamera, the params as uParam_<id> and
 the vars as uVar_<name>. They are spliced into three.js's own shaders
 (three r186), so its names are yours too: cameraPosition and viewMatrix in

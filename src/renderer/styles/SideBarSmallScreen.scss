@@ -1,0 +1,203 @@
+/*
+<FluidEQ: System-wide parametric audio equalizer interface>
+Copyright (C) <2026>  <Ivan Carmenates Garcia>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+// The side bar on a screen the app is drawn smaller for (`screenScale.ts`,
+// marked on the root by `fitTypeToScreen`): a laptop's.
+//
+// There the words keep their size while the window does not, so the strip's
+// fixed things — the power key, the two dials, the hairlines' air — take the
+// room the output meter needs, and with Punch added under Auto normalize the
+// meter fell under its floor on a 1280-wide screen and the strip scrolled
+// (measured in the harness: 83px too long). Ivan, 2026-12-13: "make power
+// [smaller] ... and things smaller in laptop screen, not in 2K, so it fits
+// better the meters after that new addition". The names stay as they are
+// everywhere: he turned down a strip with shortened labels the same evening.
+//
+// A sheet of its own: `SideBar.scss` is at the 500-line limit. A maximised
+// 2K window takes none of it.
+
+@use 'constant' as *;
+
+@mixin compact-strip {
+  .side-bar {
+    padding-top: 10px;
+  }
+
+  // Five hairlines now, Punch's among them (`SideBar.tsx`), so each gives
+  // up two more pixels a side than it did with four.
+  .side-bar__rule {
+    margin: 5px 0;
+  }
+
+  .side-bar__power {
+    gap: 4px;
+    padding-top: 4px;
+  }
+
+  // The bezel keeps its 3px of clear floor round a smaller key.
+  .side-bar__power-button {
+    width: 50px;
+    height: 50px;
+    margin-block: 5px 8px;
+  }
+
+  .side-bar__power-glyph {
+    width: 20px;
+    height: 20px;
+  }
+
+  .side-bar__preamp {
+    gap: 5px;
+
+    .knob {
+      width: 64px;
+      height: 64px;
+      flex-basis: 64px;
+    }
+  }
+
+  .side-bar__row {
+    gap: 4px;
+  }
+
+  .side-bar__punch {
+    gap: 4px;
+
+    .knob {
+      width: 48px;
+      height: 48px;
+      flex-basis: 48px;
+    }
+  }
+
+  // The floor under the meter, lower where the whole window is, and exactly
+  // what it needs here with its reading wrapped under its name: measured at
+  // 211px in the harness (Portuguese, a 1280-wide screen). It was 180, which
+  // nothing held: under 211 the engine's badge slid into the strip's bottom
+  // padding and then off it.
+  .side-bar__meter {
+    min-height: 211px;
+  }
+}
+
+:root[data-small-screen] {
+  @include compact-strip;
+}
+
+// A SHORT WINDOW, ON ANY SCREEN (Ivan, 2026-12-16: the Output meters "cut by
+// the play bar", "watch on themes for scroller and overflows this cannot
+// happen"). The strip is a column of fixed things over the meter, 722px of
+// them with the meter at its floor, and the window decides how tall the
+// column is, not the screen: measured in the harness with the play bar
+// showing, it came 30px short at the narrowest window (1024x800), 104px on a
+// 1366x768 laptop's maximised window and 112px at 1280x720, with every theme
+// and with none, and the column scrolled with its meter cut. So the height
+// steps of the window's own scale take the air first, then the meter's well
+// down to where its scale still reads, then a little off each dial: every
+// control keeps its place, its name and its order.
+//
+// Under a laptop's height the strip is the laptop's, whatever the screen,
+// with half the hairlines' air and a lower floor under the meter.
+@media (max-height: $bp-laptop-height) {
+  // Both roots: on a laptop's screen the rules above carry its mark, and
+  // the step must outrank them, not lose to them.
+  :root,
+  :root[data-small-screen] {
+    @include compact-strip;
+
+    // A theme that stitches a seam round its panes stands the strip 9px and
+    // 13px inside its edges (`--plate-seam-room`, `ThemeFrame.scss`), and
+    // that border is already the strip's air: its own padding gives way by
+    // as much, down to 2px. Without it Contour map, Denim and Velvet lounge
+    // came 10px short at 1024x800 when every other theme fitted.
+    .side-bar {
+      padding-block: max(2px, calc(10px - var(--plate-seam-room, 0px)));
+      // The strip's names on a tighter leading: in French, Spanish,
+      // Portuguese and Russian three of them take two lines ("Égaliseur
+      // système", "Normalisation auto", "Courbe de réponse"), 60px more
+      // than in English, and the strip came 48px short at 1024x800.
+      line-height: 1.15;
+    }
+
+    .side-bar__rule {
+      margin: 3px 0;
+    }
+
+    // The meter's floor is what it holds: its name and reading, wrapped
+    // under it as they are in a narrow strip (33 on this leading), the gap,
+    // and the well at 110, the least that keeps the scale's 0, -6 and -12
+    // apart (a tenth of it each, in 8px figures). Written out: left to its
+    // contents, the meter's floor is its whole drawing, and the strip was
+    // 795px tall instead of 722.
+    .side-bar__meter {
+      min-height: 153px;
+      gap: 10px;
+    }
+
+    .side-bar__well {
+      min-height: 110px;
+    }
+  }
+}
+
+// The shortest window there is (a 1280x720 or 1366x768 laptop, maximised,
+// with the play bar): the dials a step smaller, the power key with them, the
+// strip's own padding and the hairlines' air down to a couple of pixels, the
+// meter's gap narrower over the same well. Measured with the longest
+// languages' names on two lines.
+@media (max-height: $bp-short-height) {
+  :root,
+  :root[data-small-screen] {
+    .side-bar {
+      padding-block: max(2px, calc(6px - var(--plate-seam-room, 0px)));
+    }
+
+    .side-bar__rule {
+      margin: 2px 0;
+    }
+
+    .side-bar__power {
+      gap: 2px;
+      padding-top: 2px;
+    }
+
+    .side-bar__power-button {
+      width: 38px;
+      height: 38px;
+      margin-block: 3px 5px;
+    }
+
+    .side-bar__power-glyph {
+      width: 18px;
+      height: 18px;
+    }
+
+    .side-bar__preamp {
+      gap: 3px;
+
+      .knob {
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
+      }
+    }
+
+    .side-bar__punch {
+      gap: 3px;
+
+      .knob {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+      }
+    }
+
+    .side-bar__meter {
+      min-height: 151px;
+      gap: 8px;
+    }
+  }
+}

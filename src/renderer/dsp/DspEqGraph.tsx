@@ -13,6 +13,7 @@ import { IEqBandSettings, IEqSettings } from '../../common/dsp/chain';
 import { createCanvasLayer, prepareCanvasLayer } from './canvasLayer';
 import { createEqResponses } from './dspEqResponses';
 import { createEqSpectrum } from './dspEqSpectrum';
+import type { ISpectrumTap } from './HeardSpectrum';
 import {
   readDspAnalyser,
   readDspBandAmounts,
@@ -30,6 +31,7 @@ import {
 import { spectrumInk } from './dspInks';
 import curveInkRgba from './curveInk';
 import { drawEarTag, isHeardOn, rackPlaysEars } from './dspEqEars';
+import { driveGrainAt, isDriven } from './driveGrain';
 import {
   GRAB_RADIUS,
   GRID_DB,
@@ -93,6 +95,12 @@ interface IDspEqGraphProps {
   ink?: string;
   /** A curve drawn faintly dashed behind, as it was before it was changed. */
   original?: IEqSettings;
+  /**
+   * Where the spectrum behind the curve is read, when it is not the rack's
+   * EQ tap (`HeardSpectrum.ts`): read on every frame, undefined while
+   * there is nothing to draw.
+   */
+  readSpectrum?: () => ISpectrumTap | undefined;
 }
 
 /**
@@ -128,6 +136,7 @@ const DspEqGraph = ({
   onMenu,
   ink,
   original,
+  readSpectrum,
 }: IDspEqGraphProps) => {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -148,6 +157,7 @@ const DspEqGraph = ({
     selected: number;
     ink?: string;
     original?: IEqSettings;
+    readSpectrum?: () => ISpectrumTap | undefined;
     /** The strings the canvas draws. Through the ref like everything else,
      * so switching language repaints without rebuilding the observer. */
     t: (
@@ -168,6 +178,7 @@ const DspEqGraph = ({
   view.current.t = t;
   view.current.ink = ink;
   view.current.original = original;
+  view.current.readSpectrum = readSpectrum;
 
   /** CSS pixels of the drawing area, read from the element each paint. */
   const boxRef = useRef({ width: 0, height: HEIGHT });
@@ -212,6 +223,15 @@ const DspEqGraph = ({
     const originalResponsesFor = createEqResponses();
     /** The live spectrum's reading and its ballistics (`dspEqSpectrum.ts`). */
     const spectrum = createEqSpectrum();
+    /** The spectrum to draw now: the holder's own, else the rack's EQ tap. */
+    const spectrumTap = (): ISpectrumTap | undefined => {
+      const { readSpectrum: readOwn, sampleRate: rate } = view.current;
+      if (readOwn) {
+        return readOwn();
+      }
+      const analyser = readDspAnalyser('eq');
+      return analyser ? { analyser, sampleRate: rate } : undefined;
+    };
     const canvas = canvasRef.current;
     const context = canvas?.getContext('2d');
     /**
@@ -471,9 +491,9 @@ const DspEqGraph = ({
        * bass read from a long window, at a twenty-fourth of an octave, under
        * an analyser's ballistics (`dspEqSpectrum.ts`).
        */
-      const live = readDspAnalyser('eq');
+      const live = spectrumTap();
       if (live) {
-        const { axis, levels } = spectrum.read(live, rate);
+        const { axis, levels } = spectrum.read(live.analyser, live.sampleRate);
         const floorY = PAD_T + plotH(H);
 
         // The contour alone is stroked: a stroke round the closed shape drew
@@ -866,7 +886,8 @@ const DspEqGraph = ({
         }
 
         /**
-         * The fuzz, as grain along the curve.
+         * Saturation, as grain along the curve: the stage's over the body of
+         * the mix, each band's over its own range (`driveGrain.ts`).
          *
          * Harmonic colour has no magnitude response to plot — it adds frequencies
          * rather than shaping the ones present — so the honest picture is a
@@ -876,12 +897,16 @@ const DspEqGraph = ({
          * `Math.random`: this repaints on every animation frame while audio is
          * playing, and random grain would strobe rather than sit still.
          */
-        if (liveEq.fuzzAmount > 0) {
+        if (isDriven(liveEq)) {
           // Enough to read as texture on the line, and no more. A first attempt
           // at twice this was a separate scribble beside the curve rather than a
           // property of it. In the curve's own colours: an orange pass read as a
-          // second, unrelated trace.
-          const grain = 1 + liveEq.fuzzAmount * 2.5;
+          // second, unrelated trace. Where nothing drives, the line is still:
+          // the grain eases in over the first twentieth of a drive.
+          const grain = plotHz.map((hz) => {
+            const amount = driveGrainAt(liveEq, hz);
+            return amount > 0 ? Math.min(1, amount * 20) + amount * 2.5 : 0;
+          });
           [
             {
               phase: 0.6,
@@ -899,7 +924,7 @@ const DspEqGraph = ({
               const hz = plotHz[i];
               const wobble =
                 Math.sin(i * 1.9 + phase * 7) * Math.sin(i * 0.47 + phase);
-              const y = Y(plotTotal[i]) + wobble * grain;
+              const y = Y(plotTotal[i]) + wobble * grain[i];
               if (i === 0) {
                 pen.moveTo(X(hz), y);
               } else {
@@ -1011,7 +1036,7 @@ const DspEqGraph = ({
     function tick() {
       frame = 0;
       paint();
-      if (readDspAnalyser('eq')) {
+      if (spectrumTap()) {
         schedule();
       }
     }

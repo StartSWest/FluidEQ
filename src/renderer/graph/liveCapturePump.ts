@@ -55,6 +55,7 @@ import {
   advanceLevel,
   amplitudeToDb,
   createLevelFollower,
+  readAverageAmplitude,
   readPeakAmplitude,
 } from './outputLevel';
 
@@ -154,11 +155,13 @@ const createCapturePump = ({
       levelDb: LEVEL_FLOOR_DB,
       peakDb: LEVEL_FLOOR_DB,
       isClipping: false,
+      averageDb: LEVEL_FLOOR_DB,
     })),
     meterAnalysers.map(() => ({
       levelDb: LEVEL_FLOOR_DB,
       peakDb: LEVEL_FLOOR_DB,
       isClipping: false,
+      averageDb: LEVEL_FLOOR_DB,
     })),
   ];
   // Wall clock rather than a frame count, because the fall rates are per
@@ -286,6 +289,11 @@ const createCapturePump = ({
       meterFrame[channel].levelDb = follower.levelDb;
       meterFrame[channel].peakDb = follower.peakDb;
       meterFrame[channel].isClipping = channelIsClipping;
+      // Beside the peak, from the same samples: what a meter of loudness
+      // reads (`knobEqNeedle.ts`).
+      meterFrame[channel].averageDb = amplitudeToDb(
+        readAverageAmplitude(channelSamples),
+      );
     }
     if (anyChannelClipping !== isClippingRef.current) {
       isClippingRef.current = anyChannelClipping;

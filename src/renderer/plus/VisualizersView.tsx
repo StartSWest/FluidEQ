@@ -3,6 +3,7 @@ import { resolveSceneName } from 'common/scenePacks';
 import { useAccount } from '../account/accountStore';
 import { useTranslation } from '../utils/I18nContext';
 import { useGalleryNotice, type IGalleryNotice } from './galleryActions';
+import CreateSceneButton from './CreateSceneButton';
 import { refreshGalleryOnShow } from './galleryStore';
 import GalleryToolbar from './GalleryToolbar';
 import GalleryView from './GalleryView';
@@ -14,6 +15,7 @@ import {
   galleryScrollOf,
   goBackInGallery,
   openGalleryPage,
+  openPlusPlace,
   rememberGalleryScroll,
   setBrowseFilters,
   usePlusNavigation,
@@ -134,9 +136,18 @@ export default function VisualizersView({
           <GalleryToolbar
             filters={filters}
             onFilters={setBrowseFilters}
-            onMine={() => openGalleryPage({ kind: 'mine' })}
-            mineCount={me === undefined ? undefined : (mineCount ?? null)}
             signedIn={me !== undefined}
+            action={
+              <CreateSceneButton
+                onCreate={() => openPlusPlace('studio')}
+                onMine={
+                  me === undefined
+                    ? undefined
+                    : () => openGalleryPage({ kind: 'mine' })
+                }
+                mineCount={me === undefined ? undefined : (mineCount ?? null)}
+              />
+            }
           />
         ) : (
           <PageBar page={page} />

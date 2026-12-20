@@ -6,12 +6,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useRef, useState } from 'react';
 import type {
+  CSSProperties,
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
   ReactNode,
 } from 'react';
 import AnchoredMenu from './AnchoredMenu';
-import { bandOf, type IMenuFrame, menuRoom, type TMenuSide } from './menuFrame';
+import {
+  bandOf,
+  type IMenuFrame,
+  type IMenuPlaced,
+  menuRoom,
+  type TMenuAlign,
+  type TMenuSide,
+} from './menuFrame';
 import {
   dragFrame,
   farEdge,
@@ -68,6 +76,8 @@ const menuOf = (element: HTMLElement) =>
 const startOf = (
   grip: HTMLElement,
   anchor: HTMLElement | null,
+  align: TMenuAlign | undefined,
+  gap: number | undefined,
 ): IResizeStart | undefined => {
   const menu = menuOf(grip);
   if (!menu || !anchor) {
@@ -86,10 +96,11 @@ const startOf = (
       bottom: rect.bottom,
     },
     side,
-    band: bandOf(trigger),
+    band: bandOf(trigger, gap),
     anchorRight: trigger.right,
     room: menuRoom(),
     viewWidth: window.innerWidth,
+    isCentred: align === 'center',
   };
 };
 
@@ -135,6 +146,12 @@ interface IResizableMenuProps {
    * that may be short (`AnchoredMenu`'s `fitFrame`).
    */
   fitContent?: boolean;
+  /** Passed to the menu as they are (`AnchoredMenu`). */
+  align?: TMenuAlign;
+  gap?: number;
+  onPlace?: (placed: IMenuPlaced | undefined) => void;
+  exitName?: string;
+  style?: CSSProperties;
   children: ReactNode;
 }
 
@@ -147,6 +164,11 @@ export default function ResizableMenu({
   sizing,
   edgeLabels,
   fitContent,
+  align,
+  gap,
+  onPlace,
+  exitName,
+  style,
   children,
 }: IResizableMenuProps) {
   const { limits } = sizing;
@@ -162,7 +184,7 @@ export default function ResizableMenu({
   };
 
   const begin = (grip: TGrip, event: ReactPointerEvent<HTMLElement>) => {
-    const start = startOf(event.currentTarget, anchor);
+    const start = startOf(event.currentTarget, anchor, align, gap);
     if (!start || event.button !== 0) {
       return;
     }
@@ -234,7 +256,7 @@ export default function ResizableMenu({
     if (event.key !== back && event.key !== forth) {
       return;
     }
-    const start = startOf(event.currentTarget, anchor);
+    const start = startOf(event.currentTarget, anchor, align, gap);
     const menu = menuOf(event.currentTarget);
     if (!start || !menu) {
       return;
@@ -281,7 +303,12 @@ export default function ResizableMenu({
       role={role}
       ariaLabel={ariaLabel}
       frame={frame}
+      frameGap={gap}
       fitFrame={fitContent === true}
+      align={align}
+      onPlace={onPlace}
+      exitName={exitName}
+      style={style}
       minFrameHeight={limits.minHeight}
     >
       {children}

@@ -9,7 +9,8 @@ const studioStarter = {
   'studioStarter.label.beat': 'Eine Welle läuft über den Boden',
   'studioStarter.label.drop': 'Der Ring öffnet sich, seine Farben wechseln',
   'studioStarter.label.bars': 'Balken auf ihrer Frequenz, Bässe links',
-  'studioStarter.label.barsDrop': 'Die Balken springen, ihre Farben wechseln',
+  'studioStarter.label.barsDrop':
+    'Die Balken leuchten auf, ihre Farben wechseln',
   'studioStarter.title': 'Hier anfangen',
   'studioStarter.count': '{done} von {total}',
   'studioStarter.close': 'Anleitung schließen',
@@ -26,13 +27,12 @@ const studioStarter = {
   'studioStarter.step.publishHint':
     'Wenn sie fertig und in Ihrem Diagramm getestet ist: Dann finden andere sie in der Galerie.',
   'studioStarter.ideas': 'Ideen zum Fragen',
-  'studioStarter.idea.planet': 'Mach aus der Kugel einen Planeten mit Ringen',
-  'studioStarter.idea.rain': 'Lass es regnen, stärker bei jeder Kickdrum',
+  'studioStarter.idea.line': 'Mach aus den Balken eine leuchtende Linie',
+  'studioStarter.idea.peaks':
+    'Gib den Balken Kappen, die halten und langsam fallen',
+  'studioStarter.idea.led': 'Mach aus den Balken LED-Segmente',
+  'studioStarter.idea.mirror': 'Spiegle die Balken zu einer Welle',
   'studioStarter.idea.sunset': 'Gib dem Himmel Farben eines Sonnenuntergangs',
-  'studioStarter.idea.city':
-    'Füge eine Stadtsilhouette hinzu, die mit dem Bass aufleuchtet',
-  'studioStarter.idea.galaxy':
-    'Setz hinter die Kugel eine Galaxie, die sich langsam dreht',
   'studioStarter.idea.calm': 'Mach sie ruhiger für langsame Songs',
 } as const;
 

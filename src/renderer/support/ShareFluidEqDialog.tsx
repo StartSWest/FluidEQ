@@ -14,7 +14,7 @@ import {
   carriesShareText,
   getShareUrl,
   SHARE_NETWORKS,
-} from 'common/shareScore';
+} from 'common/sharePost';
 import windowCapture from '../../../assets/tour/window-dark.jpg';
 import DialogFrame from '../components/DialogFrame';
 import MenuIcon from '../icons/MenuIcon';
@@ -113,18 +113,19 @@ export default function ShareFluidEqDialog({
   const tagline = t('app.tagline');
   const free = t('supportNote.card.free');
   const openSource = t('supportNote.card.openSource');
+  const support = t('supportNote.tour.subtitle');
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas && picture) {
       drawFluidShareCard(
         canvas,
         picture,
-        { tagline, chips: [free, openSource, PLATFORMS] },
+        { tagline, chips: [free, openSource, PLATFORMS], support },
         OFFICIAL_SITE_URL,
       );
       setIsDrawn(true);
     }
-  }, [picture, accent, tagline, free, openSource]);
+  }, [picture, accent, tagline, free, openSource, support]);
 
   // Read at the key: an opener may hand a new `onClose` on every render.
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -261,9 +262,7 @@ export default function ShareFluidEqDialog({
                   )
                 }
                 title={
-                  carriesShareText(network.id)
-                    ? undefined
-                    : t('support.game.shareLinkOnly')
+                  carriesShareText(network.id) ? undefined : t('share.linkOnly')
                 }
               >
                 {network.label}
@@ -282,18 +281,14 @@ export default function ShareFluidEqDialog({
                 className="button small subtle"
                 onClick={save}
               >
-                {t('support.game.shareSave')}
+                {t('share.save')}
               </button>
               <button
                 type="button"
                 className="button small subtle"
                 onClick={copyText}
               >
-                {swap(
-                  'text',
-                  t('support.game.shareCopy'),
-                  t('support.game.shareCopied'),
-                )}
+                {swap('text', t('share.copyText'), t('share.copied'))}
               </button>
               <button
                 ref={copyCardRef}
@@ -301,11 +296,7 @@ export default function ShareFluidEqDialog({
                 className="button small"
                 onClick={copyCard}
               >
-                {swap(
-                  'card',
-                  t('support.game.shareCopyCard'),
-                  t('support.game.shareCardCopied'),
-                )}
+                {swap('card', t('share.copyCard'), t('share.cardCopied'))}
               </button>
             </div>
           </>

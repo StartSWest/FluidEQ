@@ -4,6 +4,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import type { IAccountConfig } from '../../../common/accountConfig';
+import { COME_BACK_READ_AFTER_MS } from '../../../main/comeBackReads';
 import { registerSceneAnnouncementsIpc } from '../../../main/ipc/sceneAnnouncements';
 import { fakeResponse } from '../../utils/memberSceneFixtures';
 
@@ -49,9 +50,14 @@ const newsCalls = () =>
   network.mock.calls.filter(([input]) =>
     String(input).endsWith('/rpc/current_app_news'),
   ).length;
+const announcementCalls = () =>
+  network.mock.calls.filter(([input]) =>
+    String(input).endsWith('/rpc/current_announcements'),
+  ).length;
 let account: string | undefined;
 let directory: string;
 let dispose = () => {};
+let comeBack: (reason: string) => Promise<void> = async () => {};
 let accountChanged = () => {};
 const access = {
   accountId: () => account,
@@ -104,8 +110,10 @@ beforeEach(() => {
     },
   });
   dispose = service.dispose;
+  comeBack = service.refreshIfDue;
 });
 afterEach(() => {
+  jest.restoreAllMocks();
   dispose();
   handlers.clear();
   Object.defineProperty(globalThis, 'fetch', {
@@ -156,4 +164,60 @@ it('asks once at launch and once per account change, never for a window read', a
   // counted here, so the zero above is the window asking nothing.
   await windowRead(true);
   expect(newsCalls()).toBe(4);
+});
+
+// Every focus of the window is a come-back (`comeBackSignals.ts`): the
+// feed and the announcements were asked for about eleven times a day per
+// install, on a server over its download allowance (2026-12-16).
+it('a come-back asks only once the last answer is four hours old', async () => {
+  const start = Date.parse('2026-12-17T12:00:00Z');
+  const at = (ms: number) => jest.spyOn(Date, 'now').mockReturnValue(ms);
+  account = 'A';
+  at(start);
+  const next = newsAsked();
+  launch();
+  await next;
+  await comeBack('settle');
+  expect([newsCalls(), announcementCalls()]).toEqual([1, 1]);
+
+  at(start + 2 * 60 * 1000);
+  await comeBack('window focused');
+  at(start + COME_BACK_READ_AFTER_MS - 1);
+  await comeBack('window focused');
+  expect([newsCalls(), announcementCalls()]).toEqual([1, 1]);
+
+  // The control: four hours on, the same event asks for both. The feed is
+  // never waited for (it cannot hold up scenes): its own ask is the event.
+  at(start + COME_BACK_READ_AFTER_MS);
+  let fed = newsAsked();
+  await comeBack('window focused');
+  await fed;
+  expect([newsCalls(), announcementCalls()]).toEqual([2, 2]);
+
+  // An account change asks at once, however recent the last answer.
+  account = 'B';
+  fed = newsAsked();
+  accountChanged();
+  await fed;
+  await comeBack('settle');
+  expect([newsCalls(), announcementCalls()]).toEqual([3, 3]);
+});
+
+it('a come-back after a feed that could not be read asks again at once', async () => {
+  const start = Date.parse('2026-12-17T12:00:00Z');
+  jest.spyOn(Date, 'now').mockReturnValue(start);
+  network.mockImplementation(async (input) => {
+    if (String(input).endsWith('/rpc/current_app_news')) {
+      asked();
+      return fakeResponse(503, null);
+    }
+    return fakeResponse(200, []);
+  });
+  const next = newsAsked();
+  launch();
+  await next;
+  await comeBack('settle');
+  const failed = newsCalls();
+  await comeBack('window focused');
+  expect(newsCalls()).toBe(failed + 1);
 });

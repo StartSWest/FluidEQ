@@ -476,8 +476,8 @@ $studio-code-head-light: color-mix(in srgb, $surface-base 50%, $surface-panel);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   height: calc(
-    var(--code-lines, 1) * #{$code-size * $code-line} + #{$code-pad-block * 2} +
-      #{$code-bar}
+    var(--code-lines, 1) * #{$code-size} * #{$code-line} + #{$code-pad-block *
+      2} + #{$code-bar}
   );
   overflow: hidden;
   border-radius: 0 0 calc(#{$radius-m} - 1px) calc(#{$radius-m} - 1px);

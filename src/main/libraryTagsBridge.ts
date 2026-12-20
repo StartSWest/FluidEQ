@@ -18,6 +18,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { ipcRenderer, IpcRendererEvent } from 'electron';
 import type {
+  IAlbumNamesPage,
+  IAlbumNamesQuery,
+  IAlbumNamesStarted,
+  IAlbumNamesWrite,
+} from '../common/library/albumNames';
+import type {
   ITagJobState,
   ITagTrackMove,
   ITagFolderFacts,
@@ -44,6 +50,18 @@ const readLibraryTags = (trackIds: readonly string[]) =>
 const writeLibraryTags = (request: ITagWriteRequest) =>
   ipcRenderer.invoke('library-tags-write', request) as Promise<
     string | undefined
+  >;
+
+/** One page of "Name albums by their folder" over many folders. */
+const readLibraryAlbumNames = (query: IAlbumNamesQuery) =>
+  ipcRenderer.invoke('library-tags-album-names', query) as Promise<
+    IAlbumNamesPage | undefined
+  >;
+
+/** Starts the write of that list's Save; progress as any other write. */
+const writeLibraryAlbumNames = (request: IAlbumNamesWrite) =>
+  ipcRenderer.invoke('library-tags-album-names-write', request) as Promise<
+    IAlbumNamesStarted | undefined
   >;
 
 const cancelLibraryTagJob = (jobId: string) =>
@@ -118,6 +136,8 @@ const onLibraryTracksMoved = (
 const libraryTagsBridge = {
   readLibraryTags,
   writeLibraryTags,
+  readLibraryAlbumNames,
+  writeLibraryAlbumNames,
   cancelLibraryTagJob,
   answerLibraryTagItem,
   undoLibraryTagJob,

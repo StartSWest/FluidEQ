@@ -3,11 +3,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # What Windows itself does with one microphone, beside the effects registered
-# on it (those are the setup helper's to list): whether it is the microphone
-# apps are given by default, whether it is a Bluetooth headset's hands-free
-# one, its level and mute, a boost or an automatic gain in its driver, "Listen
-# to this device", whether an app may take it for itself alone, which apps are
-# recording it now, and what Windows does to other sounds during a call.
+# on it (those are the setup helper's to list): whether it is a Bluetooth
+# headset's hands-free one, its level and mute, a boost or an automatic gain
+# in its driver, "Listen to this device", whether an app may take it for
+# itself alone, which apps are recording it now, and what Windows does to
+# other sounds during a call. Which microphone apps and calls are handed is
+# windows-mic-default.ps1's.
 #
 #   -MicId <{guid}>   the capture endpoint, as the helper names it
 #   -Self <path>      this app's own program, left out of the recording apps
@@ -191,9 +192,6 @@ public static class FluidMicFacts
         [PreserveSig] int IsSystemSoundsSession();
     }
 
-    private const int FlowCapture = 1;
-    private const int RoleConsole = 0;
-    private const int RoleCommunications = 2;
     private const uint ClsctxAll = 0x17;
     private const int SessionActive = 1;
     private const ushort KindBoolean = 11;
@@ -202,7 +200,6 @@ public static class FluidMicFacts
     // A walk up a driver's topology that has not ended by here is a loop.
     private const int DeepestWalk = 48;
 
-    private static readonly PropertyKey FriendlyName = new PropertyKey("A45C254E-DF1C-4EFD-8020-67D146A850E0", 14);
     private static readonly PropertyKey EnumeratorName = new PropertyKey("A45C254E-DF1C-4EFD-8020-67D146A850E0", 24);
     private static readonly PropertyKey ListenToThisDevice = new PropertyKey("24DBB0FC-9311-4B3D-9CF0-18FF155639D4", 1);
     private static readonly PropertyKey AllowExclusive = new PropertyKey("B3F8FA53-0004-438E-9003-51A46E139BFC", 3);
@@ -217,10 +214,6 @@ public static class FluidMicFacts
     {
         public bool ok { get; set; }
         public string error { get; set; }
-        public Nullable<bool> isDefault { get; set; }
-        public Nullable<bool> isDefaultForCalls { get; set; }
-        public string defaultName { get; set; }
-        public string defaultForCallsName { get; set; }
         public string enumerator { get; set; }
         public Nullable<bool> listen { get; set; }
         public Nullable<bool> exclusiveAllowed { get; set; }
@@ -252,37 +245,6 @@ public static class FluidMicFacts
             return null;
         }
         finally { PropVariantClear(ref value); }
-    }
-
-    private static string NameOf(IMMDevice device)
-    {
-        IPropertyStore store;
-        if (device.OpenPropertyStore(0, out store) != 0) { return null; }
-        return TextOf(store, FriendlyName);
-    }
-
-    private static void ReadDefaults(IMMDeviceEnumerator enumerator, string id, Answer answer)
-    {
-        IMMDevice console;
-        if (enumerator.GetDefaultAudioEndpoint(FlowCapture, RoleConsole, out console) == 0)
-        {
-            string consoleId;
-            if (console.GetId(out consoleId) == 0)
-            {
-                answer.isDefault = string.Equals(consoleId, id, StringComparison.OrdinalIgnoreCase);
-                if (answer.isDefault == false) { answer.defaultName = NameOf(console); }
-            }
-        }
-        IMMDevice calls;
-        if (enumerator.GetDefaultAudioEndpoint(FlowCapture, RoleCommunications, out calls) == 0)
-        {
-            string callsId;
-            if (calls.GetId(out callsId) == 0)
-            {
-                answer.isDefaultForCalls = string.Equals(callsId, id, StringComparison.OrdinalIgnoreCase);
-                if (answer.isDefaultForCalls == false) { answer.defaultForCallsName = NameOf(calls); }
-            }
-        }
     }
 
     private static void ReadLevel(IMMDevice device, Answer answer)
@@ -444,7 +406,6 @@ public static class FluidMicFacts
             }
             // Each on its own: a driver that fails one question still answers
             // the others.
-            try { ReadDefaults(enumerator, id, answer); } catch (Exception) { }
             try { ReadLevel(device, answer); } catch (Exception) { }
             try { ReadDriver(device, answer); } catch (Exception) { }
             try { ReadApps(device, self, answer); } catch (Exception) { }
@@ -479,10 +440,6 @@ try {
     [ordered]@{
         ok = $answer.ok
         error = $answer.error
-        isDefault = $answer.isDefault
-        isDefaultForCalls = $answer.isDefaultForCalls
-        defaultName = $answer.defaultName
-        defaultForCallsName = $answer.defaultForCallsName
         enumerator = $answer.enumerator
         listen = $answer.listen
         exclusiveAllowed = $answer.exclusiveAllowed

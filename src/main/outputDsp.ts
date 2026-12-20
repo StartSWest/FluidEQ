@@ -86,11 +86,42 @@ const installedEngineReads = async (
 };
 
 /**
+ * Every output's rack, its curve's trailer aside, as it was last asked of
+ * this writer: by folder, then by endpoint. What tells a flush whether a rack
+ * is moving with the curves (`IOutputDspPlan.changed`).
+ */
+const lastLines = new Map<string, Map<string, readonly number[]>>();
+
+const sameLine = (
+  before: readonly number[] | undefined,
+  after: readonly number[],
+): boolean =>
+  before !== undefined &&
+  before.length === after.length &&
+  before.every((value, index) => value === after[index]);
+
+/** The racks of one flush, worked out, and the call that writes them. */
+export interface IOutputDspPlan {
+  /**
+   * Some output's rack is not the one last asked for: a preset picked, a
+   * rack switched off. Its curve's trailer alone does not count: that glides
+   * and never moves the delay, and the Curve card's Strength drags it on
+   * every step, whose curve must not wait on a rack. Read before the curves
+   * are written, so the rack can land first (`flushDeviceProfiles`).
+   */
+  changed: boolean;
+  write: () => Promise<void>;
+}
+
+/**
  * Rebuild every endpoint from its own sound on launch, engine switch or flush.
  * A missing rack is explicitly bypassed until migration supplies its value;
  * the old shared rack is never an implicit default for another output.
+ *
+ * Every output's line is worked out here, at the call; nothing is written
+ * until `write`.
  */
-export const flushOutputDsp = async ({
+export const planOutputDsp = ({
   configDirPath,
   settings,
   presetDirForDevice,
@@ -102,7 +133,7 @@ export const flushOutputDsp = async ({
   dspOverrides,
   stateOverrides,
   systemRackEnabled,
-}: IOutputDspFlush): Promise<void> => {
+}: IOutputDspFlush): IOutputDspPlan => {
   // No DLL before 1.19 reads endpoint files. Prepare the minimum supported
   // format even while an older DLL still plays its separate legacy rack.
   const outputVersion = engineTakesOutputConfig(dllVersion)
@@ -146,10 +177,11 @@ export const flushOutputDsp = async ({
     }
   }
 
-  // Capture and submit every snapshot before the first await. The endpoint
-  // writer serializes its dependencies and rejects a superseded request, so
-  // a slow room read cannot undo a newer rack edit on the same output.
-  const writes = [...sounds].map(([guid, output]) => {
+  const asked =
+    lastLines.get(configDirPath) ?? new Map<string, readonly number[]>();
+  lastLines.set(configDirPath, asked);
+  let changed = false;
+  const racks = [...sounds].map(([guid, output]) => {
     const state = {
       ...output.state,
       // This is the app-wide master switch; cached output states may have
@@ -177,12 +209,32 @@ export const flushOutputDsp = async ({
           }),
         )
       : line;
+    if (!sameLine(asked.get(guid), line)) {
+      changed = true;
+      asked.set(guid, line);
+    }
+    return { guid, values, designs };
+  });
+  return {
+    changed,
+    // Every snapshot is submitted before the first await. The endpoint
+    // writer serializes its dependencies and rejects a superseded request,
+    // so a slow room read cannot undo a newer rack edit on the same output.
     // An engine before a stage refuses the line with its trailer and
     // bypasses the whole rack; without the trailer it plays the rest. Asked
-    // in the write's own turn, so this call registers before any await.
-    return writeSystemDspChain(configDirPath, values, guid, designs, () =>
-      installedEngineReads(engineVersion),
-    );
-  });
-  await Promise.all(writes);
+    // in the write's own turn, so each call registers before any await.
+    write: async () => {
+      await Promise.all(
+        racks.map(({ guid, values, designs }) =>
+          writeSystemDspChain(configDirPath, values, guid, designs, () =>
+            installedEngineReads(engineVersion),
+          ),
+        ),
+      );
+    },
+  };
 };
+
+/** Every endpoint's rack rebuilt and written: `planOutputDsp`, at once. */
+export const flushOutputDsp = (flush: IOutputDspFlush): Promise<void> =>
+  planOutputDsp(flush).write();

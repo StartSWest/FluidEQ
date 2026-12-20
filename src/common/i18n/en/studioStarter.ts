@@ -12,7 +12,7 @@ const studioStarter = {
   'studioStarter.label.beat': 'A ripple crosses the floor',
   'studioStarter.label.drop': 'The ring opens, its colours turn',
   'studioStarter.label.bars': 'Bars on their frequencies, bass on the left',
-  'studioStarter.label.barsDrop': 'The bars leap, their colours turn',
+  'studioStarter.label.barsDrop': 'The bars flare, their colours turn',
   'studioStarter.title': 'Start here',
   'studioStarter.count': '{done} of {total}',
   'studioStarter.close': 'Close the guide',
@@ -27,11 +27,11 @@ const studioStarter = {
   'studioStarter.step.publishHint':
     'When it is done and tested on your graph: others find it in the gallery.',
   'studioStarter.ideas': 'Ideas to ask',
-  'studioStarter.idea.planet': 'Turn the orb into a ringed planet',
-  'studioStarter.idea.rain': 'Make it rain, harder on every kick',
+  'studioStarter.idea.line': 'Turn the bars into a glowing line',
+  'studioStarter.idea.peaks': 'Give the bars caps that hold and fall slowly',
+  'studioStarter.idea.led': 'Make the bars LED meter segments',
+  'studioStarter.idea.mirror': 'Mirror the bars into a wave',
   'studioStarter.idea.sunset': 'Give the sky sunset colours',
-  'studioStarter.idea.city': 'Add a city skyline that lights up with the bass',
-  'studioStarter.idea.galaxy': 'Put a slowly turning galaxy behind the orb',
   'studioStarter.idea.calm': 'Make it calmer for slow songs',
 } as const;
 

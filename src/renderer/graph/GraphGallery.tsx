@@ -4,14 +4,16 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import SceneLookIcon from '../icons/SceneLookIcon';
 import { useTranslation } from '../utils/I18nContext';
+import { setChromeHeld } from '../utils/idleChrome';
 import { isUnseenSceneVersion } from '../utils/seenSceneVersions';
 import GalleryLookStill from './GalleryLookStill';
 import LookPicker from './LookPicker';
 import SceneLikeButton from './SceneLikeButton';
 import { useLookGallery, type IGalleryEntry } from './lookGallery';
+import useLookBarHost, { LookBarProvider } from './lookBar';
 import { useLookThumbnail, type ILookThumbnailRef } from './lookThumbnails';
 import '../styles/GraphGallery.scss';
 
@@ -26,9 +28,9 @@ import '../styles/GraphGallery.scss';
  * its like and where it stands in the walk, with the looks either side of it
  * pictured beside it, a press on either stepping to it; the switches that
  * belong to the look open from the credit under the pointer or the keyboard.
- * View and full screen keep the corner every page's row ends in
- * (`GraphGalleryKeys`). Each is a crystal (`scene-crystal`), with its ink
- * read from the picture behind it alone (`useSceneInk.ts`).
+ * View and full screen are the reel's last group, after its "?".
+ * The reel is a crystal (`scene-crystal`), with its ink read from the
+ * picture behind it alone (`useSceneInk.ts`).
  *
  * All of it comes and goes with the rest of the chrome (`ViewBar`): the
  * strip it hangs from now spans the plot, its pieces placed in it.
@@ -143,8 +145,6 @@ const dotForPlace = (index: number, count: number, dots: number) =>
 interface IGraphGalleryProps {
   /** The selection, not the resolved look: a draft's id is in no list. */
   selectedLookId: string;
-  /** No stepping or choosing: the wave is off, so there is no look shown. */
-  isDisabled: boolean;
   /** Away with the rest of the chrome. */
   isIdle: boolean;
   onStep: (direction: 1 | -1) => void;
@@ -155,7 +155,6 @@ interface IGraphGalleryProps {
 
 const GraphGallery = ({
   selectedLookId,
-  isDisabled,
   isIdle,
   onStep,
   onChoose,
@@ -167,14 +166,45 @@ const GraphGallery = ({
   const dots = Math.min(PLACE_DOTS, count);
   const here = dotForPlace(index, count, dots);
   const place = t('graph.gallery.place', { index: index + 1, count });
+  const {
+    setBar,
+    galleryMenu,
+    lookBar,
+    barClass,
+    barStyle,
+    isOpen,
+    setSettled,
+  } = useLookBarHost();
+
+  // One panel with its menus, so it never fades from beside an open one.
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+    setChromeHeld(true, 'look-bar');
+    return () => setChromeHeld(false, 'look-bar');
+  }, [isOpen]);
 
   return (
     // One reel along the plot's foot: the look before, this look's credit,
     // the look after. The neighbours stood at the plot's sides first, and
     // there they lay over the dB scales, which have the margins to
     // themselves (session 0's review, 2026-11-19).
-    <div className="graph-gallery-reel">
-      {previous && !isDisabled && (
+    <div
+      ref={setBar}
+      className={`graph-gallery-reel${barClass}`}
+      style={barStyle}
+      onTransitionEnd={(event) => {
+        if (
+          isOpen &&
+          event.target === event.currentTarget &&
+          event.propertyName === 'width'
+        ) {
+          setSettled(true);
+        }
+      }}
+    >
+      {previous && (
         <GalleryEdge
           side="previous"
           entry={previous}
@@ -192,8 +222,12 @@ const GraphGallery = ({
               list of every look opens from the name of the one on show. */}
           <LookPicker
             value={selectedLookId}
-            disabled={isDisabled}
+            // Never shut, the wave off included: choosing or stepping is how
+            // a look comes back on (`chooseGraphLook`; Ivan, 2026-12-15: "I
+            // can't even choose a viz").
+            disabled={false}
             onChoose={onChoose}
+            host={galleryMenu}
             trigger={
               current ? (
                 <>
@@ -268,10 +302,12 @@ const GraphGallery = ({
           )}
         </span>
         <span className="graph-gallery-credit__tools">
-          <span className="graph-gallery-credit__tools-row">{tools}</span>
+          <span className="graph-gallery-credit__tools-row">
+            <LookBarProvider value={lookBar}>{tools}</LookBarProvider>
+          </span>
         </span>
       </div>
-      {next && !isDisabled && (
+      {next && (
         <GalleryEdge
           side="next"
           entry={next}
@@ -282,10 +318,5 @@ const GraphGallery = ({
     </div>
   );
 };
-
-/** View and full screen, in the corner every page's row ends in. */
-export const GraphGalleryKeys = ({ children }: { children: ReactNode }) => (
-  <span className="graph-gallery-keys">{children}</span>
-);
 
 export default GraphGallery;

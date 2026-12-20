@@ -109,6 +109,12 @@ $bp-full-hd-height: 1080px;
 // their controls give the graph less, so the controls start on screen.
 $bp-laptop-height: 900px;
 
+// The shortest window the app is made for, the last step of the same scale:
+// a 1366x768 or 1280x720 laptop's maximised window, 728 or 680 tall less the
+// title bar and the play bar. Under it the strips and dials spend their
+// last spare pixels (`SideBarSmallScreen.scss`).
+$bp-short-height: 760px;
+
 // The left column's width, docked and floating alike.
 //
 // A strip, not a panel (layout A, Ivan 2026-09-25): power, preamp, the two
@@ -130,6 +136,10 @@ $side-bar-width-compact: 132px;
 // The sound panel's width as a drawer. Read twice: by the panel, and by the
 // tab that rides on its edge while it is open.
 $sound-panel-width: min(340px, 90vw);
+
+// The sound panel's width docked beside the page (`App.scss`), and as
+// much again as a worn theme's frame takes round it (`ThemeFrame.scss`).
+$sound-pane-docked: 330px;
 
 // The rail a folded or closed sound panel keeps, its fold button, and how
 // far in from the panel's left edge that button stands (`App.scss`).

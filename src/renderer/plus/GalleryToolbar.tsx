@@ -1,17 +1,13 @@
+import type { ReactNode } from 'react';
 import type { TranslationKey } from 'common/i18n';
-import {
-  MAX_GALLERY_QUERY,
-  PLUS_CATEGORIES,
-  type TGallerySort,
-  type TPlusCategory,
-} from 'common/plusGallery';
+import type { TGallerySort, TPlusCategory } from 'common/plusGallery';
 import Glyph from '../community/Glyph';
-import OverflowArrow from '../components/OverflowArrow';
-import { useOverflowScroll } from '../utils/useOverflowScroll';
 import { useTranslation } from '../utils/I18nContext';
-import { categoryKey } from './GalleryParts';
+import GalleryAppMenu from './GalleryAppMenu';
+import GalleryCategoryPicker from './GalleryCategoryPicker';
+import GallerySearch from './GallerySearch';
 import GallerySortMenu, { type IGallerySortItem } from './GallerySortMenu';
-import { useGalleryServerViews } from './galleryStore';
+import { useBrowseCounts, useGalleryServerViews } from './galleryStore';
 import type { IBrowseFilters } from './plusNavigation';
 
 /** The orders every server answers, side by side as they always were. */
@@ -26,21 +22,19 @@ const SORT_KEYS: Record<(typeof BASIC_SORTS)[number], TranslationKey> = {
 interface IGalleryToolbarProps {
   filters: IBrowseFilters;
   onFilters: (filters: IBrowseFilters) => void;
-  /** Opens the member's own scenes. */
-  onMine: () => void;
-  /**
-   * How many scenes that page holds (`useMyScenesCount`): `null` while it is
-   * asked, its room kept so the button does not grow when it arrives;
-   * absent, no count at all (signed out, or Help's drawing).
-   */
-  mineCount?: number | null;
   /** "Not mine yet" is offered only to somebody signed in. */
   signedIn?: boolean;
+  /**
+   * What stands at the end of the row: Create scene with its menu, where the
+   * member's own scenes are (`CreateSceneButton`), on the row's right.
+   */
+  action?: ReactNode;
 }
 
 /**
- * The gallery's search, its sort, the way to the member's own scenes, and a
- * chip per category over the cards (`GalleryView`).
+ * The gallery's bar, ONE line (Ivan, 2026-12-17, picking it from three:
+ * "vamos a usar la 3"): the categories, which app's scenes, "Not mine
+ * yet", the orders, then at the right the search and Create scene.
  *
  * Its own component, handed the filters rather than reading them, because
  * Help draws it too, over made-up scenes (`help/live/plusFigures`).
@@ -48,18 +42,15 @@ interface IGalleryToolbarProps {
 export default function GalleryToolbar({
   filters,
   onFilters,
-  onMine,
-  mineCount,
   signedIn = false,
+  action,
 }: IGalleryToolbarProps) {
   const { t } = useTranslation();
   // The week's new and updated scenes, Most used and "Not mine yet" are
   // offered only once the server has shown it answers them.
   const views = useGalleryServerViews();
   const showNotMine = signedIn && (views || filters.notMine === true);
-  // The categories that do not fit scroll, with the app's fade and round
-  // arrows to them (as the Gaming Lab's filters), never cut without a word.
-  const categoryScroll = useOverflowScroll(showNotMine);
+  const counts = useBrowseCounts();
   const pick = (sort: TGallerySort) => onFilters({ ...filters, sort });
 
   const likedItems: IGallerySortItem[] = [
@@ -110,151 +101,76 @@ export default function GalleryToolbar({
     onFilters({
       sort: filters.sort,
       text: filters.text,
+      ...(filters.notMine ? { notMine: true } : {}),
+      ...(filters.app ? { app: filters.app } : {}),
       ...(category ? { category } : {}),
     });
 
   return (
-    <>
-      <div className="gallery-toolbar">
-        <div className="gallery-search">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.5" />
-            <path d="M10.5 10.5L14 14" />
-          </svg>
-          <input
-            type="search"
-            value={filters.text}
-            maxLength={MAX_GALLERY_QUERY}
-            placeholder={t('plus.gallery.search')}
-            aria-label={t('plus.gallery.search')}
-            onChange={(event) =>
-              onFilters({ ...filters, text: event.target.value })
-            }
-          />
-        </div>
-        <div
-          className="segmented gallery-sorts"
-          role="group"
-          aria-label={t('plus.gallery.sort')}
-        >
-          {views ? (
-            <>
-              <GallerySortMenu
-                items={likedItems}
-                label={t('plus.gallery.sort.liked')}
-                sort={filters.sort}
-                onPick={pick}
-              />
-              <GallerySortMenu
-                items={weekItems}
-                label={t('plus.gallery.sort.week')}
-                sort={filters.sort}
-                onPick={pick}
-              />
-              {plain('new')}
-            </>
-          ) : (
-            BASIC_SORTS.map(plain)
-          )}
-        </div>
-      </div>
-
-      {/* The categories scroll sideways in their track where the bar is too
-          narrow; the switches stand beside it, outside the scroll, so a
-          filter that narrows the list is always in sight (at 900px and even
-          1280px the track hid them past its end). */}
-      <div className="gallery-filters">
-        {categoryScroll.canScrollBack && (
-          <OverflowArrow
-            direction="back"
-            onPress={() => categoryScroll.scrollBy(-1)}
-          />
-        )}
-        <div
-          ref={categoryScroll.ref}
-          onScroll={categoryScroll.onScroll}
-          className={`gallery-chips${
-            categoryScroll.canScrollBack ? ' has-back' : ''
-          }${categoryScroll.canScrollForward ? ' has-forward' : ''}`}
-          role="group"
-          aria-label={t('plus.gallery.categories')}
-        >
+    <div className="gallery-toolbar">
+      {/* The categories behind one key with its panel (Ivan, 2026-12-16:
+          "B boton y panel"), and which app's scenes behind another. */}
+      <GalleryCategoryPicker
+        category={filters.category}
+        counts={counts}
+        onPick={pickCategory}
+      />
+      <GalleryAppMenu
+        app={filters.app}
+        onPick={(app) => onFilters({ ...filters, app })}
+      />
+      {/* Beside the categories, not among the orders: it narrows whatever
+          order and category are chosen, rather than being one more way to
+          order them. Only for somebody signed in: there is nothing of
+          theirs to compare with otherwise. Always there while it is on,
+          whatever the server has shown yet: a filter applied is a filter
+          shown, or an empty list has nothing on screen to explain it. */}
+      {showNotMine && (
+        <div className="gallery-switches">
           <button
             type="button"
-            className="gallery-chip"
-            aria-pressed={!filters.category}
-            onClick={() => pickCategory(undefined)}
+            className="gallery-chip gallery-chip--switch"
+            aria-pressed={filters.notMine === true}
+            onClick={() => onFilters({ ...filters, notMine: !filters.notMine })}
           >
-            {t('plus.gallery.all')}
+            {filters.notMine && <Glyph name="check" />}
+            {t('plus.gallery.notMine')}
           </button>
-          {PLUS_CATEGORIES.map((category) => (
-            <button
-              key={category}
-              type="button"
-              className="gallery-chip"
-              aria-pressed={filters.category === category}
-              onClick={() =>
-                pickCategory(
-                  filters.category === category ? undefined : category,
-                )
-              }
-            >
-              {t(categoryKey(category))}
-            </button>
-          ))}
         </div>
-        {categoryScroll.canScrollForward && (
-          <OverflowArrow
-            direction="forward"
-            onPress={() => categoryScroll.scrollBy(1)}
-          />
+      )}
+      <div
+        className="segmented gallery-sorts"
+        role="group"
+        aria-label={t('plus.gallery.sort')}
+      >
+        {views ? (
+          <>
+            <GallerySortMenu
+              items={likedItems}
+              label={t('plus.gallery.sort.liked')}
+              sort={filters.sort}
+              onPick={pick}
+            />
+            <GallerySortMenu
+              items={weekItems}
+              label={t('plus.gallery.sort.week')}
+              sort={filters.sort}
+              onPick={pick}
+            />
+            {plain('new')}
+          </>
+        ) : (
+          BASIC_SORTS.map(plain)
         )}
-        {/* Beside the categories, not among the orders: it narrows whatever
-            order and category are chosen, rather than being one more way to
-            order them. Only for somebody signed in: there is nothing of
-            theirs to compare with otherwise. Always there while it is on,
-            whatever the server has shown yet: a filter applied is a filter
-            shown, or an empty list has nothing on screen to explain it. */}
-        {showNotMine && (
-          <div className="gallery-switches">
-            <button
-              type="button"
-              className="gallery-chip gallery-chip--switch"
-              aria-pressed={filters.notMine === true}
-              onClick={() =>
-                onFilters({ ...filters, notMine: !filters.notMine })
-              }
-            >
-              {filters.notMine && <Glyph name="check" />}
-              {t('plus.gallery.notMine')}
-            </button>
-          </div>
-        )}
-        {/* Your scenes, at the filters' end on the right (Ivan, 2026-12-01:
-            "Your Scenes, pone a la misma línea de los filtros, pero a la
-            derecha"). */}
-        <span className="gallery-toolbar__own">
-          <button
-            type="button"
-            className="library-hero__button"
-            onClick={onMine}
-          >
-            <Glyph name="upload" className="library-hero__glyph" />
-            {t('plus.gallery.mine')}
-            {/* The space is for the button's name ("Your scenes 4"); a flex
-                row draws none. */}
-            {typeof mineCount === 'number' && ' '}
-            {mineCount !== undefined && (
-              <span
-                className="gallery-toolbar__count"
-                aria-hidden={mineCount === null || undefined}
-              >
-                {mineCount ?? ''}
-              </span>
-            )}
-          </button>
-        </span>
       </div>
-    </>
+      {/* At the top right, where every Plus page has its search (Ivan,
+          2026-12-17), then Create scene with its menu. */}
+      <GallerySearch
+        value={filters.text}
+        label={t('plus.gallery.search')}
+        onChange={(text) => onFilters({ ...filters, text })}
+      />
+      {action}
+    </div>
   );
 }

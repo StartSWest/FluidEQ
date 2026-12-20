@@ -54,6 +54,7 @@ jest.mock('../../../renderer/account/accountStore', () => ({
     status: 'signed-in',
     identity: { id: 'member-account' },
   }),
+  getAccountSignIns: () => 0,
   getAccountSnapshot: () => ({
     status: 'signed-in',
     identity: { id: 'member-account' },

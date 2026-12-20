@@ -171,6 +171,10 @@ const studioChat = {
   'studioChat.past.fromClaudeHint':
     'Retrouvée dans la copie de Claude Code : les messages reviennent, pas les versions à restaurer.',
   'studioChat.past.delete': 'Supprimer cette discussion',
+  'studioChat.past.clearAll': 'Tout effacer',
+  'studioChat.past.clearAllConfirm':
+    'Supprimer définitivement toutes les discussions de cette liste ? Les discussions épinglées restent.',
+  'studioChat.past.clearAllYes': 'Tout supprimer',
   'studioChat.past.busy':
     'Attendez que Claude ait fini avant d’ouvrir une autre discussion.',
   'studioChat.zoom.label': 'Taille du texte de la discussion',
@@ -225,6 +229,8 @@ const studioChat = {
   'studioChat.welcomeSceneTitle': 'Que faut-il changer dans {name} ?',
   'studioChat.welcomeSceneBody':
     'Dites à Claude quoi changer : son apparence, sa façon de bouger avec la musique, ses couleurs ou sa lumière. Claude modifie cette scène et joue chaque version sur la scène.',
+  'studioChat.startIdeas': 'Partir d’une idée',
+  'studioChat.changeIdeas': 'Changements à essayer',
   'studioChat.queue.title':
     'En attente · Claude les lit ensemble à sa prochaine étape',
   'studioChat.queue.send':
@@ -262,6 +268,24 @@ const studioChat = {
   'studioChat.context.tokensOf': '{used} sur {window} jetons',
   'studioChat.context.explain':
     'Chaque message emporte toute la conversation. Compacter la résume jusqu’ici, pour que les messages suivants pèsent moins.',
+  'studioChat.context.filledBy': 'Ce qui le remplit',
+  'studioChat.context.free': 'Libre',
+  'studioChat.context.unsaid':
+    'Claude Code n’a pas encore dit ce qui le remplit.',
+  'studioChat.context.part.messages': 'Cette conversation',
+  'studioChat.context.part.instructions': 'Instructions de Claude',
+  'studioChat.context.part.tools': 'Outils de Claude Code',
+  'studioChat.context.part.connected': 'Outils connectés',
+  'studioChat.context.part.connectedNotes': 'Notes des outils connectés',
+  'studioChat.context.part.agents': 'Agents',
+  'studioChat.context.part.memory': 'Fichiers CLAUDE.md',
+  'studioChat.context.part.skills': 'Skills',
+  'studioChat.context.piece.mine': 'Vos messages',
+  'studioChat.context.piece.answers': 'Réponses de Claude',
+  'studioChat.context.piece.calls': 'Demandes de Claude à ses outils',
+  'studioChat.context.piece.results': 'Réponses des outils',
+  'studioChat.context.piece.added': 'Ajouté par Claude Code',
+  'studioChat.context.piece.rest': 'Tout le reste',
   'studioChat.queue.sendNow': 'Envoyer maintenant',
   'studioChat.queue.sendNowHint':
     'Arrête l’étape en cours de Claude et les lit maintenant, en un seul message',
@@ -287,6 +311,50 @@ const studioChat = {
   'studioChat.accounts.higgsfieldChecking':
     'Recherche de Higgsfield dans votre Claude Code…',
   'studioChat.accounts.checking': 'Vérification…',
+  'studioChat.add': 'Ajouter à votre message',
+  'studioChat.skills': 'Compétences',
+  'studioChat.skills.analyzers': 'Analyseurs',
+  'studioChat.skills.materials': 'Matières réelles',
+  'studioChat.skills.music': 'Musique',
+  'studioChat.skills.finish': 'Finition',
+  'studioChat.skill.columns': 'Barres et colonnes',
+  'studioChat.skill.waves': 'Ondes et lignes',
+  'studioChat.skill.leds': 'Vumètres à LED',
+  'studioChat.skill.needles': 'Aiguilles',
+  'studioChat.skill.scope': 'Oscilloscope',
+  'studioChat.skill.glass': 'Verre',
+  'studioChat.skill.metal': 'Métal',
+  'studioChat.skill.glow': 'Lumière qui brille',
+  'studioChat.skill.beat': 'Chaque temps',
+  'studioChat.skill.peaks': 'Crêtes maintenues',
+  'studioChat.skill.colours': 'Couleurs',
+  'studioChat.skill.grid': 'Sur la grille',
+  'studioChat.skill.lighter': 'Alléger la scène',
+  'studioChat.skill.remove': 'Retirer {name}',
+  'studioChat.ideas.board': 'Idées',
+  'studioChat.ideas.hint':
+    'Pointez-en une pour la voir bouger avec votre musique.',
+  'studioChat.ideas.make': 'Créer celle-ci',
+  'studioChat.ideas.more': 'D’autres comme ça',
+  'studioChat.ideas.mix': 'En mélanger deux',
+  'studioChat.ideas.mixPick': 'Choisissez les deux à mélanger.',
+  'studioChat.ideas.mixGo': 'Mélanger {a} et {b}',
+  'studioChat.ideas.four': 'Quatre autres',
+  'studioChat.ideas.start': 'Montre-moi quatre idées',
+  'studioChat.ideas.firstButton': 'Montre-moi d’abord quatre idées',
+  'studioChat.ideas.say.first': 'Montre-moi d’abord quatre idées.',
+  'studioChat.ideas.say.make': 'Crée l’idée {letter}, « {name} ».',
+  'studioChat.ideas.say.more':
+    'Montre-moi quatre autres idées comme {letter}, « {name} ».',
+  'studioChat.ideas.say.mix':
+    'Mélange {a} et {b} en une seule scène et crée-la.',
+  'studioChat.ideas.say.four': 'Montre-moi quatre idées différentes.',
+  'studioChat.step.ideas': 'Quatre idées dessinées',
+  'studioChat.step.ideasNow': 'Dessine quatre idées…',
+  'studioChat.step.question': 'A demandé quelle direction prendre',
+  'studioChat.step.questionNow': 'Demande quelle direction prendre…',
+  'studioChat.step.scenes': 'A regardé vos autres scènes',
+  'studioChat.step.scenesNow': 'Regarde vos autres scènes…',
 } as const;
 
 export default studioChat;

@@ -121,7 +121,7 @@ const useTrackEnd = (options: {
       if (!current) {
         return;
       }
-      if (current.repeat === 'one') {
+      const restart = () => {
         setRetainWhenHidden(true);
         if (hostOwnsTransportRef.current) {
           /**
@@ -142,6 +142,9 @@ const useTrackEnd = (options: {
         }
         element.currentTime = 0;
         element.play().catch(() => undefined);
+      };
+      if (current.repeat === 'one') {
+        restart();
         return;
       }
       const wasAtEnd = queueAtEnd(current);
@@ -153,8 +156,19 @@ const useTrackEnd = (options: {
         current.repeat === 'off' &&
         endedTrackId !== undefined &&
         (carryOnRef?.current(endedTrackId) ?? false);
+      const next = advanceQueue(current, 1);
       setRetainWhenHidden(!wasAtEnd || current.repeat === 'all' || carriesOn);
-      setQueue(advanceQueue(current, 1));
+      setQueue(next);
+      if (
+        currentTrackId(next) === endedTrackId &&
+        (!wasAtEnd || current.repeat === 'all')
+      ) {
+        // What comes next is the same song - a list of one on repeat, or a
+        // list with it twice running. The loader is keyed on the song and
+        // sees no change, so nothing would start it again but this.
+        restart();
+        return;
+      }
       if (wasAtEnd && current.repeat === 'off' && !carriesOn) {
         // A player with nothing next just stops, rather than replaying the
         // track that just ended.
@@ -193,21 +207,31 @@ const useTrackEnd = (options: {
    *
    * And only an end of the song playing: until the host has it, `ended` is
    * the song before's (`hostClockTrackId`), and acting on it skipped the song
-   * just asked for.
+   * just asked for. So the edge is that of the two together. Taken off
+   * `ended` alone, an end that came a moment before the host was known to
+   * have the song used the edge up, and that song's end was never heard.
+   *
+   * The mark lasts as long as the end it stands for, and is let go with it:
+   * kept past it, the song's next end counted as the one already seen.
+   * Played to its end, the song after it begun, and gone back to with
+   * Previous, a song ended in silence and the list stopped there (Ivan,
+   * 2026-12-10: "sometimes the song ends and doesn't repeat or jump to the
+   * next one").
    */
-  const seenEndedRef = useRef(false);
+  const seenEndRef = useRef(false);
   useEffect(() => {
-    if (hostEnded === seenEndedRef.current) {
+    const playing = trackIdRef.current;
+    const atItsEnd =
+      hostEnded && playing !== undefined && hostClockTrackId === playing;
+    if (atItsEnd === seenEndRef.current) {
       return;
     }
-    seenEndedRef.current = hostEnded;
-    const playing = trackIdRef.current;
-    if (
-      !hostEnded ||
-      !playing ||
-      hostClockTrackId !== playing ||
-      endedTrackRef.current === playing
-    ) {
+    seenEndRef.current = atItsEnd;
+    if (!atItsEnd) {
+      endedTrackRef.current = undefined;
+      return;
+    }
+    if (endedTrackRef.current === playing) {
       return;
     }
     endedTrackRef.current = playing;
@@ -265,7 +289,9 @@ const useTrackEnd = (options: {
       naturalCrossfadeTrackRef.current === playingId ||
       !Number.isFinite(publishedDurationMs) ||
       publishedDurationMs <= 0 ||
-      (queueAtEnd(current) && current.repeat !== 'all')
+      (queueAtEnd(current) && current.repeat !== 'all') ||
+      // A song does not cross into itself: it ends, and starts again.
+      currentTrackId(advanceQueue(current, 1)) === playingId
     ) {
       return;
     }

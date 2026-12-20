@@ -65,7 +65,7 @@ export const LEVEL_STEPS = 12;
  *
  * `graphPoints` run low to high, as `writeGraphPoints` lays them out.
  */
-export const getBandLevel = (
+export const getBandLevelExact = (
   graphPoints: readonly { x: number; y: number }[],
   frequency: number,
 ) => {
@@ -82,6 +82,15 @@ export const getBandLevel = (
     }
   }
   const below = (MAX_GAIN - peak) * DB_PER_UNIT;
-  const level = Math.max(0, Math.min(1, 1 - below / LEVEL_RANGE_DB));
-  return Math.round(level * LEVEL_STEPS) / LEVEL_STEPS;
+  return Math.max(0, Math.min(1, 1 - below / LEVEL_RANGE_DB));
 };
+
+/** A level from 0 to 1 held to `LEVEL_STEPS`, the values a core is written. */
+export const stepBandLevel = (level: number) =>
+  Math.round(level * LEVEL_STEPS) / LEVEL_STEPS;
+
+/** The music at one band's frequency, stepped (`getBandLevelExact`). */
+export const getBandLevel = (
+  graphPoints: readonly { x: number; y: number }[],
+  frequency: number,
+) => stepBandLevel(getBandLevelExact(graphPoints, frequency));

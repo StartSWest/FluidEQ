@@ -80,9 +80,9 @@ const de: Partial<Dictionary> = {
   'help.start.tip':
     'Systemweiter EQ braucht unter Linux PipeWire oder PulseAudio, die jeder aktuelle Desktop verwendet. Solange FluidEQ geöffnet ist, läuft alles, was Sie abspielen, durch FluidEQ; beim Beenden bekommen Sie Ihren Ton unverändert zurück.',
   'help.window.tip':
-    'Hilfe öffnet dieses Handbuch, Neuerungen, die Audioreparatur und Problem melden. Das Menü ≡ daneben hat zwei Spalten. Links: die Karte der Engine, Audioprobleme beheben, Audio neu starten, die Ein/Aus-Taste, der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, wo Sie sehen, was jeder Teil von FluidEQ gerade nutzt, Alle Einstellungen zurücksetzen, die Animationen, Beim Anmelden starten (FluidEQ startet dann im Infobereich und formt Ihren Klang, ohne ein Fenster zu öffnen) und die Sprache. Rechts das Aussehen des Fensters: Helligkeit, Farbton (seine zwei Farbfelder sind die Farbe des Fensters und eine zweite für einen Verlauf), App-Symbol einfärben (anfangs aus; färbt die Symbole im Infobereich und in dessen Menü in den Farben des Fensters) und die EQ-Schieberegler. Hinweise stapeln sich unten rechts im Fenster. Mit dem Schalter nach den Menüs wechselt das Fenster in die Ansicht Kompakter Player. Beim größten Zoom wandern Tabs, die nicht mehr passen, oben ins Menü ≡, die am wenigsten genutzten zuerst.',
+    'Hilfe öffnet dieses Handbuch, Neuerungen, die Audioreparatur und Problem melden. Das Menü ≡ daneben hat drei Spalten. Links: die Karte der Engine, Audioprobleme beheben, Audio neu starten, die Ein/Aus-Taste, der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, wo Sie sehen, was jeder Teil von FluidEQ gerade nutzt, Alle Einstellungen zurücksetzen, die Animationen, Beim Anmelden starten (FluidEQ startet dann im Infobereich und formt Ihren Klang, ohne ein Fenster zu öffnen) und die Sprache. Dann Aussehen, was das Fenster trägt, jeder Teil mit seinem Bild: das Fensterthema mit Helligkeit und Farbton darunter (die zwei Farbfelder des Farbtons sind die Farbe des Fensters und eine zweite für einen Verlauf), der DSP-Skin, der Diagrammstil, die obere Welle, die Pegelanzeige, die Schieberegler mit ihrer Größe und die Drehregler. Drücken Sie einen Teil, um in Plus einen anderen zu wählen, oder sein ×, um ihn abzulegen. Darunter App-Symbol einfärben (anfangs aus; färbt die Symbole im Infobereich und in dessen Menü in den Farben des Fensters) und Zoom. FluidEQ startet im Thema Gebläuter Stahl, das mitgeliefert wird: Sein × gibt Ihnen für immer das schlichte Fenster, und Alle Einstellungen zurücksetzen legt es wieder an. Zuletzt Funktionen, die Teile von FluidEQ, die laufen. Hinweise stapeln sich unten rechts im Fenster. Mit dem Schalter nach den Menüs wechselt das Fenster in die Ansicht Kompakter Player. Beim größten Zoom wandern Tabs, die nicht mehr passen, oben ins Menü ≡, die am wenigsten genutzten zuerst.',
   'help.window.actions':
-    'Zwei Spalten. Befehle und Verhalten: die Engine, Audioprobleme beheben, Audio neu starten, die Ein/Aus-Taste (ein Kürzel, das die ganze Verarbeitung von FluidEQ aus- und einschaltet, während eine andere App vorne ist; anfangs keines, und eine Karte über Ihren anderen Fenstern bestätigt jeden Wechsel), der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, Alle Einstellungen zurücksetzen, die Animationen, Beim Anmelden starten und die Sprache. Aussehen: Helligkeit, Farbton und seine zweite Farbe, App-Symbol einfärben und die EQ-Schieberegler.',
+    'Drei Spalten. Befehle und Verhalten: die Engine, Audioprobleme beheben, Audio neu starten, die Ein/Aus-Taste (ein Kürzel, das die ganze Verarbeitung von FluidEQ aus- und einschaltet, während eine andere App vorne ist; anfangs keines, und eine Karte über Ihren anderen Fenstern bestätigt jeden Wechsel), der Import von EQ-Einstellungen oder einer Impulsantwort, Prozesse, Alle Einstellungen zurücksetzen, die Animationen, Beim Anmelden starten und die Sprache. Aussehen: jeder Teil, den das Fenster trägt, mit seinem Bild, um in Plus einen anderen zu wählen oder ihn abzulegen; Helligkeit, Farbton und seine zweite Farbe, App-Symbol einfärben und Zoom. Funktionen: die Teile von FluidEQ, die laufen.',
   'help.player.tip':
     'Die Lautstärke des Players ist die Ihres Computers und regelt daher den Pegel von allem, was der Computer abspielt. Landet der Player außerhalb des Bildschirms, klicken Sie in der oberen Leiste mit der rechten Maustaste auf das Symbol von FluidEQ und wählen Sie Fenster wiederherstellen.',
   'help.player.volume':
@@ -108,7 +108,7 @@ const de: Partial<Dictionary> = {
   'help.convolution.tip':
     'Die FluidEQ-Engine rechnet jede Impulsrate selbst um. Katalogdownloads brauchen eine Verbindung, das Handbuch nicht.',
   'help.profiles.output':
-    'Der Ausgang, über den Sie hören, bei Bluetooth-Kopfhörern mit ihrem Akku. AUS bedeutet, dass Ihr EQ ihn nicht erreicht; AKTIV, dass er gerade spielt.',
+    'Der Ausgang, über den Sie hören, mit dem Profil, das er spielt, und bei Bluetooth-Kopfhörern mit ihrem Akku. AUS bedeutet, dass Ihr EQ ihn nicht erreicht; AKTIV, dass er gerade spielt.',
   'help.config.tip':
     'Generierte Ebenendateien werden neu geschrieben, wenn sich ihre Einstellungen ändern; dauerhafte eigene Zeilen gehören in die benutzerdefinierte Datei des jeweiligen Ausgangs. Die FluidEQ-Engine liest daraus die Zeilen Filter, Preamp, GraphicEQ und Convolution; Plugin:-Zeilen und VST-Plugins laufen unter Linux nicht.',
   'help.dsp.intro':
@@ -118,7 +118,7 @@ const de: Partial<Dictionary> = {
   'help.online.tip':
     'Unter der FluidEQ-Engine läuft der Tab Online-Medien wie jede andere App durch Ihren EQ und das DSP-Rack.',
   'help.library.tip':
-    'Ziehen Sie Musik auf die Bibliothek, um sie abzuspielen. Die Bibliothek braucht die Dateien dort, wo sie sie gefunden hat: Schließen Sie ein Laufwerk wieder an oder fügen Sie einen verschobenen Ordner neu hinzu.',
+    'Ziehen Sie Musik auf die Bibliothek, um sie abzuspielen. Die Bibliothek braucht die Dateien dort, wo sie sie gefunden hat: Schließen Sie ein Laufwerk wieder an oder fügen Sie einen verschobenen Ordner neu hinzu. Ein Titel, dessen Datei sich nicht öffnen lässt, wird übersprungen, und die Leiste sagt, welcher.',
   'help.share.tip':
     'Halten Sie den Verbindungscode privat: Er erlaubt das Verbinden. Dieser Computer lässt sein DSP beim Teilen an, und der Computer, der seinen Ton abspielt, wendet sein eigenes an. Gleichzeitig abspielen und senden erfordert auf diesem Computer Windows oder unter Linux die FluidEQ-Engine; anderswo läuft eine Verbindung in eine Richtung.',
   'help.trouble.steps':
@@ -127,9 +127,10 @@ const de: Partial<Dictionary> = {
     'Unter Linux behebt ein einziger Schritt fast jedes Problem: der Neustart der FluidEQ-Engine, der ein paar Sekunden dauert.',
   'troubleshoot.footer':
     'Stimmt danach immer noch etwas nicht? Nutzen Sie **{report}** im selben Menü – es sammelt die Protokolle, entfernt alles, was Sie identifizieren könnte, und zeigt Ihnen alles, bevor etwas gesendet wird.',
-  'help.window.plus': 'Szenen: die Galerie und das Studio.',
+  'help.window.plus':
+    'Szenen und ihr Studio, Looks für FluidEQ selbst und das Plus-Abo.',
   'help.plus.intro':
-    'Ein Konto ist optional: Alles, was kostenlos war, läuft auf diesem Computer auch ohne. Angemeldet bündelt der Tab Szenen die Galerie und das Studio. Plus, das Szenen-Abo, spielt jede Szene der Galerie, solange Sie Mitglied sind, in FluidEQ wie in FluidWallpapers. Ein Credit behält eine Szene für immer, mit oder ohne Plus; ein bestätigtes Konto erhält 1 Credit gratis, und Credit-Pakete werden einmalig bezahlt.',
+    'Ein Konto ist optional: Alles, was kostenlos war, läuft auf diesem Computer auch ohne. Angemeldet bündelt Plus in der Titelleiste Empfohlen, die Galerie der Szenen, in der „Szene erstellen“ das Studio öffnet, und ein Regal für jede Art von Look für FluidEQ selbst. Das Plus-Abo spielt jede Szene der Galerie, solange Sie Mitglied sind, in FluidEQ wie in FluidWallpapers, und gibt Ihnen jeden Look ab dem Tag, an dem er in Plus kommt. Ein Credit behält eine Szene für immer, mit oder ohne Plus; ein bestätigtes Konto erhält 1 Credit gratis, und Credit-Pakete werden einmalig bezahlt.',
 };
 
 export default de;

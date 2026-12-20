@@ -135,21 +135,15 @@ const usePetAudio = () => {
 };
 
 /**
- * The same creature at hero size inside the support dialog. Decorative: the
- * dialog it lives in is already the interactive thing, and the face a tap
- * earned is the dialog's (`mood`).
+ * The same creature at hero size, in About. Decorative: no press, the panel
+ * she sits in is the interactive thing.
  */
 export function SupportPetHero({
   hasContributed,
-  mood = '',
 }: {
   hasContributed: boolean;
-  mood?: '' | 'perfect' | 'miss';
 }) {
   const { hearing, isListening, isPaused, readMusic } = usePetAudio();
-  // No press: a tap here is a hop of a fixed length (`.support-pet-tap`),
-  // never a squash held for as long as the mouse is down, or a tap could not
-  // keep time.
   return (
     <div
       className={`support-pet support-pet--hero${isListening ? ' is-listening' : ''}`}
@@ -162,7 +156,6 @@ export function SupportPetHero({
         isCelebrating={hasContributed}
         isListening={isListening}
         isPaused={isPaused}
-        mood={mood}
       />
     </div>
   );

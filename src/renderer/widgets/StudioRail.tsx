@@ -63,6 +63,8 @@ interface IRailFrameProps {
   head: ReactNode;
   /** Whether the rail has a width of its own to drag at its edge. */
   hasSplitter: boolean;
+  /** The rail dragged in past its narrowest, where it can fold. */
+  onFold?: () => void;
   children: ReactNode;
 }
 
@@ -76,6 +78,7 @@ const RailFrame = ({
   slotState,
   head,
   hasSplitter,
+  onFold,
   children,
 }: IRailFrameProps) => (
   <>
@@ -90,7 +93,7 @@ const RailFrame = ({
         <div className="studio-rail__body">{children}</div>
       </div>
     </div>
-    {hasSplitter && <LibraryRailSplitter rail={rail} />}
+    {hasSplitter && <LibraryRailSplitter rail={rail} onFold={onFold} />}
   </>
 );
 
@@ -191,6 +194,7 @@ export default function StudioRail({
       }
       // Only while pinned: a folded rail has no width of its own to give.
       hasSplitter={isPinned}
+      onFold={() => onPinnedChange(false)}
     >
       {children}
     </RailFrame>
@@ -200,6 +204,7 @@ export default function StudioRail({
 interface IStudioRailUnderBarProps {
   rail: ILibraryRailWidth;
   isPinned: boolean;
+  onPinnedChange: (next: boolean) => void;
   /** The places down the rail, with their own landmark. */
   children: ReactNode;
 }
@@ -214,6 +219,7 @@ interface IStudioRailUnderBarProps {
 export function StudioRailUnderBar({
   rail,
   isPinned,
+  onPinnedChange,
   children,
 }: IStudioRailUnderBarProps) {
   return (
@@ -222,6 +228,7 @@ export function StudioRailUnderBar({
       slotState={`${isPinned ? '' : ' is-folded'} is-under-bar`}
       head={null}
       hasSplitter={isPinned}
+      onFold={() => onPinnedChange(false)}
     >
       {children}
     </RailFrame>

@@ -10,6 +10,7 @@ import {
   type IRemoteDuplex,
   type IRemoteNowPlaying,
 } from '../../common/remoteAudio';
+import type { ILinkedSongSound } from '../../common/remoteSongSound';
 import type {
   ILinkSwitches,
   IRemoteAudioLink,
@@ -26,6 +27,8 @@ export interface ILinkRecord {
   switches: ILinkSwitches;
   receiving: boolean;
   nowPlaying?: IRemoteNowPlaying;
+  /** The sound its song comes with, read (`linkedSoundBook.ts`). */
+  linkedSound?: ILinkedSongSound;
 }
 
 export const ALL_ON: ILinkSwitches = LINK_SWITCHES_ON;

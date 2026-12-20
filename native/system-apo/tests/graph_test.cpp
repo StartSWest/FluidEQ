@@ -345,8 +345,36 @@ void an_infinity_is_silenced_too() {
 
 }  // namespace
 
+/**
+ * What the delay menu is told is on. A named layer is listed by its name; the
+ * group's own line is kept for bands no named layer brought. A preset's curve
+ * plays in Your EQ's group, and alone there it used to list the EQ as on.
+ */
+void a_named_layer_is_listed_by_its_name() {
+  const auto listed = [](const Chain& chain, const char* name) {
+    const Graph graph(chain, kRate, 2, 480);
+    const auto& stages = graph.active_stages();
+    return std::find(stages.begin(), stages.end(), name) != stages.end();
+  };
+  Chain own = chain_from(
+      "# FluidEQEqLayer: ON\r\nFilter: ON PK Fc 1000 Hz Gain 3 dB Q 1\r\n");
+  // CONTROL: Your EQ's own band lists the EQ, and no layer.
+  CHECK(listed(own, "eqPhase") && !listed(own, "curve"));
+  Chain preset = own;
+  preset.bands[0].layer_named = true;
+  preset.layers = {"curve"};
+  CHECK(listed(preset, "curve") && !listed(preset, "eqPhase"));
+  Chain headset = chain_from(
+      "# FluidEQCurveLayer: ON\r\nFilter: ON PK Fc 4000 Hz Gain -4 dB Q 2\r\n");
+  CHECK(listed(headset, "curvePhase") && !listed(headset, "headset"));
+  headset.bands[0].layer_named = true;
+  headset.layers = {"headset"};
+  CHECK(listed(headset, "headset") && !listed(headset, "curvePhase"));
+}
+
 int main() {
   std::printf("fluideq engine processing graph\n");
+  a_named_layer_is_listed_by_its_name();
   peak_cut_attenuates_its_frequency();
   preamp_scales();
   unmatched_chain_is_passthrough();

@@ -5,9 +5,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import {
+  engineRunsBandDrive,
   engineRunsDynamics,
   engineRunsFootsteps,
   engineRunsGame,
+  engineRunsKnobEq,
   engineRunsVoice,
   engineRunsReverb,
   engineRunsVoiceLevel,
@@ -17,6 +19,8 @@ import {
   withoutDynamics,
   withoutFootsteps,
   voiceWithoutLevel,
+  withoutBandDrive,
+  withoutKnobEq,
   withoutReverb,
   withoutVoice,
 } from './chainWire';
@@ -38,6 +42,10 @@ export interface IEngineReads {
   voiceLevel: boolean;
   /** A microphone's Reverb (1.33). */
   reverb: boolean;
+  /** The knob EQ (1.35). */
+  knobEq: boolean;
+  /** Each band's own Saturation (1.37). */
+  bandDrive: boolean;
 }
 
 /** An engine as new as the app: the line as written. */
@@ -47,6 +55,8 @@ export const ENGINE_READS_ALL: IEngineReads = {
   voice: true,
   voiceLevel: true,
   reverb: true,
+  knobEq: true,
+  bandDrive: true,
 };
 
 /** Nothing known about the engine: the line every engine reads. */
@@ -56,6 +66,8 @@ export const ENGINE_READS_NONE: IEngineReads = {
   voice: false,
   voiceLevel: false,
   reverb: false,
+  knobEq: false,
+  bandDrive: false,
 };
 
 export const engineReadsOf = (dllVersion: string | undefined): IEngineReads => {
@@ -71,6 +83,8 @@ export const engineReadsOf = (dllVersion: string | undefined): IEngineReads => {
     voice: engineRunsVoice(dllVersion),
     voiceLevel: engineRunsVoiceLevel(dllVersion),
     reverb: engineRunsReverb(dllVersion),
+    knobEq: engineRunsKnobEq(dllVersion),
+    bandDrive: engineRunsBandDrive(dllVersion),
   };
 };
 
@@ -79,9 +93,12 @@ export const lineForEngine = (
   values: number[],
   reads: IEngineReads,
 ): number[] => {
-  // The Reverb first, then Voice: each stands after the ones before it,
-  // and each strip finds its own trailer from those.
-  const reverbed = reads.reverb ? values : withoutReverb(values);
+  // The bands' Saturation first, then the knob EQ, the Reverb and Voice:
+  // each stands after the ones before it, and each strip finds its own
+  // trailer from those.
+  const driven = reads.bandDrive ? values : withoutBandDrive(values);
+  const knobbed = reads.knobEq ? driven : withoutKnobEq(driven);
+  const reverbed = reads.reverb ? knobbed : withoutReverb(knobbed);
   let voiced = withoutVoice(reverbed);
   if (reads.voice) {
     voiced = reads.voiceLevel ? reverbed : voiceWithoutLevel(reverbed);

@@ -124,6 +124,8 @@ const dsp = {
     'वर्तमान सैंपल रेट पर इंजन द्वारा बताए गए बफ़र। Windows, डिवाइस और नेटवर्क की देरी शामिल नहीं है।',
   'dsp.latency.gameNote':
     'गेम मोड अनावश्यक बफ़र घटाता है। सक्रिय प्रभावों को फिर भी देरी की ज़रूरत हो सकती है। सामान्य प्रोसेसिंग के लिए इसे बंद करें।',
+  'dsp.latency.zeroNote':
+    'चालू फ़िल्टर जो कोई देरी नहीं जोड़ता, 0 ms के साथ दिखता है। बंद फ़िल्टर चेन से बाहर रहता है और सूची में नहीं आता।',
   'dsp.latency.stage.guard': 'EQ पीक सुरक्षा',
   'dsp.latency.stage.curves': 'सुधार कर्व',
   'dsp.scope.useFluid': 'FluidEQ इंजन इस्तेमाल करें',
@@ -145,6 +147,7 @@ const dsp = {
     'पीक और गेन की सीमाओं के भीतर, इफ़ेक्ट से पहले सबसे तेज़ तीन सेकंड के अंशों का स्तर मिलाता है। शांत अंश अपना सापेक्ष स्तर बनाए रखते हैं। लाइब्रेरी फ़ाइल मापती है; लाइव चलते समय सीखता है।',
   'dsp.normalizer.mode': 'नॉर्मलाइज़ेशन मोड',
   'dsp.rail.levelGroup': 'स्रोत का स्तर',
+  'dsp.rail.headsetGroup': 'हेडफ़ोन',
   'dsp.rail.filtersGroup': 'फ़िल्टर',
   'dsp.rail.outputGroup': 'आउटपुट स्तर',
   'dsp.rail.turnOff': '{name} बंद करें',
@@ -423,7 +426,7 @@ const dsp = {
   'dsp.eq.gain': 'गेन',
   'dsp.eq.character': 'चरित्र',
   'dsp.eq.subsonic': 'सबसोनिक',
-  'dsp.eq.fuzz': 'फ़ज़',
+  'dsp.eq.saturation': 'सैचुरेशन',
   'dsp.eq.monoBelow': 'मोनो नीचे',
   'dsp.eq.phase': 'फेज़',
   'dsp.eq.phaseOff': 'बंद',
@@ -841,6 +844,14 @@ const dsp = {
     'ऑडियो बिना प्रोसेसिंग भेजा जा रहा है। इफ़ेक्ट प्राप्त करने वाले पीसी पर लागू होते हैं।',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': 'माइक्रोफ़ोन',
+  'dsp.chainUpdate.button': 'अपडेट करें',
+  'dsp.chainUpdate.hint': 'अभी बज रही ध्वनि से {name} को अपडेट करें',
+  'dsp.chainUpdate.title': '{name} को अपडेट करें?',
+  'dsp.chainUpdate.body':
+    '{name} अभी बज रही ध्वनि बन जाएगा और संशोधित नहीं दिखेगा।',
+  'dsp.chainUpdate.warning':
+    'इसमें पहले जो था वह बदल जाएगा। FluidEQ के अपने प्रीसेट कभी नहीं बदलते।',
+  'dsp.chainUpdate.done': '{name} अपडेट हुआ।',
 };
 
 export default dsp;

@@ -35,6 +35,10 @@ const termsNotice = {
     'Einem Konto, das noch nie Plus hatte, kann einmal ein kostenloser Test angeboten werden: sieben Tage, ohne Karte, der einfach endet, wenn Sie Plus nicht holen. Dafür wird nie etwas berechnet.',
   'termsNotice.change.17':
     'FluidEQ legt keine Desktophintergründe mehr an und merkt sich daher keine auf Ihrem Computer. Hintergrundbilder gibt es in FluidWallpapers, mit demselben Konto.',
+  'termsNotice.change.18':
+    'Der Shop verkauft Looks für FluidEQ, etwa DSP-Skins und Fensterthemen, für Credits. Ein Look ändert nie, was Sie hören, und alles, was FluidEQ vorher hatte, bleibt kostenlos. Jeder Look kann außerdem an einem angezeigten Datum zu Plus kommen, und die Looks eines Fensterthemas kommen mit ihm. Ein Look kann vor seinem Erscheinungstag geholt werden und kommt an diesem Tag; wird er vorher zurückgezogen, gehen die Credits zurück.',
+  'termsNotice.change.19':
+    'Mit KI abstimmen steht nun unter dem, was Ihren Computer verlässt: Der KI-Assistent, bei dem Sie sich anmelden, erhält Zahlen über Ihre Musik und die Namen dessen, was Sie abstimmen lassen, nie das Audio.',
 } as const;
 
 export default termsNotice;

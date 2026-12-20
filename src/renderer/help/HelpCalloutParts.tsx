@@ -108,7 +108,7 @@ export function HelpCalloutMarks({
                 x2={callout.anchor.x}
                 y2={callout.anchor.y}
               />
-              <circle cx={callout.anchor.x} cy={callout.anchor.y} r={2.5} />
+              <circle cx={callout.dot.x} cy={callout.dot.y} r={2.5} />
             </g>
           ))}
         </svg>

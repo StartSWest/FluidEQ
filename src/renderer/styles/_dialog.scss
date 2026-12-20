@@ -116,8 +116,10 @@ $seam: 1px solid color-mix(in srgb, $edge-tint 8%, transparent);
 // uniform and almost not visible like our cards").
 @mixin surface-look {
   @include solid-panel-face;
-  border-radius: $corner;
-  box-shadow: $glass-bevel;
+  // A worn theme's corner and its rim's inner line in place of the dialog's
+  // own (`ThemeFloats.scss`).
+  border-radius: var(--float-radius, #{$corner});
+  box-shadow: var(--float-bevel, #{$glass-bevel});
 }
 
 @mixin surface($width, $height) {

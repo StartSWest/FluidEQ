@@ -21,12 +21,6 @@ export const MCP_PROTOCOL_VERSIONS = [
   '2024-11-05',
 ] as const;
 
-/**
- * What a request without the version header is taken to speak, as the
- * transport specification says a server should assume.
- */
-export const MCP_ASSUMED_VERSION = '2025-03-26';
-
 export const isSupportedMcpVersion = (version: string) =>
   (MCP_PROTOCOL_VERSIONS as readonly string[]).includes(version);
 
@@ -97,9 +91,35 @@ const isRpcId = (value: unknown): value is TRpcId =>
   typeof value === 'string' ||
   (typeof value === 'number' && Number.isFinite(value));
 
+/** The program that connected, as its `initialize` names itself. */
+export interface IMcpClient {
+  name: string;
+  version?: string;
+}
+
+/** Name and version as a client sends them, clipped; nothing if it sends none. */
+const clientOf = (raw: unknown): IMcpClient | undefined => {
+  if (!isRecord(raw) || typeof raw.name !== 'string') {
+    return undefined;
+  }
+  const name = raw.name.trim().slice(0, 80);
+  const version =
+    typeof raw.version === 'string' ? raw.version.trim().slice(0, 40) : '';
+  return name ? { name, ...(version ? { version } : {}) } : undefined;
+};
+
+export interface IMcpHooks {
+  /**
+   * A client said hello: the moment the member's own AI is known to be
+   * connected, and which it is.
+   */
+  initialized?(client: IMcpClient | undefined): void;
+}
+
 export const createMcpHandler = (
   server: IMcpServerInfo,
   tools: readonly IMcpTool[],
+  hooks: IMcpHooks = {},
 ) => {
   const byName = new Map(tools.map((tool) => [tool.name, tool]));
 
@@ -114,6 +134,7 @@ export const createMcpHandler = (
   );
 
   const initialize = (params: Record<string, unknown>) => {
+    hooks.initialized?.(clientOf(params.clientInfo));
     const asked = params.protocolVersion;
     return {
       protocolVersion:

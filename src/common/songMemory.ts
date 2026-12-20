@@ -236,16 +236,3 @@ export const forgetKeyInSongMemory = <Entry>(
   });
   return { entries, aliases };
 };
-
-export const forgetSongMemory = <Entry>(
-  settings: ISongMemorySettings<Entry>,
-  deviceId: string,
-  identity: ISongIdentity,
-): ISongMemorySettings<Entry> => {
-  const output = settings.outputs[deviceId];
-  const next = forgetInSongMemory(output, identity);
-  if (!next || next === output) {
-    return settings;
-  }
-  return { ...settings, outputs: { ...settings.outputs, [deviceId]: next } };
-};

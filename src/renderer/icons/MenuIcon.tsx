@@ -69,6 +69,9 @@ const PATHS: Record<string, string> = {
   notes: 'M6 3.5h8l4 4V20H6V3.5zM14 3.5v4h4M9 11.5h6M9 15h6M9 8h2.5',
   // A wrapped present: what is new in this version.
   gift: 'M4.5 9.5h15V13h-15zM6 13h12v7H6zM12 9.5V20M12 9.5C11 7 7.5 6 7.5 8c0 1.5 3 1.5 4.5 1.5zM12 9.5c1-2.5 4.5-3.5 4.5-1.5 0 1.5-3 1.5-4.5 1.5z',
+  // The Store, where Scenes stood: a shopping bag.
+  store:
+    'M4.5 8h15l-1.1 11a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8zM8.8 8V6.6a3.2 3.2 0 0 1 6.4 0V8',
   // A flag on its pole: raise a problem with us.
   flag: 'M6 20.5V4M6 4.5h10.5l-2.2 3.75L16.5 12H6',
   // Speaker with one wave: an impulse response is still just sound.
@@ -124,6 +127,10 @@ const PATHS: Record<string, string> = {
     'M3.5 7.5h6l2-2h3l2 2h4v10.5a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V7.5z',
   folderTree:
     'M3.5 5.5h5l1.8 2H20v9H9.5M6 7.5v11M6 12h3.5M6 18.5h3.5M11.5 10h7v4h-7zM11.5 16.5h7v4h-7z',
+  // A sight on its mark: go to where something is (the Library's folder of
+  // the song playing), as a map's "show where I am" draws it.
+  locate:
+    'M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M18.5 12a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM13.5 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z',
   filePlus: 'M6 3.5h8l4 4V20H6V3.5zM14 3.5v4h4M12 11v6M9 14h6',
   menu: 'M5 7h14M5 12h14M5 17h14',
   microphone:
@@ -270,6 +277,12 @@ const PATHS: Record<string, string> = {
   checkAll: 'M2.5 12.5l4.5 4.5 9.5-9.5M11 17l9.5-9.5',
   // One node linked to two: pass it on. The game's share button's glyph,
   // drawn as rings so it stands at this table's stroke weight.
+  // Plus's mark, the pass with the plus on it (`plus/PlusMark.tsx`), on
+  // this table's 24 grid: its 16-unit drawing scaled by one and a half. The
+  // Plus tab wears it (Ivan, 2026-12-13: "put the cross that we use on the
+  // side, the nice cross logo that we use for plus").
+  plusPass:
+    'M3.75 7.8a1.35 1.35 0 0 1 1.35-1.35h13.8a1.35 1.35 0 0 1 1.35 1.35v1.8a2.4 2.4 0 0 0 0 4.8v1.8a1.35 1.35 0 0 1-1.35 1.35H5.1a1.35 1.35 0 0 1-1.35-1.35V14.4a2.4 2.4 0 0 0 0-4.8zM12 9.75v4.5M9.75 12h4.5',
   share:
     'M18 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM18 16.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1',
 };

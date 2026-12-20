@@ -80,9 +80,9 @@ const it: Partial<Dictionary> = {
   'help.start.tip':
     'L’EQ di sistema su Linux richiede PipeWire o PulseAudio, che ogni desktop attuale usa. Mentre FluidEQ è aperto, tutto ciò che riproduci passa da lì; uscendo ti restituisce il suono intatto.',
   'help.window.tip':
-    'Il menu Aiuto apre questa guida, Novità, la risoluzione dei problemi audio e Segnala un problema. Il menu ≡ accanto ha due colonne. A sinistra: la scheda del motore, Risolvi problemi audio, Riavvia l’audio, il Tasto acceso/spento, l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, che mostra cosa sta usando ogni parte di FluidEQ, Ripristina tutte le impostazioni, le animazioni, Avvia all’accesso (FluidEQ parte allora nell’area di notifica e modella il tuo suono senza aprire finestre) e la lingua. A destra, l’aspetto della finestra: Luminosità, Tinta (i suoi due campioni sono il colore della finestra e un secondo colore per una sfumatura), Colora l’icona (spenta all’inizio; dà alle icone dell’area di notifica e del suo menu i colori della finestra) e i cursori dell’EQ. Gli avvisi si impilano in basso a destra nella finestra. L’interruttore dopo i menu trasforma la finestra nel Lettore compatto. Con lo zoom più grande, le schede che non ci stanno più passano in cima al menu ≡, prima le meno usate.',
+    'Il menu Aiuto apre questa guida, Novità, la risoluzione dei problemi audio e Segnala un problema. Il menu ≡ accanto ha tre colonne. A sinistra: la scheda del motore, Risolvi problemi audio, Riavvia l’audio, il Tasto acceso/spento, l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, che mostra cosa sta usando ogni parte di FluidEQ, Ripristina tutte le impostazioni, le animazioni, Avvia all’accesso (FluidEQ parte allora nell’area di notifica e modella il tuo suono senza aprire finestre) e la lingua. Poi Aspetto, quello che indossa la finestra, ogni parte con la sua immagine: il tema della finestra con Luminosità e Tinta sotto (i due campioni della Tinta sono il colore della finestra e un secondo colore per una sfumatura), la skin DSP, lo stile del grafico, l’onda in alto, il misuratore, i cursori con la loro dimensione e le manopole. Premi una parte per sceglierne un’altra in Plus, o la sua × per toglierla. Sotto, Colora l’icona (spenta all’inizio; dà alle icone dell’area di notifica e del suo menu i colori della finestra) e Zoom. FluidEQ parte con Acciaio azzurrato, un tema che arriva con l’app: la sua × ti lascia la finestra semplice per sempre, e Ripristina tutte le impostazioni lo rimette. Per ultima, Funzioni, le parti di FluidEQ che girano. Gli avvisi si impilano in basso a destra nella finestra. L’interruttore dopo i menu trasforma la finestra nel Lettore compatto. Con lo zoom più grande, le schede che non ci stanno più passano in cima al menu ≡, prima le meno usate.',
   'help.window.actions':
-    'Due colonne. Comandi e comportamento: il motore, Risolvi problemi audio, Riavvia l’audio, il Tasto acceso/spento (una scorciatoia che spegne e riaccende tutta l’elaborazione di FluidEQ mentre un’altra app è in primo piano; all’inizio nessuna, e una scheda sopra le altre finestre conferma ogni cambio), l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, Ripristina tutte le impostazioni, le animazioni, Avvia all’accesso e la lingua. Aspetto: Luminosità, Tinta e il suo secondo colore, Colora l’icona e i cursori dell’EQ.',
+    'Tre colonne. Comandi e comportamento: il motore, Risolvi problemi audio, Riavvia l’audio, il Tasto acceso/spento (una scorciatoia che spegne e riaccende tutta l’elaborazione di FluidEQ mentre un’altra app è in primo piano; all’inizio nessuna, e una scheda sopra le altre finestre conferma ogni cambio), l’importazione di impostazioni EQ o di una risposta all’impulso, Processi, Ripristina tutte le impostazioni, le animazioni, Avvia all’accesso e la lingua. Aspetto: ogni parte che indossa la finestra, con la sua immagine, per sceglierne un’altra in Plus o toglierla; Luminosità, Tinta e il suo secondo colore, Colora l’icona e Zoom. Funzioni: le parti di FluidEQ che girano.',
   'help.player.tip':
     'Il volume del lettore è quello del tuo computer, quindi regola il livello di tutto ciò che il computer riproduce. Se il lettore finisce fuori dallo schermo, fai clic destro sull’icona di FluidEQ nella barra superiore e scegli Ripristina la finestra.',
   'help.player.volume':
@@ -108,7 +108,7 @@ const it: Partial<Dictionary> = {
   'help.convolution.tip':
     'Il motore FluidEQ converte da solo qualsiasi frequenza dell’impulso. Il catalogo richiede una connessione per scaricare; questa guida no.',
   'help.profiles.output':
-    'L’uscita con cui stai ascoltando, con la batteria per le cuffie Bluetooth. DISATT. significa che il tuo EQ non la raggiunge; ATTIVO, che è l’uscita in riproduzione ora.',
+    'L’uscita con cui stai ascoltando, con il profilo che riproduce e la batteria per le cuffie Bluetooth. DISATT. significa che il tuo EQ non la raggiunge; ATTIVO, che è l’uscita in riproduzione ora.',
   'help.config.tip':
     'I file generati vengono riscritti quando cambiano le loro impostazioni; metti le righe manuali permanenti nel file personalizzato dell’uscita. Il motore FluidEQ ne legge le righe Filter, Preamp, GraphicEQ e Convolution; le righe Plugin: e i plugin VST non funzionano su Linux.',
   'help.dsp.intro':
@@ -118,7 +118,7 @@ const it: Partial<Dictionary> = {
   'help.online.tip':
     'Con il motore FluidEQ, Media online passa dal tuo EQ e dal rack DSP come ogni altra app.',
   'help.library.tip':
-    'Trascina musica sulla Libreria per riprodurla. La Libreria ha bisogno dei file dove li ha trovati: ricollega il disco o aggiungi di nuovo una cartella spostata.',
+    'Trascina musica sulla Libreria per riprodurla. La Libreria ha bisogno dei file dove li ha trovati: ricollega il disco o aggiungi di nuovo una cartella spostata. Un brano il cui file non si apre viene saltato, e la barra dice quale.',
   'help.share.tip':
     'Il codice di connessione autorizza il collegamento: tienilo privato. Questo computer mantiene il suo DSP mentre condivide, e il computer che riproduce il suo suono applica il proprio. Riprodurre e inviare insieme richiede, su quel computer, Windows oppure il motore FluidEQ su Linux; altrove un collegamento funziona in una sola direzione.',
   'help.trouble.steps':
@@ -127,9 +127,10 @@ const it: Partial<Dictionary> = {
     'Su Linux un solo passaggio risolve quasi ogni problema: riavviare il motore FluidEQ, che richiede qualche secondo.',
   'troubleshoot.footer':
     'Ancora qualcosa non va dopo questo? Usa **{report}** nello stesso menu: raccoglie i log, toglie tutto ciò che potrebbe identificarti e te li mostra per intero prima di inviarli.',
-  'help.window.plus': 'Scene: la galleria e lo Studio.',
+  'help.window.plus':
+    'Le scene e il loro Studio, i look per FluidEQ stesso e l’abbonamento Plus.',
   'help.plus.intro':
-    'L’account è facoltativo: tutto ciò che era gratuito funziona su questo computer anche senza. Con l’accesso, la scheda Scene raccoglie la Galleria e lo Studio. Plus, l’abbonamento alle scene, riproduce ogni scena della Galleria finché sei membro, sia in FluidEQ sia in FluidWallpapers. Un credito tiene una scena per sempre, con o senza Plus; un account confermato riceve 1 credito gratis, e i pacchetti di crediti si pagano una sola volta.',
+    'L’account è facoltativo: tutto ciò che era gratuito funziona su questo computer anche senza. Con l’accesso, Plus, nella barra del titolo, raccoglie In evidenza, la Galleria delle scene, dove Crea scena apre lo Studio, e uno scaffale per ogni tipo di look per FluidEQ stesso. L’abbonamento Plus riproduce ogni scena della Galleria finché sei membro, sia in FluidEQ sia in FluidWallpapers, e ti dà ogni look dal giorno in cui entra in Plus. Un credito tiene una scena per sempre, con o senza Plus; un account confermato riceve 1 credito gratis, e i pacchetti di crediti si pagano una sola volta.',
 };
 
 export default it;

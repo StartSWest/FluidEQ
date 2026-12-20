@@ -466,5 +466,3 @@ export const createSlopeFieldPaths = (
     layout,
   };
 };
-
-export type SlopeFieldPaths = ReturnType<typeof createSlopeFieldPaths>;

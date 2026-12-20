@@ -120,6 +120,8 @@ const eq = {
   'graph.show': 'Show {item}',
   'graph.hide': 'Hide {item}',
   'graph.item.wave': 'the wave',
+  'graph.lookHidden': 'Look hidden',
+  'graph.lookHidden.show': 'Show',
   // The View menu's switches name the drawing itself.
   'graph.switch.eqLabels': 'EQ labels',
   'graph.switch.legend': 'Legend',
@@ -156,6 +158,11 @@ const eq = {
   'graph.orientation.mirror': 'Mirror the wave',
   'graph.orientation.centre': 'Mirror from the centre',
   'graph.orientation.up': 'Stand the wave up',
+  'graph.orientation.title': 'Wave direction',
+  'graph.orientation.choice.up': 'Up',
+  'graph.orientation.choice.down': 'Down',
+  'graph.orientation.choice.mirrored': 'Both',
+  'graph.orientation.choice.centred': 'Centre',
   'graph.autoSwitch.label': 'Automatic scene switching',
   'graph.autoSwitch.off': 'Auto: Off',
   'graph.autoSwitch.every': 'Auto: {seconds}s',
@@ -234,6 +241,10 @@ const eq = {
   'graph.sceneColours.pick': 'Change the {role} colour',
   'graph.windowLook.heldByStudio':
     'The Studio is colouring the window with its scene. Set it to Theme to change these here.',
+  'graph.windowLook.zoom': 'Zoom',
+  'graph.windowLook.zoomStep': '{percent}%',
+  'graph.windowLook.zoomHint':
+    'The size of the whole window. Ctrl + and Ctrl − move between these sizes, Ctrl 0 goes back to 100%.',
   'graph.sceneColours.surfaceUnused': 'Not used while the window is white',
   'graph.sceneColours.glowUnused':
     'Too close to red: FluidEQ keeps its own “on”',
@@ -324,9 +335,6 @@ const eq = {
     'Put the wave back where the scene’s author set it. Your own height and position are kept per scene until you do.',
   'graph.scene.ownControls': 'Use its own settings',
   'graph.scene.ownControlsHint': 'Back to the settings this scene came with',
-  'graph.scene.ownTiming': 'Use its own timing',
-  'graph.scene.ownTimingHint':
-    'Back to the attack and release this scene came with',
   'graph.scene.frameRate': 'Frame rate',
   'graph.scene.camera.key': 'Move the view with',
   'graph.scene.camera.keyHint':
@@ -464,10 +472,9 @@ const eq = {
   'graph.design.showWave':
     'Show the wave first — there is nothing to design against',
   'graph.design.closeHint': 'Close the look designer (Esc)',
-  'graph.design.createHint': 'Build a look of your own from this one',
-  'graph.design.close': 'Close',
+  'graph.design.editHint':
+    'Change this look: its colours, its motion and how it is drawn',
   'graph.design.edit': 'Edit look',
-  'graph.design.new': 'New look',
   'graph.styleName.analyzer': 'Analyzer',
   'graph.styleName.compare': 'Before & after',
   'graph.styleName.spectrogram': 'Spectrogram',
@@ -777,7 +784,10 @@ const eq = {
   'eq.popover.next': 'Next band (Tab)',
   'eq.tabs.aria': 'EQ layers',
   'eq.tabs.bands': 'Your EQ',
+  'eq.tabs.shaping': 'Shaping your sound',
   'eq.tabs.preset': 'Preset',
+  'graph.card.aria': 'Graph and EQ',
+  'graph.card.graph': 'Graph',
   'eq.tone.reset': 'Reset Tone',
   'eq.tone.note':
     'Bass, Mid, Treble and Tilt are a layer of their own, drawn as the Tone line on the graph. Your bands stay as you set them.',
@@ -849,32 +859,9 @@ const eq = {
   'eq.smart.range.highTreble': 'high treble',
   'eq.smart.range.air': 'air',
   'eq.smart.range.separator': ', ',
-  'eq.smart.shape.lifted': 'lifted {range}',
-  'eq.smart.shape.eased': 'eased {range}',
   'eq.smart.need.more': 'needs more {range}',
   'eq.smart.need.less': 'too much {range}',
-  'eq.smart.status.listening': 'Listening',
-  'eq.smart.status.listeningPercent': 'Listening {percent}%',
-  'eq.smart.status.settling': 'Listening {percent}% - settling',
-  'eq.smart.status.waitingOn': 'Listening {percent}% - waiting on {ranges}',
-  'eq.smart.status.waitingOnMore':
-    'Listening {percent}% - waiting on {ranges} +{count}',
-  'eq.smart.status.paused': 'Paused',
-  'eq.smart.status.pausedResume': 'Paused - resume to finish',
-  'eq.smart.status.pausedSilent': 'Paused - no sound playing',
-  'eq.smart.status.waitingForSound': 'Waiting for sound',
-  'eq.smart.status.bandLimited':
-    'Filtered passage - waiting for the full range',
-  'eq.smart.status.notEnoughRange': 'Not enough range to measure',
-  'eq.smart.status.alreadyBalanced': 'Already balanced',
-  'eq.smart.status.applying': 'Applying…',
-  'eq.smart.status.cancelled': 'Cancelled - nothing changed',
   'eq.smart.status.failed': 'Could not measure the source.',
-  'eq.smart.result.fullRange': 'Balanced - full range',
-  'eq.smart.result.range': 'Balanced - {low} to {high} only',
-  'eq.smart.result.withShape': '{result} · {shape}',
-  'eq.smart.frequency.hz': '{value} Hz',
-  'eq.smart.frequency.khz': '{value} kHz',
   'eq.smart.error.noCapture':
     'Media capture is not available in this environment.',
   'eq.smart.error.noSource':

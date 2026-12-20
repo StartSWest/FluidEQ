@@ -53,6 +53,9 @@ import { toggleChromeNow } from '../utils/idleChrome';
 import CoverageOverlay from './CoverageOverlay';
 import SmartEqDust from './SmartEqDust';
 import SmartEqChip from './SmartEqChip';
+import TuneDustChip from './TuneDustChip';
+import LookHiddenChip from './LookHiddenChip';
+import { tuneDustOnGraph, type ITuneDustSource } from '../soundChat/tuneDust';
 import SlopeLine from './SlopeLine';
 import Curve from './Curve';
 import EditablePoint from './EditablePoint';
@@ -68,6 +71,7 @@ import {
   frequencyGridFor,
   frequencyLabelTicksFor,
   GAIN_GRID_TICKS,
+  clearOfTop,
   getAxisPadding,
   getDrawingPadding,
   levelTickFormat,
@@ -130,6 +134,12 @@ interface IChartProps {
    */
   isPlotPartOfWindow?: boolean;
   /**
+   * How far down this plot's box something stands over it, in pixels: its
+   * scales start under that, so nothing it measures is drawn behind it, and
+   * its vertical rules still run the whole way (`useOptionsFoot`).
+   */
+  topClearance?: number;
+  /**
    * A double-click on the plot, off a band's handle, and whether it asked for
    * the window rather than the screen (Ctrl). Absent, a double-click does
    * nothing.
@@ -141,6 +151,16 @@ interface IChartProps {
    * window as it opens and must not start the reader's chosen scene.
    */
   livePicture?: IResolvedLook;
+  /**
+   * A made-up measurement forming over the picture. Without one a picture
+   * draws none: the listener's own, or their Smart correction's, is theirs.
+   */
+  dustPicture?: ITuneDustSource;
+  /**
+   * The look is switched off on this plot (the wave hidden by its own
+   * switch): a word over it that puts it back (`LookHiddenChip`).
+   */
+  onShowLook?: () => void;
 }
 
 const Chart = ({
@@ -152,8 +172,11 @@ const Chart = ({
   onMarqueeSelect,
   outputOffset,
   isPlotPartOfWindow = false,
+  topClearance = 0,
   onPlotDoubleClick,
   livePicture,
+  dustPicture,
+  onShowLook,
 }: IChartProps) => {
   const { width, height, margins } = dimensions;
   // This chart's own ids for its clips and its spectrum (`chartIds.ts`).
@@ -187,10 +210,18 @@ const Chart = ({
   const { bandSetReplacement } = useFluidEqContext();
 
   const hasHandles = editablePoints.length > 0;
-  const padding = getAxisPadding(isGridHidden, hasHandles);
+  // Past the plot's own margin, which is already above its scales.
+  const clearance = Math.max(0, topClearance - margins.top);
+  const padding = useMemo(
+    () => clearOfTop(getAxisPadding(isGridHidden, hasHandles), clearance),
+    [isGridHidden, hasHandles, clearance],
+  );
   // The analyser's and the scenes' floor: the plot's own bottom edge when
   // the grid is off, where the handles' inset is only the handles'.
-  const drawingPadding = getDrawingPadding(isGridHidden, hasHandles);
+  const drawingPadding = useMemo(
+    () => clearOfTop(getDrawingPadding(isGridHidden, hasHandles), clearance),
+    [isGridHidden, hasHandles, clearance],
+  );
   // Where that floor is, for what is drawn over the analyser (coverage).
   const drawingFloor = Math.max(svgHeight - drawingPadding.bottom, 0);
 
@@ -431,6 +462,26 @@ const Chart = ({
     setSelectionBox(undefined);
   };
 
+  /** A measurement's points, over the curves' plot: Smart correction's where
+   * no other is given. */
+  const dustOf = (source?: ITuneDustSource) => (
+    <SmartEqDust
+      source={source}
+      xScale={xScaleFreq}
+      yScale={yScaleEq}
+      width={svgWidth}
+      height={svgHeight}
+      offsetLeft={margins.left}
+      offsetTop={margins.top}
+      plotLeft={padding.left}
+      plotRight={padding.left + plotWidth}
+      plotBottom={drawingFloor}
+    />
+  );
+  /** And its word: over the plot's middle, under what stands over its top. */
+  const wordLeft = margins.left + padding.left + plotWidth / 2;
+  const wordTop = margins.top + clearance;
+
   return (
     <ChartIdsContext.Provider value={idOf}>
       {/* The live trace, on its own canvas behind the drawing.
@@ -490,22 +541,27 @@ const Chart = ({
         ))}
       {/* Smart correction's curve forming, where the coverage bars are: over
           the curves' plot, and not while the response is off it. */}
-      {!isLiveOutputForeground && (
+      {!isLiveOutputForeground && dustPicture && (
         <>
-          <SmartEqDust
-            xScale={xScaleFreq}
-            yScale={yScaleEq}
-            width={svgWidth}
-            height={svgHeight}
-            offsetLeft={margins.left}
-            offsetTop={margins.top}
-            plotLeft={padding.left}
-            plotRight={padding.left + plotWidth}
-            plotBottom={drawingFloor}
-          />
-          <SmartEqChip
-            left={margins.left + padding.left + plotWidth / 2}
-            top={margins.top}
+          {dustOf(dustPicture)}
+          <TuneDustChip source={dustPicture} left={wordLeft} top={wordTop} />
+        </>
+      )}
+      {!isLiveOutputForeground && !livePicture && (
+        <>
+          {dustOf()}
+          <SmartEqChip left={wordLeft} top={wordTop} />
+          {onShowLook && (
+            <LookHiddenChip left={wordLeft} top={wordTop} onShow={onShowLook} />
+          )}
+          {/* A record measured for a preset - Smart EQ, Tune with AI - on
+              the same plot with the same points, while Smart correction is
+              not measuring on it (`soundChat/tuneDust.ts`). */}
+          {dustOf(tuneDustOnGraph)}
+          <TuneDustChip
+            source={tuneDustOnGraph}
+            left={wordLeft}
+            top={wordTop}
           />
         </>
       )}
@@ -728,7 +784,7 @@ const Chart = ({
           bounds={{
             left: padding.left + 2,
             right: svgWidth - padding.right - 2,
-            top: 4,
+            top: clearance + 4,
             bottom: plotHeight - 4,
           }}
         />

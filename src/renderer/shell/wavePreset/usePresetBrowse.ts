@@ -20,6 +20,10 @@ import {
   type IDspCatalogEntry,
 } from '../../dsp/dspPresetCatalog';
 import { genreHookKey } from '../../dsp/genreNotesModel';
+import { readLastUsedPresets } from '../../dsp/lastUsedPresets';
+import { findRecordPreset } from '../../dsp/recordPresets';
+import { goBackToSaved } from '../../audio/songCardSound';
+import useSongSoundBack from '../../audio/useSongSoundBack';
 import { applyDspSettings, persistDspSettings } from '../../dsp/store';
 import { useDspPresetSelection } from '../../dsp/useDspPresetSelection';
 import { useFluidEqLayers } from '../../utils/FluidEqContext';
@@ -32,7 +36,7 @@ import {
   type IPresetWords,
 } from './presetSearch';
 import useFavouriteEdits from './useFavouriteEdits';
-import openEqPresetTab from '../../eq/openEqPresetTab';
+import openPresetTab from '../../eq/openPresetTab';
 import {
   ensurePeople,
   featuredOf,
@@ -46,6 +50,12 @@ import { searchMatcher } from '../../../common/searchText';
 
 /** Rows each From people heading holds here: the rest are in the Preset tab. */
 const PEOPLE_ROWS = 4;
+
+/** Presets the Last used heading holds. */
+const LAST_USED_ROWS = 5;
+
+/** The row that puts the playing song's or album's own sound back on. */
+export const SONG_SOUND_ROW = 'song-sound';
 
 /** A From people heading of the panel, and the presets it holds. */
 export interface IPeopleSection {
@@ -97,6 +107,11 @@ const usePresetBrowse = (
   );
   const edits = useFavouriteEdits(isOpen, known, starred);
   const people = usePeoplePresets();
+  // The sound kept for the song or the album playing, while something else
+  // is on: the first of the last used, a preset or not (Ivan, 2026-12-11:
+  // "album sound needs to show here as last used, or even song sound ...
+  // even if it is not actually a preset").
+  const songBack = useSongSoundBack();
 
   // From people is asked for when the panel first opens, once a window's
   // life (`peoplePresets.ts`).
@@ -144,11 +159,17 @@ const usePresetBrowse = (
   // the whole opening, starred here or not: given a star, it would otherwise
   // leave that row for its place among the favourites under the pointer.
   // Read as the panel opens, during the render that opens it.
-  const [opening, setOpening] = useState({ isOpen, lead: '' });
+  // And what was used last, which the pick that closes the panel changes.
+  const [opening, setOpening] = useState<{
+    isOpen: boolean;
+    lead: string;
+    lastUsed: readonly string[];
+  }>(() => ({ isOpen, lead: '', lastUsed: readLastUsedPresets() }));
   if (opening.isOpen !== isOpen) {
     setOpening({
       isOpen,
       lead: isOpen && active && !starred.has(active.id) ? active.id : '',
+      lastUsed: isOpen ? readLastUsedPresets() : opening.lastUsed,
     });
   }
   const leadId = active?.id === opening.lead ? opening.lead : '';
@@ -167,6 +188,23 @@ const usePresetBrowse = (
     active && !shownFavourites.some((preset) => preset.id === active.id)
       ? active
       : undefined;
+
+  // Under None, so going back from it is one press (Ivan, 2026-12-10). One
+  // that is a favourite stands among those as well: that list stays whole,
+  // each preset where the hand knows it.
+  // A song's or an album's own preset is in no list, so it is named here
+  // from where those are kept.
+  const lastUsed = opening.lastUsed
+    .flatMap((id): IDspCatalogEntry[] => {
+      const own = findRecordPreset(id);
+      return own
+        ? [{ ...own, group: 'saved' }]
+        : searchable.filter((preset) => preset.id === id);
+    })
+    .filter(
+      (preset) => preset.id !== activeId && preset.id !== songBack?.presetId,
+    )
+    .slice(0, songBack ? LAST_USED_ROWS - 1 : LAST_USED_ROWS);
 
   // Featured and Community under the favourites, as the Preset tab's rail
   // has them; a search finds them by name, after the presets the app holds.
@@ -204,9 +242,10 @@ const usePresetBrowse = (
         ...(playingElsewhere
           ? [{ id: playingElsewhere.id, isStarrable: true }]
           : []),
-        ...shownFavourites.map((preset) => ({
+        ...(songBack ? [{ id: SONG_SOUND_ROW, isStarrable: false }] : []),
+        ...[...lastUsed, ...shownFavourites].map((preset) => ({
           id: preset.id,
-          isStarrable: true,
+          isStarrable: findRecordPreset(preset.id) === undefined,
         })),
       ];
   const rows = [...catalogRows, ...peopleRows];
@@ -221,11 +260,17 @@ const usePresetBrowse = (
 
   const play = (id: string) => {
     close();
+    if (id === SONG_SOUND_ROW) {
+      if (songBack) {
+        goBackToSaved(songBack.back);
+      }
+      return;
+    }
     // A shared preset is tried in the Preset tab, which holds the trial and
     // puts the listener's sound back when it is left.
     if (isPeopleId(id)) {
       askPeopleTry(id);
-      openEqPresetTab();
+      openPresetTab();
       return;
     }
     // The one playing is already playing: the press only closes the list.
@@ -252,6 +297,8 @@ const usePresetBrowse = (
     inputRef,
     edits,
     starred,
+    songBack,
+    lastUsed,
     shownFavourites,
     playingElsewhere,
     activeId,

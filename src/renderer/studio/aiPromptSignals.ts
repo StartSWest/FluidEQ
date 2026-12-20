@@ -74,8 +74,8 @@ what these do.
   NEVER without weighing by uRhythm.w: unsure, it is a clock nobody set.
   NEVER for light that should answer what is actually played: it keeps
   ticking through a break.
-- uSong: the song's shape over seconds. x is how intense this part is
-  against the rest of the song, y a build, z a drop landing.
+- uSong: the song's shape over seconds: x this part's intensity, y a
+  build, z a drop.
   NEVER for anything that should move with a beat or a note: x takes a
   second and a half to follow. NEVER wait on z or y for the scene's main
   event: most songs have no build and no drop at all.

@@ -31,6 +31,7 @@ import type { TLibraryBrowseMode } from '../../common/library/types';
 import { useTranslation } from '../utils/I18nContext';
 import MenuIcon from '../icons/MenuIcon';
 import LibraryCoverArt from './LibraryCoverArt';
+import { LibraryTuneCorner } from './LibraryTuneBadge';
 import LibraryFolderArt from './LibraryFolderArt';
 import { formatOf } from './libraryColumns';
 import { countText, formatLength } from './libraryFormat';
@@ -569,9 +570,9 @@ const LibraryGridView = ({
           openItem(tile.id, event.detail, tile.isFolder === true)
         }
         onContextMenu={(event) => {
+          // The tile the menu is about is the selected one, so a right click
+          // on another never leaves the first lit beside it.
           if (isPlaylists) {
-            // The tile the menu is about is the selected one, so a right
-            // click on another never leaves the first lit beside it.
             event.preventDefault();
             rememberActive(tile.id);
             playlistMenu.open(event.currentTarget, tile.id);
@@ -579,6 +580,7 @@ const LibraryGridView = ({
           }
           if (item?.kind === 'album') {
             event.preventDefault();
+            rememberActive(tile.id);
             albumMenu.open(event.currentTarget, {
               id: item.id,
               title: item.title,
@@ -615,6 +617,12 @@ const LibraryGridView = ({
             >
               <MenuIcon name="pending" className="library-list__badge-icon" />
             </span>
+          )}
+          {/* An album being tuned says so on its cover, over it. */}
+          {item?.kind === 'album' && (
+            <LibraryTuneCorner
+              album={{ key: item.id, title: item.title, artist: item.artist }}
+            />
           )}
         </span>
         <span className="library-grid__title">{tile.title}</span>

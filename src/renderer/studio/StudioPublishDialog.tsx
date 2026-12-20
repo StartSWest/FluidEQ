@@ -95,7 +95,7 @@ interface IStudioPublishDialogProps {
  * the one its card names, and the chips number themselves once there are two.
  * A third pick takes the second's place, so the first stays put. Until one is
  * picked the press goes to them (`publishMissing`); an update starts on the
- * ones the scene has.
+ * ones the scene has, and a first version on the two its chat chose.
  *
  * Every publication takes one line, a first version included (Ivan,
  * 2026-11-13: "notes needs to be exiged always", "even on first version"):
@@ -190,11 +190,15 @@ export default function StudioPublishDialog({
   const firstRef = useRef<HTMLButtonElement>(null);
   // The clip's status sits with the covers, though its take is the camera's.
   const videoSlot = usePortalSlot('studio-publish__video-place');
-  const [categories, setCategories] = useState<TPlusCategory[]>(() =>
-    [draft.published?.category, draft.published?.category2].flatMap((entry) =>
-      entry ? [entry] : [],
-    ),
+  // What the member picked here, once they have: theirs from then on. Until
+  // then the scene's own in the gallery, or the ones its chat chose, which
+  // may arrive while the dialog is open.
+  const [picked, setPicked] = useState<readonly TPlusCategory[]>();
+  const filed = [draft.published?.category, draft.published?.category2].flatMap(
+    (entry) => (entry ? [entry] : []),
   );
+  const categories =
+    picked ?? (filed.length > 0 ? filed : (draft.suggestedCategories ?? []));
   const [category, category2] = categories;
   const [noteLines, setNoteLines] = useOfferedLines(draft.suggestedNotes);
   const mine = noteLocaleOf(locale);
@@ -212,13 +216,15 @@ export default function StudioPublishDialog({
   // the other way round and nobody hovers a disabled button — so the press
   // goes through, and this is what it lands on.
   const [noteMissing, setNoteMissing] = useState(false);
-  const pick = (entry: TPlusCategory) =>
-    setCategories((current) => {
-      if (current.includes(entry)) {
-        return current.filter((chosen) => chosen !== entry);
-      }
-      return current.length < 2 ? [...current, entry] : [current[0], entry];
-    });
+  const pick = (entry: TPlusCategory) => {
+    if (categories.includes(entry)) {
+      setPicked(categories.filter((chosen) => chosen !== entry));
+    } else {
+      setPicked(
+        categories.length < 2 ? [...categories, entry] : [categories[0], entry],
+      );
+    }
+  };
   const cancel = useCallback(() => onCancel(), [onCancel]);
   const canCancel = !running || phase === 'preparing' || phase === 'uploading';
   useModalKeys(surfaceRef, firstRef, { busy: !canCancel, onCancel: cancel });

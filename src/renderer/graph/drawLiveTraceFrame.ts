@@ -24,6 +24,7 @@ import {
   type Projected,
 } from 'common/graphStyles';
 import { getEaseFactor } from 'common/smoothing';
+import { hasGraphFinish } from 'common/graphFinish';
 
 import { type IEngineLookInput } from './engineLooks/engineLookInput';
 import { createLookInput } from './engineLooks/lookInput';
@@ -47,6 +48,8 @@ import { noteLegendFrame } from './analysis/legendPlace';
 import drawDesignedFrame from './liveTraceDesignedFrame';
 import { IDrawLiveTraceFrameInput } from './liveTraceFrameInput';
 import { lookTexturePose } from './textureMotion';
+import { advanceFinish, type IFinishFrame } from './graphFinishState';
+import { prefersReducedMotion } from '../utils/bandReveal';
 
 // One frame of the live graph, drawn from the component's refs: the canvas
 // sized and cleared, the curve eased toward the music, the look's scenery
@@ -127,6 +130,7 @@ const drawLiveTraceFrame = (
     pumpRef,
     accentStateRef,
     textureMotionRef,
+    finishStateRef,
     shownOpacityRef,
     shownStrokeWidthRef,
     nightRef,
@@ -719,6 +723,32 @@ const drawLiveTraceFrame = (
     });
   }
 
+  /**
+   * The look's finish for this frame (`graphFinish.ts`): the beat's flare
+   * and the particles, advanced once here and painted on every copy of the
+   * figure. Only for a look that wears one, or while what one threw is
+   * still in the air: every other look runs none of it.
+   */
+  let finishFrame: IFinishFrame | undefined;
+  if (hasGraphFinish(tuning) || finishStateRef.current.live.length > 0) {
+    const finished = advanceFinish({
+      state: finishStateRef.current,
+      finish: tuning,
+      music: fresh?.sound?.music(),
+      space: {
+        points: figurePoints,
+        base: sceneBase,
+        top: sceneTop,
+        left: plot.left,
+        right: plot.right,
+      },
+      deltaMs: motionDeltaMs,
+      still: prefersReducedMotion(),
+    });
+    finishFrame = finished.frame;
+    moving = moving || finished.moving;
+  }
+
   context.lineCap = 'round';
   context.lineJoin = 'round';
 
@@ -762,7 +792,9 @@ const drawLiveTraceFrame = (
     scatterPaths,
     stemLayers,
     haloCanvasRef,
-    lit,
+    // The halo flares with the body on a beat.
+    lit: finishFrame ? lit * (1 + finishFrame.flare * 1.5) : lit,
+    finishFrame,
     swell,
     paintPeaks,
     crystalPaths,

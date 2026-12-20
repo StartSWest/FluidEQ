@@ -10,6 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * obvious from the code.
  */
 import {
+  paintUnlit,
   type TPainter,
   EDGE_CLEARANCE,
   LED_CELL,
@@ -157,8 +158,7 @@ const CLASSIC_PAINTERS: Record<
         target.arc(cx, cy, radius, 0, Math.PI * 2);
       }
     });
-    context.fillStyle = input.unlit;
-    context.fill(dark);
+    paintUnlit(context, input, () => context.fill(dark));
     context.fillStyle = input.ink;
     context.fill(lit);
   },

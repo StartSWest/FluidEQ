@@ -73,6 +73,7 @@ beforeEach(() => {
     usableProject: (id) => projects[id],
     mayUseActive: () => true,
     activeFolder: () => projects.mine.folder,
+    pictureDrawn: () => undefined,
     mayUpdateLook: () => false,
     accountId: () => undefined,
     store: {} as IMemberSceneStore,

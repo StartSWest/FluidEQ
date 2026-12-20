@@ -47,14 +47,18 @@ const SongRow = ({
   plays,
   isEven,
   isFavorite,
+  isPlaying,
+  at,
 }: {
   song: (typeof HELP_RECORD_SONGS)[number];
   plays: number;
   isEven: boolean;
   isFavorite: boolean;
+  isPlaying: boolean;
+  /** Its place in the record, which What's New's walk finds it by. */
+  at: number;
 }) => {
   const { t } = useTranslation();
-  const isPlaying = song.id === HELP_PLAYING.id;
   const cell = (column: TLibraryColumn) => {
     switch (column) {
       case 'artist':
@@ -73,6 +77,7 @@ const SongRow = ({
     <div
       role="row"
       aria-selected={isPlaying}
+      data-tour-row={at}
       className={`library-list__row${isEven ? ' is-even' : ''}${
         isPlaying
           ? ' library-list__row--selected library-list__row--playing'
@@ -135,7 +140,12 @@ const SongRow = ({
   );
 };
 
-const RecordTable = () => {
+/** The record's songs, `playingId`'s playing: its second where none is asked. */
+const RecordTable = ({
+  playingId = HELP_PLAYING.id,
+}: {
+  playingId?: string;
+}) => {
   const { t } = useTranslation();
   return (
     <div
@@ -195,6 +205,8 @@ const RecordTable = () => {
             plays={PLAYS[at] ?? 0}
             isEven={at % 2 === 1}
             isFavorite={at === 1 || at === 6}
+            isPlaying={song.id === playingId}
+            at={at}
           />
         ))}
       </div>

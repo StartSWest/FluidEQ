@@ -22,6 +22,9 @@ const RETIRED = [
   'fluideq-euphoria-reached',
   'fluideq-euphoria-enabled',
   'fluideq-rainbow',
+  // The beat game's best run, gone with the game (2026-12-08).
+  'fluideq-rhythm-high-score',
+  'fluideq-rhythm-best-multiplier',
 ];
 
 afterEach(() => {

@@ -47,6 +47,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': 'Spielmeldung',
   'app.processes.what.gameCard':
     'Die Meldung auf dem Desktop, die sagt, dass der Klang eines Spiels aktiv ist, sobald es startet, und dass Ihr Musikklang zurück ist, wenn es endet. Sie bleibt ein paar Sekunden und schließt sich von selbst.',
+  'app.processes.name.trayMenu': 'Menü im Infobereich',
+  'app.processes.what.trayMenu':
+    'Das Menü am FluidEQ-Symbol im Infobereich der Taskleiste. Es ist da, solange der Mauszeiger auf dem Symbol steht oder das Menü geöffnet ist, und danach wieder weg.',
   'app.processes.name.outputs': 'Ausgabewächter',
   'app.processes.what.outputs':
     'Hört, wenn Windows meldet, dass eine Ausgabe angeschlossen, getrennt oder geändert wurde, damit FluidEQ auch bei verborgenem Fenster zum Profil dieser Ausgabe wechselt. Läuft, solange FluidEQ läuft.',

@@ -17,7 +17,7 @@ import {
   readDspScatter,
 } from './store';
 import { IGraphLoopFrame, startGraphLoop } from './graphLoop';
-import { fieldInk } from './dspInks';
+import { amberInk, fieldInk } from './dspInks';
 
 /**
  * The stereo field itself, beside the shape the dials are asking for.
@@ -288,7 +288,7 @@ const DspDimensionGraph = ({
           context.lineTo(xOf(index), y);
         }
       }
-      context.strokeStyle = 'rgba(255, 176, 89, 0.85)';
+      context.strokeStyle = `rgba(${amberInk()}, 0.85)`;
       context.lineWidth = 1.5;
       context.stroke();
     };

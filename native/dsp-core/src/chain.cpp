@@ -36,17 +36,16 @@ void resize_slot(ChainEqSlot& slot, uint32_t frames, uint32_t latency) {
   feq_oversampler_reset(&slot.eq_oversampler);
   feq_oversampler_reset(&slot.isolate_oversampler);
   feq_oversampler_reset(&slot.isolate_colour_oversampler);
-  feq_saturator_reset(&slot.fuzz);
+  slot.drive = std::make_unique<ChainDriveBus>();
 }
 
 /** The look-ahead the dial is asking for, in samples, inside the ring. */
 uint32_t maximizer_look_ahead_samples(const FeqChain* chain) {
-  // Game mode with the Maximizer off: it keeps running — its state stays
-  // current and switching it on is not a jump from a stale past — but with
-  // nothing to limit, holding the audio back 5 ms for it is a comfort a
-  // player does not want paid for.
-  if (chain->settings.low_latency != 0 &&
-      chain->settings.maximizer.enabled == 0) {
+  // The Maximizer off: with nothing to limit it holds nothing back. It
+  // still runs on the audio as it passes — the preset's curve goes on and
+  // comes off around it, and a reduction it was holding lets go over its
+  // release — at no delay (`chain_bass_punch_idle` has the rule).
+  if (chain->settings.maximizer.enabled == 0) {
     return 0u;
   }
   const double asked = chain->settings.maximizer.look_ahead_ms;
@@ -197,6 +196,7 @@ void feq_chain_settings_defaults(FeqChainSettings* settings) {
   feq_compander_settings_defaults(&settings->compander);
   feq_voice_settings_defaults(&settings->voice);
   feq_reverb_settings_defaults(&settings->reverb);
+  feq_knob_eq_settings_defaults(&settings->knob_eq);
   settings->eq.model_amount = 1.0;
   settings->eq.oversample = 1;
   // The cookbook, which is what every test and fixture was built against;
@@ -252,8 +252,8 @@ FeqChain* feq_chain_create(double sample_rate,
   chain->eq_dry_doubled.assign(wide, 0.0f);
   chain->eq_wet_doubled.assign(wide, 0.0f);
   chain->eq_middle.assign(static_cast<size_t>(frames) * 2, 0.0f);
-  chain->fuzz_oversampled.assign(wide, 0.0f);
-  chain->fuzz_middle.assign(static_cast<size_t>(frames) * 2, 0.0f);
+  chain->drive_oversampled.assign(wide, 0.0f);
+  chain->drive_middle.assign(static_cast<size_t>(frames) * 2, 0.0f);
   chain->convolver_scratch.assign(frames, 0.0f);
   for (uint32_t channel = 0; channel < channels; ++channel) {
     chain->linked_dry[channel].assign(frames, 0.0f);
@@ -405,6 +405,8 @@ FeqChain* feq_chain_create(double sample_rate,
   feq_voice_set_max_frames(chain->voice, chain->max_frames);
   // And a rack missing the Reverb.
   chain->reverb = feq_reverb_create(sample_rate, chain->channels);
+  // And one missing the knob EQ.
+  chain->knob_eq = feq_knob_eq_create(sample_rate, chain->channels);
 
   // Both sets, so the first published one is complete and the spare is not a
   // half-built rack waiting to be swapped in.
@@ -464,6 +466,8 @@ void feq_chain_destroy(FeqChain* chain) {
   chain->voice = nullptr;
   feq_reverb_destroy(chain->reverb);
   chain->reverb = nullptr;
+  feq_knob_eq_destroy(chain->knob_eq);
+  chain->knob_eq = nullptr;
   delete chain;
 }
 
@@ -546,6 +550,7 @@ void feq_chain_configure(FeqChain* chain, const FeqChainSettings* settings) {
   feq_compander_configure(chain->compander, &chain->settings.compander);
   feq_voice_configure(chain->voice, &chain->settings.voice);
   feq_reverb_configure(chain->reverb, &chain->settings.reverb);
+  feq_knob_eq_configure(chain->knob_eq, &chain->settings.knob_eq);
   // A rack that becomes a mic's after its meters were set.
   if (chain->settings.voice.enabled != 0 && chain->meters != nullptr) {
     feq_meters_prepare_voice(chain->meters);
@@ -635,6 +640,7 @@ void feq_chain_set_lfe_channel(FeqChain* chain, int channel) {
   chain_apply_deesser_layout(chain);
   chain_apply_footsteps_layout(chain);
   feq_compander_set_lfe(chain->compander, chain->lfe_channel);
+  feq_knob_eq_set_lfe(chain->knob_eq, chain->lfe_channel);
 }
 
 void feq_chain_set_room_head(FeqChain* chain, const float* left,
@@ -735,7 +741,9 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
     feq_oversampler_reset(&slot.eq_oversampler);
     feq_oversampler_reset(&slot.isolate_oversampler);
     feq_oversampler_reset(&slot.isolate_colour_oversampler);
-    feq_saturator_reset(&slot.fuzz);
+    if (slot.drive) {
+      *slot.drive = ChainDriveBus{};
+    }
     std::fill(slot.bypass_line.begin(), slot.bypass_line.end(), 0.0f);
     std::fill(slot.isolate_line.begin(), slot.isolate_line.end(), 0.0f);
   }
@@ -778,6 +786,8 @@ void feq_chain_reset(FeqChain* chain, FeqChainResetReason reason) {
   feq_voice_reset(chain->voice);
   // A tail belongs to the passage it followed.
   feq_reverb_reset(chain->reverb);
+  // A fade belongs to the passage it crossed in.
+  feq_knob_eq_reset(chain->knob_eq);
 
   if (reason != FEQ_CHAIN_RESET_SEEK) {
     /**
@@ -847,21 +857,34 @@ void feq_chain_latency_parts(const FeqChain* chain, FeqChainLatencyParts* out) {
   out->leveler = feq_live_normalizer_latency(chain->live_normalizer);
   out->room = feq_room_latency_frames(chain->room);
   if (chain->channels >= 2 && !chain_bass_punch_idle(chain)) {
-    // Bass Punch keeps this alignment under bypass, so only the rack bypass
-    // removes it — or game mode, when Punch is off. Account for it when
-    // aligning deck transitions.
+    // Bass Punch's FIR while it is on. Account for it when aligning deck
+    // transitions.
     out->bass_punch = feq_bass_punch_latency_frames(chain->sample_rate);
   }
   // The two limiters at the end of the chain hold the audio back by their
-  // look-ahead on every block — even when they are off, so that switching
-  // them on is never a jump — and for years neither was counted here. Read
-  // from the limiters themselves, so the number is whatever they were last
-  // set to, game mode's zero included.
+  // look-ahead while they are on, and for years neither was counted here.
+  // Read from the limiters themselves, so the number is whatever they were
+  // last set to, an off stage's zero included.
   out->maximizer =
       chain->maximizer.delay != nullptr
           ? chain->maximizer.look_ahead
           : 0u;
   out->headroom = chain->post_normalizer.limiter.look_ahead;
+}
+
+int feq_chain_latency_parts_equal(const FeqChainLatencyParts* one,
+                                  const FeqChainLatencyParts* other) {
+  if (one == nullptr || other == nullptr) {
+    return one == other ? 1 : 0;
+  }
+  return one->eq == other->eq && one->restoration == other->restoration &&
+                 one->deesser == other->deesser &&
+                 one->leveler == other->leveler && one->room == other->room &&
+                 one->bass_punch == other->bass_punch &&
+                 one->maximizer == other->maximizer &&
+                 one->headroom == other->headroom
+             ? 1
+             : 0;
 }
 
 uint32_t feq_chain_latency_frames(const FeqChain* chain) {
@@ -889,9 +912,15 @@ uint32_t feq_chain_active_stages(const FeqChain* chain) {
       settings.master.enabled != 0,
       settings.deesser.enabled != 0 && chain->deesser != nullptr,
       settings.footsteps.enabled != 0 && chain->footsteps != nullptr,
+      // The Knob EQ and Dynamics add no delay, and were left out of the
+      // list for it: the page's delay menu then had a filter that was on and
+      // nowhere in it (Ivan, 2026-12-17: "knob eq still not counted in the
+      // lag"). Every stage that is on is said, with whatever it adds.
+      settings.knob_eq.enabled != 0 && chain->knob_eq != nullptr,
+      settings.compander.enabled != 0 && chain->compander != nullptr,
   };
   uint32_t mask = 0;
-  for (uint32_t stage = 0; stage < 13u; ++stage) {
+  for (uint32_t stage = 0; stage < FEQ_CHAIN_STAGE_BITS; ++stage) {
     if (active[stage]) mask |= 1u << stage;
   }
   return mask;
@@ -921,7 +950,8 @@ int feq_chain_enable_live_normalizer(FeqChain* chain) {
   if (chain == nullptr) return 0;
   if (chain->live_normalizer == nullptr) {
     chain->live_normalizer = feq_live_normalizer_create(chain->sample_rate, chain->channels);
-    // Made after the chain was configured, so it learns game mode here.
+    // Made after the chain was configured, so it learns here whether the
+    // Normalizer is off and its look-ahead with it.
     feq_live_normalizer_set_standby(chain->live_normalizer,
                                     chain_leveler_idle(chain) ? 1 : 0);
   }

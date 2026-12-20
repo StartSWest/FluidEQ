@@ -179,10 +179,6 @@ const app: Partial<Dictionary> = {
   'app.media.previous': 'Traccia precedente',
   'app.media.playPause': 'Riproduci o metti in pausa',
   'app.media.next': 'Traccia successiva',
-  'app.media.previousAria': 'Traccia precedente, ovunque su questo computer',
-  'app.media.playPauseAria':
-    'Riproduci o metti in pausa, ovunque su questo computer',
-  'app.media.nextAria': 'Traccia successiva, ovunque su questo computer',
   'app.dismiss': 'Chiudi',
   'common.search': 'Cerca…',
   'common.recentSearches': 'Ricerche recenti',
@@ -206,7 +202,8 @@ const app: Partial<Dictionary> = {
   'tabs.media': 'Media online',
   'tabs.mediaShort': 'Media',
   'tabs.karaoke': 'Karaoke',
-  'tabs.plus': 'Scene',
+  'tabs.plus': 'Negozio',
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': 'Scorri le schede indietro',
   'tabs.scrollForward': 'Scorri le schede avanti',
   'notice.apoReconfigured':
@@ -267,6 +264,20 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'EQ di sistema',
   'sidebar.state.on': '{engine} · attivo',
   'sidebar.state.off': 'Spento',
+  'sidebar.state.onShort': 'Attivo',
+  'sidebar.punch': 'Impatto',
+  'sidebar.punch.hint':
+    'Quanto la musica viene spinta nel limiter: più piena tra un colpo e l’altro, mai oltre il tetto. A 0 lavora solo «Normalizza automaticamente».',
+  'sidebar.punch.return': 'Come torna la musica dopo un colpo',
+  'sidebar.punch.tight': 'Compatto',
+  'sidebar.punch.tightHint': 'Compatto: torna subito dopo ogni colpo',
+  'sidebar.punch.breathe': 'Respira',
+  'sidebar.punch.breatheHint': 'Respira: torna crescendo lungo la battuta',
+  'sidebar.punch.needsFluid': 'Impatto funziona con il Motore FluidEQ',
+  'sidebar.punch.needsAuto':
+    'Impatto funziona con «Normalizza automaticamente» attivo',
+  'sidebar.punch.needsEngine':
+    'Impatto richiede il motore più recente: aggiorna il motore per usarlo',
   'sidebar.state.notOnOutput': 'Non su questa uscita',
   'sidebar.preamp': 'Preamplificazione',
   'sidebar.autoLabel': 'AUTO',

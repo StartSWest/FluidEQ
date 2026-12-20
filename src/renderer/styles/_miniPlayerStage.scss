@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 @use 'color' as *;
+@use 'dress' as *;
 @use 'theme' as *;
 @use 'miniPlayerParts' as *;
 
@@ -108,14 +109,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   // frosted bar (2026-10-25: "add some blur to the top bar"), a shade easing
   // out past it and the shadows were each read as a strip laid over the
   // picture. The keys keep their own glass ("the icons need to merge more").
-  // THE FOOT'S GLASS ON THE HEADER, WITH NO EDGE (Ivan, 2026-10-25: "add
-  // some bg like the footer to the header but with no visible division,
-  // something smooth"): the panes' frost and the foot's touch of dark, on a
-  // layer under the header that eases out in its last few pixels, so the
-  // picture comes up out of it rather than starting on a line. It stays
-  // inside the header (Ivan, 2026-11-29: "the blur on the top part not good,
-  // only add on header"): it ran 26px past it and fogged the top of the
-  // picture and its keys.
+  // THE FOOT'S GLASS ON THE HEADER, CUT CLEAN AT ITS EDGE (Ivan,
+  // 2026-12-11: "remove the smooth transition, header needs to be sharp with
+  // some sort of transparency depending on the setting"): the panes' frost
+  // and the foot's touch of dark, as strong as Transparency and Blur say,
+  // and no further than the header. It eased out in its last pixels.
   .player-title {
     position: absolute;
     z-index: 3;
@@ -131,14 +129,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
       background:
         linear-gradient(rgba($black, 0.14), rgba($black, 0.14)),
         var(--player-pane);
-      backdrop-filter: blur(24px) saturate(1.15);
+      backdrop-filter: var(--player-frost);
       content: '';
-      mask-image: linear-gradient(
-        180deg,
-        #{$black} 0,
-        #{$black} 26px,
-        eased-ramp($black, 26px, 38px, 1, 0)
-      );
       pointer-events: none;
     }
   }
@@ -185,12 +177,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
-// THE BACKDROP'S GLASS IS ONE PANE OF FROST (Ivan, 2026-10-25: "this control
-// section needs to be a soft blurred gradient so it meets the next section").
-// It rises through the transport, clear at its top and whole at the panel's
-// foot (`--player-frost-top`, `--player-frost-ramp`, measured by
-// `PlayerStage`), and goes on whole under the sound and the queue, whose own
-// panes are clear there (`_miniPlayerShell.scss`). One layer and not one per
+// THE BACKDROP'S GLASS IS ONE PANE OF FROST, whole from the transport's top
+// (`--player-frost-top`, measured by `PlayerStage`) down: under the keys, the
+// sound and the queue, whose own panes are clear there
+// (`_miniPlayerShell.scss`). It rose through the transport in a gradient
+// (Ivan, 2026-10-25), clear at its top, so Transparency and Blur hardly
+// reached the keys whatever they were set to (Ivan, 2026-12-11: "blur not
+// working, not blurring this zone", "neither if transparency is 0 or all").
+// Cut clean at that edge ("no smooth transition"). One layer and not one per
 // pane, because a blur only reads the picture behind its own box: the
 // transport's frost and the sound's each stopped at their shared edge and
 // disagreed there, a step a sixth of their brightness on a lake.
@@ -202,13 +196,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   z-index: 1;
   inset: var(--player-frost-top, 50%) 0 0;
   background: var(--player-pane);
-  backdrop-filter: blur(24px) saturate(1.15);
+  backdrop-filter: var(--player-frost);
   content: '';
-  mask-image: linear-gradient(
-    180deg,
-    eased-ramp($black, 0px, var(--player-frost-ramp, 120px), 0, 1),
-    #{$black} 100%
-  );
 }
 
 // THE WINDOW UNDER THE PICTURE'S PANEL HELD DARK (Ivan, 2026-10-25: "during
@@ -231,6 +220,25 @@ SPDX-License-Identifier: GPL-3.0-or-later
   backdrop-filter: none;
   content: '';
   mask-image: none;
+}
+
+// TRANSPARENCY 0: NOTHING OF THE PICTURE UNDER THE KEYS (Ivan, 2026-12-10:
+// "if user selects 0 transparent we don't show the transparent under the
+// buttons, so the reflection of the wave is not shown"). The scene's wave
+// stands on the transport's top edge, and what the window showed below it was
+// the wave's own reflection; so the one pane is the amp's floor from there
+// down, whole, with no frost to pay for.
+.mini-player.is-solid:not(.is-folded) > .player-stage {
+  &::before {
+    background:
+      linear-gradient(var(--player-pane), var(--player-pane)),
+      var(--player-floor);
+    backdrop-filter: none;
+  }
+
+  &::after {
+    content: none;
+  }
 }
 
 .player-title__lead {
@@ -314,7 +322,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: dress(option-radius, 7px);
   background: transparent;
   color: var(--player-text-soft);
   cursor: pointer;
@@ -325,15 +333,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
     height: 14px;
   }
 
+  // Under a worn theme its keys are the theme's, as the window's own keys
+  // beside the app's title are (`ThemeRails.scss`; Ivan, 2026-12-17, the
+  // player's corner on Bauhaus: "need to be same as the theme").
   &:hover {
-    background: color-mix(in srgb, var(--player-text) 8%, transparent);
+    background: dress(
+      line-face-hover,
+      color-mix(in srgb, var(--player-text) 8%, transparent)
+    );
+    box-shadow: dress(line-relief, none);
     color: var(--player-text);
   }
 
   // Always on top, while it is.
   &[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
-    color: var(--accent);
+    background: dress(on-face, color-mix(in srgb, var(--accent) 14%, transparent));
+    box-shadow: dress(on-relief, none);
+    color: dress(on-ink, var(--accent));
   }
 
   &:focus-visible {
@@ -343,14 +359,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .player-title__button--close:hover {
   background: #c42b1c;
+  box-shadow: none;
   color: $white;
+}
+
+// Under a worn theme the strip's keys at rest are a step nearer the words:
+// the quiet ink alone measured 2.7 to 3:1 on the light themes' title bands
+// (2026-12-17, every theme's amp measured), under what a glyph needs.
+:scope[data-theme-plate] .player-title__button:not(:hover, [aria-pressed='true']) {
+  color: color-mix(in srgb, var(--player-text) 80%, var(--player-text-soft));
+}
+
+// Close under a worn theme: a red of the theme's own tone, as the window's
+// close (`ThemeRails.scss`).
+:scope[data-frame-tabs] .player-title__button--close:hover {
+  background: oklch(from var(--accent) clamp(0.5, l, 0.6) max(c, 0.15) 27);
 }
 
 // The switch between the app and the amp — the same control, in the same
 // corner, as in the app's titlebar — at the strip's height.
+// Under a worn theme its well is the theme's track, at the theme's corner,
+// as the app's title cluster is.
 .player-title__controls > .window-mode-switch {
   width: 54px;
   height: 26px;
-  border-color: var(--border-subtle);
-  border-radius: 8px;
+  border-color: dress(track-edge, var(--border-subtle));
+  border-radius: dress(radius, 8px);
 }

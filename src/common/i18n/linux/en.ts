@@ -84,9 +84,9 @@ const en: Partial<Dictionary> = {
   'help.start.tip':
     'System-wide EQ on Linux needs PipeWire or PulseAudio, which every current desktop uses. While FluidEQ is open everything you play goes through it; quitting gives your sound back untouched.',
   'help.window.tip':
-    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has two columns. On the left: the engine card, Fix audio problems, Restart audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start when you sign in (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. On the right, the window’s looks: Brightness, Tint (its two swatches are the window’s colour and a second one for a gradient), Tint app icon (off at first; it puts the tray and tray-menu icons in the window’s colours) and the EQ sliders. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.',
+    'Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has three columns. On the left: the engine card, Fix audio problems, Restart audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start when you sign in (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. Then Look, what the window wears, each part with its picture: the window theme with Brightness and Tint under it (Tint’s two swatches are the window’s colour and a second one for a gradient), the DSP skin, the graph style, the top wave, the meter, the sliders with their size, and the knobs. Press a part to choose another in Plus, or its × to take it off. Under them, Tint app icon (off at first; it puts the tray and tray-menu icons in the window’s colours) and Zoom. FluidEQ starts wearing Blued Steel, a theme that comes with it: its × gives you the plain window for good, and Reset all settings puts it on again. Last, Features, the parts of FluidEQ that run. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first.',
   'help.window.actions':
-    'Two columns. Commands and behaviour: the engine, Fix audio problems, Restart audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start when you sign in and the language. Looks: Brightness, Tint and its second colour, Tint app icon and the EQ sliders.',
+    'Three columns. Commands and behaviour: the engine, Fix audio problems, Restart audio, the On/off key (a shortcut that turns all FluidEQ processing off and on while another app is in front; none at first, and a card above your other windows confirms each switch), importing EQ settings or an impulse response, Processes, Reset all settings, animations, Start when you sign in and the language. Look: every part the window wears, each with its picture, to choose another in Plus or take it off; Brightness, Tint and its second colour, Tint app icon and Zoom. Features: the parts of FluidEQ that run.',
   'help.player.tip':
     'The player’s volume is your computer’s own, so it sets the level of everything the computer plays. If the player ends up off the screen, right-click FluidEQ’s icon in the top bar and choose Recover the window.',
   'help.player.volume':
@@ -112,7 +112,7 @@ const en: Partial<Dictionary> = {
   'help.convolution.tip':
     'The FluidEQ Engine converts any impulse rate itself. Catalogue downloads need a connection; the guide does not.',
   'help.profiles.output':
-    'The output you are listening on, with its battery for Bluetooth headphones. OFF means your EQ does not reach it; ACTIVE, that it is the output playing now.',
+    'The output you are listening on, with the profile it plays and the battery of Bluetooth headphones. OFF means your EQ does not reach it; ACTIVE, that it is the output playing now.',
   'help.config.tip':
     'Generated layer files are rewritten when their settings change; put lasting manual lines in the per-output custom file. The FluidEQ Engine reads its Filter, Preamp, GraphicEQ and Convolution lines; Plugin: lines and VST plugins do not run on Linux.',
   'help.dsp.intro':
@@ -122,7 +122,7 @@ const en: Partial<Dictionary> = {
   'help.online.tip':
     'Under the FluidEQ Engine, Online Media goes through your EQ and the DSP rack like every other app.',
   'help.library.tip':
-    'Drop music on the Library to play it. The Library needs the files where it found them: plug a drive back in, or add a moved folder again.',
+    'Drop music on the Library to play it. The Library needs the files where it found them: plug a drive back in, or add a moved folder again. A song whose file will not open is passed over, and the bar says which.',
   'help.share.tip':
     'Keep the connection code private: it authorizes linking. This computer keeps its DSP on while it shares, and the computer playing its sound applies its own. Playing and sending at once needs Windows, or the FluidEQ Engine on Linux, on that computer; elsewhere a link runs one way.',
   'help.trouble.steps':
@@ -131,9 +131,10 @@ const en: Partial<Dictionary> = {
     'On Linux one step fixes almost every problem: restarting the FluidEQ Engine, which takes a few seconds.',
   'troubleshoot.footer':
     'Still wrong after that? Use **{report}** in the same menu — it collects the logs, with anything identifying you stripped out, and shows you the whole thing before it goes anywhere.',
-  'help.window.plus': 'Scenes: the gallery and the Studio.',
+  'help.window.plus':
+    'Scenes and their Studio, looks for FluidEQ itself and the Plus subscription.',
   'help.plus.intro':
-    'An account is optional: everything that was free runs on this computer without one. Signed in, the Scenes tab holds the Gallery and the Studio. Plus, the scene subscription, plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.',
+    'An account is optional: everything that was free runs on this computer without one. Signed in, Plus, on the title bar, holds Featured, the Gallery of scenes, where Create scene opens the Studio, and a shelf for every kind of look for FluidEQ itself. The Plus subscription plays every scene in the Gallery for as long as you are a member, in FluidEQ and FluidWallpapers alike, and gives you each look from the day it joins Plus. A credit keeps one scene for good, with or without Plus; a confirmed account gets 1 credit free, and packs of credits are paid once.',
 };
 
 export default en;

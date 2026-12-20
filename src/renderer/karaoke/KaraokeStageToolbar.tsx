@@ -15,7 +15,7 @@ import { isLockedLookId } from 'common/scenePacks';
 import { requestAccountPanel } from '../account/accountPanel';
 import LookPicker from '../graph/LookPicker';
 import MenuIcon from '../icons/MenuIcon';
-import { setGraphLook, useSelectedLookId } from '../utils/graphStyle';
+import { chooseGraphLook, useSelectedLookId } from '../utils/graphStyle';
 import AnchoredMenu from '../widgets/AnchoredMenu';
 import FullScreenToggles from '../widgets/FullScreenToggles';
 import ViewBar from '../widgets/ViewBar';
@@ -106,8 +106,10 @@ const Segment = ({
 );
 
 /**
- * The stage's one quiet row, at the top of the stage, as the K1 mockup draws
- * it (Ivan, 2026-11-15, "K1 · Library twin"): where you are, what the stage
+ * The stage's options in one crystal capsule under the words and over the
+ * chords, as the graph's stand at its plot's foot (Ivan, 2026-12-18); the K1
+ * mockup's row across the stage's top before (Ivan, 2026-11-15, "K1 ·
+ * Library twin"). What it holds is the row's: where you are, what the stage
  * shows under the words, what stands behind them, the Maker, and the stage's
  * own settings. It replaces a header row of its own above the whole tab, and
  * in full screen fades with the rest of the chrome when the pointer rests.
@@ -257,7 +259,7 @@ const KaraokeStageToolbar = ({
                     requestAccountPanel();
                     return;
                   }
-                  setGraphLook(lookId);
+                  chooseGraphLook(lookId);
                 }}
               />
             </span>

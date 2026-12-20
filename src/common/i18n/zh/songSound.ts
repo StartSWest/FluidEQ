@@ -15,4 +15,8 @@ export default {
   'songSound.albumNoticeBody': '{title} 使用专辑的 {preset}',
   'songSound.noPresetName': '你的预设',
   'songSound.undo': '撤销',
+  'songSound.linkedNoticeTitle': '来自 {name} 的声音',
+  'songSound.linkedNoticeBody': '{title} 使用 {name} 的声音：{preset}',
+  'songSound.linkedAlbumNoticeBody': '{album} 使用 {name} 的声音：{preset}',
+  'songSound.linkedOtherBody': '{name} 为它准备了另一个声音。正在使用你的。',
 };

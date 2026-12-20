@@ -20,23 +20,37 @@ jest.mock('electron', () => ({
   shell: { openExternal: jest.fn() },
   BrowserWindow: class {},
   Menu: { buildFromTemplate: jest.fn(), setApplicationMenu: jest.fn() },
+  // A screen with room, so what the window is zoomed to is the listener's own.
+  screen: { getDisplayMatching: () => ({ bounds: { width: 2560 } }) },
 }));
 
 // eslint-disable-next-line import/first -- the mock above must be in place first
 import MenuBuilder from 'main/menu';
 // eslint-disable-next-line import/first -- after the mock, like the menu
 import { zoomKeyOf } from '../../../common/readingZoom';
+// eslint-disable-next-line import/first -- after the mock, like the menu
+import { createWindowZoom } from '../../../main/windowZoom';
 
 const build = () => {
   let level = 0;
   const webContents = Object.assign(new EventEmitter(), {
+    isDestroyed: () => false,
     getZoomLevel: () => level,
     setZoomLevel: jest.fn((next: number) => {
       level = next;
     }),
   });
-  const window = { webContents, setMenu: jest.fn() };
-  const menu = new MenuBuilder(window as unknown as BrowserWindow, jest.fn());
+  const window = {
+    webContents,
+    setMenu: jest.fn(),
+    isDestroyed: () => false,
+    getBounds: () => ({ x: 0, y: 0, width: 1280, height: 900 }),
+  };
+  const menu = new MenuBuilder(
+    window as unknown as BrowserWindow,
+    createWindowZoom(() => 'app'),
+    jest.fn(),
+  );
   menu.installZoomShortcuts();
   const press = (key: string, code = '') => {
     const event = { preventDefault: jest.fn() };

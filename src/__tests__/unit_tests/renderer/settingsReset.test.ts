@@ -52,12 +52,25 @@ const KEPT = [
   // kept per song, like a song's own sound.
   'fluideq.karaoke.songLanguage.v1',
   'fluideq-custom-looks',
+  // The shipped styles as the listener changed them (`styleEdits.ts`): work,
+  // like a look of their own, with Restore original on each.
+  'fluideq-style-edits',
+  // The Store's graph styles as the listener changed them (`storeLookEdits.ts`):
+  // work, like an edited shipped style, with Restore original on each.
+  'fluideq.storeLookEdits',
   'fluideq.lookDraft',
+  // A preset's curve being edited and not yet saved (`presetDraftKept.ts`):
+  // unsaved work, like the look's draft, kept across closing the app.
+  'fluideq.presetDraft.v1',
+  // The records being tuned at once in Tune with AI, one tab each
+  // (`soundChatStore.ts`): conversations, not a choice of how anything is set.
+  'fluideq.soundChat.tabs',
   // A Forum reply or topic left half-written (`forumDrafts.ts`), one name
   // per place it was written, as the look's and the Studio's drafts.
   'fluideq.forum.draft.v1:',
   'fluideq.dsp.crossfadeCurves.v1',
   'fluideq.dsp.favouritePresets.v1',
+  'fluideq.dsp.lastUsedPresets.v1',
   // The Studio's pinned projects and chats, one name per account
   // (`studioPins.ts`): the member's own arrangement, like favourites.
   'fluideq.studio.pins.v1:',
@@ -87,9 +100,19 @@ const KEPT = [
   // account (`starterWelcome.ts`): reset away, a member who pressed Later
   // would be offered the dialog again as if it were their first sign-in.
   'fluideq.starterWelcome.',
+  // That the Store already opened on Featured once, at a first sign-in
+  // (`plusNavigation.ts`): reset away, the next sign-in would move the tab
+  // off the place the member chose, as if they had never been in.
+  'fluideq.storeFrontShown',
+  // That the first launch's Features step was answered, or is not owed
+  // (`FeaturesWelcome.tsx`): a reset turns every part on, and asking the
+  // first-run question again would treat a long-time user as new.
+  'fluideq.featuresChosen',
+  // The beat game's best run: the launch forgets it since the game went
+  // (`euphoriaMode.ts`), so a reset has nothing of its own to do with it.
   'fluideq-rhythm-best-multiplier',
   'fluideq-rhythm-high-score',
-  // Each song's sung scores, the best and the last six: won, like the above.
+  // Each song's sung scores, the best and the last six: won, and kept.
   'fluideq-karaoke-score-history',
   // What is playing and where in it, and where Online Media was left — not
   // where each page was, which a reset puts back (Ivan, 2026-10-26).
@@ -126,6 +149,10 @@ const KEPT = [
   // The Visualizers' own What's New, opened or put aside for this release.
   'fluideq.visualsNewsSeen',
   'fluideq.seenSceneVersions',
+  // The Store's looks already told as new (`NewLookNotice.tsx`), and whether
+  // this run told one: a reset is no reason to announce every look again.
+  'fluideq.store.looksTold',
+  'fluideq.store.lookToldThisRun',
   // When the gallery was last opened, which the look picker counts new
   // scenes from: a reset is not a reason to call the whole gallery new.
   'fluideq.gallery.seenAt',
@@ -154,10 +181,23 @@ const NOT_STORED = [
   'fluideq-open-auto-eq',
   'fluideq-open-dsp-section',
   'fluideq:open-forum-compose',
+  // Tune with AI's conversation, named as the Studio's chats are by their
+  // project (`SOUND_CHAT_KEY`): kept in main, with the Studio's.
+  'fluideq:sound',
+  // The Studio's skills, by the names its chat knows them (`studioSkillPicks.ts`).
+  'fluideq-analyzers',
+  'fluideq-materials',
+  'fluideq-patterns',
+  'fluideq-colours',
+  'fluideq-graph-check',
+  'fluideq-lighter',
+  // What an assistant of the member's own knows its door as.
+  'fluideq-sound',
   'fluideq:open-forum-topic',
   'fluideq-open-gaming-lab',
   'fluideq-open-headphone-corrections',
   'fluideq-open-preset-edit-page',
+  'fluideq-open-sound-chat',
   'fluideq-opra-updated',
   'fluideq-sounding-game-tuned',
   'fluideq-output-changed',
@@ -191,6 +231,7 @@ const NOT_STORED = [
   'fluideq-curves',
   'fluideq-dsp-chain',
   'fluideq-preset',
+  'fluideq-look-pack',
   'fluideq-maker',
   'fluideq-maker-editor',
   'fluideq-media',

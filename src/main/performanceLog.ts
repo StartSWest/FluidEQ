@@ -129,5 +129,3 @@ export const createPerformanceLog = (now: () => number) => {
     },
   };
 };
-
-export type TPerformanceLog = ReturnType<typeof createPerformanceLog>;

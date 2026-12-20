@@ -26,9 +26,7 @@ import { isPremiumLookId, packIdOfLook } from './scenePacks';
  * not list; a FluidWallpapers from before it knew this link opens its gallery
  * for any link it does not know, which is the same answer.
  */
-export const fluidWallpapersSceneLink = (
-  lookId: unknown,
-): string | undefined => {
+const fluidWallpapersSceneLink = (lookId: unknown): string | undefined => {
   if (typeof lookId !== 'string') {
     return undefined;
   }
@@ -44,5 +42,4 @@ export const fluidWallpapersSceneLink = (
     : undefined;
 };
 
-/** FluidWallpapers' gallery, for a scene it cannot be sent to. */
-export const FLUIDWALLPAPERS_GALLERY_LINK = 'fluidwallpapers://open';
+export default fluidWallpapersSceneLink;

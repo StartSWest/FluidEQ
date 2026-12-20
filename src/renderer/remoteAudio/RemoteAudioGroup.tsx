@@ -14,6 +14,14 @@ import { heardHere, linkControls } from './linkRecords';
 import useIncomingSounding, { THIS_COMPUTER } from './useIncomingSounding';
 import useRemoteAudioSmooth from './useRemoteAudioSmooth';
 import useRemoteAudioReconnect from './useRemoteAudioReconnect';
+import { useSongSoundNow } from '../audio/songSoundSession';
+import songSoundPresetName from '../components/songSoundPresetName';
+import RemoteAudioSongSound, {
+  LinkedSongSoundLine,
+  linkedSoundVerdict,
+  songSoundName,
+} from './RemoteAudioSongSound';
+import { useSentSongSound } from './useSongSoundToSend';
 
 /** The one sound the This computer row listens for. */
 const ONLY_THIS_COMPUTER: readonly string[] = [THIS_COMPUTER];
@@ -87,6 +95,21 @@ const RemoteAudioGroup = ({
   if (!sharing) {
     localLine = t('remoteAudio.group.sourceOff');
   }
+  // The sound this computer's song goes out with, while it goes anywhere.
+  const sent = useSentSongSound();
+  const songSound = useSongSoundNow();
+  const sentLine =
+    sent && sharing && remote.sending ? (
+      <RemoteAudioSongSound
+        direction="out"
+        kind={sent.kind}
+        name={songSoundName(
+          sent.content.sound,
+          songSoundPresetName(sent.content.sound.presetId, t),
+          t,
+        )}
+      />
+    ) : undefined;
   const choose = (
     link: IRemoteAudioLink,
     change: Partial<IRemoteAudioLink['switches']>,
@@ -121,6 +144,7 @@ const RemoteAudioGroup = ({
             title={remote.deviceName ?? t('remoteAudio.link.thisComputer')}
             line={localLine}
             lineDetail={localNowPlaying?.subtitle}
+            readout={sentLine}
             live={sharing && remote.sending}
             meterKey={null}
             subscribe={remote.subscribeMeter}
@@ -216,18 +240,26 @@ const RemoteAudioGroup = ({
                   line={line}
                   lineDetail={live ? link?.nowPlaying?.subtitle : undefined}
                   readout={
-                    <RemoteAudioLag
-                      stats={remote.networkStats.find(
-                        (entry) => entry.peerId === link?.id,
+                    <>
+                      <RemoteAudioLag
+                        stats={remote.networkStats.find(
+                          (entry) => entry.peerId === link?.id,
+                        )}
+                        incoming={live && remote.phase !== 'playback-blocked'}
+                        outgoing={
+                          !!controls?.send &&
+                          !!link?.switches.send &&
+                          remote.sending &&
+                          !remote.sendingFailed
+                        }
+                      />
+                      {live && link?.linkedSound && (
+                        <LinkedSongSoundLine
+                          sound={link.linkedSound}
+                          verdict={linkedSoundVerdict(link, songSound)}
+                        />
                       )}
-                      incoming={live && remote.phase !== 'playback-blocked'}
-                      outgoing={
-                        !!controls?.send &&
-                        !!link?.switches.send &&
-                        remote.sending &&
-                        !remote.sendingFailed
-                      }
-                    />
+                    </>
                   }
                   live={live}
                   meterKey={link?.id ?? computerId}

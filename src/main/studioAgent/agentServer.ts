@@ -106,13 +106,23 @@ export const isOwnHost = (host: string | undefined, port: number) =>
 export interface IAgentServerDeps {
   /** The member's key; read on every request, so a new one applies at once. */
   key: () => string;
-  handle: (message: unknown) => Promise<IMcpReply>;
+  /** `headers`: the request's own, for a door that reads one of its own. */
+  handle: (
+    message: unknown,
+    headers: http.IncomingHttpHeaders,
+  ) => Promise<IMcpReply>;
+  /**
+   * A key was offered and it is not the member's: an assistant that holds
+   * the setup from before a new key was made.
+   */
+  wrongKey?(): void;
   logger?: { warn(message: string): void };
 }
 
 export const createAgentServer = ({
   key,
   handle,
+  wrongKey,
   logger,
 }: IAgentServerDeps) => {
   let inFlight = 0;
@@ -134,6 +144,9 @@ export const createAgentServer = ({
     }
     const offered = bearerOf(request.headers.authorization);
     if (!offered || !sameKey(offered, key())) {
+      if (offered) {
+        wrongKey?.();
+      }
       refuse(response, 401, 'The Studio key is missing or wrong.', {
         'WWW-Authenticate': 'Bearer',
       });
@@ -203,7 +216,7 @@ export const createAgentServer = ({
         });
         return;
       }
-      handle(message)
+      handle(message, request.headers)
         .then((reply) => {
           if (!response.writableEnded && !response.destroyed) {
             send(response, reply.status, reply.body);

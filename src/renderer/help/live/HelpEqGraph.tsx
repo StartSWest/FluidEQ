@@ -1,8 +1,12 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useMemo, type ReactNode } from 'react';
-import { getDefaultState, isBandEnabled } from 'common/constants';
-import { resolveBuiltInLook } from 'common/customLooks';
+import { useMemo, type CSSProperties, type ReactNode } from 'react';
+import {
+  getDefaultState,
+  isBandEnabled,
+  type IVoicingSettings,
+} from 'common/constants';
+import { resolveBuiltInLook, type IResolvedLook } from 'common/customLooks';
 import { DEFAULT_GRAPH_LOOK } from 'common/graphStyles';
 import Chart from '../../graph/Chart';
 import type { IEditableChartPoint } from '../../graph/ChartController';
@@ -13,6 +17,7 @@ import { GRID_BOTTOM_MARGIN, plotTopMargin } from '../../graph/plotMargins';
 import { getLineGainAtFrequency } from '../../graph/utils';
 import { getBandColor } from '../../utils/bandColors';
 import FILTER_TYPE_NAME_KEYS from '../../utils/filterTypeNames';
+import type { ITuneDustSource } from '../../soundChat/tuneDust';
 import { useTranslation } from '../../utils/I18nContext';
 import { useRainbowStops } from '../../utils/rainbowPalette';
 import HelpMusic from './HelpMusic';
@@ -23,7 +28,8 @@ import { HELP_EQ_FILTERS } from './helpEqState';
  * curves `buildChartData` builds from the made-up bands (`helpEqState`), with
  * a handle on each band as `FrequencyResponseChart` places them, and around
  * it the graph card's corner legend and its View and full-screen keys,
- * markup class for class (`GraphCornerLegend`, `GraphGalleryKeys`): those
+ * markup class for class (`GraphCornerLegend`; View and full screen are the
+ * reel's, `graphReels.tsx`): those
  * read and switch the reader's own graph settings.
  *
  * The live wave behind the curves moves with made-up music (`HelpMusic`),
@@ -34,6 +40,8 @@ import { HELP_EQ_FILTERS } from './helpEqState';
  */
 
 const nothing = () => undefined;
+const NONE_SELECTED: readonly string[] = [];
+
 const DEFAULT_STATE = getDefaultState();
 const OPENING_LOOK = resolveBuiltInLook(DEFAULT_GRAPH_LOOK);
 /** The wave as the graph draws it behind the curves, as the window opens. */
@@ -84,41 +92,22 @@ const Legend = () => {
   );
 };
 
-/** View and full screen, as `GraphViewMenu`'s trigger and `FullScreenToggles`. */
-export const HelpGraphKeys = () => {
-  const { t } = useTranslation();
-  return (
-    <span className="graph-gallery-keys">
-      <div className="graph-view-menu">
-        <button type="button" className="graph-solo" aria-haspopup="menu">
-          {t('graph.view.normal')}
-          <svg className="arrow" viewBox="0 0 10 6">
-            <path d="M1 1l4 4 4-4" />
-          </svg>
-        </button>
-      </div>
-      <span className="view-bar__toggles" role="group">
-        <button
-          type="button"
-          className="view-bar__icon"
-          aria-label={t('graph.view.fullscreen')}
-        >
-          <svg className="view-bar__glyph" viewBox="0 0 24 24">
-            <path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" />
-          </svg>
-        </button>
-      </span>
-    </span>
-  );
-};
-
 /** The plot: the made-up EQ's curves and a handle on every band. */
 export const HelpEqPlot = ({
   size,
-  selected = [],
+  selected = NONE_SELECTED,
+  voicing,
+  dust,
+  look = OPENING_LOOK,
 }: {
   size: IHelpGraphSize;
   selected?: readonly string[];
+  /** What the music is drawn in: the look the window opens on, unless told. */
+  look?: IResolvedLook;
+  /** The preset whose curve is drawn beside the bands'. */
+  voicing?: IVoicingSettings;
+  /** A made-up measurement forming over the plot. */
+  dust?: ITuneDustSource;
 }) => {
   const { t } = useTranslation();
   const rainbow = useRainbowStops();
@@ -139,8 +128,9 @@ export const HelpEqPlot = ({
         rainbow,
         sampleRate: 48000,
         t,
+        voicing,
       }).chartData,
-    [rainbow, t],
+    [rainbow, t, voicing],
   );
   const points = useMemo((): IEditableChartPoint[] => {
     const sorted = Object.values(HELP_EQ_FILTERS).sort(
@@ -199,7 +189,8 @@ export const HelpEqPlot = ({
           }}
           editablePoints={points}
           liveCurves={LIVE_CURVES}
-          livePicture={OPENING_LOOK}
+          livePicture={look}
+          dustPicture={dust}
           isLiveOutputForeground={false}
         />
       </HelpMusic>
@@ -215,16 +206,39 @@ export const HelpEqGraphCard = ({
   size,
   isIdle,
   selected,
+  voicing,
+  dust,
+  look,
+  still,
+  panel,
   children,
 }: {
   size: IHelpGraphSize;
   isIdle: boolean;
+  look?: IResolvedLook;
+  /** A scene's still behind the plot, where its picture would be drawn. */
+  still?: { src: string; style?: CSSProperties };
+  /** What stands over the plot's corner: the look's editor. */
+  panel?: ReactNode;
   selected?: readonly string[];
+  voicing?: IVoicingSettings;
+  dust?: ITuneDustSource;
   children?: ReactNode;
 }) => {
   const { t } = useTranslation();
   return (
-    <div className="graph-wrapper" style={{ flex: 'none' }}>
+    <div
+      className={`graph-wrapper${still ? ' help-graph-scene' : ''}`}
+      style={{ flex: 'none' }}
+    >
+      {still && (
+        <img
+          className="help-graph-scene__still"
+          src={still.src}
+          style={still.style}
+          alt=""
+        />
+      )}
       <div
         className={`view-bar live-output-controls${isIdle ? ' is-idle' : ''}`}
         role="toolbar"
@@ -232,9 +246,15 @@ export const HelpEqGraphCard = ({
       >
         <Legend />
         {children}
-        <HelpGraphKeys />
       </div>
-      <HelpEqPlot size={size} selected={selected} />
+      <HelpEqPlot
+        size={size}
+        selected={selected}
+        voicing={voicing}
+        dust={dust}
+        look={look}
+      />
+      {panel}
     </div>
   );
 };

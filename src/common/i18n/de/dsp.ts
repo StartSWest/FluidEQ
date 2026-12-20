@@ -124,6 +124,8 @@ const dsp = {
     'Von der Engine gemeldete Puffer bei der aktuellen Abtastrate. Windows, Gerät und Netzwerk sind nicht enthalten.',
   'dsp.latency.gameNote':
     'Der Spielmodus reduziert vermeidbare Puffer. Aktive Effekte können Verzögerung benötigen. Ausschalten stellt die normale Verarbeitung wieder her.',
+  'dsp.latency.zeroNote':
+    'Ein eingeschalteter Filter ohne eigene Verzögerung steht mit 0 ms in der Liste. Ein ausgeschalteter Filter ist nicht in der Kette und wird nicht aufgeführt.',
   'dsp.latency.stage.guard': 'EQ-Spitzenschutz',
   'dsp.latency.stage.curves': 'Korrekturkurven',
   'dsp.scope.useFluid': 'FluidEQ-Engine verwenden',
@@ -145,6 +147,7 @@ const dsp = {
     'Gleicht die lautesten Drei-Sekunden-Passagen vor den Effekten innerhalb der Spitzen- und Verstärkungsgrenzen an. Leise Passagen behalten ihren relativen Pegel. Die Bibliothek misst die Datei; Live lernt während der Wiedergabe.',
   'dsp.normalizer.mode': 'Normalisierungsmodus',
   'dsp.rail.levelGroup': 'Quellpegel',
+  'dsp.rail.headsetGroup': 'Kopfhörer',
   'dsp.rail.filtersGroup': 'Filter',
   'dsp.rail.outputGroup': 'Ausgangspegel',
   'dsp.rail.turnOff': '{name} ausschalten',
@@ -432,7 +435,7 @@ const dsp = {
   'dsp.eq.gain': 'Pegel',
   'dsp.eq.character': 'Charakter',
   'dsp.eq.subsonic': 'Subsonic',
-  'dsp.eq.fuzz': 'Fuzz',
+  'dsp.eq.saturation': 'Sättigung',
   'dsp.eq.monoBelow': 'Mono unter',
   'dsp.eq.phase': 'Phase',
   'dsp.eq.phaseOff': 'Aus',
@@ -854,6 +857,15 @@ const dsp = {
     'Audio wird unverarbeitet gesendet. Effekte werden auf dem Empfänger-PC angewendet.',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': 'Mikrofon',
+  'dsp.chainUpdate.button': 'Aktualisieren',
+  'dsp.chainUpdate.hint':
+    '{name} mit dem Klang aktualisieren, der gerade läuft',
+  'dsp.chainUpdate.title': '{name} aktualisieren?',
+  'dsp.chainUpdate.body':
+    '{name} wird zum Klang, der gerade läuft, und gilt nicht mehr als geändert.',
+  'dsp.chainUpdate.warning':
+    'Der bisherige Inhalt wird ersetzt. Die Presets von FluidEQ werden nie geändert.',
+  'dsp.chainUpdate.done': '{name} aktualisiert.',
 };
 
 export default dsp;

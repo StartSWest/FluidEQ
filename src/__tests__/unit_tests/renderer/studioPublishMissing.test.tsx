@@ -179,7 +179,7 @@ describe('a press while a part is missing', () => {
     // A press that cannot send records nothing.
     expect(take.asked).toBe(0);
     expect(document.activeElement).toBe(
-      screen.getByRole('button', { name: 'plus.category.nature' }),
+      screen.getByRole('button', { name: 'plus.category.spectrums' }),
     );
     expect(part('category')).toHaveClass('is-called');
     expect(scrolled).toHaveBeenCalledTimes(1);

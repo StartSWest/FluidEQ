@@ -177,10 +177,6 @@ const app: Partial<Dictionary> = {
   'app.media.previous': 'Vorheriger Titel',
   'app.media.playPause': 'Wiedergabe oder Pause',
   'app.media.next': 'Nächster Titel',
-  'app.media.previousAria': 'Vorheriger Titel, überall auf diesem Computer',
-  'app.media.playPauseAria':
-    'Wiedergabe oder Pause, überall auf diesem Computer',
-  'app.media.nextAria': 'Nächster Titel, überall auf diesem Computer',
   'app.dismiss': 'Ausblenden',
   'common.search': 'Suchen…',
   'common.recentSearches': 'Letzte Suchanfragen',
@@ -204,7 +200,8 @@ const app: Partial<Dictionary> = {
   'tabs.media': 'Online-Medien',
   'tabs.mediaShort': 'Medien',
   'tabs.karaoke': 'Karaoke',
-  'tabs.plus': 'Szenen',
+  'tabs.plus': 'Shop',
+  'tabs.plusTab': 'Plus',
   'tabs.scrollBack': 'Tabs zurück scrollen',
   'tabs.scrollForward': 'Tabs weiter scrollen',
   'notice.apoReconfigured':
@@ -265,6 +262,20 @@ const app: Partial<Dictionary> = {
   'sidebar.systemEq': 'System-EQ',
   'sidebar.state.on': '{engine} · an',
   'sidebar.state.off': 'Aus',
+  'sidebar.state.onShort': 'An',
+  'sidebar.punch': 'Druck',
+  'sidebar.punch.hint':
+    'Wie stark die Musik in den Limiter gedrückt wird: voller zwischen den Schlägen, nie über der Obergrenze. Bei 0 arbeitet nur „Automatisch normalisieren“.',
+  'sidebar.punch.return': 'Wie die Musik nach einem Schlag zurückkommt',
+  'sidebar.punch.tight': 'Straff',
+  'sidebar.punch.tightHint': 'Straff: nach jedem Schlag sofort wieder da',
+  'sidebar.punch.breathe': 'Atmend',
+  'sidebar.punch.breatheHint': 'Atmend: schwillt über den Takt wieder an',
+  'sidebar.punch.needsFluid': 'Druck wirkt mit der FluidEQ-Engine',
+  'sidebar.punch.needsAuto':
+    'Druck wirkt, solange „Automatisch normalisieren“ eingeschaltet ist',
+  'sidebar.punch.needsEngine':
+    'Druck braucht die neuere Engine: Aktualisieren Sie die Engine, um ihn zu nutzen',
   'sidebar.state.notOnOutput': 'Nicht auf dieser Ausgabe',
   'sidebar.preamp': 'Vorverstärkung',
   'sidebar.autoLabel': 'AUTO',

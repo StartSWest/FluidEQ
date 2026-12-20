@@ -35,6 +35,10 @@ const termsNotice = {
     'A una cuenta que nunca ha tenido Plus se le puede ofrecer una prueba gratuita, una sola vez: siete días, sin tarjeta, que simplemente termina salvo que te hagas Plus. Nunca se cobra nada por ella.',
   'termsNotice.change.17':
     'FluidEQ ya no pone fondos de escritorio, así que no guarda ninguno en tu ordenador. Los fondos animados viven en FluidWallpapers, con la misma cuenta.',
+  'termsNotice.change.18':
+    'La Tienda vende looks para FluidEQ, como pieles del DSP y temas de ventana, por créditos. Un look nunca cambia lo que oyes, y todo lo que FluidEQ tenía antes sigue siendo gratis. Cada look también puede entrar en Plus en una fecha que muestra, y los looks de un tema de ventana entran con él. Un look puede conseguirse antes de su día de salida y llega ese día; si se retira antes, se devuelven los créditos.',
+  'termsNotice.change.19':
+    'Afinar con IA figura entre lo que sale de tu ordenador: el asistente de IA en el que inicias sesión recibe números sobre tu música y los nombres de lo que le pides afinar, nunca el audio.',
 } as const;
 
 export default termsNotice;

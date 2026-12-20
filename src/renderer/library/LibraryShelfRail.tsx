@@ -56,6 +56,13 @@ interface ILibraryShelfRailProps {
   playlists: readonly ILibraryPlaylist[];
   /** The folder the reader stands in, lit in the tree. */
   openFolderPath: string | undefined;
+  /** How many times the reader asked to go to what is playing (the tree's). */
+  folderRevealCount: number;
+  /**
+   * To the folder of the song loaded, on the Folders shelf; absent while
+   * nothing is loaded, when there is nowhere to go.
+   */
+  onGoToPlaying: (() => void) | undefined;
   /** The playlist open on the Playlists shelf, lit in the list. */
   openPlaylistId: string | undefined;
   onBrowseMode: (mode: TLibraryBrowseMode) => void;
@@ -88,6 +95,8 @@ const LibraryShelfRail = ({
   roots,
   playlists,
   openFolderPath,
+  folderRevealCount,
+  onGoToPlaying,
   openPlaylistId,
   onBrowseMode,
   onOpenFolder,
@@ -146,25 +155,50 @@ const LibraryShelfRail = ({
         {SHELVES.map(({ mode, icon, label }) => {
           const isActive = browseMode === mode;
           const count = countOf(mode);
+          const shelfButton = (
+            <button
+              type="button"
+              className={`library-rail__item${isActive ? ' is-active' : ''}`}
+              aria-current={isActive ? 'page' : undefined}
+              title={t(label)}
+              onClick={() => onBrowseMode(mode)}
+            >
+              <MenuIcon name={icon} className="library-rail__icon" />
+              <span className="library-rail__label studio-rail__word">
+                {t(label)}
+              </span>
+              {count !== undefined && (
+                <small className="library-rail__count studio-rail__word">
+                  {formatCount(count, locale)}
+                </small>
+              )}
+            </button>
+          );
           return (
             <div key={mode} className="library-rail__shelf">
-              <button
-                type="button"
-                className={`library-rail__item${isActive ? ' is-active' : ''}`}
-                aria-current={isActive ? 'page' : undefined}
-                title={t(label)}
-                onClick={() => onBrowseMode(mode)}
-              >
-                <MenuIcon name={icon} className="library-rail__icon" />
-                <span className="library-rail__label studio-rail__word">
-                  {t(label)}
-                </span>
-                {count !== undefined && (
-                  <small className="library-rail__count studio-rail__word">
-                    {formatCount(count, locale)}
-                  </small>
-                )}
-              </button>
+              {mode === 'folder' ? (
+                // The way back to what is playing sits where the other
+                // shelves say their count, which Folders has none of, so it
+                // takes no room and moves nothing as a song loads (Ivan,
+                // 2026-12-15: "if folders was opened it needs to show it and
+                // what is currently playing").
+                <div className="library-rail__row">
+                  {shelfButton}
+                  {onGoToPlaying && (
+                    <button
+                      type="button"
+                      className="library-rail__locate studio-rail__word"
+                      aria-label={t('library.tree.goToPlaying')}
+                      title={t('library.tree.goToPlaying')}
+                      onClick={onGoToPlaying}
+                    >
+                      <MenuIcon name="locate" />
+                    </button>
+                  )}
+                </div>
+              ) : (
+                shelfButton
+              )}
               {/* The tree, under its shelf and only while that shelf is the
                   one open: on Albums it would be a second list of places
                   competing with the one being read. */}
@@ -172,6 +206,7 @@ const LibraryShelfRail = ({
                 <LibraryFolderTree
                   roots={roots}
                   openFolderPath={openFolderPath}
+                  revealCount={folderRevealCount}
                   onOpenFolder={onOpenFolder}
                 />
               )}

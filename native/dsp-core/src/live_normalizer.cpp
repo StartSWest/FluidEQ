@@ -555,7 +555,8 @@ static FeqLiveNormalizerReading process_piece(FeqLiveNormalizer* state,
     feq_leveling::publish(*state->memory, song, learning);
   }
   // Peak protection answers the delayed samples, never a UI measurement.
-  // Keep the same delay while bypassed so switching modes cannot shift audio.
+  // The delay is the same in every mode that levels; with the Normalizer off
+  // the rack takes it away (`feq_live_normalizer_set_standby`).
   //
   // Only while the gain is a boost. The rack runs in floating point, so a
   // peak over the ceiling distorts nothing between stages, and the end of

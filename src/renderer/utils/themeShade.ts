@@ -9,6 +9,7 @@ it under the terms of the GNU General Public License version 3 or later.
 import {
   intoGamut,
   labToHex,
+  paneLightness,
   parseCssColour,
   rgbToLab,
   toByte,
@@ -568,6 +569,9 @@ export const themeInkTokens = (
  * to the window: the Theme choice's glyph in the Window colours menu and the
  * Studio's tiles (Ivan, 2026-09-27: "theme in studio need to be current
  * selected theme in the app").
+ *
+ * And `--window-lightness`, how light the panes are, which a worn theme's
+ * surfaces give way by (`paneLightness`, `themeSurfaceGive.ts`).
  */
 export const themeShadeRule = (shade: number) => {
   const tokens = themeShadeTokens(shade);
@@ -578,6 +582,7 @@ export const themeShadeRule = (shade: number) => {
     ...Object.entries(inks).map(([token, value]) => `${token}: ${value};`),
     ...(active ? [`--active: ${active};`] : []),
     `--theme-accent: ${tokens['--accent']};`,
+    `--window-lightness: ${paneLightness(tokens['--surface-panel'])};`,
   ].join(' ');
   const accentShare = Math.round(
     (Math.min(clampThemeShade(shade), OCEAN_SHADE) / OCEAN_SHADE) * 100,

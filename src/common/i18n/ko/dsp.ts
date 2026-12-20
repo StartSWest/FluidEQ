@@ -110,6 +110,8 @@ const dsp = {
     '현재 샘플 레이트에서 엔진이 보고한 처리 버퍼입니다. Windows, 장치, 네트워크의 지연 시간은 포함하지 않습니다.',
   'dsp.latency.gameNote':
     '게임 모드는 피할 수 있는 버퍼링을 줄입니다. 활성 효과에는 여전히 지연이 필요할 수 있습니다. 정상적인 처리를 복원하려면 게임 모드를 끄십시오.',
+  'dsp.latency.zeroNote':
+    '켜져 있지만 지연을 더하지 않는 필터는 0 ms로 표시됩니다. 꺼진 필터는 체인에서 빠지며 표시되지 않습니다.',
   'dsp.latency.stage.guard': 'EQ 피크 보호',
   'dsp.latency.stage.curves': '교정 곡선',
   'dsp.scope.useFluid': 'FluidEQ 엔진 사용',
@@ -130,6 +132,7 @@ const dsp = {
     '피크와 게인 한도 안에서 가장 큰 3초 구간을 효과 처리 전에 맞춥니다. 조용한 구간은 상대적인 레벨을 유지합니다. 라이브러리는 파일을 측정하고, 라이브는 재생하면서 학습합니다.',
   'dsp.normalizer.mode': '정규화 모드',
   'dsp.rail.levelGroup': '소스 레벨',
+  'dsp.rail.headsetGroup': '헤드폰',
   'dsp.rail.filtersGroup': '필터',
   'dsp.rail.outputGroup': '출력 레벨',
   'dsp.rail.turnOff': '{name} 끄기',
@@ -403,7 +406,7 @@ const dsp = {
   'dsp.eq.gain': '게인',
   'dsp.eq.character': '캐릭터',
   'dsp.eq.subsonic': '아음속',
-  'dsp.eq.fuzz': '퍼즈',
+  'dsp.eq.saturation': '새추레이션',
   'dsp.eq.monoBelow': '아래 모노',
   'dsp.eq.phase': '위상',
   'dsp.eq.phaseOff': '끔',
@@ -816,6 +819,14 @@ const dsp = {
     '원시 오디오가 전송되고 있습니다. 효과는 수신 PC에 적용됩니다.',
   'tabs.dsp': 'DSP',
   'dsp.eqPresetGroup.mic': '마이크',
+  'dsp.chainUpdate.button': '업데이트',
+  'dsp.chainUpdate.hint': '지금 재생 중인 소리로 {name}을(를) 업데이트합니다',
+  'dsp.chainUpdate.title': '{name}을(를) 업데이트할까요?',
+  'dsp.chainUpdate.body':
+    '{name}이(가) 지금 재생 중인 소리가 되고, 수정됨 표시가 사라집니다.',
+  'dsp.chainUpdate.warning':
+    '이전 내용은 대체됩니다. FluidEQ의 프리셋은 바뀌지 않습니다.',
+  'dsp.chainUpdate.done': '{name}을(를) 업데이트했습니다.',
 } satisfies Partial<Dictionary>;
 
 export default dsp;

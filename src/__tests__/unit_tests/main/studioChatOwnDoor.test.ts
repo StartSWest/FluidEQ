@@ -93,6 +93,7 @@ beforeEach(() => {
     pageOf: () => undefined,
     fromWindow: () => true,
     projectAt,
+    ownFolders: () => [],
     signalOf: () => new AbortController().signal,
     door,
     version: '0',

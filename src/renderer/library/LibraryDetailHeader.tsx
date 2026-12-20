@@ -19,7 +19,9 @@ import libraryFilterHistory from '../utils/libraryFilterHistory';
 import { isInsideAnchoredMenu } from '../widgets/AnchoredMenu';
 import TextInput from '../widgets/TextInput';
 import CompactFrame from '../components/CompactFrame';
+import type { ISoundSongSet } from '../../common/soundChat/soundSongSet';
 import LibraryCoverArt from './LibraryCoverArt';
+import { LibraryTuneKind } from './LibraryTuneBadge';
 import LibraryFolderArt from './LibraryFolderArt';
 import LibrarySearchField from './LibrarySearchField';
 import LibraryTrackMenu from './LibraryTrackMenu';
@@ -77,6 +79,9 @@ interface ILibraryDetailHeaderProps {
   tagScope?: { scope: TTagSetScope; title: string; place?: string };
   /** The album the record is, for its sound (Auto EQ). */
   album?: { key: string; title: string; artist: string };
+  /** The record's songs as a set Tune with AI tunes as one, where it is not
+   * one album: a folder, a genre, a playlist (`soundSongSet.ts`). */
+  songSet?: ISoundSongSet;
 }
 
 /**
@@ -111,6 +116,7 @@ const LibraryDetailHeader = ({
   onFilter,
   tagScope,
   album,
+  songSet,
 }: ILibraryDetailHeaderProps) => {
   const { t } = useTranslation();
   const tagEditor = useTagEditorIfAny();
@@ -238,7 +244,13 @@ const LibraryDetailHeader = ({
           <LibraryCoverArt artId={artId} label={title} size="cover" />
         ))}
       <div className="library-hero__info">
-        {kind && <div className="library-hero__kind">{kind}</div>}
+        {kind && (
+          <div className="library-hero__kind">
+            {kind}
+            {/* The album's tuning at work, a press from its tab. */}
+            {album && <LibraryTuneKind album={album} />}
+          </div>
+        )}
         {/* The name becomes the field it is edited in, in place. A modal for
             one text box would cover the very list that says which playlist
             this is. */}
@@ -398,6 +410,7 @@ const LibraryDetailHeader = ({
                 isOpen={isContainerMenuOpen}
                 trackIds={menuTrackIds}
                 album={album}
+                songSet={songSet}
                 track={onlyTrack}
                 openPlaylistId={openPlaylistId}
                 // Add to up next and Show in Explorer are buttons beside this

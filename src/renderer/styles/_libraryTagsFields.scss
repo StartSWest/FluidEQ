@@ -128,6 +128,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     flex: 1 1 auto;
     padding: 0;
     border: 0;
+    // A worn theme's field relief belongs to the box round it
+    // (`field-surface`), not to this bare field: here it drew a second
+    // edge inside the search box (Ivan, 2026-12-17: "several search input
+    // having double border").
+    box-shadow: none;
     outline: 0;
     background: none;
     color: $text-primary;
