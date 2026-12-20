@@ -15,7 +15,10 @@ import {
 import { IKaraokeMakerNote } from '../../common/karaoke/makerProject';
 import { createFramePainter } from '../utils/framePainter';
 import KaraokeMakerToolIcon from './KaraokeMakerToolIcon';
-import type { IKaraokeLiveValue } from './karaokeLiveValue';
+import {
+  type IKaraokeLiveValue,
+  useKaraokeLiveSelector,
+} from './karaokeLiveValue';
 import {
   createNavigatorSongLayer,
   karaokeMakerViewportGeometry,
@@ -25,7 +28,12 @@ import {
 
 interface IKaraokeMakerNavigatorProps {
   durationMs: number;
-  viewportStartMs: number;
+  /**
+   * Where the window onto the editor starts, as it moves: read in each
+   * repaint and by each gesture, and repainted on each move without React.
+   * The strip itself renders only when the clock under its name changes.
+   */
+  viewportStart: IKaraokeLiveValue<number>;
   viewportDurationMs: number;
   /**
    * The playhead as it moves: read in each repaint and repainted on each of
@@ -112,7 +120,7 @@ export const karaokeMakerResizedViewport = (
 
 const KaraokeMakerNavigator = ({
   durationMs,
-  viewportStartMs,
+  viewportStart,
   viewportDurationMs,
   playhead,
   heldPlayheadMs,
@@ -132,6 +140,21 @@ const KaraokeMakerNavigator = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<IKaraokeMakerNavigatorDrag | undefined>(undefined);
   const maximumStartMs = Math.max(0, durationMs - viewportDurationMs);
+  // What the strip prints of the position: a clock in whole seconds. A
+  // scroll moves the position on every frame and the clock a few times a
+  // second, so that is how often the strip renders.
+  const viewportClock = useKaraokeLiveSelector(
+    viewportStart,
+    (startMs) =>
+      `${formatClock(startMs)}–${formatClock(
+        Math.min(durationMs, startMs + viewportDurationMs),
+      )}`,
+  );
+  // Told to assistive technology to the second, as the clock is.
+  const viewportStartSecondMs = useKaraokeLiveSelector(
+    viewportStart,
+    (startMs) => Math.floor(startMs / 1_000) * 1_000,
+  );
 
   const [songLayer] = useState(() =>
     createNavigatorSongLayer(() => document.createElement('canvas')),
@@ -161,7 +184,7 @@ const KaraokeMakerNavigator = ({
     const { viewportLeft, viewportWidth } = karaokeMakerViewportGeometry(
       width,
       durationMs,
-      viewportStartMs,
+      viewportStart.read(),
       viewportDurationMs,
     );
     paintNavigatorFrame(context, {
@@ -211,11 +234,14 @@ const KaraokeMakerNavigator = ({
     heldPlayheadMs,
     notes,
     viewportDurationMs,
-    viewportStartMs,
     waveform,
   ]);
 
   useEffect(() => playhead.subscribe(painter.request), [painter, playhead]);
+  useEffect(
+    () => viewportStart.subscribe(painter.request),
+    [painter, viewportStart],
+  );
 
   // One observer for the life of the strip. It was made again whenever the
   // drawing changed - each scroll step and each playhead tick - and a new
@@ -247,7 +273,7 @@ const KaraokeMakerNavigator = ({
     const { viewportLeft, viewportWidth } = karaokeMakerViewportGeometry(
       width,
       durationMs,
-      viewportStartMs,
+      viewportStart.read(),
       viewportDurationMs,
     );
     const leftDistance = Math.abs(x - viewportLeft);
@@ -273,6 +299,7 @@ const KaraokeMakerNavigator = ({
 
   const onPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const { x, width } = positionFromPointer(event);
+    const viewportStartMs = viewportStart.read();
     const { viewportLeft, viewportWidth } = karaokeMakerViewportGeometry(
       width,
       durationMs,
@@ -356,7 +383,7 @@ const KaraokeMakerNavigator = ({
       minimumViewportMs,
       maximumViewportMs,
     );
-    const centerMs = viewportStartMs + viewportDurationMs / 2;
+    const centerMs = viewportStart.read() + viewportDurationMs / 2;
     const startMs = karaokeMakerViewportStart(
       centerMs - nextDurationMs / 2,
       durationMs,
@@ -376,7 +403,7 @@ const KaraokeMakerNavigator = ({
       resizeFromKeyboard(1.25);
       return;
     }
-    let requested = viewportStartMs;
+    let requested = viewportStart.read();
     if (event.key === 'ArrowLeft') {
       requested -= viewportDurationMs * 0.1;
     } else if (event.key === 'ArrowRight') {
@@ -402,12 +429,7 @@ const KaraokeMakerNavigator = ({
     <div className="karaoke-maker-nav">
       <div className="karaoke-maker-nav__summary">
         <span>{positionLabel}</span>
-        <strong>
-          {formatClock(viewportStartMs)}–
-          {formatClock(
-            Math.min(durationMs, viewportStartMs + viewportDurationMs),
-          )}
-        </strong>
+        <strong>{viewportClock}</strong>
       </div>
       <canvas
         ref={canvasRef}
@@ -417,10 +439,8 @@ const KaraokeMakerNavigator = ({
         aria-label={positionLabel}
         aria-valuemin={0}
         aria-valuemax={Math.round(maximumStartMs)}
-        aria-valuenow={Math.round(viewportStartMs)}
-        aria-valuetext={`${formatClock(viewportStartMs)}–${formatClock(
-          Math.min(durationMs, viewportStartMs + viewportDurationMs),
-        )}`}
+        aria-valuenow={viewportStartSecondMs}
+        aria-valuetext={viewportClock}
         title={`${positionLabel} · ${resetZoomLabel}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

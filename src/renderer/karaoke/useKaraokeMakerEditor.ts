@@ -213,7 +213,7 @@ const useKaraokeMakerEditor = ({
     editorViewRef,
     editorProjectIdRef,
     flushEditorView,
-    viewStartMs,
+    viewStart,
     setViewStartMs,
     viewDurationMs,
     setViewDurationMs,
@@ -434,7 +434,7 @@ const useKaraokeMakerEditor = ({
   });
   editorProjectIdRef.current = project.id;
   editorViewRef.current = {
-    viewStartMs,
+    viewStartMs: viewStart.read(),
     viewDurationMs: visibleViewDurationMs,
     followViewport,
     previewOpen,
@@ -480,7 +480,7 @@ const useKaraokeMakerEditor = ({
     maximumViewStartMs,
     isPlaying,
     followViewport,
-    viewStartMs,
+    viewStart,
     playhead,
     effectiveDurationMs,
   });
@@ -515,7 +515,7 @@ const useKaraokeMakerEditor = ({
     selectedNoteIds,
     selection,
     translationRow,
-    viewStartMs,
+    viewStart,
     visibleViewDurationMs,
     pitchWindow,
     playhead,
@@ -574,7 +574,7 @@ const useKaraokeMakerEditor = ({
     setSelection,
     setViewDurationMs,
     setViewStartMs,
-    viewStartMs,
+    viewStart,
     visibleViewDurationMs,
     whenPlayheadReaches,
     zoomPitch,
@@ -614,7 +614,7 @@ const useKaraokeMakerEditor = ({
     copiedNotes,
     setCopiedNotes,
     flushEditorView,
-    viewStartMs,
+    viewStart,
     setViewStartMs,
     setViewDurationMs,
     followViewport,

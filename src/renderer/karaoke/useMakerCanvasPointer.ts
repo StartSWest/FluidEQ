@@ -78,7 +78,8 @@ export interface IMakerCanvasPointerParams
   noteAudition: ReturnType<typeof useKaraokeNoteAudition>;
 
   /** The visible window, and the limits it may not be dragged past. */
-  viewStartMs: number;
+  /** Where the view starts now; read when an event needs it. */
+  viewStart: IKaraokeLiveValue<number>;
   visibleViewDurationMs: number;
   effectiveDurationMs: number;
   minimumViewDurationMs: number;
@@ -171,7 +172,7 @@ export const useMakerCanvasPointer = ({
   setSelection,
   setViewDurationMs,
   setViewStartMs,
-  viewStartMs,
+  viewStart,
   visibleViewDurationMs,
   whenPlayheadReaches,
   zoomPitch,
@@ -201,7 +202,7 @@ export const useMakerCanvasPointer = ({
       width,
       height,
       headerHeight,
-      viewStartMs,
+      viewStartMs: viewStart.read(),
       visibleViewDurationMs,
       pitchWindow,
     });
@@ -330,7 +331,7 @@ export const useMakerCanvasPointer = ({
       width: canvas?.clientWidth ?? 392,
       height: canvas?.clientHeight ?? 1,
       headerHeight,
-      viewStartMs,
+      viewStartMs: viewStart.read(),
       visibleViewDurationMs,
     }).width;
     const selected =
@@ -391,7 +392,7 @@ export const useMakerCanvasPointer = ({
     minimumViewDurationMs,
     playhead,
     selection,
-    viewStartMs,
+    viewStart,
     visibleViewDurationMs,
   ]);
 
@@ -416,7 +417,7 @@ export const useMakerCanvasPointer = ({
       event.currentTarget.setPointerCapture(event.pointerId);
       gesture.pan.current = {
         pointerX: point.x,
-        viewStartMs,
+        viewStartMs: viewStart.read(),
         pointerY: point.y,
       };
       setFollowViewport(false);
@@ -474,7 +475,7 @@ export const useMakerCanvasPointer = ({
       event.currentTarget.setPointerCapture(event.pointerId);
       gesture.pan.current = {
         pointerX: point.x,
-        viewStartMs,
+        viewStartMs: viewStart.read(),
         pointerY: point.y,
       };
       setFollowViewport(false);
@@ -858,7 +859,8 @@ export const useMakerCanvasPointer = ({
         0,
         Math.min(1, (event.clientX - rect.left - plot.left) / plot.width),
       );
-      const cursorTime = viewStartMs + cursorProgress * visibleViewDurationMs;
+      const cursorTime =
+        viewStart.read() + cursorProgress * visibleViewDurationMs;
       const nextDuration = Math.max(
         minimumViewDurationMs,
         Math.min(

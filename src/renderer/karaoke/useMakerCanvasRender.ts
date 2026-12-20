@@ -69,8 +69,11 @@ export interface IMakerCanvasRenderParams {
     | undefined;
   controlLinkMode: boolean;
 
-  /** The window being drawn, and where the playhead sits inside it. */
-  viewStartMs: number;
+  /**
+   * Where the window being drawn starts, as it moves: read in each repaint
+   * and repainted on each move without React, as the playhead is.
+   */
+  viewStart: IKaraokeLiveValue<number>;
   visibleViewDurationMs: number;
   /** The pitch the note grid shows; see `useMakerPitchView.ts`. */
   pitchWindow: IMakerPitchWindow;
@@ -123,7 +126,7 @@ export const useMakerCanvasRender = ({
   selectedNoteIds,
   selection,
   translationRow,
-  viewStartMs,
+  viewStart,
   visibleViewDurationMs,
   playhead,
   scrubAuditionAnchorMs,
@@ -174,7 +177,7 @@ export const useMakerCanvasRender = ({
       activeLyricWordId,
       hoveredEditHandle,
       controlLinkMode,
-      viewStartMs,
+      viewStartMs: viewStart.read(),
       visibleViewDurationMs,
       pitchWindow,
       visualPlayheadMs: scrubAuditionAnchorMs ?? playhead.read(),
@@ -212,7 +215,7 @@ export const useMakerCanvasRender = ({
     selection,
     selectedNoteIds,
     visibleViewDurationMs,
-    viewStartMs,
+    viewStart,
   ]);
 
   // Every reason to paint asks for a paint, and the painter paints once in
@@ -242,6 +245,9 @@ export const useMakerCanvasRender = ({
   // to be a prop of the whole Maker, which rendered every component of the
   // editor twenty times a second to move this one line.
   useEffect(() => playhead.subscribe(painter.request), [painter, playhead]);
+
+  // Each step of a scroll repaints the canvas and nothing else, the same way.
+  useEffect(() => viewStart.subscribe(painter.request), [painter, viewStart]);
 
   useEffect(() => {
     if (!activeLyricWordId) {

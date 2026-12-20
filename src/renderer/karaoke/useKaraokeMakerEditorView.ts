@@ -16,7 +16,15 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { createKaraokeLiveValue } from './karaokeLiveValue';
 import {
   IKaraokeMakerEditorView,
   writeKaraokeMakerEditorView,
@@ -105,8 +113,23 @@ export const useKaraokeMakerEditorView = (
   const editorProjectIdRef = useRef(projectId);
   editorProjectIdRef.current = projectId;
 
-  const [viewStartMs, setViewStartMs] = useState(
-    initialEditorView?.viewStartMs ?? 0,
+  // WHERE THE VIEW STARTS IS NOT STATE. It moves on every step of a scroll,
+  // a drag of the song strip and a follow glide, and as state each step
+  // rendered the whole Maker - its hooks and its view, 3 to 4.5 ms a step in
+  // the development build on a 240 Hz screen whose frame is 4.2 ms - to move
+  // a picture only the canvas and the song strip draw. Held as a live value
+  // (`karaokeLiveValue.ts`, as the playhead is), a step is read where it is
+  // drawn: both repaint in their own frame and React renders nothing.
+  const [viewStart] = useState(() =>
+    createKaraokeLiveValue(initialEditorView?.viewStartMs ?? 0),
+  );
+  /** Takes what a state setter takes, so its callers are as they were. */
+  const setViewStartMs = useCallback<Dispatch<SetStateAction<number>>>(
+    (next) =>
+      viewStart.write(
+        typeof next === 'function' ? next(viewStart.read()) : next,
+      ),
+    [viewStart],
   );
   const [viewDurationMs, setViewDurationMs] = useState(
     initialEditorView?.viewDurationMs ?? DEFAULT_VIEW_MS,
@@ -158,12 +181,14 @@ export const useKaraokeMakerEditorView = (
    */
   const flushEditorView = useCallback(() => {
     if (editorViewRef.current) {
-      writeKaraokeMakerEditorView(
-        editorProjectIdRef.current,
-        editorViewRef.current,
-      );
+      // The caller's envelope is of its last render; where the view starts
+      // has moved since without one.
+      writeKaraokeMakerEditorView(editorProjectIdRef.current, {
+        ...editorViewRef.current,
+        viewStartMs: viewStart.read(),
+      });
     }
-  }, []);
+  }, [viewStart]);
 
   useEffect(() => {
     const onVisibilityChange = () => {
@@ -191,7 +216,7 @@ export const useKaraokeMakerEditorView = (
     editorViewRef,
     editorProjectIdRef,
     flushEditorView,
-    viewStartMs,
+    viewStart,
     setViewStartMs,
     viewDurationMs,
     setViewDurationMs,

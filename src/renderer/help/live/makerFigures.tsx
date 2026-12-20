@@ -48,6 +48,7 @@ const nothing = () => undefined;
 const CONTROL_ID = 'help-maker';
 const PLAYHEAD = createKaraokeLiveValue(HELP_PLAYHEAD_MS);
 const VIEW_START_MS = 18_600;
+const VIEW_START = createKaraokeLiveValue(VIEW_START_MS);
 const VIEW_MS = 12_000;
 
 const TOKENS: IKaraokeMakerToken[] = HELP_MAKER_PROJECT.lyrics.lines.flatMap(
@@ -227,7 +228,7 @@ const MakerDrawing = () => {
           </div>
           <KaraokeMakerNavigator
             durationMs={model.effectiveDurationMs}
-            viewportStartMs={VIEW_START_MS}
+            viewportStart={VIEW_START}
             viewportDurationMs={model.visibleViewDurationMs}
             playhead={PLAYHEAD}
             heldPlayheadMs={undefined}

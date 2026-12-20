@@ -114,7 +114,7 @@ const KaraokeMakerView = ({
     setSelection,
     selectedNoteIds,
     setSelectedNoteIds,
-    viewStartMs,
+    viewStart,
     followViewport,
     previewOpen,
     togglePreviewOpen,
@@ -463,7 +463,7 @@ const KaraokeMakerView = ({
         </div>
         <KaraokeMakerNavigator
           durationMs={effectiveDurationMs}
-          viewportStartMs={viewStartMs}
+          viewportStart={viewStart}
           viewportDurationMs={visibleViewDurationMs}
           playhead={playhead}
           heldPlayheadMs={scrubAuditionAnchorMs}

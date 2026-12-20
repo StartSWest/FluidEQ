@@ -15,7 +15,8 @@ interface IMakerViewportFollowInput {
   maximumViewStartMs: number;
   isPlaying: boolean;
   followViewport: boolean;
-  viewStartMs: number;
+  /** Where the view starts now; a check reads it. */
+  viewStart: IKaraokeLiveValue<number>;
   /** Watched rather than rendered: a page turns a few times a minute. */
   playhead: IKaraokeLiveValue<number>;
   effectiveDurationMs: number;
@@ -66,7 +67,7 @@ const useMakerViewportFollow = ({
   maximumViewStartMs,
   isPlaying,
   followViewport,
-  viewStartMs,
+  viewStart,
   playhead,
   effectiveDurationMs,
 }: IMakerViewportFollowInput) => {
@@ -116,6 +117,7 @@ const useMakerViewportFollow = ({
         return;
       }
       const playheadMs = playhead.read();
+      const viewStartMs = viewStart.read();
       const viewportEnd = viewStartMs + visibleViewDurationMs;
       if (playheadMs < viewStartMs || playheadMs > viewportEnd) {
         setViewStartMs(landingFor(playheadMs));
@@ -147,7 +149,7 @@ const useMakerViewportFollow = ({
     };
     follow();
     // Letting go of the playhead leaves a glide running: its steps are the
-    // animation frames', and each one runs this again (`viewStartMs`).
+    // animation frames', and the next tick after it lands checks again.
     return playhead.subscribe(follow);
     // `landingFor` and `stopGlide` read refs only; listing them would restart
     // this on every render for nothing.
@@ -158,7 +160,7 @@ const useMakerViewportFollow = ({
     followViewport,
     isPlaying,
     visibleViewDurationMs,
-    viewStartMs,
+    viewStart,
   ]);
 };
 
